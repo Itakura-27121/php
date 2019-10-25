@@ -1,0 +1,128 @@
+/************************************************************************
+ *  ファイル名  : frame.css
+ *  機能概要    : ポータル画面フレーム割スタイルシート
+ *  備考        :
+ ************************************************************************/
+
+body,html{
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* グローバルヘッダ */
+#header1 {
+/*
+    position:absolute;
+    top: 0;
+    left: 0;
+    min-width: 1200px;
+*/
+    width: 1220px;
+	height: 100px;
+	overflow-x: hidden;
+	overflow-y: hidden;
+	margin-top: 0px;
+	padding-top: 10px;
+	overflow-x:auto;
+	-webkit-overflow-scrolling: touch;
+}
+/* グローバルヘッダ */
+#header {
+    width: 100%;
+	height: 100px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+}
+#header.sp-header{
+	height: 50px;
+}
+#header.sp-header #header1{
+	height: 50px;
+	width: 100%;
+	padding-top: 0px;
+}
+
+/* トップメッセージ、タブヘッダ */
+#header2 {
+/*
+    position:absolute;
+    top: 80px;
+    left: 0;
+    min-width: 1200px;
+*/
+    width: 100%;
+	height: 70px;
+}
+
+/* グローバルヘッダのみの場合 */
+#contents1 {
+/*
+    position:absolute;
+    top: 80px;
+    left: 0;
+	min-width: 1140px;
+	bottom: 0;
+*/
+    width: 100%;
+    overflow-y: auto;
+    height: 100%;
+}
+
+/* トップメッセージ、タブ付きの場合 */
+#contents2 {
+/*
+    position:absolute;
+    top: 150px;
+    left: 0;
+	min-width: 1140px;
+	bottom: 0;
+    width: 100%;
+*/
+    overflow: auto;
+}
+
+/* サイドメニュー */
+#side {
+/*
+	position:absolute;
+	_position:relative;
+    top: 0;
+    left: 0;
+	width: 290px;
+	height: 100%;
+	padding-left:15px;
+	padding-right:15px;
+	padding-top:15px;
+	padding-bottom:15px;
+*/
+    margin-right: auto;
+    margin-left: auto;
+}
+
+aside.MenuPane {
+    overflow-y: auto;
+}
+
+#contents3 {
+/*
+	position:absolute;
+	top: 0;
+	left: 300px;
+	right: 0;
+	width: calc(100vw - 300px);
+    overflow-y: auto;
+*/
+	position: static;
+}
+
+#main {
+	width: 100%;
+	height: 100%;
+}
+
+.item-dummy{
+	height:80px;
+}
+

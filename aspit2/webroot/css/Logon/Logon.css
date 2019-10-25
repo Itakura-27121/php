@@ -1,0 +1,315 @@
+body, button, tr, td {
+	font-family: 'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN W3', Meiryo, メイリオ, Osaka, 'MS PGothic', arial, helvetica, sans-serif;
+	font-weight: 500;
+}
+body {
+	min-width:1045px;
+}
+header {
+	min-width:1015px;
+}
+header.row {
+	height: 120px;
+}
+main {
+	min-width:1045px;
+}
+main, article {
+	padding: 20px;
+}
+img {
+	border: 0px;
+}
+img.Logo1 {
+	margin-left: 16px;
+	text-align: left;
+	vertical-align: middle;
+}
+img.Logo2 {
+	height: 56px;
+	width: 230px;
+	margin-right: 16px;
+	text-align: right;
+	vertical-align: middle;
+}
+iframe.Maintenance {
+	height: 100%;
+	border-style: none;
+	text-align: right;
+	vertical-align: middle;
+}
+main.maintable {
+	color: rgb(101,101,101);
+}
+table {
+	margin-right: auto;
+	margin-left: auto;
+}
+td {
+	padding: 0 10px;
+}
+
+input.LogonInf {
+	font-size: 15pt;
+	width: 11em;
+	ime-mode: disabled;
+	margin-left:4px;
+}
+
+input.userLogonInf {
+	font-size: 15pt;
+	width: 7em;
+	ime-mode: disabled;
+	margin-left:4px;
+}
+button {
+	font-weight: bold !important;
+}
+.btn-logon {
+	color: white;
+	background-color: rgb(0,76,160);
+	padding: 10px 16px;
+	font-size: 18px;
+  	line-height: 2;
+  	border-radius: 6px;
+}
+.btn-logon:hover {
+  color: white;
+  background-color: rgb(0,76,160);
+  opacity: 0.75;
+}
+.btn-logon:focus,
+.btn-logon.focus {
+  color: white;
+  background-color: rgb(0,76,160);
+}
+.btn-default:hover {
+    color: #333;
+    background-color: #fff;
+    border-color: #ccc;
+	opacity: 0.75;
+}
+.btn-default:focus, .btn-default.focus {
+    color: #333;
+    background-color: #fff;
+    border-color: #ccc;
+}
+
+.btn-logon:active {
+    color: white;
+    background-color: rgb(0,76,160);
+    opacity: 0.75;
+}
+.btn-back {
+	margin-top: 12px;
+}
+.row {
+	margin-bottom: 16px;
+}
+.header-row {
+	margin-bottom: 0;
+}
+.text-dimgray {
+	color: rgb(72,72,72);
+}
+.logon-blue {
+	color: rgb(0,76,151);
+}
+.logon-red {
+	color: rgb(218,2,15);
+}
+.box-slim-radius {
+	background-color: white;
+	border: 1px solid #c0c0c0;
+	border-radius: 5px;
+	padding: 0px 10px;
+}
+.align-middle {
+	vertical-align: middle !important;
+}
+
+.align-bottom {
+	vertical-align: bottom !important;
+}
+.h-iframe {
+	height: 75px;
+}
+.icon-lg-circle {
+	color:black;
+	font-size: 28px;
+	border-radius: 28px;
+}
+.icon-lg-circle:hover {
+	cursor: pointer;
+}
+
+main.maintable2 {
+	background: dodgerblue;
+	color:white;
+}
+.logonmsg {
+	font-size: 10pt;
+	background: #064FB0;
+}
+
+
+/***************************************
+ * 画面構造用
+ *  #tblLogon           : 全体枠<table>
+ *  #imgTitleLogo       : タイトルロゴ
+ *  #divMaintenance     : メンテナンスメッセージ部
+ *  #divLogonMessage    : ログオンメッセージ部
+ *  #divErrorMessage    : エラーメッセージ部
+ *  #tblForm            : ログオンフォーム要素<table>
+ *  #tblButtons         : ログオンボタン要素<table>
+ *  #imgLogon           : ログオンボタン
+ *  #imgBack            : 戻るボタン
+ *  #divUseBrowserInfo  : ご利用のブラウザ及びVersion<div>
+ *  #imgUseBrowserInfo  : ご利用のブラウザ及びVersion<img>
+ *  #divUseBrowserInfoText: ご利用のブラウザ及びVersionのテキスト用<div>
+ *  #imgDownload_pdf    : PDFダウンロードリンク用
+ *  #divCookieDisabled  : クッキー無効時用メッセージブロック
+ *  .nodisp             : 非表示
+ */
+#tblLogon {
+    margin: 2px auto;
+    width: 600px;
+}
+#imgTitleLogo {
+    margin: 10px auto;
+    height: 197px;
+    width: 387px;
+}
+#divMaintenance {
+    margin: 10px auto 0px;
+    color: red;
+    font-size: 9pt;
+    font-weight: bold;
+}
+#divLogonMessage {
+    margin: 10px auto;
+    font-size: 9pt;
+}
+#divErrorMessage {
+    margin: 10px auto;
+    color: red;
+    font-size: 9pt;
+    font-weight: bold;
+}
+#tblForm {
+    margin: 2px auto;
+    width: 100%;
+    height: 100%;
+}
+#tblForm tr td {
+    padding: 2px;
+    width: 50%;
+}
+#tblForm tr td:nth-child(1) {
+    text-align: right;
+}
+#tblForm tr td:nth-child(2) {
+    text-align: left;
+}
+#tblButtons {
+    margin: 2px auto;
+    width: 250px;
+    text-align: center;
+}
+#imgLogon {
+    width: 60px;
+    height: 61px;
+    cursor: pointer;
+}
+#imgBack {
+    width: 60px;
+    height: 61px;
+    cursor: pointer;
+}
+#divUseBrowserInfo {
+    position:relative;
+    margin: 0px auto;
+    width: 312px;
+    height: 93px;
+}
+#imgUseBrowserInfo {
+    width: 312px;
+    height: 93px;
+}
+#divUseBrowserInfoText {
+    position:absolute;
+    width: 312px;
+    margin: 0px auto;
+    top: 38px;
+}
+#imgDownload_pdf {
+    position:absolute;
+    width: 33px;
+    height: 33px;
+    top: 58px;
+    left: 270px;
+    cursor: pointer;
+}
+#divCookieDisabled {
+    margin-top: 80px;
+}
+#divCookieDisabled div {
+    text-align: center;
+}
+#divCookieDisabledText {
+    margin: 40px;
+    font-weight: bold;
+}
+
+.nodisp {
+    display: none;
+}
+
+span.Layer_CheckContent {
+	display: inline-block;
+	margin: 3px 0 3px 0;
+}
+
+span.Layer_CheckContentSecond {
+	display: inline-block;
+	margin: 3px 0 3px 0;
+}
+
+span.Layer_CheckContentResult {
+	display: inline-block;
+	margin: 3px 0 3px 0;
+}
+
+a:hover {
+	cursor: pointer;
+}
+#gray_area{
+	position: relative;
+}
+#gray_point{
+	width: 90px;
+	height: 100px;
+	position: absolute;
+	top: -25px;
+	left: 0px;
+	z-index:99;
+	background-color: #f0f0f0;
+}
+
+.inline-block{
+	display: inline-block;
+}
+
+.midasi, .tyusyaku{
+	display: inline-block;
+	width: 200px;
+}
+
+.midasi{
+	text-align: right;
+	margin-right: 5px;
+}
+
+.tyusyaku{
+	text-align: left;
+}

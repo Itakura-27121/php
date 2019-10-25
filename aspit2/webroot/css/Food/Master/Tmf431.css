@@ -1,0 +1,203 @@
+@charset "utf-8";
+/**
+ * 「食材変更履歴（企業食材マスタ）」画面用レイアウト調整用スタイルシート
+ *
+ * ※このファイルはTmf211（仕入先食材マスタの食材変更履歴）と兼用です
+ *
+ * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
+ * @version Rev 19.1.17  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
+ */
+
+/*region 画面構造*/
+/* 要求部追加コンテンツが無いので領域を最小化 */
+#requestAdditionContainer {
+    padding: 0;
+}
+
+#resultContainer {
+    margin-top: 20px;
+}
+
+/*endregion*/
+
+/*region 企業食材コード・企業食材名称 の<table>*/
+#shokuzaiTable {
+    width: auto;
+    margin-bottom: 20px;
+}
+
+#shokuzaiTable td:nth-child(1) {
+    min-width: 90px;
+}
+
+#shokuzaiTable td:nth-child(2) {
+    min-width: 350px;
+}
+
+#shokuzaiTable td:nth-child(3) {
+    min-width: 120px;
+}
+
+#actionShowAll {
+    display: inline-block;
+    margin-left: 10px;
+    width: 60px;
+    height: auto;
+}
+
+/*endregion*/
+
+/*region 色凡例*/
+div.color-legend {
+    margin: 10px;
+}
+
+div.color-legend-cell {
+    display: inline-block;
+    width: 40px;
+    height: 18px;
+    vertical-align: -5px;
+    border: 1px solid #bbbbbb;
+    margin: 0 5px;
+}
+
+span.current-count {
+    margin-left: 20px;
+}
+
+/*endregion*/
+
+/*region 履歴テーブル領域*/
+#historyTableContainer {
+    min-width: 100px;
+}
+
+#historyTableContainer tbody > tr {
+    height: 14px;
+}
+
+#historyTableContainer tbody > tr:nth-child(1) > td, div.color-legend-cell.current {
+    background-color: #fbc4c1;
+}
+
+#historyTableContainer tbody > tr > td.changed, div.color-legend-cell.changed {
+    background-color: #00ffff;
+}
+
+/*endregion*/
+
+/*region 履歴テーブルの列幅定義*/
+.date-time {
+    width: 120px;
+}
+
+.user-type {
+    /* 幅の端数調整用・計算幅＝60px、実width＝59px、指定する最小幅＝55px */
+    min-width: 55px;
+}
+
+.update-method {
+    width: 150px;
+}
+
+.user-id {
+    width: 60px;
+}
+
+.shokuzai-code {
+    width: 90px;
+}
+
+.shokuzai-name {
+    width: 200px;
+}
+
+.hanseihin-kubun {
+    width: 50px;
+}
+
+.bunrui-name {
+    width: 140px;
+}
+
+.date {
+    width: 70px;
+}
+
+.kubun-name-short {
+    width: 45px;
+}
+
+.kubun-name-normal {
+    width: 60px;
+}
+
+.kubun-name-long {
+    width: 90px;
+}
+
+.tanaban {
+    width: 40px;
+}
+
+.jisha-kanri-item {
+    width: 200px;
+}
+
+.loss-kanri-target-kubun {
+    width: 140px;
+}
+
+.shiiresaki-name {
+    width: 140px;
+}
+
+.kigyo-name {
+    width: 140px;
+}
+
+.kikaku {
+    width: 150px;
+}
+
+.short-name {
+    width: 130px;
+}
+
+.delivery-pattern-additional {
+    width: 300px;
+}
+
+.shonin-route {
+    width: 140px;
+}
+
+.tanka {
+    width: 70px;
+}
+
+.irisu {
+    width: 60px;
+}
+
+.biko {
+    width: 400px;
+}
+
+.file-name {
+    width: 400px;
+}
+
+.cook-rate {
+    width: 70px;
+}
+
+.loss-rate {
+    width: 70px;
+}
+
+.delivery-bumon-name {
+    width: 200px;
+}
+
+/*endregion*/

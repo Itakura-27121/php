@@ -1,0 +1,237 @@
+body {}
+input {}
+img {
+  border: 0;
+  vertical-align: middle;
+}
+
+#header{
+	height: 175px;
+	overflow-x: hidden;
+}
+
+#header1{ 
+	width:100%;
+	overflow-x: auto;
+}
+
+
+.modal-header3 {
+	height: 65px;
+	padding: 15px;
+    border-bottom: 1px solid #e5e5e5;
+	font-size:18pt;
+	background-color: #A7A7A7;
+	border-top-right-radius: 5px;
+	border-top-left-radius: 5px;
+}
+
+.margin-right-10px {
+	margin-right: 10px;
+}
+
+#contents2 {
+	height: calc(100% - 80px - 70px);
+	overflow-y: auto;
+}
+
+/* ASPITからの重要なお知らせ アラート部分 */
+
+div.aspitimp {
+  margin-top: -22px;
+}
+
+div.aspitimphead {
+  /*background-color: #FF9999;*/
+  background-color: #ef9c9c;
+}
+div.aspitimphead a {
+  padding: inherit;
+}
+
+div.aspitimphead button {
+ margin-top: -2rem;
+}
+
+.panel-heading button {
+	color: black;
+}
+
+div.aspitimpnote {
+  padding-left: 8px;
+  padding-right: 8px;
+  margin-bottom: -30px;
+  background-color: white;
+  color: #CC0000;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.aspitimpnote h4 {
+	font-size: 25px;
+}
+
+.aspitimpnote p {
+  margin-left: 6px;
+  margin-right: 6px;
+  font-size: 15px;
+}
+
+.alert {
+  margin-bottom: 8px;
+}
+
+th {
+  padding-left: 1rem;
+}
+
+.kubun {
+	background-color: gray;
+	color: white;
+	cursor: pointer;
+}
+
+.panel-title a{
+	float: none;
+}
+
+.first-header {
+  height: 80px;
+}
+
+.right {
+ float:right;
+}
+
+.carousel-fade .carousel-inner .item {
+	transition-property: opacity;
+}
+
+.carousel-fade .carousel-inner .item, .carousel-fade .carousel-inner .active.left,
+	.carousel-fade .carousel-inner .active.right {
+	opacity: 0;
+}
+
+.carousel-fade .carousel-inner .active, .carousel-fade .carousel-inner .next.left,
+	.carousel-fade .carousel-inner .prev.right {
+	opacity: 1;
+}
+
+.carousel-fade .carousel-inner .next, .carousel-fade .carousel-inner .prev,
+	.carousel-fade .carousel-inner .active.left, .carousel-fade .carousel-inner .active.right
+	{
+	left: 0;
+	transform: translate3d(0, 0, 0);
+}
+
+.top-itiran a{
+	color: inherit;
+}
+
+table {
+	word-break: break-all;
+}
+
+#modal_PasswordChange td,#modal_PasswordChange  th {
+  border: 1px solid #595959;
+  border-collapse: collapse;
+  text-align: left;
+  width: 250px;
+  height: 25px;
+  padding: 3px;
+}
+#modal_PasswordChange td.maintable {
+  border-style: hidden;
+  width: 453px;
+}
+#modal_PasswordChange td.message {
+  color: red;
+  border-style: hidden;
+  width: 453px;
+}
+#modal_PasswordChange td.inputleft {
+  font-weight: bold;
+  color: white;
+  background: red;
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(1.00, #f28f9a), color-stop(0.51, #ba2636), color-stop(0.50, #d24b5a), color-stop(0.00, #efc7cb));
+  background: -webkit-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+  background: -moz-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+  background: -o-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+  background: -ms-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+  background: linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+  width: 190px;
+}
+
+#modal_PasswordChange table.w-100 tbody tr th{
+  height: 32px;
+}
+
+#modal_PasswordChange td.btnborder {
+  border-style: hidden;
+}
+#modal_PasswordChange table.passbtn {
+  width: 100%;
+}
+#modal_PasswordChange table.passbtn td {
+  border-style: hidden;
+  padding-left: 200px;
+}
+#modal_PasswordChange table.maintable {
+  border-collapse: separate;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid;
+}
+#modal_PasswordChange input {
+  width: 90%;
+}
+#modal_PasswordChange input[type="text"] {
+  height: 34px;
+}
+
+.nolink, .aspitimphead {
+	cursor: default;
+}
+
+a.nolink:hover{
+	color: rgb(51,51,51);;
+}
+
+
+.nopadding-margin {
+	padding: 0 !important;
+	margin: 0 !important;
+}
+
+.top-itiran td a{
+	display: inline-block;
+}
+
+.read-submit-check{
+	cursor: pointer;
+}
+
+.date-ymd{
+	word-break:keep-all;
+}
+
+
+.btn-success:active:hover, .btn-success:active, .btn-success:hover{
+	color: #fff;
+    background-color: #5cb85c;
+    border-color: #4cae4c;
+}
+.btn-primary:hover{
+    color: #fff;
+    background-color: #337ab7;
+    border-color: #2e6da4;
+}
+.btn-danger:hover, .btn-danger:active, .btn-danger:active:hover {
+    color: #fff;
+    background-color: #d9534f;
+    border-color: #d43f3a;
+}
+.btn-default:active:hover,.btn-default:active,.btn-default:hover{
+     background-color: #fff;
+    border-color: #ccc;
+}

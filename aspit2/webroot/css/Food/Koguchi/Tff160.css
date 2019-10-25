@@ -1,0 +1,209 @@
+﻿@charset "utf-8";
+/**
+ * 「経費売上予算入力」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 新規作成 by 松尾み
+ * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 レイアウト改修 by 吉村
+ */
+
+
+/*region index用 */
+#searchForm {
+    height: 110px;
+    padding-bottom: 10px;
+    background-color: white;
+}
+
+#searchForm.fixed {
+    position: fixed;
+    top: 91px; /* 目視で調整 */
+}
+
+#goalArea {
+    align-items: center;
+    font-size: 15px;
+    width: 960px;
+}
+
+.goal-element {
+    width: 300px;
+    margin: 10px;
+    align-items: center;
+}
+
+.toProfitGoal {
+    border: 1px solid #ff9967;
+    text-align: right;
+    width: 108px;
+    height: 20px;
+    border-radius: 3px;
+}
+
+#toProfitGoal_zero {
+    text-align: right;
+}
+
+#toProfitGoal_zero {
+    color: red;
+}
+
+#meisaiContainer {
+    width: 97%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 20px); /*iOS6～6.1*/
+    width: calc(100% - 20px);
+    margin: 0 20px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#paginationArea_chiku_tenpo {
+    width: 960px;
+    display: flex;
+}
+
+#selectChiku {
+    align-items: center;
+}
+
+#chikuTenpoList {
+    width: 350px;
+}
+
+#buttonArea {
+    align-items: center;
+    margin-left: auto;
+}
+
+.copy_button {
+    width: 120px;
+    margin: 2px 2px auto auto;
+    padding: 4px;
+    border-radius: 3px;
+    color: #333333;
+    font-size: 10pt;
+    font-weight: bold;
+    background-color: #ff9967;
+}
+
+#detailArea_loadMeisai {
+    width: 960px;
+    /*table.detail-table 指定*/
+}
+
+#detailFixedArea {
+    padding: 10px 0 30px;
+    background-color: white;
+}
+
+#detailFixedArea.fixed {
+    position: fixed;
+    top: 211px; /* 目視で調整 */
+    width: 960px;
+}
+
+#detailHiddenHeaderArea {
+    display: none;
+}
+
+#detailHiddenHeaderArea.fixed {
+    display: block;
+    position: fixed;
+    top: 417px; /* 目視で調整 */
+    width: 960px;
+}
+
+#detailScrollArea.fixed {
+    margin-top: 324px; /* 目視で調整 */
+}
+
+.col-ratio {
+    width: 52px;
+}
+
+.col-before-month-results {
+    align-items: center;
+    width: 110px;
+}
+
+.col-last-year-results {
+    width: 110px;
+}
+
+.col-this-month-input {
+    width: 114px;
+}
+
+#detailArea_loadMeisai tbody tr td.before-month-results {
+    text-align: right;
+    width: 110px;
+}
+
+#detailArea_loadMeisai tbody tr td.ratio {
+    text-align: right;
+}
+
+#detailArea_loadMeisai tbody tr td.last-year-results {
+    text-align: right;
+}
+
+#detailArea_loadMeisai tbody tr td.this-month-input {
+    text-align: right;
+}
+
+#detailTable_loadMeisai_scroll tbody tr td.kamoku-bunrui {
+    width: 150px;
+}
+
+#detailTable_loadMeisai_scroll tbody tr td.kamoku-sum {
+    text-align: right;
+}
+
+
+#messageLabel {
+    color: red;
+    margin-top: 15px;
+}
+
+#lineUriage td {
+    background-color: #d9f1f7;
+}
+
+#lineUriageCustomer td {
+    background-color: #d9f1f7;
+}
+
+#lineCost td {
+    background-color: #ffead6;
+}
+
+#lineProfit td {
+    background-color: #e2eabe;
+}
+
+#detailTable_loadMeisai_scroll tbody tr td {
+    background-color: #f5f5f5;
+}
+
+#detailTable_loadMeisai_scroll tbody tr td.cell-sum {
+    background-color: #ffead6;
+}
+
+/*endregion*/
+
+/*region loadNengetsuLayer用 */
+
+#nengetsuContainer {
+    align-items: center;
+}
+
+#selectNengetsu {
+    width: 200px;
+}
+
+#searchNengetsu_actionDecide {
+    margin: 10px;
+}
+
+/*endregion*/

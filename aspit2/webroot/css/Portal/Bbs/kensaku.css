@@ -1,0 +1,139 @@
+﻿/***********************************************************************
+ 検索部
+ */
+
+#searchKeyword {
+    width: 400px;
+}
+/***********************************************************************
+ 明細部
+  #paginationArea       : ページネーションエリア
+  #detailTable          : 明細テーブル
+*/
+
+#detailTable {
+    width: 1024px;
+}
+
+#detailTable thead tr td:nth-child(1),
+#detailTable tbody tr td:nth-child(1) {
+    width: 44px;
+}
+
+#detailTable thead tr td:nth-child(2),
+#detailTable tbody tr td:nth-child(2) {
+    width: 44px;
+}
+
+#detailTable thead tr td:nth-child(3),
+#detailTable tbody tr td:nth-child(3) {
+    width: 44px;
+}
+
+#detailTable thead tr td:nth-child(4),
+#detailTable tbody tr td:nth-child(4) {
+    width: 56px;
+}
+
+#detailTable thead tr td:nth-child(5),
+#detailTable tbody tr td:nth-child(5) {
+    width: 421px;
+}
+
+#detailTable thead tr td:nth-child(6),
+#detailTable tbody tr td:nth-child(6) {
+    width:253px;
+}
+
+#detailTable thead tr td:nth-child(7),
+#detailTable tbody tr td:nth-child(7) {
+    width:161px;
+}
+
+#searchKeyword {
+    width: 400px;
+}
+
+#criteriaArea {
+	padding-bottom: 15px;
+}
+
+#paginationArea {
+	max-width: 1024px;
+}
+
+#referenceArea{
+	width: 360px;
+}
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: 1024px;
+    margin-bottom: 7px;
+}
+
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 100px;
+    z-index: 10;
+    display: none;
+}
+
+#detailHeader {
+    width: 1024px;
+    margin-left: 10px;
+}
+
+
+.text_elli {
+  width: 340px;
+}
+
+.text_elli2 {
+  width: 200px;
+}
+/** Portal.cssの上書き状態 **/
+#detailHeader thead tr td:nth-child(1),
+#detailTable thead tr td:nth-child(1),
+#detailTable tbody tr td:nth-child(1) {
+    width: 44px;
+}
+
+#detailHeader thead tr td:nth-child(2),
+#detailTable thead tr td:nth-child(2),
+#detailTable tbody tr td:nth-child(2) {
+    width: 44px;
+}
+
+#detailHeader thead tr td:nth-child(3),
+#detailTable thead tr td:nth-child(3),
+#detailTable tbody tr td:nth-child(3) {
+    width: 44px;
+}
+
+#detailHeader thead tr td:nth-child(4),
+#detailTable thead tr td:nth-child(4),
+#detailTable tbody tr td:nth-child(4) {
+    width: 56px;
+}
+
+#detailHeader thead tr td:nth-child(5),
+#detailTable thead tr td:nth-child(5),
+#detailTable tbody tr td:nth-child(5) {
+    width: 421px;
+}
+
+#detailHeader thead tr td:nth-child(6),
+#detailTable thead tr td:nth-child(6),
+#detailTable tbody tr td:nth-child(6) {
+    width:253px;
+}
+
+#detailHeader thead tr td:nth-child(7),
+#detailTable thead tr td:nth-child(7),
+#detailTable tbody tr td:nth-child(7) {
+    width:161px;
+}

@@ -1,0 +1,220 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Portal.css
+ *  機能概要    : ポータルサイトモジュール用の色指定用スタイルシート
+ *  備考        : 基本色：RGB ( 56, 126, 195) → gray
+ *              : 希薄色：RGB (215, 229, 242) → darkgray
+ *  更新履歴    : aspit_Food_Common.css.history を参照
+ ************************************************************************/
+
+/***********************************************************************
+ 画面構造基本タグ→なし
+*/
+body {
+    margin: 0;
+    padding: 0;
+    font-weight: 500;
+    font-size: 10pt;
+    color: rgb(51,51,51);
+    background-color: rgb(240,240,240);
+}
+/***********************************************************************
+ 画面構造（レベル１）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル２）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル３）→なし
+*/
+
+/***********************************************************************
+ テーブル関連スタイル
+*/
+
+/***********************************************************************
+ ボタン関連部品
+*/
+
+/***********************************************************************
+ 検索レイヤ関連
+*/
+
+/***********************************************************************
+ その他の部品
+*/
+/***********************************************************************
+ 検索条件部
+*/
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 200px;
+}
+
+#categorySelect {
+    width: 200px;
+}
+
+#bbsSelect {
+    width: 200px;
+}
+
+#toukousaki {
+    width: 200px;
+}
+
+#patternSelect {
+    width: 200px;
+}
+
+.dispToukousaki {
+      max-width: 51em;
+    width: 100%;
+	margin: 0 5px 0 0;
+}
+
+#titleInput {
+	width:500px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+*/
+
+/***********************************************************************
+ メインコンテンツ部
+*/
+table.detail-table1 {
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+/*明細表示テーブルのヘッダ行のセル*/
+table.detail-table1 thead tr td {
+    padding: 2px 5px;
+    color: #333333;
+    background-color: #c3d8ed;
+    border: 1px solid white;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+/*明細表示テーブルの明細行のセル*/
+table.detail-table1 tbody tr td {
+    padding: 2px 5px;
+    color: #333333;
+    background-color: white;
+    border: 1px solid #cccccc;
+    vertical-align: middle;
+}
+
+/*明細表示テーブルの明細行の奇数行のセル*/
+table.detail-table1 tbody tr:nth-child(2n+1) td {
+    color: #333333;
+    background-color: white;
+}
+
+.add-btn:nth-last-of-type(n+2){
+	display: none;
+}
+
+/***********************************************************************
+ 明細部
+*/
+
+span.toukou-wrap {
+	display: inline-block;
+    max-width: 52em;
+    width: 100%;
+}
+
+span.toukou-wrap label {
+	display: block;
+}
+
+select[name$="_Y"]{
+    width: 69px; /* (35+34)px */
+}
+/***********************************************************************
+ レイヤー部
+*/
+#listBody td {
+	white-space: nowrap;
+}
+
+#side {
+	overflow:auto;
+	border:none;
+}
+
+#patternTeisei {
+	width: 110px;
+    padding: 5px;
+    height: auto;
+}
+
+#postselect {
+	width:110px;
+	padding:5px;
+	height:auto;
+	position:relative;
+}
+.h-100 {
+	height:100% !important;
+}
+.modal-dialog {
+	height:calc(100% - 60px);
+}
+.align-self-end {
+	align-self:flex-end;
+}
+.modal-header {
+	height:67px;
+}
+.modal-content{
+	min-width:  900px;
+}
+.modal-body {
+	height:calc(100% - 67px);
+	position:static;
+}
+.modal-body .row {
+	width:calc(100% - 30px);
+	margin-right:15px;
+	margin-left:15px;
+	margin-bottom:15px;
+}
+.sujest {
+	height:19px;
+	position:static;
+	padding-left:0px;
+}
+.detail-table1 {
+	table-layout:fixed;
+}
+.GYO_Tenpo .tenpo-row-top {
+	border:none;
+}
+.GYO_Tenpo .tenpo-row {
+	border-top:1px solid #cccccc;
+	border-left:none;
+	border-right:none;
+	border-bottom:none; 
+}
+
+#condition_table td {
+	border: 1px solid #cccccc;
+}
+
+.h-100 {
+	height: 100% !important;
+}
+.modal-open .modal {
+    overflow-x: auto;
+    overflow-y: auto;
+}

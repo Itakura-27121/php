@@ -1,0 +1,161 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Juchu.css
+ *  機能概要    : 受注、売掛モジュール用の色指定用スタイルシート
+ *  備考        : 基本色：RGB ( 50, 170,  56) → #32aa38
+ *              : 希薄色：RGB (204, 255, 182) → #ccffb6
+ *  更新履歴    : aspit_Food_Common.css.history を参照
+ ************************************************************************/
+
+/***********************************************************************
+ 画面構造基本タグ→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル１）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル２）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル３）→なし
+*/
+
+/***********************************************************************
+ テーブル関連スタイル
+  table.detail-table            : 明細表示テーブル。ヘッダ行：基本色
+  td.criteria-cell-label        : 抽出条件ラベル。背景：基本色
+  td.criteria-cell-label-search : 抽出条件ラベル（検索レイヤ起動リンク）。背景：希薄色
+*/
+table.detail-table thead tr td {
+    color: white;
+    background-color: #32aa38;
+}
+
+td.criteria-cell-label {
+    color: white;
+    background-color: #32aa38;
+}
+
+td.criteria-cell-label-search {
+    background-color: #ccffb6;
+}
+
+/***********************************************************************
+ ボタン関連部品
+  .text-button:hover      : テキストボタンのオンマウス時。透明度・25％
+  .layer-close-button     : レイヤを閉じるボタン用。ボーダー・基本色
+  .toggle-criteria-button : 検索条件開閉ボタン用。ボーダー・基本色
+  .request-action-button  : リクエスト領域のボタン用。テキスト・白、背景・基本色
+*/
+.text-button:hover {
+    opacity: 0.75;
+}
+
+.layer-close-button {
+    border-color: #32aa38;
+}
+
+.toggle-criteria-button {
+    border-color: #32aa38;
+}
+
+.request-action-button {
+    color: white;
+    background-color: #32aa38;
+    border-color: #32aa38;
+}
+
+/***********************************************************************
+ 検索レイヤ関連
+  table.search-layer-detail-table   : 検索明細部テーブルの基本スタイル。ヘッダ行：基本色
+  .request-layer-action-button      : レイヤの検索ボタン用。テキスト・白、背景・基本色（hover時:透明度・25％）
+*/
+table.search-layer-detail-table thead tr td {
+    color: white;
+    background-color: #32aa38;
+}
+
+.request-layer-action-button {
+    color: white;
+    border-color: #32aa38;
+    background-color: #32aa38;
+}
+
+.request-layer-action-button:hover {
+    opacity: 0.75;
+}
+
+/***********************************************************************
+ その他の部品
+  .toggle-symbol       : 検索条件開閉ボタンの▲用：テキスト・基本色
+  .description-text    : 項目説明用。説明部分のボーダー・基本色
+  .setting-step        : ボーダー・基本色
+  .setting-step-arrow  : ボーダー左・基本色
+  .setting-step-current: 背景・基本色
+  .base-color          : テキスト・白、背景・基本色
+  .light-color         : テキスト・黒、背景・希薄色
+  .base-color-text     : テキスト・基本色
+  .base-color-border   : ボーダー・基本色
+  .base-color-button   : テキスト・白、背景・基本色、ボーダー・グレー（ボタン用）
+  .light-color-button  : テキスト・黒、背景・希薄色、ボーダー・グレー（ボタン用）
+  .normal-color-button : テキスト・黒、背景・グレー、ボーダー・グレー（ボタン用）
+*/
+
+.toggle-symbol {
+    color: #32aa38;
+}
+
+.description-text {
+    border-color: #32aa38;
+}
+
+.setting-step {
+    border-color: #32aa38;
+}
+
+.setting-step-arrow {
+    border-left-color: #32aa38;
+}
+
+.setting-step-current {
+    background-color: #32aa38;
+}
+
+.base-color {
+    color: white;
+    background-color: #32aa38;
+}
+
+.light-color {
+    color: #333333;
+    background-color: #ccffb6;
+}
+
+.base-color-text {
+    color: #32aa38;
+}
+
+.base-color-border {
+    border: 2px solid #32aa38;
+}
+
+.base-color-button {
+    color: white;
+    background-color: #32aa38;
+    border: 1px solid #a3a3a3;
+}
+
+.light-color-button {
+    color: #333333;
+    background-color: #ccffb6;
+    border: 1px solid #a3a3a3;
+}
+
+.normal-color-button {
+    color: black;
+    background-color: #dddddd;
+    border: 1px solid #a3a3a3;
+}

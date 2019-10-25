@@ -1,0 +1,50 @@
+table , td, th 
+{
+	border: 1px solid #595959;
+	border-collapse: collapse;
+	text-align: left;
+}
+td.message
+{
+	color: red;
+	border-top-style: hidden;
+    border-left-style: hidden;
+    border-right-style: hidden;
+}
+
+td.inputleft
+{
+	font-weight: bold;
+	color: white;
+	background: orangered;
+	width: 190px;
+}
+
+td, th 
+{
+	padding: 3px;
+	width: 250px;
+	height: 25px;
+}
+
+input
+{
+	float: left;
+	display: block;
+}
+
+label
+{
+	display:block;
+	overflow:hidden;
+}
+
+table.msg
+{
+	width: 500px;
+}
+
+table.msg tr
+{
+	border-style: hidden;
+}

@@ -1,0 +1,148 @@
+﻿/* 左メニュー部分 */
+aside {
+	padding: 0.5rem;
+}
+aside.MenuPane ul a {
+  padding: 8px;
+}
+aside.MenuPane ul a object a {
+  padding: 0;
+  color: inherit;
+  display: inline-block;
+}
+aside.MenuPane {
+  overflow-y: hidden;
+  background-color: #f0f0f0;
+}
+aside.MenuPane a {
+  color: rgb(51,51,51);
+  display: block;
+  text-decoration: none;
+  padding-left: 10px;
+  font-weight: 900;
+}
+aside.MenuPane a:hover {
+  text-decoration: underline;
+}
+aside.MenuPane li.Child_TOP {
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+}
+aside.MenuPane li.Child_ODD {
+  background-color: rgb(255,255,255);
+  /**
+  border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
+  **/
+  border-bottom: solid;
+  border-width: 0.25px;
+  border-color: #d9d9d9;
+}
+aside.MenuPane li.Child_EVEN {
+  background-color: rgb(229,229,229);
+  border-bottom: solid;
+  border-width: 0.25px;
+  border-color: #d9d9d9;
+}
+aside.MenuPane li.Child_LAST {
+  border-bottom-left-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+aside.MenuPane .Parent {
+  width: 100%;
+  text-align: left;
+  background-color: gray;
+}
+aside.MenuPane div.Parent {
+  float: left;
+}
+aside.MenuPane div.Parent:hover {
+  cursor: pointer;
+}
+aside.MenuPane div.Parent a {
+  color: white;
+  font-weight: bold;
+  display: block;
+}
+aside.MenuPane div.Child {
+  width: 100%;
+}
+aside.MenuPane .Child {
+  padding-left: 10px;
+  text-align: left;
+}
+aside.MenuPane .Child2 {
+  padding-left: 10px;
+  text-align: left;
+  border-top: solid;
+  border-width: 1px;
+  border-color: gray;
+}
+aside.MenuPane .Child2 a {
+  font-weight: 300;
+}
+
+a.Parent-header {
+    background: rgb(211,59,54);
+    border-top-right-radius: 5px;
+    border-top-left-radius: 5px;
+    padding: 8px;
+    color: white !important;
+    font-size: 13px
+}
+
+a.Top-header {
+  background: rgb(0,76,151);
+  border-top-right-radius: 5px;
+  border-top-left-radius: 5px;
+  padding: 8px;
+  color: white !important;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+a.Top-header-only {
+  border-bottom-right-radius: 5px;
+  border-bottom-left-radius: 5px;
+}
+
+a.TopMessage-header {
+  background: rgb(211,59,54);
+  border-top-right-radius: 5px;
+  border-top-left-radius: 5px;
+  padding: 8px;
+  color: white !important;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+li.list-item {
+  margin-bottom: 30px;
+  font-size: 11px;
+}
+
+.list-group {
+  margin-bottom: 0px;
+}
+
+/* from v4 CSS */
+.float-left {
+	float: left !important;
+}
+
+.float-right {
+	float: right !important;
+}
+
+.symbol-next {
+  font-size: 14px;
+  transform: rotate(90deg);
+}
+
+.symbol-next:before {
+  content: "▲";
+}
+
+.nolink {
+  text-decoration: none !important;
+}

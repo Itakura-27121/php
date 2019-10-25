@@ -1,0 +1,106 @@
+body {}
+header.row {
+	height: 120px;
+}
+main, article {
+	padding: 20px;
+}
+img {
+	border: 0px;
+}
+img.Logo {
+	height: 60px;
+	text-align: left;
+	vertical-align: middle;
+}
+iframe.Maintenance {
+	height: 100%;
+	border-style: none;
+	text-align: right;
+	vertical-align: middle;
+}
+main.maintable {
+	background: dodgerblue;
+	color: white;
+}
+table {
+	text-align: center;
+	margin-right: auto;
+	margin-left: auto;
+}
+.logonmsg {
+	font-size: 10pt;
+	background: #064FB0;
+}
+.partation {
+	height: 8px;
+}
+td.logonbtn {
+	padding-right: 30px;
+}
+img.Title {
+	height: 42px;
+	width: 228px;
+}
+input.LogonInf {
+	font-size: 14pt;
+	height: 30px;
+	ime-mode: disabled;
+	width: 10em;
+}
+img.Logon {
+	cursor: hand;
+	height: 80px;
+	width: 168px;
+}
+img.Back {
+	cursor: hand;
+	height: 59px;
+	width: 81px;
+}
+div.UseBrowserPC {
+	height: 93px;
+	width: 312px;
+	position: relative;
+}
+img.UseBrowserPC {
+	height: 93px;
+	width: 312px;
+}
+div.PDFDownload {
+	left: 270px;
+	position: absolute;
+	top: 58px;
+	width: 40px;
+}
+img.PDFDownload {
+	cursor: hand;
+	height: 33px;
+	width: 33px;
+}
+img.PDFDownloadSecond {
+	cursor: hand;
+	height: 40px;
+	width: 40px;
+}
+div.BrowserVersion {
+	font-size: 10pt;
+	left: 0px;
+	position: absolute;
+	top: 40px;
+	width: 312px;
+}
+img.DousaKakunin {
+	cursor: hand;
+	height: 110px;
+	width: 120px;
+}
+.width_02_5 {
+	width: 17rem;
+}
+.width_03_5 {
+	width: 28rem;
+}
+.width_04_5 {
+	width: 36rem;
+}

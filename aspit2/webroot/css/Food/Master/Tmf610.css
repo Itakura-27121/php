@@ -1,0 +1,119 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmf610.css
+ *  機能概要    : 「従業員マスタ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 150px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 650px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(3) {
+    width: 150px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(4) {
+    width: 650px;
+}
+
+/*氏名*/
+.employee-name {
+    width: 180px;
+}
+
+.kanri-kubun {
+    margin: 3px;
+}
+
+.kanri-kubun-and {
+    margin-top: 5px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: 1200px;
+    /*table.detail-table 指定*/
+}
+
+/*結果詳細領域*/
+#detailArea {
+    margin-bottom: 10px;
+}
+
+/*従業員コード*/
+#detailTable tbody tr td.employee-code {
+    width: 100px;
+    text-align: right;
+}
+
+/*区分*/
+#detailTable tbody tr td.shain-kubun {
+    width: 60px;
+    text-align: center;
+}
+
+/*入社日*/
+#detailTable tbody tr td.hire-date {
+    width: 90px;
+    text-align: center;
+}
+
+/*承認・削除*/
+#detailTable tbody tr td.approve-flag, #detailTable tbody tr td.delete-flag {
+    width: 40px;
+    text-align: center;
+}
+
+/*企業ヘッダー*/
+table.detail-table tbody tr td.group-header-kigyo {
+    text-align: left;
+    background-color: coral;
+}
+
+/*グループヘッダー*/
+table.detail-table tbody tr td.group-header {
+    text-align: left;
+    background-color: lightsalmon;
+}

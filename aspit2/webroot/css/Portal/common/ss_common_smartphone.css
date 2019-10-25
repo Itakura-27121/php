@@ -1,0 +1,719 @@
+﻿/************************************************************************
+'*  ファイル名      : common_smartphone.css
+'*  機能概要        : 共通用スタイルシート(スマートフォン向け)
+'*  備考            : 
+'*  更新履歴        : Rev 11.6.17  新規作成 by 鈴木
+'*                  : Rev 11.9.8   txtNum～selNum のfontsizeを固定 by 神田
+'*                  : Rev 11.12.13 txtNum～selNum のfontsizeを変更(Android2.3用にとりあえずselNum1～4) by 神田
+'*                  : Rev 11.12.21 colorWeekday1～colorWeekday7,colorHolidayを追加 by 吉村
+'*                  : Rev 13.11.27 common.cssのRev 12.6.11、Rev 12.7.24、Rev 13.10.29を取込 by 吉村
+'*                  : Rev 13.11.27 input[disabled="disabled"]を追加 by 吉村
+'*                  : Rev 14.7.29  「cursor:hand」を「cursor:pointer」に修正 by 吉村
+'*                  : Rev 15.2.6   textareaもdisabledによるグレー設定を追加 by 吉村
+'************************************************************************/
+/*
+ 基本タグ関連
+	body
+	p
+	table
+	tr,td
+	ul, ol, li
+*/
+body {
+	margin: 0;
+	border: 0;
+	padding: 0;
+	font-family: 'ArialMT';
+	font-size: 10pt;
+	background-color: white;
+}
+
+form {
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+table {
+	border-collapse:collapse;
+	border-spacing:0;
+}
+tr, td, p, spanm, input, select, textarea {
+	font-size: 10pt;
+	font-family: 'ArialMT';
+}
+ul, ol, li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* **********************************************************************
+ 疑似ポップアップ用クラス
+	PopupBackgroundIFrame
+	PopupBackgroundWrapper
+	PopupWrapper
+	PopupCloser
+	PopupBackgroundIFrameSecond
+	PopupBackgroundWrapperSecond
+	PopupWrapperSecond
+	PopupCloserSecond
+*/
+
+/* ポップアップ時背景のラッパー */
+.PopupBackgroundWrapper {
+	z-index:11;
+	position:absolute;
+	top:0px;
+	left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	opacity:0.4;
+	padding:0 0 0 0;
+}
+
+/* ポップアップのラッパー */
+.PopupWrapper {
+	width:94%;
+	height:auto;
+	margin-left:3%;
+	margin-right:3%;
+	z-index:12;
+	position:absolute;
+	display:none;
+	text-align:center;
+	vertical-align:middle;
+}
+
+/* ポップアップを閉じるオブジェクト */
+.PopupCloser {
+}
+
+/* 二重目のポップアップ時背景のラッパー */
+.PopupBackgroundWrapperSecond {
+	z-index:21;
+	position:absolute;
+	top:0px; left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	-ms-filter:'alpha( opacity=40 )';	/*IE8以降用*/
+	filter:alpha( opacity=40 );			/*IE7以前用*/
+	opacity:0.4;						/*IE以外用*/
+}
+
+/* 二重目のポップアップのラッパー */
+.PopupWrapperSecond {
+	z-index:22;
+	position:absolute;
+	display:none;
+	border:solid 2px darkgray;
+	text-align:center;
+	vertical-align:middle;
+}
+
+
+/* 二重目のポップアップを閉じるオブジェクト */
+.PopupCloserSecond {
+}
+
+/* ************************** class/id 関連 *************************** */
+/*
+ 画面構造用
+	div.divHeader    : ヘッダ部分（コマンド+タイトル）
+	div.divCommand   : コマンド部分
+	div.divImageBox  : コマンド内画像のdiv
+	div.divTitle     : タイトル部分
+	div.divTitleBox1 : タイトル左側の矩形1
+	div.divTitleBox2 : タイトル左側の矩形2
+	div.divTitleBox3 : タイトル文字列
+	div.divMain      : メイン部分
+	div.divLayerBase : レイヤ用背景色設定
+	div.divKensakuFrame     : 検索画面枠（色関連の指定は個別CSSにて）
+	div.divMeisaiFrame      : 明細枠
+	div.divKensakuJyoken    : 検索条件枠
+	div.divDescriptionFrame : 説明画面枠（色関連の指定は個別CSSにて）
+	span.spanDescriptionLink : 説明リンク
+*/
+div.divHeader {
+	width: 100%;
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+div.divCommand {
+	width: 100%;
+	height: 50px;
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+div.divImageBox {
+	height: 100%;
+	margin-top: 1%;
+	margin-left: 1%;
+	margin-right: 1%;
+	border-bottom-width: 2px;
+	border-bottom-style: solid;
+}
+div.divTitle {
+	width: 98%;
+	height: 25px;
+	margin: 1% 0 1% 0;
+	border: 0;
+	padding: 1%;
+}
+div.divTitleBox1 {
+	margin-left: 1%;
+	border-left-width: 6px;
+	border-left-style: solid;
+}
+div.divTitleBox2 {
+	margin-left: 1%;
+	border-left-width: 3px;
+	border-left-style: solid;
+}
+div.divTitleBox3 {
+	margin-left: 5px;
+	color: black;
+	background-color: transparent;
+	font-size:12pt;
+	font-weight: bold;
+}
+span.spanSubTitle {
+	font-size: 8pt;
+	font-weight: normal;
+}
+div.divMain {
+	margin: 0;
+	border: 0;
+	padding: 0px 0px 0px 0px;
+}
+div.divLayerBase {
+	background-color:white;
+	height:auto;
+	padding: 12 12 12 12;
+	text-align:left;
+}
+div.divKensakuFrame{
+	width:100%;
+	height:100%;
+	border-width:2px;
+	border-style:solid;
+	padding:2%;
+	margin-left:2%;
+}
+div.divMeisaiFrame{
+	width:100%;
+	height:100%;
+	border-width:2px;
+	border-style:solid;
+	padding:2%;
+}
+div.divKensakuJyoken{
+	margin-left  : 0;
+	border-width : 2px;
+	border-style : solid;
+	padding      : 2%;
+}
+div.divDescriptionFrame {
+	width:100%;
+	height:auto;
+	border-width:1px;
+	border-style:solid;
+	margin-top:4px;
+	padding:4px;
+}
+span.spanDescriptionLink {
+	cursor:pointer;
+	text-decoration:underline;
+}
+/* **********************************************************************
+ テーブル属性クラス
+	tbl_radius : 角丸（なし）
+	tbl_shadow : 影をつける（なし）
+	tbl_border : 線を引く
+*/
+
+table.tbl_radius{
+	border-radius: 8px;
+	-webkit-border-radius: 8px;
+	border-collapse:separate;
+}
+table.tbl_radius>tbody>tr:first-child>td:first-child{-webkit-border-top-left-radius: 8px;}
+table.tbl_radius>tbody>tr:first-child>td:last-child {-webkit-border-top-right-radius: 8px;}
+table.tbl_radius>tbody>tr:last-child >td:first-child{-webkit-border-bottom-left-radius: 8px;}
+table.tbl_radius>tbody>tr:last-child >td:last-child {-webkit-border-bottom-right-radius: 8px;}
+
+
+table.tbl_shadow{
+}
+
+table.tbl_border{}
+table.tbl_border>tbody>tr>td{border: 1px #bbbbbb solid;}
+
+/* **********************************************************************
+ セル属性クラス
+	cell_header        : 明細ヘッダ項目（色関連の指定は個別CSSにて）
+	cell_header2       : 明細ヘッダ項目（色関連の指定は個別CSSにて）
+	cell_header3       : 明細ヘッダ項目（色関連の指定は個別CSSにて）
+	cell_header4       : 明細ヘッダ項目（色関連の指定は個別CSSにて）
+	cell_field         : 明細フィールド値項目（色関連の指定は個別CSSにて）
+	cell_field2        : 明細フィールド値項目（色関連の指定は個別CSSにて）
+	cell_header_search : 明細検索用ヘッダ項目（色関連の指定は個別CSSにて）
+	sub_cell_header    : 明細ヘッダ項目（レイヤ用・色関連の指定は個別CSSにて）
+	sub_cell_field     : 明細フィールド値項目（レイヤ用・色関連の指定は個別CSSにて）
+	cell_nomargin      : マージンなし（テーブルボーダー調整用）
+	cell_nopadding     : パディングなし（テーブルボーダー調整用）
+	cell_noborder      : ボーダーなし（テーブルボーダー調整用）
+	cell_border_top    : 上ボーダー指定（テーブルボーダー調整用）
+	cell_border_bottom : 下ボーダー指定（テーブルボーダー調整用）
+	cell_border_left   : 左ボーダー指定（テーブルボーダー調整用）
+	cell_border_right  : 右ボーダー指定（テーブルボーダー調整用）
+	cell_left   : テキスト左寄せ
+	cell_center : テキスト中央揃え
+	cell_right  : テキスト右寄せ
+*/
+.cell_header {
+	padding: 0px 2% 0px 2%;
+	height: 40px;
+	vertical-align: middle;
+}
+.cell_header2 {
+	padding: 0px 2% 0px 2%;
+	height: 40px;
+	vertical-align: middle;
+}
+.cell_header3 {
+	padding: 0px 2% 0px 2%;
+	height: 40px;
+	vertical-align: middle;
+}
+.cell_header4 {
+	padding: 0px 2% 0px 2%;
+	height: 40px;
+	vertical-align: middle;
+}
+.cell_field {
+	padding: 0px 2% 0px 2%;
+	height: 40px;
+	vertical-align: middle;
+}
+.cell_field2 {
+	padding: 0px 2% 0px 2%;
+	height: 40px;
+	vertical-align: middle;
+}
+.cell_header_search{
+	padding: 0px 2% 0px 2%;
+	height: 10%;
+	vertical-align: middle;
+}
+.sub_cell_header {
+	padding: 0px 2% 0px 2%;
+	height: 10%;
+	vertical-align: middle;
+}
+.sub_cell_field {
+	padding: 0px 2% 0px 2%;
+	height: 10%;
+	vertical-align: middle;
+}
+.cell_field_odd {
+	padding: 0px 2% 0px 2%;
+	height: 10%;
+	vertical-align: middle;
+}
+.cell_field_even {
+	padding: 0px 2% 0px 2%;
+	height: 10%; 
+	vertical-align: middle;
+}
+.cell_nomargin {
+	margin:0;
+}
+.cell_nopadding {
+	padding:0;
+}
+.cell_noborder {
+	border: 0px #bbbbbb solid;
+}
+.cell_border_top {
+	border-top: 1px #bbbbbb solid;
+}
+.cell_border_bottom {
+	border-bottom: 1px #bbbbbb solid;
+}
+.cell_border_left {
+	border-lef: 1px #bbbbbb solid;
+}
+.cell_border_right {
+	border-right: 1px #bbbbbb solid;
+}
+td.cell_left {
+	text-align: left;
+}
+td.cell_center {
+	text-align: center;
+}
+td.cell_right {
+	text-align: right;
+}
+/* **********************************************************************
+ コマンド画像用
+	img_button  : ボタン画像
+	img_left    : 左寄せ
+	img_right   : 右寄せ
+	img_nodisp  : 初期非表示(ブロック領域とらない)
+	img_hidden  : 初期非表示(ブロック領域保持)
+*/
+
+.PopupWrapper img.img_button {
+	border: 0;
+	width: auto;
+}
+
+div.divCommand img.img_button{
+	border: 0;
+	width:52px;
+	height:50px;
+}
+
+div.divTitle img.img_button{
+	border: 0;
+	height: 25px;
+}
+
+img.img_button {
+	border: 0;
+//	width: 20%;
+}
+img.img_left {
+	float: left;
+}
+img.img_right {
+	float: right;
+}
+img.img_nodisp {
+	display: none;
+}
+img.img_hidden {
+	visibility: hidden;
+}
+/* **********************************************************************
+ 検索画像用
+	img_kensaku_button  : ボタン画像
+	img_kensaku_left    : 左寄せ
+	img_kensaku_right   : 右寄せ
+	img_kensaku_nodisp  : 初期非表示(ブロック領域とらない)
+	img_kensaku_hidden  : 初期非表示(ブロック領域保持)
+*/
+img.img_kensaku_button {
+	border: 0;
+//	width: 50%;
+}
+img.img_kensaku_left {
+	float: left;
+}
+img.img_kensaku_right {
+	float: right;
+}
+img.img_kensaku_nodisp {
+	display: none;
+}
+img.img_kensaku_hidden {
+	visibility: hidden;
+}
+
+/* **********************************************************************
+ 入力フォーム用(テキストフィールド)
+	txtAlphabet : 英数字用（左寄せ＆IMEモードOFF）
+	txtNum1～13 : 数値1～13桁用（txtNum3以降widthは8pxずつ増えます）
+	txtZipCode  : 郵便番号用
+	txtTel      : 電話番号用
+	txtDisabled : 編集不可
+	txt_100per  : 幅：100％
+	txt_left    : 左寄せ
+	txt_center  : 左寄せ
+	txt_right   : 右寄せ
+*/
+input.txtAlphabet {
+	text-align: left;
+	ime-mode: disabled;
+}
+input.txtNum1 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 18px;
+	font-size:10pt;
+}
+input.txtNum2 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 23px;
+	font-size:10pt;
+}
+input.txtNum3 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 28px;
+	font-size:10pt;
+}
+input.txtNum4 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 36px;
+	font-size:10pt;
+}
+input.txtNum5 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 44px;
+	font-size:10pt;
+}
+input.txtNum6 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 52px;
+	font-size:10pt;
+}
+input.txtNum7 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 60px;
+	font-size:10pt;
+}
+input.txtNum8 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 68px;
+	font-size:10pt;
+}
+input.txtNum9 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 76px;
+	font-size:10pt;
+}
+input.txtNum10 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 84px;
+	font-size:10pt;
+}
+input.txtNum11 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 92px;
+	font-size:10pt;
+}
+input.txtNum12 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 100px;
+	font-size:10pt;
+}
+input.txtNum13 {
+	text-align: right;
+	ime-mode: disabled;
+	padding-right:1px;
+	padding-left:1px;
+	width: 108px;
+	font-size:10pt;
+}
+input.txtZipCode {
+	text-align: left;
+	ime-mode: disabled;
+	width: 80px;
+}
+input.txtTel {
+	text-align: left;
+	ime-mode: disabled;
+	width: 100px;
+}
+input.txtDisabled, textarea.txtDisabled {
+	background-color: #c0c0c0;
+}
+input[type='text'][disabled], textarea[disabled] {
+	background-color: #c0c0c0;
+}
+input.txt_100per {
+	width: 100%;
+}
+input.txt_left {
+	text-align: left;
+}
+input.txt_right {
+	text-align: center;
+}
+input.txt_right {
+	text-align: right;
+}
+
+/* **********************************************************************
+ 入力フォーム用(セレクト)
+	selNum1～10 : 数値1～10桁用（widthは 8px ずつ増えます）
+	sel_100per  : 幅：100％
+*/
+select.selNum1 {
+	width: 50px;
+	font-size:10pt;
+}
+select.selNum2 {
+	width: 58px;
+	font-size:10pt;
+}
+select.selNum3 {
+	width: 66px;
+	font-size:10pt;
+}
+select.selNum4 {
+	width: 74px;
+	font-size:10pt;
+}
+select.selNum5 {
+	width: 82px;
+	font-size:10pt;
+}
+select.selNum6 {
+	width: 90px;
+	font-size:10pt;
+}
+select.selNum7 {
+	width: 98px;
+	font-size:10pt;
+}
+select.selNum8 {
+	width: 106px;
+	font-size:10pt;
+}
+select.selNum9 {
+	width: 114px;
+	font-size:10pt;
+}
+select.selNum10 {
+	width: 122px;
+	font-size:10pt;
+}
+select.sel_100per {
+	width: 100%;
+}
+
+/* **********************************************************************
+ 文字色クラス関連
+ 
+ colorWeekday1 : 日曜日(赤)
+ colorWeekday2 : 月曜日
+ colorWeekday3 : 火曜日
+ colorWeekday4 : 水曜日
+ colorWeekday5 : 木曜日
+ colorWeekday6 : 金曜日
+ colorWeekday7 : 土曜日(青)
+ colorHoliday  : 祝祭日(赤)
+*/
+.colorWeekday1 {
+	color: red;
+}
+.colorWeekday2 {
+}
+.colorWeekday3 {
+}
+.colorWeekday4 {
+}
+.colorWeekday5 {
+}
+.colorWeekday6 {
+}
+.colorWeekday7 {
+	color: blue;
+}
+.colorHoliday {
+	color: red;
+}
+
+/* **********************************************************************
+ 汎用クラス関連
+*/
+/*
+ nodisp : 汎用 display:none
+*/
+.nodisp {
+	display: none;
+}
+/*
+ left : 汎用 float:left
+*/
+.left {
+	float: left;
+}
+/*
+ right : 汎用 float:right
+*/
+.right {
+	float: right;
+}
+/*
+ clearfix : floatの解除
+*/
+.clearfix:after {
+	visibility: hidden;
+	display: block;
+	font-size: 0;
+	content: " ";
+	clear: both;
+	height: 0;
+}
+/* IE6 */
+* html .clearfix { zoom: 1;}
+/* IE7 */
+*:first-child+html .clearfix { zoom: 1;}
+
+/*
+ fontBold : 汎用太字
+*/
+.fontBold {
+	font-weight:bold;
+}
+
+/*
+ forMessage : メッセージ用
+*/
+.forMessage {
+	font-weight:bold;
+	color:red;
+}
+
+/*
+ forLinkText : 疑似リンク用
+*/
+.forLinkText {
+	cursor:pointer;
+	color:blue;
+	text-decoration:underline;
+}

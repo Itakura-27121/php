@@ -1,0 +1,385 @@
+<?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
+
+namespace App\Controller\Food\Api\Dao;
+
+//インポート
+use App\Common\Dao\AspitStatement;
+use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\KigyoTenpoSelection;
+use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
+use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitUnexpectedException;
+use App\Common\Item\AspitItem;
+use App\Common\Item\PagingItem;
+
+/**
+ * 「店舗」セレクトボックス・検索レイヤ用のDAOクラス。
+ *
+ * このクラスの修正時は以下ファイルも更新すること！！
+ * ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\tenpo.md
+ *
+ * @category DataAccessObject
+ * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
+ * @version  Rev 18.7.10  No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 仕入先ログオンに対応 by 吉村
+ * @version  Rev 19.2.27  No.17_088 勤怠大改修PJ_2次 SVRログイン時の店舗名称に企業名を追加 by 岩武
+ * @version  Rev 19.4.22  No.18_015 軽減税率対応(s-57) 地区CDをパラメータに追加 by 松尾
+ * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
+ */
+class SelectboxTenpoDao extends BaseSelectboxDao
+{
+    /**
+     * コンストラクタ。
+     *
+     * @param AspitItem $info Aspit基盤情報。
+     */
+    public function __construct(AspitItem $info)
+    {
+        parent::__construct($info);
+    }
+
+    /**
+     * 「店舗」リストデータ存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     *                        企業本部・店舗・SVRユーザログオン時：
+     *                        [
+     *                        'fcmode'           => 'FCMode',
+     *                        'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
+     *                        ]
+     *                        仕入先ユーザログオン時：
+     *                        [
+     *                        'kigyoTenpo'       => '企業店舗選択',
+     *                        'maintenanceOnly'  =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+     *                        'eigyoshoCode'     => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        ]
+     *                        共通項目：
+     *                        [
+     *                        'tenpoKubun'       => '抽出店舗区分',
+     *                        'baseDate'         => '閉店基点日(yyyy/MM/dd)',
+     *                        ]
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistList(array $criteria): bool
+    {
+        //プリペアドステートメント
+        $stmt = $this->createStatement($criteria);
+
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 「店舗」セレクトボックス用リストデータ取得処理。
+     *
+     * @param array $criteria 検索条件
+     *                        企業本部・店舗・SVRユーザログオン時：
+     *                        [
+     *                        'fcmode'           => 'FCMode',
+     *                        'gyotaiCode'       => '業態CD',
+     *                        'chikuCode'        => '地区CD',
+     *                        'shiiresakiCode'   => '仕入先CD',
+     *                        'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
+     *                        ]
+     *                        仕入先ユーザログオン時：
+     *                        [
+     *                        'kigyoTenpo'       => '企業店舗選択',
+     *                        'maintenanceOnly'  =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+     *                        'eigyoshoCode'     => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        ]
+     *                        共通項目：
+     *                        [
+     *                        'tenpoKubun'       => '抽出店舗区分',
+     *                        'baseDate'         => '閉店基点日(yyyy/MM/dd)',
+     *                        'kigyoCode'        => '企業CD',
+     *                        ]
+     * @return array
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectList(array $criteria): array
+    {
+        //プリペアドステートメント
+        $stmt = $this->createStatement($criteria);
+
+        //複数項目取得
+        $rows = $stmt->selectArrayData();
+        $stmt = NULL;
+
+        //結果データ作成
+        $data = [];
+        foreach ($rows as $row) {
+            $item = [
+                'pkey' => str_pad($row['企業CD'], 8, '0', STR_PAD_LEFT) . str_pad($row['店舗CD'], 4, '0', STR_PAD_LEFT),
+                'code' => $row['店舗CD'],
+                'name' => $row['店舗名称'],
+            ];
+            $data[] = $item;
+        }
+        return $data;
+    }
+
+    /**
+     * 「店舗」検索レイヤ用リストデータ取得処理。
+     *
+     * @param array      $criteria   検索条件
+     *                               企業本部・店舗・SVRユーザログオン時：
+     *                               [
+     *                               'fcmode'           => 'FCMode',
+     *                               'gyotaiCode'       => '業態CD',
+     *                               'chikuCode'        => '地区CD',
+     *                               'shiiresakiCode'   => '仕入先CD',
+     *                               'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
+     *                               ]
+     *                               仕入先ユーザログオン時：
+     *                               [
+     *                               'kigyoTenpo'       => '企業店舗選択',
+     *                               'maintenanceOnly'  =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+     *                               'eigyoshoCode'     => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                               ]
+     *                               共通項目：
+     *                               [
+     *                               'tenpoKubun'       => '抽出店舗区分',
+     *                               'baseDate'         => '閉店基点日(yyyy/MM/dd)',
+     *                               'kigyoCode'        => '企業CD',
+     *                               'codeFrom'         => '店舗CD(From)',
+     *                               'codeTo'           => '店舗CD(To)',
+     *                               'name'             => '店舗名称',
+     *                               ]
+     * @param PagingItem $pagingData ページネーション用
+     * @return PagingItem
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectPageData(array $criteria, PagingItem $pagingData): PagingItem
+    {
+        //プリペアドステートメント
+        $stmt = $this->createStatement($criteria);
+
+        //ページ制御取得
+        $pagingData = $stmt->selectPageData($pagingData);
+        $stmt = NULL;
+
+        //結果データ編集
+        $data = [];
+        foreach ($pagingData->data as $row) {
+            $item = [
+                'pkey' => str_pad($row['企業CD'], 8, '0', STR_PAD_LEFT) . str_pad($row['店舗CD'], 4, '0', STR_PAD_LEFT),
+                'code' => $row['店舗CD'],
+                'name' => $row['店舗名称'],
+            ];
+            $data[] = $item;
+        }
+        $pagingData->data = $data;
+        return $pagingData;
+    }
+
+    /**
+     * プリペアドステートメントの作成処理。
+     *
+     * 既存の条件のうち、以下はRev 18.7.10では保留。
+     * ・分析グループ
+     * ・絞込用店舗単価適用区分
+     * ・発注分類必須フラグ
+     * ・企業データ絞込区分
+     *
+     * @param array $criteria 検索条件
+     *                        企業本部・店舗・SVRユーザログオン時：
+     *                        [
+     *                        'fcmode'           => 'FCMode',
+     *                        'gyotaiCode'       => '業態CD',
+     *                        'chikuCode'        => '地区CD',
+     *                        'shiiresakiCode'   => '仕入先CD',
+     *                        'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
+     *                        ]
+     *                        仕入先ユーザログオン時：
+     *                        [
+     *                        'kigyoTenpo'       => '企業店舗選択',
+     *                        'maintenanceOnly'  =>  0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+     *                        'eigyoshoCode'     => '指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+     *                        ]
+     *                        共通項目：
+     *                        [
+     *                        'tenpoKubun'       => '抽出店舗区分',
+     *                        'baseDate'         => '閉店基点日(yyyy/MM/dd)',
+     *                        'kigyoCode'        => '企業CD',
+     *                        'codeFrom'         => '店舗CD(From)',
+     *                        'codeTo'           => '店舗CD(To)',
+     *                        'name'             => '店舗名称',
+     *                        ]
+     * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
+     * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function createStatement(array $criteria): AspitStatement
+    {
+        //条件のデフォルト値をマージ
+        $criteria += [
+            'fcmode'           => FcMode::NORMAL,
+            'kigyoTenpo'       => KigyoTenpoSelection::KIGYO_SELECTION,
+            'tenpoKubun'       => TenpoKubun::ALL,
+            'baseDate'         => '',
+            'maintenanceOnly'  => 0,
+            'codeFrom'         => 0,
+            'codeTo'           => 9999,
+            'name'             => '',
+            'kigyoCode'        => 0,
+            'gyotaiCode'       => 0,
+            'chikuCode'        => 0,
+            'shiiresakiCode'   => 0,
+            'shiiresakiFilter' => 0,
+            'eigyoshoCode'     => '',
+        ];
+        $option = [
+            'maintenanceOnly' => $criteria['maintenanceOnly'],
+            'eigyoshoCode'    => '',
+        ];
+
+        //利用可否確認
+        $aspitSession = $this->getAspitSession();
+        switch ($aspitSession->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO:
+            case UserType::SVR:
+                //OK（Rev 17.7.20に実装）
+                break;
+            case UserType::SHIIRE:
+                //OK（Rev 18.7.10に実装）
+                $criteria['shiiresakiCode'] = $aspitSession->workComCode();
+                if ($criteria['eigyoshoCode'] > '') {
+                    $option['eigyoshoCode'] = $criteria['eigyoshoCode'];
+                } else {
+                    $criteria['eigyoshoCode'] = $aspitSession->workBrcCode();
+                }
+                break;
+            default:
+                //他（管理者・メーカー）はサポート無し
+                throw new AspitUnexpectedException();
+        }
+
+        //条件の詳細確認
+        //・コード（From・To）
+        $criteria['codeFrom'] = ctype_digit($criteria['codeFrom']) ? (int)$criteria['codeFrom'] : 0;
+        $criteria['codeTo'] = ctype_digit($criteria['codeTo']) ? (int)$criteria['codeTo'] : 9999;
+        //・企業CD
+        $criteria['kigyoCode'] = ctype_digit($criteria['kigyoCode']) ? (int)$criteria['kigyoCode'] : 0;
+        //・業態CD
+        $criteria['gyotaiCode'] = ctype_digit($criteria['gyotaiCode']) ? (int)$criteria['gyotaiCode'] : 0;
+        //・地区CD
+        $criteria['chikuCode'] = ctype_digit($criteria['chikuCode']) ? (int)$criteria['chikuCode'] : 0;
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_店舗].[企業CD]
+,[M_店舗].[店舗CD]
+,抽出店舗.[店舗名称]
+ FROM [M_店舗] WITH(NOLOCK)
+ INNER JOIN 
+ (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
+ ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
+ AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
+ WHERE [M_店舗].[店舗CD] BETWEEN :codeFrom AND :codeTo
+ AND [M_店舗].[店舗名称] LIKE :nameLike
+ AND [M_店舗].[企業CD] = :kigyoCode
+ AND [M_店舗].[業態CD] = :gyotaiCode
+ AND [M_店舗].[地区CD] = :chikuCode
+ AND '__shiiresakiFilter__'
+ ORDER BY
+ 抽出店舗.[ソート用企業]
+,抽出店舗.[店舗CD]
+SQL;
+        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, \'\' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗';
+        switch ($aspitSession->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO:
+            case UserType::SVR:
+                $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
+                break;
+            case UserType::SHIIRE:
+                $replace = '(' . $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出店舗';
+                break;
+            default:
+                //他（管理者・メーカー）はサポート無し
+                throw new AspitUnexpectedException();
+        }
+        $sql = str_replace($search, $replace, $sql);
+
+        $search = "AND '__shiiresakiFilter__'";
+        $replace = '';
+        if ($aspitSession->workUserType() === UserType::HONBU && $criteria['shiiresakiFilter']) {
+            if ($criteria['shiiresakiCode'] > 0) {
+                $replace = <<<PARTS
+AND EXISTS 
+(SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
+ WHERE [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]
+ AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
+ AND [M_店舗仕入先選択].[仕入先CD] = :shiiresakiCode
+)
+PARTS;
+            } else {
+                $replace = <<<PARTS
+AND EXISTS 
+(SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
+ WHERE [M_店舗仕入先選択].[企業CD] = [M_店舗].[企業CD]
+ AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
+)
+PARTS;
+            }
+        }
+        $sql = str_replace($search, $replace, $sql);
+
+        if ($criteria['name'] === '') {
+            $sql = str_replace(' AND [M_店舗].[店舗名称] LIKE :nameLike', '', $sql);
+        }
+        if ($criteria['kigyoCode'] === 0) {
+            $sql = str_replace(' AND [M_店舗].[企業CD] = :kigyoCode', '', $sql);
+        }
+        if ($criteria['gyotaiCode'] === 0) {
+            $sql = str_replace(' AND [M_店舗].[業態CD] = :gyotaiCode', '', $sql);
+        }
+        if ($criteria['chikuCode'] === 0) {
+            $sql = str_replace(' AND [M_店舗].[地区CD] = :chikuCode', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        switch ($aspitSession->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO:
+            case UserType::SVR:
+                $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+                break;
+            case UserType::SHIIRE:
+                $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $criteria['shiiresakiCode'], $criteria['eigyoshoCode']);
+                break;
+            default:
+                //他（管理者・メーカー）はサポート無し
+                throw new AspitUnexpectedException();
+        }
+        if ($aspitSession->workUserType() === UserType::HONBU && $criteria['shiiresakiFilter']) {
+            if ($criteria['shiiresakiCode'] > 0) {
+                $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
+            }
+        }
+        $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
+        $stmt->bindIntValue('codeTo', $criteria['codeTo']);
+        if ($criteria['name'] !== '') {
+            $nameLike = $this->formatToFuzzySearch($criteria['name']);
+            $stmt->bindStrValue('nameLike', $nameLike);
+        }
+        if ($criteria['kigyoCode'] !== 0) {
+            $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+        }
+        if ($criteria['gyotaiCode'] !== 0) {
+            $stmt->bindIntValue('gyotaiCode', $criteria['gyotaiCode']);
+        }
+        if ($criteria['chikuCode'] !== 0) {
+            $stmt->bindIntValue('chikuCode', $criteria['chikuCode']);
+        }
+        return $stmt;
+    }
+}

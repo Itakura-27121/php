@@ -1,0 +1,165 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Thf020.css
+ *  機能概要    : 「発注入力」新デザインモック画面用レイアウト調整用スタイルシート
+ *  備考        :
+ *  更新履歴    : Rev YY.M.D   新規作成 by----
+ ************************************************************************/
+/***********************************************************************
+ タイトルコンテンツ
+  #titleClockContainer  : タイトル領域現在の時刻の外枠
+  #titleClockLabel      : タイトル領域現在の時刻ラベル
+  #titleClockTime       : タイトル領域現在の時刻
+*/
+#titleClockContainer {
+    padding: 0 20px 0 50px;
+}
+
+#titleClockLabel {
+    color: red;
+    font-size: 13pt;
+}
+
+#titleClockTime {
+    color: red;
+    font-size: 30pt;
+}
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable : 抽出条件テーブル
+  #shokuzaiName  : 食材名称
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/*ボタン列*/
+#criteriaTable tr td:nth-child(3) {
+    vertical-align: top;
+}
+
+/*最初の抽出条件ラベルは上ボーダーなし*/
+#criteriaTable tr:first-of-type td.criteria-cell-label {
+    border-top: 0;
+}
+
+#shokuzaiName {
+    width: 450px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+  #idTargetCount                : 対象件数の説明行
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 250px;
+}
+
+#requestAdditionFlexRight {
+    width: 250px;
+}
+
+#idTargetCount {
+    color: #da0112;
+    font-weight: bold;
+}
+
+/***********************************************************************
+ 結果情報領域コンテンツ
+  #kingakuTotal : 合計金額
+*/
+#kingakuTotal {
+    color: #387fc1;
+    font-size: 18pt;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    /*table.detail-table 指定*/
+}
+
+/*食材名【規格】*/
+#detailTable tbody tr td:nth-child(1) {
+}
+
+/*発注量*/
+#detailTable tbody tr td:nth-child(2) {
+    width: 120px;
+    text-align: right;
+}
+
+/*発注締済量*/
+#detailTable tbody tr td:nth-child(3) {
+    width: 100px;
+    text-align: right;
+}
+
+/*発注単位*/
+#detailTable tbody tr td:nth-child(4) {
+    width: 70px;
+    text-align: center;
+}
+
+/*入数*/
+#detailTable tbody tr td:nth-child(5) {
+    width: 60px;
+    text-align: right;
+}
+
+/*納品日*/
+#detailTable tbody tr td:nth-child(6) {
+    width: 90px;
+    text-align: right;
+}
+
+/*単価*/
+#detailTable tbody tr td:nth-child(7) {
+    width: 90px;
+    text-align: right;
+}
+
+/*金額*/
+#detailTable tbody tr td:nth-child(8) {
+    width: 90px;
+    text-align: right;
+}
+
+/*前回発注日*/
+#detailTable tbody tr td:nth-child(9) {
+    width: 100px;
+    text-align: right;
+}
+
+/*前回実績*/
+#detailTable tbody tr td:nth-child(10) {
+    width: 80px;
+    text-align: right;
+}
+
+/*仕入先名*/
+#detailTable tbody tr td:nth-child(11) {
+}

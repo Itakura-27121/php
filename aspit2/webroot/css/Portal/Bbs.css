@@ -1,0 +1,121 @@
+/***********************************************************************
+ 検索部
+ */
+
+/***********************************************************************
+ 明細部
+  #paginationArea       : ページネーションエリア
+  #detailTable          : 明細テーブル
+*/
+
+#detailTable {
+    width: 860px;
+}
+
+#detailTable thead tr td:nth-child(1),
+#detailTable tbody tr td:nth-child(1) {
+    width: 37px;
+}
+
+#detailTable thead tr td:nth-child(2),
+#detailTable tbody tr td:nth-child(2) {
+    width: 37px;
+}
+
+#detailTable thead tr td:nth-child(3),
+#detailTable tbody tr td:nth-child(3) {
+    width: 37px;
+}
+
+#detailTable thead tr td:nth-child(4),
+#detailTable tbody tr td:nth-child(4) {
+    width: 47px;
+}
+
+#detailTable thead tr td:nth-child(5),
+#detailTable tbody tr td:nth-child(5) {
+    width: 350px;
+}
+
+#detailTable thead tr td:nth-child(6),
+#detailTable tbody tr td:nth-child(6) {
+    width:180px;
+}
+
+#detailTable thead tr td:nth-child(7),
+#detailTable tbody tr td:nth-child(7) {
+    width:154px;
+}
+
+#searchKeyword {
+    width: 400px;
+}
+
+#criteriaArea {
+	padding-bottom: 15px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: 860px;
+    margin-bottom: 7px;
+}
+
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 100px;
+    z-index: 10;
+    display: none;
+}
+
+#detailHeader {
+    width: 860px;
+    margin-left: 10px;
+}
+
+/** Portal.cssの上書き状態 **/
+#detailHeader thead tr td:nth-child(1),
+#detailTable thead tr td:nth-child(1),
+#detailTable tbody tr td:nth-child(1) {
+    width: 37px;
+}
+
+#detailHeader thead tr td:nth-child(2),
+#detailTable thead tr td:nth-child(2),
+#detailTable tbody tr td:nth-child(2) {
+    width: 37px;
+}
+
+#detailHeader thead tr td:nth-child(3),
+#detailTable thead tr td:nth-child(3),
+#detailTable tbody tr td:nth-child(3) {
+    width: 37px;
+}
+
+#detailHeader thead tr td:nth-child(4),
+#detailTable thead tr td:nth-child(4),
+#detailTable tbody tr td:nth-child(4) {
+    width: 47px;
+}
+
+#detailHeader thead tr td:nth-child(5),
+#detailTable thead tr td:nth-child(5),
+#detailTable tbody tr td:nth-child(5) {
+    width: 350px;
+}
+
+#detailHeader thead tr td:nth-child(6),
+#detailTable thead tr td:nth-child(6),
+#detailTable tbody tr td:nth-child(6) {
+    width: 180px;
+}
+
+#detailHeader thead tr td:nth-child(7),
+#detailTable thead tr td:nth-child(7),
+#detailTable tbody tr td:nth-child(7) {
+    width: 154px;
+}

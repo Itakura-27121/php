@@ -1,0 +1,387 @@
+﻿@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tbr310.css
+ *  機能概要    : 「研修者一覧」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ * @version Rev 18.8.22  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
+ *          Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/*研修完了処理対象者一覧を出力する*/
+#trainingEndListOutput {
+    width: 260px;
+    margin: auto;
+}
+
+.td-trainingEndListOutput {
+    height: 50px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: auto;
+    /*table.detail-table 指定*/
+}
+
+#paginationArea_header,
+#paginationArea_footer {
+    max-width: 1000px;
+    min-width: 800px;
+}
+
+#paginationArea_header .toggle-checkbox-button,
+#paginationArea_footer .toggle-checkbox-button {
+    width: 118px;
+    font-weight: bold;
+    color: #333333;
+    letter-spacing: 0.05em;
+}
+
+#detailTable tr td {
+    white-space: nowrap;
+}
+
+/*研修完了処理対象人数*/
+#detailTable_trainingEndCount tr td.training-end-count {
+    width: 70px;
+    text-align: center;
+    color: #333333;
+    background-color: white;
+}
+
+#detailTable_trainingEndCount tr td.training-end-count-label {
+    min-width: 140px;
+    text-align: center;
+    font-weight: bold;
+}
+
+table.detail-table-confirm thead tr td {
+    border:1px solid #999999;
+}
+
+/*研修完了*/
+#detailTable tbody tr td.training-end {
+    width: 30px;
+    text-align: center;
+}
+
+/*従業員コード*/
+#detailTable tbody tr td.shain-code {
+    width: 60px;
+    text-align: right;
+}
+
+/*氏名*/
+#detailTable tbody tr td.shain-name {
+    width: 140px;
+    text-align: left;
+}
+
+/*従区*/
+#detailTable tbody tr td.shain-kubun {
+    width: 20px;
+    text-align: center;
+}
+
+/*入社日*/
+#detailTable tbody tr td.enter-date {
+    width: 70px;
+    text-align: center;
+}
+
+/*研修完了日設定*/
+#detailTable tbody tr td.training-end-date-setting {
+    min-width: 105px;
+    text-align: center;
+}
+
+/*研修期間設定*/
+#detailTable tbody tr td.training-period-setting {
+    width: 120px;
+    text-align: left;
+}
+
+/*研修期間設定(研修者情報なし)*/
+#detailTable tbody tr td.training-data-none {
+    color: red;
+}
+
+/*研修完了日(満了日)*/
+#detailTable tbody tr td.training-end-date {
+    width: 70px;
+    text-align: center;
+}
+
+#detailTable tbody tr td.training-end-date-confirm {
+    min-width: 105px;
+    text-align: center;
+}
+
+/*実績値*/
+#detailTable tbody tr td.result {
+    width: 60px;
+    text-align: center;
+}
+
+/*前回出勤日*/
+#detailTable tbody tr td.prev-work-date {
+    width: 70px;
+    text-align: center;
+}
+
+/*出力時点実績値*/
+#detailTable tbody tr td.output-result {
+    width: 70px;
+    text-align: right;
+}
+
+/*勤怠ｴﾗｰ*/
+#detailTable tbody tr td.kintai-error {
+    width: 30px;
+    text-align: center;
+}
+
+/*店舗ヘッダー*/
+table.detail-table tbody tr td.group-header-tenpo {
+    text-align: left;
+    background-color: #99ff99;
+}
+
+/*検索条件の情報*/
+#searchInfo {
+    width: 800px;
+    padding: 0 10px;
+    margin-bottom: 10px;
+    white-space: nowrap;
+}
+
+.search-info {
+    border-collapse: separate;
+    border-spacing: 20px 0;
+}
+
+.search-info-kintai-list {
+    padding: 5px 0;
+}
+
+/*検索条件の情報（項目名）*/
+.item-name {
+    padding-right: 14px;
+}
+
+.item-kigyo,
+.item-tenpo {
+    width: 270px;
+    text-align: left;
+    padding-right: 14px;
+}
+
+.item {
+    text-align: left;
+}
+
+#attentionMassage {
+    padding: 25px 10px;
+    color: red;
+    text-indent: -14px;
+    margin-left: 14px;
+    white-space: nowrap;
+}
+
+/*明細の項目名*/
+.td-column-name {
+    white-space: nowrap;
+}
+
+/*勤怠のエラーデータが存在する場合*/
+.exist-kintai-data-error {
+    color: red;
+}
+
+/***************************************
+ 出力履歴レイヤ
+  #outputLogLayerContainer : レイヤ領域の外枠（div）
+  #outputLogMeisai         : レイヤ明細領域（div）
+ */
+#outputLogLayerContainer {
+    width: 800px;
+    height: auto;
+    text-align: left;
+}
+
+#outputLogLayerContainer > div {
+    width: 100%;
+}
+
+#outputLogMeisai {
+    margin-top: 5px;
+    padding: 5px;
+}
+
+/*明細表示テーブル*/
+#searchTable_loadLayerDownloadHistory {
+    width: 450px;
+}
+
+/*明細表示テーブルの明細行の奇数行のセル*/
+#searchTable_loadLayerDownloadHistory tr:nth-child(2n+1) td {
+    color: #333333;
+    background-color: white;
+}
+
+/*明細表示テーブルの明細行の偶数行のセル*/
+#searchTable_loadLayerDownloadHistory tr:nth-child(2n) td {
+    color: #333333;
+    background-color: #f5f9fc;
+}
+
+/*過去表示対象日数*/
+#keepDaysDescription {
+    margin-top: 5px;
+    margin-right: 10px;
+}
+
+.status-processing {
+    color: blue;
+}
+
+.status-error {
+    color: red;
+}
+
+/*プレビュー／ダウンロードボタン画像*/
+.execKubun {
+    width: 18px;
+    height: 18px;
+}
+
+/*プレビュー／ダウンロードボタン*/
+.preview-download-button {
+    width: 100px;
+    margin: 0 auto;
+    border: 1px solid #cacaca;
+    padding: 1px;
+    border-radius: 1px;
+    color: black;
+    background-color: #ffffff;
+    font-size: 9pt;
+    font-weight: bold;
+}
+
+.td-preview-pdf {
+    width: 120px;
+    text-align: center;
+}
+
+.td-create-time {
+    width: 150px;
+    text-align: center;
+}
+
+.td-execute-user-id {
+    width: 150px;
+    text-align: center;
+}
+
+.td-process-status {
+    width: 150px;
+    text-align: center;
+}
+
+.td-detail-information {
+    width: 110px;
+    text-align: center;
+}
+
+.td-search-criteria-name {
+    height: 12px;
+    width: 130px;
+}
+
+.td-search-criteria-value {
+    height: 12px;
+    width: 200px;
+}
+
+/************************************
+ 項目説明レイヤ
+
+ */
+/*背景色説明*/
+.description:not(#id_description_trainingEnd) {
+    text-decoration: none;
+}
+
+/*背景色*/
+#backgroundColorLayerTable thead tr td:nth-child(1) {
+    text-align: center;
+    min-width: 50px;
+}
+
+#backgroundColorLayerTable thead tr td:nth-child(2) {
+    text-align: center;
+    min-width: 150px;
+}
+
+/*説明*/
+#backgroundColorLayerTable tbody tr td {
+    text-align: left;
+    padding-left: 5px;
+    padding-right: 5px;
+    border: 1px solid lightgrey;
+    white-space: nowrap;
+}
+
+#trainingEndLayerTable tbody tr td {
+    padding: 10px;
+    line-height: 1.5em;
+    min-width: 360px;
+}
+
+.color-box {
+    width: 20px;
+    height: 20px;
+    margin: 0 auto;
+}

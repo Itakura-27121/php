@@ -1,0 +1,99 @@
+@charset "utf-8";
+/**
+ * 「DL出力項目設定」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
+ * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ */
+
+/*region index用 */
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+#defaultSetTable td:nth-child(1) {
+    width: 20px;
+}
+
+#defaultSetTable td:nth-child(2) {
+    width: 190px;
+}
+
+#defaultSetTable td:nth-child(3) {
+    width: 54px;
+}
+
+#defaultSetTable td:nth-child(4) {
+    width: 35px;
+}
+
+#settingTable td:nth-child(1) {
+    width: 40px;
+}
+
+#settingTable td:nth-child(2) {
+    width: 190px;
+}
+
+#settingTable td:nth-child(3) {
+    width: 92px;
+}
+
+#settingTable td:nth-child(4) {
+    width: 35px;
+}
+
+#defaultSetTableBackup,
+#settingTableBackup {
+    display: none;
+}
+
+#setting_caption {
+    color: red;
+    font-weight: bold;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+/*項目追加・削除エリア*/
+.item-area {
+    display: table-cell;
+    padding: 15px;
+}
+
+.criteria-table-header {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+    margin-top: 10px;
+}
+
+.criteria-table-header.between {
+    justify-content: space-between;
+}
+
+/*ボタン*/
+.input-button {
+    margin: 2px;
+    padding: 6px;
+    font-size: 92%;
+    border-radius: 2px;
+}
+
+.add_remove-button {
+    margin: 2px;
+    padding: 2px;
+    font-size: 92%;
+    border-radius: 2px;
+}
+
+/*endregion*/

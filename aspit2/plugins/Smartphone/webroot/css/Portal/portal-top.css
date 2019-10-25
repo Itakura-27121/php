@@ -1,0 +1,650 @@
+/* ヘッダー分の余白、サイドメニューの背景色セット */
+body .navbar-offcanvas {
+	padding-top: 51px;
+	background-color: #FFFFFF;
+}
+
+/* ヘッダーの背景色セット */
+.navbar {
+	background-color: #FFFFFF;
+}
+
+
+/* ボタンから文字がはみ出ないように調整 */
+button {
+	white-space: normal;
+}
+
+/* フォントサイズ継承 */
+button, input, select, textarea {
+	font-family : inherit;
+	font-size   : 1.0rem;
+}
+
+/* 余白をなくすための設定 */
+.nopadding {
+	padding: 0 !important;
+}
+
+.nomargin {
+	margin: 0 !important;
+}
+
+.nopadding-margin {
+	padding: 0 !important;
+	margin: 0 !important;
+}
+
+/* ボタンに区切りを表示する */
+.btn-block {
+	border:1px solid #000000;
+}
+
+/* ヘッダーにてハンバーガーメニュー以外の表示領域を指定 */
+.width80 {
+	width: 80%;
+}
+
+/* ヘッダーの表示領域を指定 */
+.width100 {
+	width: 100%;
+}
+
+/* タブメニューの領域指定 */
+#tabAffixWrap {
+	z-index: 1;
+	left: 0;
+	width: 100%;
+	overflow: hidden;
+}
+
+#scroller {
+	z-index: 1;
+	height: 100%;
+}
+
+/* タブメニューの追従時の絶対位置を指定 */
+#tabAffixWrap.affix {
+	top: 0px;
+}
+
+/* タブメニューの領域を指定 */
+#scroller li {
+	margin: 0;
+	background: white;
+}
+
+#scroller li a {
+	color: rgb(51,51,51);
+	width: 100px;
+	height: 60px;
+	border-radius: 0;
+	font-size: 12px;
+	padding: 5px;
+	border: 1px solid #DDDDDD;
+	border-width:0 1px 0 1px;
+}
+
+#scroller li table td {
+	font-size: 12px;
+}
+
+
+/* 解像度に関わらず、常にハンバーガーメニューを表示するように上書き */
+.navbar-toggle {
+	display: block;
+}
+
+/* カルーセル */
+#AspitTopMessage .carousel-inner {
+}
+
+#AspitTopMessage .item {
+	margin: 5px auto;
+}
+
+#AspitTopMessage .carousel-indicators {
+	margin-bottom: 0px;
+	bottom: 5px;
+	position: relative;
+     padding-left: 20%;
+    padding-right: 20%;
+    margin: 0;
+    left: 0;
+    width: 100%;
+}
+
+/** FAQメニュー **/
+
+.tooltip-inner {
+	background-color: white;
+	border-bottom-color: white;
+}
+
+/** ページトップボタン **/
+
+#page-top {
+  position: fixed;
+  bottom: 20px;
+  right: 10px;
+  font-size: 77%;
+  z-index: 30;
+}
+#page-top a {
+  text-decoration: none;
+  color: #fff;
+  padding: 10px 10px;
+  text-align: center;
+  display: block;
+  border-radius: 5px;
+}
+#page-top a img {
+  width: 60px;
+}
+
+
+/** ページBBSボタン **/
+
+#page-bbs {
+  position: fixed;
+  bottom: 20px;
+  left: 10px;
+  font-size: 77%;
+  z-index: 30;
+}
+#page-bbs a {
+  text-decoration: none;
+  color: #fff;
+  padding: 10px 10px;
+  text-align: center;
+  display: block;
+  border-radius: 5px;
+  font-size: 30px;
+}
+#page-bbs a img {
+  width: 60px;
+}
+
+
+/** フォント **/
+.font-weight-bold {
+	font-weight: 700 !important;
+}
+
+  /* width */
+.w-3 {
+	width: 3% !important;
+}
+.w-5 {
+	width: 5% !important;
+}
+.w-10 {
+	width: 10% !important;
+}
+.w-12 {
+	width: 12% !important;
+}
+.w-15 {
+	width: 15% !important;
+}
+.w-20 {
+	width: 20% !important;
+}
+.w-30 {
+	width: 30% !important;
+}
+.w-40 {
+	width: 40% !important;
+}
+.w-50 {
+	width: 50% !important;
+}
+.w-60 {
+	width: 60% !important;
+}
+.w-70 {
+	width: 70% !important;
+}
+.w-80 {
+	width: 80% !important;
+}
+.w-90 {
+	width: 90% !important;
+}
+.w-100 {
+	width: 100% !important;
+}
+
+/* User agent stylesheet 打ち消し */
+ul,menu,dir {
+	margin: 0;
+	padding: 0;
+}
+
+/* バッジ */
+.label {
+	padding: .5em 1em .6em;
+	font-size: 85%;
+}
+
+.fill {
+    min-height: 100%;
+    height: 100%;
+}
+
+.img-logo{
+	width: 100%;
+	height: auto;
+}
+
+.navbar-brand {
+	padding: 15px 0;
+}
+
+.logo-block {
+	padding: 5px 10px;
+}
+
+body {
+	color: rgb(51, 51, 51);
+	background: rgb(240, 240, 240)
+}
+
+.alert.alert-danger {
+	padding: 10px;
+	padding-left: 20px;
+	background: #f1c3c3;
+	border-radius: 0px;
+	color: rgb(208, 52, 46);
+	border-color: rgb(210, 51, 53);
+	border-style: solid none none none;
+	font-size: 18px;
+}
+
+.alert.alert-danger .content {
+	font-size: 16px;
+}
+
+.alert.alert-danger a p {
+	color: rgb(51, 51, 51);
+	-webkit-appearance: none;
+	padding: 0;
+	cursor: pointer;
+	background: 0 0;
+	border: 0;
+	font-size: 0.8em;
+	word-break: normal;
+	line-height: 0.8em;
+	text-decoration: underline;
+	margin: 5px;
+}
+
+.alert.alert-danger button p {
+	color: rgb(51, 51, 51);
+	-webkit-appearance: none;
+	padding: 0;
+	cursor: pointer;
+	background: 0 0;
+	border: 0;
+	font-size: 0.6em;
+	word-break: normal;
+	line-height: 0.6em;
+	text-decoration: underline;
+	margin: 5px;
+}
+.alert.alert-danger .close {
+	float: none;
+	margin: auto;
+	display: block;
+	color: rgb(51, 51, 51);
+	opacity: 1;
+	width: 40px;
+	height: 40px;
+	font-size: 40px;
+}
+
+.alert.alert-danger table {
+	width: 100%;
+	table-layout: fixed;
+	padding-left: 10px;
+}
+
+.alert.alert-danger table td:nth-child(2) {
+	width: 55px;
+	text-align: center;
+}
+
+.alert.alert-danger table td.title {
+	font-weight: bold;
+	font-size: 1.2em;
+}
+
+.alert.alert-danger table td.content {
+	color: rgb(51, 51, 51)
+}
+
+.slide-background {
+	background: rgb(0, 76, 151);
+}
+
+div.partition {
+	border: solid 1px lightgray;
+	height: 60px;
+}
+
+div.partition a {
+	width: 100%;
+}
+
+div.button-row {
+	margin: 10px 0;
+	padding: 0;
+}
+
+div.button-row a {
+	color: rgb(51, 51, 51);
+	background: white;
+}
+
+.badge {
+	display: inline-block;
+	min-width: 10px;
+	padding: 3px 7px;
+	font-size: 12px;
+	font-weight: bold;
+	line-height: 1;
+	color: #fff;
+	text-align: center;
+	white-space: nowrap;
+	vertical-align: middle;
+	background-color: #777;
+	border-radius: 10px;
+}
+
+.bg-red {
+	color: white;
+	background-color: rgb(211, 59, 54);
+}
+
+.right-bottom {
+	position: absolute;
+	bottom: 5px;
+	right: 5px;
+}
+
+.tab-content {
+	padding: 20px;
+}
+
+div.panel-wrap {
+	padding: 5px 20px 5px 20px;
+}
+
+.tab-pane li.list-heading {
+	background: rgb(55, 125, 194);
+	color: white;
+	padding-left: 40px;
+}
+
+.tab-pane li.edit-shortcut {
+	padding-left: 40px;
+}
+
+#tabAffixWrap table tr:nth-child(1) td {
+	height: 35px;
+}
+
+#tabAffixWrap table tr:nth-child(1) td:nth-child(1) {
+	padding: 0 5px 5px 0;
+	width: 40%;
+}
+
+#tabAffixWrap table img {
+	width: auto;
+	height: auto;
+	max-width: 100%;
+	max-height: 100%;
+}
+
+.list-group-item {
+	height: 40px;
+}
+
+.list-group-item img {
+	position: absolute;
+	margin: auto;
+	top: 0;
+	bottom: 0;
+	height: 70%;
+	left: 8px;
+}
+
+.accord-head-top {
+	background-color: rgb(204,204,204);
+}
+
+.accord-head-top>.panel-title {
+	color: rgb(51, 51, 51);
+}
+
+.accord-head-top .badge {
+	margin: 0.5rem !important;
+}
+
+.panel-wrap table tr>td {
+	height: 20px;
+	vertical-align: top;
+}
+
+.panel-wrap table table tr>td {
+	height: 20px;
+}
+
+.panel-wrap table tr.panel-table-header {
+	border: 1px solid #DDDDDD;
+	border-width: 1px 0 0 0;
+	background-color: gray;
+	color: white;
+}
+
+.panel-wrap table tr.panel-table-header .title {
+	font-size: 12px;
+}
+
+.panel-wrap table tr.panel-table-header>td {
+	padding-top: 10px;
+}
+
+.nav-pills > .active > a, .nav-pills > .active > a:hover {
+	color: #FFFFFF !important;;
+	background: rgb(55,125,194) !important;;
+}
+.panel-wrap table.panel-table-inf>tbody>tr>td
+	{
+	border: 1px solid #DDDDDD;
+	border-width: 1px 0 0 0;
+	padding-top: 10px;
+	padding-bottom: 10px;
+}
+
+.panel-icon {
+	width: 23px;
+	text-align: center;
+}
+
+td.date-ymd {
+	min-width: 6em;
+}
+
+td.new-icon {
+	vertical-align: top;
+	width: 80px;
+}
+
+td.new-icon h5 {
+	padding: 5px;
+	margin: 0;
+}
+
+.icon-table {
+	width: 80px;
+}
+
+a.btn-asp {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+a.btn-asp h6 {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	font-size: 14px;
+	font-weight: bolder;
+}
+
+
+.modal.password {
+    overflow-x: auto;
+}
+.text-danger {
+	color: rgb(207, 50, 43)
+}
+
+.panel, .list-group {
+	box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.5);
+}
+.aspitimphead {
+    background-color: #ef9c9c;
+}
+
+.aspitinfhead {
+    background-color: #A7A7A7;
+}
+.aspitimpnote a , .aspitimpnote input[type=submit] {
+   color: #337ab7;
+   text-decoration: underline;
+}
+
+/* passwordchange */
+.password td, th {
+	border: 1px solid #595959;
+	border-collapse: collapse;
+	text-align: left;
+	height: 25px;
+	padding: 3px;
+}
+.password td.maintable {
+	border-style: hidden;
+	width: 450px;
+}
+.password td.message {
+	color: red;
+	border-style: hidden;
+	width: 500px;
+}
+.password td.inputleft {
+	font-weight: bold;
+	color: white;
+	background: red;
+	background: -webkit-gradient(linear, left top, left bottom, color-stop(1.00, #f28f9a), color-stop(0.51, #ba2636), color-stop(0.50, #d24b5a), color-stop(0.00, #efc7cb));
+	background: -webkit-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+	background: -moz-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+	background: -o-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+	background: -ms-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+	background: linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+	width: 190px;
+}
+.password td.btnborder {
+  	border-style: hidden;
+  	text-align: right;
+}
+.password table.passbtn {
+	width: 100%;
+}
+.password table.passbtn td {
+	border-style: hidden;
+	text-align: right;
+}
+.password table.maintable {
+	border-collapse: separate;
+	border-radius: 7px;
+	overflow: hidden;
+	border: 1px solid;
+}
+.password input {
+	width: 90%;
+}
+.password .noborder{
+	border:none;
+}
+
+.top-itiran a{
+	color: inherit;
+}
+
+#scroller img {
+	padding: 1px;
+	background-color: #FFFFFF;
+	border-radius: 4px;
+}
+
+.panel-heading, panel-table-header{
+	cursor: pointer;
+}
+
+.navbar-nav li {
+	width: 100%;
+}
+
+.panel{
+	border:none;
+}
+
+.btn.btn-passwordset{
+	height: 40px;
+	background-color:rgb(221, 221, 221);
+	wordbreak: keep-all;
+}
+
+th.table-cell-label {
+    color: white;
+    background-color: rgb(167,167,167);
+}
+
+.read-submit-check {
+	text-decoration: underline;
+}
+
+.nav > li > a:hover, .nav > li > a:focus {
+    text-decoration: none;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.btnHacchuSime {
+    font-size: 9pt;
+    color: rgb(51, 51, 51);
+    background-color: rgb(255, 180, 80);
+}
+
+.td-new-bage{
+	width: 52px;
+}
+
+.td-new-bage h5{
+	margin: auto;
+}
+
+.panel-wrap table.panel-table-bbs-int>tbody>tr>td,
+.panel-wrap table.panel-table-bbs>tbody>tr>td{
+	padding-top: 10px;
+	padding-bottom: 10px;
+}
+
+
+.panel-wrap table.panel-table-bbs-int>tbody>tr.icon-row>td,
+.panel-wrap table.panel-table-bbs>tbody>tr.icon-row>td{
+	border: 1px solid #DDDDDD;
+	border-width: 1px 0 0 0;
+}

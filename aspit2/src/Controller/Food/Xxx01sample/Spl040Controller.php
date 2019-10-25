@@ -1,0 +1,531 @@
+<?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
+
+namespace App\Controller\Food\Xxx01sample;
+
+//インポート
+use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitUnexpectedException;
+use App\Common\Item\PagingItem;
+use App\Common\Utility\AspitPath;
+use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\BaseAspitFoodController;
+use App\Controller\Food\BaseAspitXxx01sampleController;
+use App\Controller\Food\Xxx01sample\Dao\Spl040Dao;
+use Cake\Event\Event;
+use Cake\Filesystem\File;
+use Cake\Http\Response;
+use Exception;
+
+
+/**
+ * 「サンプル画面(アップロード)」画面の業務画面コントローラー。
+ *
+ * URL:/ASPIT_BASE/food/xxx01sample/spl040/ と対応。
+ *
+ * TODO: コード生成後最初にやるべきこと
+ * TODO: １．説明コメントの基本情報の修正（RevisionのＸＸを修正者名に）
+ * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
+ * TODO: ３．バージョン管理登録（１以外の修正なしにlocal_devにチェックインを実施し、さらにserver_devにマージしてください）
+ *
+ * TODO: 次にやるべきこと
+ * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
+ * TODO: ２．Spl040Controller->initialize() の整備（詳細設計を確認してください）
+ * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
+ *
+ * TODO: 以降は、以下の手順での作業を推奨します
+ * TODO: ・「CTPファイル＆CSSファイルだけを修正し、CTPファイルに書いたダミー値で見た目だけ作成」→チェックイン
+ * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正」→チェックイン
+ * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装→チェックイン
+ * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義→チェックイン
+ * TODO: ・「Controller＆Dao」を修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする）→チェックイン
+ * TODO: ・Daoを修正し、ＳＱＬを実装→チェックイン
+ * TODO: ・何かしら実装漏れやミスがあるはずなので修正
+ * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
+ *
+ * TODO: ソースコードのルールについて
+ * TODO: ・チェックイン前にインポートの整理（Ctrl + Alt + O）とコードフォーマット（Ctrl + Alt + L）を行ってください。
+ * TODO: ※テンプレートのコントローラーのインポートはちょっと多めなので、通常はインポートの整理をやらないと警告が出ると思います。
+ * TODO: ・ローカル変数・パラメータ変数・functionはキャメルケース（複合語の先頭を小文字にする記法）で命名してください。
+ * TODO: ・定数はスネークケース（複合語の単語の間をアンダースコア「_」で区切る記法）で命名してください。
+ * TODO: ・Controllerのアクションメソッドは、「＠throws」禁止。privateメソッド等では可。
+ *
+ * TODO: コメントについて
+ * TODO: ・説明コメントは必ず記載すること。特に関数の説明コメントの「引数」「戻り値」「例外」はある場合は必須（無い場合は書かない）
+ * TODO: ・プログラム中のコメントはほどほどに書くこと。何をやっているか（What）の直訳ではなく、何のためにやるのか（Why）を心がけること。
+ * TODO: ・コメントで『嘘』は書かない事。コピペした場合やプログラム実装の修正後に、コメントの修正漏れがありがち。
+ * TODO: ・製造途中での「TODO」の活用を推奨。そして、製造完了時には無くなっていること。
+ *
+ * @category Controller
+ * @version  Rev YY.M.D   No.YY_nnn ＸＸＸＸＸ 新規作成 by ＸＸ
+ */
+class Spl040Controller extends BaseAspitXxx01sampleController
+{
+    //region 定数
+    /** 画面Revision。 */
+    const REVISION = 'YY.M.D';
+    /** 表示件数初期値。 */
+    const PAGE_LIMIT_DEFAULT = 10;
+    /** ダウンロード履歴表示日数　直近3日 */
+    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
+    /** アップロード履歴表示件数　直近100件 */
+    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
+    //endregion
+
+    /** @var string FCMode。 */
+    private $fcMode = NULL;
+    /** @var string 閉店基点日。 */
+    private $baseDate = NULL;
+
+    /**
+     * 共通で呼び出される初期処理。
+     */
+    public function initialize()
+    {
+        //Aspit業務基盤コントローラーの初期処理を呼ぶ
+        parent::initialize();
+        //画面Revisionの設定
+        $this->revision = self::REVISION;
+        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
+        //$this->AspitAuth->disablePc();
+        //$this->AspitAuth->disableTablet();
+        //$this->AspitAuth->disableSmartphone();
+        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
+        //$this->AspitAuth->disableAuthorizeValidator();
+        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
+        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
+        //TODO: ポップアップになりえない場合は、まるごと削除すること。
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
+    }
+
+
+    /**
+     * 検索条件画面初期表示。
+     *
+     * URL:/ASPIT_BASE/food/xxx01sample/spl040/index で呼ばれる。
+     */
+    public function index()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('検索条件画面初期表示');
+        $this->logger->debug('Spl040Controller->index：検索条件画面初期表示');
+
+        try {
+            //・業務基盤コントローラーの初期表示用処理を呼ぶ
+            //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
+            parent::initializeForIndexPage(99999, 1);
+            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
+            $this->mainTitle = 'サンプル画面(アップロード)';
+
+            //・変数初期化処理
+            //TODO: 必要に応じて、$this->request からの入力受け取りなど
+            $dao = new Spl040Dao($this);
+
+            //・必須マスタ存在チェック
+            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            if (!$this->isTenpo()) {
+                //-->店舗リストの存在チェック
+                if (!$dao->selectExistTenpoList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                    return;
+                }
+            }
+
+            //・設定リストの取得
+            //TODO: 画面表示に必要な情報の取得など必要に応じて
+            $settingList = $dao->selectSettingList();
+
+            //・画面JavaScriptの変数初期化用配列への追加
+            //TODO: URL以外に文字列や数値など必要に応じて
+            $this->addJsUrlParameter('URL_LOAD_UPLOAD', 'spl040', 'loadUpload');
+            $this->addJsUrlParameter('URL_UPLOAD_FORM', 'spl040', 'uploadForm');
+            $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'spl040', 'waitUpload');
+            $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'spl040', 'loadHistoryLayer');
+
+
+            //・画面固有View変数の初期化
+            //TODO: index.ctpに渡す値を指定
+            $this->set(compact('settingList'));
+        } catch (AspitException $e) {
+            $this->logger->error('Spl040Controller->index：検索条件画面初期表示エラー', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage($e->getCode()));
+        }
+    }
+
+    /**
+     * アップロードHTML読み込み処理。
+     *
+     * 無条件にHTML返すだけなので特に処理なし。
+     *
+     * URL:/ASPIT_BASE/food/xxx01sample/spl040/loadUpload で呼ばれる。
+     */
+    public function loadUpload()
+    {
+        $this->logger->operation('アップロードHTML読み込み処理');
+    }
+
+    /**
+     * アップロードフォーム。
+     *
+     * TODO: <iframe>内となるため、initializeForIFrame()の呼び出しが必要。
+     *
+     * URL:/ASPIT_BASE/food/xxx01sample/spl040/uploadForm で呼ばれる。
+     */
+    public function uploadForm()
+    {
+        $this->logger->operation('アップロードフォーム');
+        //・iFrame専用の共通初期化処理を実施
+        $this->initializeForIFrame();
+    }
+
+    /**
+     * ファイルアップロード処理。
+     *
+     * URL:/ASPIT_BASE/food/xxx01sample/spl040/uploadFile で呼ばれる。
+     */
+    public function uploadFile()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('ファイルアップロード処理');
+        $this->logger->debug('Spl040Controller->uploadFile：ファイルアップロード処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $dao = new Spl040Dao($this);
+        $shoriId = '';
+        $batchId = '';
+
+        try {
+            //・トランザクション処理
+            $shoriId = $this->transaction(function () use ($dao, $requestData) {
+                //・アップロードフォルダパスを準備
+                $uploadFolder = self::getUploadFolderPath();
+                if (!file_exists($uploadFolder)) {
+                    mkdir($uploadFolder, 0777, TRUE);
+                }
+                $uploadFile = $requestData['uploadFile'];
+                $fileName = $uploadFile['name'];
+                if ($uploadFile['size'] === 0) {
+                    throw new AspitUnexpectedException();
+                }
+                $uploadFilePath = $uploadFolder . basename($uploadFile['tmp_name']);
+
+                //・一時ファイルをアップロードフォルダへ移動する
+                move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
+
+                //・アップロードログテーブルに保存
+                return $dao->insertUploadLog($fileName, $uploadFilePath);
+            }, $dao->getConnectionNo());
+
+            //・ダミーバッチを起動： SPL080/SPL080.exe 処理ID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL080' . DS . 'SPL080.exe ' . $shoriId;
+            $this->logger->debug('Spl040Controller->uploadFile：バッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            if ($result['batchId'] === '') {
+                $this->logger->debug('Spl040Controller->uploadFile：バッチ起動エラー');
+                $resultCode = $result['resultCode'];
+                $resultMessage = $result['resultMessage'];
+            } else {
+                $batchId = $result['batchId'];
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '';
+            }
+            if ($resultCode !== CODE_SUCCESSFUL) {
+                //・バッチ起動リクエストのエラー時、ステータスを異常終了に更新
+                $dao->updateUploadLogStatusFailed($shoriId);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Spl040Controller->uploadFile：ファイルアップロード処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+        }
+
+        //・iFrame専用の共通初期化処理を実施
+        parent::initializeForIFrame();
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
+    }
+
+    /**
+     * アップロード待ち合わせ処理。
+     *
+     * TODO: ダウンロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
+     *
+     * URL:/ASPIT_BASE/food/xxx01sample/spl040/waitUpload で呼ばれる。
+     */
+    public function waitUpload()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('待ち合わせ処理');
+        $this->logger->debug('Spl040Controller->waitUpload：待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData();
+        $requestData += [
+            'batchId' => '',
+            'shoriId' => '',
+        ];
+        $dao = new Spl040Dao($this);
+        $batchId = $requestData['batchId'];
+        $shoriId = $requestData['shoriId'];
+
+        //・バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+
+        try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //・処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectUploadLogStatus($shoriId);
+                    break;
+                default:
+                    //・バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //・アップロードログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updateUploadLogStatus_ProcessingToFailed($shoriId);
+                    break;
+            }
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Spl040Controller->waitUpload：アップロード待ち合わせ処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
+    }
+
+    /**
+     * 履歴レイヤHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/xxx01sample/spl040/loadHistoryLayer で呼ばれる。
+     */
+    public function loadHistoryLayer()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('履歴レイヤHTML読み込み処理');
+        $this->logger->debug('Spl040Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $dao = new Spl040Dao($this);
+        $keepDays = Spl040Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
+        $limitCount = Spl040Controller::UPLOAD_HISTORY_LIMIT_COUNT;
+        $openTimestamp = date_create_immutable('now')->getTimestamp();
+        $existsProcessing = false;
+
+        try {
+            //・ダウンロードログテーブルのレコード取得
+            $this->logger->debug('Spl040Controller->loadHistoryLayer：ダウンロードログテーブルのレコード取得');
+            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $keepDays);
+            if ($downloadLogList) {
+                $this->logger->debug('Spl040Controller->loadHistoryLayer：ダウンロード検索条件テーブルのレコード取得');
+                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $keepDays);
+            }
+
+            //・アップロードログテーブルのレコード取得
+            $this->logger->debug('Spl040Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
+            $uploadLogList = $dao->selectUploadHistory($limitCount);
+
+            //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
+            $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
+            foreach ($downloadLogList as $downloadLog) {
+                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
+                    $existsProcessing = true;
+                    break;
+                }
+            }
+            if (!$existsProcessing) {
+                foreach ($uploadLogList as $uploadLog) {
+                    if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
+                        $existsProcessing = true;
+                        break;
+                    }
+                }
+            }
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Spl040Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+        }
+
+        //・画面固有View変数の初期化
+        //TODO: CTPファイルの処理に渡す値を指定
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'keepDays', 'limitCount'));
+    }
+
+    /**
+     * 指定ファイルのダウンロード。
+     *
+     * URL:/ASPIT_BASE/food/xxx01sample/spl040/downloadFile で呼ばれる。
+     *
+     * @return Response|null ダウンロードレスポンス
+     */
+    public function downloadFile()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('指定ファイルのダウンロード');
+        $this->logger->debug('Spl040Controller->downloadFile：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $requestData += [
+            'sourceType' => '',
+            'shoriId'    => '',
+        ];
+        $sourceType = $requestData['sourceType'];
+        $shoriId = $requestData['shoriId'];
+        $dao = new Spl040Dao($this);
+
+        try {
+            //・処理IDをもとにファイル名・保存先ファイルパスを取得
+            switch ($sourceType) {
+                case 'download':
+                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode(), $this->getProgramId());
+                    break;
+                case 'upload':
+                    list($fileName, $filePath) = $dao->selectUploadFileInfo($shoriId);
+                    break;
+                case 'uploadError':
+                    list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($shoriId);
+                    break;
+                default:
+                    throw new AspitUnexpectedException();
+            }
+
+            $file = new File($filePath);
+            if (!$file->exists()) {
+                $this->logger->error('Spl040Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            }
+
+            //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
+            //TODO: 詳しくは、https://book.cakephp.org/3.0/ja/controllers/request-response.html#cake-response-file を参照
+            $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
+            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
+            return $response;
+        } catch (AspitException $e) {
+            $this->logger->error('Spl040Controller->downloadFile：ダウンロード失敗：', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        } catch (Exception $e) {
+            $this->logger->error('Spl040Controller->downloadFile：ダウンロード失敗：' . strval($e));
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        }
+    }
+
+
+    /**
+     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
+     *
+     * @param Event $event The beforeRender event.
+     * @return Response|null
+     */
+    public function beforeRender(Event $event)
+    {
+        //・テーマを指定 TODO: 不要な場合は削除してください
+        //if ($this->isSmartphone()) {
+        //    $this->viewTheme = 'Smartphone';
+        //}
+        //if ($this->isTablet()) {
+        //    $this->viewTheme = 'Tablet';
+        //}
+        //・BaseAspitFoodController.phpの処理を呼ぶ
+        return parent::beforeRender($event);
+    }
+
+    //region 画面の仕様に合わせて実装が必要な３～４メソッド
+
+//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
+//    /**
+//     * 企業店舗選択の返却。
+//     *
+//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+//     *
+//     * @return string 企業店舗選択。
+//     * @see BaseAspitFoodController
+//     */
+//    public function getKigyoTenpo(): string
+//    {
+//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
+//    }
+
+    /**
+     * FCModeの返却。
+     *
+     * @return string FCMode。
+     * @see BaseAspitFoodController
+     */
+    public function getFCMode(): string
+    {
+        if ($this->fcMode === NULL) {
+            $this->fcMode = $this->getFCModeByRequest();
+        }
+        return $this->fcMode;
+        //TODO: 仕入先ログオンの場合は以下のような固定記述で良い
+        //TODO: return FcMode::NORMAL;
+    }
+
+    /**
+     * 抽出店舗区分の返却。
+     *
+     * @return string 抽出店舗区分。
+     * @see BaseAspitFoodController
+     */
+    public function getTenpoKubun(): string
+    {
+        return TenpoKubun::ALL;
+    }
+
+    /**
+     * 閉店基点日の返却。
+     *
+     * @return string 閉店基点日。
+     * @see BaseAspitFoodController
+     */
+    public function getBaseDate(): string
+    {
+        if ($this->baseDate === NULL) {
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
+            //$dao = new MKigyoDao($this);
+            //try {
+            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
+            //} catch (AspitException $e) {
+            //    $this->baseDate = '';
+            //}
+        }
+        return $this->baseDate;
+    }
+
+    //endregion
+}

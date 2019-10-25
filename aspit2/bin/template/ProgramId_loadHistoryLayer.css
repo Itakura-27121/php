@@ -1,0 +1,131 @@
+
+/*region {methodName}用 */
+#layerContainer_{methodName} {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+#progressMessage_{methodName} {
+    margin-top: 8px;
+}
+
+#tabArea_{methodName} {
+    margin-top: 8px;
+}
+
+#criteriaTabContent_download, #criteriaTabContent_upload {
+    min-height: 50px;
+}
+
+#detailArea_{methodName} .table-caption {
+    margin-bottom: 5px;
+    text-align: right;
+}
+
+/* ダウンロードテーブル */
+#downloadTable_{methodName} > tbody > tr > td {
+    text-align: center;
+}
+
+#downloadTable_{methodName} > tbody > tr:nth-child(4n+1) > td,
+#downloadTable_{methodName} > tbody > tr:nth-child(4n+2) > td {
+    background-color: white;
+}
+
+#downloadTable_{methodName} > tbody > tr:nth-child(4n+3) > td,
+#downloadTable_{methodName} > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
+}
+
+#downloadTable_{methodName} > tbody td.table-cell-file-name {
+    word-break: break-all;
+    text-align: left;
+}
+
+#downloadTable_{methodName} > tbody td.table-cell-create-time {
+    width: 130px;
+}
+
+#downloadTable_{methodName} > tbody td.table-cell-execute-user-id {
+    width: 100px;
+}
+
+#downloadTable_{methodName} > tbody td.table-cell-process-status {
+    width: 170px;
+}
+
+#downloadTable_{methodName} > tbody td.table-cell-detail-information {
+    width: 100px;
+}
+
+/* 検索設定のテーブル */
+table.search-condition-table {
+    width: 450px;
+}
+
+table.search-condition-table td:nth-child(1) {
+    width: 150px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table td:nth-child(2) {
+    width: 300px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n+1) > td {
+    background-color: white;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n) > td {
+    background-color: #f5f9fc;
+}
+
+/* アップロードテーブル */
+#uploadTable_{methodName} > tbody td {
+    text-align: center;
+}
+
+#uploadTable_{methodName} > tbody td.table-cell-file-name {
+    word-break: break-all;
+    text-align: left;
+}
+
+#uploadTable_{methodName} > tbody td.table-cell-create-time {
+    width: 130px;
+}
+
+#uploadTable_{methodName} > tbody td.table-cell-execute-user-id {
+    width: 100px;
+}
+
+#uploadTable_{methodName} > tbody td.table-cell-process-status {
+    width: 170px;
+}
+
+#uploadTable_{methodName} > tbody td.table-cell-target-count,
+#uploadTable_{methodName} > tbody td.table-cell-processed-count,
+#uploadTable_{methodName} > tbody td.table-cell-error-count {
+    width: 75px;
+    text-align: right;
+}
+
+#uploadTable_{methodName} > tbody td.table-cell-target-detail {
+    width: 75px;
+}
+
+/* ステータスカラー */
+#downloadTable_{methodName} td.status-processing, #uploadTable_{methodName} td.status-processing {
+    color: blue;
+}
+
+#downloadTable_{methodName} td.status-processing-error, #uploadTable_{methodName} td.status-processing-error {
+    color: red;
+}
+
+/*endregion*/

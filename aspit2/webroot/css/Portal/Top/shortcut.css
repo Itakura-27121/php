@@ -1,0 +1,120 @@
+@import url("../common/ss_common.css");
+@import url("../common/ss_sortable.css");
+
+.pconly {
+	width: 60px;
+	height: 30px;
+	margin-top: -5px;
+	margin-bottom: -3px;
+}
+
+#SelectedMenu .add, #sortable2 .select {
+	display: none;
+}
+
+#AllMenu li span.remove-button ,
+#AllMenu li span.select-button,
+#AllMenu li.disabled span
+{
+	display: none;
+}
+
+#SelectedMenu li span.add-button{
+	display: none;
+}
+
+.add-button:not(.disabled) {
+	cursor: pointer;
+}
+
+.mode-select li span.add-button,
+.mode-select li span.select-button,
+.mode-select li span.add-button {
+	display: none;
+}
+
+.mode-select li.ui-selected span.select-button {
+	display: inline-block;
+}
+
+.mode-select li.ui-selected span.select-button {
+	display: inline-block;
+}
+
+#sortable1 li.box-radius:only-of-type span.select-button {
+	display: none;
+}
+
+li.disabled {
+    color: white;
+    background-color: rgb(167,167,167);
+    opacity: 1;
+}
+.sortable li {
+    list-style: none;
+    border: 0px solid white;
+    font-weight: bold;
+    margin: 7px;
+    padding: 10px;
+    padding-left: 20px;
+    height: 40px;
+    font-size: 16px;
+}
+.replace-button{
+	line-height:0;
+}
+
+.box-category {
+	font-weight: bold;
+    font-size: 16px;
+}
+
+.box-head h5 {
+	font-size: 16px;
+    font-weight: bold;
+    padding-left: 15px;
+}
+
+.display-hidden {
+	display: none;
+}
+
+.bg-categoryHeader {
+	height: 40px;
+	cursor: pointer;
+}
+
+.bg-categoryHeader img {
+	height: 100%;
+}
+
+span.add-button:hover,
+span.remove-button:hover,
+span.select-button:hover,
+span.replace-button:hover {
+	opacity: 0.75;
+}
+body, button, tr, td {
+	font-family: 'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN W3', Meiryo, メイリオ, Osaka, 'MS PGothic', arial, helvetica, sans-serif;
+	font-weight: 500;
+}
+
+font {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.text-button:hover {
+    color: black;
+}
+.select-container {
+	min-width: 600px;
+}
+
+.select-container.mode-select .remove-button{
+	display: none;
+}
+
+.icon-sort{
+	margin-top: -3px;
+}

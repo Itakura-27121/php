@@ -1,0 +1,173 @@
+﻿/* メインパネル(main部分) */
+main {
+	padding: 1rem;
+}
+main.MainPane tr {
+	height: 40px;
+}
+main.MainPane a {
+  padding: 10px;
+  margin-top: -0.75rem;
+}
+.head-left a {
+  float: left;
+}
+
+/* Glyph Icon */
+.new-icon {
+	width: 36px;
+	height: 16px;
+}
+
+/* 丸ボタン */
+.btn-circle {
+	width: 70px;
+	height: 70px;
+	text-align: center;
+	background-color: #f8f9fa;
+	padding: 10px 0px;
+	font-size: 17px;
+	font-weight: bold; 
+	line-height: 2.00;
+	border: 3px solid #aaaaaa;
+	border-radius: 35px;
+}
+.btn-circle:hover {
+	color: #111;
+	background-color: #e2e6ea;
+}
+.btn-circle:focus, .btn-circle.focus {
+	box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+.a-circle {
+	width: 70px;
+	height: 70px;
+	text-align: center;
+	background-color: #f8f9fa;
+	padding: 16px 0 0 0;
+	margin:  0;
+	font-size: 17px;
+	font-weight: bold; 
+	line-height: 2.00;
+	border: 3px solid #aaaaaa;
+	border-radius: 35px;
+}
+.a-circle:hover {
+	color: #111;
+	background-color: #e2e6ea;
+}
+
+/* title */
+td.main_FormT_line
+{
+	height: 2px;
+}
+
+hr.main_FormT_line
+{
+	padding: 0;
+	margin: 0;
+	background-color: #00B14F;
+	width: 100%;
+	height: 3px;
+}
+
+td.main_FormT_line1
+{
+	vertical-align: middle;
+	width: 5px;
+}
+
+hr.main_FormT_line1
+{
+	padding: 0;
+	margin: 0;
+	background-color: #00B14F;
+	width: 7px;
+	height: 60px;
+}
+
+td.main_FormT_space
+{
+	width:2px;
+}
+
+td.main_FormT_line2
+{
+	vertical-align: middle;
+	width: 3px;
+}
+
+hr.main_FormT_line2
+{
+	padding: 0;
+	margin: 0;
+	background-color: #00B14F;
+	width: 2px;
+	height: 60px;
+}
+
+td.main_FormT_title
+{
+	font-size: 35px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+.align-baseline {
+	vertical-align: baseline !important;
+}
+  
+.align-top {
+	vertical-align: top !important;
+}
+
+.align-middle {
+	vertical-align: middle !important;
+}
+
+.align-bottom {
+	vertical-align: bottom !important;
+}
+
+.align-text-bottom {
+	vertical-align: text-bottom !important;
+}
+
+.align-text-top {
+	vertical-align: text-top !important;
+}
+
+.mail-address-font {
+	font-family: sans-serif;
+}
+
+.bbs-header {
+	color: white;
+	height: 5.5rem;
+	padding: 0.5rem;
+	vertical-align: middle !important;
+	border-top-left-radius: 3px !important;
+	border-top-right-radius: 3px !important;
+}
+.bbs-header a {
+	color: white;
+}
+.bbs-header a:hover {
+	color: lightgray;
+	text-decoration: underline;
+}
+.bbs-header button {
+	margin: 0.5rem;
+}
+
+div.card-body {
+	-ms-flex: 1 1 auto;
+	flex: 1 1 auto;
+	padding: 0;
+}
+
+.card-footer {
+	margin-top: 15px;
+}
+

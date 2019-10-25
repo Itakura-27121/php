@@ -1,0 +1,98 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmfl22.css
+ *  機能概要    : 「変形労働パターン選択」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+  #protoCodeRangeArea : コード(範囲)のブロック
+  #protoCodeListArea  : コード(複数)のブロック
+  #protoCodeList      : コードのリスト
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+/*店舗名*/
+.tenpo-name {
+    width: 400px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: auto;
+    /*table.detail-table 指定*/
+}
+
+#patternSelectTitleLabel {
+    color: #fff;
+    background-color: #ea5c52;
+    text-decoration: underline;
+    text-underline: #fff;
+}
+
+/*店舗CD*/
+.meisai-tenpo-code {
+    min-width: 200px;
+}
+
+/*店舗名称*/
+.meisai-tenpo-name {
+    min-width: 400px;
+}
+
+/*パターン名称*/
+.meisai-pattern-name {
+    min-width: 400px;
+}

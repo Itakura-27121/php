@@ -1,0 +1,227 @@
+﻿@charset "utf-8";
+/**
+ * 「売上登録」スマートフォン向け画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成 by 白水
+ * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
+ * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
+ */
+
+/* region commonCSS　上書き */
+#requestContainer {
+    min-width: 95%;
+}
+
+#requestAdditionContainer {
+    background-color: #F0F0F0;
+}
+
+/*endregion*/
+
+/*region 伝票ヘッダ情報用 */
+/*全テーブルの高さ*/
+table tr td {
+    height: 23px;
+}
+
+/*各タグの幅を統一（<table><div>など）*/
+#messageContainer_header,
+#oldTaxRateFlagTable,
+#denpyoHeader1Table,
+#denpyoHeader2Table,
+#denpyoHeader3Table,
+table.denpyo-meisai-row {
+    width: 100%;
+}
+
+#messageText_header,
+#messageText_info {
+    text-align: left;
+}
+
+/*ヘッダタイトル*/
+#denpyoKubun_denpyoHeader{
+    color: red;
+    font-weight: bold;
+}
+
+#oldTaxRateFlagTable tr td:nth-child(1),
+#denpyoHeader1Table tr td:nth-child(1),
+#denpyoHeader3Table tr td:nth-child(1),
+table.denpyo-meisai-row tr td:nth-child(1) {
+    width: 95px;
+}
+
+/*（SmartphoneCssを優先:ヘッダ部）*/
+#denpyoHeader1Table tr:nth-child(2) td:nth-child(2),
+#denpyoHeader2Table tr td:nth-child(2n) {
+    width: inherit;
+}
+
+/*枠からはみ出すための対応*/
+#header_remarks {
+    padding: 0;
+}
+
+/*年月日セレクトの間隔調整*/
+#nouhinDateField select,
+#uriageDateField select,
+#pickingDateField select,
+#usefulDateField select {
+    margin: 3px 0;
+}
+
+/*備考（cssの上書き）*/
+#remarksList {
+    width: calc(100% - 5px);
+}
+
+/* 旧税率ﾌﾗｸﾞ下部 */
+div.dummy-area {
+    width: 100%;
+    height: 10px;
+    background-color: #f0f0f0;
+}
+
+/*テーブルの先頭行*/
+#denpyoHeader1Table tr:nth-child(1) td,
+#denpyoMeisaiHeader {
+    background-color: #00b0f0;
+}
+
+/*endregion*/
+
+/*region ボタン領域 */
+/* マスタ単価反映・伝票取消・違算消込 */
+/* 差分伝票登録・返品伝票登録・差分伝票登録 */
+#buttonArea .action-button {
+    margin: 5px 2px;
+}
+
+#buttonDescription {
+    margin: 0 auto;
+    padding-top: 0;
+    padding-bottom: 5px;
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region 伝票明細情報用 */
+/*食材追加ボタン*/
+#actionAddRow {
+    width: 115px;
+    height: 25px;
+    margin: 2px;
+    padding: 3px;
+    border: 1px solid #000000;
+    border-radius: 3px;
+    font-size: 10.5pt;
+    font-weight: bold;
+    background-color: #ffd966;
+}
+
+/*単価を修正する*/
+#labelModifyTanka {
+    padding: 2px;
+}
+
+/* 行削除ボタン  */
+div.action-delete-row {
+    width: 65px;
+    height: 18px;
+    margin: 2px;
+}
+
+/*マスタ単価反映時*/
+table.denpyo-meisai-row div .master-tanka-difference {
+    color: red;
+}
+
+/* 取扱終了食材 */
+table.denpyo-meisai-row tr td.use-end-date-color,
+div.denpyo-sample.use-end-date-color {
+    background-color: #bbbbbb;
+}
+
+/*枠からはみ出さないようにするための対応*/
+table.denpyo-meisai-row tbody td.remarks input {
+    padding: 0;
+}
+
+/*隠れ項目の設定上書き*/
+table.denpyo-meisai-row tr td.criteria-cell-label-search {
+    text-decoration: none;
+    cursor: default;
+}
+
+/*出荷数量・単価・店舗単価（ソフトウェアキーボード）*/
+table.denpyo-meisai-row tbody tr td div.shukka-amount-text,
+table.denpyo-meisai-row tbody tr td div.text-honbu-tanka-text,
+table.denpyo-meisai-row tbody tr td div.text-tenpo-tanka-text {
+    width: 87px;
+}
+
+table.denpyo-meisai-row tbody tr td.shokuzai-name,
+table.denpyo-meisai-row tbody tr td.kikaku,
+table.denpyo-meisai-row tbody tr td.shokuzai-code,
+table.denpyo-meisai-row tbody tr td.remarks {
+    word-break: break-all;
+    text-align: left;
+}
+
+table.denpyo-meisai-row tbody tr td.shukka-amount,
+table.denpyo-meisai-row tbody tr td.tanka-unit-name,
+table.denpyo-meisai-row tbody tr td.juchu-unit-name,
+table.denpyo-meisai-row tbody tr td.tax-rate-name,
+table.denpyo-meisai-row tbody tr td.irisu,
+table.denpyo-meisai-row tbody tr td.juchu,
+table.denpyo-meisai-row tbody tr td.honbu-tanka,
+table.denpyo-meisai-row tbody tr td.honbu-kingaku,
+table.denpyo-meisai-row tbody tr td.tenpo-tanka,
+table.denpyo-meisai-row tbody tr td.tenpo-kingaku {
+    text-align: right;
+}
+
+/*endregion*/
+/*region 下部説明エリア用 */
+#descriptionArea {
+    margin: 12px 0 0 10px;
+}
+
+#descriptionArea div {
+    margin-bottom: 8px;
+}
+
+#descriptionArea div span {
+    height: auto;
+    line-height: normal;
+}
+
+#descriptionArea span.column {
+    min-width: 100px
+}
+
+#descriptionArea span.separator {
+    width: 10px;
+    margin-right: 6px;
+}
+
+div.denpyo-sample {
+    display: inline-block;
+    width: 90px;
+    height: 18px;
+    margin-right: 17px;
+}
+
+/*endregion*/
+
+/*region 更新後ボタンエリア用*/
+.continue-button {
+    width: 60px;
+    height: 35px;
+    margin: 2px;
+    font-size: 10pt;
+}
+
+/*endregion */

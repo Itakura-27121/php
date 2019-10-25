@@ -1,0 +1,112 @@
+@charset "utf-8";
+/**
+ * 「仕入伝票一覧」スマートフォン向け画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 白水
+ * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) ロジック追加に伴う修正 by 村井
+ */
+
+/*region index用 */
+#criteriaTable {
+    table-layout: fixed;
+}
+
+#criteriaTable tr td:nth-child(1) {
+    width: 92px;
+    padding: 2px 3px;
+}
+
+#criteriaTable .width-full {
+    width: calc(100% - 10px);
+}
+
+/*検索ボタン*/
+#requestAdditionFlexContainer {
+    margin: 10px 0;
+}
+
+#requestAdditionFlexLeft {
+    width: 100px;
+}
+
+#requestAdditionFlexRight {
+    width: 100px;
+}
+
+#kingakuDisplayMethodArea label,
+#denpyoDraftMethodArea label,
+#denpyoNoMethodArea label {
+    display: block;
+    max-width: 200px;
+}
+
+#denpyoNoRangeArea {
+    width: auto;
+}
+
+#hacchuNouhinNoMethodArea {
+    margin: 5px 0;
+}
+
+#remarksText {
+    width: calc(100% - 30px);
+    margin: 5px 0;
+}
+
+#remarksMethodArea label:nth-child(3):after {
+    content: "\A";
+    white-space: pre;
+}
+
+/*年月日セレクトの間隔調整*/
+#dateBaseDateFromBlock select,
+#dateBaseDateToBlock select {
+    margin: 3px 0;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+div.denpyo-number-container {
+    margin: auto 0;
+}
+
+.detail-item-row > td.criteria-cell-label {
+    background-color: #a3d1ff;
+    color: #333333;
+}
+
+/* 伝票表示ボタン  */
+div.text-button.action-goto-tsf050 {
+    width: 75px;
+    height: 17px;
+    margin: 5px;
+    border: 1px solid #000000;
+    border-radius: 3px;
+    font-size: 10.5pt;
+    font-weight: bold;
+    padding: 3px;
+    color: #000000;
+    background-color: white;
+    text-decoration: none;
+}
+
+table.denpyo-meisai-table > tbody > tr > td.criteria-cell-label {
+    width: 140px;
+}
+
+/*明細部処理待ち画像*/
+#loadingWait_loadMeisai {
+    margin-bottom: 80px;
+}
+
+/*明細部下部ダミー領域*/
+#dummyBottom_loadMeisai {
+    height: 10px;
+}
+
+#detailArea_loadMeisai {
+    margin-bottom: 60px;
+}
+
+/*endregion*/

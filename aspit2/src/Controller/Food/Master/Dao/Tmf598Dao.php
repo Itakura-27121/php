@@ -1,0 +1,394 @@
+<?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
+
+namespace App\Controller\Food\Master\Dao;
+
+//インポート
+use App\Common\Dao\AspitStatement;
+use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Enum\ConnectionNo;
+use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitNoRecordException;
+use App\Common\Item\AspitItem;
+
+
+/**
+ * 「勤怠基本マスタ 有休パターン」画面のDAOクラス。
+ *
+ * @category DataAccessObject
+ * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
+ */
+class Tmf598Dao extends BaseAspitFoodDao
+{
+    /**
+     * コンストラクタ。
+     *
+     * @param AspitItem $info Aspit基盤情報。
+     */
+    public function __construct(AspitItem $info)
+    {
+        parent::__construct($info, ConnectionNo::KINTAI);
+    }
+
+    //region loadPaidHolidayAddPatternMeisai
+
+    /**
+     * [勤怠基本マスタ]取得
+     *
+     * @return array
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
+     */
+    public function selectKintaiMasterPaidHolidayUseKubun(): array
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT 
+    [M_勤怠基本].[有休管理設定ﾌﾗｸﾞ]
+FROM [M_勤怠基本] WITH(NOLOCK)
+WHERE [M_勤怠基本].企業CD = :kigyoCode
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //複数項目取得
+        return $stmt->selectFirstRow();
+    }
+
+    /**
+     * [M_有休管理ﾊﾟﾀｰﾝ設定]取得
+     *
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    public function selectPaidHolidayAddPatternMeisai(): array
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT 
+    [M_有休管理ﾊﾟﾀｰﾝ設定].[企業CD]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝCD]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分]
+  , CASE [M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分] WHEN 2 THEN '社員の'
+                                               WHEN 3 THEN 'PAの'
+                                               ELSE ''
+    END AS 企業設定区分対象
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝ名称]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[初回付与日区分]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[二回目以降付与日区分]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[有給付与基準日]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数1]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数2]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数3]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数4]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数5]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数6]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数7]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[ﾕｰｻﾞID]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[更新日付] 
+FROM [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
+WHERE [M_有休管理ﾊﾟﾀｰﾝ設定].企業CD = :kigyoCode
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    //endregion
+
+    //region loadLayerPaidHolidayPatternSetting
+
+    /**
+     * [M_有休管理ﾊﾟﾀｰﾝ設定]取得
+     *
+     * @param string $patternCode       取得ﾊﾟﾀｰﾝCD
+     * @param string $kigyoSettingKubun 企業設定区分
+     * @return array
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     */
+    public function selectPaidHolidayAddPattern(string $patternCode, string $kigyoSettingKubun): array
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT 
+    [M_企業].[企業CD]
+  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝCD]), '') AS 有給ﾊﾟﾀｰﾝCD
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分], 1) AS 企業設定区分
+  , CASE WHEN ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分], 1) = 1 THEN ''
+          WHEN [M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分] = 2 THEN '社員の' 
+          ELSE 'PAの'
+    END AS 企業設定区分対象
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝ名称], '') AS 有給ﾊﾟﾀｰﾝ名称
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[初回付与日区分], 1) AS 初回付与日区分
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[二回目以降付与日区分], 1) AS 二回目以降付与日区分
+  , CASE WHEN ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[有給付与基準日], '') = ''
+          THEN '01/01'
+          ELSE [M_有休管理ﾊﾟﾀｰﾝ設定].[有給付与基準日]
+    END AS 有給付与基準日_1
+  , CASE WHEN ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[有給付与基準日], '') = ''
+          THEN '01/01'
+          ELSE [M_有休管理ﾊﾟﾀｰﾝ設定].[有給付与基準日]
+    END AS 有給付与基準日_2
+  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数1]), 10) AS 付与日数1
+  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数2]), 11) AS 付与日数2
+  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数3]), 12) AS 付与日数3
+  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数4]), 14) AS 付与日数4
+  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数5]), 16) AS 付与日数5
+  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数6]), 18) AS 付与日数6
+  , ISNULL(CONVERT(VARCHAR, [M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数7]), 20) AS 付与日数7
+FROM [M_企業] WITH(NOLOCK)
+LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
+  ON [M_有休管理ﾊﾟﾀｰﾝ設定].[企業CD] = [M_企業].[企業CD]
+ AND [M_有休管理ﾊﾟﾀｰﾝ設定].有給ﾊﾟﾀｰﾝCD = :patternCode
+ AND [M_有休管理ﾊﾟﾀｰﾝ設定].企業設定区分 = :kigyoSettingKubun
+WHERE [M_企業].企業CD = :kigyoCode
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindDecValue('patternCode', $patternCode);
+        $stmt->bindDecValue('kigyoSettingKubun', $kigyoSettingKubun);
+        //複数項目取得
+        return $stmt->selectFirstRow();
+    }
+
+    /**
+     * [M_有休管理ﾊﾟﾀｰﾝ設定]企業基本設定取得
+     *
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    public function selectPaidHolidayAddPatternKigyoSetting(): array
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT 
+    [M_有休管理ﾊﾟﾀｰﾝ設定].[企業設定区分]
+FROM [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+  AND 有給ﾊﾟﾀｰﾝCD = -2
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //複数項目取得
+        return $stmt->selectFirstCol();
+    }
+
+    /**
+     * [M_有休管理ﾊﾟﾀｰﾝ設定]存在チェック
+     *
+     * @param string $patternCode       取得ﾊﾟﾀｰﾝCD
+     * @param string $kigyoSettingKubun 企業設定区分
+     * @return bool
+     * @throws AspitDatabaseException
+     */
+    public function selectExistPaidHolidayAddPattern(string $patternCode, string $kigyoSettingKubun): bool
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
+WHERE [M_有休管理ﾊﾟﾀｰﾝ設定].企業CD = :kigyoCode
+  AND [M_有休管理ﾊﾟﾀｰﾝ設定].有給ﾊﾟﾀｰﾝCD = :patternCode
+  AND [M_有休管理ﾊﾟﾀｰﾝ設定].企業設定区分 = :kigyoSettingKubun
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindDecValue('patternCode', $patternCode);
+        $stmt->bindDecValue('kigyoSettingKubun', $kigyoSettingKubun);
+        //複数項目取得
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_有休管理ﾊﾟﾀｰﾝ設定]更新処理
+     *
+     * @param array $dataList 更新値
+     * @return int
+     * @throws AspitDatabaseException
+     */
+    public function updatePaidHolidayAddPattern(array $dataList): int
+    {
+        $sql = <<<SQL
+        UPDATE [dbo].[M_有休管理ﾊﾟﾀｰﾝ設定] 
+SET
+  [有給ﾊﾟﾀｰﾝ名称] = :patternName
+  , [初回付与日区分] = :firstAddDayKubun
+  , [二回目以降付与日区分] = :otherAddDayKubun
+  , [有給付与基準日] = :baseDate
+  , [付与日数1] = :addDay1
+  , [付与日数2] = :addDay2
+  , [付与日数3] = :addDay3
+  , [付与日数4] = :addDay4
+  , [付与日数5] = :addDay5
+  , [付与日数6] = :addDay6
+  , [付与日数7] = :addDay7
+  , [ﾕｰｻﾞID] = :userId
+  , [更新日付] = :updateDatetime 
+WHERE
+  [企業CD] = :kigyoCode 
+  AND [有給ﾊﾟﾀｰﾝCD] = :patternCode
+  AND [企業設定区分] = :kigyoSettingKubun
+
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt = $this->bindPaidControlPatternSetting($stmt, $dataList);
+
+        //SQL実行
+        $rowCount = $stmt->executeSql();
+        return $rowCount;
+    }
+
+    /**
+     * [M_有休管理ﾊﾟﾀｰﾝ設定]登録処理
+     *
+     * @param array $dataList 登録値
+     * @return int
+     * @throws AspitDatabaseException
+     */
+    public function insertPaidHolidayAddPattern(array $dataList): int
+    {
+        $sql = <<<SQL
+        INSERT INTO [M_有休管理ﾊﾟﾀｰﾝ設定] ( 
+  企業CD
+  , [有給ﾊﾟﾀｰﾝCD]
+  , [企業設定区分]
+  , [有給ﾊﾟﾀｰﾝ名称]
+  , [初回付与日区分]
+  , [二回目以降付与日区分]
+  , [有給付与基準日]
+  , [付与日数1]
+  , [付与日数2]
+  , [付与日数3]
+  , [付与日数4]
+  , [付与日数5]
+  , [付与日数6]
+  , [付与日数7]
+  , [ﾕｰｻﾞID]
+  , [更新日付]
+) 
+VALUES ( 
+  :kigyoCode
+  , :patternCode
+  , :kigyoSettingKubun
+  , :patternName
+  , :firstAddDayKubun
+  , :otherAddDayKubun
+  , :baseDate
+  , :addDay1
+  , :addDay2
+  , :addDay3
+  , :addDay4
+  , :addDay5
+  , :addDay6
+  , :addDay7
+  , :userId
+  , :updateDatetime
+)
+
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt = $this->bindPaidControlPatternSetting($stmt, $dataList);
+
+        //SQL実行
+        $rowCount = $stmt->executeSql();
+        return $rowCount;
+    }
+
+    /**
+     * [M_有休管理ﾊﾟﾀｰﾝ設定]登録更新用パラメータ
+     *
+     * @param AspitStatement $stmt     ステートメントクラス
+     * @param array          $dataList 登録更新値
+     * @return AspitStatement
+     * @throws AspitDatabaseException
+     */
+    public function bindPaidControlPatternSetting(AspitStatement $stmt, array $dataList): AspitStatement
+    {
+
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDatetime', $dataList['updateDatetime']);
+
+        $stmt->bindStrValue('patternCode', $dataList['patternCode']);
+        $stmt->bindStrValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
+        $stmt->bindStrValue('patternName', $dataList['patternName']);
+        $stmt->bindStrValue('firstAddDayKubun', $dataList['firstAddDayKubun']);
+        if ($dataList['firstAddDayKubun'] === '1') {
+            $stmt->bindStrValue('otherAddDayKubun', $dataList['otherAddDayKubun-1']);
+        } elseif ($dataList['firstAddDayKubun'] === '2') {
+            $stmt->bindStrValue('otherAddDayKubun', $dataList['otherAddDayKubun-2']);
+        } else {
+            $stmt->bindStrValue('otherAddDayKubun', '1');
+        }
+
+        if ($dataList['firstAddDayKubun'] === '3') {
+            $firstBaseDate = $dataList['firstAddDayKubun-baseDateMonth'] . '/' . $dataList['firstAddDayKubun-baseDateDay'];
+            $stmt->bindStrValue('baseDate', $firstBaseDate);
+        } elseif ($dataList['firstAddDayKubun'] === '1' && $dataList['otherAddDayKubun-1'] === '3') {
+            $otherBaseDate = $dataList['otherAddDayKubun-baseDateMonth'] . '/' . $dataList['otherAddDayKubun-baseDateDay'];
+            $stmt->bindStrValue('baseDate', $otherBaseDate);
+        } else {
+            $stmt->bindStrValue('baseDate', '');
+        }
+        $stmt->bindStrValue('addDay1', $dataList['addDayCount-1']);
+        $stmt->bindStrValue('addDay2', $dataList['addDayCount-2']);
+        $stmt->bindStrValue('addDay3', $dataList['addDayCount-3']);
+        $stmt->bindStrValue('addDay4', $dataList['addDayCount-4']);
+        $stmt->bindStrValue('addDay5', $dataList['addDayCount-5']);
+        $stmt->bindStrValue('addDay6', $dataList['addDayCount-6']);
+        $stmt->bindStrValue('addDay7', $dataList['addDayCount-7']);
+        return $stmt;
+    }
+
+    /**
+     * [M_有休管理ﾊﾟﾀｰﾝ設定]削除処理
+     *
+     * @param array $dataList 更新用データ
+     * @return int 削除数
+     * @throws AspitDatabaseException
+     */
+    public function deleteTankaTimeSettingBySetting(array $dataList): int
+    {
+        $sql = <<<SQL
+DELETE FROM [dbo].M_有休管理ﾊﾟﾀｰﾝ設定
+WHERE [dbo].M_有休管理ﾊﾟﾀｰﾝ設定.企業CD = :kigyoCode
+  AND [dbo].M_有休管理ﾊﾟﾀｰﾝ設定.有給ﾊﾟﾀｰﾝCD = :patternCode
+  AND [dbo].M_有休管理ﾊﾟﾀｰﾝ設定.企業設定区分 = :kigyoSettingKubun
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindDecValue('patternCode', $dataList['patternCode']);
+        $stmt->bindDecValue('kigyoSettingKubun', $dataList['kigyoSettingKubun']);
+        //SQL実行
+        $rowCount = $stmt->executeSql();
+        return $rowCount;
+    }
+
+    //endregion
+}

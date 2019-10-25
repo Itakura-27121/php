@@ -1,0 +1,385 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmf611.css
+ *  機能概要    : 「従業員マスタ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.4.18  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+#criteriaTable tr td.criteria-cell-label {
+    text-align: center;
+}
+
+/*項目名*/
+.item-name {
+    width: 150px;
+    white-space: nowrap;
+}
+
+/*表示内容*/
+.display-content {
+    width: 650px;
+    white-space: nowrap;
+}
+
+/*テーブルスペース*/
+.table-space {
+    height: 20px;
+}
+
+/*テキスト小*/
+.text-small {
+    width: 180px;
+}
+
+/*テキスト大*/
+.text-big {
+    width: 770px;
+}
+
+/*項目説明*/
+.description-notice-message {
+    color: red;
+}
+
+/*違算人件費チェック/再計算へ*/
+#linkToTBF320 {
+    width: 200px;
+    margin: 30px auto auto;
+}
+
+.recalculation-big-space {
+    height: 30px;
+}
+
+.recalculation-small-space, .description-space {
+    height: 20px;
+}
+
+/*基本タブ：従業員コード変更ボタン*/
+.change-employee-code {
+    display: inline-flex;
+    margin: auto auto auto 100px;
+}
+
+/*人件費タブ：項目名*/
+.item-name-personal-cost {
+    width: 170px;
+}
+
+/*研修・警告タブ：項目名*/
+.item-name-otherwise {
+    width: 180px;
+}
+
+/*研修・警告タブ：研修者情報なし*/
+.training-info-exist-no {
+    text-align: center;
+    color: red;
+}
+
+/*研修・警告タブ：研修情報修正ボタン*/
+#trainingInfoModify {
+    margin: auto;
+    width: 90px;
+}
+
+/*勤務設定タブ：項目名*/
+.item-name-work-settings {
+    width: 150px;
+    white-space: nowrap;
+}
+
+/*勤務設定タブ：曜日*/
+.weekday-work-settings {
+    width: 20px;
+}
+
+/*勤務設定タブ：ｼﾌﾄﾊﾟﾀｰﾝ*/
+.shift-pattern-work-settings {
+    width: 130px;
+}
+
+/*勤務設定タブ：ｼﾌﾄ時間*/
+.shift-time-work-settings {
+    width: 300px;
+}
+
+/*勤務設定タブ：※自動休憩の反映は、休憩時間1のみです。*/
+.rest-time-notice-message {
+    color: red;
+}
+
+/*勤務設定タブ：設定ボタン*/
+#restSettings {
+    display: inline-flex;
+    margin: auto auto auto 20px;
+    width: 50px;
+}
+
+/*所定時間・日数タブ*/
+#criteriaTab_fixedTimeSettings {
+    width: 150px;
+}
+
+/*所定時間・日数タブ：月*/
+#fixedTime tr td:nth-child(1) {
+    width: 210px;
+    text-align: center;
+}
+
+/*所定時間・日数タブ：日数*/
+#fixedTime tr td:nth-child(2) {
+    width: 100px;
+    text-align: center;
+}
+
+/*所定時間・日数タブ：所定時間*/
+#fixedTime tr td:nth-child(3) {
+    width: 100px;
+    text-align: center;
+}
+
+/*所定時間・日数タブ：所定日数*/
+#fixedTime tr td:nth-child(4) {
+    width: 100px;
+    text-align: center;
+}
+
+/*所定時間・日数タブ：年度ボタンエリア*/
+.year-button-area {
+    display: inline-flex;
+}
+
+/*所定時間・日数タブ：年度ボタン*/
+.year-button {
+    margin: 2px;
+    width: 80px;
+}
+
+/*有休管理タブ：残日数調整・有休の付与ボタン*/
+#modifyPaidHolidayDayCount, #addPaidHoliday {
+    margin: auto;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: 1200px;
+    /*table.detail-table 指定*/
+}
+
+/*店舗名*/
+#detailTable tbody tr td:nth-child(1) {
+    text-align: left;
+}
+
+/*応援可否*/
+#detailTable tbody tr td:nth-child(2) {
+    width: 70px;
+    text-align: center;
+}
+
+/*応援交通費*/
+#detailTable tbody tr td:nth-child(3) {
+    width: 280px;
+}
+
+/*単価UP設定*/
+#detailTable tbody tr td:nth-child(4) {
+    width: 250px;
+    text-align: center;
+}
+
+/*全店舗応援*/
+table.detail-table tbody tr td.all-tenpo-ouen {
+    background-color: #fff27f;
+}
+
+/***************************************
+ 最終番号検索レイヤ
+  #view03LayerContainer : レイヤ領域の外枠（div）
+  #view03Meisai         : レイヤ明細領域（div）
+ */
+#view03LayerContainer {
+    height: auto;
+    text-align: left;
+}
+
+#view03LayerContainer > div {
+    width: 100%;
+}
+
+#view03Meisai {
+    overflow: auto;
+}
+
+/*通常*/
+.normal {
+    height: 168px;
+}
+
+/*FCジー(単一)*/
+.fc-see-single {
+    height: 199px;
+}
+
+/*FCジー(複数)*/
+.fc-see-multiple {
+    height: 199px;
+    width: 440px;
+}
+
+/*従業員*/
+.employee {
+    width: 100px;
+}
+
+/*最終ＣＤ*/
+.final-employee-code {
+    width: 300px;
+}
+
+/*企業名*/
+.kigyo-name {
+    background-color: coral;
+}
+
+/*店舗名*/
+.tenpo-name {
+    background-color: lightsalmon;
+}
+
+/***************************************
+ 有休管理レイヤ
+  #paidHolidayKanriLayerContainer : レイヤ領域の外枠（div）
+ */
+#paidHolidayKanriLayerContainer {
+    min-width: 900px;
+}
+
+#paidHolidayKanriMeisai {
+    margin-top: 10px;
+}
+
+.paid-holiday-info {
+    margin-top: 20px;
+}
+
+.action-paid-holiday {
+    margin-top: 20px;
+    display: inline-flex;
+}
+
+/*項目名*/
+.paid-holiday-item-name {
+    min-width: 150px;
+}
+
+/*表示内容*/
+.paid-holiday-display-content {
+    min-width: 300px;
+}
+
+/*有休の付与・保存ボタン*/
+#addPaidHoliday, #actionUpdate_default, #actionUpdate_addPaidHoliday, #actionUpdate_modifyPaidHoliday {
+    margin-left: 10px;
+}
+
+/*有休履歴一覧*/
+#paidHolidayHistory {
+    margin: auto auto auto 588px;
+    display: inline-flex;
+    height: 14px;
+}
+
+#paidHolidayHistory_modify {
+    display: inline-flex;
+}
+
+#defaultArea #paidHolidayHistory, #addPaidHolidayArea #paidHolidayHistory {
+    margin: auto auto auto 597px;
+}
+
+/***************************************
+ 有休履歴一覧レイヤ
+  #paidHolidayHistoryLayerContainer : レイヤ領域の外枠（div）
+ */
+#paidHolidayHistoryArea {
+    margin-top: 10px;
+}
+
+table.paid-holiday-history tbody tr td {
+    text-align: center;
+}
+
+/*ステータス*/
+table.paid-holiday-history tr td:nth-child(1) {
+    min-width: 80px;
+}
+
+/*年月日*/
+table.paid-holiday-history tr td:nth-child(2) {
+    min-width: 100px;
+}
+
+/*付与*/
+table.paid-holiday-history tr td:nth-child(3) {
+    min-width: 60px;
+}
+
+/*失効*/
+table.paid-holiday-history tr td:nth-child(4) {
+    min-width: 60px;
+}
+
+/*消化*/
+table.paid-holiday-history tr td:nth-child(5) {
+    min-width: 60px;
+}
+
+/*今期残*/
+table.paid-holiday-history tr td:nth-child(6) {
+    min-width: 60px;
+}
+
+/*前期残*/
+table.paid-holiday-history tr td:nth-child(7) {
+    min-width: 60px;
+}
+
+/*処理日時*/
+table.paid-holiday-history tr td:nth-child(8) {
+    min-width: 150px;
+}

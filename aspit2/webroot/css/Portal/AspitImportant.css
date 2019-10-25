@@ -1,0 +1,58 @@
+td, th {
+  border: 1px solid #595959;
+  border-collapse: collapse;
+  text-align: left;
+  padding: 3px;
+  width: 250px;
+  height: 25px;
+}
+td.message {
+  color: red;
+  border-style: hidden;
+}
+td.inputleft {
+  font-weight: bold;
+  color: white;
+  background: red;
+  background: -webkit-gradient(linear, left top, left bottom, color-stop(1.00, #f28f9a), color-stop(0.51, #ba2636), color-stop(0.50, #d24b5a), color-stop(0.00, #efc7cb));
+  background: -webkit-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+  background: -moz-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+  background: -o-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+  background: -ms-linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+  background: linear-gradient(top, #efc7cb 0%, #d24b5a 50%, #ba2636 51%, #f28f9a 100%);
+  width: 190px;
+}
+table.msg {
+  width: 500px;
+  color: red;
+  font-weight: bold;
+}
+table.msg tr {
+  border-style: hidden;
+}
+.maintable-td {
+  border-style: hidden;
+  padding-left: 40px;
+}
+.maintable {
+  border-collapse: separate;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid;
+}
+.border-hidden {
+  border-style: hidden;
+}
+.msgchk {
+  border-style: hidden;
+  width: 300px;
+}
+.right {
+  text-align: right;
+  border-style: hidden;
+  color: black;
+}
+.label {
+  display: block;
+  overflow: hidden;
+}

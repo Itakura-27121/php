@@ -1,0 +1,222 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tbf340.css
+ *  機能概要    : 「勤怠データ移行」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.11.1  No.18_046 勤怠データ移行プログラム構築 新規作成 by 岩武
+ ************************************************************************/
+
+/*region index用 */
+.action-reset-criteria-area {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+    margin-bottom: 5px;
+}
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#kigyoCodeRangeArea {
+    width: 180px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#paginationArea_loadMeisai {
+    width: 1150px;
+}
+
+#detailTable_loadMeisai {
+    width: 1150px;
+    /*table.detail-table 指定*/
+}
+
+/*営業担当*/
+#detailTable_loadMeisai tbody tr td.salesStaff {
+    width: 150px;
+    text-align: left;
+}
+
+/*企業コード*/
+#detailTable_loadMeisai tbody tr td.kigyoCode {
+    width: 80px;
+    text-align: right;
+}
+
+/*企業名称*/
+#detailTable_loadMeisai tbody tr td.kigyoName {
+    width: 350px;
+    text-align: left;
+}
+
+/*移行状況*/
+#detailTable_loadMeisai tbody tr td.migrationCondition {
+    width: 180px;
+    text-align: left;
+}
+
+/*予約日時*/
+#detailTable_loadMeisai tbody tr td.reserveDateTime {
+    width: 180px;
+    text-align: left;
+}
+
+/*移行完了日時*/
+#detailTable_loadMeisai tbody tr td.migrationCompletionDateTime {
+    width: 180px;
+    text-align: left;
+}
+
+/*endregion*/
+
+/*region loadLayerKintaiDataMigrationReservation用 */
+#layerContainer_loadLayerKintaiDataMigrationReservation {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+/*企業情報*/
+#kigyoInfo {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+/*予約情報*/
+#reserveInfo {
+    margin-bottom: 20px;
+}
+
+/*FCｵｰﾅｰ企業情報*/
+#fcOwnerKigyoInfo {
+    margin-bottom: 20px;
+}
+
+/*ｵｰﾅｰ企業一覧*/
+#fcOwnerKigyoTable {
+    width: 435px;
+}
+
+/*ｵｰﾅｰ企業一覧・複数跨ぎ*/
+#fcOwnerKigyoTable tbody tr td:nth-child(1) {
+    width: 15px;
+    text-align: center;
+    border: 0;
+    background-color: transparent;
+}
+
+#fcOwnerKigyoTable thead tr td:nth-child(1) {
+    border: 0;
+    background-color: transparent;
+}
+
+/*ｵｰﾅｰ企業一覧・ｵｰﾅｰ企業コード*/
+#fcOwnerKigyoTable tbody tr td:nth-child(2) {
+    width: 150px;
+    text-align: left;
+}
+
+/*ｵｰﾅｰ企業一覧・企業名称*/
+#fcOwnerKigyoTable tbody tr td:nth-child(3) {
+    width: 300px;
+    text-align: left;
+}
+
+/*SVRユーザー一覧*/
+#svrUserTable {
+    width: 540px;
+    margin-left: 20px;
+}
+
+/*SVRユーザー一覧・SVR企業CD*/
+#svrUserTable tbody tr td:nth-child(1) {
+    width: 120px;
+    text-align: left;
+}
+
+/*SVRユーザー一覧・企業名称*/
+#svrUserTable tbody tr td:nth-child(2) {
+    width: 300px;
+    text-align: left;
+}
+
+/*SVRユーザー一覧・SVRﾕｰｻﾞID*/
+#svrUserTable tbody tr td:nth-child(3) {
+    width: 120px;
+    text-align: left;
+}
+
+/*項目名*/
+.item-name {
+    width: 80px;
+    height: 25px;
+    padding: 2px 5px;
+    border: 1px solid #cccccc;
+    text-align: left;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+/*項目値*/
+.item-value {
+    width: 300px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: left;
+    vertical-align: middle;
+}
+
+/*注意事項エリア*/
+#cautionMessage {
+    border: 1px solid red;
+    width: 600px;
+    padding: 5px;
+    margin-bottom: 20px;
+}
+
+/*注意事項タイトル*/
+#cautionMessageTitle {
+    color: red;
+    font-weight: bold;
+}
+
+/*行間スペース用*/
+.line-space {
+    margin: 15px;
+}
+
+/*endregion*/

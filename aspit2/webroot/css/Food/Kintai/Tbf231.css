@@ -1,0 +1,151 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tbf231.css
+ *  機能概要    : 勤務中従業員画面用レイアウト調整用スタイルシート()
+ *  備考        :
+ *  更新履歴    : Rev 2018.3.5 No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
+ ************************************************************************/
+
+#mainAreaContainer {
+    min-width: 1100px;
+}
+
+#headerContainer{
+    padding: 10px 20px;
+}
+#requestContainer {
+    display: none;
+}
+#commandAnchor {
+    display: none;
+}
+#title {
+    font: 30pt bold;
+}
+
+/* ボタンエリア */
+#addOneButton {
+    margin: 15px;
+    float: right;
+    width: 150px;
+    border-radius: 1em;
+}
+#minusOneButton {
+    margin: 15px;
+    float: right;
+    width: 150px;
+    border-radius: 1em;
+}
+#displaySwitchButton {
+    margin: 15px;
+    float: right;
+    width: 150px;
+    border-radius: 1em;
+}
+.clear-both {
+    clear: both;
+}
+
+/* 勤務中一覧共通 */
+#workingListContainer {
+    padding-top: 10px;
+    margin: 0 auto;
+    width: 95%;
+}
+.working-list-contents {
+    max-height: 358px;
+    overflow-y:auto
+}
+.ouen-red {
+    color: red;
+}
+.error-red {
+    color: red;
+}
+.other-gray {
+    color: gray;
+}
+.working-list-button {
+    width: 35%;
+    border: #000000 solid 1px;
+    display: inline-block;
+    border-radius: 1em;
+    background-color: #2ab867;
+    color: #ffffff;
+}
+.working-list-error-row {
+    background-color: #ffa697;
+}
+.working-list-out-row {
+    background-color: darkgray;
+}
+
+table {
+    max-height: 400px;
+    width: 99%;
+    background-color: #ffffff;
+    font-size: 14pt;
+}
+table thead {
+    background-color: #2ab867;
+    color: #ffffff;
+}
+table tr {
+    border-top: #000000 solid 1px;
+    border-bottom: #000000 solid 1px;
+    text-align: center;
+    vertical-align: middle;
+}
+table thead tr td {
+    height: 30px;
+}
+.code {
+    width: 7%;
+}
+
+/* 勤務中一覧 */
+#workingListTable table tbody tr td {
+    height: 51px;
+}
+#workingListTable table tr td {
+    width: 7%;
+}
+#workingListTable table tr td:nth-child(2) {
+    width: 17%;
+}
+#workingListTable table tr td:nth-child(5) {
+    width: 12%;
+}
+#workingListTable table tr td:nth-child(8) {
+    width: 15%;
+}
+#workingListTable .disabled-output-button {
+    cursor: wait;
+    background-color: darkgray;
+    color: #000000;
+}
+
+    /* シフト表 */
+#workingListGraph table tbody tr td {
+    height: 24px;
+}
+.time-graph {
+    width: 20px;
+}
+.table-grid {
+    border: 1px solid #3e3e3e;
+}
+.table-bottom-dot {
+    border: 1px solid #3e3e3e;
+    border-bottom: 1px dotted #3e3e3e;
+}
+.table-top-dot {
+    border: 1px solid #3e3e3e;
+    border-top: 1px dotted #3e3e3e;
+}
+.color-real-work {
+    background-color: darkorange;
+}
+.color-plan-work {
+    background-color: deepskyblue;
+}

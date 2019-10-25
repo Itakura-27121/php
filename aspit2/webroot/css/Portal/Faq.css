@@ -1,0 +1,217 @@
+html {
+	padding-bottom: 80px;
+}
+#imageLoadingWait {
+    z-index: 901;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -5px;
+    margin-left: -5px;
+}
+
+#idScrollBlock {
+    z-index: 501;
+    display: none;
+    width: 65px;
+    height: 65px;
+    position: fixed;
+    padding: 0;
+    cursor: pointer;
+}
+#faqDetailArea{
+    /*height: 400px;*/
+    padding: 5px;
+    overflow: auto;
+    overflow-x: auto;
+    overflow-y: auto;
+}
+
+#titleArea {
+	padding-bottom: 5px;
+}
+
+#titleArea .title-sub{
+	padding: 15px 0 10px 0;
+}
+
+table.table-fixed {
+	table-layout: fixed;
+}
+
+.faq-nav-top,
+a.btn.faq-nav-top {
+	background-color: rgb(0,76,151);
+	color: #fff;
+	border-color: rgb(0,76,151);
+}
+.faq-nav-top:hover,
+.faq-nav-top:focus,
+a.btn.faq-nav-top:hover,
+a.btn.faq-nav-top:focus {
+	text-decoration: underline;
+}
+.faq-nav-default,
+.btn.faq-nav-default {
+	background-color: rgb(167,167,167);
+	color: #fff;
+	/*border-color: #46b8da;*/
+	border-color: #fff;
+	border-width: 1px;
+}
+.faq-nav-default:hover,
+.faq-nav-default:focus,
+.btn.faq-nav-default:hover,
+.btn.faq-nav-default:focus {
+	text-decoration: underline;
+}
+
+.faq-nav-default.active {
+	color: #fff;
+	background-color: #333;
+}
+
+.nav-item-side input[type=radio] {
+	display:none;
+}
+
+.cat_sel_btn {
+	border:1px solid #333;
+	background-color:#fff;
+	width:250px;
+	height:50px;
+	padding:15px 0;
+	margin:10px;
+}
+
+.qa_sel_btn {
+	text-align: left;
+	border:1px solid #333;
+	background-color:#fff;
+	width:90%;
+	padding:5px;
+	margin:5px;
+	word-break: break-all;
+    white-space: pre-wrap;
+}
+.qa_sel_btn img {
+	margin-right:3px;
+	margin-bottom:1px;
+	width:20px;
+}
+.btn-group-vertical > .btn.faq-nav-default.Child_TOP {
+  border-top-left-radius: 5px;
+  border-top-right-radius: 5px;
+}
+.reception_mark{
+	border-radius: 2px;
+	background-color:#f89191;
+	color:white;
+	padding:2px;
+}
+h3 {
+	font-family: 'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN W3', Meiryo, メイリオ, Osaka, 'MS PGothic', arial, helvetica, sans-serif;
+	font-weight: bold;
+}
+.font-12pt {
+	font-size: 12pt;
+}
+.package-bunrui > .checkbox {
+	display: inline-block;
+}
+.logo {
+	width:160px;
+}
+#side {
+	overflow-x:hidden;
+	overflow-y:auto;
+}
+#search-cat {
+	margin-bottom:0;
+	font-size:12px;
+	font-weight: bold;
+}
+label {
+	font-weight: normal;
+}
+.underline {
+	text-decoration: underline;
+}
+section > p {
+	padding:0 10%;
+}
+
+.pad-08 {
+	padding:0 8%;
+}
+.pad-0 {
+	padding:0;
+}
+.strong {
+  font-weight: bold;
+}
+#div-q_select {
+	margin-top:30px;
+}
+#q_select {
+	flex-wrap:wrap;
+	flex-direction:column;
+}
+.balloon {
+	position: relative;
+	display: inline-block;
+	padding: 10px 15px;
+	width: auto;
+	min-width: 150px;
+	height: 70px;
+	color: #F6F6F6;
+	line-height: 50px;
+	text-align: center;
+	background-color: rgb(209,60,54);
+	border-radius: 10px;
+	z-index: 0;
+	font-weight: bold;
+	font-family: 'SimHei','ＭＳ Ｐゴシック',sans-serif;
+	font-size: 40px;
+	margin-top: 20px;
+	margin-bottom: 15px;
+}
+.balloon:before {
+	content: "";
+	position: absolute;
+	bottom: -17px; left: 15px;
+	margin-left: 0;
+	display: block;
+	width: 15px;
+	height: 15px;
+	background-color: rgb(209,60,54);
+	border-radius: 50%;
+	z-index: 0;
+}
+.balloon:after {
+	content: "";
+	position: absolute;
+	bottom: -25px; left: 25px;
+	margin-left: 0;
+	display: block;
+	width: 8px;
+	height: 8px;
+	background-color: rgb(209,60,54);
+	border-radius: 50%;
+	z-index: 0;
+}
+
+.command-button{
+	z-index: 10;
+}
+aside.MenuPane li label{
+	white-space: normal;
+}
+
+.midasi{
+	z-index: 0;	
+}
+
+.table > tbody > tr > td.criteria-cell-label {
+	vertical-align: middle;
+}

@@ -1,0 +1,198 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tjf370.css
+ *  機能概要    : 「発注締状況一覧」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 17.12.8  No.17_075  発注締状況表示機能の改修(s-796) 新規作成 by 吉村み
+ ************************************************************************/
+/***********************************************************************
+ 画面構造基本タグ のリセット
+  主にリセット
+*/
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+/***********************************************************************
+  #specialKigyoTable      : 特殊発注企業テーブル
+  #normalKigyoTable       : ノーマル企業テーブル
+  #noticeLabel            : 注意ラベル
+  #currentTimeContainer   : 現在日時 + "　現在"
+  #currentTime            : 現在日時
+  #redisplayButton        : 再表示ボタン
+  #messageContainer       : メッセージ表示領域（div）
+  .link-to-tjf390         : 「処理中」リンク
+  .flexbox-space-between  : 「Flexbox」の指定と左右揃えの指定。
+  .flexbox-flex-start     : 「Flexbox」の指定と始端(左)揃えの指定。
+  .flexbox-flex-end       : 「Flexbox」の指定と終端(右)揃えの指定。
+  .flexbox-center         : 「Flexbox」の指定と中央揃えの指定。
+  .notice-message         : 「font-weight: bold; color: red」
+*/
+/*特殊発注企業テーブル*/
+#specialKigyoTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+    font-size: 13px;
+}
+
+#specialKigyoTable thead tr td {
+    color: white;
+    background-color: green;
+    border: 1px solid lightgrey;
+    text-align: center;
+    vertical-align: middle;
+    font-family: 'ＭＳ Ｐゴシック', sans-serif;
+    height: 20px;
+}
+
+#specialKigyoTable tbody tr td {
+    border: 1px solid lightgrey;
+    vertical-align: middle;
+    font-family: 'ＭＳ Ｐゴシック', sans-serif;
+    height: 16px;
+}
+
+#specialKigyoTable tbody tr:nth-child(2n+1) td {
+    color: black;
+    background-color: #fff9ca;
+}
+
+#specialKigyoTable tbody tr:nth-child(2n) td {
+    color: black;
+    background-color: white;
+}
+
+/*FTP企業CD*/
+#specialKigyoTable tbody tr td:nth-child(1) {
+    text-align: right;
+    width: 60px;
+    padding-right: 5px;
+}
+
+/*特殊発注企業*/
+#specialKigyoTable tbody tr td:nth-child(2) {
+    text-align: left;
+    padding-left: 5px;
+}
+
+/*直近締時間*/
+#specialKigyoTable tbody tr td:nth-child(3) {
+    text-align: center;
+    width: 90px;
+}
+
+/*締処理*/
+#specialKigyoTable tbody tr td:nth-child(4) {
+    text-align: center;
+    width: 60px;
+}
+
+/*ノーマル企業テーブル*/
+#normalKigyoTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+    font-size: 13px;
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+
+#normalKigyoTable tbody tr td {
+    border: 1px solid lightgrey;
+    vertical-align: middle;
+    background-color: #fff9ca;
+    text-align: center;
+    width: 60px;
+    font-family: 'ＭＳ Ｐゴシック', sans-serif;
+}
+
+#normalKigyoTable tbody tr td.shime-disabled {
+    background-color: grey;
+}
+
+/*締時間・締処理*/
+#normalKigyoTable tbody tr td:nth-child(1) {
+    background-color: green;
+    text-align: left;
+    color: white;
+    width: 70px;
+    height: 20px;
+    padding-left: 5px;
+}
+
+#noticeLabel {
+    font-family: 'ＭＳ Ｐゴシック', sans-serif;
+    font-size: 13px;
+}
+
+#currentTimeContainer {
+    font-weight: bold;
+    font-family: 'ＭＳ Ｐゴシック', sans-serif;
+    font-size: 15px;
+}
+
+#currentTime {
+    color: red;
+}
+
+#redisplayButton {
+    margin-right: 10px;
+}
+
+#messageContainer {
+    width: 97%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 20px); /*iOS6～6.1*/
+    width: calc(100% - 20px);
+    margin-top: 65px;
+    /* 通常は.display-none も指定*/
+}
+
+.link-to-tjf390 {
+    cursor: pointer;
+    color: red;
+    text-decoration: underline;
+}
+
+.flexbox-space-between {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: justify; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: space-between; /*iOS7～8.4*/
+    justify-content: space-between;
+}
+
+.flexbox-flex-start {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: start; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: flex-start; /*iOS7～8.4*/
+    justify-content: flex-start;
+}
+
+.flexbox-flex-end {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: end; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: flex-end; /*iOS7～8.4*/
+    justify-content: flex-end;
+}
+
+.flexbox-center {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: center; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: center; /*iOS7～8.4*/
+    justify-content: center;
+}
+
+.notice-message {
+    font-weight: bold;
+    color: red;
+    font-size: 10pt;
+}

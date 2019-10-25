@@ -1,0 +1,144 @@
+@charset "utf-8";
+/**
+ * 「セキュリティ設定（画面使用権限管理）」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev Rev 19.3.20  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ */
+
+/*region index用 */
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable td:nth-child(1) {
+    width: 100px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#detailTable_loadMeisai {
+    width: auto;
+    /*table.detail-table 指定*/
+}
+
+#paginationArea {
+    min-width: 940px;
+    width: 940px;
+}
+
+.password-text {
+    min-width: 250px;
+}
+
+/*店舗コード*/
+#detailTable_loadMeisai tbody tr td.tenpo-code {
+    min-width: 100px;
+    text-align: right;
+}
+
+/*店舗名*/
+#detailTable_loadMeisai tbody tr td.tenpo-name {
+    min-width: 340px;
+    text-align: left;
+}
+
+/*パスワード*/
+#detailTable_loadMeisai tbody tr td.password {
+    min-width: 250px;
+    text-align: center;
+}
+
+/*機能設定*/
+#detailTable_loadMeisai tbody tr td.program-setting {
+    min-width: 100px;
+    text-align: center;
+}
+
+/*設定ボタン*/
+.action-setting {
+    width: 50px;
+    margin: auto;
+}
+
+/*endregion*/
+
+/*region loadLayerProgramSetting用 */
+
+#layerContainer_loadLayerProgramSetting {
+    min-width: 1000px;
+    width: auto;
+    height: auto;
+    padding: 10px;
+}
+
+/*店舗ヘッダー*/
+#tenpoNameHeader {
+    min-width: 360px;
+    width: 360px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+#detailTable_loadLayerProgramSetting {
+    margin-top: 20px;
+}
+
+/*機能グループ名*/
+#detailTable_loadLayerProgramSetting tr td.program-header {
+    text-align: left;
+    background-color: #ffa697;
+    color: white;
+}
+
+/*設定*/
+#detailTable_loadLayerProgramSetting tr td.setting-flag {
+    min-width: 80px;
+    width: 80px;
+    text-align: center;
+}
+
+/*機能名*/
+#detailTable_loadLayerProgramSetting tr td.program-name {
+    min-width: 200px;
+    width: 200px;
+    text-align: left;
+}
+
+#actionArea {
+    margin-top: 30px;
+}
+
+/*一時保存ボタン*/
+#actionUpdate {
+    margin-left: 10px;
+}
+
+/*注意書き*/
+#noticeMessage_loadLayerProgramSetting {
+    text-align: left;
+}
+
+.notice-message-space {
+    height: 20px;
+}
+
+/*endregion*/

@@ -1,0 +1,17 @@
+ .panel-default{
+ 	min-width: 830px;
+ }
+  .panel-default td > div {
+     overflow-x: auto;
+ }
+ #criteriaTable{
+     table-layout: fixed;
+ }     
+
+#faqDetailArea {
+    overflow-x: auto;
+}
+
+#requestContainer {
+	min-width: 0;
+}

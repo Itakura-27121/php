@@ -1,0 +1,417 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmf590.css
+ *  機能概要    : 「プロトタイプ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ ************************************************************************/
+
+
+.font_red {
+    color: red;
+    font-weight: bold;
+}
+
+.center-text{
+    text-align: center;
+}
+
+.width-80px{
+    width:80px;
+}
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+#toIsanPersonalCostButton{
+    width: 250px;
+}
+#toIsanPersonalCostButton_loadLayerCountSetting{
+    width: 250px;
+}
+#toIsanPersonalCostButton_loadLayerTrafficCostLimit{
+    width: 250px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadTabBaseSetting用 */
+
+#paginationArea_loadTabBaseSetting {
+    width: 820px;
+}
+
+#detailTable_loadTabBaseSetting {
+    width: 990px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadTabBaseSetting tbody tr td.check {
+    width: 40px;
+    text-align: center;
+}
+
+#detailTable_loadTabBaseSetting tbody tr td.code {
+    width: 54px;
+    text-align: left;
+}
+
+#detailTable_loadTabBaseSetting tbody tr td.name {
+    text-align: center;
+}
+
+.tenpoSettingSize{
+    width: 60px;
+    height: 15px;
+    margin:5px 2px 5px 2px;
+}
+
+#tenpoSettingPersonalCostDisplay{
+    margin:auto;
+}
+
+#tenpoSettingTrafficCostLimit{
+    margin:auto;
+}
+
+.column-name-margin-bottom{
+    margin-bottom:4px;
+}
+
+/*endregion*/
+
+/*region loadTabPersonalCostTrain用 */
+
+#paginationArea_loadTabPersonalCostTrain {
+    width: 820px;
+}
+
+#detailTable_loadTabPersonalCostTrain {
+    width: 920px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadTabPersonalCostTrain tbody tr td.check {
+    width: 40px;
+    text-align: center;
+}
+
+#detailTable_loadTabPersonalCostTrain tbody tr td.code {
+    width: 54px;
+    text-align: left;
+}
+
+#detailTable_loadTabPersonalCostTrain tbody tr td.name {
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region loadTabTimeRecorder用 */
+
+#paginationArea_loadTabTimeRecorder {
+    width: 820px;
+}
+
+#detailTable_loadTabTimeRecorder {
+    width: 920px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadTabTimeRecorder tbody tr td.check {
+    width: 40px;
+    text-align: center;
+}
+
+#detailTable_loadTabTimeRecorder tbody tr td.code {
+    width: 54px;
+    text-align: left;
+}
+
+#detailTable_loadTabTimeRecorder tbody tr td.name {
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region loadTabShift用 */
+
+#paginationArea_loadTabShift {
+    width: 820px;
+}
+
+#detailTable_loadTabShift {
+    width: 920px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadTabShift tbody tr td.check {
+    width: 40px;
+    text-align: center;
+}
+
+#detailTable_loadTabShift tbody tr td.code {
+    width: 54px;
+    text-align: left;
+}
+
+#detailTable_loadTabShift tbody tr td.name {
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region loadLayerSearch用 */
+#layerContainer_loadLayerSearch {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerSearch {
+    width: 80px;
+    height: 25px;
+}
+
+/*endregion*/
+
+/*region loadLayerTankaTimeNameSetting用 */
+#layerContainer_loadLayerTankaTimeNameSetting {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerTankaTimeNameSetting {
+    width: 80px;
+    height: 25px;
+}
+
+#detailTable_loadLayerTankaTimeNameSetting{
+    margin-bottom: 10px;
+}
+
+/*endregion*/
+
+/*region loadLayerCountSetting用 */
+#layerContainer_loadLayerCountSetting {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerCountSetting {
+    width: 80px;
+    height: 25px;
+}
+
+/*endregion*/
+
+/*region loadLayerDateChangeTimeSetting用 */
+#layerContainer_loadLayerDateChangeTimeSetting {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerDateChangeTimeSetting {
+    width: 80px;
+    height: 25px;
+}
+
+/*endregion*/
+
+/*region loadLayerKintaiDataRetouchSetting用 */
+#layerContainer_loadLayerKintaiDataRetouchSetting {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerKintaiDataRetouchSetting {
+    width: 80px;
+    height: 25px;
+}
+
+#detailTable_loadLayerKintaiDataRetouchSetting{
+    margin-bottom: 10px;
+}
+
+/*endregion*/
+
+/*region loadLayerPersonalCostDisplaySetting用 */
+#layerContainer_loadLayerPersonalCostDisplaySetting {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerPersonalCostDisplaySetting {
+    width: 80px;
+    height: 25px;
+}
+
+#detailTable_loadLayerPersonalCostDisplaySetting{
+    margin-bottom: 10px;
+}
+
+/*endregion*/
+
+/*region loadLayerTrafficCostLimit用 */
+#layerContainer_loadLayerTrafficCostLimit {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerTrafficCostLimit {
+    width: 80px;
+    height: 25px;
+}
+
+/*endregion*/
+
+/*region loadLayerRestDakokuSupportSetting用 */
+#layerContainer_loadLayerRestDakokuSupportSetting {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerRestDakokuSupportSetting {
+    width: 80px;
+    height: 25px;
+}
+
+/*endregion*/
+
+/*region loadLayerShiftTimeSetting用 */
+#layerContainer_loadLayerShiftTimeSetting {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerShiftTimeSetting {
+    width: 80px;
+    height: 25px;
+}
+
+/*endregion*/
+
+/*region loadLayerShiftApplySetting用 */
+#layerContainer_loadLayerShiftApplySetting {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerShiftApplySetting {
+    width: 80px;
+    height: 25px;
+}
+
+#detailTable_loadLayerShiftApplySetting{
+    margin-bottom: 10px;
+}
+
+/*endregion*/
+
+/*region SearchLayer*/
+
+#searchTenpoKintaiMaster_criteriaTable{
+    width: 700px;
+}
+
+.searchTenpo_gyotai{
+    color:white;
+    background-color:#e29866
+}
+
+/*endregion*/
+
+/*region size*/
+
+.width-50px{
+    width:50px;
+}
+.width-80px{
+    width:80px;
+}
+.width-100px{
+    width:100px;
+}
+.width-150px{
+    width:150px;
+}
+
+.width-600px{
+    width:600px;
+}
+
+.width-650px{
+    width:700px;
+}
+
+.width-1000px{
+    width:1000px;
+}
+
+.width-1050px{
+    width:1050px;
+}
+
+/*endregion*/
+
+
+/*region other*/
+
+.font-color-red{
+    color:red;
+}
+
+.settingTargetName {
+    min-width:350px;
+}
+
+/*endregion*/

@@ -1,0 +1,114 @@
+.bg-shortCutHeader {
+	color: white;
+	background-color: #002060;
+}
+.bg-icon {
+	color: white;
+	background-color: #0070c0;
+}
+
+.icon-sort {
+	color: white;
+	background-color: #004e97;
+	border-radius: 22px;
+	font-size: 22px;
+	margin-right: 16px;
+	padding: 1px 0 1px 1px;
+	cursor: pointer;
+	float: left;
+}
+.icon-plus {
+	color: #004e97;
+	font-size: 22px;
+	margin-right: 16px;
+	cursor: pointer;
+	float: right;
+}
+.icon-minus {
+	color: #c00000;
+	font-size: 22px;
+	margin-right: 16px;
+	cursor: pointer;
+	float: right;
+}
+.icon-replace {
+    color: #c00000;
+    font-size: 22px;
+    margin: 0 auto;
+    cursor: pointer;
+}
+.icon-head {
+    font-size: 20px;
+    border: 1px solid #c0c0c0;
+    border-radius: 5px;
+    padding: 5px;
+}
+
+.sortable {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+.sortable li {
+    list-style: none;
+    border: 0px solid white;
+    font-weight: bold;
+    margin: 7px;
+    padding: 5px;
+    height: 36px;
+    font-size: 16px;
+}
+.sortableqq li {
+    color: black;
+    background-color: white;
+    margin: 5px;
+    height: 32px;
+}
+
+
+.handle {
+    cursor: move;
+}
+li.crimson {
+    color: crimson;
+}
+li.disabled {
+    opacity: 0.5;
+    color: lightslategray;
+    background-color: lightgray;
+}
+li.sortable-placeholder {
+    border: 1px dashed #CCC;
+    background-color: none;
+}
+
+.box-head {
+    border: 0px solid #002060;
+    margin: 0 0 5px 0;
+    color: white;
+    background-color: #002060;
+}
+
+.box-category {
+	border: 0px solid #c4bd97;
+	padding: 5px;
+	margin: 5px;
+	color: black;
+	background-color: #c4bd97;
+}
+.ui-selected:not(.setting) {
+    color: black !important;
+    background-color: #b7dee8 !important;
+}
+.ui-selected.setting {
+    color: #c00000;
+}
+.box-dashed {
+    padding: 5px;
+    text-align: right;
+    border-radius: 5px;
+    border: 1px dashed #c0c0c0 !important;
+    display: none;
+    background-color: #f0f0f0 !important;
+}

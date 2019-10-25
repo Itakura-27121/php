@@ -1,0 +1,163 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmf593.css
+ *  機能概要    : 「プロトタイプ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ ************************************************************************/
+
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadKintaiInputControl用 */
+
+#paginationArea_loadKintaiInputControl {
+    width: 820px;
+}
+
+#detailTable_loadKintaiInputControl {
+    width: 820px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadKintaiInputControl tbody tr td.check {
+    width: 40px;
+    text-align: center;
+}
+
+#detailTable_loadKintaiInputControl tbody tr td.code {
+    width: 54px;
+    text-align: left;
+}
+
+#detailTable_loadKintaiInputControl tbody tr td.name {
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region loadLayerTBF050InputControl用 */
+#layerContainer_loadLayerKintaiInputControl {
+    width: 800px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerKintaiInputControl {
+    width: 80px;
+    height: 25px;
+}
+
+#settingTargetName {
+    min-width:350px;
+}
+
+table.border-table {
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+/*endregion*/
+
+.width-50px{
+    width:50px;
+}
+.width-100px {
+    width: 100px;
+}
+
+.width-200px {
+    width: 200px;
+}
+
+.width-300px {
+    width: 300px;
+}
+
+.height-50px {
+    height: 50px;
+}
+
+.width-820px {
+    width: 820px;
+}
+
+#loadKintaiInputControl_tenpoSearch {
+    margin: 10px 0 10px 0;
+}
+
+.center-text {
+    text-align: center;
+}
+
+#loadLayerKintaiInputControl_actionClearCriteria{
+    float:right;
+    width: 120px;
+    height: 20px;
+    margin: 10px 10px 10px 0;
+    padding: 3px;
+    border-radius: 3px;
+    color: #333333;
+    font-size: 10.5pt;
+    font-weight: bold;
+}
+
+#loadLayerKintaiInputControl_update{
+    margin: 10px 10px 10px 0;
+}
+
+#loadLayerKintaiInputControl_delete{
+    margin: 10px 10px 10px 0;
+}
+
+#messageContainer_loadLayerKintaiInputControl{
+    width:820px;
+    height:50px;
+}
+#searchTenpoKintaiMaster_criteriaTable{
+    width: 700px;
+}

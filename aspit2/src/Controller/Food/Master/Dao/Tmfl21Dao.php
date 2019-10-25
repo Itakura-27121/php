@@ -1,0 +1,482 @@
+<?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
+
+namespace App\Controller\Food\Master\Dao;
+
+//インポート
+use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\NameMethod;
+use App\Common\Exception\AspitNoRecordException;
+use App\Common\Item\AspitItem;
+use App\Common\Item\PagingItem;
+
+/**
+ * 「変形労働パターン設定」画面のDAOクラス。
+ *
+ * @category DataAccessObject
+ * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ */
+class Tmfl21Dao extends BaseKintaiDao
+{
+    //処理モード
+    /** @var string 処理モード：登録 */
+    const EXEC_MODE_INSERT = '1';
+    /** @var string 処理モード：更新 */
+    const EXEC_MODE_UPDATE = '2';
+    /** @var string 処理モード：削除 */
+    const EXEC_MODE_DELETE = '9';
+
+    //変形労働種別
+    /** @var string 変形労働種別：変形労働なし */
+    const CHANGE_WORK_TYPE_NONE = '1';
+    /** @var string 変形労働種別：週変形 */
+    const CHANGE_WORK_TYPE_WEEK = '2';
+    /** @var string 変形労働種別：月変形 */
+    const CHANGE_WORK_TYPE_MONTH = '3';
+
+    /**
+     * コンストラクタ。
+     *
+     * @param AspitItem $info Aspit基盤情報。
+     */
+    public function __construct(AspitItem $info)
+    {
+        parent::__construct($info);
+    }
+
+    /**
+     * [M_変形労働ﾊﾟﾀｰﾝ]のリストを取得
+     *
+     * @param array      $requestData 検索条件
+     * @param PagingItem $pagingItem  ページングデータ
+     * @return PagingItem
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    public function selectPatternPagingData(array $requestData, PagingItem $pagingItem)
+    {
+        $sql = <<<SQL
+SELECT
+  企業CD
+  , 変形労働ﾊﾟﾀｰﾝCD
+  , 変形労働ﾊﾟﾀｰﾝ名称
+FROM M_変形労働ﾊﾟﾀｰﾝ WITH(NOLOCK)
+WHERE
+  企業CD = :kigyoCode_1
+  AND 変形労働ﾊﾟﾀｰﾝCD = 0
+UNION ALL
+SELECT
+  企業CD
+  , 変形労働ﾊﾟﾀｰﾝCD
+  , 変形労働ﾊﾟﾀｰﾝ名称
+FROM M_変形労働ﾊﾟﾀｰﾝ WITH(NOLOCK)
+WHERE
+  企業CD = :kigyoCode_2
+  AND 変形労働ﾊﾟﾀｰﾝCD <> 0
+SQL;
+
+        switch ($requestData['patternCodeMethod']) {
+            case CodeMethod::VALUE:
+                if ($this->notEmpty($requestData['patternCodeFrom'])) {
+                    $sql .= ' AND 変形労働ﾊﾟﾀｰﾝCD = :patternCodeFrom';
+                }
+                break;
+            case CodeMethod::RANGE:
+                if ($this->notEmpty($requestData['patternCodeFrom'])) {
+                    $sql .= ' AND 変形労働ﾊﾟﾀｰﾝCD >= :patternCodeFrom';
+                }
+                if ($this->notEmpty($requestData['patternCodeTo'])) {
+                    $sql .= ' AND 変形労働ﾊﾟﾀｰﾝCD <= :patternCodeTo';
+                }
+                break;
+        }
+        if ($requestData['patternName'] !== '') {
+            if ($requestData['patternNameMethod'] === NameMethod::EXACT_MATCH) {
+                //パターン名称：完全一致
+                $sql .= ' AND 変形労働ﾊﾟﾀｰﾝ名称 = :patternName';
+            } else {
+                $sql .= ' AND 変形労働ﾊﾟﾀｰﾝ名称 LIKE :patternName';
+            }
+        }
+        $sql .= ' ORDER BY 変形労働ﾊﾟﾀｰﾝCD';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+        switch ($requestData['patternCodeMethod']) {
+            case CodeMethod::VALUE:
+                if ($this->notEmpty($requestData['patternCodeFrom'])) {
+                    $stmt->bindIntValue('patternCodeFrom', $requestData['patternCodeFrom']);
+                }
+                break;
+            case CodeMethod::RANGE:
+                if ($this->notEmpty($requestData['patternCodeFrom'])) {
+                    $stmt->bindIntValue('patternCodeFrom', $requestData['patternCodeFrom']);
+                }
+                if ($this->notEmpty($requestData['patternCodeTo'])) {
+                    $stmt->bindIntValue('patternCodeTo', $requestData['patternCodeTo']);
+                }
+                break;
+        }
+        if ($requestData['patternName'] !== '') {
+            switch ($requestData['patternNameMethod']) {
+                case NameMethod::FUZZY_SEARCH:
+                    //パターン名称：部分一致
+                    $stmt->bindStrValue('patternName', $this->formatToFuzzySearch($requestData['patternName']));
+                    break;
+                case NameMethod::EXACT_MATCH:
+                    //パターン名称：完全一致
+                    $stmt->bindStrValue('patternName', $requestData['patternName']);
+                    break;
+                case NameMethod::FORWARD_MATCH:
+                    //パターン名称：前方一致
+                    $stmt->bindStrValue('patternName', $this->formatToForwardMatch($requestData['patternName']));
+                    break;
+                case NameMethod::BACKWARD_MATCH:
+                    //パターン名称：後方一致
+                    $stmt->bindStrValue('patternName', $this->formatToBackwardMatch($requestData['patternName']));
+                    break;
+            }
+        }
+        return $stmt->selectPageData($pagingItem);
+    }
+
+    /**
+     * 変形労働パターン設定データを取得する
+     * [M_変形労働基本設定]と[M_変形労働ﾊﾟﾀｰﾝ]のデータを返却する
+     *
+     * @param array $requestData
+     * @return array
+     * @throws AspitNoRecordException
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    public function selectChangeWorkSetting(array $requestData)
+    {
+        //[M_変形労働基本設定]を取得
+        $changeWorkMaster = $this->selectChangeWorkMaster();
+        if ($requestData['execMode'] !== self::EXEC_MODE_INSERT) {
+            //[M_変形労働ﾊﾟﾀｰﾝ]を取得（選択データ）
+            $settingData = $this->selectChangeWorkSettingFromMaster($this->getAspitSession()->workComCode(), $requestData['selectedPatternCode']);
+        } else {
+            if ($changeWorkMaster['変形労働種別'] === self::CHANGE_WORK_TYPE_NONE) {
+                //標準設定を取得
+                $changeWorkType = '0';
+            } else {
+                $changeWorkType = $changeWorkMaster['変形労働種別'];
+            }
+            //[MNT_変形労働設定]を取得（変形労働種別から）
+            $settingData = $this->selectChangeWorkSettingFromLimit($changeWorkType);
+            //企業基本設定存在確認
+            $existsKigyoBasePattern = $this->selectExistsKigyoBasePattern();
+            $settingData = $settingData + ['existsKigyoBasePattern' => $existsKigyoBasePattern];
+        }
+
+        return $changeWorkMaster + $settingData;
+    }
+
+    /**
+     * [M_変形労働基本設定]を取得
+     * ※データがない場合は初期値を設定して返却
+     *
+     * @return array
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    private function selectChangeWorkMaster()
+    {
+        $sql = <<<SQL
+SELECT 変形労働種別
+FROM M_変形労働基本設定 WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+SQL;
+
+        try {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $ret = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            $ret = [
+                '変形労働種別' => '0',
+            ];
+        }
+
+        return $ret;
+    }
+
+    /**
+     * [M_変形労働ﾊﾟﾀｰﾝ]を取得
+     *
+     * @param string $kigyoCode   企業CD
+     * @param string $patternCode パターンCD
+     * @return array
+     * @throws AspitNoRecordException
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    private function selectChangeWorkSettingFromMaster(string $kigyoCode, string $patternCode)
+    {
+        $sql = <<<SQL
+SELECT
+  変形労働ﾊﾟﾀｰﾝCD
+  , 変形労働ﾊﾟﾀｰﾝ名称
+  , 日労働時間
+  , 日労働時間PA
+  , 週労働時間
+  , 週労働時間PA
+  , 月換算用労働時間
+  , 月換算用労働時間PA
+  , 日労働時間留学生
+  , 週労働時間留学生
+FROM M_変形労働ﾊﾟﾀｰﾝ WITH(NOLOCK)
+WHERE
+  企業CD = :kigyoCode
+  AND 変形労働ﾊﾟﾀｰﾝCD = :patternCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('patternCode', $patternCode);
+        return $stmt->selectFirstRow();
+    }
+
+    /**
+     * [MNT_変形労働設定]から変形詳細ﾊﾟﾀｰﾝ情報を取得
+     *
+     * @param string $changeWorkType 変形労働種別
+     * @return array
+     * @throws AspitNoRecordException
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    private function selectChangeWorkSettingFromLimit(string $changeWorkType)
+    {
+        $sql = <<<SQL
+SELECT
+  日労働時間
+  , 日労働時間PA
+  , 週労働時間
+  , 週労働時間PA
+  , 月換算用労働時間
+  , 月換算用労働時間PA
+  , 日労働時間留学生
+  , 週労働時間留学生
+FROM MNT_変形労働設定 WITH (NOLOCK)
+WHERE
+  変形労働種別 = :changeWorkType
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('changeWorkType', $changeWorkType);
+        return $stmt->selectFirstRow();
+    }
+
+    /**
+     * [M_変形労働ﾊﾟﾀｰﾝ]に企業の基本設定があるか判定
+     *
+     * @return bool
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    private function selectExistsKigyoBasePattern()
+    {
+        $sql = <<<SQL
+SELECT *
+FROM M_変形労働ﾊﾟﾀｰﾝ WITH (NOLOCK)
+WHERE 企業CD = :kigyoCode
+AND 変形労働ﾊﾟﾀｰﾝCD = 0
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_変形労働ﾊﾟﾀｰﾝ]データ更新処理
+     *
+     * @param array $data 更新データ配列
+     * @return int
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    public function updateChangeWorkPatternData(array $data)
+    {
+        if ($data['execMode'] === self::EXEC_MODE_INSERT) {
+            //[M_変形労働ﾊﾟﾀｰﾝ]存在確認
+            $existsChangeWorkPatternData = $this->selectExistsChangeWorkPatternData($data['patternCode']);
+            if ($existsChangeWorkPatternData) {
+                //データ登録済みエラー
+                return -1;
+            }
+        }
+        //[M_変形労働ﾊﾟﾀｰﾝ]データ削除
+        $this->deleteChangeWorkPatternData($data['patternCode']);
+        if ($data['execMode'] === self::EXEC_MODE_INSERT || $data['execMode'] === self::EXEC_MODE_UPDATE) {
+            //[M_変形労働ﾊﾟﾀｰﾝ]データ登録
+            $this->insertChangeWorkPatternData($data);
+        } else {
+            //[M_変形労働ﾊﾟﾀｰﾝ選択]データ削除
+            $this->deleteChangeWorkPatternSelectData($data['patternCode']);
+        }
+        //[TMP_店舗別変形労働ﾊﾟﾀｰﾝ]削除
+        $this->deleteTmpChangeWorkPattern();
+        return 0;
+    }
+
+    /**
+     * [M_変形労働ﾊﾟﾀｰﾝ]存在チェック
+     *
+     * @param string $patternCode パターンCD
+     * @return bool
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    private function selectExistsChangeWorkPatternData(string $patternCode)
+    {
+        $sql = <<<SQL
+SELECT *
+FROM M_変形労働ﾊﾟﾀｰﾝ WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+AND 変形労働ﾊﾟﾀｰﾝCD = :patternCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $patternCode);
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_変形労働ﾊﾟﾀｰﾝ]データ削除
+     *
+     * @param string $patternCode パターンCD
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    private function deleteChangeWorkPatternData(string $patternCode)
+    {
+        $sql = <<<SQL
+DELETE FROM dbo.M_変形労働ﾊﾟﾀｰﾝ
+WHERE dbo.M_変形労働ﾊﾟﾀｰﾝ.企業CD = :kigyoCode
+AND dbo.M_変形労働ﾊﾟﾀｰﾝ.変形労働ﾊﾟﾀｰﾝCD = :patternCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $patternCode);
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_変形労働ﾊﾟﾀｰﾝ選択]データ削除
+     *
+     * @param string $patternCode パターンCD
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    private function deleteChangeWorkPatternSelectData(string $patternCode)
+    {
+        $sql = <<<SQL
+DELETE FROM dbo.M_変形労働ﾊﾟﾀｰﾝ選択
+WHERE dbo.M_変形労働ﾊﾟﾀｰﾝ選択.企業CD = :kigyoCode
+AND dbo.M_変形労働ﾊﾟﾀｰﾝ選択.変形労働ﾊﾟﾀｰﾝCD = :patternCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $patternCode);
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_変形労働ﾊﾟﾀｰﾝ]データ登録
+     *
+     * @param array $data 登録データ配列
+     * @return int
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    private function insertChangeWorkPatternData(array $data)
+    {
+        $sql = <<<SQL
+INSERT INTO M_変形労働ﾊﾟﾀｰﾝ (
+企業CD
+, 変形労働ﾊﾟﾀｰﾝCD
+, 変形労働ﾊﾟﾀｰﾝ名称
+, 日労働時間
+, 日労働時間PA
+, 週労働時間
+, 週労働時間PA
+, 月換算用労働時間
+, 月換算用労働時間PA
+, 日労働時間留学生
+, 週労働時間留学生
+, ﾕｰｻﾞID
+, 更新日付
+) VALUES (
+:kigyoCode
+, :patternCode
+, :patternName
+, :dayWorkTime_Shain
+, :dayWorkTime_PA
+, :weekWorkTime_Shain
+, :weekWorkTime_PA
+, :monthWorkTime_Shain
+, :monthWorkTime_PA
+, :dayWorkTime_Foreign
+, :weekWorkTime_Foreign
+, :userId
+, :createDateTime
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('patternCode', $data['patternCode']);
+        $stmt->bindStrValue('patternName', $data['patternName']);
+        $stmt->bindIntValue('dayWorkTime_Shain', $data['dayWorkTime_Shain']);
+        $stmt->bindIntValue('dayWorkTime_PA', $data['dayWorkTime_PA']);
+        $stmt->bindIntValue('weekWorkTime_Shain', $data['weekWorkTime_Shain']);
+        $stmt->bindIntValue('weekWorkTime_PA', $data['weekWorkTime_PA']);
+        $stmt->bindIntValue('monthWorkTime_Shain', $data['monthWorkTime_Shain']);
+        $stmt->bindIntValue('monthWorkTime_PA', $data['monthWorkTime_PA']);
+        $stmt->bindIntValue('dayWorkTime_Foreign', $data['dayWorkTime_Foreign']);
+        $stmt->bindIntValue('weekWorkTime_Foreign', $data['weekWorkTime_Foreign']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('createDateTime', $data['createDateTime']);
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [TMP_店舗別変形労働ﾊﾟﾀｰﾝ]削除
+     *
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    public function deleteTmpChangeWorkPattern()
+    {
+        $sql = <<<SQL
+DELETE FROM dbo.TMP_店舗別変形労働ﾊﾟﾀｰﾝ
+WHERE dbo.TMP_店舗別変形労働ﾊﾟﾀｰﾝ.企業CD = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->executeSql();
+    }
+}

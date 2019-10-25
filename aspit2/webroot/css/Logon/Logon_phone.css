@@ -1,0 +1,175 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Logon_phone.css
+ *  機能概要    : ログイン画面用スタイルシート(スマートフォン向け)
+ *  備考        : このファイルの修正時はsrc\View\AspitLogonView.phpを更新すること！！
+ *  更新履歴    : Rev 17.7.18  新規作成 by 吉村
+ ************************************************************************/
+/***************************************
+ * 基本タグ関連
+ *  body, form
+ *  p
+ *  table,tr,td
+ *  input, select
+ *  ul, ol, li
+ */
+body {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-attachment: fixed;
+    font-family: 'ArialMT';
+    font-size: 14pt;
+    text-align: center;
+    min-height: 418px;
+    -webkit-text-size-adjust: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+form {
+    margin: 0;
+    border: 0;
+    padding: 0;
+}
+p {
+    font-size: 10pt;
+    font-family: 'ＭＳ Ｐゴシック'
+}
+
+table {
+    border-collapse:collapse;
+    border-spacing:0;
+}
+tr {
+    vertical-align: top;
+}
+td {
+    vertical-align: top;
+}
+
+input {
+    width: 100px;
+    height: 15px;
+    font-size: 10pt;
+    vertical-align: middle;
+    ime-mode: disabled;
+}
+
+/***************************************
+ * 画面構造用
+ *  #tblLogon           : 全体枠<table>
+ *  #imgTitleLogo       : タイトルロゴ
+ *  #divMaintenance     : メンテナンスメッセージ部
+ *  #divLogonMessage    : ログオンメッセージ部
+ *  #divErrorMessage    : エラーメッセージ部
+ *  #tblForm            : ログオンフォーム要素<table>
+ *  .imgFormLabel       : ログオン項目名<img>
+ *  #tblButtons         : ログオンボタン要素<table>
+ *  #imgLogon           : ログオンボタン
+ *  #imgBack            : 戻るボタン
+ *  #divUseBrowserInfo  : ご利用のブラウザ及びVersion<div>
+ *  #imgUseBrowserInfo  : ご利用のブラウザ及びVersion<img>
+ *  #divUseBrowserInfoText: ご利用のブラウザ及びVersionのテキスト用<div>
+ *  #imgDownload_pdf    : PDFダウンロードリンク用
+ *  #divCookieDisabled  : クッキー無効時用メッセージブロック
+ *  .nodisp             : 非表示
+ */
+#tblLogon {
+    margin: 2px auto;
+    width: 290px;
+    margin-top: 3px;
+}
+#imgTitleLogo {
+    margin: 8px auto;
+    height: 80px;
+    width: 155px;
+}
+#divMaintenance {
+    margin: 5px auto 0px;
+    color: red;
+    font-size: 9pt;
+    font-weight: bold;
+}
+#divLogonMessage {
+    margin: 5px 5px;
+    font-size: 9pt;
+}
+#divErrorMessage {
+    margin: 5px auto;
+    color: red;
+    font-size: 9pt;
+    font-weight: bold;
+}
+#tblForm {
+    margin: 0px auto;
+    width: 100%;
+    height: 100%;
+}
+#tblForm tr td {
+    margin: 0px;
+    padding: 0px 2px;
+    width: 50%;
+}
+#tblForm tr td:nth-child(1) {
+    text-align: right;
+}
+#tblForm tr td:nth-child(2) {
+    text-align: left;
+}
+.imgFormLabel {
+    height: 24px;
+    width: 96px;
+    vertical-align: middle;
+}
+#tblButtons {
+    margin: 2px auto;
+    width: 250px;
+    text-align: center;
+}
+#imgLogon {
+    width: 60px;
+    height: 61px;
+    cursor: pointer;
+}
+#imgBack {
+    width: 60px;
+    height: 61px;
+    cursor: pointer;
+}
+#divUseBrowserInfo {
+    position:relative;
+    margin: 0px auto;
+    width: 312px;
+    height: 93px;
+}
+#imgUseBrowserInfo {
+    width: 312px;
+    height: 93px;
+}
+#divUseBrowserInfoText {
+    position:absolute;
+    width: 312px;
+    margin: 0px auto;
+    top: 38px;
+}
+#imgDownload_pdf {
+    position:absolute;
+    width: 33px;
+    height: 33px;
+    top: 58px;
+    left: 270px;
+    cursor: pointer;
+}
+#divCookieDisabled {
+    margin-top: 80px;
+}
+#divCookieDisabled div {
+    text-align: center;
+}
+#divCookieDisabledText {
+    margin: 40px;
+    font-weight: bold;
+}
+.nodisp {
+    display: none;
+}

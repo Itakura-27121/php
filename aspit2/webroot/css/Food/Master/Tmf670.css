@@ -1,0 +1,49 @@
+@charset "utf-8";
+/**
+ * 「従業員アップロード」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 18.11.30 No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
+ */
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+    white-space: nowrap;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+    white-space: nowrap;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+#actionMoveToTbf320 {
+    width: 250px;
+}
+
+/*行間スペース用*/
+.line-space {
+    margin: 10px;
+}
+
+/*endregion*/

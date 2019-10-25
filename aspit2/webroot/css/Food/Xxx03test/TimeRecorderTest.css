@@ -1,0 +1,3301 @@
+﻿@charset "UTF-8";
+/**
+ * 「タイムレコーダー」画面用のCSSファイル
+ *
+ * デザイン会社納入のソースコードを適用しているため、class名などの命名基準などが他の画面と異なる。
+ * 更新履歴 : Rev 19.1.11   No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応（新規作成） by 益田
+ *           Rev 19.3.11   No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
+
+ */
+/* line 6, ../../scss/common/_reset.scss */
+html {
+    overflow-y: scroll;
+}
+
+/* line 10, ../../scss/common/_reset.scss */
+body {
+    line-height: 1;
+    color: #000;
+}
+
+/* line 15, ../../scss/common/_reset.scss */
+html, body, div, span, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+abbr, address, cite, code,
+del, dfn, em, img, ins, kbd, q, samp,
+small, strong, sub, sup, var,
+b, i,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, figcaption, figure,
+footer, header, hgroup, menu, nav, section, summary,
+time, mark, audio, video {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    font-size: 100%;
+    vertical-align: baseline;
+    background: transparent;
+}
+
+/* line 36, ../../scss/common/_reset.scss */
+article, aside, details, figcaption, figure,
+footer, header, hgroup, menu, nav, section, main {
+    display: block;
+}
+
+/* line 41, ../../scss/common/_reset.scss */
+nav ul {
+    list-style: none;
+}
+
+/* line 45, ../../scss/common/_reset.scss */
+blockquote, q {
+    quotes: none;
+}
+
+/* line 49, ../../scss/common/_reset.scss */
+blockquote:before, blockquote:after,
+q:before, q:after {
+    content: '';
+    content: none;
+}
+
+/* line 55, ../../scss/common/_reset.scss */
+a {
+    margin: 0;
+    padding: 0;
+    font-size: 100%;
+    vertical-align: baseline;
+    background: transparent;
+}
+
+/* line 63, ../../scss/common/_reset.scss */
+ins {
+    background-color: #ff9;
+    color: #000;
+    text-decoration: none;
+}
+
+/* line 69, ../../scss/common/_reset.scss */
+mark {
+    background-color: #ff9;
+    color: #000;
+    font-style: italic;
+    font-weight: 500;
+}
+
+/* line 76, ../../scss/common/_reset.scss */
+del {
+    text-decoration: line-through;
+}
+
+/* line 80, ../../scss/common/_reset.scss */
+abbr[title], dfn[title] {
+    border-bottom: 1px dotted;
+    cursor: help;
+}
+
+/* line 85, ../../scss/common/_reset.scss */
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+/* line 90, ../../scss/common/_reset.scss */
+hr {
+    display: block;
+    height: 1px;
+    border: 0;
+    border-top: 1px solid #ccc;
+    margin: 1em 0;
+    padding: 0;
+}
+
+/* line 99, ../../scss/common/_reset.scss */
+input, select {
+    vertical-align: middle;
+}
+
+/* line 103, ../../scss/common/_reset.scss */
+table {
+    font-size: inherit;
+    font: 100%;
+}
+
+/* line 108, ../../scss/common/_reset.scss */
+pre, code, kbd, samp, tt {
+    font-family: monospace;
+    *font-size: 108%;
+    line-height: 100%;
+}
+
+/* line 114, ../../scss/common/_reset.scss */
+select, input, button, textarea {
+    font: 99% arial, helvetica, clean, sans-serif;
+    border-radius: 0;
+}
+
+/* line 119, ../../scss/common/_reset.scss */
+select, input, button, textarea {
+    padding: 0;
+    font: 99% arial, helvetica, clean, sans-serif;
+    border-radius: 0;
+    border: none;
+    outline: none;
+}
+
+/* line 127, ../../scss/common/_reset.scss */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="submit"],
+input[type="button"],
+textarea {
+    -webkit-appearance: none;
+}
+
+/* line 136, ../../scss/common/_reset.scss */
+:focus {
+    outline: none;
+}
+
+@-ms-viewport {
+    width: device-width;
+}
+
+/* line 6, ../../scss/common/_base.scss */
+html {
+    font-size: 62.5%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* line 10, ../../scss/common/_base.scss */
+html[data-fontsize="small"] {
+    font-size: 56.25%;
+}
+
+/* line 13, ../../scss/common/_base.scss */
+html[data-fontsize="medium"] {
+    font-size: 62.5%;
+}
+
+/* line 16, ../../scss/common/_base.scss */
+html[data-fontsize="large"] {
+    font-size: 68.75%;
+}
+
+@media print {
+    /* line 20, ../../scss/common/_base.scss */
+    html html {
+        background-image: none;
+        background-color: #fff;
+    }
+}
+
+/* line 27, ../../scss/common/_base.scss */
+body {
+    width: 100%;
+    font-size: 16px;
+    font-size: 1.6rem;
+    -webkit-text-size-adjust: 100%;
+}
+
+@media print {
+    /* line 27, ../../scss/common/_base.scss */
+    body {
+        _zoom: 80%;
+        -webkit-print-color-adjust: exact;
+    }
+}
+
+/* line 38, ../../scss/common/_base.scss */
+a,
+a:before,
+a:after,
+a img,
+button,
+button:before,
+button:after,
+.u-transition,
+.u-transition_before:before,
+.u-transition_after:after {
+    -webkit-transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+    transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+}
+
+/* line 50, ../../scss/common/_base.scss */
+a,
+input,
+button {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+}
+
+/* line 57, ../../scss/common/_base.scss */
+a,
+button {
+    cursor: pointer;
+}
+
+/* line 61, ../../scss/common/_base.scss */
+a {
+    color: #333;
+    text-decoration: none;
+}
+
+/* line 76, ../../scss/common/_base.scss */
+button {
+    cursor: pointer;
+    padding: 0;
+    background: none;
+    outline: none;
+}
+
+/* line 82, ../../scss/common/_base.scss */
+button[disabled] {
+    color: #333;
+    cursor: default;
+}
+
+/* line 88, ../../scss/common/_base.scss */
+img {
+    overflow: hidden;
+    vertical-align: bottom;
+    max-width: 100%;
+    height: auto;
+    border: none;
+    outline: none;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+/* line 99, ../../scss/common/_base.scss */
+*,
+:before,
+:after {
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+}
+
+/* line 107, ../../scss/common/_base.scss */
+::-moz-selection {
+    color: #fff;
+    background: #32ab38;
+}
+
+/* line 111, ../../scss/common/_base.scss */
+::selection {
+    color: #fff;
+    background: #32ab38;
+}
+
+/* line 6, ../../scss/common/_font.scss */
+body, select, input, button, textarea, :before, :after,
+.u-font_gothic,
+.u-font_gothicBefore:before,
+.u-font_gothicAfter:after {
+    font-family: Roboto, Arial, Helvatica, 'Hiragino Kaku Gothic P roN', 'Hiragino Kaku Gothic P ro', 'Meiryo UI', ' メイリオ', Meiryo, 'Ｍ Ｓ ゴシック', sans-serif;
+    font-feature-settings: 'pwid';
+    text-rendering: optimizelegibility;
+}
+
+/* line 18, ../../scss/common/_font.scss */
+.u-font_mincho,
+.u-font_minchoBefore:before,
+.u-font_minchoAfter:after {
+    font-family: 'times new roman', 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'HG明朝E', 'ＭＳ 明朝', serif;
+}
+
+/* line 25, ../../scss/common/_font.scss */
+.u-font_roboto,
+.u-font_robotoBefore:before,
+.u-font_robotoAfter:after {
+    font-family: 'Roboto', sans-serif;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 7, ../../scss/common/_utility.scss */
+    .u-show_desktop {
+        display: none !important;
+    }
+}
+
+@media screen and (min-width: 0px) {
+    /* line 12, ../../scss/common/_utility.scss */
+    .u-hide_desktop {
+        display: none !important;
+    }
+}
+
+@media print {
+    /* line 12, ../../scss/common/_utility.scss */
+    .u-hide_desktop {
+        display: none !important;
+    }
+}
+
+@media screen and (min-width: 0px) {
+    /* line 20, ../../scss/common/_utility.scss */
+    .u-show_tablet {
+        display: none !important;
+    }
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 20, ../../scss/common/_utility.scss */
+    .u-show_tablet {
+        display: none !important;
+    }
+}
+
+@media print {
+    /* line 20, ../../scss/common/_utility.scss */
+    .u-show_tablet {
+        display: none !important;
+    }
+}
+
+@media screen and (min-width: 0px) and (max-width: 0px) {
+    /* line 31, ../../scss/common/_utility.scss */
+    .u-hide_tablet {
+        display: none !important;
+    }
+}
+
+@media screen and (min-width: 0px) {
+    /* line 36, ../../scss/common/_utility.scss */
+    .u-show_media {
+        display: none !important;
+    }
+}
+
+@media print {
+    /* line 36, ../../scss/common/_utility.scss */
+    .u-show_media {
+        display: none !important;
+    }
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 44, ../../scss/common/_utility.scss */
+    .u-hide_media {
+        display: none !important;
+    }
+}
+
+@media print {
+    /* line 49, ../../scss/common/_utility.scss */
+    .u-print_hide {
+        display: none !important;
+    }
+}
+
+/* line 56, ../../scss/common/_utility.scss */
+.u-inner {
+    display: block;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 30px;
+    padding-right: 30px;
+}
+
+/* line 68, ../../scss/common/_utility.scss */
+.u-inner[data-inner_width="short"] {
+    max-width: 980px;
+}
+
+/* line 73, ../../scss/common/_utility.scss */
+.u-inner_child {
+    width: 635px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 73, ../../scss/common/_utility.scss */
+    .u-inner_child {
+        width: auto;
+    }
+}
+
+/* line 89, ../../scss/common/_utility.scss */
+.u-mgt_160 {
+    margin-top: 160px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 89, ../../scss/common/_utility.scss */
+    .u-mgt_160 {
+        margin-top: 110px;
+    }
+}
+
+/* line 96, ../../scss/common/_utility.scss */
+.u-mgt_140 {
+    margin-top: 140px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 96, ../../scss/common/_utility.scss */
+    .u-mgt_140 {
+        margin-top: 90px;
+    }
+}
+
+/* line 103, ../../scss/common/_utility.scss */
+.u-mgt_120 {
+    margin-top: 120px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 103, ../../scss/common/_utility.scss */
+    .u-mgt_120 {
+        margin-top: 80px;
+    }
+}
+
+/* line 110, ../../scss/common/_utility.scss */
+.u-mgt_100 {
+    margin-top: 100px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 110, ../../scss/common/_utility.scss */
+    .u-mgt_100 {
+        margin-top: 70px;
+    }
+}
+
+/* line 117, ../../scss/common/_utility.scss */
+.u-mgt_90 {
+    margin-top: 90px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 117, ../../scss/common/_utility.scss */
+    .u-mgt_90 {
+        margin-top: 70px;
+    }
+}
+
+/* line 124, ../../scss/common/_utility.scss */
+.u-mgt_80 {
+    margin-top: 80px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 124, ../../scss/common/_utility.scss */
+    .u-mgt_80 {
+        margin-top: 60px;
+    }
+}
+
+/* line 131, ../../scss/common/_utility.scss */
+.u-mgt_70 {
+    margin-top: 70px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 131, ../../scss/common/_utility.scss */
+    .u-mgt_70 {
+        margin-top: 55px;
+    }
+}
+
+/* line 138, ../../scss/common/_utility.scss */
+.u-mgt_60 {
+    margin-top: 60px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 138, ../../scss/common/_utility.scss */
+    .u-mgt_60 {
+        margin-top: 45px;
+    }
+}
+
+/* line 145, ../../scss/common/_utility.scss */
+.u-mgt_50 {
+    margin-top: 50px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 145, ../../scss/common/_utility.scss */
+    .u-mgt_50 {
+        margin-top: 35px;
+    }
+}
+
+/* line 152, ../../scss/common/_utility.scss */
+.u-mgt_40 {
+    margin-top: 40px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 152, ../../scss/common/_utility.scss */
+    .u-mgt_40 {
+        margin-top: 30px;
+    }
+}
+
+/* line 159, ../../scss/common/_utility.scss */
+.u-mgt_30 {
+    margin-top: 30px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 159, ../../scss/common/_utility.scss */
+    .u-mgt_30 {
+        margin-top: 20px;
+    }
+}
+
+/* line 166, ../../scss/common/_utility.scss */
+.u-mgt_20 {
+    margin-top: 20px;
+}
+
+/* line 171, ../../scss/common/_utility.scss */
+.u-mgt_15 {
+    margin-top: 15px;
+}
+
+/* line 176, ../../scss/common/_utility.scss */
+.u-mgt_10 {
+    margin-top: 10px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 181, ../../scss/common/_utility.scss */
+    .u_m-mgt_50 {
+        margin-top: 50px;
+    }
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 186, ../../scss/common/_utility.scss */
+    .u_m-mgt_30 {
+        margin-top: 30px;
+    }
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 191, ../../scss/common/_utility.scss */
+    .u_m-mgt_20 {
+        margin-top: 20px;
+    }
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 196, ../../scss/common/_utility.scss */
+    .u_m-mgt_15 {
+        margin-top: 15px;
+    }
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 201, ../../scss/common/_utility.scss */
+    .u_m-mgt_10 {
+        margin-top: 10px;
+    }
+}
+
+/* line 207, ../../scss/common/_utility.scss */
+.u-mgl_default {
+    margin-left: 30px;
+}
+
+/* line 215, ../../scss/common/_utility.scss */
+.u-pdt_140 {
+    padding-top: 140px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 215, ../../scss/common/_utility.scss */
+    .u-pdt_140 {
+        padding-top: 90px;
+    }
+}
+
+/* line 222, ../../scss/common/_utility.scss */
+.u-pdt_150 {
+    padding-top: 150px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 222, ../../scss/common/_utility.scss */
+    .u-pdt_150 {
+        padding-top: 100px;
+    }
+}
+
+/* line 229, ../../scss/common/_utility.scss */
+.u-pdt_100 {
+    padding-top: 100px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 229, ../../scss/common/_utility.scss */
+    .u-pdt_100 {
+        padding-top: 70px;
+    }
+}
+
+/* line 236, ../../scss/common/_utility.scss */
+.u-pdt_70 {
+    padding-top: 70px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 241, ../../scss/common/_utility.scss */
+    .u_m-pdt_0 {
+        padding-top: 0;
+    }
+}
+
+/* line 249, ../../scss/common/_utility.scss */
+.u-pdb_180 {
+    padding-bottom: 180px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 249, ../../scss/common/_utility.scss */
+    .u-pdb_180 {
+        padding-bottom: 140px;
+    }
+}
+
+/* line 256, ../../scss/common/_utility.scss */
+.u-pdb_140 {
+    padding-bottom: 140px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 256, ../../scss/common/_utility.scss */
+    .u-pdb_140 {
+        padding-bottom: 90px;
+    }
+}
+
+/* line 263, ../../scss/common/_utility.scss */
+.u-pdb_100 {
+    padding-bottom: 100px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 263, ../../scss/common/_utility.scss */
+    .u-pdb_100 {
+        padding-bottom: 80px;
+    }
+}
+
+/* line 273, ../../scss/common/_utility.scss */
+.u-radius {
+    border-radius: 4px;
+}
+
+/* line 278, ../../scss/common/_utility.scss */
+.u-font_normal {
+    font-weight: 400;
+}
+
+/* line 281, ../../scss/common/_utility.scss */
+.u-font_bold {
+    font-weight: 700;
+}
+
+/* line 284, ../../scss/common/_utility.scss */
+.u-fontstyle_italic {
+    font-style: italic;
+}
+
+/* line 289, ../../scss/common/_utility.scss */
+.u-text_center {
+    text-align: center;
+}
+
+/* line 292, ../../scss/common/_utility.scss */
+.u-text_left {
+    text-align: left;
+}
+
+/* line 295, ../../scss/common/_utility.scss */
+.u-text_right {
+    text-align: right;
+}
+
+/* line 298, ../../scss/common/_utility.scss */
+.u-text_sup {
+    font-size: 70%;
+    vertical-align: top;
+    position: relative;
+    top: -.1em;
+}
+
+/* line 304, ../../scss/common/_utility.scss */
+.u-text_sub {
+    font-size: 70%;
+    vertical-align: bottom;
+    position: relative;
+    top: .1em;
+}
+
+/* line 310, ../../scss/common/_utility.scss */
+.u-text_indent {
+    text-indent: 1em;
+}
+
+/* line 313, ../../scss/common/_utility.scss */
+.u-text_block {
+    display: inline-block;
+}
+
+/* line 316, ../../scss/common/_utility.scss */
+.u-text_large {
+    font-size: 26px;
+    font-size: 2.6rem;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 316, ../../scss/common/_utility.scss */
+    .u-text_large {
+        font-size: 22px;
+        font-size: 2.2rem;
+    }
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 324, ../../scss/common/_utility.scss */
+    .u_m-text_center {
+        text-align: center;
+    }
+
+    /* line 327, ../../scss/common/_utility.scss */
+    .u_m-text_left {
+        text-align: left;
+    }
+
+    /* line 330, ../../scss/common/_utility.scss */
+    .u_m-text_right {
+        text-align: right;
+    }
+}
+
+/* line 336, ../../scss/common/_utility.scss */
+.u-color_main {
+    color: #32ab38;
+}
+
+/* line 344, ../../scss/common/_utility.scss */
+.u-float_left {
+    float: left;
+}
+
+/* line 347, ../../scss/common/_utility.scss */
+.u-float_right {
+    float: right;
+}
+
+/* line 352, ../../scss/common/_utility.scss */
+.u-width_full {
+    width: 100%;
+}
+
+/* line 358, ../../scss/common/_utility.scss */
+.no-device .u-hover_opacity:hover {
+    opacity: 0.65;
+}
+
+/* line 361, ../../scss/common/_utility.scss */
+.no-device .u-hover_opacity:hover img {
+    opacity: 1;
+}
+
+/* line 366, ../../scss/common/_utility.scss */
+.u-table {
+    display: table;
+    table-layout: fixed;
+    width: 100%;
+}
+
+/* line 371, ../../scss/common/_utility.scss */
+.u-table_cell {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+/* line 385, ../../scss/common/_utility.scss */
+a.u-button {
+    text-decoration: none;
+}
+
+/* line 392, ../../scss/common/_utility.scss */
+a.u-linkArrow,
+a .u-linkArrow {
+    display: inline-block;
+    text-decoration: none;
+}
+
+/* line 397, ../../scss/common/_utility.scss */
+a.u-linkArrow:after,
+a .u-linkArrow:after {
+    content: '\f054';
+    display: inline-block;
+    margin: 0 0 0 .5em;
+    font-family: 'Font Awesome 5 Free';
+    font-size: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* line 408, ../../scss/common/_utility.scss */
+a.u-linkArrow[target="_blank"]:after,
+a[target="_blank"] .u-linkArrow:after {
+    content: '\f35d';
+    font-size: 13px;
+    font-size: 1.3rem;
+}
+
+/* line 416, ../../scss/common/_utility.scss */
+.u-linkButton {
+    display: inline-block;
+    position: relative;
+    width: 250px;
+    max-width: 100%;
+    color: #333;
+    -webkit-transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+    transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 416, ../../scss/common/_utility.scss */
+    .u-linkButton {
+        width: 220px;
+    }
+}
+
+/* line 427, ../../scss/common/_utility.scss */
+.u-linkButton[data-width="long"] {
+    width: 350px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 427, ../../scss/common/_utility.scss */
+    .u-linkButton[data-width="long"] {
+        width: 220px;
+    }
+}
+
+/* line 434, ../../scss/common/_utility.scss */
+a:hover .u-linkButton {
+    color: #fff;
+    transition-delay: .35s;
+}
+
+/* line 438, ../../scss/common/_utility.scss */
+.u-linkButton:before {
+    content: '';
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #32ab38;
+    opacity: 0;
+    z-index: 2;
+    -webkit-transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+    transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+}
+
+/* line 451, ../../scss/common/_utility.scss */
+a:hover .u-linkButton:before {
+    opacity: 1;
+    transition-delay: .35s;
+}
+
+/* line 456, ../../scss/common/_utility.scss */
+.u-linkButton_in {
+    display: table;
+    width: 100%;
+    height: 50px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 456, ../../scss/common/_utility.scss */
+    .u-linkButton_in {
+        height: 40px;
+    }
+}
+
+/* line 467, ../../scss/common/_utility.scss */
+.u-linkButton_line:before, .u-linkButton_line:after, .u-linkButton_line2:before, .u-linkButton_line2:after {
+    content: '';
+    display: block;
+    position: absolute;
+    background: #333;
+    -webkit-transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+    transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+    transition-delay: .35s;
+}
+
+/* line 476, ../../scss/common/_utility.scss */
+a:hover .u-linkButton_line:before, a:hover .u-linkButton_line:after, a:hover .u-linkButton_line2:before, a:hover .u-linkButton_line2:after {
+    transition-delay: 0s;
+}
+
+/* line 482, ../../scss/common/_utility.scss */
+.u-linkButton_line:before, .u-linkButton_line:after {
+    width: 1px;
+    height: 25px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 482, ../../scss/common/_utility.scss */
+    .u-linkButton_line:before, .u-linkButton_line:after {
+        height: 20px;
+    }
+}
+
+/* line 491, ../../scss/common/_utility.scss */
+.u-linkButton_line:before {
+    bottom: 0;
+    left: 0;
+}
+
+/* line 495, ../../scss/common/_utility.scss */
+.u-linkButton_line:after {
+    top: 0;
+    right: 0;
+}
+
+/* line 500, ../../scss/common/_utility.scss */
+a:hover .u-linkButton_line:before, a:hover .u-linkButton_line:after {
+    height: 100%;
+}
+
+/* line 507, ../../scss/common/_utility.scss */
+.u-linkButton_line2:before, .u-linkButton_line2:after {
+    width: 25px;
+    height: 1px;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 507, ../../scss/common/_utility.scss */
+    .u-linkButton_line2:before, .u-linkButton_line2:after {
+        width: 20px;
+    }
+}
+
+/* line 516, ../../scss/common/_utility.scss */
+.u-linkButton_line2:before {
+    top: 0;
+    right: 0;
+}
+
+/* line 520, ../../scss/common/_utility.scss */
+.u-linkButton_line2:after {
+    bottom: 0;
+    left: 0;
+}
+
+/* line 525, ../../scss/common/_utility.scss */
+a:hover .u-linkButton_line2:before, a:hover .u-linkButton_line2:after {
+    width: 100%;
+}
+
+/* line 531, ../../scss/common/_utility.scss */
+.u-linkButton_name {
+    display: table-cell;
+    vertical-align: middle;
+    position: relative;
+    font-size: 14px;
+    font-size: 1.4rem;
+    font-style: italic;
+    letter-spacing: .15em;
+    transform: rotate(0.05deg);
+    z-index: 3;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 531, ../../scss/common/_utility.scss */
+    .u-linkButton_name {
+        font-size: 12px;
+        font-size: 1.2rem;
+    }
+}
+
+/* line 548, ../../scss/common/_utility.scss */
+.u-filter_saturate-0 {
+    filter: saturate(0%);
+    mix-blend-mode: exclusion;
+}
+
+/* line 552, ../../scss/common/_utility.scss */
+.u-filter_grayscale-100 {
+    filter: grayscale(100%);
+    mix-blend-mode: exclusion;
+}
+
+/* line 556, ../../scss/common/_utility.scss */
+.u-filter_invert-100 {
+    filter: invert(100%) saturate(0%);
+    mix-blend-mode: exclusion;
+}
+
+/* line 562, ../../scss/common/_utility.scss */
+.u-clearfix {
+    overflow: hidden;
+    zoom: 1;
+}
+
+/* line 566, ../../scss/common/_utility.scss */
+.u-clearfix:after {
+    content: '';
+    display: block;
+    clear: both;
+    height: 0;
+    overflow: hidden;
+}
+
+/* line 575, ../../scss/common/_utility.scss */
+.u-anim-fadeIn {
+    -webkit-animation: fadeIn 1.2s ease .15s;
+    animation: fadeIn 1.2s ease .15s;
+    -webkit-animation-fill-mode: both;
+    animation-fill-mode: both;
+}
+
+@-webkit-keyframes fadeIn {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+/* line 599, ../../scss/common/_utility.scss */
+.u-bounce {
+    -webkit-animation: anm-bounce 4s infinite ease;
+    -moz-animation: anm-bounce 4s infinite ease;
+    -ms-animation: anm-bounce 4s infinite ease;
+    animation: anm-bounce 4s infinite ease;
+}
+
+/* line 602, ../../scss/common/_utility.scss */
+.u-bounce--delay_0 {
+    -webkit-animation-delay: 0s;
+    -moz-animation-delay: 0s;
+    -ms-animation-delay: 0s;
+    animation-delay: 0s;
+}
+
+/* line 606, ../../scss/common/_utility.scss */
+.u-bounce--delay_1 {
+    -webkit-animation-delay: 0.5s;
+    -moz-animation-delay: 0.5s;
+    -ms-animation-delay: 0.5s;
+    animation-delay: 0.5s;
+}
+
+/* line 610, ../../scss/common/_utility.scss */
+.u-bounce--delay_2 {
+    -webkit-animation-delay: 1s;
+    -moz-animation-delay: 1s;
+    -ms-animation-delay: 1s;
+    animation-delay: 1s;
+}
+
+@keyframes anm-bounce {
+    0% {
+        -webkit-transform: translate(0, 0);
+        -moz-transform: translate(0, 0);
+        -ms-transform: translate(0, 0);
+        transform: translate(0, 0);
+    }
+    50% {
+        -webkit-transform: translate(0, -5%);
+        -moz-transform: translate(0, -5%);
+        -ms-transform: translate(0, -5%);
+        transform: translate(0, -5%);
+    }
+    100% {
+        -webkit-transform: translate(0, 0);
+        -moz-transform: translate(0, 0);
+        -ms-transform: translate(0, 0);
+        transform: translate(0, 0);
+    }
+}
+
+/* line 632, ../../scss/common/_utility.scss */
+.u-scrollFadeIn {
+    opacity: 0;
+    -webkit-transition: all 0.75s cubic-bezier(0.75, 0, 0.35, 1);
+    transition: all 0.75s cubic-bezier(0.75, 0, 0.35, 1);
+    -webkit-transform: translateY(20px);
+    -moz-transform: translateY(20px);
+    -ms-transform: translateY(20px);
+    transform: translateY(20px);
+}
+
+/* line 638, ../../scss/common/_utility.scss */
+.u-scrollFadeIn[data-fadein="reverse"] {
+    -webkit-transform: translateY(-20px);
+    -moz-transform: translateY(-20px);
+    -ms-transform: translateY(-20px);
+    transform: translateY(-20px);
+}
+
+/* line 641, ../../scss/common/_utility.scss */
+.u-scrollFadeIn.is-state_scroll {
+    opacity: 1;
+    -webkit-transform: translateY(0px);
+    -moz-transform: translateY(0px);
+    -ms-transform: translateY(0px);
+    transform: translateY(0px);
+}
+
+/* line 648, ../../scss/common/_utility.scss */
+.u-scrollVisual {
+    overflow: hidden;
+    display: block;
+    position: relative;
+}
+
+/* line 653, ../../scss/common/_utility.scss */
+.u-scrollVisual_figure {
+    display: block;
+    position: absolute;
+    top: -10%;
+    left: 0;
+    right: 0;
+    height: 120%;
+    background: no-repeat center center;
+    background-size: cover;
+}
+
+/* line 666, ../../scss/common/_utility.scss */
+.u-scrollFollow {
+    -webkit-transition: all 2s cubic-bezier(0.165, 0.84, 0.44, 1);
+    -moz-transition: all 2s cubic-bezier(0.165, 0.84, 0.44, 1);
+    -ms-transition: all 2s cubic-bezier(0.165, 0.84, 0.44, 1);
+    transition: all 2s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* line 670, ../../scss/common/_utility.scss */
+.u-scrollFollow--timing_slow {
+    -webkit-transition-duration: 0.8s;
+    -moz-transition-duration: 0.8s;
+    -ms-transition-duration: 0.8s;
+    transition-duration: 0.8s;
+    -webkit-transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+    -moz-transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+    -ms-transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+    transition-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+/* line 5, ../../scss/common/_global.scss */
+body {
+    width: 100%;
+    min-width: 1200px;
+    background: #fff;
+    color: #333;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 5, ../../scss/common/_global.scss */
+    body {
+        min-width: 0;
+    }
+}
+
+@media print {
+    /* line 5, ../../scss/common/_global.scss */
+    body {
+        min-width: 1200px;
+        background-image: none;
+        background-color: #fff;
+    }
+}
+
+/* line 23, ../../scss/common/_global.scss */
+.g-wrapper {
+    overflow: hidden;
+    position: relative;
+    display: block;
+}
+
+/* line 46, ../../scss/common/_global.scss */
+.g-header {
+    display: block;
+}
+
+/* line 54, ../../scss/common/_global.scss */
+.g-header-top {
+    display: block;
+    background: #f0f0f0;
+}
+
+/* line 58, ../../scss/common/_global.scss */
+.g-header-top_inner {
+    position: relative;
+    height: 80px;
+}
+
+/* line 65, ../../scss/common/_global.scss */
+.g-header-info, .g-header-nav {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+
+/* line 71, ../../scss/common/_global.scss */
+.g-header-info {
+    left: 30px;
+}
+
+/* line 74, ../../scss/common/_global.scss */
+.g-header-info_cells {
+    display: table;
+    height: 100%;
+}
+
+/* line 78, ../../scss/common/_global.scss */
+.g-header-info_cell {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+/* line 82, ../../scss/common/_global.scss */
+.g-header-info_text {
+    display: block;
+    margin: 10px 0 0;
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+/* line 88, ../../scss/common/_global.scss */
+.g-header-info_text:first-child {
+    margin-top: 0;
+}
+
+/* line 93, ../../scss/common/_global.scss */
+.g-header-nav {
+    right: 30px;
+    padding: 10px 0 0;
+    text-align: right;
+    border-left: solid 1px #cacaca;
+}
+
+/* line 99, ../../scss/common/_global.scss */
+.g-header-nav_items {
+    display: block;
+    letter-spacing: -.5em;
+}
+
+/* line 103, ../../scss/common/_global.scss */
+.g-header-nav_item {
+    display: inline-block;
+    vertical-align: top;
+    padding: 0 0 0 30px;
+    letter-spacing: 0;
+    text-align: center;
+}
+
+/* line 110, ../../scss/common/_global.scss */
+.g-header-nav_item a {
+    text-decoration: none;
+}
+
+/* line 113, ../../scss/common/_global.scss */
+.g-header-nav_item a:hover {
+    color: #32ab38;
+}
+
+/* line 116, ../../scss/common/_global.scss */
+.g-header-nav_item a:hover img {
+    opacity: .75;
+}
+
+/* line 122, ../../scss/common/_global.scss */
+.g-header-nav_box {
+    display: block;
+}
+
+/* line 125, ../../scss/common/_global.scss */
+.g-header-nav_icon {
+    display: block;
+    text-align: center;
+}
+
+/* line 129, ../../scss/common/_global.scss */
+.g-header-nav_icon img {
+    width: 45px;
+    cursor: pointer;
+}
+
+/* line 133, ../../scss/common/_global.scss */
+.g-header-nav_name {
+    display: block;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* line 139, ../../scss/common/_global.scss */
+.g-header-bottom {
+    display: block;
+    height: 35px;
+    padding: 8px 0 0;
+    background: #32ab38;
+    color: #fff;
+}
+
+/* line 149, ../../scss/common/_global.scss */
+.g-header-bottom_text {
+    font-size: 14px;
+    letter-spacing: .05em;
+    line-height: 1.3;
+}
+
+/* line 170, ../../scss/common/_global.scss */
+.g-main {
+    height: 190px;
+    padding: 30px 0 0;
+}
+
+/* line 174, ../../scss/common/_global.scss */
+.g-main_inner {
+    display: table;
+    table-layout: fixed;
+}
+
+/* line 178, ../../scss/common/_global.scss */
+.g-main-left, .g-main-center, .g-main-right {
+    display: table-cell;
+    vertical-align: top;
+}
+
+/* line 184, ../../scss/common/_global.scss */
+.g-main-left {
+    width: 365px;
+    padding: 15px 15px 0 15px;
+}
+
+/* line 188, ../../scss/common/_global.scss */
+.g-main-center {
+    padding: 0 50px 0 0;
+}
+
+/* line 191, ../../scss/common/_global.scss */
+.g-main-right {
+    position: relative;
+    width: 420px;
+    padding: 0 0 0 50px;
+}
+
+/* line 196, ../../scss/common/_global.scss */
+.g-main-right:before {
+    content: '';
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 100px;
+    background: #cacaca;
+}
+
+/* line 207, ../../scss/common/_global.scss */
+.g-main_name {
+    display: block;
+    font-size: 42px;
+    font-weight: bold;
+}
+
+/* line 217, ../../scss/common/_global.scss */
+.g-nav {
+    display: block;
+    height: 60px;
+    border-bottom: 2px solid #32ab38;
+}
+
+/* line 222, ../../scss/common/_global.scss */
+.g-nav_inner {
+    display: table;
+    height: 100%;
+}
+
+/* line 226, ../../scss/common/_global.scss */
+.g-nav-reset, .g-nav-change, .g-nav-page {
+    display: table-cell;
+    vertical-align: bottom;
+}
+
+/* line 232, ../../scss/common/_global.scss */
+.g-nav-reset {
+    width: 135px;
+    padding: 0 0 8px 15px;
+}
+
+/* line 244, ../../scss/common/_global.scss */
+.g-nav-reset_box {
+    display: table;
+    position: relative;
+    width: 100px;
+    height: 35px;
+    padding: 0 0 0 40px;
+    background: #fff;
+    text-align: left;
+    border: solid 1px #cacaca;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* line 257, ../../scss/common/_global.scss */
+.g-nav-reset_box:hover:after {
+    opacity: 0;
+}
+
+/* line 261, ../../scss/common/_global.scss */
+.g-nav-reset_box:after, .g-nav-reset_box:before {
+    content: '';
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+
+/* line 269, ../../scss/common/_global.scss */
+.g-nav-reset_box:before {
+    left: 8px;
+    width: 24px;
+    background: url(../../../img/Food/TimeRecorder/icon_reset.png) no-repeat center center;
+    background-size: 100% auto;
+    z-index: 2;
+}
+
+/* line 276, ../../scss/common/_global.scss */
+.g-nav-reset_box:after {
+    left: 0;
+    right: 0;
+    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.01) 85%, rgba(0, 0, 0, 0.1) 100%);
+    opacity: 1;
+    -webkit-transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+    transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+    z-index: 1;
+}
+
+/* line 284, ../../scss/common/_global.scss */
+.g-nav-reset_box[disabled] {
+    background-color: #999;
+}
+
+/* line 287, ../../scss/common/_global.scss */
+.g-nav-reset_box[disabled]:after {
+    opacity: 0;
+}
+
+/* line 292, ../../scss/common/_global.scss */
+.g-nav-reset_name {
+    display: table-cell;
+    vertical-align: middle;
+    position: relative;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: .05em;
+    z-index: 3;
+}
+
+/* line 302, ../../scss/common/_global.scss */
+.g-nav-change {
+    width: 300px;
+    padding: 0 0 8px;
+}
+
+/* line 306, ../../scss/common/_global.scss */
+.g-nav-page {
+    padding: 0 0 0 40px;
+}
+
+/* line 309, ../../scss/common/_global.scss */
+.g-nav-page_items {
+    display: table;
+}
+
+/* line 312, ../../scss/common/_global.scss */
+.g-nav-page_item {
+    display: table-cell;
+    vertical-align: bottom;
+    padding: 0 0 0 17px;
+}
+
+/* line 317, ../../scss/common/_global.scss */
+.g-nav-page_item:first-child {
+    padding-left: 0;
+}
+
+/* line 320, ../../scss/common/_global.scss */
+.g-nav-page_item a,
+.g-nav-page_item button {
+    text-decoration: none;
+}
+
+/* line 332, ../../scss/common/_global.scss */
+.g-nav-page_box {
+    display: block;
+    width: 200px;
+    height: 45px;
+    background: #fff;
+    color: #666;
+    text-align: center;
+    border-radius: 10px 10px 0 0;
+    border: 2px solid #32ab38;
+    border-bottom: none;
+    cursor: pointer;
+}
+
+/* line 345, ../../scss/common/_global.scss */
+.g-nav-page_box:hover, .g-nav-page_item--state_active .g-nav-page_box {
+    background-color: #32ab38;
+    color: #fff;
+}
+
+/* line 351, ../../scss/common/_global.scss */
+.g-nav-page_cell {
+    display: table;
+    width: 100%;
+    height: 100%;
+}
+
+/* line 356, ../../scss/common/_global.scss */
+.g-nav-page_name {
+    display: table-cell;
+    vertical-align: middle;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: .05em;
+}
+
+/* line 371, ../../scss/common/_global.scss */
+.g-account_block {
+    display: block;
+}
+
+/* line 374, ../../scss/common/_global.scss */
+.g-account_block2 {
+    display: block;
+    margin: 20px 0 0;
+}
+
+/* line 378, ../../scss/common/_global.scss */
+.g-account_input {
+    display: block;
+    padding: 0 20px;
+    background: #fff;
+    font-size: 16px;
+    border: solid 1px #666;
+    border-radius: 4px;
+}
+
+/* line 386, ../../scss/common/_global.scss */
+.g-account_input::placeholder {
+    font-size: 14px;
+}
+
+/* line 390, ../../scss/common/_global.scss */
+.g-account_code {
+    width: 100%;
+    height: 70px;
+    font-size: 42px;
+}
+
+/* line 395, ../../scss/common/_global.scss */
+.g-account_code::placeholder {
+    font-size: 24px;
+}
+
+/* line 399, ../../scss/common/_global.scss */
+.g-account_password {
+    display: inline-block;
+    vertical-align: middle;
+    width: 175px;
+    height: 30px;
+    font-size: 22px;
+}
+
+/* line 406, ../../scss/common/_global.scss */
+.g-account-submit {
+    display: inline-block;
+    vertical-align: middle;
+    padding: 0;
+    margin: 0 0 0 5px;
+    background: #666;
+    color: #fff;
+    text-align: center;
+    border: none;
+    outline: none;
+    border-radius: 4px;
+}
+
+/* line 418, ../../scss/common/_global.scss */
+.g-account-submit:hover {
+    background-color: #32ab38;
+}
+
+/* line 421, ../../scss/common/_global.scss */
+.g-account-submit_cell {
+    display: table;
+    width: 35px;
+    height: 30px;
+}
+
+/* line 426, ../../scss/common/_global.scss */
+.g-account-submit_name {
+    display: table-cell;
+    vertical-align: middle;
+    font-size: 11px;
+}
+
+/* line 437, ../../scss/common/_global.scss */
+.g-selection {
+    text-align: right;
+}
+
+/* line 441, ../../scss/common/_global.scss */
+.g-selection_item {
+    display: inline-block;
+}
+
+/* line 448, ../../scss/common/_global.scss */
+.g-selection_box {
+    display: block;
+    position: relative;
+    width: 200px;
+    height: 90px;
+    padding: 0 40px;
+    background: #666;
+    color: #fff;
+    text-align: center;
+    border-radius: 4px;
+}
+
+/* line 459, ../../scss/common/_global.scss */
+.g-selection_box:hover {
+    background-color: #32ab38;
+}
+
+/* line 462, ../../scss/common/_global.scss */
+.g-selection_box:before {
+    content: '';
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 25px;
+    width: 8px;
+    background: url(../../../img/Food/TimeRecorder/arrow_single_right_white.png) no-repeat center center;
+    background-size: 100% auto;
+    z-index: 2;
+}
+
+/* line 475, ../../scss/common/_global.scss */
+.g-selection_cell {
+    display: table;
+    width: 100%;
+    height: 100%;
+}
+
+/* line 480, ../../scss/common/_global.scss */
+.g-selection_name {
+    display: table-cell;
+    vertical-align: middle;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* line 491, ../../scss/common/_global.scss */
+.g-clock {
+    display: block;
+    position: relative;
+}
+
+/* line 495, ../../scss/common/_global.scss */
+.g-clock_check {
+    display: inline-block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 5px;
+    background: #fff;
+    color: #dc0012;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: .05em;
+    border: solid 1px #dc0012;
+    border-radius: 4px;
+}
+
+/* line 509, ../../scss/common/_global.scss */
+.g-clock_date {
+    display: block;
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: .05em;
+}
+
+/* line 515, ../../scss/common/_global.scss */
+.g-clock-time {
+    display: block;
+    font-size: 65px;
+    font-weight: bold;
+    letter-spacing: .1em;
+}
+
+/* line 521, ../../scss/common/_global.scss */
+.g-clock-time_small {
+    display: inline-block;
+    vertical-align: bottom;
+    font-size: 42px;
+}
+
+/* line 527, ../../scss/common/_global.scss */
+.g-clock_error {
+    display: none;
+    margin: 10px 0 0;
+    color: #dc0012;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+/* line 540, ../../scss/common/_global.scss */
+.g-change_block {
+    display: table;
+    letter-spacing: -.5em;
+}
+
+/* line 544, ../../scss/common/_global.scss */
+.g-change_cell {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+/* line 551, ../../scss/common/_global.scss */
+.g-change-label {
+    display: table;
+    width: 190px;
+    height: 35px;
+    background: #32ab38;
+    color: #fff;
+    text-align: center;
+    border-radius: 4px;
+}
+
+/* line 560, ../../scss/common/_global.scss */
+.g-change-label_name {
+    display: table-cell;
+    vertical-align: middle;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0;
+}
+
+/* line 568, ../../scss/common/_global.scss */
+.g-change_input {
+    display: block;
+    width: 155px;
+    height: 35px;
+    padding: 0 10px;
+    background: #fff;
+    font-size: 16px;
+    letter-spacing: 0;
+    border: solid 1px #cacaca;
+    border-radius: 4px;
+}
+
+/* line 579, ../../scss/common/_global.scss */
+.g-change_input::placeholder {
+    font-size: 12px;
+}
+
+/* line 583, ../../scss/common/_global.scss */
+.g-change-submit {
+    display: inline-block;
+    vertical-align: middle;
+    padding: 0;
+    margin: 0 0 0 7px;
+    background: #666;
+    color: #fff;
+    letter-spacing: 0;
+    text-align: center;
+    border: none;
+    outline: none;
+    border-radius: 4px;
+}
+
+/* line 596, ../../scss/common/_global.scss */
+.g-change-submit:hover {
+    background-color: #32ab38;
+}
+
+/* line 599, ../../scss/common/_global.scss */
+.g-change-submit_cell {
+    display: table;
+    width: 70px;
+    height: 35px;
+}
+
+/* line 604, ../../scss/common/_global.scss */
+.g-change-submit_name {
+    color: #FFFFFF;
+    display: table-cell;
+    vertical-align: middle;
+    font-size: 12px;
+}
+
+/* line 615, ../../scss/common/_global.scss */
+.g-content {
+    display: block;
+    min-height: 500px;
+    min-height: calc(100vh - 305px);
+    padding: 40px 0 0;
+    background: #f0f0f0;
+}
+
+@media all and (-ms-high-contrast: none) {
+    /* line 615, ../../scss/common/_global.scss */
+    .g-content {
+        min-height: 500px;
+    }
+}
+
+/* line 630, ../../scss/common/_global.scss */
+.g-nav + .g-content {
+    min-height: 445px;
+    min-height: calc(100vh - 365px);
+}
+
+/* line 634, ../../scss/common/_global.scss */
+.g-content--bg_dark {
+    background-color: #878787;
+}
+
+/* line 637, ../../scss/common/_global.scss */
+.g-content_inner {
+    position: relative;
+}
+
+/* line 645, ../../scss/common/_global.scss */
+.g-close {
+    display: block;
+    position: absolute;
+    top: -20px;
+    right: 30px;
+    z-index: 10;
+}
+
+/* line 653, ../../scss/common/_global.scss */
+.g-close_box {
+    display: block;
+    position: relative;
+    width: 90px;
+    height: 35px;
+    background: #fff;
+    text-align: left;
+    border: solid 1px #32ab38;
+    border-radius: 3px;
+}
+
+/* line 663, ../../scss/common/_global.scss */
+.g-close_box:hover {
+    background-color: #ebf7eb;
+}
+
+/* line 666, ../../scss/common/_global.scss */
+.g-close_box:after {
+    content: '';
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 10px;
+    width: 13px;
+    background: url(../../../img/Food/TimeRecorder/icon_close_green.png) no-repeat center center;
+    background-size: 100% auto;
+}
+
+/* line 678, ../../scss/common/_global.scss */
+.g-close_cells {
+    display: table;
+    width: 100%;
+    height: 100%;
+}
+
+/* line 683, ../../scss/common/_global.scss */
+.g-close_cell {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+/* line 687, ../../scss/common/_global.scss */
+.g-close_name {
+    display: block;
+    padding: 0 0 0 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* line 705, ../../scss/common/_global.scss */
+.g-breadcrumb {
+    display: block;
+}
+
+/* line 714, ../../scss/common/_global.scss */
+.g-loadFade {
+    opacity: 0;
+    transition: all 1.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* line 720, ../../scss/common/_global.scss */
+.g-loadFade.is-state_show {
+    overflow: hidden;
+    opacity: 1;
+}
+
+/* line 725, ../../scss/common/_global.scss */
+.g-loadFade.is-state_hide {
+    overflow: hidden;
+    opacity: 0;
+}
+
+/* line 8, ../../scss/common/_component.scss */
+.c-section {
+    display: block;
+}
+
+/* line 14, ../../scss/common/_component.scss */
+.c-section_block {
+    display: block;
+}
+
+/* line 20, ../../scss/common/_component.scss */
+.c-section-head {
+    display: block;
+    position: relative;
+}
+
+/* line 26, ../../scss/common/_component.scss */
+.c-section-head_name {
+    display: inline-block;
+    position: relative;
+    font-size: 24px;
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: .15em;
+    line-height: 1.5;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 26, ../../scss/common/_component.scss */
+    .c-section-head_name {
+        font-size: 20px;
+        font-size: 2rem;
+    }
+}
+
+/* line 39, ../../scss/common/_component.scss */
+.c-section_text, .c-section-list_item {
+    display: block;
+    font-size: 14px;
+    font-size: 1.4rem;
+    letter-spacing: .15em;
+    line-height: 2.4;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 39, ../../scss/common/_component.scss */
+    .c-section_text, .c-section-list_item {
+        font-size: 12px;
+        font-size: 1.2rem;
+    }
+}
+
+/* line 50, ../../scss/common/_component.scss */
+.c-section-list {
+    display: block;
+}
+
+/* line 53, ../../scss/common/_component.scss */
+.c-section-list_items {
+    display: block;
+    letter-spacing: -.5em;
+}
+
+/* line 57, ../../scss/common/_component.scss */
+.c-section-list[data-list_type="decimal"] .c-section-list_items {
+    counter-reset: decimal;
+}
+
+/* line 61, ../../scss/common/_component.scss */
+.c-section-list_item {
+    position: relative;
+}
+
+/* line 65, ../../scss/common/_component.scss */
+.c-section-list[data-list_size="large"] .c-section-list_item {
+    font-size: 16px;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 65, ../../scss/common/_component.scss */
+    .c-section-list[data-list_size="large"] .c-section-list_item {
+        font-size: 14px;
+        font-size: 1.4rem;
+    }
+}
+
+/* line 73, ../../scss/common/_component.scss */
+.c-section-list[data-list_layout="column-2"] .c-section-list_item {
+    display: inline-block;
+    vertical-align: top;
+    width: 50%;
+}
+
+@media screen and (min-width: 1px) and (max-width: 0px) {
+    /* line 73, ../../scss/common/_component.scss */
+    .c-section-list[data-list_layout="column-2"] .c-section-list_item {
+        width: 100%;
+    }
+}
+
+/* line 82, ../../scss/common/_component.scss */
+.c-section-list_item:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* line 88, ../../scss/common/_component.scss */
+.c-section-list[data-list_type="annot"] .c-section-list_item {
+    padding-left: 1em;
+}
+
+/* line 91, ../../scss/common/_component.scss */
+.c-section-list[data-list_type="annot"] .c-section-list_item:before {
+    content: '※';
+}
+
+/* line 95, ../../scss/common/_component.scss */
+.c-section-list[data-list_type="annot-en"] .c-section-list_item {
+    padding-left: .5em;
+}
+
+/* line 98, ../../scss/common/_component.scss */
+.c-section-list[data-list_type="annot-en"] .c-section-list_item:before {
+    content: '*';
+}
+
+/* line 102, ../../scss/common/_component.scss */
+.c-section-list[data-list_type="disc"] .c-section-list_item {
+    padding-left: 1em;
+}
+
+/* line 105, ../../scss/common/_component.scss */
+.c-section-list[data-list_type="disc"] .c-section-list_item:before {
+    top: 1em;
+    width: 4px;
+    height: 4px;
+    background-color: #333;
+    border-radius: 4px;
+}
+
+/* line 115, ../../scss/common/_component.scss */
+.c-section-list[data-list_type="decimal"] .c-section-list_item {
+    counter-increment: decimal;
+    padding-left: 1.5em;
+}
+
+/* line 119, ../../scss/common/_component.scss */
+.c-section-list[data-list_type="decimal"] .c-section-list_item:before {
+    content: counter(decimal) ".";
+    top: .0em;
+}
+
+/* line 128, ../../scss/common/_component.scss */
+.c-section-data {
+    display: table;
+}
+
+/* line 131, ../../scss/common/_component.scss */
+.c-section-data_head, .c-section-data_body {
+    display: table-cell;
+    vertical-align: top;
+}
+
+/* line 136, ../../scss/common/_component.scss */
+.c-section-data_head {
+    word-break: keep-all;
+}
+
+/* line 139, ../../scss/common/_component.scss */
+.c-section-data_head:after {
+    content: '：';
+}
+
+/* line 145, ../../scss/common/_component.scss */
+.c-section-figure {
+    display: block;
+}
+
+/* line 149, ../../scss/common/_component.scss */
+.c-section-figure_caption {
+    display: block;
+    font-size: 11px;
+    font-size: 1.1rem;
+    letter-spacing: .15em;
+    line-height: 1.5;
+    text-align: right;
+}
+
+/* line 162, ../../scss/common/_component.scss */
+.c-preload {
+    overflow: hidden;
+    visibility: hidden;
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+/* line 169, ../../scss/common/_component.scss */
+.c-preload img {
+    position: absolute;
+    width: 0;
+    height: 0;
+    font-size: 0px;
+    font-size: 0rem;
+    line-height: 0;
+}
+
+/* line 187, ../../scss/common/_component.scss */
+.c-button_box {
+    display: block;
+    position: relative;
+    background: #fff;
+    padding: 0;
+    text-align: center;
+    border: solid 1px #cacaca;
+    border-radius: 5px;
+    box-shadow: 2px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* line 198, ../../scss/common/_component.scss */
+.c-button_box:hover:after {
+    opacity: 0;
+}
+
+/* line 202, ../../scss/common/_component.scss */
+.c-button_box:after {
+    content: '';
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.01) 50%, rgba(0, 0, 0, 0.1) 100%);
+    opacity: 1;
+    z-index: 1;
+}
+
+/* line 214, ../../scss/common/_component.scss */
+.c-button_box[disabled] {
+    background-color: #999;
+}
+
+/* line 217, ../../scss/common/_component.scss */
+.c-button_box[disabled]:after {
+    opacity: 0;
+}
+
+/* line 221, ../../scss/common/_component.scss */
+.c-button--size_1 .c-button_box {
+    width: 265px;
+    height: 295px;
+}
+
+/* line 225, ../../scss/common/_component.scss */
+.c-button--size_2 .c-button_box {
+    width: 265px;
+    height: 135px;
+}
+
+/* line 229, ../../scss/common/_component.scss */
+.c-button--size_3 .c-button_box {
+    width: 135px;
+    height: 135px;
+}
+
+/* line 233, ../../scss/common/_component.scss */
+.c-button--size_4 .c-button_box {
+    width: 135px;
+    height: 80px;
+}
+
+/* line 237, ../../scss/common/_component.scss */
+.c-select .c-button--size_4 .c-button_box {
+    width: 150px;
+    height: 90px;
+}
+
+/* line 242, ../../scss/common/_component.scss */
+.c-button--size_5 .c-button_box {
+    width: 135px;
+    height: 135px;
+}
+
+/* line 246, ../../scss/common/_component.scss */
+.c-button--size_6 .c-button_box {
+    width: 135px;
+    height: 295px;
+}
+
+/* line 250, ../../scss/common/_component.scss */
+.c-button--color_2 .c-button_box {
+    background-color: #ebf7eb;
+}
+
+/* line 253, ../../scss/common/_component.scss */
+.c-button--color_2 .c-button_box[disabled] {
+    background-color: #999;
+}
+
+/* line 257, ../../scss/common/_component.scss */
+.c-button--color_3 .c-button_box {
+    background-color: #32ab38;
+}
+
+/* line 260, ../../scss/common/_component.scss */
+.c-button--color_3 .c-button_box[disabled] {
+    background-color: #999;
+}
+
+/* line 265, ../../scss/common/_component.scss */
+.c-button_cells {
+    display: table;
+    width: 100%;
+    height: 100%;
+}
+
+/* line 270, ../../scss/common/_component.scss */
+.c-button_cell {
+    display: table-cell;
+    vertical-align: middle;
+    position: relative;
+    z-index: 2;
+}
+
+/* line 276, ../../scss/common/_component.scss */
+.c-button_name {
+    display: block;
+    color: #32ab38;
+    font-size: 28px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+/* line 283, ../../scss/common/_component.scss */
+.c-button--size_3 .c-button_name {
+    font-size: 18px;
+}
+
+/* line 286, ../../scss/common/_component.scss */
+.c-button--size_4 .c-button_name {
+    font-size: 18px;
+    color: #666;
+}
+
+/* line 290, ../../scss/common/_component.scss */
+.c-button--color_2 .c-button_name {
+    color: #666;
+}
+
+/* line 293, ../../scss/common/_component.scss */
+.c-button--color_3 .c-button_name {
+    color: #fff;
+}
+
+/* line 296, ../../scss/common/_component.scss */
+.c-button_box[disabled] .c-button_name {
+    color: #333;
+}
+
+/* line 300, ../../scss/common/_component.scss */
+.c-button_value {
+    display: block;
+    font-size: 52px;
+    font-weight: bold;
+    line-height: 1.2;
+}
+
+/* line 306, ../../scss/common/_component.scss */
+.c-button--size_3 .c-button_value {
+    font-size: 32px;
+}
+
+/* line 309, ../../scss/common/_component.scss */
+.c-basic_name .c-button_value {
+    margin-top: 10px;
+}
+
+/* line 318, ../../scss/common/_component.scss */
+.c-basic {
+    display: block;
+    margin: -12px;
+    padding: 0 0 0 15px;
+}
+
+/* line 323, ../../scss/common/_component.scss */
+.c-basic_grids {
+    display: table;
+}
+
+/* line 326, ../../scss/common/_component.scss */
+.c-basic_grid {
+    display: table-cell;
+    vertical-align: top;
+    padding: 12px;
+}
+
+/* line 331, ../../scss/common/_component.scss */
+.c-basic_items {
+    display: block;
+    margin: -12px;
+    letter-spacing: -.5em;
+    min-width: 160px;
+}
+
+/* line 336, ../../scss/common/_component.scss */
+.c-basic_item {
+    display: block;
+    padding: 12px;
+    letter-spacing: 0;
+}
+
+/* line 346, ../../scss/common/_component.scss */
+.c-count {
+    position: relative;
+    height: 300px;
+}
+
+/* line 350, ../../scss/common/_component.scss */
+.c-count-button {
+    display: block;
+}
+
+/* line 353, ../../scss/common/_component.scss */
+.c-count-button img {
+    width: 27px;
+}
+
+/* line 356, ../../scss/common/_component.scss */
+.c-count-button_box {
+    display: block;
+    background: #ffa300;
+    width: 90px;
+    height: 90px;
+    color: #fff;
+    text-align: center;
+    border: solid 1px #fff;
+    border-radius: 4px;
+}
+
+/* line 366, ../../scss/common/_component.scss */
+.c-count-button_box:hover {
+    background-color: #e46d00;
+    box-shadow: 2px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* line 372, ../../scss/common/_component.scss */
+.c-count-button_cells {
+    overflow: hidden;
+    display: table;
+    width: 100%;
+    height: 100%;
+    border: solid 1px transparent;
+    border-radius: 3px;
+    -webkit-transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+    transition: all 0.35s cubic-bezier(0.75, 0, 0.35, 1);
+}
+
+/* line 381, ../../scss/common/_component.scss */
+.c-count-button_box:hover .c-count-button_cells {
+    border-color: #fff;
+}
+
+/* line 385, ../../scss/common/_component.scss */
+.c-count-button_cell {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+/* line 389, ../../scss/common/_component.scss */
+.c-count-button_name {
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: .2em;
+    line-height: 1.3;
+}
+
+/* line 396, ../../scss/common/_component.scss */
+.c-count-clear, .c-count-number, .c-count-submit {
+    display: block;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+}
+
+/* line 404, ../../scss/common/_component.scss */
+.c-count-clear {
+    margin: 0 0 0 -380px;
+}
+
+/* line 407, ../../scss/common/_component.scss */
+.c-count-number {
+    margin: 0 0 0 -205px;
+}
+
+/* line 410, ../../scss/common/_component.scss */
+.c-count-number_content {
+    display: block;
+    position: relative;
+    width: 462px;
+    height: 342px;
+}
+
+/* line 417, ../../scss/common/_component.scss */
+.c-count-number_item {
+    position: absolute;
+}
+
+/* line 420, ../../scss/common/_component.scss */
+.c-count-number_item:nth-child(1) {
+    bottom: 0px;
+    left: 105px;
+}
+
+/* line 424, ../../scss/common/_component.scss */
+.c-count-number_item:nth-child(2) {
+    bottom: 0px;
+    left: 210px;
+}
+
+/* line 428, ../../scss/common/_component.scss */
+.c-count-number_item:nth-child(3) {
+    bottom: 0px;
+    left: 315px;
+}
+
+/* line 432, ../../scss/common/_component.scss */
+.c-count-number_item:nth-child(4) {
+    bottom: 105px;
+    left: 105px;
+}
+
+/* line 436, ../../scss/common/_component.scss */
+.c-count-number_item:nth-child(5) {
+    bottom: 105px;
+    left: 210px;
+}
+
+/* line 440, ../../scss/common/_component.scss */
+.c-count-number_item:nth-child(6) {
+    bottom: 105px;
+    left: 315px;
+}
+
+/* line 444, ../../scss/common/_component.scss */
+.c-count-number_item:nth-child(7) {
+    bottom: 210px;
+    left: 105px;
+}
+
+/* line 448, ../../scss/common/_component.scss */
+.c-count-number_item:nth-child(8) {
+    bottom: 210px;
+    left: 210px;
+}
+
+/* line 452, ../../scss/common/_component.scss */
+.c-count-number_item:nth-child(9) {
+    bottom: 210px;
+    left: 315px;
+}
+
+/* line 456, ../../scss/common/_component.scss */
+.c-count-number_item:nth-child(10) {
+    bottom: 0px;
+    left: 0px;
+}
+
+/* line 462, ../../scss/common/_component.scss */
+.c-count-submit {
+    margin: 0 0 0 290px;
+}
+
+/* line 472, ../../scss/common/_component.scss */
+.c-member {
+    display: block;
+    position: relative;
+}
+
+/* line 476, ../../scss/common/_component.scss */
+.c-member-group, .c-member-order, .c-member-search, .c-member-sort, .c-member-list {
+    display: block;
+    position: absolute;
+}
+
+/* line 484, ../../scss/common/_component.scss */
+.c-member-group {
+    top: 30px;
+    left: 10px;
+    width: 120px;
+    z-index: 2;
+}
+
+/* line 490, ../../scss/common/_component.scss */
+.c-member-group_items {
+    display: block;
+    border: solid 1px #cacaca;
+    border-top: none;
+}
+
+/* line 495, ../../scss/common/_component.scss */
+.c-member-group_item {
+    display: block;
+    height: 50px;
+    border-top: solid 1px #cacaca;
+}
+
+/* line 500, ../../scss/common/_component.scss */
+.c-member-group_box {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0 10px;
+    background: #fff;
+}
+
+/* line 507, ../../scss/common/_component.scss */
+.c-member-group_box:hover, .c-member-group_item--state_active .c-member-group_box {
+    background-color: #999;
+    color: #fff;
+}
+
+/* line 515, ../../scss/common/_component.scss */
+.c-member-group_cells {
+    display: table;
+    width: 100%;
+    height: 100%;
+}
+
+/* line 520, ../../scss/common/_component.scss */
+.c-member-group_cell {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+/* line 524, ../../scss/common/_component.scss */
+.c-member-group_name {
+    display: block;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.2;
+    text-align: left;
+}
+
+/* line 532, ../../scss/common/_component.scss */
+.c-member-order {
+    top: -25px;
+    right: 115px;
+    width: 845px;
+}
+
+/* line 537, ../../scss/common/_component.scss */
+.c-member-order_items {
+    display: table;
+    table-layout: fixed;
+    width: 100%;
+    border: solid 1px #cacaca;
+    border-left: none;
+}
+
+/* line 544, ../../scss/common/_component.scss */
+.c-member-order_item {
+    display: table-cell;
+    vertical-align: middle;
+    border-left: solid 1px #cacaca;
+}
+
+/* line 549, ../../scss/common/_component.scss */
+.c-member-order_box {
+    display: block;
+    width: 100%;
+    height: 55px;
+    padding: 0 10px;
+    background: #fff;
+}
+
+/* line 556, ../../scss/common/_component.scss */
+.c-member-order_box:hover, .c-member-order_item--state_active .c-member-order_box {
+    background-color: #999;
+    color: #fff;
+}
+
+/* line 562, ../../scss/common/_component.scss */
+.c-member-order_cells {
+    display: table;
+    width: 100%;
+    height: 100%;
+}
+
+/* line 567, ../../scss/common/_component.scss */
+.c-member-order_cell {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+/* line 571, ../../scss/common/_component.scss */
+.c-member-order_name {
+    display: block;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1.2;
+    text-align: left;
+}
+
+/* line 579, ../../scss/common/_component.scss */
+.c-member-search {
+    top: 40px;
+    left: 195px;
+}
+
+/* line 583, ../../scss/common/_component.scss */
+.c-member-search_label {
+    overflow: hidden;
+    display: block;
+    position: relative;
+    padding: 0 64px 0 0;
+    background: #fff;
+    border: solid 1px #cacaca;
+    border-radius: 4px;
+}
+
+/* line 592, ../../scss/common/_component.scss */
+#squeezedEmployeeInputText.c-member-search_input {
+    display: block;
+    height: 35px;
+    width: 300px;
+    padding: 0 10px;
+    font-size: 16px;
+}
+
+/* line 598, ../../scss/common/_component.scss */
+.c-member-search_input::placeholder {
+    font-size: 16px;
+}
+
+/* line 602, ../../scss/common/_component.scss */
+.c-member-search_submit {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 64px;
+    height: 35px;
+    background: url(../../../img/Food/TimeRecorder/member_search_button.png) no-repeat center center;
+    background-size: 100% auto;
+    color: transparent;
+    font-size: 0;
+    line-height: 0;
+}
+
+/* line 616, ../../scss/common/_component.scss */
+.c-member-search_submit:hover {
+    opacity: .65;
+}
+
+/* line 621, ../../scss/common/_component.scss */
+.c-member-sort {
+    top: 40px;
+    right: 115px;
+}
+
+/* line 625, ../../scss/common/_component.scss */
+.c-member-sort_items {
+    display: block;
+    letter-spacing: -.5em;
+    text-align: right;
+}
+
+/* line 630, ../../scss/common/_component.scss */
+.c-member-sort_item {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 0 0 10px;
+    letter-spacing: 0;
+}
+
+/* line 636, ../../scss/common/_component.scss */
+.c-member-sort_box {
+    display: block;
+    width: 75px;
+    height: 35px;
+    background: #fff;
+    text-align: center;
+    border-radius: 3px;
+}
+
+/* line 644, ../../scss/common/_component.scss */
+.c-member-sort_box:hover, .c-member-sort_item--state_active .c-member-sort_box {
+    background-color: #32ab38;
+    color: #fff;
+}
+
+/* line 650, ../../scss/common/_component.scss */
+.c-member-sort_cells {
+    display: table;
+    width: 100%;
+    height: 100%;
+}
+
+/* line 655, ../../scss/common/_component.scss */
+.c-member-sort_cell {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+/* line 659, ../../scss/common/_component.scss */
+.c-member-sort_name {
+    display: block;
+    font-size: 12px;
+    letter-spacing: .05em;
+    line-height: 1.2;
+}
+
+/* line 666, ../../scss/common/_component.scss */
+.c-member-list {
+    top: 85px;
+    right: 70px;
+    width: 905px;
+}
+
+/* line 673, ../../scss/common/_component.scss */
+.c-member-list_frame {
+    overflow-x: hidden;
+    overflow-y: scroll;
+    max-height: 320px;
+    padding: 0 30px;
+}
+
+/* line 679, ../../scss/common/_component.scss */
+.c-member-list_items {
+    display: block;
+    letter-spacing: -.5em;
+}
+
+/* line 686, ../../scss/common/_component.scss */
+.c-member-list_item {
+    display: inline-block;
+    vertical-align: top;
+    width: 50%;
+    height: 55px;
+    letter-spacing: 0;
+    border: solid 1px #cacaca;
+}
+
+/* line 695, ../../scss/common/_component.scss */
+.c-member-list_box {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    z-index: 1;
+}
+
+/* line 703, ../../scss/common/_component.scss */
+.c-member-list_box:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
+    z-index: 2;
+}
+
+/* line 708, ../../scss/common/_component.scss */
+.c-member-list_box:hover:after {
+    opacity: 0;
+}
+
+/* line 712, ../../scss/common/_component.scss */
+.c-member-list_box:after {
+    content: '';
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.01) 50%, rgba(0, 0, 0, 0.1) 100%);
+    opacity: 1;
+    z-index: 1;
+}
+
+/* line 725, ../../scss/common/_component.scss */
+.c-member-list_cells {
+    display: table;
+    width: 100%;
+    height: 100%;
+}
+
+/* line 730, ../../scss/common/_component.scss */
+.c-member-list_cell {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+/* line 734, ../../scss/common/_component.scss */
+.c-member-list_number {
+    display: block;
+    float: left;
+    width: 40px;
+    padding: 0 15px;
+    font-size: 16px;
+    line-height: 1.2;
+    text-align: left;
+}
+
+/* line 743, ../../scss/common/_component.scss */
+.c-member-list_name {
+    display: block;
+    font-size: 16px;
+    line-height: 1.2;
+    text-align: center;
+}
+
+/* line 755, ../../scss/common/_component.scss */
+.c-popup {
+    display: block;
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* line 762, ../../scss/common/_component.scss */
+.c-popup_content {
+    display: block;
+    position: relative;
+    width: 860px;
+    padding: 40px;
+    background: #f0f0f0;
+    box-shadow: 2px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* line 770, ../../scss/common/_component.scss */
+.c-popup--size_short .c-popup_content {
+    width: 480px;
+}
+
+/* line 774, ../../scss/common/_component.scss */
+.c-popup_close {
+    top: 30px;
+    right: 20px;
+}
+
+/* line 778, ../../scss/common/_component.scss */
+.c-popup_title {
+    display: block;
+    margin: 0 90px 0 0;
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: .1em;
+}
+
+/* line 785, ../../scss/common/_component.scss */
+.c-popup-form {
+    display: block;
+    margin: 40px 0 0;
+}
+
+/* line 790, ../../scss/common/_component.scss */
+.c-popup-form_block {
+    display: block;
+    margin: 20px 0 0;
+}
+
+/* line 794, ../../scss/common/_component.scss */
+.c-popup-form_block:first-child {
+    margin-top: 0;
+}
+
+/* line 798, ../../scss/common/_component.scss */
+.c-popup-form_input {
+    display: block;
+    width: 100%;
+    height: 35px;
+    padding: 0 10px;
+    background: #fff;
+    font-size: 22px;
+    border: solid 1px #cacaca;
+    border-radius: 4px;
+}
+
+/* line 809, ../../scss/common/_component.scss */
+.c-popup-form_input::placeholder {
+    font-size: 14px;
+}
+
+/* line 813, ../../scss/common/_component.scss */
+.c-popup-form_caption {
+    display: block;
+    margin: 10px 0 0;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* line 820, ../../scss/common/_component.scss */
+.c-popup-form-button {
+    display: block;
+}
+
+/* line 823, ../../scss/common/_component.scss */
+.c-popup-form-button_items {
+    display: block;
+    margin: -20px;
+    letter-spacing: -.5em;
+}
+
+/* line 828, ../../scss/common/_component.scss */
+.c-popup-form-button_item {
+    display: inline-block;
+    vertical-align: top;
+    width: 50%;
+    padding: 20px;
+    letter-spacing: 0;
+}
+
+/* line 837, ../../scss/common/_component.scss */
+.c-popup-button {
+    display: block;
+    width: 180px;
+    height: 60px;
+    background: #32ab38;
+    color: #fff;
+    text-align: center;
+    border: solid 1px #32ab38;
+    border-radius: 4px;
+}
+
+/* line 847, ../../scss/common/_component.scss */
+.c-popup-button:hover {
+    background-color: #ebf7eb;
+    color: #32ab38;
+}
+
+/* line 851, ../../scss/common/_component.scss */
+.c-popup-button_cell {
+    display: table;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+}
+
+/* line 857, ../../scss/common/_component.scss */
+.c-popup-button_name {
+    display: table-cell;
+    vertical-align: middle;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+/* line 864, ../../scss/common/_component.scss */
+.c-popup-select {
+    display: block;
+    position: relative;
+    margin: 30px 0 0;
+}
+
+/* line 869, ../../scss/common/_component.scss */
+.c-popup-select:before, .c-popup-select:after {
+    content: '';
+    display: block;
+    left: 0;
+    width: 735px;
+    height: 1px;
+    background: #cacaca;
+}
+
+/* line 878, ../../scss/common/_component.scss */
+.c-popup-select:before {
+    top: 0;
+}
+
+/* line 881, ../../scss/common/_component.scss */
+.c-popup-select:after {
+    bottom: 0;
+}
+
+/* line 884, ../../scss/common/_component.scss */
+.c-popup-select_frame {
+    overflow-y: scroll;
+    height: 310px;
+}
+
+/* line 888, ../../scss/common/_component.scss */
+.c-popup-select_content {
+    display: block;
+    width: 735px;
+    min-height: 310px;
+    padding: 20px;
+    background: #fff;
+    border-left: solid 1px #cacaca;
+    border-right: solid 1px #cacaca;
+}
+
+/* line 904, ../../scss/common/_component.scss */
+.c-select_items {
+    display: block;
+    margin: -15px;
+    letter-spacing: -.5em;
+}
+
+/* line 909, ../../scss/common/_component.scss */
+.c-select_item {
+    display: inline-block;
+    vertical-align: top;
+    padding: 15px;
+    letter-spacing: 0;
+}
+
+/***************************************
+ メイン画面追記
+ */
+
+/* display上書き */
+.g-content.display-none {
+    display: none;
+}
+
+.g-content_inner .display-none {
+    display: none;
+}
+
+/* ボタン位置調整 */
+.simple-button-grids {
+    min-width: 1058px;
+}
+
+.button-commit-grid {
+    float: right;
+}
+
+.c-basic_item.c-button--size_3 {
+    min-height: 159px;
+}
+
+.c-basic_item.c-button--size_4 {
+    min-height: 104px;
+}
+
+/* 打刻状況によるボタン色調整 */
+.dakoku-button.not-recommend {
+    background: #DDDDDD;
+}
+
+/* 吹き出しコマンド */
+.command-sub-container {
+    margin-right: -15px;
+}
+
+.command-sub-container .balloon {
+    position: relative;
+    display: inline-block;
+    padding: 7px 10px;
+    color: #555;
+    font-size: 16px;
+    background: #ffffff;
+    border-radius: 10px;
+    z-index: 6100;
+}
+
+.command-sub-container .balloon:before {
+    content: "";
+    position: absolute;
+    top: -30px;
+    left: 60%;
+    margin-left: -15px;
+    border: 15px solid transparent;
+    border-bottom: 15px solid #ffffff;
+}
+
+.balloon .other-command-list {
+    display: block;
+    margin-bottom: 10px;
+    padding-left: 0;
+}
+
+/* タイムレコーダーメッセージ */
+#timeRecorderMessage {
+    opacity: 0;
+    transition: .5s;
+}
+#timeRecorderMessage.messageShowSlider {
+    opacity: 1;
+    margin-left: 0;
+}
+
+/***************************************
+ 従業員一覧レイヤ
+ */
+#view02LayerContainer {
+    min-width: 1150px;
+}
+
+/***************************************
+ 部署選択レイヤ
+ */
+#bushoChangeActionButtonArea ul {
+    text-align: center;
+}
+
+#bushoChangeActionButtonArea .c-popup-form-button_item {
+    width: 30%;
+}
+
+#bushoChangeActionButtonArea button[disabled] {
+    color: #FFFFFF;
+    background: #666;
+}
+
+#bushoChangeActionButtonArea button {
+    color: #666;
+    background: #FFFFFF;
+    border: solid 1px #cacaca;
+}
+
+#bushoChangeActionButtonArea button:hover {
+    color: #FFFFFF;
+    background: #32ab38;
+}
+
+.busho-select-button-selected {
+    background-color: #ebf7eb;
+}
+
+/***************************************
+ パスワード変更レイヤ
+ */
+#view04MessageContainer {
+    margin-top: 30px;
+}
+
+/***************************************
+ GPS許可範囲設定レイヤ
+ */
+table#changePasswordTable tbody tr td {
+    border: none;
+    padding: 0;
+    vertical-align: unset;
+}
+
+table#changePasswordTable tbody tr th {
+    width: 120px;
+}
+
+table#changePasswordTable input {
+    color: #333333;
+    border: 1px solid #999999;
+    border-radius: 3px;
+    background: #ffffff none repeat scroll;
+}
+
+table#changePasswordTable .td-button {
+    cursor: pointer;
+}
+
+/***************************************
+ ソフトウェアキーボード
+ */
+#softwareKeyboardBottom {
+    position: absolute;
+    z-index: 5095;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #9d9d9d;
+    filter: alpha(opacity=30);
+    -moz-opacity: 0.3;
+    opacity: 0.3;
+}
+
+#softwareKeyboard {
+    position: absolute;
+    z-index: 5100;
+    left: 0;
+    top: 200px;
+    width: 100%;
+    height: 350px;
+    border: solid 1px #000000;
+    background-color: #f2f2f2;
+}
+
+/***************************************
+ その他-予期せぬエラー表示領域
+ */
+#unknownMessageLayer {
+    position: absolute;
+    left: 0;
+    top: 80px;
+    z-index: 6000;
+    background-color: gray;
+    width: 100%;
+    height: 100%;
+}
+
+.critical-message {
+    margin: 100px 0;
+    width: 100%;
+    height: 255px;
+    border: solid 1px #000000;
+    background-color: #f0f0f0;
+    color: #ff0000;
+    font: 20pt bold;
+    text-align: center;
+}
+
+/***************************************
+ その他-レイアウト調整
+ */
+#idScrollBlock {
+    margin-bottom: 15px;
+    margin-right: 15px;
+}

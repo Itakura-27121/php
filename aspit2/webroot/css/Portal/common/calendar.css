@@ -1,0 +1,10 @@
+#divCalender {
+	width:350px;
+	top:0px;
+	left:0px;
+	background-color:white;
+}
+
+.PopupBackgroundWrapper{
+	position: fixed;
+}

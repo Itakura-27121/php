@@ -1,0 +1,276 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tafc22.css
+ *  機能概要    : 「売上データアップロード変換表設定」画面用レイアウト調整用スタイルシート
+ *  備考        :
+ *  更新履歴    : Rev 18.3.15  No.17_016 売上データアップロード(s-582) 新規作成 by 矢俣
+ ************************************************************************/
+
+/* ------------------ */
+/* region [index.ctp] */
+/* ------------------ */
+
+/* 画面上部コマンドボタン */
+#commandContainer .command-button {
+    min-width: 70px;
+}
+
+#messageContainer {
+    margin: 30px 0 10px;
+}
+
+#criteria-group-content {
+    width: 550px;
+    margin: 0 10px;
+}
+
+/* --------------------  */
+/* ヘッダ固定用テーブル  */
+/* --------------------  */
+
+#detailHeader, #detailTable {
+    width: 550px;
+    margin: 0 10px;
+}
+
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 90px;
+    z-index: 10;
+    display: none;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    width: 550px;
+    /* .flexbox-space-between も指定*/
+}
+
+/***********************************************************************
+ 変換表設定画面コンテンツ(結果詳細領域コンテンツ新規)
+  #henkanHyoMainTable : 詳細領域表
+*/
+
+#henkanHyoMainTable tbody tr td {
+    border: 1px solid #cccccc;
+    background-color: #ffffff;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+
+#henkanHyoMainTable tbody tr td.criteria-cell-label, table.criteria-table tbody tr td.criteria-cell-label-search {
+    border-bottom-width: 2px;
+}
+
+#henkanHyoMainTable {
+    margin: 15px 0;
+    width: 550px;
+    padding: 0 10px;
+
+}
+
+/*変換区分(ヘッダー部)*/
+.col-henkan-kubun {
+    width: 100px;
+    text-align: center;
+}
+
+/*変換区分名(ヘッダー部)*/
+.col-henkan-kubun-name {
+    width: 260px;
+    text-align: center;
+}
+
+/*明細設定(ヘッダー部)*/
+.col-meisai-setting {
+    width: 100px;
+    text-align: center;
+}
+
+/*削除(ヘッダー部)*/
+.col-delete-checkbox {
+
+    text-align: center;
+}
+
+/*変換区分(明細部)*/
+#henkanHyoMainTable tbody tr td:nth-child(1) {
+    text-align: left;
+}
+
+/*変換区分名(明細部)*/
+#henkanHyoMainTable tbody tr td:nth-child(2) {
+    text-align: left;
+}
+
+/*明細設定(明細部)*/
+#henkanHyoMainTable tbody tr td:nth-child(3) {
+    text-align: center;
+}
+
+/*削除(明細部)*/
+#henkanHyoMainTable tbody tr td:nth-child(4) {
+    text-align: center;
+}
+
+/*行追加ボタン(左の空間)*/
+#addRowLeftSpace {
+    width: 110px;
+    height: 25px;
+    margin-right: 112px;
+}
+
+/*行追加ボタン*/
+#commandAddRow {
+    width: 110px;
+    height: 25px;
+    font-weight: normal;
+    font-size: 10pt;
+}
+
+/*変換区分：行追加分明細行(テキスト幅指定)*/
+.henkan-sub-kubun {
+    width: 96px;
+}
+
+/*変換区分名：明細行 , 行追加分明細行(テキスト幅指定)*/
+.text-width-KubunName, .henkan-sub-kubun-name {
+    width: 256px;
+}
+
+/***************************************
+ 変換表(明細)レイヤ
+  #layerLevel1Container : レイヤ領域の外枠（div）
+  #henkanHyoView02Layer : レイヤ明細領域（div）
+  #view02MeisaiTable    : 明細項目<table>
+ */
+#henkanHyoView02Layer {
+    width: 900px;
+    height: auto;
+}
+
+/*変換区分(選択変換区分表示部分)*/
+#view02selectHenkanKubun {
+    width: 320px;
+    margin: 10px 0;
+}
+
+/*変換区分(ラベル部分)*/
+#view02selectHenkanKubun tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*変換区分(表示部分)*/
+#view02selectHenkanKubun tr td:nth-child(2) {
+    width: 230px;
+    margin: 10px 0;
+}
+
+/*(明細レイヤ)明細部*/
+#view02MeisaiTdTable {
+    width: 75px;
+    vertical-align: top;
+}
+
+#view02MeisaiTable {
+    width: 580px;
+}
+
+/*入力コード・名称(ヘッター部)*/
+#view02MeisaiTable > thead tr td:nth-child(1) {
+    width: 290px;
+    text-align: center;
+}
+
+/*ASPITコード(ヘッター部)*/
+#view02MeisaiTable > thead tr td:nth-child(2) {
+    width: 290px;
+    text-align: center;
+}
+
+/*削除チェックボックス(ヘッター部)*/
+#view02MeisaiTable > thead tr td:nth-child(3) {
+    width: 45px;
+    text-align: center;
+}
+
+/*------end------*/
+
+/*入力コード・名称(明細部)*/
+#view02MeisaiTable tbody tr td:nth-child(1) {
+    width: 290px;
+    text-align: left;
+}
+
+/*ASPITコード(明細部)*/
+#view02MeisaiTable tbody tr td:nth-child(2) {
+    width: 290px;
+    text-align: left;
+}
+
+/*削除チェックボックス(明細部)*/
+#view02MeisaiTable tbody tr td:nth-child(3) {
+    width: 45px;
+    text-align: center;
+}
+
+/*------end------*/
+
+/*(明細レイヤ)ASPITコード説明表*/
+#view02CodeTdTable {
+    width: 40px;
+    vertical-align: top;
+    margin-bottom: 100px;
+}
+
+#view02CodeTdTable tr td:nth-child(1) {
+    border: 1px solid #999999
+}
+
+#view02CodeTable {
+    margin-left: 30px;
+    width: 280px;
+}
+
+#view02CodeTable tr td {
+    line-height: 20px;
+}
+
+/*レイヤ内ボタン*/
+.layer-button-space {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: justify; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: space-between; /*iOS7～8.4*/
+    justify-content: space-between;
+    margin-right: 200px;
+}
+
+/*行追加ボタン*/
+#actionAddRow {
+    width: 110px;
+    height: 25px;
+    font-weight: normal;
+    font-size: 10pt;
+}
+
+/*登録ボタン*/
+.layer-meisai-insert-button {
+    width: 120px;
+    margin: 2px 2px auto auto;
+    padding: 4px;
+    border-radius: 3px;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+/*------end------*/
+

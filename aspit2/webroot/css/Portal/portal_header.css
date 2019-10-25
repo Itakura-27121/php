@@ -1,0 +1,112 @@
+.image-full {
+	width: 100%;
+}
+
+#foodMenu {
+	padding: 0;
+	margin-left: 0;
+}
+
+.nopadding {
+	padding: 0;
+}
+
+.col-centered {
+	float: none;
+	margin: 0 auto;
+}
+
+.btn-toolbar {
+	min-width: 320px;
+}
+
+
+.btn-toolbar button{
+	background-color:rgb(240, 240, 240);
+}
+
+.carousel-control.left, .carousel-control.right {
+	margin-right: 40px;
+	margin-left: 32px;
+	background-image: none;
+	opacity: 1;
+}
+
+
+#gyomuCarousel td.item:nth-of-type(n+8){
+	display: none;
+}
+
+#gyomuCarousel td.item button{
+	width: 60px;
+}
+#gyomuCarousel td.item{
+	width: 60px;
+}
+
+#gyomuCarousel button{
+	background: transparent;	
+}
+
+.user-select{
+	padding:0;
+}	
+.user-select + div{
+	padding:0;
+}	
+@media screen and (min-width:768px){
+    /*　画面サイズが768px以上の場合読み込む　*/
+	.first-header > div {
+		height: 80px;
+	}
+	.first-header {
+		height: 80px;
+	}
+	
+.btn-toolbar > div {
+	min-width: 390px;
+	max-width: 450px;
+	margin:auto;
+}
+}
+/*
+html {
+		transform: scale(0.6);
+		-webkit-transform: scale(0.6);
+		-moz-transform: scale(0.6);
+		transform-origin: top left;
+}*/
+
+.top_icon {
+	width: 60px;
+	height: 60px;
+}
+.help_icon {
+	width: 60px;
+	height: 60px;
+}
+
+.gyomuTitle {
+    word-wrap: break-word;
+    font-size: 10px;
+    width: 60px;
+    white-space: normal;
+    word-break: break-all;
+    height: 2.5em;
+    margin: 0;
+}
+
+.logo {
+	width: auto;
+    height: auto;
+    max-width: 172px;
+    max-height: 49px;
+}
+
+*[disabled] {
+	cursor: default !important;　
+}
+
+html{
+	overflow-y: hidden;
+}

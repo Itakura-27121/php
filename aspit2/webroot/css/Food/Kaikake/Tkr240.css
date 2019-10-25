@@ -1,0 +1,175 @@
+@charset "utf-8";
+/**
+ * 「請求一覧」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.6.3   No19_006  No.19_006  請求書・支払通知書発行機能_東洋観光要望(s-868) 新規作成 by 村井
+ * @version Rev 19.9.20  No19_006  請求書・支払通知書発行機能_東洋観光要望(s-868) by 川村
+ */
+
+/*region index用 */
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadHistoryLayer用 */
+
+#layerContainer_loadHistoryLayer {
+    width: 800px;
+    height: auto;
+    padding: 10px;
+}
+
+/*プレビュー／ダウンロードボタン用*/
+.preview-download-button {
+    width: 100px;
+    margin: 0 auto;
+    border: 1px solid #cacaca;
+    padding: 1px;
+    border-radius: 1px;
+    color: black;
+    background-color: #ffffff;
+    font-size: 9pt;
+    font-weight: bold;
+}
+
+/*PDF画像*/
+.imgDownload_pdf {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+#progressMessage_loadHistoryLayer {
+    margin-top: 8px;
+}
+
+/*プレビュー*/
+#detailTable_loadHistoryLayer tbody tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*実行日時*/
+#detailTable_loadHistoryLayer tbody tr td:nth-child(2) {
+    width: 160px;
+}
+
+/*実行ユーザID*/
+#detailTable_loadHistoryLayer tbody tr td:nth-child(3) {
+    width: 160px;
+}
+
+/*処理ｽﾃｰﾀｽ*/
+#detailTable_loadHistoryLayer tbody tr td:nth-child(4) {
+    width: 130px;
+}
+
+/*詳細情報*/
+#detailTable_loadHistoryLayer tbody tr td:nth-child(5) {
+    width: 130px;
+}
+
+#detailArea_loadHistoryLayer .table-caption {
+    margin: 5px 5px;
+    text-align: right;
+}
+
+#detailTable_loadHistoryLayer > tbody > tr > td {
+    text-align: center;
+}
+
+#detailTable_loadHistoryLayer > tbody > tr:nth-child(4n+1) > td,
+#detailTable_loadHistoryLayer > tbody > tr:nth-child(4n+2) > td {
+    background-color: white;
+}
+
+#detailTable_loadHistoryLayer > tbody > tr:nth-child(4n+3) > td,
+#detailTable_loadHistoryLayer > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
+}
+
+#detailTable_loadHistoryLayer > tbody td.table-cell-file-name {
+    word-break: break-all;
+    text-align: left;
+}
+
+#detailTable_loadHistoryLayer > tbody td.table-cell-create-time {
+    width: 130px;
+}
+
+#detailTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
+    width: 100px;
+}
+
+#detailTable_loadHistoryLayer > tbody td.table-cell-process-status {
+    width: 170px;
+}
+
+#detailTable_loadHistoryLayer > tbody td.table-cell-detail-information {
+    width: 100px;
+}
+
+/* 検索設定のテーブル */
+table.search-condition-table {
+    width: 450px;
+}
+
+table.search-condition-table td:nth-child(1) {
+    width: 150px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table td:nth-child(2) {
+    width: 300px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n+1) > td {
+    background-color: white;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n) > td {
+    background-color: #f5f9fc;
+}
+
+/* ステータスカラー */
+#detailTable_loadHistoryLayer td.status-processing {
+    color: blue;
+}
+
+#detailTable_loadHistoryLayer td.status-processing-error {
+    color: red;
+}
+
+/*endregion*/

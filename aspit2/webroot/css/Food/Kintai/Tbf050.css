@@ -1,0 +1,1110 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tbf050.css
+ *  機能概要    : 「勤怠入力」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
+ *              : Rev 18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
+ *              : Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
+ ************************************************************************/
+
+/***********************************************************************
+ 検索画面コンテンツ
+*/
+
+/*入力リセットボタン*/
+#actionResetCriteria {
+    margin-right: 5px;
+    margin-bottom: 5px;
+}
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+*/
+.action-reset-criteria-area {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+    margin-bottom: 5px;
+}
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/*ボタン列*/
+#criteriaTable tr td:nth-child(3) {
+    vertical-align: top;
+}
+
+/*最初の抽出条件ラベルは上ボーダーなし*/
+#criteriaTable tr:first-of-type td.criteria-cell-label {
+    border-top: 0;
+}
+
+/*背景色説明*/
+.cell-background-color {
+    text-decoration: none;
+}
+
+.description-space {
+    height: 20px;
+}
+
+/*結果領域下部スペース*/
+.under-space {
+    margin-bottom: 80px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTableTBF050_meisai : 詳細領域表
+*/
+#outerContainer {
+    display: inline-block;
+}
+
+#headerTable {
+    width: 100%;
+}
+
+#detailTableTBF050_meisai {
+    width: auto;
+    /*table.detail-table 指定*/
+}
+
+#resultContainer {
+    margin-bottom: 5px;
+}
+
+/*ヘッダを閉じるボタン*/
+#actionToggleHeader {
+    width: 120px;
+    height: 16px;
+    margin-left: 4px;
+    margin-bottom: 4px;
+    font-size: 9pt;
+}
+
+/*シフト反映ボタン*/
+#commandReflectShift {
+    width: 120px;
+    height: 16px;
+    margin-left: 4px;
+    margin-bottom: 4px;
+    font-size: 9pt;
+}
+
+/*シフト上書反映ボタン*/
+#commandOverwriteShift {
+    width: 120px;
+    height: 16px;
+    margin-left: 4px;
+    margin-bottom: 4px;
+    font-size: 9pt;
+}
+
+/*再計算ボタン*/
+#commandRecalculation {
+    height: 16px;
+}
+
+/*年月日・従業員の項目名*/
+.date-employee-item-name {
+    width: 80px;
+    height: 25px;
+    padding: 2px 5px;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+/*年月日の項目値*/
+.date-item-value {
+    width: 100px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*従業員(従業員名)の項目値*/
+.employee-item-value-col1 {
+    width: 200px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*従業員(従区)の項目値*/
+.employee-item-value-col2 {
+    width: 20px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*従業員(所属店舗名)の項目値*/
+.employee-item-value-col3 {
+    width: 200px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*年月日の表示色(土曜日)*/
+.targetDate-display-saturday {
+    color: blue;
+}
+
+/*年月日の表示色(日曜日)*/
+.targetDate-display-sunday {
+    color: red;
+}
+
+/*ヘッダ部の項目名*/
+.header-item-name {
+    width: 75px;
+    height: 25px;
+    padding: 2px 5px;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/*ヘッダ部の項目値*/
+.header-item-value {
+    width: 50px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: right;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/*明細部のヘッダ行*/
+/*確認*/
+.meisai-head-col1 {
+    width: 30px;
+    white-space: nowrap;
+}
+
+/*従業員コード*/
+.meisai-head-col2 {
+    width: 45px;
+    white-space: nowrap;
+}
+
+/*氏名*/
+.meisai-head-col3 {
+    width: 130px;
+    white-space: nowrap;
+}
+
+/*従区*/
+.meisai-head-col4 {
+    width: 20px;
+    white-space: nowrap;
+}
+
+/*勤務区分*/
+.meisai-head-col5 {
+    min-width: 80px;
+    white-space: nowrap;
+}
+
+/*出勤*/
+.meisai-head-col6 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*退勤*/
+.meisai-head-col7 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*休憩１・開始*/
+.meisai-head-col8-1 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*休憩１・終了*/
+.meisai-head-col8-2 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*休憩２・開始*/
+.meisai-head-col9-1 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*休憩２・終了*/
+.meisai-head-col9-2 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*休憩３・開始*/
+.meisai-head-col10-1 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*休憩３・終了*/
+.meisai-head-col10-2 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*単価時間*/
+.meisai-head-col11 {
+    white-space: nowrap;
+}
+
+/*単価時間・①*/
+.meisai-head-col11-1 {
+    width: 40px;
+    white-space: nowrap;
+}
+
+/*単価時間・②*/
+.meisai-head-col11-2 {
+    width: 40px;
+    white-space: nowrap;
+}
+
+/*単価時間・③*/
+.meisai-head-col11-3 {
+    width: 40px;
+    white-space: nowrap;
+}
+
+/*単価時間・④*/
+.meisai-head-col11-4 {
+    width: 40px;
+    white-space: nowrap;
+}
+
+/*実労働時間*/
+.meisai-head-col12 {
+    width: 45px;
+    white-space: nowrap;
+}
+
+/*カウント1*/
+.meisai-head-col13-1 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*カウント2*/
+.meisai-head-col13-2 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*カウント3*/
+.meisai-head-col13-3 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*カウント4*/
+.meisai-head-col13-4 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*カウント5*/
+.meisai-head-col13-5 {
+    width: 55px;
+    white-space: nowrap;
+}
+
+/*応援*/
+.meisai-head-col14 {
+    width: 35px;
+    white-space: nowrap;
+}
+
+/*詳細*/
+.meisai-head-col15 {
+    width: 35px;
+    white-space: nowrap;
+}
+
+/*日付*/
+.meisai-head-col16 {
+    width: 40px;
+    white-space: nowrap;
+}
+
+/*曜日*/
+.meisai-head-col17 {
+    width: 25px;
+    white-space: nowrap;
+}
+
+/*年月日*/
+.meisai-head-col18 {
+    width: 70px;
+    white-space: nowrap;
+}
+
+/*明細部のデータ行*/
+/*確認*/
+.meisai-data-col1 {
+    width: 30px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*従業員コード*/
+.meisai-data-col2 {
+    width: 45px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/*氏名*/
+.meisai-data-col3 {
+    width: 130px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/*従区*/
+.meisai-data-col4 {
+    width: 20px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*勤務区分*/
+.meisai-data-col5 {
+    min-width: 80px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*出勤*/
+.meisai-data-col6 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*退勤*/
+.meisai-data-col7 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*休憩１・開始*/
+.meisai-data-col8-1 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*休憩１・終了*/
+.meisai-data-col8-2 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*休憩２・開始*/
+.meisai-data-col9-1 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*休憩２・終了*/
+.meisai-data-col9-2 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*休憩３・開始*/
+.meisai-data-col10-1 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*休憩３・終了*/
+.meisai-data-col10-2 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*単価時間・①*/
+.meisai-data-col11-1 {
+    width: 40px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/*単価時間・②*/
+.meisai-data-col11-2 {
+    width: 40px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/*単価時間・③*/
+.meisai-data-col11-3 {
+    width: 40px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/*単価時間・④*/
+.meisai-data-col11-4 {
+    width: 40px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/*実労働時間*/
+.meisai-data-col12 {
+    width: 45px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/*カウント1*/
+.meisai-data-col13-1 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*カウント2*/
+.meisai-data-col13-2 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*カウント3*/
+.meisai-data-col13-3 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*カウント4*/
+.meisai-data-col13-4 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*カウント5*/
+.meisai-data-col13-5 {
+    width: 55px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*応援*/
+.meisai-data-col14 {
+    width: 35px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/*詳細*/
+.meisai-data-col15 {
+    width: 35px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*日付*/
+.meisai-data-col16 {
+    width: 40px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*曜日*/
+.meisai-data-col17 {
+    width: 25px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*年月日*/
+.meisai-data-col18 {
+    width: 70px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*文字テキストボックス*/
+.alphabet {
+    width: 50px;
+}
+
+/*検索条件エリア*/
+#meisaiHeaderArea {
+    width: 600px;
+    padding-left: 10px;
+    margin-bottom: 10px;
+}
+
+/*明細ヘッダの店舗セレクト*/
+#headerTenpoCode {
+    width: 400px;
+}
+
+/*明細ヘッダの部署セレクト*/
+#headerBushoCode {
+    width: 270px;
+}
+
+/*明細ヘッダの従業員セレクト*/
+#headerEmployeeCode {
+    width: 200px;
+}
+
+/*勤務区分セレクト*/
+.selWorkKubun {
+    width: 75px;
+}
+
+/*詳細ボタン*/
+.actionToggleMeisai {
+    width: 9px;
+    height: 9px;
+    font-size: 9px;
+    margin: 0;
+}
+
+/*詳細行の所属名*/
+table.detail-table tbody tr td.toggleMeisaiBelong {
+    text-align: left;
+    background-color: white;
+    white-space: nowrap;
+}
+
+/*詳細行の項目名*/
+table.detail-table tbody tr td.toggleMeisaiItemName {
+    text-align: center;
+    color: white;
+    background-color: #32ab38;
+}
+
+/***************************************
+ 勤怠詳細レイヤ
+  #view03LayerContainer : レイヤ領域の外枠（div）
+  #insertTable_1        : ヘッダ部<table>
+  #insertTable_2        : 応援タブ<table>
+  #insertTable_3        : 遅刻早退タブ<table>
+  #insertTable_4        : 調整人件費タブ<table>
+ */
+#view03LayerContainer {
+    width: 1400px;
+    height: auto;
+    text-align: left;
+}
+
+#view03LayerContainer > div {
+    width: 100%;
+}
+
+#insertTable_1 {
+    margin: 10px 0;
+}
+
+#insertTable_2 {
+    width: 100%;
+    border-top: 2px solid lightgray;
+    border-bottom: 2px solid lightgray;
+    margin: 10px 0;
+}
+
+#insertTable_3 {
+    width: 30%;
+    border-top: 2px solid lightgray;
+    border-bottom: 2px solid lightgray;
+    margin: 10px 0;
+}
+
+#insertTable_4 {
+    width: 30%;
+    border-top: 2px solid lightgray;
+    border-bottom: 2px solid lightgray;
+    margin: 10px 0;
+}
+
+/*(ヘッダ)従業員コードの項目値*/
+.header-value-employeeCode {
+    width: 100px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: right;
+    vertical-align: middle;
+}
+
+/*(ヘッダ)氏名の項目値*/
+.header-value-employeeName {
+    width: 200px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: left;
+    vertical-align: middle;
+}
+
+/*(ヘッダ)対象日の項目値*/
+.header-value-targetDate {
+    width: 150px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(ヘッダ)出勤の項目値*/
+.header-value-workStartTime {
+    width: 75px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(ヘッダ)退勤の項目値*/
+.header-value-workEndTime {
+    width: 75px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(ヘッダ)自店交通費の項目値*/
+.header-value-trafficCost {
+    width: 150px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(ヘッダ)所属店舗名の項目値*/
+.header-value-tenpoName {
+    width: 300px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: left;
+    vertical-align: middle;
+}
+
+/*(ヘッダ)所属部署名の項目値*/
+.header-value-bushoName {
+    width: 300px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: left;
+    vertical-align: middle;
+}
+
+/*(ヘッダ)管理区分の項目値*/
+.header-value-kanriKubun {
+    width: 300px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: left;
+    vertical-align: middle;
+}
+
+/*(ヘッダ)備考の項目値*/
+.header-value-remarks {
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: left;
+    vertical-align: middle;
+}
+
+/*(ヘッダ)ダミー*/
+.item-dummy {
+    border: 0;
+    background-color: transparent;
+}
+
+/*(応援タブ)応援先店舗名の項目値*/
+.ouen-value-ouenSakiTenpo {
+    width: 240px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(応援タブ)応援先店舗名セレクト*/
+.ouen-saki-tenpo {
+    width: 230px;
+}
+
+/*(応援タブ)応援先部署名の項目値*/
+.ouen-value-ouenSakiBusho {
+    width: 240px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(応援タブ)応援先部署名セレクト*/
+.ouen-saki-busho {
+    width: 230px;
+}
+
+/*(応援タブ)開始時刻の項目値*/
+.ouen-value-ouenStartTime {
+    width: 50px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(応援タブ)終了時刻の項目値*/
+.ouen-value-ouenEndTime {
+    width: 50px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(応援タブ)応援交通費の項目値*/
+.ouen-value-ouenTrafficCost {
+    width: 300px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/*(応援タブ)カウントの項目値*/
+.ouen-value-count {
+    width: 30px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(応援タブ)クリアの項目値*/
+.ouen-value-clear {
+    width: 30px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(遅刻早退タブ)遅刻早退時間の項目値*/
+.lateEarly-value-hour-minute {
+    width: 80px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(遅刻早退タブ)「遅刻早退再計算」ボタン*/
+#actionLateEarlyRecalculation {
+    width: 100px;
+    height: 25px;
+}
+
+/*(遅刻早退タブ)メッセージ１*/
+#view03MessageText1 {
+    color: red;
+    font-weight: bold;
+}
+
+/*(調整人件費タブ)調整人件費の項目値*/
+.adjust-value-personnelExpenses {
+    width: 40px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(調整人件費タブ)支払・徴収の項目値*/
+.adjust-value-personnelExpensesPayment {
+    width: 150px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    background-color: white;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*(調整人件費タブ)「勤怠一覧出力」ボタン*/
+#actionOutputKintaiReport {
+    width: 100px;
+    height: 25px;
+}
+
+/*行間スペース用*/
+.line-space {
+    margin: 10px;
+}
+
+.clear {
+    width: 45px;
+    margin-left: 8px;
+    margin-bottom: 2px;
+    height: 12px;
+}
+
+/***************************************
+ 店舗確認レイヤ
+  #view04LayerContainer : レイヤ領域の外枠（div）
+  #tenpoCheckTable      : 対象店舗一覧<table>
+ */
+#view04LayerContainer {
+    width: 700px;
+    height: auto;
+    text-align: left;
+}
+
+#view04LayerContainer > div {
+    width: 100%;
+}
+
+#tenpoCheckTable {
+    width: 100%;
+    border-top: 2px solid lightgray;
+    border-bottom: 2px solid lightgray;
+    margin: 10px 0;
+}
+
+/*店舗名*/
+.value-tenpoName {
+    width: 200px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    border: 1px solid #cccccc;
+    text-align: left;
+    vertical-align: middle;
+}
+
+/*月度*/
+.value-getsudo {
+    width: 180px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*社員確認*/
+.value-shainCheck {
+    width: 60px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*PA確認*/
+.value-paCheck {
+    width: 60px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*従業員確認*/
+.value-employeeCheck {
+    width: 120px;
+    height: 25px;
+    padding: 2px 5px;
+    color: black;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/*メッセージ１*/
+#view04MessageText1 {
+    color: red;
+}
+
+/*メッセージ２*/
+#view04MessageText2 {
+    color: red;
+}
+
+/*「社員確認」「PA確認」の「確認済」テキスト*/
+.value-confirmed {
+    color: blue;
+    font-weight: bold;
+}
+
+/*「社員確認」「PA確認」の「確認」ボタン*/
+.shainCheck-button, .paCheck-button, .tenpoCheck-button {
+    width: 60px;
+    height: 16px;
+}
+
+/***************************************
+ セル背景色説明レイヤ
+  #descriptionLayer : セル背景色説明レイヤ
+ */
+#descriptionLayer tr td {
+    text-align: center;
+    border: 1px solid lightgrey;
+}
+
+#descriptionLayer tbody tr {
+    height: 35px;
+}
+
+/*背景色*/
+#descriptionLayer tbody tr td:nth-child(1) {
+    min-width: 60px;
+}
+
+/*説明*/
+#descriptionLayer tbody tr td:nth-child(2) {
+    text-align: left;
+    padding-left: 5px;
+    min-width: 350px;
+}
+
+.color-box {
+    width: 20px;
+    height: 20px;
+    margin: 0 auto;
+}
+
+/***************************************
+ メッセージ関連
+ */
+.message-text {
+    text-align: left;
+    padding-right: 20px;
+}

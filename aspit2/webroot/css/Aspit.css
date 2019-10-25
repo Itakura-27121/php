@@ -1,0 +1,54 @@
+/************************************************************************
+ *  ファイル名  : Aspit.css
+ *  機能概要    : 全画面共通スタイルシート
+ *  備考        : このファイルは修正しない。
+ *              : このファイルの修正が必要となった場合、新たなファイル名でファイルを作成し、参照箇所全てを修正すること
+ ************************************************************************/
+/***********************************************************************
+ エラー画面用
+  body.error
+  form.error
+  div.error
+  input.error_button
+  #error_main
+  #error_message
+*/
+body.error {
+    margin: 0;
+    padding: 0;
+    background-color: darkgray;
+}
+
+form.error {
+    margin: 0;
+    border: 0;
+    padding: 0;
+}
+
+div.error {
+    margin: 15px;
+    text-align: center;
+}
+
+input.error_button {
+    width: 110px;
+    height: 25px;
+}
+
+#error_main {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: auto;
+    width: 95%;
+    height: 180px;
+}
+
+#error_message {
+    color: red;
+    font-weight: bold;
+    font-family: 'ＭＳ Ｐゴシック', sans-serif;
+    font-size: 18pt;
+}

@@ -1,0 +1,59 @@
+
+
+<?php use App\Common\Utility\AspitPath;
+
+$this->start('header'); ?>
+		<span class="clearfix"></span>
+		<div class="row margin-top-15">
+			<div class="col-md-3 col-sm-4 col-xs-6">
+				<img src="img/Portal/common/透過ASPITロゴ.gif" class="Logo1">
+			</div>
+			<div class="col-md-9 col-sm-8 col-xs-6">
+				<h1 class="text-warning">ユーザーログオン(管理者用)</h1>
+			</div>
+		</div>
+<?php $this->end(); ?>
+
+	<main class="maintable2">
+<form method = "post" action="<?= '/'.AspitPath::getBasePathOfAsp().'/Portal/userLoginCheck.asp' ?>">
+		<article>
+			<div class="row align-middle">
+				<div class="col-md-12 text-center">
+					<h4 class="logon-red font-weight-bold"><?= nl2br(h($this->request->getQuery("hidErrMsg"))) ?></h4>
+				</div>
+			</div>
+			<div class="row align-middle">
+				<div class="col-md-3 col-xs-3 text-right"><h4>企業コード</h4></div>
+				<div class="col-md-6 col-xs-6 text-center">
+					<input type="tel" id="KigyoCD" maxlength="8" pattern="[0-9]*" class="form-control LogonInf">
+				</div>
+			</div>
+			<div class="row align-middle">
+				<div class="col-md-3 col-xs-3 text-right"><h4>会員様コード</h4></div>
+				<div class="col-md-6 col-xs-6 text-center">
+					<input type="text" id="UserID" maxlength="8" class="form-control LogonInf">
+				</div>
+			</div>
+		</article>
+
+		<article>
+			<div class="row align-bottom">
+				<div class="col-md-6 col-md-offset-3 col-xs-12 col-xs-offset-0 text-center">
+		                <?= $this->Form->button("ログオン",
+    						["name" => "logon",
+    						 "id" => "logon",
+    						 "class" => "btn btn-logon w-50",
+    						 "type" => "submit"
+    						]);
+    					?>
+				</div>
+				<div class="col-md-2 col-md-offset-0 col-xs-6 col-xs-offset-3 text-center">
+					<button type="button" class="btn btn-lg btn-default btn-back" class="btn">
+						<img src="img/Portal/common/リセット.png">
+						戻る
+					</button>
+				</div>
+			</div>
+		</article>
+		</form>
+	</main>

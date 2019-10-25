@@ -1,0 +1,974 @@
+/* AjaxWait画像 */
+#imgAjaxWait {
+	display: none;
+	left: 50%;
+	margin-left: -5px;
+	margin-top: -5px;
+	position: absolute;
+	top: 50%;
+	z-index: 60;
+}
+
+/* Wait中操作のブロックレイヤー */
+#idAjaxWaitBlock {
+	-ms-filter: 'alpha( opacity=0 )';	/*IE8以降用*/
+	background-color: black;
+	display: none;
+	filter: alpha( opacity=0 );			/*IE7以前用*/
+	height: 100%;
+	left: 0px;
+	opacity: 0;							/*IE以外用*/
+	position: absolute;
+	top: 0px;
+	width: 100%;
+	z-index: 50;
+}
+
+/* Wait中操作のブロックレイヤー(IE用) */
+#idAjaxWaitBlockIFrame {
+	-ms-filter: 'alpha( opacity=40 )';	/*IE8以降用*/
+	background-color: black;
+	display: none;
+	filter: alpha( opacity=40 );			/*IE7以前用*/
+	height: 100%;
+	opacity: 0.4;						/*IE以外用*/
+	position: absolute;
+	top:0px; left:0px;
+	width: 100%;
+	z-index: 50;
+}
+
+/* レイヤタイトル矢印用 */
+span.Layer_Arrow
+{
+    color: Red;
+	font-size: 20px;
+	font-weight: bold;
+}
+
+/* レイヤタイトル用 */
+table.Layer_Title
+{
+	height: 100%;
+	width: 100%;
+}
+
+td.Layer_Title
+{
+	text-valign: top;
+}
+
+span.Layer_Title
+{
+	font-size: 25px;
+	font-weight: bold;
+}
+
+
+
+
+/* レイヤ パスワード変更期限用 */
+#idLayer_PasswordChange {
+	background-color: white;
+	height: auto;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: right;
+	width: auto;
+}
+
+/* レイヤ パスワード変更期限全体構造配置テーブル用 */
+#idLayer_PasswordChange table.Layer_TableStructure
+{
+	height: 230px;
+	width:  610px;
+}
+
+#idLayer_PasswordChange font
+{
+	font-size: 16px;
+	font-weight: 900;
+}
+
+/* テーブル幅設定用 */
+#idLayer_PasswordChange table.Layer_TableWidth
+{
+	text-align: center;
+	width: 500px;
+}
+
+/* レイヤ行構造高さ用 */
+#idLayer_PasswordChange tr.Layer_TableRowHeight
+{
+	height: 30px;
+}
+
+#idLayer_PasswordChange tr.Layer_TableRowHeightSecond
+{
+	height: 75px;
+}
+
+#idLayer_PasswordChange tr.Layer_TableRowHeightThird
+{
+	height: 75px;
+}
+
+#idLayer_PasswordChange tr.Layer_TableRowHeightFourth
+{
+	height: 105px;
+}
+
+#idLayer_PasswordChange tr.Layer_TableRowHeightFifth
+{
+	height: 340px;
+}
+
+#idLayer_PasswordChange tr.Layer_TableRowHeightSixth
+{
+	height: 50px;
+}
+
+#idLayer_PasswordChange td.Co_LogoUpload
+{
+	background-color: red;
+	padding-left: 5px;
+	width: 500px;
+	height: 35px;
+}
+
+#idLayer_PasswordChange input.Co_LogoUpload_Text
+{
+	float: left;
+	font-size: 16px;
+	height: 35px;
+	margin-right: 0px;
+	width: 400px;
+}
+
+#idLayer_PasswordChange input.Co_LogoUpload_Btn
+{
+	font-size: 16px;
+	height:35px;
+	margin-left: 0px;
+	width: 90px;
+	
+}
+
+#idLayer_PasswordChange td.Shortcut
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_PasswordChange td.ShortcutSecond
+{
+	font-size: 16px;
+	text-align: left;
+}
+
+#idLayer_PasswordChange td.BoradLine
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_PasswordChange td.Untreated
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_PasswordChange td.ItemBgColor
+{
+	background-color: gainsboro;
+}
+
+#idLayer_PasswordChange td.Item
+{
+	height: 35px;
+	padding-left: 5px;
+	width: 400px;
+}
+
+#idLayer_PasswordChange select.Item
+{
+	height: 35px;
+	margin: 0px;
+	width: 95px;
+}
+
+#idLayer_PasswordChange button.Btn
+{
+	background-color: gainsboro;
+	border: 2px solid #DDD;
+	border-radius: 5px;
+	font-size: 13px;
+	height:25px;
+	padding-bottom: 5px;
+	padding-top: 5px;
+	width: 100px;
+}
+
+
+/* レイヤ ASPITからの重要なお知らせ用 */
+#idLayer_AspitImportant {
+	background-color: white;
+	height: auto;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: right;
+	width: auto;
+}
+
+/* レイヤ  ASPITからの重要なお知らせ全体構造配置テーブル用 */
+#idLayer_AspitImportant table.Layer_TableStructure
+{
+	height: 400px;
+	width:  610px;
+}
+
+#idLayer_AspitImportant font
+{
+	font-size: 16px;
+	font-weight: 900;
+}
+
+/* テーブル幅設定用 */
+#idLayer_AspitImportant table.Layer_TableWidth
+{
+	text-align: center;
+	width: 500px;
+}
+
+/* レイヤ行構造高さ用 */
+#idLayer_AspitImportant tr.Layer_TableRowHeight
+{
+	height: 30px;
+}
+
+#idLayer_AspitImportant tr.Layer_TableRowHeightSecond
+{
+	height: 75px;
+}
+
+#idLayer_AspitImportant tr.Layer_TableRowHeightThird
+{
+	height: 75px;
+}
+
+#idLayer_AspitImportant tr.Layer_TableRowHeightFourth
+{
+	height: 105px;
+}
+
+#idLayer_AspitImportant tr.Layer_TableRowHeightFifth
+{
+	height: 340px;
+}
+
+#idLayer_AspitImportant tr.Layer_TableRowHeightSixth
+{
+	height: 50px;
+}
+
+#idLayer_AspitImportant td.Co_LogoUpload
+{
+	background-color: red;
+	padding-left: 5px;
+	width: 500px;
+	height: 35px;
+}
+
+#idLayer_AspitImportant input.Co_LogoUpload_Text
+{
+	float: left;
+	font-size: 16px;
+	height: 35px;
+	margin-right: 0px;
+	width: 400px;
+}
+
+#idLayer_AspitImportant input.Co_LogoUpload_Btn
+{
+	font-size: 16px;
+	height:35px;
+	margin-left: 0px;
+	width: 90px;
+	
+}
+
+#idLayer_AspitImportant td.Shortcut
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_AspitImportant td.ShortcutSecond
+{
+	font-size: 16px;
+	text-align: left;
+}
+
+#idLayer_AspitImportant td.BoradLine
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_AspitImportant td.Untreated
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_AspitImportant td.ItemBgColor
+{
+	background-color: gainsboro;
+}
+
+#idLayer_AspitImportant td.Item
+{
+	height: 35px;
+	padding-left: 5px;
+	width: 400px;
+}
+
+#idLayer_AspitImportant select.Item
+{
+	height: 35px;
+	margin: 0px;
+	width: 95px;
+}
+
+#idLayer_AspitImportant button.Btn
+{
+	background-color: gainsboro;
+	border: 2px solid #DDD;
+	border-radius: 5px;
+	font-size: 13px;
+	height:25px;
+	padding-bottom: 5px;
+	padding-top: 5px;
+	width: 100px;
+}
+
+
+/* レイヤ ASPITからのお知らせ用 */
+#idLayer_AspitInfo {
+	background-color: white;
+	height: auto;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: right;
+	width: auto;
+}
+
+/* レイヤ ASPITからのお知らせ全体構造配置テーブル用 */
+#idLayer_AspitInfo table.Layer_TableStructure
+{
+	height: 400px;
+	width:  600px;
+}
+
+#idLayer_AspitInfo font
+{
+	font-size: 16px;
+	font-weight: 900;
+}
+
+/* テーブル幅設定用 */
+#idLayer_AspitInfo table.Layer_TableWidth
+{
+	text-align: center;
+	width: 500px;
+}
+
+/* レイヤ行構造高さ用 */
+#idLayer_AspitInfo tr.Layer_TableRowHeight
+{
+	height: 30px;
+}
+
+#idLayer_AspitInfo tr.Layer_TableRowHeightSecond
+{
+	height: 75px;
+}
+
+#idLayer_AspitInfo tr.Layer_TableRowHeightThird
+{
+	height: 75px;
+}
+
+#idLayer_AspitInfo tr.Layer_TableRowHeightFourth
+{
+	height: 105px;
+}
+
+#idLayer_AspitInfo tr.Layer_TableRowHeightFifth
+{
+	height: 340px;
+}
+
+#idLayer_AspitInfo tr.Layer_TableRowHeightSixth
+{
+	height: 50px;
+}
+
+#idLayer_AspitInfo td.Co_LogoUpload
+{
+	background-color: red;
+	padding-left: 5px;
+	width: 500px;
+	height: 35px;
+}
+
+#idLayer_AspitInfo input.Co_LogoUpload_Text
+{
+	float: left;
+	font-size: 16px;
+	height: 35px;
+	margin-right: 0px;
+	width: 400px;
+}
+
+#idLayer_AspitInfo input.Co_LogoUpload_Btn
+{
+	font-size: 16px;
+	height:35px;
+	margin-left: 0px;
+	width: 90px;
+	
+}
+
+#idLayer_AspitInfo td.Shortcut
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_AspitInfo td.ShortcutSecond
+{
+	font-size: 16px;
+	text-align: left;
+}
+
+#idLayer_AspitInfo td.BoradLine
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_AspitInfo td.Untreated
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_AspitInfo td.ItemBgColor
+{
+	background-color: gainsboro;
+}
+
+#idLayer_AspitInfo td.Item
+{
+	height: 35px;
+	padding-left: 5px;
+	width: 400px;
+}
+
+#idLayer_AspitInfo select.Item
+{
+	height: 35px;
+	margin: 0px;
+	width: 95px;
+}
+
+#idLayer_AspitInfo button.Btn
+{
+	background-color: gainsboro;
+	border: 2px solid #DDD;
+	border-radius: 5px;
+	font-size: 13px;
+	height:25px;
+	padding-bottom: 5px;
+	padding-top: 5px;
+	width: 100px;
+}
+
+
+
+
+
+
+
+
+/* レイヤ ASPITからのお知らせ2用 */
+#idLayer_AspitInfo2 {
+	background-color: white;
+	height: auto;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: right;
+	width: auto;
+}
+
+/* レイヤ  ASPITからのお知らせ2全体構造配置テーブル用 */
+#idLayer_AspitInfo2 table.Layer_TableStructure
+{
+	height: 400px;
+	width:  600px;
+}
+
+#idLayer_AspitInfo2 font
+{
+	font-size: 16px;
+	font-weight: 900;
+}
+
+/* テーブル幅設定用 */
+#idLayer_AspitInfo2 table.Layer_TableWidth
+{
+	text-align: center;
+	width: 500px;
+}
+
+/* レイヤ行構造高さ用 */
+#idLayer_AspitInfo2 tr.Layer_TableRowHeight
+{
+	height: 30px;
+}
+
+#idLayer_AspitInfo2 tr.Layer_TableRowHeightSecond
+{
+	height: 75px;
+}
+
+#idLayer_AspitInfo2 tr.Layer_TableRowHeightThird
+{
+	height: 75px;
+}
+
+#idLayer_AspitInfo2 tr.Layer_TableRowHeightFourth
+{
+	height: 105px;
+}
+
+#idLayer_AspitInfo2 tr.Layer_TableRowHeightFifth
+{
+	height: 340px;
+}
+
+#idLayer_AspitInfo2 tr.Layer_TableRowHeightSixth
+{
+	height: 50px;
+}
+
+#idLayer_AspitInfo2 td.Co_LogoUpload
+{
+	background-color: red;
+	padding-left: 5px;
+	width: 500px;
+	height: 35px;
+}
+
+#idLayer_AspitInfo2 input.Co_LogoUpload_Text
+{
+	float: left;
+	font-size: 16px;
+	height: 35px;
+	margin-right: 0px;
+	width: 400px;
+}
+
+#idLayer_AspitInfo2 input.Co_LogoUpload_Btn
+{
+	font-size: 16px;
+	height:35px;
+	margin-left: 0px;
+	width: 90px;
+	
+}
+
+#idLayer_AspitInfo2 td.Shortcut
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_AspitInfo2 td.ShortcutSecond
+{
+	font-size: 16px;
+	text-align: left;
+}
+
+#idLayer_AspitInfo2 td.BoradLine
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_AspitInfo2 td.Untreated
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_AspitInfo2 td.ItemBgColor
+{
+	background-color: gainsboro;
+}
+
+#idLayer_AspitInfo2 td.Item
+{
+	height: 35px;
+	padding-left: 5px;
+	width: 400px;
+}
+
+#idLayer_AspitInfo2 select.Item
+{
+	height: 35px;
+	margin: 0px;
+	width: 95px;
+}
+
+#idLayer_AspitInfo2 button.Btn
+{
+	background-color: gainsboro;
+	border: 2px solid #DDD;
+	border-radius: 5px;
+	font-size: 13px;
+	height:25px;
+	padding-bottom: 5px;
+	padding-top: 5px;
+	width: 100px;
+}
+
+
+
+
+/* レイヤ ポータル設定用 */
+#idLayer_OrderBookAdd {
+	background-color: white;
+	height: auto;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: left;
+	width: 710px;
+}
+
+/* レイヤ ポータル設定全体構造配置テーブル用 */
+#idLayer_OrderBookAdd table.Layer_TableStructure
+{
+	height: 750px;
+	width:  700px;
+}
+
+#idLayer_OrderBookAdd font
+{
+	font-size: 16px;
+	font-weight: 900;
+}
+
+/* テーブル幅設定用 */
+#idLayer_OrderBookAdd table.Layer_TableWidth
+{
+	text-align: center;
+	width: 500px;
+}
+
+/* レイヤ行構造高さ用 */
+#idLayer_OrderBookAdd tr.Layer_TableRowHeight
+{
+	height: 30px;
+}
+
+#idLayer_OrderBookAdd tr.Layer_TableRowHeightSecond
+{
+	height: 75px;
+}
+
+#idLayer_OrderBookAdd tr.Layer_TableRowHeightThird
+{
+	height: 75px;
+}
+
+#idLayer_OrderBookAdd tr.Layer_TableRowHeightFourth
+{
+	height: 105px;
+}
+
+#idLayer_OrderBookAdd tr.Layer_TableRowHeightFifth
+{
+	height: 340px;
+}
+
+#idLayer_OrderBookAdd tr.Layer_TableRowHeightSixth
+{
+	height: 50px;
+}
+
+#idLayer_OrderBookAdd td.Co_LogoUpload
+{
+	background-color: red;
+	padding-left: 5px;
+	width: 500px;
+	height: 35px;
+}
+
+#idLayer_OrderBookAdd input.Co_LogoUpload_Text
+{
+	float: left;
+	font-size: 16px;
+	height: 35px;
+	margin-right: 0px;
+	width: 400px;
+}
+
+#idLayer_OrderBookAdd input.Co_LogoUpload_Btn
+{
+	font-size: 16px;
+	height:35px;
+	margin-left: 0px;
+	width: 90px;
+	
+}
+
+#idLayer_OrderBookAdd td.Shortcut
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_OrderBookAdd td.ShortcutSecond
+{
+	font-size: 16px;
+	text-align: left;
+}
+
+#idLayer_OrderBookAdd td.BoradLine
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_OrderBookAdd td.Untreated
+{
+	background-color: orange;
+	height: 35px;
+	padding-left: 5px;
+	width: 500px;
+}
+
+#idLayer_OrderBookAdd td.ItemBgColor
+{
+	background-color: gainsboro;
+}
+
+#idLayer_OrderBookAdd td.Item
+{
+	height: 35px;
+	padding-left: 5px;
+	width: 400px;
+}
+
+#idLayer_OrderBookAdd select.Item
+{
+	height: 35px;
+	margin: 0px;
+	width: 95px;
+}
+
+#idLayer_OrderBookAdd button.Btn
+{
+	background-color: gainsboro;
+	border: 2px solid #DDD;
+	border-radius: 5px;
+	font-size: 13px;
+	height:25px;
+	padding-bottom: 5px;
+	padding-top: 5px;
+	width: 100px;
+}
+
+/* レイヤ ショートカット設定用 */
+#idLayer_OrderBookAddSecond {
+	background-color: white;
+	height: auto;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: left;
+	width: 1000px;
+}
+
+/* レイヤ ショートカット設定全体構造配置テーブル用 */
+#idLayer_OrderBookAddSecond table.Layer_TableStructure
+{
+	height: 760px;
+	width:  950px;
+}
+
+/* テーブル幅設定用 */
+
+#idLayer_OrderBookAddSecond td.Layer_Title
+{
+	width: 900px;
+}
+
+#idLayer_OrderBookAddSecond table.Layer_TableWidth
+{
+	text-align: center;
+	width: 450px;
+}
+
+/* レイヤ行構造高さ用 */
+#idLayer_OrderBookAddSecond tr.Layer_TableRowHeight
+{
+	height: 30px;
+}
+
+#idLayer_OrderBookAddSecond tr.Layer_TableRowHeightSecond
+{
+	height: 10px;
+}
+
+#idLayer_OrderBookAddSecond tr.Layer_TableRowHeightThird
+{
+	height: 720px;
+}
+
+#idLayer_OrderBookAddSecond button.Btn
+{
+	background-color: orange;
+	border: 2px solid orange;
+	border-radius: 5px;
+	font-size: 13px;
+	font-weight: bold;
+	height:25px;
+	padding-bottom: 5px;
+	padding-top: 5px;
+	width: 125px;
+}
+
+#idLayer_OrderBookAddSecond button.BtnSecond
+{
+	background-color: orange;
+	border: 2px solid orange;
+	border-radius: 5px;
+	font-size: 13px;
+	font-weight: bold;
+	height:25px;
+	padding-bottom: 5px;
+	padding-top: 5px;
+	width: 100px;
+}
+
+
+/* 見出し幅設定用 */
+#idLayer_OrderBookAddSecond td.Layer_TdWidthHead
+{
+	font-size: 15px;
+	font-weight: bold;
+	height: 40px;
+	width: 200px;
+}
+
+#idLayer_OrderBookAddSecond td.Layer_TdWidthHeadSecond
+{
+	width: 125px;
+}
+
+#idLayer_OrderBookAddSecond td.Layer_TdWidthHeadThird
+{
+	width: 125px;
+}
+
+/* 項目設定用 */
+#idLayer_OrderBookAddSecond table.Layer_Item
+{
+	height: auto;
+	width: 450px;
+}
+
+#idLayer_OrderBookAddSecond td.Layer_ItemBorder
+{
+	border:2px solid white;
+}
+
+#idLayer_OrderBookAddSecond font.Layer_ItemHeadCol
+{
+	color: white;
+	font-size: 15px;
+	font-weight: bold;
+}
+
+#idLayer_OrderBookAddSecond td.Layer_ItemHeadCol
+{
+	background-color: salmon;
+	height: 40px;
+	padding: 5px;
+	width: 100px;
+}
+
+#idLayer_OrderBookAddSecond td.Layer_ItemHeadColSecond
+{
+	background-color: salmon;
+	padding: 5px;
+	width: 200px;
+}
+
+#idLayer_OrderBookAddSecond td.Layer_ItemHeadColThird
+{
+	background-color: salmon;
+	padding: 5px;
+	width: 150px;
+}
+
+#idLayer_OrderBookAddSecond td.Layer_ItemMeisai
+{
+	background-color: #F4DFD3;
+	height: 40px;
+	padding: 5px;
+}
+
+#idLayer_OrderBookAddSecond font.Layer_ItemMeisai
+{
+	color: black;
+	font-size: 15px;
+	font-weight: bold;
+}
+
+#idLayer_OrderBookAddSecond input.Layer_ItemMeisai
+{
+	color: black;
+	font-size: 14px;
+	width: 90px;
+}

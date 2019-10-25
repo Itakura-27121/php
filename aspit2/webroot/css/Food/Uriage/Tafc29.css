@@ -1,0 +1,124 @@
+﻿@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tafc20.css
+ *  機能概要    : 「売上データアップロード」画面内「アップロード履歴レイヤ」関連レイアウト調整用スタイルシート
+ *  備考        : ※Tafc2*の画面に共通で（index.ctpの末尾に）ロードする
+ *  更新履歴    : Rev 18.3.7   No.17_016 売上データアップロード(s-582) 新規作成 by 藤本
+ ************************************************************************/
+
+/* ------------------------ */
+/* region [load_view02.ctp] */
+/* ------------------------ */
+
+#view02LayerContainer {
+    min-width: 800px;
+}
+
+#view02MessageContainer {
+    padding: 30px 0;
+}
+
+/* 閉じるボタン */
+#actionCloseLayer {
+    width: 100px;
+    height: 25px;
+}
+
+/* 「直近○○回分を表示」表示エリア */
+#displayCountInformation {
+    padding-top: 10px;
+    text-align: right;
+}
+
+#uploadHistoryTable {
+    width: auto;
+    margin: 0 110px 5px 0;
+}
+
+/* ﾛｸﾞ単位行 配色（偶数行） */
+#uploadHistoryForm table.detail-table tbody tr.tr-even-color td {
+    background-color: #f5f9fc;
+}
+
+/* ﾛｸﾞ単位行 配色（奇数行） */
+#uploadHistoryForm table.detail-table tbody tr:not(.tr-even-color) td {
+    background-color: white;
+}
+
+/* 実行日時 */
+#uploadHistoryTable tbody tr td.td-execute-date {
+    min-width: 120px;
+}
+
+/* 実行ユーザ */
+#uploadHistoryTable tbody tr td.td-execute-user-id {
+    min-width: 70px;
+    text-align: center;
+}
+
+/* データ種別 */
+#uploadHistoryTable tbody tr td.td-data-kind-name {
+    min-width: 70px;
+}
+
+/* ULファイル */
+#uploadHistoryTable tbody tr td.td-file-name {
+    min-width: 90px;
+}
+
+/* 処理ステータス */
+#uploadHistoryTable tbody tr td.td-status {
+    min-width: 90px;
+}
+
+/* region 処理ステータス 色管理 */
+/* (DB取得時に持ってくるためUnused警告については無視) */
+/* noinspection CssUnusedSymbol */
+#uploadHistoryTable tbody tr td.status-processing, #uploadHistoryTable tbody tr td.status-processing-error {
+    color: blue;
+}
+
+/* noinspection CssUnusedSymbol */
+#uploadHistoryTable tbody tr td.status-error {
+    color: red;
+}
+
+/* endregion */
+
+/* UL行数 */
+#uploadHistoryTable tbody tr td.td-upload-row-count {
+    min-width: 60px;
+    text-align: right;
+}
+
+/* 正常取込行数 */
+#uploadHistoryTable tbody tr td.td-success-count {
+    min-width: 90px;
+    text-align: right;
+}
+
+/* エラー行数 */
+#uploadHistoryTable tbody tr td.td-error-count {
+    min-width: 70px;
+    text-align: right;
+}
+
+/* 更新された内訳 - 店舗数 */
+#uploadHistoryTable tbody tr td.td-update-tenpo-count {
+    min-width: 60px;
+    text-align: right;
+}
+
+/* 更新された内訳 - 対象日数 */
+#uploadHistoryTable tbody tr td.td-update-date-count {
+    min-width: 60px;
+    text-align: right;
+}
+
+/* エラーデータ */
+#uploadHistoryTable tbody tr td.td-error-file {
+    min-width: 80px;
+    text-align: center;
+}
+
+/*endregion*/

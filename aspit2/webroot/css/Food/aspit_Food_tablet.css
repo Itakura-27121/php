@@ -1,0 +1,95 @@
+﻿@charset "utf-8";
+/**
+ * aspit_Food_tablet.css・共通用スタイルシート(タブレット向け差分)
+ *
+ * このファイルの修正時はaspit_Food_Common.css.historyと
+ * aspit_Revision.phpを更新すること！！！
+ *
+ * @version 別ファイル参照
+ */
+
+
+/*region フォーム要素関連スタイル *****************************************/
+/*
+  select.numeric-1～10             : 「width=文字数×7+39px」
+  select.nengappi-year             : 年月日部品用
+  select.nengappi-month            : 年月日部品用
+  select.nengappi-day              : 年月日部品用
+*/
+
+select.numeric-1 {
+    width: 46px; /* (7+39)px */
+}
+
+select.numeric-2 {
+    width: 53px; /* (14+39)px */
+}
+
+select.numeric-3 {
+    width: 60px; /* (21+39)px */
+}
+
+select.numeric-4 {
+    width: 67px; /* (28+39)px */
+}
+
+select.numeric-5 {
+    width: 74px; /* (35+39)px */
+}
+
+select.numeric-6 {
+    width: 81px; /* (42+39)px */
+}
+
+select.numeric-7 {
+    width: 88px; /* (49+39)px */
+}
+
+select.numeric-8 {
+    width: 95px; /* (56+39)px */
+}
+
+select.numeric-9 {
+    width: 102px; /* (63+39)px */
+}
+
+select.numeric-10 {
+    width: 109px; /* (70+39)px */
+}
+
+select.nengappi-year {
+    width: 67px;
+}
+
+select.nengappi-month {
+    width: 53px;
+}
+
+select.nengappi-day {
+    width: 53px;
+}
+
+/*endregion*/
+
+/*region 検索レイヤ関連 **************************************************/
+
+.layer-search-shokuzai input.search-name {
+    width: 220px;
+}
+
+/*endregion*/
+
+/*region その他の部品 ***************************************************/
+/*
+  #configurePdfLayer      : 帳票設定レイヤ。
+ */
+
+#configurePdfLayer {
+    width: 650px;
+}
+
+#configurePdfLayer .text-button {
+    margin-bottom: 0;
+}
+
+/*endregion*/

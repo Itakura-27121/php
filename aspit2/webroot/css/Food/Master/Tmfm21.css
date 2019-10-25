@@ -1,0 +1,128 @@
+@charset "utf-8";
+/**
+ * 「原価分析グループ登録」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.7.5   No.19_010 営業日報売上と、メニューグループの差異解消(s-891) 新規作成 by 廣瀬
+ */
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: 850px;
+}
+
+/*region 基本部*/
+
+#groupName {
+    width: 200px;
+    float: left;
+}
+
+#groupNameLabel {
+    text-align: right;
+}
+
+#messageText {
+    min-width: 550px;
+}
+
+/*endregion*/
+
+/*region 検索部*/
+
+.criteria-search {
+    margin-top: 30px;
+    width: 600px;
+}
+
+.search-header {
+    background-color: #696969;
+    color: white;
+    cursor: pointer;
+}
+
+.search-table tr td:nth-child(1) {
+    width: 140px;
+}
+
+.action-button-area {
+    margin-top: 20px;
+}
+
+.action-button {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.search-group-content {
+    border: 1px solid #cccccc;
+    padding-bottom: 15px;
+}
+
+#menuGroupCodeFrom, #menuGroupCodeTo,#daibunruiCodeFrom, #daibunruiCodeTo {
+    text-align: right;
+}
+
+/*endregion*/
+
+/*region 明細部*/
+
+.meisai-area {
+    width: 650px;
+    margin-top: 30px;
+}
+
+.meisai-table {
+    width: 650px;
+}
+
+.col-setting {
+    width: 100px;
+}
+
+.col-code {
+    width: 150px;
+}
+
+.col-name {
+    width: 200px;
+}
+
+.col-other {
+    width: 200px;
+}
+
+.meisai-table tbody tr td.col-setting {
+    text-align: center;
+}
+
+.meisai-table tbody tr td.col-code {
+    text-align: right;
+}
+
+.meisai-table tbody tr td.col-name {
+    text-align: left;
+}
+
+.meisai-table tbody tr td.col-other {
+    text-align: left;
+}
+
+#menuGroupName {
+    width: 250px;
+}
+
+#daibunruiName {
+    width: 250px;
+}
+
+.caution {
+    margin-top: 10px;
+}
+
+#messageThinContainer {
+    margin: 50px 10px 100px 10px;
+}
+
+
+/*endregion*/

@@ -1,0 +1,55 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Api.js.history
+ *  機能概要    : js/Food/ApiフォルダのJavaScriptの更新履歴記録用
+ *  備考        : 基本的に検索レイヤのJavaScriptの更新履歴
+ *  更新履歴    : Rev 18.1.15  No.17_034 PHP共通処理
+ *              :              ・daibunrui.js  新規作成 by 藤本
+ *              :              ・shiiresaki.js 新規作成 by 藤本
+ *              :              ・tenpo.js      新規作成 by 吉村
+ *              : Rev 18.2.6   No.17_086  発注支援機能改修(s-822)
+ *              :              ・shiiresakiAndDeliveryBumon.js 新規作成 by 吉村
+ *              : Rev 18.3.28  No.17_001 勤怠大改修PJ（s-682）
+ *              :              ・employee.js 新規作成 by 吉村
+ *              :              ・他のJSについて、initialize()の最後に処理待ち画像非表示化を追加 by 吉村
+ *              :
+ *              : Rev 18.7.11  No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846)
+ *              :              ・kigyo.js 新規作成 by 吉村
+ *              :
+ *              : Rev 18.10.4  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873)
+ *              :              ・chubunrui.js 新規作成 by 松尾
+ *              :
+ *              : Rev 18.11.5  employee.jsについて、表示対象を常に表示するように修正 by 吉村
+ *              : Rev 18.12.10 No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873)
+ *              :              ・kigyoShokuzai.js 新規作成 by 吉村
+ *              : Rev 18.12.25 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873)
+ *              :              ・user.js 新規作成 by 吉村
+ *              : Rev 19.2.27  employee.jsについて、パラメータに"tenpoType"を追加 by 吉村み
+ *              : Rev 19.1.30  No.18_057  Be BLOOM様開発案件(s-900)
+ *              :              ・chiku.js 新規作成 by 川村
+ *              : Rev 19.3.27  No.17_089 勤怠大改修PJ_3次（s-682） 従業員検索レイヤについて、"kigyoCode"未指定時にエラーとならないように修正
+ *              : Rev 19.4.4   No.18_015 軽減税率対応(s-57)
+ *              :              ・kigyoShokuzai.js 新規作成 by 吉村
+ *              :              ・shiiresakiShokuzai.js 新規作成 by 吉村
+ *              : Rev 19.9.10  No.18_015 軽減税率対応(s-57) kigyoShokuzai.js と shiiresakiShokuzai.js に"cookiePrefix"を導入
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ *              :
+ ************************************************************************/

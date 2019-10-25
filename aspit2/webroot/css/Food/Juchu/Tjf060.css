@@ -1,0 +1,398 @@
+﻿@charset "utf-8";
+/**
+ * 「売上伝票」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成 by 白水
+ * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
+ * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
+ */
+
+/*region 伝票ヘッダ情報用 */
+/*タイトル*/
+.title-henpin-denpyo {
+    color: red;
+}
+
+#messageContainer_header,
+#isanInfoToggleArea,
+#denpyoHeader1Table {
+    width: 1000px;
+}
+
+/*border-collapse指定による影響でずれるため微調整*/
+#denpyoHeader2Table,
+#denpyoHeader3Table {
+    width: 1001px;
+}
+
+/*ラベル：納品日・売上日、ﾋﾟｯｷﾝｸﾞ日、使用日（曜日）用の指定（※！売上伝票特有の表示方法。参考にしないこと！）*/
+#nouhinDate_W,
+#uriageDate_W,
+#pickingDate_W,
+#usefulDate_W {
+    display: inline-block;
+    width: 25px;
+}
+
+#messageText_header {
+    text-align: left;
+}
+
+#hacchuOrNouhinNo {
+    border: none;
+}
+
+/*違算表示ボタン*/
+.isan-show-button {
+    width: 120px;
+    height: 22px;
+    min-width: 120px;
+    margin: 2px;
+    border: 1px solid #cacaca;
+    padding: 5px;
+    border-radius: 5px;
+    color: #333333;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+#isanInfoToggleArea div.isan-description {
+    margin-right: 10px;
+}
+
+#isanInfoToggleArea div.isan-info-sample {
+    display: inline-block;
+    width: 18px;
+    height: 25px;
+    border: 1px black solid;
+}
+
+/*自社伝票情報*/
+#isanInfoToggleArea div.jisha-denpyo {
+    background-color: white;
+}
+
+/*企業検品情報*/
+#isanInfoToggleArea div.kigyo-kenpin,
+#denpyoHeader2Table tr.isan-info-header-row td:nth-child(2n),
+#denpyoMeisaiTable tbody tr.isan-info-meisai-row td {
+    background-color: #ffc2c1
+
+}
+
+/* 伝票情報 基本検索条件 ラベル列 */
+#denpyoHeader1Table tr:nth-child(2) td:nth-child(2n+1) {
+    width: 90px;
+}
+
+#denpyoHeader1Table tr:nth-child(2) td:nth-child(2) {
+    width: 70px;
+}
+
+#denpyoHeader1Table tr:nth-child(2) td:nth-child(4) {
+    width: 150px;
+}
+
+/* 伝票情報 金額部分 ラベル列 */
+#denpyoHeader2Table tr td:nth-child(1),
+#denpyoHeader2Table tr td:nth-child(3),
+#denpyoHeader2Table tr td:nth-child(5) {
+    width: 147px;
+}
+
+#denpyoHeader2Table tr td:nth-child(2n) {
+    width: 125px;
+}
+
+/* ラベル背景色 */
+.criteria-cell-tax-rate-title {
+    background-color: #9bc2e6;
+}
+
+.criteria-cell-label-by-tax-rate {
+    background-color: #a9cf8e;
+}
+
+/* 伝票情報 備考 ラベル列 */
+#denpyoHeader3Table tr td:nth-child(1) {
+    width: 90px;
+}
+
+#remarksList {
+    width: 350px;
+    margin-right: 5px;
+}
+
+/*endregion*/
+
+/*region ボタン領域 */
+.action-button {
+    width: 150px;
+    padding: 3px;
+    border: 1px solid #000000;
+    border-radius: 3px;
+    font-size: 10.5pt;
+    font-weight: bold;
+}
+
+#actionUpdateTankaByMaster,
+#actionResetDenpyo,
+#actionModify_ClearIsan {
+    background-color: #fbfbfb;
+    margin: 10px 20px 10px 5px;
+}
+
+#buttonDescription {
+    margin: 10px 20px 10px 5px;
+    padding-top: 9px;
+}
+
+/*endregion*/
+
+/*region 明細情報用 */
+#denpyoMeisaiTable {
+    width: auto;
+    min-width: 1000px;
+}
+
+#denpyoMeisaiTable thead tr:nth-child(1) td {
+    background-color: #00b0f0;
+    border: none;
+    color: black;
+    text-align: left;
+}
+
+/*違算情報表示時の明細色考慮*/
+table.detail-table-for-isan tbody tr:nth-child(4n+3) td {
+    background-color: #f5f9fc;
+}
+
+table.detail-table-for-isan tbody tr:nth-child(4n) td {
+    background-color: white;
+}
+
+/* 取扱終了食材 */
+#denpyoMeisaiTable tr td.use-end-date-color,
+div.denpyo-sample.use-end-date-color {
+    background-color: #bbbbbb;
+}
+
+/* 追加ボタン  */
+#actionAddRow {
+    width: 150px;
+    padding: 3px;
+    border: 1px solid #000000;
+    border-radius: 3px;
+    font-size: 10.5pt;
+    font-weight: bold;
+    background-color: #ffd966;
+}
+
+/* 伝票食材情報　情報表示テーブル　行削除ボタン  */
+.action-delete-row {
+    width: 65px;
+    background-color: #ff5050;
+    color: white;
+    margin: 0 auto 0 auto;
+}
+
+/*マスタ単価反映時*/
+#denpyoMeisaiTable div .master-tanka-difference {
+    color: red;
+}
+
+/*違算表示差異あり　*/
+tr.isan-info-header-row td span.isan-info-difference,
+tr.isan-info-meisai-row td span.isan-info-difference {
+    color: red;
+}
+
+/*枠からはみ出さないようにするための対応*/
+#denpyoMeisaiTable td.remarks input,
+#denpyoMeisaiTable td.food-type-name input,
+#denpyoMeisaiTable td.cooking-name input {
+    padding: 0;
+}
+
+/*-- 各項目の幅・文字位置 --*/
+#denpyoMeisaiTable tr td {
+    white-space: nowrap;
+}
+
+/*食材名*/
+#denpyoMeisaiTable tr td.shokuzai-name {
+    min-width: 150px;
+}
+
+/*規格*/
+#denpyoMeisaiTable tr td.kikaku {
+    min-width: 70px;
+}
+
+/*出荷単位・受注単位・税率区分*/
+#denpyoMeisaiTable tr td.tanka-unit-name,
+#denpyoMeisaiTable tr td.juchu-unit-name,
+#denpyoMeisaiTable tr td.tax-rate-name {
+    min-width: 65px;
+}
+
+/*出荷数量*/
+#denpyoMeisaiTable tr td.shukka-amount {
+    min-width: 100px;
+}
+
+/*入数・受注数*/
+#denpyoMeisaiTable tr td.irisu,
+#denpyoMeisaiTable tr td.juchu {
+    min-width: 50px;
+}
+
+/*単価（店舗単価）*/
+#denpyoMeisaiTable tr td.honbu-tanka,
+#denpyoMeisaiTable tr td.tenpo-tanka {
+    min-width: 85px;
+}
+
+/*金額（店舗金額）*/
+#denpyoMeisaiTable tr td.honbu-kingaku,
+#denpyoMeisaiTable tr td.tenpo-kingaku {
+    min-width: 70px;
+}
+
+/*食材ｺｰﾄﾞ*/
+#denpyoMeisaiTable tr td.shokuzai-code {
+    min-width: 70px;
+}
+
+/*出荷明細備考*/
+#denpyoMeisaiTable tr td.remarks {
+    min-width: 110px;
+}
+
+/*実施日*/
+#denpyoMeisaiTable tr td.conduct-date {
+    min-width: 70px;
+}
+
+/*提供時間・食種・料理名*/
+#denpyoMeisaiTable tr td.provide-time,
+#denpyoMeisaiTable tr td.food-type-name,
+#denpyoMeisaiTable tr td.cooking-name {
+    min-width: 130px;
+}
+
+/*提供時間セレクト*/
+#denpyoMeisaiTable tr td.provide-time select {
+    width: auto;
+    min-width: 100%;
+}
+
+/*摘要名称*/
+#denpyoMeisaiTable tr td.summary-name {
+    min-width: 65px;
+}
+
+/*摘要文言*/
+#denpyoMeisaiTable tr td.summary-text {
+    min-width: 120px;
+}
+
+/*削除ボタン*/
+#denpyoMeisaiTable tr td.button {
+    min-width: 73px;
+}
+
+#denpyoMeisaiTable tbody tr td.shokuzai-name,
+#denpyoMeisaiTable tbody tr td.kikaku,
+#denpyoMeisaiTable tbody tr td.shokuzai-code,
+#denpyoMeisaiTable tbody tr td.remarks,
+#denpyoMeisaiTable tbody tr td.provide-time,
+#denpyoMeisaiTable tbody tr td.food-type-name,
+#denpyoMeisaiTable tbody tr td.cooking-name,
+#denpyoMeisaiTable tbody tr td.summary-name,
+#denpyoMeisaiTable tbody tr td.summary-text {
+    word-break: break-all;
+    text-align: left;
+}
+
+#denpyoMeisaiTable tbody tr td.tanka-unit-name,
+#denpyoMeisaiTable tbody tr td.juchu-unit-name,
+#denpyoMeisaiTable tbody tr td.tax-rate-name,
+#denpyoMeisaiTable tbody tr td.conduct-date,
+#denpyoMeisaiTable tbody tr td.button {
+    text-align: center;
+}
+
+#denpyoMeisaiTable tbody tr td.shukka-amount,
+#denpyoMeisaiTable tbody tr td.irisu,
+#denpyoMeisaiTable tbody tr td.juchu,
+#denpyoMeisaiTable tbody tr td.honbu-tanka,
+#denpyoMeisaiTable tbody tr td.honbu-kingaku,
+#denpyoMeisaiTable tbody tr td.tenpo-tanka,
+#denpyoMeisaiTable tbody tr td.tenpo-kingaku {
+    text-align: right;
+}
+
+/*endregion*/
+
+/*region 下部説明エリア用 */
+#descriptionArea {
+    margin-top: 12px;
+}
+
+#descriptionArea div span {
+    height: auto;
+    line-height: 25px;
+}
+
+#descriptionArea span.column {
+    width: 100px
+}
+
+#descriptionArea span.separator {
+    width: 10px
+}
+
+div.denpyo-sample {
+    display: inline-block;
+    width: 90px;
+    height: 18px;
+    margin-right: 10px;
+}
+
+/*endregion*/
+
+/*region 更新後ボタンエリア用*/
+#continueButtonContainer {
+    margin-top: 20px;
+}
+
+.continue-button {
+    width: 190px;
+    min-width: 190px;
+    height: 20px;
+    margin: 2px;
+    border: 1px solid #cacaca;
+    padding: 5px;
+    border-radius: 5px;
+    color: #333333;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+/*endregion */
+
+/*region ソフトウェアキーボード*/
+/*元伝票番号*/
+#motoDenpyoNumberText {
+    width: 60px;
+}
+
+/*出荷数量・単価・店舗単価*/
+#denpyoMeisaiTable tr td div.shukka-amount-text,
+#denpyoMeisaiTable tr td div.text-honbu-tanka-text,
+#denpyoMeisaiTable tr td div.text-tenpo-tanka-text {
+    width: 87px;
+}
+
+/*endregion*/

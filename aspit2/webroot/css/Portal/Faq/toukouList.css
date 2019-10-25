@@ -1,0 +1,56 @@
+#imageLoadingWait {
+    z-index: 901;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -5px;
+    margin-left: -5px;
+}
+
+#idScrollBlock {
+    z-index: 501;
+    display: none;
+    width: 65px;
+    height: 65px;
+    position: fixed;
+    padding: 0;
+    cursor: pointer;
+}
+#faqDetailArea{
+    border-top: 1px solid #ddd;
+}
+#faqDetailArea iframe{
+	width: 100%;
+	height: 100%;
+	border: none;
+}
+
+table.table-fixed {
+	table-layout: fixed;
+}
+
+#suggest {
+    position: absolute;
+    background-color: #FFFFFF;
+    border: 1px solid #CCCCFF;
+    width: 80%;
+    top: 32px;
+    left: 20%;
+    z-index: 1;
+}
+
+#suggest div {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+#suggest div.select{ /* キー上下で選択した場合のスタイル */
+    color: #FFFFFF;
+    background-color: #3366FF;
+}
+
+#suggest div.over{ /* マウスオーバ時のスタイル */
+    background-color: #99CCFF;
+}

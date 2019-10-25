@@ -1,0 +1,92 @@
+/************************************************************************
+'*  ファイル名      : ss_common_search.css
+'*  版数            : 001
+'*  機能概要        : 共通系の検索レイヤ用スタイルシート
+'*  備考            :
+'*  更新履歴        : 2011/04/28 Rev 11.4.28  版数を001とする by 吉村
+'*                  : Rev 14.3.13  "background:linear-gradient"、"background:-ms-linear-gradient"を追加 by 吉村
+'*                  : Rev 14.3.20  paddingに単位が無かった箇所を修正 by 吉村
+'************************************************************************/
+/*
+ セル属性クラス
+	common_search_cell_header : 明細ヘッダ項目
+	common_search_cell_field  : 明細フィールド値項目
+	common_search_cell_group  : 明細グループ用項目
+	common_search_cell_title  : 検索タイトル用
+
+	※グラデーションについて
+	background:linear-gradient      : 今後の標準(IE10～)
+	background:-webkit-gradient     : webkit系ブラウザ(iOS/Android)
+	background:-moz-linear-gradient : mozilla系ブラウザ(Firefox)
+	-ms-filter                      : IE8、IE9
+	//filter                        : IE7以前
+*/
+.common_search_cell_header {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	color: white;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+	background:linear-gradient(to bottom, #ff7f50, #ff3333);
+	background:-ms-linear-gradient(top, #ff7f50, #ff3333);
+	background:-moz-linear-gradient(#ff7f50, #ff3333);
+	background:-webkit-gradient(linear, left top, left bottom, from(#ff7f50), to(#ff3333));
+	-ms-filter: "progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#ff7f50,EndColorStr=#ff3333)";
+	// filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#ff7f50,EndColorStr=#ff3333);
+}
+.common_search_cell_field {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+	background:linear-gradient(to bottom, #fff0f8, #ffc0cb);
+	background:-ms-linear-gradient(top, #fff0f8, #ffc0cb);
+	background:-moz-linear-gradient(#fff0f8, #ffc0cb);
+	background:-webkit-gradient(linear, left top, left bottom, from(#fff0f8), to(#ffc0cb));
+	-ms-filter: "progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#fff0f8,EndColorStr=#ffc0cb)";
+	// filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#fff0f8,EndColorStr=#ffc0cb);
+}
+.common_search_cell_group {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+	background-color: #ffe0c8;
+	border: 1px #bbbbbb solid;
+}
+.common_search_cell_title {
+	color: white;
+	font-size: 16px;
+	text-align: center;
+}
+
+/* ************************** 検索結果メッセージ用 ***************** */
+/* 検索結果無し */
+.common_search_result_nodata {
+	color: red;
+	font-weight: bold;
+}
+
+/* ************************** 画面構造用 *************************** */
+div.common_search_background {
+	padding: 5px 10px 5px 10px;
+	background-color:white;
+}
+div.common_search_div_title {
+	height: 30px;
+	margin-top: 10px;
+	margin-left: 5px;
+	margin-right: 5px;
+	font-size: 18pt;
+	font-weight: bold;
+}
+div.common_search_divArrow {
+	color: red;
+	font-size: 18pt;
+	font-weight: 1000;
+	margin-right: 10px;
+}
+table.common_search_tbl_margin {
+	margin-top  : 10px;
+	margin-left : 12px;
+	margin-right: 20px;
+}

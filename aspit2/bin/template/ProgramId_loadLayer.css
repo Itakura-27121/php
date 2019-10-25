@@ -1,0 +1,15 @@
+
+/*region {methodName}用 */
+#layerContainer_{methodName} {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionInsert_{methodName} {
+    width: 80px;
+    height: 25px;
+    margin: 15px;
+}
+
+/*endregion*/

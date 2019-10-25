@@ -1,0 +1,180 @@
+@charset "utf-8";
+/**
+ * 「タイムレコーダーメッセージマスタ」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.3.11  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 吉村み
+ */
+
+/*region index用 */
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    min-width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    min-width: 800px;
+}
+
+/*メッセージ*/
+#timeRecorderMessage, #timeRecorderMessage_messageSetting {
+    width: 770px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#detailTable_loadMeisai {
+    width: auto;
+    /*table.detail-table 指定*/
+}
+
+#paginationArea {
+    min-width: 1370px;
+    width: 1370px;
+}
+
+#meisaiForm .pagination-area-tenpo {
+    min-width: 1080px;
+    width: 1080px;
+}
+
+/*掲載*/
+#detailTable_loadMeisai tbody tr td.view-status {
+    min-width: 70px;
+    text-align: center;
+}
+
+/*店舗名*/
+#detailTable_loadMeisai tbody tr td.tenpo-name {
+    min-width: 280px;
+    text-align: left;
+}
+
+/*メッセージ*/
+#detailTable_loadMeisai tbody tr td.time-recorder-message {
+    min-width: 730px;
+    text-align: left;
+}
+
+/*掲載期間*/
+#detailTable_loadMeisai tbody tr td.view-period {
+    min-width: 170px;
+    text-align: left;
+}
+
+/*操作*/
+#detailTable_loadMeisai tbody tr td.action {
+    min-width: 70px;
+    text-align: center;
+}
+
+/*編集ボタン*/
+.action-edit {
+    width: 50px;
+    margin: auto;
+}
+
+/*endregion*/
+
+/*region loadLayerMessageSetting用 */
+
+#layerContainer_loadLayerMessageSetting {
+    min-width: 1010px;
+    width: auto;
+    height: auto;
+    padding: 10px;
+}
+
+#loadLayerMessageSettingTable {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+#messageContainer_loadLayerMessageSetting {
+    margin-top: 30px;
+}
+
+#messageSetting_toggleOn,
+#messageSetting_toggleOff {
+    width: 90px;
+}
+
+/*抽出条件ラベル列*/
+#loadLayerMessageSettingTable tr td:nth-child(1) {
+    min-width: 100px;
+}
+
+/*抽出条件列*/
+#loadLayerMessageSettingTable tr td:nth-child(2) {
+    min-width: 880px;
+}
+
+/*抽出条件ラベル列*/
+#loadLayerMessageSettingSearchTable tr td:nth-child(1), #loadLayerMessageSettingSearchTable tr td:nth-child(3) {
+    min-width: 100px;
+    width: 100px;
+}
+
+/*店舗名*/
+#loadLayerMessageSettingSearchTable tr td #tenpoName {
+    width: 400px;
+}
+
+#actionArea {
+    margin-top: 30px;
+}
+
+/*削除ボタン*/
+#actionDelete {
+    margin-left: 10px;
+}
+
+/*endregion*/
+
+/*region loadLayerMessageSettingMeisai用 */
+
+#detailTable_messageSetting {
+    width: auto;
+}
+
+#layerForm_loadLayerMessageSettingMeisai #paginationArea {
+    margin-top: 20px;
+    min-width: 440px;
+    width: 465px;
+}
+
+/*店舗名*/
+#detailTable_messageSetting tbody tr td:nth-child(1) {
+    min-width: 340px;
+    text-align: left;
+}
+
+/*メッセージ*/
+#detailTable_messageSetting tbody tr td:nth-child(2) {
+    min-width: 100px;
+    text-align: center;
+}
+
+/*endregion*/

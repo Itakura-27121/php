@@ -1,0 +1,1224 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : aspit_Food.css
+ *  機能概要    : 共通用スタイルシート
+ *  備考        : このファイルの修正時はsrc\View\AspitFoodView.phpを更新すること！！
+ *  更新履歴    : 別ファイル参照
+ ************************************************************************/
+/***********************************************************************
+ 画面構造基本タグ のリセット
+  主にリセット
+*/
+html {
+}
+
+body {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #f0f0f0;
+    font-family: 'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN W3', Meiryo, メイリオ, Osaka, 'MS PGothic', arial, helvetica, sans-serif;
+    font-size: 10pt;
+    color: #333333;
+}
+
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+table tr td {
+    height: 28px;
+}
+
+ul, ol, li {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    list-style: none;
+}
+
+div, iframe {
+    margin: 0;
+    border: 0;
+    padding: 0;
+}
+
+/*noinspection CssUnknownProperty */
+input[type='text'], textarea, select {
+    color: #333333;
+    border: 1px solid #999999;
+    border-radius: 3px;
+    background: #ffffff none repeat scroll;
+    -webkit-appearance: none;
+    appearance: none; /* なぜかCssUnknownProperty扱い */
+}
+
+::-ms-expand {
+    display: none;
+}
+
+input[type='text'] {
+    height: 20px;
+}
+
+select:not([multiple]):not([size]) {
+    height: 22px;
+    padding-right: 25px;
+    background: #ffffff url(../../img/icon/parts_select.png) no-repeat scroll;
+    background-position-x: right;
+    background-position-y: center;
+    -webkit-background-size: 24px;
+    background-size: 24px;
+}
+
+input[type='text']:disabled, textarea:disabled, select:disabled {
+    background-color: #909090 !important;
+}
+
+input[type='radio'] {
+    margin-left: 7px;
+}
+
+/***********************************************************************
+ 画面構造（レベル１）
+  #headGlobalMenuContainer : グローバルメニューの外枠（div）
+  #headGlobalMenu          : グローバルメニュー（iframe）
+  #headLocalMenuContainer  : ローカルメニューの外枠（div）
+  #headLocalMenu           : ローカルメニュー（iframe）
+  #mainAreaContainer       : メイン領域の外枠（div）
+  #layerDescriptions       : 項目説明レイヤのロード先（div）
+*/
+#headGlobalMenuContainer {
+    width: 100%;
+    height: 60px;
+    overflow: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+#headGlobalMenu {
+    width: 100%;
+    height: 60px;
+}
+
+#headLocalMenuContainer {
+    width: 100%;
+    height: 60px;
+    overflow: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+#headLocalMenu {
+    width: 100%;
+    height: 60px;
+}
+
+#mainAreaContainer {
+    width: 100%;
+}
+
+#layerDescriptions {
+    width: 0;
+    height: 0;
+}
+
+/***********************************************************************
+ 画面構造（レベル２）
+  #commandAnchor    : 後述の#commandContainerの置き場（div）
+  #commandContainer : コマンド領域の外枠（div）
+  #requestContainer : リクエスト領域の外枠（div）
+  #messageContainer : メッセージ表示領域（div）
+  #resultContainer  : 結果表示領域の外枠（div）
+*/
+#commandAnchor {
+    width: 100%;
+    padding-right: 0;
+}
+
+#commandAnchor.fixed {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 99;
+}
+
+#commandContainer {
+    width: 100%;
+    float: left;
+    padding: 5px 38px 20px 17px;
+    background-color: #f0f0f0;
+    box-sizing: border-box;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestContainer {
+    width: 95%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 60px); /*iOS6～6.1*/
+    width: calc(100% - 60px);
+    min-width: 1000px;
+    margin: 0 10px 5px 20px;
+    padding: 80px 0 0 0;
+    border-radius: 2px;
+    box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.4);
+    background-color: #ffffff;
+}
+
+#messageContainer {
+    width: 97%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 20px); /*iOS6～6.1*/
+    width: calc(100% - 20px);
+    margin: 50px 10px 100px 10px;
+    /* 通常は.display-none も指定*/
+}
+
+#resultContainer {
+    width: 97%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 20px); /*iOS6～6.1*/
+    width: calc(100% - 20px);
+    margin: 50px 10px 100px 10px;
+}
+
+/***********************************************************************
+ 画面構造（レベル３）
+  コマンド領域内
+    #commandAreaLeft          : コマンド領域（左側）（ul）
+    #commandAreaRight         : コマンド領域（右側）（ul）
+  リクエスト領域内
+    #titleArea                : タイトル領域（div）
+    #criteriaArea             : 抽出条件領域（div）
+    #requestAdditionContainer : 要求部その他の外枠（div）
+  結果表示領域内
+    #resultInfoArea           : 結果情報領域（div）
+    #paginationArea           : ページネーション領域（div）
+    #detailArea               : 結果詳細領域（div）
+*/
+#commandAreaLeft {
+    /* .flexbox-flex-start 指定 */
+}
+
+#commandAreaRight {
+    /* .flexbox-flex-end 指定 */
+}
+
+#titleArea {
+    padding: 20px 20px 0 20px;
+}
+
+#criteriaArea {
+    width: 100%;
+}
+
+#requestAdditionContainer {
+    padding: 10px 10px 20px;
+}
+
+#resultInfoArea {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+#paginationArea {
+    width: 100%;
+    min-width: 820px;
+    margin-bottom: 10px;
+    /* .flexbox-space-between も指定*/
+}
+
+#paginationArea select {
+    width: 60px;
+}
+
+#detailArea {
+    width: 100%;
+}
+
+/***********************************************************************
+ 画面構造（部品）
+  リクエスト領域内
+    .criteria-tab-area      : 抽出条件タブ領域用
+    .criteria-tab-item      : 抽出条件タブアイテム
+    .criteria-tab-after     : 抽出条件タブアイテムの後の領域
+    .criteria-tab-content   : 抽出条件タブのコンテンツ用
+    .criteria-group-header  : 抽出条件グループのヘッダ用
+    .criteria-group-content : 抽出条件グループのコンテンツ用
+*/
+.criteria-tab-area {
+}
+
+.criteria-tab-item {
+    position: relative;
+    width: 120px;
+    height: 35px;
+    margin: 0 16px;
+    border-top: 1px solid #cccccc;
+    text-align: center;
+    line-height: 35px;
+}
+
+.criteria-tab-item:before, .criteria-tab-item:after {
+    content: "";
+    position: absolute;
+    display: block;
+    top: 0;
+    width: 16px;
+    height: 100%;
+}
+
+.criteria-tab-item:before {
+    left: -8px;
+    border-left: 1px solid #cccccc;
+    -webkit-transform: skewX(-25deg);
+    transform: skewX(-25deg);
+}
+
+.criteria-tab-item:after {
+    right: -8px;
+    border-right: 1px solid #cccccc;
+    -webkit-transform: skewX(25deg);
+    transform: skewX(25deg);
+}
+
+.criteria-tab-item-on, .criteria-tab-item-on:before, .criteria-tab-item-on:after {
+    background-color: white;
+}
+
+.criteria-tab-item-off, .criteria-tab-item-off:before, .criteria-tab-item-off:after {
+    background-color: #cccccc;
+    cursor: pointer;
+}
+
+.criteria-tab-after {
+    -webkit-box-flex: 1.0; /*iOS～6.1、Android～4.3*/
+    -webkit-flex: 1 1 auto; /*iOS7～8.4*/
+    flex: 1 1 auto;
+    border-bottom: 1px solid #cccccc;
+    padding: 2px 10px;
+}
+
+.criteria-tab-content {
+    border-top: 0;
+    border-left: 1px solid #cccccc;
+    border-right: 1px solid #cccccc;
+    border-bottom: 1px solid #cccccc;
+    padding: 10px;
+    background-color: white;
+}
+
+.criteria-none-tab {
+    padding: 0 20px;
+}
+
+.criteria-group-header {
+    padding: 5px;
+    background-color: #cccccc;
+    font-weight: bold;
+    line-height: 20px;
+}
+
+.criteria-group-content {
+    border: 1px solid #cccccc;
+    background-color: #ffffff;
+    padding: 15px;
+}
+
+/***********************************************************************
+ 画面構造（レイヤ用領域・z-indexの関連）
+  #imageLoadingWait             : 待ち合わせ画像（※外枠なし）：z-Index=901
+  #idScrollBlock                : スクロール用（※外枠なし）：z-Index=501
+  .layer-container              : レイヤの外枠
+    #layerLevel3Container       : レベル３レイヤ用のレイヤ外枠
+    #layerLevel2Container       : レベル２レイヤ用のレイヤ外枠
+    #layerLevel1Container       : レベル１レイヤ用のレイヤ外枠
+    #layerCalenderContainer     : カレンダーレイヤ用のレイヤ外枠
+    .layer-container-3          : レベル３レイヤ用のレイヤ外枠クラス：z-Index=301
+    .layer-container-2          : レベル２レイヤ用のレイヤ外枠クラス：z-Index=201
+    .layer-container-1          : レベル１レイヤ用のレイヤ外枠クラス：z-Index=101
+    .layer-description          : 項目説明レイヤ用のレイヤ外枠クラス：z-Index=301
+  .layer-background             : レイヤの背景
+    #layerLoadingWaitBackground : 待ち合わせ画像のレイヤ背景：z-Index=900
+    #layerLevel3Background      : レベル３レイヤ用のレイヤ背景：z-Index=300
+    #layerLevel2Background      : レベル２レイヤ用のレイヤ背景：z-Index=200
+    #layerLevel1Background      : レベル１レイヤ用のレイヤ背景：z-Index=100
+*/
+
+#imageLoadingWait {
+    z-index: 2001;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -5px;
+    margin-left: -5px;
+}
+
+#idScrollBlock {
+    z-index: 501;
+    display: none;
+    width: 65px;
+    height: 65px;
+    position: fixed;
+    padding: 0;
+    cursor: pointer;
+}
+
+.layer-container {
+    position: absolute;
+    display: none;
+    border: solid 2px darkgray;
+    padding: 20px;
+    vertical-align: middle;
+    background-color: white;
+}
+
+#layerCalenderContainer {
+    width: 330px;
+}
+
+.layer-container-3 {
+    z-index: 301;
+}
+
+.layer-container-2 {
+    z-index: 201;
+}
+
+.layer-container-1 {
+    z-index: 101;
+}
+
+.layer-description {
+    position: absolute;
+    display: none;
+    border: solid 2px darkgray;
+    padding: 20px;
+    vertical-align: middle;
+    background-color: white;
+    z-index: 301;
+}
+
+.layer-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    background-color: black;
+    opacity: 0.4;
+}
+
+#layerLoadingWaitBackground {
+    z-index: 2000;
+    display: block;
+}
+
+#layerLevel3Background {
+    z-index: 300;
+}
+
+#layerLevel2Background {
+    z-index: 200;
+}
+
+#layerLevel1Background {
+    z-index: 100;
+}
+
+/***********************************************************************
+ 画面構造（カレンダーレイヤ）
+  div.calendar-header               : カレンダーのヘッダ部
+  #layerCalender_labelCalendarTitle : カレンダーのタイトル
+  #layerCalender_actionClose        : 閉じるボタン
+  table.calendar-paginator          : カレンダーのページネーション用
+    td.calendar-button              : ボタンセル
+    td.calendar-label               : ラベルセル
+  table.calendar-main               : カレンダー本体
+    td.calendar-weekday-0           : 日曜日
+    td.calendar-weekday-1           : 月曜日
+    td.calendar-weekday-2           : 火曜日
+    td.calendar-weekday-3           : 水曜日
+    td.calendar-weekday-4           : 木曜日
+    td.calendar-weekday-5           : 金曜日
+    td.calendar-weekday-6           : 土曜日
+    td.calendar-weekday-7           : 祝祭日
+    td.calendar-none                : 当月範囲外
+    div.calendar-selected           : 選択中の日付
+  div.calendar-footer               : カレンダーのフッタ部
+    #layerCalender_actionReset      : カレンダーのリセットボタン
+*/
+div.calendar-header {
+    width: 329px;
+}
+
+#layerCalender_labelCalendarTitle {
+    width: 110px;
+    height: 20px;
+    padding: 2px;
+    font-size: 10pt;
+    font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 20px;
+}
+
+#layerCalender_actionClose {
+    width: 20px;
+    height: 20px;
+    color: #ededed;
+    background-color: #3e3e3e;
+    border-radius: 3px;
+    padding: 2px 1px 1px 2px;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 20px;
+    cursor: pointer;
+}
+
+table.calendar-paginator {
+    width: 329px;
+    margin: 15px 0 10px 0;
+    font-size: 12pt;
+    text-align: center;
+    vertical-align: middle;
+}
+
+table.calendar-paginator tr td:nth-child(1) {
+}
+
+table.calendar-paginator tr td:nth-child(2) {
+    width: 20px;
+}
+
+table.calendar-paginator tr td:nth-child(3) {
+    width: 60px;
+}
+
+table.calendar-paginator tr td:nth-child(4) {
+    width: 20px;
+}
+
+table.calendar-paginator tr td:nth-child(5) {
+}
+
+table.calendar-paginator tr td:nth-child(6) {
+    width: 20px;
+}
+
+table.calendar-paginator tr td:nth-child(7) {
+    width: 60px;
+}
+
+table.calendar-paginator tr td:nth-child(8) {
+    width: 20px;
+}
+
+table.calendar-paginator tr td:nth-child(9) {
+}
+
+table.calendar-paginator tr td.calendar-button {
+    cursor: pointer;
+}
+
+table.calendar-paginator tr td.calendar-label {
+    cursor: default;
+}
+
+table.calendar-main {
+}
+
+table.calendar-main thead tr td {
+    width: 45px;
+    height: 30px;
+    font-size: 10.5pt;
+    text-align: center;
+    border: 1px solid #bebebe;
+}
+
+table.calendar-main tbody tr td {
+    width: 45px;
+    height: 45px;
+    font-size: 10.5pt;
+    text-align: center;
+    cursor: pointer;
+    color: #333333;
+    background-color: white;
+    border: 1px solid #bebebe;
+}
+
+table.calendar-main tr td.calendar-weekday-0,
+table.calendar-main tr td.calendar-weekday-7 {
+    color: #ff0000;
+}
+
+table.calendar-main tr td.calendar-weekday-1,
+table.calendar-main tr td.calendar-weekday-2,
+table.calendar-main tr td.calendar-weekday-3,
+table.calendar-main tr td.calendar-weekday-4,
+table.calendar-main tr td.calendar-weekday-5 {
+    color: #333333;
+}
+
+table.calendar-main tr td.calendar-weekday-6 {
+    color: #3a70ca;
+}
+
+table.calendar-main tr td.calendar-none {
+    color: #333333;
+    background-color: #d9d9d9;
+}
+
+table.calendar-main tr td div.calendar-selected {
+    background: #ffc000;
+    height: 40px;
+    width: 40px;
+    line-height: 40px;
+    margin: auto;
+    border-radius: 50%;
+}
+
+div.calendar-footer {
+    width: 329px;
+    padding-top: 10px;
+}
+
+#layerCalender_actionReset {
+    width: 80px;
+    height: 28px;
+    color: #ffffff;
+    background-color: #bebebe;
+    margin-right: 5px;
+    border-radius: 5px;
+    padding: 2px 0;
+    font-size: 12pt;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 28px;
+    cursor: pointer;
+}
+
+/***********************************************************************
+ テーブル関連スタイル
+  table.criteria-table          : 抽出条件テーブル
+  table.detail-table            : 明細表示テーブル
+  td.criteria-cell-label        : 抽出条件ラベル
+  td.criteria-cell-label-search : 抽出条件ラベル（検索レイヤ起動リンク）
+  td.table-cell-left            : 左揃え
+  td.table-cell-center          : 中央揃え
+  td.table-cell-right           : 右揃え
+*/
+table.criteria-table {
+    width: 100%;
+}
+
+table.criteria-table tbody tr td {
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+
+table.criteria-table tbody tr td.criteria-cell-label, table.criteria-table tbody tr td.criteria-cell-label-search {
+    border-bottom-width: 2px;
+}
+
+table.detail-table {
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+/*明細表示テーブルのヘッダ行のセル*/
+table.detail-table thead tr td {
+    padding: 2px 5px;
+    color: #333333;
+    background-color: #c3d8ed;
+/*    border: 1px solid white;*/
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+/*明細表示テーブルの明細行のセル*/
+table.detail-table tbody tr td {
+    padding: 2px 5px;
+    color: #333333;
+    background-color: white;
+    border: 1px solid #cccccc;
+    vertical-align: middle;
+}
+
+/*明細表示テーブルの明細行の奇数行のセル*/
+table.detail-table tbody tr:nth-child(2n+1) td {
+    color: #333333;
+    background-color: white;
+}
+
+/*明細表示テーブルの明細行の偶数行のセル*/
+table.detail-table tbody tr:nth-child(2n) td {
+    color: #333333;
+    background-color: #f5f9fc;
+}
+
+td.criteria-cell-label {
+    padding: 2px 5px;
+    border: 1px solid #999999;
+}
+
+td.criteria-cell-label-search {
+    padding: 2px 5px;
+    border: 1px solid #999999;
+    color: #333333;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+td.table-cell-left {
+    text-align: left;
+}
+
+td.table-cell-center {
+    text-align: center;
+}
+
+td.table-cell-right {
+    text-align: right;
+}
+
+/***********************************************************************
+ フォーム要素関連スタイル
+  input.alphabet[type='text']      : 英字は左寄せ、IMEモードOFF
+  input.numeric-1～13[type='text'] : 数値は右寄せ、IMEモードOFF
+                                   : 1～8文字までは×ボタンが出ないため、「width=文字数×8px」
+                                   : 9～文字は×ボタンの幅を12pxとして、「width=文字数×8+12px」
+  textarea.alphabet                : IMEモードOFF
+  select.numeric-1～10             : 「width=文字数×7+34px」
+*/
+input.alphabet[type='text'] {
+    text-align: left;
+    ime-mode: disabled;
+}
+
+input.numeric-1[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 8px;
+}
+
+input.numeric-2[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 16px;
+}
+
+input.numeric-3[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 24px;
+}
+
+input.numeric-4[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 32px;
+}
+
+input.numeric-5[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 40px;
+}
+
+input.numeric-6[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 48px;
+}
+
+input.numeric-7[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 56px;
+}
+
+input.numeric-8[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 64px;
+}
+
+input.numeric-9[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 84px; /* (72+12)px */
+}
+
+input.numeric-10[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 92px; /* (80+12)px */
+}
+
+input.numeric-11[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 100px; /* (88+12)px */
+}
+
+input.numeric-12[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 108px; /* (96+12)px */
+}
+
+input.numeric-13[type='text'] {
+    text-align: right;
+    ime-mode: disabled;
+    width: 116px; /* (104+12)px */
+}
+
+textarea.alphabet {
+    ime-mode: disabled;
+}
+
+select.numeric-1 {
+    width: 41px; /* (7+34)px */
+}
+
+select.numeric-2 {
+    width: 48px; /* (14+34)px */
+}
+
+select.numeric-3 {
+    width: 55px; /* (21+34)px */
+}
+
+select.numeric-4 {
+    width: 62px; /* (28+34)px */
+}
+
+select.numeric-5 {
+    width: 69px; /* (35+34)px */
+}
+
+select.numeric-6 {
+    width: 76px; /* (42+34)px */
+}
+
+select.numeric-7 {
+    width: 83px; /* (49+34)px */
+}
+
+select.numeric-8 {
+    width: 90px; /* (56+34)px */
+}
+
+select.numeric-9 {
+    width: 97px; /* (63+34)px */
+}
+
+select.numeric-10 {
+    width: 104px; /* (70+34)px */
+}
+
+/***********************************************************************
+ ボタン関連部品
+  .text-button            : テキストボタン。テキストを文字を上下中央、カーソルを変更し、押下可能ボタンのように見せる。
+  .command-button         : コマンドボタン用。text-button併用が前提。幅・高さを調整、フォントサイズを設定。
+  .command-important      : 重要なコマンドボタン用：ボーダー・赤、テキスト・白、背景・赤
+  .layer-close-button     : レイヤを閉じるボタン用。text-button併用が前提。
+  .toggle-criteria-button : 検索条件開閉ボタン用。text-button併用が前提。
+  .reset-criteria-button  : 抽出条件部の入力リセットボタン用。text-button併用が前提。
+  .request-action-button  : リクエスト領域のボタン用。text-button併用が前提。
+  .pagination-button      : ページネーションのボタン用。text-button併用が前提。
+  .toggle-checkbox-button : 全選択・全選択解除のボタン用。text-button併用が前提。
+*/
+.text-button {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-align: center; /*iOS～6.1、Android～4.3*/
+    -webkit-align-items: center; /*iOS7～8.4*/
+    align-items: center;
+    -webkit-box-pack: center; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: center; /*iOS7～8.4*/
+    justify-content: center;
+    text-align: center;
+    line-height: 1.4em;
+    cursor: pointer;
+    background-color: #fbfbfb;
+    font-family: 'ＭＳ ゴシック', monospace;
+}
+
+button.command-button, input[type=button].command-button,
+button.command-button2, input[type=button].command-button2,
+button.request-action-button{
+	display: block;
+}
+
+.command-button {
+    width: 70px;
+    height: 50px;
+    margin: 2px;
+    border: 1px solid #cacaca;
+    padding: 5px;
+    border-radius: 5px;
+    color: #333333;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+.command-important {
+    border-color: red;
+    color: white;
+    background-color: red;
+}
+
+.command-important:hover {
+    border-color: #cacaca;
+}
+
+.layer-close-button {
+    width: 60px;
+    height: 20px;
+    margin: 0 2px 2px 20px;
+    border: 1px solid black;
+    padding: 2px;
+    border-radius: 5px;
+    color: #333333;
+    text-align: center;
+    font-size: 10.5pt;
+    font-weight: bold;
+}
+
+.toggle-criteria-button {
+    width: 172px;
+    height: 20px;
+    margin: 2px;
+    border: 1px solid black;
+    padding: 10px;
+    border-radius: 5px;
+    color: #333333;
+    text-align: center;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+.reset-criteria-button {
+    width: 120px;
+    margin: 2px 2px auto auto;
+    border: 1px solid #cacaca;
+    padding: 4px;
+    border-radius: 3px;
+    color: #333333;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+.request-action-button {
+    width: 150px;
+    height: 40px;
+    padding: 3px;
+    border: 1px solid #cacaca;
+    border-radius: 3px;
+    color: white;
+    font-size: 10.5pt;
+    font-weight: bold;
+}
+
+.pagination-button {
+    width: 50px;
+    height: 15px;
+    margin: 5px;
+    border: 1px solid #c8c8c8;
+    padding: 3px;
+    border-radius: 3px;
+    font-size: 9pt;
+    color: #696969;
+}
+
+.toggle-checkbox-button {
+    width: auto;
+    height: 15px;
+    margin: 5px;
+    border: 1px solid #c8c8c8;
+    padding: 3px;
+    border-radius: 3px;
+    font-size: 9pt;
+    color: #696969;
+}
+
+/***********************************************************************
+ 検索レイヤ関連
+  .layer-search                     : 検索レイヤ領域（div）
+  .layer-title-container            : レイヤタイトル領域（div）
+  table.search-layer-criteria-table : 検索条件部テーブルの基本スタイル
+  table.search-layer-detail-table   : 検索明細部テーブルの基本スタイル
+  .search-layer-criteria-name       : 名称テキスト
+  .clear-layer-criteria-button      : レイヤのクリアボタン用。text-button併用が前提。
+  .request-layer-action-button      : レイヤの検索ボタン用。text-button併用が前提。
+  .layer-message-container          : メッセージ表示領域（div）
+*/
+.layer-search {
+    min-width: 450px;
+}
+
+.layer-title-container {
+    margin-bottom: 20px;
+}
+
+table.search-layer-criteria-table {
+    width: 100%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 2px); /*iOS6～6.1*/
+    width: calc(100% - 2px);
+}
+
+table.search-layer-criteria-table tbody tr td {
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+
+table.search-layer-criteria-table tbody tr td.criteria-cell-label, table.search-layer-criteria-table tbody tr td.criteria-cell-label-search {
+    border-bottom-width: 2px;
+}
+
+/*抽出条件ラベル列*/
+table.search-layer-criteria-table tbody tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+table.search-layer-criteria-table tbody tr td:nth-child(2) {
+}
+
+table.search-layer-detail-table {
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+/*明細表示テーブルのヘッダ行のセル*/
+table.search-layer-detail-table thead tr td {
+    padding: 3px;
+    color: #333333;
+    background-color: #c3d8ed;
+    border: 1px solid #cccccc;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+/*明細表示テーブルの明細行のセル*/
+table.search-layer-detail-table tbody tr td {
+    padding: 3px;
+    color: #333333;
+    background-color: white;
+    border: 1px solid #cccccc;
+    vertical-align: middle;
+}
+
+/*明細表示テーブルの明細行の奇数行のセル*/
+table.search-layer-detail-table tbody tr:nth-child(2n+1) td {
+    color: #333333;
+    background-color: white;
+}
+
+/*明細表示テーブルの明細行の偶数行のセル*/
+table.search-layer-detail-table tbody tr:nth-child(2n) td {
+    color: #333333;
+    background-color: #f5f9fc;
+}
+
+.search-layer-criteria-name {
+    width: 250px;
+}
+
+.clear-layer-criteria-button {
+    width: 80px;
+    height: 20px;
+    margin: 10px 50px 30px;
+    border: 1px solid #cacaca;
+    padding: 3px;
+    border-radius: 3px;
+    color: #333333;
+    font-size: 10.5pt;
+    font-weight: bold;
+}
+
+.request-layer-action-button {
+    width: 80px;
+    height: 20px;
+    margin: 10px 50px 30px;
+    border: 1px solid #387ec3;
+    padding: 3px;
+    border-radius: 3px;
+    color: white;
+    background-color: #387ec3;
+    font-size: 10.5pt;
+    font-weight: bold;
+}
+
+.layer-message-container {
+    width: 97%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 20px); /*iOS6～6.1*/
+    width: calc(100% - 20px);
+    margin: 20px 10px;
+}
+
+/***********************************************************************
+ その他の部品
+  .title-main             : メインタイトル用。フォントサイズ20pt・太字。
+  .title-sub              : サブタイトル用。フォントサイズ12pt・上下パディング。
+  .toggle-symbol          : 検索条件開閉ボタンの▲用。
+  .pagination-symbol-prev : 前ページ用の◀が環境依存の為▲を左90°回転
+  .pagination-symbol-next : 次ページ用の▶が環境依存の為▲を右90°回転
+  .pagination-page        : 指定ページ遷移セレクト領域用のパディング設定
+  .pagination-limit       : 表示件数セレクト領域のパディング設定
+  .description            : 項目説明用。疑似リンク表示。
+  .description-text       : 項目説明用。説明部分の外枠。
+  .flexbox-space-between  : 「Flexbox」の指定と左右揃えの指定。
+  .flexbox-flex-start     : 「Flexbox」の指定と始端(左)揃えの指定。
+  .flexbox-flex-end       : 「Flexbox」の指定と終端(右)揃えの指定。
+  .flexbox-center         : 「Flexbox」の指定と中央揃えの指定。
+  .width-full             : 幅指定。99%または、100%-5px
+  .display-none           : 「display:none」
+  .font-bold              : 「font-weight: bold」
+  .underline              : 「text-decoration: underline」
+  .notice-message         : 「font-weight: bold; color: red」
+  .link-text              : 疑似リンク用。「text-decoration: underline; cursor: pointer; color: blue」
+*/
+.title-main {
+    font-size: 20pt;
+    font-weight: bold;
+}
+
+.title-sub {
+    font-size: 12pt;
+    padding: 15px 0;
+}
+
+.toggle-symbol {
+    margin-left: 15px;
+    color: #333333;
+}
+
+.pagination-symbol-prev {
+    -webkit-transform: rotate(-90deg);
+    transform: rotate(-90deg);
+}
+
+.pagination-symbol-prev:after {
+    content: "▲";
+}
+
+.pagination-symbol-next {
+    -webkit-transform: rotate(90deg);
+    transform: rotate(90deg);
+}
+
+.pagination-symbol-next:before {
+    content: "▲";
+}
+
+.pagination-page {
+    padding: 5px 5px 5px 0;
+}
+
+.pagination-limit {
+    padding: 5px 0 5px 5px;
+}
+
+.description {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.description-text {
+    border: 2px solid red;
+    margin-top: 10px;
+    padding: 10px;
+}
+
+.flexbox-space-between {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: justify; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: space-between; /*iOS7～8.4*/
+    justify-content: space-between;
+}
+
+.flexbox-flex-start {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: start; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: flex-start; /*iOS7～8.4*/
+    justify-content: flex-start;
+}
+
+.flexbox-flex-end {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: end; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: flex-end; /*iOS7～8.4*/
+    justify-content: flex-end;
+}
+
+.flexbox-center {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: center; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: center; /*iOS7～8.4*/
+    justify-content: center;
+}
+
+.width-full {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+.display-none {
+    display: none;
+}
+
+.font-bold {
+    font-weight: bold;
+}
+
+.underline {
+    text-decoration: underline;
+}
+
+.notice-message {
+    font-weight: bold;
+    color: red;
+    text-align: center;
+}
+
+.link-text {
+    text-decoration: underline;
+    cursor: pointer;
+    color: blue;
+}
+
+.image-calender {
+    vertical-align: middle;
+    cursor: pointer;
+    margin: auto 3px;
+}
+
+.image-icon {
+    vertical-align: middle;
+    margin: auto 3px;
+}
+
+.image-icon-resize {
+    vertical-align: middle;
+    width: 18px;
+    height: 18px;
+}

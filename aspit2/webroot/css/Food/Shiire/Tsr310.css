@@ -1,0 +1,183 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tsr310.css
+ *  機能概要    : 「割戻確認」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 17.12.26 No.17_073 センターフィー機能改修(s-790) 新規作成 by 松尾
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #titleArea              : タイトルエリア
+  #criteriaTable          : 抽出条件テーブル
+*/
+#titleArea {
+    padding-bottom: 0;
+}
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+}
+
+#resetInputButtonArea {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+    margin-bottom: 5px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td.criteria-cell-label,
+#criteriaTable tr td.criteria-cell-label-search {
+    width: 96px;
+}
+
+/*ボタン列*/
+#criteriaTable tr td:nth-child(3) {
+    vertical-align: top;
+}
+
+/*最初の抽出条件ラベルは上ボーダーなし*/
+#criteriaTable tr:first-of-type td.criteria-cell-label {
+    border-top: 0;
+}
+
+/***********************************************************************
+ セレクトボックス検索レイヤ
+  #messageContainer_SearchLayer   : 検索レイヤのメッセージコンテナ
+  .searchLayerTableCodeCol        : 明細テーブルのコード列
+*/
+#messageContainer_SearchLayer {
+    width: 97%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 20px); /*iOS6～6.1*/
+    width: calc(100% - 20px);
+    margin: 10px 0 10px 0;
+}
+
+.searchLayerTableCodeCol {
+    width: 90px;
+}
+
+/***********************************************************************
+ プレビュー履歴レイヤー領域コンテンツ
+  #view02SubText            : "直近３日分を表示" のテキスト
+  .imgDownload_pdf          : pdfダウンロードアイコン
+  .preview-download-button  : pdfダウンロードボタン
+  #detailTable              : 詳細領域表
+  .moreInformation          : 詳細情報テキスト
+*/
+#view02SubText {
+    text-align: right;
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+/*プレビュー／ダウンロードボタン用*/
+.preview-download-button {
+    width: 100px;
+    margin: 0 auto;
+    border: 1px solid #cacaca;
+    padding: 1px;
+    border-radius: 1px;
+    color: black;
+    background-color: #ffffff;
+    font-size: 9pt;
+    font-weight: bold;
+}
+
+.imgDownload_pdf {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+#detailTable {
+    width: 800px;
+    /*table.detail-table 指定*/
+}
+
+/*プレビュー*/
+#detailTable tbody tr td:nth-child(1) {
+    width: 100px;
+    text-align: center;
+}
+
+/*実行日時*/
+#detailTable tbody tr td:nth-child(2) {
+    width: 160px;
+    text-align: center;
+}
+
+/*実行ユーザID*/
+#detailTable tbody tr td:nth-child(3) {
+    width: 160px;
+    text-align: center;
+}
+
+/*処理ｽﾃｰﾀｽ*/
+#detailTable tbody tr td:nth-child(4) {
+    width: 130px;
+    text-align: center;
+}
+
+/* ステータスカラー */
+#detailTable tbody tr td.status-processing {
+    color: blue;
+}
+
+#detailTable tbody tr td.status-processing-error {
+    color: red;
+}
+
+/*詳細情報*/
+#detailTable tbody tr td:nth-child(5) {
+    width: 130px;
+    text-align: center;
+}
+
+.moreInformation {
+    color: blue;
+    cursor: pointer;
+}
+
+/***************************************
+ プレビュー履歴レイヤ
+  #view02LayerContainer : レイヤ領域の外枠（div）
+  #searchConditionTable : 検索設定テーブル<table>
+  #actionCloseLayer     : レイヤを閉じるボタン
+  #actionResetInsert    : 入力リセットボタン
+ */
+#view02LayerContainer {
+    width: 800px;
+    height: auto;
+    text-align: left;
+}
+
+#view02LayerContainer > div {
+    width: 100%;
+}
+
+#detailTable table.searchConditionTable {
+    width: 50%;
+}
+
+#detailTable table.searchConditionTable tbody tr td {
+    text-align: left;
+    padding: 0;
+    height: 20px;
+    border: 1px #000000 solid;
+}
+
+#actionCloseLayer {
+    width: 100px;
+    height: 25px;
+}
+
+#actionResetInsert {
+    width: 100px;
+    height: 25px;
+}

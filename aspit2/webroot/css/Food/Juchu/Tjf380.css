@@ -1,0 +1,162 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tjf380.css
+ *  機能概要    : 「発注締状況一覧」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 17.12.19 No.17_075  発注締状況表示機能の改修(s-796) 新規作成 by 吉村み
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable          : 抽出条件テーブル
+*/
+.action-reset-criteria-area {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+    margin-bottom: 5px;
+}
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+}
+
+#criteriaTable tr td{
+    padding-left: 10px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr.base-row-1 td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr.base-row-1 td:nth-child(2) {
+    width: 600px;
+}
+
+/*最初の抽出条件ラベルは上ボーダーなし*/
+#criteriaTable tr:first-of-type td.criteria-cell-label {
+    border-top: 0;
+}
+
+.toggle-checkbox-button_TJF380 {
+    width: auto;
+    height: 15px;
+    margin-left: 5px;
+    border: 1px solid #c8c8c8;
+    padding: 3px;
+    border-radius: 3px;
+    font-size: 9pt;
+    color: #696969;
+}
+
+.select-all {
+    font-weight: bold;
+    width: 60px;
+}
+
+.select-all-cancel {
+    font-weight: bold;
+    width: 85px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTableTJF380         : 詳細領域表
+  #currentTimeContainer      : 現在日時 + "　現在"
+  #currentTime               : 現在日時
+  .link-to-tjf390-processing : 「処理中」リンク
+  .link-to-tjf390-processed  : 「済」リンク
+*/
+#detailTableTJF380 {
+    width: 2095px;
+    /*table.detail-table 指定*/
+}
+
+#detailTableTJF380 thead tr td {
+    color: white;
+    background-color: #32aa38;
+    border: 1px solid lightgrey;
+    text-align: center;
+    vertical-align: middle;
+    width: 45px;
+    height: 20px;
+}
+
+/*締時間*/
+#detailTableTJF380 thead tr td:nth-child(1) {
+    color: white;
+    background-color: #32aa38;
+    border: 1px solid lightgrey;
+    text-align: center;
+    vertical-align: middle;
+}
+
+#detailTableTJF380 tbody tr td {
+    background-color: #fff9ca;
+    border: 1px solid lightgrey;
+    text-align: right;
+}
+
+/*処理時間(s)・伝票枚数・発行行数*/
+#detailTableTJF380 tbody tr td:nth-child(1) {
+    background-color: #32aa38;
+    text-align: left;
+    color: white;
+    width: 80px;
+    height: 20px;
+    padding-left: 3px;
+}
+
+/*発注締日*/
+#detailTableTJF380 tbody tr:nth-child(4n-3) td {
+    background-color: lightblue;
+    border: 1px solid lightgrey;
+    text-align: center;
+    vertical-align: middle;
+    color: black;
+}
+
+#currentTimeContainer {
+    font-weight: bold;
+}
+
+#currentTime {
+    color: red;
+}
+
+.link-to-tjf390-processing {
+    cursor: pointer;
+    color: red;
+    text-decoration: underline;
+}
+
+.link-to-tjf390-processed {
+    cursor: pointer;
+    color: black;
+    text-decoration: underline;
+}

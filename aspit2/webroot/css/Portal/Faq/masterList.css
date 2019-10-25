@@ -1,0 +1,77 @@
+
+/***********************************************************************
+ テーブル関連スタイル
+  table.criteria-table          : 抽出条件テーブル
+  table.detail-table            : 明細表示テーブル
+  td.criteria-cell-label        : 抽出条件ラベル
+  td.criteria-cell-label-search : 抽出条件ラベル（検索レイヤ起動リンク）
+  td.table-cell-left            : 左揃え
+  td.table-cell-center          : 中央揃え
+  td.table-cell-right           : 右揃え
+*/
+
+table.detail-table {
+    width: 100%;
+}
+
+/*明細表示テーブルのヘッダ行のセル*/
+table.detail-table thead tr td,
+table.detail-table thead tr th {
+    padding: 2px 5px;
+    border: 1px solid white;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+/*明細表示テーブルの明細行のセル*/
+table.detail-table tbody tr td,
+table.detail-table tbody tr th {
+    padding: 2px 5px;
+    color: #333333;
+    background-color: white;
+    border: 1px solid #cccccc;
+    vertical-align: middle;
+}
+
+/*明細表示テーブルの明細行の奇数行のセル*/
+table.detail-table tbody tr:nth-child(2n+1) td,
+table.detail-table tbody tr:nth-child(2n+1) th {
+    color: #333333;
+    background-color: white;
+}
+
+/*明細表示テーブルの明細行の偶数行のセル*/
+table.detail-table tbody tr:nth-child(2n) td,
+table.detail-table tbody tr:nth-child(2n) th {
+    color: #333333;
+    background-color: #f5f9fc;
+}
+
+table.detail-table thead tr th {
+    padding: 2px 5px;
+    color: #333333;
+    background-color: #c3d8ed;
+    border: 1px solid white;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+table.detail-table thead tr th:nth-child(1) {
+    background-color: darkgray;
+}
+
+table.detail-table thead tr th {
+    color: white;
+    background-color: darkgray;
+}
+
+table tr th {
+    height: 34px;
+}
+
+#requestContainer {
+    visibility: hidden;
+}
+

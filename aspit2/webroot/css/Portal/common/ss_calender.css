@@ -1,0 +1,123 @@
+﻿/*******************************
+Calender Class
+********************************/
+
+#divCalender{
+	padding:10px;
+}
+
+table.TblCalender{
+}
+
+img.CalenderClose{
+	width:20px;
+	height:20px;
+}
+
+img.CalenderNext{
+	width:10px;
+	height:10px;
+}
+
+/*
+	※グラデーション・透明度について
+	background:linear-gradient      : 今後の標準(IE10?)
+	opacity:透明度;                 : 標準
+	background:-webkit-gradient     : webkit系ブラウザ(iOS/Android)
+	background:-moz-linear-gradient : mozilla系ブラウザ(Firefox)
+	-moz-opacity:.透明度;           : mozilla系ブラウザ(Firefox)
+	filter:progid:……              : IE9以前
+	       alpha(opacity=…)        : IE9以前
+*/
+.TrBody{
+	background:linear-gradient(to bottom, ghostwhite, gainsboro);
+	background:-webkit-gradient(linear, left top, left bottom, from(ghostwhite), to(gainsboro));
+	background:-moz-linear-gradient(ghostwhite, gainsboro);
+	
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=ghostwhite,EndColorStr=gainsboro);
+
+}
+
+.titleBgColor{
+	background-color:steelblue;
+	color:white;
+	font-weight:bold;
+}
+
+.btnColor{
+	background:linear-gradient(to bottom, darkgray, dimgray);
+	background:-webkit-gradient(linear, left top, left bottom, from(darkgray), to(dimgray));
+	background:-moz-linear-gradient(darkgray, dimgray);
+	
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=darkgray,EndColorStr=dimgray);
+
+}
+
+.noneday{
+	background:linear-gradient(to bottom, ghostwhite, gainsboro);
+	background:-webkit-gradient(linear, left top, left bottom, from(ghostwhite), to(gainsboro));
+	background:-moz-linear-gradient(ghostwhite, gainsboro);
+	
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=ghostwhite,EndColorStr=gainsboro);
+
+}
+
+.today{
+	color:rgba(0,0,0,0.7);
+	background:linear-gradient(to bottom, #FFC500, #FF8C40);
+	background:-webkit-gradient(linear, left top, left bottom, from(#FFC500), to(#FF8C40));
+	background:-moz-linear-gradient(#FFC500, #FF8C40);
+	
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#FFC500,EndColorStr=#FF8C40);
+
+}
+
+
+.weekday{
+	color:rgba(0,0,0,0.7);
+	background:linear-gradient(to bottom, #FFFAF0, #FAEBD7);
+	background:-webkit-gradient(linear, left top, left bottom, from(#FFFAF0), to(#FAEBD7));
+	background:-moz-linear-gradient(#FFFAF0, #FAEBD7);
+	
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#FFFAF0,EndColorStr=#FAEBD7);
+
+}
+
+.saturday{
+	color:white;
+	background:linear-gradient(to bottom, #5350FF, #33508B);
+	background:-webkit-gradient(linear, left top, left bottom, from(#5350FF), to(#33508B));
+	background:-moz-linear-gradient(#5350FF, #33508B);
+	
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#5350FF,EndColorStr=#33508B);
+
+}
+
+.sunday{
+	color:white;
+	background:linear-gradient(to bottom, #FF5050, #EC2F6C);
+	background:-webkit-gradient(linear, left top, left bottom, from(#FF5050), to(#EC2F6C));
+	background:-moz-linear-gradient(#FF5050, #EC2F6C);
+	
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#FF5050,EndColorStr=#EC2F6C);
+
+}
+
+.holiday{
+	color:white;
+	background:linear-gradient(to bottom, #FF5050, #EC2F6C);
+	background:-webkit-gradient(linear, left top, left bottom, from(#FF5050), to(#EC2F6C));
+	background:-moz-linear-gradient(#FF5050, #EC2F6C);
+	
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#FF5050,EndColorStr=#EC2F6C);
+
+}
+
+.point{
+	cursor: pointer
+}
+
+.imgCalender{
+	width:15px;
+	height:16px;
+}

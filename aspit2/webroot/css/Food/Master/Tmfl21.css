@@ -1,0 +1,119 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmfl21.css
+ *  機能概要    : 「変形労働パターン設定」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 共通
+*/
+.bottom-action-button {
+    margin-top: 10px;
+}
+
+.request-action-button {
+    margin: 10px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: auto;
+}
+
+/*パターンCD*/
+.meisai-pattern-code {
+    min-width: 100px;
+}
+
+/*パターン名称*/
+.meisai-pattern-name {
+    min-width: 600px;
+}
+
+/***************************************
+ 変形労働パターン設定レイヤ
+  #patternSettingLayerContainer : レイヤ領域の外枠（div）
+  #patternSettingLayerMeisai         : レイヤ明細領域（div）
+ */
+#patternSettingLayerTable {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+#patternSettingLayerContainer {
+    min-width: 800px;
+    height: auto;
+    text-align: left;
+}
+
+#patternSettingLayerMeisai {
+    margin-top: 5px;
+    padding: 5px;
+}
+
+#actionCloseLayer {
+    margin-bottom: 20px;
+}
+
+/*パターン名称*/
+input#patternName {
+    width: 400px;
+}
+
+#patternSettingLayerTable .layer-pattern-name {
+    min-width: 510px;
+}
+
+#patternSettingLayerMeisai tr td.header-table-head {
+    min-width: 250px;
+    width: 250px;
+}
+
+#patternSettingLayerContainer .request-action-button {
+    width: 100px;
+    height: 25px;
+}

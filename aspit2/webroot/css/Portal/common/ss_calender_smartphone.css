@@ -1,0 +1,108 @@
+﻿/*******************************
+Calender Class
+********************************/
+
+#divCalender{
+}
+
+img.CalenderClose{
+	width:30px;
+	height:30px;
+}
+
+img.CalenderNext{
+	width:20px;
+	height:20px;
+}
+
+table.TblCalender > tbody > tr.TrDate{
+	height:40px;
+}
+table.TblCalender tr td{
+	font-size: 12pt;
+}
+
+.TrBody{
+	background: -webkit-gradient(linear, left top, left bottom, from(ghostwhite), to(gainsboro));
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=ghostwhite,EndColorStr=gainsboro);
+		   alpha(opacity=70);
+	-ms-filter: "progid:DXImageTransform.Microsoft.gradient(Enabled=1,GradientType=0,StartColorStr=ghostwhite, EndColorStr=gainsboro);alpha(opacity=70)";
+	opacity:0.7;
+}
+
+.titleBgColor{
+	background-color:steelblue;
+	color:white;
+	font-weight:bold;
+}
+
+.btnColor{
+	background: -webkit-gradient(linear, left top, left bottom, from(darkgray), to(dimgray));
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=darkgray,EndColorStr=dimgray);
+		   alpha(opacity=70);
+	-ms-filter: "progid:DXImageTransform.Microsoft.gradient(Enabled=1,GradientType=0,StartColorStr=darkgray, EndColorStr=dimgray);alpha(opacity=70)";
+}
+
+.noneday{
+	background: -webkit-gradient(linear, left top, left bottom, from(ghostwhite), to(gainsboro));
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=ghostwhite,EndColorStr=gainsboro);
+		   alpha(opacity=70);
+	-ms-filter: "progid:DXImageTransform.Microsoft.gradient(Enabled=1,GradientType=0,StartColorStr=ghostwhite, EndColorStr=gainsboro);alpha(opacity=70)";
+	opacity:0.7;
+}
+
+.today{
+	background: -webkit-gradient(linear, left top, left bottom, from(orange), to(darkorange));
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=orange,EndColorStr=darkorange);
+		   alpha(opacity=70);
+	-ms-filter: "progid:DXImageTransform.Microsoft.gradient(Enabled=1,GradientType=0,StartColorStr=orange, EndColorStr=darkorange);alpha(opacity=70)";
+	opacity:0.7;
+	color:black;
+}
+
+.weekday{
+	background: -webkit-gradient(linear, left top, left bottom, from(floralwhite), to(antiquewhite));
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=floralwhite,EndColorStr=antiquewhite);
+		   alpha(opacity=70);
+	-ms-filter: "progid:DXImageTransform.Microsoft.gradient(Enabled=1,GradientType=0,StartColorStr=floralwhite, EndColorStr=antiquewhite);alpha(opacity=70)";
+	opacity:0.7;
+	color:black;
+}
+
+.saturday{
+	background: -webkit-gradient(linear, left top, left bottom, from(blue), to(darkblue));
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=blue,EndColorStr=darkblue);
+		   alpha(opacity=70);
+	-ms-filter: "progid:DXImageTransform.Microsoft.gradient(Enabled=1,GradientType=0,StartColorStr=blue, EndColorStr=darkblue);alpha(opacity=70)";
+	opacity:0.7;
+	color:white;
+}
+
+.sunday{
+	background: -webkit-gradient(linear, left top, left bottom, from(red), to(crimson));
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=red,EndColorStr=crimson);
+		   alpha(opacity=70);
+	-ms-filter: "progid:DXImageTransform.Microsoft.gradient(Enabled=1,GradientType=0,StartColorStr=red, EndColorStr=crimson);alpha(opacity=70)";
+	opacity:0.7;
+	color:white;
+}
+
+.holiday{
+	background: -webkit-gradient(linear, left top, left bottom, from(red), to(crimson));
+	filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=red,EndColorStr=crimson);
+		   alpha(opacity=70);
+	-ms-filter: "progid:DXImageTransform.Microsoft.gradient(Enabled=1,GradientType=0,StartColorStr=red, EndColorStr=crimson);alpha(opacity=70)";
+	opacity:0.7;
+	color:white;
+}
+
+.point{
+	cursor: pointer
+}
+
+.imgCalender{
+//	width:15px;
+//	height:16px;
+	width: 18px;
+	width: 19px;
+}

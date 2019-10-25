@@ -1,0 +1,69 @@
+<?php
+//グローバル定数設定
+/**
+ * 標準のアップロードファイルサイズ最大値（単位：MB）
+ */
+define('UPLOAD_FILE_SIZE_MAX_MB', 15);
+/**
+ * holidays-aspit.jsのリビジョン
+ */
+define('HOLIDAYS_ASPIT_JS_REVISION', '19.4.15');
+
+//グローバル関数設定
+if (!function_exists('lfToBr')) {
+    /**
+     * 文字列「\n」を文字列「<br>」に変換する。
+     *
+     * @param string $value 変換元文字列。
+     * @return string 変換後文字列。
+     */
+    function lfToBr(string $value): string
+    {
+        return str_replace("\n", '<br>', $value);
+    }
+}
+if (!function_exists('strContains')) {
+    /**
+     * 文字列に特定の文字列が含まれているか否かを返す。
+     *
+     * http://php.net/manual/ja/function.strstr.php および、
+     * http://php.net/manual/ja/function.strpos.php を参照。
+     *
+     * @param string $target 判定される文字列。
+     * @param string $value  探したい文字列。
+     * @return bool target文字列に特定のvalue文字列が含まれているか否か。
+     */
+    function strContains(string $target, string $value): bool
+    {
+        return (strpos($target, $value) !== FALSE);
+    }
+}
+if (!function_exists('number_format_trim_zero')) {
+    /**
+     * number_format()に追加で、小数部末尾の0を消す。
+     *
+     * 整数の場合小数点も消す。
+     * 区切り文字は","、小数点は"."固定。
+     *
+     * @param mixed $number   フォーマットする数値。
+     * @param int   $decimals 小数点以下の桁数。
+     * @param bool  $separate カンマ区切りする場合true
+     * @return string number をフォーマットした結果。
+     */
+    function number_format_trim_zero($number, int $decimals, bool $separate = FALSE): string
+    {
+        return preg_replace("/\.?0+$/", "", number_format($number, $decimals, ".", ($separate ? "," : "")));
+    }
+}
+if (!function_exists('get_holidays_aspit_js')) {
+    /**
+     * リビジョン付きのholidays-aspit.jsの相対パス取得処理。
+     *
+     * @return string リビジョン付きのholidays-aspit.jsの相対パス。
+     */
+    function get_holidays_aspit_js_lib(): string
+    {
+        return 'lib/holidays-aspit.js?Rev=' . HOLIDAYS_ASPIT_JS_REVISION;
+    }
+}
+

@@ -1,0 +1,479 @@
+﻿@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmfl10.css
+ *  機能概要    : 「割戻設定マスタ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 17.12.13 No.17_073 センターフィー機能改修(s-790) 新規作成 by 藤本
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable          : 抽出条件テーブル
+  #shokuzaiCodeRangeArea : コード(範囲)のブロック
+  #shokuzaiCodeListArea  : コード(複数)のブロック
+  #shokuzaiCodeList      : コードのリスト
+  #shokuzaiName          : 名称
+*/
+
+#titleArea {
+    padding-bottom: 0;
+}
+
+.action-reset-criteria-area {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+    margin-bottom: 5px;
+}
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+}
+
+#criteriaTable tr td {
+    padding-left: 10px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr.base-row-1 td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr.base-row-1 td:nth-child(2) {
+    width: 600px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr.base-row-1 td:nth-child(3) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr.base-row-1 td:nth-child(4) {
+    width: 600px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr.base-row-2 td:nth-child(2) {
+    width: 70px;
+}
+
+/*最初の抽出条件ラベルは上ボーダーなし*/
+#criteriaTable tr:first-of-type td.criteria-cell-label {
+    border-top: 0;
+}
+
+#shokuzaiCodeRangeArea {
+    width: 370px;
+}
+
+#shokuzaiCodeListArea {
+    width: 180px;
+}
+
+#shokuzaiCodeList {
+    width: 170px;
+    height: 75px;
+}
+
+#shokuzaiName {
+    width: 450px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    margin-left: 400px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+
+#meisaiBaseDateTable {
+    width: 150px;
+    margin-bottom: 10px;
+    height: 30px;
+    text-align: center;
+}
+
+#meisaiBaseDateTable tr td:nth-child(2) {
+    background-color: white;
+}
+
+/* 結果詳細領域 */
+#detailArea {
+    margin-bottom: 10px;
+}
+
+/*設定単位*/
+#detailTable thead tr.base-column td:nth-child(1) {
+    min-width: 50px;
+}
+
+#detailTable tbody tr td:nth-child(1) {
+    text-align: center;
+}
+
+/*名称【規格】*/
+#detailTable thead tr.base-column td:nth-child(2) {
+    /* 名称に関しては幅指定をせずに可変幅とする */
+}
+
+#detailTable tbody tr td:nth-child(2) {
+    text-align: left;
+}
+
+/*割戻設定*/
+#detailTable thead tr.base-column td:nth-child(3) {
+    min-width: 90px;
+}
+
+#detailTable tbody tr td:nth-child(3) {
+    text-align: right;
+}
+
+/*(割戻前単価)現単価 + 新単価*/
+#detailTable thead tr.base-column td:nth-child(4) {
+    min-width: 160px;
+}
+
+#detailTable tbody tr td:nth-child(4) {
+    text-align: right;
+}
+
+#detailTable tbody tr td:nth-child(5) {
+    text-align: right;
+}
+
+/*(割戻後単価)現単価 + 新単価*/
+#detailTable thead tr.base-column td:nth-child(5) {
+    min-width: 160px;
+}
+
+#detailTable tbody tr td:nth-child(6) {
+    text-align: right;
+}
+
+#detailTable tbody tr td:nth-child(7) {
+    text-align: right;
+}
+
+/*適用開始日*/
+#detailTable thead tr.base-column td:nth-child(6) {
+    min-width: 70px;
+}
+
+#detailTable tbody tr td:nth-child(8) {
+    text-align: center;
+}
+
+/*適用終了日*/
+#detailTable thead tr.base-column td:nth-child(7) {
+    min-width: 70px;
+}
+
+#detailTable tbody tr td:nth-child(9) {
+    text-align: center;
+}
+
+/*有効設定*/
+#detailTable thead tr.base-column td:nth-child(8) {
+    min-width: 50px;
+}
+
+#detailTable tbody tr td:nth-child(10) {
+    text-align: center;
+}
+
+/*仕入先名*/
+#detailTable thead tr.base-column td:nth-child(9) {
+    /* 名称に関しては幅指定をせずに可変幅とする */
+}
+
+#detailTable tbody tr td:nth-child(11) {
+    text-align: left;
+}
+
+/*大分類*/
+#detailTable thead tr.base-column td:nth-child(10) {
+    /* 名称に関しては幅指定をせずに可変幅とする */
+}
+
+#detailTable tbody tr td:nth-child(12) {
+    text-align: left;
+}
+
+/*コード*/
+#detailTable thead tr.base-column td:nth-child(11) {
+    min-width: 100px;
+}
+
+#detailTable tbody tr td:nth-child(13) {
+    text-align: left;
+}
+
+table.detail-table tbody tr.row-shiiresaki td {
+    background-color: #FF7C80;
+}
+
+table.detail-table tbody tr.row-shiiresaki-valid td:nth-child(n+3) {
+    background-color: #FF7C80;
+}
+
+table.detail-table tbody tr.row-shiiresaki-valid td.td-minus-tanka {
+    background-color: #FFFF00;
+}
+
+table.detail-table tbody tr.row-daibunrui td {
+    background-color: #FFCCCC;
+}
+
+table.detail-table tbody tr.row-daibunrui-valid td:nth-child(n+3) {
+    background-color: #FFCCCC;
+}
+
+table.detail-table tbody tr.row-daibunrui-valid td.td-minus-tanka {
+    background-color: #FFFF00;
+}
+
+table.detail-table tbody tr td.td-minus-tanka {
+    background-color: #FFFF00;
+}
+
+/*背景色説明レイヤ*/
+#descriptionBackgroundColorArea {
+    margin-top: 10px;
+    margin-left: 20px;
+}
+
+table.background-color-table tr td:nth-child(2) {
+    width: 30px;
+}
+
+table.background-color-table tr td.td-minus-tanka {
+    background-color: #FFFF00;
+}
+
+/* 「コード」説明レイヤ */
+#tableDescription_Code tr td:nth-child(1) {
+    width: 110px;
+}
+
+#tableDescription_Code tr td:nth-child(2) {
+    width: 10px;
+}
+
+#tableDescription_Code tr td:nth-child(3) {
+    width: 160px;
+}
+
+/***************************************
+ 割戻設定レイヤ
+  #view03LayerContainer : レイヤ領域の外枠（div）
+  #insertTable          : 登録項目<table>
+  #actionCloseLayer     : レイヤを閉じるボタン
+  #actionInsert         : 登録ボタン
+ */
+#view03LayerContainer {
+    height: auto;
+    text-align: left;
+}
+
+#view03LayerContainer > div {
+    width: 100%;
+}
+
+#view03MessageContainer {
+    margin-top: 20px;
+}
+
+/* 単価情報を表示する場合のレイアウト */
+.layout-tanka-exist {
+    width: 1125px;
+}
+
+/* 単価情報を表示しない場合のレイアウト */
+.layout-tanka-not-exist {
+    width: 765px;
+}
+
+.layout-tanka-not-exist .tanka-column {
+    display: none;
+}
+
+.layout-tanka-not-exist .validSetting-column {
+    display: none;
+}
+
+#rebateInfoHeaderTable {
+    border-top: 2px solid lightgray;
+    border-bottom: 2px solid lightgray;
+    margin: 10px 0;
+    width: 500px;
+}
+
+#view03LayerContainer .toggle-symbol {
+    margin-left: 0;
+}
+
+#actionResetInsert {
+    margin: 15px 2px 0 0;
+    height: 20px;
+}
+
+/*ラベル列*/
+#rebateInfoHeaderTable tr td:nth-child(1) {
+    width: 60px;
+}
+
+/*項目列*/
+#rebateInfoHeaderTable tr td:nth-child(2) {
+    width: 300px;
+}
+
+#insertTable {
+    width: 100%;
+    border-top: 2px solid lightgray;
+    border-bottom: 2px solid lightgray;
+    margin: 10px 0 20px 0;
+}
+
+#insertTable thead tr td {
+    height: 15px;
+}
+
+/*(head + body)設定単位*/
+#insertTable tr.base-column td:nth-child(1) {
+    width: 40px;
+}
+
+/*(head + body)割戻設定*/
+#insertTable tr.base-column td:nth-child(2) {
+    width: 135px;
+}
+
+/*(head + body)(割戻前単価)現単価 + (割戻前単価)新単価 */
+#insertTable tr.base-column td:nth-child(3) {
+    width: 140px;
+}
+
+/*(head + body)(割戻後単価)現単価(割戻率%) + (割戻後単価)新単価(割戻率%)*/
+#insertTable tr.base-column td:nth-child(4) {
+    width: 140px;
+}
+
+/*(head + body)適用開始日*/
+#insertTable tr.base-column td:nth-child(5) {
+    width: 220px;
+}
+
+/*(head + body)適用終了日*/
+#insertTable tr.base-column td:nth-child(6) {
+    width: 220px;
+}
+
+/*(head + body)削除*/
+#insertTable tr.base-column td:nth-child(7) {
+    width: 60px;
+}
+
+/*(head + body)有効設定*/
+#insertTable tr.base-column td:nth-child(8) {
+    width: 40px;
+}
+
+/*設定単位*/
+#insertTable tbody tr td:nth-child(1) {
+    text-align: center;
+}
+
+/*割戻設定*/
+#insertTable tbody tr td:nth-child(2) {
+    text-align: right;
+}
+
+/*(割戻前単価)現単価*/
+#insertTable tbody tr td:nth-child(3) {
+    text-align: right;
+}
+
+/*(割戻前単価)新単価*/
+#insertTable tbody tr td:nth-child(4) {
+    text-align: right;
+}
+
+/*(割戻後単価)現単価(割戻率%)*/
+#insertTable tbody tr td:nth-child(5) {
+    text-align: right;
+}
+
+/*(割戻後単価)新単価(割戻率%)*/
+#insertTable tbody tr td:nth-child(6) {
+    text-align: right;
+}
+
+/*適用開始日*/
+#insertTable tbody tr td:nth-child(7) {
+    text-align: center;
+}
+
+/*適用終了日*/
+#insertTable tbody tr td:nth-child(8) {
+    text-align: center;
+}
+
+/*削除*/
+#insertTable tbody tr td:nth-child(9) {
+    text-align: center;
+}
+
+/* 削除行 */
+#insertTable tbody tr.deletedRow td {
+    background-color: gray;
+}
+
+/*有効設定*/
+#insertTable tbody tr td:nth-child(10) {
+    text-align: center;
+}
+
+#actionCloseLayer {
+    width: 100px;
+    height: 25px;
+}
+
+#actionRowInsert {
+    width: 100px;
+    height: 25px;
+}
+
+#actionRowDelete {
+    width: 50px;
+    height: 25px;
+}
+
+/* レイヤ内結果メッセージ */
+#view03MessageText {
+    line-height: 20px;
+}

@@ -1,0 +1,210 @@
+﻿@charset "utf-8";
+/**
+ * 「経費売上予算入力」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.1.17  No.18_057  Be BLOOM様開発案件 新規作成 by 松尾み
+ * @version Rev 19.1.30  No.18_057  Be BLOOM様開発案件 by 川村
+ */
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+/**
+ * 検索条件によってヘッダエリアのCSSを切替
+ *
+ * ・年度->両方
+ * ・月度->地区
+ * ・月度->店舗
+ */
+div.header-area-nendo {
+    width: 834px;
+}
+
+div.header-area-getsudo-chiku {
+    width: 556px;
+}
+
+div.header-area-getsudo-tenpo {
+    width: 278px;
+}
+
+/*ヘッダエリアテーブルのラベル*/
+#headerTable_loadMeisai tr td:nth-child(2n+1) {
+    width: 137px;
+    color: white;
+    background-color: #ff9967;
+    font-weight: bold;
+}
+
+/*ヘッダエリアテーブルの実値列*/
+#headerTable_loadMeisai tr td:nth-child(2n) {
+    width: 141px;
+}
+
+/*ページネーションエリア*/
+#paginationArea_loadMeisai {
+    width: 650px;
+}
+
+/*店舗セレクト*/
+#paginationArea_loadMeisai .pagination-tenpo-select {
+    width: 400px;
+}
+
+/**
+* 検索条件によって明細テーブルのCSSを切替
+*
+* ・年度
+* ・月度
+*/
+#detailArea_loadMeisai table.detail-table-nendo {
+    width: 1180px;
+}
+
+#detailArea_loadMeisai table.detail-table-getsudo {
+    width: 1450px;
+}
+
+/**
+ * 項目別の設定
+ */
+/*月度*/
+#detailArea_loadMeisai table.detail-table thead tr td.td-getsudo {
+    width: 40px;
+}
+
+/*地区／店舗コード*/
+/* ・loadNendoGoalでも利用する　*/
+table.detail-table thead tr td.td-kubun-code {
+    width: 70px;
+}
+
+/*地区名称*/
+/* ・loadNendoGoalでも利用する　*/
+table.detail-table thead tr td.td-chiku-name {
+     width: 130px;
+ }
+
+/*店舗名称*/
+table.detail-table thead tr td.td-tenpo-name {
+    width: 320px;
+}
+
+/*率*/
+#detailArea_loadMeisai table.detail-table thead tr td.td-type-ratio {
+    width: 110px;
+}
+
+/*前年度店舗*/
+#detailArea_loadMeisai table.detail-table thead tr td.td-tenpo-last-year {
+    width: 78px;
+}
+
+/*承認状況*/
+#detailArea_loadMeisai table.detail-table thead tr td.td-shonin-states {
+    width: 65px;
+}
+
+/*承認状況：文字色指定*/
+#detailArea_loadMeisai table.detail-table tbody tr td span.shonin-finished {
+    color: #0000FF;
+}
+
+/*予算金額の説明*/
+#description_profit {
+    margin-top: 3px;
+    width: 300px;
+}
+
+/**
+* 検索条件によって予算金額の説明のCSSを切替
+*
+* ・年度
+* ・月度
+*/
+div.description-budget-nendo {
+    margin-left: 630px;
+}
+
+div.description-budget-getsudo {
+    margin-left: 845px;
+}
+
+#messageContainer_loadMeisai{
+    padding: 30px;
+}
+
+/*endregion*/
+
+/*region loadNendoGoal用 */
+/*年度ボタン*/
+.command-year-button {
+    width: 100%;
+    height: 32px;
+    border: 1px solid #cacaca;
+    border-radius: 5px;
+    color: #333333;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+/*選択中ボタン色*/
+.selected-year-color {
+    background-color: #0000FF;
+    color: white;
+}
+
+/*年度部ヘッダ*/
+#headerTopTable_loadNendoGoal {
+    width: 657px;
+}
+
+/*集計部ヘッダ*/
+#headerUnderTable_loadNendoGoal {
+    width: 701px;
+}
+
+/*ヘッダのレベル列*/
+#headerTopTable_loadNendoGoal tr td:nth-child(1),
+#headerUnderTable_loadNendoGoal tr td:nth-child(2n+1) {
+    width: 120px;
+    color: white;
+    background-color: #ff9967;
+    font-weight: bold;
+}
+
+/*集計部ヘッダの実値列*/
+#headerUnderTable_loadNendoGoal tr td:nth-child(2n) {
+    width: 208px;
+}
+
+/*明細テーブル*/
+#detailArea_loadNendoGoal {
+    width: 880px;
+    margin: 15px 0 0 0;
+    /*table.detail-table 指定*/
+}
+
+/*年度利益目標*/
+.td-profit-goal{
+    width: 110px;
+}
+
+/*endregion*/

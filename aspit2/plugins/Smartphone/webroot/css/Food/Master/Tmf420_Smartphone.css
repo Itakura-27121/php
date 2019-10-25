@@ -1,0 +1,176 @@
+﻿@charset "utf-8";
+/**
+ * 「食材承認一覧」スマートフォン向け画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
+ * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ */
+
+body {
+    position: relative;
+}
+
+div.criteria-group-header {
+    border-radius: 8px 8px 0 0;
+    -webkit-border-radius: 8px 8px 0 0;
+    border-collapse: separate;
+}
+
+div.criteria-group-header div {
+    margin-left: 8px;
+}
+
+#criteriaTable {
+    width: 100%;
+    table-layout: fixed;
+}
+
+#criteriaTable tr td.criteria-cell-label,
+#criteriaTable tr td.criteria-cell-label-search {
+    width: 98px;
+    min-width: 98px;
+}
+
+#criteriaTable tr td.cell-criteria-field {
+    width: auto;
+}
+
+#criteriaTable tr td.cell-criteria-field div.input-button {
+    max-width: 160px;
+}
+
+#selectShoninUser {
+    max-width: 75%;
+    max-width: -webkit-calc(100% - 35px);
+    max-width: calc(100% - 35px);
+}
+
+#shokuzaiName {
+    max-width: 95%;
+    max-width: -webkit-calc(100% - 20px);
+    max-width: calc(100% - 20px);
+}
+
+#selectAllStatus,
+#releaseAllStatus {
+    padding: 4px 25px;
+}
+
+#openConditionDetail {
+    width: 90%;
+}
+
+#criteriaTable tr td label {
+    margin-right: 0;
+}
+
+#criteriaTable tr td.cell-criteria-field label {
+    display: block;
+}
+
+div.nengappi-container {
+    margin: 5px 0;
+}
+
+#criteriaTable tr td #shokuzaiCodeMethodArea label {
+    display: inline-block;
+    width: 45%;
+}
+
+#shokuzaiCodeRangeArea input {
+    max-width: 120px;
+    margin-top: 5px;
+    margin-right: 16px;
+}
+
+#noSelectDateBaseDate {
+    display: block;
+    margin-bottom: 5px;
+}
+
+#criteriaTable tr td .indent {
+    margin-left: 20px;
+}
+
+#actionSearch {
+    padding: 3px 60px;
+}
+
+#resultContainer .actionButtonArea div {
+    display: inline-block;
+    width: 36%;
+}
+
+#smartphone_caption {
+    color: red;
+    margin-top: 10px;
+}
+
+#detailTable_loadMeisai tbody > tr > td {
+    padding: 0;
+}
+
+#detailTable_loadMeisai tbody > tr > td > table {
+    width: 100%;
+}
+
+#detailTable_loadMeisai tbody > tr > td > table > tbody > tr > td {
+    padding-left: 16px;
+}
+
+#detailTable_loadMeisai table tr td:first-child,
+#detailTable_loadMeisai table .smartphone-detail-row table tr td:first-child {
+    width: 120px;
+    min-width: 120px;
+}
+
+#detailTable_loadMeisai table td {
+    white-space: normal;
+}
+
+#detailTable_loadMeisai td .open-close-icon {
+    display: inline-block;
+    float: right;
+    margin-right: 10px;
+}
+
+#detailArea_loadMeisai_footer {
+    height: 90px;
+}
+
+#buttonArea_footer {
+    position: fixed;
+    bottom: 10px;
+    z-index: 9;
+    width: 100%;
+}
+
+#layerContainer_loadLayerShoninHistory {
+    width: auto;
+}
+
+#detailTable_loadLayerShoninHistory tbody > tr > td {
+    background-color: #fbc4c1;
+}
+
+#detailTable_loadLayerShoninHistory tbody > tr.detail-row > td {
+    background-color: white;
+}
+
+#detailTable_loadLayerShoninHistory .processing {
+    color: blue;
+}
+
+#detailTable_loadLayerShoninHistory tr.error td {
+    color: red;
+}
+
+#detailTable_loadLayerShoninHistory .detail-row > td {
+    padding: 0;
+
+}
+
+#detailTable_loadLayerShoninHistory .detail-row td table {
+    width: 100%;
+    margin: 0;
+}

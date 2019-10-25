@@ -1,0 +1,188 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tsr300.css
+ *  機能概要    : 「検収記録表」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.7.6   No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 新規作成 by 川村
+ ************************************************************************/
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*************************************************/
+/*region loadLayerOutputHistory用 */
+#layerContainer_loadLayerOutputHistory {
+    width: auto;
+    min-width: 1000px;
+    height: auto;
+}
+
+
+#detailTable_loadLayerOutputHistory{
+    overflow-y: auto;
+}
+
+#titleMassage{
+    text-align: right;
+    margin-top: 5px;
+    margin-right: 10px;
+}
+
+#meisaiMassage{
+    text-align: left;
+}
+
+/* 帳票出力ボタン画像用*/
+.execKubun {
+    width: 18px;
+    height: 18px;
+}
+
+/* 帳票出力ボタン画像用*/
+.pdf-button {
+    margin: 0 auto;
+    border: 1px solid #cacaca;
+    padding: 1px;
+    border-radius: 1px;
+    color: black;
+    background-color: #ffffff;
+    font-size: 9pt;
+    font-weight: bold;
+}
+
+.pdf-button:hover {
+    background-color: #fff9e6;
+}
+
+/* 帳票出力グレーボタン画像用*/
+.pdf-gray-button{
+    margin: 0 auto;
+    border: 1px solid #cacaca;
+    padding: 1px;
+    border-radius: 1px;
+    color: gray;
+    background-color: #ffffff;
+    font-size: 9pt;
+    font-weight: bold;
+}
+
+.pdf-gray-button:hover {
+    background-color: #fff9e6;
+}
+
+/*************************************************/
+/*region loadLayerOutputDetail用 */
+#layerContainer_loadLayerOutputDetail {
+    width: auto;
+    min-width: 1000px;
+    height: auto;
+}
+
+.margin-top-5px{
+    margin-top: 5px;
+}
+
+.margin-bottom-10px{
+    margin-bottom: 10px;
+}
+
+.margin-right-20px{
+    margin-right: 20px;
+}
+.margin-right-60px{
+    margin-right: 60px;
+}
+
+/* class の制御*/
+/*
+*/
+.error-message{
+    margin-top: 100px;
+    margin-bottom: 150px;
+}
+.min-width-60px{
+    min-width: 60px;
+}
+
+.min-width-70px{
+    min-width: 70px;
+}
+
+.width-auto{
+    width: auto;
+}
+
+.width-50px{
+    width: 50px;
+}
+
+.width-60px{
+    width: 60px;
+}
+
+.width-65px{
+    width: 65px;
+}
+
+.width-70px{
+    width: 70px;
+}
+
+.width-80px{
+    width: 80px;
+}
+
+.width-120px{
+    width: 120px;
+}
+
+.font-size-10px{
+    font-size: 10px;
+}
+
+.word-break-keep-all{
+    word-break: keep-all;
+}
+
+.left-text{
+    text-align: left;
+}
+
+.center-text{
+    text-align: center;
+}
+
+.text-red{
+    color: #FF0000;
+}
+
+/*endregion*/

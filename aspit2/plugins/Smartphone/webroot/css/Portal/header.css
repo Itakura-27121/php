@@ -1,0 +1,36 @@
+/* ヘッダー分の余白、サイドメニューの背景色セット */
+body, .navbar-offcanvas {
+	padding-top: 51px;
+	background-color: #FFFFFF;
+}
+
+/* ヘッダーの背景色セット */
+.navbar {
+	background-color: #FFFFFF;
+}
+
+
+/* ヘッダーにてハンバーガーメニュー以外の表示領域を指定 */
+.width80 {
+	width: 80%;
+}
+
+/* ヘッダーの表示領域を指定 */
+.width100 {
+	width: 100%;
+}
+
+.nav-pills > .active > a, .nav-pills > .active > a:hover {
+	color: #FFFFFF !important;;
+	background: #EA9198 !important;;
+}
+
+/* 解像度に関わらず、常にハンバーガーメニューを表示するように上書き */
+.navbar-toggle {
+	display: block;
+}
+
+.header-logo {
+	width: 80px;
+	height:24px;
+}

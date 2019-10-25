@@ -1,0 +1,83 @@
+@charset "utf-8";
+/**
+ * 「原価分析設定マスタ」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.7.5   No.19_010 営業日報売上と、メニューグループの差異解消(s-891) 新規作成 by 廣瀬
+ */
+
+/*region index用 */
+
+#criteriaTable {
+    width: 95%;
+    margin: 0 auto;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 120px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#groupCodeRangeArea {
+    width: 180px;
+}
+
+#groupName {
+    width: 450px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+#groupCodeFrom, #groupCodeTo {
+    text-align: right;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#detailTable_loadMeisai {
+    width: 850px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tbody td {
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.code {
+    width: 120px;
+    text-align: right;
+}
+
+
+#detailTable_loadMeisai tbody tr td.name {
+    text-align: left;
+}
+
+
+#detailTable_loadMeisai tbody tr td.menu {
+    text-align: right;
+}
+
+
+#detailTable_loadMeisai tbody tr td.food {
+    text-align: right;
+}
+
+/*endregion*/

@@ -1,0 +1,149 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmf594.css
+ *  機能概要    : 「プロトタイプ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ ************************************************************************/
+
+
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadTimeRecorderInputControl用 */
+
+#paginationArea_loadTimeRecorderInputControl {
+    width: 820px;
+}
+
+#detailTable_loadTimeRecorderInputControl {
+    width: 1500px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadTimeRecorderInputControl tbody tr td.check {
+    width: 40px;
+    text-align: center;
+}
+
+#detailTable_loadTimeRecorderInputControl tbody tr td.code {
+    width: 54px;
+    text-align: left;
+}
+
+#detailTable_loadTimeRecorderInputControl tbody tr td.name {
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region loadLayerTimeRecorderInputControl用 */
+#layerContainer_loadLayerTimeRecorderInputControl {
+    width: 700px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerTimeRecorderInputControl {
+    width: 80px;
+    height: 25px;
+}
+
+.settingTargetName {
+    min-width:350px;
+}
+
+/*endregion*/
+
+.width-50px{
+    width:50px;
+}
+.width-100px {
+    width: 100px;
+}
+
+.width-200px {
+    width: 200px;
+}
+
+.width-300px {
+    width: 300px;
+}
+
+.height-50px {
+    height: 50px;
+}
+
+.width-820px {
+    width: 820px;
+}
+
+#loadTimeRecorderInputControl_tenpoSearch {
+    margin: 10px 0 10px 0;
+}
+
+.loadTimeRecorderInputControl_deletePass {
+    margin: auto;
+}
+
+.center-text {
+    text-align: center;
+}
+
+#loadLayerTimeRecorderInputControl_actionClearCriteria{
+    float:right;
+    width: 120px;
+    height: 20px;
+    margin: 10px 10px 10px 0;
+    padding: 3px;
+    border-radius: 3px;
+    color: #333333;
+    font-size: 10.5pt;
+    font-weight: bold;
+}
+#searchTenpoKintaiMaster_criteriaTable{
+    width: 700px;
+}

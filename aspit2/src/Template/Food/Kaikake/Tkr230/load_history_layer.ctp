@@ -1,0 +1,136 @@
+<?php
+//インポート
+use App\Common\Enum\Food\LStatusCode;
+use App\View\AspitFoodView;
+
+/**
+ * 「請求書・支払通知書発行」のプレビュー履歴レイヤーのCTPファイル。
+ *
+ * ・Viewクラス
+ * @var AspitFoodView $this
+ * ・コントローラーで設定したView変数
+ * @var int           $resultCode
+ * @var string        $resultMessage
+ * @var array         $previewLogList
+ * @var array         $previewCriteriaList
+ * @var array         $existsProcessing
+ * @var int           $openTimestamp
+ * @var int           $keepDays
+ * @version Rev 19.6.3   No19_006  No.19_006  請求書・支払通知書発行機能_東洋観光要望(s-868) 新規作成 by 村井
+ * @version Rev 19.9.20  No19_006  請求書・支払通知書発行機能_東洋観光要望(s-868) by 川村
+ */
+
+/**
+ * 渡された処理ステータスから処理ステータスのCSSのclassを返す
+ *
+ * @param string|null $shoriStatus 処理ステータス
+ * @return string 処理ステータスの色クラス名
+ */
+$getStatusColorClass = function (?string $shoriStatus) {
+    if ($shoriStatus < LStatusCode::SUCCESSFUL) {
+        return "status-processing";
+    } elseif ($shoriStatus === LStatusCode::SUCCESSFUL) {
+        return "";
+    } else {
+        return "status-processing-error";
+    }
+};
+?>
+
+<div id="layerContainer_loadHistoryLayer">
+    <div class="flexbox-space-between">
+        <div class="title-main">出力履歴</div>
+        <div>
+            <div id="actionCloseLayer" class="layer-closer-1 toggle-criteria-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
+    <div id="messageContainer_loadHistoryLayer" class="<?= $resultCode === CODE_SUCCESSFUL ? 'display-none' : ''; ?>">
+        <div class="flexbox-center">
+            <span id="messageText_loadHistoryLayer" class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
+        </div>
+    </div>
+    <div id="progressMessage_loadHistoryLayer" class="display-none"></div>
+    <?php if ($resultCode === CODE_SUCCESSFUL): ?>
+        <div id="detailArea_loadHistoryLayer">
+            <div class="table-caption">直近<?= number_format($keepDays); ?>日分を表示</div>
+            <?php if ($previewLogList): ?>
+                <table id="detailTable_loadHistoryLayer" class="detail-table">
+                    <thead>
+                    <tr>
+                        <td class="table-cell-preview">プレビュー</td>
+                        <td class="table-cell-create-time">実行日時</td>
+                        <td class="table-cell-execute-user-id">実行ユーザID</td>
+                        <td class="table-cell-process-status">処理ステータス</td>
+                        <td class="table-cell-detail-information">詳細情報</td>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($previewLogList as $previewLog): ?>
+                        <?php
+                        $statusColorClass = $getStatusColorClass($previewLog["処理ｽﾃｰﾀｽ"]);
+                        $statusName = LStatusCode::getDisplayName($previewLog['処理ｽﾃｰﾀｽ'], 5);
+                        ?>
+                        <tr>
+                            <td class="table-cell-preview">
+                                <?php if ($previewLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
+                                    <div class="preview-download-button text-button preview-file">
+                                        <?= $this->AspitFood->pdfIcon(['class' => 'imgDownload_pdf']) ?>
+                                        <?= ($this->isEdge() ? '帳票ＤＬ' : '帳票表示'); ?>
+                                    </div>
+                                    <input type="hidden" class="shoriId" value="<?= h($previewLog["処理ID"]) ?>"/>
+                                <?php endif; ?>
+                            </td>
+                            <td class="table-cell-create-time">
+                                <?= h(substr($previewLog['作成日時'], 0, 19)) ?>
+                            </td>
+                            <td class="table-cell-execute-user-id">
+                                <?= h($previewLog['実行ﾕｰｻﾞID']) ?>
+                            </td>
+                            <td class="table-cell-process-status <?= h($statusColorClass) ?>">
+                                <div id="shoriStatusDownload_<?= h($previewLog['処理ID']) ?>">
+                                    <?= h($statusName) ?>
+                                </div>
+                            </td>
+                            <td class="table-cell-detail-information">
+                                <span class="show-detail link-text">検索設定参照</span>
+                            </td>
+                        </tr>
+                        <tr class="detail-row display-none">
+                            <td colspan="5">
+                                <table class="detail-table search-condition-table">
+                                    <?php foreach ($previewCriteriaList[$previewLog['処理ID']] as $name => $criteria): ?>
+                                        <?php
+                                        if ($criteria['検索条件名'] === '出力帳票') {
+                                            $reportType = in_array($criteria['検索条件値'], ["請求書（事業部向け）", "請求書（仕入先向け）", "支払通知書（仕入先向け）"], true) - 1;
+                                        }
+                                        ?>
+                                        <tr>
+                                            <td>
+                                                <span><?= h($criteria['検索条件名']) ?></span>
+                                            </td>
+                                            <td>
+                                                <span><?= lfToBr(h($criteria['検索条件値'])) ?></span>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </table>
+                                <input type="hidden" class="reportType" value="<?= h($reportType) ?>"/>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php else: ?>
+                <div>
+                    <div class="notice-message">出力履歴はありません。</div>
+                </div>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+</div>
+<input type="hidden" id="resultCode_loadHistoryLayer" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="existsProcessing_loadHistoryLayer" value="<?= h($existsProcessing) ?>"/>
+<input type="hidden" id="openTimestamp_loadHistoryLayer" value="<?= h($openTimestamp) ?>"/>

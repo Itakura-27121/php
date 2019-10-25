@@ -1,0 +1,228 @@
+﻿@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tafc21.css
+ *  機能概要    : 「売上データアップロード - フォーマット設定」画面用レイアウト調整用スタイルシート
+ *  備考        :
+ *  更新履歴    : Rev 18.3.28  No.17_016 売上データアップロード(s-582) 新規作成 by 藤本
+ ************************************************************************/
+
+/* ------------------ */
+/* region [index.ctp] */
+/* ------------------ */
+
+/* 画面上部コマンドボタン */
+#commandContainer .command-button {
+    min-width: 70px;
+}
+
+#messageContainer {
+    margin: 30px 0 10px;
+}
+
+#resultContainer, #resultContainerHeader {
+    margin: 0 10px;
+}
+
+/*endregion [index.ctp] */
+/* ------------------ */
+
+/* ------------------------ */
+/* region [load_view02.ctp] */
+/* ------------------------ */
+
+/* -------------------------------- */
+/* region 明細上部・下部 エリア全体 */
+/* -------------------------------- */
+
+.detail-header-area, .detail-footer-area {
+    min-width: 1350px;
+    padding: 10px 0;
+}
+
+/*endregion 明細上部・下部 エリア全体 */
+/* --------------------------------- */
+
+/* ---------------------------- */
+/* region 明細上部エリア(1段目) */
+/* ---------------------------- */
+
+/* データ種別セレクトボックスエリア */
+#dataKindSelectArea {
+    padding: 10px 0;
+}
+
+/* データ種別セレクトボックスエリア内テーブル */
+#dataKindSelectAreaTable {
+    width: auto;
+}
+
+/* データ種別セレクトボックスエリア内テーブルの2番目のセルに背景色：白を適用 */
+#dataKindSelectAreaTable tr td:nth-child(2) {
+    background-color: white;
+}
+
+/* 明細上部の赤文字メッセージ */
+#detailHeadMessage {
+    padding: 10px 0;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/*endregion 明細上部エリア(1段目) */
+/* ---------------------------- */
+
+/* -------------------------------- */
+/* region 明細上部エリア(2段目左側) */
+/* -------------------------------- */
+
+/* 明細上部エリアのテーブルの2番目のセルに背景色：白を適用 */
+.detail-header-area table tr td:nth-child(2) {
+    background-color: white;
+}
+
+/* ファイルヘッダ行 */
+#existFileHeader_settingArea {
+    width: auto;
+}
+
+/* ファイル形式 */
+#fileFormatArea {
+    width: auto;
+    padding-left: 30px;
+}
+
+/* no順並び替えボタン表示エリア */
+#actionSortOrderNumberArea {
+    padding-left: 30px;
+}
+
+/* 列番号順並び替えボタン表示エリア */
+#actionSortOrderRowNumberArea {
+    padding-left: 10px;
+}
+
+/* no順並び替えボタン , 列番号順並び替えボタン */
+#actionSortOrderNumber, #actionSortOrderRowNumber {
+    width: 110px;
+    height: 25px;
+    font-weight: normal;
+    font-size: 10pt;
+}
+
+/* 備考列上表示ラベル */
+.biko-label {
+    width: 1220px;
+    text-align: right;
+}
+
+/*endregion 明細上部エリア(2段目) */
+/* ------------------------------ */
+
+/* -------------------------------- */
+/* region 明細上部エリア(2段目右側) */
+/* -------------------------------- */
+
+/* 登録・更新・削除ボタン */
+.action-insert, .action-update, .action-delete {
+    width: 110px;
+    height: 25px;
+    font-weight: normal;
+    font-size: 10pt;
+}
+
+/* 入力リセット・登録・更新・削除ボタンエリア */
+.action-reset-area, .action-insert-area, .action-update-area, .action-delete-area {
+    padding: 0 5px 10px 5px;
+}
+
+/*endregion 明細上部エリア(2段目)   */
+/* -------------------------------- */
+
+/* ---------------------------- */
+/* region パターン明細テーブル  */
+/* ---------------------------- */
+
+/* 明細テーブル ヘッダ固定用エリア */
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 90px; /*（※コマンド部のすぐ下の場合90px）*/
+    z-index: 10; /*（※1以上99以下）*/
+    display: none;
+}
+
+/* 明細テーブル ヘッダ固定用テーブル */
+#detailHeader {
+    width: 1180px;
+    margin-left: 10px;
+}
+
+/* 明細テーブル本体 */
+#detailTable {
+    width: 1180px;
+}
+
+/* No. */
+.col-number {
+    min-width: 20px;
+    text-align: right;
+}
+
+/* 取込先項目名 */
+.col-torikomi-saki-item-name {
+    min-width: 170px;
+}
+
+/* ヘッダ項目名 */
+.col-header-item-name {
+    min-width: 240px;
+}
+
+/* 列番号 */
+.col-row-number {
+    min-width: 45px;
+    text-align: center;
+}
+
+/* 変換区分 */
+.col-henkan-kubun {
+    min-width: 200px;
+}
+
+/* フォーマット */
+.col-format {
+    min-width: 135px;
+}
+
+/* ダブルコーテーション有無 */
+.col-double-quotation-exist {
+    min-width: 120px;
+}
+
+/* 備考 */
+.col-biko {
+    min-width: 460px;
+}
+
+/* 備考(共通のpaddingを上書きする) */
+table.detail-table tbody tr .col-biko {
+    padding: 5px 5px;
+}
+
+/*endregion パターン明細テーブル*/
+/* ---------------------------- */
+
+/* ---------------------- */
+/* region 明細下部エリア  */
+/* ---------------------- */
+
+/* 明細下部 エリア */
+.detail-footer-area {
+    padding-bottom: 70px;
+}
+
+/*endregion 明細下部エリア*/
+/* ---------------------- */
+
+/*endregion [load_view02.ctp] */
+/* -------------------------- */

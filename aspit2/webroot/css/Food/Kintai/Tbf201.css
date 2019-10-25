@@ -1,0 +1,467 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tbf201.css
+ *  機能概要    : 「勤怠データパターン設定」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  @version    : Rev 18.8.27  No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
+ *              : Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
+ ************************************************************************/
+
+/***********************************************************************
+ ステップ１：パターン選択
+*/
+table.pattern-select-table {
+    width: auto;
+    min-width: 1270px;
+}
+
+/* パターン名 */
+table.pattern-select-table tbody tr td:nth-child(1) {
+    width: 350px;
+    text-align: left;
+}
+
+table.pattern-select-table thead tr td:nth-child(1) {
+    width: 350px;
+}
+
+/* 操作 */
+table.pattern-select-table tbody tr td:nth-child(2) {
+    width: 200px;
+    text-align: center;
+}
+
+table.pattern-select-table thead tr td:nth-child(2) {
+    width: 200px;
+}
+
+/* 説明 */
+table.pattern-select-table tbody tr td:nth-child(3) {
+    width: 600px;
+    text-align: left;
+}
+
+table.pattern-select-table thead tr td:nth-child(3) {
+    width: 600px;
+}
+
+/* DL使用 */
+table.pattern-select-table tbody tr td:nth-child(4) {
+    width: 60px;
+    text-align: center;
+}
+
+table.pattern-select-table thead tr td:nth-child(4) {
+    width: 60px;
+}
+
+/* ヘッダー */
+table.detail-table tbody tr td.group-header {
+    text-align: left;
+    background: linear-gradient(to bottom, #B0C4DE, #6495ED);
+    background: -webkit-gradient(linear, left top, left bottom, from(#B0C4DE), to(#6495ED));
+    background: -moz-linear-gradient(#B0C4DE, #6495ED);
+}
+
+.patternGroupToggle {
+    cursor: pointer;
+}
+
+.action-text-button {
+    height: 15px;
+    margin: auto 2px;
+}
+
+/* テキストボタン(2文字用) */
+.patternEdit, .patternCopy, .patternDelete, .backToStep1, .addItem, .cancelItem, .backToStep2, .backToStep3, .backToStep4 {
+    width: 50px;
+}
+
+/* テキストボタン(4文字用) */
+#sort, #addItemAll, #cancelItemAll {
+    width: 70px;
+}
+
+/* テキストボタン(6文字用) */
+.forwardToStep3, .forwardToStep4, .calculationConfig, .forwardToStep5 {
+    width: 90px;
+}
+
+.action {
+    display: inline-flex;
+}
+
+.result-container {
+    min-width: 1600px;
+}
+
+/***********************************************************************
+ ステップ２：項目選択
+*/
+.item-selection {
+    width: 860px;
+}
+
+/* 並び替えボタン */
+.sort-button {
+    margin-top: 30px;
+    margin-bottom: 5px;
+}
+
+/* 項目選択テーブル */
+.item-selection-table {
+    margin-bottom: 20px;
+}
+
+/* 全て追加・全て解除 */
+.all-action {
+    margin-bottom: 5px;
+}
+
+/* パターン名 */
+table.pattern-name tr td:nth-child(1) {
+    width: 100px;
+}
+table.pattern-name tr td:nth-child(2) {
+    width: 350px;
+}
+
+/* 選択元テーブル */
+#detailTable_loadSelectingItem_moto {
+    width: auto;
+}
+
+/* 選択元・項目名 */
+#detailTable_loadSelectingItem_moto tbody tr td:nth-child(1) {
+    width: 300px;
+    text-align: left;
+}
+
+/* 選択元・追加 */
+#detailTable_loadSelectingItem_moto tbody tr td:nth-child(2) {
+    width: 65px;
+    text-align: center;
+}
+
+/* 選択済テーブル */
+#detailTable_loadSelectingItem_selected {
+    width: auto;
+}
+
+/* 選択済・項目順 */
+#detailTable_loadSelectingItem_selected tbody tr td:nth-child(1) {
+    width: 50px;
+    text-align: center;
+}
+
+#detailTable_loadSelectingItem_selected thead tr td:nth-child(1) {
+    width: 50px;
+}
+
+/* 選択済・項目名 */
+#detailTable_loadSelectingItem_selected tbody tr td:nth-child(2) {
+    width: 300px;
+    text-align: left;
+}
+
+#detailTable_loadSelectingItem_selected thead tr td:nth-child(2) {
+    width: 300px;
+}
+
+/* 選択済・選択 */
+#detailTable_loadSelectingItem_selected tbody tr td:nth-child(3) {
+    width: 65px;
+    text-align: center;
+}
+
+#detailTable_loadSelectingItem_selected thead tr td:nth-child(3) {
+    width: 65px;
+}
+
+/***********************************************************************
+ ステップ３：詳細設定
+*/
+table.advanced-setting {
+    width: auto;
+    margin-top: 20px;
+    min-width: 1145px;
+}
+
+table.advanced-setting tr td.criteria-cell-label {
+    width: 150px;
+}
+
+.advanced-setting-item {
+    width: 400px;
+}
+
+.advanced-setting-page-move {
+    width: 1145px;
+}
+
+#detailTable_loadDetailSetting {
+    width: auto;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    min-width: 1600px;
+}
+
+/* 項目順 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(1) {
+    width: 50px;
+    text-align: center;
+}
+#detailTable_loadDetailSetting thead tr td:nth-child(1) {
+    width: 50px;
+}
+
+/* ヘッダ項目名 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(2) {
+    width: 230px;
+    text-align: center;
+}
+#detailTable_loadDetailSetting thead tr td:nth-child(2) {
+    width: 230px;
+}
+
+/* 項目名 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(3) {
+    width: 170px;
+    text-align: left;
+}
+#detailTable_loadDetailSetting thead tr td:nth-child(3) {
+    width: 170px;
+}
+
+/* 集計区分 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(4) {
+    width: 60px;
+    text-align: center;
+}
+#detailTable_loadDetailSetting thead tr td:nth-child(4) {
+    width: 60px;
+}
+
+/* 型 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(5) {
+    width: 80px;
+    text-align: center;
+}
+#detailTable_loadDetailSetting thead tr td:nth-child(5) {
+    width: 80px;
+}
+
+/* 桁・小数 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(6) {
+    width: 60px;
+    text-align: center;
+}
+#detailTable_loadDetailSetting thead tr td:nth-child(6) {
+    width: 60px;
+}
+
+/* 変換区分 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(7) {
+    width: 120px;
+    text-align: center;
+}
+#detailTable_loadDetailSetting thead tr td:nth-child(7) {
+    width: 120px;
+}
+
+/* 項目別詳細設定 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(8) {
+    width: 650px;
+    text-align: left;
+}
+#detailTable_loadDetailSetting thead tr td:nth-child(8) {
+    width: 650px;
+}
+
+/* 選択 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(9) {
+    width: 65px;
+    text-align: center;
+}
+#detailTable_loadDetailSetting thead tr td:nth-child(9) {
+    width: 65px;
+}
+
+/* 計算式設定ボタン */
+.calculationConfig {
+    margin: auto;
+}
+
+/***********************************************************************
+ ステップ４：定期出力設定
+*/
+.fixed-term-output-setting {
+    width: 900px;
+}
+
+/* 定期出力 */
+table.fixed-term-output-header tr td:nth-child(1) {
+    width: 100px;
+}
+
+table.fixed-term-output-header tr td:nth-child(2) {
+    width: 200px;
+}
+
+.periodic-output-message {
+    margin-bottom: 20px;
+}
+
+table.fixed-term-output {
+    margin-top: 20px;
+}
+
+table.fixed-term-output td.criteria-cell-label {
+    width: 100px;
+}
+
+table.fixed-term-output tr:nth-child(1) td:nth-child(2), table.fixed-term-output tr:nth-child(1) td:nth-child(4) {
+    width: 300px;
+}
+
+/* ラジオボタン */
+.item-radio {
+    flex-direction: column;
+    display: inline-flex;
+}
+
+div.output-span label {
+    height: 23px;
+}
+
+/***********************************************************************
+ ステップ５：抽出条件設定
+*/
+#detailArea_loadCriteriaSetting {
+    width: 1000px;
+}
+
+/* 入力リセット */
+#actionResetCriteria {
+    margin-bottom: 10px;
+}
+
+/* 抽出条件ラベル列 */
+table.criteria-setting-table tr td:nth-child(1), table.criteria-setting-table tr td:nth-child(3) {
+    width: 120px;
+}
+
+/* 抽出条件列 */
+table.criteria-setting-table tr td:nth-child(2), table.criteria-setting-table tr td:nth-child(4) {
+    width: 350px;
+}
+
+/***********************************************************************
+ 計算項目追加レイヤ
+*/
+#detailTable_formulaSetting_header, #detailTable_formulaSetting_item, #detailTable_formulaSetting_formula {
+    min-width: 690px;
+}
+
+#detailTable_formulaSetting_item, #detailTable_formulaSetting_formula {
+    margin-top: 20px;
+}
+
+#detailTable_formulaSetting_header tr td:nth-child(1), #detailTable_formulaSetting_item tr td:nth-child(1) {
+    min-width: 170px;
+    width: 170px;
+}
+
+/* 括弧 */
+.bracket {
+    width: 50px;
+}
+
+/* 計算項目名 */
+.calculationItemName {
+    width: 270px;
+}
+
+/* 計算式 */
+.calculation-contents {
+    height: 56px;
+    max-width: 690px;
+}
+
+/* 先頭スペース */
+.head-space {
+    margin-left: 55px;
+}
+
+/* 設定ボタン */
+#saveCalculationConfig {
+    width: 100px;
+    height: 25px;
+    margin-top: 20px;
+    margin-left: 590px;
+}
+
+/* ▼▼▼ Tbf200, Tbf201, Tbf202で全て同じ ▼▼▼ */
+
+/***********************************************************************
+ 実行履歴コンテンツ
+  #layerContainer_loadLayerPeriodicOutputHistory : 定期出力実行履歴レイヤ
+*/
+#layerContainer_loadLayerPeriodicOutputHistory {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+/*ダウンロードパターン*/
+table.fixed-term-output-log-table tbody tr td:nth-child(1) {
+    width: 150px;
+    text-align: left;
+}
+
+/*処理開始日時*/
+table.fixed-term-output-log-table tbody tr td:nth-child(2) {
+    width: 150px;
+    text-align: center;
+}
+
+/*処理終了日時*/
+table.fixed-term-output-log-table tbody tr td:nth-child(3) {
+    width: 150px;
+    text-align: center;
+}
+
+/*店舗名*/
+table.fixed-term-output-log-table tbody tr td:nth-child(4) {
+    text-align: left;
+}
+
+/*実行結果*/
+table.fixed-term-output-log-table tbody tr td:nth-child(5) {
+    width: 80px;
+    text-align: center;
+}
+
+/*ダウンロード*/
+table.fixed-term-output-log-table tbody tr td:nth-child(6) {
+    width: 80px;
+    text-align: center;
+}
+
+/*ダウンロードパターンリスト*/
+#downloadPatternList {
+    width: 400px;
+}
+
+/*期間メッセージ用*/
+#periodMessage {
+    margin-top: 10px;
+    text-align: right;
+}
+
+/*処理ｽﾃｰﾀｽの文字色(異常終了)*/
+.shoriStatus-abnormal {
+    color: red;
+}
+
+/* ▲▲▲ Tbf200, Tbf201, Tbf202で全て同じ ▲▲▲ */

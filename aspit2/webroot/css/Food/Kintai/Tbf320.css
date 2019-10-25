@@ -1,0 +1,583 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tbf320.css
+ *  機能概要    : 「違算人件費チェック／再計算」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.8.29  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable_loadMeisai {
+    width: auto;
+    /*table.detail-table 指定*/
+}
+
+/*選択*/
+#detailTable_loadMeisai tbody tr td.check {
+    width: 40px;
+    text-align: center;
+}
+
+/*従業員コード*/
+#detailTable_loadMeisai tbody tr td.shain-code {
+    width: 80px;
+    text-align: right;
+}
+
+/*氏名*/
+#detailTable_loadMeisai tbody tr td.shain-name {
+    width: 180px;
+    text-align: left;
+}
+
+/*従業員区分*/
+#detailTable_loadMeisai tbody tr td.shain-kubun {
+    width: 80px;
+    text-align: center;
+}
+
+/*勤怠基本*/
+#detailTable_loadMeisai tbody tr td.kintai-master {
+    width: 60px;
+    text-align: center;
+}
+
+/*従業員*/
+#detailTable_loadMeisai tbody tr td.shain-master {
+    width: 60px;
+    text-align: center;
+}
+
+/*所属変更*/
+#detailTable_loadMeisai tbody tr td.tenpo-change {
+    width: 60px;
+    text-align: center;
+}
+
+/*人件費*/
+#detailTable_loadMeisai tbody tr td.personal-cost {
+    width: 60px;
+    text-align: center;
+}
+
+/*交通費*/
+#detailTable_loadMeisai tbody tr td.traffic-cost {
+    width: 60px;
+    text-align: center;
+}
+
+/*再計算最終実施日時*/
+#detailTable_loadMeisai tbody tr td.recalculate-last-date {
+    width: 140px;
+    text-align: center;
+}
+
+/*明細の注釈*/
+.notice {
+    color: red;
+    margin-top: 20px;
+    white-space: nowrap;
+}
+
+/*店舗ヘッダー*/
+table.detail-table tbody tr td.group-header-tenpo {
+    text-align: left;
+    background: linear-gradient(to bottom, #B0C4DE, #6495ED);
+    background: -webkit-gradient(linear, left top, left bottom, from(#B0C4DE), to(#6495ED));
+    background: -moz-linear-gradient(#B0C4DE, #6495ED);
+}
+
+/*検索条件の情報*/
+#searchInfo {
+    width: 900px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.search-info {
+    height: 20px;
+}
+
+/*検索条件の情報（項目名）*/
+.item-name {
+    width: 80px;
+}
+
+/*検索条件の情報（：）*/
+.item-colon {
+    width: 20px;
+}
+
+/*検索条件の情報（項目）*/
+.item {
+    width: 160px;
+}
+
+/*再表示ボタン*/
+#redisplay {
+    width: 70px;
+    margin: 0;
+}
+
+/***************************************
+ 勤怠基本マスタ変更履歴レイヤ
+  #layerContainer_loadLayerKintaiMaster : レイヤ領域の外枠（div）
+ */
+#layerContainer_loadLayerKintaiMaster {
+    width: auto;
+    height: auto;
+    padding: 10px;
+}
+
+.layer-header {
+    margin-top: 20px;
+    margin-bottom: 20px;
+    width: 500px;
+    padding-left: 10px;
+}
+
+.check-log-all {
+    width: 150px;
+    height: 20px;
+    margin: auto;
+    display: inline;
+}
+
+.different-item-area {
+    display: inline-flex;
+}
+
+.different-item {
+    height: 10px;
+}
+
+#detailTable_loadLayerKintaiBaseDetail tbody tr td {
+    min-width: 150px;
+}
+
+#detailTable_loadLayerKintaiCountTankaDetail tbody tr td {
+    min-width: 150px;
+}
+
+#detailTable_loadLayerKintaiTrafficCostDetail tbody tr td {
+    min-width: 150px;
+}
+
+#detailTable_loadLayerKintaiTimeDetail tbody tr td {
+    min-width: 150px;
+}
+
+/***************************************
+ 従業員マスタ変更履歴レイヤ
+  #layerContainer_loadLayerShainMaster : レイヤ領域の外枠（div）
+ */
+#layerContainer_loadLayerShainMaster {
+    width: auto;
+    height: auto;
+    padding: 10px;
+}
+
+table.detail-table tr td.record-cell-same {
+    background-color: white;
+}
+
+table tr td.record-cell-different {
+    background: linear-gradient(to bottom, #ffccff, #ffcccc);
+    background: -webkit-gradient(linear, left top, left bottom, from(#ffccff), to(#ffcccc));
+    background: -moz-linear-gradient(#ffccff, #ffcccc);
+}
+
+#detailTable_loadLayerShainBaseDetail tbody tr td {
+    min-width: 150px;
+}
+
+#detailTable_loadLayerShainTrafficCostDetail tbody tr td {
+    min-width: 150px;
+}
+
+/***************************************
+ 所属変更詳細レイヤ
+  #layerContainer_loadLayerIsanBelonging : レイヤ領域の外枠（div）
+ */
+#layerContainer_loadLayerIsanBelonging {
+    width: auto;
+    height: auto;
+    padding: 10px;
+}
+
+#detailTable_loadLayerIsanBelonging tbody tr td {
+    text-align: center;
+}
+
+/*日付*/
+#detailTable_loadLayerIsanBelonging tbody tr td:nth-child(1) {
+    min-width: 70px;
+}
+
+/*曜日*/
+#detailTable_loadLayerIsanBelonging tbody tr td:nth-child(2) {
+    min-width: 30px;
+}
+
+/*勤務区分*/
+#detailTable_loadLayerIsanBelonging tbody tr td:nth-child(3) {
+    min-width: 50px;
+}
+
+/*現店舗名称*/
+#detailTable_loadLayerIsanBelonging tbody tr td:nth-child(4) {
+    min-width: 340px;
+}
+
+/*現部署名称*/
+#detailTable_loadLayerIsanBelonging tbody tr td:nth-child(5) {
+    min-width: 210px;
+}
+
+/*再計算店舗名称*/
+#detailTable_loadLayerIsanBelonging tbody tr td:nth-child(6) {
+    min-width: 340px;
+}
+
+/*再計算部署名称*/
+#detailTable_loadLayerIsanBelonging tbody tr td:nth-child(7) {
+    min-width: 210px;
+}
+
+/*休日*/
+#detailTable_loadLayerIsanBelonging tbody tr td.holiday {
+    color: red;
+}
+
+/*土曜日*/
+#detailTable_loadLayerIsanBelonging tbody tr td.saturday {
+    color: blue;
+}
+
+/***************************************
+ 人件費違算詳細レイヤ
+  #layerContainer_loadLayerIsanPersonalCost : レイヤ領域の外枠（div）
+ */
+#layerContainer_loadLayerIsanPersonalCost {
+    width: 520px;
+    height: auto;
+    padding: 10px;
+}
+
+#detailTable_loadLayerIsanPersonalCost {
+    width: auto;
+}
+
+/*日付*/
+#detailTable_loadLayerIsanPersonalCost tbody tr td:nth-child(1) {
+    width: 70px;
+    text-align: center;
+}
+
+/*曜日*/
+#detailTable_loadLayerIsanPersonalCost tbody tr td:nth-child(2) {
+    width: 30px;
+    text-align: center;
+}
+
+/*勤務区分*/
+#detailTable_loadLayerIsanPersonalCost tbody tr td:nth-child(3) {
+    width: 50px;
+    text-align: center;
+}
+
+/*現人件費*/
+#detailTable_loadLayerIsanPersonalCost tbody tr td:nth-child(4) {
+    width: 100px;
+    text-align: right;
+}
+
+/*再計算人件費*/
+#detailTable_loadLayerIsanPersonalCost tbody tr td:nth-child(5) {
+    width: 100px;
+    text-align: right;
+}
+
+/*差額*/
+#detailTable_loadLayerIsanPersonalCost tbody tr td:nth-child(6) {
+    width: 100px;
+    text-align: right;
+}
+
+/*休日*/
+#detailTable_loadLayerIsanPersonalCost tbody tr td.holiday {
+    color: red;
+}
+
+/*土曜日*/
+#detailTable_loadLayerIsanPersonalCost tbody tr td.saturday {
+    color: blue;
+}
+
+/*明細表示テーブルの明細合計行のセル*/
+table.detail-table thead tr td.meisai-total {
+    padding: 2px 5px;
+    color: #333333;
+    background-color: white;
+    border: 1px solid #cccccc;
+    vertical-align: middle;
+    text-align: right;
+    font-weight: normal;
+}
+
+table.detail-table thead tr td.meisai-header {
+    border: 1px solid #cccccc;
+}
+
+/*負の数*/
+#detailTable_loadLayerIsanPersonalCost thead tr td.negative-number, #detailTable_loadLayerIsanPersonalCost tbody tr td.negative-number {
+    color: red;
+}
+
+/*処理待ち画像*/
+#waitIconPersonalCost {
+    margin-top: 200px;
+    margin-right: 100px;
+}
+
+/***************************************
+ 交通費違算詳細レイヤ
+  #layerContainer_loadLayerIsanTrafficCost : レイヤ領域の外枠（div）
+ */
+#layerContainer_loadLayerIsanTrafficCost {
+    width: 645px;
+    height: auto;
+    padding: 10px;
+}
+
+#detailTable_loadLayerIsanTrafficCost {
+    width: auto;
+    margin-top: 10px;
+}
+
+/*日付*/
+#detailTable_loadLayerIsanTrafficCost tbody tr td:nth-child(1) {
+    width: 70px;
+    text-align: center;
+}
+
+/*曜日*/
+#detailTable_loadLayerIsanTrafficCost tbody tr td:nth-child(2) {
+    width: 30px;
+    text-align: center;
+}
+
+/*勤務区分*/
+#detailTable_loadLayerIsanTrafficCost tbody tr td:nth-child(3) {
+    width: 50px;
+    text-align: center;
+}
+
+/*現自店交通費*/
+#detailTable_loadLayerIsanTrafficCost tbody tr td:nth-child(4) {
+    width: 80px;
+    text-align: right;
+}
+
+/*現応援交通費*/
+#detailTable_loadLayerIsanTrafficCost tbody tr td:nth-child(5) {
+    width: 80px;
+    text-align: right;
+}
+
+/*再計算交通費_自店*/
+#detailTable_loadLayerIsanTrafficCost tbody tr td:nth-child(6) {
+    width: 80px;
+    text-align: right;
+}
+
+/*再計算交通費_他店*/
+#detailTable_loadLayerIsanTrafficCost tbody tr td:nth-child(7) {
+    width: 80px;
+    text-align: right;
+}
+
+/*差額*/
+#detailTable_loadLayerIsanTrafficCost tbody tr td:nth-child(8) {
+    width: 80px;
+    text-align: right;
+}
+
+/*休日*/
+#detailTable_loadLayerIsanTrafficCost tbody tr td.holiday {
+    color: red;
+}
+
+/*土曜日*/
+#detailTable_loadLayerIsanTrafficCost tbody tr td.saturday {
+    color: blue;
+}
+
+/*入力交通費あり*/
+.input-traffic-cost {
+    background: linear-gradient(to bottom, #ffffdd, #ffff88);
+    background: -webkit-gradient(linear, left top, left bottom, from(#ffffdd), to(#ffff88));
+    background: -moz-linear-gradient(#ffffdd, #ffff88);
+    width: 50px;
+    border: 1px solid lightgrey;
+}
+
+#detailTable_loadLayerIsanTrafficCost tbody tr td.input-traffic-cost {
+    background: linear-gradient(to bottom, #ffffdd, #ffff88);
+    background: -webkit-gradient(linear, left top, left bottom, from(#ffffdd), to(#ffff88));
+    background: -moz-linear-gradient(#ffffdd, #ffff88);
+}
+
+/*明細表示テーブルの明細合計行のセル*/
+table.detail-table thead tr td.meisai-total {
+    padding: 2px 5px;
+    color: #333333;
+    background-color: white;
+    border: 1px solid #cccccc;
+    vertical-align: middle;
+    text-align: right;
+    font-weight: normal;
+}
+
+table.detail-table thead tr td.meisai-header {
+    border: 1px solid #cccccc;
+}
+
+/*負の数*/
+#detailTable_loadLayerIsanTrafficCost thead tr td.negative-number, #detailTable_loadLayerIsanTrafficCost tbody tr td.negative-number {
+    color: red;
+}
+
+/*処理待ち画像*/
+#waitIconTrafficCost {
+    margin-top: 200px;
+    margin-right: 130px;
+}
+
+/***************************************
+ 再計算実行履歴レイヤ
+  #layerContainer_loadLayerRecalculateLog : レイヤ領域の外枠（div）
+ */
+#layerContainer_loadLayerRecalculateLog {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+/*再計算開始日時*/
+#layerContainer_loadLayerRecalculateLog tbody tr td:nth-child(1) {
+    width: 130px;
+    text-align: center;
+}
+
+/*再計算終了日時*/
+#layerContainer_loadLayerRecalculateLog tbody tr td:nth-child(2) {
+    width: 130px;
+    text-align: center;
+}
+
+/*実行ユーザ*/
+#layerContainer_loadLayerRecalculateLog tbody tr td:nth-child(3) {
+    width: 100px;
+    text-align: left;
+}
+
+/*結果*/
+#layerContainer_loadLayerRecalculateLog tbody tr td:nth-child(4) {
+    width: 100px;
+    text-align: center;
+}
+
+/*対象月度*/
+#layerContainer_loadLayerRecalculateLog tbody tr td:nth-child(5) {
+    width: 100px;
+    text-align: left;
+}
+
+/*処理対象*/
+#layerContainer_loadLayerRecalculateLog tbody tr td:nth-child(6) {
+    width: 70px;
+    text-align: center;
+}
+
+/*対象件数*/
+#layerContainer_loadLayerRecalculateLog tbody tr td:nth-child(7) {
+    width: 70px;
+    text-align: right;
+}
+
+/*処理件数*/
+#layerContainer_loadLayerRecalculateLog tbody tr td:nth-child(8) {
+    width: 70px;
+    text-align: right;
+}
+
+/*エラー件数*/
+#layerContainer_loadLayerRecalculateLog tbody tr td:nth-child(9) {
+    width: 70px;
+    text-align: right;
+}
+
+/*詳細*/
+#layerContainer_loadLayerRecalculateLog tbody tr td:nth-child(10) {
+    width: 40px;
+    text-align: center;
+}
+
+/*未処理・処理中*/
+#layerContainer_loadLayerRecalculateLog tbody tr td.processing-data {
+    color: blue;
+}
+
+/*エラーデータあり・異常終了*/
+#layerContainer_loadLayerRecalculateLog tbody tr td.error-data {
+    color: red;
+}
+
+/*直近の10件のみ表示*/
+#periodMessage {
+    float: right;
+    margin-top: 20px;
+}

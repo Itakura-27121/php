@@ -1,0 +1,881 @@
+<?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
+
+namespace App\Controller\Food\Kintai;
+
+//インポート
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
+use App\Common\Dao\Food\Kintai\TankaTimeConfigDao;
+use App\Common\Dao\Food\Kintai\TimeRecorderDao;
+use App\Common\Dao\Food\MKigyoDao;
+use App\Common\Enum\ConnectionNo;
+use App\Common\Enum\Food\Kintai\DakokuKubun;
+use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
+use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
+use App\Common\Item\Food\Kintai\PersonalCostCriteria;
+use App\Controller\Food\BaseAspitKintaiController;
+use App\Controller\Food\Kintai\Dao\Tbf230Dao;
+use App\Controller\Food\Kintai\Dao\TimeRecorderApiDao;
+use Cake\Event\Event;
+
+/**
+ * ローカルﾀｲﾑﾚｺｰﾀﾞｰ用API（打刻処理）コントローラー。
+ *
+ * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/ と対応
+ *
+ * @category Controller
+ * @version  Rev 18.7.23 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 益田
+ * @version  Rev 19.3.11 No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
+ * @version  Rev 19.11.7 【保守対応】新部署CD対応およびXML読み込みエラー対応 by 吉村み
+ */
+class TimeRecorderApiController extends BaseAspitKintaiController
+{
+    /** 画面Revision。 */
+    const REVISION = '19.11.7';
+
+    /** @var string FCMode。 */
+    private $fcMode = NULL;
+    /** @var string 閉店基点日。 */
+    private $baseDate = "";
+
+    /** @var string 制限ログオンキー */
+    protected $_restrictedLogonKey = 'timeRecorderId';
+
+    /**
+     * 共通で呼び出される初期処理
+     */
+    public function initialize()
+    {
+        //Aspit業務基盤コントローラーの初期処理を呼ぶ
+        parent::initialize();
+        //画面Revisionの設定
+        $this->revision = self::REVISION;
+        //画面利用可否チェック無効
+        $this->AspitAuth->disableAuthorizeValidator();
+        $this->AspitAuth->disableLogonValidator();
+        $this->setRestrictedLogonKey($this->_restrictedLogonKey);
+    }
+
+    /**
+     * ComponentのbeforeFilter()の後、Componentのstartup()の前に呼ばれる処理。
+     *
+     * アクションが存在しない場合でも呼ばれる。
+     *
+     * @param Event $event イベントオブジェクト
+     * @return null
+     * @throws AspitException DBエラー発生時
+     */
+    public function beforeFilter(Event $event)
+    {
+        //・DB接続（勤怠DB接続）
+        $this->connectDatabase(ConnectionNo::STANDARD);
+        $this->connectDatabase(ConnectionNo::KINTAI);
+
+        return null;
+    }
+
+    /**
+     * XML出力
+     *
+     * @param array  $data         出力用データ配列
+     * @param string $keyName      出力データキー
+     * @param string $resultCode   結果コード
+     * @param string $resultDetail 結果文言
+     */
+    private function _responseXml(array $data, string $keyName, string $resultCode, string $resultDetail = "")
+    {
+        //XMLで返却する
+        $this->viewBuilder()->setClassName('Xml');
+        $this->set([
+            'Code'       => $resultCode,
+            'Detail'     => $resultDetail,
+            $keyName     => $data,
+            'ServerTime' => date_create("now")->format("Y/m/d H:i:s"),
+            '_serialize' => ['Code', 'Detail', $keyName, 'ServerTime'],
+            '_rootNode'  => 'Result'
+        ]);
+    }
+
+    /**
+     * 初期設定取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/index で呼ばれる
+     */
+    public function index()
+    {
+        $this->logger->debug('TimeRecorderApiController->index：初期設定取得');
+
+        $dao = new TimeRecorderApiDao($this);
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+
+        // 自動ログオンの場合はAuthComponentでチェックされているので無条件OK
+        if ($request["RequestCode"] !== "0") {
+            // ユーザーログオン
+            $result = $dao->getUserLogonAspitConfigResultXml();
+        }
+
+        //XMLで返却する
+        $this->_responseXml($result, 'AspitConfig', $resultCode);
+    }
+
+    /**
+     * M_企業取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/getKigyoMaster で呼ばれる
+     */
+    public function getKigyoMaster()
+    {
+        $this->logger->debug('TimeRecorderApiController->getKigyoMaster：M_企業取得');
+
+        $dao = new TimeRecorderApiDao($this);
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+        $resultDetail = "";
+
+        try {
+            $result = $dao->getKigyoMasterXml($request["KigyoCode"]);
+        } catch (AspitNoRecordException $e) {
+            $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "企業");
+            $resultCode = "99";
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getKigyoMaster：エラー ：' . strval($e));
+            $resultCode = "99";
+            echo $e;
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($result, 'MKigyo', $resultCode, $resultDetail);
+        }
+    }
+
+    /**
+     * M_店舗取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/getTenpoMaster で呼ばれる
+     */
+    public function getTenpoMaster()
+    {
+        $this->logger->debug('TimeRecorderApiController->getTenpoMaster：M_店舗取得');
+
+        $dao = new TimeRecorderApiDao($this);
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+        $resultDetail = "";
+
+        try {
+            $result = $dao->getTenpoMasterXml($request["KigyoCode"], $request["TenpoCode"]);
+        } catch (AspitNoRecordException $e) {
+            $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "店舗");
+            $resultCode = "99";
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getTenpoMaster：エラー ：' . strval($e));
+            $resultCode = "99";
+            echo $e;
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($result, 'MTenpo', $resultCode, $resultDetail);
+        }
+    }
+
+    /**
+     * M_部署取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/getBushoMaster で呼ばれる
+     */
+    public function getBushoMaster()
+    {
+        $this->logger->debug('TimeRecorderApiController->getBushoMaster：M_部署取得');
+
+        $dao = new TimeRecorderApiDao($this);
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+        $resultDetail = "";
+
+        try {
+            $result = $dao->getBushoMasterXml($request["KigyoCode"], $request["TenpoCode"]);
+        } catch (AspitNoRecordException $e) {
+            $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "部署");
+            $resultCode = "99";
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getBushoMaster：エラー ：' . strval($e));
+            $resultCode = "99";
+            echo $e;
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($result, 'List', $resultCode, $resultDetail);
+        }
+    }
+
+    /**
+     * TMP_店舗別勤怠基本取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/getTMPKintaiMasterByTenpo で呼ばれる
+     */
+    public function getTMPKintaiMasterByTenpo()
+    {
+        $this->logger->debug('TimeRecorderApiController->getTMPKintaiMasterByTenpo：TMP_店舗別勤怠基本取得');
+
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+        $resultDetail = "";
+
+        try {
+            $kintaiMasterDao = new KintaiMasterDao($this);
+            $timeRecorderDao = new TimeRecorderDao($this);
+            // DaoでAspitIDを利用するため制限ログオンキーをセットする（ローカルﾀｲﾑﾚｺｰﾀﾞｰ限定）
+            $kintaiMasterDao->setRestrictedLogonKey($this->_restrictedLogonKey);
+
+            // 勤怠基本マスタ存在確認
+            if ($kintaiMasterDao->selectExistKintaiMaster($request["KigyoCode"]) === false) {
+                $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "勤怠基本");
+                $resultCode = "99";
+            } else {
+                // 勤怠基本データ生成処理（応援、店舗移動を加味して企業内のすべての店舗を対象とする）
+                $tenpoCodeList = $timeRecorderDao->selectTenpoCodeList($request["KigyoCode"], $this->getBaseDate());
+                $kintaiMasterDao->selectTmpKintaiMaster($request["KigyoCode"], $tenpoCodeList);
+                $data = $timeRecorderDao->selectKintaiMasterData($request["KigyoCode"], $request["TenpoCode"]);
+
+                $result = [
+                    'KigyoCode'              => $request["KigyoCode"],
+                    'TenpoCode'              => $request["TenpoCode"],
+                    'SwitchTime'             => $data["日付切替時刻"],
+                    'SwitchKubun'            => $data["日付切替区分"],
+                    'RestDakokuKubun'        => $data["休憩打刻区分"],
+                    'RestButtonDisplayKubun' => $data["休憩ﾎﾞﾀﾝ表示区分"],
+                    'RestConfigTime1'        => $data["休憩設定時間1"],
+                    'RestConfigTime2'        => $data["休憩設定時間2"],
+                    'CountName1'             => $data["ｶｳﾝﾄ1名称"],
+                    'CountName2'             => $data["ｶｳﾝﾄ2名称"],
+                    'CountName3'             => $data["ｶｳﾝﾄ3名称"],
+                    'CountUseNum'            => $data["カウント使用数"],
+                    'DakokuRoundKubun'       => $data["打刻まるめ区分"],
+                    'JomonMaxRecordCount'    => $data["静紋最大登録数"],
+                ];
+            }
+
+        } catch (AspitNoRecordException $e) {
+            $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "勤怠基本");
+            $resultCode = "99";
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getTMPKintaiMasterByTenpo：エラー ：' . strval($e));
+            $resultCode = "99";
+            echo $e;
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($result, 'TMPKintaiMasterByTenpo', $resultCode, $resultDetail);
+        }
+
+    }
+
+    /**
+     * M_ﾀｲﾑﾚｺｰﾀﾞｰ取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/getMTimeRecorder で呼ばれる
+     */
+    public function getMTimeRecorder()
+    {
+
+        $this->logger->debug('TimeRecorderApiController->getMTimeRecorder：M_ﾀｲﾑﾚｺｰﾀﾞｰ取得');
+
+        $Tbf230dao = new Tbf230Dao($this);
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+        $resultDetail = "";
+
+        try {
+            $data = $Tbf230dao->selectTimeRecorderData($request["KigyoCode"], $request["TenpoCode"]);
+            $result = [
+                'KigyoCode'                  => $request["KigyoCode"],
+                'TenpoCode'                  => $request["TenpoCode"],
+                'EmployeeDisplayKubun'       => $data["従業員表示区分"],
+                'PersonalAuthMethodFlg'      => $data["個人認証方式ﾌﾗｸﾞ"],
+                'StoreInButtonName'          => $data["入店ﾎﾞﾀﾝ名称"],
+                'StoreOutButtonName'         => $data["退店ﾎﾞﾀﾝ名称"],
+                'StoreInButtonDisplayKubun'  => $data["入店ﾎﾞﾀﾝ表示区分"],
+                'StoreOutButtonDisplayKubun' => $data["退店ﾎﾞﾀﾝ表示区分"],
+                'Count1ButtonDisplayKubun'   => $data["ｶｳﾝﾄ1表示区分"],
+                'Count2ButtonDisplayKubun'   => $data["ｶｳﾝﾄ2表示区分"],
+                'Count3ButtonDisplayKubun'   => $data["ｶｳﾝﾄ3表示区分"],
+                'UseMode'                    => $data["利用ﾓｰﾄﾞ区分"],
+                'BushoMoveKubun'             => $data["部署移動区分"],
+                'KintaiListOutputKubun'      => $data["勤怠一覧出力区分"],
+            ];
+        } catch (AspitNoRecordException $e) {
+            $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "タイムレコーダー");
+            $resultCode = "99";
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getMTimeRecorder：エラー ：' . strval($e));
+            $resultCode = "99";
+            echo $e;
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($result, 'MTimeRecorder', $resultCode, $resultDetail);
+        }
+    }
+
+    /**
+     * タイムレコーダーメッセージマスタ取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/getTimeRecorderMessageMaster で呼ばれる
+     */
+    public function getTimeRecorderMessageMaster()
+    {
+        $this->logger->debug('TimeRecorderApiController->getTimeRecorderMessageMaster：タイムレコーダーメッセージマスタ取得');
+
+        $timeRecorderDao = new TimeRecorderDao($this);
+        $dao = new TimeRecorderApiDao($this);
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+        $resultDetail = "";
+
+        try {
+            $list = $timeRecorderDao->selectTimeRecorderMessageList($request["KigyoCode"], $request["TenpoCode"], true);
+            $result = $dao->getTimeRecorderMessageMasterXml($list);
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getTimeRecorderMessageMaster：エラー ：' . strval($e));
+            $resultCode = "99";
+            echo $e;
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($result, 'List', $resultCode, $resultDetail);
+        }
+    }
+
+    /**
+     * M_社員取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/getEmployeeList で呼ばれる
+     */
+    public function getEmployeeList()
+    {
+        $this->logger->debug('TimeRecorderApiController->getEmployeeList：M_社員リスト取得');
+
+        $dao = new TimeRecorderApiDao($this);
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+        $resultDetail = "";
+
+        try {
+            $result = $dao->getEmployeeListXml($request["KigyoCode"], $request["TenpoCode"], $request["LastUpdateTime"]);
+        } catch (AspitNoRecordException $e) {
+            $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "従業員");
+            $resultCode = "99";
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getEmployeeList：エラー ：' . strval($e));
+            $resultCode = "99";
+            echo $e;
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($result, 'List', $resultCode, $resultDetail);
+        }
+    }
+
+    /**
+     * M_静紋取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/getJomonMaster で呼ばれる
+     */
+    public function getJomonMaster()
+    {
+        $this->logger->debug('TimeRecorderApiController->getJomonMaster：M_静紋取得');
+
+        $dao = new TimeRecorderApiDao($this);
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+        try {
+            $result = $dao->getJomonMasterXml($request["KigyoCode"], $request["TenpoCode"]);
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getJomonMaster：エラー ：' . strval($e));
+            $resultCode = "99";
+            echo $e;
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($result, 'List', $resultCode);
+        }
+    }
+
+    /**
+     * B_ﾀｲﾑﾚｺｰﾀﾞｰ2018操作結果取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/getBTimeRecorder2018ResultXml で呼ばれる
+     */
+    public function getBTimeRecorder2018ResultXml()
+    {
+        $this->logger->debug('TimeRecorderApiController->getBTimeRecorder2018ResultXml：B_ﾀｲﾑﾚｺｰﾀﾞｰ2018操作結果取得');
+
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+
+        try {
+            // B_ﾀｲﾑﾚｺｰﾀﾞｰF2018(登録処理)
+            if ($request["DakokuKubun"] === "99" || $request["KigyoCode"] === "0" || $request["TenpoCode"] === "0") {
+                // エラーログ出力
+                $this->logger->error('【打刻時刻】' . $request["DakokuDateTime"] . '【企業】' . $request["KigyoCode"] . '【店舗】' . $request["TenpoCode"] . '【内容】ローカルタイムレコーダーエラー：' . $request["ErrorMessage"]);
+                $result = [
+                    'UserID'       => $request["UserId"],
+                    'ErrorMessage' => "",
+                ];
+            } else {
+                // 打刻処理
+                $result = [
+                    'UserID'       => $request["UserId"],
+                    'ErrorMessage' => $this->_updateDakokuData($request),
+                ];
+            }
+
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getBTimeRecorder2018ResultXml：エラー ：' . strval($e));
+            $resultCode = "99";
+            echo $e;
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($result, 'BTimeRecorder2018', $resultCode);
+        }
+
+    }
+
+    /**
+     * 選択従業員の勤怠情報取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/getSelectEmployee で呼ばれる
+     */
+    public function getSelectEmployee()
+    {
+        $this->logger->debug('TimeRecorderApiController->getSelectEmployee：選択従業員の勤怠情報取得');
+
+        $timeRecorderDao = new TimeRecorderDao($this);
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+
+        try {
+            $employeeCode = $timeRecorderDao->selectRealEmployeeCode($request["KigyoCode"], $request["DisplayEmployeeCode"]);
+            $beforeInfo = $this->_getBeforeInfoOfSelectEmployeeData($request, $employeeCode, $request["Today"], $request["Yesterday"]);
+            $data = [];
+            try {
+                if ($beforeInfo["needAlertYesterdayOutDakoku"] !== "1") {
+                    $data = $timeRecorderDao->selectTimeRecorderDisplayData($request["KigyoCode"], $request["TenpoCode"], $employeeCode, $request["Today"]);
+                }
+            } catch (AspitNoRecordException $e) {
+                $this->logger->debug('TimeRecorderApiController->getSelectEmployee：表示用データなし');
+            }
+
+            $result = $this->_getSelectedEmployeeXml($beforeInfo, $data);
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getSelectEmployee：エラー ：' . strval($e));
+            $resultCode = "99";
+            echo $e;
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($result, 'SelectEmployee', $resultCode);
+        }
+    }
+
+    /**
+     * 選択従業員の勤怠情報XML取得
+     *
+     * @param array $beforeInfo 取得前確認情報
+     * @param array $data       取得情報
+     * @return array
+     */
+    private function _getSelectedEmployeeXml(array $beforeInfo, array $data): array
+    {
+        $result = [
+            'EmployeeCode'            => "0",
+            'EmployeeName'            => "0",
+            'InTimeRoundMinute'       => "0",
+            'OutTimeRoundMinute'      => "0",
+            'RestTimeRoundMinute'     => "0",
+            'StoreInTimeRoundMinute'  => "0",
+            'StoreOutTimeRoundMinute' => "0",
+            'InTime'                  => "",
+            'OutTime'                 => "",
+            'StoreInTime'             => "",
+            'StoreOutTime'            => "",
+            'Rest1StartTime'          => "",
+            'Rest1EndTime'            => "",
+            'Rest2StartTime'          => "",
+            'Rest2EndTime'            => "",
+            'Rest3StartTime'          => "",
+            'Rest3EndTime'            => "",
+            'Count1'                  => "0",
+            'Count2'                  => "0",
+            'Count3'                  => "0",
+            'BushoCode'               => "0",
+            'BushoName'               => "",
+            'BushoTime'               => "",
+            'ButtonIn'                => "",
+            'ButtonOut'               => "",
+            'ButtonStoreIn'           => "",
+            'ButtonStoreOut'          => "",
+            'ButtonRestStart'         => "",
+            'ButtonRestEnd'           => "",
+            'ButtonRestMinute'        => "",
+            'ButtonBusho'             => "",
+            'ButtonInColor'           => "",
+            'ButtonOutColor'          => "",
+            'ButtonStoreInColor'      => "",
+            'ButtonStoreOutColor'     => "",
+            'ButtonRestStartColor'    => "",
+            'ButtonRestEndColor'      => "",
+            'ButtonRestMinuteColor'   => "",
+            'BeforeDateFlag'          => $beforeInfo["needAlertYesterdayOutDakoku"],
+            'EmployeeExistFlag'       => $beforeInfo["existEmployee"],
+            'StoreInCheckTime'        => "00:00",
+            'BushoUseMode'            => "0",
+        ];
+
+        if (count($data) > 0) {
+            $result = [
+                'EmployeeCode'            => $data["employeeCode"],
+                'EmployeeName'            => $data["employeeName"],
+                'InTimeRoundMinute'       => $data["roundIn"],
+                'OutTimeRoundMinute'      => $data["roundOut"],
+                'RestTimeRoundMinute'     => $data["roundRest"],
+                'StoreInTimeRoundMinute'  => $data["roundStoreIn"],
+                'StoreOutTimeRoundMinute' => $data["roundStoreOut"],
+                'InTime'                  => $data["timeIn"],
+                'OutTime'                 => $data["timeOut"],
+                'StoreInTime'             => $data["timeStoreIn"],
+                'StoreOutTime'            => $data["timeStoreOut"],
+                'Rest1StartTime'          => $data["timeRest1Start"],
+                'Rest1EndTime'            => $data["timeRest1End"],
+                'Rest2StartTime'          => $data["timeRest2Start"],
+                'Rest2EndTime'            => $data["timeRest2End"],
+                'Rest3StartTime'          => $data["timeRest3Start"],
+                'Rest3EndTime'            => $data["timeRest3End"],
+                'Count1'                  => $data["count1"] === "" ? 0 : $data["count1"],
+                'Count2'                  => $data["count2"] === "" ? 0 : $data["count2"],
+                'Count3'                  => $data["count3"] === "" ? 0 : $data["count3"],
+                'BushoCode'               => $data["bushoCode"],
+                'BushoName'               => $data["bushoName"],
+                'BushoTime'               => $data["bushoTime"],
+                'ButtonIn'                => $data["buttonIn"],
+                'ButtonOut'               => $data["buttonOut"],
+                'ButtonStoreIn'           => $data["buttonStoreIn"],
+                'ButtonStoreOut'          => $data["buttonStoreOut"],
+                'ButtonRestStart'         => $data["buttonRestStart"],
+                'ButtonRestEnd'           => $data["buttonRestEnd"],
+                'ButtonRestMinute'        => $data["buttonRestMinute"],
+                'ButtonBusho'             => $data["buttonBusho"],
+                'ButtonInColor'           => $data["buttonInColor"],
+                'ButtonOutColor'          => $data["buttonOutColor"],
+                'ButtonStoreInColor'      => $data["buttonStoreInColor"],
+                'ButtonStoreOutColor'     => $data["buttonStoreOutColor"],
+                'ButtonRestStartColor'    => $data["buttonRestStartColor"],
+                'ButtonRestEndColor'      => $data["buttonRestEndColor"],
+                'ButtonRestMinuteColor'   => $data["buttonRestMinuteColor"],
+                'BeforeDateFlag'          => $beforeInfo["needAlertYesterdayOutDakoku"],
+                'EmployeeExistFlag'       => $beforeInfo["existEmployee"],
+                'StoreInCheckTime'        => $data["timeStoreInCheck"],
+                'BushoUseMode'            => $data["bushoUseMode"],
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * 従業員選択後の表示前データXML取得
+     *
+     * @param array  $request
+     * @param string $realEmployeeCode
+     * @param string $today
+     * @param string $yesterday
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function _getBeforeInfoOfSelectEmployeeData(array $request, string $realEmployeeCode, string $today, string $yesterday)
+    {
+        $timeRecorderDao = new TimeRecorderDao($this);
+        $dao = new TimeRecorderApiDao($this);
+        $ret = ["existEmployee" => "0", "needAlertYesterdayOutDakoku" => $request["BeforeDateFlag"]];
+
+        // 従業員存在チェック
+        $ret["existEmployee"] = $timeRecorderDao->isExistEmployee(
+            $request["KigyoCode"],
+            $request["TenpoCode"],
+            $realEmployeeCode,
+            $today
+        ) ? "1" : "0";
+
+        // 前日の退勤打刻判定
+        if ($request["BeforeDateFlag"] === "0") {
+            $ret["needAlertYesterdayOutDakoku"] = $dao->selectNeedAlertYesterdayOutDakoku(
+                $request["KigyoCode"],
+                $realEmployeeCode,
+                $yesterday
+            ) ? "1" : "0";
+        } else {
+            $ret["needAlertYesterdayOutDakoku"] = $request["BeforeDateFlag"];
+        }
+
+        return $ret;
+    }
+
+    /**
+     * パスワード変更結果取得
+     *
+     * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/getChangePassword で呼ばれる
+     */
+    public function getChangePassword()
+    {
+        $this->logger->debug('TimeRecorderApiController->getChangePassword：パスワード変更結果取得');
+
+        $timeRecorderDao = new TimeRecorderDao($this);
+        $request = $this->request->getData();
+        $result = [];
+        $resultCode = "0";
+
+        try {
+            $convertData = [
+                "hidView04ChangePasswordKubun" => TimeRecorderDao::CHANGE_PASSWORD_EMPLOYEE
+                , "hidView04KigyoCode"         => $request["KigyoCode"]
+                , "inputChangePassword"        => $request["Password"]
+            ];
+
+            if ($timeRecorderDao->updatePassword($convertData, $request["EmployeeCode"])) {
+                // データ取得
+                $result = ['ResultFlag' => "1"];
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getChangePassword：エラー ：' . strval($e));
+            $resultCode = "99";
+            echo $e;
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($result, 'SaveMShainPassWord', $resultCode);
+        }
+    }
+
+    /**
+     * 打刻処理
+     *
+     * WEBタイムレコーダー用のTbf230Controllerにもほぼ同様の処理があるため
+     * 修正を加える場合はTbf230Controllerも確認すること
+     *
+     * @param array $request
+     * @return string
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
+     */
+    private function _updateDakokuData(array $request)
+    {
+        $this->logger->operation('打刻処理');
+        $this->logger->debug('TimeRecorderApiController->updateDakokuData：打刻処理：' . var_export($this->request->getData(), TRUE));
+
+        //Dao
+        $tbf230Dao = new Tbf230Dao($this);
+
+        // 打刻情報を共通処理用へコンバート
+        $requestData = $this->_getConvertDakokuRequestData($request);
+
+        // 打刻処理
+        $resultMessage = "";
+        try {
+
+            // データチェック
+            if (!$tbf230Dao->validateDakokuData($requestData)) {
+                // error
+                $tmpResultCode = KintaiCommonResultCode::ERROR_OTHERS;
+            } else {
+                // 打刻日付判定
+                if ($requestData["hidYesterdayFlg"] === "1") {
+                    $requestData["targetDate"] = $requestData["hidYesterday"];
+                } else {
+                    $requestData["targetDate"] = $requestData["hidToday"];
+                }
+
+                // 打刻ファイル登録
+                $tmpResultCode = $this->transaction(function () use ($tbf230Dao, $requestData) {
+                    return $tbf230Dao->executeDakoku($requestData);
+                }, $tbf230Dao->getConnectionNo());
+            }
+
+            // ﾀｲﾑﾚｺｰﾀﾞｰ共通処理
+            if ($tmpResultCode === KintaiCommonResultCode::FINISH) {
+                $resultCode = $this->transaction(function () use ($tbf230Dao, $requestData) {
+                    return $tbf230Dao->executeTimeRecorderCommon($requestData);
+                }, $tbf230Dao->getConnectionNo());
+            } else {
+                $resultCode = $tmpResultCode;
+            }
+
+            // 人件費計算判断
+            if ($resultCode === KintaiCommonResultCode::FINISH) {
+                $canCalcPersonalCost = false;
+                // 退勤打刻・退勤後のカウント打刻の場合のみ
+                if ($requestData["hidDakokuKubun"] === DakokuKubun::OUT) {
+                    $canCalcPersonalCost = true;
+                } else if ($requestData["hidDakokuKubun"] === DakokuKubun::COUNT1 ||
+                    $requestData["hidDakokuKubun"] === DakokuKubun::COUNT2 ||
+                    $requestData["hidDakokuKubun"] === DakokuKubun::COUNT3) {
+                    if ($tbf230Dao->isOutFinished()) {
+                        $canCalcPersonalCost = true;
+                    }
+                }
+                if ($canCalcPersonalCost) {
+                    // 単価時間設定の作成
+                    $tankaTimeConfigDao = new TankaTimeConfigDao($this);
+                    // DaoでAspitIDを利用するため制限ログオンキーをセットする（ローカルﾀｲﾑﾚｺｰﾀﾞｰ限定）
+                    $tankaTimeConfigDao->setRestrictedLogonKey($this->_restrictedLogonKey);
+                    $tankaTimeConfigDao->selectTmpTankaTimeConfig($requestData["hidKigyoCode"]
+                        , [$requestData["hidTenpoCode"]]
+                        , date_create($requestData["hidToday"])
+                        , date_create($requestData["hidToday"])
+                    );
+
+                    // ワーク作成
+                    // DaoでAspitIDを利用するため制限ログオンキーをセットする（ローカルﾀｲﾑﾚｺｰﾀﾞｰ限定）
+                    $tbf230Dao->setRestrictedLogonKey($this->_restrictedLogonKey);
+                    $tbf230Dao->calcPersonalCostFromTimeRecorder();
+
+                    // 人件費計算処理呼び出し
+                    $criteria = new PersonalCostCriteria([
+                        'createDateTime' => $requestData["hidDakokuTime"],
+                        'kigyoCode'      => $requestData["hidKigyoCode"],
+                        'shainCode'      => $requestData["hidEmployeeCode"],
+                        'nengappi'       => $requestData["hidToday"],
+                        'dakokuKubun'    => $requestData["hidDakokuKubun"],
+                        'dakokuTime'     => $requestData["hidDakokuTime"],
+                        'roundTime'      => $requestData["hidRoundTime"],
+                        'exeStartKubun'  => "2",
+                    ]);
+
+                    // ローカルでは勤怠共通の計算処理を起動した時点でOKとする
+                    $result = $this->updateKintaiTableBatch($tbf230Dao, $criteria);
+                    if (!array_key_exists("shoriId", $result)) {
+                        $resultMessage = "勤怠共通計算処理の起動に失敗しました。";
+                    }
+                }
+            }
+
+        } catch (AspitException $e) {
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $this->logger->error('TimeRecorderApiController->updateDakokuData：$tbf230dao->executeDakoku失敗：' . strval($e));
+        }
+
+        switch ($resultCode) {
+            case KintaiCommonResultCode::FINISH:
+                // 正常終了
+                break;
+            case KintaiCommonResultCode::ERROR_SHIME_FINISH:
+                // 締済み
+                $resultMessage = "勤怠締済のため更新できません。";
+                break;
+            case KintaiCommonResultCode::ERROR_CHECK_FINISH:
+                // 確認済み
+                $resultMessage = "確認済みのため更新できません。";
+                break;
+            case KintaiCommonResultCode::ERROR_NO_RECORD_TERM_GAINFUL_COUNT:
+                // B_期間別有休残Fレコードなし
+                $resultMessage = "期間別有休残が未設定のため更新できません。";
+                break;
+            case KintaiCommonResultCode::ERROR_CAN_NOT_MERGE:
+            case KintaiCommonResultCode::ERROR_NO_DATA_KINTAI:
+            case CODE_SQL_TIMEOUT:
+                // マージ不可・データなし
+                break;
+            default:
+                // その他エラー
+        }
+
+        return $resultMessage;
+    }
+
+    /**
+     * 打刻情報を共通処理用データ配列へ変換する
+     *
+     * @param array $request
+     * @return array
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
+     */
+    private function _getConvertDakokuRequestData(array $request)
+    {
+        $dao = new TimeRecorderDao($this);
+        return [
+            "hidKigyoCode"              => $request["KigyoCode"]
+            , "hidTenpoCode"            => $request["InputTenpoCode"]
+            , "hidEmployeeCode"         => $dao->selectRealEmployeeCode($request["KigyoCode"], $request["DisplayEmployeeCode"])
+            , "hidToday"                => $request["Nengappi"]
+            , "hidYesterday"            => $request["Nengappi"]
+            , "targetDate"              => $request["Nengappi"]
+            , "hidDakokuKubun"          => $request["DakokuKubun"]
+            , "hidDakokuTime"           => $request["DakokuTime"]
+            , "hidRoundTime"            => $request["RoundTime"]
+            , "hidBushoCode"            => $request["InputBushoCode"]
+            , "hidChangeBushoCode"      => $request["ChangeBushoCode"]
+            , "hidYesterdayFlg"         => "0"
+            , "hidSwitchTime"           => $request["SwitchTime"]
+            , "hidSwitchKubun"          => $request["SwitchKubun"]
+            , "hidUserId"               => $request["UserId"]
+            , "isLocal"                 => true
+            , "hidRestMinuteSumMinutes" => $request["RestMinuteSumMinutes"]
+            , "hidCount1"               => $request["Count1"]
+            , "hidCount2"               => $request["Count2"]
+            , "hidCount3"               => $request["Count3"]
+        ];
+    }
+
+    //↓以下の各画面で個別に実装が必要なメソッド
+
+    /**
+     * FCModeの返却。
+     *
+     * @return string FCMode。
+     * @see \App\Controller\Food\BaseAspitFoodController
+     */
+    public function getFCMode(): string
+    {
+        if ($this->fcMode === NULL) {
+            $this->fcMode = $this->getFCModeByRequest();
+        }
+        return $this->fcMode;
+    }
+
+    /**
+     * 抽出店舗区分の返却。
+     *
+     * @return string 抽出店舗区分。
+     * @see \App\Controller\Food\BaseAspitFoodController
+     */
+    public function getTenpoKubun(): string
+    {
+        return TenpoKubun::ALL;
+    }
+
+    /**
+     * 閉店基点日の返却。
+     *
+     * @return string 閉店基点日。
+     * @throws AspitException DBエラー発生時
+     * @see \App\Controller\Food\BaseAspitFoodController
+     */
+    public function getBaseDate(): string
+    {
+        if ($this->baseDate === NULL) {
+            //・決算日・月度フラグから起点日取得
+            $dao = new MKigyoDao($this);
+            $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
+        }
+        return $this->baseDate;
+    }
+}

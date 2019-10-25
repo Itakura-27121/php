@@ -1,0 +1,135 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tbf203.css
+ *  機能概要    : 「勤怠データ適用区分設定」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+  #protoCodeRangeArea : コード(範囲)のブロック
+  #protoCodeListArea  : コード(複数)のブロック
+  #protoCodeList      : コードのリスト
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#paginationArea {
+    width: 500px;
+}
+
+#detailTable {
+    width: 500px;
+    /*table.detail-table 指定*/
+}
+
+/*存在フラグ*/
+#detailTable #colExistsSetting {
+    width: 30px;
+    text-align: center;
+}
+
+/*コード*/
+#detailTable #colTenpoCode {
+    width: 80px;
+    text-align: center;
+}
+
+/*名称*/
+#detailTable #colTenpoName {
+    width: 300px;
+    text-align: center;
+}
+
+/***************************************
+ 適用区分設定レイヤ
+ */
+
+#loadLayerApplyKubunSettingMessageContainer {
+    padding: 20px 0 20px 0;
+    width: 600px;
+}
+
+#settingTarget_loadLayerTankaTimeNameSetting {
+    padding: 10px 0 10px 0;
+    width: 450px;
+}
+
+#settingTargetTable_loadLayerTankaTimeNameSetting {
+    width: 250px;
+}
+
+#detailTable_loadLayerApplyKubunSetting {
+    padding: 10px 0 10px 0;
+    width: 400px;
+    /*table.detail-table 指定*/
+}
+
+/*存在フラグ*/
+#detailTable_loadLayerApplyKubunSetting #colKubun {
+    width: 30px;
+    text-align: center;
+}
+
+/*適用区分*/
+#detailTable_loadLayerApplyKubunSetting #colApplyKubun {
+    width: 300px;
+    text-align: center;
+}
+
+.applyKubun {
+    width: 300px;
+}
+
+/*保存ボタン*/
+#update_loadLayerApplyKubunSetting {
+    width: 100px;
+    height: 25px;
+}
+
+/*削除ボタン*/
+#delete_loadLayerApplyKubunSetting {
+    width: 100px;
+    height: 25px;
+    margin-right: 10px;
+    background-color: red;
+    border-color: red;
+}

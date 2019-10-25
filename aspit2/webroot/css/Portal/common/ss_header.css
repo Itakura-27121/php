@@ -1,0 +1,215 @@
+﻿/** ヘッダー部分 **/
+.header-middle {
+  margin-top: 15px;
+  margin-bottom: auto;
+}
+font.Msg {
+  color: rgb(51,51,51);
+}
+
+.btn-toolbar {
+  height: 60px;
+  margin: 0;
+}
+
+.partition:hover {
+  opacity: 0.75;
+}
+
+/* アイコン部分 */
+.glyph-icon-big {
+  width: 40px;
+  height: 40px;
+}
+.msgcenter {
+  text-align: center;
+}
+
+.Mark {
+  padding: 0px 0px 0px 0px;
+  font-size: 10px;
+}
+
+.btn:hover {
+  opacity: 0.75;
+}
+
+/* ツールバー */
+.col-md-auto {
+  position: relative;
+  min-height: 1px;
+  padding-right: 5px;
+  padding-left: 5px;
+  float: left;
+  width: auto;
+}
+
+.col-slim {
+  padding-right: 5px !important;
+  padding-left: 5px !important;
+}
+
+/* ユーザー切り替え */
+select.LogonInf {
+  background-color: whitesmoke;
+  color: rgb(51,51,51);
+  font-size: 11pt;
+  font-weight: bold;
+  padding: 0;
+}
+
+/* 仕切り */
+div.partition {
+  border-right: solid 0.1px lightgray;
+  border-left: solid 0.1px lightgray;
+  height: 80px;
+}
+
+/* トップメッセージ */
+.topmessage {
+  margin-top: 6px;
+  margin-bottom: 6px;
+  margin-left: 6px;
+}
+
+/* ヘッダー部分 タブ */
+.header-tab {
+  border: none;
+  max-width: 100%;
+  flex: 100%;
+}
+
+.header-tab-item {
+  border: none;
+  border-bottom: 50px solid;
+  border-left: 25px solid transparent;
+  border-right: 25px solid transparent;
+  height: 0;
+  width: 230px;
+  margin-left: -20px;
+  color: lightgray;
+}
+.header-tab-item a {
+  color: #708090;
+  font-weight: 900;
+  width: 178px;
+  display: block;
+  padding: 10px;
+  text-align: center;
+}
+
+/* 選択中のタブ */
+.header-tab-item.active {
+  border-bottom: 50px solid;
+  border-left: 25px solid transparent;
+  border-right: 25px solid transparent;
+  height: 0;
+  width: 230px;
+  margin-left: -20px;
+  color: whitesmoke;
+  z-index: 10;
+}
+.header-tab-item.active a {
+  color: rgb(51,51,51);
+}
+.header-tab-item:hover {
+  border-bottom: 50px solid;
+  border-left: 25px solid transparent;
+  border-right: 25px solid transparent;
+  height: 0;
+  width: 230px;
+}
+
+.nav-tabs > li.active > a {
+  background: whitesmoke;
+  border: none;
+}
+.nav-tabs > li.active > a,
+.nav-tabs > li.active > a:hover,
+.nav-tabs > li.active > a:focus {
+  background: whitesmoke;
+  border: none;
+}
+
+/* iframe部分 */
+.embed-responsive {
+  position: inherit;
+}
+
+.embed-responsive-4by3 {
+  padding-bottom: 13%;
+}
+
+.embed-responsive .embed-responsive-item,
+.embed-responsive iframe {
+  height: auto;
+  overflow: hidden;
+}
+
+.top_icon {
+}
+.top_icon:hover {
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+
+/*
+img:hover {
+  opacity: 0.75;
+  cursor: pointer;
+}
+*/
+
+.btn-setting {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.btn-setting:hover {
+  opacity: 0.75;
+}
+
+.img-setting {
+  width: 76px;
+}
+
+.img-setting:hover {
+  opacity: 0.75;
+}
+
+@media screen and (max-width:767px) { 
+
+.img-service-icon {
+	width: 40px;
+	height: 40px;
+}
+img-service-icon:hover {
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.Arrow {
+  padding: 10px 0;
+}
+}
+
+/*
+@media screen and (min-width:768px){
+    /*　画面サイズが768px以上の場合読み込む　*/
+	
+.img-service-icon {
+	width: 45px;
+	height: 45px;
+}
+img-service-icon:hover {
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.Arrow {
+  padding: 0px 0;
+}
+}
+*/

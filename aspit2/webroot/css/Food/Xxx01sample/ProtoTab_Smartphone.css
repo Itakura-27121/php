@@ -1,0 +1,97 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : ProtoTab_Smartphone.css
+ *  機能概要    : 「プロトタイプ＋タブ」画面用レイアウト調整用スタイルシート(スマートフォン向け差分)
+ *  備考        :
+ *  更新履歴    : {History}
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+  #protoCodeRangeArea : コード(範囲)のブロック
+  #protoCodeListArea  : コード(複数)のブロック
+  #protoCodeList      : コードのリスト
+*/
+#criteriaTable {
+    width: 100%;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 55px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: auto;
+}
+
+#actionResetCriteria {
+    display: none;
+}
+
+#protoCodeRangeArea {
+    width: auto;
+}
+
+#protoCodeListArea {
+    width: auto;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+#protoName {
+    width: auto;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: auto;
+}
+
+#requestAdditionFlexRight {
+    width: auto;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: 300px;
+    /*table.detail-table 指定*/
+}
+
+/*コード*/
+#detailTable tbody tr td:nth-child(1) {
+    width: 54px;
+    text-align: left;
+}
+
+/*名称*/
+#detailTable tbody tr td:nth-child(2) {
+    width: auto;
+    text-align: center;
+}
+
+/***************************************
+ レイヤ
+  #view03LayerContainer : レイヤ領域の外枠（div）
+ */
+#view03LayerContainer {
+    width: 250px;
+}

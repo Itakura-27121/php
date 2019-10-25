@@ -1,0 +1,18 @@
+
+#criteriaTable tr td:nth-child(1) {
+    width: 140px;
+}
+input.categoryCode {
+	ime-mode: disabled;
+}
+input.masterName {
+	width: 23em;
+	ime-mode: active;
+}
+.checkbox {
+    display: inline-block;
+}
+
+.panel.panel-default{
+	min-width: 400px;
+}

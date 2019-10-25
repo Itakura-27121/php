@@ -1,0 +1,186 @@
+﻿body, button, tr, td {
+	font-family: 'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN W3', Meiryo, メイリオ, Osaka, 'MS PGothic', arial, helvetica, sans-serif;
+	font-weight: 500;
+}
+
+font {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+input.Co_LogoUpload_Text {
+  float: left;
+  font-size: 16px;
+  height: 35px;
+  margin-right: 0px;
+  width: 400px;
+}
+input.Co_LogoUpload_Btn {
+  font-size: 16px;
+  height: 35px;
+  margin-left: 0px;
+  width: 90px;
+}
+.panel > .Co_LogoUpload,
+.panel > .Shortcut,
+.panel > .BoradLine {
+  color: white;
+  background-color: rgb(211,59,54);
+  height: 40px;
+}
+.panel > .Untreated {
+  color: white;
+  background-color: rgb(0,76,151);
+  height: 40px;
+}
+
+.pstab > li.active > a{
+	background-color: white;
+	border: 1px solid #ddd;
+	border-bottom: none;
+}
+
+td.item {
+  font-size: 16px;
+  font-weight: bold;
+  padding-left: 15px;
+}
+
+td.last_left {
+  border-bottom-left-radius: 8px;
+}
+
+td.last_right {
+  border-bottom-right-radius: 8px;
+}
+
+.panel-heading {
+  font-size: 16px;
+  font-weight: bold;
+  padding-left: 15px;
+}
+.panel-body-nopadding {
+  padding: 0px;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: rgb(229,229,229);
+}
+
+td.title-header{
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+td.item select {
+    font-weight: normal;
+}
+
+.input-group-addon{
+	padding: 1px 12px;
+}
+
+.pstab > li.active > a:hover {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-bottom: none;
+}
+.pstab > li{
+    height: 41px
+}
+
+.pstab > li > a:hover {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-bottom: none;
+}
+
+
+.pstab > li.active > a:focus {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-bottom: none;
+}
+
+.pstab > li > a:focus {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-bottom: none;
+}
+
+.file-size-label{
+    height: 27px;
+    padding: 3px 12px;
+}
+.table-striped2 > tbody > tr:nth-of-type(even) {
+  background-color: #e5e5e5;
+}
+
+span.add-button:hover,
+span.remove-button:hover,
+span.select-replace:hover,
+span.replace-button:hover {
+	opacity: 0.75;
+}
+
+/* 背景(ss_common.cssを上書き) */
+.bg-blue {
+	color: #000000;
+	background-color: #d6eaff;
+}
+.bg-red {
+	color: #000000;
+	background-color: #ffd6ff;
+}
+.bg-gray {
+	color: #000000;
+	background-color: #e9e9e9;
+}
+.bg-green {
+	color: #000000;
+	background-color: #d6ffd6;
+}
+.bg-white {
+	color: rgb(51,51,51);
+	background-color: #000000;
+}
+.bg-goldenrod {
+	color: #000000;
+	background-color: #ffe0c1;
+}
+
+.list-data {
+    cursor: pointer;	
+}
+
+#memory label.file-size-label {
+	display: inline-table;
+}
+
+.file-limit{
+	min-width: 60px; 
+	text-align: right;
+}
+
+.title-main {
+	z-index: -1;
+}
+
+#commandKaikakeShogo {
+	z-index:1; 
+}
+
+td.keiziban-child{
+	text-indent: 1em;
+}
+
+.tab-content{
+	min-width: 400px;
+}
+
+#memory {
+	min-width: 650px;
+}
+.select-replace{
+	cursor: pointer;
+}

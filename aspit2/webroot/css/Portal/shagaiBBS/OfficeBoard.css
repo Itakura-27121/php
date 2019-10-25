@@ -1,0 +1,117 @@
+﻿/*
+body
+{
+}
+
+input
+{
+}
+*/
+
+img
+{
+	border: 0px;
+	vertical-align: middle;
+}
+
+main {
+	padding: 1.5rem;
+}
+aside {
+	padding: 1rem;
+}
+
+p {
+	margin-bottom: 0;
+}
+
+h5, h6 {
+	margin: 0.5rem;
+}
+
+.master_header_icon {
+	height: 4rem;
+	width: 4rem;
+}
+
+.td-icon {
+	width: 1rem;
+	padding: 0.75rem 0 !important;
+}
+
+.td-nowrap {
+	position: relative;
+	display: flex;
+	margin: 0.5rem;
+}
+
+.td-middle {
+	height: 100%;
+	margin: auto 0.5rem;
+}
+
+.card-header-master {
+	padding: 1rem;
+	font-size: 17px;
+}
+
+.card-body {
+	flex: 1 1 auto;
+	padding: 0;
+}
+.card-header a{
+	color: black;
+	display: block;
+	text-decoration: none;
+	padding-left: 10px;
+	font-weight: 900;
+}
+.head-left a {
+	float: left;
+	padding: 10px;
+	color: white;
+}
+.badge-pill {
+	padding-right: 1em;
+	padding-left: 1em;
+	border-radius: 1rem;
+	margin-top: 12px;
+}
+
+.form-check {
+	margin-bottom: 0;
+}
+.lrmargin-2rem {
+	margin: 0 2rem;
+}
+.tbmargin-1rem {
+	margin: 1rem 0;
+}
+.margin-package {
+	margin: 0.5rem 1rem;;
+}
+
+/* title */
+table.MainTable
+{
+	height: 900px;
+	width: 1200px;
+}
+
+img.Btn
+{
+	height: 80px;
+	width: 70px;
+}
+/* 一覧部分 */
+
+.list-header {
+	height: 3em;
+}
+
+.table > tbody > tr > td {
+ 	padding: 8px;
+    line-height: 1.42857143;
+    vertical-align: middle;
+    border-top: none;
+}

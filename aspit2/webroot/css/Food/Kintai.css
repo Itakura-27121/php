@@ -1,0 +1,205 @@
+@charset "utf-8";
+/**
+ * Kintai.css・勤怠、シフトモジュール用の色指定用スタイルシート
+ *
+ * このファイルの修正時はaspit_Food_Common.css.historyと
+ * aspit_Revision.phpを更新すること！！！
+ *
+ * 基本色：RGB ( 50, 171,  56) → #32ab38
+ * 希薄色：RGB (230, 242, 230) → #e6f2e6
+ *
+ * @version 別ファイル参照
+ */
+
+/***********************************************************************
+ 画面構造基本タグ→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル１）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル２）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル３）→なし
+*/
+
+/***********************************************************************
+ テーブル関連スタイル
+  table.detail-table            : 明細表示テーブル。ヘッダ行：基本色
+  td.criteria-cell-label        : 抽出条件ラベル。背景：基本色
+  td.criteria-cell-label-search : 抽出条件ラベル（検索レイヤ起動リンク）。背景：希薄色
+*/
+table.detail-table thead tr td {
+    color: white;
+    background-color: #32ab38;
+}
+
+td.criteria-cell-label {
+    color: white;
+    background-color: #32ab38;
+}
+
+td.criteria-cell-label-search {
+    background-color: #e6f2e6;
+}
+
+/***********************************************************************
+ ボタン関連部品
+  .text-button:hover      : テキストボタンのオンマウス時。透明度・25％
+  .layer-close-button     : レイヤを閉じるボタン用。ボーダー・基本色
+  .toggle-criteria-button : 検索条件開閉ボタン用。ボーダー・基本色
+  .request-action-button  : リクエスト領域のボタン用。テキスト・白、背景・基本色
+*/
+.text-button:hover {
+    opacity: 0.75;
+}
+
+.layer-close-button {
+    border-color: #32ab38;
+}
+
+.toggle-criteria-button {
+    border-color: #32ab38;
+}
+
+.request-action-button {
+    color: white;
+    background-color: #32ab38;
+    border-color: #32ab38;
+}
+
+/***********************************************************************
+ 検索レイヤ関連
+  table.search-layer-detail-table   : 検索明細部テーブルの基本スタイル。ヘッダ行：基本色
+  .request-layer-action-button      : レイヤの検索ボタン用。テキスト・白、背景・基本色（hover時:透明度・25％）
+*/
+table.search-layer-detail-table thead tr td {
+    color: white;
+    background-color: #32ab38;
+}
+
+.request-layer-action-button {
+    color: white;
+    border-color: #32ab38;
+    background-color: #32ab38;
+}
+
+.request-layer-action-button:hover {
+    opacity: 0.75;
+}
+
+/***********************************************************************
+ その他の部品
+  .toggle-symbol       : 検索条件開閉ボタンの▲用：テキスト・基本色
+  .description-text    : 項目説明用。説明部分のボーダー・基本色
+  .setting-step        : ボーダー・基本色
+  .setting-step-arrow  : ボーダー左・基本色
+  .setting-step-current: 背景・基本色
+  .base-color          : テキスト・白、背景・基本色
+  .light-color         : テキスト・黒、背景・希薄色
+  .base-color-text     : テキスト・基本色
+  .base-color-border   : ボーダー・基本色
+  .base-color-button   : テキスト・白、背景・基本色、ボーダー・グレー（ボタン用）
+  .light-color-button  : テキスト・黒、背景・希薄色、ボーダー・グレー（ボタン用）
+  .normal-color-button : テキスト・黒、背景・グレー、ボーダー・グレー（ボタン用）
+*/
+
+.toggle-symbol {
+    color: #32ab38;
+}
+
+.description-text {
+    border-color: #32ab38;
+}
+
+.setting-step {
+    border-color: #32ab38;
+}
+
+.setting-step-arrow {
+    border-left-color: #32ab38;
+}
+
+.setting-step-current {
+    background-color: #32ab38;
+}
+
+.base-color {
+    color: white;
+    background-color: #32ab38;
+}
+
+.light-color {
+    color: #333333;
+    background-color: #e6f2e6;
+}
+
+.base-color-text {
+    color: #32ab38;
+}
+
+.base-color-border {
+    border: 2px solid #32ab38;
+}
+
+.base-color-button {
+    color: white;
+    background-color: #32ab38;
+    border: 1px solid #a3a3a3;
+}
+
+.light-color-button {
+    color: #333333;
+    background-color: #e6f2e6;
+    border: 1px solid #a3a3a3;
+}
+
+.normal-color-button {
+    color: black;
+    background-color: #dddddd;
+    border: 1px solid #a3a3a3;
+}
+
+/*region 勤怠、シフトモジュール固有定義*/
+/*
+  .record-cell-error-data            : エラーデータ
+  .record-cell-different-from-dakoku : 打刻差異
+  .record-cell-ouen-data             : 応援者
+  .record-cell-error-ouen            : 応援再部署不明エラー
+  .record-cell-kintai-time           : 勤怠の時刻
+  .record-cell-dakoku-time           : 打刻の時刻
+  .record-cell-dakoku-nothing-input  : 打刻なし入力
+*/
+table.detail-table tbody tr td.record-cell-error-data, .record-cell-error-data {
+    background-color: #ffb6c1;
+}
+
+table.detail-table tbody tr td.record-cell-different-from-dakoku, .record-cell-different-from-dakoku {
+    background-color: #87cefa;
+}
+
+table.detail-table tbody tr td.record-cell-ouen-data, .record-cell-ouen-data {
+    background-color: #f0e68c;
+}
+
+table.detail-table tbody tr td.record-cell-error-ouen, .record-cell-error-ouen {
+    background-color: #ffdab9;
+}
+
+table.detail-table tbody tr td.record-cell-kintai-time, .record-cell-kintai-time, table.detail-table thead tr td.record-cell-kintai-time {
+    background-color: #E3F6CE;
+}
+
+table.detail-table tbody tr td.record-cell-dakoku-time, .record-cell-dakoku-time {
+    background-color: #fafad2;
+}
+
+table.detail-table tbody tr td.record-cell-dakoku-nothing-input, .record-cell-dakoku-nothing-input {
+    background-color: #ffa500;
+}
+
+/*endregion*/

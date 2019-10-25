@@ -1,0 +1,444 @@
+﻿@charset "utf-8";
+/**
+ * 「食材別/店舗別出荷入力」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.4.12  No.18_044  食材別出荷入力の機能追加(s-858) 新規作成 by 吉村
+ */
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+#cellGroupingCriteria_Shokuzai,
+#cellGroupingCriteria_Tenpo,
+#cellGroupingCriteria_DenpyoHeader,
+#cellGroupingCriteria_DenpyoMeisai {
+    cursor: pointer;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td.criteria-cell-label {
+    width: 120px;
+}
+
+#actionClearShiiresakiShokuzai {
+    width: 60px;
+    margin: 2px;
+    padding: 2px;
+    color: #d9d9d9;
+    background-color: #7f7f7f;
+}
+
+#shiiresakiShokuzaiName {
+    line-height: 28px;
+}
+
+#shokuzaiCodeRangeArea {
+    width: 266px;
+}
+
+#shokuzaiCodeListArea {
+    width: 266px;
+}
+
+#shokuzaiCodeList {
+    width: 123px;
+    height: 75px;
+}
+
+#denpyoNoRangeArea {
+    width: 158px;
+}
+
+#denpyoNoListArea {
+    width: 158px;
+}
+
+#denpyoNoList {
+    width: 84px;
+    height: 75px;
+}
+
+#shokuzaiName, #kikaku, #remarks {
+    min-width: 270px;
+    width: calc(100% - 40px);
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/* 共通設定を上書きして調整 */
+#resultContainer {
+    margin-top: 30px;
+    margin-left: 20px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+div.action-button {
+    padding: 3px;
+    border: 1px solid #cacaca;
+    border-radius: 3px;
+    font-size: 9pt;
+}
+
+#loadMeisaiHeaderArea_1,
+#loadMeisaiHeaderArea_2,
+#loadMeisaiHeaderArea_3,
+#loadMeisaiHeaderArea_4,
+#loadMeisaiFooterArea_1,
+#loadMeisaiFooterArea_2 {
+    min-width: 1350px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+#criteriaText,
+#totalAmountArea {
+    font-weight: bold;
+}
+
+#criteriaText,
+#totalAmountArea,
+#meisaiRemarksInputArea {
+    display: inline-block;
+}
+
+#actionAddMeisai {
+    width: 100px;
+}
+
+#loadMeisaiHeaderArea_3 span,
+#loadMeisaiFooterArea_2 span {
+    line-height: 14px;
+}
+
+div.meisai-description > div {
+    margin-right: 20px;
+}
+
+#colorSampleArea_top,
+#colorSampleArea_bottom {
+    width: 450px;
+    min-width: 450px;
+}
+
+div.color-sample {
+    display: inline-block;
+    width: 26px;
+    height: 14px;
+    border: 1px solid #cacaca;
+}
+
+span.color-description {
+    display: inline-block;
+    vertical-align: top;
+    /*line-height: 23px;*/
+}
+
+#totalAmountArea {
+    width: 740px;
+    min-width: 740px;
+}
+
+#totalAmountArea > span {
+    display: inline-block;
+    width: 160px;
+}
+
+#meisaiRemarksInputArea {
+    width: 300px;
+    min-width: 300px;
+    margin-left: 460px;
+}
+
+#meisaiRemarksText {
+    width: 200px;
+}
+
+#paginationArea_loadMeisai_top,
+#paginationArea_loadMeisai_bottom {
+    width: 840px;
+    min-width: 840px;
+}
+
+#modifyTankaArea {
+    width: 460px;
+    min-width: 460px;
+    margin-left: 5px;
+}
+
+#modifyTankaArea > label {
+    display: inline-block;
+    width: 120px;
+    height: 23px;
+    margin-top: 5px;
+}
+
+#modifyTankaArea > div {
+    margin-left: 5px;
+}
+
+#meisaiRemarksButtonArea {
+    margin-left: 5px;
+}
+
+#actionModifyRemarks_page, #actionModifyRemarks_all {
+    width: 100px;
+}
+
+
+#paginationArea_loadMeisai {
+    width: 850px;
+}
+
+#detailTable_loadMeisai {
+    width: 2470px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tr td.checkbox {
+    width: 56px;
+}
+
+#detailTable_loadMeisai tr td.code,
+#detailTable_loadMeisai tr td.shokuzai-code {
+    width: 95px;
+}
+
+#detailTable_loadMeisai tr td.tenpo-name {
+    min-width: 220px;
+}
+
+#detailTable_loadMeisai tr td.bumon-name {
+    width: 260px;
+}
+
+#detailTable_loadMeisai tr td.shokuzai-name {
+    min-width: 340px;
+}
+
+#detailTable_loadMeisai tr td.date,
+#detailTable_loadMeisai tr td.denpyo-no {
+    width: 60px;
+}
+
+#detailTable_loadMeisai tr td.kubun {
+    width: 40px;
+}
+
+#detailTable_loadMeisai tr td.amount,
+#detailTable_loadMeisai tr td.tanka,
+#detailTable_loadMeisai tr td.kingaku,
+#detailTable_loadMeisai tr td.irisu {
+    width: 70px;
+}
+
+#detailTable_loadMeisai tr td.amount-input,
+#detailTable_loadMeisai tr td.tanka-input {
+    width: 100px;
+}
+
+#detailTable_loadMeisai tr td.unit {
+    width: 50px;
+}
+
+#detailTable_loadMeisai tr td.diff {
+    width: 60px;
+}
+
+#detailTable_loadMeisai tr td.text {
+    width: 210px;
+}
+
+#detailTable_loadMeisai tr td.button {
+    width: 60px;
+}
+
+#detailTable_loadMeisai tbody tr td.checkbox,
+#detailTable_loadMeisai tbody tr td.date,
+#detailTable_loadMeisai tbody tr td.kubun,
+#detailTable_loadMeisai tbody tr td.unit,
+#detailTable_loadMeisai tbody tr td.diff,
+#detailTable_loadMeisai tbody tr td.button {
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.code,
+#detailTable_loadMeisai tbody tr td.denpyo-no,
+#detailTable_loadMeisai tbody tr td.amount,
+#detailTable_loadMeisai tbody tr td.tanka,
+#detailTable_loadMeisai tbody tr td.kingaku,
+#detailTable_loadMeisai tbody tr td.irisu,
+#detailTable_loadMeisai tbody tr td.amount-input,
+#detailTable_loadMeisai tbody tr td.tanka-input {
+    text-align: right;
+}
+
+div.action-button.action-add-henpin {
+    width: 50px;
+    color: white;
+    background-color: #404040;
+}
+
+/*endregion*/
+
+/*region 明細テーブルの背景色関連 */
+
+div.color-sample.shukka-yet,
+table.detail-table tbody tr.shukka-yet td {
+    background-color: #fff2cc;
+}
+
+div.color-sample.shukka-done,
+table.detail-table tbody tr.shukka-done td {
+    background-color: #ffff99;
+}
+
+div.color-sample.new-added,
+table.detail-table tbody tr.new-added td {
+    background-color: #ffffff;
+}
+
+table.detail-table tbody tr.table-row-group td {
+    height: 25px;
+    padding: 1px 5px;
+    color: black;
+    word-break: break-all;
+}
+
+table.detail-table tbody tr.table-row-group td.group-name {
+    width: 210px;
+}
+
+table.detail-table tbody tr.table-row-group1 td {
+    background-color: #c1d9b0;
+}
+
+table.detail-table tbody tr.table-row-group2 td {
+    background-color: #cee8bc;
+}
+
+table.detail-table tbody tr.table-row-group3 td {
+    background-color: #d7f2c4;
+}
+
+table.detail-table tbody tr.table-row-group4 td {
+    background-color: #dffaca;
+}
+
+/*endregion*/
+
+/*region loadHistoryLayer用 */
+#layerContainer_loadHistoryLayer {
+    width: 900px;
+    height: auto;
+    padding: 10px;
+}
+
+#progressMessage_loadHistoryLayer {
+    margin-top: 8px;
+}
+
+#tabArea_loadHistoryLayer {
+    margin-top: 8px;
+}
+
+#criteriaTabContent_execute {
+    min-height: 50px;
+}
+
+#detailArea_loadHistoryLayer .table-caption {
+    margin-bottom: 5px;
+    text-align: right;
+}
+
+/* 実行履歴テーブル */
+#executeTable_loadHistoryLayer > tbody td {
+    text-align: center;
+}
+
+#executeTable_loadHistoryLayer > tbody td.table-cell-create-time {
+    width: 130px;
+}
+
+#executeTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
+    width: 100px;
+}
+
+#executeTable_loadHistoryLayer > tbody td.table-cell-process-status {
+}
+
+#executeTable_loadHistoryLayer > tbody td.table-cell-target-count,
+#executeTable_loadHistoryLayer > tbody td.table-cell-processed-count,
+#executeTable_loadHistoryLayer > tbody td.table-cell-error-count {
+    width: 100px;
+    text-align: right;
+}
+
+#executeTable_loadHistoryLayer > tbody td.table-cell-target-detail {
+    width: 110px;
+}
+
+/* ステータスカラー */
+#executeTable_loadHistoryLayer td.status-processing {
+    color: blue;
+}
+
+#executeTable_loadHistoryLayer td.status-processing-error {
+    color: red;
+}
+
+/*endregion*/
+
+/*region loadLayerChoiceTenpoBumon用 */
+#layerContainer_loadLayerChoiceTenpoBumon {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#criteriaTable_loadLayerChoiceTenpoBumon > tbody > tr:nth-child(2) > td:nth-child(1),
+#criteriaTable_loadLayerChoiceTenpoBumon > tbody > tr:nth-child(2) > td:nth-child(3) {
+    width: 80px;
+}
+
+#criteriaTable_loadLayerChoiceTenpoBumon > tbody > tr:nth-child(2) > td:nth-child(2) {
+    width: 100px;
+}
+
+#tenpoName_loadLayerChoiceTenpoBumon,
+#bumonName_loadLayerChoiceTenpoBumon {
+    width: 250px;
+}
+
+#detailTable_loadChoiceTenpoBumonMeisai tr > td.code {
+    width: 70px;
+}
+
+#detailTable_loadChoiceTenpoBumonMeisai tr > td.add {
+    width: 50px;
+}
+
+div.action-add-tenpo-bumon,
+div.action-add-tenpo,
+div.action-add-bumon {
+    margin: 0 5px;
+}
+
+/*endregion*/

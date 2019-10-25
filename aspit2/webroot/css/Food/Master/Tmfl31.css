@@ -1,0 +1,260 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmfl31.css
+ *  機能概要    : 「警告詳細設定」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#patternCodeRangeArea {
+    width: 180px;
+}
+
+#patternCodeListArea {
+    width: 180px;
+}
+
+input#patternNameSearch {
+    width: 400px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 共通
+*/
+.bottom-action-button {
+    margin-top: 10px;
+}
+
+.request-action-button {
+    margin: 10px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#criteriaTable {
+    min-width: 1000px;
+    /*table.detail-table 指定*/
+}
+
+table#detailTable .pattern-code {
+    text-align: right;
+    width: 20%;
+}
+
+#underPaginationArea {
+    margin-top: 10px;
+}
+
+/***************************************
+ パターン情報レイヤ
+  #view03LayerContainer : レイヤ領域の外枠（div）
+  #view03Meisai         : レイヤ明細領域（div）
+ */
+#criteriaTableView03 {
+    width: 100%;
+}
+
+#criteriaTableView03 .header-table-head {
+    width: 130px;
+}
+
+#view03LayerContainer {
+    width: 800px;
+    height: auto;
+    text-align: left;
+}
+
+#view03LayerContainer > div {
+    width: 100%;
+}
+
+#view03Meisai {
+    margin-top: 5px;
+    padding: 5px;
+}
+
+#view03Meisai input {
+    width: 30px;
+}
+
+input#patternName {
+    width: 400px;
+}
+
+#criteriaTable .header-table {
+    width: 40%;
+}
+
+#criteriaTable .header-table #patternName {
+    width: 100%;
+}
+
+#view03Meisai tr:nth-child(2) td.header-table-head {
+    width: 220px;
+}
+
+#view03Meisai .bottom-table-value-first {
+    width: 185px;
+}
+
+#view03LayerContainer .request-action-button {
+    width: 100px;
+    height: 25px;
+}
+
+#criteriaTableDetailView03 input {
+    text-align: right;
+}
+
+#criteriaTableOverTimeView03 input {
+    text-align: right;
+}
+
+#actionResetInputView03 {
+    margin-top: 20px;
+}
+
+/***************************************
+ 労働時間設定レイヤ
+  #view04LayerContainer : レイヤ領域の外枠（div）
+  #view04Meisai         : レイヤ明細領域（div）
+ */
+#view04layerContainer {
+    width: 1000px;
+    height: auto;
+    text-align: left;
+}
+
+#view04LayerContainer table {
+    width: 750px;
+}
+
+#view04LayerContainer table input {
+    width: 30px;
+}
+
+#view04CriteriaTable tr td:first-child {
+    width: 30%;
+}
+
+#view04Meisai .criteria-cell-header-right {
+    border-top-width: 0;
+    border-right-width: 0;
+}
+
+#view04MeisaiHeaderTable tr td:first-child {
+    width: 20%;
+}
+
+#view04MeisaiHeaderTable tr td:nth-child(3) {
+    width: 60%;
+}
+
+/*一般労働時間テーブル*/
+#view04NormalTable tr:nth-child(2) td {
+    width: 6%;
+}
+
+#view04NormalTable tr:nth-child(2) td:first-child {
+    width: 16%;
+}
+
+#view04NormalTable tr:nth-child(2) td:nth-child(2) {
+    width: 12%;
+}
+
+/*留学生労働時間テーブル*/
+#view04InternationalTable tr:nth-child(2) td {
+    width: 24%;
+}
+
+#view04InternationalTable tr:nth-child(2) td:first-child {
+    width: 16%;
+}
+
+#view04InternationalTable tr:nth-child(2) td:nth-child(2) {
+    width: 12%;
+}
+
+/*下部コマンド部*/
+#view04BottomCommandTable tr:nth-child(2) td {
+    width: 10%;
+}
+
+#view04BottomCommandTable tr:nth-child(2) td:first-child {
+    width: 80%;
+}
+
+#actionInputResetView04 {
+    float: right;
+}
+
+#view04SearchFormButton {
+    float: right;
+    width: 50px;
+    color: white;
+    background-color: #ea5c52;
+}
+
+#actionOpenLayer04 {
+    margin: 0 10px;
+}
+
+#view04SearchArea .request-action-button {
+    width: 100px;
+    height: 25px;
+}
+
+.tr_copyBase {
+    display: none;
+}
+
+#view04NormalTable input {
+    text-align: right;
+}
+
+#view04InternationalTable input {
+    text-align: right;
+}

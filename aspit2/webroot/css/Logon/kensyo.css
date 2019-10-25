@@ -1,0 +1,151 @@
+
+*[disabled] {
+	cursor: default;　
+}
+
+#modal-example {
+	text-align: left;
+}
+
+.tb-kekka {
+	text-align: center;
+}
+
+.user-agent {
+	padding: 10px;
+}
+
+#advice {
+	text-align: center;
+}
+
+.modal-blank {
+    visibility: hidden;
+}
+
+#loading img {
+	margin: auto;
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+}
+
+#maru-pdf {
+	width: 86;
+	height: 69;
+    visibility: hidden;
+}
+
+#pdf-link img {
+	width: 160px;
+	height: auto;
+}
+
+.modal-blank #maru-pdf {
+    visibility: hidden;
+}
+
+img.kekka{
+	width: 86;
+	height: 69;
+}
+
+#pdf-enable[data-enabled='true'] span.kekka {
+	display: none;
+}
+
+.icon-lg-circle {
+	color: black;
+	font-size: 28px;
+	border-radius: 28px;
+}
+
+.icon-lg-circle {
+	color: black;
+	font-size: 28px;
+	border-radius: 28px;
+}
+
+.result-tr[data-enabled='true'] .kensyo-success-hideble {
+	display: block;
+}
+.result-tr[data-enabled='false'] .kensyo-success-hideble {
+	display: none;
+}
+.result-tr[data-enabled='true'] .kensyo-error {
+	display: none;
+}
+.result-tr[data-enabled='false'] .kensyo-error {
+	display: block;
+}
+.result-tr[data-enabled='true'] .kekka-ng {
+	display: none;
+}
+.result-tr[data-enabled='false'] .kekka-ok {
+	display: none;
+}
+
+.kekka-cell {
+	vertical-align: middle;
+}
+
+.kensyo-success {
+	line-height: 125%;
+}
+
+span.Layer_CheckContent {
+	display: inline-block;
+	margin: 3px 0 3px 0;
+}
+
+span.Layer_CheckContentSecond {
+	display: inline-block;
+	margin: 3px 0 3px 0;
+}
+
+span.Layer_CheckContentResult {
+	display: inline-block;
+	margin: 3px 0 3px 0;
+}
+
+a:hover {
+	cursor: pointer;
+}
+
+/* レイヤ動作環境チェックボタンテーブル用 */
+span.Layer_CheckContent {
+	color: dimgray;
+	font-size:15px;
+}
+span.Layer_CheckContentSecond {
+	font-size:15px;
+}
+span.Layer_CheckContentResult {
+	font-size:15px;
+}
+.align-middle {
+	vertical-align: middle !important;
+}
+
+a.btn span {
+	font-family: 'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN W3', Meiryo, メイリオ, Osaka, 'MS PGothic', arial, helvetica, sans-serif;
+}
+
+#modal-example .modal-body .scroll-table{
+	overflow:auto;
+}
+
+.keep-all{
+	    word-break: keep-all !important;
+}
+
+.modal-content{
+	min-width: 650px;
+}
+
+.modal-open .modal {
+    overflow-x: auto;
+    overflow-y: auto;
+}

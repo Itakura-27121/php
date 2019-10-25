@@ -1,0 +1,11 @@
+/.idea/dataSources/*
+/.idea/dictionaries/*
+/.idea/workspace.xml
+/bin/MakeTemplate.xlsm
+/bin/~$*.xlsm
+/config/aspit-environment.php
+/config/AspitMessage.xlsm
+/config/~$*.xlsm
+/logs/*
+/tmp/*
+/webroot/js/lib/*.map

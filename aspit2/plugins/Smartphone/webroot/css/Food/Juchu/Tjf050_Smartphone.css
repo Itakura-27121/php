@@ -1,0 +1,230 @@
+﻿@charset "utf-8";
+/**
+ * 「出荷確定一覧」スマートフォン向け画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成 by 白水
+ * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
+ */
+
+/*region index用 */
+/* commonCSS　上書き */
+#requestContainer {
+    min-width: 95%;
+    background-color: #F0F0F0;
+}
+
+.criteria-none-tab-area {
+    padding: 0;
+}
+
+/* コンテンツエリア */
+.toggle-criteria-button {
+    width: 180px;
+}
+
+#criteriaTable {
+    width: 100%;
+    table-layout: fixed;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 82px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 100%;
+}
+
+/*検索ボタン*/
+#requestAdditionFlexContainer {
+    margin-bottom: 10px;
+}
+
+#requestAdditionFlexLeft {
+    width: 100px;
+}
+
+#requestAdditionFlexRight {
+    width: 100px;
+}
+
+/*ラジオボタン(ラベル)を途中改行させない*/
+#dateSelectMethodArea label,
+#dateMethodArea label,
+#masterTankaDifferenceMethodArea label,
+#hacchuKubunMethodArea label {
+    display: block;
+    max-width: 200px;
+}
+
+/*年月日セレクトの間隔調整*/
+#dateBaseDateFromBlock select,
+#dateBaseDateToBlock select {
+    margin: 3px 0;
+}
+
+/*-- 伝票番号 --*/
+#denpyoNoFrom,
+#denpyoNoTo {
+    width: 72px;
+}
+
+#denpyoNoList {
+    width: 78px;
+    text-align: right;
+}
+
+#denpyoNoRangeArea,
+#denpyoNoListArea {
+    width: 200px;
+}
+
+/*１伝票を表示する*/
+#actionSearchOneDenpyo {
+    background-color: #ff5050;
+    color: white;
+    width: 150px;
+    height: 22px;
+    margin: 3px 0 3px 0;
+    padding: 0;
+}
+
+/*-- 発注書兼納品書No. --*/
+#hacchuOrNouhinNoList {
+    width: 114px;
+    text-align: right;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+/*-- 上部のメニューボタン --*/
+.menu-button {
+    width: 70px;
+    min-width: 70px;
+    height: 35px;
+    margin: 2px;
+    font-size: 10pt;
+    border: 1px solid #cacaca;
+    padding: 5px;
+    border-radius: 5px;
+    color: #333333;
+    font-weight: bold;
+}
+
+.command-update {
+    background-color: #ff5050;
+    color: white;
+}
+
+/*ボタンエリア*/
+#buttonAreaContainer_loadMeisai {
+    height: 40px;
+}
+
+#buttonArea_loadMeisai {
+    width: auto;
+    padding: 5px;
+    margin-bottom: 5px;
+}
+
+#buttonArea_loadMeisai.bottom-fixed {
+    position: fixed;
+    bottom: 10px;
+    z-index: 10;
+    background-color: white;
+    opacity: 0.9;
+}
+
+#buttonArea_loadMeisai div.text-button {
+    display: inline-block;
+    width: 120px;
+    margin: 2px;
+    padding: 4px;
+    border-radius: 2px;
+}
+
+/*明細テーブル*/
+#detailArea_loadMeisai {
+    margin-bottom: 60px;
+}
+
+#detailArea_loadMeisai table tr td {
+    height: 22px;
+}
+
+/*明細ヘッダ部*/
+table.detail-header-table {
+    width: 100%;
+}
+
+/*伝票表示ボタン*/
+.denpyo-display-button {
+    width: 75px;
+    border: 1px solid black;
+    border-radius: 3px;
+    font-size: 9.5pt;
+    font-weight: bold;
+    padding: 3px;
+    color: black;
+}
+
+/*-- 明細データ部 --*/
+table.detail-body-table {
+    width: 100%;
+}
+
+#detailArea_loadMeisai table.criteria-table tbody tr td:nth-child(1) {
+    width: 106px;
+    text-decoration: none;
+    cursor: none;
+}
+
+#detailArea_loadMeisai table.criteria-table tbody tr td:nth-child(2) {
+    word-break: break-all
+}
+
+/*-- 明細行(自社伝票番号が'新規') --*/
+#detailArea_loadMeisai table.criteria-table tbody.tbody-color-class-henpin tr td:nth-child(2),
+div.denpyo-sample.henpin {
+    background-color: lightsalmon;
+}
+
+/*明細部処理待ち画像*/
+#loadingWait_loadMeisai {
+    margin: 15px 0;
+}
+
+/*明細部下部ダミー領域*/
+#dummyBottom_loadMeisai {
+    height: 10px;
+}
+
+/*endregion*/
+
+/*region loadMeisai（説明領域） */
+#descriptionArea_loadMeisai {
+    width: 100%;
+    margin-top: 12px;
+}
+
+#descriptionLabel_loadMeisai {
+    margin-bottom: 12px;
+}
+
+div.denpyo-sample {
+    display: inline-block;
+    width: 25px;
+    height: 16px;
+}
+
+span.denpyo-description {
+    color: red;
+    display: inline-block;
+    vertical-align: top;
+}
+
+/*endregion*/
+

@@ -1,0 +1,21 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : MailTest.css
+ *  機能概要    : 「メール送信テスト」画面用レイアウト調整用スタイルシート
+ *  備考        :
+ *  更新履歴    : Rev YY.M.D   新規作成 by----
+ ************************************************************************/
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+#criteriaTable tr:nth-child(1) td:nth-child(1) {
+    width: 100px;
+}
+
+#criteriaTable tr:nth-child(1) td:nth-child(2) {
+    width: 35%;
+}

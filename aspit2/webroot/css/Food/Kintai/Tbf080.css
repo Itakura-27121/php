@@ -1,0 +1,232 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tbf080.css
+ *  機能概要    : 「勤怠締」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/*締解除*/
+.description-text-shimeCancel {
+    border: double 5px red;
+    margin-top: 10px;
+    padding: 2px;
+    line-height: 1.3em;
+    width: 80px;
+    height: 20px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***************************************
+ 勤怠データ再計算レイヤ
+  #view03LayerContainer : レイヤ領域の外枠（div）
+  #view03Meisai         : レイヤ明細領域（div）
+ */
+#view03LayerContainer {
+    width: 600px;
+    height: auto;
+    text-align: left;
+}
+
+#view03LayerContainer > div {
+    width: 100%;
+}
+
+#view03Meisai {
+    margin-top: 5px;
+    padding: 5px;
+}
+
+/*実行ボタン*/
+#actionExecute {
+    width: 100px;
+    height: 25px;
+}
+
+/*対象年月(項目名)*/
+#CalculationYmTitle {
+    text-align: center;
+}
+
+/*処理ステータス(項目名)*/
+#shoriStatusTitle {
+    text-align: center;
+}
+
+/***************************************
+ 明細画面
+ */
+td.cell_left {
+    text-align: left;
+}
+
+td.cell_center {
+    text-align: center;
+}
+
+td.cell_right {
+    text-align: right;
+}
+
+.cell_header {
+    padding: 0 5px 0 5px;
+    height: 28px;
+    vertical-align: middle;
+    border: 1px #bbbbbb solid;
+}
+
+.cell_field {
+    padding: 0 5px 0 5px;
+    height: 28px;
+    vertical-align: middle;
+    color: black;
+    border: 1px #bbbbbb solid;
+    background-color: white;
+}
+
+.cell_Shime_End {
+    border: 1px #bbbbbb solid;
+    background-color: #696969;
+}
+
+.cell_Shime_Exe {
+    border: 1px #bbbbbb solid;
+    background-color: white;
+}
+
+.cell_field_tbf080 {
+    padding: 0 0 0 0;
+    height: 28px;
+    vertical-align: middle;
+}
+
+.font_bold {
+    font-weight: bold;
+}
+
+.font_red {
+    color: red;
+}
+
+.font_blue {
+    color: blue;
+}
+
+.font_white {
+    color: white;
+}
+
+.font_black {
+    color: black;
+}
+
+/*行間スペース用*/
+.line-space {
+    margin: 10px 0 0 0;
+}
+
+/*「社員解除」「PA解除」の「解除」ボタン*/
+.shainCancel-button, .paCancel-button, .tenpoCancel-button {
+    width: 60px;
+    height: 16px;
+}
+
+/***************************************
+ 移動テキスト関連
+ */
+/* 表示領域 */
+.area {
+    width: 530px;
+    overflow: hidden;
+}
+
+/* 表示領域に合わせてサイズと余白を設定 */
+.marquee {
+    width: 530px;
+    padding-left: 530px;
+
+    animation-name: marquee;
+    animation-duration: 10s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes marquee {
+    from {
+        transform: translate(0%);
+    }
+    100%, to {
+        transform: translate(-100%);
+    }
+}
+
+/***************************************
+ 勤怠データ再計算　ステータス関連
+ */
+/* 正常 */
+.shoriStatus-normal {
+    background-color: #E3F6CE;
+}
+
+/* 異常 */
+.shoriStatus-error {
+    background-color: #ffb6c1;
+}
+
+#criteriaTable2 {
+    width: 100%;
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+
+#shoriStatus {
+    width: 100%;
+}
+
+#shoriStatus1, #shoriStatus2, #shoriStatus3, #shoriStatus4, #shoriStatus5 {
+    width: 20%;
+    text-align: center;
+}
+
+#tr_shoriStatus {
+    border: 1px solid #cccccc;
+}

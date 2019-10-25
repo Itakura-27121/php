@@ -1,0 +1,79 @@
+/************************************************************************
+'*	ファイル名		: ss_common_search_smartphone.css
+'*	機能概要		: 共通系の検索レイヤ用スタイルシート
+'*	備考			:
+'*	更新履歴		: Rev 11.6.17 新規作成 by 鈴木
+'************************************************************************/
+/*
+ セル属性クラス
+	common_search_cell_header : 明細ヘッダ項目
+	common_search_cell_field  : 明細フィールド値項目
+	common_search_cell_group  : 明細グループ用項目
+	common_search_cell_title  : 検索タイトル用
+*/
+.common_search_cell_header {
+	padding: 0px 5px 0px 5px;
+	height: 20px;
+	color: white;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+	background:-moz-linear-gradient(#ff7f50, #ff3333);
+	background:-webkit-gradient(linear, left top, left bottom, from(#ff7f50), to(#ff3333));
+	// filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#ff7f50,EndColorStr=#ff3333);
+}
+.common_search_cell_field {
+	padding: 0px 5px 0px 5px;
+	height: 20px;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+	background:-moz-linear-gradient(#fff0f8, #ffc0cb);
+	background:-webkit-gradient(linear, left top, left bottom, from(#fff0f8), to(#ffc0cb));
+	// filter:progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#fff0f8,EndColorStr=#ffc0cb);
+}
+.common_search_cell_group {
+	padding: 0px 5px 0px 5px;
+	height: 20px;
+	vertical-align: middle;
+	background-color: #ffe0c8;
+	border: 1px #bbbbbb solid;
+}
+.common_search_cell_title {
+	color: white;
+	font-size: 8%;
+	text-align: center;
+}
+
+/* ************************** 画面構造用 *************************** */
+.common_search_background {
+	padding:5 0 5 0;
+	background-color:white;
+}
+div.common_search_div_title {
+	height: 30px;
+	margin-top: 10px;
+	margin-left: 5px;
+	margin-right: 5px;
+	font-size: 14pt;
+	font-weight: bold;
+}
+div.common_search_divArrow {
+	color: red;
+	font-size: 18pt;
+	font-weight: 1000;
+	margin-right: 10px;
+}
+table.common_search_tbl_margin {
+	margin-top  : 10px;
+	margin-left : 12px;
+	margin-right: 20px;
+}
+
+div.divKensakuFrame {
+	width:92%;
+	height:85px;
+	border-width:2px;
+	border-style:solid;
+	padding:2%;
+	margin-left:2%;
+
+}

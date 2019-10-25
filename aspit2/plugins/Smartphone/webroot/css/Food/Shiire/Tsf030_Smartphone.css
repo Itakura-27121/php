@@ -1,0 +1,195 @@
+﻿@charset "utf-8";
+/**
+ * 「未出荷一覧」スマートフォン向け画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 白水
+ * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) ロジック追加に伴う修正 by 村井
+  */
+
+/*region index用 */
+#criteriaTable {
+    table-layout: fixed;
+}
+
+#criteriaTable tr td:nth-child(1) {
+    width: 95px;
+}
+
+#criteriaTable .width-full {
+    width: calc(100% - 10px);
+}
+
+/*検索ボタン*/
+#requestAdditionFlexContainer {
+    margin: 10px 0;
+}
+
+#requestAdditionFlexLeft {
+    width: 100px;
+}
+
+#requestAdditionFlexRight {
+    width: 100px;
+}
+
+#denpyoTotalKingakuTable tr td:nth-child(1) {
+    width: 140px;
+}
+
+#actionSearchOneDenpyo {
+    margin: 5px 0;
+    padding: 3px;
+}
+
+/*-- 伝票番号 --*/
+#denpyoNoFrom,
+#denpyoNoTo {
+    width: 72px;
+}
+
+#denpyoNoList {
+    width: 120px;
+}
+
+#denpyoNoRangeArea,
+#denpyoNoListArea {
+    width: 220px;
+}
+
+#denpyoNoMethodArea label,
+#displayMethodArea label {
+    display: block;
+    max-width: 200px;
+}
+
+#hacchuNouhinNoMethodArea {
+    margin: 5px 0;
+}
+
+#remarksText {
+    width: calc(100% - 30px);
+    margin: 5px 0;
+}
+
+#remarksMethodArea label:nth-child(2):after {
+    content: "\A";
+    white-space: pre;
+}
+
+#messageContainer {
+    margin-top: 50px;
+}
+
+/*年月日セレクトの間隔調整*/
+#dateArea select {
+    margin: 3px 0;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#buttonAreaContainer_loadMeisai {
+    margin-bottom: 10px;
+}
+
+/*ボタンエリア*/
+#buttonArea_loadMeisai {
+    width: auto;
+    padding: 5px;
+    margin-bottom: 5px;
+}
+
+#buttonArea_loadMeisai.bottom-fixed {
+    position: fixed;
+    bottom: 10px;
+    z-index: 10;
+    background-color: white;
+    opacity: 0.9;
+}
+
+#buttonArea_loadMeisai div.text-button {
+    display: inline-block;
+    width: 120px;
+    margin: 2px;
+    padding: 4px;
+    border-radius: 2px;
+}
+
+.toggle-checkbox-button {
+    font-size: 10pt;
+    padding: 5px 10px;
+    border: 1px solid #000000;
+    color: #000000;
+}
+
+table.denpyo-meisai-table tbody tr td.notUpdate {
+    background-color: #C0C0C0;
+}
+
+table.denpyo-meisai-table tbody tr td.notShipped {
+    background-color: #e6e6fa;
+}
+
+/* 背景色説明 */
+div.color-sample-container > table td {
+    vertical-align: top;
+}
+
+div.color-sample-container > table > tbody > tr > td:first-child label {
+    display: block;
+    width: 28px;
+    height: 15px;
+    border: 1px #bbbbbb solid;
+}
+
+div.denpyo-number-container {
+    padding-top: 10px;
+}
+
+/* 伝票表示ボタン  */
+div.text-button.action-goto-tsf050 {
+    width: 75px;
+    height: 17px;
+    margin: 5px;
+    border: 1px solid #000000;
+    border-radius: 3px;
+    font-size: 10.5pt;
+    font-weight: bold;
+    padding: 3px;
+    color: #000000;
+    background-color: white;
+    text-decoration: none;
+}
+
+.detail-item-row > td.criteria-cell-label {
+    background-color: #a3d1ff;
+    color: #333333;
+}
+
+table.denpyo-meisai-table > tbody > tr > td.criteria-cell-label {
+    width: 100px;
+}
+
+/*明細部処理待ち画像*/
+#loadingWait_loadMeisai {
+    margin-bottom: 80px;
+}
+
+/*明細部下部ダミー領域*/
+#dummyBottom_loadMeisai {
+    height: 10px;
+}
+
+#detailArea_loadMeisai {
+    margin-bottom: 60px;
+}
+
+/* データ出力ボタン微調整 */
+#commandKickExeDownload {
+    width: 80px;
+    margin: 0 10px;
+    padding: 3px 5px;
+}
+
+/*endregion*/

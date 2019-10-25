@@ -1,0 +1,61 @@
+#セレクトボックス・検索レイヤ共通部品の個別パラメータ
+
+## 店舗セレクト
+
+### ・vValueKey用の識別用キー
+    'pkey' : 企業CDの０埋め8桁+店舗CDの0埋め4桁
+    'code' : 店舗CD
+    
+### ・vTextKey用の識別用キー
+    'name' : 店舗名称
+    
+
+### ・企業ユーザ
+
+    [
+    'fixOnly'    => 'true時、サーバ問い合わせせずに固定項目のみ表示',
+    'fcmode'     =>'FCMode',
+    'tenpoKubun' =>'抽出店舗区分',
+    'baseDate'   =>'閉店基点日(yyyy/MM/dd)',
+    'codeFrom'   =>'店舗CD(From)',
+    'codeTo'     =>'店舗CD(To)',
+    'name'       =>'店舗名称',
+    'kigyoCode'  =>'企業CD',
+    'gyotaiCode' =>'業態CD',
+    'chikuCode'  =>'地区CD',
+    ]
+
+Rev 19.6.3現在、以下の条件は未サポートです。
+
+    ・分析グループ
+    ・絞込用店舗単価適用区分
+    ・発注分類必須フラグ
+    ・企業データ絞込区分
+
+
+###・仕入先ユーザ
+
+    [
+    'fixOnly'         => 'true時、サーバ問い合わせせずに固定項目のみ表示',
+    'kigyoTenpo'      =>'企業店舗選択',
+    'tenpoKubun'      =>'抽出店舗区分',
+    'baseDate'        =>'閉店基点日(yyyy/MM/dd)',
+    'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+    'eigyoshoCode'    =>'指定営業所CD（※通常は指定しないこと。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）',
+    'codeFrom'        =>'店舗CD(From)',
+    'codeTo'          =>'店舗CD(To)',
+    'name'            =>'店舗名称',
+    'kigyoCode'       =>'企業CD',
+    'gyotaiCode'      =>'業態CD',
+    'chikuCode'       =>'地区CD',
+    ]
+
+
+###・管理者ユーザ
+
+サポート対象外です。
+
+###・メーカーユーザ
+
+サポート対象外です。
+

@@ -1,0 +1,50 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Maintenance.css
+ *  機能概要    : メンテナンス画面用スタイルシート
+ *  備考        : このファイルの修正時はsrc\Template\Maintenance/index.ctpを更新すること！！
+ *  更新履歴    : Rev 18.4.10  No.17_081 新サーバー移行作業 (s-823) 新規作成 by 吉村
+ ************************************************************************/
+
+body {
+    margin: 15px;
+    padding: 0;
+    font-family: 'ＭＳ Ｐゴシック', sans-serif;
+    font-size: 11pt;
+    line-height: 17px;
+    letter-spacing: 1px;
+    background-color: white;
+    text-align: center;
+}
+
+#divMessage1 {
+    margin: 20px 0 0 0;
+    padding: 0;
+}
+
+#divMessage2 {
+    margin: 0;
+    padding: 0;
+    font-size: 13pt;
+}
+
+#divMessage3 {
+    margin: 20px 0 0 0;
+    padding: 0;
+}
+
+#divBackButton {
+    margin: 40px 0 0 0;
+}
+
+.font-bold {
+    font-weight: bold;
+}
+
+.color-red {
+    color: red;
+}
+
+.display-none {
+    display: none;
+}

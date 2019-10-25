@@ -1,0 +1,154 @@
+﻿@charset "utf-8";
+/**
+ * 「出荷確定一覧」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.3.19  No.18_015 軽減税率対応(s-57) 新規作成 by 川村
+ */
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 120px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/*-- 伝票番号 --*/
+#denpyoNoList {
+    width: 92px;
+    text-align: right;
+}
+
+#denpyoNoRangeArea,
+#denpyoNoListArea {
+    width: 180px;
+}
+
+/*１伝票を表示する*/
+#actionSearchOneDenpyo {
+    background-color: #ff5050;
+    color: white;
+    margin: 0 0 0 50px;
+    width: 150px;
+    height: 22px;
+    padding: 0;
+}
+
+/*-- 発注書兼納品書No. --*/
+#hacchuOrNouhinNoList {
+    width: 124px;
+    text-align: right;
+}
+
+#hacchuOrNouhinNoRangeArea,
+#hacchuOrNouhinNoListArea {
+    width: 180px;
+}
+
+/*-- 備考 --*/
+#remarksText {
+    width: 225px;
+}
+
+#remarksRangeArea {
+    margin-left: 8px;
+}
+
+/*-- 検索ボタン周り --*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+/*-- ページネーション部品 --*/
+#paginationArea_loadMeisai,
+#paginationArea_loadMeisai_bottom {
+    width: 850px;
+    min-width: 850px;
+}
+
+/*-- 明細メインテーブル --*/
+#detailTable_loadMeisai {
+    width: auto;
+    /*table.detail-table 指定*/
+}
+
+/* 自動改行の禁止 */
+#detailTable_loadMeisai tr td {
+    white-space: nowrap;
+}
+
+/*-- 明細行(自社伝票番号が'新規') --*/
+#detailTable_loadMeisai tbody tr.tr-color-class-henpin td,
+div.denpyo-sample.henpin {
+    background-color: lightsalmon;
+}
+
+#detailTable_loadMeisai tbody tr td.td-hacchu-kubun,
+#detailTable_loadMeisai tbody tr td.td-master-tanka-reflect,
+#detailTable_loadMeisai tbody tr td.td-master-tanka-different,
+#detailTable_loadMeisai tbody tr td.td-summary,
+#detailTable_loadMeisai tbody tr td.td-kubun,
+#detailTable_loadMeisai tbody tr td.td-date,
+#detailTable_loadMeisai tbody tr td.td-picking-date,
+#detailTable_loadMeisai tbody tr td.td-denpyo-issuance {
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.td-number,
+#detailTable_loadMeisai tbody tr td.td-money {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.td-name,
+#detailTable_loadMeisai tbody tr td.td-eigyosho-name,
+#detailTable_loadMeisai tbody tr td.td-delivery-pattern-name,
+#detailTable_loadMeisai tbody tr td.td-remarks,
+#detailTable_loadMeisai tbody tr td.td-denpyo-content {
+    text-align: left;
+    word-break: break-all;
+}
+
+/*-- 下部説明エリア --*/
+#descriptionArea_loadMeisai {
+    width: 220px;
+    margin-top: 12px;
+}
+
+#descriptionLabel_loadMeisai {
+    margin-bottom: 12px;
+}
+
+div.denpyo-sample {
+    display: inline-block;
+    width: 25px;
+    height: 16px;
+}
+
+span.denpyo-description {
+    color: red;
+    display: inline-block;
+    vertical-align: top;
+}
+
+/*endregion*/

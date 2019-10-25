@@ -1,0 +1,144 @@
+<?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
+
+namespace App\Controller\Food;
+
+use App\Common\Dao\Food\Kintai\KintaiDao;
+use App\Common\Enum\ConnectionNo;
+use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
+use App\Common\Exception\AspitException;
+use App\Common\Item\Food\Kintai\KintaiCommonResult;
+use App\Common\Item\Food\Kintai\PersonalCostCriteria;
+use App\Common\Utility\AspitPath;
+use Cake\Event\Event;
+use Cake\Http\Response;
+
+
+/**
+ * 「勤怠」モジュール用の業務カテゴリ基盤コントローラー。
+ *
+ * 業務カテゴリ単位の固有処理を実装。
+ *
+ * @category Controller
+ * @version  Rev 17.12.5  No.17_034 PHP共通処理 新規作成 by 吉村
+ * @version  Rev 18.4.12  No.17_001 勤怠大改修PJ（s-682） beforeFilter()を追加して勤怠DBに接続するように修正 by 吉村
+ * @version  Rev 18.5.16 No.17_001 勤怠大改修PJ（s-682） 勤怠テーブル更新用Dao呼び出し関数追加 by 力久
+ */
+abstract class BaseAspitKintaiController extends BaseAspitFoodController
+{
+
+    /**
+     * 業務モジュールの返却メソッド。
+     *
+     * @return string 業務モジュール。
+     * @see BaseAspitFoodController
+     */
+    protected function getModule(): string
+    {
+        return 'Kintai';
+    }
+
+    /**
+     * 業務モジュールCSSの返却メソッド。
+     *
+     * @return string 業務モジュールCSS。
+     * @see BaseAspitFoodController
+     */
+    protected function getModuleCss(): string
+    {
+        return 'Food/Kintai.css';
+    }
+
+
+    /**
+     * ComponentのbeforeFilter()の後、Componentのstartup()の前に呼ばれる処理。
+     *
+     * アクションが存在しない場合でも呼ばれる。
+     *
+     * @param Event $event イベントオブジェクト
+     * @return Response|null
+     * @throws AspitException DBエラー発生時
+     */
+    public function beforeFilter(Event $event)
+    {
+        //・DB接続（勤怠DB接続）
+        $this->connectDatabase(ConnectionNo::KINTAI);
+
+        return parent::beforeFilter($event);
+    }
+
+    /**
+     * 勤怠共通 更新処理。
+     *
+     * @param KintaiDao            $dao
+     * @param PersonalCostCriteria $criteria 検索条件
+     * @return array   [shoriId]     :[L_勤怠共通管理F]のキー項目[処理ID]
+     *                  [batchId]     :[Z_バッチ起動サービス管理]のキー項目[処理ID]
+     */
+    public function updateKintaiTableBatch(KintaiDao $dao, PersonalCostCriteria $criteria): array
+    {
+
+        try {
+            //[L_勤怠共通管理F]登録処理 + 処理ID取得
+            $resultStatus['shoriId'] = $dao->insertLKintaiCommonControl($criteria);
+
+            //バッチ起動 「Kintai2Batch.exe [処理ID]」
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'Kintai2Batch' . DS . 'Kintai2Batch.exe ' . $resultStatus['shoriId'];
+            $batchStatus = $this->requestBatchCommand($command);
+
+            $resultStatus['batchId'] = $batchStatus['batchId'];
+        } catch (AspitException $e) {
+            return [];
+        }
+
+        return $resultStatus;
+    }
+
+
+    /**
+     * 確認と結果取得を同時
+     *
+     * @param KintaiDao $dao
+     * @param string    $shoriId
+     * @param string    $batchId
+     * @return array   [resultCode]     :バッチの起動状況(BatchServiceStatus)
+     *                  [resultMessage]  :バッチのエラー情報
+     *                  [processingRate] :バッチの進捗率
+     *                  [finishFlag]     :バッチ終了フラグ True:終了 False:処理中
+     *                  [kintaiResult]   :勤怠共通処理結果(KintaiCommonResultCode)
+     *                  [errorShainCode] :エラー社員CD(社員単位のエラー時に使用)
+     */
+    public function waitBatchFinish(KintaiDao $dao, string $shoriId, string $batchId): array
+    {
+        //バッチが終了したか確認
+        try {
+            $result = $this->selectBatchStatus($batchId);
+            $result['finishFlag'] = false;
+
+            if ($result['resultCode'] === CODE_COMMAND_ERROR) {
+                //エラー発生時
+                $result['kintaiResult'] = new KintaiCommonResult(KintaiCommonResultCode::ERROR_OTHERS);
+                $result['finishFlag'] = true;
+                return $result;
+            } elseif ($result['resultCode'] === CODE_SUCCESSFUL) {
+                //正常終了時、処理結果を起動元に返す
+
+                $shoriStatus = $dao->selectLKintaiCommonControl($shoriId);
+
+                $result['kintaiResult'] = new KintaiCommonResult($shoriStatus['処理結果']);
+                $result['errorShainCode'] = $shoriStatus['エラー社員CD'];
+                $result['finishFlag'] = true;
+                return $result;
+            }
+        } catch (AspitException $e) {
+            $result['kintaiResult'] = new KintaiCommonResult(KintaiCommonResultCode::ERROR_OTHERS, $e);
+            return $result;
+        }
+
+        return $result;
+    }
+
+}

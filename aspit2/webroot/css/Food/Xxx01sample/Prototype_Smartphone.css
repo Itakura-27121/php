@@ -1,0 +1,104 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Prototype_Smartphone.css
+ *  機能概要    : 「プロトタイプ」画面用レイアウト調整用スタイルシート(スマートフォン向け差分)
+ *  備考        : 
+ *  更新履歴    : {History}
+ ************************************************************************/
+
+/* TODO: 各プログラムではプロトタイプの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
+
+/***********************************************************************
+ 画面構造（レベル３）
+  コマンド領域内
+    #commandAreaLeft          : コマンド領域（左側）（ul）
+*/
+#commandAreaLeft {
+    max-width: 228px;
+}
+
+#commandAreaRight {
+}
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+  #protoCodeRangeArea : コード(範囲)のブロック
+  #protoCodeListArea  : コード(複数)のブロック
+  #protoCodeList      : コードのリスト
+*/
+#criteriaTable {
+    width: 100%;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 55px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: auto;
+}
+
+
+#protoCodeRangeArea {
+    width: auto;
+}
+
+#protoCodeListArea {
+    width: auto;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: auto;
+}
+
+#requestAdditionFlexRight {
+    width: auto;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: 300px;
+    /*table.detail-table 指定*/
+}
+
+/*コード*/
+#detailTable tbody tr td:nth-child(1) {
+    width: 54px;
+    text-align: left;
+}
+
+/*名称*/
+#detailTable tbody tr td:nth-child(2) {
+    width: auto;
+    text-align: center;
+}
+
+/***************************************
+ レイヤ
+  #view03LayerContainer : レイヤ領域の外枠（div）
+ */
+#view03LayerContainer {
+    width: 250px;
+}

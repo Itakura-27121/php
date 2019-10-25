@@ -1,0 +1,45 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : ProtoDownload.css
+ *  機能概要    : 「プロトタイプ＋ＤＬ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : {History}
+ ************************************************************************/
+
+/* TODO: 各プログラムではプロトタイプの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+  #protoCodeRangeArea : コード(範囲)のブロック
+  #protoCodeListArea  : コード(複数)のブロック
+  #protoCodeList      : コードのリスト
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}

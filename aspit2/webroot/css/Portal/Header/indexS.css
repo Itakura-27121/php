@@ -1,0 +1,152 @@
+div.portal-header {
+	padding: 5px 0px;
+	height: 60px;
+}
+
+div.portal-header>div {
+	height: 100%;
+}
+
+.left-nopadding {
+	padding-left: 0px;
+}
+
+div.slim {
+	padding-left: 5px;
+}
+
+div.logo-block {
+	height: 60px;
+	padding-left: 5px;
+	padding-right: 5px;
+}
+
+div.logo-block a {
+	display: block;
+}
+
+div.logo-block img {
+	width: auto;
+	height: auto;
+	max-width: 100%;
+	max-height: 100%;
+}
+
+div.flex-center {
+	display: flex;
+	align-items: center;
+}
+
+.margin-select {
+	margin-left: 45px;
+}
+
+body {
+	padding: 0;
+	margin: 0;
+	height: 50px
+}
+
+table {
+	border-spacing: 0;
+	height: 50px;
+	table-layout: fixed;
+}
+
+.menu-trigger, .menu-trigger span {
+	display: inline-block;
+	transition: all .4s;
+	box-sizing: border-box;
+	vertical-align: middle;
+}
+
+.menu-trigger {
+	position: relative;
+	width: 50px;
+	height: 44px;
+}
+
+.menu-trigger span {
+	position: absolute;
+	left: 0;
+	right: 0;
+	width: 50%;
+	height: 4px;
+	background-color: #fff;
+	border-radius: 4px;
+	margin: auto;
+}
+
+.menu-trigger span:nth-of-type(1) {
+	top: 10px;
+}
+
+.menu-trigger span:nth-of-type(2) {
+	top: 20px;
+}
+
+.menu-trigger span:nth-of-type(3) {
+	bottom: 10px;
+}
+
+.menu-trigger.active span:nth-of-type(1) {
+	-webkit-transform: translateY(10px) rotate(-45deg);
+	transform: translateY(10px) rotate(-45deg);
+}
+
+.menu-trigger.active span:nth-of-type(2) {
+	opacity: 0;
+}
+
+.menu-trigger.active span:nth-of-type(3) {
+	-webkit-transform: translateY(-10px) rotate(45deg);
+	transform: translateY(-10px) rotate(45deg);
+}
+
+td>span {
+	font-size: 2em;
+}
+
+
+td img {
+	width: auto;
+    height: auto;
+	max-width: 100%;
+	max-height: 50px;
+	padding: 5px;
+	cursor: pointer;
+}
+
+td>select.view-only {
+	border: none;
+	width: 90%;
+	font-size: 0.8em;
+	height: 100%;
+}
+
+td:nth-child(1) {
+	width: 90px;
+}
+
+td:nth-child(2), td:nth-child(3) {
+	width: 38px;
+	border: 1px solid #DDDDDD;
+	border-width: 0 1px 0 1px;
+	text-align: center;
+}
+
+td:nth-child(4) {
+	
+}
+
+td:nth-child(5) {
+	width: 50px;
+}
+
+td.com-cd {
+	vertical-align: top;
+}
+
+#HeadUserSelect{
+	background-color: white;
+}

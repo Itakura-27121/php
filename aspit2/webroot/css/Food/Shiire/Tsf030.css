@@ -1,0 +1,172 @@
+﻿@charset "utf-8";
+/**
+ * 「未検品一覧」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 白水
+ * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) ロジック追加に伴う修正 by 村井
+ */
+
+/*region index用 */
+#criteriaTable tr td:nth-child(1) {
+    width: 140px;
+}
+
+#actionSearchOneDenpyo {
+    width: 150px;
+    border: 1px solid #cacaca;
+    border-radius: 3px;
+    font-size: 10.5pt;
+    font-weight: bold;
+    background-color: #ff5050;
+    color: white;
+    margin-left: 50px;
+}
+
+#actionUnspecified {
+    width: 90px;
+    border: 1px solid #cacaca;
+    border-radius: 3px;
+    font-size: 10.5pt;
+    font-weight: bold;
+    margin-left: 25px;
+    padding: 1px;
+}
+
+#denpyoNoList,
+#hacchuNouhinNoList {
+    text-align: right;
+}
+
+#denpyoNoRangeArea,
+#denpyoNoListArea,
+#hacchuNouhinNoRangeArea,
+#hacchuNouhinNoListArea {
+    width: 180px;
+}
+
+#remarksText {
+    width: 350px;
+}
+
+.indent {
+    margin-left: 5px;
+}
+
+#statusMessage.text-normal {
+    color: #0000FF;
+}
+
+#statusMessage.text-alert {
+    color: #FF0000;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+/* 說明用レイヤー */
+#layerInformationBackground {
+    position: fixed;
+    z-index: 99;
+}
+
+#layerInformationContainer {
+    position: fixed;
+}
+
+#totalKingakuArea > span {
+    margin-left: 10px;
+    font-weight: bold;
+}
+
+#detailTable_loadMeisai {
+    width: auto;
+    table-layout: fixed;
+}
+
+#detailTable_loadMeisai tr td {
+    white-space: nowrap;
+}
+
+table.detail-table tbody tr td {
+    word-break: break-all;
+}
+
+div.color-sample-container {
+    margin: 20px 0;
+}
+
+div.color-sample-container > label {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+div.color-sample-container > label:before {
+    content: "\003000\003000\003000";
+}
+
+table.detail-table tr {
+    background-color: #ffffff;
+}
+
+table.detail-table tbody tr.notUpdate td,
+div.color-sample-container label.meisai-cell-notUpdate {
+    background-color: #C0C0C0;
+}
+
+table.detail-table tbody tr.notShipped td,
+div.color-sample-container label.meisai-cell-notShipped {
+    background-color: #e6e6fa;
+}
+
+table.detail-table tbody tr > td.end,
+div.color-sample-container label.meisai-cell-end {
+    background-color: #fde0df;
+}
+
+div.color-sample-container span {
+    color: #FF0000;
+}
+
+/*endregion*/
+
+/*region loadMeisai用(ソフメリ専用) */
+#detailTable_loadMeisai_softMerit {
+    width: auto;
+}
+
+#detailTable_loadMeisai_softMerit tr td {
+    white-space: nowrap;
+}
+
+.tenpo-info-area > .flexbox-flex-start > div:nth-child(n + 2) {
+    margin-left: 30px;
+}
+
+table.detail-table > tbody > tr > td.tenpo-info-area {
+    background-color: #bdd7ee;
+    color: #333333;
+    font-weight: normal;
+}
+
+#totalKingakuArea {
+    padding-top: 11px;
+}
+
+#isanResultContainer {
+    margin-top: 20px;
+}
+
+#isanResultTable {
+    margin-top: 10px;
+    width: auto;
+}
+
+#isanResultTable tbody tr td:nth-child(3) {
+    width: 20px;
+}
+
+/*endregion*/
+
+

@@ -1,0 +1,202 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tbf202.css
+ *  機能概要    : 「勤怠データ変換表設定」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  @version    : Rev 18.8.27  No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
+ *              : Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+*/
+#criteriaTable {
+    width: auto;
+    min-width: 600px;
+}
+
+/* 変換区分 */
+#criteriaTable tbody tr td:nth-child(1) {
+    width: 100px;
+    text-align: left;
+}
+
+#criteriaTable thead tr td:nth-child(1) {
+    width: 100px;
+}
+
+/* 変換区分名 */
+#criteriaTable tbody tr td:nth-child(2) {
+    width: 300px;
+    text-align: left;
+}
+
+#criteriaTable thead tr td:nth-child(2) {
+    width: 300px;
+}
+
+/* 明細設定 */
+#criteriaTable tbody tr td:nth-child(3) {
+    width: 110px;
+    text-align: center;
+}
+
+#criteriaTable thead tr td:nth-child(3) {
+    width: 110px;
+}
+
+/* 削除 */
+#criteriaTable tbody tr td:nth-child(4) {
+    width: 70px;
+    text-align: center;
+}
+
+#criteriaTable thead tr td:nth-child(4) {
+    width: 70px;
+}
+
+/* 削除ボタン */
+.delete-button {
+    width: 50px;
+    height: 15px;
+    margin: auto;
+}
+
+/***********************************************************************
+ 勤怠データ変換表設定（明細）レイヤ
+  #viewConvertDetail
+*/
+#detailTable_loadLayerConvertDetail {
+    margin-top: 10px;
+    margin-bottom: 20px;
+    width: auto;
+}
+
+.aspit-code-notes {
+    margin-left: 10px;
+}
+
+table.convert-kubun {
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+table.convert-kubun tr td:nth-child(1) {
+    width: 100px;
+}
+
+table.convert-kubun tr td:nth-child(2) {
+    width: 470px;
+}
+
+/* ASPITコード */
+#detailTable_loadLayerConvertDetail thead tr td:nth-child(1) {
+    width: 250px;
+}
+
+#detailTable_loadLayerConvertDetail tbody tr td:nth-child(1) {
+    width: 250px;
+    text-align: left;
+}
+
+/* 勤怠データ側コード・名称 */
+#detailTable_loadLayerConvertDetail thead tr td:nth-child(2) {
+    width: 250px;
+}
+
+#detailTable_loadLayerConvertDetail tbody tr td:nth-child(2) {
+    width: 250px;
+    text-align: left;
+}
+
+/* 削除 */
+#detailTable_loadLayerConvertDetail thead tr td:nth-child(3) {
+    width: 70px;
+}
+
+#detailTable_loadLayerConvertDetail tbody tr td:nth-child(3) {
+    width: 70px;
+    text-align: center;
+}
+
+/* 行追加 */
+#addRowForConvertSub {
+    width: 60px;
+    height: 15px;
+}
+
+.add-row {
+    width: 605px;
+}
+
+/* 更新 */
+#saveForConvertSub {
+    width: 100px;
+    height: 25px;
+    margin-left: 740px;
+}
+
+/* ▼▼▼ Tbf200, Tbf201, Tbf202で全て同じ ▼▼▼ */
+
+/***********************************************************************
+ 実行履歴コンテンツ
+  #layerContainer_loadLayerPeriodicOutputHistory : 定期出力実行履歴レイヤ
+*/
+#layerContainer_loadLayerPeriodicOutputHistory {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+/*ダウンロードパターン*/
+table.fixed-term-output-log-table tbody tr td:nth-child(1) {
+    width: 150px;
+    text-align: left;
+}
+
+/*処理開始日時*/
+table.fixed-term-output-log-table tbody tr td:nth-child(2) {
+    width: 150px;
+    text-align: center;
+}
+
+/*処理終了日時*/
+table.fixed-term-output-log-table tbody tr td:nth-child(3) {
+    width: 150px;
+    text-align: center;
+}
+
+/*店舗名*/
+table.fixed-term-output-log-table tbody tr td:nth-child(4) {
+    text-align: left;
+}
+
+/*実行結果*/
+table.fixed-term-output-log-table tbody tr td:nth-child(5) {
+    width: 80px;
+    text-align: center;
+}
+
+/*ダウンロード*/
+table.fixed-term-output-log-table tbody tr td:nth-child(6) {
+    width: 80px;
+    text-align: center;
+}
+
+/*ダウンロードパターンリスト*/
+#downloadPatternList {
+    width: 400px;
+}
+
+/*期間メッセージ用*/
+#periodMessage {
+    margin-top: 10px;
+    text-align: right;
+}
+
+/*処理ｽﾃｰﾀｽの文字色(異常終了)*/
+.shoriStatus-abnormal {
+    color: red;
+}
+
+/* ▲▲▲ Tbf200, Tbf201, Tbf202で全て同じ ▲▲▲ */

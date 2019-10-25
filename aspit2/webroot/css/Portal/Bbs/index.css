@@ -1,0 +1,43 @@
+@charset "utf-8";
+
+.ref_height {
+  height: 40px;
+}
+
+#referenceArea {
+    width: auto;
+    padding: 0 5px;
+    margin:0;
+    background-color: white;
+    border: 1px solid gray;
+    border-radius: 5px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+.toukou-table {
+	width: 100%;
+}
+
+.toukou-table a {
+	display: inline-block;
+	color: inherit;
+}
+
+.nopadding-margin {
+	padding: 0 !important;
+	margin: 0 !important;
+}
+
+
+.td-icon{
+	width: 24px;
+}
+
+.td-new{
+	
+	width: 36px;
+}
+.td-unread{
+	width: 42px;
+	text-align: center;
+}

@@ -1,0 +1,13 @@
+
+/*region {methodName}用 */
+#uploadContainer_{methodName} {
+    width: auto;
+    height: auto;
+    padding: 10px;
+}
+
+#uploadContainer_{methodName} iframe {
+    width: 100%;
+}
+
+/*endregion*/

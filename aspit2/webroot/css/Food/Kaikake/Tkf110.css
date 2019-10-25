@@ -1,0 +1,205 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tkf110.css
+ *  機能概要    : 「買掛締」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
+ ************************************************************************/
+/***********************************************************************
+ 検索条件部
+  #criteriaTable : 抽出条件テーブル
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+}
+
+#resetInputButtonArea {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+    margin-bottom: 5px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 120px;
+}
+
+/*最初の抽出条件ラベルは上ボーダーなし*/
+#criteriaTable tr:first-of-type td.criteria-cell-label {
+    border-top: 0;
+}
+
+#shimeD_input {
+    width: 200px;
+}
+
+#requestContainer {
+    min-width: 550px;
+    max-width: 800px;
+}
+
+/***********************************************************************
+ メッセージ部
+  #divMainMessage         : メッセージ表示ブロック
+  #divMainMessageText     : メッセージテキスト部
+*/
+#divMainMessage {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+#messageContainer {
+    margin-bottom: 0;
+}
+
+#divMainMessageText {
+    text-align: center;
+    font-weight: bold;
+    color: red;
+}
+
+.process-message {
+    margin-top: 20px;
+    font-size: 12pt;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #actionSearchAgain      : メッセージ表示ブロック
+*/
+#actionSearch {
+    margin-top: 20px;
+}
+
+/***********************************************************************
+ メインコンテンツ部
+  #shimeInfoArea          : 検索情報表示エリア
+  #selectAllSelectButton  : 全選択 / 全選択解除 ボタン
+  #alertAllSelectButton   : 通知全選択 / 通知全選択解除 ボタン
+*/
+
+#shimeInfoArea div {
+    font-weight: bold;
+    width: 80px;
+}
+
+#shimeInfoArea div:nth-child(2n) {
+    color: blue;
+}
+
+#shimeInfoArea div:nth-child(1) {
+    width: 60px;
+}
+
+#shimeInfoArea div:nth-child(2) {
+    width: 100px;
+}
+
+#shimeInfoArea div:nth-child(3) {
+    width: 60px;
+}
+
+#shimeInfoArea div:nth-child(4) {
+    width: 60px;
+}
+
+#shimeInfoArea div:nth-child(5) {
+    width: 75px;
+}
+
+#shimeInfoArea div:nth-child(6) {
+    width: 100px;
+}
+
+#selectAllSelectButton div:nth-child(1) {
+    width: 60px;
+    height: 12px;
+    font-size: 9pt;
+}
+
+#selectAllSelectButton div:nth-child(2) {
+    width: 90px;
+    height: 12px;
+    font-size: 9pt;
+}
+
+#alertAllSelectButton div:nth-child(1) {
+    width: 80px;
+    height: 12px;
+    font-size: 9pt;
+}
+
+#alertAllSelectButton div:nth-child(2) {
+    width: 100px;
+    height: 12px;
+    font-size: 9pt;
+}
+
+.shime-cancel {
+    color: red !important;
+    font-weight: bold;
+}
+
+/***********************************************************************
+ 明細部
+  #paginationArea       : ページネーションエリア
+  #detailTable          : 明細テーブル
+*/
+
+#paginationArea {
+    max-width: 1235px;
+}
+
+#detailTable {
+    width: 1235px;
+}
+
+#detailTable tbody tr td.isanCol {
+    color: red;
+    font-weight: bold;
+}
+
+#detailTable tbody tr td:nth-child(1) {
+    width: 30px;
+}
+
+#detailTable tbody tr td:nth-child(2) {
+    width: 30px;
+}
+
+#detailTable tbody tr td:nth-child(3) {
+    width: 80px;
+}
+
+#detailTable tbody tr td:nth-child(4) {
+    width: 320px;
+}
+
+#detailTable tbody tr td:nth-child(5) {
+    width: 45px;
+}
+
+#detailTable tbody tr td:nth-child(6) {
+    width: 35px;
+}
+
+#detailTable tbody tr td:nth-child(7) {
+    width: 130px;
+}
+
+#detailTable tbody tr td:nth-child(8) {
+    width: 500px;
+}
+
+#detailTable tbody tr td:nth-child(9) {
+    width: 30px;
+}
+
+#detailTable tbody tr.disabledRow td {
+    background-color: darkgray
+}

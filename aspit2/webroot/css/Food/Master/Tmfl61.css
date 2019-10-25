@@ -1,0 +1,124 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmfl61.css
+ *  機能概要    : 「食材承認ルートマスタ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ * @version Rev 18.10.18 No.18_041  食材マスタ関連機能改修 新規作成 by 松尾み
+ ************************************************************************/
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+.search-shonintanto-table tr td:nth-child(1) {
+    width: 130px;
+}
+
+.item-name {
+    align-items: center;
+}
+
+#shoninRouteName {
+    width: 430px;
+}
+
+#shonintantoName {
+    width: 400px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+#search_shonintanto_header {
+    background-color: #696969;
+    color: white;
+    align-items: center;
+    cursor: pointer;
+}
+
+.search-group-content {
+    border: 1px solid #cccccc;
+    padding-bottom: 15px;
+}
+
+#search_shonintanto {
+    margin-top: 30px;
+    width: 600px;
+}
+
+#comments {
+    margin-bottom: 10px;
+    color: red;
+}
+
+#actionClear {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+#actionSearch {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+#messageText{
+    min-width: 550px;
+ }
+
+/*endregion*/
+
+/*region loadMeisai用 */
+/*ヘッダ固定用 */
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 90px;
+    z-index: 10;
+    display: none;
+}
+
+#detailHeader {
+    width: 650px;
+    margin-left: 30px;
+}
+
+.col-shonintanto-code {
+    width: 140px;
+}
+
+.col-shonintanto-setting {
+    width: 200px;
+}
+
+#detailTable_loadMeisai {
+    width: 650px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tbody tr td.shonin-route-setting {
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.shonintanto-code {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.shonintanto-name {
+    text-align: left;
+}
+
+/*endregion*/
+

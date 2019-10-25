@@ -1,0 +1,62 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : aspit_Food.js.history
+ *  機能概要    : aspit_Food.jsの更新履歴記録用
+ *  備考        : 以下はaspit_Food.jsの更新履歴
+ *  更新履歴    : Rev 18.1.15  No.17_034 PHP共通処理 新規作成 by 吉村
+ *              : Rev 18.3.5   No.17_073 センターフィー機能改修(s-790) 依頼対応 by 吉村
+ *              : Rev 18.3.19  No.17_086 発注支援機能改修(s-822) aspit.calculateHasuByDigit()の修正 by 吉村
+ *              : Rev 18.3.28  No.17_001 勤怠大改修PJ（s-682） aspit.createDummyDeferred()、aspit.addTextSearchLayer() の追加など by 吉村
+ *              : Rev 18.4.6   No.18_009 分類別仕入実績スマホ対応 aspit.ajaxHtml()の追加、およびadjustLayerVerticalPosition()の修正、adjustLayerHorizontalPosition()の修正 by 吉村
+ *              : Rev 18.4.12  No.17_081 新サーバー移行作業 (s-823) 帳票設定レイヤ用のaspit.openConfigurePdfLayer()、aspit.updateConfigurePdfLayer()を追加 by 吉村
+ *              : Rev 18.4.26  No.17_001 勤怠大改修PJ（s-682） aspit.bindInputNumber()の追加 by 吉村
+ *              : Rev 18.6.20  No.17_001 勤怠大改修PJ（s-682） Androidでの挙動を考慮してaspit.closeLayer()を修正 by 吉村
+ *              : Rev 18.7.4   No.17_001 勤怠大改修PJ（s-682） aspit.waitProcessing()の追加 by 吉村
+ *              : Rev 18.7.11  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857、s-869) 数値入力レイヤの確定ボタンにclickイベントを追加 by 松尾
+ *              : Rev 18.7.11  No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) セレクトボックス部品を仕入先ログオンに対応 by 吉村
+ *              : Rev 18.7.27  No.17_001 勤怠大改修PJ（s-682） aspit.waitProcessing()の引数にvFirstWaitを追加 by 吉村
+ *              : Rev 18.7.30  No.18_009 分類別仕入実績スマホ対応 スマホ時、レイヤ背景タップでレイヤが閉じなかった問題に対応 by 松尾
+ *              : Rev 18.7.31  No.18_009 分類別仕入実績スマホ対応 スマホ時、レイヤ背景のリサイズ処理が機能していなかったのを修正 by 松尾
+ *              : Rev 18.8.1   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857、s-869) 数値入力レイヤの$vLabelに空白除去処理を追加 by 松尾
+ *              : Rev 18.8.3   No.18_027 数値入力レイヤのaspit.bindInputNumber() の引数にvCallbackを追加 by 吉村
+ *              : Rev 18.8.7   No.18_027 処理速度対応で、aspit.openInputNumberLayer()の追加 by 吉村
+ *              : Rev 18.8.8   No.18_027 数値入力レイヤの初期表示後の最初の入力は上書きに修正 by 吉村
+ *              : Rev 18.8.9   No.18_027 aspit.touchScalableNo()の追加 by 鈴木
+ *              : Rev 18.9.4   No.18_033  日別メニュー別、時間帯別売上一覧の帳票(s-760) $("#commandWindowClose")でウィンドウを閉じる by 吉村
+ *              : Rev 18.11.20 No.17_016 売上データアップロード(s-582) aspit.getSubstrByStringCount()の追加 by 藤本,吉村
+ *              : Rev 18.12.14 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) セレクトボックスの初期値を動的に渡せるように修正 by 吉村
+ *              : Rev 19.1.9   No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) ShokuzaiFileUpload.jsを追加 by 吉村
+ *              : Rev 19.1.18  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) aspit.openWindow()を追加 by 吉村
+ *              : Rev 19.1.21  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) KigyoShokuzaiExistsCheck.jsを追加 by 松尾
+ *              : Rev 19.1.24  No.17_001 勤怠大改修PJ（s-682） カレンダーレイヤで範囲外の日付を指定できるバグの対応の為、aspit.setCalendarData()を修正 by 吉村
+ *              : Rev 19.1.30  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) unit.jsを追加 by 吉村
+ *              : Rev 19.2.4   共通処理既存バグ対応・aspit.getStringCount(value)にて、改行はCrLf基準の2文字と数えるように修正 by 吉村
+ *              : Rev 19.3.12  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) スマートフォン版のメニューに戻る及びレイヤ閉じるボタンが効かなかった問題に対応（類似疑惑箇所は保留） by 吉村
+ *              : Rev 19.4.10  No.18_015 軽減税率対応(s-57) Calculator.jsを追加 by 吉村
+ *              : Rev 19.4.18  No.18_015 軽減税率対応(s-57) aspit_Food.jsにaddArrowButtonClickEvent()を追加 by 松尾
+ *              : Rev 19.4.24  No.18_015 軽減税率対応(s-57) aspit.createSelectboxDeferred()のvCriteriaFactory特殊キーに「preDataValue」「postDataValue」を追加 by 吉村
+ *              : Rev 19.5.17  No.18_015 軽減税率対応(s-57) aspit.isEdge() と aspit.showPdfByPreviewLog()を追加・aspit.numberFormat()に引数追加 by 吉村
+ *              : Rev 19.5.20  No.18_044 食材別出荷入力の機能追加(s-858) aspit.calculateTenpoTanka()を追加 by 吉村
+ *              : Rev 19.6.3   No.18_015 軽減税率対応(s-57) Calculator.jsのcalculateTax()が返却する項目に「tankaTax」「tenpoTankaTax」を追加 by 松尾
+ *              : Rev 19.6.5   No.18_015 軽減税率対応(s-57) aspit_Food.jsに日付関連ユーティリティを追加（GetsudoTrait.phpからの移植） by 松尾
+ *              : Rev 19.6.5   No.18_015 軽減税率対応(s-57) Calculator.jsについて、消費税計算方法区分に関する日付の考慮を追加。また、消費税計算の新方法と旧方法の考慮を追加。 by 松尾
+ *              : Rev 19.6.18  No.18_044 食材別出荷入力の機能追加(s-858) aspit.closeLayer()呼び出し時に標準レイヤコンテナ内HTMLをクリアするように修正 by 吉村
+ *              : Rev 19.6.21  No.18_015 軽減税率対応(s-57) カレンダー関連で関数、openCalendarByPrefix()、openCalendarByDateObj()、
+ *              :              setStandardMinYear()、setStandardMaxYear()、setCalenderCallChangeEvent()を追加、
+ *              :              およびchoiceCallbackの引数に(vFieldPrefix, vDate)を追加 by 吉村
+ *              : Rev 19.6.26  No.18_044 食材別出荷入力の機能追加(s-858) aspit.validateRangeDate()、aspit.validateRangeDateByPrefix()を追加 by 吉村
+ *              : Rev 19.7.2   No.18_044 食材別出荷入力の機能追加(s-858) aspit.removeComma(value)等について、文字列以外が渡された場合、文字列に変換するように修正 by 吉村
+ *              : Rev 19.7.2   バグ修正：年が範囲外の場合、カレンダーを表示しないように修正 by 吉村
+ *              : Rev 19.7.5   No.18_015 軽減税率対応(s-57) aspit.getGetsudo()を実装 by 吉村
+ *              : Rev 19.8.6   No.18_015 軽減税率対応(s-57) aspit.waitProcessing()の初回待ち合わせのタイミングを修正 by 松尾
+ *              : Rev 19.8.7   No.18_044 食材別出荷入力の機能追加(s-858) aspit.resizeLoadingWait() を封印 by 吉村
+ *              : Rev 19.8.7   No.18_015 軽減税率対応(s-57) Calculator.jsを消費税計算ストアドの修正(変更セット 44457～44459)にあわせて修正 by 松尾
+ *              : Rev 19.8.7   No.18_015 軽減税率対応(s-57) 数値入力レイヤの初期値取得の際に、aspit.removeComma()追加 by 吉村
+ *              : Rev 19.8.21  No.18_015 軽減税率対応(s-57) showPdfByPreviewLog()に引数「vIsFileServer」を追加 by 松尾
+ *              :
+ *              :
+ *              : 
+ *              : 
+ *              : 
+ *              : 
+ ************************************************************************/

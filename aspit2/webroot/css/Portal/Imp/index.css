@@ -1,0 +1,163 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Portal.css
+ *  機能概要    : ポータルサイトモジュール用の色指定用スタイルシート
+ *  備考        : 基本色：RGB ( 56, 126, 195) → gray
+ *              : 希薄色：RGB (215, 229, 242) → darkgray
+ *  更新履歴    : aspit_Food_Common.css.history を参照
+ ************************************************************************/
+
+/** 新レイアウト **/
+
+/***********************************************************************
+ 画面構造基本タグ→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル１）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル２）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル３）→なし
+*/
+
+/***********************************************************************
+ テーブル関連スタイル
+*/
+
+/***********************************************************************
+ ボタン関連部品
+*/
+
+/***********************************************************************
+ 検索レイヤ関連
+*/
+
+/***********************************************************************
+ その他の部品
+*/
+
+/***********************************************************************
+ 検索条件部
+*/
+
+/* ASPITからの重要なお知らせ */
+#categoryInput {
+    width: 230px;
+}
+#targetInput {
+    width: 200px;
+}
+#searchKeyword {
+    width: 400px;
+}
+/***********************************************************************
+ 要求部追加コンテンツ
+*/
+
+/***********************************************************************
+ メインコンテンツ部
+*/
+
+/***********************************************************************
+ 明細部
+*/
+.text_elli{
+	width: 380px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/***********************************************************************
+ レイヤー部
+*/
+#importantTable {
+    width: 958px;
+}
+
+#importantTable tbody tr td {
+    word-break: break-all;
+}
+
+#importantTable thead tr td:nth-child(1),
+#importantTable tbody tr td:nth-child(1) {
+    width: 40px;
+}
+
+#importantTable thead tr td:nth-child(2),
+#importantTable tbody tr td:nth-child(2) {
+    width: 400px;
+}
+
+#importantTable thead tr td:nth-child(3),
+#importantTable tbody tr td:nth-child(3) {
+    width: 400px;
+}
+
+#importantTable thead tr td:nth-child(4),
+#importantTable tbody tr td:nth-child(4) {
+    width: 100px;
+}
+
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: 998px;
+    margin-bottom: 7px;
+}
+
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 100px;
+    z-index: 10;
+    display: none;
+}
+
+#detailHeader {
+    width: 998px;
+    margin-left: 10px;
+}
+
+/** Portal.cssの上書き状態 **/
+#detailHeader thead tr td:nth-child(1),
+#detailTable thead tr td:nth-child(1),
+#detailTable tbody tr td:nth-child(1) {
+    width: 40px;
+}
+
+#detailHeader thead tr td:nth-child(2),
+#detailTable thead tr td:nth-child(2),
+#detailTable tbody tr td:nth-child(2) {
+    width: 400px;
+}
+
+#detailHeader thead tr td:nth-child(3),
+#detailTable thead tr td:nth-child(3),
+#detailTable tbody tr td:nth-child(3) {
+    width: 400px;
+}
+
+#detailHeader thead tr td:nth-child(4),
+#detailTable thead tr td:nth-child(4),
+#detailTable tbody tr td:nth-child(4) {
+    width: 100px;
+}
+.fixed {
+  position: fixed;
+  width: 100%;
+  background-color: RGB(255,255,255);
+}
+
+
+
+
+
+

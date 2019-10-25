@@ -1,0 +1,60 @@
+@charset "utf-8";
+/**
+ * 「仕入伝票一覧」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 白水
+ * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) ロジック追加に伴う修正 by 村井
+ */
+
+/*region index用 */
+#criteriaTable tr td:nth-child(1) {
+    width: 120px;
+}
+
+#actionSearchOneDenpyo {
+    width: 150px;
+    border: 1px solid #cacaca;
+    border-radius: 3px;
+    font-size: 10.5pt;
+    font-weight: bold;
+    background-color: #ff5050;
+    color: white;
+    margin-left: 50px;
+}
+
+#denpyoNoList,
+#hacchuNouhinNoList {
+    text-align: right;
+}
+
+#denpyoNoRangeArea,
+#denpyoNoListArea,
+#hacchuNouhinNoRangeArea,
+#hacchuNouhinNoListArea {
+    width: 180px;
+}
+
+#remarksText {
+    width: 280px;
+    margin-left: 10px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+#detailTable_loadMeisai {
+    width: auto;
+    table-layout: fixed;
+}
+
+#detailTable_loadMeisai tr td {
+    white-space: nowrap;
+}
+
+#paginationArea_loadMeisai,
+#paginationArea_loadMeisai_bottom{
+    min-width:750px;
+    max-width:1130px;
+}
+
+/*endregion*/

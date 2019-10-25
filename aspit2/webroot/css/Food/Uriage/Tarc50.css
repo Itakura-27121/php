@@ -1,0 +1,165 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tarc50.css
+ *  機能概要    : 「Excel帳票出力(画面)」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.7.30  \No.18_033  日別メニュー別、時間帯別売上一覧の帳票(s-760) 新規作成 by 川村
+ ************************************************************************/
+
+/*region index用 */
+#commandDownload {
+    width: 82px;
+}
+
+#commandDownloadHistory {
+    width: 82px;
+}
+
+#referLimitText {
+    color: red;
+    font-size: 12pt;
+    font-weight: bold;
+}
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadLayerDownloadHistory用 */
+#messageContainer_loadLayerDownloadHistory{
+    width: 800px;
+    height: 200px;
+    margin-top: 80px;
+}
+
+
+#layerContainer_loadLayerDownloadHistory {
+    width: auto;
+    height: auto;
+    padding: 10px;
+}
+
+#detailTable_loadLayerDownloadHistory {
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+
+#detailTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n+1) td,
+#detailTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n+2) td {
+    background-color: white;
+}
+
+#detailTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n+3) td,
+#detailTable_loadLayerDownloadHistory > tbody > tr:nth-child(4n) td {
+    background-color: #f5f9fc;
+}
+
+#keepDaysDescription {
+    margin-top: 5px;
+    margin-right: 10px;
+}
+
+#detailArea_supplement {
+    margin-left: 20px;
+    text-indent: -20px;
+    color: #FF0000;
+}
+#detailArea_supplement_timeOut{
+    margin-left: 73px;
+    text-indent: -73px;
+}
+
+.processing-text {
+    color: #0000FF;
+}
+
+.fault-end-text {
+    color: #FF0000;
+}
+
+.td-file-Name {
+    width: 200px;
+    text-align: center;
+}
+
+.td-create-time {
+    width: 150px;
+    text-align: center;
+}
+
+.td-execute-user-id {
+    width: 150px;
+    text-align: center;
+}
+
+.td-process-status {
+    width: 150px;
+    text-align: center;
+}
+
+.td-detail-information {
+    width: 110px;
+    text-align: center;
+}
+
+.td-search-criteria-name {
+    height: 12px;
+    width: 100px;
+    font-size: 13px;
+}
+
+.td-search-criteria-value {
+    height: 12px;
+    width: 200px;
+    font-size: 13px;
+}
+
+.description-menuInformation-Text1 {
+    margin-top: 10px;
+    margin-left: 137px;
+    text-indent: -120px;
+}
+
+.description-menuInformation-Text2 {
+    margin-top: 10px;
+    margin-left: 137px;
+    text-indent: -137px;
+}
+
+.description-outputOfTurnoverRate-Text2 {
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+
+.layer-description{
+    width: 680px;
+}
+
+/*endregion*/

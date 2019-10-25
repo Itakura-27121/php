@@ -1,0 +1,94 @@
+﻿/* main */
+main p {
+	margin-bottom: 0;
+}
+
+main h5,
+main h6 {
+	margin: 0.5rem;
+}
+
+.td-nowrap {
+	position: relative;
+	display: flex;
+	margin: 0.5rem;
+}
+
+.td-middle {
+	height: 100%;
+	margin: auto 0.5rem;
+}
+
+.card-header-master {
+	padding: 1rem;
+	font-size: 17px;
+}
+
+.card-body {
+	flex: 1 1 auto;
+	padding: 0;
+}
+.card-header a{
+	color: black;
+	display: block;
+	text-decoration: none;
+	padding-left: 10px;
+	font-weight: 900;
+}
+.card-faq {
+	border-style: none;
+}
+.card-header-faq {
+	border-radius: 3px !important;
+	color: black;
+	background-color: coral;
+	border: 1px solid #aaaaaa;
+}
+.card-footer-faq {
+	border-style: none;
+	background-color: transparent;
+}
+
+.head-left a {
+	float: left;
+	padding: 10px;
+	color: white;
+}
+
+.form-check {
+	margin-bottom: 0;
+}
+
+.form-check-label{
+	padding-left: 0rem;
+}
+
+.lrmargin-2rem {
+	margin: 0 2rem;
+}
+.tbmargin-1rem {
+	margin: 1rem 0;
+}
+.margin-package {
+	margin: 0.5rem 1rem;
+	padding-left: 1rem;
+}
+
+img.Btn {
+    height: 80px;
+    width: 70px;
+}
+
+/* 一覧部分 */
+
+.list-header {
+	background: green;
+	height: 3em;
+}
+
+.table > tbody > tr > td {
+ 	padding: 8px;
+    line-height: 1.42857143;
+    vertical-align: middle;
+    border-top: none;
+}

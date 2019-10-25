@@ -1,0 +1,18 @@
+
+2018/03/06 13:22:49.151 E FAQ DocumentLocalFile
+(IP:10.66.16.33)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx?uid=0170010&fnm=9f0eb5ca-60e6-48d4-b120-4aeebb38a761.jpeg&temp=1)
+System.IO.IOException: 別のプロセスで使用されているため、プロセスはファイル 'C:\WEB\faq\attach\upload_temp\0170010\9f0eb5ca-60e6-48d4-b120-4aeebb38a761.jpeg' にアクセスできません。
+   場所 System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)
+   場所 System.IO.FileStream.Init(String path, FileMode mode, FileAccess access, Int32 rights, Boolean useRights, FileShare share, Int32 bufferSize, FileOptions options, SECURITY_ATTRIBUTES secAttrs, String msgPath, Boolean bFromProxy, Boolean useLongPath)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, String msgPath, Boolean bFromProxy)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode)
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 45
+
+2018/03/06 13:22:49.151 E FAQ DocumentLocalFile
+(IP:10.66.16.33)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx?uid=0170010&fnm=9f0eb5ca-60e6-48d4-b120-4aeebb38a761.jpeg&temp=1)
+エラー画像処理にて失敗しました。\nSystem.IO.DirectoryNotFoundException: パス 'C:\faq\ckeditor\plugins\image\images\noimage.png' の一部が見つかりませんでした。
+   場所 System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)
+   場所 System.IO.FileStream.Init(String path, FileMode mode, FileAccess access, Int32 rights, Boolean useRights, FileShare share, Int32 bufferSize, FileOptions options, SECURITY_ATTRIBUTES secAttrs, String msgPath, Boolean bFromProxy, Boolean useLongPath)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, String msgPath, Boolean bFromProxy)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode)
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 106

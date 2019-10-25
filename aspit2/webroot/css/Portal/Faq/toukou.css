@@ -1,0 +1,63 @@
+/* IEとSafariはall、initial、unsetなどが未実装なので */
+/* CSSを打ち消したい場合は再定義する必要がある。     */
+
+.nicEdit-main {
+	/* cc_common.jsの打ち消しで仕方なく・・・*/
+	font-family: auto;
+	font-weight: normal;
+}
+
+ol {
+	/* cc_common.jsの打ち消しで仕方なく・・・*/
+	padding-left: 35px;
+}
+
+ul {
+	/* cc_common.jsの打ち消しで仕方なく・・・*/
+	/*padding-left: 35px;*/
+}
+
+ul>li {
+	/* cc_common.jsの打ち消しで仕方なく・・・*/
+	list-style: disc;
+}
+
+ol>li {
+	/* cc_common.jsの打ち消しで仕方なく・・・*/
+	list-style: decimal;
+}
+
+hr {
+	/* bootstrap.jsの打ち消しで仕方なく・・・*/
+	margin-top: 0px;
+	margin-bottom: 5px;
+	border: 1px;
+	border-top: 1px solid #000;
+}
+ul li {
+	list-style-type:none;
+	background-image:none;
+	padding-left: 0px;
+}
+.w-8 {
+	width: 8%;
+}
+
+.w-45 {
+	width: 45%;
+}
+
+.w-85 {
+	width: 85%;
+}
+ .panel-default {
+ 	min-width: 950px;
+ }
+ 
+.checkbox {
+    display: inline-block;
+}
+
+#requestContainer {
+	min-width: 950px;
+}

@@ -1,0 +1,59 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : aspit_Portal.css
+ *  機能概要    : 共通用スタイルシート
+ *  備考        : このファイルの修正時はsrc\View\AspitPortalView.phpを更新すること！！
+ *  更新履歴    : 別ファイル参照
+ ************************************************************************/
+/***********************************************************************
+ 画面構造基本タグ のリセット
+    html    : <html>…高さのリセット
+    body    : <body>…高さのリセット
+*/
+html {
+    height: 100%;
+}
+body {
+    width: calc(100% - 10px);
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'ＭＳ Ｐゴシック';
+    font-size: 10pt;
+    background-color: white;
+}
+form {
+    margin: 0;
+    border: 0;
+    padding: 0;
+}
+p {
+    font-size: 10pt;
+    font-family: 'ＭＳ Ｐゴシック'
+}
+
+table {
+    border-collapse:collapse;
+    border-spacing:0;
+}
+tr {
+    font-size: 10pt;
+    font-family: 'ＭＳ Ｐゴシック'
+}
+td {
+    font-size: 10pt;
+    font-family: 'ＭＳ Ｐゴシック'
+}
+
+input {
+    vertical-align: middle;
+}
+select {
+    vertical-align: middle;
+}
+
+ul, ol, li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}

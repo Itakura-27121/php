@@ -1,0 +1,313 @@
+﻿@charset "utf-8";
+/**
+ * Tmf210.css・「食材マスタ」画面用レイアウト調整用スタイルシート
+ *
+ * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成（原案） by 吉村
+ * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
+ */
+
+/*region index用 */
+
+/*
+  明細部なし画面なので基本構造を一部書き換え
+  #messageContainer : メッセージ表示領域（div）・マージン（上）を5pxに・マージン（下）を0に
+  #resultContainer  : 結果表示領域の外枠（div）・マージン（上）を5pxに・マージン（下）を0に
+*/
+#messageContainer {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.notice-message#messageText {
+    line-height: 1.3em;
+}
+
+#requestContainer {
+    width: auto;
+}
+
+#resultContainer {
+    margin-top: 5px;
+    margin-bottom: 0;
+}
+
+/* 登録確認、完了画面の見出し */
+.register-information {
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region 食材情報テーブルのレイアウト調整用 */
+
+#criteriaTable,
+#criteriaTankaTable,
+#criteriaTankaOtherTable,
+#criteriaOtherTankaInfoTable {
+    table-layout: fixed;
+}
+
+#criteriaTankaTable,
+#criteriaTankaOtherTable,
+#criteriaOtherTankaInfoTable {
+    width: auto;
+}
+
+#criteriaTable,
+#criteriaTankaTable,
+#criteriaTankaOtherTable {
+    margin-bottom: 20px;
+}
+
+#criteriaTable tr td:nth-child(1) {
+    width: 200px;
+}
+
+colgroup.table-col-width col:nth-child(1) {
+    width: 210px;
+}
+
+colgroup.table-col-width col {
+    width: 320px;
+}
+
+/*endregion*/
+
+/*region load_shokuzai_confirm用 */
+
+#errorDeliveryPatternTable {
+    width: 600px;
+    margin-bottom: 30px;
+}
+
+#errorDeliveryPatternTable tr td:nth-child(1),
+#errorDeliveryPatternTable tr td:nth-child(2),
+#errorDeliveryPatternTable tr td:nth-child(3) {
+    width: 120px;
+}
+
+#errorDeliveryPatternTable td.cell-criteria-field {
+    color: red;
+}
+
+td.field-memo {
+    word-break: break-all;
+    max-width: 200px;
+}
+
+#disableToOrderBookMasterMessage {
+    margin-top: 20px;
+}
+
+#endMessage {
+    margin-top: 20px;
+    font-size: 12pt;
+}
+
+/* 却下理由 */
+#rejectReasonTable {
+    margin-bottom: 10px;
+}
+
+/* アイコン */
+.cell-criteria-field .image-icon {
+    cursor: pointer;
+}
+
+/* 凡例 */
+.shokuzai-cell-information {
+    margin: 20px 0 20px 0;
+}
+
+.cell_field {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+.cell_field:before {
+    content: "\003000\003000\003000";
+}
+
+.cell_span {
+    margin-right: 40px;
+}
+
+.cell_span:last-child {
+    margin-right: 0;
+}
+
+.validate-alert, .caution-alert {
+    margin: 5px 0;
+    color: #c00000;
+    font-weight: bold;
+}
+
+/*endregion*/
+
+/*region load_shokuzai用 */
+
+#rejectReasonTable td:nth-child(1) {
+    width: 200px;
+}
+
+#criteriaTankaTable .price_header {
+    display: inline-block;
+    margin-top: 6px;
+}
+
+#criteriaTable select.width-normal,
+#criteriaTankaTable select.width-normal {
+    width: 240px;
+}
+
+#criteriaTable select.width-short, #criteriaTankaTable select.width-short {
+    width: 144px;
+}
+
+#criteriaTable span.form-input-information, #criteriaTankaTable span.form-input-information {
+    margin-right: 10px;
+}
+
+#optionalDeliveryPatternNameListLabel {
+    margin-left: 5px;
+}
+
+.criteria-table tr td.criteria-label-indent {
+    padding-left: 2em;
+}
+
+.criteria-table tr td select.width-select-short {
+    width: 8em;
+}
+
+.criteria-table tr td select.width-select-middle {
+    width: 14em;
+}
+
+#shohinInfo_shohinName {
+    border: none;
+}
+
+#idTankaTaniSearch .image-icon {
+    margin: auto 0;
+}
+
+/* 単価区分 */
+select.tanka-input {
+    margin-top: 4px;
+}
+
+.required-icon {
+    float: right;
+}
+
+.text-20 {
+    width: 20em;
+}
+
+.text-30 {
+    width: 375px;
+}
+
+/* 登録ルール説明 */
+#resultContainer {
+    position: relative;
+}
+
+#shokuzaiRegisterRuleArea {
+    position: absolute;
+    top: 95px;
+    right: -5px;
+    z-index: 5;
+    max-width: 240px;
+    border: 1px solid #cccccc;
+    background-color: white;
+    padding: 10px;
+}
+
+#shokuzaiRegisterRuleArea table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+#shokuzaiRegisterRuleArea table:nth-child(1) {
+    margin-bottom: 20px;
+}
+
+#shokuzaiRegisterRuleArea table colgroup col:nth-child(1) {
+    width: 105px;
+}
+
+#td_shokuzaiRegisterRuleLabel_namingRules {
+    word-break: break-all;
+}
+
+/* display定義の競合によってdisplay: none;が効かない問題の回避 */
+.shokuzai-input-button.display-none,
+.shokuzai-tanka-button.display-none {
+    display: none;
+}
+
+/* 說明用レイヤー */
+#layerInformationBackground {
+    position: fixed;
+    z-index: 99;
+}
+
+#layerInformationContainer {
+    position: fixed;
+}
+
+/*endregion*/
+
+/*region load_layer_tanka_setting用 */
+
+#layerContainer_loadLayerTankaSettingLayer {
+    width: 960px;
+    margin-top: 10px;
+    height: auto;
+    padding: 10px;
+}
+
+#detailArea_loadLayerTankaSettingLayer table {
+    margin-bottom: 10px;
+}
+
+#detailArea_loadLayerTankaSettingLayer table tr td:nth-child(1) {
+    width: 150px;
+}
+
+#actionSetting_loadLayerTankaSettingLayer {
+    width: 80px;
+    height: 25px;
+}
+
+/*endregion*/
+
+/*region load_layer_optional_delivery_pattern用 */
+#layerContainer_loadLayerOptionalDeliveryPattern {
+    width: 600px;
+    margin-top: 10px;
+    padding: 10px;
+}
+
+#detailTable_loadLayerOptionalDeliveryPattern {
+    margin-bottom: 10px;
+}
+
+#detailTable_loadLayerOptionalDeliveryPattern.detail-table {
+    box-shadow: none;
+}
+
+#detailTable_loadLayerOptionalDeliveryPattern tr td:nth-child(1) {
+    width: 50px;
+    text-align: center;
+}
+
+#actionSetting_loadLayerOptionalDeliveryPattern {
+    width: 80px;
+    height: 25px;
+}
+
+/*endregion*/

@@ -1,0 +1,65 @@
+/************************************************************************
+'*  ファイル名      : ss_common_lteIE9.css
+'*  機能概要        : IE9以下共通用スタイルシート
+'*  備考            : 指定方法は後述
+'*  更新履歴        : Rev 15.3.16  新規作成 by 吉村
+'************************************************************************/
+/* ドキュメントモードがEdgeの場合に指定する
+<!--[if lte IE 9]>
+<link rel="StyleSheet" type="text/css" href="<% cwStr(COMMON_LTE_IE9_CSS) %>">
+<![endif]-->
+*/
+td.cell_header {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_header2 {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_header3 {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_header4 {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_break_level1 {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_break_level2 {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_break_level3 {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_break_level4 {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_field {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_field2 {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_header_search{
+    outline:#bbbbbb solid 1px;
+}
+td.sub_cell_header {
+    outline:#bbbbbb solid 1px;
+}
+td.sub_cell_field {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_field_odd {
+    outline:#bbbbbb solid 1px;
+}
+td.cell_field_even {
+    outline:#bbbbbb solid 1px;
+}
+td.common_search_cell_header {
+    outline:#bbbbbb solid 1px;
+}
+td.common_search_cell_field {
+    outline:#bbbbbb solid 1px;
+}
+td.common_search_cell_group {
+    outline:#bbbbbb solid 1px;
+}

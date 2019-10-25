@@ -1,0 +1,95 @@
+﻿@charset "utf-8";
+/**
+ * 「買掛締承認」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 村井
+ */
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#paginationArea_loadMeisai {
+    width: 850px;
+}
+
+#detailTable_loadMeisai {
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai td {
+    white-space: nowrap;
+    width: auto;
+    padding: 0 10px;
+}
+
+div.color-sample-container {
+    margin: 20px 0;
+}
+
+div.color-sample-container > span > label {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+div.color-sample-container > span > label:before {
+    content: "\003000\003000\003000";
+}
+
+div.color-sample-container > span {
+    display: block;
+    margin-bottom: 10px;
+}
+
+#detailTable_loadMeisai.detail-table tbody tr.bg-color-noTreated td,
+div.color-sample-container > span > label.bg-color-noTreated {
+    background-color: #98FB98;
+}
+
+#detailTable_loadMeisai.detail-table tbody tr.bg-color-untreated td,
+div.color-sample-container > span > label.bg-color-untreated {
+    background-color: #D3D3D3;
+}
+
+#detailTable_loadMeisai.detail-table tbody tr.bg-color-treated td,
+div.color-sample-container > span > label.bg-color-treated {
+    background-color: #87CEEB;
+}
+
+.toggle-checkbox-button.disabled {
+    cursor: default;
+    color: #999999;
+}
+
+/*endregion*/

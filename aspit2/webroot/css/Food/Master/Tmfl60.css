@@ -1,0 +1,101 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmfl60.css
+ *  機能概要    : 「食材承認ルートマスタ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ * @version Rev 18.10.18 No.18_041  食材マスタ関連機能改修 新規作成 by 松尾み
+ ************************************************************************/
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 130px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#shoninRouteCodeRangeArea {
+    width: 180px;
+}
+
+#shoninRouteName {
+    width: 430px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+#messageText {
+    min-width: 550px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+/*ヘッダ固定用 */
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 90px;
+    z-index: 10;
+    display: none;
+}
+
+#detailHeader {
+    width: 1000px;
+    margin-left: 10px;
+}
+
+.col-shonin-route-code {
+    width: 160px;
+}
+
+.col-shonin-route-name {
+    width: 300px;
+}
+
+.col-shonin-route-content {
+    width: 380px;
+}
+
+#detailTable_loadMeisai {
+    width: 1000px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tbody tr td.code {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.name {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.content {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.number {
+    text-align: center;
+}
+
+/*endregion*/

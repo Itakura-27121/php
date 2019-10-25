@@ -1,0 +1,99 @@
+/***********************************************************************
+ ���ו�
+  #paginationArea       : �y�[�W�l�[�V�����G���A
+  #detailTable          : ���׃e�[�u��
+*/
+
+#detailTable {
+    width: 860px;
+}
+
+#detailTable thead tr td:nth-child(1),
+#detailTable tbody tr td:nth-child(1) {
+    width: 81px;
+}
+
+#detailTable thead tr td:nth-child(2),
+#detailTable tbody tr td:nth-child(2) {
+    width: 380px;
+}
+
+#detailTable thead tr td:nth-child(3),
+#detailTable tbody tr td:nth-child(3) {
+    width: 210px;
+}
+
+#detailTable thead tr td:nth-child(4),
+#detailTable tbody tr td:nth-child(4) {
+    width: 167px;
+}
+
+
+#detailTable .btn {
+    padding: 4px 12px;
+}
+
+.text_elli{
+  width: 369px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notice_size {
+  font-size:25pt;
+}
+#requestContainer.scaleable #criteriaTable tr td:nth-child(1) {
+    width: 160px;
+}
+
+.searchKeyword {
+  width: 85%;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: 860px;
+    margin-bottom: 7px;
+    line-height: normal;
+}
+
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 100px;
+    z-index: 10;
+    display: none;
+}
+
+#detailHeader {
+    width: 860px;
+    margin-left: 10px;
+}
+/** Portal.cssの上書き状態 **/
+#detailHeader thead tr td:nth-child(1),
+#detailTable thead tr td:nth-child(1),
+#detailTable tbody tr td:nth-child(1) {
+    width: 81px;
+}
+
+#detailHeader thead tr td:nth-child(2),
+#detailTable thead tr td:nth-child(2),
+#detailTable tbody tr td:nth-child(2) {
+    width: 380px;
+}
+
+#detailHeader thead tr td:nth-child(3),
+#detailTable thead tr td:nth-child(3),
+#detailTable tbody tr td:nth-child(3) {
+    width: 210px;
+}
+
+#detailHeader thead tr td:nth-child(4),
+#detailTable thead tr td:nth-child(4),
+#detailTable tbody tr td:nth-child(4) {
+    width: 167px;
+}

@@ -1,0 +1,1534 @@
+img
+{
+	border: 0px;
+	vertical-align: middle;
+}
+
+main {
+	padding: 1.5rem;
+}
+aside {
+	padding: 1rem;
+}
+
+p {
+	margin-bottom: 0;
+}
+
+h5, h6 {
+	margin: 0.5rem;
+}
+
+.master_header_icon {
+	height: 4rem;
+	width: 4rem;
+}
+
+.td-icon {
+	width: 1rem;
+	padding: 0.75rem 0 !important;
+}
+
+.td-nowrap {
+	position: relative;
+	display: flex;
+	margin: 0.5rem;
+}
+
+.td-middle {
+	height: 100%;
+	margin: auto 0.5rem;
+}
+
+.card-header-master {
+	padding: 1rem;
+	font-size: 17px;
+}
+
+.card-body {
+	flex: 1 1 auto;
+	padding: 0;
+}
+.card-header a{
+	color: black;
+	display: block;
+	text-decoration: none;
+	padding-left: 10px;
+	font-weight: 900;
+}
+.head-left a {
+	float: left;
+	padding: 10px;
+	color: white;
+}
+.badge-pill {
+	padding-right: 1em;
+	padding-left: 1em;
+	border-radius: 1rem;
+	margin-top: 12px;
+}
+
+.lrmargin-2rem {
+	margin: 0 2rem;
+}
+.lmargin-2rem {
+	margin: 0 0 0 2rem;
+}
+.tbmargin-1rem {
+	margin: 1rem 0;
+}
+.margin-package {
+	margin: 0.5rem 1rem;;
+}
+
+/* title */
+table.MainTable
+{
+	height: 900px;
+	width: 1200px;
+}
+
+img.Btn
+{
+	height: 80px;
+	width: 70px;
+}
+/* 一覧部分 */
+
+.list-header {
+	height: 3em;
+}
+
+.table > tbody > tr > td {
+ 	padding: 8px;
+    line-height: 1.42857143;
+    vertical-align: middle;
+    border-top: none;
+}
+�ｿ/* AjaxWait逕ｻ蜒� */
+#imgAjaxWait {
+	display: none;
+	left: 50%;
+	margin-left: -5px;
+	margin-top: -5px;
+	position: absolute;
+	top: 50%;
+	z-index: 60;
+}
+
+/* Wait荳ｭ謫堺ｽ懊��繝悶Ο繝��け繝ｬ繧､繝､繝ｼ */
+#idAjaxWaitBlock {
+	-ms-filter: 'alpha( opacity=0 )';	/*IE8莉･髯咲畑*/
+	background-color: black;
+	display: none;
+	filter: alpha( opacity=0 );			/*IE7莉･蜑咲畑*/
+	height: 100%;
+	left: 0px;
+	opacity: 0;							/*IE莉･螟也畑*/
+	position: absolute;
+	top: 0px;
+	width: 100%;
+	z-index: 50;
+}
+
+/* Wait荳ｭ謫堺ｽ懊��繝悶Ο繝��け繝ｬ繧､繝､繝ｼ(IE逕ｨ) */
+#idAjaxWaitBlockIFrame {
+	-ms-filter: 'alpha( opacity=40 )';	/*IE8莉･髯咲畑*/
+	background-color: black;
+	display: none;
+	filter: alpha( opacity=40 );			/*IE7莉･蜑咲畑*/
+	height: 100%;
+	opacity: 0.4;						/*IE莉･螟也畑*/
+	position: absolute;
+	top:0px; left:0px;
+	width: 100%;
+	z-index: 50;
+}
+
+/* 繝ｬ繧､繝､繧ｿ繧､繝医Ν遏｢蜊ｰ逕ｨ */
+span.Layer_Arrow
+{
+    color: Red;
+	font-size: 28px;
+	font-weight: bold;
+}
+
+/* 繝ｬ繧､繝､繧ｿ繧､繝医Ν逕ｨ */
+span.Layer_Title
+{
+	font-size: 25px;
+	font-weight: bold;
+}
+
+tr.Layer_TableClose
+{
+	height: 20px;
+}
+
+td.Layer_TableClose
+{
+	vertical-align: top;
+}
+
+/* 遉ｾ蜀��軸遉ｺ譚ｿ逋ｻ骭ｲ逕ｻ髱｢ */
+
+/* 蛟句挨繝ｬ繧､繝､： */
+#idLayer_PostDesignation {
+	background-color: white;
+	height: 600px;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: left;
+	width: 1000px;
+}
+
+/* 繝ｬ繧､繝､蜈ｨ菴捺ｧ矩��驟咲ｽｮ繝�ー繝悶Ν逕ｨ */
+#idLayer_PostDesignation table.Layer_TableStructure
+{
+	height: 600px;
+	width:  900px;
+	backGround-color: white;
+}
+
+#idLayer_PostDesignation tr.Layer_TableTitle
+{
+	height: 30px;
+}
+
+#idLayer_PostDesignation tr.Layer_TableRowHeightSecond
+{
+	height: 35px;
+}
+
+#idLayer_PostDesignation tr.Layer_TableRowHeightThird
+{
+	height: 535px;
+}
+
+#idLayer_PostDesignation tr.Layer_TableRowHeightFourth
+{
+	height: 35px;
+}
+
+#idLayer_PostDesignation tr.Layer_TableRowHeightFifth
+{
+	height: 530px;
+}
+
+#idLayer_PostDesignation tr.Layer_TableRowHeightSixth
+{
+	height: 35px;
+}
+
+#idLayer_PostDesignation td.Layer_TableTitle
+{
+	vertical-align: top;
+}
+
+#idLayer_PostDesignation table.Layer_TableLeftMargin
+{
+	margin-left: 10px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_PostDesignation td.Layer_Detail_title
+{
+	height: 35px;
+	white-space: nowrap;
+	width: 100px;
+	padding: 5px;
+	color:white;
+	text-align: left;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #cc9da2; /* Old browsers */
+	background: -moz-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#cc9da2', endColorstr='#b51807',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_PostDesignation td.Layer_Detail_item
+{
+	white-space: nowrap;
+	width: 450px;
+	padding: 5px;
+	color:black;
+	text-align: left;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #fff0f8; /* Old browsers */
+	background: -moz-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#fff0f8', endColorstr='#ffc0cb',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_PostDesignation select.Layer_SelectPostpattern
+{
+	height: 20px;
+	width: 380px;
+	text-align: left;
+}
+
+#idLayer_PostDesignation td.Layer_Tdtop
+{
+	height: 535px;
+	padding-top: 20px;
+	text-align: left;
+	vertical-align: top;
+	width: 200px;
+}
+
+#idLayer_PostDesignation td.Layer_TdTitle
+{
+	background-color: D9D9D9;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 180px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_PostDesignation td.Layer_TdMeisai
+{
+	background-color: white;
+	border: 1px #BBBBBB solid;
+	height: 30px;
+	width: 180px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_PostDesignation td.Layer_TdTitle2
+{
+	background-color: D9D9D9;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 800px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_PostDesignation td.Layer_Detail_title2
+{
+	height: 35px;
+	white-space: nowrap;
+	padding: 5px;
+	color: black;
+	text-align: center;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #E4CEBD; /* Old browsers */
+	background: -moz-linear-gradient(top,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#E4CEBD', endColorstr='#ED6A00',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_PostDesignation a.Layer_Oreder
+{
+	color: black;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+#idLayer_PostDesignation td.Layer_Tdtop2
+{
+	padding-top: 5px;
+	text-align: left;
+	vertical-align: top;
+}
+
+#idLayer_PostDesignation td.Layer_TdWidth
+{
+	width: 190px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_PostDesignation td.Layer_TdWidth2
+{
+	width: 85px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_PostDesignation td.Layer_TdWidth3
+{
+	width: 85px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_PostDesignation td.Layer_TdWidth4
+{
+	width: 190px;
+	padding: 5px;
+}
+
+#idLayer_PostDesignation td.Layer_TdWidth5
+{
+	width: 190px;
+	padding: 5px;
+}
+
+#idLayer_PostDesignation td.Layer_TdWidth6
+{
+	width: 95px;
+	padding: 5px;
+}
+
+#idLayer_PostDesignation td.Layer_TdMeisai2
+{
+	background-color: white;
+	border: 1px #BBBBBB solid;
+	height: 30px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_PostDesignation input.Layer_InputPattern
+{
+	height: 20px;
+	width: 380px;
+	text-align: left;
+}
+
+#idLayer_PostDesignation td.Layer_TdRegistration
+{
+	border: none;
+	height: 35px;
+	width: 120px;
+	padding: 0px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_PostDesignation button.Layer_BtnRegistration
+{
+	background: #ED6A00;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 100%;
+	margin: 0px;
+	padding: 5px;
+	color:white;
+	text-align: center;
+	vertical-align: middle;
+}
+
+/* 遉ｾ蜀��軸遉ｺ譚ｿ隧ｳ邏ｰ逕ｻ髱｢ */
+
+/* 霑比ｿ｡繝ｬ繧､繝､： */
+#idLayer_Reply {
+	background-color: white;
+	height: 600px;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: left;
+	width: 950px;
+}
+
+/* 繝ｬ繧､繝､蜈ｨ菴捺ｧ矩��驟咲ｽｮ繝�ー繝悶Ν逕ｨ */
+#idLayer_Reply table.Layer_TableStructure
+{
+	height: 600px;
+	width:  930px;
+	backGround-color: white;
+}
+
+#idLayer_Reply tr.Layer_TableTitle
+{
+	height: 30px;
+}
+
+#idLayer_Reply td.Layer_TableTitle
+{
+	vertical-align: top;
+}
+
+div#idLayer_Reply div.Title_Left
+{
+	font-size: 17px;
+	font-weight: bold;
+	text-align: left;
+	vertical-align: middle;
+}
+
+div#idLayer_Reply tr.Title_Row
+{
+	background-color: #377CF2;
+	color: white;
+	font-weight: bold;
+	height: 25px;
+	padding: 0px;
+}
+
+div#idLayer_Reply tr.Content_Row
+{
+	background-color: #F2DBDB;
+	color: black;
+	font-weight: bold;
+	height: 80px;
+	padding: 0px;
+}
+
+div#idLayer_Reply td.Title
+{
+	padding-left: 10px;
+	width: 100%;
+}
+
+div#idLayer_Reply td.Content_FromName
+{
+	height: 30px;
+	text-align: left;
+	vertical-align: center;
+	width: 50px;
+}
+
+div#idLayer_Reply td.Content
+{
+	height: 30px;
+	text-align: left;
+	vertical-align: top;
+	width: 100px;
+}
+
+div#idLayer_Reply td.Btn_SideDate
+{
+	height: 100%;
+	padding-bottom: 20px;
+	text-align:center;
+	vertical-align: bottom;
+}
+
+div#idLayer_Reply td.Detail_title
+{
+	height: 35px;
+	white-space: nowrap;
+	width: 150px;
+	padding: 10px;
+	color:white;
+	text-align: left;
+	vertical-align: middle;
+	font-weight: bold;
+	border: 1px #bbbbbb solid;
+
+	background: #cc9da2; /* Old browsers */
+	background: -moz-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#cc9da2', endColorstr='#b51807',GradientType=0 ); /* IE6-9 */
+}
+
+div#idLayer_Reply td.Detail_item
+{
+	white-space: nowrap;
+	width: 650px;
+	padding: 10px;
+	color:black;
+	text-align: left;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #fff0f8; /* Old browsers */
+	background: -moz-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#fff0f8', endColorstr='#ffc0cb',GradientType=0 ); /* IE6-9 */
+}
+
+div#idLayer_Reply input.InputContent
+{
+	height: 90px;
+	text-align: left;
+	width: 630px;
+}
+
+div#idLayer_Reply input.InputAppended
+{
+	text-align: left;
+	width: 430px;
+}
+
+div#idLayer_Reply button.Btn
+{
+	border-radius: 4px;
+	text-align: center;
+	width: 60px;
+
+	background: -moz-linear-gradient(top,#FFF 0%,#E6E6E6);
+	background: -webkit-gradient(linear, left top,#FFF, left bototm, from(#FFF), to(#E6E6E6));
+	background: linear-gradient(to bottom, #FFF, #E6E6E6);
+	border:2px solid #DDD;
+	-moz-border-radius: 4px;
+	-webkit-border-radius: 4px;
+	-moz-box-shadow: 1px 1px 1px rgba(000,000,000,0,3);
+	-webkit-border-radius: 1px 1px 1px rgba(000,000,000,0,3);
+}
+
+div#idLayer_Reply td.Post
+{
+	height: 150px;
+	text-align: center;
+	vertical-align; middle;
+	width: 100%;
+}
+
+div#idLayer_Reply img.Btn
+{
+	text-align: center;
+	vertical-align: middle;
+	width: 100px;
+}
+
+/* 邱ｨ髮��Ξ繧､繝､： */
+#idLayer_Edit {
+	background-color: white;
+	height: 600px;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: left;
+	width: 950px;
+}
+
+/* 繝ｬ繧､繝､蜈ｨ菴捺ｧ矩��驟咲ｽｮ繝�ー繝悶Ν逕ｨ */
+#idLayer_Edit table.Layer_TableStructure
+{
+	height: 600px;
+	width:  930px;
+	backGround-color: white;
+}
+
+#idLayer_Edit tr.Layer_TableTitle
+{
+	height: 30px;
+}
+
+#idLayer_Edit td.Layer_TableTitle
+{
+	vertical-align: top;
+}
+
+div#idLayer_Edit div.Title_Left
+{
+	font-size: 17px;
+	font-weight: bold;
+	text-align: left;
+	vertical-align: middle;
+}
+
+div#idLayer_Edit tr.Title_Row
+{
+	background-color: #377CF2;
+	color: white;
+	font-weight: bold;
+	height: 25px;
+	padding: 0px;
+}
+
+div#idLayer_Edit tr.Content_Row
+{
+	background-color: #F2DBDB;
+	color: black;
+	font-weight: bold;
+	height: 80px;
+	padding: 0px;
+}
+
+div#idLayer_Edit td.Title
+{
+	padding-left: 10px;
+	width: 100%;
+}
+
+div#idLayer_Edit td.Content_FromName
+{
+	height: 30px;
+	text-align: left;
+	vertical-align: center;
+	width: 50px;
+}
+
+div#idLayer_Edit td.Content
+{
+	height: 30px;
+	text-align: left;
+	vertical-align: top;
+	width: 100px;
+}
+
+div#idLayer_Edit td.Btn_SideDate
+{
+	height: 100%;
+	padding-bottom: 20px;
+	text-align:center;
+	vertical-align: bottom;
+}
+
+div#idLayer_Edit td.Detail_title
+{
+	height: 35px;
+	white-space: nowrap;
+	width: 150px;
+	padding: 10px;
+	color:white;
+	text-align: left;
+	vertical-align: middle;
+	font-weight: bold;
+	border: 1px #bbbbbb solid;
+
+	background: #cc9da2; /* Old browsers */
+	background: -moz-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#cc9da2', endColorstr='#b51807',GradientType=0 ); /* IE6-9 */
+}
+
+div#idLayer_Edit td.Detail_item
+{
+	white-space: nowrap;
+	width: 650px;
+	padding: 10px;
+	color:black;
+	text-align: left;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #fff0f8; /* Old browsers */
+	background: -moz-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#fff0f8', endColorstr='#ffc0cb',GradientType=0 ); /* IE6-9 */
+}
+
+div#idLayer_Edit input.InputContent
+{
+	height: 90px;
+	text-align: left;
+	width: 630px;
+}
+
+div#idLayer_Edit input.InputAppended
+{
+	text-align: left;
+	width: 430px;
+}
+
+div#idLayer_Edit button.Btn
+{
+	border-radius: 4px;
+	text-align: center;
+	width: 60px;
+
+	background: -moz-linear-gradient(top,#FFF 0%,#E6E6E6);
+	background: -webkit-gradient(linear, left top,#FFF, left bototm, from(#FFF), to(#E6E6E6));
+	background: linear-gradient(to bottom, #FFF, #E6E6E6);
+	border:2px solid #DDD;
+	-moz-border-radius: 4px;
+	-webkit-border-radius: 4px;
+	-moz-box-shadow: 1px 1px 1px rgba(000,000,000,0,3);
+	-webkit-border-radius: 1px 1px 1px rgba(000,000,000,0,3);
+}
+
+div#idLayer_Edit td.Post
+{
+	height: 150px;
+	text-align: center;
+	vertical-align; middle;
+	width: 100%;
+}
+
+div#idLayer_Edit img.Btn
+{
+	text-align: center;
+	vertical-align: middle;
+	width: 100px;
+}
+
+/* 遉ｾ蜀��軸遉ｺ譚ｿ繝槭せ繧ｿ逋ｻ骭ｲ�剰ｨよｭ｣逕ｻ髱｢ */
+/* 讓ｩ髯仙庄蜷ｦ謖��ｮ壹Ξ繧､繝､陦ｨ遉ｺ繝懊ち繝ｳ�磯夢隕ｧ蜿ｯ蜷ｦ） */
+
+/* 蛟句挨繝ｬ繧､繝､： */
+#idLayer_BrowsePropriety {
+	background-color: white;
+	height: 600px;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: left;
+	width: 1000px;
+}
+
+/* 繝ｬ繧､繝､蜈ｨ菴捺ｧ矩��驟咲ｽｮ繝�ー繝悶Ν逕ｨ */
+#idLayer_BrowsePropriety table.Layer_TableStructure
+{
+	height: 600px;
+	width:  900px;
+	backGround-color: white;
+}
+
+#idLayer_BrowsePropriety tr.Layer_TableTitle
+{
+	height: 30px;
+}
+
+#idLayer_BrowsePropriety tr.Layer_TableRowHeightSecond
+{
+	height: 35px;
+}
+
+#idLayer_BrowsePropriety tr.Layer_TableRowHeightThird
+{
+	height: 535px;
+}
+
+#idLayer_BrowsePropriety tr.Layer_TableRowHeightFourth
+{
+	height: 35px;
+}
+
+#idLayer_BrowsePropriety tr.Layer_TableRowHeightFifth
+{
+	height: 530px;
+}
+
+#idLayer_BrowsePropriety tr.Layer_TableRowHeightSixth
+{
+	height: 35px;
+}
+
+#idLayer_BrowsePropriety td.Layer_TableTitle
+{
+	vertical-align: top;
+}
+
+#idLayer_BrowsePropriety table.Layer_TableLeftMargin
+{
+	margin-left: 10px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_BrowsePropriety td.Layer_Detail_title
+{
+	height: 35px;
+	white-space: nowrap;
+	width: 100px;
+	padding: 5px;
+	color:white;
+	text-align: left;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #cc9da2; /* Old browsers */
+	background: -moz-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#cc9da2', endColorstr='#b51807',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_BrowsePropriety td.Layer_Detail_item
+{
+	white-space: nowrap;
+	width: 450px;
+	padding: 5px;
+	color:black;
+	text-align: left;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #fff0f8; /* Old browsers */
+	background: -moz-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#fff0f8', endColorstr='#ffc0cb',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_BrowsePropriety select.Layer_SelectPostpattern
+{
+	height: 20px;
+	width: 380px;
+	text-align: left;
+}
+
+#idLayer_BrowsePropriety td.Layer_Tdtop
+{
+	height: 535px;
+	padding-top: 20px;
+	text-align: left;
+	vertical-align: top;
+	width: 200px;
+}
+
+#idLayer_BrowsePropriety td.Layer_TdTitle
+{
+	background-color: D9D9D9;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 180px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_BrowsePropriety td.Layer_TdMeisai
+{
+	background-color: white;
+	border: 1px #BBBBBB solid;
+	height: 30px;
+	width: 180px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_BrowsePropriety td.Layer_TdTitle2
+{
+	background-color: D9D9D9;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 800px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_BrowsePropriety td.Layer_Detail_title2
+{
+	height: 35px;
+	white-space: nowrap;
+	padding: 5px;
+	color: black;
+	text-align: center;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #E4CEBD; /* Old browsers */
+	background: -moz-linear-gradient(top,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#E4CEBD', endColorstr='#ED6A00',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_BrowsePropriety a.Layer_Oreder
+{
+	color: black;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+#idLayer_BrowsePropriety td.Layer_Tdtop2
+{
+	padding-top: 5px;
+	text-align: left;
+	vertical-align: top;
+}
+
+#idLayer_BrowsePropriety td.Layer_TdWidth
+{
+	width: 190px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_BrowsePropriety td.Layer_TdWidth2
+{
+	width: 85px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_BrowsePropriety td.Layer_TdWidth3
+{
+	width: 85px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_BrowsePropriety td.Layer_TdWidth4
+{
+	width: 190px;
+	padding: 5px;
+}
+
+#idLayer_BrowsePropriety td.Layer_TdWidth5
+{
+	width: 190px;
+	padding: 5px;
+}
+
+#idLayer_BrowsePropriety td.Layer_TdWidth6
+{
+	width: 95px;
+	padding: 5px;
+}
+
+#idLayer_BrowsePropriety td.Layer_TdMeisai2
+{
+	background-color: white;
+	border: 1px #BBBBBB solid;
+	height: 30px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_BrowsePropriety input.Layer_InputPattern
+{
+	height: 20px;
+	width: 380px;
+	text-align: left;
+}
+
+#idLayer_BrowsePropriety td.Layer_TdRegistration
+{
+	border: none;
+	height: 35px;
+	width: 120px;
+	padding: 0px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_BrowsePropriety button.Layer_BtnRegistration
+{
+	background: #ED6A00;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 100%;
+	margin: 0px;
+	padding: 5px;
+	color:white;
+	text-align: center;
+	vertical-align: middle;
+}
+
+/* 遉ｾ蜀��軸遉ｺ譚ｿ繝槭せ繧ｿ逋ｻ骭ｲ�剰ｨよｭ｣逕ｻ髱｢ */
+/* 讓ｩ髯仙庄蜷ｦ謖��ｮ壹Ξ繧､繝､陦ｨ遉ｺ繝懊ち繝ｳ�域兜遞ｿ蜿ｯ蜷ｦ） */
+
+/* 蛟句挨繝ｬ繧､繝､： */
+#idLayer_PostPropriety {
+	background-color: white;
+	height: 600px;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: left;
+	width: 1000px;
+}
+
+/* 繝ｬ繧､繝､蜈ｨ菴捺ｧ矩��驟咲ｽｮ繝�ー繝悶Ν逕ｨ */
+#idLayer_PostPropriety table.Layer_TableStructure
+{
+	height: 600px;
+	width:  900px;
+	backGround-color: white;
+}
+
+#idLayer_PostPropriety tr.Layer_TableTitle
+{
+	height: 30px;
+}
+
+#idLayer_PostPropriety tr.Layer_TableRowHeightSecond
+{
+	height: 35px;
+}
+
+#idLayer_PostPropriety tr.Layer_TableRowHeightThird
+{
+	height: 535px;
+}
+
+#idLayer_PostPropriety tr.Layer_TableRowHeightFourth
+{
+	height: 35px;
+}
+
+#idLayer_PostPropriety tr.Layer_TableRowHeightFifth
+{
+	height: 530px;
+}
+
+#idLayer_PostPropriety tr.Layer_TableRowHeightSixth
+{
+	height: 35px;
+}
+
+#idLayer_PostPropriety td.Layer_TableTitle
+{
+	vertical-align: top;
+}
+
+#idLayer_PostPropriety table.Layer_TableLeftMargin
+{
+	margin-left: 10px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_PostPropriety td.Layer_Detail_title
+{
+	height: 35px;
+	white-space: nowrap;
+	width: 100px;
+	padding: 5px;
+	color:white;
+	text-align: left;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #cc9da2; /* Old browsers */
+	background: -moz-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#cc9da2', endColorstr='#b51807',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_PostPropriety td.Layer_Detail_item
+{
+	white-space: nowrap;
+	width: 450px;
+	padding: 5px;
+	color:black;
+	text-align: left;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #fff0f8; /* Old browsers */
+	background: -moz-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#fff0f8', endColorstr='#ffc0cb',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_PostPropriety select.Layer_SelectPostpattern
+{
+	height: 20px;
+	width: 380px;
+	text-align: left;
+}
+
+#idLayer_PostPropriety td.Layer_Tdtop
+{
+	height: 535px;
+	padding-top: 20px;
+	text-align: left;
+	vertical-align: top;
+	width: 200px;
+}
+
+#idLayer_PostPropriety td.Layer_TdTitle
+{
+	background-color: D9D9D9;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 180px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_PostPropriety td.Layer_TdMeisai
+{
+	background-color: white;
+	border: 1px #BBBBBB solid;
+	height: 30px;
+	width: 180px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_PostPropriety td.Layer_TdTitle2
+{
+	background-color: D9D9D9;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 800px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_PostPropriety td.Layer_Detail_title2
+{
+	height: 35px;
+	white-space: nowrap;
+	padding: 5px;
+	color: black;
+	text-align: center;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #E4CEBD; /* Old browsers */
+	background: -moz-linear-gradient(top,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#E4CEBD', endColorstr='#ED6A00',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_PostPropriety a.Layer_Oreder
+{
+	color: black;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+#idLayer_PostPropriety td.Layer_Tdtop2
+{
+	padding-top: 5px;
+	text-align: left;
+	vertical-align: top;
+}
+
+#idLayer_PostPropriety td.Layer_TdWidth
+{
+	width: 190px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_PostPropriety td.Layer_TdWidth2
+{
+	width: 85px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_PostPropriety td.Layer_TdWidth3
+{
+	width: 85px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_PostPropriety td.Layer_TdWidth4
+{
+	width: 190px;
+	padding: 5px;
+}
+
+#idLayer_PostPropriety td.Layer_TdWidth5
+{
+	width: 190px;
+	padding: 5px;
+}
+
+#idLayer_PostPropriety td.Layer_TdWidth6
+{
+	width: 95px;
+	padding: 5px;
+}
+
+#idLayer_PostPropriety td.Layer_TdMeisai2
+{
+	background-color: white;
+	border: 1px #BBBBBB solid;
+	height: 30px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_PostPropriety input.Layer_InputPattern
+{
+	height: 20px;
+	width: 380px;
+	text-align: left;
+}
+
+#idLayer_PostPropriety td.Layer_TdRegistration
+{
+	border: none;
+	height: 35px;
+	width: 120px;
+	padding: 0px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_PostPropriety button.Layer_BtnRegistration
+{
+	background: #ED6A00;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 100%;
+	margin: 0px;
+	padding: 5px;
+	color:white;
+	text-align: center;
+	vertical-align: middle;
+}
+
+/* 遉ｾ蜀��軸遉ｺ譚ｿ繝槭せ繧ｿ逋ｻ骭ｲ�剰ｨよｭ｣逕ｻ髱｢ */
+/* 讓ｩ髯仙庄蜷ｦ謖��ｮ壹Ξ繧､繝､陦ｨ遉ｺ繝懊ち繝ｳ�磯夢隕ｧ蜿ｯ蜷ｦ） */
+
+/* 蛟句挨繝ｬ繧､繝､： */
+#idLayer_ReplyPropriety {
+	background-color: white;
+	height: 600px;
+	overflow-y: auto;
+	padding: 10px 10px 10px 10px;
+	text-align: left;
+	width: 1000px;
+}
+
+/* 繝ｬ繧､繝､蜈ｨ菴捺ｧ矩��驟咲ｽｮ繝�ー繝悶Ν逕ｨ */
+#idLayer_ReplyPropriety table.Layer_TableStructure
+{
+	height: 600px;
+	width:  900px;
+	backGround-color: white;
+}
+
+#idLayer_ReplyPropriety tr.Layer_TableTitle
+{
+	height: 30px;
+}
+
+#idLayer_ReplyPropriety tr.Layer_TableRowHeightSecond
+{
+	height: 35px;
+}
+
+#idLayer_ReplyPropriety tr.Layer_TableRowHeightThird
+{
+	height: 535px;
+}
+
+#idLayer_ReplyPropriety tr.Layer_TableRowHeightFourth
+{
+	height: 35px;
+}
+
+#idLayer_ReplyPropriety tr.Layer_TableRowHeightFifth
+{
+	height: 530px;
+}
+
+#idLayer_ReplyPropriety tr.Layer_TableRowHeightSixth
+{
+	height: 35px;
+}
+
+#idLayer_ReplyPropriety td.Layer_TableTitle
+{
+	vertical-align: top;
+}
+
+#idLayer_ReplyPropriety table.Layer_TableLeftMargin
+{
+	margin-left: 10px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_ReplyPropriety td.Layer_Detail_title
+{
+	height: 35px;
+	white-space: nowrap;
+	width: 100px;
+	padding: 5px;
+	color:white;
+	text-align: left;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #cc9da2; /* Old browsers */
+	background: -moz-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #cc9da2 1%, #cc9da2 25%, #b51807 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#cc9da2', endColorstr='#b51807',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_ReplyPropriety td.Layer_Detail_item
+{
+	white-space: nowrap;
+	width: 450px;
+	padding: 5px;
+	color:black;
+	text-align: left;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #fff0f8; /* Old browsers */
+	background: -moz-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #fff0f8 1%, #fff0f8 25%, #ffc0cb 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#fff0f8', endColorstr='#ffc0cb',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_ReplyPropriety select.Layer_SelectPostpattern
+{
+	height: 20px;
+	width: 380px;
+	text-align: left;
+}
+
+#idLayer_ReplyPropriety td.Layer_Tdtop
+{
+	height: 535px;
+	padding-top: 20px;
+	text-align: left;
+	vertical-align: top;
+	width: 200px;
+}
+
+#idLayer_ReplyPropriety td.Layer_TdTitle
+{
+	background-color: D9D9D9;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 180px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_ReplyPropriety td.Layer_TdMeisai
+{
+	background-color: white;
+	border: 1px #BBBBBB solid;
+	height: 30px;
+	width: 180px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_ReplyPropriety td.Layer_TdTitle2
+{
+	background-color: D9D9D9;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 800px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_ReplyPropriety td.Layer_Detail_title2
+{
+	height: 35px;
+	white-space: nowrap;
+	padding: 5px;
+	color: black;
+	text-align: center;
+	vertical-align: middle;
+	border: 1px #bbbbbb solid;
+
+	background: #E4CEBD; /* Old browsers */
+	background: -moz-linear-gradient(top,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(top,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to bottom,  #E4CEBD 1%, #E4CEBD 25%, #ED6A00 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#E4CEBD', endColorstr='#ED6A00',GradientType=0 ); /* IE6-9 */
+}
+
+#idLayer_ReplyPropriety a.Layer_Oreder
+{
+	color: black;
+	cursor: pointer;
+	text-decoration: none;
+}
+
+#idLayer_ReplyPropriety td.Layer_Tdtop2
+{
+	padding-top: 5px;
+	text-align: left;
+	vertical-align: top;
+}
+
+#idLayer_ReplyPropriety td.Layer_TdWidth
+{
+	width: 190px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_ReplyPropriety td.Layer_TdWidth2
+{
+	width: 85px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_ReplyPropriety td.Layer_TdWidth3
+{
+	width: 85px;
+	padding: 5px;
+	font-size: 18px;
+	font-weight: bold
+}
+
+#idLayer_ReplyPropriety td.Layer_TdWidth4
+{
+	width: 190px;
+	padding: 5px;
+}
+
+#idLayer_ReplyPropriety td.Layer_TdWidth5
+{
+	width: 190px;
+	padding: 5px;
+}
+
+#idLayer_ReplyPropriety td.Layer_TdWidth6
+{
+	width: 95px;
+	padding: 5px;
+}
+
+#idLayer_ReplyPropriety td.Layer_TdMeisai2
+{
+	background-color: white;
+	border: 1px #BBBBBB solid;
+	height: 30px;
+	text-align: left;
+	vertical-align: middle;
+}
+
+#idLayer_ReplyPropriety input.Layer_InputPattern
+{
+	height: 20px;
+	width: 380px;
+	text-align: left;
+}
+
+#idLayer_ReplyPropriety td.Layer_TdRegistration
+{
+	border: none;
+	height: 35px;
+	width: 120px;
+	padding: 0px;
+	text-align: center;
+	vertical-align: middle;
+}
+
+#idLayer_ReplyPropriety button.Layer_BtnRegistration
+{
+	background: #ED6A00;
+	border: 1px #BBBBBB solid;
+	height: 35px;
+	width: 100%;
+	margin: 0px;
+	padding: 5px;
+	color:white;
+	text-align: center;
+	vertical-align: middle;
+}
+
+.three-point-reader {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.table-fixed {
+	table-layout: fixed;
+}

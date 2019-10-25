@@ -1,0 +1,95 @@
+@charset "UTF-8";
+
+#faqDetailArea {
+    border: 1px solid #ddd;
+    padding: 5px;
+    width: calc(100% - 30px);
+    margin-left: 15px;
+}
+
+#faqDetailArea iframe {
+    height: 100%; 
+}
+
+.panel > #faqDetailArea {
+	overflow:hidden;
+    overflow-x: auto;
+}
+
+.command-button3 {
+    width: 200px;
+    height: 62px;
+    margin: 2px;
+    border: 1px solid #cacaca;
+    padding: 5px;
+    border-radius: 5px;
+    color: #333333;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+.refrect-ud {
+    -webkit-transform: scaleY(-1);
+    -o-transform: scaleY(-1);
+    -moz-transform: scaleY(-1);
+    transform: scaleY(-1);
+    filter: FlipV;
+    -ms-filter: "FlipV";
+}
+
+#commandContainer2 {
+    width: 100%;
+    float: left;
+    padding: 5px 0px 20px 17px;
+    background-color: #f0f0f0;
+    box-sizing: border-box;
+}
+
+.ww-100 {
+/*	width: 1140px;*/
+	width: 100%;
+}
+
+.ww-75 {
+/*	width: 855px;*/
+	width: 75%;
+}
+
+.ww-25 {
+/*	width: 285px;*/
+	width: 25%;
+}
+
+
+#requestContainer {
+	min-width: 0;
+}
+
+.ww-30 {
+/*	width: 342px;*/
+	width: 30%;
+}
+
+body {
+	overflow-x: auto;
+}
+
+.comment-box{
+	max-width: 342px;;
+}
+table.criteria-table tbody tr td.criteria-cell-label, table.criteria-table tbody tr td.criteria-cell-label-search {
+    border-bottom-width: 2px;
+}
+
+table.criteria-table tbody tr td {
+    padding: 5px 5px;
+}
+table.criteria-table tbody tr td {
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+td.criteria-cell-label {
+    color: white;
+    background-color: rgb(167,167,167);
+}

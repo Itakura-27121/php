@@ -1,0 +1,69 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>メンテナンス中画面</title>
+
+<link rel="StyleSheet" href="../../css/Portal/common/bootstrap.css">
+<link rel="StyleSheet" href="../../css/Portal/common/ss_common.css">
+<link rel="stylesheet" href="../../css/Food/aspit_Food.css">
+<link rel="StyleSheet" href="../../css/Logon/Logon.css">
+<link rel="StyleSheet" href="../../css/Logon/Logon_Layer.css">
+
+<script src="../../js/Lib/jquery-2.1.0.min.js"></script>
+<script src="../../js/Portal/common/bootstrap.min.js"></script>
+<script src="../../js/Portal/common/js_common.js"></script>
+<script src="../../js/Logon/Logon.js"></script>
+
+<!-- アイコン設定 -->
+<link rel="apple-touch-icon" href="../../img/Portal/common/apple-touch-icon.png" type="image/png" />
+<link rel="shortcut icon" href="../../img/Portal/common/Aspit.ico" type="image/vnd.microsoft.icon" />
+<link rel="icon" href="../../img/Portal/common/Aspit.ico" type="image/x-icon" />
+
+</head>
+
+<body class="container" style="width: 100%">
+	<header class="maintable">
+		<span class="clearfix"></span>
+		<div class="row margin-top-15">
+			<div class="col-md-3 col-sm-4 col-xs-6">
+				<img src="../../img/Portal/common/透過ASPITロゴ.gif" class="Logo1">
+			</div>
+			<div class="text-right col-md-3 col-md-offset-6 col-sm-4 col-sm-offset-4 col-xs-6 col-xs-offset-0">
+				<img src="../../img/Portal/common/アスピット.png" class="Logo2">
+			</div>
+		</div>
+		<div class="row header-row">
+			<iframe src="AspitMessage.html" class="col-md-12 col-xs-12 h-iframe" frameborder="0" scrolling="auto"></iframe>
+		</div>
+	</header>
+	<main class="maintable center-block" style="width: 60%">
+		<form id="logonForm">
+		<article>
+			<div class="row align-middle">
+				<div class="col-md-12 text-center">
+					<h4 class="logon-red font-weight-bold">現在、メンテナンス中です。 </h4>
+				</div>
+			</div>			
+			<div class="row align-middle text-center">
+				<h4 class="midasi">企業コード</h4>
+				<input type="tel" id="KigyoCD" name="KigyoCD" maxlength="8" pattern="[0-9]*" class="form-control LogonInf inline-block" value="" disabled="disabled">
+				<h5 class="tyusyaku">半角数字</h5>
+			</div>
+			<div class="row align-middle text-center">
+				<h4 class="midasi">会員様コード</h4>
+				<input id="UserID" name="UserID" maxlength="8" class="form-control LogonInf inline-block" value="" disabled="disabled">
+				<h5 class="tyusyaku">半角英数字</h5>
+			</div>
+			<div class="row align-middle text-center">
+				<h4 class="midasi">パスワード</h4>
+				<input type="password" id="Password" name="Password" maxlength="8" class="form-control LogonInf inline-block"  disabled="disabled">
+				<h5 class="tyusyaku">半角英数字</h5>
+			</div>
+		</article>
+		</form>
+	</main>
+</body>
+</html>

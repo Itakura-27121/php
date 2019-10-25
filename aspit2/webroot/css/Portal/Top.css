@@ -1,0 +1,73 @@
+﻿body {}
+input {}
+img {
+  border: 0;
+  vertical-align: middle;
+}
+
+/* ASPITからの重要なお知らせ アラート部分 */
+
+div.aspitimp {
+  margin-top: -22px;
+}
+
+div.aspitimphead {
+  /*background-color: #FF9999;*/
+  background-color: #ef9c9c;
+}
+div.aspitimphead a {
+  padding: inherit;
+}
+
+div.aspitimphead button {
+ margin-top: -2rem;
+}
+
+.panel-heading button {
+	color: black;
+}
+
+div.aspitimpnote {
+  padding-left: 8px;
+  padding-right: 8px;
+  margin-bottom: -30px;
+  background-color: white;
+  color: #CC0000;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.aspitimpnote h4 {
+	font-size: 25px;
+}
+
+.aspitimpnote p {
+  margin-left: 6px;
+  margin-right: 6px;
+  font-size: 15px;
+}
+
+.alert {
+  margin-bottom: 8px;
+}
+
+th {
+  padding-left: 1rem;
+}
+
+.kubun {
+	background-color: gray;
+	color: white;
+}
+
+.panel-title a{
+	float: none;
+}
+
+.first-header {
+  height: 80px;
+}
+
+.right {
+ float:right;
+}

@@ -1,0 +1,797 @@
+<?php
+use App\Common\Enum\Portal\HyoujiKensuList3;
+?>
+<div class="row box">
+	<main class="col-md-12">
+		<?= $this->Form->create(null, [ "name" => "frmBbsInt",
+										"type" => "post",
+										"target" => "_parent",
+										"id" => "frmBbsInt",
+										"url" => "/portal/BbsInt/detail"]); ?>
+		<?php
+			//hidden宣言
+			echo $this->Form->hidden("hidSrcKeyWord", ["value" => $data['hidSrcKeyWord']]);
+			echo $this->Form->hidden("hidSrcKeyWordRdoAnd", ["value" => $data['hidSrcKeyWordRdoAnd']]);
+			echo $this->Form->hidden("hidSrcKeyWordChkTitle", ["value" => $data['hidSrcKeyWordChkTitle']]);
+			echo $this->Form->hidden("hidSrcKeyWordChkNaiyou", ["value" => $data['hidSrcKeyWordChkNaiyou']]);
+			echo $this->Form->hidden("hidSrcKeyWordChkToukou", ["value" => $data['hidSrcKeyWordChkToukou']]);
+			echo $this->Form->hidden("hidSrcFromYear", ["value" => $data['hidSrcFromYear']]);
+			echo $this->Form->hidden("hidSrcFromMonth", ["value" => $data['hidSrcFromMonth']]);
+			echo $this->Form->hidden("hidSrcFromDay", ["value" => $data['hidSrcFromDay']]);
+			echo $this->Form->hidden("hidSrcToYear", ["value" => $data['hidSrcToYear']]);
+			echo $this->Form->hidden("hidSrcToMonth", ["value" => $data['hidSrcToMonth']]);
+			echo $this->Form->hidden("hidSrcToDay", ["value" => $data['hidSrcToDay']]);
+			echo $this->Form->hidden("hidSrcChkImportant", ["value" => $data['hidSrcChkImportant']]);
+			echo $this->Form->hidden("hidSrcChkFile", ["value" => $data['hidSrcChkFile']]);
+			echo $this->Form->hidden("hidSrcChkUnread", ["value" => $data['hidSrcChkUnread']]);
+			echo $this->Form->hidden("hidSrcChkUnanswer", ["value" => $data['hidSrcChkUnanswer']]);
+			echo $this->Form->hidden("hidSrcChkWait", ["value" => $data['hidSrcChkWait']]);
+			echo $this->Form->hidden("hidSrcPrevSqlWhere", ["value" => $data['hidSrcPrevSqlWhere']]);
+			echo $this->Form->hidden("hidToukouCd", ["value" => $data['hidToukouCd']]);
+			echo $this->Form->hidden("hidToukouCdCsv", ["value" => $data['hidToukouCdCsv']]);
+			echo $this->Form->hidden("hidFlgDel", ["value" => (($data['hidFlgDel'] == 1) ? true : $data['hidFlgDel'])]);
+			echo $this->Form->hidden("hidSeqNo", ["value" => (($data['hidSeqNo'] == "") ? 0 : $data['hidSeqNo'])]);
+			echo $this->Form->hidden("hidSysDate", ["value" => $data['hidSysDate']]);
+			echo $this->Form->hidden("hidSessionID", ["value" => $data['hidSessionID']]);
+			echo $this->Form->hidden("hidAnswerFlg", ["value" => $afGetBbsIntData[0]['被回答ﾌﾗｸﾞ']]);
+			echo $this->Form->hidden("hidDispMode", ["value" => $data['hidDispMode']]);
+			echo $this->Form->hidden("hidProcid", ["value" => $data['hidProcid']]);
+			echo $this->Form->hidden("hidKaisou", ["value" => $data['hidKaisou']]);
+			echo $this->Form->hidden("hidUpdFlg", ["value" => $data['hidUpdFlg']]);
+			echo $this->Form->hidden("hidParentSeqNo", ["value" => $data['hidParentSeqNo']]);
+			echo $this->Form->hidden("hidMaxCount", ["value" => $data['hidMaxCount']]);
+		?>
+
+		<div class="row">
+			<div class="col-md-12 clearfix">
+				<?= $this->Form->button('一覧へ',
+					['name' => 'toIchiran',
+					 'id' => 'toIchiran',
+					 'class' => 'btn btn-primary pointer submit',
+					 'data-action' => '/aspit2/portal/BbsInt/kensaku',
+					 'type' => 'submit'
+				 ]); ?>
+				<?php
+				$prev = "";
+				$next = "";
+				$pnflg = false;
+				foreach($afGetToukouNo as $toukouNo) {
+					if ($pnflg) {
+						$prev = $toukouNo;
+						break;
+					}
+					if ($toukouNo == $data["hidToukouCd"]) {
+						$pnflg = true;
+					} else {
+						$next = $toukouNo;
+					}
+				}
+				if ($prev != "") {
+				echo $this->Form->button('前へ',
+					['name' => 'toPrev',
+					 'id' => 'toPrev',
+					 'data-key' => $prev,
+					 'class' => 'btn btn-primary float-center lrmargin-2rem moverecord'
+				 ]);
+				 }
+				if ($next != "") {
+				echo $this->Form->button('次へ',
+					['name' => 'toNext',
+					 'id' => 'toNext',
+					 'data-key' => $next,
+					 'class' => 'btn btn-primary float-center lrmargin-1rem moverecord'
+				 ]);
+				 }
+				 ?>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-md-12">
+				<div class="panel panel-green">
+					<div class="panel-heading">
+						<?= $this->Form->button('削除',
+							['name' => 'toDelete',
+							 'id' => 'toDelete',
+							 'class' => 'btn btn-primary float-right margin-left-1rem',
+							 'data-action' => '/aspit2/portal/BbsInt/delete'
+						 ]); ?>
+						<?= $this->Form->button('修正',
+							['name' => 'toModify',
+							 'id' => 'toModify',
+							 'class' => 'btn btn-primary float-right margin-left-1rem',
+							 'data-action' => '/aspit2/portal/BbsInt/touroku'
+						 ]); ?>
+						<?= $this->Form->button('回答',
+							['name' => 'Kaitou',
+							 'class' => 'btn btn-success float-right margin-left-1rem Kaitou',
+							 'data-url' => '/aspit2/portal/BbsInt/kaitou',
+							 'type' => 'button'
+						 ]); ?>
+						<h4>タイトル：<?=$afGetBbsIntData[0]['ﾀｲﾄﾙ']?></h4>
+					</div>
+					<table class="table table-bordered table-top-border" style="table-layout: fixed;width:100%;">
+						<tr>
+							<td class="bg-gray">投稿者</td>
+							<td colspan="3">
+								<?=$afGetBbsIntData[0]['名称']?>（<a class="mail-address-font"><?=$afGetBbsIntData[0]['ﾒｰﾙｱﾄﾞﾚｽ']?></a>）
+							</td>
+						</tr>
+						<tr>
+							<td class="bg-gray">投稿日</td>
+							<td colspan="3">
+							<?=$this->dateFormat($afGetBbsIntData[0]['投稿日'], 'Y年m月d日  H時i分')?>
+							</td>
+						</tr>
+						<tr>
+							<td class="bg-gray w-20">回答要求</td>
+							<td class="w-20">
+								<?php
+								if ($afGetBbsIntData[0]['要回答ﾌﾗｸﾞ'] == '1') {
+									echo '有り';
+								} else {
+									echo '無し';
+								}
+								?>
+							</td>
+							<td class="bg-gray w-20">
+								回答期限
+							</td>
+							<td class="w-40">
+								<?=$this->dateFormat($afGetBbsIntData[0]['回答期限日'], 'Y年m月d日')?>
+								<?= $this->Form->button('投稿先一覧',
+									['name' => 'toukouIchiran',
+									 'class' => 'btn btn-xs btn-primary float-right toukouIchiranSearch',
+									 'data-url' => '/aspit2/portal/BbsInt/sendList',
+									 'type' => 'button'
+								 ]); ?>
+							</td>
+						</tr>
+						<tr>
+							<td class="bg-gray">内容</td>
+							<td colspan="3" style="word-wrap: break-word;">
+								<?=$afGetBbsIntData[0]['内容']?>
+							</td>
+						</tr>
+						<tr>
+							<td class="bg-gray">掲載期間</td>
+							<td colspan="3">
+								<?=$this->dateFormat($afGetBbsIntData[0]['掲載期間開始日'], 'Y年m月d日')?>
+								～
+								<?=$this->dateFormat($afGetBbsIntData[0]['掲載期間終了日'], 'Y年m月d日')?>
+							</td>
+						</tr>
+						<tr>
+							<td class="bg-gray">添付ファイル</td>
+							<td colspan="3">
+								<?php
+								if (!empty(h($afGetBbsIntData[0]['ファイル名1']))) {
+								$farr = explode(".", rtrim(h($afGetBbsIntData[0]['ファイル名1'])));
+								$data['hidImageFlg'] = in_array(strtoupper($farr[1]), array("JPEG", "JPG", "GIF", "TIF", "TIFF", "PNG", "BMP")) ? "1" : "";
+								$data['hidPdfFlg'] = strtoupper($farr[1]) == "PDF" ? "1" : "";
+								$data['hidFileRealOld'] = rtrim($afGetBbsIntData[0]['ファイル名1']);
+								echo $this->Form->postLink(rtrim(h($afGetBbsIntData[0]['ファイル名1'])),
+															["controller" => "BbsInt",
+															 "action" => "filedownload"],
+															 ["data" => $data,
+															  "block" => true,
+															  "target" => "_blank"]);
+								}
+								?>
+							</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+		</div>
+		<hr>
+
+		<div class="row">
+			<div class="col-md-12">
+				<h5>表示件数</h5>
+				<?php
+					$optionArr = array();
+					$hyoujiKensuList = HyoujiKensuList3::getList();
+					foreach($hyoujiKensuList as $key => $val){
+						$optionArr[$key] = $val;
+					}
+					echo $this->Form->select("selHyoujiKensuList",
+							$optionArr,
+							["class"=>"form-control form-control-sm w-10",
+							 "label" => false,
+							 "value" => $data['selHyoujiKensuList'],
+							 "id" => "displayCount"]);
+				?>
+			</div>
+			<div class="col-md-12">
+				<div class="float-left">
+					<h3 class="font-weight-bold">回答一覧</h3>
+				</div>
+				<div class="float-right">
+					<div class="panel panel-default no-bottom-space">
+						<table class="table no-bottom-space">
+							<tr>
+								<td class="text-left">
+									<label class="label-middle">※【見出し背景色】  </label>
+									<label class="text-green label-middle">緑</label>
+									<label class="label-middle">：自投稿（回答） &emsp;</label>
+									<label class="text-blue label-middle"> 青</label>
+									<label class="label-middle">：未読   &emsp;</label>
+									<label class="text-gray label-middle">ｸﾞﾚｰ</label>
+									<label class="label-middle">：既読   &emsp;黒：閲覧のみ </label>
+								</td>
+							</tr>
+						</table>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-12 no-bottom-space">
+				<table class="table no-bottom-space">
+					<tr>
+						<td class="w-40">
+						<?php
+						if ($data['selPageNo'] > 1) echo '<a id="prevPage">前の' . $data['selHyoujiKensuList'] . '件</a>';
+						?>
+						</td>
+						<td class="text-center w-40">
+						<div class="td-nowrap text-center">
+							<label>件数：<?=$data['hidMaxCount']?>件</label>
+							<label>(</label>
+								<select name="selPageNo" id="selPageNo" class="form-control w-15">
+								<?php for ($i = 1; $i <= $data['hidMaxPage']; $i++) {
+									if ($i == $data['selPageNo']) { ?>
+										<option value="<?= $i ?>" selected><?= $i ?></option>
+								<?php } else { ?>
+										<option value="<?= $i ?>"><?= $i ?></option>
+								<?php }
+								} ?>
+								</select>
+							<label>/<?=$data['hidMaxPage']?>ページ)</label>
+						</div>
+						</td>
+						<td class="w-40 text-right">
+						<?php
+						if ($data['selPageNo'] < $data['hidMaxPage']) echo '<a id="nextPage">次の' . $data['selHyoujiKensuList'] . '件</a>';
+						?>
+						</td>
+					</tr>
+				</table>
+			</div>
+		</div>
+		<?= $this->Form->end() ?>
+		<?= $this->fetch('postLink') ?>
+
+		<div class="row">
+<?php foreach ($afGetKaitouList as $kaitou): ?>
+			<div class="col-md-12">
+				<?php
+				$panelString = " panel-blue";
+				?>
+				<div class="panel<?=$panelString?>">
+					<div class="panel-heading">
+						<?php
+						if ($kaitou['回答可能ﾌﾗｸﾞ'] == '1') {
+							echo $this->Form->button('回答',
+								['name' => 'meisaiKaitou',
+								 'class' => 'btn btn-success float-right margin-left-1rem Kaitou',
+								 'data-url' => '/aspit2/portal/BbsInt/kaitou',
+								 'type' => 'button'
+							 ]);
+						}
+						?>
+						<?php
+						if ($kaitou['修正可能ﾌﾗｸﾞ'] == '1') {
+							echo $this->Form->button('削除',
+								['name' => 'henshinDel',
+								 'class' => 'btn btn-primary float-right margin-left-1rem henshinDel',
+								 'data-url' => '/aspit2/portal/BbsInt/henshinDel',
+								 'data-seq' => $kaitou['連番'],
+								 'data-hidAnswerFlg' => $kaitou['被回答ﾌﾗｸﾞ'],
+								 'type' => 'button'
+							 ]);
+							echo $this->Form->button('修正',
+								['name' => 'kaitouEdit',
+								 'class' => 'btn btn-primary float-right margin-left-1rem kaitouEdit',
+								 'data-url' => '/aspit2/portal/BbsInt/kaitou',
+								 'data-seq' => $kaitou['連番'],
+								 'type' => 'button'
+							 ]);
+						}
+						?>
+						<h4><?=$kaitou['ﾀｲﾄﾙ']?></h4>
+					</div>
+					<table class="table table-bordered table-top-border" style="table-layout: fixed; width: 100%;">
+						<tr>
+							<td class="align-middle bg-gray w-20">回答者</td>
+							<!--<td class="w-40"><?=$kaitou['名称']?>（<a class="mail-address-font"><?=$kaitou['ﾒｰﾙｱﾄﾞﾚｽ']?></a>）</td>-->
+							<td class="w-40"><?=$kaitou['名称']?></td>
+							<td class="align-middle bg-gray w-20">最終更新日時</td>
+							<?php
+							$dateColorString = '';
+							if ($kaitou['日付赤字ﾌﾗｸﾞ'] == '1') {
+								$dateColorString = 'text-red ';
+							}
+							?>
+							<td class="<?=$dateColorString?>w-20"><?=$this->dateFormat($kaitou['更新日付'], 'Y年m月d日  H時i分')?></td>
+						</tr>
+						<tr>
+							<td class="align-middle bg-gray">内容</td>
+							<td colspan="3" style="word-wrap: break-word;">
+								<?=$kaitou['内容']?>
+							</td>
+						</tr>
+						<tr>
+							<td class="align-middle bg-gray">添付ファイル</td>
+							<td colspan="3">
+								<?php
+								if (!empty(h($kaitou['ﾌｧｲﾙ名']))) {
+								$farr = explode(".", rtrim(h($kaitou['ﾌｧｲﾙ名'])));
+								$data['hidImageFlg'] = in_array(strtoupper($farr[1]), array("JPEG", "JPG", "GIF", "TIF", "TIFF", "PNG", "BMP")) ? "1" : "";
+								$data['hidPdfFlg'] = strtoupper($farr[1]) == "PDF" ? "1" : "";
+								$data['hidFileRealOld'] = rtrim($kaitou['ﾌｧｲﾙ名']);
+								$data['hidSeqNo'] = $kaitou['連番'];
+								echo $this->Form->postLink(rtrim(h($kaitou['ﾌｧｲﾙ名'])),
+															["controller" => "BbsInt",
+															 "action" => "filedownloadKaito"],
+															 ["data" => $data,
+															  "target" => "_blank"]);
+								}
+								?>
+							</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+			<br>
+<?php endforeach;?>
+		</div>
+	</main>
+</div>
+
+<?php
+//**************************************************************************
+//***************ここからレイヤーパート*********************************************
+//**************************************************************************
+?>
+<?php $this->start('modal'); ?>
+<div id="idPopupBackgroundWrapper" class="PopupBackgroundWrapper" >&nbsp;</div>
+<?php $this->end(); ?>
+
+	<!-- レイヤー(返信) -->
+	<div id="modal-reply" class="modal fade" tabindex="-1" data-backdrop="static">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<div class="float-left">
+						<span class="Layer_Arrow">＞＞</span>
+						<span class="Layer_Title">返信</span>
+					</div>
+					<div class="float-right">
+						<button type="button" class="btn btn-danger" data-dismiss="modal">
+							閉じる
+						</button>
+					</div>
+				</div>
+
+				<table class="table table-bordered">
+					<tr class="list-header bg-green text-white">
+						<td colspan="2" class="font-weight-bold"><h4>タイトル：<p class="title"></p></h4></td>
+					</tr>
+					<tr>
+						<td class="w-15 bg-gray">投稿者</td>
+						<td><p class="toukousha"></p>（<a class="mail-address-font"><p class="emailaddress"></p></a>）</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">投稿日</td>
+						<td><p class="toukouday"></p></td>
+					</tr>
+					<tr>
+						<td class="bg-gray">内容</td>
+						<td><p class="toukounaiyou"></p></td>
+					</tr>
+				</table>
+				<hr>
+				<table class="table table-bordered no-bottom-space">
+					<tr>
+						<td class="w-15 bg-gray">タイトル</td>
+						<td>
+							<div class="td-nowrap">
+								<input class="w-80 form-control" type="text" value=""/>
+								<h5><span class="badge badge-pill badge-danger">必須</span></h5>
+							</div>
+							<div class="checkbox-inline">
+								<label>
+									<input type="checkbox" value="">要回答
+								</label>
+							</div>
+							<div class="checkbox-inline">
+								<label>
+									<input type="checkbox" value="">重要
+								</label>
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">内容</td>
+						<td>
+							<div class="td-nowrap">
+								<textarea class="w-80 form-control" type="text" rows="3"></textarea>
+								<h5><span class="badge badge-pill badge-danger">必須</span></h5>
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">添付ファイル</td>
+						<td>
+							<div class="td-nowrap">
+								<input type="file" id="file_select" class="form-control" style="display:none;">
+								<div class="input-group w-80">
+									<input type="text" id="file_name" class="form-control" placeholder="" readonly />
+									<span class="input-group-btn">
+										<button type="button" id="file_select_icon" class="btn">参照<span class="glyphicon glyphicon-folder-open" aria-hidden="true"></span></button>
+										<button type="button" id="file_clear_icon" class="btn btn-secondary">クリア</button>
+									</span>
+								</div>
+								<button type="button" id="file_clear_icon" class="btn btn-secondary margin-left-1rem">追加</button>
+							</div>
+						</td>
+					</tr>
+				</table>
+
+				<div class="modal-footer">
+					<div class="text-center">
+						<button type="button" class="btn btn-primary" data-dismiss="modal" data-toggle="modal" data-target="#modal-reply-check">投稿</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- レイヤー(返信) -->
+
+	<!-- レイヤー(返信確認) -->
+	<div id="modal-reply-check" class="modal fade" tabindex="-1" data-backdrop="static">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<div class="float-left">
+						<span class="Layer_Arrow">＞＞</span>
+						<span class="Layer_Title">返信確認</span>
+					</div>
+					<div class="float-right">
+						<button type="button" class="btn btn-danger" data-dismiss="modal">
+							閉じる
+						</button>
+					</div>
+				</div>
+
+				<div class="modal-body">
+					<h5 class="text-red font-weight-bold text-center">以下の内容を投稿します。よろしいですか？</h5>
+				</div>
+				<table class="table table-bordered no-bottom-space">
+					<tr class="list-header bg-green text-white">
+						<td colspan="2" class="font-weight-bold"><h4>Re：店舗移転のお知らせ</h4></td>
+					</tr>
+					<tr>
+						<td class="bg-gray w-15">回答者</td>
+						<td>苗字名前（<a class="mail-address-font">myouji@namae-kabushiki-gaisha.co.jp</a>）</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">種別</td>
+						<td>
+							通常
+						</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">回答要求</td>
+						<td>
+							有り
+						</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">内容</td>
+						<td>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ。</p>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ
+								ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ。</p>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ。</p>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮ。</p>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ。</p>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ</p>
+						</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">添付ファイル</td>
+						<td colspan="3">
+							<a class="text-primary" href="#">XXXXX.zip</a>
+							10MB
+						</td>
+					</tr>
+				</table>
+				<div class="modal-footer">
+					<div class="text-center">
+						<button type="button" class="btn btn-primary" data-dismiss="modal" data-toggle="modal">投稿</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- レイヤー(返信確認) -->
+
+	<!-- レイヤー(修正) -->
+	<div id="modal-edit" class="modal fade" tabindex="-1" data-backdrop="static">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<div class="float-left">
+						<span class="Layer_Arrow">＞＞</span>
+						<span class="Layer_Title">修正</span>
+					</div>
+					<div class="float-right">
+						<button type="button" class="btn btn-danger" data-dismiss="modal">
+							閉じる
+						</button>
+					</div>
+				</div>
+
+				<table class="table table-bordered">
+					<tr class="list-header bg-green text-white">
+						<td colspan="2" class="font-weight-bold"><h4>タイトル：<p class="title"></p></h4></td>
+					</tr>
+					<tr>
+						<td class="w-15 bg-gray">投稿者</td>
+						<td><p class="toukousha"></p>（<a class="mail-address-font"><p class="emailaddress"></p></a>）</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">投稿日</td>
+						<td><p class="toukouday"></p></td>
+					</tr>
+					<tr>
+						<td class="bg-gray">内容</td>
+						<td><p class="toukounaiyou"></p></td>
+					</tr>
+				</table>
+				<hr>
+				<table class="table table-bordered no-bottom-space">
+					<tr>
+						<td class="w-15 bg-gray">タイトル</td>
+						<td>
+							<div class="td-nowrap">
+								<input class="w-80 form-control" type="text" value=""/>
+								<h5><span class="badge badge-pill badge-danger">必須</span></h5>
+							</div>
+							<div class="checkbox-inline">
+								<label>
+									<input type="checkbox" value="">要回答
+								</label>
+							</div>
+							<div class="checkbox-inline">
+								<label>
+									<input type="checkbox" value="">重要
+								</label>
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">内容</td>
+						<td>
+							<div class="td-nowrap">
+								<textarea class="w-80 form-control" type="text" rows="3"></textarea>
+								<h5><span class="badge badge-pill badge-danger">必須</span></h5>
+							</div>
+						</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">添付ファイル</td>
+						<td >
+							<div class="td-nowrap">
+								<input type="file" id="file_select" class="form-control" style="display:none;">
+								<div class="input-group w-80">
+									<input type="text" id="file_name" class="form-control" placeholder="" readonly>
+									<span class="input-group-btn">
+										<button type="button" id="file_select_icon" class="btn">参照<span class="glyphicon glyphicon-folder-open" aria-hidden="true"></span></button>
+										<button type="button" id="file_clear_icon" class="btn btn-secondary">クリア</button>
+									</span>
+								</div>
+								<button type="button" id="file_clear_icon" class="btn btn-secondary margin-left-1rem">追加</button>
+							</div>
+						</td>
+					</tr>
+				</table>
+
+				<div class="modal-footer">
+					<div class="text-center">
+						<button type="button" class="btn btn-primary" data-dismiss="modal" data-toggle="modal" data-target="#modal-edit-check">投稿</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- レイヤー(修正) -->
+
+	<!-- レイヤー(修正確認) -->
+	<div id="modal-edit-check" class="modal fade" tabindex="-1" data-backdrop="static">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<div class="float-left">
+						<span class="Layer_Arrow">＞＞</span>
+						<span class="Layer_Title">修正確認</span>
+					</div>
+					<div class="float-right">
+						<button type="button" class="btn btn-danger" data-dismiss="modal">
+							閉じる
+						</button>
+					</div>
+				</div>
+
+				<div class="modal-body">
+					<h5 class="text-red font-weight-bold text-center">以下の内容を投稿します。よろしいですか？</h5>
+				</div>
+
+				<table class="table table-bordered no-bottom-space">
+					<tr class="list-header bg-green text-white">
+						<td colspan="2" class="font-weight-bold"><h4>Re:Re：店舗移転のお知らせ</h4></td>
+					</tr>
+					<tr>
+						<td class="w-15 bg-gray">回答者</td>
+						<td>苗字名前（<a class="mail-address-font">myouji@namae-kabushiki-gaisha.co.jp</a>）</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">種別</td>
+						<td>
+							通常
+						</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">回答要求</td>
+						<td>
+							有り
+						</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">内容</td>
+						<td>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ。</p>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ
+								ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ。</p>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ。</p>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮ。</p>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ。</p>
+							<p>ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ</p>
+						</td>
+					</tr>
+					<tr>
+						<td class="bg-gray">添付ファイル</td>
+						<td>
+							<a class="text-primary" href="#">XXXXX.zip</a>
+							10MB
+						</td>
+					</tr>
+				</table>
+
+				<div class="modal-footer">
+					<div class="text-center">
+						<button type="button" class="btn btn-primary" data-dismiss="modal" data-toggle="modal">投稿</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- レイヤー(修正確認) -->
+
+	<!-- レイヤー(削除) -->
+	<div id="modal-delete" class="modal fade" tabindex="-1" data-backdrop="static">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<div class="float-left">
+						<span class="Layer_Arrow">＞＞</span>
+						<span class="Layer_Title">削除確認</span>
+					</div>
+					<div class="float-right">
+						<?= $this->Form->button('閉じる',
+							['name' => 'henshinDelClose',
+							 'class' => 'btn btn-danger',
+							 'data-dismiss' => 'modal',
+							 'type' => 'button'
+						 ]); ?>
+					</div>
+				</div>
+
+				<div class="modal-body">
+					<h5 class="text-red font-weight-bold text-center">以下の投稿を削除しますか？</h5>
+				</div>
+				<div id="responseContainer_henshinDel">
+				</div>
+
+				<div class="modal-footer">
+					<div class="text-center">
+						<?= $this->Form->button('削除',
+							['name' => 'henshinDelExecute',
+							 'class' => 'btn btn-primary henshinDelExecute',
+							 'data-url' => '/aspit2/portal/BbsInt/henshinDel',
+							 'type' => 'button'
+						 ]); ?>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- レイヤー(削除) -->
+
+	<!--投稿先一覧 -->
+	<div id="modal-postlist" class="modal fade" tabindex="-1" data-backdrop="static">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<div class="float-left">
+						<span class="Layer_Arrow">＞＞</span>
+						<span class="Layer_Title">投稿先一覧</span>
+					</div>
+					<div class="float-right">
+						<button type="button" class="btn btn-danger" data-dismiss="modal">閉じる</button>
+					</div>
+				</div>
+
+				<div class="modal-body">
+					<?= $this->Form->create(null, [ "name" => "frmSendList",
+													"type" => "post",
+													"id" => "frmSendList"]); ?>
+					<div class="row">
+						<div class="col-md-12">
+							<span>■検索条件：</span>
+							<div class="checkbox-inline">
+								<label>
+									<?= $this->Form->checkbox('chkUnReaded',
+										['value' => '1',
+										 'checked' => ($data['chkUnReaded']) == 1 ? true : false,
+										 'hiddenField' => false,]
+									); ?>
+									<?= $this->Form->label('chkUnReaded', '未読'); ?>
+								</label>
+							</div>
+							<div class="checkbox-inline">
+								<label>
+									<?= $this->Form->checkbox('apblnUnAnswered',
+										['value' => '1',
+										 'checked' => ($data['apblnUnAnswered']) == 1 ? true : false,
+										 'hiddenField' => false,]
+									); ?>
+									<?= $this->Form->label('apblnUnAnswered', '未回答'); ?>
+								</label>
+							</div>
+
+							<?= $this->Form->button('検索',
+								['name' => 'toukouIchiranSearch',
+								 'class' => 'btn btn-primary margin-left-1rem toukouIchiranSearch',
+								 'data-url' => '/aspit2/portal/BbsInt/sendList',
+								 'type' => 'button'
+							 ]); ?>
+						</div>
+					</div>
+					<?= $this->Form->end() ?>
+					<br />
+					<div class="row">
+						<div class="col-md-12">
+							<div class="panel panel-default">
+								<table class="table table-bordered table-striped">
+									<thead>
+										<tr>
+											<th class="w-10 text-center">回答</th>
+											<th class="w-10 text-center">閲覧</th>
+											<th class="w-10 text-center">コード</th>
+											<th class="text-center">企業名称</th>
+											<th class="w-10 text-center">コード</th>
+											<th class="text-center">店舗・営業所名称</th>
+										</tr>
+									</thead>
+									<tbody id="responseContainer_toukouIchiran">
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- 投稿先一覧 -->

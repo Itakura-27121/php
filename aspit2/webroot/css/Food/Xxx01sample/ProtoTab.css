@@ -1,0 +1,77 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : ProtoTab.css
+ *  機能概要    : 「プロトタイプ＋タブ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : {History}
+ ************************************************************************/
+
+/* TODO: 各プログラムではプロトタイプの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+  #protoCodeRangeArea : コード(範囲)のブロック
+  #protoCodeListArea  : コード(複数)のブロック
+  #protoCodeList      : コードのリスト
+  #protoName          : 名称
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+#protoName {
+    width: 450px;
+}
+
+#actionToggleOptionCriteria {
+    width: 170px;
+    height: 15px;
+    margin: 0;
+    padding: 0;
+    font-size: 9pt;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}

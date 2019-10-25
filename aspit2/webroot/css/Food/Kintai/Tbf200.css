@@ -1,0 +1,185 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tbf200.css
+ *  機能概要    : 「勤怠データダウンロード」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  @version    : Rev 18.8.27  No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
+ *              : Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1), #criteriaTable tr td:nth-child(3) {
+    width: 200px;
+    min-width: 200px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td.criteria-cell-item {
+    width: 650px;
+}
+
+/*ダウンロードファイル名*/
+#downloadFileName {
+    width: 400px;
+}
+
+/*氏名*/
+#employeeName {
+    width: 170px;
+}
+
+/***********************************************************************
+ 実行履歴コンテンツ
+  #layerContainer_loadLayerDownloadHistory : ダウンロード実行履歴レイヤ
+*/
+#layerContainer_loadLayerDownloadHistory {
+    height: auto;
+    padding: 10px;
+}
+
+#detailTable_loadLayerDownloadHistory {
+    min-width: 900px;
+}
+
+/*DLﾌｧｲﾙ名*/
+table.download-log-table tbody tr td:nth-child(1) {
+    text-align: center;
+}
+
+/*実行日時*/
+table.download-log-table tbody tr td:nth-child(2) {
+    width: 150px;
+    text-align: center;
+}
+
+/*実行ﾕｰｻﾞID*/
+table.download-log-table tbody tr td:nth-child(3) {
+    width: 90px;
+    text-align: center;
+}
+
+/*処理ｽﾃｰﾀｽ*/
+table.download-log-table tbody tr td:nth-child(4) {
+    width: 120px;
+    text-align: center;
+}
+
+/*詳細情報*/
+table.download-log-table tbody tr td:nth-child(5) {
+    width: 100px;
+    text-align: center;
+}
+
+table.search-condition-table {
+    width: 450px;
+}
+
+/*検索条件名*/
+table.search-condition-table tbody tr td:nth-child(1) {
+    width: 150px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/*検索条件値*/
+table.search-condition-table tbody tr td:nth-child(2) {
+    width: 300px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/*詳細の奇数行(子テーブル)*/
+table.detail-table tbody tr td.output-log-line-odd {
+    background-color: white;
+}
+
+/*詳細の偶数行(子テーブル)*/
+table.detail-table tbody tr td.output-log-line-even {
+    background-color: #f5f9fc;
+}
+
+/* ▼▼▼ Tbf200, Tbf201, Tbf202で全て同じ ▼▼▼ */
+
+/***********************************************************************
+ 実行履歴コンテンツ
+  #layerContainer_loadLayerPeriodicOutputHistory : 定期出力実行履歴レイヤ
+  ※Tbf200.css, Tbf201.css, Tbf202.cssで全て同じ
+*/
+#layerContainer_loadLayerPeriodicOutputHistory {
+    height: auto;
+    padding: 10px;
+}
+
+#detailTable_loadLayerPeriodicOutputHistory {
+    min-width: 1250px;
+}
+
+/*ダウンロードパターン*/
+#detailTable_loadLayerPeriodicOutputHistory tbody tr td:nth-child(1) {
+    text-align: left;
+}
+
+/*処理開始日時*/
+#detailTable_loadLayerPeriodicOutputHistory tbody tr td:nth-child(2) {
+    width: 150px;
+    text-align: center;
+}
+
+/*処理終了日時*/
+#detailTable_loadLayerPeriodicOutputHistory tbody tr td:nth-child(3) {
+    width: 150px;
+    text-align: center;
+}
+
+/*店舗名*/
+#detailTable_loadLayerPeriodicOutputHistory tbody tr td:nth-child(4) {
+    min-width: 80px;
+    text-align: left;
+}
+
+/*実行結果*/
+#detailTable_loadLayerPeriodicOutputHistory tbody tr td:nth-child(5) {
+    width: 120px;
+    text-align: center;
+}
+
+/*ダウンロード*/
+#detailTable_loadLayerPeriodicOutputHistory tbody tr td:nth-child(6) {
+    width: 90px;
+    text-align: center;
+}
+
+/*ダウンロードパターンリスト*/
+#downloadPatternList {
+    width: 400px;
+}
+
+/*期間メッセージ用*/
+#periodMessage {
+    margin-top: 10px;
+    text-align: right;
+}
+
+/*処理ｽﾃｰﾀｽの文字色(処理中)*/
+.shori-status-processing {
+    color: blue;
+}
+
+/*処理ｽﾃｰﾀｽの文字色(異常終了)*/
+.shori-status-error {
+    color: red;
+}
+
+/* ▲▲▲ Tbf200, Tbf201, Tbf202で全て同じ ▲▲▲ */

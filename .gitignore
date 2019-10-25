@@ -1,0 +1,36 @@
+﻿##############################
+#                            #
+#  PHP向けフォルダ           #
+#                            #
+##############################
+
+# /aspit2/food/config/aspit-environment.php を管理外とする。aspit-environment-default.php をコピーして作ること。
+/aspit2/config/aspit-environment.php
+
+# /aspit2/food/config/aspit-environment-portal.php を管理外とする。aspit-environment-portal-default.php をコピーして作ること。
+/aspit2/config/aspit-environment-portal.php
+
+#.tfignore、Thumbs.db は管理外
+.tfignore
+Thumbs.db
+
+# /aspit2/logs 配下は基本的に管理外
+/aspit2/logs/*
+!/aspit2/logs/.gitignore
+
+# /aspit2/tmp 配下は基本的に管理外
+/aspit2/tmp/*
+!/aspit2/tmp/cache/.gitignore
+!/aspit2/tmp/sessions/.gitignore
+!/aspit2/tmp/tests/.gitignore
+
+
+# /aspit2/.idea 配下はいくつか管理外
+/aspit2/.idea/dataSources/*
+/aspit2/.idea/dictionaries/*
+/aspit2/.idea/aspit2.iml
+/aspit2/.idea/dataSources.local.xml
+/aspit2/.idea/workspace.xml*
+
+# その他の管理外
+/aspit2/webroot/js/lib/*.map

@@ -1,0 +1,45 @@
+
+/*region {methodName}用 */
+
+#paginationArea_loadMeisai {
+    width: 850px;
+}
+
+#detailTable_loadMeisai {
+    width: 850px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tbody td {
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.code {
+    width: 54px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.name {
+}
+
+#detailTable_loadMeisai tbody tr td.kubun {
+    width: 180px;
+}
+
+#detailTable_loadMeisai tbody tr td.amount {
+    width: 70px;
+}
+
+#detailTable_loadMeisai tbody tr td.rate {
+    width: 70px;
+}
+
+#detailTable_loadMeisai tbody tr td.file {
+    width: 180px;
+}
+
+#detailTable_loadMeisai tbody tr td.delete {
+    width: 40px;
+}
+
+/*endregion*/

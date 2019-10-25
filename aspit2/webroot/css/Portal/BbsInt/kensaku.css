@@ -1,0 +1,196 @@
+﻿@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Portal.css
+ *  機能概要    : ポータルサイトモジュール用の色指定用スタイルシート
+ *  備考        : 基本色：RGB ( 56, 126, 195) → gray
+ *              : 希薄色：RGB (215, 229, 242) → darkgray
+ *  更新履歴    : aspit_Food_Common.css.history を参照
+ ************************************************************************/
+
+/***********************************************************************
+ 画面構造基本タグ→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル１）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル２）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル３）→なし
+*/
+
+/***********************************************************************
+ テーブル関連スタイル
+*/
+
+/***********************************************************************
+ ボタン関連部品
+*/
+
+/***********************************************************************
+ 検索レイヤ関連
+*/
+
+/***********************************************************************
+ その他の部品
+*/
+
+/************************************************************************
+ *  ファイル名  : Portal.css(Aspit.cssのオーバーライド)
+ *  機能概要    : ポータル画面共通スタイルシート
+ *  備考        :
+ ************************************************************************/
+
+/***********************************************************************
+ 検索条件部
+*/
+
+.searchKeyword {
+    width: 400px;;
+}
+
+.categorySelect {
+    width: 200px;
+}
+
+.bbsSelect {
+    width: 200px;
+}
+
+
+#shimeD_input {
+    width: 200px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+*/
+
+/***********************************************************************
+ メインコンテンツ部
+*/
+
+/***********************************************************************
+ 明細部
+*/
+#detailTable {
+    width: 860px;
+}
+#detailTable thead tr td:nth-child(1),
+#detailTable tbody tr.disabledRow td {
+    background-color: darkgray
+}
+
+.text_elli5 {
+  width: 139px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.text_elli6 {
+  width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.text_elli7 {
+  width: 185px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#paginationArea {
+	max-width: 1124px;
+}
+
+#referenceArea{
+	width: 360px;
+}
+
+/***********************************************************************
+ レイヤー部
+*/
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: 1150px;
+    margin-bottom: 7px;
+}
+
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 100px;
+    z-index: 10;
+    display: none;
+}
+
+#detailHeader {
+    width: 1150px;
+    margin-left: 10px;
+}
+
+/** Portal.cssの上書き状態 **/
+#detailHeader thead tr td:nth-child(1),
+#detailTable thead tr td:nth-child(1),
+#detailTable tbody tr td:nth-child(1) {
+    width: 43px;
+}
+
+#detailHeader thead tr td:nth-child(2),
+#detailTable thead tr td:nth-child(2),
+#detailTable tbody tr td:nth-child(2) {
+    width: 43px;
+}
+
+#detailHeader thead tr td:nth-child(3),
+#detailTable thead tr td:nth-child(3),
+#detailTable tbody tr td:nth-child(3) {
+    width: 43px;
+}
+
+#detailHeader thead tr td:nth-child(4),
+#detailTable thead tr td:nth-child(4),
+#detailTable tbody tr td:nth-child(4) {
+    width: 55px;
+}
+
+#detailHeader thead tr td:nth-child(5),
+#detailTable thead tr td:nth-child(5),
+#detailTable tbody tr td:nth-child(5) {
+    width: 177px;
+}
+
+#detailHeader thead tr td:nth-child(6),
+#detailTable thead tr td:nth-child(6),
+#detailTable tbody tr td:nth-child(6) {
+    width: 274px;
+}
+
+#detailHeader thead tr td:nth-child(7),
+#detailTable thead tr td:nth-child(7),
+#detailTable tbody tr td:nth-child(7) {
+    width: 232px;
+}
+
+#detailHeader thead tr td:nth-child(8),
+#detailTable thead tr td:nth-child(8),
+#detailTable tbody tr td:nth-child(8) {
+    width: 172px;
+}
+
+#detailHeader thead tr td:nth-child(9),
+#detailTable thead tr td:nth-child(9),
+#detailTable tbody tr td:nth-child(9) {
+    width: 110px;
+}

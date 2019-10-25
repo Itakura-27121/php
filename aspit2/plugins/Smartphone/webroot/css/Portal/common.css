@@ -1,0 +1,84 @@
+/* Extra small devices (phones, less than 768px) */
+/* 基	本のテキストフォント指定 */
+body{
+    word-wrap : break-word;
+    overflow-wrap : break-word;
+    word-break: break-word;
+}		
+* {
+	font-size: 14px;
+	font-family: Arial,sans-serif;
+}
+
+/* Small devices (tablets, 768px and up) */
+@media (min-width: 768px) {
+	* {
+		font-size: 13px;
+	}
+}
+
+/* Medium devices (desktops, 992px and up) */
+@media (min-width: 992px) {
+	* {
+		font-size: 12px;
+	}
+}
+
+/* Large devices (large desktops, 1200px and up) */
+@media (min-width: 1200px) {
+	* {
+		font-size: 12px;
+	}
+}
+
+.icon-md {
+	color:black;
+	font-size: 22px;
+}
+.icon-lg {
+	color:black;
+	font-size: 28px;
+}
+
+.middle {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+.text-blue {
+	color: blue;
+}
+
+.text-red {
+	color: red;
+}
+.text-green {
+	color: green;
+}
+.text-yellow {
+	color: yellow;
+}
+.text-black {
+	color: black;
+}
+.text-burlywood {
+	color:  burlywood;
+}
+.text-white {
+	color: white;
+}
+.text-gold {
+	color: gold;
+}
+.text-gray {
+	color: gray;
+}
+
+.btn {
+	white-space: normal;
+	height: 100%;
+}
+
+.row-eq-height {
+	display: flex;
+	flex-wrap: wrap;
+}

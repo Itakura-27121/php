@@ -1,0 +1,429 @@
+﻿@charset "utf-8";
+/**
+ * aspit_Food_Smartphone.css・共通用スタイルシート(スマートフォン向け差分)
+ *
+ * このファイルの修正時はaspit_Food_Common.css.historyと
+ * aspit_Revision.phpを更新すること！！！
+ *
+ * @version 別ファイル参照
+ */
+/*region 画面構造基本タグ ************************************************/
+/*
+  主にリセット
+*/
+
+body {
+    font-family: sans-serif;
+    font-size: 10pt;
+    position: relative;
+    -webkit-text-size-adjust: 100%;
+}
+
+table tr td {
+    height: 35px;
+}
+
+input, textarea {
+    font-size: 16px;
+    vertical-align: middle;
+}
+
+select {
+    font-size: 14px;
+    vertical-align: middle;
+    padding-left: 1px;
+}
+
+input[type='text'], select {
+    height: 20px;
+}
+
+input[type='radio'], input[type='checkbox'] {
+    -webkit-transform: scale(1.0);
+    -ms-transform: scale(1.0);
+    transform: scale(1.0);
+    margin-right: 2px;
+}
+
+/*endregion*/
+
+/*region 画面構造（レベル１） ************************************************/
+/*
+ 画面構造（レベル１）
+  #mainAreaContainer       : メイン領域の外枠（div）
+  #layerDescriptions       : 項目説明レイヤのロード先（div）
+*/
+
+/*endregion*/
+
+/*region 画面構造（レベル２） ************************************************/
+/*
+  #commandAnchor    : 後述の#commandContainerの置き場（div）
+  #commandContainer : コマンド領域の外枠（div）
+  #requestContainer : リクエスト領域の外枠（div）
+  #messageContainer : メッセージ表示領域（div）
+  #resultContainer  : 結果表示領域の外枠（div）
+*/
+#commandAnchor {
+}
+
+#commandContainer {
+    padding: 5px 8px 15px 8px;
+}
+
+#requestContainer {
+    width: 95%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 16px); /*iOS6～6.1*/
+    width: calc(100% - 16px);
+    min-width: 200px;
+    margin: 0 8px 5px 8px;
+    padding: 70px 0 0 0;
+    box-shadow: none;
+}
+
+#messageContainer {
+    width: 95%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 16px); /*iOS6～6.1*/
+    width: calc(100% - 16px);
+    margin: 10px;
+}
+
+#resultContainer {
+    width: 95%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 16px); /*iOS6～6.1*/
+    width: calc(100% - 16px);
+    margin: 10px;
+}
+
+/*endregion*/
+
+/*region 画面構造（レベル３） ************************************************/
+/*
+  コマンド領域内
+    #commandAreaLeft          : コマンド領域（左側）（ul）
+    #commandAreaRight         : コマンド領域（右側）（ul）
+  リクエスト領域内
+    #criteriaArea             : 抽出条件領域（div）
+  結果表示領域内
+    #resultInfoArea           : 結果情報領域（div）
+    #paginationArea           : ページネーション領域（div）
+    #detailArea               : 結果詳細領域（div）
+*/
+#commandAreaLeft {
+}
+
+#commandAreaRight {
+}
+
+#criteriaArea {
+}
+
+#resultInfoArea {
+}
+
+#paginationArea {
+    min-width: 250px;
+}
+
+#paginationArea select {
+    width: 120px;
+    padding-left: 5px;
+}
+
+#detailArea {
+}
+
+/*endregion*/
+
+/*region 画面構造（部品） ************************************************/
+/*
+  リクエスト領域内
+    .criteria-none-tab      : 抽出条件タブなし時アイテム
+    .criteria-group-header  : 抽出条件グループのヘッダ用
+    .criteria-group-content : 抽出条件グループのコンテンツ用
+*/
+
+.criteria-none-tab {
+    padding: 0;
+}
+
+.criteria-group-header {
+    line-height: 25px;
+}
+
+.criteria-group-content {
+    padding: 0;
+}
+
+/*endregion*/
+
+/*region 画面構造（レイヤ用領域・z-indexの関連） ***************************/
+/*
+  .layer-container              : レイヤの外枠
+    #layerCalenderContainer     : カレンダーレイヤ用のレイヤ外枠
+*/
+.layer-container {
+    padding: 5px;
+}
+
+#layerCalenderContainer {
+    width: 290px;
+}
+
+/*endregion*/
+
+/*region 画面構造（カレンダーレイヤ） **************************************/
+/*
+  div.calendar-header               : カレンダーのヘッダ部
+  #layerCalender_labelCalendarTitle : カレンダーのタイトル
+  #layerCalender_actionClose        : 閉じるボタン
+  table.calendar-paginator          : カレンダーのページネーション用
+    td.calendar-button              : ボタンセル
+    td.calendar-label               : ラベルセル
+  table.calendar-main               : カレンダー本体
+    td.calendar-weekday-0           : 日曜日
+    td.calendar-weekday-1           : 月曜日
+    td.calendar-weekday-2           : 火曜日
+    td.calendar-weekday-3           : 水曜日
+    td.calendar-weekday-4           : 木曜日
+    td.calendar-weekday-5           : 金曜日
+    td.calendar-weekday-6           : 土曜日
+    td.calendar-weekday-7           : 祝祭日
+    td.calendar-none                : 当月範囲外
+    div.calendar-selected           : 選択中の日付
+  div.calendar-footer               : カレンダーのフッタ部
+    #layerCalender_actionReset      : カレンダーのリセットボタン
+*/
+div.calendar-header, table.calendar-paginator, div.calendar-footer {
+    width: 289px;
+}
+
+table.calendar-main tr td div.calendar-selected {
+    height: 25px;
+    width: 25px;
+    line-height: 25px;
+}
+
+/*endregion*/
+
+/*region テーブル関連スタイル ********************************************/
+/*
+  table.detail-table            : 明細表示テーブル
+*/
+
+table.detail-table {
+    box-shadow: none;
+}
+
+/*endregion*/
+
+/*region フォーム要素関連スタイル *****************************************/
+/*
+  input.numeric-1～13[type='text'] : 幅をスマートフォン用調整必要だが保留
+  select.numeric-1～10             : 幅をスマートフォン用調整必要だが保留
+  input.nengappi-year[type='text'] : 年月日部品用
+  select.nengappi-year             : 年月日部品用
+  select.nengappi-month            : 年月日部品用
+  select.nengappi-day              : 年月日部品用
+*/
+
+input.nengappi-year[type='text'] {
+    width: 64px;
+}
+
+select.nengappi-year {
+    width: 68px;
+}
+
+select.nengappi-month {
+    width: 68px;
+}
+
+select.nengappi-day {
+    width: 68px;
+}
+
+/*endregion*/
+
+/*region ボタン関連部品 **************************************************/
+/*
+  .text-button            : テキストボタン。テキストを文字を上下中央、カーソルを変更し、押下可能ボタンのように見せる。
+  .command-button         : コマンドボタン用。text-button併用が前提。幅・高さを調整、フォントサイズを設定。
+  .command-important      : 重要なコマンドボタン用：ボーダー・赤、テキスト・白、背景・赤
+  .layer-close-button     : レイヤを閉じるボタン用。text-button併用が前提。
+  .toggle-criteria-button : 検索条件開閉ボタン用。text-button併用が前提。
+  .reset-criteria-button  : 抽出条件部の入力リセットボタン用。text-button併用が前提。
+  .request-action-button  : リクエスト領域のボタン用。text-button併用が前提。
+  .pagination-button      : ページネーションのボタン用。text-button併用が前提。
+  .toggle-checkbox-button : 全選択・全選択解除のボタン用。text-button併用が前提。
+*/
+
+.command-button {
+    width: 60px;
+    height: 35px;
+    margin: 2px;
+    font-size: 10pt;
+}
+
+.toggle-criteria-button {
+    width: 150px;
+    height: 20px;
+    margin: 1px;
+    padding: 2px;
+}
+
+.request-action-button {
+    width: 100px;
+    height: 40px;
+    padding: 3px;
+}
+
+/*endregion*/
+
+/*region 検索レイヤ関連 **************************************************/
+/*
+  .layer-search                     : 検索レイヤ領域（div）
+  .layer-title-container            : レイヤタイトル領域（div）
+  table.search-layer-criteria-table : 検索条件部テーブルの基本スタイル
+  table.search-layer-detail-table   : 検索明細部テーブルの基本スタイル
+  .search-layer-criteria-name       : 名称テキスト
+  .clear-layer-criteria-button      : レイヤのクリアボタン用。text-button併用が前提。
+  .request-layer-action-button      : レイヤの検索ボタン用。text-button併用が前提。
+  .layer-message-container          : メッセージ表示領域（div）
+*/
+.layer-search {
+    min-width: 200px;
+    max-width: 290px;
+}
+
+.layer-title-container {
+    margin-bottom: 5px;
+}
+
+table.search-layer-criteria-table {
+    width: 100%;
+}
+
+table.search-layer-criteria-table tbody tr td:nth-child(1) {
+    width: 55px;
+}
+
+.search-layer-criteria-name {
+    width: 150px;
+}
+
+.clear-layer-criteria-button {
+    margin: 10px 30px 10px;
+}
+
+.request-layer-action-button {
+    margin: 10px 30px 10px;
+}
+
+.layer-search .pagination-button {
+    width: 30px;
+}
+
+.layer-search .pagination-page {
+    width: 95px;
+}
+
+/*region 食材検索レイヤ用 */
+.layer-search.layer-search-shokuzai {
+    max-width: 300px;
+}
+
+.layer-search-shokuzai input.search-name {
+    width: 125px;
+}
+
+.layer-search-shokuzai input.code-from {
+    margin-bottom: 4px;
+}
+
+.layer-search-shokuzai table td.choice {
+    width: 40px;
+}
+
+.layer-search-shokuzai table tbody td.shokuzai-name-kikaku {
+    word-break: break-all;
+}
+
+.layer-search-shokuzai div.action-add-shokuzai {
+    height: 30px;
+}
+
+#searchKigyoShokuzai_codeMethodContainer label,
+#searchKigyoShokuzai_useFilterContainer label,
+#searchShiiresakiShokuzai_codeMethodContainer label,
+#searchShiiresakiShokuzai_useFilterContainer label,
+#searchShiiresakiShokuzai_shokuzaiFilterContainer label {
+    display: inline-block;
+}
+
+#searchKigyoShokuzai_detailTable,
+#searchShiiresakiShokuzai_detailTable {
+    margin-bottom: 65px;
+}
+
+/*endregion*/
+
+/*endregion*/
+
+/*region その他の部品 ***************************************************/
+/*
+  .title-main             : メインタイトル用。フォントサイズ20pt・太字。
+  .nengappi-divider       : 年月日部品の月の後
+  .arrow-button           : 三角アイコンの枠
+  .arrow-right            : 三角アイコン（右向き）
+  .arrow-down             : 三角アイコン（下向き）
+*/
+.title-main {
+    font-size: 15pt;
+}
+
+.nengappi-divider:after {
+    content: "\A";
+    white-space: pre;
+}
+
+.arrow-button {
+    position: relative;
+    float: left;
+    width: 20px;
+    height: 20px;
+    margin-right: 5px;
+    border: solid 1px #F0F0F0;
+    border-radius: 3px;
+    background-color: #F0F0F0;
+}
+
+.arrow-right:before,
+.arrow-down:before {
+    position: relative;
+    display: block;
+    margin: auto;
+    top: 50%;
+    width: 0;
+    height: 0;
+    border: 5px solid transparent;
+    border-right-color: #666666;
+    border-top-color: #666666;
+    content: "";
+}
+
+.arrow-right:before {
+    margin-left: 12%;
+    margin-top: -24%;
+    -webkit-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+
+.arrow-down:before {
+    margin-left: 24%;
+    margin-top: -36%;
+    -webkit-transform: rotate(135deg);
+    transform: rotate(135deg);
+}
+
+/*endregion*/

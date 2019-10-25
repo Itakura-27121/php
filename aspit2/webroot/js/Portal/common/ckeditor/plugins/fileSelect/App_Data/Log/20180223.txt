@@ -1,0 +1,70 @@
+
+2018/02/23 9:29:16.754 E FAQ DocumentLocalFile
+(IP:10.66.16.73)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx?kno=00000054&fnm=144198b3-fb5d-42b8-a9dd-d0709513c6a0.jpeg)
+System.Exception: ファイルが存在しません
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 34
+
+2018/02/23 9:29:16.785 E FAQ DocumentLocalFile
+(IP:10.66.16.73)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx?kno=00000054&fnm=144198b3-fb5d-42b8-a9dd-d0709513c6a0.jpeg)
+エラー画像処理にて失敗しました。\nSystem.IO.DirectoryNotFoundException: パス 'C:\faq\ckeditor\plugins\image\images\noimage.png' の一部が見つかりませんでした。
+   場所 System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)
+   場所 System.IO.FileStream.Init(String path, FileMode mode, FileAccess access, Int32 rights, Boolean useRights, FileShare share, Int32 bufferSize, FileOptions options, SECURITY_ATTRIBUTES secAttrs, String msgPath, Boolean bFromProxy, Boolean useLongPath)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, String msgPath, Boolean bFromProxy)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode)
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 55
+
+2018/02/23 13:18:02.109 E FAQ DocumentLocalFile
+(IP:10.66.16.143)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx?kno=00000062&fnm=9b7256ec-1316-49f5-a2f9-0a22c6f2a41a.jpeg)
+System.Exception: ファイルが存在しません
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 34
+
+2018/02/23 13:18:02.125 E FAQ DocumentLocalFile
+(IP:10.66.16.143)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx?kno=00000062&fnm=9b7256ec-1316-49f5-a2f9-0a22c6f2a41a.jpeg)
+エラー画像処理にて失敗しました。\nSystem.IO.DirectoryNotFoundException: パス 'C:\faq\ckeditor\plugins\image\images\noimage.png' の一部が見つかりませんでした。
+   場所 System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)
+   場所 System.IO.FileStream.Init(String path, FileMode mode, FileAccess access, Int32 rights, Boolean useRights, FileShare share, Int32 bufferSize, FileOptions options, SECURITY_ATTRIBUTES secAttrs, String msgPath, Boolean bFromProxy, Boolean useLongPath)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, String msgPath, Boolean bFromProxy)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode)
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 55
+
+2018/02/23 14:40:39.956 E FAQ DocumentLocalFile
+(IP:10.66.16.143)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx)
+System.NullReferenceException: オブジェクト参照がオブジェクト インスタンスに設定されていません。
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 21
+
+2018/02/23 14:40:39.956 E FAQ DocumentLocalFile
+(IP:10.66.16.143)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx)
+エラー画像処理にて失敗しました。\nSystem.IO.DirectoryNotFoundException: パス 'C:\faq\ckeditor\plugins\image\images\noimage.png' の一部が見つかりませんでした。
+   場所 System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)
+   場所 System.IO.FileStream.Init(String path, FileMode mode, FileAccess access, Int32 rights, Boolean useRights, FileShare share, Int32 bufferSize, FileOptions options, SECURITY_ATTRIBUTES secAttrs, String msgPath, Boolean bFromProxy, Boolean useLongPath)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, String msgPath, Boolean bFromProxy)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode)
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 55
+
+2018/02/23 14:43:14.550 E FAQ DocumentLocalFile
+(IP:10.66.16.143)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx)
+System.NullReferenceException: オブジェクト参照がオブジェクト インスタンスに設定されていません。
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 21
+
+2018/02/23 14:43:14.550 E FAQ DocumentLocalFile
+(IP:10.66.16.143)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx)
+エラー画像処理にて失敗しました。\nSystem.IO.DirectoryNotFoundException: パス 'C:\faq\ckeditor\plugins\image\images\noimage.png' の一部が見つかりませんでした。
+   場所 System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)
+   場所 System.IO.FileStream.Init(String path, FileMode mode, FileAccess access, Int32 rights, Boolean useRights, FileShare share, Int32 bufferSize, FileOptions options, SECURITY_ATTRIBUTES secAttrs, String msgPath, Boolean bFromProxy, Boolean useLongPath)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, String msgPath, Boolean bFromProxy)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode)
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 55
+
+2018/02/23 14:52:08.160 E FAQ DocumentLocalFile
+(IP:10.66.16.143)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx?kno=00000061&fnm=95467162-b0ac-4393-853d-60fc2ad78471.jpg)
+System.Exception: ファイルが存在しません
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 34
+
+2018/02/23 14:52:08.160 E FAQ DocumentLocalFile
+(IP:10.66.16.143)(User:NT AUTHORITY\IUSR)(Page:/faq/ckeditor/plugins/fileSelect/fileSelect.ashx?kno=00000061&fnm=95467162-b0ac-4393-853d-60fc2ad78471.jpg)
+エラー画像処理にて失敗しました。\nSystem.IO.DirectoryNotFoundException: パス 'C:\faq\ckeditor\plugins\image\images\noimage.png' の一部が見つかりませんでした。
+   場所 System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath)
+   場所 System.IO.FileStream.Init(String path, FileMode mode, FileAccess access, Int32 rights, Boolean useRights, FileShare share, Int32 bufferSize, FileOptions options, SECURITY_ATTRIBUTES secAttrs, String msgPath, Boolean bFromProxy, Boolean useLongPath)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, String msgPath, Boolean bFromProxy)
+   場所 System.IO.FileStream..ctor(String path, FileMode mode)
+   場所 DocumentLocalFile.ProcessRequest(HttpContext context) 場所 C:\WEB\faq\ckeditor\plugins\fileSelect\fileSelect.ashx:行 55

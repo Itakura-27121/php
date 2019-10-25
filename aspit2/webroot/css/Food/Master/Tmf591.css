@@ -1,0 +1,181 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmf591.css
+ *  機能概要    : 「プロトタイプ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ ************************************************************************/
+
+.font_red {
+    color: red;
+    font-weight: bold;
+}
+
+.center-text {
+    text-align: center;
+}
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+#toIsanPersonalCostButton{
+    width: 250px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadTankaTime用 */
+
+#paginationArea_loadTankaTime {
+    width: 820px;
+}
+
+#detailTable_loadTankaTime {
+    width: 1600px;
+    background-color: white;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadTankaTime tbody tr td.check {
+    width: 40px;
+    text-align: center;
+}
+
+#detailTable_loadTankaTime tbody tr td.code {
+    width: 54px;
+    text-align: left;
+}
+
+#detailTable_loadTankaTime tbody tr td.name {
+    text-align: center;
+}
+
+.settingTargetName {
+    min-width:350px;
+}
+
+/*endregion*/
+
+/*region loadLayerTankaTimeSetting用 */
+#detailArea_loadLayerTankaTimeSetting {
+    width: 1300px;
+}
+
+#layerContainer_loadLayerTankaTimeSetting {
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerTankaTimeSetting {
+    width: 80px;
+    height: 25px;
+}
+
+#applyTargetMessage_loadLayerTankaTimeSetting {
+    color: red;
+    font-weight: bold;
+}
+.clear{
+    width:50px;
+    margin:auto;
+}
+
+#detailTable_loadLayerTankaTimeSetting {
+    width: 1200px;
+}
+#contentArea_loadLayerTankaTimeSetting {
+    width: 1250px;
+}
+#initialize_loadLayerTankaTimeSetting{
+    margin-bottom: 0;
+}
+
+/*endregion*/
+
+.width-50px {
+    width: 50px;
+}
+
+.width-80px {
+    width: 80px;
+}
+
+.width-100px {
+    width: 100px;
+}
+
+.width-130px {
+    width: 130px;
+}
+
+.width-150px {
+    width: 150px;
+}
+
+.width-200px {
+    width: 200px;
+}
+
+.width-800px {
+    width: 800px;
+}
+
+.margin-top-10px {
+    margin-top: 10px
+}
+
+#searchTenpoKintaiMaster_criteriaTable {
+    width: 700px;
+}
+
+#detail-table-applyTargetTermKubun {
+    width: 300px;
+}
+
+#detail-table-applyTarget {
+    width: 300px;
+}
+
+#overtimeWorkTankaColumn {
+    width: 150px;
+}

@@ -1,0 +1,200 @@
+<?php
+//インポート
+use App\View\AspitFoodView;
+
+/**
+ * ・Viewクラス
+ * @var AspitFoodView $this
+ * ・コントローラーで設定したView変数
+ * @var mixed[]       $requestData
+ * @var string        $resultCode
+ * @var array         $selectBox
+ * @var array         $radioButton
+ * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
+ */
+?>
+<div class="layer-search">
+    <div class="flexbox-space-between">
+        <div class="title-main">有休付与パターン設定</div>
+        <div>
+            <div id="actionCloseLayer_loadLayerTimeRecorderInputControl"
+                 class="layer-closer-1 layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+
+    <div id="messageContainer_loadLayerPaidHolidayPatternSetting" class="display-none">
+        <div class="flexbox-center">
+            <span id="messageText_loadLayerPaidHolidayPatternSetting" class="notice-message"></span>
+        </div>
+    </div>
+
+    <div id="resultContainer_loadLayerPaidHolidayPatternSetting">
+        <?php if ($resultCode === CODE_SUCCESSFUL): ?>
+            <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerPaidHolidayPatternSetting', 'type' => 'post']); ?>
+
+            <table id="titleTable_loadLayerPaidHolidayPatternSetting" class="border-table">
+                <?php if (isset($radioButton['企業基本設定'])): ?>
+                    <tr>
+                        <td class="table-cell-center" colspan="4">
+                            <?= $this->AspitFood->radio('kigyoSettingKubun', $radioButton['企業基本設定'], ['val' => $requestData['企業設定区分']]); ?>
+                        </td>
+                    </tr>
+                <?php else: ?>
+                    <?= $this->AspitFood->hidden('kigyoSettingKubun', ['value' => $requestData['企業設定区分']]) ?>
+                <?php endif ?>
+                <?php if ($requestData['有給ﾊﾟﾀｰﾝCD'] !== '-2'): ?>
+                    <tr id="patternTitleRow_loadLayerPaidHolidayPatternSetting">
+                        <td class="table-cell-center base-color" id="labelPatternCode_loadLayerPaidHolidayPatternSetting">パターンコード</td>
+                        <td id="patternCode_loadLayerPaidHolidayPatternSetting">
+                            <?php if ($requestData['モード'] === '2'): ?>
+                                <?= h($requestData['有給ﾊﾟﾀｰﾝCD']) ?>
+                                <?= $this->AspitFood->hidden('patternCode', ['value' => $requestData['有給ﾊﾟﾀｰﾝCD']]) ?>
+                            <?php else: ?>
+                                <?= $this->AspitFood->text('patternCode', 2, ['class' => 'numeric-4', 'value' => $requestData['有給ﾊﾟﾀｰﾝCD']]); ?>
+                            <?php endif ?>
+                        </td>
+                        <td class="table-cell-center base-color" id="labelPatternName_loadLayerPaidHolidayPatternSetting">パターン名</td>
+                        <td id="patternName_loadLayerPaidHolidayPatternSetting">
+                            <?= $this->AspitFood->text('patternName', 50, ['value' => $requestData['有給ﾊﾟﾀｰﾝ名称']]); ?>
+                            (全角２５文字まで)
+                        </td>
+                    </tr>
+                <?php else: ?>
+                    <tr>
+                        <td class="table-cell-center base-color"><?= h($requestData['企業設定区分対象']) ?>企業基本設定</td>
+                        <?= $this->AspitFood->hidden('patternCode', ['value' => $requestData['有給ﾊﾟﾀｰﾝCD']]) ?>
+                    </tr>
+                <?php endif ?>
+            </table>
+            <br><br>
+
+            <table id="detailTable_loadLayerPaidHolidayPatternSetting" class="border-table">
+                <tr>
+                    <td class="table-cell-center base-color">
+                        <label class="description">
+                            初回付与日
+                            <input type="hidden" class="id" value="description_firstAddDayKubun">
+                        </label>
+
+                    </td>
+                    <td colspan="2">
+                        <?= $this->AspitFood->radio('firstAddDayKubun', ['1' => '入社日', '2' => '入社日＋半年後', '3' => '基準日'], ['val' => $requestData['初回付与日区分']]); ?>
+                        （
+                        <?= $this->AspitFood->select('firstAddDayKubun-baseDateMonth', $selectBox['Month'], ['val' => substr($requestData['有給付与基準日_1'], 0, 2)]); ?>
+                        月　
+                        <?= $this->AspitFood->select('firstAddDayKubun-baseDateDay', $selectBox['Day'], ['val' => substr($requestData['有給付与基準日_1'], -2)]); ?>
+                        日）
+                    </td>
+                </tr>
+                <tr>
+                    <td class="table-cell-center base-color">２回目以降付与日</td>
+                    <td colspan="2">
+                        <div id="divOtherAddDayKubun-1" class="display-none">
+                            <?= $this->AspitFood->radio('otherAddDayKubun-1', ['1' => '入社日', '2' => '入社月度開始日', '3' => '基準日'], ['val' => $requestData['二回目以降付与日区分']]); ?>
+                            （
+                            <?= $this->AspitFood->select('otherAddDayKubun-baseDateMonth', $selectBox['Month'], ['val' => substr($requestData['有給付与基準日_2'], 0, 2)]); ?>
+                            月　
+                            <?= $this->AspitFood->select('otherAddDayKubun-baseDateDay', $selectBox['Day'], ['val' => substr($requestData['有給付与基準日_2'], -2)]); ?>
+                            日）
+                        </div>
+                        <div id="divOtherAddDayKubun-2" class="display-none">
+                            <?= $this->AspitFood->radio('otherAddDayKubun-2', ['1' => '入社日＋半年後', '2' => '入社日＋半年後の月度開始日'], ['val' => $requestData['二回目以降付与日区分'] > '2' ? '1' : $requestData['二回目以降付与日区分']]); ?>
+                        </div>
+                        <div id="divOtherAddDayKubun-3" class="display-none">
+                            <label id="otherAddDayKubun-3">初回付与日にて設定の基準日</label>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td rowspan="7" class="table-cell-center base-color" id="labelAddDayCount_loadLayerPaidHolidayPatternSetting">
+                        付与日数
+                    </td>
+                    <td class="table-cell-center base-color" id="labelAddDayCount-1">
+                        初回
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('addDayCount-1', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数1']]); ?>
+                        　日
+                    </td>
+                </tr>
+                <tr>
+                    <td class="table-cell-center base-color">
+                        ２回目
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('addDayCount-2', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数2']]); ?>
+                        　日
+                    </td>
+                </tr>
+                <tr>
+                    <td class="table-cell-center base-color">
+                        ３回目
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('addDayCount-3', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数3']]); ?>
+                        　日
+                    </td>
+                </tr>
+                <tr>
+                    <td class="table-cell-center base-color">
+                        ４回目
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('addDayCount-4', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数4']]); ?>
+                        　日
+                    </td>
+                </tr>
+                <tr>
+                    <td class="table-cell-center base-color">
+                        ５回目
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('addDayCount-5', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数5']]); ?>
+                        　日
+                    </td>
+                </tr>
+                <tr>
+                    <td class="table-cell-center base-color">
+                        ６回目
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('addDayCount-6', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数6']]); ?>
+                        　日
+                    </td>
+                </tr>
+                <tr>
+                    <td class="table-cell-center base-color">
+                        ７回目以降
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('addDayCount-7', 2, ['class' => 'numeric-4', 'value' => $requestData['付与日数7']]); ?>
+                        　日
+                    </td>
+                </tr>
+            </table>
+
+            <?= $this->Form->end(); ?>
+        <?php endif; ?>
+        <br><br>
+
+        <div class="flexbox-flex-end">
+            <div class="text-button command-important command-button display-none"
+                 id="duplicate_loadLayerPaidHolidayPatternSetting">
+                複写
+            </div>
+            <div class="text-button command-important command-button display-none"
+                 id="delete_loadLayerPaidHolidayPatternSetting">
+                削除
+            </div>
+            <div class="text-button command-important command-button" id="update_loadLayerPaidHolidayPatternSetting">
+                更新
+            </div>
+        </div>
+    </div>
+
+    <?= $this->AspitFood->hidden('mode_loadLayerPaidHolidayPatternSetting', ['value' => $requestData['モード']]) ?>
+    <?= $this->AspitFood->hidden('forCheckYear', ['value' => '2001']) ?>
+
+</div>

@@ -1,0 +1,939 @@
+﻿@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Portal.css
+ *  機能概要    : ポータルサイトモジュール用の色指定用スタイルシート
+ *  備考        : 基本色：RGB ( 56, 126, 195) → gray
+ *              : 希薄色：RGB (215, 229, 242) → darkgray
+ *  更新履歴    : aspit_Food_Common.css.history を参照
+ ************************************************************************/
+
+/***********************************************************************
+ 画面構造基本タグ→なし
+*/
+*[disabled] {
+	cursor: default;
+}
+
+/***********************************************************************
+ 画面構造（レベル１）→なし
+*/
+/* iOSでのデフォルトスタイルをリセット */
+
+
+/***********************************************************************
+ 画面構造（レベル２）→なし
+ #requestContainer.scaleable	:画面幅に合わせる(北田作成)
+
+*/
+
+#resultContainer {
+    margin-bottom: 50px;
+}
+
+#requestContainer.scaleable,
+#resultContainer .scaleable {
+    max-width: 100%;
+}
+
+#requestContainer.scaleable #criteriaTable tr td:nth-child(1) {
+	width: 160px;
+}
+
+.clearfix + #requestContainer,
+.clearfix + form > #requestContainer {
+	padding: 0;
+}
+
+#bbsDetallNewContainer {
+	width: calc(100% - 60px);
+    margin: 0px 10px 5px 10px;
+    padding: 80px 0 0 0;
+}
+
+#resultContainer.bbs-answer {
+	width: calc(100% - 60px);
+}
+/***********************************************************************
+ 画面構造（レベル３）→なし
+*/
+
+/***********************************************************************
+ テーブル関連スタイル
+  table.detail-table            : 明細表示テーブル。ヘッダ行：基本色
+  td.criteria-cell-label        : 抽出条件ラベル。背景：基本色
+  td.criteria-cell-label-search : 抽出条件ラベル（検索レイヤ起動リンク）。背景：希薄色
+  #criteriaTable table 			: テーブル内のテーブル。幅１００％
+  .no-border					: ボーダーを削除
+  .no-padding					: パディングを削除
+*/
+table.detail-table thead tr td {
+    color: white;
+    background-color: rgb(167,167,167);
+}
+
+td.criteria-cell-label {
+    color: white;
+    background-color: rgb(167,167,167);
+}
+
+td.criteria-cell-label-search {
+    background-color: darkgray;
+}
+
+table.criteria-table table.no-border td,
+table.criteria-table table.no-border th {
+  border:none;
+}
+
+table.criteria-table table.no-padding td,
+table.criteria-table table.no-padding th {
+  padding: 0;
+}
+
+
+#criteriaTable table {
+    width: 100%;
+}
+
+td.td-date-ymd {
+	width: 120px;
+}
+/***********************************************************************
+ ボタン関連部品
+  .text-button:hover      : テキストボタンのオンマウス時。テキスト・黒、背景色・希薄色
+  .layer-close-button     : レイヤを閉じるボタン用。ボーダー・基本色
+  .toggle-criteria-button : 検索条件開閉ボタン用。ボーダー・基本色
+  .request-action-button  : リクエスト領域のボタン用。テキスト・白、背景・基本色
+*/
+.text-button:hover {
+/*
+    color: rgb(51,51,51);
+    background-color: rgb(255,255,255);
+*/
+	opacity: 0.75;
+
+}
+
+.text-button {
+	cursor: pointer;
+
+}
+.layer-close-button {
+    border-color: gray;
+}
+
+.toggle-criteria-button {
+    border-color: rgb(167,167,167);
+}
+
+.request-action-button {
+    color: white;
+    background-color: rgb(167,167,167);
+}
+
+.fixedsticky {
+	width: 100%;
+    position: fixed;
+}
+/***********************************************************************
+ 検索レイヤ関連
+  table.search-layer-detail-table   : 検索明細部テーブルの基本スタイル。ヘッダ行：基本色
+  .request-layer-action-button      : レイヤの検索ボタン用。テキスト・白、背景・基本色（hover時:希薄色）
+*/
+table.search-layer-detail-table thead tr td {
+    color: white;
+    background-color: gray;
+}
+
+.request-layer-action-button {
+    color: white;
+    border-color: gray;
+    background-color: gray;
+}
+
+.request-layer-action-button:hover {
+    color: black;
+    border-color: darkgray;
+    background-color: darkgray;
+}
+
+/***********************************************************************
+ その他の部品
+  .toggle-symbol : 検索条件開閉ボタンの▲用：テキスト・基本色
+  .base-color    : テキスト・白、背景・基本色
+  .light-color   : テキスト・黒、背景・希薄色
+  .base-color-text : テキスト・基本色
+  .base-color-border : ボーダー・基本色
+*/
+
+.toggle-symbol {
+    color: rgb(154,154,154);
+}
+
+.base-color {
+    color: white;
+    background-color: gray;
+}
+
+.light-color {
+    color: black;
+    background-color: darkgray;
+}
+
+.base-color-text {
+    color: gray;
+}
+
+.base-color-border {
+    border: 2px solid gray;
+}
+
+.margin-lr15{
+    margin: 0 15px 0 15px;
+}
+
+/************************************************************************
+ *  ファイル名  : Portal.css(Aspit.cssのオーバーライド)
+ *  機能概要    : ポータル画面共通スタイルシート
+ *  備考        :
+ ************************************************************************/
+
+input.error_button {
+    height: 25px;
+}
+
+#error_main {
+    height: 180px;
+}
+
+table tr td {
+    height: 34px;
+}
+
+label {
+	font-weight: normal;
+	margin-bottom: 0;
+}
+
+.inline-div {
+	display: inline-block;
+}
+
+input[type='text'] {
+    height: 30px;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+    margin: 3px 3px 3px 4px;
+}
+input[type='radio'] {
+    margin-left: 7px;
+}
+select:not([multiple]):not([size]) {
+    height: 22px;
+}
+input[type='email'] {
+    height: 22px;
+    color: #333333;
+    border: 1px solid #999999;
+    border-radius: 3px;
+    background: #ffffff none repeat scroll;
+    -webkit-appearance: none;
+    appearance: none; /* なぜかCssUnknownProperty扱い */
+}
+
+input[type="email"]{
+	ime-mode: disabled;
+}
+
+.criteria-tab-item {
+    height: 35px;
+}
+
+.criteria-group-header {
+    line-height: 22px;
+}
+
+#idScrollBlock {
+    height: 65px;
+}
+
+#layerCalender_labelCalendarTitle {
+    height: 22px;
+    line-height: 22px;
+}
+
+#layerCalender_actionClose {
+    height: 22px;
+}
+
+table.calendar-main thead tr td {
+    height: 30px;
+}
+
+table.calendar-main tbody tr td {
+    height: 45px;
+}
+
+table.calendar-main tr td div.calendar-selected {
+    height: 40px;
+    line-height: 40px;
+}
+
+#layerCalender_actionReset {
+    height: 28px;
+    line-height: 28px;
+}
+.text-button {
+    line-height: 1.4em;
+}
+
+.command-button {
+    width: 82px;
+    height: 62px;
+	z-index: 10;
+}
+
+a.text-button.command-button:hover {
+	text-decoration: none;
+   	color: #333333;
+}
+
+
+.command-button2 {
+    width: 164px;
+    height: 62px;
+    margin: 2px;
+    border: 1px solid #cacaca;
+    padding: 5px;
+    border-radius: 5px;
+    color: #333333;
+    font-size: 10pt;
+    font-weight: bold;
+  	z-index: 10;
+}
+
+.layer-close-button {
+    height: 42px;
+}
+
+.toggle-criteria-button {
+    width: 172px;
+    height: 42px;
+}
+
+.reset-criteria-button {
+    width: 130px;
+    height: 28px;
+}
+
+.request-action-button {
+    width: 158px;
+    height: 48px;
+}
+
+.pagination-button {
+    width: 58px;
+    height: 23px;
+}
+
+.toggle-checkbox-button {
+    height: 23px;
+}
+
+.default-button {
+    width: 60px;
+    height: 23px;
+    margin: 5px;
+    border: 1px solid #c8c8c8;
+    padding: 3px;
+    border-radius: 3px;
+    font-size: 9pt;
+    color: #696969;
+}
+
+.default-button.auto-width {
+    width: auto;
+}
+
+.clear-layer-criteria-button {
+    height: 42px;
+}
+
+.request-layer-action-button {
+    height: 42px;
+}
+
+.image-icon-resize {
+    height: 23px;
+}
+
+.text-blue {
+	color: blue;
+}
+.text-gray {
+	color: gray;
+}
+.text-red {
+	color: red;
+}
+.text-green {
+	color: green;
+}
+.text-yellow {
+	color: yellow;
+}
+
+.icon-img {
+	height: 24px;
+	width: 24px;
+}
+
+.float-left {
+	float: left !important;
+}
+
+.float-right {
+	float: right !important;
+}
+
+.float-none {
+	float: none !important;
+}
+
+.badge-red {
+	color: #fff;
+	background-color: rgb(211,59,54);
+}
+
+:not(td) > .badge-red:hover, {
+	opacity: 0.75;
+}
+
+.badge-head-red {
+	color: #fff;
+	background-color: rgb(211,59,54);
+	margin: 0;
+}
+:not(td) > .badge-head-red:hover {
+	opacity: 0.75;
+}
+
+.align-top {
+	vertical-align: top !important;
+}
+
+li.nav-item.nav-item-side {
+	font-family: 'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN W3', Meiryo, メイリオ, Osaka, 'MS PGothic', arial, helvetica, sans-serif;
+}
+
+/***********************************************************************
+ 検索条件部
+  #criteriaTable : 抽出条件テーブル
+*/
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+}
+
+#resetInputButtonArea {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+    margin-bottom: 5px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 120px;
+}
+
+/*最初の抽出条件ラベルは上ボーダーなし*/
+#criteriaTable tr:first-of-type td.criteria-cell-label {
+    border-top: 0;
+}
+
+table.criteria-table tbody tr td {
+    padding: 5px 5px;
+}
+.searchKeyword {
+    width: 100%;
+}
+
+.categorySelect {
+    width: 200px;
+}
+
+.bbsSelect {
+    width: 200px;
+}
+
+#shimeD_input {
+    width: 200px;
+}
+
+#requestContainer {
+    min-width: 760px;
+}
+
+/* ASPITからのお知らせ */
+#categoryInput {
+    width: 200px;
+}
+input#titleInput {
+    width: 400px;
+}
+#overviewInput {
+    width: 600px;
+}
+#contentsInput {
+    width: 600px;
+}
+#fileName {
+    width: 400px;
+}
+#emailInput {
+    width: 400px;
+}
+#postTarget {
+    width: 200px;
+}
+
+
+
+input.numeric-1[type='text'] {
+    width: 1em;
+}
+
+input.numeric-2[type='text'] {
+    width: 2em;
+}
+
+input.numeric-3[type='text'] {
+    width: 3em;
+}
+
+input.numeric-4[type='text'] {
+    width: 4em;
+}
+
+input.numeric-5[type='text'] {
+    width: 5em;
+}
+
+input.numeric-6[type='text'] {
+    width: 6em;
+}
+
+input.numeric-7[type='text'] {
+    width: 7em;
+}
+
+input.numeric-8[type='text'] {
+    width: 8em;
+}
+
+input.numeric-9[type='text'] {
+    width: 9em;
+}
+
+input.numeric-10[type='text'] {
+    width: 10em;
+}
+
+input.numeric-11[type='text'] {
+    width: 11em;
+}
+
+input.numeric-12[type='text'] {
+    width: 12em;
+}
+
+input.numeric-13[type='text'] {
+    width: 13em;
+}
+
+
+select.numeric-1 {
+    width: 41px; /* (7+34)px */
+}
+
+select.numeric-2 {
+    width: calc(2em + 34px); /* (28+34)px */
+}
+
+select.numeric-3 {
+    width: calc(2.5em + 34px); /* (21+34)px */
+}
+
+select.numeric-4 {
+    width: calc(3em + 34px); /* (28+34)px */
+}
+
+select.numeric-5 {
+    width: 69px; /* (35+34)px */
+}
+
+select.numeric-6 {
+    width: 76px; /* (42+34)px */
+}
+
+select.numeric-7 {
+    width: 83px; /* (49+34)px */
+}
+
+select.numeric-8 {
+    width: 90px; /* (56+34)px */
+}
+
+select.numeric-9 {
+    width: 97px; /* (63+34)px */
+}
+
+select.numeric-10 {
+    width: 104px; /* (70+34)px */
+}
+/***********************************************************************
+ 要求部追加コンテンツ
+  #actionSearchAgain      : メッセージ表示ブロック
+*/
+
+#actionSearch {
+    margin-top: 20px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#requestAdditionFlexLeft {
+    text-align: right;
+}
+
+#requestAdditionFlexCenter {
+    text-align: center;
+}
+
+#requestAdditionFlexRight {
+    text-align: right;
+}
+
+
+/***********************************************************************
+ メインコンテンツ部
+  #selectAllSelectButton  : 全選択 / 全選択解除 ボタン
+*/
+
+#selectAllSelectButton div:nth-child(1) {
+    width: 60px;
+    height: 12px;
+    font-size: 9pt;
+}
+
+#selectAllSelectButton div:nth-child(2) {
+    width: 90px;
+    height: 12px;
+    font-size: 9pt;
+}
+
+/***********************************************************************
+ 明細部
+  #paginationArea       : ページネーションエリア
+  #detailTable          : 明細テーブル
+*/
+#answerArea {
+    min-width: 600px;
+    max-width: 640px;
+    padding: 0 5px;
+    margin:0 5px;
+    background-color: white;
+    border: 1px solid gray;
+    border-radius: 5px;
+}
+
+/*
+**スクロールバーを非表示
+#detail_Head, #detail_Body {
+    display: block;
+}
+*/
+
+#detail_Body {
+    overflow-x: hidden;
+    overflow-y: visible;
+}
+
+table.answer-table {
+    width: 100%;
+}
+
+#paginationAreaH,
+#paginationAreaF,
+#paginationArea {
+    max-width: 840px;
+    margin-top: 10px;
+}
+
+#detailTable {
+    width: 860px;
+}
+
+#detailTable thead tr td:nth-child(1),
+#detailTable tbody tr td:nth-child(1) {
+    width: 37px;
+}
+
+#detailTable thead tr td:nth-child(2),
+#detailTable tbody tr td:nth-child(2) {
+    width: 37px;
+}
+
+#detailTable thead tr td:nth-child(3),
+#detailTable tbody tr td:nth-child(3) {
+    width: 37px;
+}
+
+#detailTable thead tr td:nth-child(4),
+#detailTable tbody tr td:nth-child(4) {
+    width: 37px;
+}
+
+#detailTable thead tr td:nth-child(5),
+#detailTable tbody tr td:nth-child(5) {
+    width: 150px;
+}
+
+#detailTable thead tr td:nth-child(6),
+#detailTable tbody tr td:nth-child(6) {
+    width: 200px;
+}
+
+#detailTable thead tr td:nth-child(7),
+#detailTable tbody tr td:nth-child(7) {
+    width: 150px;
+}
+
+#detailTable thead tr td:nth-child(8),
+#detailTable tbody tr td:nth-child(8) {
+    width: 120px;
+}
+
+#detailTable thead tr td:nth-child(9),
+#detailTable tbody tr td:nth-child(9) {
+    width: 70px;
+}
+
+#detailTable thead tr td:nth-child(1),
+#detailTable tbody tr.disabledRow td {
+    background-color: darkgray
+}
+
+#referenceArea {
+    width: 455px;
+    padding: 0 5px;
+    margin:0 5px;
+    background-color: white;
+    border: 1px solid gray;
+    border-radius: 5px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.text-self {
+    color: green;
+    font-weight: 600;
+}
+
+.text-new {
+    color: blue;
+    font-weight: 600;
+}
+
+.text-old {
+    color: gray;
+    font-weight: 600;
+}
+
+.link-text-self {
+    text-decoration: underline;
+    cursor: pointer;
+    color: green;
+    font-weight: 600;
+}
+
+.link-text-new {
+    text-decoration: underline;
+    cursor: pointer;
+    color: blue;
+    font-weight: 600;
+}
+
+.link-text-old {
+    text-decoration: underline;
+    cursor: pointer;
+    color: gray;
+    font-weight: 600;
+}
+
+.link-text {
+    text-decoration: underline;
+    cursor: pointer;
+    color: rgb(51,51,51);
+}
+
+.text_elli {
+  width: 339px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.text_elli2 {
+  width: 169px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#buttonContainer.fixed, #buttonContainer.fixedsticky {
+  z-index: 10;
+}
+
+/***********************************************************************
+ レイヤー部
+*/
+
+/* レイヤタイトル矢印用 */
+span.Layer_Arrow {
+    color: Red;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+/* レイヤタイトル用 */
+span.Layer_Title {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.margin-5px {
+    margin: 5px;
+}
+
+.text-arrow {
+    font-size: 24px;
+    margin-top: 80px;
+}
+
+#keyword-input {
+	width:650px;
+}
+
+#layerCalenderContainer, #layerCalenderContainer * {
+	-webkit-box-sizing: content-box;
+    -moz-box-sizing: content-box;
+    box-sizing: content-box;
+}
+
+/***********************************************************************
+ bootstrapのカーソル「禁止マーク」を解除
+*/
+.form-control[disabled],
+fieldset[disabled] .form-control {
+  cursor: auto;
+}
+input[type="radio"][disabled],
+input[type="checkbox"][disabled],
+input[type="radio"].disabled,
+input[type="checkbox"].disabled,
+fieldset[disabled] input[type="radio"],
+fieldset[disabled] input[type="checkbox"] {
+  cursor: auto;
+}
+.radio-inline.disabled,
+.checkbox-inline.disabled,
+fieldset[disabled] .radio-inline,
+fieldset[disabled] .checkbox-inline {
+  cursor: auto;
+}
+.radio.disabled label,
+.checkbox.disabled label,
+fieldset[disabled] .radio label,
+fieldset[disabled] .checkbox label {
+  cursor: auto;
+}
+.btn.disabled,
+.btn[disabled],
+fieldset[disabled] .btn {
+  cursor: auto;
+}
+.dropdown-menu > .disabled > a:hover,
+.dropdown-menu > .disabled > a:focus {
+  cursor: auto;
+}
+.nav > li.disabled > a:hover,
+.nav > li.disabled > a:focus {
+  cursor: auto;
+}
+.pagination > .disabled > span,
+.pagination > .disabled > span:hover,
+.pagination > .disabled > span:focus,
+.pagination > .disabled > a,
+.pagination > .disabled > a:hover,
+.pagination > .disabled > a:focus {
+  cursor: auto;
+}
+.pager .disabled > a,
+.pager .disabled > a:hover,
+.pager .disabled > a:focus,
+.pager .disabled > span {
+  cursor: auto;
+}
+.list-group-item.disabled,
+.list-group-item.disabled:hover,
+.list-group-item.disabled:focus {
+  cursor: auto;
+}
+.kanryoMessage {
+	font-size: 12pt;
+}
+
+.ime-on {
+	ime-mode: active;
+}
+
+.ime-off {
+	ime-mode: disabled;
+}
+
+input.text-button.command-button,
+button.text-button.command-button{
+	display: inline-block;
+}
+
+.btn-success:active:hover, .btn-success:active, .btn-success:hover{
+	color: #fff;
+    background-color: #5cb85c;
+    border-color: #4cae4c;
+}
+.btn-primary:hover{
+    color: #fff;
+    background-color: #337ab7;
+    border-color: #2e6da4;
+}
+.btn-danger:hover, .btn-danger:active, .btn-danger:active:hover {
+    color: #fff;
+    background-color: #d9534f;
+    border-color: #d43f3a;
+}
+.btn-default:active:hover,.btn-default:active,.btn-default:hover{
+     background-color: #fff;
+    border-color: #ccc;
+}
+
+.inline-block{
+	display: inline-block;
+}

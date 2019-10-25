@@ -1,0 +1,126 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmfl50.css
+ *  機能概要    : 「食材承認担当設定」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ @version  Rev 18.10.18 No.18_041  食材マスタ関連機能改修 新規作成 by 松尾み
+ ************************************************************************/
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 120px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#shonintantoCodeRangeArea {
+    width: 180px;
+}
+
+#shonintantoName {
+    width: 430px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+/*ヘッダ固定用 */
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 90px;
+    z-index: 10;
+    display: none;
+}
+
+#detailHeader {
+    width: 1000px;
+    margin-left: 20px;
+}
+
+.col-shonintanto-code {
+    width: 120px;
+}
+
+.col-shonintanto-name {
+    width: 260px;
+}
+
+.col-user-information {
+    width: 260px;
+}
+
+.col-route-relation {
+    width: 160px;
+}
+
+#paginationArea_loadMeisai {
+    width: 820px;
+}
+
+#detailTable_loadMeisai {
+    width: 1000px;
+    margin-left: 10px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tbody tr td.shonintanto-code {
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.shonintanto-name {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.user-information {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.route-master-relation {
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region loadRouteLayer用 */
+
+#detailTable_load_route_layer_Meisai {
+    width: 400px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_load_route_layer_Meisai #route_code {
+    width: 130px;
+    text-align: right;
+}
+
+#load_route_layerMeisai #comment {
+    width: 400px;
+    margin: 10px 0;
+    word-wrap: break-word;
+}
+
+/*endregion*/

@@ -1,0 +1,13 @@
+
+/*region {methodName}用 */
+#layerContainer_{methodName} {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#layerContainer_{methodName} iframe {
+    width: 100%;
+}
+
+/*endregion*/

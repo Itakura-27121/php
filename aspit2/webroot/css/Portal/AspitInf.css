@@ -1,0 +1,678 @@
+body {
+    font-family: 'ＭＳ Ｐゴシック', sans-serif;
+    font-size: 10pt;
+    color: #333333;
+}
+
+img
+{
+	border: 0px;
+	vertical-align: middle;
+}
+
+/* main */
+main {
+	padding: 1.5rem;
+}
+
+aside {
+	padding: 1rem;
+}
+
+main p {
+	margin-bottom: 0;
+}
+
+h5, h6 {
+	margin: 0.5rem;
+}
+
+.master_header_icon {
+	height: 4rem;
+	width: 4rem;
+}
+
+.td-icon {
+	width: 1rem;
+	padding: 0.75rem 0 !important;
+}
+
+.td-middle {
+	height: 100%;
+	margin: auto 0.5rem;
+}
+
+.card-header-master {
+	padding: 1rem;
+	font-size: 17px;
+}
+
+.card-body {
+	flex: 1 1 auto;
+	padding: 0;
+}
+
+.card-header a{
+	color: #333333;
+	display: block;
+	text-decoration: none;
+	padding-left: 10px;
+	font-weight: 900;
+}
+
+.head-left a {
+	float: left;
+	padding: 10px;
+	color: white;
+}
+
+.badge-pill {
+	padding-right: 1em;
+	padding-left: 1em;
+	border-radius: 1rem;
+}
+
+.form-check {
+	margin-bottom: 0;
+}
+
+.lrmargin-2rem {
+	margin: 0 2rem;
+}
+
+.tbmargin-1rem {
+	margin: 1rem 0;
+}
+
+.margin-right-1rem {
+	margin-right: 1rem;
+}
+
+.margin-package {
+	margin: 0.5rem 1rem;
+}
+
+/* title */
+table.MainTable
+{
+	height: 900px;
+	width: 1200px;
+}
+
+img.Btn
+{
+	height: 80px;
+	width: 70px;
+}
+/* 一覧部分 */
+
+.list-header {
+	background-color: green;
+	height: 3em;
+}
+
+.table > tbody > tr > td {
+ 	padding: 8px;
+    line-height: 1.42857143;
+    vertical-align: middle;
+    border-top: none;
+}
+
+.request-action-button {
+    color: white;
+    background-color: #387ec3;
+    width: 150px;
+    height: 40px;
+    padding: 3px;
+    border: 1px solid #cacaca;
+    border-radius: 3px;
+    color: white;
+    font-size: 10.5pt;
+    font-weight: bold;
+    border-radius: 5px;
+}
+
+.flexbox-space-between {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: justify; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: space-between; /*iOS7～8.4*/
+    justify-content: space-between;
+}
+
+.command-button2 {
+    width: 70px;
+    height: 28px;
+    margin: 2px;
+    border: 1px solid #cacaca;
+    padding: 5px;
+    border-radius: 5px;
+    color: #333333;
+    font-size: 16pt;
+    font-weight: bold;
+}
+
+.text-button:hover {
+    color: #333333;
+    background-color: #cacaca;
+}
+
+.flexbox-flex-start {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: start; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: flex-start; /*iOS7～8.4*/
+    justify-content: flex-start;
+}
+
+.flexbox-flex-end {
+    display: -webkit-box; /*iOS～6.1、Android～4.3*/
+    display: -webkit-flex; /*iOS7～8.4*/
+    display: flex;
+    -webkit-box-pack: end; /*iOS～6.1、Android～4.3*/
+    -webkit-justify-content: flex-end; /*iOS7～8.4*/
+    justify-content: flex-end;
+}
+
+td {
+	white-space: nowrap;
+}
+
+.text-center {
+	text-align: center;
+}
+
+.text-left {
+	text-align: left;
+}
+
+.text-right {
+	text-align: right;
+}
+
+img.calendar {
+	width:	24px;
+	height:	24px;
+}
+
+input[type='text'], textarea, select {
+    color: #333333;
+    border: 1px solid #999999;
+    border-radius: 3px;
+    background: #ffffff none repeat scroll;
+    -webkit-appearance: none;
+    appearance: none; /* なぜかCssUnknownProperty扱い */
+}
+
+input[type='text'] {
+    height: 20px;
+}
+
+::-ms-expand {
+	display: none;
+}
+
+select:not([multiple]):not([size]) {
+	height: 22px;
+    padding-right: 25px;
+    background: #ffffff url(../../img/icon/parts_select.png) no-repeat scroll;
+    background-position-x: right;
+    background-position-y: center;
+    -webkit-background-size: 24px;
+    background-size: 24px;
+}
+
+.three-point-reader {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.image-calendar {
+    vertical-align: middle;
+    cursor: pointer;
+    margin: auto 3px;
+}
+
+.base-color {
+    color: white;
+    background-color: #387ec3;
+}
+
+/***********************************************************************
+ 画面構造（カレンダーレイヤ）
+  div.calendar-header               : カレンダーのヘッダ部
+  #layerCalender_labelCalendarTitle : カレンダーのタイトル
+  #layerCalender_actionClose        : 閉じるボタン
+  table.calendar-paginator          : カレンダーのページネーション用
+    td.calendar-button              : ボタンセル
+    td.calendar-label               : ラベルセル
+  table.calendar-main               : カレンダー本体
+    td.calendar-weekday-0           : 日曜日
+    td.calendar-weekday-1           : 月曜日
+    td.calendar-weekday-2           : 火曜日
+    td.calendar-weekday-3           : 水曜日
+    td.calendar-weekday-4           : 木曜日
+    td.calendar-weekday-5           : 金曜日
+    td.calendar-weekday-6           : 土曜日
+    td.calendar-weekday-7           : 祝祭日
+    td.calendar-none                : 当月範囲外
+    div.calendar-selected           : 選択中の日付
+  div.calendar-footer               : カレンダーのフッタ部
+    #layerCalender_actionReset      : カレンダーのリセットボタン
+*/
+div.calendar-header {
+    width: 329px;
+}
+
+#layerCalender_labelCalendarTitle {
+    width: 110px;
+    height: 20px;
+    padding: 2px;
+    font-size: 10pt;
+    font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 20px;
+}
+
+#layerCalender_actionClose {
+    width: 20px;
+    height: 20px;
+    color: #ededed;
+    background-color: #3e3e3e;
+    border-radius: 3px;
+    padding: 2px 1px 1px 2px;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 20px;
+    cursor: pointer;
+}
+
+table.calendar-paginator {
+    width: 329px;
+    margin: 15px 0 10px 0;
+    font-size: 12pt;
+    text-align: center;
+    vertical-align: middle;
+}
+
+table.calendar-paginator tr td:nth-child(1) {
+}
+
+table.calendar-paginator tr td:nth-child(2) {
+    width: 20px;
+}
+
+table.calendar-paginator tr td:nth-child(3) {
+    width: 60px;
+}
+
+table.calendar-paginator tr td:nth-child(4) {
+    width: 20px;
+}
+
+table.calendar-paginator tr td:nth-child(5) {
+}
+
+table.calendar-paginator tr td:nth-child(6) {
+    width: 20px;
+}
+
+table.calendar-paginator tr td:nth-child(7) {
+    width: 60px;
+}
+
+table.calendar-paginator tr td:nth-child(8) {
+    width: 20px;
+}
+
+table.calendar-paginator tr td:nth-child(9) {
+}
+
+table.calendar-paginator tr td.calendar-button {
+    cursor: pointer;
+}
+
+table.calendar-paginator tr td.calendar-label {
+    cursor: default;
+}
+
+table.calendar-main {
+}
+
+table.calendar-main thead tr td {
+    width: 45px;
+    height: 30px;
+    font-size: 10.5pt;
+    text-align: center;
+    border: 1px solid #bebebe;
+}
+
+table.calendar-main tbody tr td {
+    width: 45px;
+    height: 45px;
+    font-size: 10.5pt;
+    text-align: center;
+    cursor: pointer;
+    color: #333333;
+    background-color: white;
+    border: 1px solid #bebebe;
+}
+
+table.calendar-main tr td.calendar-weekday-0,
+table.calendar-main tr td.calendar-weekday-7 {
+    color: #ff0000;
+}
+
+table.calendar-main tr td.calendar-weekday-1,
+table.calendar-main tr td.calendar-weekday-2,
+table.calendar-main tr td.calendar-weekday-3,
+table.calendar-main tr td.calendar-weekday-4,
+table.calendar-main tr td.calendar-weekday-5 {
+    color: #333333;
+}
+
+table.calendar-main tr td.calendar-weekday-6 {
+    color: #3a70ca;
+}
+
+table.calendar-main tr td.calendar-none {
+    color: #333333;
+    background-color: #d9d9d9;
+}
+
+table.calendar-main tr td div.calendar-selected {
+    background: #ffc000;
+    height: 40px;
+    width: 40px;
+    line-height: 40px;
+    margin: auto;
+    border-radius: 50%;
+}
+
+div.calendar-footer {
+    width: 329px;
+    padding-top: 10px;
+}
+
+#layerCalender_actionReset {
+    width: 80px;
+    height: 28px;
+    color: #ffffff;
+    background-color: #bebebe;
+    margin-right: 5px;
+    border-radius: 5px;
+    padding: 2px 0;
+    font-size: 12pt;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 28px;
+    cursor: pointer;
+}
+
+.layer-container {
+    position: absolute;
+    display: none;
+    border: solid 2px darkgray;
+    padding: 20px;
+    vertical-align: middle;
+    background-color: white;
+}
+
+#layerCalenderContainer {
+    width: 365px;
+}
+
+#commandContainer {
+    width: 100%;
+    float: left;
+    padding: 5px 38px 20px 17px;
+    background-color: #f0f0f0;
+    box-sizing: border-box;
+    /* .flexbox-space-between も指定*/
+}
+
+.bg-title {
+	color: #333333;
+	background-color: silver;
+	font-weight: bold;
+}
+
+.margin-left-5px {
+	margin-left: 5px;
+}
+
+.margin-left-10px {
+	margin-left: 10px;
+}
+
+.margin-left-15px {
+	margin-left: 15px;
+}
+
+.margin-left-20px {
+	margin-left: 20px;
+}
+
+.margin-left-25px {
+	margin-left: 25px;
+}
+
+.margin-right-5px {
+	margin-right: 5px;
+}
+
+.margin-right-10px {
+	margin-right: 10px;
+}
+
+.margin-right-15px {
+	margin-right: 15px;
+}
+
+.margin-right-20px {
+	margin-right: 20px;
+}
+
+.margin-right-25px {
+	margin-right: 25px;
+}
+
+.margin-top-5px {
+	margin-top: 5px;
+}
+
+.margin-bottom-10px {
+	margin-bottom: 10px;
+}
+
+.displayTitle {
+	margin-bottom: 5px;
+}
+
+h4 {
+	font-size: 22px;
+	font-weight: bold;
+}
+
+.w-99 {
+	width: 99%;
+}
+
+.wspnone {
+	/* white-space: nowrap打消し用 */
+	white-space: normal;
+}
+
+.modal-layer-header-bgcolor {
+	background-color: steelblue;
+	color: white;
+	font-weight: bold;
+}
+
+.padding-20px {
+	padding: 20px;
+}
+
+.padding-left-20px {
+	padding-left: 20px;
+}
+
+.modal-content {
+	background-color: white;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) {
+	background-color: white;
+}
+
+.table-striped > tbody > tr:nth-of-type(even) {
+	background-color: white;
+}
+
+.overflow-scroll {
+	display: block;
+	overflow-y: scroll;
+}
+
+.hfixed-for-scroll {
+	height: 400px;
+}
+
+.display-block {
+	display: block;
+}
+
+.w70px {
+	width: 70px;
+}
+
+.w90px {
+	width: 90px;
+}
+
+.w110px {
+	width: 110px;
+}
+
+.w163px {
+	width: 163px;
+}
+
+.w180px {
+	width: 180px;
+}
+
+.w183px {
+	width: 183px;
+}
+
+.w200px {
+	width: 200px;
+}
+
+.glyphicon-transfer {
+	font-size: 48px;
+}
+
+.h-300 {
+	height: 300px;
+}
+
+.w340px {
+	position: relative;
+	min-height: 1px;
+	padding-right: 15px;
+	padding-left: 15px;
+	float: left;
+	width: 340px;
+}
+
+.w360px {
+	position: relative;
+	min-height: 1px;
+	padding-right: 15px;
+	padding-left: 15px;
+	float: left;
+	width: 360px;
+}
+
+.w80px {
+	position: relative;
+	min-height: 1px;
+	padding-right: 15px;
+	padding-left: 15px;
+	float: left;
+	width: 80px;
+}
+
+.bottomContainer {
+	width : -webkit-calc(100% - 50px) ;
+	width : calc(100% - 50px) ;
+	margin-left: 25px;
+	margin-right: 25px;
+}
+
+.w-100 {
+	width: 100%;
+}
+
+.w-60 {
+	width: 60%;
+}
+
+.w-40 {
+	width: 40%;
+}
+
+.w-30 {
+	width: 30%;
+}
+
+.w-25 {
+	width: 25%;
+}
+
+.w-20 {
+	width: 20%;
+}
+
+.w-10 {
+	width: 10%;
+}
+
+.w-8 {
+	width: 8%;
+}
+
+.w-5 {
+	width: 5%;
+}
+
+#page-top {
+  position: fixed;
+  bottom: 20px;
+  right: 30px;
+  font-size: 77%;
+  z-index: 30;
+}
+#page-top a {
+  background: #666;
+  text-decoration: none;
+  color: #fff;
+  width: 60px;
+  padding: 7px 10px;
+  text-align: center;
+  display: block;
+  border-radius: 5px;
+  font-size: 30px;
+}
+#page-top a:hover {
+  text-decoration: none;
+  background: #999;
+}

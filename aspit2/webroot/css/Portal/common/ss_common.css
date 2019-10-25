@@ -1,0 +1,1101 @@
+﻿/************************************************************************
+'*  ファイル名      : common.css
+'*  機能概要        : 共通用スタイルシート
+'*  備考            :
+'*  更新履歴        : Rev 11.5.11  新規作成 by 吉村
+'*                  : Rev ??.??.?? ???????? by ????
+'*                  : Rev 11.12.21 colorWeekday1～colorWeekday7,colorHolidayを追加 by 吉村
+'*                  : Rev 12.1.17  bodyのborder-left: 0;border-right: 0;もコメントアウト by 吉村
+'*                  : Rev 12.6.11  cell_header3を追加 by 吉村
+'*                  : Rev 12.7.24  cell_header4を追加 by 佐藤
+'*                  : Rev 13.10.29 spanSubTitle,divLayerBase,divDescriptionFrame,spanDescriptionLinkを追加 by 吉村
+'*                  : Rev 13.11.27 input[disabled="disabled"]を追加・テキスト＆セレクトwidth調整 by 吉村
+'*                  : Rev 14.3.13  div.divTitleについて、「height: 30px」→「min-height: 30px」 by 吉村
+'*                  : Rev 14.3.28  項目説明レイヤDocumentMode7対応 by 田坂
+'*                  : Rev 14.4.16  divTitleBox3にline-height:100%;を追加(IE8でサブタイトルが切れる対策) by 田坂
+'*                  : Rev 14.7.29  「cursor:hand」を「cursor:pointer」に修正 by 吉村
+'*                  : Rev 15.2.6   textareaもdisabledによるグレー設定を追加 by 吉村
+'************************************************************************/
+/*
+ 基本タグ関連
+	body
+	p
+	table
+	tr,td
+	ul, ol, li
+*/
+body {
+	margin: 0;
+	/*
+	border: 0; ←IE8でグラデーション表示できなくなるのでコメントアウト
+	border-left: 0;
+	border-right: 0;
+	*/
+
+	padding: 0;
+	font-family: 'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN W3', Meiryo, メイリオ, Osaka, 'MS PGothic', arial, helvetica, sans-serif;
+	font-weight: 500;
+	font-size: 10pt;
+	color:rgb(51,51,51);
+	background-color: rgb(240,240,240);
+    word-wrap : break-word;
+    overflow-wrap : break-word;
+    word-break: break-word;
+    -ms-word-break: break-all;
+}
+form {
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+
+body #side{
+	font-family: 'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN W3', Meiryo, メイリオ, Osaka, 'MS PGothic', arial, helvetica, sans-serif;
+}
+
+
+p, tr, td {
+	font-family: 'Hiragino Kaku Gothic ProN', 'ヒラギノ角ゴ ProN W3', Meiryo, メイリオ, Osaka, 'MS PGothic', arial, helvetica, sans-serif;
+	font-size: 10pt;
+	color:rgb(51,51,51);
+}
+
+.table .thead-danger th {
+	color: #fff;
+	background-color: rgb(211,59,54);
+	border-color: rgb(211,59,54);
+}
+
+ul, ol, li {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 枠 */
+.box {
+	border: 0px solid #c0c0c0;
+	padding: 5px;
+	background: rgb(240,240,240);
+}
+/* 丸枠 */
+.box-radius {
+	border: 1px solid #c0c0c0;
+	border-radius: 5px;
+	padding: 10px;
+}
+
+/* 背景 */
+.bg-blue {
+	color: white;
+	background-color:rgb(0, 76, 151);
+}
+.bg-red {
+	color: white;
+	background-color: rgb(211,59,54);
+}
+.bg-gray {
+	color: white;
+	background-color:rgb(167,167,167);
+}
+.bg-green {
+	color: white;
+	background-color: green;
+}
+.bg-white {
+	color:rgb(51,51,51);
+	background-color: white;
+}
+.bg-goldenrod {
+	color: white;
+	background-color: goldenrod;
+}
+
+.icon-md {
+	color:rgb(51,51,51);
+	font-size: 22px;
+}
+.icon-lg {
+	color:rgb(51,51,51);
+	font-size: 28px;
+}
+.icon-xlg {
+	font-size: 32px;
+}
+
+.text-blue {
+	color: blue;
+}
+.text-gray {
+	color: gray;
+}
+.text-red {
+	color: red;
+}
+.text-green {
+	color: green;
+}
+.text-yellow {
+	color: yellow;
+}
+.text-black {
+	color: rgb(51,51,51);;
+}
+.text-white {
+	color: white;
+}
+
+.icon-gray {
+	color: rgb(154,154,154);
+}
+
+.margin-top-5 {
+	margin-top: 5px;
+}
+.margin-top-10 {
+	margin-top: 10px;
+}
+.margin-top-15 {
+	margin-top: 15px;
+}
+
+/* アイコンを上下逆にする */
+.icon-flipped {
+  transform: scaleY(-1);
+  -moz-transform: scaleY(-1);
+  -webkit-transform: scaleY(-1);
+  -ms-transform: scaleY(-1);
+}
+/* アイコンを左右逆にする */
+.icon-reversed {
+  transform: scaleX(-1);
+  -moz-transform: scaleX(-1);
+  -webkit-transform: scaleX(-1);
+  -ms-transform: scaleX(-1);
+}
+/* アイコンを上下左右逆にする */
+.icon-fripped-reversed {
+  transform: scale(-1,-1);
+  -moz-transform: scale(-1,-1);
+  -webkit-transform: scale(-1,-1);
+  -ms-transform: scale(-1,-1);
+}
+
+/* width */
+.w-3 {
+	width: 3% !important;
+}
+.w-5 {
+	width: 5% !important;
+}
+.w-10 {
+	width: 10% !important;
+}
+.w-15 {
+	width: 15% !important;
+}
+.w-20 {
+	width: 20% !important;
+}
+.w-30 {
+	width: 30% !important;
+}
+.w-35 {
+	width: 35% !important;
+}
+.w-40 {
+	width: 40% !important;
+}
+.w-60 {
+	width: 60% !important;
+}
+.w-70 {
+	width: 70% !important;
+}
+.w-80 {
+	width: 80% !important;
+}
+.w-90 {
+	width: 90% !important;
+}
+
+.checkbox input[type='checkbox'] {
+	vertical-align: middle;
+	margin-top: 0.25rem;
+}
+.checkbox label {
+	margin-left: 2rem;
+}
+
+.nav-tabs-head:first-child {
+	margin: 0 21px;
+}
+
+.nav-link
+{
+	padding: 0.7rem 4rem;
+}
+
+.nav-tabs-head .nav-link
+{
+}
+
+.nav-item-side {
+	margin: 0.5rem 0;
+}
+/* マージン無し パディング無し */
+.nomargin {
+	margin: 0;
+}
+.nopadding {
+	padding: 0;
+}
+
+.noborder {
+	border-top: none;
+}
+
+/* パネル */
+.panel {
+	margin-top: 8px;
+	border-radius: 8px;
+	border: none;
+}
+.panel2 {
+  margin-bottom: 20px;
+  border-radius: 4px;
+  -webkit-box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
+          box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
+}
+.panel-group .panel {
+	margin-top: 8px;
+	border-radius: 8px;
+}
+.panel-group .panel-collapse {
+	border-bottom-left-radius: 8px;
+	border-bottom-right-radius: 8px;
+}
+.panel-heading {
+	/*color: white;*/
+	color: rgb(51,51,51);
+	padding: 8px;
+	vertical-align: middle !important;
+	border-top-left-radius: 8px !important;
+	border-top-right-radius: 8px !important;
+	cursor: pointer;
+}
+.panel-heading .head-left {
+	text-align: left;
+}
+.panel-heading .head-right {
+	text-align: right;
+	float: right;
+}
+.panel-heading a:hover {
+	text-decoration: underline;
+}
+.panel-heading button {
+	color: white;
+}
+
+.panel table {
+	width: 100%;
+}
+
+.card {
+	margin-top: 0.5rem;
+	border-radius: 0.5rem;
+}
+.card-header {
+	color: white;
+	padding: 0 0.5rem;
+	vertical-align: middle !important;
+	border-top-left-radius: 3px !important;
+	border-top-right-radius: 3px !important;
+}
+.card-header a {
+	color: white;
+}
+.card-header a:hover {
+	color: lightgray;
+	text-decoration: underline;
+}
+.card-header button {
+	color: white;
+}
+
+.accord-head-oshirase {
+	/*background-color: #CC0000 !important;*/
+	background-color: rgb(204,204,204) !important;
+}
+.accord-head-aspit {
+	background-color: darkred !important;
+}
+.accord-head-aspit .badge {
+	background-color: #9A1515 !important;
+	margin: 0.5rem !important;
+}
+.accord-head-mishori {
+	/*background-color: #003399 !important;*/
+	background-color: rgb(204,204,204) !important;
+}
+.accord-head-mishori .badge {
+	/*background-color: #0808A7 !important;*/
+	background-color: rgb(211,59,54);
+	margin: 0.5rem !important;
+}
+.accord-head-shagaiBBS {
+	/*background-color: green !important;*/
+	background-color: rgb(204,204,204) !important;
+}
+.accord-head-shagaiBBS .badge {
+	/*background-color: #048E32 !important;*/
+	background-color: rgb(211,59,54);
+	margin: 0.5rem !important;
+}
+.accord-head-shanaiBBS {
+	/*background-color: goldenrod !important;*/
+	background-color: rgb(204,204,204) !important;
+}
+.accord-head-shanaiBBS .badge {
+	/*background-color: #8E6E04 !important;*/
+	background-color: rgb(211,59,54);
+	margin: 0.5rem !important;
+}
+.accord-head-normal {
+	background-color: salmon;
+}
+
+.accord-head-top {
+	background-color: rgb(204,204,204) !important;
+}
+
+.accord-head-top > .panel-title {
+	color: rgb(51,51,51);
+}
+
+.accord-head-top .badge {
+	margin: 0.5rem !important;
+}
+.panel-heading.accord-head-top .panel-title a:hover {
+	color: rgb(51,51,51);
+	text-decoration: underline;
+}
+
+/* ポインター */
+.pointer {
+  cursor: pointer;
+}
+
+/** ページトップボタン **/
+
+#page-top {
+  position: fixed;
+  bottom: 20px;
+  right: 30px;
+  font-size: 77%;                                              
+  z-index: 30;
+}
+#page-top a {
+  background: #666;
+  text-decoration: none;
+  color: #fff;
+  width: 60px;
+  padding: 7px 10px;
+  text-align: center;
+  display: block;
+  border-radius: 5px;
+  font-size: 30px;
+}
+#page-top a:hover {
+  text-decoration: none;
+  background: #999;
+}
+
+
+/* **********************************************************************
+ コマンド画像用
+	img_button  : ボタン画像
+	img_left    : 左寄せ
+	img_right   : 右寄せ
+	img_nodisp  : 初期非表示(ブロック領域とらない)
+	img_hidden  : 初期非表示(ブロック領域保持)
+*/
+img.img_button {
+	cursor: pointer;
+	border: 0;
+}
+img.img_left {
+	float: left;
+}
+img.img_right {
+	float: right;
+}
+img.img_nodisp {
+	display: none;
+}
+img.img_hidden {
+	visibility: hidden;
+}
+
+/* **********************************************************************
+ 入力フォーム用(テキストフィールド)
+	txtAlphabet : 英数字用（左寄せ＆IMEモードOFF）
+	txtNum1～13 : 数値1～13桁用（widthは7pxずつ増えます・12桁からは+20px）
+	txtZipCode  : 郵便番号用
+	txtTel      : 電話番号用
+	txtDisabled : 編集不可
+	txt_100per  : 幅：100％
+	txt_left    : 左寄せ
+	txt_center  : 中央寄せ
+	txt_right   : 右寄せ
+*/
+input.txtAlphabet {
+	text-align: left;
+	ime-mode: disabled;
+}
+input.txtNum1 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 13px;
+}
+input.txtNum2 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 20px;
+}
+input.txtNum3 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 27px;
+}
+input.txtNum4 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 34px;
+}
+input.txtNum5 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 41px;
+}
+input.txtNum6 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 48px;
+}
+input.txtNum7 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 55px;
+}
+input.txtNum8 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 62px;
+}
+input.txtNum9 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 69px;
+}
+input.txtNum10 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 76px;
+}
+input.txtNum11 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 83px;
+}
+input.txtNum12 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 110px;
+}
+input.txtNum13 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 117px;
+}
+input.txtZipCode {
+	text-align: left;
+	ime-mode: disabled;
+	width: 80px;
+}
+input.txtTel {
+	text-align: left;
+	ime-mode: disabled;
+	width: 100px;
+}
+input.txtDisabled, textarea.txtDisabled {
+	background-color: #c0c0c0;
+}
+input[type='text'][disabled], textarea[disabled] {
+	background-color: #c0c0c0;
+}
+input.txt_100per {
+	width: 100%;
+}
+input.txt_left {
+	text-align: left;
+}
+input.txt_center {
+	text-align: center;
+}
+input.txt_right {
+	text-align: right;
+}
+
+/* **********************************************************************
+ 入力フォーム用(セレクト)
+	selNum1～10 : 数値1～10桁用（widthは7pxずつ増えます）
+	sel_100per  : 幅：100％
+	sel_MeisaiTenpo   : 明細店舗の幅設定
+*/
+select.selNum1 {
+	width: 38px;
+}
+select.selNum2 {
+	width: 45px;
+}
+select.selNum3 {
+	width: 52px;
+}
+select.selNum4 {
+	width: 59px;
+}
+select.selNum5 {
+	width: 66px;
+}
+select.selNum6 {
+	width: 73px;
+}
+select.selNum7 {
+	width: 80px;
+}
+select.selNum8 {
+	width: 87px;
+}
+select.selNum9 {
+	width: 94px;
+}
+select.selNum10 {
+	width: 101px;
+}
+select.sel_100per {
+	width: 100%;
+}
+select.sel_MeisaiTenpo {
+	width:250px;
+	height:22px;
+}
+
+/* **********************************************************************
+ 疑似ポップアップ用クラス
+	PopupBackgroundIFrame
+	PopupBackgroundWrapper
+	PopupWrapper
+	PopupCloser
+	PopupBackgroundIFrameSecond
+	PopupBackgroundWrapperSecond
+	PopupWrapperSecond
+	PopupCloserSecond
+*/
+
+/* IE6のバグ対応IFrame用クラス */
+.PopupBackgroundIFrame {
+	z-index:10;
+	position:absolute;
+	top:0px; left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	-ms-filter:'alpha( opacity=0 )';	/*IE8以降用*/
+	filter:alpha( opacity=0 );			/*IE7以前用*/
+	opacity:0;							/*IE以外用*/
+}
+
+/* ポップアップ時背景のラッパー */
+.PopupBackgroundWrapper {
+	z-index:11;
+	position:absolute;
+	top:0px; left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	-ms-filter:'alpha( opacity=40 )';	/*IE8以降用*/
+	filter:alpha( opacity=40 );			/*IE7以前用*/
+	opacity:0.4;						/*IE以外用*/
+}
+
+/* ポップアップのラッパー */
+.PopupWrapper {
+	z-index:12;
+	position:absolute;
+	display:none;
+	border:solid 2px darkgray;
+	text-align:center;
+	vertical-align:middle;
+}
+
+/* ポップアップを閉じるオブジェクト */
+.PopupCloser {
+}
+
+/* **********************************************************************
+ 文字色クラス関連
+
+ colorWeekday1 : 日曜日(赤)
+ colorWeekday2 : 月曜日
+ colorWeekday3 : 火曜日
+ colorWeekday4 : 水曜日
+ colorWeekday5 : 木曜日
+ colorWeekday6 : 金曜日
+ colorWeekday7 : 土曜日(青)
+ colorHoliday  : 祝祭日(赤)
+*/
+.colorWeekday1 {
+	color: red;
+}
+.colorWeekday2 {
+}
+.colorWeekday3 {
+}
+.colorWeekday4 {
+}
+.colorWeekday5 {
+}
+.colorWeekday6 {
+}
+.colorWeekday7 {
+	color: blue;
+}
+.colorHoliday {
+	color: red;
+}
+
+/* **********************************************************************
+ 汎用クラス関連
+*/
+/*
+ nodisp : 汎用 display:none
+*/
+.nodisp {
+	display: none;
+}
+/*
+ clearfix : floatの解除
+*/
+.clearfix:after {
+	visibility: hidden;
+	display: block;
+	font-size: 0;
+	content: " ";
+	clear: both;
+	height: 0;
+}
+/* IE6 */
+* html .clearfix { zoom: 1;}
+/* IE7 */
+*:first-child+html .clearfix { zoom: 1;}
+/*
+ forMessage : メッセージ用
+*/
+.forMessage {
+	font-weight:bold;
+	color:red;
+}
+
+/*
+ forLinkText : 疑似リンク用
+*/
+.forLinkText {
+	cursor:pointer;
+	color:blue;
+	text-decoration:underline;
+}
+/*
+ divCellBlockButton : td内で使用し、セル全体をボタンの用に使えるようにする
+*/
+div.divCellBlockButton {
+	cursor:pointer;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+
+
+/* from v4 CSS */
+.float-left {
+	float: left !important;
+}
+
+.float-right {
+	float: right !important;
+}
+
+.float-none {
+	float: none !important;
+}
+
+.font-weight-light {
+	font-weight: 300 !important;
+}
+
+.font-weight-normal {
+	font-weight: 400 !important;
+}
+
+.font-weight-bold {
+	font-weight: 700 !important;
+}
+
+.font-weight-bold2 {
+	font-weight: 700 !important;
+	font-size : 14px;
+}
+
+.font-italic {
+	font-style: italic !important;
+}
+
+.w-25 {
+	width: 25% !important;
+}
+
+.w-50 {
+	width: 50% !important;
+}
+
+.w-75 {
+	width: 75% !important;
+}
+
+.w-100 {
+	width: 100% !important;
+}
+
+.badge-pill {
+	padding-right: 1em;
+	padding-left: 1em;
+	border-radius: 1rem;
+}
+
+.badge-primary {
+	color: #fff;
+	background-color: #007bff;
+}
+
+.badge-primary[href]:focus, .badge-primary[href]:hover {
+	color: #fff;
+	text-decoration: none;
+	background-color: #0062cc;
+}
+
+.badge-secondary {
+	color: #fff;
+	background-color: #868e96;
+}
+
+.badge-secondary[href]:focus, .badge-secondary[href]:hover {
+	color: #fff;
+	text-decoration: none;
+	background-color: #6c757d;
+}
+
+.badge-success {
+	color: #fff;
+	background-color: #28a745;
+}
+
+.badge-success[href]:focus, .badge-success[href]:hover {
+	color: #fff;
+	text-decoration: none;
+	background-color: #1e7e34;
+}
+
+.badge-info {
+	color: #fff;
+	background-color: #17a2b8;
+}
+
+.badge-info[href]:focus, .badge-info[href]:hover {
+	color: #fff;
+	text-decoration: none;
+	background-color: #117a8b;
+}
+
+.badge-warning {
+	color: #111;
+	background-color: #ffc107;
+}
+
+.badge-warning[href]:focus, .badge-warning[href]:hover {
+	color: #111;
+	text-decoration: none;
+	background-color: #d39e00;
+}
+
+.badge-danger {
+	color: #fff;
+	background-color: #dc3545;
+}
+
+.badge-danger[href]:focus, .badge-danger[href]:hover {
+	color: #fff;
+	text-decoration: none;
+	background-color: #bd2130;
+}
+
+.badge-light {
+	color: #111;
+	background-color: #f8f9fa;
+}
+
+.badge-light[href]:focus, .badge-light[href]:hover {
+	color: #111;
+	text-decoration: none;
+	background-color: #dae0e5;
+}
+
+.badge-dark {
+	color: #fff;
+	background-color: #343a40;
+}
+
+.badge-dark[href]:focus, .badge-dark[href]:hover {
+	color: #fff;
+	text-decoration: none;
+	background-color: #1d2124;
+}
+
+.badge-red {
+	color: #fff;
+	background-color: rgb(211,59,54);
+}
+
+:not(td):not(h6):not(h5) > .badge-red:hover {
+	opacity: 0.75;
+	cursor: pointer;
+}
+
+.badge-red[href]:focus, .badge-red[href]:hover {
+	color: #fff;
+	text-decoration: none;
+	background-color: rgb(211,59,54);
+}
+
+.btn-secondary {
+	color: #fff;
+	background-color: #868e96;
+	border-color: #868e96;
+}
+
+.btn-passwordset {
+	color: #fff;
+	background-color: #727b84;
+	border-color: #6c757d;
+}
+
+.btn-secondary:hover {
+	color: #fff;
+	background-color: #727b84;
+	border-color: #6c757d;
+}
+
+.btn-passwordset:hover {
+	color: #fff;
+	background-color: #868e96;
+	border-color: #868e96;
+}
+
+.btn-secondary:focus, .btn-secondary.focus {
+	box-shadow: 0 0 0 0.2rem rgba(134, 142, 150, 0.5);
+}
+
+.btn-secondary.disabled, .btn-secondary:disabled {
+	background-color: #868e96;
+	border-color: #868e96;
+}
+
+.btn-secondary:not([disabled]):not(.disabled):active, .btn-secondary:not([disabled]):not(.disabled).active,
+.show > .btn-secondary.dropdown-toggle {
+	color: #fff;
+	background-color: #6c757d;
+	border-color: #666e76;
+	box-shadow: 0 0 0 0.2rem rgba(134, 142, 150, 0.5);
+}
+
+.btn-light {
+	color: #111;
+	background-color: #f8f9fa;
+	border-color: #f8f9fa;
+}
+
+.btn-light:hover {
+	color: #111;
+	background-color: #e2e6ea;
+	border-color: #dae0e5;
+}
+
+.btn-light:focus, .btn-light.focus {
+	box-shadow: 0 0 0 0.2rem rgba(248, 249, 250, 0.5);
+}
+
+.btn-light.disabled, .btn-light:disabled {
+	background-color: #f8f9fa;
+	border-color: #f8f9fa;
+}
+
+.btn-light:not([disabled]):not(.disabled):active, .btn-light:not([disabled]):not(.disabled).active,
+.show > .btn-light.dropdown-toggle {
+	color: #111;
+	background-color: #dae0e5;
+	border-color: #d3d9df;
+	box-shadow: 0 0 0 0.2rem rgba(248, 249, 250, 0.5);
+}
+
+.btn-dark {
+	color: #fff;
+	background-color: #343a40;
+	border-color: #343a40;
+}
+
+.btn-dark:hover {
+	color: #fff;
+	background-color: #23272b;
+	border-color: #1d2124;
+}
+
+.btn-dark:focus, .btn-dark.focus {
+	box-shadow: 0 0 0 0.2rem rgba(52, 58, 64, 0.5);
+}
+
+.btn-dark.disabled, .btn-dark:disabled {
+	background-color: #343a40;
+	border-color: #343a40;
+}
+
+.btn-dark:not([disabled]):not(.disabled):active, .btn-dark:not([disabled]):not(.disabled).active,
+.show > .btn-dark.dropdown-toggle {
+	color: #fff;
+	background-color: #1d2124;
+	border-color: #171a1d;
+	box-shadow: 0 0 0 0.2rem rgba(52, 58, 64, 0.5);
+}
+
+/* レイヤタイトル矢印用 */
+span.Layer_Arrow {
+  color: Red;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+/* レイヤタイトル用 */
+span.Layer_Title {
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.modal font {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.modal td.ItemBgColor {
+  background-color: gainsboro;
+}
+.modal td.Item {
+  height: 35px;
+  padding-left: 5px;
+  width: 400px;
+}
+.modal select.Item {
+  height: 35px;
+  margin: 0px;
+  width: 95px;
+}
+.modal button.Btn {
+  background-color: gainsboro;
+  border: 2px solid #DDD;
+  border-radius: 5px;
+  font-size: 13px;
+  height: 25px;
+  padding-bottom: 5px;
+  padding-top: 5px;
+  width: 100px;
+}
+
+
+/* レイヤ パスワード変更期限用 */
+#modal_PasswordChange font {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.td-nowrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+.table-danger,
+.table-danger > th,
+.table-danger > td {
+  background-color: #f5c6cb;
+}
+
+.table-hover .table-danger:hover {
+  background-color: #f1b0b7;
+}
+
+.table-hover .table-danger:hover > td,
+.table-hover .table-danger:hover > th {
+  background-color: #f1b0b7;
+}
+
+h5, h6 {
+	margin: 0.5rem;
+}
+
+.margin-right-1rem {
+	margin-right: 1rem;
+}
+.margin-left-1rem {
+	margin-left: 1rem;
+}
+.text_elli{
+	width: 380px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shagaiBbs {
+	width:70%;
+}
+
+.modal-header2 {
+	height: 65px;
+	padding: 15px;
+    border-bottom: 1px solid #e5e5e5;
+	font-size:18pt;
+	background-color: #ef9c9c;
+	border-top-right-radius: 5px;
+	border-top-left-radius: 5px;
+}
+
+.modal_body {
+	border-bottom-right-radius:5px;
+	border-bottom-left-radius:5px;
+}
+
+.modal_title {
+	padding-top:20px;
+}
+

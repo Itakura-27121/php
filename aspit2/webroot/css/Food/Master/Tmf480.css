@@ -1,0 +1,299 @@
+﻿@charset "utf-8";
+/**
+ * 「企業食材一覧」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
+ * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ */
+
+/*region index用 */
+#commandConfigureDownloadOutputItem,
+#commandConfigureDiscontinue,
+#commandShowLayerDlUlHistory {
+    width: 90px;
+    min-width: 90px;
+    /* 文字がはみ出る場合は、個別に幅を調整する */
+}
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+    min-width: 954px;
+}
+
+#criteriaTable tr td:nth-child(1),
+#criteriaTable tr td:nth-child(3) {
+    width: 100px;
+}
+
+#criteriaTable tr td:nth-child(2) {
+    min-width: 350px;
+}
+
+#criteriaTable tr td:nth-child(4) {
+    width: 35%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(50% - 250px); /*iOS6～6.1*/
+    width: calc(50% - 250px);
+    min-width: 350px;
+}
+
+#shokuzaiCriteria2Area label {
+    margin-right: 8px;
+}
+
+#shokuzaiCodeRangeArea {
+    width: 310px;
+}
+
+#shokuzaiCodeRangeArea input {
+    width: 140px;
+}
+
+#shokuzaiCodeListArea {
+    width: 310px;
+}
+
+#shokuzaiCodeList {
+    width: 140px;
+    height: 75px;
+}
+
+#shokuzaiName {
+    width: 450px;
+}
+
+#labelFor_isAvailableShokuzai {
+    margin-right: 80px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#paginationArea_loadMeisai,
+#paginationArea_loadMeisai_footer {
+    width: 920px;
+}
+
+#paginationArea_loadMeisai_footer {
+    margin-top: 10px;
+}
+
+#detailTable_loadMeisai {
+    /*width: 820px;*/
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai td {
+    white-space: nowrap;
+}
+
+#detailTable_loadMeisai.detail-table tbody tr td {
+    background-color: inherit;
+}
+
+#detailTable_loadMeisai thead tr td.check {
+    width: 40px;
+}
+
+#loadMeisai_table_header td:not(.check) {
+    cursor: pointer;
+}
+
+div.color-sample-container {
+    margin: 20px 0;
+    min-width: 1200px;
+}
+
+div.color-sample-container > label {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+div.color-sample-container > label:before {
+    content: "\003000\003000\003000";
+}
+
+div.color-sample-container > span {
+    margin-right: 40px;
+}
+
+div.color-sample-container > span:last-child {
+    margin-right: 0;
+}
+
+/*endregion*/
+
+/*region loadLayerUpload用 */
+#layerContainer_loadLayerUpload {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+#layerContainer_loadLayerUpload iframe {
+    width: 100%;
+    height: 140px;
+}
+
+#detailTable_loadLayerUpload {
+    box-shadow: none;
+    margin: 30px 0 10px;
+}
+
+#detailTable_loadLayerUpload .criteria-cell-label {
+    width: 80px;
+    min-width: 80px;
+}
+
+#actionSubmitUploadMain {
+    width: 80px;
+    height: 25px;
+}
+
+#iframeUploadBody {
+    background-color: white;
+}
+
+/*endregion*/
+
+/*region upload用 */
+
+.message-container {
+    height: 100px;
+    align-items: center;
+}
+
+/*endregion*/
+
+/*region loadLayerDlUlHistory用 */
+#layerContainer_loadLayerDlUlHistory {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+#progressMessage_loadLayerDlUlHistory {
+    margin-top: 8px;
+}
+
+#tabArea_loadLayerDlUlHistory {
+    margin-top: 8px;
+}
+
+#criteriaTabContent_download, #criteriaTabContent_upload {
+    min-height: 50px;
+}
+
+.table-caption {
+    margin-bottom: 5px;
+    text-align: right;
+}
+
+/* ダウンロードテーブル */
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+1) > td,
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+2) > td {
+    background-color: white;
+}
+
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+3) > td,
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
+}
+
+#detailTable_loadLayerDlHistory td.td-file-name {
+    word-break: break-all;
+}
+
+#detailTable_loadLayerDlHistory td.td-create-time {
+    width: 130px;
+}
+
+#detailTable_loadLayerDlHistory td.td-execute-user-id {
+    width: 100px;
+}
+
+#detailTable_loadLayerDlHistory td.td-process-status {
+    width: 170px;
+}
+
+#detailTable_loadLayerDlHistory td.td-detail-information {
+    width: 100px;
+}
+
+/* 検索設定のテーブル */
+table.search-condition-table {
+    width: 450px;
+}
+
+table.search-condition-table td:nth-child(1) {
+    width: 150px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table td:nth-child(2) {
+    width: 300px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n+1) > td {
+    background-color: white;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n) > td {
+    background-color: #f5f9fc;
+}
+
+/* アップロードテーブル */
+#detailTable_loadLayerUlHistory td.td-file-name {
+    word-break: break-all;
+}
+
+#detailTable_loadLayerUlHistory td.td-create-time {
+    width: 130px;
+}
+
+#detailTable_loadLayerUlHistory td.td-execute-user-id {
+    width: 100px;
+}
+
+#detailTable_loadLayerUlHistory td.td-process-status {
+    width: 170px;
+}
+
+#detailTable_loadLayerUlHistory td.td-target-count,
+#detailTable_loadLayerUlHistory td.td-processed-count,
+#detailTable_loadLayerUlHistory td.td-error-count,
+#detailTable_loadLayerUlHistory td.td-target-detail {
+    width: 75px;
+}
+
+/* ステータスカラー */
+#detailTable_loadLayerDlHistory td.status-processing, #detailTable_loadLayerUlHistory td.status-processing {
+    color: blue;
+}
+
+#detailTable_loadLayerDlHistory td.status-processing-error, #detailTable_loadLayerUlHistory td.status-processing-error {
+    color: red;
+}
+
+/*endregion*/

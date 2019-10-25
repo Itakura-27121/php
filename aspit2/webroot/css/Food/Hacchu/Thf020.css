@@ -1,0 +1,665 @@
+﻿@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Thf020.css
+ *  機能概要    : 「発注入力」画面用レイアウト調整用スタイルシート
+ *  備考        :
+ *  更新履歴    : Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 藤本
+ *  更新履歴    : Rev 18.4.23  No.18_011  棚卸数の原価への反映と食材管理マスタの改修(s-833) 同一発注日・複数納品日に対応 by 吉村
+ ************************************************************************/
+
+#commandContainer .command-button {
+    min-width: 70px;
+}
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+  #shokuzaiCodeRangeArea : 食材コード(範囲)のブロック
+  #shokuzaiCodeListArea  : 食材コード(複数)のブロック
+  #shokuzaiCodeList      : 食材コードのリスト
+  #shokuzaiName          : 食材名称
+*/
+
+/*全項目表示・入力リセットまわりのdiv*/
+.criteria-tab-area {
+    margin: 0 13px 5px 0;
+}
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 25px); /*iOS6～6.1*/
+    width: calc(100% - 25px);
+    margin-left: 10px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*検索条件表示制御モード時の常時表示項目以外の列は非表示にする*/
+.alwaysDisplayRowPartExistMode tr:not(.alwaysDisplayRow) {
+    display: none;
+}
+
+/*最初の抽出条件ラベルは上ボーダーなし*/
+#criteriaTable tr:first-of-type td.criteria-cell-label {
+    border-top: 0;
+}
+
+/*棚卸日(ヘッダ)*/
+.tanaoroshi-date-header {
+    padding-left: 20px;
+}
+
+/* 使用日入力エリア */
+.use-date-input-area {
+    margin-top: 8px;
+}
+
+/*各種セレクトボックス幅*/
+.criteria-selectbox {
+    width: 60%;
+}
+
+#hacchuAmountPattern {
+    width: 370px;
+}
+
+#shokuzaiCodeRangeArea {
+    width: 370px;
+}
+
+#shokuzaiCodeListArea {
+    width: 180px;
+}
+
+#shokuzaiCodeList {
+    width: 160px;
+    height: 75px;
+}
+
+#shokuzaiName {
+    width: 450px;
+}
+
+/* 発注想定日ラベル */
+#idHacchuSouteiDate {
+    margin-right: 15px;
+}
+
+/* 現在時刻表示エリア */
+#dateTimeDisplayArea {
+    color: #B40404;
+}
+
+/* 現在時刻(1行目:ヘッダラベル部) */
+#dateTimeDisplayArea tr:nth-child(1) td {
+    font-size: 11pt;
+}
+
+/* 現在時刻(2行目:時刻表示部)*/
+#dateTimeDisplayArea tr:nth-child(2) td {
+    font-size: 25pt;
+}
+
+/* 指定科目表示エリア */
+#shiteiKamokuDisplayArea {
+    color: blue;
+    margin-left: 50px;
+}
+
+/* 現在時刻(1行目:ヘッダラベル部) */
+#shiteiKamokuDisplayArea tr:nth-child(1) td {
+    font-size: 11pt;
+}
+
+/* 現在時刻(2行目:時刻表示部)*/
+#shiteiKamokuDisplayArea tr:nth-child(2) td {
+    font-size: 25pt;
+}
+
+/* 項目説明レイヤ内での字下げに使用 */
+.row-indentation {
+    padding-left: 1.5em;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestContainer {
+    min-width: 960px;
+}
+
+#resultContainer.result-container-tablet {
+    width: 100%;
+    min-width: 960px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+/* スクロール読み込み時のタブレット明細エリア */
+.detail-area-tablet-scroll {
+    padding-bottom: 60px;
+}
+
+/* PC明細テーブル */
+.detail-table-pc {
+    max-width: 100px;
+    table-layout: fixed;
+}
+
+/* タブレット明細テーブル */
+.detail-table-tablet {
+    width: 100%;
+    table-layout: fixed;
+}
+
+#detailHeaderContainer {
+    transform: translate3d(0, 0, 0);
+    position: static;
+    top: 90px;
+    z-index: 10;
+}
+
+#detailHeaderContainer table {
+    -webkit-box-shadow: none;
+    -moz-box-shadow: none;
+    box-shadow: none;
+}
+
+#detailTable hr {
+    background-color: #cccccc;
+    height: 1px;
+    border-width: 0;
+    margin: 2px 0 2px 0;
+}
+
+table.detail-table tr td div.flexbox-space-between,
+table.detail-table tr td div.flexbox-center {
+    align-items: center;
+    height: 100%;
+}
+
+#hacchuTotalKingakuArea span.total-amount {
+    margin-right: 30px;
+}
+
+.layer-description {
+    white-space: nowrap;
+}
+
+/* 🔻サブ項目関連▼ */
+table.detail-table tr td table.sub-contents-table tr td {
+    border: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+table.detail-table tr td table.sub-contents-table tr:nth-child(2n) td {
+    padding-left: 16px;
+}
+
+table.detail-table tr td div div.meisai-toggle-button {
+    width: 24px;
+    height: 24px;
+    margin-right: 4px;
+    border: 1px solid #c8c8c8;
+    padding: 2px;
+    border-radius: 3px;
+    font-size: 15pt;
+    color: #696969;
+}
+
+.transform_90 {
+    -webkit-transform: rotate(90deg);
+    -moz-transform: rotate(90deg);
+    -ms-transform: rotate(90deg);
+    -o-transform: rotate(90deg);
+    transform: rotate(90deg);
+}
+
+.transform_180 {
+    -webkit-transform: rotate(180deg);
+    -moz-transform: rotate(180deg);
+    -ms-transform: rotate(180deg);
+    -o-transform: rotate(180deg);
+    transform: rotate(180deg);
+}
+
+.content_triangle:before {
+    content: '▲';
+}
+
+/* ▲サブ項目関連▲ */
+
+/* 🔻明細表の項目ごとのwidth設定▼ */
+#detailHeader.detail-table-tablet thead tr td,
+table.detail-table-tablet tbody tr td {
+    padding: 2px 1px 0 1px;
+}
+
+table.detail-table tr td.very-short-width-pc {
+    width: 60px;
+}
+
+table.detail-table tr td.short-width-pc {
+    width: 80px;
+}
+
+table.detail-table tr td.middle-short-width-pc {
+    width: 120px;
+}
+
+table.detail-table tr td.middle-width-pc {
+    width: 180px;
+}
+
+table.detail-table tr td.long-width-pc {
+    width: 280px;
+}
+
+table.detail-table tr td.very-very-short-width-tablet {
+    width: 0.5%;
+}
+
+table.detail-table tr td.very-short-width-tablet,
+table.detail-table tr td.short-width-tablet {
+    width: 0.7%;
+}
+
+table.detail-table tr td.middle-short-width-tablet {
+    width: 1.0%;
+}
+
+table.detail-table tr td.middle-width-tablet {
+    width: 1.4%;
+}
+
+table.detail-table tr td.long-width-tablet {
+    width: 1.6%;
+}
+
+/* ▲明細表の項目ごとのwidth設定▲ */
+
+/* ▼追加/削除ボタン、テキストボックス▼ */
+table.detail-table-pc tr td div.text-button {
+    text-align: center;
+    width: 32px;
+    height: 12px;
+    min-width: auto;
+}
+
+table.detail-table-tablet tr td div.text-button {
+    text-align: center;
+    width: 16px;
+    height: 32px;
+}
+
+table.detail-table tr td div input.text-box {
+    width: 75px;
+}
+
+table.detail-table-tablet tr td div div.number-text {
+    width: 60px;
+    height: 30px;
+    margin: 10px 0 10px 0;
+    padding: 0;
+}
+
+table.detail-table-tablet tr td div div.number-label {
+    cursor: pointer;
+}
+
+table.detail-table-tablet tr td div.hacchu-amount-cell-bumon,
+table.detail-table-tablet tr td div.hacchu-amount-cell {
+    height: 55px;
+    white-space: nowrap;
+}
+
+table.detail-table-pc tr td div.hacchu-amount-cell-bumon,
+table.detail-table-pc tr td div.hacchu-amount-cell {
+    height: 32px;
+    white-space: nowrap;
+}
+
+table.detail-table tr td div.hacchu-amount-cell-bumon input.text-box {
+    width: 75%;
+    margin: 2px 0 2px 0;
+}
+
+table.detail-table tr td div.total-hacchu-amount:not(.not-button) {
+    width: 60%;
+}
+
+table.detail-table tr td span.update-mark {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 12px;
+}
+
+table.detail-table tr td span.update-mark-use-date {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 12px;
+}
+
+/* ▲追加/削除ボタン、テキストボックス▲ */
+
+.bumonText {
+    width: 60px;
+}
+
+.attention-font-color {
+    color: red;
+}
+
+.information-hacchu-amount {
+    width: auto;
+}
+
+#tanaoroshiDateInformation {
+    margin-left: 50px;
+}
+
+/*ページ遷移関連*/
+.pagination-area {
+    width: 960px;
+    margin-top: 15px;
+}
+
+/*※発注合計金額 表示エリア*/
+#hacchuTotalKingakuArea {
+    font-size: 12pt;
+}
+
+/*※現在表示されているXXX件の食材が対象となります*/
+#shokuzaiTotalCountArea_PC {
+    color: red;
+    padding-left: 30px;
+}
+
+/*※現在表示されているXXX件の食材が対象となります*/
+#shokuzaiTotalCountArea_Tablet {
+    color: red;
+    padding-top: 12px;
+}
+
+/*※同一発注日で複数納品日の食材が存在します。*/
+#messageOfMultipleNouhinDate {
+    color: red;
+}
+
+/*このページのみ発注数に反映 の外枠div*/
+.reflection-hacchu-amount-area {
+    padding: 0 40px;
+}
+
+/*このページのみ発注数に反映*/
+.reflection-only-this-page {
+    min-width: 200px;
+    height: 18px;
+    font-weight: normal;
+    font-size: 10pt;
+}
+
+/* 非ホバー時の時のみ色指定(ホバー時は基底の共通色を使用) */
+.reflection-only-this-page:not(:hover) {
+    background-color: #e46c0a;
+    border-color: #e46c0a;
+}
+
+.AmountModifyMark {
+    color: red;
+    font-weight: bold;
+}
+
+.hacchuAmountModifyMark {
+    display: inline;
+}
+
+/* 「*マークは未更新を表しています。」表示エリア */
+.amount-modify-description-area {
+    padding-top: 10px;
+    min-width: 200px;
+}
+
+/*★マーク*/
+table.detail-table tr td.td-handling-end-shokuzai-mark {
+    width: 13px;
+}
+
+/*★の色指定*/
+.handling-end-mark, .handling-end-mark-description {
+    color: #08088A;
+}
+
+/*★の説明文（明細テーブル下部）*/
+.handling-end-mark-description {
+    padding-left: 7px;
+}
+
+/*入力チェックエラー時背景*/
+#detailTable tr td.cell-error-red-marker {
+    background-color: lightcoral;
+}
+
+/***************************************
+タブレットのとき、共通CSSの書き換え（全体的にサイズを大きく）
+*/
+#idView02DivTablet {
+    font-size: 15px;
+}
+
+#idView02DivTablet table.detail-table tr td div input.text-box {
+    font-size: 15px;
+}
+
+#idView02DivTablet .pagination-button {
+    width: 75px;
+    height: 23px;
+    font-size: 15px;
+}
+
+#idView02DivTablet select:not([multiple]):not([size]) {
+    height: 33px;
+    -webkit-background-size: 36px;
+    background-size: 36px;
+    font-size: 15px;
+}
+
+#idView02DivTablet select.numeric-4 {
+    width: 93px;
+}
+
+/***************************************
+食材レイヤ
+  #shokuzaiTopTable        : 食材レイヤ上部のテーブル
+  #shokuzaiBottomTable     : 食材レイヤ下部のテーブル
+  #summaryInputLabel       : 【摘要入力】テキスト
+  #summaryNameInputSelect  : 摘要名称セレクトボックス
+  #summaryMessageInputText : 摘要文言テキストボックス
+ */
+#shokuzaiTopTable {
+    width: auto;
+}
+
+#shokuzaiTopTable tr td:nth-child(1) {
+    width: 50px;
+}
+
+#shokuzaiTopTable tr td:nth-child(2) {
+    width: 450px;
+}
+
+#shokuzaiBottomTable {
+    width: auto;
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+#shokuzaiBottomTable tr td.short-width {
+    width: 60px;
+}
+
+#shokuzaiBottomTable tr td.middle-short-width {
+    width: 150px;
+}
+
+#shokuzaiBottomTable tr td.middle-width {
+    width: 220px;
+}
+
+#shokuzaiBottomTable tr td.long-width {
+    width: 350px;
+}
+
+#summaryInputLabel {
+    margin-top: 15px;
+    margin-bottom: 15px;
+    font-size: 1.4em;
+}
+
+.summaryNameInputSelect {
+    width: 100%;
+}
+
+.summaryMessageInputText {
+    width: 100%;
+}
+
+.request-layer-action-button {
+    margin: 0;
+}
+
+/***************************************
+使用日レイヤ
+  #useDateSelectTopTable        : 使用日レイヤ上部のテーブル
+  #useDateSelectBottomTable     : 使用日レイヤ下部のテーブル
+  #useDateSelectTableArea       : 使用日レイヤ下部のテーブルの領域
+ */
+#useDateSelectTopTable {
+    width: 500px;
+    margin: 15px 0 15px 0;
+}
+
+#useDateSelectTopTable tr td:nth-child(1) {
+    width: 50px;
+}
+
+#useDateSelectTopTable tr td:nth-child(2) {
+    width: 450px;
+}
+
+#useDateSelectTableArea {
+    border: #387ec3 2px solid;
+    width: 500px;
+    padding: 15px;
+}
+
+#useDateSelectBottomTable {
+    width: 420px;
+    margin-bottom: 10px;
+}
+
+#useDateSelectBottomTable tr td {
+    width: 60px;
+    border: black 1px solid;
+    text-align: center;
+}
+
+#useDateSelectBottomTable tr td:nth-child(1) {
+    color: red;
+}
+
+#useDateSelectBottomTable tr td:nth-child(7) {
+    color: blue;
+}
+
+.use-date-cell {
+    color: #333333;
+}
+
+#useDateSelectBottomTable tr td#useDateNotSelectCell {
+    color: #333333;
+}
+
+#useDateSelectBottomTable tr td.use-date-cell-empty {
+    background-color: #555555;
+}
+
+#useDateSelectBottomTable tr td.use-date-cell-setting {
+    background-color: #87befd;
+}
+
+#useDateSelectBottomTable tr td.use-date-cell-exist {
+    background-color: #ffbcbc;
+}
+
+.colorDescriptionArea {
+    margin-top: 5px;
+}
+
+#blueBoxSpace {
+    background-color: #87befd;
+    margin: 0 5px 0 5px;
+    height: 16px;
+    width: 20px;
+}
+
+#pinkBoxSpace {
+    background-color: #ffbcbc;
+    margin: 0 5px 0 5px;
+    height: 16px;
+    width: 20px;
+}
+
+/***************************************
+更新結果画面（View05）
+  .error-information-table        : エラーリストの明細表示テーブル
+ */
+.text-center {
+    text-align: center;
+}
+
+.error-information-table {
+    max-width: 600px;
+    table-layout: fixed;
+}
+
+.error-information-table-area {
+    margin-top: 30px;
+}
+
+.error-information-table tr td:nth-child(1) {
+    width: 180px;
+}
+
+.error-information-table tr td:nth-child(2) {
+    width: 100px;
+}
+
+.error-information-table tr td:nth-child(3),
+.error-information-table tr td:nth-child(4),
+.error-information-table tr td:nth-child(5) {
+    width: 80px;
+}

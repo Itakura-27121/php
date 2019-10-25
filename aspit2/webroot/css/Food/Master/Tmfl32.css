@@ -1,0 +1,125 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmfl32.css
+ *  機能概要    : 「プロトタイプ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+  #protoCodeRangeArea : コード(範囲)のブロック
+  #protoCodeListArea  : コード(複数)のブロック
+  #protoCodeList      : コードのリスト
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    min-width: 1000px;
+    /*table.detail-table 指定*/
+}
+
+#patternSelectTitleLabel {
+    color: #fff;
+    background-color: #ea5c52;
+    text-decoration: underline;
+    text-underline: #fff;
+}
+
+#detailTable td.tenpo-code {
+    text-align: right;
+    width: 10%;
+}
+
+#underPaginationArea {
+    margin-top: 10px;
+}
+
+input#tenpoName {
+    width: 400px;
+}
+
+/***************************************
+ 新規登録レイヤ
+  #view03LayerContainer : レイヤ領域の外枠（div）
+  #view03Meisai         : レイヤ明細領域（div）
+ */
+.view03-sub-title {
+    background-color: #ff3333;
+    color: white;
+    border: 1px #bbbbbb solid;
+    padding: 10px;
+    background: linear-gradient(to bottom, #ff7f50, #ff3333);
+    background: -webkit-gradient(linear, left top, left bottom, from(#ff7f50), to(#ff3333));
+    background: -moz-linear-gradient(#ff7f50, #ff3333);
+    -ms-filter: "progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#ff7f50,EndColorStr=#ff3333)";
+/ / filter: progid: DXImageTransform . Microsoft . Gradient(Enabled = 1, GradientType = 0, StartColorStr = #ff7f50, EndColorStr = #ff3333):;
+    -webkit-border-top-left-radius: 8px;
+    -webkit-border-top-right-radius: 8px;
+}
+
+.view03-message {
+    background-color: #fff0f8;
+    color: black;
+    border: 1px #bbbbbb solid;
+    padding: 10px;
+    background: linear-gradient(to bottom, #fff0f8, #ffe4b5);
+    background: -webkit-gradient(linear, left top, left bottom, from(#fff0f8), to(#ffe4b5));
+    background: -moz-linear-gradient(#fff0f8, #ffe4b5);
+    -ms-filter: "progid:DXImageTransform.Microsoft.Gradient(Enabled=1,GradientType=0,StartColorStr=#fff0f8,EndColorStr=#ffe4b5)";
+. / / filter: progid: DXImageTransform . Microsoft . Gradient(Enabled = 1, GradientType = 0, StartColorStr = #fff0f8, EndColorStr = #ffe4b5):;
+    -webkit-border-bottom-right-radius: 8px;
+    -webkit-border-bottom-left-radius: 8px;
+}

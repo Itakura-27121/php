@@ -1,0 +1,247 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tjf390.css
+ *  機能概要    : 「発注締詳細情報」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 17.12.20 No.17_075  発注締状況表示機能の改修(s-796) 新規作成 by 吉村み
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable          : 抽出条件テーブル
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 30px); /*iOS6～6.1*/
+    width: calc(100% - 30px);
+    margin-left: 15px;
+}
+
+#criteriaTable tr td{
+    padding-left: 10px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr.base-row-1 td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr.base-row-1 td:nth-child(2) {
+    width: 600px;
+}
+
+/*最初の抽出条件ラベルは上ボーダーなし*/
+#criteriaTable tr:first-of-type td.criteria-cell-label {
+    border-top: 0;
+}
+
+#requestContainer {
+    min-width: 550px;
+    max-width: 1000px;
+}
+
+.criteria-cell-label {
+    width: 120px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTableTJF390_Shiire  : 詳細領域表(仕入先ログオンの場合)
+  #detailTableTJF390_Aspit   : 詳細領域表(管理者ログオンの場合)
+  #currentTimeContainer      : 現在日時 + "　現在"
+  #currentTime               : 現在日時
+  #kigyoCount                : 画面照会可の企業数
+  #juchuDataStatusWording    : 受注データファイル作成状況
+  #hacchuShimeInfo           : 発注締処理情報
+*/
+#detailTableTJF390_Shiire {
+    width: 600px;
+    margin-top: 5px;
+    /*table.detail-table 指定*/
+}
+
+#detailTableTJF390_Shiire thead tr td {
+    color: white;
+    background-color: green;
+    border: 1px solid white;
+    text-align: center;
+    vertical-align: middle;
+    height: 20px;
+}
+
+#detailTableTJF390_Shiire tbody tr td {
+    border: 1px solid #cccccc;
+    vertical-align: middle;
+    height: 20px;
+}
+
+#detailTableTJF390_Shiire tbody tr:nth-child(2n+1) td {
+    color: black;
+    background-color: #fff9ca;
+}
+
+#detailTableTJF390_Shiire tbody tr:nth-child(2n) td {
+    color: black;
+    background-color: white;
+}
+
+/*処理状況*/
+#detailTableTJF390_Shiire tbody tr td:nth-child(1) {
+    text-align: center;
+    width: 130px;
+}
+
+/*企業CD*/
+#detailTableTJF390_Shiire tbody tr td:nth-child(2) {
+    text-align: right;
+    width: 80px;
+    padding-right: 5px;
+}
+
+/*企業名称*/
+#detailTableTJF390_Shiire tbody tr td:nth-child(3) {
+    text-align: left;
+    padding-left: 5px;
+}
+
+#detailTableTJF390_Aspit {
+    width: 3000px;
+    margin-top: 5px;
+    /*table.detail-table 指定*/
+}
+
+#detailTableTJF390_Aspit thead tr td {
+    color: white;
+    background-color: green;
+    border: 1px solid white;
+    text-align: center;
+    vertical-align: middle;
+    height: 20px;
+}
+
+#detailTableTJF390_Aspit tbody tr td {
+    border: 1px solid #cccccc;
+    vertical-align: middle;
+    height: 20px;
+}
+
+#detailTableTJF390_Aspit tbody tr:nth-child(2n+1) td {
+    color: black;
+    background-color: #fff9ca;
+}
+
+#detailTableTJF390_Aspit tbody tr:nth-child(2n) td {
+    color: black;
+    background-color: white;
+}
+
+/*処理状況*/
+#detailTableTJF390_Aspit tbody tr td:nth-child(1) {
+    text-align: center;
+    width: 160px;
+}
+
+/*仕入先CD*/
+#detailTableTJF390_Aspit tbody tr td:nth-child(2) {
+    text-align: right;
+    width: 80px;
+    padding-right: 5px;
+}
+
+/*仕入先名称*/
+#detailTableTJF390_Aspit tbody tr td:nth-child(3) {
+    text-align: left;
+    padding-left: 5px;
+}
+
+/*営業所CD*/
+#detailTableTJF390_Aspit tbody tr td:nth-child(4) {
+    text-align: right;
+    width: 80px;
+    padding-right: 5px;
+}
+
+/*営業所名称*/
+#detailTableTJF390_Aspit tbody tr td:nth-child(5) {
+    text-align: left;
+    padding-left: 5px;
+}
+
+/*受取方法*/
+#detailTableTJF390_Aspit tbody tr td:nth-child(6) {
+    text-align: center;
+    width: 80px;
+}
+
+/*企業CD*/
+#detailTableTJF390_Aspit tbody tr td.kigyo-code {
+    text-align: right;
+    padding-right: 5px;
+}
+
+/*企業名称*/
+#detailTableTJF390_Aspit tbody tr td.kigyo-name {
+    text-align: left;
+    padding-left: 5px;
+}
+
+/*処理終了日時*/
+#detailTableTJF390_Aspit tbody tr td.shori-end-time {
+    text-align: center;
+}
+
+/*ASPIT担当営業*/
+/*営業所緊急窓口*/
+/*営業所緊急ﾒｰﾙｱﾄﾞﾚｽ*/
+/*営業所緊急電話番号*/
+/*営業所緊急FAX番号*/
+/*仕入先緊急窓口*/
+/*仕入先緊急ﾒｰﾙｱﾄﾞﾚｽ*/
+/*仕入先緊急電話番号*/
+/*仕入先緊急FAX番号*/
+#detailTableTJF390_Aspit tbody tr td.text-align-left {
+    text-align: left;
+    padding-left: 5px;
+}
+
+#currentTimeContainer {
+    font-weight: bold;
+    font-size: 12pt;
+}
+
+#hacchuShimeInfo {
+    font-size: 11pt;
+    margin-top: 5px;
+}
+
+#currentTime {
+    color: red;
+}
+
+#kigyoCount {
+    color: red;
+}
+
+#juchuDataStatusWording {
+    color: red;
+}

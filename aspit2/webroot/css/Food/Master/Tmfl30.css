@@ -1,0 +1,62 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmfl30.css
+ *  機能概要    : 「警告設定」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ ************************************************************************/
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+
+#resultContainer {
+    width: 900px;
+    /*table.detail-table 指定*/
+}
+
+#actionResetInput {
+    float: right;
+}
+
+table > tbody > tr > td {
+    background-color: #FFFFFF;
+    /*table.detail-table 指定*/
+}
+
+table#criteriaTable > tbody > tr > td:first-child {
+    width: 280px;
+}
+
+/* input */
+#criteriaTable .input-alpha-num {
+    width: 50px;
+}
+
+/*法令タイトル*/
+#criteriaTable tbody tr .low-title {
+    text-align: center;
+    width: 0;
+}
+
+#criteriaTable tbody tr .vertical-text {
+    -webkit-writing-mode: vertical-rl;
+    -ms-writing-mode: tb-rl;
+    writing-mode: vertical-rl;
+    height: 50px
+}
+/*店舗単位トグル*/
+.tenpo-toggle-label{
+    padding-left: 50px;
+}
+.tenpo-toggle-row {
+    display: none;
+}
+#tenpoToggleButton {
+    float: right;
+    width: 50px;
+    color: white;
+    background-color: #ea5c52;
+}
+

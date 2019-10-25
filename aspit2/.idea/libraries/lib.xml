@@ -1,0 +1,19 @@
+<component name="libraryTable">
+  <library name="lib" type="javaScript">
+    <properties>
+      <sourceFilesUrls>
+        <item url="file://$PROJECT_DIR$/webroot/js/lib" />
+      </sourceFilesUrls>
+    </properties>
+    <CLASSES>
+      <root url="file://$PROJECT_DIR$/webroot/js/lib" />
+      <root url="file://$PROJECT_DIR$/webroot/js/lib/aspit-message.js" />
+      <root url="file://$PROJECT_DIR$/webroot/js/lib/decimal-7.1.1.min.js" />
+      <root url="file://$PROJECT_DIR$/webroot/js/lib/jquery-2.1.0.min.js" />
+      <root url="file://$PROJECT_DIR$/webroot/js/lib/moment.min.2.5.1.js" />
+      <root url="file://$PROJECT_DIR$/webroot/js/lib/underscore-1.6.0.min.js" />
+      <root url="file://$PROJECT_DIR$/webroot/js/lib/underscore.string-2.3.0.min.js" />
+    </CLASSES>
+    <SOURCES />
+  </library>
+</component>

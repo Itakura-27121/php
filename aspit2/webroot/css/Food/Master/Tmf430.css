@@ -1,0 +1,427 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmf430.css
+ *  機能概要    : 「企業食材マスタ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
+ ************************************************************************/
+
+/* --------------------------------------------------------------------------------
+ ■ index用
+-------------------------------------------------------------------------------- */
+#requestContainer {
+    min-width: 1200px;
+}
+
+.text-red {
+    color: red;
+}
+
+#messageContainer {
+    margin-bottom: 20px;
+    margin-top: 20px;
+}
+
+#commandHandlingSetting {
+    width: 90px;
+    min-width: 90px;
+}
+
+#reasonSelect, #reasonText {
+    margin-top: 4px;
+}
+
+.setting-step-arrow-tablet {
+    border-top: 18px solid transparent;
+    border-bottom: 18px solid transparent;
+}
+
+.criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+#baseTable, #shoninStatusTable {
+    table-layout: fixed;
+}
+
+#baseTableColGroup col:nth-child(1) {
+    min-width: 220px;
+    width: 220px;
+}
+
+#baseTableColGroup col {
+    width: auto;
+}
+
+#errorDeliveryPatternTable {
+    width: 600px;
+}
+
+#errorDeliveryPatternTable tr td {
+    border: 1px solid #cccccc;
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+
+#errorDeliveryPatternTable tr td:nth-child(1),
+#errorDeliveryPatternTable tr td:nth-child(2),
+#errorDeliveryPatternTable tr td:nth-child(3) {
+    width: 120px;
+}
+
+#errorDeliveryPatternTable tr.error-delivery-pattern {
+    color: red;
+}
+
+.criteria-area {
+    padding: 0 20px;
+}
+
+/* 入力チェックＮＧメッセージ */
+#messageText.notice-message {
+    line-height: 1.3em;
+}
+
+/* 複数業者CD、業者食材CD警告、自動付番エラーメッセージ */
+#autoNumberErrorMessageContainer,
+#multiGyoshaKigyoShokuzaiCautionArea {
+    text-align: center;
+    line-height: 1.3em;
+    font-size: 12pt;
+    font-weight: bold;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+/* 完了メッセージ */
+#completeMessageText {
+    font-size: 12pt;
+    line-height: 1.3em;
+}
+
+/*タブ*/
+.criteria-tab-area .criteria-tab-item {
+    padding-bottom: 1px;
+}
+
+.min-height-for-tablet {
+    min-height: 1200px;
+}
+
+/* --------------------------------------------------------------------------------
+ ■ 入力、確認画面用
+-------------------------------------------------------------------------------- */
+
+/* 企業食材名称登録ルール */
+#criteriaTabContent_base {
+    position: relative;
+}
+
+#shokuzaiRegisterRuleArea {
+    position: absolute;
+    word-break: break-all;
+    top: 185px;
+    right: -38px;
+    z-index: 5;
+    max-width: 280px;
+    border: 1px solid #cccccc;
+    background-color: white;
+    padding: 10px;
+}
+
+#shokuzaiRegisterRuleArea table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+/* 完了メッセージ */
+#completeMessageArea {
+    margin-top: 20px;
+}
+
+/* 承認ステータステーブル */
+#shoninStatusTable {
+    margin-bottom: 24px;
+}
+
+/* 差し戻し理由表示領域 */
+#reasonInputArea, #reasonReferArea {
+    margin-bottom: 24px;
+}
+
+#reasonReferArea {
+    font-size: 1.3em;
+}
+
+/* リセットボタンの上下余白 */
+#actionResetCriteria_base, #actionResetCriteria_recipe, #actionResetCriteria_delivery {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+/* 必須アイコン右寄せ */
+.required-icon {
+    float: right;
+}
+
+/* 項目名ラベル列 */
+table.criteria-table:not(#baseTable) tr td:nth-child(1),
+table.criteria-table:not(#baseTable) tr td.criteria-cell-label-width,
+#shoninStatusTable tr td:nth-child(1), #shoninStatusTable tr td:nth-child(3) {
+    min-width: 208px;
+    width: 208px;
+}
+
+#detailArea_loadLayerTankaSettingLayer table.criteria-table tr td:nth-child(1) {
+    width: 100px;
+}
+
+.shokuzai-cell-information {
+    margin: 20px 0 20px 0;
+}
+
+.criteria-table tr td.cell-criteria-field {
+    padding-left: 10px;
+}
+
+.criteria-table tr td.cell-criteria-field.cell-criteria-field-half {
+    min-width: 325px;
+}
+
+.criteria-table tr td.criteria-label-indent {
+    padding-left: 32px;
+    box-sizing: border-box;
+}
+
+.criteria-table tr td .image-icon {
+    margin: 0;
+}
+
+.criteria-table tr td select.width-select {
+    width: 20em;
+}
+
+.criteria-table tr td select.width-select-middle {
+    width: 14em;
+}
+
+.criteria-table tr td select.width-select-short {
+    width: 8em;
+}
+
+.text-30 {
+    width: 30em;
+}
+
+.text-50 {
+    width: 50em;
+}
+
+.criteria-table tr td.cell-criteria-field.date-format .numeric-4 {
+    margin-right: 0;
+}
+
+.criteria-table tr td.cell-criteria-field span.form-input-information {
+    margin-right: 10px;
+}
+
+/* 必須アイコンの配置 */
+.criteria-cell-label-search label,
+.criteria-cell-label label {
+    display: inline-block;
+    margin-top: 3px;
+}
+
+.cell-criteria-field .image-icon {
+    cursor: pointer;
+}
+
+table.criteria-table.criteria-table-unit-price {
+    width: auto;
+}
+
+/* 入力値のラベル表示におけるレイアウト崩れ対策 */
+table.criteria-table td {
+    word-break: break-all;
+}
+
+/* 食材データのセル幅 */
+table.criteria-table-unit-price td.cell-criteria-field,
+table.criteria-table-unit-price td.shokuzai-cell-default {
+    width: 320px;
+}
+
+/* 単価テーブルの空白行 */
+table.criteria-table tbody tr td.tanka-cell-blank {
+    height: 20px;
+    padding: 0;
+    border: none;
+}
+
+/* 空白追加のためのdiv要素 */
+div.div-blank {
+    height: 20px;
+}
+
+table.criteria-table.criteria-table-unit-price .price_header {
+    display: inline-block;
+    margin-top: 6px;
+}
+
+.tanka-type {
+    margin-top: 4px;
+}
+
+.shokuzai-tanka-button {
+    width: 60px;
+}
+
+.shokuzai-action-button {
+    width: 220px;
+}
+
+/* 参照 */
+.information-type-title {
+    font-size: 1.3em;
+    margin: 16px 0 16px 0;
+}
+
+.cell_field {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+.cell_field:before {
+    content: "\003000\003000\003000";
+}
+
+.cell_span {
+    margin-right: 40px;
+}
+
+.cell_span:last-child {
+    margin-right: 0;
+}
+
+/* バリデートエラー・警告メッセージ */
+.validate-alert,
+.caution-alert {
+    margin: 5px 0;
+    color: #c00000;
+    font-weight: bold;
+}
+
+/* 說明用レイヤー */
+#layerInformationContainer {
+    z-index: 101;
+}
+
+#layerInformationBackground {
+    z-index: 100;
+}
+
+#layerInformationContainer {
+    width: 480px;
+    height: auto;
+    padding: 10px;
+}
+
+/* 登録確認、完了画面の見出し */
+.register-information {
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region loadLayerTankaSettingLayer用 */
+#layerContainer_loadLayerTankaSettingLayer {
+    width: 920px;
+    height: auto;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+#actionDummy_loadLayerTankaSettingLayer {
+    width: 80px;
+    height: 25px;
+}
+
+/*endregion*/
+
+/*region loadLayerAddDeliveryPattern用 */
+#layerContainer_loadLayerAddDeliveryPattern {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+#actionSettingAddDeliveryPattern, #actionSettingNewTanka {
+    width: 80px;
+    height: 25px;
+}
+
+#detailTable_loadLayerAddDeliveryPattern tr td:nth-child(1) {
+    width: 50px;
+    text-align: center;
+}
+
+#detailTable_loadLayerAddDeliveryPattern, #detailTable_loadLayerTankaSettingLayer {
+    margin-bottom: 10px;
+}
+
+/*endregion*/
+
+.criteria-table td.drag-area {
+    width: 40%;
+    height: 120px;
+    background-color: grey;
+}
+
+.criteria-table td.drag-area img {
+    max-width: 200px;
+    max-height: 120px;
+}
+
+.criteria-table td.upload-area {
+    vertical-align: bottom;
+}
+
+.criteria-table td.filename {
+    border-right: none;
+}
+
+.criteria-table td.delete-area {
+    border-left: none;
+}
+
+/*ボタン*/
+.file-button {
+    display: inline-block;
+    margin: 2px;
+    padding: 5px 42px;
+    background-color: #ea5c52;
+    border: 1px solid #000000;
+    border-radius: 5px;
+}
+
+.file-button:hover {
+    color: #333333;
+    background-color: #fbc4c1;
+}
+
+.delete-button {
+    margin: 2px;
+    padding: 3px 16px;
+    background-color: #ea5c52;
+    border: 1px solid #000000;
+    border-radius: 5px;
+}
+
+.delete-button:hover {
+    color: #333333;
+    background-color: #fbc4c1;
+}

@@ -1,0 +1,1 @@
+<?= $this->Html->script('Logon/AutoClose') ?>

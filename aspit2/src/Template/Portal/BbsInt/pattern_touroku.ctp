@@ -1,0 +1,253 @@
+<?php
+use App\Common\Enum\PageLimit;
+use App\Common\Enum\UserType;
+use Cake\Utility\Hash;
+?>
+
+	<!-- ページングに関するもの -->
+	<?php
+		echo $this->Form->hidden('hidLayer2DispNum', ['value' => $data['hidLayer2DispNum']]);
+		echo $this->Form->hidden('hidLayer2DataCount', ['value' => $data['hidLayer2DataCount']]);
+		echo $this->Form->hidden('hidLayer2MovePage', ['value' => $data['hidLayer2MovePage']]);
+		echo $this->Form->hidden('hidLayer2MaxPage', ['value' => $data['hidLayer2MaxPage']]);
+	?>
+
+	<?php echo $this->Form->hidden('hidLayerPhase'); ?>
+
+				<div class="modal-header">
+					<div class="float-left">
+						<span class="Layer_Title">社内掲示板　投稿先パターン登録</span>
+					</div>
+					<div class="float-right">
+						<button type="button" class="btn btn-default align-middle pattenTourokuClose">
+							<span>閉じる</span>
+						</button>
+					</div>
+				</div>
+
+				<div class="modal-body">
+					<div class="row">
+						<div class="col-md-12 sujest">
+							<span>■投稿先パターンを登録します。</span>
+						</div>
+					</div>
+					<div class="row form-group">
+						<div class="col-md-7 col-sm-7 col-xs-7" style="padding:0;">
+							<div class="input-group">
+								<span class="input-group-addon">投稿先パターン名</span>
+								<?= $this->Form->control('apstrPatternName', ['id' => 'apstrPatternName',
+																		'class' => 'w-100',
+																		'style' => 'height:27px;padding-left:5px;',
+																		'value' => $data['apstrPatternName'],
+																		'label' => false,
+																		'maxlength' => 20]) ?>
+								<?= $this->Form->control('', ['hidden'=> true, 'templates' => ['inputContainer' => '<div style="display: none;">{{content}}</div>']]) ?>
+							</div>
+						</div>
+						<div class="col-md-5 col-sm-5 col-xs-5" style="padding:0;padding-left:5px;margin-top:5px;">
+							<label>(全角10文字)</label>
+						</div>
+					</div>
+					<div class="row" style="margin-bottom:0;">
+						&lt;&lt;投稿先一覧&gt;&gt;
+					</div>
+
+					<div class="row" style="margin-bottom:0; margin-right:0; width:calc(100% - 15px); height:calc(100% - 19px - 15px - 60px - 15px);">
+						<div id="bType" class="h-100 w-100" style="display:flex; justify-content: space-between; flex-wrap: wrap;">
+							<div id="bTypeList" style="width:calc(100% - 140px);min-width:450px; height:100%;">
+								<div id="paginationAreaHeader" class="flexbox-space-between w-100" style="height:33px;min-width:450px;">
+									<div class="flexbox-flex-start">
+									<?php if($data['hidLayer2MovePage'] > 1): ?>
+										<div id="meisai_first_header" class="pagination-button text-button" data-movepage="1">
+											|<span class="pagination-symbol-prev"></span>
+										</div>
+										<div id="meisai_prev_header" class="pagination-button text-button" data-movepage="<?= h($data['hidLayer2MovePage'] - 1) ?>">
+											<span class="pagination-symbol-prev"></span>
+										</div>
+									<?php endif; ?>
+										<div class="pagination-page"><!-- ページ切り替え表示部分 -->
+											<?php $options = range(1, $data['hidLayer2MaxPage']) ?>
+											<?= $this->Form->select('apintLayerMovePage', array_combine($options, $options),
+												['class' => 'numeric-4 pageChange', 'id' => 'meisai_page_header', 'value' => $data['hidLayer2MovePage']]); ?>
+											/<label for="meisai_page_header"><?= h($data['hidLayer2MaxPage']) ?>ページ</label>
+											<label id="meisai_totalCount_header">（<?= $this->Number->format($data['hidLayer2DataCount']) ?>件）</label>
+										</div>
+									<?php if($data['hidLayer2MovePage'] < $data['hidLayer2MaxPage']): ?>
+										<div id="meisai_next_header" class="pagination-button text-button" data-movepage="<?= h($data['hidLayer2MovePage'] + 1) ?>">
+											<span class="pagination-symbol-next"></span>
+										</div>
+										<div id="meisai_last_header" class="pagination-button text-button" data-movepage="<?= h($data['hidLayer2MaxPage']) ?>">
+											<span class="pagination-symbol-next"></span>|
+										</div>
+									<?php endif; ?>
+									</div>
+									<div class="flexbox-flex-end">
+										<div class="pagination-limit"><!-- 切り替え機能付きの表示件数表示部分 -->
+											表示件数
+											<?= $this->Form->select('apintDispNum', PageLimit::getList(),[
+													'class' => 'numeric-4 displayNumber', 'value' => $data['hidLayer2DispNum']
+											]); ?> 件
+										</div>
+									</div>
+								</div>
+								<div id="listHeader" class="w-100" style="height:35px;">
+									<table class="detail-table1" style="height:35px; width:calc(100% - 17px);">
+										<colgroup>
+											<col style="width:43%; min-width:30px; max-width:300px;">
+											<col style="width:57%; min-width:300px; max-width:400px;">
+										</colgroup>
+										<tr>
+											<td class="align-middle" style="border: 1px solid #cccccc; text-align: center; background-color: rgb(167,167,167);">
+											<?php if ($comType == UserType::SHIIRE): ?>
+												<label style="color:white;">仕入先</label>
+											<?php else: ?>
+												<?php if ($data['hidSelectMode'] == 0):?>
+												<label style="color:white;">業態</label>
+												<?php else: ?>
+												<label style="color:white;">地区</label>
+												<?php endif; ?>
+											<?php endif; ?>
+											</td>
+											<td class="align-middle" style="border: 1px solid #cccccc; text-align: center; background-color: rgb(167,167,167);">
+											<?php if ($comType == UserType::SHIIRE): ?>
+												<label style="color:white;">営業所</label>
+											<?php else: ?>
+												<label style="color:white;">店舗</label>
+											<?php endif; ?>
+											</td>
+										</tr>
+									</table>
+								</div>
+								<div id="listBody" class="w-100" style="height:calc(100% - 33px - 35px - 33px); overflow-y:scroll;">
+									<table class="detail-table1 w-100" style="height:calc(34px *
+									<?php if (count($toukousakiList) < $data['hidLayer2DispNum']):
+										echo count($toukousakiList);
+									else:
+										echo $data['hidLayer2DispNum'];
+									endif; ?> + 1px);">
+<?= $this->Form->create(null, [ 'id' => 'tempoform',
+								'name' => 'tempoform',
+								'type' => 'post',
+								'target' => '_parent',
+								'url' => '/portal/bbs-int/patternTouroku']); ?>
+										<colgroup>
+											<col style="width:43%; min-width:30px; max-width:300px;">
+											<col style="width:57%; min-width:300px; max-width:400px;">
+										</colgroup>
+										<?php foreach($gyoutaiList as $key => $val): /* 業態/地区/仕入先ループ */ ?>
+										<tr>
+											<td id="CD_1_bType">
+											<?php
+												$checked_flag = false;
+												foreach($cdList as $l => $cd):
+													if ($key == $cd['cd']):
+														$checked_flag = true;
+														break;
+													endif;
+												endforeach;
+												echo $this->Form->checkbox('touroku_cd[]',
+															['id' => 'touroku_cd'.h($key),
+																'class'       => 'cd',
+																'label'       => false,
+																'hiddenField' => false,
+																'disabled'    => 'disabled',
+																'checked'     => $checked_flag,
+																'data-cd'     => h($key),
+																'data-nm'     => h($val['NM']),
+																'value'       => h($key)]);
+												echo $this->Form->label('touroku_cd'.$key, $val['NM']);
+											?>
+											</td>
+											<td style="padding:0px;" id="GYO_Tenpo" class="GYO_Tenpo">
+												<table class="w-100">
+												<?php $topFlag = true; ?>
+												<?php foreach($toukousakiList as $k => $row): /* 投稿先ループ */ ?>
+													<?php if($key == $row['cd']): ?>
+													<tr>
+														<?php if($topFlag): ?>
+														<td class="tenpo-row-top">
+														<?php $topFlag = false; ?>
+														<?php else: ?>
+														<td class="tenpo-row">
+														<?php endif; ?>
+														<?php
+															echo $this->Form->hidden('touroku_tempo[]',
+																	['id' => 'touroku_tempo'.h($row['tcd']),
+																		'data-ucd'    => h($row['cd']),
+																		'data-unm'    => h($row['nm']),
+																		'data-kcd'    => h($row['kcd']),
+																		'data-tcd'    => h($row['tcd']),
+																		'value'       => h($row['tnm'])]);
+															echo $this->Form->label('touroku_tempo'.h($row['tcd']), h($row['tnm']));
+														?>
+														</td>
+													</tr>
+													<?php endif; ?>
+												<?php endforeach; ?>
+												</table>
+											</td>
+										</tr>
+										<?php endforeach; ?>
+<?= $this->Form->end(); ?>
+									</table>
+								</div>
+								<div id="paginationAreaFooter" class="flexbox-space-between w-100" style="height:33px;min-width:450px;">
+									<div class="flexbox-flex-start">
+									<?php if($data['hidLayer2MovePage'] > 1): ?>
+										<div id="meisai_first_footer" class="pagination-button text-button" data-movepage="1">
+											|<span class="pagination-symbol-prev"></span>
+										</div>
+										<div id="meisai_prev_footer" class="pagination-button text-button" data-movepage="<?= h($data['hidLayer2MovePage'] - 1) ?>">
+											<span class="pagination-symbol-prev"></span>
+										</div>
+									<?php endif; ?>
+										<div class="pagination-page"><!-- ページ切り替え表示部分 -->
+											<?php $options = range(1, $data['hidLayer2MaxPage']) ?>
+											<?= $this->Form->select('hidLayer2MovePage2', array_combine($options, $options),
+												['class' => 'numeric-4 pageChange', 'id' => 'meisai_page_footer', 'value' => $data['hidLayer2MovePage']]); ?>
+											/<label for="meisai_page_footer"><?= h($data['hidLayer2MaxPage']) ?>ページ</label>
+											<label id="meisai_totalCount_footer">（<?= $this->Number->format($data['hidLayer2DataCount']) ?>件）</label>
+										</div>
+									<?php if($data['hidLayer2MovePage'] < $data['hidLayer2MaxPage']): ?>
+										<div id="meisai_next_footer" class="pagination-button text-button" data-movepage="<?= h($data['hidLayer2MovePage'] + 1) ?>">
+											<span class="pagination-symbol-next"></span>
+										</div>
+										<div id="meisai_last_footer" class="pagination-button text-button" data-movepage="<?= h($data['hidLayer2MaxPage']) ?>">
+											<span class="pagination-symbol-next"></span>|
+										</div>
+									<?php endif; ?>
+									</div>
+									<div class="flexbox-flex-end">
+										<div class="pagination-limit"><!-- 切り替え機能付きの表示件数表示部分 -->
+											表示件数
+											<?= $this->Form->select('apintDispNum', PageLimit::getList(),[
+													'class' => 'numeric-4 displayNumber', 'value' => $data['hidLayer2DispNum']
+											]); ?> 件
+										</div>
+									</div>
+								</div>
+							</div>
+							<div style="width:130px;">
+								<table style="height:calc(100% - 35px);">
+									<tr>
+										<td class="align-top" style="padding-left:10px;">
+											<?= $this->Form->button('投稿先選択', [ 'name' => 'toukousakiSentaku',
+																				'type' => 'button',
+																				'class' => 'btn btn-primary toukousakiSentaku']); ?>
+										</td>
+									</tr>
+								</table>
+								<table class="align-self-end" style="height:35px;">
+									<tr>
+										<td class="align-bottom" style="padding-left:15px;">
+										<?= $this->Form->button('パターン登録', [ 'name' => 'patternTouroku',
+																			'type' => 'button',
+																			'class' => 'btn btn-primary patternTouroku']); ?>
+										</td>
+									</tr>
+								</table>
+							</div>
+						</div>
+					</div><!-- .row end  -->
+				</div>
+

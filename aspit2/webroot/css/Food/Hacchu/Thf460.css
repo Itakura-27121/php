@@ -1,0 +1,466 @@
+﻿@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Thf460.css
+ *  機能概要    : 「売上予測発注」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 藤本
+ *  更新履歴    : Rev 18.4.23  No.18_011  棚卸数の原価への反映と食材管理マスタの改修(s-833) 同一発注日・複数納品日に対応 by 吉村
+ ************************************************************************/
+
+#commandContainer .command-button {
+    min-width: 70px;
+}
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+  #shokuzaiCodeRangeArea : 食材コード(範囲)のブロック
+  #shokuzaiCodeListArea  : 食材コード(複数)のブロック
+  #shokuzaiCodeList      : 食材コードのリスト
+  #shokuzaiName          : 食材名称
+*/
+
+/*全項目表示・入力リセットまわりのdiv*/
+.criteria-tab-area {
+    margin: 0 13px 5px 0;
+}
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 25px); /*iOS6～6.1*/
+    width: calc(100% - 25px);
+    margin-left: 10px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*検索条件表示制御モード時の常時表示項目以外の列は非表示にする*/
+.alwaysDisplayRowPartExistMode tr:not(.alwaysDisplayRow) {
+    display: none;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/*最初の抽出条件ラベルは上ボーダーなし*/
+#criteriaTable tr:first-of-type td.criteria-cell-label {
+    border-top: 0;
+}
+
+/*棚卸日(ヘッダ)*/
+.tanaoroshi-date-header {
+    padding-left: 20px;
+}
+
+/*各種セレクトボックス幅*/
+.criteria-selectbox {
+    width: 60%;
+}
+
+#shokuzaiCodeRangeArea {
+    width: 370px;
+}
+
+#shokuzaiCodeListArea {
+    width: 180px;
+}
+
+#shokuzaiCodeList {
+    width: 160px;
+    height: 75px;
+}
+
+#shokuzaiName {
+    width: 450px;
+}
+
+/* 現在時刻表示エリア */
+#dateTimeDisplayArea {
+    color: #B40404;
+}
+
+/* 現在時刻(1行目:ヘッダラベル部) */
+#dateTimeDisplayArea tr:nth-child(1) td {
+    font-size: 11pt;
+}
+
+/* 現在時刻(2行目:時刻表示部)*/
+#dateTimeDisplayArea tr:nth-child(2) td {
+    font-size: 25pt;
+}
+
+/* 項目説明レイヤ内での字下げに使用 */
+.row-indentation {
+    padding-left: 1.5em;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+#detailTable {
+    width: 1970px;
+    margin-bottom: 7px;
+}
+
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 90px;
+    z-index: 10;
+    display: none;
+}
+
+#detailHeader {
+    width: 1970px;
+    margin-left: 10px;
+}
+
+/*ページ遷移関連*/
+.pagination-area-main {
+    width: 50%;
+    min-width: 600px;
+}
+
+.pagination-area {
+    width: 100%;
+}
+
+/*※発注合計金額 表示エリア*/
+#hacchuTotalKingakuArea {
+    font-size: 12pt;
+}
+
+/*※現在表示されているXXX件の食材が対象となります*/
+#shokuzaiTotalCountArea {
+    color: red;
+    padding-left: 30px;
+}
+
+/*※同一発注日で複数納品日の食材が存在します。*/
+#messageOfMultipleNouhinDate {
+    margin-top: 2px;
+    margin-left: 1em;
+    text-indent: -1em;
+    color: red;
+}
+
+/*このページのみ発注数に反映 の外枠div*/
+.reflection-hacchu-amount-area {
+    padding: 0 40px;
+}
+
+/*このページのみ発注数に反映*/
+.reflection-only-this-page {
+    min-width: 200px;
+    height: 18px;
+    font-weight: normal;
+    font-size: 10pt;
+}
+
+/* 非ホバー時の時のみ色指定(ホバー時は基底の共通色を使用) */
+.reflection-only-this-page:not(:hover) {
+    background-color: #e46c0a;
+    border-color: #e46c0a;
+}
+
+.AmountModifyMark {
+    color: red;
+    font-weight: bold;
+}
+
+.hacchuAmountModifyMark {
+    display: inline;
+}
+
+/* 「*マークは未更新を表しています。」表示エリア */
+.amount-modify-description-area {
+    padding-top: 10px;
+    min-width: 200px;
+}
+
+/*★マーク*/
+table.detail-table tr td.td-handling-end-shokuzai-mark {
+    width: 13px;
+}
+
+/*★の色指定*/
+.handling-end-mark, .handling-end-mark-description {
+    color: #08088A;
+}
+
+/*★の説明文（明細テーブル下部）*/
+.handling-end-mark-description {
+    padding-left: 7px;
+}
+
+/*食材名称【規格】*/
+table.detail-table tr td.td-shokuzai-name-kikaku {
+    width: 250px;
+    word-break: break-all;
+}
+
+/*棚卸数*/
+table.detail-table tr td.td-tanaoroshi-amount {
+    width: 130px;
+}
+
+/*棚卸単位|発注単位*/
+table.detail-table tr td.td-unit-name {
+    width: 70px;
+}
+
+/*使用想定期間の前日在庫数*/
+table.detail-table tr td.td-zaiko-amount-before {
+    width: 80px;
+}
+
+/*使用想定期間の入荷予定数*/
+table.detail-table tr td.td-nyuuka-yotei-amount {
+    width: 80px;
+}
+
+/*使用想定期間の使用予測数*/
+table.detail-table tr td.td-consume-yotei-amount {
+    width: 80px;
+}
+
+/*使用想定期間の必要数*/
+table.detail-table tr td.td-necessary-amount {
+}
+
+/*必要数*/
+table.detail-table tr td.td-necessary-amount-2 {
+    width: 46px;
+}
+
+/*必要数(確認ボタン)*/
+table.detail-table tbody tr td div.request-action-button {
+    width: 40px;
+    height: 18px;
+    font-weight: normal;
+    font-size: 10pt;
+}
+
+/*発注数*/
+table.detail-table tr td.td-hacchu-amount {
+    width: 110px;
+}
+
+/*入数*/
+table.detail-table tr td.td-irisu {
+    width: 40px;
+}
+
+/*納品日*/
+table.detail-table tr td.td-nouhin-date {
+    width: 50px;
+}
+
+/*使用想定期間*/
+table.detail-table tr td.td-use-soutei-date {
+    width: 90px;
+}
+
+/*単価*/
+table.detail-table tr td.td-nouhin-date-tanka {
+    width: 70px;
+}
+
+/*金額*/
+table.detail-table tr td.td-hacchu-kingaku {
+    width: 90px;
+    word-break: break-all;
+}
+
+/*仕入先名*/
+table.detail-table tr td.td-shiiresaki-name {
+    width: 180px;
+    word-break: break-all;
+}
+
+/*大分類名*/
+table.detail-table tr td.td-daibunrui-name {
+    width: 185px;
+    word-break: break-all;
+}
+
+/*食材コード*/
+table.detail-table tr td.td-shokuzai-code {
+    width: 95px;
+}
+
+/*入力チェックエラー時背景*/
+#detailTable tr td.cell-error-red-marker {
+    background-color: lightcoral;
+}
+
+/***************************************
+発注必要数レイヤ
+  #view03LayerContainer : レイヤ領域の外枠（div）
+  #hacchuNecessaryDetailTable : 発注必要数テーブル
+  #actionCloseLayer     : レイヤを閉じるボタン
+  #actionResetInsert    : 入力リセットボタン
+  #actionInsert         : 登録ボタン
+ */
+#view03LayerContainer {
+    width: 770px;
+    height: auto;
+    text-align: left;
+    padding: 10px;
+}
+
+/*発注必要数レイヤ内 テーブルセル全体の設定*/
+.hacchu-necessary-table-area tr td {
+    vertical-align: middle;
+    height: 25px;
+    padding: 2px 5px;
+}
+
+/* 食材名【規格】(入数：nnn） */
+#hacchuNecessaryHeaderArea01 tr td:nth-child(1) {
+    width: 610px;
+}
+
+/* yyyy/mm/dd営業終了時点の実在庫数 n 個  */
+#hacchuNecessaryHeaderArea01 tr td:nth-child(2) {
+    width: 140px;
+}
+
+/*発注必要数レイヤ内 明細テーブル*/
+#hacchuNecessaryDetailTable {
+    width: 100%;
+    margin: 10px 0;
+}
+
+/*日付列*/
+#hacchuNecessaryDetailTable thead tr td:nth-child(1) {
+    min-width: 90px;
+}
+
+/*売上予測列*/
+#hacchuNecessaryDetailTable thead tr td:nth-child(2) {
+    min-width: 90px;
+}
+
+/*使用予測数列*/
+#hacchuNecessaryDetailTable thead tr td:nth-child(3) {
+    min-width: 100px;
+}
+
+/*入荷予定数列*/
+#hacchuNecessaryDetailTable thead tr td:nth-child(4) {
+    min-width: 100px;
+}
+
+/*想定在庫数列*/
+#hacchuNecessaryDetailTable thead tr td:nth-child(5) {
+    min-width: 100px;
+}
+
+/*不足数列*/
+#hacchuNecessaryDetailTable thead tr td:nth-child(6) {
+    min-width: 100px;
+}
+
+/*「売上予測金額が入力されていない日があります。」メッセージ*/
+#messageNotInputEstimatedKingaku_View03 {
+    color: red;
+    font-weight: normal;
+}
+
+/*「合計必要数」ラベルは右寄せ*/
+#hacchuNecessaryDetailTable tfoot tr td.td-total-necessary-amount-view03 {
+    text-align: right;
+}
+
+/*tbodyの2列目以降とtFootを太字に*/
+#hacchuNecessaryDetailTable tfoot, #hacchuNecessaryDetailTable tbody tr td:not(:nth-child(1)) {
+    font-weight: bold;
+}
+
+/* 合計行の上に線を表示する */
+#hacchuNecessaryDetailTable tfoot tr td {
+    border-top: 2px black solid;
+}
+
+/* 「納品日:yyyy/mm/dd」 */
+#hacchuNecessaryFooter tr td:nth-child(1) {
+    width: 165px;
+}
+
+/* 「発注数[n]」(view03発注テキスト含むエリア) */
+#hacchuNecessaryFooter tr td:nth-child(2) {
+    width: 290px;
+}
+
+#actionResetInsert {
+    width: 100px;
+    height: 25px;
+}
+
+#actionHacchuNecessaryUpdate {
+    width: 80px;
+    height: 25px;
+}
+
+/* --- update_view04.ctp --- */
+
+/* update_view04内の１つ１つのdivブロック */
+.view04ContainerTable > div {
+    text-align: center;
+    padding: 10px 0 10px 0;
+}
+
+table.view04Table {
+    min-width: 500px;
+}
+
+/* 仕入先(配送部門)名 */
+table.view04Table tr td:nth-child(1) {
+    text-align: left;
+}
+
+/* 配送パターン名 */
+table.view04Table tr td:nth-child(2) {
+    text-align: left;
+}
+
+/* 納品日 */
+table.view04Table tr td:nth-child(3) {
+    text-align: center;
+}
+
+/* 締時間 */
+table.view04Table tr td:nth-child(4) {
+    text-align: center;
+}
+
+/* 対象件数 */
+table.view04Table tr td:nth-child(5) {
+    text-align: right;
+}

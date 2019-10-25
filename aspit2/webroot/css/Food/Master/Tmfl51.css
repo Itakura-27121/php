@@ -1,0 +1,156 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmfl51.css
+ *  機能概要    : 「食材承認担当登録」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  @version  Rev 18.10.18 No.18_041  食材マスタ関連機能改修 新規作成 by 松尾み
+ ************************************************************************/
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+.search-user-table tr td:nth-child(1) {
+    width: 100px;
+}
+
+.item-name {
+    align-items: center;
+}
+
+#userName_honbuName {
+    width: 400px;
+}
+
+#shonintantoName {
+    width: 430px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+.search-group-content {
+    border: 1px solid #cccccc;
+    padding-bottom: 15px;
+}
+
+#search_user {
+    margin-top: 30px;
+    width: 600px;
+}
+
+#search_user_header {
+    background-color: #696969;
+    color: white;
+    align-items: center;
+    cursor: pointer;
+
+}
+
+#actionClear{
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+#actionSearch{
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#paginationArea_loadMeisai {
+    width: 820px;
+}
+
+/*ヘッダ固定用 */
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 90px;
+    z-index: 10;
+    display: none;
+}
+
+#detailHeader {
+    width: 820px;
+    margin-left: 40px;
+}
+
+.col-relation-setting {
+    width: 60px;
+}
+
+.col-user-id {
+    width: 60px;
+}
+
+.col-user-information {
+    width: 200px;
+}
+
+.col-shonintanto-relation-setting {
+    width: 160px;
+}
+
+#detailTable_loadMeisai {
+    width: 820px;
+    margin-left: 10px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tbody tr td.setting {
+    width: 60px;
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.id {
+    width: 60px;
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.name {
+    width: 200px;
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.relation {
+    width: 160px;
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region loadShonintantoLayer用 */
+#detailTable_load_shonintanto_layerMeisai {
+    width: 400px;
+}
+
+#detailTable_load_shonintanto_layerMeisai #shonintanto_code {
+    width: 130px;
+    text-align: right;
+}
+
+#load_shonintanto_layerMeisai #comment {
+    width: 400px;
+    margin: 10px 0;
+    word-wrap: break-word;
+}
+
+/*endregion*/

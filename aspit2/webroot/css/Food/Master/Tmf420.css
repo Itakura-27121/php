@@ -1,0 +1,399 @@
+﻿@charset "utf-8";
+/**
+ * 「食材承認一覧」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
+ * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ */
+
+/*region index用 */
+#searchFormContainer {
+    padding: 10px;
+}
+
+#actionResetCriteria {
+    margin-top: -5px;
+    margin-right: 7px;
+}
+
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+    table-layout: fixed;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td.criteria-cell-label,
+#criteriaTable tr td.criteria-cell-label-search {
+    width: 140px;
+    min-width: 140px;
+    table-layout: fixed;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td.cell-criteria-field {
+    width: 750px;
+    line-height: 20px;
+}
+
+#criteriaTable tr td.cell-criteria-field-half {
+    width: 325px;
+    line-height: 20px;
+}
+
+#selectShoninUser {
+    width: auto;
+}
+
+#shokuzaiName {
+    width: 450px;
+}
+
+#shokuzaiNameArea input[type=text] {
+    margin-right: 20px;
+}
+
+#criteriaTable tr td.allocation_3_2 label:nth-child(1),
+#criteriaTable tr td.allocation_3_2 label:nth-child(2),
+#criteriaTable tr td.allocation_3_2 label:nth-child(3) {
+    display: inline-block;
+    width: 180px;
+}
+
+#criteriaTable tr td.allocation_3_2 label:nth-child(5),
+#criteriaTable tr td.allocation_3_2 label:nth-child(6) {
+    display: inline-block;
+    width: 370px;
+}
+
+#criteriaTable tr td.allocation_3_3 label {
+    display: inline-block;
+    width: 180px;
+}
+
+#criteriaTable tr td .td-radio-status label {
+    display: inline-block;
+    width: 160px;
+}
+
+table.criteria-table tbody tr td div.td-radio-status {
+    width: 525px;
+    float: left;
+}
+
+table.criteria-table tbody tr td div.td-end-date-update {
+    width: 225px;
+    float: left;
+}
+
+#criteriaTable tr td label {
+    margin-right: 10px;
+}
+
+#requestAdditionFlexContainer {
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+.input-button {
+    display: inline-block;
+    margin: 2px;
+    padding: 4px;
+    font-size: 92%;
+    border-radius: 2px;
+}
+
+.input-button.wide {
+    padding: 4px 30px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+#paginationArea_loadMeisai {
+    width: 1000px;
+}
+
+#paginationArea_loadMeisai_bottom {
+    width: 1000px;
+    margin-top: 10px;
+}
+
+#detailTable_loadMeisai {
+    /*table.detail-table 指定*/
+    border-radius: 0;
+}
+
+#detailTable_loadMeisai.detail-table tbody tr td {
+    background-color: inherit;
+}
+
+#detailTable_loadMeisai td {
+    white-space: nowrap;
+}
+
+#detailTable_loadMeisai tbody tr td.check {
+    width: 40px;
+    text-align: center;
+}
+
+#detailTable_loadMeisai thead tr td.first-value {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.divSearchFrame {
+    margin: 20px 0;
+}
+
+div.adjustment-for-meisai {
+    position: relative;
+    top: 28px;
+}
+
+#meisai_caption {
+    color: red;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.cell_field {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+.cell_field:before {
+    content: "\003000\003000\003000";
+}
+
+.cell_span {
+    margin-right: 40px;
+}
+
+.cell_span:last-child {
+    margin-right: 0;
+}
+
+table.detail-table tbody tr td.text-difference {
+    color: red;
+}
+
+.text-button.fdb-link {
+    width: 60px;
+    height: 20px;
+}
+
+/*endregion*/
+
+/*region loadMeisaiHistory用 */
+
+#paginationArea_loadMeisaiHistory {
+    width: 820px;
+}
+
+#paginationArea_loadMeisaiHistory_bottom {
+    width: 820px;
+    margin-top: 10px;
+}
+
+#detailTable_loadMeisaiHistory {
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisaiHistory td {
+    white-space: nowrap;
+}
+
+#detailTable_loadMeisaiHistory thead tr td.first-value {
+    background-color: transparent;
+    border: none;
+}
+
+/*endregion*/
+
+/*region loadLayerDownloadHistory用 */
+#layerContainer_loadLayerDownloadHistory {
+    width: 850px;
+    height: auto;
+    padding: 10px;
+}
+
+#progressMessage_loadLayerDlUlHistory {
+    margin: 10px 0;
+}
+
+/* ダウンロードテーブル */
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+1) td,
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+2) td {
+    background-color: white;
+}
+
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n+3) td,
+#detailTable_loadLayerDlHistory > tbody > tr:nth-child(4n) td {
+    background-color: #f5f9fc;
+}
+
+#detailTable_loadLayerDlHistory td.td-file-name {
+    word-break: break-all;
+}
+
+#detailTable_loadLayerDlHistory td.td-create-time {
+    width: 130px;
+}
+
+#detailTable_loadLayerDlHistory td.td-execute-user-id {
+    width: 100px;
+}
+
+#detailTable_loadLayerDlHistory td.td-process-status {
+    width: 170px;
+}
+
+#detailTable_loadLayerDlHistory td.td-detail-information {
+    width: 100px;
+}
+
+
+/* 検索設定のテーブル */
+#detailTable_loadLayerDlHistory table.search-condition-table {
+    width: 600px;
+}
+
+#detailTable_loadLayerDlHistory table.search-condition-table tbody tr td:nth-child(1) {
+    width: 150px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#detailTable_loadLayerDlHistory table.search-condition-table tbody tr td:nth-child(2) {
+    width: 450px;
+    height: auto;
+    text-align: left;
+    word-break: break-all;
+}
+
+#detailTable_loadLayerDlHistory table.search-condition-table > tbody > tr:nth-child(2n+1) td {
+    background-color: white;
+}
+
+#detailTable_loadLayerDlHistory table.search-condition-table > tbody > tr:nth-child(2n) td {
+    background-color: #f5f9fc;
+}
+
+/* ステータスカラー */
+#detailTable_loadLayerDlHistory td.status-processing {
+    color: blue;
+}
+
+#detailTable_loadLayerDlHistory td.status-processing-error {
+    color: red;
+}
+
+/*endregion*/
+
+/*region loadLayerShoninHistory用 */
+#layerContainer_loadLayerShoninHistory {
+    width: 850px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionDummy_loadLayerShoninHistory {
+    width: 80px;
+    height: 25px;
+}
+
+.table-caption {
+    margin-bottom: 5px;
+    text-align: right;
+}
+
+/* 承認履歴テーブル */
+#detailTable_loadLayerShoninHistory > tbody > tr:nth-child(4n+1) > td,
+#detailTable_loadLayerShoninHistory > tbody > tr:nth-child(4n+2) > td {
+    background-color: white;
+}
+
+#detailTable_loadLayerShoninHistory > tbody > tr:nth-child(4n+3) > td,
+#detailTable_loadLayerShoninHistory > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
+}
+
+#detailTable_loadLayerShoninHistory .detail-row > td {
+    padding: 10px;
+}
+
+#detailTable_loadLayerShoninHistory .detail-row td .table-caption {
+    text-align: left;
+    margin-top: 5px;
+}
+
+#detailTable_loadLayerShoninHistory > tbody > tr:nth-child(4n+2) > td > table tr td {
+    background-color: #f5f9fc;
+}
+
+#detailTable_loadLayerShoninHistory > tbody > tr:nth-child(4n) > td > table tr td {
+    background-color: white;
+}
+
+/* 検索設定のテーブル */
+#detailTable_loadLayerShoninHistory table.search-condition-table {
+    width: 600px;
+    margin-left: 20px;
+}
+
+#detailTable_loadLayerShoninHistory table.search-condition-table tbody tr td:nth-child(1) {
+    width: 150px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#detailTable_loadLayerShoninHistory table.search-condition-table tbody tr td:nth-child(2) {
+    width: 450px;
+    height: auto;
+    text-align: left;
+    word-break: break-all;
+}
+
+/* 未承認件数のテーブル */
+#detailTable_loadLayerShoninHistory table.unapproved-table {
+    width: 600px;
+    margin-left: 20px;
+}
+
+#detailTable_loadLayerShoninHistory table.unapproved-table tbody tr td:nth-child(1) {
+    width: 450px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#detailTable_loadLayerShoninHistory table.unapproved-table tbody tr td:nth-child(2) {
+    width: 150px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+
+/* ステータスカラー */
+#detailTable_loadLayerShoninHistory td.status-processing {
+    color: blue;
+}
+
+#detailTable_loadLayerShoninHistory td.status-processing-error {
+    color: red;
+}
+
+/*endregion*/

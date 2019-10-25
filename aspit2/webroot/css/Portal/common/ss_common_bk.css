@@ -1,0 +1,1042 @@
+﻿/************************************************************************
+'*  ファイル名      : common.css
+'*  機能概要        : 共通用スタイルシート
+'*  備考            :
+'*  更新履歴        : Rev 11.5.11  新規作成 by 吉村
+'*                  : Rev ??.??.?? ???????? by ????
+'*                  : Rev 11.12.21 colorWeekday1～colorWeekday7,colorHolidayを追加 by 吉村
+'*                  : Rev 12.1.17  bodyのborder-left: 0;border-right: 0;もコメントアウト by 吉村
+'*                  : Rev 12.6.11  cell_header3を追加 by 吉村
+'*                  : Rev 12.7.24  cell_header4を追加 by 佐藤
+'*                  : Rev 13.10.29 spanSubTitle,divLayerBase,divDescriptionFrame,spanDescriptionLinkを追加 by 吉村
+'*                  : Rev 13.11.27 input[disabled="disabled"]を追加・テキスト＆セレクトwidth調整 by 吉村
+'*                  : Rev 14.3.13  div.divTitleについて、「height: 30px」→「min-height: 30px」 by 吉村
+'*                  : Rev 14.3.28  項目説明レイヤDocumentMode7対応 by 田坂
+'*                  : Rev 14.4.16  divTitleBox3にline-height:100%;を追加(IE8でサブタイトルが切れる対策) by 田坂
+'*                  : Rev 14.7.29  「cursor:hand」を「cursor:pointer」に修正 by 吉村
+'*                  : Rev 15.2.6   textareaもdisabledによるグレー設定を追加 by 吉村
+'************************************************************************/
+/*
+ 基本タグ関連
+	body
+	p
+	table
+	tr,td
+	ul, ol, li
+*/
+body {
+	margin: 0;
+	/*
+	border: 0; ←IE8でグラデーション表示できなくなるのでコメントアウト
+	border-left: 0;
+	border-right: 0;
+	*/
+
+	padding: 0;
+	font-family: 'ＭＳ Ｐゴシック';
+	font-size: 10pt;
+	background-color: white;
+}
+form {
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+
+header, main, article, section {
+
+}
+
+p {
+	font-size: 10pt;
+	font-family: 'ＭＳ Ｐゴシック'
+}
+
+table {
+	border-collapse:collapse;
+	border-spacing:0;
+}
+tr {
+	font-size: 10pt;
+	font-family: 'ＭＳ Ｐゴシック'
+}
+td {
+	font-size: 10pt;
+	font-family: 'ＭＳ Ｐゴシック'
+}
+.table .thead-danger th {
+	color: #fff;
+	background-color: #dc3545;
+	border-color: #dc3545;
+}
+
+ul, ol, li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 枠 */
+.box {
+	border: 0px solid #c0c0c0;
+	padding: 5px;
+	background: whitesmoke;
+}
+/* 丸枠 */
+.box-radius {
+	border: 1px solid #c0c0c0;
+	border-radius: 5px;
+	padding: 10px;
+}
+
+/* 背景 */
+.bg-blue {
+	color: white;
+	background-color: #708090;
+}
+.bg-deepskyblue {
+	color: white;
+	background-color: #708090;
+}
+.bg-royalblue {
+	color: white;
+	background-color: whitesmoke;
+}
+.bg-hotpink {
+	color: white;
+	background-color: hotpink;
+}
+.bg-gray {
+	color: white;
+	background-color: gray;
+}
+
+.table .thead-danger th {
+	color: #fff;
+	background-color: #dc3545;
+	border-color: #dc3545;
+}
+ 
+
+/* Glyph Icon */
+.glyph-icon {
+	width: 22px;
+	height: 22px;
+}
+.glyph-icon-sm {
+	width: 16px;
+	height: 16px;
+}
+.glyph-icon-md {
+	width: 24px;
+	height: 24px;
+}
+/* アイコンを上逆にする */
+.icon-flipped {
+    transform: scaleY(-1);
+    -moz-transform: scaleY(-1);
+    -webkit-transform: scaleY(-1);
+    -ms-transform: scaleY(-1);
+}
+
+.Svg-lightgreen {
+	fill: lightgreen;
+}
+
+  /* width */
+.w-3 {
+	width: 3% !important;
+}
+.w-5 {
+	width: 5% !important;
+}
+.w-10 {
+	width: 10% !important;
+}
+.w-15 {
+	width: 15% !important;
+}
+.w-20 {
+	width: 20% !important;
+}
+.w-30 {
+	width: 30% !important;
+}
+.w-40 {
+	width: 40% !important;
+}
+.w-60 {
+	width: 60% !important;
+}
+.w-70 {
+	width: 70% !important;
+}
+.w-80 {
+	width: 80% !important;
+}
+.w-90 {
+	width: 90% !important;
+}
+
+.nav-tabs-head:first-child {
+	margin: 0 21px;
+}
+
+.nav-link
+{
+	padding: 0.7rem 4rem;
+}
+
+.nav-tabs-head .nav-link 
+{
+}
+
+.nav-item-side {
+	margin: 0.5rem 0;
+}
+/* マージン無し パディング無し */
+.nomargin {
+	margin: 0;
+}
+.nopadding {
+	padding: 0;
+}
+
+.card {
+	margin-top: 0.5rem;
+	border-radius: 0.5rem;
+}
+.card-header {
+	color: white;
+	padding: 0 0.5rem;
+	vertical-align: middle !important;
+	border-top-left-radius: 3px !important;
+	border-top-right-radius: 3px !important;
+}
+.card-header a {
+	color: white;
+}
+.card-header a:hover {
+	color: lightgray;
+	text-decoration: underline;
+}
+.card-header button {
+	color: white;
+}
+.card-header .head-left {
+	text-align: left;
+	float: left;
+}
+.card-header .head-right {
+	text-align: right;
+}
+
+.accord-head-oshirase {
+	background-color: red;;
+}
+.accord-head-oshirase .badge {
+	background-color: #C10909;;
+}
+.accord-head-aspit {
+	background-color: darkred;
+}
+.accord-head-aspit .badge {
+	background-color: #9A1515;
+}
+.accord-head-mishori {
+	background-color: blue;
+}
+.accord-head-mishori .badge {
+	background-color: #0808A7;
+}
+.accord-head-shagaiBBS {
+	background-color: green;
+}
+.accord-head-shagaiBBS .badge {
+	background-color: #048E32;
+}
+.accord-head-shanaiBBS {
+	background-color: goldenrod;
+}
+.accord-head-shanaiBBS .badge {
+	background-color: #8E6E04;
+}
+.accord-head-normal {
+	background-color: salmon;
+}
+/* ポインター */
+.pointer {
+  cursor: pointer;
+}
+
+/** ページトップボタン **/
+
+#page-top {
+  position: fixed;
+  bottom: 20px;
+  right: 30px;
+  font-size: 77%;
+  z-index: 30;
+}
+#page-top a {
+  background: #666;
+  text-decoration: none;
+  color: #fff;
+  width: 60px;
+  padding: 7px 10px;
+  text-align: center;
+  display: block;
+  border-radius: 5px;
+  font-size: 30px;
+}
+#page-top a:hover {
+  text-decoration: none;
+  background: #999;
+}
+
+
+/* **********************************************************************
+ 疑似ポップアップ用クラス
+	PopupBackgroundIFrame
+	PopupBackgroundWrapper
+	PopupWrapper
+	PopupCloser
+	PopupBackgroundIFrameSecond
+	PopupBackgroundWrapperSecond
+	PopupWrapperSecond
+	PopupCloserSecond
+*/
+
+/* IE6のバグ対応IFrame用クラス */
+.PopupBackgroundIFrame {
+	z-index:10;
+	position:absolute;
+	top:0px; left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	-ms-filter:'alpha( opacity=0 )';	/*IE8以降用*/
+	filter:alpha( opacity=0 );			/*IE7以前用*/
+	opacity:0;							/*IE以外用*/
+}
+
+/* ポップアップ時背景のラッパー */
+.PopupBackgroundWrapper {
+	z-index:11;
+	position:absolute;
+	top:0px; left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	-ms-filter:'alpha( opacity=40 )';	/*IE8以降用*/
+	filter:alpha( opacity=40 );			/*IE7以前用*/
+	opacity:0.4;						/*IE以外用*/
+}
+
+/* ポップアップのラッパー */
+.PopupWrapper {
+	z-index:12;
+	position:absolute;
+	display:none;
+	border:solid 2px darkgray;
+	text-align:center;
+	vertical-align:middle;
+}
+
+/* ポップアップを閉じるオブジェクト */
+.PopupCloser {
+}
+
+/* 二重目のIE6のバグ対応IFrame用クラス */
+.PopupBackgroundIFrameSecond {
+	z-index:20;
+	position:absolute;
+	top:0px; left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	-ms-filter:'alpha( opacity=0 )';	/*IE8以降用*/
+	filter:alpha( opacity=0 );			/*IE7以前用*/
+	opacity:0;							/*IE以外用*/
+}
+
+/* 二重目のポップアップ時背景のラッパー */
+.PopupBackgroundWrapperSecond {
+	z-index:21;
+	position:absolute;
+	top:0px; left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	-ms-filter:'alpha( opacity=40 )';	/*IE8以降用*/
+	filter:alpha( opacity=40 );			/*IE7以前用*/
+	opacity:0.4;						/*IE以外用*/
+}
+
+/* 二重目のポップアップのラッパー */
+.PopupWrapperSecond {
+	z-index:22;
+	position:absolute;
+	display:none;
+	border:solid 2px darkgray;
+	text-align:center;
+	vertical-align:middle;
+}
+
+
+/* 二重目のポップアップを閉じるオブジェクト */
+.PopupCloserSecond {
+}
+
+
+
+/* 三重目のIE6のバグ対応IFrame用クラス */
+.PopupBackgroundIFrameThird {
+	z-index:30;
+	position:absolute;
+	top:0px; left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	-ms-filter:'alpha( opacity=0 )';	/*IE8以降用*/
+	filter:alpha( opacity=0 );			/*IE7以前用*/
+	opacity:0;							/*IE以外用*/
+}
+
+/* 三重目のポップアップ時背景のラッパー */
+.PopupBackgroundWrapperThird {
+	z-index:31;
+	position:absolute;
+	top:0px; left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	-ms-filter:'alpha( opacity=40 )';	/*IE8以降用*/
+	filter:alpha( opacity=40 );			/*IE7以前用*/
+	opacity:0.4;						/*IE以外用*/
+}
+
+/* 三重目のポップアップのラッパー */
+.PopupWrapperThird {
+	z-index:32;
+	position:absolute;
+	display:none;
+	border:solid 2px darkgray;
+	text-align:center;
+	vertical-align:middle;
+}
+
+
+/* 三重目のポップアップを閉じるオブジェクト */
+.PopupCloserThird {
+}
+
+
+
+/* 四重目のIE6のバグ対応IFrame用クラス */
+.PopupBackgroundIFrameFourth {
+	z-index:40;
+	position:absolute;
+	top:0px; left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	-ms-filter:'alpha( opacity=0 )';	/*IE8以降用*/
+	filter:alpha( opacity=0 );			/*IE7以前用*/
+	opacity:0;							/*IE以外用*/
+}
+
+/* 四重目のポップアップ時背景のラッパー */
+.PopupBackgroundWrapperFourth {
+	z-index:41;
+	position:absolute;
+	top:0px; left:0px;
+	width:100%;
+	height:100%;
+	display:none;
+	background-color:black;
+	-ms-filter:'alpha( opacity=40 )';	/*IE8以降用*/
+	filter:alpha( opacity=40 );			/*IE7以前用*/
+	opacity:0.4;						/*IE以外用*/
+}
+
+/* 四重目のポップアップのラッパー */
+.PopupWrapperFourth {
+	z-index:42;
+	position:absolute;
+	display:none;
+	border:solid 2px darkgray;
+	text-align:center;
+	vertical-align:middle;
+}
+
+
+/* 四重目のポップアップを閉じるオブジェクト */
+.PopupCloserFourth {
+}
+
+
+
+
+/* ************************** class/id 関連 *************************** */
+/*
+ 画面構造用
+	div.divHeader    : ヘッダ部分（コマンド+タイトル）
+	div.divCommand   : コマンド部分
+	div.divImageBox  : コマンド内画像のdiv
+	div.divTitle     : タイトル部分
+	div.divTitleBox1 : タイトル左側の矩形1
+	div.divTitleBox2 : タイトル左側の矩形2
+	div.divTitleBox3 : タイトル文字列
+	div.divMain      : メイン部分
+	div.divLayerBase : レイヤ用背景色設定
+	div.divKensakuFrame     : 検索画面枠（色関連の指定は個別CSSにて）
+	div.divMeisaiFrame      : 明細枠
+	div.divKensakuJyoken    : 検索条件枠
+	div.divDescriptionFrame : 説明画面枠（色関連の指定は個別CSSにて）
+	span.spanDescriptionLink : 説明リンク
+*/
+div.divHeader {
+	width: 100%;
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+div.divCommand {
+	width: 100%;
+	height: 80px;
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+div.divImageBox {
+	height: 80px;
+	margin-top: 5px;
+	margin-left: 5px;
+	margin-right: 5px;
+	border-bottom-width: 3px;
+	border-bottom-style: solid;
+}
+div.divTitle {
+	width: 100%;
+	min-height: 30px;
+	margin: 5px 0 0 0;
+	border: 0;
+	padding: 5px;
+}
+div.divTitleBox1 {
+	margin-left: 5px;
+	border-left-width: 8px;
+	border-left-style: solid;
+}
+div.divTitleBox2 {
+	margin-left: 5px;
+	border-left-width: 4px;
+	border-left-style: solid;
+}
+div.divTitleBox3 {
+	margin-left: 10px;
+	color: black;
+	background-color: transparent;
+	font-size: 20pt;
+	font-weight: bold;
+	line-height:100%;
+}
+span.spanSubTitle {
+	font-size: 13pt;
+	font-weight: normal;
+}
+div.divMain {
+	margin: 0;
+	border: 0;
+	padding: 5px 0px 10px 10px;
+}
+div.divLayerBase {
+	background-color:white;
+	height:auto;
+	padding: 20px 20px 20px 20px;
+	text-align:left;
+}
+div.divKensakuFrame {
+	width:100%;
+	height:auto;
+	border-width:2px;
+	border-style:solid;
+	margin-top:10px;
+	padding:10px;
+}
+/* floatの解除 */
+div.divKensakuFrame:after {
+	visibility: hidden;
+	display: block;
+	content: " ";
+	clear: both;
+	height: 0;
+}
+div.divMeisaiFrame{
+	width:100%;
+	height:auto;
+	border-width:2px;
+	border-style:solid;
+	margin-top:5px;
+	padding:10px;
+}
+div.divKensakuJyoken{
+	border-width    :2px;
+	border-style    :solid;
+	padding         :10px;
+}
+div.divDescriptionFrame {
+	height:auto;
+	border-width:2px;
+	border-style:solid;
+	margin-top:10px;
+	padding:10px;
+}
+span.spanDescriptionLink {
+	cursor:pointer;
+	text-decoration:underline;
+}
+/* **********************************************************************
+ テーブル属性クラス
+	tbl_radius : 角丸（なし）
+	tbl_shadow : 影をつける（なし）
+	tbl_border : 線を引く
+*/
+table.tbl_radius{
+	border-radius: 8px;
+}
+table.tbl_radius>tbody>tr:first-child>td:first-child{-webkit-border-top-left-radius: 8px;}
+table.tbl_radius>tbody>tr:first-child>td:last-child {-webkit-border-top-right-radius: 8px;}
+table.tbl_radius>tbody>tr:last-child >td:first-child{-webkit-border-bottom-left-radius: 8px;}
+table.tbl_radius>tbody>tr:last-child >td:last-child {-webkit-border-bottom-right-radius: 8px;}
+
+table.tbl_shadow{
+}
+
+table.tbl_border{
+	border: 1px #bbbbbb solid;
+}
+
+/* **********************************************************************
+ セル属性クラス
+	cell_header        : 明細ヘッダ項目（色関連の指定は個別CSSにて）
+	cell_header2       : 明細ヘッダ項目（色関連の指定は個別CSSにて）
+	cell_header3       : 明細ヘッダ項目（色関連の指定は個別CSSにて）
+	cell_header4       : 明細ヘッダ項目（色関連の指定は個別CSSにて）
+	cell_break_level1  : 明細ブレイクヘッダ項目（色関連の指定は個別CSSにて）
+	cell_break_level2  : 明細ブレイクヘッダ項目（色関連の指定は個別CSSにて）
+	cell_break_level3  : 明細ブレイクヘッダ項目（色関連の指定は個別CSSにて）
+	cell_break_level4  : 明細ブレイクヘッダ項目（色関連の指定は個別CSSにて）
+	cell_field         : 明細フィールド値項目（色関連の指定は個別CSSにて）
+	cell_field2        : 明細フィールド値項目（色関連の指定は個別CSSにて）
+	cell_header_search : 明細検索用ヘッダ項目（色関連の指定は個別CSSにて）
+	sub_cell_header    : 明細ヘッダ項目（レイヤ用・色関連の指定は個別CSSにて）
+	sub_cell_field     : 明細フィールド値項目（レイヤ用・色関連の指定は個別CSSにて）
+	cell_nomargin      : マージンなし（テーブルボーダー調整用）
+	cell_nopadding     : パディングなし（テーブルボーダー調整用）
+	cell_noborder      : ボーダーなし（テーブルボーダー調整用）
+	cell_border_top    : 上ボーダー指定（テーブルボーダー調整用）
+	cell_border_bottom : 下ボーダー指定（テーブルボーダー調整用）
+	cell_border_left   : 左ボーダー指定（テーブルボーダー調整用）
+	cell_border_right  : 右ボーダー指定（テーブルボーダー調整用）
+	cell_left   : テキスト左寄せ
+	cell_center : テキスト中央揃え
+	cell_right  : テキスト右寄せ
+*/
+.cell_header {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+}
+.cell_header2 {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+}
+.cell_header3 {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+}
+.cell_header4 {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+}
+.cell_break_level1 {
+	padding: 0px 5px 0px 5px;
+	height: 22px;
+	vertical-align: middle;
+}
+.cell_break_level2 {
+	padding: 0px 5px 0px 5px;
+	height: 22px;
+	vertical-align: middle;
+}
+.cell_break_level3 {
+	padding: 0px 5px 0px 5px;
+	height: 22px;
+	vertical-align: middle;
+}
+.cell_break_level4 {
+	padding: 0px 5px 0px 5px;
+	height: 22px;
+	vertical-align: middle;
+}
+.cell_field {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+}
+.cell_field2 {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+}
+.cell_header_search{
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+	cursor:pointer;
+}
+.sub_cell_header {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+}
+.sub_cell_field {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+}
+.cell_field_odd {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+}
+.cell_field_even {
+	padding: 0px 5px 0px 5px;
+	height: 28px;
+	vertical-align: middle;
+}
+.cell_nomargin {
+	margin: 0px 0px 0px 0px;
+}
+.cell_nopadding {
+	padding: 0px 0px 0px 0px;
+}
+.cell_noborder {
+	border: 0px #bbbbbb solid;
+}
+.cell_border_top {
+	border-top: 1px #bbbbbb solid;
+}
+.cell_border_bottom {
+	border-bottom: 1px #bbbbbb solid;
+}
+.cell_border_left {
+	border-left: 1px #bbbbbb solid;
+}
+.cell_border_right {
+	border-right: 1px #bbbbbb solid;
+}
+td.cell_left {
+	text-align: left;
+}
+td.cell_center {
+	text-align: center;
+}
+td.cell_right {
+	text-align: right;
+}
+/* **********************************************************************
+ コマンド画像用
+	img_button  : ボタン画像
+	img_left    : 左寄せ
+	img_right   : 右寄せ
+	img_nodisp  : 初期非表示(ブロック領域とらない)
+	img_hidden  : 初期非表示(ブロック領域保持)
+*/
+img.img_button {
+	cursor: pointer;
+	border: 0;
+}
+img.img_left {
+	float: left;
+}
+img.img_right {
+	float: right;
+}
+img.img_nodisp {
+	display: none;
+}
+img.img_hidden {
+	visibility: hidden;
+}
+
+/* **********************************************************************
+ 入力フォーム用(テキストフィールド)
+	txtAlphabet : 英数字用（左寄せ＆IMEモードOFF）
+	txtNum1～13 : 数値1～13桁用（widthは7pxずつ増えます・12桁からは+20px）
+	txtZipCode  : 郵便番号用
+	txtTel      : 電話番号用
+	txtDisabled : 編集不可
+	txt_100per  : 幅：100％
+	txt_left    : 左寄せ
+	txt_center  : 中央寄せ
+	txt_right   : 右寄せ
+*/
+input.txtAlphabet {
+	text-align: left;
+	ime-mode: disabled;
+}
+input.txtNum1 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 13px;
+}
+input.txtNum2 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 20px;
+}
+input.txtNum3 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 27px;
+}
+input.txtNum4 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 34px;
+}
+input.txtNum5 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 41px;
+}
+input.txtNum6 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 48px;
+}
+input.txtNum7 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 55px;
+}
+input.txtNum8 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 62px;
+}
+input.txtNum9 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 69px;
+}
+input.txtNum10 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 76px;
+}
+input.txtNum11 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 83px;
+}
+input.txtNum12 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 110px;
+}
+input.txtNum13 {
+	text-align: right;
+	ime-mode: disabled;
+	width: 117px;
+}
+input.txtZipCode {
+	text-align: left;
+	ime-mode: disabled;
+	width: 80px;
+}
+input.txtTel {
+	text-align: left;
+	ime-mode: disabled;
+	width: 100px;
+}
+input.txtDisabled, textarea.txtDisabled {
+	background-color: #c0c0c0;
+}
+input[type='text'][disabled], textarea[disabled] {
+	background-color: #c0c0c0;
+}
+input.txt_100per {
+	width: 100%;
+}
+input.txt_left {
+	text-align: left;
+}
+input.txt_center {
+	text-align: center;
+}
+input.txt_right {
+	text-align: right;
+}
+
+/* **********************************************************************
+ 入力フォーム用(セレクト)
+	selNum1～10 : 数値1～10桁用（widthは7pxずつ増えます）
+	sel_100per  : 幅：100％
+	sel_MeisaiTenpo   : 明細店舗の幅設定
+*/
+select.selNum1 {
+	width: 38px;
+}
+select.selNum2 {
+	width: 45px;
+}
+select.selNum3 {
+	width: 52px;
+}
+select.selNum4 {
+	width: 59px;
+}
+select.selNum5 {
+	width: 66px;
+}
+select.selNum6 {
+	width: 73px;
+}
+select.selNum7 {
+	width: 80px;
+}
+select.selNum8 {
+	width: 87px;
+}
+select.selNum9 {
+	width: 94px;
+}
+select.selNum10 {
+	width: 101px;
+}
+select.sel_100per {
+	width: 100%;
+}
+select.sel_MeisaiTenpo {
+	width:250px;
+	height:22px;
+}
+
+/* **********************************************************************
+ 文字色クラス関連
+ 
+ colorWeekday1 : 日曜日(赤)
+ colorWeekday2 : 月曜日
+ colorWeekday3 : 火曜日
+ colorWeekday4 : 水曜日
+ colorWeekday5 : 木曜日
+ colorWeekday6 : 金曜日
+ colorWeekday7 : 土曜日(青)
+ colorHoliday  : 祝祭日(赤)
+*/
+.colorWeekday1 {
+	color: red;
+}
+.colorWeekday2 {
+}
+.colorWeekday3 {
+}
+.colorWeekday4 {
+}
+.colorWeekday5 {
+}
+.colorWeekday6 {
+}
+.colorWeekday7 {
+	color: blue;
+}
+.colorHoliday {
+	color: red;
+}
+
+/* **********************************************************************
+ 汎用クラス関連
+*/
+/*
+ nodisp : 汎用 display:none
+*/
+.nodisp {
+	display: none;
+}
+/*
+ left : 汎用 float:left
+*/
+.left {
+	float: left;
+}
+/*
+ right : 汎用 float:right
+*/
+.right {
+	float: right;
+}
+/*
+ clearfix : floatの解除
+*/
+.clearfix:after {
+	visibility: hidden;
+	display: block;
+	font-size: 0;
+	content: " ";
+	clear: both;
+	height: 0;
+}
+/* IE6 */
+* html .clearfix { zoom: 1;}
+/* IE7 */
+*:first-child+html .clearfix { zoom: 1;}
+
+/*
+ fontBold : 汎用太字
+*/
+.fontBold {
+	font-weight:bold;
+}
+
+/*
+ forMessage : メッセージ用
+*/
+.forMessage {
+	font-weight:bold;
+	color:red;
+}
+
+/*
+ forLinkText : 疑似リンク用
+*/
+.forLinkText {
+	cursor:pointer;
+	color:blue;
+	text-decoration:underline;
+}
+/*
+ divCellBlockButton : td内で使用し、セル全体をボタンの用に使えるようにする
+*/
+div.divCellBlockButton {
+	cursor:pointer;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+

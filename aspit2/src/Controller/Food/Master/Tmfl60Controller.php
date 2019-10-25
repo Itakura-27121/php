@@ -1,0 +1,156 @@
+<?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
+
+namespace App\Controller\Food\Master;
+
+//インポート
+use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Exception\AspitException;
+use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\BaseAspitFoodController;
+use App\Controller\Food\BaseAspitMasterController;
+use App\Controller\Food\Master\Dao\Tmfl60Dao;
+
+
+/**
+ * 「食材承認ルートマスタ」画面の業務画面コントローラー。
+ *
+ * URL:/ASPIT_BASE/food/master/tmfl60/ と対応。
+ *
+ * @category Controller
+ * @version  Rev 18.10.18 No.18_041  食材マスタ関連機能改修 新規作成 by 松尾み
+ */
+class Tmfl60Controller extends BaseAspitMasterController
+{
+    /** 画面Revision。 */
+    const REVISION = '18.10.18';
+
+    /** @var string FCMode。 */
+    private $fcMode = NULL;
+    /** @var string 閉店基点日。 */
+    private $baseDate = NULL;
+
+    /**
+     * 共通で呼び出される初期処理。
+     */
+    public function initialize()
+    {
+        //Aspit業務基盤コントローラーの初期処理を呼ぶ
+        parent::initialize();
+        //画面Revisionの設定
+        $this->revision = self::REVISION;
+        //PCのみ
+        $this->AspitAuth->disableTablet();
+        $this->AspitAuth->disableSmartphone();
+    }
+
+
+    /**
+     * 初期表示処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfl60/index で呼ばれる。
+     *
+     */
+    public function index()
+    {
+        $this->logger->operation('「食材承認ルートマスタ」画面初期表示');
+        $this->logger->debug('Tmfl60Controller->index：検索画面');
+        try {
+            //・業務基盤コントローラーの初期表示用処理を呼ぶ
+            //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
+            parent::initializeForIndexPage(13059, 0);
+
+            //・変数初期化処理
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+
+            //・画面JavaScriptの変数初期化用配列への追加
+            $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfl60', 'loadMeisai');
+
+            //・画面固有View変数の初期化
+            $this->set(compact('searchFormData'));
+        } catch (AspitException $e) {
+            $this->logger->error('{ProgramId}Controller->index：検索画面エラー', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage($e->getCode()));
+        }
+    }
+
+    /**
+     * 明細表示処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfl60/loadMeisai で呼ばれる。
+     */
+    public function loadMeisai()
+    {
+        $this->logger->operation('明細表示処理');
+        $this->logger->debug('Tmfl60Controller->loadMeisai：明細表示処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $meisaiFormData = $this->request->getData()
+            + [
+                'shoninRouteCodeFrom'       => '',
+                'shoninRouteCodeTo'         => '',
+                'shoninRouteCodeMethod'     => '',
+                'shoninRouteName'           => '',
+                'shonintantoRelationMethod' => '',
+            ];
+        $dao = new Tmfl60Dao($this);
+        try {
+            $meisaiData = $dao->selectMeisaiData($meisaiFormData);
+            if ($meisaiData) {
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_NO_RECORD;
+            }
+        } catch (AspitException $e) {
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'meisaiData', 'meisaiFormData'));
+    }
+    //region 画面の仕様に合わせて実装が必要な３メソッド
+
+    /**
+     * FCModeの返却。
+     *
+     * @return string FCMode。
+     * @see BaseAspitFoodController
+     */
+    public function getFCMode(): string
+    {
+        if ($this->fcMode === NULL) {
+            $this->fcMode = $this->getFCModeByRequest();
+        }
+        return $this->fcMode;
+    }
+
+    /**
+     * 抽出店舗区分の返却。
+     *
+     * @return string 抽出店舗区分。
+     * @see BaseAspitFoodController
+     */
+    public function getTenpoKubun(): string
+    {
+        return TenpoKubun::ALL;
+    }
+
+    /**
+     * 閉店基点日の返却。
+     *
+     * @return string 閉店基点日。
+     * @see BaseAspitFoodController
+     */
+    public function getBaseDate(): string
+    {
+        if ($this->baseDate === NULL) {
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+        }
+        return $this->baseDate;
+    }
+    //endregion
+}

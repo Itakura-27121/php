@@ -1,0 +1,154 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tmf596.css
+ *  機能概要    : 「プロトタイプ」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ ************************************************************************/
+
+.font_red {
+    color: red;
+    font-weight: bold;
+}
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+#toIsanPersonalCostButton{
+    width: 250px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadOuenSettingByTenpo用 */
+
+#paginationArea_loadOuenSettingByTenpo {
+    width: 820px;
+}
+
+#detailTable_loadOuenSettingByTenpo {
+    width: 820px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadOuenSettingByTenpo tbody tr td.check {
+    width: 40px;
+    text-align: center;
+}
+
+#detailTable_loadOuenSettingByTenpo tbody tr td.code {
+    width: 54px;
+    text-align: left;
+}
+
+#detailTable_loadOuenSettingByTenpo tbody tr td.name {
+    text-align: center;
+}
+
+table.border-table {
+    background-color:white;
+ }
+
+#note_loadOuenSettingByTenpoMeisai{
+    float:left;
+}
+
+/*endregion*/
+
+#searchTenpoKintaiMaster_criteriaTable{
+    width: 700px;
+}
+table.criteria-table-ouen_tenpo {
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+/*明細表示テーブルの明細行のセル*/
+table.criteria-table-ouen_tenpo tbody tr td.criteria-cell-label-meisai {
+    padding: 2px 5px;
+    vertical-align: middle;
+}
+td.criteria-cell-label {
+    padding: 2px 5px;
+}
+
+.ouenSettingMeisaiTable{
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+.width-50px {
+    width: 50px;
+}
+.width-100px {
+    width: 100px;
+}
+.width-150px {
+    width: 150px;
+}
+.width-200px {
+    width: 200px;
+}
+.width-600px {
+    width: 600px;
+}
+.width-820px {
+    width: 820px;
+}
+.right {
+    float: right;
+}
+.center {
+    text-align: center;
+}
+#all-ouen-select-background-color_tenpo{
+    background:#ffff9f;
+}
+#all-ouen-select-background-color_tenpo_check{
+    background:#ffff9f;
+}
+#all-ouen-select-background-color_tanka{
+    background:#ffff9f;
+}

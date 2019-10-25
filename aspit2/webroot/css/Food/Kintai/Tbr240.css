@@ -1,0 +1,238 @@
+﻿@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Tbr240.css
+ *  機能概要    : 「勤務中従業員照会」画面用レイアウト調整用スタイルシート
+ *  備考        : 
+ *  更新履歴    : Rev 18.11.21 No.17_088 勤怠大改修PJ_2次 新規作成 by 益田
+ ************************************************************************/
+
+/***********************************************************************
+ 抽出条件コンテンツ
+  #criteriaTable      : 抽出条件テーブル
+  #protoCodeRangeArea : コード(範囲)のブロック
+  #protoCodeListArea  : コード(複数)のブロック
+  #protoCodeList      : コードのリスト
+*/
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+  #requestAdditionFlexLeft      : #requestAdditionFlexContainerの左側
+  #requestAdditionFlexRight     : #requestAdditionFlexContainerの右側
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #workingListContainer : 詳細領域表
+*/
+/* ボタンエリア */
+#addOneButton {
+    margin: 15px;
+    float: right;
+    width: 150px;
+    border-radius: 1em;
+}
+
+#minusOneButton {
+    margin: 15px;
+    float: right;
+    width: 150px;
+    border-radius: 1em;
+}
+
+#displaySwitchButton {
+    margin: 15px;
+    float: right;
+    width: 150px;
+    border-radius: 1em;
+}
+
+.clear-both {
+    clear: both;
+}
+
+/* 勤務中一覧共通 */
+#workingListContainer {
+    padding-top: 10px;
+    margin: 0 auto;
+    min-width: 1000px;
+    width: 95%;
+}
+
+.ouen-text {
+    color: red;
+}
+
+.error-text {
+    color: red;
+}
+
+.other-text {
+    color: gray;
+}
+
+#workingListContainer .working-list-button {
+    width: 35%;
+    display: inline-flex;
+    border-radius: 1em;
+}
+
+#workingListContainer .working-list-error-row td {
+    background-color: #ffa697;
+}
+
+#workingListContainer .working-list-out-row td {
+    background-color: darkgray;
+}
+
+#workingListContainer table {
+    width: 99%;
+    background-color: #ffffff;
+    font-size: 12pt;
+}
+
+#workingListContainer table tr {
+    border-top: #000000 solid 1px;
+    border-bottom: #000000 solid 1px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+#workingListContainer table thead tr td {
+    height: 30px;
+}
+
+#workingListContainer .information-message {
+    width: 99%;
+    margin-bottom: 5px;
+}
+
+#workingListContainer .information-time {
+    float: right;
+}
+
+/* 勤務中一覧 */
+#workingListTable table tbody tr td {
+    height: 51px;
+}
+
+#workingListTable .row-code-label {
+    width: 60px;
+}
+
+#workingListTable .row-kubun-label {
+    width: 70px;
+}
+
+#workingListTable .row-status-label {
+    width: 80px;
+}
+
+#workingListTable .row-employee-label {
+    width: 260px;
+}
+
+#workingListTable .row-tenpo-label {
+    width: 200px;
+}
+
+#workingListTable .row-busho-label {
+    width: 200px;
+}
+
+#workingListTable .row-in-time-label {
+    width: 70px;
+}
+
+#workingListTable .row-out-time-label {
+    width: 70px;
+}
+
+#workingListTable .row-pdf-label {
+    width: 150px;
+}
+
+#workingListTable .disabled-output-button {
+    cursor: wait;
+    background-color: darkgray;
+    color: #000000;
+}
+
+/* シフト表 */
+#workingListGraph table tbody tr td {
+    height: 24px;
+}
+
+#workingListGraph .time-graph {
+    min-width: 10px;
+}
+
+#workingListGraph .color-real-work {
+    background-color: darkorange;
+}
+
+#workingListGraph .color-plan-work {
+    background-color: deepskyblue;
+}
+
+#workingListGraph .row-code-label {
+    width: 60px;
+}
+
+#workingListGraph .row-kubun-label {
+    width: 70px;
+}
+
+#workingListGraph .row-status-label {
+    width: 80px;
+}
+
+#workingListGraph .row-employee-label {
+    width: 260px;
+}
+
+#workingListGraph .row-busho-label {
+    width: 200px;
+}
+
+

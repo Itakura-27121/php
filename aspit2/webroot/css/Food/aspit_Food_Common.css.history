@@ -1,0 +1,78 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : aspit_Food_Common.css.history
+ *  機能概要    : Food配下の共通系CSSの更新履歴ファイル
+ *  備考        : 
+ *  更新履歴    : Rev 17.11.22 新デザイン版を新規作成 by 吉村
+ *              : Rev 18.1.15  ファイルを整理 by 吉村
+ *              : Rev 18.3.5   No.17_073 センターフィー機能改修(s-790) 依頼対応 by 吉村
+ *              : Rev 18.3.8   No.17_086 発注支援機能改修(s-822) 「.base-color-border」追加 by 吉村
+ *              : Rev 18.3.19  No.17_073 センターフィー機能改修(s-790) 「color: black;」→「color: #333333;」 by 吉村
+ *              : Rev 18.3.27  No.17_086 発注支援機能改修(s-822) 「.description-text」「.notice-message」を修正 by 吉村
+ *              : Rev 18.3.28  No.17_001 勤怠大改修PJ（s-682） 「div.row-column」の追加など by 吉村
+ *              : Rev 18.4.6   No.18_009 分類別仕入実績スマホ対応 「aspit_Food_Smartphone.css」の調整など by 吉村
+ *              : Rev 18.4.12  No.17_081 新サーバー移行作業 (s-823) 帳票設定レイヤ「#configurePdfLayer」の設定を追加 by 吉村
+ *              : Rev 18.4.26  No.17_001 勤怠大改修PJ（s-682） 数値入力レイヤ関連の追加 by 吉村
+ *              : Rev 18.8.7   No.18_027 「div.number-text-current」を追加 by 吉村
+ *              : Rev 18.9.14  「:hover」時を「opacity: 0.75」に変更 by 吉村
+ *              : Rev 18.10.26 No.17_001 勤怠大改修PJ_1次（s-682） 希薄色：RGB (136, 216, 169)→RGB (218, 246, 229) by 吉村み
+ *              : Rev 18.10.30 No.17_001 勤怠大改修PJ_1次（s-682） 抽出条件ラベルの境界線の修正 by 吉村み
+ *              : Rev 18.11.6  No.17_088 勤怠大改修PJ_2次 「.title-remaining-step」「.setting-step」「.setting-step-current」の追加 by 吉村
+ *              : Rev 18.11.15 No.17_016 売上データアップロード(s-582) 「.file-select-button」の追加 by 吉村
+ *              : Rev 18.12.4  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873)
+ *              :              「input.nengappi-year」「select.nengappi-year」「select.nengappi-month」「select.nengappi-day」「.nengappi-divider」の追加 by 吉村
+ *              : Rev 18.12.5  「table.border-table」の追加 by 吉村
+ *              : Rev 18.12.5  No.17_088 勤怠大改修PJ_2次 「Kintai.css」の基本色を「#2ab867」→「#32ab38」に希薄色を「#daf6e5」→「#e6f2e6」に変更 by 力久
+ *              : Rev 18.12.5  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) Master.cssに「.base-color-button」等を追加 by 吉村
+ *              : Rev 18.12.10 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 企業食材検索レイヤ関連のスタイルを追加 by 吉村
+ *              : Rev 18.12.11 No.17_088 勤怠大改修PJ_2次 「.layer-close-button」のサイズ変更（幅60px→100px、高さ20px→25px） by 吉村
+ *              : Rev 18.12.14 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 「.setting-step」「.setting-step-current」のスタイル修正と「.setting-step-arrow」の追加 by 吉村
+ *              : Rev 18.12.14 No.17_088 勤怠大改修PJ_2次 Kintai.cssに「.setting-step」「.setting-step-arrow」「.setting-step-current」の色指定を追加 by 吉村
+ *              : Rev 18.12.18 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 「.shokuzai-cell-normal」等の12個を追加 by 吉村
+ *              : Rev 18.12.20 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) TMF210、TMF430での利用を想定したスタイルを追加 by 松尾
+ *              : Rev 18.12.21 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 「.setting-step-arrow」の margin を「4px 0」→「4px」に変更 by 松尾
+ *              : Rev 19.1.9   No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 「table.search-layer-file-table」
+ *              :              「div.shokuzai-file-upload-image-container」「#shokuzaiFileUpload_attentionMassageContainer」「#shokuzaiFileUpload_upload」を追加 by 吉村
+ *              : Rev 19.1.17  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 上記を見直し。「.multiple-lines-text」「.multiple-lines-text-red」を追加
+ *              :              及び、「.toggle-triangle-on」「.toggle-triangle-off」を追加 by 吉村
+ *              : Rev 19.1.17  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 登録状況確認レイヤ関連のスタイルを追加 by 松尾
+ *              : Rev 19.1.31  No.17_088 勤怠大改修PJ_2次 目の錯覚対応の「border-bottom-width: 2px;」を除去 by 吉村
+ *              : Rev 19.2.19  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 「.width-auto」を追加 by 吉村
+ *              : Rev 19.2.19  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 「.layer-background」について、「position: absolute;」を「fixed」に変更 by 吉村
+ *              : Rev 19.2.20  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 「#layerCalender_labelCalendarTitle」について、「width: 110px;」を「130px」に変更 by 松尾
+ *              : Rev 19.2.22  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 「.command-button」について、「min-width: 70px;」を追加 by 吉村
+ *              : Rev 19.2.25  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) Master.cssにプレースホルダーの文字色指定を追加 by 松尾
+ *              : Rev 19.2.25  No.17_088 勤怠大改修PJ_2次 「aspit_Food_tablet.css」Androidタブレットのセレクトボックスが見切れていたので修正 by 力久
+ *              : Rev 19.2.27  No.17_088 勤怠大改修PJ_2次 「aspit_Food_tablet.css」iPadタブレットの帳票設定レイヤが狭く、二行になる項目があったので修正 by 力久
+ *              : Rev 19.2.27  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 「input.numeric-9～13」の幅を2px増やした by 吉村
+ *              : Rev 19.2.28  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 「td.table-cell-search-user-name」を追加 by 吉村
+ *              : Rev 19.2.28  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) aspit.Food.css「.setting-step」に「text-align: center;」を追加、Master.cssコメント修正 by 松尾
+ *              : Rev 19.3.19  サンプルプログラムの実装 「#messageThinContainer」を追加 by 吉村
+ *              : Rev 19.4.1   aspit_Food_Smartphone.css の「body」へ「position: relative;」と「-webkit-text-size-adjust: 100%;」を追加 by 吉村
+ *              :              ※iOSでFixed要素の背景がツールバーの高さ分消える問題への対応＆テキストの自動拡大アルゴリズムを制御
+ *              : Rev 19.4.8   No.18_015 軽減税率対応(s-57) 食材検索レイヤ用のCSSを整備 by 吉村
+ *              : Rev 19.4.11  No.18_015 軽減税率対応(s-57) aspit_Food_Smartphone.css へ食材検索レイヤ用のCSSを追加 by 吉村
+ *              : Rev 19.4.15  No.18_044 食材別出荷入力の機能追加(s-858) td.criteria-cell-grouping を追加 by 吉村
+ *              : Rev 19.4.18  No.18_015 軽減税率対応(s-57) aspit_Food_Smartphone.css へ三角アイコン関連のスタイルを追加 by 松尾
+ *              : Rev 19.5.15  No.18_015 軽減税率対応(s-57) 「.description-text-block」を追加 by 吉村
+ *              : Rev 19.5.22  No.18_015 軽減税率対応(s-57) 「td.cell-plain」を追加 by 吉村
+ *              : Rev 19.5.31  No.18_015 軽減税率対応(s-57) 「td.table-cell-error」を追加 by 吉村
+ *              : Rev 19.6.24  No.18_044 食材別出荷入力の機能追加(s-858) 「td.criteria-cell-label-search label」に「cursor: pointer;」を設定 by 吉村
+ *              : Rev 19.6.24  No.18_044 食材別出荷入力の機能追加(s-858) 各モジュールCSSに「.description-text」を追加、及び横展開の漏れていた「.setting-step」～「.setting-step-current」と「.base-color-button」～「.normal-color-button」を追加 by 吉村
+ *              : Rev 19.6.24  No.18_015 軽減税率対応(s-57) 「#layerCalender_labelCalendarTitle」について、「width」を「min-width」、「padding: 2px;」を「padding: 2px 10px;」に変更 by 川村
+ *              : Rev 19.6.27  No.18_015 軽減税率対応(s-57) aspit_Food_Smartphone.css へ食材検索レイヤ用のCSSを追加 by 吉村
+ *              : Rev 19.7.24  No.18_044 食材別出荷入力の機能追加(s-858) 「.image-button」 を追加 by 吉村
+ *              : Rev 19.8.7   No.18_015 軽減税率対応(s-57) 食材追加レイヤの明細テーブルに「margin-bottom: 65px;」を追加（ページトップへ戻るボタンとの重なり防止） by 松尾
+ *              : Rev 19.8.22  No.18_015 軽減税率対応(s-57) aspit_Food_Smartphone.cssで「.layer-search-shokuzai input.search-name」の「width:135px;」を「width:125px;」に変更 by 松尾
+ *              : Rev 19.8.23  No.18_015 軽減税率対応(s-57) aspit_Food_tablet.cssに「.layer-search-shokuzai input.search-name」を追加 by 松尾
+ *              : Rev 19.8.23  No.18_015 軽減税率対応(s-57) aspit_Food_Smartphone.cssで「.arrow-button」の縦横幅を 15px → 20px に変更 by 松尾
+ *              : Rev 19.8.25  No.18_015 軽減税率対応(s-57) Chromeで検索条件開閉ボタンが改行されていたため、「.toggle-symbol」のmargin-leftを 15px → 10px に変更 by 松尾
+ *              : Rev 19.8.25  No.18_015 軽減税率対応(s-57) aspit_Food_Smartphone.cssで「.search-layer-criteria-name」の横幅を 160px → 150px に変更 by 松尾
+ *              : Rev 19.8.27  No.18_015 軽減税率対応(s-57) aspit_Food_Smartphone.cssでセレクトボックスの文字サイズを 16px → 14px に変更（iPhoneで、縦が中央寄せに見えなかったため） by 松尾
+ *              : Rev 19.8.27  No.18_015 軽減税率対応(s-57) aspit_Food_Smartphone.cssに「.layer-search-shokuzai input.code-from」を追加 by 松尾
+ *              : Rev 19.9.6   No.18_015 軽減税率対応(s-57) aspit_Food.cssに「.command-button」の横幅を 70px → 75px に変更（Chromeで「プレビュー」が改行されたため） by 松尾
+ *              :
+ *              : 
+ *              : 
+ *              : 
+ ************************************************************************/
