@@ -35,6 +35,7 @@ use App\Controller\Food\Juchu\Item\Tjf060RequestData;
  * @version  Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成 by 村井
  * @version  Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version  Rev 19.11.1  明細取得処理レスポンス改善 by 川村
+ * @version  Rev 19.12.3  売上伝票表示時のレスポンス対応 by 川村
  */
 class Tjf060Dao extends JuchuDao
 {
@@ -489,8 +490,9 @@ REPLACE;
      * ・Tjf040から遷移した場合、S_入出荷予定伝票 関連から取得。
      * ・それ以外(Tjf050, Guf020)からの場合、S_売上伝票 関連から取得。
      *
-     * １．ワーク（HF用、MF用）に必要なデータを追加
-     * ２．ワークにマスタテーブルなどをJOINし明細に必要なデータを取得
+     * １．ワークに伝票情報を追加
+     * ２．ワークの明細情報を更新
+     * ３．ワークにマスタテーブルなどをJOINし明細に必要なデータを取得
      *
      * @param bool   $fromTjf040        遷移元がTJF040の場合true
      * @param string $kigyoCode         企業CD
@@ -502,84 +504,37 @@ REPLACE;
      */
     private function selectMeisaiData(bool $fromTjf040, string $kigyoCode, string $shiiresakiCode, string $kigyoDenpyoNumber, string $tenpoCode): array
     {
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
-        $aspitId = $this->getAspitID();
+        //作成日時（ワークテーブル参照用）
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
 
         //０．ワークテーブルの事前削除
         $sql = <<<SQL
-DELETE FROM [dbo].[WJ_売上伝票編集HF]
-WHERE [作成日時] = :createDateTime
-  AND [AspitID] = :aspitId
-  AND [企業CD] = :kigyoCode
-  AND [企業伝票番号] = :kigyoDenpyoNumber
+DELETE FROM [dbo].[W_一時保存_伝票データ]
+WHERE [dbo].[W_一時保存_伝票データ].[作成日時] = :createDateTime 
+  AND [dbo].[W_一時保存_伝票データ].[SESSIONID] = :aspitId
+  AND [dbo].[W_一時保存_伝票データ].[サーバー名] = :serverName 
 SQL;
-        //SQL実行
+        //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $aspitId);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
-        $stmt->executeSql();
-
-        $sql = <<<SQL
-DELETE FROM [dbo].[WJ_売上伝票編集MF]
-WHERE [作成日時] = :createDateTime
-  AND [AspitID] = :aspitId
-  AND [企業CD] = :kigyoCode
-  AND [企業伝票番号] = :kigyoDenpyoNumber
-SQL;
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('serverName', gethostname());
         //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $aspitId);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
         $stmt->executeSql();
-
 
         if ($fromTjf040) {
-            //１．処理対象の伝票ＨＦ（[S_入出荷予定伝票HF]）をワークテーブル（[WJ_売上伝票編集HF]）へ投入する
+            //１．処理対象の S_入出荷予定伝票 関連をワークテーブルへ投入する
             $sql = <<<SQL
-INSERT INTO [WJ_売上伝票編集HF]
+INSERT INTO [W_一時保存_伝票データ]
 (    
   [作成日時]
-, [AspitID]
+, [SESSIONID]
+, [サーバー名]
 , [企業CD]
 , [企業伝票番号]
 , [店舗CD]
-, [出荷日]
+, [仕入日]
 , [仕入先CD]
-)
-SELECT
-  :createDateTime
-, :aspitId
-, [企業CD]
-, [企業伝票番号]
-, [店舗CD]
-, [仕入日] AS 出荷日
-, [仕入先CD]
-FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
-WHERE [企業CD] = :kigyoCode
-  AND [企業伝票番号] = :kigyoDenpyoNumber
-  AND [仕入先CD] = :shiiresakiCode
-SQL;
-            //SQL実行
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $aspitId);
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-            $stmt->bindIntValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
-            $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
-            $stmt->executeSql();
-
-            //　２．処理対象の伝票ＭＦ（[S_入出荷予定伝票MF]）をワークテーブル（[WJ_売上伝票編集MF]）へ投入する
-            $sql = <<<SQL
-INSERT INTO [WJ_売上伝票編集MF]
-(    
-  [作成日時]
-, [AspitID]
-, [企業CD]
-, [企業伝票番号]
 , [行番号]
 , [企業食材CD]
 , [業者食材CD]
@@ -594,46 +549,52 @@ INSERT INTO [WJ_売上伝票編集MF]
 , [消費税率区分]
 , [摘要CD]
 , [摘要文言]
-) 
+)
 SELECT
-  WORK_HF.[作成日時]
-, WORK_HF.[AspitId]
+  :createDateTime AS [作成日時]
+, :aspitId AS [SESSIONID]
+, :serverName AS [サーバー名]
 , WORK_HF.[企業CD]
 , WORK_HF.[企業伝票番号]
-, [行番号]
-, [企業食材CD]
-, [業者食材CD]
-, [発注数量]
-, [出荷数量]
-, [仕入数量] AS 売上数量
-, [仕入単価] AS 売上単価
-, [仕入金額] AS 売上金額
-, [店舗仕入単価] AS 店舗売上単価
-, [店舗仕入金額] AS 店舗売上金額
-, [消費税区分]
-, [消費税率区分]
-, [摘要CD]
-, [摘要文言]
-FROM [WJ_売上伝票編集HF] AS WORK_HF WITH(NOLOCK)
-INNER JOIN [S_入出荷予定伝票MF] WITH(NOLOCK)
-  ON [S_入出荷予定伝票MF].[企業CD] = WORK_HF.[企業CD] 
-  AND [S_入出荷予定伝票MF].[企業伝票番号] = WORK_HF.[企業伝票番号]  
-WHERE WORK_HF.[作成日時] = :createDateTime
-  AND WORK_HF.[AspitID] = :aspitId
-  AND WORK_HF.[企業CD] = :kigyoCode
+, WORK_HF.[店舗CD]
+, WORK_HF.[仕入日]
+, WORK_HF.[仕入先CD]
+, WORK_MF.[行番号]
+, WORK_MF.[企業食材CD]
+, WORK_MF.[業者食材CD]
+, WORK_MF.[発注数量]
+, WORK_MF.[出荷数量]
+, WORK_MF.[仕入数量] AS [売上数量]
+, WORK_MF.[仕入単価] AS [売上単価]
+, WORK_MF.[仕入金額] AS [売上金額]
+, WORK_MF.[店舗仕入単価] AS [店舗売上単価]
+, WORK_MF.[店舗仕入金額] AS [店舗売上金額]
+, WORK_MF.[消費税区分]
+, WORK_MF.[消費税率区分]
+, WORK_MF.[摘要CD]
+, WORK_MF.[摘要文言]
+FROM [S_入出荷予定伝票HF] AS [WORK_HF] WITH(NOLOCK)
+INNER JOIN [S_入出荷予定伝票MF] AS [WORK_MF] WITH(NOLOCK)
+  ON WORK_MF.[企業CD] = WORK_HF.[企業CD]
+  AND WORK_MF.[企業伝票番号] = WORK_HF.[企業伝票番号] 
+WHERE WORK_HF.[企業CD] = :kigyoCode
   AND WORK_HF.[企業伝票番号] = :kigyoDenpyoNumber
+  AND WORK_HF.[仕入先CD] = :shiiresakiCode
 SQL;
-            //SQL実行
+            //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $aspitId);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindStrValue('serverName', gethostname());
             $stmt->bindIntValue('kigyoCode', $kigyoCode);
             $stmt->bindIntValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
+            $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+            //SQL実行
             $stmt->executeSql();
 
-            //３．[WJ_売上伝票編集MF]へ、[S_仕入伝票MF]＆[S_仕入伝票ｻﾌﾞMF]＆[S_入出荷予定伝票MF]＆[S_入出荷予定伝票ｻﾌﾞMF]の情報を追加投入
+            //２．ワークに[S_仕入伝票MF]＆[S_仕入伝票ｻﾌﾞMF]＆[S_入出荷予定伝票MF]＆[S_入出荷予定伝票ｻﾌﾞMF]の情報を追加投入
             $sql = <<<SQL
-UPDATE [WJ_売上伝票編集MF] SET
+UPDATE [W_一時保存_伝票データ] SET
   [仕入単価] = TMP.[仕入単価]
 , [仕入金額] = TMP.[仕入金額]
 , [店舗仕入単価] = TMP.[店舗仕入単価]
@@ -644,11 +605,12 @@ UPDATE [WJ_売上伝票編集MF] SET
 , [提供時間CD] = TMP.[提供時間CD]
 FROM (
     SELECT
-      WORK_MF.[作成日時]
-    , WORK_MF.[AspitId]
-    , WORK_MF.[企業CD]
-    , WORK_MF.[企業伝票番号]
-    , WORK_MF.[行番号]
+      WORK.[作成日時]
+    , WORK.[SESSIONID]
+    , WORK.[サーバー名]
+    , WORK.[企業CD]
+    , WORK.[企業伝票番号]
+    , WORK.[行番号]
     , ISNULL([S_仕入伝票MF].[仕入単価], [S_入出荷予定伝票MF].[仕入単価]) AS 仕入単価
     , ISNULL([S_仕入伝票MF].[仕入金額] ,[S_入出荷予定伝票MF].[仕入金額]) AS 仕入金額
     , ISNULL([S_仕入伝票MF].[店舗仕入単価], [S_入出荷予定伝票MF].[店舗仕入単価]) AS 店舗仕入単価
@@ -657,85 +619,59 @@ FROM (
     , ISNULL([S_仕入伝票ｻﾌﾞMF].[食種名], [S_入出荷予定伝票ｻﾌﾞMF].[食種名]) AS 食種名
     , ISNULL([S_仕入伝票ｻﾌﾞMF].[料理名], [S_入出荷予定伝票ｻﾌﾞMF].[料理名]) AS 料理名
     , ISNULL(ISNULL([S_仕入伝票ｻﾌﾞMF].[提供時間CD], [S_入出荷予定伝票ｻﾌﾞMF].[提供時間CD]), 0) AS 提供時間CD
-    FROM  [WJ_売上伝票編集MF] AS WORK_MF WITH(NOLOCK)
+    FROM  [W_一時保存_伝票データ] AS WORK WITH(NOLOCK)
     LEFT JOIN [S_仕入伝票MF] WITH(NOLOCK)
-      ON [S_仕入伝票MF].[企業CD] = [WORK_MF].[企業CD]  
-      AND [S_仕入伝票MF].[企業伝票番号] = [WORK_MF].[企業伝票番号] 
-      AND [S_仕入伝票MF].[行番号] = WORK_MF.[行番号]  
+      ON [S_仕入伝票MF].[企業CD] = [WORK].[企業CD]  
+      AND [S_仕入伝票MF].[企業伝票番号] = [WORK].[企業伝票番号] 
+      AND [S_仕入伝票MF].[行番号] = WORK.[行番号]  
     LEFT JOIN [S_入出荷予定伝票MF] WITH(NOLOCK)
-      ON [S_入出荷予定伝票MF].[企業CD] = WORK_MF.[企業CD]  
-      AND [S_入出荷予定伝票MF].[企業伝票番号] = WORK_MF.[企業伝票番号]  
-      AND [S_入出荷予定伝票MF].[行番号] = WORK_MF.[行番号]  
+      ON [S_入出荷予定伝票MF].[企業CD] = WORK.[企業CD]  
+      AND [S_入出荷予定伝票MF].[企業伝票番号] = WORK.[企業伝票番号]  
+      AND [S_入出荷予定伝票MF].[行番号] = WORK.[行番号]  
     LEFT JOIN [S_仕入伝票ｻﾌﾞMF] WITH(NOLOCK)
-      ON [S_仕入伝票ｻﾌﾞMF].[企業CD] = [WORK_MF].[企業CD]  
-      AND [S_仕入伝票ｻﾌﾞMF].[企業伝票番号] = [WORK_MF].[企業伝票番号]  
-      AND [S_仕入伝票ｻﾌﾞMF].[行番号] = WORK_MF.[行番号]  
+      ON [S_仕入伝票ｻﾌﾞMF].[企業CD] = [WORK].[企業CD]  
+      AND [S_仕入伝票ｻﾌﾞMF].[企業伝票番号] = [WORK].[企業伝票番号]  
+      AND [S_仕入伝票ｻﾌﾞMF].[行番号] = WORK.[行番号]  
     LEFT JOIN [S_入出荷予定伝票ｻﾌﾞMF] WITH(NOLOCK)
-      ON [S_入出荷予定伝票ｻﾌﾞMF].[企業CD] = WORK_MF.[企業CD] 
-      AND [S_入出荷予定伝票ｻﾌﾞMF].[企業伝票番号] = WORK_MF.[企業伝票番号]  
-      AND [S_入出荷予定伝票ｻﾌﾞMF].[行番号] = WORK_MF.[行番号]
-    WHERE WORK_MF.[作成日時] = :createDateTime
-      AND WORK_MF.[AspitID] = :aspitId
-      AND WORK_MF.[企業CD] = :kigyoCode
-      AND WORK_MF.[企業伝票番号] = :kigyoDenpyoNumber
+      ON [S_入出荷予定伝票ｻﾌﾞMF].[企業CD] = WORK.[企業CD] 
+      AND [S_入出荷予定伝票ｻﾌﾞMF].[企業伝票番号] = WORK.[企業伝票番号]  
+      AND [S_入出荷予定伝票ｻﾌﾞMF].[行番号] = WORK.[行番号]
+    WHERE WORK.[作成日時] = :createDateTime
+      AND WORK.[SESSIONID] = :aspitId
+      AND WORK.[サーバー名] = :serverName
+      AND WORK.[企業CD] = :kigyoCode
+      AND WORK.[企業伝票番号] = :kigyoDenpyoNumber
 ) AS TMP
-WHERE TMP.[作成日時] = [WJ_売上伝票編集MF].[作成日時]
-  AND TMP.[AspitID] = [WJ_売上伝票編集MF].[AspitID]
-  AND TMP.[企業CD] = [WJ_売上伝票編集MF].[企業CD]
-  AND TMP.[企業伝票番号] = [WJ_売上伝票編集MF].[企業伝票番号]
-  AND TMP.[行番号] = [WJ_売上伝票編集MF].[行番号]
+WHERE TMP.[作成日時] = [W_一時保存_伝票データ].[作成日時]
+  AND TMP.[SESSIONID] = [W_一時保存_伝票データ].[SESSIONID]
+  AND TMP.[サーバー名] = [W_一時保存_伝票データ].[サーバー名]
+  AND TMP.[企業CD] = [W_一時保存_伝票データ].[企業CD]
+  AND TMP.[企業伝票番号] = [W_一時保存_伝票データ].[企業伝票番号]
+  AND TMP.[行番号] = [W_一時保存_伝票データ].[行番号]
 SQL;
-            //SQL実行
+            //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $aspitId);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindStrValue('serverName', gethostname());
             $stmt->bindIntValue('kigyoCode', $kigyoCode);
             $stmt->bindIntValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
+            //SQL実行
             $stmt->executeSql();
 
         } else {
-            //１．処理対象の伝票ＨＦ（[S_売上伝票HF]）をワークテーブル（[WJ_売上伝票編集HF]）へ投入する
+            //１．処理対象の S_売上伝票HF 関連をワークテーブルへ投入する
             $sql = <<<SQL
-INSERT INTO [WJ_売上伝票編集HF]
+INSERT INTO [W_一時保存_伝票データ]
 (    
   [作成日時]
-, [AspitID]
+, [SESSIONID]
+, [サーバー名]
 , [企業CD]
 , [企業伝票番号]
 , [店舗CD]
-, [出荷日]
+, [仕入日]
 , [仕入先CD]
-)
-SELECT
-  :createDateTime
-, :aspitId
-, [企業CD]
-, [企業伝票番号]
-, [店舗CD]
-, [出荷日] 
-, [仕入先CD]
-FROM [S_売上伝票HF] WITH(NOLOCK)
-WHERE [企業CD] = :kigyoCode
-  AND [企業伝票番号] = :kigyoDenpyoNumber
-  AND [仕入先CD] = :shiiresakiCode
-SQL;
-            //SQL実行
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $aspitId);
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-            $stmt->bindIntValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
-            $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
-            $stmt->executeSql();
-
-            //　２．処理対象の伝票ＭＦ（[S_売上伝票MF]）をワークテーブル（[WJ_売上伝票編集MF]）へ投入する
-            $sql = <<<SQL
-INSERT INTO [WJ_売上伝票編集MF]
-(    
-  [作成日時]
-, [AspitID]
-, [企業CD]
-, [企業伝票番号]
 , [行番号]
 , [企業食材CD]
 , [業者食材CD]
@@ -750,46 +686,52 @@ INSERT INTO [WJ_売上伝票編集MF]
 , [消費税率区分]
 , [摘要CD]
 , [摘要文言]
-) 
+)
 SELECT
-  WORK_HF.[作成日時]
-, WORK_HF.[AspitId]
+  :createDateTime AS [作成日時]
+, :aspitId AS [SESSIONID]
+, :serverName AS [サーバー名]
 , WORK_HF.[企業CD]
 , WORK_HF.[企業伝票番号]
-, [行番号]
-, [企業食材CD]
-, [業者食材CD]
-, [発注数量]
-, [出荷数量]
-, [売上数量] 
-, [売上単価] 
-, [売上金額] 
-, [店舗売上単価] 
-, [店舗売上金額] 
-, [消費税区分]
-, [消費税率区分]
-, [摘要CD]
-, [摘要文言]
-FROM [WJ_売上伝票編集HF] AS WORK_HF WITH(NOLOCK)
-INNER JOIN [S_売上伝票MF] WITH(NOLOCK)
-  ON [S_売上伝票MF].[企業CD] = WORK_HF.[企業CD]  
-  AND [S_売上伝票MF].[企業伝票番号] = WORK_HF.[企業伝票番号]  
-WHERE WORK_HF.[作成日時] = :createDateTime
-  AND WORK_HF.[AspitID] = :aspitId
-  AND WORK_HF.[企業CD] = :kigyoCode
+, WORK_HF.[店舗CD]
+, WORK_HF.[出荷日] AS 仕入日
+, WORK_HF.[仕入先CD]
+, WORK_MF.[行番号]
+, WORK_MF.[企業食材CD]
+, WORK_MF.[業者食材CD]
+, WORK_MF.[発注数量]
+, WORK_MF.[出荷数量]
+, WORK_MF.[売上数量] 
+, WORK_MF.[売上単価] 
+, WORK_MF.[売上金額] 
+, WORK_MF.[店舗売上単価] 
+, WORK_MF.[店舗売上金額] 
+, WORK_MF.[消費税区分]
+, WORK_MF.[消費税率区分]
+, WORK_MF.[摘要CD]
+, WORK_MF.[摘要文言]
+FROM [S_売上伝票HF] AS WORK_HF WITH(NOLOCK)
+INNER JOIN [S_売上伝票MF] AS [WORK_MF] WITH(NOLOCK)
+  ON WORK_MF.[企業CD] = WORK_HF.[企業CD]  
+  AND WORK_MF.[企業伝票番号] = WORK_HF.[企業伝票番号]  
+WHERE WORK_HF.[企業CD] = :kigyoCode
   AND WORK_HF.[企業伝票番号] = :kigyoDenpyoNumber
+  AND WORK_HF.[仕入先CD] = :shiiresakiCode
 SQL;
-            //SQL実行
+            //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $aspitId);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindStrValue('serverName', gethostname());
             $stmt->bindIntValue('kigyoCode', $kigyoCode);
             $stmt->bindIntValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
+            $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+            //SQL実行
             $stmt->executeSql();
 
-            //３．[WJ_売上伝票編集MF]へ、[S_入出荷予定伝票MF]＆[S_入出荷予定伝票ｻﾌﾞMF]の情報を追加投入
+            //２．ワークに[S_入出荷予定伝票MF]＆[S_入出荷予定伝票ｻﾌﾞMF]の情報を追加投入
             $sql = <<<SQL
-UPDATE [WJ_売上伝票編集MF] SET
+UPDATE [W_一時保存_伝票データ] SET
   [仕入単価] = TMP.[仕入単価]
 , [仕入金額] = TMP.[仕入金額]
 , [店舗仕入単価] = TMP.[店舗仕入単価]
@@ -800,11 +742,12 @@ UPDATE [WJ_売上伝票編集MF] SET
 , [提供時間CD] = TMP.[提供時間CD]
 FROM (
     SELECT
-      WORK_MF.[作成日時]
-    , WORK_MF.[AspitId]
-    , WORK_MF.[企業CD]
-    , WORK_MF.[企業伝票番号]
-    , WORK_MF.[行番号]
+      WORK.[作成日時]
+    , WORK.[SESSIONID]
+    , WORK.[サーバー名]
+    , WORK.[企業CD]
+    , WORK.[企業伝票番号]
+    , WORK.[行番号]
     , [S_入出荷予定伝票MF].[仕入単価]
     , [S_入出荷予定伝票MF].[仕入金額]
     , [S_入出荷予定伝票MF].[店舗仕入単価]
@@ -813,51 +756,55 @@ FROM (
     , ISNULL([S_入出荷予定伝票ｻﾌﾞMF].[食種名], '') AS 食種名
     , ISNULL([S_入出荷予定伝票ｻﾌﾞMF].[料理名], '') AS 料理名
     , ISNULL([S_入出荷予定伝票ｻﾌﾞMF].[提供時間CD], 0) AS 提供時間CD
-    FROM [WJ_売上伝票編集MF] AS WORK_MF WITH(NOLOCK)
+    FROM [W_一時保存_伝票データ] AS WORK WITH(NOLOCK)
     LEFT JOIN [S_入出荷予定伝票MF] WITH(NOLOCK)
-      ON [S_入出荷予定伝票MF].[企業CD] = WORK_MF.[企業CD]  
-      AND [S_入出荷予定伝票MF].[企業伝票番号] = WORK_MF.[企業伝票番号]  
-      AND [S_入出荷予定伝票MF].[行番号] = WORK_MF.[行番号]  
+      ON [S_入出荷予定伝票MF].[企業CD] = WORK.[企業CD]  
+      AND [S_入出荷予定伝票MF].[企業伝票番号] = WORK.[企業伝票番号]  
+      AND [S_入出荷予定伝票MF].[行番号] = WORK.[行番号]  
     LEFT JOIN [S_入出荷予定伝票ｻﾌﾞMF] WITH(NOLOCK)
-      ON [S_入出荷予定伝票ｻﾌﾞMF].[企業CD] = WORK_MF.[企業CD]  
-      AND [S_入出荷予定伝票ｻﾌﾞMF].[企業伝票番号] = WORK_MF.[企業伝票番号]  
-      AND [S_入出荷予定伝票ｻﾌﾞMF].[行番号] = WORK_MF.[行番号]  
-    WHERE WORK_MF.[作成日時] = :createDateTime
-      AND WORK_MF.[AspitID] = :aspitId
-      AND WORK_MF.[企業CD] = :kigyoCode
-      AND WORK_MF.[企業伝票番号] = :kigyoDenpyoNumber
+      ON [S_入出荷予定伝票ｻﾌﾞMF].[企業CD] = WORK.[企業CD]  
+      AND [S_入出荷予定伝票ｻﾌﾞMF].[企業伝票番号] = WORK.[企業伝票番号]  
+      AND [S_入出荷予定伝票ｻﾌﾞMF].[行番号] = WORK.[行番号]  
+    WHERE WORK.[作成日時] = :createDateTime
+      AND WORK.[SESSIONID] = :aspitId
+      AND WORK.[サーバー名] = :serverName
+      AND WORK.[企業CD] = :kigyoCode
+      AND WORK.[企業伝票番号] = :kigyoDenpyoNumber
 ) AS TMP
-WHERE TMP.[作成日時] = [WJ_売上伝票編集MF].[作成日時]
-  AND TMP.[AspitID] = [WJ_売上伝票編集MF].[AspitID]
-  AND TMP.[企業CD] = [WJ_売上伝票編集MF].[企業CD]
-  AND TMP.[企業伝票番号] = [WJ_売上伝票編集MF].[企業伝票番号]
-  AND TMP.[行番号] = [WJ_売上伝票編集MF].[行番号]
+WHERE TMP.[作成日時] = [W_一時保存_伝票データ].[作成日時]
+  AND TMP.[SESSIONID] = [W_一時保存_伝票データ].[SESSIONID]
+  AND TMP.[サーバー名] = [W_一時保存_伝票データ].[サーバー名]
+  AND TMP.[企業CD] = [W_一時保存_伝票データ].[企業CD]
+  AND TMP.[企業伝票番号] = [W_一時保存_伝票データ].[企業伝票番号]
+  AND TMP.[行番号] = [W_一時保存_伝票データ].[行番号]
 SQL;
-            //SQL実行
+            //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $aspitId);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindStrValue('serverName', gethostname());
             $stmt->bindIntValue('kigyoCode', $kigyoCode);
             $stmt->bindIntValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
+            //SQL実行
             $stmt->executeSql();
         }
 
-        //取得SQL構築
+        //３．ワークとマスタから必要なデータを取得
         $sql = <<<SQL
 SELECT 
   1 AS [追加済行ﾌﾗｸﾞ]
  ,[店舗使用食材一覧].[食材ID]
- ,[WORK_MF].[業者食材CD]
- ,[WORK_MF].[行番号]
- ,[WORK_MF].[発注数量]
- ,[WORK_MF].[出荷数量]
+ ,WORK.[業者食材CD]
+ ,WORK.[行番号]
+ ,WORK.[発注数量]
+ ,WORK.[出荷数量]
  ,[発注単位].[単位名称] AS [発注単位名称]
  ,[単価単位].[単位名称] AS [単価単位名称]
  ,[店舗使用食材一覧].[業者食材名称]
  ,[店舗使用食材一覧].[規格]
  ,[店舗使用食材一覧].[発注入数]
  ,ISNULL( 
-  CASE WHEN [店舗使用食材一覧].[新消費税区分開始日] > [WORK_HF].[出荷日]
+  CASE WHEN [店舗使用食材一覧].[新消費税区分開始日] > WORK.[仕入日]
        THEN [店舗使用食材一覧].[消費税区分] 
        ELSE [店舗使用食材一覧].[新消費税区分]
   END, 0) AS [消費税区分]
@@ -865,9 +812,9 @@ SELECT
  ,[店舗使用食材一覧].[相場品区分]
  ,[店舗使用食材一覧].[諸口区分]
  ,ISNULL([店舗使用食材一覧].[取扱終了日], '9999/99/99') AS [取扱終了日] 
- ,CASE WHEN ISNULL([店舗使用食材一覧].[新単価開始日], '9999/99/99') > [WORK_HF].[出荷日]
+ ,CASE WHEN ISNULL([店舗使用食材一覧].[新単価開始日], '9999/99/99') > WORK.[仕入日]
        THEN [店舗使用食材一覧].[本部旧売価]
-       WHEN ISNULL([店舗使用食材一覧].[新単価開始日], '9999/99/99') <= [WORK_HF].[出荷日]
+       WHEN ISNULL([店舗使用食材一覧].[新単価開始日], '9999/99/99') <= WORK.[仕入日]
        THEN [店舗使用食材一覧].[本部新売価]
        ELSE 0
   END AS [本部売価]
@@ -880,11 +827,11 @@ SELECT
  ,[店舗使用食材一覧].[前回本部新売価]
  ,[店舗使用食材一覧].[業者前回本部旧売価]
  ,[店舗使用食材一覧].[業者前回本部新売価]
- ,CASE WHEN [店舗使用食材一覧].[新単価開始日] > [WORK_HF].[出荷日]
+ ,CASE WHEN [店舗使用食材一覧].[新単価開始日] > WORK.[仕入日]
        THEN [店舗使用食材一覧].[元店舗旧売価]
        ELSE [店舗使用食材一覧].[元店舗新売価]
   END AS [店舗売価_本部単価連動用]
- ,CASE WHEN ISNULL([店舗使用食材一覧].[新単価開始日], '9999/99/99') > [WORK_HF].[出荷日]
+ ,CASE WHEN ISNULL([店舗使用食材一覧].[新単価開始日], '9999/99/99') > WORK.[仕入日]
        THEN [店舗使用食材一覧].[店舗旧単価適用区分]
        ELSE [店舗使用食材一覧].[店舗新単価適用区分]
   END AS [店舗単価適用区分_本部単価連動用]
@@ -902,7 +849,7 @@ SELECT
  ,[店舗使用食材一覧].[業者前回店舗新売価]
  ,[店舗使用食材一覧].[伝票明細入力対象区分]
  ,[M_摘要名称].[摘要名称]
- ,[WORK_MF].[摘要文言]
+ ,WORK.[摘要文言]
  ,CASE WHEN ISNULL([店舗使用食材一覧].[消費税率区分], 1) = 0 THEN '軽減' ELSE '' END AS [消費税率区分名称]
  ,[S_伝票明細備考].[明細備考]
  ,CASE WHEN [店舗使用食材一覧].[業者食材名称] IS NOT NULL 
@@ -913,8 +860,8 @@ SELECT
  ,ISNULL([店舗使用食材一覧].[端数処理区分], 2) AS [端数処理区分]
  ,ISNULL([店舗使用食材一覧].[端数桁数], 3) AS [端数桁数]
  ,[店舗使用食材一覧].[VM単価の使用判断]
- ,ISNULL([WORK_MF].[消費税区分], 0) AS [売上_消費税区分]
- ,ISNULL([WORK_MF].[消費税率区分], 0) AS [売上_消費税率区分]
+ ,ISNULL(WORK.[消費税区分], 0) AS [売上_消費税区分]
+ ,ISNULL(WORK.[消費税率区分], 0) AS [売上_消費税率区分]
  ,ISNULL([S_仕入伝票MF].[消費税区分], 0) AS [仕入_消費税区分]
  ,ISNULL([S_仕入伝票MF].[消費税率区分], 0) AS [仕入_消費税率区分]
  ,ISNULL([S_仕入伝票MF].[仕入数量], 0) AS [仕入_仕入数量]
@@ -927,66 +874,62 @@ SELECT
  ,ISNULL([S_仕入伝票ｻﾌﾞMF].[料理名], '') AS [仕入_料理名]
  ,ISNULL([S_仕入伝票ｻﾌﾞMF].[提供時間CD], 0) AS [仕入_提供時間CD]
  ,ISNULL([MNT_提供時間_仕入伝票].[提供時間名称], '') AS [仕入_提供時間名称]
- ,[WORK_MF].[売上数量] AS [数量]
- ,[WORK_MF].[売上単価] AS [単価]
- ,[WORK_MF].[売上金額] AS [金額]
- ,[WORK_MF].[店舗売上単価] AS [店舗単価]
- ,[WORK_MF].[店舗売上金額] AS [店舗金額]
- ,[WORK_MF].[仕入単価]
- ,[WORK_MF].[仕入金額]
- ,[WORK_MF].[店舗仕入単価]
- ,[WORK_MF].[店舗仕入金額]
- ,[WORK_MF].[実施日]
- ,[WORK_MF].[食種名]
- ,[WORK_MF].[料理名]
- ,[WORK_MF].[提供時間CD]
+ ,WORK.[売上数量] AS [数量]
+ ,WORK.[売上単価] AS [単価]
+ ,WORK.[売上金額] AS [金額]
+ ,WORK.[店舗売上単価] AS [店舗単価]
+ ,WORK.[店舗売上金額] AS [店舗金額]
+ ,WORK.[仕入単価]
+ ,WORK.[仕入金額]
+ ,WORK.[店舗仕入単価]
+ ,WORK.[店舗仕入金額]
+ ,WORK.[実施日]
+ ,WORK.[食種名]
+ ,WORK.[料理名]
+ ,WORK.[提供時間CD]
  ,ISNULL([MNT_提供時間].[提供時間名称], '') AS [提供時間名称] 
-FROM [WJ_売上伝票編集HF] AS WORK_HF WITH(NOLOCK)
-INNER JOIN [WJ_売上伝票編集MF] AS [WORK_MF] WITH(NOLOCK)
-  ON [WORK_MF].[作成日時] = [WORK_HF].[作成日時]
-  AND [WORK_MF].[AspitID] = [WORK_HF].[AspitID]
-  AND [WORK_MF].[企業CD] = [WORK_HF].[企業CD] 
-  AND [WORK_MF].[企業伝票番号] = [WORK_HF].[企業伝票番号]  
+FROM [W_一時保存_伝票データ] AS WORK WITH(NOLOCK)
 LEFT JOIN 
   (SELECT 0 AS 食材ID, 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 業者食材名称, '' AS 開始日, '' AS 終了日, '' AS 取扱終了日, 0 AS 仕入先CD, '' AS 規格,0 AS 発注入数, '' AS 単価単位, '' AS 発注単位, 0 AS 相場品区分, 0 AS 諸口区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価,  0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 店舗売価, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断, '' AS 新消費税区分開始日, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, 0 AS 伝票明細入力対象区分) 
 AS [店舗使用食材一覧]
-  ON [店舗使用食材一覧].[企業CD] = [WORK_HF].[企業CD]
-  AND [店舗使用食材一覧].[店舗CD] = [WORK_HF].[店舗CD]
-  AND [店舗使用食材一覧].[企業食材CD] = [WORK_MF].[企業食材CD]
-  AND [店舗使用食材一覧].[開始日] <= [WORK_HF].[出荷日]
-  AND [店舗使用食材一覧].[終了日] > [WORK_HF].[出荷日]
+  ON [店舗使用食材一覧].[企業CD] = WORK.[企業CD]
+  AND [店舗使用食材一覧].[店舗CD] = WORK.[店舗CD]
+  AND [店舗使用食材一覧].[企業食材CD] = WORK.[企業食材CD]
+  AND [店舗使用食材一覧].[開始日] <= WORK.[仕入日]
+  AND [店舗使用食材一覧].[終了日] > WORK.[仕入日]
 LEFT JOIN [M_単位] AS [発注単位] WITH(NOLOCK)
   ON [発注単位].[単位CD] = [店舗使用食材一覧].[発注単位]  
 LEFT JOIN [M_単位] AS [単価単位] WITH(NOLOCK)
   ON [単価単位].[単位CD] = [店舗使用食材一覧].[単価単位]  
 LEFT JOIN [S_仕入伝票MF] WITH(NOLOCK)
-  ON [S_仕入伝票MF].[企業CD] = [WORK_HF].[企業CD]
-  AND [S_仕入伝票MF].[企業伝票番号] = [WORK_HF].[企業伝票番号]
-  AND [S_仕入伝票MF].[行番号] = [WORK_MF].[行番号]
+  ON [S_仕入伝票MF].[企業CD] = WORK.[企業CD]
+  AND [S_仕入伝票MF].[企業伝票番号] = WORK.[企業伝票番号]
+  AND [S_仕入伝票MF].[行番号] = WORK.[行番号]
 LEFT JOIN [S_仕入伝票ｻﾌﾞMF] WITH(NOLOCK)
-  ON [S_仕入伝票ｻﾌﾞMF].[企業CD] = [WORK_HF].[企業CD]  
-  AND [S_仕入伝票ｻﾌﾞMF].[企業伝票番号] = [WORK_HF].[企業伝票番号]  
-  AND [S_仕入伝票ｻﾌﾞMF].[行番号] = [WORK_MF].[行番号] 
+  ON [S_仕入伝票ｻﾌﾞMF].[企業CD] = WORK.[企業CD]  
+  AND [S_仕入伝票ｻﾌﾞMF].[企業伝票番号] = WORK.[企業伝票番号]  
+  AND [S_仕入伝票ｻﾌﾞMF].[行番号] = WORK.[行番号] 
 LEFT JOIN [M_摘要名称] WITH(NOLOCK)
-  ON [M_摘要名称].[企業CD] = [WORK_HF].[企業CD]  
-  AND [M_摘要名称].[仕入先CD] = [WORK_HF].[仕入先CD]  
-  AND [M_摘要名称].[摘要CD] = [WORK_MF].[摘要CD]  
+  ON [M_摘要名称].[企業CD] = WORK.[企業CD]  
+  AND [M_摘要名称].[仕入先CD] = WORK.[仕入先CD]  
+  AND [M_摘要名称].[摘要CD] = WORK.[摘要CD]  
 LEFT JOIN [S_伝票明細備考] WITH(NOLOCK)
-  ON [S_伝票明細備考].[企業CD] = [WORK_HF].[企業CD]  
-  AND [S_伝票明細備考].[企業伝票番号] = [WORK_HF].[企業伝票番号]  
-  AND [S_伝票明細備考].[行番号] = [WORK_MF].[行番号]  
+  ON [S_伝票明細備考].[企業CD] = WORK.[企業CD]  
+  AND [S_伝票明細備考].[企業伝票番号] = WORK.[企業伝票番号]  
+  AND [S_伝票明細備考].[行番号] = WORK.[行番号]  
 LEFT JOIN [MNT_提供時間] WITH(NOLOCK)
-  ON [MNT_提供時間].[企業CD] = [WORK_MF].[企業CD]
-  AND [MNT_提供時間].[提供時間CD] = [WORK_MF].[提供時間CD]
+  ON [MNT_提供時間].[企業CD] = WORK.[企業CD]
+  AND [MNT_提供時間].[提供時間CD] = WORK.[提供時間CD]
 LEFT JOIN [MNT_提供時間] AS [MNT_提供時間_仕入伝票] WITH(NOLOCK)
   ON [MNT_提供時間_仕入伝票].[企業CD] = [S_仕入伝票ｻﾌﾞMF].[企業CD]
   AND [MNT_提供時間_仕入伝票].[提供時間CD] = [S_仕入伝票ｻﾌﾞMF].[提供時間CD]
-WHERE WORK_HF.[作成日時] = :createDateTime
-  AND WORK_HF.[AspitID] = :aspitId
-  AND WORK_HF.[企業CD] = :kigyoCode
-  AND WORK_HF.[企業伝票番号] = :kigyoDenpyoNumber
+WHERE WORK.[作成日時] = :createDateTime
+  AND WORK.[SESSIONID] = :aspitId
+  AND WORK.[サーバー名] = :serverName
+  AND WORK.[企業CD] = :kigyoCode
+  AND WORK.[企業伝票番号] = :kigyoDenpyoNumber
 ORDER BY 
-  [WORK_MF].[行番号]
+  WORK.[行番号]
 SQL;
         $tenpoUsableShokuzaiSubQuery = $this->getTenpoUsableShokuzaiSubQuery($kigyoCode, $tenpoCode, [
             'kigyo'      => true,
@@ -995,13 +938,16 @@ SQL;
         ]);
         $sql = str_replace("SELECT 0 AS 食材ID, 0 AS 企業CD, 0 AS 店舗CD, '' AS 企業食材CD, '' AS 業者食材名称, '' AS 開始日, '' AS 終了日, '' AS 取扱終了日, 0 AS 仕入先CD, '' AS 規格,0 AS 発注入数, '' AS 単価単位, '' AS 発注単位, 0 AS 相場品区分, 0 AS 諸口区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価,  0 AS 前回本部旧売価, 0 AS 前回本部新売価, 0 AS 業者本部旧売価, 0 AS 業者本部新売価, 0 AS 業者前回本部旧売価, 0 AS 業者前回本部新売価, 0 AS 店舗売価, 0 AS 元店舗旧売価, 0 AS 元店舗新売価, 0 AS 前回店舗旧売価, 0 AS 前回店舗新売価, 0 AS 店舗旧単価適用区分, 0 AS 店舗新単価適用区分, 0 AS 業者店舗旧売価, 0 AS 業者店舗新売価, 0 AS 業者前回店舗旧売価, 0 AS 業者前回店舗新売価, 0 AS 業者店舗旧単価適用区分, 0 AS 業者店舗新単価適用区分, 0 AS UP率, 0 AS UP額, 0 AS 端数処理区分, 0 AS 端数桁数, 0 AS VM単価の使用判断, '' AS 新消費税区分開始日, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, 0 AS 伝票明細入力対象区分", $tenpoUsableShokuzaiSubQuery, $sql);
 
-        //SQL実行
+        //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $aspitId);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('serverName', gethostname());
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
+        //SQL実行
         $result = $stmt->selectArrayData();
+
         //6伝票分まで初期値で埋める
         return $result + $this->getDefaultMeisaiData(count($result));
 
