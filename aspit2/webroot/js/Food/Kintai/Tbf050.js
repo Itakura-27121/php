@@ -120,6 +120,7 @@ var WORK_TYPE_LEGAL_HOLIDAY = "02111"; //公休
  * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version Rev 18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  * @version Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
+ * @version Rev 19.12.3  help-4965 有休失効前に遡って有休を消化したい  by 岩武
  */
 
 //DateObj
@@ -1208,6 +1209,7 @@ function afValidateSearchForm() {
  * @param vKbn 0:更新、1:強制更新、2:ページ遷移
  * @returns {boolean} true:チェックOK、false:チェックNG
  * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
+ * @version Rev 19.12.3  help-4965 有休失効前に遡って有休を消化したい  by 岩武
  */
 function afValidateMeisaiForm(vKbn) {
     var xMeisaiCount = $("#hidMeisaiCount").val();
@@ -1328,7 +1330,7 @@ function afValidateMeisaiForm(vKbn) {
                         var $hidPaidHolidayManagement3 = $("#hidPaidHolidayManagement_" + xIdx3);
                         //社員CDが最初にヒットした行の有休残を加算する
                         if ($hidEmployeeCode.val() === $hidEmployeeCode3.val() && $hidPaidHolidayManagement3.val() === "1") {
-                            $hidPaidHolidayCount3.val($hidPaidHolidayCount3.val() + 1);
+                            $hidPaidHolidayCount3.val(($hidPaidHolidayCount3.val() - 0) + 1);
                             break;
                         }
                     }
@@ -1341,7 +1343,7 @@ function afValidateMeisaiForm(vKbn) {
                         var $hidPaidHolidayManagement4 = $("#hidPaidHolidayManagement_" + xIdx4);
                         //社員CDが最初にヒットした行の有休残を加算する
                         if ($hidEmployeeCode.val() === $hidEmployeeCode4.val() && $hidPaidHolidayManagement4.val() === "1") {
-                            $hidPaidHolidayCount4.val($hidPaidHolidayCount4.val() + 0.5);
+                            $hidPaidHolidayCount4.val(($hidPaidHolidayCount4.val() - 0) + 0.5);
                             break;
                         }
                     }
