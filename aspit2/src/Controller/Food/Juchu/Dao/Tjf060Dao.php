@@ -573,16 +573,13 @@ SELECT
 , WORK_MF.[消費税率区分]
 , WORK_MF.[摘要CD]
 , WORK_MF.[摘要文言]
-FROM (
-  SELECT *
-  FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
-  WHERE [企業CD] = :kigyoCode
-    AND [企業伝票番号] = :kigyoDenpyoNumber
-    AND [仕入先CD] = :shiiresakiCode
-) AS [WORK_HF]
+FROM [S_入出荷予定伝票HF] AS [WORK_HF] WITH(NOLOCK)
 INNER JOIN [S_入出荷予定伝票MF] AS [WORK_MF] WITH(NOLOCK)
   ON WORK_MF.[企業CD] = WORK_HF.[企業CD]
   AND WORK_MF.[企業伝票番号] = WORK_HF.[企業伝票番号] 
+WHERE WORK_HF.[企業CD] = :kigyoCode
+  AND WORK_HF.[企業伝票番号] = :kigyoDenpyoNumber
+  AND WORK_HF.[仕入先CD] = :shiiresakiCode
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -713,16 +710,13 @@ SELECT
 , WORK_MF.[消費税率区分]
 , WORK_MF.[摘要CD]
 , WORK_MF.[摘要文言]
-FROM (
-  SELECT *
-  FROM [S_売上伝票HF] WITH(NOLOCK)
-  WHERE [企業CD] = :kigyoCode
-    AND [企業伝票番号] = :kigyoDenpyoNumber
-    AND [仕入先CD] = :shiiresakiCode
-) AS [WORK_HF]
+FROM [S_売上伝票HF] AS WORK_HF WITH(NOLOCK)
 INNER JOIN [S_売上伝票MF] AS [WORK_MF] WITH(NOLOCK)
   ON WORK_MF.[企業CD] = WORK_HF.[企業CD]  
   AND WORK_MF.[企業伝票番号] = WORK_HF.[企業伝票番号]  
+WHERE WORK_HF.[企業CD] = :kigyoCode
+  AND WORK_HF.[企業伝票番号] = :kigyoDenpyoNumber
+  AND WORK_HF.[仕入先CD] = :shiiresakiCode
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
