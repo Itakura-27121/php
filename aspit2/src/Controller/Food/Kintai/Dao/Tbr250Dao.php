@@ -29,18 +29,8 @@ use DateTimeImmutable;
 /**
  * 「警告者一覧」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・チェックイン前にインポートの整理（Ctrl + Alt + O）とコードフォーマット（Ctrl + Alt + L）を行ってください。
- * TODO: ※テンプレートのコントローラーのインポートはちょっと多めなので、通常はインポートの整理をやらないと警告が出ると思います。
- * TODO: ・DAOクラスのSQL発行関数は原則「select」「selectExist」「insert」「update」「delete」「merge」「execute」のいずれかで命名してください。
- * TODO: ※SQLを発行しない関数は除きます。
- *
  * @category DataAccessObject
- * @version  Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by ＸＸ
+ * @version  Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 class Tbr250Dao extends BaseAspitFoodDao
 {

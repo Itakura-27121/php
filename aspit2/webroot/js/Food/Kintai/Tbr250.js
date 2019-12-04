@@ -16,12 +16,10 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「警告者一覧」画面用JavaScriptファイル
  *
- * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by ＸＸ
+ * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 
 /**
@@ -339,7 +337,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -1085,7 +1083,7 @@ function as_kickExeTbp280(vData) {
 
 /**
  * waitTbp280の処理。
- * 
+ *
  * ※帳票待ち合わせのサンプル。
  * ※このサンプルはpreviewTbp280が定義されていない場合、呼び出されません。
  *
@@ -1208,7 +1206,7 @@ function as_kickExeTbp290(vData) {
 
 /**
  * waitTbp290の処理。
- * 
+ *
  * ※帳票待ち合わせのサンプル。
  * ※このサンプルはpreviewTbp290が定義されていない場合、呼び出されません。
  *

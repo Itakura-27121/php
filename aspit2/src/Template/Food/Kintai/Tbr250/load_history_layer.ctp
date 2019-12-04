@@ -18,11 +18,9 @@ use App\View\AspitFoodView;
  * @var array         $openTimestamp
  * @var int           $keepDays
  * @var int           $limitCount
- * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by ＸＸ
+ * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO: ※履歴レイヤが複数存在するパターンは想定されていません。
-//TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
+
 
 /**
  * 渡された処理ステータスから処理ステータスのCSSのclassを返す
