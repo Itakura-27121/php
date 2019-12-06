@@ -84,7 +84,7 @@ use App\View\AspitFoodView;
                 <td class="criteria-cell-label">
                     <label>検索条件</label>
                 </td>
-                <td colspan="3">
+                <td class="cell-criteria-field" colspan="3">
                     <div class="flexbox-flex-start">
                         <div id="searchCriteria" class="flexbox-flex-start">
                             <?= $this->AspitFood->radio('searchCriteria', ['1' => '対象日付指定', '2' => '対象月度指定', '3' => '範囲指定'], ['val' => '1']); ?>
@@ -96,7 +96,7 @@ use App\View\AspitFoodView;
                 <td class="criteria-cell-label">
                     <label>表示区分</label>
                 </td>
-                <td colspan="3">
+                <td class="cell-criteria-field" colspan="3">
                     <div class="flexbox-flex-start">
                         <div id="displayKbn">
                             <?= $this->AspitFood->radio('displayKbn', ['1' => 'シフト', '2' => '勤怠', '3' => 'エラー'], ['val' => '2']); ?>
@@ -131,7 +131,7 @@ use App\View\AspitFoodView;
                             <label>企業名(E)</label>
                         <?php endif; ?>
                     </td>
-                    <td colspan="3">
+                    <td class="cell-criteria-field" colspan="3">
                         <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full', 'multiple' => false]) ?>
                     </td>
                 </tr>
@@ -163,6 +163,81 @@ use App\View\AspitFoodView;
                 <td class="cell-criteria-field">
                     <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8']) ?>
                     <span id="employeeName"></span>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="criteria-group-header">
+        表示条件
+    </div>
+    <div class="criteria-group-content">
+        <table id="outputCriteriaTable" class="criteria-table">
+            <tr>
+                <td class="criteria-cell-label cell-header-output-criteria">
+                    <label>表示順</label>
+                </td>
+                <td class="cell-criteria-field" colspan="2">
+                    <div class="flexbox-flex-start">
+                        <div id="displayOrder" class="flexbox-flex-start">
+                            <?= $this->AspitFood->radio('displayOrder', ['1' => '従業員順', '2' => '対象期間順'], ['val' => '1']); ?>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label cell-header-output-criteria">
+                    <label>超過時間表示</label>
+                </td>
+                <td class="cell-criteria-field" colspan="2">
+                    <div class="flexbox-flex-start">
+                        <div id="overTimeMethod" class="flexbox-flex-start">
+                            <?= $this->AspitFood->radio('overTimeMethod', ['1' => '60進法表示', '2' => '10進法表示'], ['val' => '1']); ?>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <?php //TODO:設定済みの警告が表示できる分だけrowspanを設定する ?>
+                <td class="criteria-cell-label cell-header-output-criteria" rowspan="9">
+                    <label>警告表示条件</label>
+                </td>
+                <td class="cell-criteria-field" colspan="2">
+                    <div id="buttonSelectUnselected" class="text-button select-criteria-button button-left">「未選択」選択
+                    </div>
+                    <div id="buttonSelectAll" class="text-button select-criteria-button button-left">「全て」選択</div>
+                    <div id="buttonDisplayAll" class="text-button display-criteria-button button-right">条件を全て表示</div>
+                    <div id="buttonDisplayNoneAll" class="text-button display-criteria-button button-right">条件を全て非表示
+                    </div>
+                </td>
+            </tr>
+
+            <?php for ($index = 1; $index <= 3; $index++): //TODO:設定済みの警告が表示できる分だけ繰り返す ?>
+                <tr>
+                    <td class="cell-criteria-field cell-header-warning-list">
+                        条件
+                    </td>
+                    <td class="cell-criteria-field cell-header-warning-list">
+                        条件
+                        <div id="toggleButtonList" class="text-button button-right">リスト開閉ボタン</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="cell-criteria-field cell-warning-list">
+                        <?= $this->AspitFood->select('warningList', ['a', 'b', 'c', 'd'], ['class' => 'width-full', 'multiple' => true, 'size' => 3]) ?>
+                    </td>
+                    <td class="cell-criteria-field cell-warning-list">
+                        <?= $this->AspitFood->select('warningList', ['a', 'b', 'c', 'd'], ['class' => 'width-full', 'multiple' => true, 'size' => 3]) ?>
+                    </td>
+                </tr>
+            <?php endfor; ?>
+            <tr>
+                <td class="cell-criteria-field call-header-warning-list" colspan="2">
+                    1か月の時間外労働時間（残業時間）の警告（全て選択）
+                </td>
+            </tr>
+            <tr>
+                <td class="cell-criteria-field cell-warning-list" colspan="2">
+                    <?= $this->AspitFood->select('warningList', ['a', 'b', 'c', 'd'], ['class' => 'width-full', 'multiple' => true, 'size' => 3]) ?>
                 </td>
             </tr>
         </table>

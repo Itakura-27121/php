@@ -14,13 +14,44 @@
 }
 
 /*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1), #criteriaTable tr td:nth-child(3) {
-    width: 130px;
+#criteriaTable tr td:nth-child(1) {
+    width: 150px;
 }
 
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2), #criteriaTable tr td:nth-child(4) {
-    width: 650px;
+    width: 300px;
+}
+
+/*表示条件ラベル列*/
+#outputCriteriaTable .cell-header-output-criteria {
+    width: 150px;
+}
+
+/*警告表示条件リストのヘッダ*/
+.cell-header-warning-list {
+    width: 300px;
+}
+
+/*警告表示条件 選択ボタン・表示ボタン*/
+.select-criteria-button, .display-criteria-button {
+    width: 200px;
+    height: 15px;
+    margin: 5px;
+    border: 1px solid #c8c8c8;
+    padding: 3px;
+    border-radius: 3px;
+    font-size: 9pt;
+}
+
+/*ボタン左寄せ*/
+.button-left {
+    float: left;
+}
+
+/*ボタン右寄せ*/
+.button-right {
+    float: right;
 }
 
 #requestAdditionFlexContainer {
