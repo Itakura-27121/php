@@ -213,10 +213,10 @@ use App\View\AspitFoodView;
 
             <?php for ($index = 1; $index <= 3; $index++): //TODO:設定済みの警告が表示できる分だけ繰り返す ?>
                 <tr>
-                    <td class="cell-criteria-field cell-header-warning-list">
+                    <td class="criteria-cell-label cell-header-warning-list">
                         条件
                     </td>
-                    <td class="cell-criteria-field cell-header-warning-list">
+                    <td class="criteria-cell-label cell-header-warning-list">
                         条件
                         <div id="toggleButtonList" class="text-button button-right">リスト開閉ボタン</div>
                     </td>
@@ -231,8 +231,9 @@ use App\View\AspitFoodView;
                 </tr>
             <?php endfor; ?>
             <tr>
-                <td class="cell-criteria-field call-header-warning-list" colspan="2">
+                <td class="criteria-cell-label call-header-warning-list" colspan="2">
                     1か月の時間外労働時間（残業時間）の警告（全て選択）
+                    <div id="toggleButtonList" class="text-button button-right">リスト開閉ボタン</div>
                 </td>
             </tr>
             <tr>
