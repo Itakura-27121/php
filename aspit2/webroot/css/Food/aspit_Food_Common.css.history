@@ -71,7 +71,8 @@
  *              : Rev 19.8.27  No.18_015 軽減税率対応(s-57) aspit_Food_Smartphone.cssでセレクトボックスの文字サイズを 16px → 14px に変更（iPhoneで、縦が中央寄せに見えなかったため） by 松尾
  *              : Rev 19.8.27  No.18_015 軽減税率対応(s-57) aspit_Food_Smartphone.cssに「.layer-search-shokuzai input.code-from」を追加 by 松尾
  *              : Rev 19.9.6   No.18_015 軽減税率対応(s-57) aspit_Food.cssに「.command-button」の横幅を 70px → 75px に変更（Chromeで「プレビュー」が改行されたため） by 松尾
- *              : Rev 19.12.9  No.19_017 警告機能追加(s-939、s-1006) 「.toggle-triangle-on」「.toggle-triangle-off」が未使用だったため・三角形開閉ボタンとして流用
+ *              : Rev 19.12.9  No.19_017 警告機能追加(s-939、s-1006) aspit_Food.cssの「.toggle-triangle-on」「.toggle-triangle-off」が未使用だったため・三角形開閉ボタンとして流用 by 吉村
+ *              : Rev 19.12.9  No.19_017 警告機能追加(s-939、s-1006) Kintai.cssに「td.cell-group-header-level-1」を追加 by 吉村
  *              :
  *              :
  *              :
