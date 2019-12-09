@@ -34,9 +34,9 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandRecalculate" class="text-button command-button display-none">警告<br>再計算</li>
-<li id="commandLoadHistoryLayer" class="text-button command-button display-none">出力履歴</li>
-<li id="commandConfigurePdf" class="text-button command-button display-none">帳票設定</li>
+<li id="commandRecalculate" class="text-button command-button">警告<br>再計算</li>
+<li id="commandLoadHistoryLayer" class="text-button command-button">出力履歴</li>
+<li id="commandConfigurePdf" class="text-button command-button">帳票設定</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
@@ -55,11 +55,9 @@ use App\View\AspitFoodView;
         <div class="title-main"><?= h($mainTitle); ?></div>
     </div>
     <div class="flexbox-flex-end">
-        <div>
-            <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
-                <span id="actionToggleCriteriaText">検索条件を閉じる</span>
-                <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
-            </div>
+        <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
+            <span id="actionToggleCriteriaText">検索条件を閉じる</span>
+            <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
         </div>
     </div>
 </div>
@@ -82,31 +80,25 @@ use App\View\AspitFoodView;
         <table id="criteriaTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">
-                    <label>検索条件</label>
+                    検索条件
                 </td>
                 <td class="cell-criteria-field" colspan="3">
-                    <div class="flexbox-flex-start">
-                        <div id="searchCriteria" class="flexbox-flex-start">
-                            <?= $this->AspitFood->radio('searchCriteria', ['1' => '対象日付指定', '2' => '対象月度指定', '3' => '範囲指定'], ['val' => '1']); ?>
-                        </div>
+                    <?= $this->AspitFood->radio('searchCriteria', ['1' => '対象日付指定', '2' => '対象月度指定', '3' => '範囲指定'], ['val' => '1']); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    表示区分
+                </td>
+                <td class="cell-criteria-field" colspan="3">
+                    <div id="displayKubun">
+                        <?= $this->AspitFood->radio('displayKubun', ['1' => 'シフト', '2' => '勤怠', '3' => 'エラー'], ['val' => '2']); ?>
                     </div>
                 </td>
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    <label>表示区分</label>
-                </td>
-                <td class="cell-criteria-field" colspan="3">
-                    <div class="flexbox-flex-start">
-                        <div id="displayKbn">
-                            <?= $this->AspitFood->radio('displayKbn', ['1' => 'シフト', '2' => '勤怠', '3' => 'エラー'], ['val' => '2']); ?>
-                        </div>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    <label>対象期間</label>
+                    対象期間
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <div id="targetDate" class="">
@@ -126,9 +118,9 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">
                         <?php if ($fcmode === FcMode::FC_SEE): ?>
-                            <label>企業名(R)</label>
+                            企業名(R)
                         <?php else: ?>
-                            <label>企業名(E)</label>
+                            企業名(E)
                         <?php endif; ?>
                     </td>
                     <td class="cell-criteria-field" colspan="3">
@@ -139,16 +131,16 @@ use App\View\AspitFoodView;
             <?php if (!$isTenpo): ?>
                 <tr>
                     <td id="tenpoSearch" class="criteria-cell-label-search">
-                        <label>店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
+                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
                         <?php $this->addSearchLayerList('tenpo'); ?>
                     </td>
                     <td class="cell-criteria-field" colspan="3">
-                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                        <?= $this->AspitFood->select('tenpo', ['本部', '店舗1', '店舗2', '店舗3'], ['class' => 'width-full', 'multiple' => false]) ?>
                     </td>
                 </tr>
             <?php endif; ?>
             <tr>
-                <td class="criteria-cell-label"><label>従業員区分</label></td>
+                <td class="criteria-cell-label">従業員区分</td>
                 <td class="cell-criteria-field">
                     <?php if ($isTenpo): ?>
                         <?= $this->AspitFood->radio('shainKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '1', 'disabled']); ?>
@@ -157,7 +149,7 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                 </td>
                 <td class="criteria-cell-label-search" id="idShainSearch" style="width: 150px;">
-                    <label>従業員<?= $this->AspitFood->loupeIcon(); ?></label>
+                    従業員<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('employee'); ?>
                 </td>
                 <td class="cell-criteria-field">
@@ -174,32 +166,24 @@ use App\View\AspitFoodView;
         <table id="outputCriteriaTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label cell-header-output-criteria">
-                    <label>表示順</label>
+                    表示順
                 </td>
                 <td class="cell-criteria-field" colspan="2">
-                    <div class="flexbox-flex-start">
-                        <div id="displayOrder" class="flexbox-flex-start">
-                            <?= $this->AspitFood->radio('displayOrder', ['1' => '従業員順', '2' => '対象期間順'], ['val' => '1']); ?>
-                        </div>
-                    </div>
+                    <?= $this->AspitFood->radio('displayOrder', ['1' => '従業員順', '2' => '対象期間順'], ['val' => '1']); ?>
                 </td>
             </tr>
             <tr>
                 <td class="criteria-cell-label cell-header-output-criteria">
-                    <label>超過時間表示</label>
+                    超過時間表示
                 </td>
                 <td class="cell-criteria-field" colspan="2">
-                    <div class="flexbox-flex-start">
-                        <div id="overTimeMethod" class="flexbox-flex-start">
-                            <?= $this->AspitFood->radio('overTimeMethod', ['1' => '60進法表示', '2' => '10進法表示'], ['val' => '1']); ?>
-                        </div>
-                    </div>
+                    <?= $this->AspitFood->radio('overTimeWriteMethod', ['1' => '60進法表示', '2' => '10進法表示'], ['val' => '1']); ?>
                 </td>
             </tr>
             <tr>
                 <?php //TODO:設定済みの警告が表示できる分だけrowspanを設定する ?>
                 <td class="criteria-cell-label cell-header-output-criteria" rowspan="9">
-                    <label>警告表示条件</label>
+                    警告表示条件
                 </td>
                 <td class="cell-criteria-field" colspan="2">
                     <div id="buttonSelectUnselected" class="text-button select-criteria-button button-left">「未選択」選択

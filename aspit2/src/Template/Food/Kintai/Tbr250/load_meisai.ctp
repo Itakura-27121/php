@@ -21,7 +21,7 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="detailArea_loadMeisai">
         <div id="searchInfo"
-             class="<?= (false) ? 'searchInfo-tenpo' : 'searchInfo-honbu'; //TODO:ログインでクラスを分岐   ?> base-color-border">
+             class="<?= (false) ? 'searchInfo-tenpo' : 'searchInfo-honbu'; //TODO:ログインでクラスを分岐 ?> base-color-border">
             <table class="meisaiHeaderTable">
                 <tr>
                     <td>対象期間</td>
@@ -54,7 +54,11 @@ use App\View\AspitFoodView;
                     <?php if (true): //TODO:検索条件「表示順」が「従業員順」のとき ?>
                         <td>従業員</td>
                         <td>：</td>
-                        <td><?= $this->AspitFood->select('meisaiShainList', ['田中', '阿部', '山田', '加藤'], ['class' => 'width-full', 'val' => '']); ?></td>
+                        <?php if (true): //TODO:従業員指定時 ?>
+                            <td>（従業員名）</td>
+                        <?php else: ?>
+                            <td><?= $this->AspitFood->select('meisaiShainList', ['田中', '阿部', '山田', '加藤'], ['class' => 'width-full', 'val' => '']); ?></td>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </tr>
                 <tr>
