@@ -1490,8 +1490,7 @@ div.shokuzai-file-upload-image-container.dragover {
   .pagination-symbol-next : 次ページ用の▶が環境依存の為▲を右90°回転
   .pagination-page        : 指定ページ遷移セレクト領域用のパディング設定
   .pagination-limit       : 表示件数セレクト領域のパディング設定
-  .toggle-triangle-on     : 開閉ボタン用三角形（開）アイコン・▼
-  .toggle-triangle-off    : 開閉ボタン用三角形（閉）アイコン・▲
+  .toggle-triangle-icon   : 開閉ボタン用三角形アイコン（[▼]：開、[▲]：閉）
   .title-remaining-step   : タイトル部で残りステップ数表示用
   .setting-step           : 設定のステップ用
   .setting-step-arrow     : 設定のステップ用（間の三角）
@@ -1557,7 +1556,7 @@ div.shokuzai-file-upload-image-container.dragover {
     padding: 5px 0 5px 5px;
 }
 
-.toggle-triangle-on, .toggle-triangle-off {
+.toggle-triangle-icon {
     display: inline-flex;
     width: 9px;
     height: 9px;
