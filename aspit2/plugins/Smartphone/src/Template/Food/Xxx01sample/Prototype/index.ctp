@@ -55,11 +55,11 @@ use App\View\AspitFoodView;
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
-                <label class="description">
+                <span class="description">
                     コード
                     <input type="hidden" class="id" value="description_protoCode">
                     <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </label>
+                </span>
             </td>
             <td>
                 <div id="protoCodeRangeArea">
@@ -77,7 +77,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <label>表示件数</label>
+                <span>表示件数</span>
             </td>
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
