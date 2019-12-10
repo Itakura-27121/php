@@ -91,11 +91,11 @@ use App\View\AspitFoodView;
         <table id="criteriaTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">
-                    <label class="description">
+                    <span class="description">
                         コード
                         <input type="hidden" class="id" value="description_protoCode">
                         <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </label>
+                    </span>
                 </td>
                 <td>
                     <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
@@ -117,11 +117,11 @@ use App\View\AspitFoodView;
             <?php if ($settingList['名称検索可否']): ?>
                 <tr>
                     <td class="criteria-cell-label">
-                        <label class="description" for="protoName">
+                        <span class="description" for="protoName">
                             名称
                             <input type="hidden" class="id" value="description_protoName">
                             <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </label>
+                        </span>
                     <td>
                         ＊ <?= $this->AspitFood->text('protoName', 30, []); ?> ＊
                     </td>

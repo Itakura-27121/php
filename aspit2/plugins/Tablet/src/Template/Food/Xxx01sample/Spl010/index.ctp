@@ -77,11 +77,11 @@ use App\View\AspitFoodView;
         <table id="criteriaTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">
-                    <label class="description">
+                    <span class="description">
                         名称検索可否
                         <input type="hidden" class="id" value="description_enableSearchName">
                         <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </label>
+                    </span>
                 </td>
                 <td>
                     <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
@@ -89,11 +89,11 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    <label class="description">
+                    <span class="description">
                         数量最小値
                         <input type="hidden" class="id" value="description_minAmount">
                         <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </label>
+                    </span>
                 </td>
                 <td>
                     <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
@@ -101,11 +101,11 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    <label class="description">
+                    <span class="description">
                         数量最大値
                         <input type="hidden" class="id" value="description_maxAmount">
                         <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </label>
+                    </span>
                 </td>
                 <td>
                     <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
