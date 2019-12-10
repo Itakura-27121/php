@@ -173,13 +173,20 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tbr250Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
+        //・リクエストパラメータチェック
+        if (false) { // 検索条件が「対象月度指定」かつ従業員区分が「全員」かつ従業員CDが指定なしの場合
+            // 社員・PAの締日を検索する
+            if (false) { // 締日が同じでない場合エラー
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'エラーメッセージ');
+                return;
+            }
+        }
+
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
@@ -194,23 +201,35 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tbr250Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                //・ログテーブルを登録
+                $this->logger->debug('Tbr250Controller->loadMeisai：[L_警告者一覧_履歴ログ]登録');
+                //TODO: L_警告者一覧_履歴ログ 登録処理
+                $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績_検索条件]登録');
+                //TODO: SVB_警告者一覧_勤怠実績_検索条件 登録処理
+                $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績_検索条件_警告表示条件]登録');
+                //TODO: SVB_警告者一覧_勤怠実績_検索条件_警告表示条件 登録処理
+
+                //・処理ID取得
+                //TODO:登録した[L_警告者一覧_履歴ログ]から処理IDを取得
+
+                //・バッチ起動（TBP250.exe）
+                //TODO: バッチ起動処理
+                //TODO: バッチ待ち合わせ処理
 
                 //・初回は１ページ目を表示
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tbr250Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                //・表示用データ更新
+                $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]表示用データ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tbr250Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            //・画面表示用データ取得
+            $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
+            //TODO: 表示用データ取得処理（PagingItemを返す）
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -218,7 +237,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tbr250Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Tbr250Controller->loadMeisai：明細読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
