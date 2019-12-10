@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var string        $resultMessage
- * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by ＸＸ
+ * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
 ?>
 

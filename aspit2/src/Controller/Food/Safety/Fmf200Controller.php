@@ -63,13 +63,13 @@ use Exception;
  * TODO: ・製造途中での「TODO」の活用を推奨。そして、製造完了時には無くなっていること。
  *
  * @category Controller
- * @version  Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by ＸＸ
+ * @version  Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
 class Fmf200Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = 'YY.M.D';
+    const REVISION = '19.12.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** ダウンロード履歴表示日数　直近3日 */
@@ -92,18 +92,13 @@ class Fmf200Controller extends BaseAspitSafetyController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        //利用不可端末の設定
+        $this->AspitAuth->disableTablet();
+        $this->AspitAuth->disableSmartphone();
+        //利用ユーザチェックは不要（FMF180からのみ起動可能）
+        $this->AspitAuth->disableAuthorizeValidator();
+        //常にポップアップ画面
+        $this->setIsPopup();
     }
 
 
@@ -121,9 +116,7 @@ class Fmf200Controller extends BaseAspitSafetyController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '商品情報アップロード比較確認';
+            parent::initializeForIndexPage(22002, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -216,14 +209,6 @@ class Fmf200Controller extends BaseAspitSafetyController
      */
     public function beforeRender(Event $event)
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 

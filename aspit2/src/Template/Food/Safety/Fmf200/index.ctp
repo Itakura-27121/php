@@ -21,7 +21,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
- * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by ＸＸ
+ * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
 ?>

@@ -40,7 +40,7 @@ use DateTimeImmutable;
  * TODO: ※SQLを発行しない関数は除きます。
  *
  * @category DataAccessObject
- * @version  Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by ＸＸ
+ * @version  Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
 class Fmf200Dao extends BaseAspitFoodDao
 {
@@ -259,7 +259,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用] 
+INSERT INTO [WZ_PHPプロトタイプ用]
 ([作成日時]
 ,[AspitID]
 ,[プロトタイプCD]
@@ -270,7 +270,7 @@ INSERT INTO [WZ_PHPプロトタイプ用]
 ,[プロトタイプファイル名]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
-) 
+)
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
@@ -586,7 +586,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING 
+MERGE INTO [Z_プロトタイプ用] USING
 (SELECT
  [プロトタイプCD]
 ,[プロトタイプ名称]
@@ -612,7 +612,7 @@ MERGE INTO [Z_プロトタイプ用] USING
 ,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
 ,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
  WHEN NOT MATCHED THEN
- INSERT 
+ INSERT
 ([プロトタイプCD]
 ,[プロトタイプ名称]
 ,[プロトタイプ区分]
@@ -622,7 +622,7 @@ MERGE INTO [Z_プロトタイプ用] USING
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
- VALUES 
+ VALUES
 (TMP.[プロトタイプCD]
 ,TMP.[プロトタイプ名称]
 ,TMP.[プロトタイプ区分]
@@ -660,7 +660,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用] 
+INSERT INTO [Z_プロトタイプ用]
 ([プロトタイプCD]
 ,[プロトタイプ名称]
 ,[プロトタイプ区分]
@@ -670,7 +670,7 @@ INSERT INTO [Z_プロトタイプ用]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
- VALUES 
+ VALUES
 (:prototypeCode
 ,:prototypeName
 ,:prototypeKubun

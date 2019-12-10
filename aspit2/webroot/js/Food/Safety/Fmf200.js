@@ -8,7 +8,7 @@
 /**
  * 「商品情報アップロード比較確認」画面用JavaScriptファイル
  *
- * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by ＸＸ
+ * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
 
 /**
@@ -110,7 +110,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandDummy").removeClass("display-none");
+        $("#commandDummy, #commandUpdateRecord").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
