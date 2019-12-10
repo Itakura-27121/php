@@ -32,7 +32,7 @@
 /*region ≪アップロード商品情報部≫ */
 /*絞り込み設定ラジオボタン*/
 #filterMethodArea {
-    padding: 5px;
+    padding: 10px;
 }
 
 #filterMethodArea label {

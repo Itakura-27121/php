@@ -59,9 +59,7 @@ use App\View\AspitFoodView;
 <!--メインコンテンツ-->
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
 
-<div class="criteria-none-tab-area">
-
-</div>
+<div class="criteria-none-tab-area"></div>
 <div class="criteria-none-tab">
     <div id="dataArea" class="">
         <table id="criteriaTable" class="criteria-table">
@@ -88,10 +86,56 @@ use App\View\AspitFoodView;
             ?>
             <?= $this->AspitFood->radio('filterMethod', $filterMethodOptions, ['val' => ExistsFilter::NOT_EXISTS]); ?>
         </div>
+
+        <div id="criteriaTabArea" class="criteria-tab-area flexbox-flex-start">
+            <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-on">商品情報</div>
+            <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off">ITF情報</div>
+            <div id="criteriaTab_item" class="criteria-tab-item criteria-tab-item-off">内訳情報</div>
+            <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off">画像情報</div>
+            <div class="criteria-tab-after"></div>
+        </div>
+
+        <div id="detailArea">
+            <div class="criteria-tab-content" id="criteriaTabContent_shohin">
+                <table class="criteria-table">
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center">項目名</td>
+                        <td class="criteria-cell-label table-cell-center">変更前</td>
+                        <td class="criteria-cell-label table-cell-center">変更後</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="criteria-tab-content display-none" id="criteriaTabContent_itf">
+                <table class="criteria-table">
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center">項目名</td>
+                        <td class="criteria-cell-label table-cell-center">変更前</td>
+                        <td class="criteria-cell-label table-cell-center">変更後</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="criteria-tab-content display-none" id="criteriaTabContent_item">
+                <table class="criteria-table">
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center">項目名</td>
+                        <td class="criteria-cell-label table-cell-center">変更前</td>
+                        <td class="criteria-cell-label table-cell-center">変更後</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="criteria-tab-content display-none" id="criteriaTabContent_image">
+                <table class="criteria-table">
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center">項目名</td>
+                        <td class="criteria-cell-label table-cell-center">変更前</td>
+                        <td class="criteria-cell-label table-cell-center">変更後</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
-
 <div id="messageThinContainer" class="display-none">
     <div class="flexbox-center">
         <span id="messageText" class="notice-message"></span>

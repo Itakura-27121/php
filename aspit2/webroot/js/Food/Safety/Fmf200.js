@@ -66,26 +66,26 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-
-
-    /*--------------------
-     * DateObj取得
-     */
-    /*--------------------
-     * セレクトボックスDeferredインタフェース作成
-     */
-    /*--------------------
-     * 検索レイヤ表示用
-     */
-
-    /*--------------------
      * データフォームイベント割り当て
      */
-    //データフォーム：編集フラグの有効可
-    $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true;
+    //タブ切替処理
+    $(document).on("click", "#criteriaTabArea .criteria-tab-item-off", function () {
+        var xName = "";
+        switch (this.id) {
+            case "criteriaTab_shohin":
+                xName = "shohin";
+                break;
+            case "criteriaTab_itf":
+                xName = "itf";
+                break;
+            case "criteriaTab_item":
+                xName = "item";
+                break;
+            case "criteriaTab_image":
+                xName = "image";
+                break;
+        }
+        asOnClickTab(xName);
     });
 
     return true;
@@ -112,35 +112,6 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandDummy, #commandUpdateRecord").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     aspit.closeLoadingWait();
 }
 
@@ -177,6 +148,68 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 //----- 以下、画面固有関数
 
 //region index用の関数（比較画面）
+
+/**
+ * タブ切替処理。
+ *
+ * @param {string} vName 押下されたタブの識別文字列
+ */
+function asOnClickTab(vName) {
+    var $criteriaTab_shohin = $("#criteriaTab_shohin");
+    var $criteriaTab_itf = $("#criteriaTab_itf");
+    var $criteriaTab_item = $("#criteriaTab_item");
+    var $criteriaTab_image = $("#criteriaTab_image");
+    var $criteriaTabContent_shohin = $("#criteriaTabContent_shohin");
+    var $criteriaTabContent_itf = $("#criteriaTabContent_itf");
+    var $criteriaTabContent_item = $("#criteriaTabContent_item");
+    var $criteriaTabContent_image = $("#criteriaTabContent_image");
+    switch (vName) {
+        case "shohin":
+            //商品情報
+            $criteriaTab_shohin.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $criteriaTab_itf.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_item.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_image.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTabContent_shohin.removeClass("display-none");
+            $criteriaTabContent_itf.addClass("display-none");
+            $criteriaTabContent_item.addClass("display-none");
+            $criteriaTabContent_image.addClass("display-none");
+            break;
+        case "itf":
+            //ITF情報
+            $criteriaTab_shohin.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_itf.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $criteriaTab_item.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_image.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTabContent_shohin.addClass("display-none");
+            $criteriaTabContent_itf.removeClass("display-none");
+            $criteriaTabContent_item.addClass("display-none");
+            $criteriaTabContent_image.addClass("display-none");
+            break;
+        case "item":
+            //内訳情報
+            $criteriaTab_shohin.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_itf.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_item.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $criteriaTab_image.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTabContent_shohin.addClass("display-none");
+            $criteriaTabContent_itf.addClass("display-none");
+            $criteriaTabContent_item.removeClass("display-none");
+            $criteriaTabContent_image.addClass("display-none");
+            break;
+        case "image":
+            //画像情報
+            $criteriaTab_shohin.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_itf.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_item.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_image.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $criteriaTabContent_shohin.addClass("display-none");
+            $criteriaTabContent_itf.addClass("display-none");
+            $criteriaTabContent_item.addClass("display-none");
+            $criteriaTabContent_image.removeClass("display-none");
+            break;
+    }
+}
 
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。
