@@ -5,24 +5,39 @@
  * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
+/*region ≪操作情報部≫ */
 #criteriaTable {
-    width: 99%; /*iOS～5.1、Android～4.3*/
-    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
-    width: calc(100% - 5px);
+    width: auto;
 }
 
-/*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
+/*各幅指定*/
+#criteriaTable tr td:nth-child(2n+1) {
     width: 100px;
 }
 
-/*抽出条件列*/
 #criteriaTable tr td:nth-child(2) {
-    width: 750px;
+    width: 70px;
 }
 
+#criteriaTable tr td:nth-child(4) {
+    width: 170px;
+}
+
+#criteriaTable tr td:nth-child(6) {
+    width: 100px;
+}
+
+/*endregion*/
+/*region ≪アップロード商品情報部≫ */
+/*絞り込み設定ラジオボタン*/
+#filterMethodArea {
+    padding: 5px;
+}
+
+#filterMethodArea label {
+    padding-right: 18px;
+}
+
+/*endregion*/
 /*endregion*/
