@@ -97,7 +97,7 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('headerList'));
+            $this->set(compact('headerList', 'requestData'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf200Controller->index：比較画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -112,25 +112,18 @@ class Fmf200Controller extends BaseAspitSafetyController
      */
     public function updateRecord()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('更新処理');
         $this->logger->debug('Fmf200Controller->updateRecord：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Fmf200Dao($this);
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecord($requestData, $updateDateTime);
-            }, $dao->getConnectionNo());
+
+            $updateDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
+            $rowCount = $dao->updateRecord($requestData, $updateDateTime);
 
             if ($rowCount > 0) {
                 $this->logger->debug('Fmf200Controller->updateRecord：更新処理成功');
@@ -139,7 +132,7 @@ class Fmf200Controller extends BaseAspitSafetyController
             } else {
                 $this->logger->debug('Fmf200Controller->updateRecord：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+                $resultMessage = '既に確認処理済みです。';
             }
         } catch (AspitException $e) {
             $this->logger->error('Fmf200Controller->updateRecord：更新処理エラー', $e);

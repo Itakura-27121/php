@@ -20,6 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
+ * @var array         $requestData
  * @var array         $headerList
  * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
@@ -46,15 +47,8 @@ $isShowTargetInfo = function (string $result) {
 <?php if (!$headerList['確認フラグ']): ?>
     <li id="commandUpdateRecord" class="text-button command-button command-important display-none">更新</li>
 <?php endif; ?>
-
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
-<?php else: ?>
-    <?php if ($urlOfBackToMenu): ?>
-        <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
-    <?php else: ?>
-        <li id="commandBackToTop" class="text-button command-button">ＴＯＰ<br>に戻る</li>
-    <?php endif; ?>
 <?php endif; ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
@@ -70,8 +64,6 @@ $isShowTargetInfo = function (string $result) {
 
 <?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
 <!--メインコンテンツ-->
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
-
 <div class="criteria-none-tab-area"></div>
 <div class="criteria-none-tab">
     <div id="dataArea" class="">
@@ -167,15 +159,20 @@ $isShowTargetInfo = function (string $result) {
         </div>
     </div>
 </div>
-<?= $this->AspitFood->formEnd(); ?>
+<?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
+
 <div id="messageThinContainer" class="display-none">
     <div class="flexbox-center">
         <span id="messageText" class="notice-message"></span>
     </div>
 </div>
-<?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
-
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->hidden('shoriId', ['val' => h($requestData['shoriId'])]); ?>
+<?= $this->AspitFood->hidden('makerCode', ['val' => h($requestData['makerCode'])]); ?>
+<?= $this->AspitFood->hidden('makerPrivateCode', ['val' => h($requestData['makerPrivateCode'])]); ?>
+<?= $this->AspitFood->hidden('commonShohinCode', ['val' => h($requestData['commonShohinCode'])]); ?>
+<?= $this->AspitFood->formEnd(); ?>
 
 
 

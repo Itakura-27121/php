@@ -5,7 +5,6 @@
  * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
 
-/*region index用 */
 /*region ≪操作情報部≫ */
 #criteriaTable {
     width: auto;
@@ -29,6 +28,7 @@
 }
 
 /*endregion*/
+
 /*region ≪アップロード商品情報部≫ */
 /*絞り込み設定ラジオボタン*/
 #filterMethodArea {
@@ -40,4 +40,11 @@
 }
 
 /*endregion*/
+
+/*region ≪メインコンテンツ外≫ */
+/*メッセージ領域*/
+#messageThinContainer {
+    margin-top: 50px;
+}
+
 /*endregion*/
