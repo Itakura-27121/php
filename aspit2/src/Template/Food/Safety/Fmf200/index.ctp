@@ -23,6 +23,17 @@ use App\View\AspitFoodView;
  * @var array         $headerList
  * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
+
+/**
+ * 指定のアップロード商品情報部の表示制御処理
+ *
+ * @param string $result ○○情報取得結果（商品、ITF、内訳、画像）
+ * @return bool
+ */
+$isShowTargetInfo = function (string $result) {
+    return ($result === "1");
+}
+
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -67,15 +78,15 @@ use App\View\AspitFoodView;
         <table id="criteriaTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label"> アップロード日時</td>
-                <td colspan="2"><?= $headerList['アップロード日時']; ?></td>
+                <td colspan="2"><?= h($headerList['アップロード日時']); ?></td>
             </tr>
             <tr>
                 <td class="criteria-cell-label"> 確認状況</td>
-                <td class="table-cell-center"><?= $headerList['確認状況']; ?></td>
+                <td class="table-cell-center"><?= h($headerList['確認状況']); ?></td>
                 <td class="criteria-cell-label"> 確認日時</td>
-                <td><?= $headerList['確認日時']; ?></td>
+                <td><?= h($headerList['確認日時']); ?></td>
                 <td class="criteria-cell-label"> 確認ユーザID</td>
-                <td><?= $headerList['確認ユーザID']; ?></td>
+                <td><?= h($headerList['確認ユーザID']); ?></td>
             </tr>
         </table>
         <div id="filterMethodArea">
@@ -90,53 +101,69 @@ use App\View\AspitFoodView;
         </div>
         <?php /* <タブ領域> */ ?>
         <div id="criteriaTabArea" class="criteria-tab-area flexbox-flex-start">
-            <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-on">商品情報</div>
-            <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off">ITF情報</div>
-            <div id="criteriaTab_item" class="criteria-tab-item criteria-tab-item-off">内訳情報</div>
-            <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off">画像情報</div>
+            <?php if ($isShowTargetInfo($headerList['商品情報取込結果'])): ?>
+                <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-off">商品情報</div>
+            <?php endif; ?>
+            <?php if ($isShowTargetInfo($headerList['ITF情報取込結果'])): ?>
+                <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off">ITF情報</div>
+            <?php endif; ?>
+            <?php if ($isShowTargetInfo($headerList['内訳情報取込結果'])): ?>
+                <div id="criteriaTab_item" class="criteria-tab-item criteria-tab-item-off">内訳情報</div>
+            <?php endif; ?>
+            <?php if ($isShowTargetInfo($headerList['画像情報取込結果'])): ?>
+                <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off">画像情報</div>
+            <?php endif; ?>
             <div class="criteria-tab-after"></div>
         </div>
         <div id="detailArea">
             <?php /* 商品情報領域 */ ?>
-            <div class="criteria-tab-content" id="criteriaTabContent_shohin">
-                <table class="criteria-table">
-                    <tr>
-                        <td class="criteria-cell-label table-cell-center">項目名</td>
-                        <td class="criteria-cell-label table-cell-center">変更前</td>
-                        <td class="criteria-cell-label table-cell-center">変更後</td>
-                    </tr>
-                </table>
-            </div>
+            <?php if ($isShowTargetInfo($headerList['商品情報取込結果'])): ?>
+                <div class="criteria-tab-content display-none" id="criteriaTabContent_shohin">
+                    <table class="criteria-table">
+                        <tr>
+                            <td class="criteria-cell-label table-cell-center">項目名</td>
+                            <td class="criteria-cell-label table-cell-center">変更前</td>
+                            <td class="criteria-cell-label table-cell-center">変更後</td>
+                        </tr>
+                    </table>
+                </div>
+            <?php endif; ?>
             <?php /* ITF情報領域 */ ?>
-            <div class="criteria-tab-content display-none" id="criteriaTabContent_itf">
-                <table class="criteria-table">
-                    <tr>
-                        <td class="criteria-cell-label table-cell-center">項目名</td>
-                        <td class="criteria-cell-label table-cell-center">変更前</td>
-                        <td class="criteria-cell-label table-cell-center">変更後</td>
-                    </tr>
-                </table>
-            </div>
+            <?php if ($isShowTargetInfo($headerList['ITF情報取込結果'])): ?>
+                <div class="criteria-tab-content display-none" id="criteriaTabContent_itf">
+                    <table class="criteria-table">
+                        <tr>
+                            <td class="criteria-cell-label table-cell-center">項目名</td>
+                            <td class="criteria-cell-label table-cell-center">変更前</td>
+                            <td class="criteria-cell-label table-cell-center">変更後</td>
+                        </tr>
+                    </table>
+                </div>
+            <?php endif; ?>
             <?php /* 内訳情報領域 */ ?>
-            <div class="criteria-tab-content display-none" id="criteriaTabContent_item">
-                <table class="criteria-table">
-                    <tr>
-                        <td class="criteria-cell-label table-cell-center">項目名</td>
-                        <td class="criteria-cell-label table-cell-center">変更前</td>
-                        <td class="criteria-cell-label table-cell-center">変更後</td>
-                    </tr>
-                </table>
-            </div>
+            <?php if ($isShowTargetInfo($headerList['内訳情報取込結果'])): ?>
+                <div class="criteria-tab-content display-none" id="criteriaTabContent_item">
+                    <table class="criteria-table">
+                        <tr>
+                            <td class="criteria-cell-label table-cell-center">項目名</td>
+                            <td class="criteria-cell-label table-cell-center">変更前</td>
+                            <td class="criteria-cell-label table-cell-center">変更後</td>
+                        </tr>
+                    </table>
+                </div>
+            <?php endif; ?>
             <?php /* 画像情報領域 */ ?>
-            <div class="criteria-tab-content display-none" id="criteriaTabContent_image">
-                <table class="criteria-table">
-                    <tr>
-                        <td class="criteria-cell-label table-cell-center">項目名</td>
-                        <td class="criteria-cell-label table-cell-center">変更前</td>
-                        <td class="criteria-cell-label table-cell-center">変更後</td>
-                    </tr>
-                </table>
-            </div>
+            <?php if ($isShowTargetInfo($headerList['画像情報取込結果'])): ?>
+                <div class="criteria-tab-content display-none" id="criteriaTabContent_image">
+                    <table class="criteria-table">
+                        <tr>
+                            <td class="criteria-cell-label table-cell-center">項目名</td>
+                            <td class="criteria-cell-label table-cell-center">変更前</td>
+                            <td class="criteria-cell-label table-cell-center">変更後</td>
+                        </tr>
+                    </table>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>

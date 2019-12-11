@@ -3,8 +3,6 @@
 /*global URL_UPDATE_RECORD: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「商品情報アップロード比較確認」画面用JavaScriptファイル
  *
@@ -37,7 +35,6 @@ var isModified_dataForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -107,6 +104,7 @@ function asInitialize(vResetFlg) {
         dataForm.reset();
     }
     //表示制御
+    $("#criteriaTabArea div").eq(0).click(); //一番左を選択
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
