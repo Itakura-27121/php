@@ -18,11 +18,9 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
-use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
 
@@ -57,19 +55,50 @@ class Fmf200Dao extends BaseAspitFoodDao
     //region index等での利用を想定したサンプルメソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
+     * [L_商品情報UL履歴]の取得処理
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
+     * @param array $requestData 元画面引継値
+     * @return array
+     * @throws AspitDatabaseException
      */
-    public function selectExistTenpoList(array $criteria)
+    public function selectLShohinInfoUploadHistory(array $requestData): array
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
-        $dao = new SelectboxTenpoDao($this->info);
-        return $dao->selectExistList($criteria);
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [アップロード日時]
+,[確認フラグ]
+,CASE [確認フラグ] WHEN 0 THEN N'未' WHEN 1 THEN N'済' END AS 確認状況
+,[確認日時]
+,[確認ユーザID]
+,[商品情報取込結果]
+,[ITF情報取込結果]
+,[内訳情報取込結果]
+,[画像情報取込結果]
+FROM [L_商品情報UL履歴] WITH(NOLOCK)
+WHERE [処理ID] = :shoriId
+  AND [企業区分] = :userType
+  AND [企業CD] = :kigyoCode
+  AND [メーカーコード] = :makerCode
+  AND [メーカープライベートコード] = :makerPrivateCode
+  AND [共通商品コード] = :commonShohinCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        try {
+            return $stmt->selectFirstRow();
+        }catch (AspitNoRecordException $e){
+            //対象データ無し
+            return [];
+        }
+
     }
 
     /**

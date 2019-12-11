@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var array         $headerList
  * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
 ?>
@@ -32,7 +32,9 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateRecord" class="text-button command-button command-important display-none">更新</li>
+<?php if (!$headerList['確認フラグ']): ?>
+    <li id="commandUpdateRecord" class="text-button command-button command-important display-none">更新</li>
+<?php endif; ?>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -65,15 +67,15 @@ use App\View\AspitFoodView;
         <table id="criteriaTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label"> アップロード日時</td>
-                <td colspan="2">2019/12/31 23:59:59</td><?php //TODO:仮 ?>
+                <td colspan="2"><?= $headerList['アップロード日時']; ?></td>
             </tr>
             <tr>
                 <td class="criteria-cell-label"> 確認状況</td>
-                <td class="table-cell-center">未</td><?php //TODO:仮 ?>
+                <td class="table-cell-center"><?= $headerList['確認状況']; ?></td>
                 <td class="criteria-cell-label"> 確認日時</td>
-                <td>2019/12/31 23:59:59</td><?php //TODO:仮 ?>
+                <td><?= $headerList['確認日時']; ?></td>
                 <td class="criteria-cell-label"> 確認ユーザID</td>
-                <td>ABCDEFGH</td><?php //TODO:仮 ?>
+                <td><?= $headerList['確認ユーザID']; ?></td>
             </tr>
         </table>
         <div id="filterMethodArea">
@@ -86,7 +88,7 @@ use App\View\AspitFoodView;
             ?>
             <?= $this->AspitFood->radio('filterMethod', $filterMethodOptions, ['val' => ExistsFilter::NOT_EXISTS]); ?>
         </div>
-
+        <?php /* <タブ領域> */ ?>
         <div id="criteriaTabArea" class="criteria-tab-area flexbox-flex-start">
             <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-on">商品情報</div>
             <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off">ITF情報</div>
@@ -94,8 +96,8 @@ use App\View\AspitFoodView;
             <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off">画像情報</div>
             <div class="criteria-tab-after"></div>
         </div>
-
         <div id="detailArea">
+            <?php /* 商品情報領域 */ ?>
             <div class="criteria-tab-content" id="criteriaTabContent_shohin">
                 <table class="criteria-table">
                     <tr>
@@ -105,6 +107,7 @@ use App\View\AspitFoodView;
                     </tr>
                 </table>
             </div>
+            <?php /* ITF情報領域 */ ?>
             <div class="criteria-tab-content display-none" id="criteriaTabContent_itf">
                 <table class="criteria-table">
                     <tr>
@@ -114,6 +117,7 @@ use App\View\AspitFoodView;
                     </tr>
                 </table>
             </div>
+            <?php /* 内訳情報領域 */ ?>
             <div class="criteria-tab-content display-none" id="criteriaTabContent_item">
                 <table class="criteria-table">
                     <tr>
@@ -123,6 +127,7 @@ use App\View\AspitFoodView;
                     </tr>
                 </table>
             </div>
+            <?php /* 画像情報領域 */ ?>
             <div class="criteria-tab-content display-none" id="criteriaTabContent_image">
                 <table class="criteria-table">
                     <tr>
