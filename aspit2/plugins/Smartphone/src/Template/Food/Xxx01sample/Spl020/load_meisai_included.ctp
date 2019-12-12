@@ -28,10 +28,10 @@ use App\View\AspitFoodView;
                     <span>コード：<?= h($row['プロトタイプCD']); ?></span>
                 </div>
                 <div>
-                    <label>
+                    <span>
                         <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
                         削除
-                    </label>
+                    </span>
                 </div>
                 <input type="hidden" name="key" value="<?= h($key) ?>"/>
                 <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>

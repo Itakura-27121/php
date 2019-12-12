@@ -35,6 +35,7 @@ use Cake\View\Helper\UrlHelper;
  * @version  Rev 19.5.15  No.18_044 食材別出荷入力の機能追加(s-858) questionIcon(['gray'=>true])を実装 by 吉村
  * @version  Rev 19.5.30  No.18_015 軽減税率対応 calendarIcon()を追加 by 吉村
  * @version  Rev 19.6.21  No.18_015 軽減税率対応 hiddenNengappi()を追加、及び、calendarIcon()の内部実装を修正 by 吉村
+ * @version  Rev 19.12.9  No.19_017 警告機能追加(s-939、s-1006) toggleTriangleIcons()が未使用だったため・三角形開閉ボタンとして流用 by 吉村
  */
 class AspitFoodHelper extends Helper
 {
@@ -139,7 +140,7 @@ class AspitFoodHelper extends Helper
     }
 
     /**
-     * 開閉ボタン用三角形アイコンの<img>タグの作成処理
+     * 開閉ボタン用三角形アイコン[▲][▼]の作成処理
      *
      * 初期非表示で両方HTML出力する。
      *
@@ -152,27 +153,45 @@ class AspitFoodHelper extends Helper
     }
 
     /**
-     * 開閉ボタン用三角形（開）アイコンの<img>タグの作成処理
+     * 開閉ボタン用三角形（開）アイコン[▲]の作成処理
+     *
+     * 初期非表示でHTML出力する。
      *
      * @param string $idPrefix idのプリフィックス。
+     * @param bool   $show     初期表示する場合true。
      * @return string HTML文字列。
      */
-    public function toggleTriangleIconOn(string $idPrefix): string
+    public function toggleTriangleIconOn(string $idPrefix, bool $show = false): string
     {
+        $class = 'text-button toggle-triangle-icon toggle-symbol';
+        if (!$show) {
+            $class .= ' display-none';
+        }
         $id = $idPrefix . '_on';
-        return "<div class=\"toggle-triangle-on\" id=\"{$id}\"></div>";
+        return <<<HTML
+<div class="{$class}" id="{$id}">▲</div>
+HTML;
     }
 
     /**
-     * 開閉ボタン用三角形（閉）アイコンの<img>タグの作成処理
+     * 開閉ボタン用三角形（閉）アイコン[▼]の作成処理
+     *
+     * 初期非表示でHTML出力する。
      *
      * @param string $idPrefix idのプリフィックス。
+     * @param bool   $show     初期表示する場合true。
      * @return string HTML文字列。
      */
-    public function toggleTriangleIconOff(string $idPrefix): string
+    public function toggleTriangleIconOff(string $idPrefix, bool $show = false): string
     {
-        $id = $idPrefix . '_off';
-        return "<div class=\"toggle-triangle-off\" id=\"{$id}\"></div>";
+        $class = 'text-button toggle-triangle-icon toggle-symbol';
+        if (!$show) {
+            $class .= ' display-none';
+        }
+        $id = $idPrefix . '_on';
+        return <<<HTML
+<div class="{$class}" id="{$id}">▼</div>
+HTML;
     }
 
     /**

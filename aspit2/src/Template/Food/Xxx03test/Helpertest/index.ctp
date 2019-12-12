@@ -48,10 +48,12 @@ use App\View\AspitFoodView;
             <li>AspitFoodHelper->resetIcon()：<?= $this->AspitFood->resetIcon() ?></li>
             <li>AspitFoodHelper->cautionIcon()：<?= $this->AspitFood->cautionIcon() ?></li>
             <li>AspitFoodHelper->questionIcon()：<?= $this->AspitFood->questionIcon() ?></li>
+            <li>AspitFoodHelper->toggleIcon()（※初期非表示）：<?= $this->AspitFood->toggleIcons('test') ?></li>
             <li>AspitFoodHelper->toggleIconOn()：<?= $this->AspitFood->toggleIconOn() ?></li>
             <li>AspitFoodHelper->toggleIconOff()：<?= $this->AspitFood->toggleIconOff() ?></li>
-            <li>AspitFoodHelper->toggleTriangleIconOn()：<?= $this->AspitFood->toggleTriangleIconOn('test') ?></li>
-            <li>AspitFoodHelper->toggleTriangleIconOff()：<?= $this->AspitFood->toggleTriangleIconOff('test') ?></li>
+            <li>AspitFoodHelper->toggleTriangleIcons()（※初期非表示）：<?= $this->AspitFood->toggleTriangleIcons('test') ?></li>
+            <li>AspitFoodHelper->toggleTriangleIconOn()：<?= $this->AspitFood->toggleTriangleIconOn('test', true) ?></li>
+            <li>AspitFoodHelper->toggleTriangleIconOff()：<?= $this->AspitFood->toggleTriangleIconOff('test', true) ?></li>
             <li>AspitFoodHelper->fileIcon()：<?= $this->AspitFood->fileIcon() ?></li>
             <li>AspitFoodHelper->pdfIcon()：<?= $this->AspitFood->pdfIcon() ?></li>
             <li>AspitFoodHelper->pdfIcon(['gray' => true])：<?= $this->AspitFood->pdfIcon(['gray' => true]) ?></li>

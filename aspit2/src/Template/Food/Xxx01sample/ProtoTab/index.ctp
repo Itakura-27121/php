@@ -79,7 +79,7 @@ use App\View\AspitFoodView;
         <table id="criteriaTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">
-                    <label for="kigyoCode">企業</label>
+                    企業
                 </td>
                 <td>
                     <?php if ($fcmode == FcMode::FC_SEE || $fcmode == FcMode::FC_SER): ?>
@@ -93,7 +93,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label-search" id="idTenpoSearch">
-                    <label for="tenpoPkey">店舗<?= $this->AspitFood->loupeIcon(); ?></label>
+                    店舗<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('tenpo'); ?>
                 </td>
                 <td>
@@ -104,11 +104,11 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    <label class="description">
+                    <span class="description">
                         コード
                         <input type="hidden" class="id" value="description_protoCode">
                         <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </label>
+                    </span>
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
@@ -133,11 +133,11 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    <label class="description" for="protoName">
+                    <span class="description">
                         名称
                         <input type="hidden" class="id" value="description_protoName">
                         <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </label>
+                    </span>
                 </td>
                 <td class="cell-criteria-field">
                     ＊ <input type="text" name="protoName" id="protoName" maxlength="30"
@@ -146,11 +146,11 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    <label class="description" for="protoAmount">
+                    <span class="description">
                         数量
                         <input type="hidden" class="id" value="description_protoAmount">
                         <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </label>
+                    </span>
                 </td>
                 <td class="cell-criteria-field">
                     <input type="text" name="protoAmount" id="protoAmount" maxlength="8" class="numeric-8"
@@ -159,7 +159,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label" rowspan="2">
-                    <label>更新日付</label>
+                    <span>更新日付</span>
                 </td>
                 <td class="cell-criteria-field">
                     <?= $this->AspitFood->radio('rangeOfUpdateDate', ['0' => '単日指定', '1' => '範囲指定'], ['val' => '1']); ?>
@@ -174,7 +174,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    <label>表示件数</label>
+                    <span>表示件数</span>
                 </td>
                 <td class="cell-criteria-field">
                     <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
@@ -194,7 +194,7 @@ use App\View\AspitFoodView;
         <table class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">
-                    <label>日付範囲</label>
+                    <span>日付範囲</span>
                 </td>
                 <td class="cell-criteria-field">
                     <?= $this->AspitFood->nengappi('rangeDateFrom', $minYear, $maxYear, h($searchFormData['rangeDateFrom']), ['prependBlank' => true]); ?>
@@ -206,7 +206,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    <label>年度</label>
+                    <span>年度</span>
                 </td>
                 <td class="cell-criteria-field">
                     <?= $this->AspitFood->nengetsu('nendo', $minYear, $maxYear, date_create('today')->format('Y/m'), ['getsudo' => true]); ?>

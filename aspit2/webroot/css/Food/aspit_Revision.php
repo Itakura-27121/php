@@ -6,12 +6,12 @@ declare(strict_types=1);
 
 (function () {
     $revisionList = [
-        'Food/aspit_Food.css'              => '19.9.6',
+        'Food/aspit_Food.css'              => '19.12.9',
         'Food/aspit_Food_tablet.css'       => '19.8.23',
         'Food/aspit_Food_Smartphone.css'   => '19.8.27',
         'Food/Hacchu.css'                  => '19.6.24',
         'Food/Juchu.css'                   => '19.6.24',
-        'Food/Kintai.css'                  => '19.6.24',
+        'Food/Kintai.css'                  => '19.12.9',
         'Food/Koguchi.css'                 => '19.6.24',
         'Food/Master.css'                  => '19.6.24',
         'Food/Safety.css'                  => '19.6.24',

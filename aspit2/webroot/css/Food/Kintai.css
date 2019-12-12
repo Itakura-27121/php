@@ -30,12 +30,18 @@
 /***********************************************************************
  テーブル関連スタイル
   table.detail-table            : 明細表示テーブル。ヘッダ行：基本色
+  td.cell-group-header-level-1  : 明細表示テーブル。グループヘッダレベル１。
   td.criteria-cell-label        : 抽出条件ラベル。背景：基本色
   td.criteria-cell-label-search : 抽出条件ラベル（検索レイヤ起動リンク）。背景：希薄色
 */
 table.detail-table thead tr td {
     color: white;
     background-color: #32ab38;
+}
+
+table.detail-table tbody tr td.cell-group-header-level-1, td.cell-group-header-level-1 {
+    color: white;
+    background-color: #99ff99;
 }
 
 td.criteria-cell-label {
