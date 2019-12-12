@@ -15,6 +15,10 @@
 /*global URL_WAIT_TBP_290: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
 
+//TODO: 後でglobalに設定、（Controllerから追加）
+MAX_YEAR = 2021;
+MIN_YEAR = 2018;
+
 
 /**
  * 「警告者一覧」画面用JavaScriptファイル
@@ -34,6 +38,9 @@
  */
 
 //DateObj
+var targetDate;
+var targetDateFrom;
+var targetDateTo;
 //編集フラグ
 var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
@@ -50,7 +57,6 @@ var isModified_meisaiForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -64,42 +70,21 @@ function afOnloadOnce() { // jshint ignore:line
                 //プレビュー（コマンドリスト）
                 asOnClick_preview();
                 break;
-            case "commandKickExeTbp280":
-                //EXE起動（コマンドリスト）
-                asOnClick_kickExeTbp280();
-                break;
-            case "commandGotoTbr020":
-                //画面遷移（コマンドリスト）
-                asOnClick_gotoTbr020();
-                break;
-            case "commandKickExeDownload":
-                //ダウンロード（コマンドリスト）
-                asOnClick_kickExeDownload();
+            case "commandRecalculate":
+                //警告再計算（コマンドリスト）
+                asOnClick_recalculate();
                 break;
             case "commandLoadHistoryLayer":
                 //履歴レイヤ（コマンドリスト）
                 asOnClick_loadHistoryLayer();
                 break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
+            case "commandConfigurePdf":
+                //帳票設定（コマンドリスト）
+                asOnClick_configurePdf();
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -107,35 +92,42 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "img_targetDate_calender":
+                //対象期間（抽出条件コンテンツ・カレンダー） '%>
+                targetDate.openCalendar();
+                break;
+            case "img_targetDateFrom_calender":
+                //対象期間From（抽出条件コンテンツ・カレンダー） '%>
+                targetDateFrom.openCalendar();
+                break;
+            case "img_targetDateTo_calender":
+                //対象期間To（抽出条件コンテンツ・カレンダー） '%>
+                targetDateTo.openCalendar();
+                break;
             case "actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
                 break;
-            case "loadMeisai_first":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "first");
+            case "pagePrev":
+                //前のデータ（明細部）
+                asOnClickPagePrev();
                 break;
-            case "loadMeisai_prev":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
+            case "pageNext":
+                //次のデータ（明細部）
+                asOnClickPageNext();
                 break;
-            case "loadMeisai_next":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
+            case "outputAll":
+                //全データ出力（明細部）
+                asOnClickOutputReport(OUTPUT_ALL);
                 break;
-            case "loadMeisai_last":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "last");
+            case "outputSelected":
+                //選択データ出力（明細部）
+                asOnClickOutputReport(OUTPUT_SELECTED);
                 break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+            case "outputCurrent":
+                //データ出力（明細部）
+                asOnClickOutputReport(OUTPUT_CURRENT);
                 break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
-                break;
-
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -144,49 +136,20 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_getOverTimeWorkLimitOverFor1MonthList").click(function () {
-        asOnClick_getOverTimeWorkLimitOverFor1MonthList();
-    });
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_preview").click(function () {
-        asOnClick_preview();
-    });
-    $("#dummy_kickExeDownload").click(function () {
-        asOnClick_kickExeDownload();
-    });
-    $("#dummy_kickExeTbp280").click(function () {
-        asOnClick_kickExeTbp280();
-    });
-    $("#dummy_kickExeTbp290").click(function () {
-        asOnClick_kickExeTbp290();
-    });
-    $("#dummy_loadHistoryLayer").click(function () {
-        asOnClick_loadHistoryLayer();
-    });
-    $(document).on("click", "#tabArea_loadHistoryLayer .criteria-tab-item-off", function () {
-        asOnClick_loadHistoryLayer_tab(this);
-    });
-    $(document).on("click", "#downloadTable_loadHistoryLayer .show-detail", function () {
-        asOnClick_loadHistoryLayer_detailLink(this);
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
-        alert("ダウンロードは未実装です");
-    });
-    $("#dummy_gotoTbr020").click(function () {
-        asOnClick_gotoTbr020();
-    });
-    $("#dummy_gotoTbr040").click(function () {
-        asOnClick_gotoTbr040();
-    });
-
-
-    /*--------------------
      * DateObj取得
      */
+    targetDate = aspit.getDateObj("targetDate", "対象期間");
+    targetDate.minYear = MIN_YEAR;
+    targetDate.maxYear = MAX_YEAR;
+    targetDate.layerLevel = 1;
+    targetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間(From)");
+    targetDateFrom.minYear = MIN_YEAR;
+    targetDateFrom.maxYear = MAX_YEAR;
+    targetDateFrom.layerLevel = 1;
+    targetDateTo = aspit.getDateObj("targetDateTo", "対象期間(To)");
+    targetDateTo.minYear = MIN_YEAR;
+    targetDateTo.maxYear = MAX_YEAR;
+    targetDateTo.layerLevel = 1;
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -197,8 +160,14 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    //検索フォーム：検索条件
+    $(document).on("change", "input[name=searchCriteria]", asChangeSearchCriteria);
+    //検索フォーム：対象期間
+    $(document).on("change", "#targetDate_Y, #targetDate_M, #targetDate_D", targetDate.setWeekName);
+    //検索フォーム：対象期間From
+    $(document).on("change", "#targetDateFrom_Y, #targetDateFrom_M, #targetDateFrom_D", targetDateFrom.setWeekName);
+    //検索フォーム：対象期間To
+    $(document).on("change", "#targetDateTo_Y, #targetDateTo_M, #targetDateTo_D", targetDateTo.setWeekName);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -216,18 +185,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#meisaiForm input", function () {
         isModified_meisaiForm = true;
     });
-
-    /*--------------------
-     * スクロールイベント割り当て
-     *
-     * ※スマートフォンの場合のみ有効
-     */
-    if (aspit.isSmartphone()) {
-        $(document).scroll(function () {
-            asScroll_loadMeisai();
-
-        });
-    }
 
     return true;
 }
@@ -251,11 +208,14 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    targetDate.setWeekName();
+    targetDateFrom.setWeekName();
+    targetDateTo.setWeekName();
+    asChangeSearchCriteria();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandPreview,#commandKickExeTbp280,#commandGotoTbr020,#commandKickExeDownload,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
+        $("#commandPreview,#commandKickExeTbp280,#commandGotoTbr020,#commandKickExeDownload,#commandLoadHistoryLayer").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
@@ -330,50 +290,14 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 検索条件の変更時処理。
  */
-function asChangeProtoCodeMethod() {
-    var $protoCodeRangeArea = $("#protoCodeRangeArea");
-    var $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
-        case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
-            break;
-        case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-    }
+function asChangeSearchCriteria() {
+    //TODO: 対応日付指定、対象月度指定、範囲指定で対象期間の入力フォームを切替
 }
 
 /**
@@ -698,100 +622,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-var appendable_loadMeisai = false;
-
-/**
- * loadMeisai用のスクロール時処理
- */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        var $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() === $window.scrollTop()) {
-                //画面下端への到達時
-                var randomTimeout = Math.random() * 10 + 1;
-                setTimeout(function () {
-                    if (appendable_loadMeisai) {
-                        appendable_loadMeisai = false;
-                        if ($(scrollForm).length) {
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_forAppend(vData) {
-    var $loadingWait = $("#loadingWait_loadMeisai");
-    var $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: function (responseHtml) {
-            var $temp = $("<div>").append(responseHtml);
-            var resultCode = $temp.find(".resultCode").val() - 0;
-            var page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: function () {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    var message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
-//endregion
-
 //endregion
 
 //region preview用の関数（帳票生成処理）
@@ -890,6 +720,22 @@ function as_waitPreview(jsonOfPdf) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+//endregion
+
+//region 警告再計算ボタン押下時処理
+
+function asOnClick_recalculate() {
+    return;
+}
+
+//endregion
+
+//region 帳票設定ボタン押下時処理
+
+function asOnClick_configurePdf() {
+    return;
 }
 
 //endregion
