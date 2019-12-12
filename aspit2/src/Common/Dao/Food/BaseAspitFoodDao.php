@@ -35,6 +35,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 19.3.19  No.18_015 軽減税率対応(s-57) getTenpoUsableShokuzaiSubQuery()で企業CD・店舗CD指定なしの場合、中間テーブルを使用しないように修正 by 松尾
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) getSelectedKigyoSubQuery_shiiresaki()、getSelectedTenpoSubQueryの$optionに「eigyoshoCode」を追加
  *                                  「bindSelectedKigyoValue_shiiresaki()」「bindSelectedTenpoValue_shiiresaki()」 を追加 by 吉村
+ * @version  Rev 19.12.10 保守対応・No56 PM_食材中間データ作成エラー時自動再作成・「executeReCreateProcedure()」を追加 by 吉村
  */
 abstract class BaseAspitFoodDao extends BaseAspitDao
 {
@@ -988,8 +989,8 @@ PARTS;
     END
   ELSE
     CASE WHEN ISNULL(TMP_M_業者企業食材.開始日,'0000/00/00') > ISNULL(VM_店舗仕入単価設定.開始日,'0000/00/00')
-    THEN ISNULL(TMP_M_業者企業食材.開始日,'0000/00/00') 
-    ELSE ISNULL(VM_店舗仕入単価設定.開始日,'0000/00/00') 
+    THEN ISNULL(TMP_M_業者企業食材.開始日,'0000/00/00')
+    ELSE ISNULL(VM_店舗仕入単価設定.開始日,'0000/00/00')
     END
   END AS 開始日
 , CASE WHEN WK_企業店舗食材.終了日 < ISNULL(TMP_M_業者企業食材.終了日,'9999/99/99')
@@ -1000,8 +1001,8 @@ PARTS;
     END
   ELSE
     CASE WHEN ISNULL(TMP_M_業者企業食材.終了日,'9999/99/99') < ISNULL(VM_店舗仕入単価設定.終了日,'9999/99/99')
-    THEN ISNULL(TMP_M_業者企業食材.終了日,'9999/99/99') 
-    ELSE ISNULL(VM_店舗仕入単価設定.終了日,'9999/99/99') 
+    THEN ISNULL(TMP_M_業者企業食材.終了日,'9999/99/99')
+    ELSE ISNULL(VM_店舗仕入単価設定.終了日,'9999/99/99')
     END
   END AS 終了日
 PARTS;
@@ -1672,7 +1673,7 @@ PARTS;
   AND WK_配送部門配送ﾊﾟﾀｰﾝ.企業食材CD = WK_企業店舗食材.企業食材CD
   AND (WK_企業店舗食材.配送区分 = 1 OR WK_企業店舗食材.配送部門CD <> 0)
   AND WK_企業店舗食材.配送部門CD <> WK_企業店舗食材.店舗CD
- LEFT JOIN 
+ LEFT JOIN
       M_配送ﾊﾟﾀｰﾝ WITH(NOLOCK)
    ON M_配送ﾊﾟﾀｰﾝ.企業CD = WK_配送部門配送ﾊﾟﾀｰﾝ.企業CD
   AND M_配送ﾊﾟﾀｰﾝ.配送ﾊﾟﾀｰﾝCD = WK_配送部門配送ﾊﾟﾀｰﾝ.配送ﾊﾟﾀｰﾝCD
@@ -1691,7 +1692,7 @@ PARTS;
             if ($option['disableAddedDelivery']) {
                 //TMP_食材_仕入先配送パターンに代わってM_業者企業食材.配送ﾊﾟﾀｰﾝCD
                 $sql .= <<<PARTS
- LEFT JOIN 
+ LEFT JOIN
       M_仕入先配送ﾊﾟﾀｰﾝ WITH(NOLOCK)
    ON M_仕入先配送ﾊﾟﾀｰﾝ.企業CD = WK_企業店舗食材.企業CD
   AND M_仕入先配送ﾊﾟﾀｰﾝ.仕入先CD = WK_企業店舗食材.仕入先CD
@@ -1699,12 +1700,12 @@ PARTS;
 PARTS;
             } else {
                 $sql .= <<<PARTS
- LEFT JOIN 
+ LEFT JOIN
       TMP_食材_仕入先配送パターン WITH (NOLOCK)
    ON TMP_食材_仕入先配送パターン.食材ID = WK_企業店舗食材.食材ID
   AND ((WK_企業店舗食材.配送区分 = 0 AND WK_企業店舗食材.配送部門CD = 0) OR (WK_企業店舗食材.店舗CD = WK_企業店舗食材.配送部門CD))
   AND TMP_食材_仕入先配送パターン.食材ID <> 0
- LEFT JOIN 
+ LEFT JOIN
       M_仕入先配送ﾊﾟﾀｰﾝ WITH(NOLOCK)
    ON M_仕入先配送ﾊﾟﾀｰﾝ.企業CD = WK_企業店舗食材.企業CD
   AND M_仕入先配送ﾊﾟﾀｰﾝ.仕入先CD = WK_企業店舗食材.仕入先CD
@@ -1815,7 +1816,7 @@ PARTS;
         WHERE M_使用食材選択.区分       = 1
           AND M_使用食材選択.企業CD     = WK_企業店舗食材.企業CD
           AND M_使用食材選択.KeyCD      = WK_企業店舗食材.店舗CD
-          AND M_使用食材選択.企業食材CD = WK_企業店舗食材.企業食材CD 
+          AND M_使用食材選択.企業食材CD = WK_企業店舗食材.企業食材CD
    )
 PARTS;
         }
@@ -2439,12 +2440,33 @@ REPLACE;
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
         $stmt->getPDOStatement()->bindParam('intError', $intError);
         //ストアドプロシージャの実行
-        $stmt->executeSql();
+        try {
+            $stmt->executeSql();
+        } catch (AspitDatabaseException $e) {
+            $this->executeReCreateProcedure();
+            throw $e;
+        }
         if ($intError != 0) {
             //ストアドプロシージャの内部エラー
             $message = sprintf('PM_食材中間データ作成:プロシージャ内部エラー：[%s]', $intError);
             $this->logger->error($message);
             throw new AspitDatabaseException($message);
+        }
+    }
+
+    /**
+     * [PM_食材中間データ作成]を再作成するプロシージャ[PM_食材中間データ作成_再作成]の実行処理。
+     * この処理自体がエラー処理のため、エラー発生を無視する。
+     */
+    private function executeReCreateProcedure()
+    {
+        try {
+            $sql = 'EXEC [dbo].[PM_食材中間データ作成_再作成] 0';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            //ストアドプロシージャの実行
+            $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
         }
     }
 
