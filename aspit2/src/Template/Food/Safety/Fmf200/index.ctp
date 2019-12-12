@@ -24,22 +24,10 @@ use App\View\AspitFoodView;
  * @var array         $headerList
  * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
-
-/**
- * 指定のアップロード商品情報部の表示制御処理
- *
- * @param string $result ○○情報取得結果（商品、ITF、内訳、画像）
- * @return bool
- */
-$isShowTargetInfo = function (string $result) {
-    return ($result === "1");
-}
-
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
@@ -93,23 +81,23 @@ $isShowTargetInfo = function (string $result) {
         </div>
         <?php /* <タブ領域> */ ?>
         <div id="criteriaTabArea" class="criteria-tab-area flexbox-flex-start">
-            <?php if ($isShowTargetInfo($headerList['商品情報取込結果'])): ?>
+            <?php if ($headerList['商品情報取込結果'] === "1"): ?>
                 <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-off">商品情報</div>
             <?php endif; ?>
-            <?php if ($isShowTargetInfo($headerList['ITF情報取込結果'])): ?>
+            <?php if ($headerList['ITF情報取込結果'] === "1"): ?>
                 <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off">ITF情報</div>
             <?php endif; ?>
-            <?php if ($isShowTargetInfo($headerList['内訳情報取込結果'])): ?>
+            <?php if ($headerList['内訳情報取込結果'] === "1"): ?>
                 <div id="criteriaTab_uchiwake" class="criteria-tab-item criteria-tab-item-off">内訳情報</div>
             <?php endif; ?>
-            <?php if ($isShowTargetInfo($headerList['画像情報取込結果'])): ?>
+            <?php if ($headerList['画像情報取込結果'] === "1"): ?>
                 <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off">画像情報</div>
             <?php endif; ?>
             <div class="criteria-tab-after"></div>
         </div>
         <div id="detailArea">
             <?php /* 商品情報領域 */ ?>
-            <?php if ($isShowTargetInfo($headerList['商品情報取込結果'])): ?>
+            <?php if ($headerList['商品情報取込結果'] === "1"): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_shohin">
                     <table class="criteria-table">
                         <tr>
@@ -121,7 +109,7 @@ $isShowTargetInfo = function (string $result) {
                 </div>
             <?php endif; ?>
             <?php /* ITF情報領域 */ ?>
-            <?php if ($isShowTargetInfo($headerList['ITF情報取込結果'])): ?>
+            <?php if ($headerList['ITF情報取込結果'] === "1"): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_itf">
                     <table class="criteria-table">
                         <tr>
@@ -133,7 +121,7 @@ $isShowTargetInfo = function (string $result) {
                 </div>
             <?php endif; ?>
             <?php /* 内訳情報領域 */ ?>
-            <?php if ($isShowTargetInfo($headerList['内訳情報取込結果'])): ?>
+            <?php if ($headerList['内訳情報取込結果'] === "1"): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_uchiwake">
                     <table class="criteria-table">
                         <tr>
@@ -145,7 +133,7 @@ $isShowTargetInfo = function (string $result) {
                 </div>
             <?php endif; ?>
             <?php /* 画像情報領域 */ ?>
-            <?php if ($isShowTargetInfo($headerList['画像情報取込結果'])): ?>
+            <?php if ($headerList['画像情報取込結果'] === "1"): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_image">
                     <table class="criteria-table">
                         <tr>
