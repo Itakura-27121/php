@@ -100,7 +100,7 @@ $isShowTargetInfo = function (string $result) {
                 <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off">ITF情報</div>
             <?php endif; ?>
             <?php if ($isShowTargetInfo($headerList['内訳情報取込結果'])): ?>
-                <div id="criteriaTab_item" class="criteria-tab-item criteria-tab-item-off">内訳情報</div>
+                <div id="criteriaTab_uchiwake" class="criteria-tab-item criteria-tab-item-off">内訳情報</div>
             <?php endif; ?>
             <?php if ($isShowTargetInfo($headerList['画像情報取込結果'])): ?>
                 <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off">画像情報</div>
@@ -134,7 +134,7 @@ $isShowTargetInfo = function (string $result) {
             <?php endif; ?>
             <?php /* 内訳情報領域 */ ?>
             <?php if ($isShowTargetInfo($headerList['内訳情報取込結果'])): ?>
-                <div class="criteria-tab-content display-none" id="criteriaTabContent_item">
+                <div class="criteria-tab-content display-none" id="criteriaTabContent_uchiwake">
                     <table class="criteria-table">
                         <tr>
                             <td class="criteria-cell-label table-cell-center">項目名</td>
