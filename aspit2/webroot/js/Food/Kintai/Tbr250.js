@@ -1,10 +1,8 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_GET_OVER_TIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_PREVIEW: false */
 /*global URL_WAIT_PREVIEW: false */
 /*global URL_KICK_EXE_DOWNLOAD: false */
@@ -14,10 +12,8 @@
 /*global URL_KICK_EXE_TBP_290: false */
 /*global URL_WAIT_TBP_290: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
-
-//TODO: 後でglobalに設定、（Controllerから追加）
-MAX_YEAR = 2021;
-MIN_YEAR = 2018;
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
 
 /**
@@ -44,6 +40,8 @@ var targetDateTo;
 //編集フラグ
 var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+var dfd_kigyo;
+var dfd_tenpo;
 
 //region 共通定義の上書き関数
 
@@ -153,6 +151,34 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    var $kigyo = $("#kigyo");
+    //企業セレクト用
+    if ($kigyo.length) {
+        var kigyoCriteriaFactory = function () {
+            return {};
+        };
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
+            value: "0",
+            text: "全ての企業"
+        }]);
+    } else {
+        dfd_kigyo = aspit.createDummyDeferred();
+    }
+    //店舗セレクト用
+    var tenpoCriteriaFactory = function () {
+        var kigyoCode = 0;
+        if ($kigyo.length) {
+            kigyoCode = $kigyo.val();
+        }
+        return {
+            "kigyoCode": kigyoCode
+        };
+    };
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての店舗"
+    }]);
+
     /*--------------------
      * 検索レイヤ表示用
      */
@@ -217,36 +243,16 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandPreview,#commandKickExeTbp280,#commandGotoTbr020,#commandKickExeDownload,#commandLoadHistoryLayer").removeClass("display-none");
     }
+
+    //セレクトボックス全部クリア
+    $("#kigyo, #tenpo").empty();
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    aspit.closeLoadingWait();
+    dfd_kigyo()
+        .then(dfd_tenpo)
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
 }
 
 /**

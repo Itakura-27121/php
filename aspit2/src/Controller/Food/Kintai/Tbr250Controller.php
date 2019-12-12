@@ -80,6 +80,7 @@ class Tbr250Controller extends BaseAspitKintaiController
 
             //・変数初期化処理
             $dao = new Tbr250Dao($this);
+            $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
 
             //・必須マスタ存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
@@ -112,6 +113,11 @@ class Tbr250Controller extends BaseAspitKintaiController
             //TODO: 画面表示に必要な情報の取得など必要に応じて
             $settingList = $dao->selectSettingList();
 
+            $searchFormData = [
+                'minYear'      => date_create_immutable($now)->modify('-2 year')->format('Y'),
+                'maxYear'      => date_create_immutable($now)->modify('+1 year')->format('Y'),
+            ];
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_GET_OVER_TIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST', 'tbr250', 'getOverTimeWorkLimitOverFor1MonthList');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr250', 'loadMeisai');
@@ -125,6 +131,8 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_KICK_EXE_TBP_290', 'tbr250', 'kickExeTbp290');
             $this->addJsUrlParameter('URL_WAIT_TBP_290', 'tbr250', 'waitTbp290');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr250', 'loadHistoryLayer');
+            $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
             $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
