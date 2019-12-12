@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
+use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitException;
 use App\Common\Utility\DateTimeUtility;
@@ -75,21 +76,30 @@ class Fmf200Controller extends BaseAspitSafetyController
             //TODO：処理ID・メーカーコード・プライベートコード・共通商品コード（仮値）
             $requestData = $this->request->getData() + [
                     'shoriId'          => '99999999',
-                    'makerCode'        => '1',
-                    'makerPrivateCode' => '1',
-                    'commonShohinCode' => '1',
+                    'makerCode'        => '4902388',
+                    'makerPrivateCode' => '3741',
+                    'commonShohinCode' => '4902388033914',
                 ];
             $dao = new Fmf200Dao($this);
 
             //・L_商品情報UL履歴のデータ取得
-            $headerList = $dao->selectLShohinInfoUploadHistory($requestData);
+            $headerList = $dao->selectShohinInfoUploadHistory($requestData);
 
             //・L_商品情報UL履歴の存在チェック
             if (!$headerList) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_DB_ERROR));
+                $this->set('resultMessage', '対象のアップロード履歴はありません。');
                 return;
             }
+
+            //・表示する項目名を取得
+            $shohinColumnList = $dao->selectShowColumnNameByMasterKeyCode(MasterKeyCode::SHOHIN);
+            $itfColumnList = $dao->selectShowColumnNameByMasterKeyCode(MasterKeyCode::ITF);
+            $uchiwakeColumnList = $dao->selectShowColumnNameByMasterKeyCode(MasterKeyCode::UCHIWAKE);
+            $imageColumnList = $dao->selectShowColumnNameByMasterKeyCode(MasterKeyCode::IMAGE);
+
+            //・M_履歴_FDB商品情報_○○を取得
+            $shohinHistory = $dao->selectHistoryFDBShohinInfo($requestData, $shohinColumnList);
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
