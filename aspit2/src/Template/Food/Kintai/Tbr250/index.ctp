@@ -104,8 +104,8 @@ use App\View\AspitFoodView;
                     <div id="targetDate" class="">
                         <?= $this->AspitFood->nengappi('targetDate', 2018, 2020, '2019/12/05', ['prependBlank' => false, 'withoutWeek' => false]); ?>
                     </div>
-                    <div id="targetMonth" class="display-none">
-                        <?= $this->AspitFood->nengetsu('targetMonth', 2018, 2020, '2019/12', ['getsudo' => true]); ?>
+                    <div id="targetGetsudo" class="display-none">
+                        <?= $this->AspitFood->nengetsu('targetGetsudo', 2018, 2020, '2019/12', ['getsudo' => true]); ?>
                     </div>
                     <div id="targetDateFromTo" class="display-none">
                         <?= $this->AspitFood->nengappi('targetDateFrom', 2018, 2020, '2019/12/05', ['prependBlank' => false, 'withoutWeek' => false]); ?>

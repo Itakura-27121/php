@@ -26,6 +26,7 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
+ * @property {Object} searchCriteria
  * @property {Object} protoCodeFrom
  * @property {Object} protoCodeTo
  * @property {Object} protoCodeList
@@ -307,7 +308,29 @@ function asToggleSearchBlock(vFlg) {
  * 検索条件の変更時処理。
  */
 function asChangeSearchCriteria() {
-    //TODO: 対応日付指定、対象月度指定、範囲指定で対象期間の入力フォームを切替
+    var $targetDateArea = $("#targetDate");
+    var $targetGetsudoArea = $("#targetGetsudo");
+    var $targetDateFromToArea = $("#targetDateFromTo");
+    switch ($(searchForm.searchCriteria).filter(":checked").val()) {
+        case "1":
+            //日付指定
+            $targetDateArea.show();
+            $targetGetsudoArea.hide();
+            $targetDateFromToArea.hide();
+            break;
+        case "2":
+            //月度指定
+            $targetDateArea.hide();
+            $targetGetsudoArea.show();
+            $targetDateFromToArea.hide();
+            break;
+        case "3":
+            //範囲指定
+            $targetDateArea.hide();
+            $targetGetsudoArea.hide();
+            $targetDateFromToArea.show();
+            break;
+    }
 }
 
 /**
