@@ -79,6 +79,12 @@ class Fmf200Controller extends BaseAspitSafetyController
                     'makerPrivateCode' => '3741',
                     'commonShohinCode' => '4902388033914',
                 ];
+//            $requestData = $this->request->getData() + [
+//                    'shoriId'          => '99999998',
+//                    'makerCode'        => '1234567',
+//                    'makerPrivateCode' => '0',
+//                    'commonShohinCode' => '0000000000000',
+//                ];
             $dao = new Fmf200Dao($this);
 
             //・L_商品情報UL履歴のデータ取得

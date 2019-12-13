@@ -87,11 +87,11 @@ SQL;
      *
      * ・商品情報は三次元配列、ITF情報・内訳情報・画像情報は四次元配列で返す。
      * ・取得結果が成功していない情報は [] で返す。
-     * ・差異有りフラグやアップロード項目含有フラグも持たせる。
+     * ・差異有りフラグやアップロード項目有フラグも持たせる。
      *
      * @param array $requestData 元画面引継値
      * @param array $headerList  L_商品情報UL履歴の取得データ
-     * @return
+     * @return array
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
      */
@@ -105,49 +105,61 @@ SQL;
         if ($headerList['商品情報取込結果'] === '1') {
             $this->logger->debug('Fmf200Dao->getTargetHistoryList：商品情報の取得');
             //表示項目リスト取得
-            $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::SHOHIN);
+            list($selectList, $createList) = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::SHOHIN);
             //変更前表示用リスト取得
-            $historyList = $this->selectHistoryFDBShohinInfo($requestData, $columnList);
+            $historyList = $this->selectHistoryFDBShohinInfo($requestData, $selectList);
             //変更後表示用リスト取得
-            $historyULList = $this->selectHistoryFDBShohinInfoUL($requestData, $columnList);
+            $historyULList = $this->selectHistoryFDBShohinInfoUL($requestData, $selectList);
             //アップロード対象項目リストの取得
             $uploadColumnList = $this->selectUploadColumnName($requestData['shoriId'], MasterKeyCode::SHOHIN);
+
+            //取得データを整形
+            $shohinList = $this->createTargetDataList($createList, $historyList, $historyULList, $uploadColumnList);
         }
 
         if ($headerList['ITF情報取込結果'] === '1') {
             $this->logger->debug('Fmf200Dao->getTargetHistoryList：ITF情報の取得');
             //表示項目リスト取得
-            $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::ITF);
+            list($selectList, $createList) = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::ITF);
             //変更前表示用リスト取得
-            $historyList = $this->selectHistoryFDBITFInfo($requestData, $columnList);
+            $historyList = $this->selectHistoryFDBITFInfo($requestData, $selectList);
             //変更後表示用リスト取得
-            $historyULList = $this->selectHistoryFDBITFInfoUL($requestData, $columnList);
+            $historyULList = $this->selectHistoryFDBITFInfoUL($requestData, $selectList);
             //アップロード対象項目リストの取得
             $uploadColumnList = $this->selectUploadColumnName($requestData['shoriId'], MasterKeyCode::ITF);
+
+            //取得データを整形
+            $itfList = $this->createTargetDataList($createList, $historyList, $historyULList, $uploadColumnList);
         }
 
         if ($headerList['内訳情報取込結果'] === '1') {
             $this->logger->debug('Fmf200Dao->getTargetHistoryList：内訳情報の取得');
             //表示項目リスト取得
-            $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::UCHIWAKE);
+            list($selectList, $createList) = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::UCHIWAKE);
             //変更前表示用リスト取得
-            $historyList = $this->selectHistoryFDBUchiwakeInfo($requestData, $columnList);
+            $historyList = $this->selectHistoryFDBUchiwakeInfo($requestData, $selectList);
             //変更後表示用リスト取得
-            $historyULList = $this->selectHistoryFDBUchiwakeInfoUL($requestData, $columnList);
+            $historyULList = $this->selectHistoryFDBUchiwakeInfoUL($requestData, $selectList);
             //アップロード対象項目リストの取得
             $uploadColumnList = $this->selectUploadColumnName($requestData['shoriId'], MasterKeyCode::UCHIWAKE);
+
+            //取得データを整形
+            $uchiwakeList = $this->createTargetDataList($createList, $historyList, $historyULList, $uploadColumnList);
         }
 
         if ($headerList['画像情報取込結果'] === '1') {
             $this->logger->debug('Fmf200Dao->getTargetHistoryList：画像情報の取得');
             //表示項目リスト取得
-            $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::IMAGE);
+            list($selectList, $createList) = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::IMAGE);
             //変更前表示用リスト取得
-            $historyList = $this->selectHistoryFDBImageInfo($requestData, $columnList);
+            $historyList = $this->selectHistoryFDBImageInfo($requestData, $selectList);
             //変更後表示用リスト取得
-            $historyULList = $this->selectHistoryFDBImageInfoUL($requestData, $columnList);
+            $historyULList = $this->selectHistoryFDBImageInfoUL($requestData, $selectList);
             //アップロード対象項目リストの取得
             $uploadColumnList = $this->selectUploadColumnName($requestData['shoriId'], MasterKeyCode::IMAGE);
+
+            //取得データを整形
+            $imageList = $this->createTargetDataList($createList, $historyList, $historyULList, $uploadColumnList);
         }
 
         return [$shohinList, $itfList, $uchiwakeList, $imageList];
@@ -156,17 +168,22 @@ SQL;
     /**
      * 指定情報の表示対象項目名取得処理
      *
-     * ・登録ﾃｰﾌﾞﾙ名.[項目名] の形で取得。
+     * ・以下を取得。
+     * 　　SELECT用・・・登録ﾃｰﾌﾞﾙ名.[項目名] の形で取得。
+     * 　　整形用・・・項目名を取得。表示用データ整形時に使用。
+     * ・それぞれを一次元配列に変換して返す。
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD
      * @return array
      * @throws AspitDatabaseException
      */
-    public function selectShowColumnNameByMasterKeyCode(string $masterKeyCode): array
+    private function selectShowColumnNameByMasterKeyCode(string $masterKeyCode): array
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [登録ﾃｰﾌﾞﾙ名] + '.[' + [項目名] + ']'
+SELECT
+ [登録ﾃｰﾌﾞﾙ名] + '.[' + [項目名] + ']' AS SELECT用
+,[項目名] AS 整形用
 FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
 WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
   AND [表示区分] = 1
@@ -176,7 +193,15 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
         //SQL実行
-        return $stmt->selectFirstCol();
+        $result = $stmt->selectArrayData();
+
+        $select = [];
+        $create = [];
+        foreach ($result as $row) {
+            $select[] = $row['SELECT用'];
+            $create[] = $row['整形用'];
+        }
+        return [$select, $create];
     }
 
     /**
@@ -190,7 +215,7 @@ SQL;
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
      */
-    public function selectUploadColumnName(string $shoriId, string $masterKeyCode): array
+    private function selectUploadColumnName(string $shoriId, string $masterKeyCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -205,6 +230,36 @@ SQL;
         $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
         //SQL実行
         return explode(',', $stmt->selectFirstData());
+    }
+
+    /**
+     * 取得データの整形処理
+     *
+     * @param array $showColumnList   表示項目リスト
+     * @param array $historyList      変更前表示用データリスト
+     * @param array $historyULList    変更後表示用データリスト
+     * @param array $uploadColumnList アップロード対象項目リスト
+     * @return array
+     *
+     */
+    private function createTargetDataList(array $showColumnList, array $historyList, array $historyULList, array $uploadColumnList): array
+    {
+        $array = [];
+        foreach ($historyULList as $row => $data) {
+            foreach ($showColumnList as $column) {
+                $before = $historyList[$row][$column];
+                $after = $data[$column];
+                $diff = ($before !== $after);
+                $exist = in_array($column, $uploadColumnList);
+                $array[$row][$column] = [
+                    '変更前'       => $before,
+                    '変更後'       => $after,
+                    '差異有ﾌﾗｸﾞ'   => $diff,
+                    'UL項目有ﾌﾗｸﾞ' => $exist,
+                ];
+            }
+        }
+        return $array;
     }
     //endregion
 
@@ -1131,6 +1186,10 @@ WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[メーカーコード] = :makerCode
   AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
   AND UL履歴.[共通商品コード] = :commonShohinCode
+ORDER BY M_FDBITF情報.[ITFコード]
+, M_FDBITF情報.[メーカーコード]
+, M_FDBITF情報.[メーカープライベートコード]
+, M_FDBITF情報.[共通商品コード]
 SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
@@ -1183,6 +1242,10 @@ WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[メーカーコード] = :makerCode
   AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
   AND UL履歴.[共通商品コード] = :commonShohinCode
+ORDER BY M_FDBITF情報.[ITFコード]
+, M_FDBITF情報.[メーカーコード]
+, M_FDBITF情報.[メーカープライベートコード]
+, M_FDBITF情報.[共通商品コード]
 SQL;
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
@@ -1249,6 +1312,10 @@ WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[メーカーコード] = :makerCode
   AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
   AND UL履歴.[共通商品コード] = :commonShohinCode
+ORDER BY M_FDB内訳情報.[内訳商品のメーカープライベートコード]
+, M_FDB内訳情報.[メーカーコード]
+, M_FDB内訳情報.[メーカープライベートコード]
+, M_FDB内訳情報.[共通商品コード]
 SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
@@ -1301,6 +1368,10 @@ WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[メーカーコード] = :makerCode
   AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
   AND UL履歴.[共通商品コード] = :commonShohinCode
+ORDER BY M_FDB内訳情報.[内訳商品のメーカープライベートコード]
+, M_FDB内訳情報.[メーカーコード]
+, M_FDB内訳情報.[メーカープライベートコード]
+, M_FDB内訳情報.[共通商品コード]
 SQL;
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
@@ -1367,6 +1438,10 @@ WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[メーカーコード] = :makerCode
   AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
   AND UL履歴.[共通商品コード] = :commonShohinCode
+ORDER BY M_FDB画像情報.[画像区分]
+, M_FDB画像情報.[メーカーコード]
+, M_FDB画像情報.[メーカープライベートコード]
+, M_FDB画像情報.[共通商品コード]
 SQL;
 
         if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
@@ -1419,6 +1494,10 @@ WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[メーカーコード] = :makerCode
   AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
   AND UL履歴.[共通商品コード] = :commonShohinCode
+ORDER BY M_FDB画像情報.[画像区分]
+, M_FDB画像情報.[メーカーコード]
+, M_FDB画像情報.[メーカープライベートコード]
+, M_FDB画像情報.[共通商品コード]
 SQL;
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
