@@ -98,11 +98,17 @@ class Fmf200Controller extends BaseAspitSafetyController
             $uchiwakeColumnList = $dao->selectShowColumnNameByMasterKeyCode(MasterKeyCode::UCHIWAKE);
             $imageColumnList = $dao->selectShowColumnNameByMasterKeyCode(MasterKeyCode::IMAGE);
 
-            //・変更前用表示データの取得
+            //・変更前表示用データの取得
             $shohinHistory = $dao->selectHistoryFDBShohinInfo($requestData, $shohinColumnList);
             $itfHistory = $dao->selectHistoryFDBITFInfo($requestData, $itfColumnList);
             $uchiwakeHistory = $dao->selectHistoryFDBUchiwakeInfo($requestData, $uchiwakeColumnList);
             $imageHistory = $dao->selectHistoryFDBImageInfo($requestData, $imageColumnList);
+
+            //・変更後表示用データの取得
+            $shohinHistoryUL = $dao->selectHistoryFDBShohinInfoUL($requestData, $shohinColumnList);
+            $itfHistoryUL = $dao->selectHistoryFDBITFInfoUL($requestData, $itfColumnList);
+            $uchiwakeHistoryUL = $dao->selectHistoryFDBUchiwakeInfoUL($requestData, $uchiwakeColumnList);
+            $imageHistoryUL = $dao->selectHistoryFDBImageInfoUL($requestData, $imageColumnList);
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて

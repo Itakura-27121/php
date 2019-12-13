@@ -32,7 +32,7 @@ class Fmf200Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region 初期表示時の実行必須メソッド群
 
     /**
      * [L_商品情報UL履歴]の取得処理
@@ -106,7 +106,9 @@ SQL;
         //SQL実行
         return $stmt->selectFirstCol();
     }
+    //endregion
 
+    //region 変更前表示用データの取得メソッド群
     /**
      * 商品情報の取得
      *
@@ -696,6 +698,621 @@ LEFT JOIN [M_履歴_FDB画像情報_企業] AS M_FDB画像情報 WITH(NOLOCK)
  AND M_FDB画像情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
  AND M_FDB画像情報.[共通商品コード] = UL履歴.[共通商品コード]
  AND M_FDB画像情報.[変更日付] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    //endregion
+
+    //region 変更後表示用データの取得メソッド群
+    /**
+     * 商品情報ULの取得
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    public function selectHistoryFDBShohinInfoUL(array $requestData, array $columnList): array
+    {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
+            //仕入先・メーカーログオン時
+            return $this->selectHistoryFDBShohinInfoULForShiiresakiOrMaker($requestData, $columnList);
+        } else {
+            //本部ログオン時
+            return $this->selectHistoryFDBShohinInfoULForHonbu($requestData, $columnList);
+        }
+    }
+
+    /**
+     * 商品情報ULの取得（仕入先・メーカーログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDB商品情報_商品基本他_UL
+     * ・M_履歴_FDB商品情報_ｱﾚﾙｹﾞﾝ他_UL
+     * ・M_履歴_FDB商品情報_価格他_UL
+     * ・M_履歴_FDB商品情報_計算用栄養成分_UL
+     * ・M_履歴_FDB商品情報_表示1_UL
+     * ・M_履歴_FDB商品情報_表示2_UL
+     * ・M_履歴_FDB商品情報_表示用栄養成分_UL
+     * ・M_履歴_FDB商品情報_品質一般_UL
+     * ・M_履歴_FDB商品情報_品質詳細_UL
+     * ・M_履歴_FDB商品情報_品質詳細2_UL
+     * ・M_履歴_FDBASPIT使用期間_UL
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBShohinInfoULForShiiresakiOrMaker(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDB商品情報_商品基本他.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDB商品情報_商品基本他_UL] AS M_FDB商品情報_商品基本他 WITH(NOLOCK)
+  ON M_FDB商品情報_商品基本他.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_商品基本他.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_商品基本他.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_商品基本他.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_商品基本他.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_ｱﾚﾙｹﾞﾝ他_UL] AS M_FDB商品情報_ｱﾚﾙｹﾞﾝ他 WITH(NOLOCK)
+  ON M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_価格他_UL] AS M_FDB商品情報_価格他 WITH(NOLOCK)
+  ON M_FDB商品情報_価格他.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_価格他.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_価格他.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_価格他.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_価格他.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_計算用栄養成分_UL] AS M_FDB商品情報_計算用栄養成分 WITH(NOLOCK)
+  ON M_FDB商品情報_計算用栄養成分.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_計算用栄養成分.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_計算用栄養成分.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_計算用栄養成分.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_計算用栄養成分.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_表示1_UL] AS M_FDB商品情報_表示1 WITH(NOLOCK)
+  ON M_FDB商品情報_表示1.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_表示1.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_表示1.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_表示1.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_表示1.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_表示2_UL] AS M_FDB商品情報_表示2 WITH(NOLOCK)
+  ON M_FDB商品情報_表示2.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_表示2.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_表示2.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_表示2.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_表示2.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_表示用栄養成分_UL] AS M_FDB商品情報_表示用栄養成分 WITH(NOLOCK)
+  ON M_FDB商品情報_表示用栄養成分.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_表示用栄養成分.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_表示用栄養成分.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_表示用栄養成分.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_表示用栄養成分.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_品質一般_UL] AS M_FDB商品情報_品質一般 WITH(NOLOCK)
+  ON M_FDB商品情報_品質一般.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_品質一般.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_品質一般.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_品質一般.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_品質一般.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_品質詳細_UL] AS M_FDB商品情報_品質詳細 WITH(NOLOCK)
+  ON M_FDB商品情報_品質詳細.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_品質詳細.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_品質詳細.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_品質詳細.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_品質詳細.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_品質詳細2_UL] AS M_FDB商品情報_品質詳細2 WITH(NOLOCK)
+  ON M_FDB商品情報_品質詳細2.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_品質詳細2.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_品質詳細2.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_品質詳細2.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_品質詳細2.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDBASPIT使用期間_UL] AS M_FDBASPIT使用期間 WITH(NOLOCK)
+  ON M_FDBASPIT使用期間.[業者CD] = UL履歴.[企業CD]
+ AND M_FDBASPIT使用期間.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDBASPIT使用期間.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDBASPIT使用期間.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDBASPIT使用期間.[作成日時] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            //メーカーログオン時は、[業者CD] = 0 のデータを参照
+            $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
+        }
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 商品情報の取得（本部ログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDB商品情報_商品基本他_企業_UL
+     * ・M_履歴_FDB商品情報_ｱﾚﾙｹﾞﾝ他_企業_UL
+     * ・M_履歴_FDB商品情報_価格他_企業_UL
+     * ・M_履歴_FDB商品情報_計算用栄養成分_企業_UL
+     * ・M_履歴_FDB商品情報_表示1_企業_UL
+     * ・M_履歴_FDB商品情報_表示2_企業_UL
+     * ・M_履歴_FDB商品情報_表示用栄養成分_企業_UL
+     * ・M_履歴_FDB商品情報_品質一般_企業_UL
+     * ・M_履歴_FDB商品情報_品質詳細_企業_UL
+     * ・M_履歴_FDB商品情報_品質詳細2_企業_UL
+     * ・M_履歴_FDBASPIT使用期間_企業_UL
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBShohinInfoULForHonbu(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDB商品情報_商品基本他.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDB商品情報_商品基本他_企業_UL] AS M_FDB商品情報_商品基本他 WITH(NOLOCK)
+  ON M_FDB商品情報_商品基本他.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_商品基本他.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_商品基本他.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_商品基本他.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_商品基本他.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_ｱﾚﾙｹﾞﾝ他_企業_UL] AS M_FDB商品情報_ｱﾚﾙｹﾞﾝ他 WITH(NOLOCK)
+  ON M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_ｱﾚﾙｹﾞﾝ他.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_価格他_企業_UL] AS M_FDB商品情報_価格他 WITH(NOLOCK)
+  ON M_FDB商品情報_価格他.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_価格他.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_価格他.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_価格他.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_価格他.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_計算用栄養成分_企業_UL] AS M_FDB商品情報_計算用栄養成分 WITH(NOLOCK)
+  ON M_FDB商品情報_計算用栄養成分.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_計算用栄養成分.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_計算用栄養成分.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_計算用栄養成分.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_計算用栄養成分.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_表示1_企業_UL] AS M_FDB商品情報_表示1 WITH(NOLOCK)
+  ON M_FDB商品情報_表示1.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_表示1.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_表示1.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_表示1.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_表示1.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_表示2_企業_UL] AS M_FDB商品情報_表示2 WITH(NOLOCK)
+  ON M_FDB商品情報_表示2.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_表示2.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_表示2.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_表示2.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_表示2.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_表示用栄養成分_企業_UL] AS M_FDB商品情報_表示用栄養成分 WITH(NOLOCK)
+  ON M_FDB商品情報_表示用栄養成分.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_表示用栄養成分.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_表示用栄養成分.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_表示用栄養成分.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_表示用栄養成分.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_品質一般_企業_UL] AS M_FDB商品情報_品質一般 WITH(NOLOCK)
+  ON M_FDB商品情報_品質一般.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_品質一般.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_品質一般.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_品質一般.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_品質一般.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_品質詳細_企業_UL] AS M_FDB商品情報_品質詳細 WITH(NOLOCK)
+  ON M_FDB商品情報_品質詳細.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_品質詳細.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_品質詳細.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_品質詳細.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_品質詳細.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDB商品情報_品質詳細2_企業_UL] AS M_FDB商品情報_品質詳細2 WITH(NOLOCK)
+  ON M_FDB商品情報_品質詳細2.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB商品情報_品質詳細2.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB商品情報_品質詳細2.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB商品情報_品質詳細2.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB商品情報_品質詳細2.[作成日時] = UL履歴.[アップロード日時]
+LEFT JOIN [M_履歴_FDBASPIT使用期間_企業_UL] AS M_FDBASPIT使用期間 WITH(NOLOCK)
+  ON M_FDBASPIT使用期間.[企業CD] = UL履歴.[企業CD]
+ AND M_FDBASPIT使用期間.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDBASPIT使用期間.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDBASPIT使用期間.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDBASPIT使用期間.[作成日時] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * ITF情報の取得
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    public function selectHistoryFDBITFInfoUL(array $requestData, array $columnList): array
+    {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
+            //仕入先・メーカーログオン時
+            return $this->selectHistoryFDBITFInfoULForShiiresakiOrMaker($requestData, $columnList);
+        } else {
+            //本部ログオン時
+            return $this->selectHistoryFDBITFInfoULForHonbu($requestData, $columnList);
+        }
+    }
+
+    /**
+     * ITF情報の取得（仕入先・メーカーログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDBITF情報_UL
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBITFInfoULForShiiresakiOrMaker(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDBITF情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDBITF情報_UL] AS M_FDBITF情報 WITH(NOLOCK)
+  ON M_FDBITF情報.[業者CD] = UL履歴.[企業CD]
+ AND M_FDBITF情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDBITF情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDBITF情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDBITF情報.[作成日時] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            //メーカーログオン時は、[業者CD] = 0 のデータを参照
+            $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
+        }
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * ITF情報の取得（本部ログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDBITF情報_企業_UL
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBITFInfoULForHonbu(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDBITF情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDBITF情報_企業_UL] AS M_FDBITF情報 WITH(NOLOCK)
+  ON M_FDBITF情報.[企業CD] = UL履歴.[企業CD]
+ AND M_FDBITF情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDBITF情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDBITF情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDBITF情報.[作成日時] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 内訳情報の取得
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    public function selectHistoryFDBUchiwakeInfoUL(array $requestData, array $columnList): array
+    {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
+            //仕入先・メーカーログオン時
+            return $this->selectHistoryFDBUchiwakeInfoULForShiiresakiOrMaker($requestData, $columnList);
+        } else {
+            //本部ログオン時
+            return $this->selectHistoryFDBUchiwakeInfoULForHonbu($requestData, $columnList);
+        }
+    }
+
+    /**
+     * 内訳情報の取得（仕入先・メーカーログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDB内訳情報_UL
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBUchiwakeInfoULForShiiresakiOrMaker(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDB内訳情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDB内訳情報_UL] AS M_FDB内訳情報 WITH(NOLOCK)
+  ON M_FDB内訳情報.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB内訳情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB内訳情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB内訳情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB内訳情報.[作成日時] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            //メーカーログオン時は、[業者CD] = 0 のデータを参照
+            $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
+        }
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 内訳情報の取得（本部ログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDB内訳情報_企業_UL
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBUchiwakeInfoULForHonbu(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDB内訳情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDB内訳情報_企業_UL] AS M_FDB内訳情報 WITH(NOLOCK)
+  ON M_FDB内訳情報.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB内訳情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB内訳情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB内訳情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB内訳情報.[作成日時] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 画像情報の取得
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    public function selectHistoryFDBImageInfoUL(array $requestData, array $columnList): array
+    {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
+            //仕入先・メーカーログオン時
+            return $this->selectHistoryFDBImageInfoULForShiiresakiOrMaker($requestData, $columnList);
+        } else {
+            //本部ログオン時
+            return $this->selectHistoryFDBImageInfoULForHonbu($requestData, $columnList);
+        }
+    }
+
+    /**
+     * 画像情報の取得（仕入先・メーカーログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDB画像情報_UL
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBImageInfoULForShiiresakiOrMaker(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDB画像情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDB画像情報_UL] AS M_FDB画像情報 WITH(NOLOCK)
+  ON M_FDB画像情報.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB画像情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB画像情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB画像情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB画像情報.[作成日時] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            //メーカーログオン時は、[業者CD] = 0 のデータを参照
+            $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
+        }
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 画像情報の取得（本部ログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDB画像情報_企業_UL
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBImageInfoULForHonbu(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDB画像情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDB画像情報_企業_UL] AS M_FDB画像情報 WITH(NOLOCK)
+  ON M_FDB画像情報.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB画像情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB画像情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB画像情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB画像情報.[作成日時] = UL履歴.[アップロード日時]
 WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[企業区分] = :userType
   AND UL履歴.[企業CD] = :kigyoCode
