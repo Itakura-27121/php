@@ -35,7 +35,7 @@
 
 /*警告表示条件 選択ボタン・表示ボタン*/
 .select-criteria-button, .display-criteria-button {
-    width: 200px;
+    width: 150px;
     height: 15px;
     margin: 5px;
     border: 1px solid #c8c8c8;

@@ -103,6 +103,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //対象期間To（抽出条件コンテンツ・カレンダー） '%>
                 targetDateTo.openCalendar();
                 break;
+            case "buttonSelectUnselected":
+                //「未選択」選択ボタン（表示条件コンテンツ）
+                asOnClick_selectUnselected();
+                break;
+            case "buttonSelectAll":
+                //「全て」選択ボタン（表示条件コンテンツ）
+                asOnClick_selectAll();
+                break;
             case "actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
@@ -331,6 +339,20 @@ function asChangeSearchCriteria() {
             $targetDateFromToArea.show();
             break;
     }
+}
+
+/**
+ * 「未選択」選択ボタン押下時処理。
+ */
+function asOnClick_selectUnselected() {
+    $("#outputCriteriaTable select.selectWarningList").val([1]);
+}
+
+/**
+ * 「全て」選択ボタン押下時処理。
+ */
+function asOnClick_selectAll() {
+    $("#outputCriteriaTable select.selectWarningList").val([0]);
 }
 
 /**

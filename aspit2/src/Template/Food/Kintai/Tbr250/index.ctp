@@ -135,7 +135,7 @@ use App\View\AspitFoodView;
                         <?php $this->addSearchLayerList('tenpo'); ?>
                     </td>
                     <td class="cell-criteria-field" colspan="3">
-                        <?= $this->AspitFood->select('tenpo', ['本部', '店舗1', '店舗2', '店舗3'], ['class' => 'width-full', 'multiple' => false]) ?>
+                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]) ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -182,7 +182,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <?php //TODO:設定済みの警告が表示できる分だけrowspanを設定する ?>
-                <td class="criteria-cell-label cell-header-output-criteria" rowspan="9">
+                <td class="criteria-cell-label cell-header-output-criteria" rowspan="15">
                     警告表示条件
                 </td>
                 <td class="cell-criteria-field" colspan="2">
@@ -195,22 +195,22 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
 
-            <?php for ($index = 1; $index <= 3; $index++): //TODO:設定済みの警告が表示できる分だけ繰り返す ?>
+            <?php for ($index = 1; $index <= 6; $index++): //TODO:設定済みの警告が表示できる分だけ繰り返す ?>
                 <tr>
                     <td class="criteria-cell-label cell-header-warning-list">
-                        条件
+                        カテゴリ名称
                     </td>
                     <td class="criteria-cell-label cell-header-warning-list">
-                        条件
+                        カテゴリ名称
                         <div id="toggleButtonList" class="text-button button-right">リスト開閉ボタン</div>
                     </td>
                 </tr>
                 <tr>
                     <td class="cell-criteria-field cell-warning-list">
-                        <?= $this->AspitFood->select('warningList', ['a', 'b', 'c', 'd'], ['class' => 'width-full', 'multiple' => true, 'size' => 3]) ?>
+                        <?= $this->AspitFood->select('warningList1'.$index, ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                     </td>
                     <td class="cell-criteria-field cell-warning-list">
-                        <?= $this->AspitFood->select('warningList', ['a', 'b', 'c', 'd'], ['class' => 'width-full', 'multiple' => true, 'size' => 3]) ?>
+                        <?= $this->AspitFood->select('warningList2'.$index, ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                     </td>
                 </tr>
             <?php endfor; ?>
@@ -222,7 +222,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="cell-criteria-field cell-warning-list" colspan="2">
-                    <?= $this->AspitFood->select('warningList', ['a', 'b', 'c', 'd'], ['class' => 'width-full', 'multiple' => true, 'size' => 3]) ?>
+                    <?= $this->AspitFood->select('warningList', ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                 </td>
             </tr>
         </table>
