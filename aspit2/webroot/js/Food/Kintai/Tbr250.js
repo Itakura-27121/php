@@ -232,6 +232,10 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $("#searchcriteria-" + aspit.loadCookie("searchCriteria", 1)).prop("checked", true);
+    $("#displaykubun-" + aspit.loadCookie("displayKubun", 1)).prop("checked", true);
+    $("#displayorder-" + aspit.loadCookie("displayOrder", 1)).prop("checked", true);
+    $("#overtimewritemethod-" + aspit.loadCookie("overTimeWriteMethod", 1)).prop("checked", true);
     //表示制御
     asToggleSearchBlock(true);
     targetDate.setWeekName();
@@ -392,6 +396,10 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("searchCriteria", $("input[name=searchCriteria]:checked").val());
+    aspit.saveCookie("displayKubun", $("input[name=displayKubun]:checked").val());
+    aspit.saveCookie("displayOrder", $("input[name=displayOrder]:checked").val());
+    aspit.saveCookie("overTimeWriteMethod", $("input[name=overTimeWriteMethod]:checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
