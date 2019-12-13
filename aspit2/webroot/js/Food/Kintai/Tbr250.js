@@ -79,7 +79,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandConfigurePdf":
                 //帳票設定（コマンドリスト）
-                asOnClick_configurePdf();
+                aspit.openConfigurePdfLayer();
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
@@ -786,14 +786,6 @@ function as_waitPreview(jsonOfPdf) {
 //region 警告再計算ボタン押下時処理
 
 function asOnClick_recalculate() {
-    return;
-}
-
-//endregion
-
-//region 帳票設定ボタン押下時処理
-
-function asOnClick_configurePdf() {
     return;
 }
 
