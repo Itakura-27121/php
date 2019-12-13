@@ -117,12 +117,12 @@ SQL;
      */
     public function selectHistoryFDBShohinInfo(array $requestData, array $columnList): array
     {
-        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
-            //本部ログオン時
-            return $this->selectHistoryFDBShohinInfoForKigyo($requestData, $columnList);
-        } else {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
             return $this->selectHistoryFDBShohinInfoForShiiresakiOrMaker($requestData, $columnList);
+        } else {
+            //本部ログオン時
+            return $this->selectHistoryFDBShohinInfoForHonbu($requestData, $columnList);
         }
     }
 
@@ -249,7 +249,7 @@ SQL;
     }
 
     /**
-     * 商品情報の取得（企業ログイン時）
+     * 商品情報の取得（本部ログイン時）
      *
      * ▼参照テーブル
      * ・M_履歴_FDB商品情報_商品基本他_企業
@@ -269,7 +269,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException
      */
-    private function selectHistoryFDBShohinInfoForKigyo(array $requestData, array $columnList): array
+    private function selectHistoryFDBShohinInfoForHonbu(array $requestData, array $columnList): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -366,16 +366,358 @@ SQL;
     }
 
     /**
-     * TODO;ITF情報の取得
+     * ITF情報の取得
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
      */
+    public function selectHistoryFDBITFInfo(array $requestData, array $columnList): array
+    {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
+            //仕入先・メーカーログオン時
+            return $this->selectHistoryFDBITFInfoForShiiresakiOrMaker($requestData, $columnList);
+        } else {
+            //本部ログオン時
+            return $this->selectHistoryFDBITFInfoForHonbu($requestData, $columnList);
+        }
+    }
 
     /**
-     * TODO;内訳情報の取得
+     * ITF情報の取得（仕入先・メーカーログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDBITF情報
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
      */
+    private function selectHistoryFDBITFInfoForShiiresakiOrMaker(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDBITF情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDBITF情報] AS M_FDBITF情報 WITH(NOLOCK)
+  ON M_FDBITF情報.[業者CD] = UL履歴.[企業CD]
+ AND M_FDBITF情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDBITF情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDBITF情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDBITF情報.[変更日付] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            //メーカーログオン時は、[業者CD] = 0 のデータを参照
+            $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
+        }
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
 
     /**
-     * TODO;画像情報の取得
+     * ITF情報の取得（本部ログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDBITF情報_企業
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
      */
+    private function selectHistoryFDBITFInfoForHonbu(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDBITF情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDBITF情報_企業] AS M_FDBITF情報 WITH(NOLOCK)
+  ON M_FDBITF情報.[企業CD] = UL履歴.[企業CD]
+ AND M_FDBITF情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDBITF情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDBITF情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDBITF情報.[変更日付] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 内訳情報の取得
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    public function selectHistoryFDBUchiwakeInfo(array $requestData, array $columnList): array
+    {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
+            //仕入先・メーカーログオン時
+            return $this->selectHistoryFDBUchiwakeInfoForShiiresakiOrMaker($requestData, $columnList);
+        } else {
+            //本部ログオン時
+            return $this->selectHistoryFDBUchiwakeInfoForHonbu($requestData, $columnList);
+        }
+    }
+
+    /**
+     * 内訳情報の取得（仕入先・メーカーログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDB内訳情報
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBUchiwakeInfoForShiiresakiOrMaker(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDB内訳情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDB内訳情報] AS M_FDB内訳情報 WITH(NOLOCK)
+  ON M_FDB内訳情報.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB内訳情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB内訳情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB内訳情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB内訳情報.[変更日付] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            //メーカーログオン時は、[業者CD] = 0 のデータを参照
+            $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
+        }
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 内訳情報の取得（本部ログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDB内訳情報_企業
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBUchiwakeInfoForHonbu(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDB内訳情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDB内訳情報_企業] AS M_FDB内訳情報 WITH(NOLOCK)
+  ON M_FDB内訳情報.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB内訳情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB内訳情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB内訳情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB内訳情報.[変更日付] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 画像情報の取得
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    public function selectHistoryFDBImageInfo(array $requestData, array $columnList): array
+    {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
+            //仕入先・メーカーログオン時
+            return $this->selectHistoryFDBImageInfoForShiiresakiOrMaker($requestData, $columnList);
+        } else {
+            //本部ログオン時
+            return $this->selectHistoryFDBImageInfoForHonbu($requestData, $columnList);
+        }
+    }
+
+    /**
+     * 画像情報の取得（仕入先・メーカーログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDB画像情報
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBImageInfoForShiiresakiOrMaker(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDB画像情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDB画像情報] AS M_FDB画像情報 WITH(NOLOCK)
+  ON M_FDB画像情報.[業者CD] = UL履歴.[企業CD]
+ AND M_FDB画像情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB画像情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB画像情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB画像情報.[変更日付] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
+            //メーカーログオン時は、[業者CD] = 0 のデータを参照
+            $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
+        }
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 画像情報の取得（本部ログイン時）
+     *
+     * ▼参照テーブル
+     * ・M_履歴_FDB画像情報_企業
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $columnList  表示対象項目名
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    private function selectHistoryFDBImageInfoForHonbu(array $requestData, array $columnList): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+, M_FDB画像情報.[更新日付]
+FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
+LEFT JOIN [M_履歴_FDB画像情報_企業] AS M_FDB画像情報 WITH(NOLOCK)
+  ON M_FDB画像情報.[企業CD] = UL履歴.[企業CD]
+ AND M_FDB画像情報.[メーカーコード] = UL履歴.[メーカーコード]
+ AND M_FDB画像情報.[メーカープライベートコード] = UL履歴.[メーカープライベートコード]
+ AND M_FDB画像情報.[共通商品コード] = UL履歴.[共通商品コード]
+ AND M_FDB画像情報.[変更日付] = UL履歴.[アップロード日時]
+WHERE UL履歴.[処理ID] = :shoriId
+  AND UL履歴.[企業区分] = :userType
+  AND UL履歴.[企業CD] = :kigyoCode
+  AND UL履歴.[メーカーコード] = :makerCode
+  AND UL履歴.[メーカープライベートコード] = :makerPrivateCode
+  AND UL履歴.[共通商品コード] = :commonShohinCode
+SQL;
+
+        //表示対象項目をカンマ区切り＆SELECT句に置き換え
+        $sql = str_replace('*', join(',', $columnList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $requestData['shoriId']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
 
     //endregion
 
