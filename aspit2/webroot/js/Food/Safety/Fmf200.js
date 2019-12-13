@@ -65,7 +65,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * データフォームイベント割り当て
      */
-    //タブ切替処理
+    //タブ：押下イベント
     $(document).on("click", "#criteriaTabArea .criteria-tab-item-off", function () {
         var xName = "";
         switch (this.id) {
@@ -84,6 +84,8 @@ function afOnloadOnce() { // jshint ignore:line
         }
         asOnClickTab(xName);
     });
+    //ITFコード：変更イベント
+    $(document).on("change", "#itfCode", asOnChangeITFCode);
 
     return true;
 }
@@ -105,6 +107,7 @@ function asInitialize(vResetFlg) {
     }
     //表示制御
     $("#criteriaTabArea div").eq(0).click(); //一番左を選択
+    asOnChangeITFCode();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -207,6 +210,24 @@ function asOnClickTab(vName) {
             $criteriaTabContent_image.removeClass("display-none");
             break;
     }
+}
+
+/**
+ * ITFコードセレクトの変更時処理
+ *
+ * ・セレクト選択値がOPTION値と同じなら表示、異なるなら非表示。
+ *
+ */
+function asOnChangeITFCode() {
+    var xItfCode = $("#itfCode").val();
+    $("#itfCode option").each(function () {
+        var xValue = $(this).val();
+        if (xValue === xItfCode) {
+            $("tr.itf-code-" + xItfCode).removeClass("display-none");
+        } else {
+            $("tr.itf-code-" + xValue).addClass("display-none");
+        }
+    });
 }
 
 /**

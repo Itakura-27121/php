@@ -20,8 +20,12 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $requestData
- * @var array         $headerList
+ * @var array         $requestData         元画面引継値
+ * @var array         $headerData          L_商品情報UL履歴の取得データ
+ * @var array         $shohinHistoryList   商品情報リスト
+ * @var array         $itfHistoryList      ITF情報リスト
+ * @var array         $uchiwakeHistoryList 内訳情報リスト
+ * @var array         $imageHistoryList    画像情報リスト
  * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
 ?>
@@ -32,7 +36,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<?php if (!$headerList['確認フラグ']): ?>
+<?php if (!$headerData['確認フラグ']): ?>
     <li id="commandUpdateRecord" class="text-button command-button command-important display-none">更新</li>
 <?php endif; ?>
 <?php if ($isPopup): ?>
@@ -58,15 +62,15 @@ use App\View\AspitFoodView;
         <table id="criteriaTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label"> アップロード日時</td>
-                <td colspan="2"><?= h($headerList['アップロード日時']); ?></td>
+                <td colspan="2"><?= h($headerData['アップロード日時']); ?></td>
             </tr>
             <tr>
                 <td class="criteria-cell-label"> 確認状況</td>
-                <td class="table-cell-center"><?= h($headerList['確認状況']); ?></td>
+                <td class="table-cell-center"><?= h($headerData['確認状況']); ?></td>
                 <td class="criteria-cell-label"> 確認日時</td>
-                <td><?= h($headerList['確認日時']); ?></td>
+                <td><?= h($headerData['確認日時']); ?></td>
                 <td class="criteria-cell-label"> 確認ユーザID</td>
-                <td><?= h($headerList['確認ユーザID']); ?></td>
+                <td><?= h($headerData['確認ユーザID']); ?></td>
             </tr>
         </table>
         <div id="filterMethodArea">
@@ -81,23 +85,23 @@ use App\View\AspitFoodView;
         </div>
         <?php /* <タブ領域> */ ?>
         <div id="criteriaTabArea" class="criteria-tab-area flexbox-flex-start">
-            <?php if ($headerList['商品情報取込結果'] === '1'): ?>
+            <?php if ($headerData['商品情報取込結果'] === '1'): ?>
                 <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-off">商品情報</div>
             <?php endif; ?>
-            <?php if ($headerList['ITF情報取込結果'] === '1'): ?>
+            <?php if ($headerData['ITF情報取込結果'] === '1'): ?>
                 <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off">ITF情報</div>
             <?php endif; ?>
-            <?php if ($headerList['内訳情報取込結果'] === '1'): ?>
+            <?php if ($headerData['内訳情報取込結果'] === '1'): ?>
                 <div id="criteriaTab_uchiwake" class="criteria-tab-item criteria-tab-item-off">内訳情報</div>
             <?php endif; ?>
-            <?php if ($headerList['画像情報取込結果'] === '1'): ?>
+            <?php if ($headerData['画像情報取込結果'] === '1'): ?>
                 <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off">画像情報</div>
             <?php endif; ?>
             <div class="criteria-tab-after"></div>
         </div>
         <div id="detailArea">
             <?php /* 商品情報領域 */ ?>
-            <?php if ($headerList['商品情報取込結果'] === '1'): ?>
+            <?php if ($headerData['商品情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_shohin">
                     <table class="criteria-table">
                         <tr>
@@ -105,11 +109,20 @@ use App\View\AspitFoodView;
                             <td class="criteria-cell-label table-cell-center">変更前</td>
                             <td class="criteria-cell-label table-cell-center">変更後</td>
                         </tr>
+                        <?php foreach ($shohinHistoryList as $key => $item): ?>
+                            <?php foreach ($item as $row => $value): ?>
+                                <tr>
+                                    <td class="criteria-cell-label table-cell-center"><?= h($row); ?></td>
+                                    <td class="table-cell-center"><?= $value['変更前']; ?></td>
+                                    <td class="table-cell-center"><?= $value['変更後']; ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endforeach; ?>
                     </table>
                 </div>
             <?php endif; ?>
             <?php /* ITF情報領域 */ ?>
-            <?php if ($headerList['ITF情報取込結果'] === '1'): ?>
+            <?php if ($headerData['ITF情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_itf">
                     <table class="criteria-table">
                         <tr>
@@ -117,11 +130,40 @@ use App\View\AspitFoodView;
                             <td class="criteria-cell-label table-cell-center">変更前</td>
                             <td class="criteria-cell-label table-cell-center">変更後</td>
                         </tr>
+                        <tr>
+                            <td class="criteria-cell-label table-cell-center">ITFコード</td>
+                            <td colspan="2">
+                                <?php
+                                //ITFコードのセレクト生成
+                                $select = [];
+                                foreach ($itfHistoryList as $key => $item) {
+                                    foreach ($item as $row => $value) {
+                                        if ($row === 'ITFコード') {
+                                            $select += [$key => $value['変更後']];
+                                            break;
+                                        }
+                                    }
+                                }
+                                ?>
+                                <?= $this->AspitFood->select('itfCode', $select, ['class' => 'width-full']) ?>
+                            </td>
+                        </tr>
+                        <?php foreach ($itfHistoryList as $key => $item): ?>
+                            <?php foreach ($item as $row => $value): ?>
+                                <?php if ($row !== 'ITFコード'): ?>
+                                    <tr class="itf-code-<?= h($key); ?>">
+                                        <td class="criteria-cell-label table-cell-center"><?= h($row); ?></td>
+                                        <td class="table-cell-center"><?= $value['変更前']; ?></td>
+                                        <td class="table-cell-center"><?= $value['変更後']; ?></td>
+                                    </tr>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        <?php endforeach; ?>
                     </table>
                 </div>
             <?php endif; ?>
             <?php /* 内訳情報領域 */ ?>
-            <?php if ($headerList['内訳情報取込結果'] === '1'): ?>
+            <?php if ($headerData['内訳情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_uchiwake">
                     <table class="criteria-table">
                         <tr>
@@ -133,7 +175,7 @@ use App\View\AspitFoodView;
                 </div>
             <?php endif; ?>
             <?php /* 画像情報領域 */ ?>
-            <?php if ($headerList['画像情報取込結果'] === '1'): ?>
+            <?php if ($headerData['画像情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_image">
                     <table class="criteria-table">
                         <tr>

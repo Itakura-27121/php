@@ -73,32 +73,32 @@ class Fmf200Controller extends BaseAspitSafetyController
             //・変数初期化処理
             //元画面より引継値取得
             //TODO：処理ID・メーカーコード・プライベートコード・共通商品コード（仮値）
-            $requestData = $this->request->getData() + [
-                    'shoriId'          => '99999999',
-                    'makerCode'        => '4902388',
-                    'makerPrivateCode' => '3741',
-                    'commonShohinCode' => '4902388033914',
-                ];
 //            $requestData = $this->request->getData() + [
-//                    'shoriId'          => '99999998',
-//                    'makerCode'        => '1234567',
-//                    'makerPrivateCode' => '0',
-//                    'commonShohinCode' => '0000000000000',
+//                    'shoriId'          => '99999999',
+//                    'makerCode'        => '4902388',
+//                    'makerPrivateCode' => '3741',
+//                    'commonShohinCode' => '4902388033914',
 //                ];
+            $requestData = $this->request->getData() + [
+                    'shoriId'          => '99999998',
+                    'makerCode'        => '1234567',
+                    'makerPrivateCode' => '0',
+                    'commonShohinCode' => '0000000000000',
+                ];
             $dao = new Fmf200Dao($this);
 
             //・L_商品情報UL履歴のデータ取得
-            $headerList = $dao->selectShohinInfoUploadHistory($requestData);
+            $headerData = $dao->selectShohinInfoUploadHistory($requestData);
 
             //・L_商品情報UL履歴の存在チェック
-            if (!$headerList) {
+            if (!$headerData) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '対象のアップロード履歴はありません。');
                 return;
             }
             //・L_商品情報UL履歴の取込結果成功チェック
-            if ($headerList['商品情報取込結果'] !== '1' && $headerList['ITF情報取込結果'] !== '1'
-                && $headerList['内訳情報取込結果'] !== '1' && $headerList['画像情報取込結果'] !== '1') {
+            if ($headerData['商品情報取込結果'] !== '1' && $headerData['ITF情報取込結果'] !== '1'
+                && $headerData['内訳情報取込結果'] !== '1' && $headerData['画像情報取込結果'] !== '1') {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '表示可能な取込結果がありません。');
                 return;
@@ -106,7 +106,7 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・表示用データ一括取得
             list($shohinHistoryList, $itfHistoryList, $uchiwakeHistoryList, $imageHistoryList)
-                = $dao->getTargetHistoryList($requestData, $headerList);
+                = $dao->getTargetHistoryList($requestData, $headerData);
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -114,7 +114,7 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('headerList', 'requestData'));
+            $this->set(compact('requestData', 'headerData', 'shohinHistoryList', 'itfHistoryList', 'uchiwakeHistoryList', 'imageHistoryList'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf200Controller->index：比較画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
