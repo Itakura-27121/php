@@ -93,6 +93,7 @@ SQL;
      * @param array $headerList  L_商品情報UL履歴の取得データ
      * @return
      * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
      */
     public function getTargetHistoryList(array $requestData, array $headerList): array
     {
@@ -102,39 +103,51 @@ SQL;
         $imageList = [];
 
         if ($headerList['商品情報取込結果'] === '1') {
+            $this->logger->debug('Fmf200Dao->getTargetHistoryList：商品情報の取得');
             //表示項目リスト取得
             $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::SHOHIN);
             //変更前表示用リスト取得
             $historyList = $this->selectHistoryFDBShohinInfo($requestData, $columnList);
             //変更後表示用リスト取得
             $historyULList = $this->selectHistoryFDBShohinInfoUL($requestData, $columnList);
+            //アップロード対象項目リストの取得
+            $uploadColumnList = $this->selectUploadColumnName($requestData['shoriId'], MasterKeyCode::SHOHIN);
         }
 
         if ($headerList['ITF情報取込結果'] === '1') {
+            $this->logger->debug('Fmf200Dao->getTargetHistoryList：ITF情報の取得');
             //表示項目リスト取得
             $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::ITF);
             //変更前表示用リスト取得
             $historyList = $this->selectHistoryFDBITFInfo($requestData, $columnList);
             //変更後表示用リスト取得
             $historyULList = $this->selectHistoryFDBITFInfoUL($requestData, $columnList);
+            //アップロード対象項目リストの取得
+            $uploadColumnList = $this->selectUploadColumnName($requestData['shoriId'], MasterKeyCode::ITF);
         }
 
         if ($headerList['内訳情報取込結果'] === '1') {
+            $this->logger->debug('Fmf200Dao->getTargetHistoryList：内訳情報の取得');
             //表示項目リスト取得
             $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::UCHIWAKE);
             //変更前表示用リスト取得
             $historyList = $this->selectHistoryFDBUchiwakeInfo($requestData, $columnList);
             //変更後表示用リスト取得
             $historyULList = $this->selectHistoryFDBUchiwakeInfoUL($requestData, $columnList);
+            //アップロード対象項目リストの取得
+            $uploadColumnList = $this->selectUploadColumnName($requestData['shoriId'], MasterKeyCode::UCHIWAKE);
         }
 
         if ($headerList['画像情報取込結果'] === '1') {
+            $this->logger->debug('Fmf200Dao->getTargetHistoryList：画像情報の取得');
             //表示項目リスト取得
             $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::IMAGE);
             //変更前表示用リスト取得
             $historyList = $this->selectHistoryFDBImageInfo($requestData, $columnList);
             //変更後表示用リスト取得
             $historyULList = $this->selectHistoryFDBImageInfoUL($requestData, $columnList);
+            //アップロード対象項目リストの取得
+            $uploadColumnList = $this->selectUploadColumnName($requestData['shoriId'], MasterKeyCode::IMAGE);
         }
 
         return [$shohinList, $itfList, $uchiwakeList, $imageList];
@@ -164,6 +177,34 @@ SQL;
         $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
         //SQL実行
         return $stmt->selectFirstCol();
+    }
+
+    /**
+     * 指定情報のアップロード項目取得処理
+     *
+     * ・配列に変換して返す。
+     *
+     * @param string $shoriId       処理ID
+     * @param string $masterKeyCode ﾏｽﾀ識別CD
+     * @return array
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
+     */
+    public function selectUploadColumnName(string $shoriId, string $masterKeyCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [アップロード項目]
+FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_商品情報_ﾃﾞｰﾀ種別詳細] WITH(NOLOCK)
+WHERE [処理ID] = :shoriId
+  AND [ﾃﾞｰﾀ種別] = :masterKeyCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
+        //SQL実行
+        return explode(',', $stmt->selectFirstData());
     }
     //endregion
 
@@ -295,7 +336,7 @@ SQL;
         }
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -412,7 +453,7 @@ WHERE UL履歴.[処理ID] = :shoriId
 SQL;
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -483,7 +524,7 @@ SQL;
         }
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -530,7 +571,7 @@ WHERE UL履歴.[処理ID] = :shoriId
 SQL;
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -601,7 +642,7 @@ SQL;
         }
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -648,7 +689,7 @@ WHERE UL履歴.[処理ID] = :shoriId
 SQL;
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -719,7 +760,7 @@ SQL;
         }
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -766,7 +807,7 @@ WHERE UL履歴.[処理ID] = :shoriId
 SQL;
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -910,7 +951,7 @@ SQL;
         }
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1027,7 +1068,7 @@ WHERE UL履歴.[処理ID] = :shoriId
 SQL;
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1098,7 +1139,7 @@ SQL;
         }
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1145,7 +1186,7 @@ WHERE UL履歴.[処理ID] = :shoriId
 SQL;
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1216,7 +1257,7 @@ SQL;
         }
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1263,7 +1304,7 @@ WHERE UL履歴.[処理ID] = :shoriId
 SQL;
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1334,7 +1375,7 @@ SQL;
         }
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1381,7 +1422,7 @@ WHERE UL履歴.[処理ID] = :shoriId
 SQL;
 
         //表示対象項目をカンマ区切り＆SELECT句に置き換え
-        $sql = str_replace('*', join(',', $columnList), $sql);
+        $sql = str_replace('*', implode(',', $columnList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
