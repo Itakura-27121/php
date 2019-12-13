@@ -8,6 +8,7 @@ namespace App\Controller\Food\Safety\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
@@ -32,7 +33,7 @@ class Fmf200Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region 初期表示時の実行必須メソッド群
+    //region 初期表示時の共通実行メソッド群
 
     /**
      * [L_商品情報UL履歴]の取得処理
@@ -82,6 +83,64 @@ SQL;
     }
 
     /**
+     * ○○情報の表示用データ一括取得処理
+     *
+     * ・商品情報は三次元配列、ITF情報・内訳情報・画像情報は四次元配列で返す。
+     * ・取得結果が成功していない情報は [] で返す。
+     * ・差異有りフラグやアップロード項目含有フラグも持たせる。
+     *
+     * @param array $requestData 元画面引継値
+     * @param array $headerList  L_商品情報UL履歴の取得データ
+     * @return
+     * @throws AspitDatabaseException
+     */
+    public function getTargetHistoryList(array $requestData, array $headerList): array
+    {
+        $shohinList = [];
+        $itfList = [];
+        $uchiwakeList = [];
+        $imageList = [];
+
+        if ($headerList['商品情報取込結果'] === '1') {
+            //表示項目リスト取得
+            $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::SHOHIN);
+            //変更前表示用リスト取得
+            $historyList = $this->selectHistoryFDBShohinInfo($requestData, $columnList);
+            //変更後表示用リスト取得
+            $historyULList = $this->selectHistoryFDBShohinInfoUL($requestData, $columnList);
+        }
+
+        if ($headerList['ITF情報取込結果'] === '1') {
+            //表示項目リスト取得
+            $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::ITF);
+            //変更前表示用リスト取得
+            $historyList = $this->selectHistoryFDBITFInfo($requestData, $columnList);
+            //変更後表示用リスト取得
+            $historyULList = $this->selectHistoryFDBITFInfoUL($requestData, $columnList);
+        }
+
+        if ($headerList['内訳情報取込結果'] === '1') {
+            //表示項目リスト取得
+            $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::UCHIWAKE);
+            //変更前表示用リスト取得
+            $historyList = $this->selectHistoryFDBUchiwakeInfo($requestData, $columnList);
+            //変更後表示用リスト取得
+            $historyULList = $this->selectHistoryFDBUchiwakeInfoUL($requestData, $columnList);
+        }
+
+        if ($headerList['画像情報取込結果'] === '1') {
+            //表示項目リスト取得
+            $columnList = $this->selectShowColumnNameByMasterKeyCode(MasterKeyCode::IMAGE);
+            //変更前表示用リスト取得
+            $historyList = $this->selectHistoryFDBImageInfo($requestData, $columnList);
+            //変更後表示用リスト取得
+            $historyULList = $this->selectHistoryFDBImageInfoUL($requestData, $columnList);
+        }
+
+        return [$shohinList, $itfList, $uchiwakeList, $imageList];
+    }
+
+    /**
      * 指定情報の表示対象項目名取得処理
      *
      * ・登録ﾃｰﾌﾞﾙ名.[項目名] の形で取得。
@@ -117,7 +176,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException
      */
-    public function selectHistoryFDBShohinInfo(array $requestData, array $columnList): array
+    private function selectHistoryFDBShohinInfo(array $requestData, array $columnList): array
     {
         if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
@@ -375,7 +434,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException
      */
-    public function selectHistoryFDBITFInfo(array $requestData, array $columnList): array
+    private function selectHistoryFDBITFInfo(array $requestData, array $columnList): array
     {
         if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
@@ -493,7 +552,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException
      */
-    public function selectHistoryFDBUchiwakeInfo(array $requestData, array $columnList): array
+    private function selectHistoryFDBUchiwakeInfo(array $requestData, array $columnList): array
     {
         if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
@@ -611,7 +670,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException
      */
-    public function selectHistoryFDBImageInfo(array $requestData, array $columnList): array
+    private function selectHistoryFDBImageInfo(array $requestData, array $columnList): array
     {
         if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
@@ -732,7 +791,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException
      */
-    public function selectHistoryFDBShohinInfoUL(array $requestData, array $columnList): array
+    private function selectHistoryFDBShohinInfoUL(array $requestData, array $columnList): array
     {
         if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
@@ -990,7 +1049,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException
      */
-    public function selectHistoryFDBITFInfoUL(array $requestData, array $columnList): array
+    private function selectHistoryFDBITFInfoUL(array $requestData, array $columnList): array
     {
         if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
@@ -1108,7 +1167,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException
      */
-    public function selectHistoryFDBUchiwakeInfoUL(array $requestData, array $columnList): array
+    private function selectHistoryFDBUchiwakeInfoUL(array $requestData, array $columnList): array
     {
         if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
@@ -1226,7 +1285,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException
      */
-    public function selectHistoryFDBImageInfoUL(array $requestData, array $columnList): array
+    private function selectHistoryFDBImageInfoUL(array $requestData, array $columnList): array
     {
         if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時

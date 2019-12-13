@@ -81,23 +81,23 @@ use App\View\AspitFoodView;
         </div>
         <?php /* <タブ領域> */ ?>
         <div id="criteriaTabArea" class="criteria-tab-area flexbox-flex-start">
-            <?php if ($headerList['商品情報取込結果'] === "1"): ?>
+            <?php if ($headerList['商品情報取込結果'] === '1'): ?>
                 <div id="criteriaTab_shohin" class="criteria-tab-item criteria-tab-item-off">商品情報</div>
             <?php endif; ?>
-            <?php if ($headerList['ITF情報取込結果'] === "1"): ?>
+            <?php if ($headerList['ITF情報取込結果'] === '1'): ?>
                 <div id="criteriaTab_itf" class="criteria-tab-item criteria-tab-item-off">ITF情報</div>
             <?php endif; ?>
-            <?php if ($headerList['内訳情報取込結果'] === "1"): ?>
+            <?php if ($headerList['内訳情報取込結果'] === '1'): ?>
                 <div id="criteriaTab_uchiwake" class="criteria-tab-item criteria-tab-item-off">内訳情報</div>
             <?php endif; ?>
-            <?php if ($headerList['画像情報取込結果'] === "1"): ?>
+            <?php if ($headerList['画像情報取込結果'] === '1'): ?>
                 <div id="criteriaTab_image" class="criteria-tab-item criteria-tab-item-off">画像情報</div>
             <?php endif; ?>
             <div class="criteria-tab-after"></div>
         </div>
         <div id="detailArea">
             <?php /* 商品情報領域 */ ?>
-            <?php if ($headerList['商品情報取込結果'] === "1"): ?>
+            <?php if ($headerList['商品情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_shohin">
                     <table class="criteria-table">
                         <tr>
@@ -109,7 +109,7 @@ use App\View\AspitFoodView;
                 </div>
             <?php endif; ?>
             <?php /* ITF情報領域 */ ?>
-            <?php if ($headerList['ITF情報取込結果'] === "1"): ?>
+            <?php if ($headerList['ITF情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_itf">
                     <table class="criteria-table">
                         <tr>
@@ -121,7 +121,7 @@ use App\View\AspitFoodView;
                 </div>
             <?php endif; ?>
             <?php /* 内訳情報領域 */ ?>
-            <?php if ($headerList['内訳情報取込結果'] === "1"): ?>
+            <?php if ($headerList['内訳情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_uchiwake">
                     <table class="criteria-table">
                         <tr>
@@ -133,7 +133,7 @@ use App\View\AspitFoodView;
                 </div>
             <?php endif; ?>
             <?php /* 画像情報領域 */ ?>
-            <?php if ($headerList['画像情報取込結果'] === "1"): ?>
+            <?php if ($headerList['画像情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_image">
                     <table class="criteria-table">
                         <tr>

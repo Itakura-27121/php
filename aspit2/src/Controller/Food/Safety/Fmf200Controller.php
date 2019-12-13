@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Controller\Food\Safety;
 
 //インポート
-use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitException;
 use App\Common\Utility\DateTimeUtility;
@@ -91,24 +90,17 @@ class Fmf200Controller extends BaseAspitSafetyController
                 $this->set('resultMessage', '対象のアップロード履歴はありません。');
                 return;
             }
+            //・L_商品情報UL履歴の取込結果成功チェック
+            if ($headerList['商品情報取込結果'] !== '1' && $headerList['ITF情報取込結果'] !== '1'
+                && $headerList['内訳情報取込結果'] !== '1' && $headerList['画像情報取込結果'] !== '1') {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '表示可能な取込結果がありません。');
+                return;
+            }
 
-            //・表示する項目名を取得
-            $shohinColumnList = $dao->selectShowColumnNameByMasterKeyCode(MasterKeyCode::SHOHIN);
-            $itfColumnList = $dao->selectShowColumnNameByMasterKeyCode(MasterKeyCode::ITF);
-            $uchiwakeColumnList = $dao->selectShowColumnNameByMasterKeyCode(MasterKeyCode::UCHIWAKE);
-            $imageColumnList = $dao->selectShowColumnNameByMasterKeyCode(MasterKeyCode::IMAGE);
-
-            //・変更前表示用データの取得
-            $shohinHistory = $dao->selectHistoryFDBShohinInfo($requestData, $shohinColumnList);
-            $itfHistory = $dao->selectHistoryFDBITFInfo($requestData, $itfColumnList);
-            $uchiwakeHistory = $dao->selectHistoryFDBUchiwakeInfo($requestData, $uchiwakeColumnList);
-            $imageHistory = $dao->selectHistoryFDBImageInfo($requestData, $imageColumnList);
-
-            //・変更後表示用データの取得
-            $shohinHistoryUL = $dao->selectHistoryFDBShohinInfoUL($requestData, $shohinColumnList);
-            $itfHistoryUL = $dao->selectHistoryFDBITFInfoUL($requestData, $itfColumnList);
-            $uchiwakeHistoryUL = $dao->selectHistoryFDBUchiwakeInfoUL($requestData, $uchiwakeColumnList);
-            $imageHistoryUL = $dao->selectHistoryFDBImageInfoUL($requestData, $imageColumnList);
+            //・表示用データ一括取得
+            list($shohinHistoryList, $itfHistoryList, $uchiwakeHistoryList, $imageHistoryList)
+                = $dao->getTargetHistoryList($requestData, $headerList);
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
