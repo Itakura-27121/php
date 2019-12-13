@@ -11,6 +11,7 @@ use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Enum\Food\Safety\MasterKeyCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 
@@ -79,13 +80,12 @@ SQL;
             //対象データ無し
             return [];
         }
-
     }
 
     /**
      * ○○情報の表示用データ一括取得処理
      *
-     * ・商品情報は三次元配列、ITF情報・内訳情報・画像情報は四次元配列で返す。
+     * ・表示用データを三次元配列で取得する。
      * ・取得結果が成功していない情報は [] で返す。
      * ・差異有りフラグやアップロード項目有フラグも持たせる。
      *
@@ -93,7 +93,6 @@ SQL;
      * @param array $headerList  L_商品情報UL履歴の取得データ
      * @return array
      * @throws AspitDatabaseException
-     * @throws AspitNoRecordException
      */
     public function getTargetHistoryList(array $requestData, array $headerList): array
     {
@@ -213,7 +212,6 @@ SQL;
      * @param string $masterKeyCode ﾏｽﾀ識別CD
      * @return array
      * @throws AspitDatabaseException
-     * @throws AspitNoRecordException
      */
     private function selectUploadColumnName(string $shoriId, string $masterKeyCode): array
     {
@@ -229,11 +227,36 @@ SQL;
         $stmt->bindIntValue('shoriId', $shoriId);
         $stmt->bindIntValue('masterKeyCode', $masterKeyCode);
         //SQL実行
-        return explode(',', $stmt->selectFirstData());
+        try {
+            return explode(',', $stmt->selectFirstData());
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     /**
      * 取得データの整形処理
+     *
+     * ・表示用データを三次元配列に整形して返す。
+     *
+     *   例）ITF情報用配列 = [
+     *           ITFコードN = [
+     *               項目名A = [
+     *                     '変更前'
+     *                   , '変更後'
+     *                   , '差異有ﾌﾗｸﾞ'
+     *                   , 'UL項目有ﾌﾗｸﾞ'
+     *                   , '固定表示ﾌﾗｸﾞ'
+     *               ]
+     *               項目名B = [
+     *                     '変更前'
+     *                   , '変更後'
+     *                   , '差異有ﾌﾗｸﾞ'
+     *                   , 'UL項目有ﾌﾗｸﾞ'
+     *                   , '固定表示ﾌﾗｸﾞ'
+     *               ]
+     *           ]
+     *       ]
      *
      * @param array $showColumnList   表示項目リスト
      * @param array $historyList      変更前表示用データリスト
@@ -244,18 +267,27 @@ SQL;
      */
     private function createTargetDataList(array $showColumnList, array $historyList, array $historyULList, array $uploadColumnList): array
     {
+        //共通で固定表示する項目名
+        $requiredList = [
+            'メーカーコード区分',
+            'メーカーコード',
+            'メーカープライベートコード',
+            '共通商品コード',
+        ];
         $array = [];
         foreach ($historyULList as $row => $data) {
             foreach ($showColumnList as $column) {
                 $before = $historyList[$row][$column];
                 $after = $data[$column];
-                $diff = ($before !== $after);
-                $exist = in_array($column, $uploadColumnList);
+                $diff = ($before !== $after) ? '1' : '0';
+                $exist = in_array($column, $uploadColumnList) ? '1' : '0';
+                $required = in_array($column, $requiredList) ? '1' : '0';
                 $array[$row][$column] = [
                     '変更前'       => $before,
                     '変更後'       => $after,
                     '差異有ﾌﾗｸﾞ'   => $diff,
                     'UL項目有ﾌﾗｸﾞ' => $exist,
+                    '固定表示ﾌﾗｸﾞ'  => $required,
                 ];
             }
         }

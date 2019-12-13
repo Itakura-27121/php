@@ -104,20 +104,26 @@ use App\View\AspitFoodView;
             <?php if ($headerData['商品情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_shohin">
                     <table class="criteria-table">
+                        <thead>
                         <tr>
                             <td class="criteria-cell-label table-cell-center">項目名</td>
                             <td class="criteria-cell-label table-cell-center">変更前</td>
                             <td class="criteria-cell-label table-cell-center">変更後</td>
                         </tr>
+                        </thead>
+                        <tbody>
                         <?php foreach ($shohinHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
-                                <tr>
+                                <tr data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
+                                    data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
+                                    data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
                                     <td class="criteria-cell-label table-cell-center"><?= h($row); ?></td>
                                     <td class="table-cell-center"><?= $value['変更前']; ?></td>
                                     <td class="table-cell-center"><?= $value['変更後']; ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endforeach; ?>
+                        </tbody>
                     </table>
                 </div>
             <?php endif; ?>
@@ -125,33 +131,39 @@ use App\View\AspitFoodView;
             <?php if ($headerData['ITF情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_itf">
                     <table class="criteria-table">
+                        <thead>
                         <tr>
                             <td class="criteria-cell-label table-cell-center">項目名</td>
                             <td class="criteria-cell-label table-cell-center">変更前</td>
                             <td class="criteria-cell-label table-cell-center">変更後</td>
                         </tr>
-                        <tr>
+                        </thead>
+                        <?php
+                        /* ITFコードのセレクト生成 */
+                        $select = [];
+                        foreach ($itfHistoryList as $key => $item) {
+                            foreach ($item as $row => $value) {
+                                if ($row === 'ITFコード') {
+                                    $select += [$key => $value['変更後']];
+                                    break;
+                                }
+                            }
+                        }
+                        ?>
+                        <tbody>
+                        <tr data-required="1"> <?php /* ITFコードは固定表示 */ ?>
                             <td class="criteria-cell-label table-cell-center">ITFコード</td>
                             <td colspan="2">
-                                <?php
-                                //ITFコードのセレクト生成
-                                $select = [];
-                                foreach ($itfHistoryList as $key => $item) {
-                                    foreach ($item as $row => $value) {
-                                        if ($row === 'ITFコード') {
-                                            $select += [$key => $value['変更後']];
-                                            break;
-                                        }
-                                    }
-                                }
-                                ?>
                                 <?= $this->AspitFood->select('itfCode', $select, ['class' => 'width-full']) ?>
                             </td>
                         </tr>
                         <?php foreach ($itfHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
                                 <?php if ($row !== 'ITFコード'): ?>
-                                    <tr class="itf-code-<?= h($key); ?>">
+                                    <tr class="itf-code-<?= h($key); ?>"
+                                        data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
+                                        data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
+                                        data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
                                         <td class="criteria-cell-label table-cell-center"><?= h($row); ?></td>
                                         <td class="table-cell-center"><?= $value['変更前']; ?></td>
                                         <td class="table-cell-center"><?= $value['変更後']; ?></td>
@@ -159,6 +171,7 @@ use App\View\AspitFoodView;
                                 <?php endif; ?>
                             <?php endforeach; ?>
                         <?php endforeach; ?>
+                        </tbody>
                     </table>
                 </div>
             <?php endif; ?>

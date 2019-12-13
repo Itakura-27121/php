@@ -65,6 +65,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * データフォームイベント割り当て
      */
+    //絞り込み設定：変更イベント
+    $(document).on("change", "[name=filterMethod]", asOnChangeFilterMethod);
     //タブ：押下イベント
     $(document).on("click", "#criteriaTabArea .criteria-tab-item-off", function () {
         var xName = "";
@@ -151,6 +153,44 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 //region index用の関数（比較画面）
 
 /**
+ * 絞り込み設定変更イベント
+ *
+ * ・選択値と各行が持つフラグを照らし合わせて項目を表示切替を行う。
+ * ・固定表示する項目は判定から除外する。
+ * ・セレクトの選択値が表示対象でない場合、判定から除外する。
+ *
+ */
+function asOnChangeFilterMethod() {
+    var $tr = $("#detailArea table.criteria-table tbody tr");
+
+    switch ($(filterMethod).filter(":checked").val()) {
+        case "0":   //変更項目で絞り込み
+            $tr.each(function () {
+                var $this = $(this);
+                var xData = $this.data();
+                if (xData.required) {
+                    return true;
+                }
+                if (xData.diff) {
+                    if ($this.hasClass("select-no")) {
+                        return true;
+                    }
+                    $this.removeClass("filter-no").removeClass("display-none");
+                } else {
+                    $this.addClass("filter-no").addClass("display-none");
+                }
+            });
+            break;
+        case "1":   //アップロード項目で絞り込み
+
+            break;
+        case "9":   //全項目
+
+            break;
+    }
+}
+
+/**
  * タブ切替処理。
  *
  * @param {string} vName 押下されたタブの識別文字列
@@ -216,6 +256,7 @@ function asOnClickTab(vName) {
  * ITFコードセレクトの変更時処理
  *
  * ・セレクト選択値がOPTION値と同じなら表示、異なるなら非表示。
+ * ・絞り込み設定によって表示対象でないなら表示しない。
  *
  */
 function asOnChangeITFCode() {
@@ -223,9 +264,9 @@ function asOnChangeITFCode() {
     $("#itfCode option").each(function () {
         var xValue = $(this).val();
         if (xValue === xItfCode) {
-            $("tr.itf-code-" + xItfCode).removeClass("display-none");
+            $("tr.itf-code-" + xItfCode + ":not(.filter-no)").removeClass("select-no").removeClass("display-none");
         } else {
-            $("tr.itf-code-" + xValue).addClass("display-none");
+            $("tr.itf-code-" + xValue).addClass("select-no").addClass("display-none");
         }
     });
 }
