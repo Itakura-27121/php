@@ -163,7 +163,7 @@ class AspitFoodHelper extends Helper
      */
     public function toggleTriangleIconOn(string $idPrefix, bool $show = false): string
     {
-        $class = 'text-button toggle-triangle-icon toggle-symbol';
+        $class = 'text-button toggle-triangle-icon toggle-triangle-icon-on toggle-symbol';
         if (!$show) {
             $class .= ' display-none';
         }
@@ -184,11 +184,11 @@ HTML;
      */
     public function toggleTriangleIconOff(string $idPrefix, bool $show = false): string
     {
-        $class = 'text-button toggle-triangle-icon toggle-symbol';
+        $class = 'text-button toggle-triangle-icon toggle-triangle-icon-off toggle-symbol';
         if (!$show) {
             $class .= ' display-none';
         }
-        $id = $idPrefix . '_on';
+        $id = $idPrefix . '_off';
         return <<<HTML
 <div class="{$class}" id="{$id}">▼</div>
 HTML;
