@@ -172,20 +172,43 @@ function asOnChangeFilterMethod() {
                     return true;
                 }
                 if (xData.diff) {
-                    if ($this.hasClass("select-no")) {
-                        return true;
+                    $this.removeClass("filter-no");
+                    if (!$this.hasClass("select-no")) {
+                        //セレクトの選択値以外は非表示のまま
+                        $this.removeClass("display-none");
                     }
-                    $this.removeClass("filter-no").removeClass("display-none");
                 } else {
                     $this.addClass("filter-no").addClass("display-none");
                 }
             });
             break;
         case "1":   //アップロード項目で絞り込み
-
+            $tr.each(function () {
+                var $this = $(this);
+                var xData = $this.data();
+                if (xData.required) {
+                    return true;
+                }
+                if (xData.exist) {
+                    $this.removeClass("filter-no");
+                    if (!$this.hasClass("select-no")) {
+                        //セレクトの選択値以外は非表示のまま
+                        $this.removeClass("display-none");
+                    }
+                } else {
+                    $this.addClass("filter-no").addClass("display-none");
+                }
+            });
             break;
         case "9":   //全項目
-
+            $tr.each(function () {
+                var $this = $(this);
+                $this.removeClass("filter-no");
+                if (!$this.hasClass("select-no")) {
+                    //セレクトの選択値以外は非表示のまま
+                    $this.removeClass("display-none");
+                }
+            });
             break;
     }
 }
@@ -264,7 +287,8 @@ function asOnChangeITFCode() {
     $("#itfCode option").each(function () {
         var xValue = $(this).val();
         if (xValue === xItfCode) {
-            $("tr.itf-code-" + xItfCode + ":not(.filter-no)").removeClass("select-no").removeClass("display-none");
+            $("tr.itf-code-" + xItfCode).removeClass("select-no");
+            $("tr.itf-code-" + xItfCode + ":not(.filter-no)").removeClass("display-none");
         } else {
             $("tr.itf-code-" + xValue).addClass("select-no").addClass("display-none");
         }
