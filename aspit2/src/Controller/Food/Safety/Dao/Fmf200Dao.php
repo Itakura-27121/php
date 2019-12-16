@@ -269,11 +269,15 @@ SQL;
     {
         //共通で固定表示する項目名
         $requiredList = [
+            '更新日付',
             'メーカーコード区分',
             'メーカーコード',
             'メーカープライベートコード',
             '共通商品コード',
         ];
+        //表示対象項目に'更新日付'が無いので先頭に追加
+        array_unshift($showColumnList, '更新日付');
+
         $array = [];
         foreach ($historyULList as $row => $data) {
             foreach ($showColumnList as $column) {
@@ -340,8 +344,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB商品情報_商品基本他.[更新日付]
+SELECT M_FDB商品情報_商品基本他.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB商品情報_商品基本他] AS M_FDB商品情報_商品基本他 WITH(NOLOCK)
   ON M_FDB商品情報_商品基本他.[業者CD] = UL履歴.[企業CD]
@@ -462,8 +466,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB商品情報_商品基本他.[更新日付]
+SELECT M_FDB商品情報_商品基本他.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB商品情報_商品基本他_企業] AS M_FDB商品情報_商品基本他 WITH(NOLOCK)
   ON M_FDB商品情報_商品基本他.[企業CD] = UL履歴.[企業CD]
@@ -588,8 +592,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDBITF情報.[更新日付]
+SELECT M_FDBITF情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDBITF情報] AS M_FDBITF情報 WITH(NOLOCK)
   ON M_FDBITF情報.[業者CD] = UL履歴.[企業CD]
@@ -640,8 +644,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDBITF情報.[更新日付]
+SELECT M_FDBITF情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDBITF情報_企業] AS M_FDBITF情報 WITH(NOLOCK)
   ON M_FDBITF情報.[企業CD] = UL履歴.[企業CD]
@@ -706,8 +710,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB内訳情報.[更新日付]
+SELECT M_FDB内訳情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB内訳情報] AS M_FDB内訳情報 WITH(NOLOCK)
   ON M_FDB内訳情報.[業者CD] = UL履歴.[企業CD]
@@ -758,8 +762,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB内訳情報.[更新日付]
+SELECT M_FDB内訳情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB内訳情報_企業] AS M_FDB内訳情報 WITH(NOLOCK)
   ON M_FDB内訳情報.[企業CD] = UL履歴.[企業CD]
@@ -824,8 +828,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB画像情報.[更新日付]
+SELECT M_FDB画像情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB画像情報] AS M_FDB画像情報 WITH(NOLOCK)
   ON M_FDB画像情報.[業者CD] = UL履歴.[企業CD]
@@ -876,8 +880,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB画像情報.[更新日付]
+SELECT M_FDB画像情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB画像情報_企業] AS M_FDB画像情報 WITH(NOLOCK)
   ON M_FDB画像情報.[企業CD] = UL履歴.[企業CD]
@@ -955,8 +959,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB商品情報_商品基本他.[更新日付]
+SELECT M_FDB商品情報_商品基本他.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB商品情報_商品基本他_UL] AS M_FDB商品情報_商品基本他 WITH(NOLOCK)
   ON M_FDB商品情報_商品基本他.[業者CD] = UL履歴.[企業CD]
@@ -1077,8 +1081,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB商品情報_商品基本他.[更新日付]
+SELECT M_FDB商品情報_商品基本他.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB商品情報_商品基本他_企業_UL] AS M_FDB商品情報_商品基本他 WITH(NOLOCK)
   ON M_FDB商品情報_商品基本他.[企業CD] = UL履歴.[企業CD]
@@ -1203,8 +1207,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDBITF情報.[更新日付]
+SELECT M_FDBITF情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDBITF情報_UL] AS M_FDBITF情報 WITH(NOLOCK)
   ON M_FDBITF情報.[業者CD] = UL履歴.[企業CD]
@@ -1259,8 +1263,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDBITF情報.[更新日付]
+SELECT M_FDBITF情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDBITF情報_企業_UL] AS M_FDBITF情報 WITH(NOLOCK)
   ON M_FDBITF情報.[企業CD] = UL履歴.[企業CD]
@@ -1329,8 +1333,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB内訳情報.[更新日付]
+SELECT M_FDB内訳情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB内訳情報_UL] AS M_FDB内訳情報 WITH(NOLOCK)
   ON M_FDB内訳情報.[業者CD] = UL履歴.[企業CD]
@@ -1385,8 +1389,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB内訳情報.[更新日付]
+SELECT M_FDB内訳情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB内訳情報_企業_UL] AS M_FDB内訳情報 WITH(NOLOCK)
   ON M_FDB内訳情報.[企業CD] = UL履歴.[企業CD]
@@ -1455,8 +1459,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB画像情報.[更新日付]
+SELECT M_FDB画像情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB画像情報_UL] AS M_FDB画像情報 WITH(NOLOCK)
   ON M_FDB画像情報.[業者CD] = UL履歴.[企業CD]
@@ -1511,8 +1515,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-, M_FDB画像情報.[更新日付]
+SELECT M_FDB画像情報.[更新日付]
+, *
 FROM [L_商品情報UL履歴] AS UL履歴 WITH(NOLOCK)
 LEFT JOIN [M_履歴_FDB画像情報_企業_UL] AS M_FDB画像情報 WITH(NOLOCK)
   ON M_FDB画像情報.[企業CD] = UL履歴.[企業CD]

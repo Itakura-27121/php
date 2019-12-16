@@ -152,7 +152,7 @@ use App\View\AspitFoodView;
                         ?>
                         <tbody>
                         <tr data-required="1"> <?php /* ITFコードは固定表示 */ ?>
-                            <td class="criteria-cell-label table-cell-center">ITFコード</td>
+                            <td class="criteria-cell-label">ITFコード</td>
                             <td colspan="2">
                                 <?= $this->AspitFood->select('itfCode', $select, ['class' => 'width-full']) ?>
                             </td>
@@ -200,7 +200,7 @@ use App\View\AspitFoodView;
                         ?>
                         <tbody>
                         <tr data-required="1"> <?php /* 内訳商品のメーカープライベートコードは固定表示 */ ?>
-                            <td class="criteria-cell-label table-cell-center">内訳商品のメーカープライベートコード</td>
+                            <td class="criteria-cell-label">内訳商品のメーカープライベートコード</td>
                             <td colspan="2">
                                 <?= $this->AspitFood->select('uchiwakeCode', $select, ['class' => 'width-full']) ?>
                             </td>
@@ -248,7 +248,7 @@ use App\View\AspitFoodView;
                         ?>
                         <tbody>
                         <tr data-required="1"> <?php /* 画像区分は固定表示 */ ?>
-                            <td class="criteria-cell-label table-cell-center">画像区分</td>
+                            <td class="criteria-cell-label">画像区分</td>
                             <td colspan="2">
                                 <?= $this->AspitFood->select('imageCode', $select, ['class' => 'width-full']) ?>
                             </td>
