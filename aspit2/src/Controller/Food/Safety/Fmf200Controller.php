@@ -109,11 +109,9 @@ class Fmf200Controller extends BaseAspitSafetyController
                 = $dao->getTargetHistoryList($requestData, $headerData);
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf200', 'updateRecord');
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
             $this->set(compact('requestData', 'headerData', 'shohinHistoryList', 'itfHistoryList', 'uchiwakeHistoryList', 'imageHistoryList'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf200Controller->index：比較画面初期表示エラー', $e);
@@ -145,7 +143,7 @@ class Fmf200Controller extends BaseAspitSafetyController
             if ($rowCount > 0) {
                 $this->logger->debug('Fmf200Controller->updateRecord：更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $resultMessage = '確認処理が終了しました。';
             } else {
                 $this->logger->debug('Fmf200Controller->updateRecord：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
@@ -174,21 +172,7 @@ class Fmf200Controller extends BaseAspitSafetyController
         return parent::beforeRender($event);
     }
 
-    //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
+    //region 画面の仕様に合わせて実装が必要な３メソッド
 
     /**
      * FCModeの返却。
@@ -202,8 +186,6 @@ class Fmf200Controller extends BaseAspitSafetyController
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: 仕入先ログオンの場合は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -227,13 +209,6 @@ class Fmf200Controller extends BaseAspitSafetyController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }

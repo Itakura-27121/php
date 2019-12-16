@@ -58,7 +58,7 @@ use App\View\AspitFoodView;
 <!--メインコンテンツ-->
 <div class="criteria-none-tab-area"></div>
 <div class="criteria-none-tab">
-    <div id="dataArea" class="">
+    <div id="dataArea">
         <table id="criteriaTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label"> アップロード日時</td>
@@ -117,9 +117,9 @@ use App\View\AspitFoodView;
                                 <tr data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                     data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                     data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
-                                    <td class="criteria-cell-label table-cell-center"><?= h($row); ?></td>
-                                    <td class="table-cell-center"><?= $value['変更前']; ?></td>
-                                    <td class="table-cell-center"><?= $value['変更後']; ?></td>
+                                    <td class="criteria-cell-label"><?= h($row); ?></td>
+                                    <td><?= $value['変更前']; ?></td>
+                                    <td><?= $value['変更後']; ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endforeach; ?>
@@ -164,9 +164,9 @@ use App\View\AspitFoodView;
                                         data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                         data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                         data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
-                                        <td class="criteria-cell-label table-cell-center"><?= h($row); ?></td>
-                                        <td class="table-cell-center"><?= $value['変更前']; ?></td>
-                                        <td class="table-cell-center"><?= $value['変更後']; ?></td>
+                                        <td class="criteria-cell-label"><?= h($row); ?></td>
+                                        <td><?= $value['変更前']; ?></td>
+                                        <td><?= $value['変更後']; ?></td>
                                     </tr>
                                 <?php endif; ?>
                             <?php endforeach; ?>
@@ -212,9 +212,9 @@ use App\View\AspitFoodView;
                                         data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                         data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                         data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
-                                        <td class="criteria-cell-label table-cell-center"><?= h($row); ?></td>
-                                        <td class="table-cell-center"><?= $value['変更前']; ?></td>
-                                        <td class="table-cell-center"><?= $value['変更後']; ?></td>
+                                        <td class="criteria-cell-label"><?= h($row); ?></td>
+                                        <td><?= $value['変更前']; ?></td>
+                                        <td><?= $value['変更後']; ?></td>
                                     </tr>
                                 <?php endif; ?>
                             <?php endforeach; ?>
@@ -260,9 +260,9 @@ use App\View\AspitFoodView;
                                         data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                         data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                         data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
-                                        <td class="criteria-cell-label table-cell-center"><?= h($row); ?></td>
-                                        <td class="table-cell-center"><?= $value['変更前']; ?></td>
-                                        <td class="table-cell-center"><?= $value['変更後']; ?></td>
+                                        <td class="criteria-cell-label"><?= h($row); ?></td>
+                                        <td><?= $value['変更前']; ?></td>
+                                        <td><?= $value['変更後']; ?></td>
                                     </tr>
                                 <?php endif; ?>
                             <?php endforeach; ?>

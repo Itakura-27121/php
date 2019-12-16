@@ -5,6 +5,11 @@
  * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
 
+/* 全体のレイアウトを固定 */
+body {
+    width: 1000px;
+}
+
 /*region ≪操作情報部≫ */
 #criteriaTable {
     width: auto;
@@ -37,6 +42,16 @@
 
 #filterMethodArea label {
     padding-right: 18px;
+}
+
+/*テーブル幅*/
+#detailArea table.criteria-table tr td:nth-child(1) {
+    width: 240px;
+}
+
+#detailArea table.criteria-table tr td:nth-child(2),
+#detailArea table.criteria-table tr td:nth-child(3) {
+    width: 332px;
 }
 
 /*endregion*/
