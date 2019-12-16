@@ -1,7 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global URL_GET_OVER_TIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST: false */
+/*global URL_GET_OVERTIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_PREVIEW: false */
 /*global URL_WAIT_PREVIEW: false */
@@ -256,7 +256,7 @@ function asInitialize(vResetFlg) {
     $("#searchcriteria-" + aspit.loadCookie("searchCriteria", 1)).prop("checked", true);
     $("#displaykubun-" + aspit.loadCookie("displayKubun", 1)).prop("checked", true);
     $("#displayorder-" + aspit.loadCookie("displayOrder", 1)).prop("checked", true);
-    $("#overtimewritemethod-" + aspit.loadCookie("overTimeWriteMethod", 1)).prop("checked", true);
+    $("#overtimewritemethod-" + aspit.loadCookie("overtimeWriteMethod", 1)).prop("checked", true);
     //表示制御
     asToggleSearchBlock(true);
     targetDate.setWeekName();
@@ -409,17 +409,17 @@ function asHideMainMessage() {
 
 //endregion
 
-//region getOverTimeWorkLimitOverFor1MonthList用の関数（一か月時間外労働リスト取得）
+//region getOvertimeWorkLimitOverFor1MonthList用の関数（一か月時間外労働リスト取得）
 
 /**
- * getOverTimeWorkLimitOverFor1MonthListボタン押下時処理。
+ * getOvertimeWorkLimitOverFor1MonthListボタン押下時処理。
  *
  * ※getはボタン押下をトリガーにすることは殆どなく、onChangeやフォーカス移動などのタイミングで、
  *   最新のDB値等をJS処理用に取得する目的で用いる。
  */
-function asOnClick_getOverTimeWorkLimitOverFor1MonthList() {
+function asOnClick_getOvertimeWorkLimitOverFor1MonthList() {
     //取得実行
-    as_getOverTimeWorkLimitOverFor1MonthList(aspit.getFormData(null, null, null));
+    as_getOvertimeWorkLimitOverFor1MonthList(aspit.getFormData(null, null, null));
 }
 
 /**
@@ -427,15 +427,15 @@ function asOnClick_getOverTimeWorkLimitOverFor1MonthList() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_getOverTimeWorkLimitOverFor1MonthList(vData) {
+function as_getOvertimeWorkLimitOverFor1MonthList(vData) {
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_getOverTimeWorkLimitOverFor1MonthList"
-        , url: URL_GET_OVER_TIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST
+        name: "as_getOvertimeWorkLimitOverFor1MonthList"
+        , url: URL_GET_OVERTIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST
         , data: vData
         , success: function (json) { // 正常系処理
-            alert("getOverTimeWorkLimitOverFor1MonthListの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getOverTimeWorkLimitOverFor1MonthList");
+            alert("getOvertimeWorkLimitOverFor1MonthListの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getOvertimeWorkLimitOverFor1MonthList");
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -478,7 +478,7 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("searchCriteria", $("input[name=searchCriteria]:checked").val());
     aspit.saveCookie("displayKubun", $("input[name=displayKubun]:checked").val());
     aspit.saveCookie("displayOrder", $("input[name=displayOrder]:checked").val());
-    aspit.saveCookie("overTimeWriteMethod", $("input[name=overTimeWriteMethod]:checked").val());
+    aspit.saveCookie("overtimeWriteMethod", $("input[name=overtimeWriteMethod]:checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));

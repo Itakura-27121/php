@@ -119,7 +119,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             ];
 
             //・画面JavaScriptの変数初期化用配列への追加
-            $this->addJsUrlParameter('URL_GET_OVER_TIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST', 'tbr250', 'getOverTimeWorkLimitOverFor1MonthList');
+            $this->addJsUrlParameter('URL_GET_OVERTIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST', 'tbr250', 'getOvertimeWorkLimitOverFor1MonthList');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr250', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tbr250', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_PREVIEW', 'tbr250', 'preview');
@@ -149,13 +149,13 @@ class Tbr250Controller extends BaseAspitKintaiController
     /**
      * 一か月時間外労働リスト取得。
      *
-     * URL:/ASPIT_BASE/food/kintai/tbr250/getOverTimeWorkLimitOverFor1MonthList で呼ばれる。
+     * URL:/ASPIT_BASE/food/kintai/tbr250/getOvertimeWorkLimitOverFor1MonthList で呼ばれる。
      */
-    public function getOverTimeWorkLimitOverFor1MonthList()
+    public function getOvertimeWorkLimitOverFor1MonthList()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('一か月時間外労働リスト取得');
-        $this->logger->debug('Tbr250Controller->getOverTimeWorkLimitOverFor1MonthList：一か月時間外労働リスト取得' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tbr250Controller->getOvertimeWorkLimitOverFor1MonthList：一か月時間外労働リスト取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -165,7 +165,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             //TODO: 返却データの取得
             $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tbr250Controller->getOverTimeWorkLimitOverFor1MonthList：一か月時間外労働リスト取得エラー', $e);
+            $this->logger->error('Tbr250Controller->getOvertimeWorkLimitOverFor1MonthList：一か月時間外労働リスト取得エラー', $e);
             $databaseTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
         }
 
