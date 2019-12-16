@@ -111,6 +111,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //「全て」選択ボタン（表示条件コンテンツ）
                 asOnClick_selectAll();
                 break;
+            case "buttonDisplayAll":
+                //条件を全て表示ボタン（表示条件コンテンツ）
+                asOnClick_displayAll();
+                break;
+            case "buttonDisplayNoneAll":
+                //条件を全て非表示ボタン（表示条件コンテンツ）
+                asOnClick_displayNoneAll();
+                break;
             case "actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
@@ -140,6 +148,10 @@ function afOnloadOnce() { // jshint ignore:line
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
+    });
+    $("#outputCriteriaTable .toggle-triangle-icon").on("click", function () {
+        //警告条件の開閉（表示条件コンテンツ）
+        asOnClick_toggleDisplayCategory();
     });
 
     /*--------------------
@@ -250,6 +262,7 @@ function asInitialize(vResetFlg) {
     targetDate.setWeekName();
     targetDateFrom.setWeekName();
     targetDateTo.setWeekName();
+    $("#outputCriteriaTable .toggle-triangle-icon:odd").removeClass("display-none");
     asChangeSearchCriteria();
 
     if (!vResetFlg) {
@@ -353,6 +366,27 @@ function asOnClick_selectUnselected() {
  */
 function asOnClick_selectAll() {
     $("#outputCriteriaTable select.selectWarningList").val([0]);
+}
+
+/**
+ * 条件を全て表示ボタン押下時処理。
+ */
+function asOnClick_displayAll() {
+    alert("条件を全て表示");
+}
+
+/**
+ * 条件を全て非表示ボタン押下時処理。
+ */
+function asOnClick_displayNoneAll() {
+    alert("条件を全て非表示");
+}
+
+/**
+ * 条件表示トグルボタン押下時処理。
+ */
+function asOnClick_toggleDisplayCategory() {
+    alert("警告条件の開閉処理");
 }
 
 /**

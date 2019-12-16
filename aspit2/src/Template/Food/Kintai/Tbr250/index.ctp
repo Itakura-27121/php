@@ -189,8 +189,9 @@ use App\View\AspitFoodView;
                     <div id="buttonSelectUnselected" class="text-button select-criteria-button button-left">「未選択」選択
                     </div>
                     <div id="buttonSelectAll" class="text-button select-criteria-button button-left">「全て」選択</div>
-                    <div id="buttonDisplayAll" class="text-button display-criteria-button button-right">条件を全て表示</div>
                     <div id="buttonDisplayNoneAll" class="text-button display-criteria-button button-right">条件を全て非表示
+                    </div>
+                    <div id="buttonDisplayAll" class="text-button display-criteria-button button-right">条件を全て表示
                     </div>
                 </td>
             </tr>
@@ -201,23 +202,27 @@ use App\View\AspitFoodView;
                         カテゴリ名称
                     </td>
                     <td class="criteria-cell-label cell-header-warning-list">
-                        カテゴリ名称
-                        <div id="toggleButtonList" class="text-button button-right">リスト開閉ボタン</div>
+                        <div class="flexbox-space-between">
+                            カテゴリ名称
+                            <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory' . $index) ?>
+                        </div>
                     </td>
                 </tr>
                 <tr>
                     <td class="cell-criteria-field cell-warning-list">
-                        <?= $this->AspitFood->select('warningList1'.$index, ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                        <?= $this->AspitFood->select('warningList1' . $index, ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                     </td>
                     <td class="cell-criteria-field cell-warning-list">
-                        <?= $this->AspitFood->select('warningList2'.$index, ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                        <?= $this->AspitFood->select('warningList2' . $index, ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                     </td>
                 </tr>
             <?php endfor; ?>
             <tr>
                 <td class="criteria-cell-label call-header-warning-list" colspan="2">
-                    1か月の時間外労働時間（残業時間）の警告（全て選択）
-                    <div id="toggleButtonList" class="text-button button-right">リスト開閉ボタン</div>
+                    <div class="flexbox-space-between">
+                        1か月の時間外労働時間（残業時間）の警告（全て選択）
+                        <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory99') ?>
+                    </div>
                 </td>
             </tr>
             <tr>
