@@ -144,62 +144,111 @@
 
 /*region loadHistoryLayer用 */
 #layerContainer_loadHistoryLayer {
-    width: 1000px;
+    width: 705px;
     height: auto;
-    padding: 10px;
-}
-
-#progressMessage_loadHistoryLayer {
-    margin-top: 8px;
-}
-
-#tabArea_loadHistoryLayer {
-    margin-top: 8px;
-}
-
-#criteriaTabContent_download, #criteriaTabContent_upload {
-    min-height: 50px;
-}
-
-#detailArea_loadHistoryLayer .table-caption {
-    margin-bottom: 5px;
-    text-align: right;
-}
-
-/* ダウンロードテーブル */
-#downloadTable_loadHistoryLayer > tbody > tr > td {
-    text-align: center;
-}
-
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+1) > td,
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+2) > td {
-    background-color: white;
-}
-
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+3) > td,
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n) > td {
-    background-color: #f5f9fc;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-file-name {
-    word-break: break-all;
     text-align: left;
 }
 
-#downloadTable_loadHistoryLayer > tbody td.table-cell-create-time {
-    width: 130px;
+#layerContainer_loadHistoryLayer > div {
+    width: 100%;
 }
 
-#downloadTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
+#detailArea_loadHistoryLayer {
+    margin-top: 5px;
+    padding: 5px;
+}
+
+#detailTable_loadHistoryLayer {
+    width: 700px;
+}
+
+/*期間メッセージ用*/
+#periodMessage {
+    margin-top: 10px;
+    text-align: right;
+}
+
+/*プレビュー*/
+table#detailTable_loadHistoryLayer tbody tr td:nth-child(1) {
+    width: 80px;
+    white-space: nowrap;
+}
+
+/*実行日時*/
+table#detailTable_loadHistoryLayer tbody tr td:nth-child(2) {
+    width: 90px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*実行ユーザＩＤ*/
+table#detailTable_loadHistoryLayer tbody tr td:nth-child(3) {
+    width: 70px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*処理ステータス*/
+table#detailTable_loadHistoryLayer tbody tr td:nth-child(4) {
+    width: 70px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/*詳細情報*/
+table#detailTable_loadHistoryLayer tbody tr td:nth-child(5) {
+    width: 70px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+#detailTable_loadHistoryLayer_searchCondition {
+    width: 450px;
+}
+
+/*検索条件名*/
+table#detailTable_loadHistoryLayer_searchCondition tbody tr td:nth-child(1) {
+    width: 80px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/*検索条件値*/
+table#detailTable_loadHistoryLayer_searchCondition tbody tr td:nth-child(2) {
+    width: 300px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+/*詳細の奇数行(子テーブル)*/
+table.detail-table tbody tr td.output-log-line-odd {
+    background-color: white;
+}
+
+/*詳細の偶数行(子テーブル)*/
+table.detail-table tbody tr td.output-log-line-even {
+    background-color: #f5f9fc;
+}
+
+/*プレビュー／ダウンロードボタン画像*/
+.execKubun {
+    width: 18px;
+    height: 18px;
+}
+
+/*プレビュー／ダウンロードボタン*/
+.preview-download-button {
     width: 100px;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-process-status {
-    width: 170px;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-detail-information {
-    width: 100px;
+    margin: 0 auto;
+    border: 1px solid #cacaca;
+    padding: 1px;
+    border-radius: 1px;
+    color: black;
+    background-color: #ffffff;
+    font-size: 9pt;
+    font-weight: bold;
 }
 
 /* 検索設定のテーブル */
@@ -227,39 +276,6 @@ table.search-condition-table > tbody > tr:nth-child(2n+1) > td {
 
 table.search-condition-table > tbody > tr:nth-child(2n) > td {
     background-color: #f5f9fc;
-}
-
-/* アップロードテーブル */
-#uploadTable_loadHistoryLayer > tbody td {
-    text-align: center;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-file-name {
-    word-break: break-all;
-    text-align: left;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-create-time {
-    width: 130px;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
-    width: 100px;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-process-status {
-    width: 170px;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-target-count,
-#uploadTable_loadHistoryLayer > tbody td.table-cell-processed-count,
-#uploadTable_loadHistoryLayer > tbody td.table-cell-error-count {
-    width: 75px;
-    text-align: right;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-target-detail {
-    width: 75px;
 }
 
 /* ステータスカラー */

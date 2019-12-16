@@ -1142,6 +1142,80 @@ SQL;
 
     //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
     /**
+     * [L_警告者一覧_履歴ログ] の取得処理。
+     *
+     * @return array [L_警告者一覧_履歴ログ]の２次元配列
+     */
+    public function selectWarningListLog(): array
+    {
+        $array = array(
+            array(
+                "処理ID"      => 1,
+                "作成日時"      => "2019/12/04 09:00:00",
+                "AspitID"   => "aspitId",
+                "ProgramId" => "TBR250",
+                "実行ユーザID"   => "userId",
+                "起動元"       => 0,
+                "ComType"   => 3,
+                "WkComType" => 3,
+                "WkComCD"   => "8243",
+                "WkBrcCD"   => "100",
+                "処理ステータス"   => "100",
+                "処理ステータス名称" => "正常終了",
+                "ファイル名称"    => "fileName",
+                "保存先ファイルパス" => "filePath",
+                "実行区分"      => "1",
+                "検索企業CD"    => 8243,
+                "検索店舗CD"    => 1,
+                "検索社員CD"    => 1,
+            ),
+            array(
+                "処理ID"      => 2,
+                "作成日時"      => "2019/12/04 09:00:00",
+                "AspitID"   => "aspitId",
+                "ProgramId" => "TBR250",
+                "実行ユーザID"   => "userId",
+                "起動元"       => 0,
+                "ComType"   => 3,
+                "WkComType" => 3,
+                "WkComCD"   => "8243",
+                "WkBrcCD"   => "100",
+                "処理ステータス"   => "99",
+                "処理ステータス名称" => "エラー",
+                "ファイル名称"    => "fileName",
+                "保存先ファイルパス" => "filePath",
+                "実行区分"      => "1",
+                "検索企業CD"    => 8243,
+                "検索店舗CD"    => 1,
+                "検索社員CD"    => 1,
+            ),
+        );
+        return $array;
+    }
+
+    /**
+     * [L_出力履歴ログ_検索条件F] の取得処理。
+     *
+     * @return array [L_出力履歴ログ_検索条件F]の２次元配列
+     */
+    public function selectWarningListLogCondition(): array
+    {
+        $array = array(
+            "処理ID"      => 1,
+            "ProgramId" => "TBR250",
+            "表示順"       => "1",
+            "検索条件名"     => "対象期間",
+            "検索条件値"     => "日付指定",
+            "作成日時"      => "2019/12/04 09:00:00",
+        );
+        $arrayList = array(
+            $array,
+        );
+
+        return $arrayList;
+    }
+
+    /**
      * [L_ダウンロードログF] の取得処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
