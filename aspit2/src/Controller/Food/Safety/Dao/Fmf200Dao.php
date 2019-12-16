@@ -169,10 +169,11 @@ SQL;
      *
      * ・以下を取得。
      * 　　SELECT用・・・登録ﾃｰﾌﾞﾙ名.[項目名] の形で取得。
-     * 　　整形用・・・項目名を取得。表示用データ整形時に使用。
+     * 　　整形用・・・項目名毎に取得。表示用データ整形時に使用。
      *         項目名 = [
-     *             ﾏｽﾀ識別CD => '999'
-     *             項目連番  => '999'
+     *             'ﾏｽﾀ識別CD'
+     *             '項目連番'
+     *             '型区分'
      *         ]
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD
@@ -188,6 +189,7 @@ SELECT
 ,[ﾏｽﾀ識別CD]
 ,[項目連番]
 ,[項目名]
+,[型区分]
 FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
 WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
   AND [表示区分] = 1
@@ -206,6 +208,7 @@ SQL;
             $create[$row['項目名']] = [
                 'ﾏｽﾀ識別CD' => $row['ﾏｽﾀ識別CD'],
                 '項目連番'    => $row['項目連番'],
+                '型区分'     => $row['型区分'],
             ];
         }
         return [$select, $create];
@@ -284,7 +287,7 @@ SQL;
             '共通商品コード',
         ];
         //・表示対象項目に'更新日付'が無いので先頭に追加
-        $addColumns = array('更新日付' => ['ﾏｽﾀ識別CD' => '', '項目連番' => '']);
+        $addColumns = array('更新日付' => ['ﾏｽﾀ識別CD' => '']);
         $columnList = array_merge($addColumns, $showColumnList);
 
         $array = [];
@@ -292,10 +295,10 @@ SQL;
             foreach ($columnList as $column => $item) {
                 //M_履歴_○○情報の取得データ
                 $temp = $historyList[$row][$column];
-                $before = $this->selectFDBMasterCodeName($item, (is_null($temp) ? '' : $temp));
+                $before = $this->selectFDBMasterCodeNameAndConverter($item, (is_null($temp) ? '' : $temp));
                 //M_履歴_○○情報_ULの取得データ
                 $temp = $data[$column];
-                $after = $this->selectFDBMasterCodeName($item, (is_null($temp) ? '' : $temp));
+                $after = $this->selectFDBMasterCodeNameAndConverter($item, (is_null($temp) ? '' : $temp));
                 //データの比較
                 $diff = ($before !== $after) ? '1' : '0';
                 $exist = in_array($column, $uploadColumnList) ? '1' : '0';
@@ -316,14 +319,21 @@ SQL;
     /**
      * [M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄ].[ｺｰﾄﾞ名称]の取得
      *
-     * @param array  $keyCodeList ﾏｽﾀ識別CDと項目連番を持つ配列
-     * @param string $value       ｺｰﾄﾞ値
+     * ・型区分に対応した取得データの変換も担う。
+     *
+     * @param array  $masterDataList [M_FDBﾏｽﾀ項目名管理]から取得したマスタ情報
+     *                               [
+     *                               'ﾏｽﾀ識別CD' : 0～3（0:商品情報, 1:ITF情報, 2:内訳情報, 3:画像情報）
+     *                               '項目連番'  : 1～
+     *                               '型区分'    : 0～（0:数値, 1:文字列, 2:日付）
+     *                               ]
+     * @param string $value          ｺｰﾄﾞ値
      * @return string
      * @throws AspitDatabaseException
      */
-    private function selectFDBMasterCodeName(array $keyCodeList, string $value): string
+    private function selectFDBMasterCodeNameAndConverter(array $masterDataList, string $value): string
     {
-        if ($keyCodeList['ﾏｽﾀ識別CD'] === '' || $keyCodeList['項目連番'] === '' || $value === '') {
+        if ($masterDataList['ﾏｽﾀ識別CD'] === '' || $value === '') {
             //該当データは存在し得ない。
             return $value;
         }
@@ -338,15 +348,27 @@ WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('masterKeyCode', $keyCodeList['ﾏｽﾀ識別CD']);
-        $stmt->bindIntValue('number', $keyCodeList['項目連番']);
+        $stmt->bindIntValue('masterKeyCode', $masterDataList['ﾏｽﾀ識別CD']);
+        $stmt->bindIntValue('number', $masterDataList['項目連番']);
         $stmt->bindStrValue('value', $value);
         //SQL実行
         try {
             return $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
-            //無い場合は、そのまま返却
-            return $value;
+            //無い場合は、型区分に応じた値に変換
+            $result = $value;
+            switch ($masterDataList['型区分']) {
+                case '0':   //数値
+                    $result = (string)($value - 0);
+                    break;
+                case '1':   //文字列
+                    //そのまま返却
+                    break;
+                case '2':   //日付
+                    //そのまま返却
+                    break;
+            }
+            return $result;
         }
     }
 
