@@ -186,7 +186,7 @@ SELECT
 FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
 WHERE [ﾏｽﾀ識別CD] = :masterKeyCode
   AND [表示区分] = 1
-ORDER BY [表示順]
+ORDER BY [ｶﾃｺﾞﾘｰCD], [表示順]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

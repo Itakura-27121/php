@@ -79,11 +79,17 @@ class Fmf200Controller extends BaseAspitSafetyController
 //                    'makerPrivateCode' => '3741',
 //                    'commonShohinCode' => '4902388033914',
 //                ];
+//            $requestData = $this->request->getData() + [
+//                    'shoriId'          => '99999998',
+//                    'makerCode'        => '1234567',
+//                    'makerPrivateCode' => '0',
+//                    'commonShohinCode' => '0000000000000',
+//                ];
             $requestData = $this->request->getData() + [
-                    'shoriId'          => '99999998',
-                    'makerCode'        => '1234567',
-                    'makerPrivateCode' => '0',
-                    'commonShohinCode' => '0000000000000',
+                    'shoriId'          => '99999997',
+                    'makerCode'        => '5252611',
+                    'makerPrivateCode' => '1788',
+                    'commonShohinCode' => '4901306017883',
                 ];
             $dao = new Fmf200Dao($this);
 

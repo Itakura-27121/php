@@ -44,14 +44,18 @@ body {
     padding-right: 18px;
 }
 
-/*テーブル幅*/
+/*列の幅・高さ*/
 #detailArea table.criteria-table tr td:nth-child(1) {
-    width: 240px;
+    width: 346px;
 }
 
 #detailArea table.criteria-table tr td:nth-child(2),
 #detailArea table.criteria-table tr td:nth-child(3) {
-    width: 332px;
+    width: 279px;
+}
+
+#detailArea table.criteria-table tbody tr td {
+    height: 20px;
 }
 
 /*endregion*/

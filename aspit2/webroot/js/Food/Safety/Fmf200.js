@@ -172,7 +172,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 function asOnChangeFilterMethod() {
     var $tr = $("#detailArea table.criteria-table tbody tr");
 
-    switch ($(filterMethod).filter(":checked").val()) {
+    switch ($("[name=filterMethod]").filter(":checked").val()) {
         case "0":   //変更項目で絞り込み
             $tr.each(function () {
                 var $this = $(this);
