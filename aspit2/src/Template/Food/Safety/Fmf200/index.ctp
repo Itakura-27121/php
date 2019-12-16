@@ -179,11 +179,47 @@ use App\View\AspitFoodView;
             <?php if ($headerData['内訳情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_uchiwake">
                     <table class="criteria-table">
+                        <thead>
                         <tr>
                             <td class="criteria-cell-label table-cell-center">項目名</td>
                             <td class="criteria-cell-label table-cell-center">変更前</td>
                             <td class="criteria-cell-label table-cell-center">変更後</td>
                         </tr>
+                        </thead>
+                        <?php
+                        /* 内訳商品のメーカープライベートコードのセレクト生成 */
+                        $select = [];
+                        foreach ($uchiwakeHistoryList as $key => $item) {
+                            foreach ($item as $row => $value) {
+                                if ($row === '内訳商品のメーカープライベートコード') {
+                                    $select += [$key => $value['変更後']];
+                                    break;
+                                }
+                            }
+                        }
+                        ?>
+                        <tbody>
+                        <tr data-required="1"> <?php /* 内訳商品のメーカープライベートコードは固定表示 */ ?>
+                            <td class="criteria-cell-label table-cell-center">内訳商品のメーカープライベートコード</td>
+                            <td colspan="2">
+                                <?= $this->AspitFood->select('uchiwakeCode', $select, ['class' => 'width-full']) ?>
+                            </td>
+                        </tr>
+                        <?php foreach ($uchiwakeHistoryList as $key => $item): ?>
+                            <?php foreach ($item as $row => $value): ?>
+                                <?php if ($row !== '内訳商品のメーカープライベートコード'): ?>
+                                    <tr class="uchiwake-code-<?= h($key); ?>"
+                                        data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
+                                        data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
+                                        data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
+                                        <td class="criteria-cell-label table-cell-center"><?= h($row); ?></td>
+                                        <td class="table-cell-center"><?= $value['変更前']; ?></td>
+                                        <td class="table-cell-center"><?= $value['変更後']; ?></td>
+                                    </tr>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        <?php endforeach; ?>
+                        </tbody>
                     </table>
                 </div>
             <?php endif; ?>
@@ -191,11 +227,47 @@ use App\View\AspitFoodView;
             <?php if ($headerData['画像情報取込結果'] === '1'): ?>
                 <div class="criteria-tab-content display-none" id="criteriaTabContent_image">
                     <table class="criteria-table">
+                        <thead>
                         <tr>
                             <td class="criteria-cell-label table-cell-center">項目名</td>
                             <td class="criteria-cell-label table-cell-center">変更前</td>
                             <td class="criteria-cell-label table-cell-center">変更後</td>
                         </tr>
+                        </thead>
+                        <?php
+                        /* 画像区分のセレクト生成 */
+                        $select = [];
+                        foreach ($imageHistoryList as $key => $item) {
+                            foreach ($item as $row => $value) {
+                                if ($row === '画像区分') {
+                                    $select += [$key => $value['変更後']];
+                                    break;
+                                }
+                            }
+                        }
+                        ?>
+                        <tbody>
+                        <tr data-required="1"> <?php /* 画像区分は固定表示 */ ?>
+                            <td class="criteria-cell-label table-cell-center">画像区分</td>
+                            <td colspan="2">
+                                <?= $this->AspitFood->select('imageCode', $select, ['class' => 'width-full']) ?>
+                            </td>
+                        </tr>
+                        <?php foreach ($imageHistoryList as $key => $item): ?>
+                            <?php foreach ($item as $row => $value): ?>
+                                <?php if ($row !== '画像区分'): ?>
+                                    <tr class="image-code-<?= h($key); ?>"
+                                        data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
+                                        data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
+                                        data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
+                                        <td class="criteria-cell-label table-cell-center"><?= h($row); ?></td>
+                                        <td class="table-cell-center"><?= $value['変更前']; ?></td>
+                                        <td class="table-cell-center"><?= $value['変更後']; ?></td>
+                                    </tr>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        <?php endforeach; ?>
+                        </tbody>
                     </table>
                 </div>
             <?php endif; ?>

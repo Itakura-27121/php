@@ -88,6 +88,10 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //ITFコード：変更イベント
     $(document).on("change", "#itfCode", asOnChangeITFCode);
+    //内訳商品のメーカープライベートコード：変更イベント
+    $(document).on("change", "#uchiwakeCode", asOnChangeUchiwakeCode);
+    //画像区分：変更イベント
+    $(document).on("change", "#imageCode", asOnChangeImageCode);
 
     return true;
 }
@@ -107,13 +111,18 @@ function asInitialize(vResetFlg) {
         //フォームコンポーネントの初期化
         dataForm.reset();
     }
-    //表示制御
-    $("#criteriaTabArea div").eq(0).click(); //一番左を選択
+    //・表示制御
+    //絞り込み設定・各セレクト：イベント発火
+    asOnChangeFilterMethod();
     asOnChangeITFCode();
+    asOnChangeUchiwakeCode();
+    asOnChangeImageCode();
+    //タブ：一番左を選択
+    $("#criteriaTabArea div").eq(0).click();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandDummy, #commandUpdateRecord").removeClass("display-none");
+        $("#commandUpdateRecord").removeClass("display-none");
     }
     aspit.closeLoadingWait();
 }
@@ -283,14 +292,54 @@ function asOnClickTab(vName) {
  *
  */
 function asOnChangeITFCode() {
-    var xItfCode = $("#itfCode").val();
+    var xTargetCode = $("#itfCode").val();
     $("#itfCode option").each(function () {
         var xValue = $(this).val();
-        if (xValue === xItfCode) {
-            $("tr.itf-code-" + xItfCode).removeClass("select-no");
-            $("tr.itf-code-" + xItfCode + ":not(.filter-no)").removeClass("display-none");
+        if (xValue === xTargetCode) {
+            $("tr.itf-code-" + xTargetCode).removeClass("select-no");
+            $("tr.itf-code-" + xTargetCode + ":not(.filter-no)").removeClass("display-none");
         } else {
             $("tr.itf-code-" + xValue).addClass("select-no").addClass("display-none");
+        }
+    });
+}
+
+/**
+ * 内訳商品のメーカープライベートコードセレクトの変更時処理
+ *
+ * ・セレクト選択値がOPTION値と同じなら表示、異なるなら非表示。
+ * ・絞り込み設定によって表示対象でないなら表示しない。
+ *
+ */
+function asOnChangeUchiwakeCode() {
+    var xTargetCode = $("#uchiwakeCode").val();
+    $("#uchiwakeCode option").each(function () {
+        var xValue = $(this).val();
+        if (xValue === xTargetCode) {
+            $("tr.uchiwake-code-" + xTargetCode).removeClass("select-no");
+            $("tr.uchiwake-code-" + xTargetCode + ":not(.filter-no)").removeClass("display-none");
+        } else {
+            $("tr.uchiwake-code-" + xValue).addClass("select-no").addClass("display-none");
+        }
+    });
+}
+
+/**
+ * 画像区分セレクトの変更時処理
+ *
+ * ・セレクト選択値がOPTION値と同じなら表示、異なるなら非表示。
+ * ・絞り込み設定によって表示対象でないなら表示しない。
+ *
+ */
+function asOnChangeImageCode() {
+    var xTargetCode = $("#imageCode").val();
+    $("#imageCode option").each(function () {
+        var xValue = $(this).val();
+        if (xValue === xTargetCode) {
+            $("tr.image-code-" + xTargetCode).removeClass("select-no");
+            $("tr.image-code-" + xTargetCode + ":not(.filter-no)").removeClass("display-none");
+        } else {
+            $("tr.image-code-" + xValue).addClass("select-no").addClass("display-none");
         }
     });
 }
