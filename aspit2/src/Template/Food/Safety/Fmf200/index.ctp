@@ -114,7 +114,8 @@ use App\View\AspitFoodView;
                         <tbody>
                         <?php foreach ($shohinHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
-                                <tr data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
+                                <tr class="<?= h($value['差異有ﾌﾗｸﾞ'] ? 'upload-diff-color' : ''); ?>"
+                                    data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                     data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                     data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
                                     <td class="criteria-cell-label"><?= h($row); ?></td>
@@ -160,7 +161,7 @@ use App\View\AspitFoodView;
                         <?php foreach ($itfHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
                                 <?php if ($row !== 'ITFコード'): ?>
-                                    <tr class="itf-code-<?= h($key); ?>"
+                                    <tr class="itf-code-<?= h($key); ?><?= h($value['差異有ﾌﾗｸﾞ'] ? ' upload-diff-color' : ''); ?>"
                                         data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                         data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                         data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
@@ -208,7 +209,7 @@ use App\View\AspitFoodView;
                         <?php foreach ($uchiwakeHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
                                 <?php if ($row !== '内訳商品のメーカープライベートコード'): ?>
-                                    <tr class="uchiwake-code-<?= h($key); ?>"
+                                    <tr class="uchiwake-code-<?= h($key); ?><?= h($value['差異有ﾌﾗｸﾞ'] ? ' upload-diff-color' : ''); ?>"
                                         data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                         data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                         data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
@@ -256,7 +257,7 @@ use App\View\AspitFoodView;
                         <?php foreach ($imageHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
                                 <?php if ($row !== '画像区分'): ?>
-                                    <tr class="image-code-<?= h($key); ?>"
+                                    <tr class="image-code-<?= h($key); ?><?= h($value['差異有ﾌﾗｸﾞ'] ? ' upload-diff-color' : ''); ?>"
                                         data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                         data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                         data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">

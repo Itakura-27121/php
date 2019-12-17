@@ -58,6 +58,12 @@ body {
     height: 20px;
 }
 
+/*差異有り時の背景色*/
+#detailArea table.criteria-table tbody tr.upload-diff-color td:nth-child(2),
+#detailArea table.criteria-table tbody tr.upload-diff-color td:nth-child(3) {
+    background-color: #fff2cc;
+}
+
 /*endregion*/
 
 /*region ≪メインコンテンツ外≫ */
