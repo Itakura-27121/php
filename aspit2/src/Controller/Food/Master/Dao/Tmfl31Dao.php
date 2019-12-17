@@ -262,6 +262,14 @@ SELECT
 	,シフト_残業時間_2ヶ月
 	,シフト_残業時間_3ヶ月
 	,シフト_残業時間_1年間
+    ,勤怠_１か月残業時間_設定1日数
+    ,勤怠_１か月残業時間_設定2日数
+    ,勤怠_１か月残業時間_設定3日数
+    ,勤怠_１か月残業時間_設定4日数
+    ,勤怠_１か月残業時間_設定1
+    ,勤怠_１か月残業時間_設定2
+    ,勤怠_１か月残業時間_設定3
+    ,勤怠_１か月残業時間_設定4   
 	,変形詳細ﾊﾟﾀｰﾝ名称
 FROM M_企業変形詳細ﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
@@ -844,6 +852,14 @@ INSERT INTO M_企業変形詳細ﾊﾟﾀｰﾝ (
 	,シフト_残業時間_2ヶ月
 	,シフト_残業時間_3ヶ月
 	,シフト_残業時間_1年間
+	,勤怠_１か月残業時間_設定1日数
+    ,勤怠_１か月残業時間_設定2日数
+    ,勤怠_１か月残業時間_設定3日数
+    ,勤怠_１か月残業時間_設定4日数
+    ,勤怠_１か月残業時間_設定1
+    ,勤怠_１か月残業時間_設定2
+    ,勤怠_１か月残業時間_設定3
+    ,勤怠_１か月残業時間_設定4 
 	,ﾕｰｻﾞID
 	,更新日付
 ) VALUES (
@@ -900,6 +916,16 @@ INSERT INTO M_企業変形詳細ﾊﾟﾀｰﾝ (
 	,:inputValueOverTime_4_0
 	,:inputValueOverTime_5_0
 	,:inputValueOverTime_6_0
+	-- 勤怠_１か月残業時間_設定日数
+	,:inputValueOverTimeSet_0_1
+	,:inputValueOverTimeSet_1_1
+	,:inputValueOverTimeSet_2_1
+	,:inputValueOverTimeSet_3_1
+	-- 勤怠_１か月残業時間_設定
+	,:inputValueOverTimeSet_0_0
+	,:inputValueOverTimeSet_1_0
+	,:inputValueOverTimeSet_2_0
+	,:inputValueOverTimeSet_3_0
 	,:userId
 	,:createDateTime
 )
@@ -922,6 +948,11 @@ sql;
         for ($i = 0; $i <= 6; $i++) {
             for ($j = 0; $j <= 1; $j++) {
                 $stmt->bindIntValue("inputValueOverTime_{$i}_{$j}", $data["inputValueOverTime_{$i}_{$j}"]);
+            }
+        }
+        for ($i = 0; $i <= 3; $i++) {
+            for ($j = 0; $j <= 1; $j++) {
+                $stmt->bindIntValue("inputValueOverTimeSet_{$i}_{$j}", $data["inputValueOverTimeSet_{$i}_{$j}"]);
             }
         }
         $stmt->bindStrValue("userId", $userId);

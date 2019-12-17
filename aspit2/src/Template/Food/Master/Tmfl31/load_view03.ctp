@@ -358,7 +358,7 @@ use App\View\AspitFoodView;
                 <br>
             <?php } ?>
 
-            <table id="criteriaTableOverTimeView03" class="criteria-table">
+            <table id="criteriaTableOverTimeSetView03" class="criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="2">警告_シフト_残業時間
@@ -366,89 +366,139 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label table-cell-center" colspan="2">警告_勤怠_残業時間</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／１週間</td>
+                    <td class="criteria-cell-label header-table-head">１週間ごとの累計残業時間</td>
                     <td class="cell-field bottom-table-value-first">
                         <input type="text" name="inputValueOverTime_0_0" id="inputValueOverTime_0_0" class=""
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_1週間"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／１週間</td>
+                    <td class="criteria-cell-label header-table-head">１週間ごとの累計残業時間</td>
                     <td class="cell-field bottom-table-value-first">
                         <input type="text" name="inputValueOverTime_0_1" id="inputValueOverTime_0_1" class=""
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_1週間"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／２週間</td>
+                    <td class="criteria-cell-label header-table-head">２週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_1_0" id="inputValueOverTime_1_0" class=""
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_2週間"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／２週間</td>
+                    <td class="criteria-cell-label header-table-head">２週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_1_1" id="inputValueOverTime_1_1" class=""
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_2週間"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／４週間</td>
+                    <td class="criteria-cell-label header-table-head">４週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_2_0" id="inputValueOverTime_2_0" class=""
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_4週間"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／４週間</td>
+                    <td class="criteria-cell-label header-table-head">４週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_2_1" id="inputValueOverTime_2_1" class=""
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_4週間"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／１ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">１ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_3_0" id="inputValueOverTime_3_0" class=""
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_1ヶ月"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／１ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">１ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_3_1" id="inputValueOverTime_3_1" class=""
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_1ヶ月"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／２ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">２ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_4_0" id="inputValueOverTime_4_0" class=""
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_2ヶ月"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／２ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">２ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_4_1" id="inputValueOverTime_4_1" class=""
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_2ヶ月"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／３ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">３ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_5_0" id="inputValueOverTime_5_0" class=""
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_3ヶ月"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／３ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">３ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_5_1" id="inputValueOverTime_5_1" class=""
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_3ヶ月"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／１年間</td>
+                    <td class="criteria-cell-label header-table-head">１年間の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_6_0" id="inputValueOverTime_6_0" class=""
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_1年間"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／１年間</td>
+                    <td class="criteria-cell-label header-table-head">１年間の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_6_1" id="inputValueOverTime_6_1" class=""
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">
                     </td>
                 </tr>
+                </tbody>
+            </table>
+            <br>
+            <table id="criteriaTableOverTimeSetView03" class="criteria-table">
+                <tbody>
+                <tr>
+                    <td class="criteria-cell-label table-cell-center" colspan="4">１ヶ月の残業時間警告</td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label header-table-head">設定１</td>
+                    <td class="cell-field bottom-table-value-first" colspan="3">１日目～
+                        <select  name="inputValueOverTimeSet_0_1" id="inputValueOverTimeSet_0_1">
+                        <option value="01">1</option>
+                        <option value="02">2</option>
+                        <option value="03">3</option>
+                        <option value="04">4</option>
+                        <option value="05">5</option>
+                        <option value="06">6</option>
+                        <option value="07">7</option>
+                        <option value="08">8</option>
+                        <option value="09">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                        <option value="16">16</option>
+                        <option value="17">17</option>
+                        <option value="18">18</option>
+                        <option value="19">19</option>
+                        <option value="20">20</option>
+                        <option value="21">21</option>
+                        <option value="22">22</option>
+                        <option value="23">23</option>
+                        <option value="24">24</option>
+                        <option value="25">25</option>
+                        <option value="26">26</option>
+                        <option value="27">27</option>
+                        <option value="28">28</option>
+                        <option value="29">29</option>
+                        <option value="30">30</option>
+                        <option value="31">31</option>
+                        <option value="99">月度末</option>
+                        </select>&emsp;日目まで&emsp;&emsp;
+                        <input type="text" name="inputValueOverTime_6_1" id="inputValueOverTime_6_1" class=""
+                               maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">
+                    </td>
+                </tr>
+
                 </tbody>
             </table>
 
