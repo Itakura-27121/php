@@ -7,15 +7,18 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kintai;
 
 //インポート
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
+use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbr250Dao;
@@ -78,10 +81,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(2016, 0);
 
-            //・変数初期化処理
-            $dao = new Tbr250Dao($this);
-            $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
-
             //・必須マスタ存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             if ($this->getFCMode() === FcMode::FC_SEE || $this->getFCMode() === FcMode::FC_SER) {
@@ -93,13 +92,12 @@ class Tbr250Controller extends BaseAspitKintaiController
                     return;
                 }
             }
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            //店舗リストの存在チェック
+            $selectboxTenpoDao = new SelectboxTenpoDao($this);
+            if (!$selectboxTenpoDao->selectExistList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                return;
             }
             //TODO: 警告カテゴリの存在チェック
             if (false) {
@@ -109,14 +107,31 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
             //TODO: 警告カテゴリデータの取得
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
+            //・変数初期化処理
+            $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $searchFormData = [
-                'minYear' => date_create_immutable($now)->modify('-2 year')->format('Y'),
-                'maxYear' => date_create_immutable($now)->modify('+1 year')->format('Y'),
+                'fcMode'     => $this->getFCMode(),
+                'minYear'    => date_create_immutable($now)->modify('-2 year')->format('Y'),
+                'maxYear'    => date_create_immutable($now)->modify('+1 year')->format('Y'),
+                'targetDate' => date_create_immutable($now)->format('Y/m/d'),
+                'targetGetsudo',
+                'targetDateFrom',
             ];
+
+            //締日、月度ﾌﾗｸﾞを取得する
+            $KintaiMasterDao = new KintaiMasterDao($this);
+            $tenpoList[] = '0';
+            $tenpoDataList = $selectboxTenpoDao->selectList($criteria);
+            foreach ($tenpoDataList as $tenpoData) {
+                $tenpoList[] = substr($tenpoData['pkey'], -4);
+            }
+            $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), $tenpoList);
+            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, '0');
+            $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
+            $getsudoFlag = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
+
+            $searchFormData['targetGetsudo'] = $this->getGetsudo($now, $shimeDay, $getsudoFlag);
+            $searchFormData['targetDateFrom'] = $this->getGetsudoDate($searchFormData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_GET_OVERTIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST', 'tbr250', 'getOvertimeWorkLimitOverFor1MonthList');
@@ -134,11 +149,8 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
-
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('searchFormData'));
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -680,6 +692,18 @@ class Tbr250Controller extends BaseAspitKintaiController
         //}
         //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
+    }
+
+    /**
+     * 指定した店舗の[TMP_店舗別勤怠基本]の返却。
+     *
+     * @param array  $kintaiMasterList
+     * @param string $tenpoCode
+     * @return KintaiMaster
+     */
+    public function getKintaiMaster_tenpo(array $kintaiMasterList, string $tenpoCode): KintaiMaster
+    {
+        return $kintaiMasterList[$tenpoCode];
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド

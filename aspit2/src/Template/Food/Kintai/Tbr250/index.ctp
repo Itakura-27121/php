@@ -21,7 +21,6 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
- * @var array         $settingList
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 ?>
@@ -102,15 +101,15 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <div id="targetDate" class="">
-                        <?= $this->AspitFood->nengappi('targetDate', 2018, 2020, '2019/12/05', ['prependBlank' => false, 'withoutWeek' => false]); ?>
+                        <?= $this->AspitFood->nengappi('targetDate', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDate'], ['prependBlank' => false, 'withoutWeek' => false]); ?>
                     </div>
                     <div id="targetGetsudo" class="display-none">
-                        <?= $this->AspitFood->nengetsu('targetGetsudo', 2018, 2020, '2019/12', ['getsudo' => true]); ?>
+                        <?= $this->AspitFood->nengetsu('targetGetsudo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetGetsudo'], ['getsudo' => true]); ?>
                     </div>
                     <div id="targetDateFromTo" class="display-none">
-                        <?= $this->AspitFood->nengappi('targetDateFrom', 2018, 2020, '2019/12/05', ['prependBlank' => false, 'withoutWeek' => false]); ?>
+                        <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateFrom'], ['prependBlank' => false, 'withoutWeek' => false]); ?>
                         ～
-                        <?= $this->AspitFood->nengappi('targetDateTo', 2018, 2020, '2019/12/05', ['prependBlank' => false, 'withoutWeek' => false]); ?>
+                        <?= $this->AspitFood->nengappi('targetDateTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDate'], ['prependBlank' => false, 'withoutWeek' => false]); ?>
                     </div>
                 </td>
             </tr>
