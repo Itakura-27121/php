@@ -195,7 +195,7 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
 
-            <?php for ($index = 1; $index <= 6; $index++): //TODO:設定済みの警告が表示できる分だけ繰り返す ?>
+            <?php for ($listIndex = 0; $listIndex < sizeof($searchFormData['warningCategoryList']); $listIndex += 2): ?>
                 <tr>
                     <td class="criteria-cell-label cell-header-warning-list">
                         カテゴリ名称
@@ -203,16 +203,18 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label cell-header-warning-list">
                         <div class="flexbox-space-between">
                             カテゴリ名称
-                            <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory' . $index) ?>
+                            <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory' . $listIndex) ?>
                         </div>
                     </td>
                 </tr>
                 <tr>
                     <td class="cell-criteria-field cell-warning-list">
-                        <?= $this->AspitFood->select('warningList1' . $index, ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                        <?= $this->AspitFood->select('warningCategoryListLeft', $searchFormData['warningCategoryList'][$listIndex]['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                     </td>
                     <td class="cell-criteria-field cell-warning-list">
-                        <?= $this->AspitFood->select('warningList2' . $index, ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                        <?php if ($listIndex + 1 < sizeof($searchFormData['warningCategoryList'])): ?>
+                            <?= $this->AspitFood->select('warningCategoryListRight', $searchFormData['warningCategoryList'][$listIndex + 1]['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endfor; ?>

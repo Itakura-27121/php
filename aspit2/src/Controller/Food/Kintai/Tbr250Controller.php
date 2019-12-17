@@ -106,16 +106,18 @@ class Tbr250Controller extends BaseAspitKintaiController
                 return;
             }
             //TODO: 警告カテゴリデータの取得
+            $warningCategoryList = $this->getWarningCategoryList();
 
             //・変数初期化処理
             $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $searchFormData = [
-                'fcMode'     => $this->getFCMode(),
-                'minYear'    => date_create_immutable($now)->modify('-2 year')->format('Y'),
-                'maxYear'    => date_create_immutable($now)->modify('+1 year')->format('Y'),
-                'targetDate' => date_create_immutable($now)->format('Y/m/d'),
+                'fcMode'              => $this->getFCMode(),
+                'minYear'             => date_create_immutable($now)->modify('-2 year')->format('Y'),
+                'maxYear'             => date_create_immutable($now)->modify('+1 year')->format('Y'),
+                'targetDate'          => date_create_immutable($now)->format('Y/m/d'),
                 'targetGetsudo',
                 'targetDateFrom',
+                'warningCategoryList' => $warningCategoryList,
             ];
 
             //締日、月度ﾌﾗｸﾞを取得する
@@ -184,6 +186,52 @@ class Tbr250Controller extends BaseAspitKintaiController
         //・JSON形式で結果返却
         $this->response->type('json');
         $this->set(compact('databaseTime'));
+    }
+
+    /**
+     * 警告カテゴリデータの取得
+     */
+    public function getWarningCategoryList()
+    {
+        $this->logger->operation('警告カテゴリデータの取得');
+        $this->logger->debug('Tbr250Controller->getWarningCategoryList：警告カテゴリデータの取得' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Tbr250Dao($this);
+        $warningCategoryList = array();
+
+        try {
+            $warningList = $dao->selectWarningList();
+            $tmpCategoryCode = $warningList[0]['カテゴリCD'];
+            $tmpWarningContent = array('全て', '未選択');
+
+            foreach ($warningList as $key => $row) {
+                if ($row['カテゴリCD'] != $tmpCategoryCode) {
+                    array_push($warningCategoryList, array(
+                        '警告CD'   => $row['警告CD'],
+                        '警告内容'   => $tmpWarningContent,
+                        'カテゴリCD' => $row['カテゴリCD'],
+                        '法令フラグ'  => $row['法令フラグ'],
+                    ));
+                    $tmpWarningContent = array('全て', '未選択');
+                }
+
+                array_push($tmpWarningContent, $row['警告内容']);
+
+                if ($row === end($warningList)) {
+                    array_push($warningCategoryList, array(
+                        '警告CD'   => $row['警告CD'],
+                        '警告内容'   => $tmpWarningContent,
+                        'カテゴリCD' => $row['カテゴリCD'],
+                        '法令フラグ'  => $row['法令フラグ'],
+                    ));
+                }
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tbr250Controller->getWarningCategoryList：警告カテゴリデータの取得エラー', $e);
+        }
+
+        return $warningCategoryList;
     }
 
     /**

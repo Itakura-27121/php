@@ -120,6 +120,43 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
+
+    /**
+     * 警告カテゴリデータの取得処理。
+     *
+     * @return array 企業毎の警告内容のリスト
+     */
+    public function selectWarningList(): array
+    {
+        $warningList = array(
+            array(
+                "警告CD"   => 1,
+                "警告内容"   => "６時間勤務に４５分間の休憩無し",
+                "カテゴリCD" => 6,
+                "法令フラグ"  => false,
+            ),
+            array(
+                "警告CD"   => 2,
+                "警告内容"   => "８時間勤務に１時間の休憩無し",
+                "カテゴリCD" => 6,
+                "法令フラグ"  => false,
+            ),
+            array(
+                "警告CD"   => 3,
+                "警告内容"   => "連続勤務日数　設定値超過",
+                "カテゴリCD" => 3,
+                "法令フラグ"  => false,
+            ),
+            array(
+                "警告CD"   => 4,
+                "警告内容"   => "年少者（１８歳未満）の深夜勤務",
+                "カテゴリCD" => 7,
+                "法令フラグ"  => false,
+            ),
+        );
+        return $warningList;
+    }
+
     //endregion
 
     //region getメソッドでの利用を想定したサンプルメソッド
