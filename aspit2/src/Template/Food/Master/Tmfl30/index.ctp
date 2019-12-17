@@ -364,13 +364,110 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
+                    <td class="criteria-cell-label table-cell-center" colspan="5">警告メール設定</td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label" colspan="2">送信内容</td>
+                    <td colspan="3">
+                         <?= $this->AspitFood->radio('SendmailCheck', ['0' => '全て', '1' => '未送信分のみ'], ['class' => 'warningCheckYesNo', 'val' => $warningData["警告メール送信内容"]]); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label" colspan="2">送信タイミング</td>
+                    <td colspan="3">
+                        <?php $SendmailTimingArray = ["0" => "", "1" => ""]; ?>
+                        <?php $SendmailTimingArray[$warningData["送信タイミング"]] = "checked"; ?>
+                        <input type="radio" class="change-work-type" name="SendmailTiming" id='SendmailTiming_0'
+                               value='0' <?= h($SendmailTimingArray["0"]) ?>>
+                        <label for="SendmailTiming_0">毎日</label>&emsp;&emsp;
+                        <input type="radio" class="change-work-type" name="SendmailTiming" id='SendmailTiming_1'
+                               value='1' <?= h($SendmailTimingArray["1"]) ?>>
+                        <label for="SendmailTiming_1">定期</label>&emsp;１
+                               <select  name="inputValueOverTimeSet_0_1" id="inputValueOverTimeSet_0_1">
+                               <option value="01">1</option>
+                               <option value="02">2</option>
+                               <option value="03">3</option>
+                               <option value="04">4</option>
+                               <option value="05">5</option>
+                               <option value="06">6</option>
+                               <option value="07">7</option>
+                               <option value="08">8</option>
+                               <option value="09">9</option>
+                               <option value="10">10</option>
+                               <option value="11">11</option>
+                               <option value="12">12</option>
+                               <option value="13">13</option>
+                               <option value="14">14</option>
+                               <option value="15">15</option>
+                               <option value="16">16</option>
+                               <option value="17">17</option>
+                               <option value="18">18</option>
+                               <option value="19">19</option>
+                               <option value="20">20</option>
+                               <option value="21">21</option>
+                               <option value="22">22</option>
+                               <option value="23">23</option>
+                               <option value="24">24</option>
+                               <option value="25">25</option>
+                               <option value="26">26</option>
+                               <option value="27">27</option>
+                               <option value="28">28</option>
+                               <option value="29">29</option>
+                               <option value="30">30</option>
+                               <option value="31">31</option>
+                               <option value="99">月度末</option>
+                               </select>&emsp;日目まで&emsp;&emsp;日&emsp;&emsp;２
+                               <select name="monthStartDay" id="monthStartDay">
+                                   <?php for ($i = 1; $i <= 28; $i++) { ?>
+                                       <?php if ($i === (int)$warningData["月初日"]) { ?>
+                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?> selected><?= h($i) ?></option>
+                                       <?php } else { ?>
+                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                                       <?php } // end if ?>
+                                   <?php } // end for ?>
+                               </select>日&emsp;&emsp;３
+                               <select name="monthStartDay" id="monthStartDay">
+                                   <?php for ($i = 1; $i <= 28; $i++) { ?>
+                                       <?php if ($i === (int)$warningData["月初日"]) { ?>
+                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?> selected><?= h($i) ?></option>
+                                       <?php } else { ?>
+                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                                       <?php } // end if ?>
+                                   <?php } // end for ?>
+                               </select>日&emsp;&emsp;４
+                               <select name="monthStartDay" id="monthStartDay">
+                                   <?php for ($i = 1; $i <= 28; $i++) { ?>
+                                       <?php if ($i === (int)$warningData["月初日"]) { ?>
+                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?> selected><?= h($i) ?></option>
+                                       <?php } else { ?>
+                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                                       <?php } // end if ?>
+                                   <?php } // end for ?>
+                               </select>日
+                    </td>
+                </tr>
+                <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="5">警告メール送信先</td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label" colspan="2">本部一括受け</td>
                     <td colspan="3">
                         <input
-                                type="text" style="width:99%;" maxlength="50"
+                                type="text" style="width:30%;" maxlength="100"
+                                class="send-mail-address"
+                                name="sendMailAddress[]"
+                                id="sendMailAddress_0"
+                                value="<?= h($mailDataList[0]['送信先ｱﾄﾞﾚｽ']) ?>"
+                        >
+                        <input
+                                type="text" style="width:30%;" maxlength="100"
+                                class="send-mail-address"
+                                name="sendMailAddress[]"
+                                id="sendMailAddress_0"
+                                value="<?= h($mailDataList[0]['送信先ｱﾄﾞﾚｽ']) ?>"
+                        >
+                        <input
+                                type="text" style="width:30%;" maxlength="100"
                                 class="send-mail-address"
                                 name="sendMailAddress[]"
                                 id="sendMailAddress_0"
@@ -378,14 +475,44 @@ use App\View\AspitFoodView;
                         >
                     </td>
                 </tr>
-
                 <input type="hidden" id="hidSendMailKigyo_0" name="hidSendMailKigyo[]"
                        value="<?= h($mailDataList[0]['企業CD']) ?>">
                 <input type="hidden" id="hidSendMailTenpo_0" name="hidSendMailTenpo[]"
                        value="<?= h($mailDataList[0]['店舗CD']) ?>">
-
-
                 <?php if (count($mailDataList) > 1) { ?>
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center" colspan="5">
+                            <span class="svr-toggle-label">SVRメール送信先</span>
+                            <span id="svrToggleButton" class="text-button">▼</span>
+                            <div style="clear: both;"></div>
+                        </td>
+                    </tr>
+                    <?php $tmpKigyoName = ""; ?>
+                    <?php for ($i = 1; $i < count($mailDataList); $i++) { ?>
+                        <?php if ($fcmode === "1" && $tmpKigyoName !== $mailDataList[$i]["企業略称"]) { ?>
+                            <tr class="svr-toggle-row">
+                                <td class="criteria-cell-label" colspan="5"><?= h($mailDataList[$i]["企業略称"]) ?></td>
+                                <?php $tmpKigyoName = $mailDataList[$i]["企業略称"]; ?>
+                            </tr>
+                        <?php } // end if ?>
+                        <tr class="svr-toggle-row">
+                            <td class="criteria-cell-label" colspan="2"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
+                            <td colspan="3">
+                                <input
+                                        type="text" style="width:99%;" maxlength="50"
+                                        class="send-mail-address"
+                                        name="sendMailAddress[]"
+                                        id="sendMailAddress_<?= h($i) ?>"
+                                        value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>"
+                                >
+                            </td>
+                            <input type="hidden" id="hidSendMailKigyo_<?= h($i) ?>" name="hidSendMailKigyo[]"
+                                   value="<?= h($mailDataList[$i]['企業CD']) ?>">
+                            <input type="hidden" id="hidSendMailTenpo_<?= h($i) ?>" name="hidSendMailTenpo[]"
+                                   value="<?= h($mailDataList[$i]['店舗CD']) ?>">
+                        </tr>
+
+                    <?php } // end for ?>
                     <tr>
                         <td class="criteria-cell-label table-cell-center" colspan="5">
                             <span class="tenpo-toggle-label">店舗単位</span>
@@ -417,7 +544,6 @@ use App\View\AspitFoodView;
                             <input type="hidden" id="hidSendMailTenpo_<?= h($i) ?>" name="hidSendMailTenpo[]"
                                    value="<?= h($mailDataList[$i]['店舗CD']) ?>">
                         </tr>
-
                     <?php } // end for ?>
 
                 <?php } // end if ?>

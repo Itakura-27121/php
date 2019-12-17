@@ -68,6 +68,14 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 asToggleTenpoUnit(tmpFlg);
                 break;
+            case "svrToggleButton":
+                // SVR単位開閉制御
+                var svrFlg = true;
+                if ($(".svr-toggle-row").is(":visible")) {
+                    svrFlg = false;
+                }
+                asToggleSvrUnit(svrFlg);
+                break;
             case "img_warningStartDate_calender":
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
                 dateWarningStartDate.openCalendar();
@@ -530,5 +538,23 @@ function asToggleTenpoUnit(vFlg) {
     } else {
         $(".tenpo-toggle-row").hide();
         $("#tenpoToggleButton").text("▼");
+    }
+}
+
+/**
+ * SVR単位開閉処理
+ *
+ */
+function asToggleSvrUnit(vFlg) {
+    if (vFlg !== false) {
+        vFlg = true;
+    }
+
+    if (vFlg) {
+        $(".svr-toggle-row").show();
+        $("#svrToggleButton").text("▲");
+    } else {
+        $(".svr-toggle-row").hide();
+        $("#svrToggleButton").text("▼");
     }
 }
