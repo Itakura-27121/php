@@ -116,6 +116,7 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'fmf200', 'updateRecord');
+            $this->addJsBoolParameter('IS_CONFIRM', !!$headerData['確認フラグ']);
 
             //・画面固有View変数の初期化
             $this->set(compact('requestData', 'headerData', 'shohinHistoryList', 'itfHistoryList', 'uchiwakeHistoryList', 'imageHistoryList'));
@@ -152,7 +153,7 @@ class Fmf200Controller extends BaseAspitSafetyController
                 $resultMessage = '確認処理が終了しました。';
             } else {
                 $this->logger->debug('Fmf200Controller->updateRecord：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultCode = CODE_NO_RECORD;
                 $resultMessage = '既に確認処理済みです。';
             }
         } catch (AspitException $e) {

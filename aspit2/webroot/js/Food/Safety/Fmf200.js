@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global dataForm: false */
 /*global URL_UPDATE_RECORD: false */
+/*global IS_CONFIRM: false */
 
 
 /**
@@ -13,15 +14,14 @@
  * データフォームの要素定義
  *
  * @typedef {Object} dataForm
- * @property {Object} enableSearchName
- * @property {Object} minAmount
- * @property {Object} maxAmount
+ * @property {Object} shoriId
+ * @property {Object} makerCode
+ * @property {Object} makerPrivateCode
+ * @property {Object} commonShohinCode
  */
 
-//DateObj
 //編集フラグ
 var isModified_dataForm;
-//セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
 
@@ -123,6 +123,11 @@ function asInitialize(vResetFlg) {
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandUpdateRecord").removeClass("display-none");
+
+        //未確認の場合、確認アラートを表示
+        if (!IS_CONFIRM) {
+            isModified_dataForm = true;
+        }
     }
     aspit.closeLoadingWait();
 }
@@ -140,18 +145,6 @@ function afConfirmForPageClosing() { // jshint ignore:line
             return false;
         }
     }
-    return true;
-}
-
-/**
- * レイヤを非表示にする前に呼び出される処理。
- *
- * ★共通定義の画面上書きのため、「jshint ignore:line」★
- *
- * @param vLayerLevel レイヤ階層値。１～３。
- * @returns {boolean} レイヤを非表示にする場合true、false時は中断
- */
-function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     return true;
 }
 
@@ -386,7 +379,6 @@ function asHideMainMessage() {
 //endregion
 
 //region updateRecord用の関数（更新処理）
-
 /**
  * updateRecordボタン押下時処理。
  */
@@ -395,10 +387,6 @@ function asOnClick_updateRecord() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateRecord()) {
-        return;
-    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
@@ -406,16 +394,6 @@ function asOnClick_updateRecord() {
 
     //更新実行
     as_updateRecord(aspit.getFormData(dataForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateRecord() {
-    //チェックOK
-    return true;
 }
 
 /**
@@ -439,10 +417,23 @@ function as_updateRecord(vData) {
         , success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {number} resultCode
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_NO_RECORD:
+                    //TODO:商品情報アップロード結果一覧をリロード（表示ページ維持）
+                    //  　商品履歴UL明細 を表示している場合のみ　の考慮も必要。
+                    // if (parent.opener) {
+                    //     parent.opener.meisaiForm.createDateTime.value = "";
+                    //     parent.opener.asStartPagination_loadMeisai(parent.opener.meisaiForm.page, "page");
+                    // }
+                    break;
+                default:
+                    break;
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
