@@ -293,13 +293,20 @@ function asOnClickTab(vName) {
  */
 function asOnChangeITFCode() {
     var xTargetCode = $("#itfCode").val();
-    $("#itfCode option").each(function () {
-        var xValue = $(this).val();
-        if (xValue === xTargetCode) {
-            $("tr.itf-code-" + xTargetCode).removeClass("select-no");
-            $("tr.itf-code-" + xTargetCode + ":not(.filter-no)").removeClass("display-none");
+    var $tr = $("#criteriaTabContent_itf table tbody tr");
+    $tr.each(function () {
+        var $this = $(this);
+        if ($this.data("required")) {
+            return true;
+        }
+        if ($this.hasClass("itf-code-" + xTargetCode)){
+            $this.removeClass("select-no");
+            if (!$this.hasClass("filter-no")) {
+                //絞り込み設定の対象行以外は非表示のまま
+                $this.removeClass("display-none");
+            }
         } else {
-            $("tr.itf-code-" + xValue).addClass("select-no").addClass("display-none");
+            $this.addClass("select-no").addClass("display-none");
         }
     });
 }
@@ -313,13 +320,20 @@ function asOnChangeITFCode() {
  */
 function asOnChangeUchiwakeCode() {
     var xTargetCode = $("#uchiwakeCode").val();
-    $("#uchiwakeCode option").each(function () {
-        var xValue = $(this).val();
-        if (xValue === xTargetCode) {
-            $("tr.uchiwake-code-" + xTargetCode).removeClass("select-no");
-            $("tr.uchiwake-code-" + xTargetCode + ":not(.filter-no)").removeClass("display-none");
+    var $tr = $("#criteriaTabContent_uchiwake table tbody tr");
+    $tr.each(function () {
+        var $this = $(this);
+        if ($this.data("required")) {
+            return true;
+        }
+        if ($this.hasClass("uchiwake-code-" + xTargetCode)){
+            $this.removeClass("select-no");
+            if (!$this.hasClass("filter-no")) {
+                //絞り込み設定の対象行以外は非表示のまま
+                $this.removeClass("display-none");
+            }
         } else {
-            $("tr.uchiwake-code-" + xValue).addClass("select-no").addClass("display-none");
+            $this.addClass("select-no").addClass("display-none");
         }
     });
 }
@@ -333,13 +347,20 @@ function asOnChangeUchiwakeCode() {
  */
 function asOnChangeImageCode() {
     var xTargetCode = $("#imageCode").val();
-    $("#imageCode option").each(function () {
-        var xValue = $(this).val();
-        if (xValue === xTargetCode) {
-            $("tr.image-code-" + xTargetCode).removeClass("select-no");
-            $("tr.image-code-" + xTargetCode + ":not(.filter-no)").removeClass("display-none");
+    var $tr = $("#criteriaTabContent_image table tbody tr");
+    $tr.each(function () {
+        var $this = $(this);
+        if ($this.data("required")) {
+            return true;
+        }
+        if ($this.hasClass("image-code-" + xTargetCode)){
+            $this.removeClass("select-no");
+            if (!$this.hasClass("filter-no")) {
+                //絞り込み設定の対象行以外は非表示のまま
+                $this.removeClass("display-none");
+            }
         } else {
-            $("tr.image-code-" + xValue).addClass("select-no").addClass("display-none");
+            $this.addClass("select-no").addClass("display-none");
         }
     });
 }

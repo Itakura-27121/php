@@ -87,7 +87,7 @@ SQL;
      *
      * ・表示用データを三次元配列で取得する。
      * ・取得結果が成功していない情報は [] で返す。
-     * ・差異有りフラグやアップロード項目有フラグも持たせる。
+     * ・項目名ごとに差異有りフラグやアップロード項目有フラグも持たせる。
      *
      * @param array $requestData 元画面引継値
      * @param array $headerList  L_商品情報UL履歴の取得データ
@@ -249,7 +249,6 @@ SQL;
      * 取得データの整形処理
      *
      * ・表示用データを三次元配列に整形して返す。
-     *
      *   例）ITF情報用配列 = [
      *           ITFコードN = [
      *               項目名A = [
@@ -293,24 +292,27 @@ SQL;
         $array = [];
         foreach ($historyULList as $row => $data) {
             foreach ($columnList as $column => $item) {
-                //M_履歴_○○情報の取得データ
-                $temp = $historyList[$row][$column];
-                $before = $this->selectFDBMasterCodeNameAndConverter($item, (is_null($temp) ? '' : $temp));
-                //M_履歴_○○情報_ULの取得データ
-                $temp = $data[$column];
-                $after = $this->selectFDBMasterCodeNameAndConverter($item, (is_null($temp) ? '' : $temp));
-                //データの比較
-                $diff = ($before !== $after) ? '1' : '0';
-                $exist = in_array($column, $uploadColumnList) ? '1' : '0';
-                $required = in_array($column, $requiredList) ? '1' : '0';
-                //上記結果を配列にセット
-                $array[$row][$column] = [
-                    '変更前'       => $before,
-                    '変更後'       => $after,
-                    '差異有ﾌﾗｸﾞ'   => $diff,
-                    'UL項目有ﾌﾗｸﾞ' => $exist,
-                    '固定表示ﾌﾗｸﾞ'  => $required,
-                ];
+                if ($row === 0 || $row !== 0 && !in_array($column, $requiredList)) {
+                    //※固定表示する項目名は、表示用データリストの先頭のみ表示対象とする。
+                    //・M_履歴_○○情報の取得データ
+                    $temp = $historyList[$row][$column];
+                    $before = $this->selectFDBMasterCodeNameAndConverter($item, (is_null($temp) ? '' : $temp));
+                    //・M_履歴_○○情報_ULの取得データ
+                    $temp = $data[$column];
+                    $after = $this->selectFDBMasterCodeNameAndConverter($item, (is_null($temp) ? '' : $temp));
+                    //・データの比較
+                    $diff = ($before !== $after) ? '1' : '0';
+                    $exist = in_array($column, $uploadColumnList) ? '1' : '0';
+                    $required = in_array($column, $requiredList) ? '1' : '0';
+                    //・上記結果を配列にセット
+                    $array[$row][$column] = [
+                        '変更前'       => $before,
+                        '変更後'       => $after,
+                        '差異有ﾌﾗｸﾞ'   => $diff,
+                        'UL項目有ﾌﾗｸﾞ' => $exist,
+                        '固定表示ﾌﾗｸﾞ'  => $required,
+                    ];
+                }
             }
         }
         return $array;

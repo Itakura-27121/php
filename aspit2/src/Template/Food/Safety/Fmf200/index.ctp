@@ -152,12 +152,6 @@ use App\View\AspitFoodView;
                         }
                         ?>
                         <tbody>
-                        <tr data-required="1"> <?php /* ITFコードは固定表示 */ ?>
-                            <td class="criteria-cell-label">ITFコード</td>
-                            <td colspan="2">
-                                <?= $this->AspitFood->select('itfCode', $select, ['class' => 'width-full']) ?>
-                            </td>
-                        </tr>
                         <?php foreach ($itfHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
                                 <?php if ($row !== 'ITFコード'): ?>
@@ -169,6 +163,15 @@ use App\View\AspitFoodView;
                                         <td><?= $value['変更前']; ?></td>
                                         <td><?= $value['変更後']; ?></td>
                                     </tr>
+                                    <?php if ($row === '共通商品コード'): ?>
+                                        <?php /* 共通商品コードの次行にITFコードを表示 */ ?>
+                                        <tr data-required="1"> <?php /* ITFコードは固定表示 */ ?>
+                                            <td class="criteria-cell-label">ITFコード</td>
+                                            <td colspan="2">
+                                                <?= $this->AspitFood->select('itfCode', $select, ['class' => 'width-full']) ?>
+                                            </td>
+                                        </tr>
+                                    <?php endif; ?>
                                 <?php endif; ?>
                             <?php endforeach; ?>
                         <?php endforeach; ?>
@@ -200,12 +203,6 @@ use App\View\AspitFoodView;
                         }
                         ?>
                         <tbody>
-                        <tr data-required="1"> <?php /* 内訳商品のメーカープライベートコードは固定表示 */ ?>
-                            <td class="criteria-cell-label">内訳商品のメーカープライベートコード</td>
-                            <td colspan="2">
-                                <?= $this->AspitFood->select('uchiwakeCode', $select, ['class' => 'width-full']) ?>
-                            </td>
-                        </tr>
                         <?php foreach ($uchiwakeHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
                                 <?php if ($row !== '内訳商品のメーカープライベートコード'): ?>
@@ -217,6 +214,15 @@ use App\View\AspitFoodView;
                                         <td><?= $value['変更前']; ?></td>
                                         <td><?= $value['変更後']; ?></td>
                                     </tr>
+                                    <?php if ($row === '共通商品コード'): ?>
+                                        <?php /* 共通商品コードの次行に内訳商品のメーカープライベートコードを表示 */ ?>
+                                        <tr data-required="1"> <?php /* 内訳商品のメーカープライベートコードは固定表示 */ ?>
+                                            <td class="criteria-cell-label">内訳商品のメーカープライベートコード</td>
+                                            <td colspan="2">
+                                                <?= $this->AspitFood->select('uchiwakeCode', $select, ['class' => 'width-full']) ?>
+                                            </td>
+                                        </tr>
+                                    <?php endif; ?>
                                 <?php endif; ?>
                             <?php endforeach; ?>
                         <?php endforeach; ?>
@@ -248,12 +254,6 @@ use App\View\AspitFoodView;
                         }
                         ?>
                         <tbody>
-                        <tr data-required="1"> <?php /* 画像区分は固定表示 */ ?>
-                            <td class="criteria-cell-label">画像区分</td>
-                            <td colspan="2">
-                                <?= $this->AspitFood->select('imageCode', $select, ['class' => 'width-full']) ?>
-                            </td>
-                        </tr>
                         <?php foreach ($imageHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
                                 <?php if ($row !== '画像区分'): ?>
@@ -265,6 +265,15 @@ use App\View\AspitFoodView;
                                         <td><?= $value['変更前']; ?></td>
                                         <td><?= $value['変更後']; ?></td>
                                     </tr>
+                                    <?php if ($row === '共通商品コード'): ?>
+                                        <?php /* 共通商品コードの次行に画像区分を表示 */ ?>
+                                        <tr data-required="1"> <?php /* 画像区分は固定表示 */ ?>
+                                            <td class="criteria-cell-label">画像区分</td>
+                                            <td colspan="2">
+                                                <?= $this->AspitFood->select('imageCode', $select, ['class' => 'width-full']) ?>
+                                            </td>
+                                        </tr>
+                                    <?php endif; ?>
                                 <?php endif; ?>
                             <?php endforeach; ?>
                         <?php endforeach; ?>
