@@ -141,7 +141,7 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "商品情報アップロード比較確認"))) {
+        if (!confirm("確認処理が終了していません。\n商品情報アップロード比較確認を終了してよろしいですか？")) {
             return false;
         }
     }
@@ -387,7 +387,7 @@ function asOnClick_updateRecord() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    if (!confirm("確認処理を行います。よろしいですか？")) {
         return;
     }
     isModified_dataForm = false;

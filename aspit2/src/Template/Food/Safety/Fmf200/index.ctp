@@ -53,7 +53,7 @@ $getBackgroundColorClass = function (array $value) {
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <?php if (!$headerData['確認フラグ']): ?>
-    <li id="commandUpdateRecord" class="text-button command-button command-important display-none">更新</li>
+    <li id="commandUpdateRecord" class="text-button command-button command-important display-none">確認</li>
 <?php endif; ?>
 <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
