@@ -28,6 +28,22 @@ use App\View\AspitFoodView;
  * @var array         $imageHistoryList    画像情報リスト
  * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
  */
+
+/**
+ * 渡された取得データから背景色のCSSのclassを返す
+ *
+ * @param array $value 取得データ
+ * @return string 背景色の色クラス名
+ */
+$getBackgroundColorClass = function (array $value) {
+    if ($value['固定表示ﾌﾗｸﾞ']) {
+        return '';
+    } elseif ($value['差異有ﾌﾗｸﾞ']) {
+        return 'background-color-diff';
+    } else {
+        return '';
+    }
+};
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -39,9 +55,7 @@ use App\View\AspitFoodView;
 <?php if (!$headerData['確認フラグ']): ?>
     <li id="commandUpdateRecord" class="text-button command-button command-important display-none">更新</li>
 <?php endif; ?>
-<?php if ($isPopup): ?>
-    <li id="commandWindowClose" class="text-button command-button">閉じる</li>
-<?php endif; ?>
+<li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
@@ -114,7 +128,7 @@ use App\View\AspitFoodView;
                         <tbody>
                         <?php foreach ($shohinHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
-                                <tr class="<?= h($value['差異有ﾌﾗｸﾞ'] ? 'upload-diff-color' : ''); ?>"
+                                <tr class="<?= h($getBackgroundColorClass($value)); ?>"
                                     data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                     data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                     data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
@@ -155,7 +169,7 @@ use App\View\AspitFoodView;
                         <?php foreach ($itfHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
                                 <?php if ($row !== 'ITFコード'): ?>
-                                    <tr class="itf-code-<?= h($key); ?><?= h($value['差異有ﾌﾗｸﾞ'] ? ' upload-diff-color' : ''); ?>"
+                                    <tr class="itf-code-<?= h($key); ?> <?= h($getBackgroundColorClass($value)); ?>"
                                         data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                         data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                         data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
@@ -206,7 +220,7 @@ use App\View\AspitFoodView;
                         <?php foreach ($uchiwakeHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
                                 <?php if ($row !== '内訳商品のメーカープライベートコード'): ?>
-                                    <tr class="uchiwake-code-<?= h($key); ?><?= h($value['差異有ﾌﾗｸﾞ'] ? ' upload-diff-color' : ''); ?>"
+                                    <tr class="uchiwake-code-<?= h($key); ?> <?= h($getBackgroundColorClass($value)); ?>"
                                         data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                         data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                         data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">
@@ -257,7 +271,7 @@ use App\View\AspitFoodView;
                         <?php foreach ($imageHistoryList as $key => $item): ?>
                             <?php foreach ($item as $row => $value): ?>
                                 <?php if ($row !== '画像区分'): ?>
-                                    <tr class="image-code-<?= h($key); ?><?= h($value['差異有ﾌﾗｸﾞ'] ? ' upload-diff-color' : ''); ?>"
+                                    <tr class="image-code-<?= h($key); ?> <?= h($getBackgroundColorClass($value)); ?>"
                                         data-diff="<?= $value['差異有ﾌﾗｸﾞ']; ?>"
                                         data-exist="<?= $value['UL項目有ﾌﾗｸﾞ']; ?>"
                                         data-required="<?= $value['固定表示ﾌﾗｸﾞ']; ?>">

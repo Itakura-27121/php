@@ -299,7 +299,7 @@ function asOnChangeITFCode() {
         if ($this.data("required")) {
             return true;
         }
-        if ($this.hasClass("itf-code-" + xTargetCode)){
+        if ($this.hasClass("itf-code-" + xTargetCode)) {
             $this.removeClass("select-no");
             if (!$this.hasClass("filter-no")) {
                 //絞り込み設定の対象行以外は非表示のまま
@@ -326,7 +326,7 @@ function asOnChangeUchiwakeCode() {
         if ($this.data("required")) {
             return true;
         }
-        if ($this.hasClass("uchiwake-code-" + xTargetCode)){
+        if ($this.hasClass("uchiwake-code-" + xTargetCode)) {
             $this.removeClass("select-no");
             if (!$this.hasClass("filter-no")) {
                 //絞り込み設定の対象行以外は非表示のまま
@@ -353,7 +353,7 @@ function asOnChangeImageCode() {
         if ($this.data("required")) {
             return true;
         }
-        if ($this.hasClass("image-code-" + xTargetCode)){
+        if ($this.hasClass("image-code-" + xTargetCode)) {
             $this.removeClass("select-no");
             if (!$this.hasClass("filter-no")) {
                 //絞り込み設定の対象行以外は非表示のまま

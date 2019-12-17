@@ -7,7 +7,7 @@
 
 /* 全体のレイアウトを固定 */
 body {
-    width: 1000px;
+    width: 1053px;
 }
 
 /*region ≪操作情報部≫ */
@@ -59,8 +59,8 @@ body {
 }
 
 /*差異有り時の背景色*/
-#detailArea table.criteria-table tbody tr.upload-diff-color td:nth-child(2),
-#detailArea table.criteria-table tbody tr.upload-diff-color td:nth-child(3) {
+#detailArea table.criteria-table tbody tr.background-color-diff td:nth-child(2),
+#detailArea table.criteria-table tbody tr.background-color-diff td:nth-child(3) {
     background-color: #fff2cc;
 }
 
