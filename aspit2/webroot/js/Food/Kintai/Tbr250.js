@@ -151,7 +151,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     $("#outputCriteriaTable .toggle-triangle-icon").on("click", function () {
         //警告条件の開閉（表示条件コンテンツ）
-        asOnClick_toggleDisplayCategory();
+        asOnClick_toggleDisplayCategory(this.id);
     });
 
     /*--------------------
@@ -262,7 +262,7 @@ function asInitialize(vResetFlg) {
     targetDate.setWeekName();
     targetDateFrom.setWeekName();
     targetDateTo.setWeekName();
-    $("#outputCriteriaTable .toggle-triangle-icon:odd").removeClass("display-none");
+    $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
     asChangeSearchCriteria();
 
     if (!vResetFlg) {
@@ -385,8 +385,18 @@ function asOnClick_displayNoneAll() {
 /**
  * 条件表示トグルボタン押下時処理。
  */
-function asOnClick_toggleDisplayCategory() {
-    alert("警告条件の開閉処理");
+function asOnClick_toggleDisplayCategory(vId) {
+    var $idHeader;
+
+    if (vId.match(/on$/)) {
+        $idHeader = vId.substr(0, vId.length - 3);
+        $("#" + $idHeader + "_on").addClass("display-none");
+        $("#" + $idHeader + "_off").removeClass("display-none");
+    } else {
+        $idHeader = vId.substr(0, vId.length - 4);
+        $("#" + $idHeader + "_on").removeClass("display-none");
+        $("#" + $idHeader + "_off").addClass("display-none");
+    }
 }
 
 /**
