@@ -81,10 +81,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
                 dateWarningStartDate.openCalendar();
                 break;
-            case "expectEndDateUpdateLabel":
-                //非活性の切替 '%>
-                asOnClickStatusRadioButton();
-                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -157,7 +153,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     // 表示初期処理
     asInitialize(false);
-
+    asOnClickStatusRadioButton();
     return true;
 }
 
@@ -571,16 +567,15 @@ function asOnClickStatusRadioButton() {
     radio = document.getElementsByName("entryPlan")
     if(radio[0].checked) {
 //フォーム
-        document.getElementById("firstBox").style.display = "";
-        document.getElementById('secondBox').style.display = "none";
+        document.getElementById("monthStartDay").style.display = "";
+        document.getElementById("secondBox").style.display = "none";
 //特典
-        document.getElementById('firstNotice').style.display = "";
+        document.getElementById("firstNotice").style.display = "";
     }else if(radio[1].checked) {
 //フォーム
-        document.getElementById('firstBox').style.display = "none";
-        document.getElementById('secondBox').style.display = "";
+        document.getElementById("firstBox").style.display = "none";
+        document.getElementById("secondBox").style.display = "";
 //特典
-        document.getElementById('firstNotice').style.display = "none";
+        document.getElementById("firstNotice").style.display = "none";
     }
 }
-window.onload = entryChange1;

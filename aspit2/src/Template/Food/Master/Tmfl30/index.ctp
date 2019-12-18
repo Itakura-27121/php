@@ -376,21 +376,18 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label" colspan="2">送信タイミング</td>
                     <td colspan="3">
                       <div class="td-radio-status">
-                        <label><input type="radio" name="entryPlan" value="hoge1" onclick="entryChange1();" checked="checked" />毎回</label>
-                        <label><input type="radio" name="entryPlan" value="hoge2" onclick="entryChange1();" />定期</label>
-                    </td>
-                </tr>
-                <tr id="firstBox">
-                <th>紹介者</th>
-                <td><input type="text" />
-                <p>紹介された方のお名前を入力してください。</p></td>
-                </tr>
+                        <?= $this->AspitFood->radio('warningMailTaiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>
+                        <?= $this->AspitFood->select('shiftApplyToNone', ['0' => ''], ['val' => $warningData['警告メール送信設定日1'], ['99' => '月末'], 'class' => 'display-none']); ?>日&emsp;&emsp;２
+                               <select name="monthStartDay" id="monthStartDay">
+                                   <?php if ($i = 0){ ?>
+                                        <option value=0<?= h('') ?></option>
+                                   <? else if ?>
+                                   <?php for ($i = 1; $i <= 28; $i++) { ?>
+                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
 
-                <!-- 表示非表示切り替え -->
-                <tr id="secondBox">
-                <th>会員番号</th>
-                <td><input type="text" />
-                <p>会員番号を入力してください。</p></td>
+                                   <?php } // end for ?>
+                               </select>
+                    </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="5">警告メール送信先</td>
