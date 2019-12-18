@@ -295,11 +295,9 @@ SQL;
                 if ($row === 0 || $row !== 0 && !in_array($column, $requiredList)) {
                     //※固定表示する項目名は、表示用データリストの先頭のみ表示対象とする。
                     //・M_履歴_○○情報の取得データ
-                    $temp = $historyList[$row][$column];
-                    $before = $this->selectFDBMasterCodeNameAndConverter($item, (is_null($temp) ? '' : $temp));
+                    $before = $this->selectFDBMasterCodeNameAndConverter($item, $historyList[$row][$column]);
                     //・M_履歴_○○情報_ULの取得データ
-                    $temp = $data[$column];
-                    $after = $this->selectFDBMasterCodeNameAndConverter($item, (is_null($temp) ? '' : $temp));
+                    $after = $this->selectFDBMasterCodeNameAndConverter($item, $data[$column]);
                     //・データの比較
                     $diff = ($before !== $after) ? '1' : '0';
                     $exist = in_array($column, $uploadColumnList) ? '1' : '0';
@@ -323,20 +321,24 @@ SQL;
      *
      * ・型区分に対応した取得データの変換も担う。
      *
-     * @param array  $masterDataList [M_FDBﾏｽﾀ項目名管理]から取得したマスタ情報
-     *                               [
-     *                               'ﾏｽﾀ識別CD' : 0～3（0:商品情報, 1:ITF情報, 2:内訳情報, 3:画像情報）
-     *                               '項目連番'  : 1～
-     *                               '型区分'    : 0～（0:数値, 1:文字列, 2:日付）
-     *                               ]
-     * @param string $value          ｺｰﾄﾞ値
+     * @param array       $masterDataList [M_FDBﾏｽﾀ項目名管理]から取得したマスタ情報
+     *                                    [
+     *                                    'ﾏｽﾀ識別CD' : 0～3（0:商品情報, 1:ITF情報, 2:内訳情報, 3:画像情報）
+     *                                    '項目連番'  : 1～
+     *                                    '型区分'    : 0～（0:数値, 1:文字列, 2:日付）
+     *                                    ]
+     * @param string|null $value          ｺｰﾄﾞ値
      * @return string
      * @throws AspitDatabaseException
      */
-    private function selectFDBMasterCodeNameAndConverter(array $masterDataList, string $value): string
+    private function selectFDBMasterCodeNameAndConverter(array $masterDataList, ?string $value): string
     {
+        if (is_null($value)) {
+            //NULLは空文字とする
+            return '';
+        }
         if ($masterDataList['ﾏｽﾀ識別CD'] === '' || $value === '') {
-            //該当データは存在し得ない。
+            //該当データは、M_FDBﾏｽﾀｺｰﾄﾞﾘｽﾄに存在し得ないのでそのまま返却
             return $value;
         }
 
@@ -358,19 +360,18 @@ SQL;
             return $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
             //無い場合は、型区分に応じた値に変換
-            $result = $value;
             switch ($masterDataList['型区分']) {
                 case '0':   //数値
-                    $result = (string)($value - 0);
+                    $value = (string)+$value;
                     break;
                 case '1':   //文字列
-                    //そのまま返却
+                    //そのまま
                     break;
                 case '2':   //日付
-                    //そのまま返却
+                    //そのまま
                     break;
             }
-            return $result;
+            return $value;
         }
     }
 
