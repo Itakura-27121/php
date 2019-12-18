@@ -211,7 +211,7 @@ use App\View\AspitFoodView;
                         </div>
                     </td>
                 </tr>
-                <tr id="warningCategoryListRow<?= $listIndex ?>">
+                <tr id="warningCategoryListRow<?= $listIndex ?>" class="warning-category-list-row">
                     <td class="cell-criteria-field cell-warning-list">
                         <?= $this->AspitFood->select('warningList' . $listIndex, $searchFormData['warningCategoryList'][$listIndex]['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                     </td>
@@ -230,7 +230,7 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
             </tr>
-            <tr id="warningCategoryListRow99">
+            <tr id="warningCategoryListRow99" class="warning-category-list-row">
                 <td class="cell-criteria-field cell-warning-list" colspan="2">
                     <?= $this->AspitFood->select('warningList99', ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                 </td>
