@@ -375,76 +375,22 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label" colspan="2">送信タイミング</td>
                     <td colspan="3">
-                        <?php $SendmailTimingArray = ["0" => "", "1" => ""]; ?>
-                        <?php $SendmailTimingArray[$warningData["送信タイミング"]] = "checked"; ?>
-                        <input type="radio" class="change-work-type" name="SendmailTiming" id='SendmailTiming_0'
-                               value='0' <?= h($SendmailTimingArray["0"]) ?>>
-                        <label for="SendmailTiming_0">毎日</label>&emsp;&emsp;
-                        <input type="radio" class="change-work-type" name="SendmailTiming" id='SendmailTiming_1'
-                               value='1' <?= h($SendmailTimingArray["1"]) ?>>
-                        <label for="SendmailTiming_1">定期</label>&emsp;１
-                               <select  name="inputValueOverTimeSet_0_1" id="inputValueOverTimeSet_0_1">
-                               <option value="01">1</option>
-                               <option value="02">2</option>
-                               <option value="03">3</option>
-                               <option value="04">4</option>
-                               <option value="05">5</option>
-                               <option value="06">6</option>
-                               <option value="07">7</option>
-                               <option value="08">8</option>
-                               <option value="09">9</option>
-                               <option value="10">10</option>
-                               <option value="11">11</option>
-                               <option value="12">12</option>
-                               <option value="13">13</option>
-                               <option value="14">14</option>
-                               <option value="15">15</option>
-                               <option value="16">16</option>
-                               <option value="17">17</option>
-                               <option value="18">18</option>
-                               <option value="19">19</option>
-                               <option value="20">20</option>
-                               <option value="21">21</option>
-                               <option value="22">22</option>
-                               <option value="23">23</option>
-                               <option value="24">24</option>
-                               <option value="25">25</option>
-                               <option value="26">26</option>
-                               <option value="27">27</option>
-                               <option value="28">28</option>
-                               <option value="29">29</option>
-                               <option value="30">30</option>
-                               <option value="31">31</option>
-                               <option value="99">月度末</option>
-                               </select>&emsp;日目まで&emsp;&emsp;日&emsp;&emsp;２
-                               <select name="monthStartDay" id="monthStartDay">
-                                   <?php for ($i = 1; $i <= 28; $i++) { ?>
-                                       <?php if ($i === (int)$warningData["月初日"]) { ?>
-                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?> selected><?= h($i) ?></option>
-                                       <?php } else { ?>
-                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
-                                       <?php } // end if ?>
-                                   <?php } // end for ?>
-                               </select>日&emsp;&emsp;３
-                               <select name="monthStartDay" id="monthStartDay">
-                                   <?php for ($i = 1; $i <= 28; $i++) { ?>
-                                       <?php if ($i === (int)$warningData["月初日"]) { ?>
-                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?> selected><?= h($i) ?></option>
-                                       <?php } else { ?>
-                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
-                                       <?php } // end if ?>
-                                   <?php } // end for ?>
-                               </select>日&emsp;&emsp;４
-                               <select name="monthStartDay" id="monthStartDay">
-                                   <?php for ($i = 1; $i <= 28; $i++) { ?>
-                                       <?php if ($i === (int)$warningData["月初日"]) { ?>
-                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?> selected><?= h($i) ?></option>
-                                       <?php } else { ?>
-                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
-                                       <?php } // end if ?>
-                                   <?php } // end for ?>
-                               </select>日
+                      <div class="td-radio-status">
+                        <label><input type="radio" name="entryPlan" value="hoge1" onclick="entryChange1();" checked="checked" />毎回</label>
+                        <label><input type="radio" name="entryPlan" value="hoge2" onclick="entryChange1();" />定期</label>
                     </td>
+                </tr>
+                <tr id="firstBox">
+                <th>紹介者</th>
+                <td><input type="text" />
+                <p>紹介された方のお名前を入力してください。</p></td>
+                </tr>
+
+                <!-- 表示非表示切り替え -->
+                <tr id="secondBox">
+                <th>会員番号</th>
+                <td><input type="text" />
+                <p>会員番号を入力してください。</p></td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="5">警告メール送信先</td>

@@ -389,6 +389,12 @@ INSERT INTO M_企業変形 (
 	,:personalCostWarning_trafficCost
 	,:personalCostWarning_count
 	,:dailyWorkTimeCheckKubun
+	,:warningMail
+	,:warningMailTaiming
+	,:warningMailDay1
+	,:warningMailDay2
+	,:warningMailDay3
+	,:warningMailDay4
 	,:userId
 	,:updateDate
 )
