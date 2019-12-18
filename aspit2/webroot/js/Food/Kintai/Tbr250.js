@@ -272,6 +272,7 @@ function asInitialize(vResetFlg) {
     targetDateTo.setWeekName();
     $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
     asChangeSearchCriteria();
+    $("#employeeName").empty();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
