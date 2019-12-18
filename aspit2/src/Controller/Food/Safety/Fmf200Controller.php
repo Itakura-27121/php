@@ -72,24 +72,11 @@ class Fmf200Controller extends BaseAspitSafetyController
 
             //・変数初期化処理
             //元画面より引継値取得
-            //TODO：処理ID・メーカーコード・プライベートコード・共通商品コード（仮値）
-//            $requestData = $this->request->getData() + [
-//                    'shoriId'          => '99999999',
-//                    'makerCode'        => '4902388',
-//                    'makerPrivateCode' => '3741',
-//                    'commonShohinCode' => '4902388033914',
-//                ];
-//            $requestData = $this->request->getData() + [
-//                    'shoriId'          => '99999998',
-//                    'makerCode'        => '1234567',
-//                    'makerPrivateCode' => '0',
-//                    'commonShohinCode' => '0000000000000',
-//                ];
             $requestData = $this->request->getData() + [
-                    'shoriId'          => '99999996',
-                    'makerCode'        => '5252611',
-                    'makerPrivateCode' => '1788',
-                    'commonShohinCode' => '4901306017883',
+                    'shoriId'          => '0',
+                    'makerCode'        => '',
+                    'makerPrivateCode' => '',
+                    'commonShohinCode' => '',
                 ];
             $dao = new Fmf200Dao($this);
 
