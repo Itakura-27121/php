@@ -68,8 +68,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -169,7 +169,7 @@ SQL;
      *
      * ・以下を取得。
      * 　　SELECT用・・・登録ﾃｰﾌﾞﾙ名.[項目名] の形で取得。
-     * 　　整形用・・・項目名毎に取得。表示用データ整形時に使用。
+     * 　　整形用　・・・項目名毎に取得。表示用データ整形時に使用。
      *         項目名 = [
      *             'ﾏｽﾀ識別CD'
      *             '項目連番'
@@ -387,7 +387,7 @@ SQL;
      */
     private function selectHistoryFDBShohinInfo(array $requestData, array $columnList): array
     {
-        if ($requestData['workUserType'] !== UserType::HONBU) {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
             return $this->selectHistoryFDBShohinInfoForShiiresakiOrMaker($requestData, $columnList);
         } else {
@@ -498,7 +498,7 @@ WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[共通商品コード] = :commonShohinCode
 SQL;
 
-        if ($requestData['workUserType'] === UserType::MAKER) {
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             //メーカーログオン時は、[業者CD] = 0 のデータを参照
             $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
         }
@@ -509,8 +509,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -626,8 +626,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -645,7 +645,7 @@ SQL;
      */
     private function selectHistoryFDBITFInfo(array $requestData, array $columnList): array
     {
-        if ($requestData['workUserType'] !== UserType::HONBU) {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
             return $this->selectHistoryFDBITFInfoForShiiresakiOrMaker($requestData, $columnList);
         } else {
@@ -686,7 +686,7 @@ WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[共通商品コード] = :commonShohinCode
 SQL;
 
-        if ($requestData['workUserType'] === UserType::MAKER) {
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             //メーカーログオン時は、[業者CD] = 0 のデータを参照
             $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
         }
@@ -697,8 +697,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -744,8 +744,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -763,7 +763,7 @@ SQL;
      */
     private function selectHistoryFDBUchiwakeInfo(array $requestData, array $columnList): array
     {
-        if ($requestData['workUserType'] !== UserType::HONBU) {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
             return $this->selectHistoryFDBUchiwakeInfoForShiiresakiOrMaker($requestData, $columnList);
         } else {
@@ -804,7 +804,7 @@ WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[共通商品コード] = :commonShohinCode
 SQL;
 
-        if ($requestData['workUserType'] === UserType::MAKER) {
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             //メーカーログオン時は、[業者CD] = 0 のデータを参照
             $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
         }
@@ -815,8 +815,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -862,8 +862,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -881,7 +881,7 @@ SQL;
      */
     private function selectHistoryFDBImageInfo(array $requestData, array $columnList): array
     {
-        if ($requestData['workUserType'] !== UserType::HONBU) {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
             return $this->selectHistoryFDBImageInfoForShiiresakiOrMaker($requestData, $columnList);
         } else {
@@ -922,7 +922,7 @@ WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[共通商品コード] = :commonShohinCode
 SQL;
 
-        if ($requestData['workUserType'] === UserType::MAKER) {
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             //メーカーログオン時は、[業者CD] = 0 のデータを参照
             $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
         }
@@ -933,8 +933,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -980,8 +980,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -1002,7 +1002,7 @@ SQL;
      */
     private function selectHistoryFDBShohinInfoUL(array $requestData, array $columnList): array
     {
-        if ($requestData['workUserType'] !== UserType::HONBU) {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
             return $this->selectHistoryFDBShohinInfoULForShiiresakiOrMaker($requestData, $columnList);
         } else {
@@ -1113,7 +1113,7 @@ WHERE UL履歴.[処理ID] = :shoriId
   AND UL履歴.[共通商品コード] = :commonShohinCode
 SQL;
 
-        if ($requestData['workUserType'] === UserType::MAKER) {
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             //メーカーログオン時は、[業者CD] = 0 のデータを参照
             $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
         }
@@ -1124,8 +1124,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -1241,8 +1241,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -1260,7 +1260,7 @@ SQL;
      */
     private function selectHistoryFDBITFInfoUL(array $requestData, array $columnList): array
     {
-        if ($requestData['workUserType'] !== UserType::HONBU) {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
             return $this->selectHistoryFDBITFInfoULForShiiresakiOrMaker($requestData, $columnList);
         } else {
@@ -1305,7 +1305,7 @@ ORDER BY M_FDBITF情報.[ITFコード]
 , M_FDBITF情報.[共通商品コード]
 SQL;
 
-        if ($requestData['workUserType'] === UserType::MAKER) {
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             //メーカーログオン時は、[業者CD] = 0 のデータを参照
             $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
         }
@@ -1316,8 +1316,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -1367,8 +1367,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -1386,7 +1386,7 @@ SQL;
      */
     private function selectHistoryFDBUchiwakeInfoUL(array $requestData, array $columnList): array
     {
-        if ($requestData['workUserType'] !== UserType::HONBU) {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
             return $this->selectHistoryFDBUchiwakeInfoULForShiiresakiOrMaker($requestData, $columnList);
         } else {
@@ -1431,7 +1431,7 @@ ORDER BY M_FDB内訳情報.[内訳商品のメーカープライベートコー�
 , M_FDB内訳情報.[共通商品コード]
 SQL;
 
-        if ($requestData['workUserType'] === UserType::MAKER) {
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             //メーカーログオン時は、[業者CD] = 0 のデータを参照
             $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
         }
@@ -1442,8 +1442,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -1493,8 +1493,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -1512,7 +1512,7 @@ SQL;
      */
     private function selectHistoryFDBImageInfoUL(array $requestData, array $columnList): array
     {
-        if ($requestData['workUserType'] !== UserType::HONBU) {
+        if ($this->getAspitSession()->workUserType() !== UserType::HONBU) {
             //仕入先・メーカーログオン時
             return $this->selectHistoryFDBImageInfoULForShiiresakiOrMaker($requestData, $columnList);
         } else {
@@ -1557,7 +1557,7 @@ ORDER BY M_FDB画像情報.[画像区分]
 , M_FDB画像情報.[共通商品コード]
 SQL;
 
-        if ($requestData['workUserType'] === UserType::MAKER) {
+        if ($this->getAspitSession()->workUserType() === UserType::MAKER) {
             //メーカーログオン時は、[業者CD] = 0 のデータを参照
             $sql = str_replace('[業者CD] = UL履歴.[企業CD]', '[業者CD] = 0', $sql);
         }
@@ -1568,8 +1568,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -1619,8 +1619,8 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $requestData['workUserType']);
-        $stmt->bindIntValue('kigyoCode', $requestData['workComCode']);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
@@ -1658,18 +1658,16 @@ WHERE [処理ID] = :shoriId
   AND [共通商品コード] = :commonShohinCode
   AND [確認フラグ] = 0
 SQL;
-        $aspitSession = $this->getAspitSession();
-        $logonUserId = $aspitSession->logonUserId();
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('updateDateTime_1', $updateDateTime);
         $stmt->bindStrValue('updateDateTime_2', $updateDateTime);
-        $stmt->bindStrValue('userId_1', $logonUserId);
-        $stmt->bindStrValue('userId_2', $logonUserId);
+        $stmt->bindStrValue('userId_1', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('userId_2', $this->getAspitSession()->logonUserId());
         $stmt->bindIntValue('shoriId', $requestData['shoriId']);
-        $stmt->bindIntValue('userType', $aspitSession->workUserType());
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);

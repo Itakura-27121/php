@@ -90,8 +90,6 @@ class Fmf200Controller extends BaseAspitSafetyController
                     'makerCode'        => '5252611',
                     'makerPrivateCode' => '1788',
                     'commonShohinCode' => '4901306017883',
-                    'workUserType'     => $this->getAspitSession()->workUserType(),
-                    'workComCode'      => $this->getAspitSession()->workComCode(),
                 ];
             $dao = new Fmf200Dao($this);
 
