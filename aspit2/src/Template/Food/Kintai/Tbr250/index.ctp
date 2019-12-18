@@ -207,13 +207,13 @@ use App\View\AspitFoodView;
                         </div>
                     </td>
                 </tr>
-                <tr>
+                <tr id="warningCategoryListRow<?= $listIndex ?>">
                     <td class="cell-criteria-field cell-warning-list">
-                        <?= $this->AspitFood->select('warningCategoryListLeft', $searchFormData['warningCategoryList'][$listIndex]['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                        <?= $this->AspitFood->select('warningList' . $listIndex, $searchFormData['warningCategoryList'][$listIndex]['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                     </td>
                     <td class="cell-criteria-field cell-warning-list">
                         <?php if ($listIndex + 1 < sizeof($searchFormData['warningCategoryList'])): ?>
-                            <?= $this->AspitFood->select('warningCategoryListRight', $searchFormData['warningCategoryList'][$listIndex + 1]['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                            <?= $this->AspitFood->select('warningList' . ($listIndex + 1), $searchFormData['warningCategoryList'][$listIndex + 1]['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -226,9 +226,9 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
             </tr>
-            <tr>
+            <tr id="warningCategoryListRow99">
                 <td class="cell-criteria-field cell-warning-list" colspan="2">
-                    <?= $this->AspitFood->select('warningList', ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                    <?= $this->AspitFood->select('warningList99', ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                 </td>
             </tr>
         </table>

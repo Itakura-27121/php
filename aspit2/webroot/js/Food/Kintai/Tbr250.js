@@ -387,15 +387,21 @@ function asOnClick_displayNoneAll() {
  */
 function asOnClick_toggleDisplayCategory(vId) {
     var $idHeader;
+    var $idNumber;
 
     if (vId.match(/on$/)) {
-        $idHeader = vId.substr(0, vId.length - 3);
+        $idHeader = vId.replace("_on", "");
+        $idNumber = $idHeader.replace("toggleDisplayCategory", "");
         $("#" + $idHeader + "_on").addClass("display-none");
         $("#" + $idHeader + "_off").removeClass("display-none");
+        $("#warningCategoryListRow" + $idNumber).addClass("display-none");
     } else {
-        $idHeader = vId.substr(0, vId.length - 4);
+        $idHeader = vId.replace("_off", "");
+        $idNumber = $idHeader.replace("toggleDisplayCategory", "");
         $("#" + $idHeader + "_on").removeClass("display-none");
         $("#" + $idHeader + "_off").addClass("display-none");
+        $(".cell-warning-list").removeClass("display-none");
+        $("#warningCategoryListRow" + $idNumber).removeClass("display-none");
     }
 }
 
