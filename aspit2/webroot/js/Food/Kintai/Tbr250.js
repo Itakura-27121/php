@@ -162,6 +162,7 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
     var $kigyo = $("#kigyo");
+    var $tenpo = $("#tenpo");
     //企業セレクト用
     if ($kigyo.length) {
         var kigyoCriteriaFactory = function () {
@@ -192,6 +193,24 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
+    //店舗検索レイヤ
+    aspit.addSearchLayer("tenpo", "#tenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
+    //従業員検索レイヤ
+    aspit.addTextSearchLayer("employee", "#shainSearch", 1, "#employeeCode", "#employeeName", function () {
+        var kigyoCode = 0;
+        if ($kigyo.length) {
+            kigyoCode = $kigyo.val() - 0;
+            if (kigyoCode === 0) {
+                //企業CDは必須選択
+                alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "企業"));
+                return false;
+            }
+        }
+        return {
+            "kigyoCode": kigyoCode,
+            "tenpoPkey": $tenpo.val()
+        };
+    });
 
     /*--------------------
      * 検索フォームイベント割り当て

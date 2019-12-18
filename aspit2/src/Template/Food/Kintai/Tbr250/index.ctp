@@ -147,7 +147,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->radio('shainKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '2']); ?>
                     <?php endif; ?>
                 </td>
-                <td class="criteria-cell-label-search" id="idShainSearch" style="width: 150px;">
+                <td class="criteria-cell-label-search" id="shainSearch" style="width: 150px;">
                     従業員<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('employee'); ?>
                 </td>
