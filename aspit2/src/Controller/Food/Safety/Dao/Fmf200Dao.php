@@ -285,9 +285,14 @@ SQL;
             'メーカープライベートコード',
             '共通商品コード',
         ];
-        //・表示対象項目に'更新日付'が無いので先頭に追加
-        $addColumns = array('更新日付' => ['ﾏｽﾀ識別CD' => '']);
-        $columnList = array_merge($addColumns, $showColumnList);
+        //・取得データに有るが、表示対象項目に無い項目を表示項目リストの先頭に追加
+        $missingKeys = array_diff(array_keys($historyULList[0]), array_keys($showColumnList));
+        $missingList = [];
+        foreach ($missingKeys as $column) {
+            $addColumns = [$column => ['ﾏｽﾀ識別CD' => '']];
+            $missingList = array_merge($missingList, $addColumns);
+        }
+        $columnList = array_merge($missingList, $showColumnList);
 
         $array = [];
         foreach ($historyULList as $row => $data) {
