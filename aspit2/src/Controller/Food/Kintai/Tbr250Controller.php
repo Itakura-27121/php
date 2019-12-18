@@ -266,7 +266,6 @@ class Tbr250Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
         ];
         $dao = new Tbr250Dao($this);
         $pagingData = new PagingItem();
@@ -415,9 +414,6 @@ class Tbr250Controller extends BaseAspitKintaiController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $requestData += [
-            'protoName' => '',
-        ];
         $dao = new Tbr250Dao($this);
         $shoriId = '';
         $batchId = '';
