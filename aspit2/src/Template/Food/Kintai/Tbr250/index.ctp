@@ -198,11 +198,15 @@ use App\View\AspitFoodView;
             <?php for ($listIndex = 0; $listIndex < sizeof($searchFormData['warningCategoryList']); $listIndex += 2): ?>
                 <tr>
                     <td class="criteria-cell-label cell-header-warning-list">
-                        カテゴリ名称
+                        <?= $searchFormData['warningCategoryList'][$listIndex]['カテゴリ名称'] ?>
                     </td>
                     <td class="criteria-cell-label cell-header-warning-list">
                         <div class="flexbox-space-between">
-                            カテゴリ名称
+                            <?php if ($listIndex + 1 < sizeof($searchFormData['warningCategoryList'])): ?>
+                                <?= $searchFormData['warningCategoryList'][$listIndex + 1]['カテゴリ名称'] ?>
+                            <?php else: ?>
+                                <div></div>
+                            <?php endif ?>
                             <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory' . $listIndex) ?>
                         </div>
                     </td>
@@ -221,7 +225,7 @@ use App\View\AspitFoodView;
             <tr>
                 <td class="criteria-cell-label call-header-warning-list" colspan="2">
                     <div class="flexbox-space-between">
-                        1か月の時間外労働時間（残業時間）の警告（全て選択）
+                        1か月の時間外労働時間（残業時間）の警告
                         <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory99') ?>
                     </div>
                 </td>

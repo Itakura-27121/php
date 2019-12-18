@@ -207,11 +207,16 @@ class Tbr250Controller extends BaseAspitKintaiController
 
             foreach ($warningList as $key => $row) {
                 if ($row['カテゴリCD'] != $tmpCategoryCode) {
+                    if($row['法令フラグ']){
+                        $row['カテゴリ名称'] .= "【法令】";
+                    }
+
                     array_push($warningCategoryList, array(
                         '警告CD'   => $row['警告CD'],
                         '警告内容'   => $tmpWarningContent,
                         'カテゴリCD' => $row['カテゴリCD'],
                         '法令フラグ'  => $row['法令フラグ'],
+                        'カテゴリ名称' => $row['カテゴリ名称'],
                     ));
                     $tmpWarningContent = array('全て', '未選択');
                 }
@@ -224,6 +229,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                         '警告内容'   => $tmpWarningContent,
                         'カテゴリCD' => $row['カテゴリCD'],
                         '法令フラグ'  => $row['法令フラグ'],
+                        'カテゴリ名称' => $row['カテゴリ名称'],
                     ));
                 }
             }
