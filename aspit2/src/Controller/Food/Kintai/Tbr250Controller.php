@@ -112,13 +112,21 @@ class Tbr250Controller extends BaseAspitKintaiController
             $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $searchFormData = [
                 'fcMode'              => $this->getFCMode(),
-                'minYear'             => date_create_immutable($now)->modify('-2 year')->format('Y'),
-                'maxYear'             => date_create_immutable($now)->modify('+1 year')->format('Y'),
+                'minYear',
+                'maxYear',
                 'targetDate'          => date_create_immutable($now)->format('Y/m/d'),
                 'targetGetsudo',
                 'targetDateFrom',
                 'warningCategoryList' => $warningCategoryList,
             ];
+
+            if ($this->isAspit()) {
+                $searchFormData['minYear'] = DateTimeUtility::MIN_YEAR;
+                $searchFormData['maxYear'] = DateTimeUtility::MAX_YEAR;
+            } else {
+                $searchFormData['minYear'] = date_create('-1 year')->format('Y');
+                $searchFormData['maxYear'] = date_create('+2 year')->format('Y');
+            }
 
             //締日、月度ﾌﾗｸﾞを取得する
             $KintaiMasterDao = new KintaiMasterDao($this);

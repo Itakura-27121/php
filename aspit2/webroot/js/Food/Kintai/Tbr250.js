@@ -88,15 +88,15 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 break;
             case "img_targetDate_calender":
-                //対象期間（抽出条件コンテンツ・カレンダー） '%>
+                //対象期間（抽出条件コンテンツ・カレンダー）
                 targetDate.openCalendar();
                 break;
             case "img_targetDateFrom_calender":
-                //対象期間From（抽出条件コンテンツ・カレンダー） '%>
+                //対象期間From（抽出条件コンテンツ・カレンダー）
                 targetDateFrom.openCalendar();
                 break;
             case "img_targetDateTo_calender":
-                //対象期間To（抽出条件コンテンツ・カレンダー） '%>
+                //対象期間To（抽出条件コンテンツ・カレンダー）
                 targetDateTo.openCalendar();
                 break;
             case "buttonSelectUnselected":
@@ -153,18 +153,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
     targetDate = aspit.getDateObj("targetDate", "対象期間");
-    targetDate.minYear = MIN_YEAR;
-    targetDate.maxYear = MAX_YEAR;
-    targetDate.layerLevel = 1;
     targetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間(From)");
-    targetDateFrom.minYear = MIN_YEAR;
-    targetDateFrom.maxYear = MAX_YEAR;
-    targetDateFrom.layerLevel = 1;
     targetDateTo = aspit.getDateObj("targetDateTo", "対象期間(To)");
-    targetDateTo.minYear = MIN_YEAR;
-    targetDateTo.maxYear = MAX_YEAR;
-    targetDateTo.layerLevel = 1;
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
