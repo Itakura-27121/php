@@ -101,15 +101,15 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <div id="targetDate" class="">
-                        <?= $this->AspitFood->nengappi('targetDate', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDate'], ['prependBlank' => false, 'withoutWeek' => false]); ?>
+                        <?= $this->AspitFood->nengappi('targetDate', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDate'], ['prependBlank' => false, 'withoutWeek' => false, 'unlimitedYear' => $isAspit]); ?>
                     </div>
                     <div id="targetGetsudo" class="display-none">
-                        <?= $this->AspitFood->nengetsu('targetGetsudo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetGetsudo'], ['getsudo' => true]); ?>
+                        <?= $this->AspitFood->nengetsu('targetGetsudo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetGetsudo'], ['getsudo' => true, 'unlimitedYear' => $isAspit]); ?>
                     </div>
                     <div id="targetDateFromTo" class="display-none">
-                        <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateFrom'], ['prependBlank' => false, 'withoutWeek' => false]); ?>
+                        <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateFrom'], ['prependBlank' => false, 'withoutWeek' => false, 'unlimitedYear' => $isAspit]); ?>
                         ～
-                        <?= $this->AspitFood->nengappi('targetDateTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDate'], ['prependBlank' => false, 'withoutWeek' => false]); ?>
+                        <?= $this->AspitFood->nengappi('targetDateTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDate'], ['prependBlank' => false, 'withoutWeek' => false, 'unlimitedYear' => $isAspit]); ?>
                     </div>
                 </td>
             </tr>
