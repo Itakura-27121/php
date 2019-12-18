@@ -518,9 +518,37 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //TODO: 検索条件：「範囲指定」のとき
-    //TODO: 対象期間From-To：大小チェック
-    //TODO: 対象期間From-To：範囲チェック（ToはFromの翌月の前日まで）
+    var $targetDateFrom_Y = $("#targetDateFrom_Y");
+    var $targetDateFrom_M = $("#targetDateFrom_M");
+    var $targetDateFrom_D = $("#targetDateFrom_D");
+    var $targetDateTo_Y = $("#targetDateTo_Y");
+    var $targetDateTo_M = $("#targetDateTo_M");
+    var $targetDateTo_D = $("#targetDateTo_D");
+
+    //対象期間(From-To)
+    if ($("input[name=searchCriteria]:checked").val() === "3") {
+        var targetDateFrom = $targetDateFrom_Y.val() + "/" + ("0" + $targetDateFrom_M.val()).slice(-2) + "/" + ("0" + $targetDateFrom_D.val()).slice(-2);
+        var targetDateTo = $targetDateTo_Y.val() + "/" + ("0" + $targetDateTo_M.val()).slice(-2) + "/" + ("0" + $targetDateTo_D.val()).slice(-2);
+        //大小チェック
+        if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "対象期間")) {
+            return false;
+        }
+        //範囲チェック（１か月以内）
+        var xStart = new Date(targetDateFrom);
+        var xEnd = new Date(targetDateTo);
+        xStart.setMonth(xStart.getMonth() + 1);
+        xEnd.setDate(xEnd.getDate() + 1);
+        if (xStart < xEnd) {
+            alert("設定可能な日付の範囲を超えています。");
+            return false;
+        }
+    }
+
+    //TODO: 企業セレクトボックス表示時かつ従業員指定時に企業指定チェック
+
+    //TODO: 従業員：数値チェック(8,0)
+
+    //TODO: 警告表示条件が全て「未選択」の場合NG
 
     //チェックOK
     return true;
