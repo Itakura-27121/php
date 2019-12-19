@@ -568,9 +568,12 @@ function afValidate_loadMeisai() {
             break;
     }
 
-    //TODO: 企業セレクトボックス表示時かつ従業員指定時に企業指定チェック
+    //従業員コード：数値チェック(8,0)
+    if (!aspit.validateNumericCode1($("#employeeCode"), "従業員", 8)) {
+        return false;
+    }
 
-    //TODO: 従業員：数値チェック(8,0)
+    //TODO: 企業セレクトボックス表示時かつ従業員指定時に企業指定チェック
 
     //TODO: 警告表示条件が全て「未選択」の場合NG
 
