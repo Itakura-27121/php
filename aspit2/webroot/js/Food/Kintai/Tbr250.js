@@ -525,23 +525,47 @@ function afValidate_loadMeisai() {
     var $targetDateTo_M = $("#targetDateTo_M");
     var $targetDateTo_D = $("#targetDateTo_D");
 
-    //対象期間(From-To)
-    if ($("input[name=searchCriteria]:checked").val() === "3") {
-        var targetDateFrom = $targetDateFrom_Y.val() + "/" + ("0" + $targetDateFrom_M.val()).slice(-2) + "/" + ("0" + $targetDateFrom_D.val()).slice(-2);
-        var targetDateTo = $targetDateTo_Y.val() + "/" + ("0" + $targetDateTo_M.val()).slice(-2) + "/" + ("0" + $targetDateTo_D.val()).slice(-2);
-        //大小チェック
-        if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "対象期間")) {
-            return false;
-        }
-        //範囲チェック（１か月以内）
-        var xStart = new Date(targetDateFrom);
-        var xEnd = new Date(targetDateTo);
-        xStart.setMonth(xStart.getMonth() + 1);
-        xEnd.setDate(xEnd.getDate() + 1);
-        if (xStart < xEnd) {
-            alert("設定可能な日付の範囲を超えています。");
-            return false;
-        }
+    //対象期間
+    switch ($("input[name=searchCriteria]:checked").val()) {
+        case "1":
+            //日付指定
+            //管理者チェック
+            if (!asCheckTextYear("targetDate_Y", "対象期間")) {
+                return false;
+            }
+            break;
+        case "2":
+            //月度指定
+            //管理者チェック
+            if (!asCheckTextYear("targetGetsudo_Y", "対象期間")) {
+                return false;
+            }
+            break;
+        case "3":
+            //範囲指定
+            var targetDateFrom = $targetDateFrom_Y.val() + "/" + ("0" + $targetDateFrom_M.val()).slice(-2) + "/" + ("0" + $targetDateFrom_D.val()).slice(-2);
+            var targetDateTo = $targetDateTo_Y.val() + "/" + ("0" + $targetDateTo_M.val()).slice(-2) + "/" + ("0" + $targetDateTo_D.val()).slice(-2);
+            //管理者チェック
+            if (!asCheckTextYear("targetDateFrom_Y", "対象期間")) {
+                return false;
+            }
+            if (!asCheckTextYear("targetDateTo_Y", "対象期間")) {
+                return false;
+            }
+            //大小チェック
+            if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "対象期間")) {
+                return false;
+            }
+            //範囲チェック（１か月以内）
+            var xStart = new Date(targetDateFrom);
+            var xEnd = new Date(targetDateTo);
+            xStart.setMonth(xStart.getMonth() + 1);
+            xEnd.setDate(xEnd.getDate() + 1);
+            if (xStart < xEnd) {
+                alert("設定可能な日付の範囲を超えています。");
+                return false;
+            }
+            break;
     }
 
     //TODO: 企業セレクトボックス表示時かつ従業員指定時に企業指定チェック
@@ -551,6 +575,39 @@ function afValidate_loadMeisai() {
     //TODO: 警告表示条件が全て「未選択」の場合NG
 
     //チェックOK
+    return true;
+}
+
+/**
+ * 管理者の場合の年のチェック
+ *
+ * @param vYearId テキストボックス要素のID
+ * @param vYearName 要素名
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function asCheckTextYear(vYearId, vYearName) {
+    var $vYearId = $("#" + vYearId);
+    //半角に変換
+    $vYearId.val(aspit.zenkakuToHankaku($vYearId.val()));
+    //数値チェック
+    if (!aspit.validateNumericCode1($vYearId, vYearName, 4)) {
+        return false;
+    }
+    //範囲チェック
+    var J_MIN_YEAR = 1900;
+    var J_MAX_YEAR = 2999;
+    var message = J_MIN_YEAR + "～" + J_MAX_YEAR + "を入力してください。";
+    if ($vYearId.val() < J_MIN_YEAR) {
+        $vYearId.focus();
+        alert(message);
+        return false;
+    }
+    if (J_MAX_YEAR < $vYearId.val()) {
+        $vYearId.focus();
+        alert(message);
+        return false;
+    }
+
     return true;
 }
 
