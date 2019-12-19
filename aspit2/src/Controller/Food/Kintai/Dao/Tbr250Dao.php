@@ -122,12 +122,24 @@ SQL;
     }
 
     /**
+     * 警告チェック設定の存在チェック。
+     *
+     * @return bool 存在する場合true、存在しない場合false
+     */
+    public function selectExistWarningCheckSetting(): bool
+    {
+        //TODO: 要修正
+        return true;
+    }
+
+    /**
      * 警告カテゴリデータの取得処理。
      *
      * @return array 企業毎の警告内容のリスト
      */
     public function selectWarningList(): array
     {
+        //TODO: 要修正
         $warningList = array(
             array(
                 "警告CD"   => 1,

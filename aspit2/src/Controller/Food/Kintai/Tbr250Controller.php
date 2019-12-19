@@ -99,13 +99,14 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                 return;
             }
-            //TODO: 警告カテゴリの存在チェック
-            if (false) {
+            //警告チェック設定の存在チェック
+            $dao = new Tbr250Dao($this);
+            if (!$dao->selectExistWarningCheckSetting()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '環境設定より警告設定の登録を行ってください。');
                 return;
             }
-            //TODO: 警告カテゴリデータの取得
+            //警告カテゴリデータの取得
             $warningCategoryList = $this->getWarningCategoryList();
 
             //・変数初期化処理
