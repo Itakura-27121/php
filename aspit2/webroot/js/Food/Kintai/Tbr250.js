@@ -569,11 +569,21 @@ function afValidate_loadMeisai() {
     }
 
     //従業員コード：数値チェック(8,0)
-    if (!aspit.validateNumericCode1($("#employeeCode"), "従業員", 8)) {
+    var $employee = $("#employeeCode");
+    if (!aspit.validateNumericCode1($employee, "従業員", 8)) {
         return false;
     }
 
-    //TODO: 企業セレクトボックス表示時かつ従業員指定時に企業指定チェック
+    //企業指定チェック
+    var $kigyo = $("#tenpo");
+    if ($kigyo.length){
+        if ($employee.val()){
+            if($kigyo.val() === "0"){
+                alert("従業員指定時は企業を選択してください。");
+                return false;
+            }
+        }
+    }
 
     //TODO: 警告表示条件が全て「未選択」の場合NG
 
