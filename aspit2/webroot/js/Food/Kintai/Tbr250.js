@@ -576,9 +576,9 @@ function afValidate_loadMeisai() {
 
     //企業指定チェック
     var $kigyo = $("#tenpo");
-    if ($kigyo.length){
-        if ($employee.val()){
-            if($kigyo.val() === "0"){
+    if ($kigyo.length) {
+        if ($employee.val()) {
+            if ($kigyo.val() === "0") {
                 alert("従業員指定時は企業を選択してください。");
                 return false;
             }
@@ -885,10 +885,33 @@ function as_waitPreview(jsonOfPdf) {
 
 //endregion
 
-//region 警告再計算ボタン押下時処理
+//region 警告再計算処理
 
+/**
+ * 警告再計算ボタン押下時処理。
+ */
 function asOnClick_recalculate() {
-    return;
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //TODO: 入力内容を検証する
+    if (!afValidate_recalculate()) {
+        return;
+    }
+    if (!confirm("警告再計算処理を実行します。よろしいですか？")) {
+        return;
+    }
+
+    //Exe起動処理要求
+    as_kickExeTbp280(aspit.getFormData(searchForm, null, null));
+}
+
+/**
+ * 警告再計算前のチェック処理。
+ */
+function afValidate_recalculate() {
+    return true;
 }
 
 //endregion
@@ -1023,26 +1046,6 @@ function as_waitDownload(jsonOfWaiting) {
 //region kickExeTbp280用の関数（TBP280バッチ起動）
 
 /**
- * kickExeTbp280ボタン押下時処理。
- */
-function asOnClick_kickExeTbp280() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_kickExeTbp280()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
-        return;
-    }
-
-    //Exe起動処理要求
-    as_kickExeTbp280(aspit.getFormData(searchForm, null, null));
-}
-
-/**
  * 登録実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -1060,12 +1063,12 @@ function as_kickExeTbp280(vData) {
         , url: URL_KICK_EXE_TBP_280
         , data: vData
         , success: function (json) { // 正常系処理
-            //履歴レイヤ表示
-            as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
             // 待ち合わせ（初回は10秒）
             setTimeout(function () {
-                as_wait_kickExeTbp280(json);
+                as_waitTbp280(json);
             }, 10000);
+            //Tbp290起動
+            as_kickExeTbp290(aspit.getFormData(searchForm, null, null));
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1146,26 +1149,6 @@ function as_waitTbp280(jsonOfPdf) {
 //region kickExeTbp290用の関数（TBP290バッチ起動）
 
 /**
- * kickExeTbp290ボタン押下時処理。
- */
-function asOnClick_kickExeTbp290() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_kickExeTbp290()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
-        return;
-    }
-
-    //Exe起動処理要求
-    as_kickExeTbp290(aspit.getFormData(searchForm, null, null));
-}
-
-/**
  * 登録実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -1183,11 +1166,9 @@ function as_kickExeTbp290(vData) {
         , url: URL_KICK_EXE_TBP_290
         , data: vData
         , success: function (json) { // 正常系処理
-            //履歴レイヤ表示
-            as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
             // 待ち合わせ（初回は10秒）
             setTimeout(function () {
-                as_wait_kickExeTbp290(json);
+                as_waitTbp290(json);
             }, 10000);
         }
         , error: function () { // Ajaxエラー時処理
