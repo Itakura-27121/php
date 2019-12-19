@@ -169,12 +169,16 @@ SQL;
      *
      * ・以下を取得。
      * 　　SELECT用・・・登録ﾃｰﾌﾞﾙ名.[項目名] の形で取得。
-     * 　　整形用　・・・項目名毎に取得。表示用データ整形時に使用。
+     * 　　整形用　・・・項目名毎に取得。
      *         項目名 = [
      *             'ﾏｽﾀ識別CD'
      *             '項目連番'
      *             '型区分'
      *         ]
+     * ・『SELECT用』は、後続の表示用データの取得メソッドにてSELECT文の取得項目として使用する。
+     *    -> selectHistoryFDBShohinInfo()、selectHistoryFDBShohinInfoUL()など。
+     * ・『整形用』は、後続の取得データの整形メソッドにて使用する。
+     *    -> createTargetDataList()を参考。
      *
      * @param string $masterKeyCode ﾏｽﾀ識別CD
      * @return array
@@ -268,7 +272,7 @@ SQL;
      *           ]
      *       ]
      *
-     * @param array $showColumnList   表示項目リスト
+     * @param array $showColumnList   表示項目リスト（整形用）
      * @param array $historyList      変更前表示用データリスト
      * @param array $historyULList    変更後表示用データリスト
      * @param array $uploadColumnList アップロード対象項目リスト
