@@ -111,13 +111,15 @@ class Tbr250Controller extends BaseAspitKintaiController
             //・変数初期化処理
             $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $searchFormData = [
-                'fcMode'              => $this->getFCMode(),
+                'fcMode'                   => $this->getFCMode(),
                 'minYear',
                 'maxYear',
-                'targetDate'          => date_create_immutable($now)->format('Y/m/d'),
+                'targetDate'               => date_create_immutable($now)->format('Y/m/d'),
                 'targetGetsudo',
                 'targetDateFrom',
-                'warningCategoryList' => $warningCategoryList,
+                'warningCategoryList'      => $warningCategoryList,
+                'warningCategoryListCount' => sizeof($warningCategoryList),
+                'warningCategoryListRowSpan',
             ];
 
             if ($this->isAspit()) {
@@ -126,6 +128,12 @@ class Tbr250Controller extends BaseAspitKintaiController
             } else {
                 $searchFormData['minYear'] = date_create('-1 year')->format('Y');
                 $searchFormData['maxYear'] = date_create('+2 year')->format('Y');
+            }
+
+            if ($searchFormData['warningCategoryListCount'] % 2) {
+                $searchFormData['warningCategoryListRowSpan'] = $searchFormData['warningCategoryListCount'] + 2;
+            } else {
+                $searchFormData['warningCategoryListRowSpan'] = $searchFormData['warningCategoryListCount'] + 1;
             }
 
             //締日、月度ﾌﾗｸﾞを取得する

@@ -180,8 +180,7 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
             <tr>
-                <?php //TODO:設定済みの警告が表示できる分だけrowspanを設定する ?>
-                <td class="criteria-cell-label cell-header-output-criteria" rowspan="15">
+                <td class="criteria-cell-label cell-header-output-criteria" rowspan="<?= $searchFormData['warningCategoryListRowSpan'] ?>">
                     警告表示条件
                 </td>
                 <td class="cell-criteria-field" colspan="2">
@@ -195,7 +194,7 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
 
-            <?php for ($listIndex = 0; $listIndex < sizeof($searchFormData['warningCategoryList']); $listIndex += 2): ?>
+            <?php for ($listIndex = 0; $listIndex < $searchFormData['warningCategoryListCount']; $listIndex += 2): ?>
                 <tr>
                     <td class="criteria-cell-label cell-header-warning-list">
                         <?= $searchFormData['warningCategoryList'][$listIndex]['カテゴリ名称'] ?>
@@ -206,7 +205,7 @@ use App\View\AspitFoodView;
                                 <?= $searchFormData['warningCategoryList'][$listIndex + 1]['カテゴリ名称'] ?>
                             <?php else: ?>
                                 <div></div>
-                            <?php endif ?>
+                            <?php endif; ?>
                             <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory' . $listIndex) ?>
                         </div>
                     </td>
@@ -222,19 +221,6 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
             <?php endfor; ?>
-            <tr>
-                <td class="criteria-cell-label call-header-warning-list" colspan="2">
-                    <div class="flexbox-space-between">
-                        1か月の時間外労働時間（残業時間）の警告
-                        <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory99') ?>
-                    </div>
-                </td>
-            </tr>
-            <tr id="warningCategoryListRow99" class="warning-category-list-row">
-                <td class="cell-criteria-field cell-warning-list" colspan="2">
-                    <?= $this->AspitFood->select('warningList99', ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
-                </td>
-            </tr>
         </table>
     </div>
 </div>
