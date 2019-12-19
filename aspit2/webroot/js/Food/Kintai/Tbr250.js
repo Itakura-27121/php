@@ -774,6 +774,26 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  */
 function asOnClick_preview() {
     asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力検索条件を検証する
+    if (!afValidate_loadMeisai()) {
+        return;
+    }
+    if (isModified_meisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+            return;
+        }
+    }
+    isModified_meisaiForm = false;
+
+    //クッキー値保存
+    aspit.saveCookie("searchCriteria", $("input[name=searchCriteria]:checked").val());
+    aspit.saveCookie("displayKubun", $("input[name=displayKubun]:checked").val());
+    aspit.saveCookie("displayOrder", $("input[name=displayOrder]:checked").val());
+    aspit.saveCookie("overtimeWriteMethod", $("input[name=overtimeWriteMethod]:checked").val());
+
     //処理待ち画像表示
     aspit.openLoadingWait();
     //検索条件入力部非表示化
