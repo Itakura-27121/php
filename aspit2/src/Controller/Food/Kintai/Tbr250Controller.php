@@ -126,6 +126,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 'warningCategoryListRowSpan',
             ];
 
+            //対象期間(年)の最大・最小
             if ($this->isAspit()) {
                 $searchFormData['minYear'] = DateTimeUtility::MIN_YEAR;
                 $searchFormData['maxYear'] = DateTimeUtility::MAX_YEAR;
@@ -134,6 +135,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $searchFormData['maxYear'] = date_create('+2 year')->format('Y');
             }
 
+            //警告カテゴリの数から警告表示条件のRowSpanを設定
             if ($searchFormData['warningCategoryListCount'] % 2) {
                 $searchFormData['warningCategoryListRowSpan'] = $searchFormData['warningCategoryListCount'] + 2;
             } else {

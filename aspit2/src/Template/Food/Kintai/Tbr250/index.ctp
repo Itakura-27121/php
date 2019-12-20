@@ -105,6 +105,7 @@ use App\View\AspitFoodView;
                     </div>
                     <div id="targetGetsudo" class="display-none">
                         <?= $this->AspitFood->nengetsu('targetGetsudo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetGetsudo'], ['getsudo' => true, 'unlimitedYear' => $isAspit]); ?>
+                        <?= $this->AspitFood->hidden('targetGetsudo_D', ['val' => '1']); ?>
                     </div>
                     <div id="targetDateFromTo" class="display-none">
                         <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateFrom'], ['prependBlank' => false, 'withoutWeek' => false, 'unlimitedYear' => $isAspit]); ?>
@@ -180,7 +181,8 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
             <tr>
-                <td class="criteria-cell-label cell-header-output-criteria" rowspan="<?= $searchFormData['warningCategoryListRowSpan'] ?>">
+                <td class="criteria-cell-label cell-header-output-criteria"
+                    rowspan="<?= $searchFormData['warningCategoryListRowSpan'] ?>">
                     警告表示条件
                 </td>
                 <td class="cell-criteria-field" colspan="2">
