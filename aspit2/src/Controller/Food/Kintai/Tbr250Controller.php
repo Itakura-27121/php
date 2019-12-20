@@ -169,6 +169,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsStringParameter('USER_TYPE', $userType);
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
+            $this->addJsNumberParameter('WARNING_CATEGORY_LIST_COUNT', $searchFormData['warningCategoryListCount']);
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData'));

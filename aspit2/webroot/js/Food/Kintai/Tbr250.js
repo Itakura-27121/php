@@ -15,6 +15,7 @@
 /*global USER_TYPE: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global WARNING_CATEGORY_LIST_COUNT: false */
 
 
 /**
@@ -588,7 +589,28 @@ function afValidate_SearchCriteria() {
         }
     }
 
-    //TODO: 警告表示条件が全て「未選択」の場合NG
+    //警告表示条件に１件でも選択無しがある場合NG
+    var xIdx;
+    var $warningList;
+    for (xIdx = 0; xIdx < WARNING_CATEGORY_LIST_COUNT; xIdx++) {
+        $warningList = $("#warningList" + xIdx);
+        if (!aspit.validateSelected($warningList, "警告表示条件", [])) {
+            return false;
+        }
+    }
+    //警告表示条件がすべて「未選択」の場合NG
+    var UnselectedAllFlg = true;
+    for (xIdx = 0; xIdx < WARNING_CATEGORY_LIST_COUNT; xIdx++) {
+        $warningList = $("#warningList" + xIdx);
+        if (aspit.isSelected($warningList, ["1"])) {
+            UnselectedAllFlg = false;
+            break;
+        }
+    }
+    if (UnselectedAllFlg) {
+        alert("警告表示条件を選択してください。");
+        return false;
+    }
 
     //チェックOK
     return true;
