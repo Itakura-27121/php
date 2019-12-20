@@ -200,7 +200,7 @@ function afOnloadOnce() { // jshint ignore:line
     //店舗検索レイヤ
     aspit.addSearchLayer("tenpo", "#tenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
     //従業員検索レイヤ
-    aspit.addTextSearchLayer("employee", "#shainSearch", 1, "#employeeCode", "#employeeName", function () {
+    aspit.addTextSearchLayer("employee", "#employeeSearch", 1, "#employeeCode", "#employeeName", function () {
         var kigyoCode = 0;
         if ($kigyo.length) {
             kigyoCode = $kigyo.val() - 0;

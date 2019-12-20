@@ -142,12 +142,12 @@ use App\View\AspitFoodView;
                 <td class="criteria-cell-label">従業員区分</td>
                 <td class="cell-criteria-field">
                     <?php if ($isTenpo): ?>
-                        <?= $this->AspitFood->radio('shainKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '1', 'disabled']); ?>
+                        <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '1', 'disabled']); ?>
                     <?php else: ?>
-                        <?= $this->AspitFood->radio('shainKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '2']); ?>
+                        <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '2']); ?>
                     <?php endif; ?>
                 </td>
-                <td class="criteria-cell-label-search" id="shainSearch" style="width: 150px;">
+                <td class="criteria-cell-label-search" id="employeeSearch" style="width: 150px;">
                     従業員<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('employee'); ?>
                 </td>
