@@ -94,10 +94,12 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
             //店舗リストの存在チェック
             $selectboxTenpoDao = new SelectboxTenpoDao($this);
-            if (!$selectboxTenpoDao->selectExistList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                return;
+            if (!$this->isTenpo()) {
+                if (!$selectboxTenpoDao->selectExistList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                    return;
+                }
             }
             //警告チェック設定の存在チェック
             $dao = new Tbr250Dao($this);
