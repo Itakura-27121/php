@@ -12,6 +12,7 @@
 /*global URL_KICK_EXE_TBP_290: false */
 /*global URL_WAIT_TBP_290: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
+/*global USER_TYPE: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 
@@ -39,6 +40,8 @@ var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 var dfd_kigyo;
 var dfd_tenpo;
+// ユーザータイプ定数
+var USER_TYPE_SVR = "5";
 
 //region 共通定義の上書き関数
 
@@ -492,7 +495,7 @@ function asOnClick_loadMeisai() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisai()) {
+    if (!afValidate_SearchCriteria()) {
         return;
     }
     if (isModified_meisaiForm) {
@@ -517,7 +520,7 @@ function asOnClick_loadMeisai() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadMeisai() {
+function afValidate_SearchCriteria() {
     var $targetDateFrom_Y = $("#targetDateFrom_Y");
     var $targetDateFrom_M = $("#targetDateFrom_M");
     var $targetDateFrom_D = $("#targetDateFrom_D");
@@ -575,7 +578,7 @@ function afValidate_loadMeisai() {
     }
 
     //企業指定チェック
-    var $kigyo = $("#tenpo");
+    var $kigyo = $("#kigyo");
     if ($kigyo.length) {
         if ($employee.val()) {
             if ($kigyo.val() === "0") {
@@ -778,7 +781,7 @@ function asOnClick_preview() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisai()) {
+    if (!afValidate_SearchCriteria()) {
         return;
     }
     if (isModified_meisaiForm) {
@@ -895,11 +898,11 @@ function asOnClick_recalculate() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    if (!afValidate_recalculate()) {
+    //入力内容を検証する
+    if (!afValidate_SearchCriteria()) {
         return;
     }
-    if (!confirm("警告再計算処理を実行します。よろしいですか？")) {
+    if (!afValidate_recalculate()) {
         return;
     }
 
@@ -911,6 +914,56 @@ function asOnClick_recalculate() {
  * 警告再計算前のチェック処理。
  */
 function afValidate_recalculate() {
+    var $kigyo = $("#kigyo");
+    var $tenpo = $("#tenpo");
+    var xTenpoSelectedFlg = $tenpo.val() !== "0";
+
+    if ($kigyo.length) {
+        if ($kigyo.val() === "0") {
+            alert("企業を指定してください。");
+            return false;
+        }
+    } else {
+        if (USER_TYPE === USER_TYPE_SVR) {
+            if (!xTenpoSelectedFlg) {
+                alert("店舗を指定してください。");
+                return false;
+            }
+        }
+    }
+
+    //現在日付と開始日を比較
+    var xStartDateStr;
+    switch ($("input[name=searchCriteria]:checked").val()) {
+        case "1":
+            //日付指定
+            xStartDateStr = $("#targetDate_Y").val() + "/" + ("0" + $("#targetDate_M").val()).slice(-2) + "/" + ("0" + $("#targetDate_D").val()).slice(-2);
+            break;
+        case "2":
+            //月度指定
+            xStartDateStr = $("#targetGetsudo_Y").val() + "/" + ("0" + $("#targetGetsudo_M").val()).slice(-2) + "/01";
+            break;
+        case "3":
+            //範囲指定
+            xStartDateStr = $("#targetDateFrom_Y").val() + "/" + ("0" + $("#targetDateFrom_M").val()).slice(-2) + "/" + ("0" + $("#targetDateFrom_D").val()).slice(-2);
+            break;
+    }
+    var xStartDate = new Date(xStartDateStr);
+    var xTwoMonthAgo = new Date();
+    xTwoMonthAgo.setMonth(xTwoMonthAgo.getMonth() - 2);
+    xTwoMonthAgo.setDate(xTwoMonthAgo.getDate() - 1);
+
+    if (!xTenpoSelectedFlg) {
+        if (xStartDate < xTwoMonthAgo) {
+            alert("処理開始日が２か月より過去となる場合は店舗を選択してください。");
+            return false;
+        } else {
+            if (!confirm("店舗が選択無しの場合、警告再計算処理に時間がかかる事がありますがよろしいですか？")) {
+                return false;
+            }
+        }
+    }
+
     return true;
 }
 
@@ -939,7 +992,7 @@ function asOnClick_kickExeDownload() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_kickExeDownload() {
-    if (!afValidate_loadMeisai()) {
+    if (!afValidate_SearchCriteria()) {
         return false;
     }
     //チェックOK
