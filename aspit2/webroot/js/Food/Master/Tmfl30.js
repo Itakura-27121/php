@@ -153,7 +153,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     // 表示初期処理
     asInitialize(false);
-    asOnClickStatusRadioButton();
+
     return true;
 }
 
@@ -557,25 +557,5 @@ function asToggleSvrUnit(vFlg) {
     } else {
         $(".svr-toggle-row").hide();
         $("#svrToggleButton").text("▼");
-    }
-}
-
-/**
- * ステータス：ラジオボタンの取扱終了日チェックボックスの表示切替処理
- */
-function asOnClickStatusRadioButton() {
-    radio = document.getElementsByName("entryPlan")
-    if(radio[0].checked) {
-//フォーム
-        document.getElementById("monthStartDay").style.display = "";
-        document.getElementById("secondBox").style.display = "none";
-//特典
-        document.getElementById("firstNotice").style.display = "";
-    }else if(radio[1].checked) {
-//フォーム
-        document.getElementById("firstBox").style.display = "none";
-        document.getElementById("secondBox").style.display = "";
-//特典
-        document.getElementById("firstNotice").style.display = "none";
     }
 }

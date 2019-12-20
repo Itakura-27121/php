@@ -376,17 +376,31 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label" colspan="2">送信タイミング</td>
                     <td colspan="3">
                       <div class="td-radio-status">
-                        <?= $this->AspitFood->radio('warningMailTaiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>
-                        <?= $this->AspitFood->select('shiftApplyToNone', ['0' => ''], ['val' => $warningData['警告メール送信設定日1'], ['99' => '月末'], 'class' => 'display-none']); ?>日&emsp;&emsp;２
-                               <select name="monthStartDay" id="monthStartDay">
-                                   <?php if ($i = 0){ ?>
-                                        <option value=0<?= h('') ?></option>
-                                   <? else if ?>
-                                   <?php for ($i = 1; $i <= 28; $i++) { ?>
-                                           <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
-
-                                   <?php } // end for ?>
-                               </select>
+                        <?= $this->AspitFood->radio('warningMailTaiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>&emsp;&emsp;１
+                         <select name="warningMailDay" id="warningMailDay1">
+                             <option value="0"></option>
+                             <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                     <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                             <?php } // end for ?>
+                         </select>日&emsp;２
+                         <select name="warningMailDay" id="warningMailDay2">
+                             <option value="0"></option>
+                             <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                     <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                             <?php } // end for ?>
+                         </select>日&emsp;３
+                         <select name="warningMailDay" id="warningMailDay3">
+                             <option value="0"></option>
+                             <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                     <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                             <?php } // end for ?>
+                         </select>日&emsp;４
+                         <select name="warningMailDay" id="warningMailDay4">
+                             <option value="0"></option>
+                             <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                     <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                             <?php } // end for ?>
+                         </select>日
                     </td>
                 </tr>
                 <tr>
