@@ -12,7 +12,6 @@
 /*global URL_KICK_EXE_TBP_290: false */
 /*global URL_WAIT_TBP_290: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
-/*global USER_TYPE: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global WARNING_CATEGORY_LIST_COUNT: false */
@@ -900,7 +899,7 @@ function afValidate_recalculate() {
             return false;
         }
     } else {
-        if (USER_TYPE === USER_TYPE_SVR) {
+        if (FC_MODE === USER_TYPE_SVR) {
             if (!xTenpoSelectedFlg) {
                 alert("店舗を指定してください。");
                 return false;

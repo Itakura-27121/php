@@ -107,7 +107,6 @@ class Tbr250Controller extends BaseAspitKintaiController
 
             //・変数初期化処理
             $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
-            $userType = $this->getAspitSession()->workUserType();
             $searchFormData = [
                 'fcMode'                   => $this->getFCMode(),
                 'minYear',
@@ -154,7 +153,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_KICK_EXE_TBP_290', 'tbr250', 'kickExeTbp290');
             $this->addJsUrlParameter('URL_WAIT_TBP_290', 'tbr250', 'waitTbp290');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr250', 'loadHistoryLayer');
-            $this->addJsStringParameter('USER_TYPE', $userType);
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
             $this->addJsNumberParameter('WARNING_CATEGORY_LIST_COUNT', $searchFormData['warningCategoryListCount']);
