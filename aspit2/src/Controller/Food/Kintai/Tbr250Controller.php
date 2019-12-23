@@ -122,7 +122,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 'targetGetsudo',
                 'targetDateFrom',
                 'warningCategoryList'      => $warningCategoryList,
-                'warningCategoryListCount' => sizeof($warningCategoryList),
+                'warningCategoryListCount' => (string)sizeof($warningCategoryList),
                 'warningCategoryListRowSpan',
             ];
 
@@ -136,10 +136,10 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
 
             //警告カテゴリの数から警告表示条件のRowSpanを設定
-            if ($searchFormData['warningCategoryListCount'] % 2) {
-                $searchFormData['warningCategoryListRowSpan'] = $searchFormData['warningCategoryListCount'] + 2;
-            } else {
+            if (bcmod($searchFormData['warningCategoryListCount'], '2') === '0') {
                 $searchFormData['warningCategoryListRowSpan'] = $searchFormData['warningCategoryListCount'] + 1;
+            } else {
+                $searchFormData['warningCategoryListRowSpan'] = $searchFormData['warningCategoryListCount'] + 2;
             }
 
             //締日、月度ﾌﾗｸﾞを取得する
