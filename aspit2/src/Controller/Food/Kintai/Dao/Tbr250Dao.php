@@ -9,6 +9,7 @@ namespace App\Controller\Food\Kintai\Dao;
 //インポート
 use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
@@ -21,6 +22,7 @@ use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
@@ -84,6 +86,22 @@ class Tbr250Dao extends BaseAspitFoodDao
     {
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectList($criteria);
+    }
+
+    /**
+     * 締日、月度ﾌﾗｸﾞ取得処理。
+     *
+     * @return array(締日, 月度ﾌﾗｸﾞ)
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShimeDayAndGetsudoFlag(): array
+    {
+        $aspitSession = $this->getAspitSession();
+        $dao = new KintaiMasterDao($this->info);
+        $tmpKintaiMaster = $dao->selectTmpKintaiMaster($aspitSession->workComCode(), ['0']);
+        /** @var KintaiMaster $kintaiMaster */
+        $kintaiMaster = $tmpKintaiMaster['0'];
+        return [$kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ')];
     }
 
     /**

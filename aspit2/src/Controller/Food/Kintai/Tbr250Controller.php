@@ -7,13 +7,11 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kintai;
 
 //インポート
-use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -139,17 +137,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
 
             //締日、月度ﾌﾗｸﾞを取得する
-            $KintaiMasterDao = new KintaiMasterDao($this);
-            $tenpoList[] = '0';
-            $tenpoDataList = $dao->selectTenpoList($criteria);
-            foreach ($tenpoDataList as $tenpoData) {
-                $tenpoList[] = substr($tenpoData['pkey'], -4);
-            }
-            $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), $tenpoList);
-            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, '0');
-            $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
-            $getsudoFlag = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
-
+            list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag();
             $searchFormData['targetGetsudo'] = $this->getGetsudo($now, $shimeDay, $getsudoFlag);
             $searchFormData['targetDateFrom'] = $this->getGetsudoDate($searchFormData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
 
@@ -764,18 +752,6 @@ class Tbr250Controller extends BaseAspitKintaiController
         //}
         //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
-    }
-
-    /**
-     * 指定した店舗の[TMP_店舗別勤怠基本]の返却。
-     *
-     * @param array  $kintaiMasterList
-     * @param string $tenpoCode
-     * @return KintaiMaster
-     */
-    public function getKintaiMaster_tenpo(array $kintaiMasterList, string $tenpoCode): KintaiMaster
-    {
-        return $kintaiMasterList[$tenpoCode];
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
