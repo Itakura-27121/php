@@ -240,6 +240,7 @@ use App\View\AspitFoodView;
                     $titleColSpan = 3;
                 }
                 ?>
+                <?php if (($i <= 4 || $i >= 12) && $warningCategory[$i]["法令警告件数"] > 0)  { ?>
                     <tr>
                         <?php // 法令タイトル ?>
                         <?php if ($i === 0 && $warningCategory[$i]["法令警告件数"] > 0) { ?>
@@ -279,6 +280,310 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
                         </td>
                     </tr>
+                    <?php } else { ?>
+                    <tr>
+                        <?php // 法令タイトル ?>
+                        <?php if ($i === 0 && $warningCategory[$i]["法令警告件数"] > 0) { ?>
+                            <td class="low-title criteria-cell-label" style="width:0" colspan="1"
+                                rowspan="<?= h($titleRowSpan) ?>">
+                                <span class="vertical-text">【 法令 】</span>
+                            </td>
+                        <?php } // end if ?>
+                        <?php // カテゴリタイトル ?>
+                        <td class="criteria-cell-label" colspan="2">
+                            <?= h($warningCategory[$i]["カテゴリ名称"]) ?>
+                            <span id="zangyouToggleButton" class="text-button">▼</span>
+                        </td>
+
+                        <td class="center-text cell-field table-cell-center" colspan="2">設定無</td>
+                        <td class="center-text cell-field table-cell-center">設定有</td>
+                    </tr>
+                    <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2"></td>
+                        <td class="criteria-cell-label table-cell-center" colspan="2">警告チェック</td>
+                        <td class="criteria-cell-label table-cell-center">警告メール</td>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2">残業時間／１週間</td>
+                        <?php // チェックボックス(警告カテゴリ) ?>
+                        <td class="center-text cell-field table-cell-center" colspan="2">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningCategory[$i]['カテゴリCD'] . ' warningCategoryCheck'];
+                            if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'], $option); ?>
+                        </td>
+                        <?php // チェックボックス(警告メール) ?>
+                        <td class="center-text cell-field table-cell-center">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>_mail"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_depend'];
+                            if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        </td>
+                     </tr>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2">残業時間／２週間</td>
+                        <?php // チェックボックス(警告カテゴリ) ?>
+                        <td class="center-text cell-field table-cell-center" colspan="2">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningCategory[$i]['カテゴリCD'] . ' warningCategoryCheck'];
+                            if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'], $option); ?>
+                        </td>
+                        <?php // チェックボックス(警告メール) ?>
+                        <td class="center-text cell-field table-cell-center">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>_mail"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_depend'];
+                            if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        </td>
+                     </tr>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2">残業時間／４週間</td>
+                        <?php // チェックボックス(警告カテゴリ) ?>
+                        <td class="center-text cell-field table-cell-center" colspan="2">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningCategory[$i]['カテゴリCD'] . ' warningCategoryCheck'];
+                            if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'], $option); ?>
+                        </td>
+                        <?php // チェックボックス(警告メール) ?>
+                        <td class="center-text cell-field table-cell-center">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>_mail"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_depend'];
+                            if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        </td>
+                     </tr>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2">残業時間／１ヶ月</td>
+                        <?php // チェックボックス(警告カテゴリ) ?>
+                        <td class="center-text cell-field table-cell-center" colspan="2">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningCategory[$i]['カテゴリCD'] . ' warningCategoryCheck'];
+                            if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'], $option); ?>
+                        </td>
+                        <?php // チェックボックス(警告メール) ?>
+                        <td class="center-text cell-field table-cell-center">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>_mail"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_depend'];
+                            if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        </td>
+                     </tr>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2">残業時間／２ヶ月</td>
+                        <?php // チェックボックス(警告カテゴリ) ?>
+                        <td class="center-text cell-field table-cell-center" colspan="2">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningCategory[$i]['カテゴリCD'] . ' warningCategoryCheck'];
+                            if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'], $option); ?>
+                        </td>
+                        <?php // チェックボックス(警告メール) ?>
+                        <td class="center-text cell-field table-cell-center">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>_mail"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_depend'];
+                            if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        </td>
+                     </tr>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2">残業時間／３ヶ月</td>
+                        <?php // チェックボックス(警告カテゴリ) ?>
+                        <td class="center-text cell-field table-cell-center" colspan="2">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningCategory[$i]['カテゴリCD'] . ' warningCategoryCheck'];
+                            if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'], $option); ?>
+                        </td>
+                        <?php // チェックボックス(警告メール) ?>
+                        <td class="center-text cell-field table-cell-center">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>_mail"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_depend'];
+                            if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        </td>
+                     </tr>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2">残業時間／１年間</td>
+                        <?php // チェックボックス(警告カテゴリ) ?>
+                        <td class="center-text cell-field table-cell-center" colspan="2">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningCategory[$i]['カテゴリCD'] . ' warningCategoryCheck'];
+                            if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'], $option); ?>
+                        </td>
+                        <?php // チェックボックス(警告メール) ?>
+                        <td class="center-text cell-field table-cell-center">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>_mail"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_depend'];
+                            if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        </td>
+                     </tr>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2"></td>
+                        <td class="criteria-cell-label table-cell-center" colspan="3">１ヶ月の残業時間警告</td>
+                     </tr>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2">設定１</td>
+                        <?php // チェックボックス(警告カテゴリ) ?>
+                        <td class="center-text cell-field table-cell-center" colspan="2">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningCategory[$i]['カテゴリCD'] . ' warningCategoryCheck'];
+                            if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'], $option); ?>
+                        </td>
+                        <?php // チェックボックス(警告メール) ?>
+                        <td class="center-text cell-field table-cell-center">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>_mail"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_depend'];
+                            if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        </td>
+                     </tr>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2">設定２</td>
+                        <?php // チェックボックス(警告カテゴリ) ?>
+                        <td class="center-text cell-field table-cell-center" colspan="2">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningCategory[$i]['カテゴリCD'] . ' warningCategoryCheck'];
+                            if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'], $option); ?>
+                        </td>
+                        <?php // チェックボックス(警告メール) ?>
+                        <td class="center-text cell-field table-cell-center">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>_mail"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_depend'];
+                            if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        </td>
+                     </tr>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2">設定３</td>
+                        <?php // チェックボックス(警告カテゴリ) ?>
+                        <td class="center-text cell-field table-cell-center" colspan="2">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningCategory[$i]['カテゴリCD'] . ' warningCategoryCheck'];
+                            if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'], $option); ?>
+                        </td>
+                        <?php // チェックボックス(警告メール) ?>
+                        <td class="center-text cell-field table-cell-center">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>_mail"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_depend'];
+                            if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        </td>
+                     </tr>
+                     <tr class="zangyou-toggle-row">
+                        <td class="criteria-cell-label" colspan="2">設定４</td>
+                        <?php // チェックボックス(警告カテゴリ) ?>
+                        <td class="center-text cell-field table-cell-center" colspan="2">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningCategory[$i]['カテゴリCD'] . ' warningCategoryCheck'];
+                            if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'], $option); ?>
+                        </td>
+                        <?php // チェックボックス(警告メール) ?>
+                        <td class="center-text cell-field table-cell-center">
+                            <input type="hidden" name="warningCategory_<?= h($warningCategory[$i]['カテゴリCD']) ?>_mail"
+                                   value="0">
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_depend'];
+                            if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
+                                $option += ['checked' => 'true'];
+                            }
+                            ?>
+                            <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        </td>
+                     </tr>
+
+                    <?php } // end if ?>
+
 
                 <?php // チェックボックス(警告カテゴリ) ?>
                 <?php if ($warningCategory[$i]["カテゴリ詳細区分"] === "1"){ ?>
@@ -376,7 +681,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label" colspan="2">送信タイミング</td>
                     <td colspan="3">
                       <div class="td-radio-status">
-                        <?= $this->AspitFood->radio('warningMailTaiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>&emsp;&emsp;１
+                        <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>&emsp;&emsp;１
                          <select name="warningMailDay" id="warningMailDay1">
                              <option value="0"></option>
                              <?php for ($i = 1; $i <= 31; $i++) { ?>

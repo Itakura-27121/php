@@ -390,7 +390,7 @@ INSERT INTO M_企業変形 (
 	,:personalCostWarning_count
 	,:dailyWorkTimeCheckKubun
 	,:warningMail
-	,:warningMailTaiming
+	,:warningMailTiming
 	,:warningMailDay1
 	,:warningMailDay2
 	,:warningMailDay3

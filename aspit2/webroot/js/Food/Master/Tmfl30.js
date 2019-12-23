@@ -77,9 +77,21 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 asToggleSvrUnit(svrFlg);
                 break;
+            case "zangyouToggleButton":
+                // 項目カテゴリー残業時間詳細開閉制御
+                var zangyouFlg = true;
+                if ($(".zangyou-toggle-row").is(":visible")) {
+                    zangyouFlg = false;
+                }
+                asToggleZangyouUnit(zangyouFlg);
+                break;
             case "img_warningStartDate_calender":
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
                 dateWarningStartDate.openCalendar();
+                break;
+            case "warningMailTiming":
+                //送信タイミングラジオ切替の制御 '%>
+                asMailSendTiming();
                 break;
         }
         window.setTimeout(function () {
@@ -150,6 +162,12 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#warningSettingForm input, #warningSettingForm select", function () {
         isModified_meisaiForm = true;
     });
+
+    // 送信タイミング
+    $(document).on("change", ".change-work-type", function () {
+        asMailSendTiming();
+    });
+
 
     // 表示初期処理
     asInitialize(false);
@@ -307,6 +325,15 @@ function rewriteWeekDay() {
     $("#weekDay").text(moment(date).format("(ddd)"));
 }
 
+ // 送信タイミング押下時の制御
+function asMailSendTiming() {
+    var element = document.getElementById("warningmailtiming-1");
+    if (element.checked) {
+        select [neme = monthStartDay].prop(disabled, true);
+    } else {
+        select [neme = monthStartDay].prop(disabled, false);
+    }
+}
 
 /**
  * 更新時入力チェック
@@ -557,5 +584,24 @@ function asToggleSvrUnit(vFlg) {
     } else {
         $(".svr-toggle-row").hide();
         $("#svrToggleButton").text("▼");
+    }
+}
+
+/**
+ * 詳細項目カテゴリー開閉処理
+ *
+ */
+function asToggleZangyouUnit(vFlg) {
+
+    if (vFlg !== false) {
+        vFlg = true;
+    }
+
+    if (vFlg) {
+        $(".zangyou-toggle-row").show();
+        $("#zangyouToggleButton").text("▲");
+    } else {
+        $(".zangyou-toggle-row").hide();
+        $("#zangyouToggleButton").text("▼");
     }
 }

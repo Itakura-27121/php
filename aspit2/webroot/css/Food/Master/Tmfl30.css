@@ -72,3 +72,9 @@ table#criteriaTable > tbody > tr > td:first-child {
     color: white;
     background-color: #ea5c52;
 }
+#zangyouToggleButton {
+    float: right;
+    width: 50px;
+    color: white;
+    background-color: #ea5c52;
+}
