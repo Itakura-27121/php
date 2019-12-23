@@ -22,6 +22,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -47,9 +48,20 @@ class Tbr250Dao extends BaseAspitFoodDao
     //region index等での利用を想定したサンプルメソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
+     * 企業リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKigyoList(array $criteria)
+    {
+        $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 店舗リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -57,9 +69,21 @@ class Tbr250Dao extends BaseAspitFoodDao
      */
     public function selectExistTenpoList(array $criteria)
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 「店舗」セレクトボックス用リストデータ取得処理。
+     *
+     * @param array $criteria 検索条件
+     * @return array
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectTenpoList(array $criteria)
+    {
+        $dao = new SelectboxTenpoDao($this->info);
+        return $dao->selectList($criteria);
     }
 
     /**

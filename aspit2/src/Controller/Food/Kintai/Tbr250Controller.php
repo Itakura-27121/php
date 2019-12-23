@@ -17,8 +17,6 @@ use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbr250Dao;
@@ -82,27 +80,25 @@ class Tbr250Controller extends BaseAspitKintaiController
             parent::initializeForIndexPage(2016, 0);
 
             //・必須マスタ存在チェック
+            $dao = new Tbr250Dao($this);
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             if ($this->getFCMode() === FcMode::FC_SEE || $this->getFCMode() === FcMode::FC_SER) {
                 //企業リストの存在チェック
-                $selectboxKigyoDao = new SelectboxKigyoDao($this);
-                if (!$selectboxKigyoDao->selectExistList($criteria)) {
+                if (!$dao->selectExistKigyoList($criteria)) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
                     return;
                 }
             }
             //店舗リストの存在チェック
-            $selectboxTenpoDao = new SelectboxTenpoDao($this);
             if (!$this->isTenpo()) {
-                if (!$selectboxTenpoDao->selectExistList($criteria)) {
+                if (!$dao->selectExistTenpoList($criteria)) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                     return;
                 }
             }
             //警告チェック設定の存在チェック
-            $dao = new Tbr250Dao($this);
             if (!$dao->selectExistWarningCheckSetting()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '環境設定より警告設定の登録を行ってください。');
@@ -145,7 +141,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             //締日、月度ﾌﾗｸﾞを取得する
             $KintaiMasterDao = new KintaiMasterDao($this);
             $tenpoList[] = '0';
-            $tenpoDataList = $selectboxTenpoDao->selectList($criteria);
+            $tenpoDataList = $dao->selectTenpoList($criteria);
             foreach ($tenpoDataList as $tenpoData) {
                 $tenpoList[] = substr($tenpoData['pkey'], -4);
             }
