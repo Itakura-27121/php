@@ -745,9 +745,11 @@ use App\View\AspitFoodView;
                 <?php if (count($mailDataList) > 1) { ?>
                     <tr>
                         <td class="criteria-cell-label table-cell-center" colspan="5">
-                            <span class="svr-toggle-label">SVRメール送信先</span>
+                            <div class"flexbox-flex-end">
+                            <span>SVRメール送信先</span>
                             <span id="svrToggleButton" class="text-button">▼</span>
                             <div style="clear: both;"></div>
+                            </div>
                         </td>
                     </tr>
                     <?php $tmpKigyoName = ""; ?>
@@ -778,9 +780,11 @@ use App\View\AspitFoodView;
                     <?php } // end for ?>
                     <tr>
                         <td class="criteria-cell-label table-cell-center" colspan="5">
-                            <span class="tenpo-toggle-label">店舗単位</span>
+                            <div class"flexbox-flex-end">
+                            <span>店舗単位</span>
                             <span id="tenpoToggleButton" class="text-button">▼</span>
                             <div style="clear: both;"></div>
+                            </div>
                         </td>
                     </tr>
                     <?php $tmpKigyoName = ""; ?>
