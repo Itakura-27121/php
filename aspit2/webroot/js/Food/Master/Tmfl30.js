@@ -71,19 +71,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "svrToggleButton":
                 // SVR単位開閉制御
-                var svrFlg = true;
-                if ($(".svr-toggle-row").is(":visible")) {
-                    svrFlg = false;
-                }
-                asToggleSvrUnit(svrFlg);
+                asToggleSvrUnit();
                 break;
             case "zangyouToggleButton":
                 // 項目カテゴリー残業時間詳細開閉制御
-                var zangyouFlg = true;
-                if ($(".zangyou-toggle-row").is(":visible")) {
-                    zangyouFlg = false;
-                }
-                asToggleZangyouUnit(zangyouFlg);
+                 asToggleZangyouUnit();
                 break;
             case "img_warningStartDate_calender":
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
@@ -573,35 +565,42 @@ function asToggleTenpoUnit(vFlg) {
  * SVR単位開閉処理
  *
  */
-function asToggleSvrUnit(vFlg) {
-    if (vFlg !== false) {
-        vFlg = true;
-    }
-
-    if (vFlg) {
+function asToggleSvrUnit() {
+    if (!$(".svr-toggle-row").is(":visible")) {
         $(".svr-toggle-row").show();
         $("#svrToggleButton").text("▲");
     } else {
         $(".svr-toggle-row").hide();
         $("#svrToggleButton").text("▼");
     }
-}
 
+
+}
+//TODO:一項目のみを開閉ボタンにする不用意な動きをするのでshow.hide（現：全て開閉してしまう）
 /**
  * 詳細項目カテゴリー開閉処理
  *
  */
-function asToggleZangyouUnit(vFlg) {
+function asToggleZangyouUnit() {
 
-    if (vFlg !== false) {
-        vFlg = true;
-    }
-
-    if (vFlg) {
+    if (!$(".zangyou-toggle-row").is(":visible")) {
         $(".zangyou-toggle-row").show();
         $("#zangyouToggleButton").text("▲");
     } else {
         $(".zangyou-toggle-row").hide();
         $("#zangyouToggleButton").text("▼");
+    }
+}
+//TODO:上手く作動しないため（現：全て開閉してしまう）
+//ラジオボタン押下での活性化の制御
+function asMailSendTiming() {
+    if (!$(".warningmailtiming").is(":visible"))
+        check1 = document.warningSettingForm.warningmailtiming.value(0);
+    alert("123");
+
+    target = document.getElementById("output");
+
+    if (check1 == true) {
+        target.innerHTML = "要素1がチェックされています。<br/>";
     }
 }

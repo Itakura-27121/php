@@ -258,3 +258,12 @@ input#patternName {
 #view04InternationalTable input {
     text-align: right;
 }
+
+/*余白の設定*/
+.mar-5{
+    margin-left : 5px;
+    margin-right : 10px
+}
+.mar-10{
+    margin-right : 10px
+}

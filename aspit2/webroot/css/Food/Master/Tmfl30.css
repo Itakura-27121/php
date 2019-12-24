@@ -78,3 +78,11 @@ table#criteriaTable > tbody > tr > td:first-child {
     color: white;
     background-color: #ea5c52;
 }
+/*余白の設定*/
+.mar-10{
+    margin-right : 10px;
+}
+
+.toggle-off{
+    disply:none;
+}

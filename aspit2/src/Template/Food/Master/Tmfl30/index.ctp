@@ -674,32 +674,32 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label" colspan="2">送信内容</td>
                     <td colspan="3">
-                         <?= $this->AspitFood->radio('SendmailCheck', ['0' => '全て', '1' => '未送信分のみ'], ['class' => 'warningCheckYesNo', 'val' => $warningData["警告メール送信内容"]]); ?>
+                         <?= $this->AspitFood->radio('SendMailCheck', ['0' => '全て', '1' => '未送信分のみ'], ['class' => 'warningCheckYesNo', 'val' => $warningData["警告メール送信内容"]]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label" colspan="2">送信タイミング</td>
                     <td colspan="3">
                       <div class="td-radio-status">
-                        <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>&emsp;&emsp;１
+                        <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?><font class="mar-10"></font>１
                          <select name="warningMailDay" id="warningMailDay1">
                              <option value="0"></option>
                              <?php for ($i = 1; $i <= 31; $i++) { ?>
                                      <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                              <?php } // end for ?>
-                         </select>日&emsp;２
+                         </select><font class="mar-10">日</font>２
                          <select name="warningMailDay" id="warningMailDay2">
                              <option value="0"></option>
                              <?php for ($i = 1; $i <= 31; $i++) { ?>
                                      <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                              <?php } // end for ?>
-                         </select>日&emsp;３
+                         </select><font class="mar-10">日</font>３
                          <select name="warningMailDay" id="warningMailDay3">
                              <option value="0"></option>
                              <?php for ($i = 1; $i <= 31; $i++) { ?>
                                      <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                              <?php } // end for ?>
-                         </select>日&emsp;４
+                         </select><font class="mar-10">日</font>４
                          <select name="warningMailDay" id="warningMailDay4">
                              <option value="0"></option>
                              <?php for ($i = 1; $i <= 31; $i++) { ?>
@@ -714,22 +714,23 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label" colspan="2">本部一括受け</td>
                     <td colspan="3">
+
                         <input
-                                type="text" style="width:30%;" maxlength="100"
+                                type="text" style="width:32%;" maxlength="100"
                                 class="send-mail-address"
                                 name="sendMailAddress[]"
                                 id="sendMailAddress_0"
                                 value="<?= h($mailDataList[0]['送信先ｱﾄﾞﾚｽ']) ?>"
                         >
                         <input
-                                type="text" style="width:30%;" maxlength="100"
+                                type="text" style="width:32%;" maxlength="100"
                                 class="send-mail-address"
                                 name="sendMailAddress[]"
                                 id="sendMailAddress_0"
                                 value="<?= h($mailDataList[0]['送信先ｱﾄﾞﾚｽ']) ?>"
                         >
                         <input
-                                type="text" style="width:30%;" maxlength="100"
+                                type="text" style="width:32%;" maxlength="100"
                                 class="send-mail-address"
                                 name="sendMailAddress[]"
                                 id="sendMailAddress_0"
