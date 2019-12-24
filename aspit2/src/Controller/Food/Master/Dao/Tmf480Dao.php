@@ -37,6 +37,7 @@ use App\Controller\Food\Master\Tmf480Controller;
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version  Rev 19.6.6   （help-4134）の関連：一般ユーザで管理者ユーザのアップロード関連ファイルをＤＬ可能だった問題に対応 by 吉村
+ * @version  Rev 19.12.24 保守対応・No.67 企業食材一覧で条件絞込み時のレスポンス対応 by 吉村
  */
 class Tmf480Dao extends BaseAspitFoodDao
 {
