@@ -46,28 +46,19 @@ table#criteriaTable > tbody > tr > td:first-child {
     writing-mode: vertical-rl;
     height: 50px
 }
-/*店舗単位トグル*/
-#tenpoToggleButton {
-    float: right;
-    width: 50px;
-    color: white;
-    background-color: #ea5c52;
-}
-/*SVRトグル*/
+/*トグル*/
 .ToggleButton {
     float: right;
     width: 50px;
     color: white;
     background-color: #ea5c52;
 }
-#zangyouToggleButton {
-    float: right;
-    width: 50px;
-    color: white;
-    background-color: #ea5c52;
-}
+
 /*余白の設定*/
 .mar-10{
     margin-right : 10px;
 }
 
+.disabled {
+    pointer-events:none;
+}

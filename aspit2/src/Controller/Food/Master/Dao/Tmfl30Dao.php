@@ -543,7 +543,7 @@ INSERT INTO M_警告カテゴリ設定 (
 )
 sql;
         //プリペアドステートメント
-        for ($i = 1; $i <= $data["hidkWarningCategoryCounts"]; $i++) {
+        for ($i = 1; $i <= $data["hidWarningCategoryCounts"]; $i++) {
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
             $stmt->bindIntValue('categoryCode', $data["hidCategoryCode"][$i - 1]);

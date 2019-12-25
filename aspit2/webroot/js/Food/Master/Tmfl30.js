@@ -10,7 +10,7 @@
  */
 
 var isModified_meisaiForm;
-
+var dateWarningStartDate;
 //画面遷移用URL文字列
 var urlString = FC_MODE === 0 ? "" : "?fcmode=" + FC_MODE;
 if (IS_POPUP) {
@@ -69,9 +69,9 @@ function afOnloadOnce() { // jshint ignore:line
                 // SVR単位開閉制御
                 asToggleSvrUnit();
                 break;
-            case "zangyouToggleButton":
+            case "overTimeToggleButton":
                 // 項目カテゴリー残業時間詳細開閉制御
-                 asToggleZangyouUnit();
+                 asToggleOverTimeUnit();
                 break;
             case "img_warningStartDate_calender":
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
@@ -149,11 +149,6 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#warningSettingForm input, #warningSettingForm select", function () {
         isModified_meisaiForm = true;
-    });
-
-    // 送信タイミング
-    $(document).on("change", ".change-work-type", function () {
-        asMailSendTiming();
     });
 
 
@@ -247,6 +242,7 @@ function asRadioAtLeastEitherOneOfYes() {
     if ($("input[name=workTimeCheck]:checked").val() === IS_CHECKED_TRUE) {
         return true;
     }
+    /* チェックNG */
     return false;
 }
 
@@ -311,16 +307,6 @@ function asCheckChangeWorkType() {
 function rewriteWeekDay() {
     var date = $("#warningStartYear").val() + "/" + $("#warningStartMonth").val() + "/" + $("#warningStartDay").val();
     $("#weekDay").text(moment(date).format("(ddd)"));
-}
-
- // 送信タイミング押下時の制御
-function asMailSendTiming() {
-    var element = document.getElementById("warningmailtiming-1");
-    if (element.checked) {
-        select [neme = monthStartDay].prop(disabled, true);
-    } else {
-        select [neme = monthStartDay].prop(disabled, false);
-    }
 }
 
 /**
@@ -557,6 +543,7 @@ function asToggleTenpoUnit() {
  * SVR単位開閉処理
  *
  */
+
 function asToggleSvrUnit() {
     if (!$(".svr-toggle-row").is(":visible")) {
         $(".svr-toggle-row").removeClass("display-none");
@@ -565,34 +552,35 @@ function asToggleSvrUnit() {
         $(".svr-toggle-row").addClass("display-none");
         $("#svrToggleButton").text("▼");
     }
-
-
 }
 //TODO:一項目のみを開閉ボタンにする不用意な動きをするのでshow.hide（現：全て開閉してしまう）
 /**
  * 詳細項目カテゴリー開閉処理
  *
  */
-function asToggleZangyouUnit() {
-
-    if (!$(".zangyou-toggle-row").is(":visible")) {
-        $(".zangyou-toggle-row").show();
-        $("#zangyouToggleButton").text("▲");
-    } else {
-        $(".zangyou-toggle-row").hide();
-        $("#zangyouToggleButton").text("▼");
+function asToggleOverTimeUnit() {
+    for (  var i = 0;  i < 20;  i++  ) {
+      if (!$(".overtime-toggle-row_i").is(":visible")) {
+          alert("C");
+          $(".overtime-toggle-row_i").removeClass("display-none");
+        $("#overTimeToggleButton_i").text("▲");
+      } else {
+          $(".overtime-toggle-row_i").addClass("display-none");
+          $("#overTimeToggleButton_i").text("▼");
+      }
     }
 }
-//TODO:上手く作動しないため（現：全て開閉してしまう）
+
 //ラジオボタン押下での活性化の制御
-function asMailSendTiming() {
-    if (!$(".warningmailtiming").is(":visible"))
-        check1 = document.warningSettingForm.warningmailtiming.value(0);
-    alert("123");
-
-    target = document.getElementById("output");
-
-    if (check1 == true) {
-        target.innerHTML = "要素1がチェックされています。<br/>";
-    }
-}
+$(function asMailSendTiming(){
+    $("input[name='warningMailTiming']:radio").change( function() {
+        var number = $(this).val();
+        if(number === 0){
+            alert("B");
+            $(".warningMailDay").prop(disabled, true);
+        }else{
+            alert("A");
+            $(".warningMailDay").prop(disabled, false);
+        }
+    });
+});

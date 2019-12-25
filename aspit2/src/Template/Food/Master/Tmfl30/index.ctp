@@ -292,17 +292,17 @@ use App\View\AspitFoodView;
                         <?php // カテゴリタイトル ?>
                         <td class="criteria-cell-label" colspan="2">
                             <?= h($warningCategory[$i]["カテゴリ名称"]) ?>
-                            <span id="zangyouToggleButton" class="text-button">▼</span>
+                            <span id="overTimeToggleButton_<?= h($warningCategory[$i]['カテゴリCD']) ?>" class="text-button ToggleButton">▼</span>
                         </td>
 
                         <td class="center-text cell-field table-cell-center" colspan="2">設定無</td>
                         <td class="center-text cell-field table-cell-center">設定有</td>
                     </tr>
-                    <tr class="zangyou-toggle-row">
+                    <tr class="overtime-toggle-row_<?= h($warningCategory[$i]['カテゴリCD']) ?>">
                         <td class="criteria-cell-label" colspan="2"></td>
                         <td class="criteria-cell-label table-cell-center" colspan="2">警告チェック</td>
                         <td class="criteria-cell-label table-cell-center">警告メール</td>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2">残業時間／１週間</td>
                         <?php // チェックボックス(警告カテゴリ) ?>
                         <td class="center-text cell-field table-cell-center" colspan="2">
@@ -327,7 +327,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
                         </td>
                      </tr>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2">残業時間／２週間</td>
                         <?php // チェックボックス(警告カテゴリ) ?>
                         <td class="center-text cell-field table-cell-center" colspan="2">
@@ -352,7 +352,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
                         </td>
                      </tr>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2">残業時間／４週間</td>
                         <?php // チェックボックス(警告カテゴリ) ?>
                         <td class="center-text cell-field table-cell-center" colspan="2">
@@ -377,7 +377,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
                         </td>
                      </tr>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2">残業時間／１ヶ月</td>
                         <?php // チェックボックス(警告カテゴリ) ?>
                         <td class="center-text cell-field table-cell-center" colspan="2">
@@ -402,7 +402,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
                         </td>
                      </tr>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2">残業時間／２ヶ月</td>
                         <?php // チェックボックス(警告カテゴリ) ?>
                         <td class="center-text cell-field table-cell-center" colspan="2">
@@ -427,7 +427,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
                         </td>
                      </tr>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2">残業時間／３ヶ月</td>
                         <?php // チェックボックス(警告カテゴリ) ?>
                         <td class="center-text cell-field table-cell-center" colspan="2">
@@ -452,7 +452,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
                         </td>
                      </tr>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2">残業時間／１年間</td>
                         <?php // チェックボックス(警告カテゴリ) ?>
                         <td class="center-text cell-field table-cell-center" colspan="2">
@@ -477,11 +477,11 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
                         </td>
                      </tr>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2"></td>
                         <td class="criteria-cell-label table-cell-center" colspan="3">１ヶ月の残業時間警告</td>
                      </tr>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2">設定１</td>
                         <?php // チェックボックス(警告カテゴリ) ?>
                         <td class="center-text cell-field table-cell-center" colspan="2">
@@ -506,7 +506,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
                         </td>
                      </tr>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2">設定２</td>
                         <?php // チェックボックス(警告カテゴリ) ?>
                         <td class="center-text cell-field table-cell-center" colspan="2">
@@ -531,7 +531,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
                         </td>
                      </tr>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2">設定３</td>
                         <?php // チェックボックス(警告カテゴリ) ?>
                         <td class="center-text cell-field table-cell-center" colspan="2">
@@ -556,7 +556,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('warningCategory_' . $warningCategory[$i]['カテゴリCD'] . '_mail', $option); ?>
                         </td>
                      </tr>
-                     <tr class="zangyou-toggle-row">
+                     <tr class="overtime-toggle-row">
                         <td class="criteria-cell-label" colspan="2">設定４</td>
                         <?php // チェックボックス(警告カテゴリ) ?>
                         <td class="center-text cell-field table-cell-center" colspan="2">
@@ -659,7 +659,7 @@ use App\View\AspitFoodView;
                     <input type="hidden" name="hidCategoryCode[]" value="<?= h($warningCategory[$i]['カテゴリCD']) ?>">
                     <?php } // end for ?>
 
-                    <input type="hidden" id="hidkWarningCategoryCount" name="hidkWarningCategoryCounts"
+                    <input type="hidden" id="hidWarningCategoryCount" name="hidWarningCategoryCounts"
                            value="<?= h(count($warningCategory)) ?>">
 
                 <tr>
@@ -682,25 +682,25 @@ use App\View\AspitFoodView;
                     <td colspan="3">
                       <div class="td-radio-status">
                         <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?><font class="mar-10"></font>１
-                         <select name="warningMailDay" id="warningMailDay1">
+                         <select name="warningMailDay" id="warningMailDay1" class="warningMailDay">
                              <option value="0"></option>
                              <?php for ($i = 1; $i <= 31; $i++) { ?>
                                      <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                              <?php } // end for ?>
                          </select><font class="mar-10">日</font>２
-                         <select name="warningMailDay" id="warningMailDay2">
+                         <select name="warningMailDay" id="warningMailDay2" class="warningMailDay">
                              <option value="0"></option>
                              <?php for ($i = 1; $i <= 31; $i++) { ?>
                                      <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                              <?php } // end for ?>
                          </select><font class="mar-10">日</font>３
-                         <select name="warningMailDay" id="warningMailDay3">
+                         <select name="warningMailDay" id="warningMailDay3" class="warningMailDay">
                              <option value="0"></option>
                              <?php for ($i = 1; $i <= 31; $i++) { ?>
                                      <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                              <?php } // end for ?>
                          </select><font class="mar-10">日</font>４
-                         <select name="warningMailDay" id="warningMailDay4">
+                         <select name="warningMailDay" id="warningMailDay4" class="warningMailDay">
                              <option value="0"></option>
                              <?php for ($i = 1; $i <= 31; $i++) { ?>
                                      <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
@@ -782,7 +782,7 @@ use App\View\AspitFoodView;
                         <td class="criteria-cell-label table-cell-center" colspan="5">
                             <div class"flexbox-flex-end">
                             <span>店舗単位</span>
-                            <span id="tenpoToggleButton" class="text-button">▼</span>
+                            <span id="tenpoToggleButton" class="text-button ToggleButton">▼</span>
                             <div style="clear: both;"></div>
                             </div>
                         </td>
@@ -795,7 +795,7 @@ use App\View\AspitFoodView;
                                 <?php $tmpKigyoName = $mailDataList[$i]["企業略称"]; ?>
                             </tr>
                         <?php } // end if ?>
-                        <tr class="tenpo-toggle-row">
+                        <tr class="tenpo-toggle-row display-none">
                             <td class="criteria-cell-label" colspan="2"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
                             <td colspan="3">
                                 <input
