@@ -755,12 +755,12 @@ use App\View\AspitFoodView;
                     <?php $tmpKigyoName = ""; ?>
                     <?php for ($i = 1; $i < count($mailDataList); $i++) { ?>
                         <?php if ($fcmode === "1" && $tmpKigyoName !== $mailDataList[$i]["企業略称"]) { ?>
-                            <tr class="svr-toggle-row">
+                            <tr class="svr-toggle-row" style="display:none;">
                                 <td class="criteria-cell-label" colspan="5"><?= h($mailDataList[$i]["企業略称"]) ?></td>
                                 <?php $tmpKigyoName = $mailDataList[$i]["企業略称"]; ?>
                             </tr>
                         <?php } // end if ?>
-                        <tr class="svr-toggle-row">
+                        <tr class="svr-toggle-row" style="display:none;">
                             <td class="criteria-cell-label" colspan="2"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
                             <td colspan="3">
                                 <input

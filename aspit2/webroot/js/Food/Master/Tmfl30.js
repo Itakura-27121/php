@@ -63,11 +63,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "tenpoToggleButton":
                 // 店舗単位開閉制御
-                var tmpFlg = true;
-                if ($(".tenpo-toggle-row").is(":visible")) {
-                    tmpFlg = false;
-                }
-                asToggleTenpoUnit(tmpFlg);
+                asToggleTenpoUnit();
                 break;
             case "svrToggleButton":
                 // SVR単位開閉制御
@@ -547,16 +543,12 @@ function onClickCommandWarningSelect() {
  * 店舗単位開閉処理
  *
  */
-function asToggleTenpoUnit(vFlg) {
-    if (vFlg !== false) {
-        vFlg = true;
-    }
-
-    if (vFlg) {
-        $(".tenpo-toggle-row").show();
+function asToggleTenpoUnit() {
+    if (!$(".tenpo-toggle-row").is(":visible")) {
+        $(".tenpo-toggle-row").removeClass("display-none");
         $("#tenpoToggleButton").text("▲");
     } else {
-        $(".tenpo-toggle-row").hide();
+        $(".tenpo-toggle-row").addClass("display-none");
         $("#tenpoToggleButton").text("▼");
     }
 }
@@ -567,10 +559,10 @@ function asToggleTenpoUnit(vFlg) {
  */
 function asToggleSvrUnit() {
     if (!$(".svr-toggle-row").is(":visible")) {
-        $(".svr-toggle-row").show();
+        $(".svr-toggle-row").removeClass("display-none");
         $("#svrToggleButton").text("▲");
     } else {
-        $(".svr-toggle-row").hide();
+        $(".svr-toggle-row").addClass("display-none");
         $("#svrToggleButton").text("▼");
     }
 

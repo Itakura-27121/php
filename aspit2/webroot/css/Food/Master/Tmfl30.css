@@ -47,12 +47,6 @@ table#criteriaTable > tbody > tr > td:first-child {
     height: 50px
 }
 /*店舗単位トグル*/
-.tenpo-toggle-label{
-    padding-left: 50px;
-}
-.tenpo-toggle-row {
-    display: none;
-}
 #tenpoToggleButton {
     float: right;
     width: 50px;
@@ -60,12 +54,6 @@ table#criteriaTable > tbody > tr > td:first-child {
     background-color: #ea5c52;
 }
 /*SVRトグル*/
-.svr-toggle-label{
-    padding-left: 50px;
-}
-.svr-toggle-row {
-    display: none;
-}
 #svrToggleButton {
     float: right;
     width: 50px;
@@ -83,6 +71,3 @@ table#criteriaTable > tbody > tr > td:first-child {
     margin-right : 10px;
 }
 
-.toggle-off{
-    disply:none;
-}
