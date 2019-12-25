@@ -569,17 +569,15 @@ function asToggleOverTimeUnit() {
       }
     }
 }
-//TODO:ラジオボタンを押下際に非活性化にならない（number==0にするとDocでエラーになるnumber===0にするとラジオボタンが反映しなくなる）
+//TODO:（number==0にするとDocでエラーになるnumber===0にするとラジオボタンが反映しなくなる）
 //ラジオボタン押下での活性化の制御
 $(function asMailSendTiming(){
     $("input[name='warningMailTiming']:radio").change( function() {
         var number = $(this).val();
         if(number == 0){
-            alert("B");
-            $("select[name='warningMailTiming']").prop(disabled, true);
+            $(".warningMailDay").prop("disabled", true);
         }else{
-            alert("A");
-            $("select[name='warningMailTiming']").prop(disabled, false);
+            $(".warningMailDay").prop("disabled", false);
         }
     });
 });
