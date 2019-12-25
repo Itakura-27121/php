@@ -1,0 +1,29 @@
+@charset "utf-8";
+/**
+ * 「リリースファイル対象案件管理」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.12.24 No.52 社内環境対応 新規作成 by 吉村
+ */
+
+
+#detailTable thead tr td,
+#detailTable tbody tr td:nth-child(1),
+#detailTable tbody tr td:nth-child(2),
+#detailTable tbody tr td:nth-child(3),
+#detailTable tbody tr td:nth-child(7),
+#detailTable tbody tr td:nth-child(8) {
+    white-space: nowrap;
+    text-align: center;
+}
+
+#detailTable tbody tr td:nth-child(11) {
+    min-width: 85px;
+}
+
+
+.request-action-button {
+    width: 32px;
+    height: 20px;
+    font-size: 10pt;
+    margin: 1px;
+}
