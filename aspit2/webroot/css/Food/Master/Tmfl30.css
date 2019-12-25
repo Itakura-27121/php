@@ -54,7 +54,7 @@ table#criteriaTable > tbody > tr > td:first-child {
     background-color: #ea5c52;
 }
 /*SVRトグル*/
-#svrToggleButton {
+.ToggleButton {
     float: right;
     width: 50px;
     color: white;
