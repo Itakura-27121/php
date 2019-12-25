@@ -11,7 +11,6 @@ use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
-use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Utility\DateTimeUtility;
 use App\Common\Utility\Food\GetsudoTrait;
 use App\Common\Utility\Food\NendoTrait;
@@ -38,12 +37,11 @@ class Tmfl30Dao extends BaseAspitFoodDao
      * 警告情報取得
      *
      * @param string       $kigyoCode        企業CD
-     * @param KintaiMaster $kintaiMasterData TMP_店舗別勤怠基本マスタ
      * @return array
      * @throws \App\Common\Exception\AspitDatabaseArgumentException
      * @throws \App\Common\Exception\AspitDatabaseException
      */
-    public function selectWarningData(string $kigyoCode, KintaiMaster $kintaiMasterData)
+    public function selectWarningData(string $kigyoCode)
     {
         $sql = <<<sql
 SELECT

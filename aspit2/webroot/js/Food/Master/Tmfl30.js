@@ -561,26 +561,25 @@ function asToggleSvrUnit() {
 function asToggleOverTimeUnit() {
     for (  var i = 0;  i < 20;  i++  ) {
       if (!$(".overtime-toggle-row_i").is(":visible")) {
-          alert("C");
           $(".overtime-toggle-row_i").removeClass("display-none");
-        $("#overTimeToggleButton_i").text("▲");
+        $("#overTimeToggleButton").text("▲");
       } else {
           $(".overtime-toggle-row_i").addClass("display-none");
-          $("#overTimeToggleButton_i").text("▼");
+          $("#overTimeToggleButton").text("▼");
       }
     }
 }
-
+//TODO:ラジオボタンを押下際に非活性化にならない（number==0にするとDocでエラーになるnumber===0にするとラジオボタンが反映しなくなる）
 //ラジオボタン押下での活性化の制御
 $(function asMailSendTiming(){
     $("input[name='warningMailTiming']:radio").change( function() {
         var number = $(this).val();
-        if(number === 0){
+        if(number == 0){
             alert("B");
-            $(".warningMailDay").prop(disabled, true);
+            $("select[name='warningMailTiming']").prop(disabled, true);
         }else{
             alert("A");
-            $(".warningMailDay").prop(disabled, false);
+            $("select[name='warningMailTiming']").prop(disabled, false);
         }
     });
 });

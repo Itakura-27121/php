@@ -100,7 +100,7 @@ class Tmfl30Controller extends BaseAspitMasterController
                 if ($useWarningFlg === "1") {
                     // 警告の各設定を取得
                     $dao = new Tmfl30Dao($this);
-                    $warningData = $dao->selectWarningData((string)$this->getWorkComCode(), $kintaiMasterData);
+                    $warningData = $dao->selectWarningData((string)$this->getWorkComCode());
                     $mailDataList = $dao->selectWarningMailDataList((string)$this->getWorkComCode(), $this->fcMode, $this->getBaseDate());
                     $warningCategory = $dao->selectWarningCategoryData((string)$this->getWorkComCode());
                     $titleRowSpan = 4;
