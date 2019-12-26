@@ -573,8 +573,7 @@ SQL;
         $sql .= ' LEFT JOIN B_期間別有休残F WITH(NOLOCK)';
         $sql .= ' ON M_社員.企業CD = B_期間別有休残F.企業CD';
         $sql .= ' AND M_社員.社員CD = B_期間別有休残F.社員CD';
-        $sql .= ' AND B_期間別有休残F.開始日 <= :nengappi_9';
-        $sql .= ' AND B_期間別有休残F.終了日 >= :nengappi_1A';
+        $sql .= ' AND B_期間別有休残F.終了日 = \'9999/99/99\'';
         $sql .= ' LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)';
         $sql .= ' ON M_社員.企業CD = TMP_店舗別勤怠基本.企業CD';
         $sql .= ' AND CASE WHEN M_社員.新店舗開始日 > :nengappi_1B THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = TMP_店舗別勤怠基本.店舗CD';
@@ -646,8 +645,6 @@ SQL;
         $stmt->bindStrValue('nengappi_6', $criteria['targetDateFrom']);
         $stmt->bindStrValue('nengappi_7', $criteria['targetDateFrom']);
         $stmt->bindStrValue('nengappi_8', $criteria['targetDateFrom']);
-        $stmt->bindStrValue('nengappi_9', $criteria['targetDateFrom']);
-        $stmt->bindStrValue('nengappi_1A', $criteria['targetDateFrom']);
         $stmt->bindStrValue('nengappi_1B', $criteria['targetDateFrom']);
         $stmt->bindStrValue('nengappi_1H', $criteria['targetDateFrom']);
         $stmt->bindStrValue('nengappi_1I', $criteria['targetDateFrom']);
@@ -1642,8 +1639,7 @@ SQL;
         $sql .= ' LEFT JOIN B_期間別有休残F WITH(NOLOCK)';
         $sql .= ' ON M_社員.企業CD = B_期間別有休残F.企業CD';
         $sql .= ' AND M_社員.社員CD = B_期間別有休残F.社員CD';
-        $sql .= ' AND B_期間別有休残F.開始日 <= Z_年月日.年月日';
-        $sql .= ' AND B_期間別有休残F.終了日 >= Z_年月日.年月日';
+        $sql .= ' AND B_期間別有休残F.終了日 = \'9999/99/99\'';
         $sql .= ' LEFT JOIN TMP_日別店舗別単価時間設定 WITH(NOLOCK)';
         $sql .= ' ON M_社員.企業CD = TMP_日別店舗別単価時間設定.企業CD';
         $sql .= ' AND CASE WHEN M_社員.新店舗開始日 > Z_年月日.年月日 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = TMP_日別店舗別単価時間設定.店舗CD';
@@ -2126,8 +2122,7 @@ SQL;
         $sql .= ' LEFT JOIN B_期間別有休残F WITH(NOLOCK)';
         $sql .= ' ON B_勤怠実績F.企業CD = B_期間別有休残F.企業CD';
         $sql .= ' AND B_勤怠実績F.社員CD = B_期間別有休残F.社員CD';
-        $sql .= ' AND B_期間別有休残F.開始日 <= B_勤怠実績F.年月日';
-        $sql .= ' AND B_期間別有休残F.終了日 >= B_勤怠実績F.年月日';
+        $sql .= ' AND B_期間別有休残F.終了日 = \'9999/99/99\'';
         $sql .= ' LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)';
         $sql .= ' ON B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD';
         $sql .= ' AND B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD';
@@ -3275,8 +3270,7 @@ SQL;
         $sql .= ' LEFT JOIN B_期間別有休残F WITH(NOLOCK)';
         $sql .= ' ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = B_期間別有休残F.企業CD';
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = B_期間別有休残F.社員CD';
-        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 >= B_期間別有休残F.開始日';
-        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 <= B_期間別有休残F.終了日';
+        $sql .= ' AND B_期間別有休残F.終了日 = \'9999/99/99\'';
         $sql .= ' LEFT JOIN M_所定時間設定 AS M_所定時間設定_企業 WITH(NOLOCK)';
         $sql .= ' ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = M_所定時間設定_企業.企業CD';
         $sql .= ' AND M_所定時間設定_企業.業態CD = 0';
@@ -6641,8 +6635,7 @@ FROM
  LEFT JOIN B_期間別有休残F WITH(NOLOCK)
  ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = B_期間別有休残F.企業CD
  AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = B_期間別有休残F.社員CD
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 >= B_期間別有休残F.開始日
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 <= B_期間別有休残F.終了日
+ AND B_期間別有休残F.終了日 = '9999/99/99'
  LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
  ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = TMP_店舗別勤怠基本.企業CD
  AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = TMP_店舗別勤怠基本.店舗CD
