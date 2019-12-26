@@ -23,6 +23,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  * @version  Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
  * @version  Rev 19.10.1  【保守対応】強制更新時に応援データが削除される不具合対応(help-4624) by 岩武
+ * @version  Rev 19.12.26 【保守対応】有休失効前に遡って有休を消化したい(help-4965) by 岩武
  */
 class Tbf050Dao extends BaseKintaiDao
 {
