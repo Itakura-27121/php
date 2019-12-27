@@ -206,6 +206,10 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->radio('dailyWorkTimeCheckKubun', ['0' => '残業時間を含まない時間でチェック', '1' => '残業時間を含む時間でチェック'], ['val' => $warningData["日毎労働時間チェック区分"]]); ?>
                     </td>
                 </tr>
+            </table>
+            <div class="padding"></div>
+            <table id="criteriaTable2" class="criteria-table">
+                <tbody>
                 <?php if ($warningCategory): ?>
                     <tr>
                         <td class="center-text criteria-cell-label table-cell-center" colspan="4">
@@ -668,6 +672,10 @@ use App\View\AspitFoodView;
                         <select name="kanriKubunPkey" id="kanriKubunPkey" class="width-full"></select>
                     </td>
                 </tr>
+            </table>
+            <div class="padding"></div>
+            <table id="criteriaTable2" class="criteria-table">
+                <tbody>
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="5">警告メール設定</td>
                 </tr>

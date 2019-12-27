@@ -62,3 +62,6 @@ table#criteriaTable > tbody > tr > td:first-child {
 .disabled {
     pointer-events:none;
 }
+.padding {
+    padding:5px;
+}

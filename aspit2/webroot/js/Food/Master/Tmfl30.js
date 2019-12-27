@@ -554,18 +554,15 @@ function asToggleSvrUnit() {
     }
 }
 //TODO:一項目のみを開閉ボタンにする不用意な動きをするのでshow.hide（現：全て開閉してしまう）
-/**
- * 詳細項目カテゴリー開閉処理
- *
- */
+//詳細項目カテゴリー開閉処理
 function asToggleOverTimeUnit() {
     for (  var i = 0;  i < 20;  i++  ) {
       if (!$(".overtime-toggle-row_i").is(":visible")) {
           $(".overtime-toggle-row_i").removeClass("display-none");
-        $("#overTimeToggleButton").text("▲");
+        $("#overTimeToggleButton_i").text("▲");
       } else {
           $(".overtime-toggle-row_i").addClass("display-none");
-          $("#overTimeToggleButton").text("▼");
+          $("#overTimeToggleButton_i").text("▼");
       }
     }
 }
