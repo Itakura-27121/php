@@ -223,6 +223,8 @@ sql;
         $sql .= "        企業CD ";
         $sql .= "       ,店舗CD ";
         $sql .= "       ,送信先ｱﾄﾞﾚｽ ";
+        $sql .= "       ,送信先ｱﾄﾞﾚｽ2 ";
+        $sql .= "       ,送信先ｱﾄﾞﾚｽ3 ";
         $sql .= "    FROM M_環境設定_勤怠_ﾒｰﾙ送信設定 WITH(NOLOCK) ";
         $sql .= " ) ﾒｰﾙｱﾄﾞﾚｽ設定TBL ";
         $sql .= " ON ";
@@ -468,12 +470,16 @@ INSERT INTO M_環境設定_勤怠_ﾒｰﾙ送信設定 (
 	 企業CD
 	,店舗CD
 	,送信先ｱﾄﾞﾚｽ
+	,送信先ｱﾄﾞﾚｽ2
+	,送信先ｱﾄﾞﾚｽ3
 	,ﾕｰｻﾞID
 	,更新日付
 ) VALUES (
 	 :kigyoCode
 	,:tenpoCode
 	,:sendAddress
+	,:sendAddress2
+	,:sendAddress3
 	,:userId
 	,:updateDate
 )
@@ -487,6 +493,8 @@ sql;
             $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo"][$i]);
             $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo"][$i]);
             $stmt->bindStrValue('sendAddress_' . $i, $data["sendMailAddress"][$i]);
+            $stmt->bindStrValue('sendAddress2_' . $i, $data["sendMailAddress2"][$i]);
+            $stmt->bindStrValue('sendAddress3_' . $i, $data["sendMailAddress3"][$i]);
             $stmt->bindStrValue('userId', $userId);
             $stmt->bindStrValue('updateDate', $updateDate);
 
