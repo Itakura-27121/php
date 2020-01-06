@@ -14,7 +14,7 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
-/*global WARNING_CATEGORY_LIST_COUNT: false */
+/*global WARNING_CATEGORY_CODE_LIST: false */
 
 
 /**
@@ -542,11 +542,10 @@ function afValidate_SearchCriteria() {
                 return false;
             }
             //範囲チェック（１か月以内）
-            var xStart = new Date(aspit.getDateByPrefix("targetDateFrom"));
-            var xEnd = new Date(aspit.getDateByPrefix("targetDateTo"));
-            xStart.setMonth(xStart.getMonth() + 1);
-            xEnd.setDate(xEnd.getDate() + 1);
-            if (xStart < xEnd) {
+            var xStart = moment(aspit.getDateByPrefix("targetDateFrom"));
+            var xEnd = moment(aspit.getDateByPrefix("targetDateTo"));
+            xStart.add(1, "months").add(-1, "days");
+            if (xStart.isBefore(xEnd)) {
                 alert("設定可能な日付の範囲を超えています。");
                 return false;
             }
@@ -571,24 +570,24 @@ function afValidate_SearchCriteria() {
     }
 
     //警告表示条件に１件でも選択無しがある場合NG
-    var xIdx;
     var $warningList;
-    for (xIdx = 0; xIdx < WARNING_CATEGORY_LIST_COUNT; xIdx++) {
-        $warningList = $("#warningList" + xIdx);
+    var xCategoryCodeList = WARNING_CATEGORY_CODE_LIST.split(",");
+    for (var xIdx = 0; xIdx < xCategoryCodeList.length; xIdx++) {
+        $warningList = $("#warningList" + xCategoryCodeList[xIdx]);
         if (!aspit.validateSelected($warningList, "警告表示条件", [])) {
             return false;
         }
     }
     //警告表示条件がすべて「未選択」の場合NG
-    var UnselectedAllFlg = true;
-    for (xIdx = 0; xIdx < WARNING_CATEGORY_LIST_COUNT; xIdx++) {
-        $warningList = $("#warningList" + xIdx);
+    var unselectedAllFlg = true;
+    for (xIdx = 0; xIdx < xCategoryCodeList.length; xIdx++) {
+        $warningList = $("#warningList" + xCategoryCodeList[xIdx]);
         if (aspit.isSelected($warningList, ["1"])) {
-            UnselectedAllFlg = false;
+            unselectedAllFlg = false;
             break;
         }
     }
-    if (UnselectedAllFlg) {
+    if (unselectedAllFlg) {
         alert("警告表示条件を選択してください。");
         return false;
     }
@@ -907,19 +906,19 @@ function afValidate_recalculate() {
     switch ($("input[name=searchCriteria]:checked").val()) {
         case "1":
             //日付指定
-            xStartDateStr = $("#targetDate_Y").val() + "/" + ("0" + $("#targetDate_M").val()).slice(-2) + "/" + ("0" + $("#targetDate_D").val()).slice(-2);
+            xStartDateStr = aspit.getDateByPrefix("targetDate");
             break;
         case "2":
             //月度指定
-            xStartDateStr = $("#targetGetsudo_Y").val() + "/" + ("0" + $("#targetGetsudo_M").val()).slice(-2) + "/01";
+            xStartDateStr = $("#targetGetsudo_Y").val() + "/" + $("#targetGetsudo_M").val() + "/1";
             break;
         case "3":
             //範囲指定
-            xStartDateStr = $("#targetDateFrom_Y").val() + "/" + ("0" + $("#targetDateFrom_M").val()).slice(-2) + "/" + ("0" + $("#targetDateFrom_D").val()).slice(-2);
+            xStartDateStr = aspit.getDateByPrefix("targetDate");
             break;
     }
-    var xStartDate = new Date(xStartDateStr);
-    var xTwoMonthAgo = new Date();
+    var xStartDate = new moment(xStartDateStr);
+    var xTwoMonthAgo = new moment();
     xTwoMonthAgo.setMonth(xTwoMonthAgo.getMonth() - 2);
     xTwoMonthAgo.setDate(xTwoMonthAgo.getDate() - 1);
 
