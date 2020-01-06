@@ -179,40 +179,56 @@ SQL;
      *
      * @return array 企業毎の警告内容のリスト
      */
-    public function selectWarningList(): array
+    public function selectWarningCategoryList(): array
     {
-        //TODO: 要修正
-        $warningList = array(
-            array(
+        //TODO: SQLで警告データ取得
+        $warningList = [
+            [
                 "警告CD"   => 1,
                 "警告内容"   => "６時間勤務に４５分間の休憩無し",
                 "カテゴリCD" => 6,
                 "法令フラグ"  => false,
                 "カテゴリ名称" => "勤務時間に対する休憩時間の警告",
-            ),
-            array(
+            ],
+            [
                 "警告CD"   => 2,
                 "警告内容"   => "８時間勤務に１時間の休憩無し",
                 "カテゴリCD" => 6,
                 "法令フラグ"  => false,
                 "カテゴリ名称" => "勤務時間に対する休憩時間の警告"
-            ),
-            array(
+            ],
+            [
                 "警告CD"   => 3,
                 "警告内容"   => "連続勤務日数　設定値超過",
                 "カテゴリCD" => 3,
                 "法令フラグ"  => false,
                 "カテゴリ名称" => "連続勤務日数の警告",
-            ),
-            array(
+            ],
+            [
                 "警告CD"   => 4,
                 "警告内容"   => "年少者（１８歳未満）の深夜勤務",
                 "カテゴリCD" => 7,
                 "法令フラグ"  => false,
                 "カテゴリ名称" => "年少者の深夜勤務の警告"
-            ),
-        );
-        return $warningList;
+            ],
+        ];
+        $warningCategoryList = array_reduce($warningList, function ($carry, $warningData) {
+            if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
+                //各カテゴリCDの1件目のみ実行する処理
+                $carry[$warningData['カテゴリCD']] = [
+                    '警告CD'   => $warningData['警告CD'],
+                    '警告内容'   => ['全て', '未選択'],
+                    'カテゴリCD' => $warningData['カテゴリCD'],
+                    '法令フラグ'  => $warningData['法令フラグ'],
+                    'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
+                ];
+            }
+            //'警告内容'項目に追加する
+            $carry[$warningData['カテゴリCD']]['警告内容'][] = $warningData['警告内容'];
+            return $carry;
+        }, []);
+
+        return $warningCategoryList;
     }
 
     //endregion
