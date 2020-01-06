@@ -28,7 +28,6 @@
  *
  * @typedef {Object} searchForm
  * @property {Object} searchCriteria
- * @property {Object} pageLimit
  */
 
 //DateObj
