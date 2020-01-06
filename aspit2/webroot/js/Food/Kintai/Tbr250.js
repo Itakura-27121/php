@@ -532,10 +532,10 @@ function afValidate_SearchCriteria() {
             break;
         case "3":
             //範囲指定
-            if (!aspit.validateDateByPrefix("targetDateFrom", "対象期間From", true, true)) {
+            if (!aspit.validateDateByPrefix("targetDateFrom", "対象期間(開始)", true, true)) {
                 return false;
             }
-            if (!aspit.validateDateByPrefix("targetDateTo", "対象期間To", true, true)) {
+            if (!aspit.validateDateByPrefix("targetDateTo", "対象期間(終了)", true, true)) {
                 return false;
             }
             //大小チェック
