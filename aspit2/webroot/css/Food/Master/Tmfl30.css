@@ -25,22 +25,22 @@ table > tbody > tr > td {
     /*table.detail-table 指定*/
 }
 
-table#criteriaTable > tbody > tr > td:first-child {
+table.criteria-table > tbody > tr > td:first-child {
     width: 280px;
 }
 
 /* input */
-#criteriaTable .input-alpha-num {
+.criteria-table .input-alpha-num {
     width: 50px;
 }
 
 /*法令タイトル*/
-#criteriaTable tbody tr .low-title {
+.criteria-table tbody tr .low-title {
     text-align: center;
     width: 0;
 }
 
-#criteriaTable tbody tr .vertical-text {
+.criteria-table tbody tr .vertical-text {
     -webkit-writing-mode: vertical-rl;
     -ms-writing-mode: tb-rl;
     writing-mode: vertical-rl;
