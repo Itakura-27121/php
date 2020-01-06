@@ -242,9 +242,14 @@ $list = function ($warningCategoryList) {
                         <?= $item['left']['カテゴリ名称'] ?>
                     </td>
                     <td class="criteria-cell-label cell-header-warning-list">
-                        <?php if ($item['right']): ?>
-                            <?= $item['right']['カテゴリ名称'] ?>
-                        <?php endif; ?>
+                        <div class="flexbox-space-between" data-category-code="<?= $item['left']['カテゴリCD'] ?>">
+                            <?php if ($item['right']): ?>
+                                <?= $item['right']['カテゴリ名称'] ?>
+                            <?php else: ?>
+                                <div></div>
+                            <?php endif; ?>
+                            <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory' . $item['left']['カテゴリCD']) ?>
+                        </div>
                     </td>
                 </tr>
                 <tr id="warningCategoryListRow<?= $item['left']['カテゴリCD'] ?>" class="warning-category-list-row">

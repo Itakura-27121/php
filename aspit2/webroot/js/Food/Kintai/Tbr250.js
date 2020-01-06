@@ -150,7 +150,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     $("#outputCriteriaTable .toggle-triangle-icon").on("click", function () {
         //警告条件の開閉（表示条件コンテンツ）
-        asOnClick_toggleDisplayCategory(this.id);
+        asOnClick_toggleDisplayCategory(this);
     });
 
     /*--------------------
@@ -401,23 +401,18 @@ function asOnClick_displayNoneAll() {
 /**
  * 条件表示トグルボタン押下時処理。
  */
-function asOnClick_toggleDisplayCategory(vId) {
-    var $idHeader;
-    var $idNumber;
+function asOnClick_toggleDisplayCategory(vObject) {
+    var categoryCode = $(vObject).parent().data("categoryCode");
 
-    if (vId.match(/on$/)) {
-        $idHeader = vId.replace("_on", "");
-        $idNumber = $idHeader.replace("toggleDisplayCategory", "");
-        $("#" + $idHeader + "_on").addClass("display-none");
-        $("#" + $idHeader + "_off").removeClass("display-none");
-        $("#warningCategoryListRow" + $idNumber).addClass("display-none");
+    //トグルボタンの表示切替
+    $(vObject).parent().children().removeClass("display-none");
+    $(vObject).addClass("display-none");
+
+    //警告リスト表示切替
+    if (vObject.id.match(/on$/)) {
+        $("#warningCategoryListRow" + categoryCode).addClass("display-none");
     } else {
-        $idHeader = vId.replace("_off", "");
-        $idNumber = $idHeader.replace("toggleDisplayCategory", "");
-        $("#" + $idHeader + "_on").removeClass("display-none");
-        $("#" + $idHeader + "_off").addClass("display-none");
-        $(".cell-warning-list").removeClass("display-none");
-        $("#warningCategoryListRow" + $idNumber).removeClass("display-none");
+        $("#warningCategoryListRow" + categoryCode).removeClass("display-none");
     }
 }
 
