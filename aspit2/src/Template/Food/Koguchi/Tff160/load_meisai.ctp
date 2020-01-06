@@ -21,6 +21,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 新規作成 by 松尾み
  * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 レイアウト改修 by 吉村
  * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 複写、レイヤ周りの処理実装 by 川村
+ * @version Rev 20.1.6   No.19_016  BeBloom カンファレ２次 by 松尾
  */
 ?>
 
@@ -180,6 +181,7 @@ use App\View\AspitFoodView;
             </tr>
             </thead>
             <tbody>
+            <?php $sumKamokuCode = '' ?>
             <?php foreach ($keihiMeisai as $key => $row): ?>
                 <?php if ($key !== 0 && (!$row['集計科目CD'] || $sumKamokuCode !== $row['集計科目CD'])): ?>
                     <tr>
@@ -259,8 +261,10 @@ use App\View\AspitFoodView;
                         </div>
                     </td>
                     <?= $this->AspitFood->hidden('hiddenInputKubun' . $key, ['val' => $row['入力履歴区分']]); ?>
-                    <?= $this->AspitFood->hidden('hiddenBudgetKubun' . $key, ['val' => $row['予算区分']]); ?>
-                    <?= $this->AspitFood->hidden('hiddenKeihiKubun' . $key, ['val' => $row['経費区分']]); ?>
+                    <?php if ($meisaiFormData['selectTenpoCode'] !== '0'): ?>
+                        <?= $this->AspitFood->hidden('hiddenBudgetKubun' . $key, ['val' => $row['予算区分']]); ?>
+                        <?= $this->AspitFood->hidden('hiddenKeihiKubun' . $key, ['val' => $row['経費区分']]); ?>
+                    <?php endif; ?>
                 </tr>
             <?php endforeach; ?>
             <?php $key += 1 ?>
@@ -296,7 +300,6 @@ use App\View\AspitFoodView;
 </div>
 <div id="messageLabel" class="display-none"><label>科目がマスタから削除されたなどにより、支出費と経費明細の合計に差異が発生しています。</label></div>
 
-<?= $this->AspitFood->hidden('createDateTime', ['val' => $meisaiFormData['createDateTime']]); ?>
 <?= $this->AspitFood->hidden('nengetsu', ['val' => $meisaiFormData['nengetsu']]); ?>
 <?= $this->AspitFood->hidden('kigyoCode', ['val' => $meisaiFormData['kigyoCode']]); ?>
 <?= $this->AspitFood->hidden('chikuCode', ['val' => $meisaiFormData['chikuCode']]); ?>

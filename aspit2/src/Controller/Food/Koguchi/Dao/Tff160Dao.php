@@ -18,6 +18,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 19.1.10  No.18_057  Be BLOOM様開発案件 新規作成 by 松尾み
+ * @version  Rev 20.1.6   No.19_016  BeBloom カンファレ２次 by 松尾
  */
 class Tff160Dao extends BaseAspitFoodDao
 {
@@ -85,7 +86,7 @@ SQL;
         //作成日時
         $stmt->bindStrValue('createDate', $criteria['hidCreateDateTime']);
         //AspitId
-        $stmt->bindStrValue('aspitId', $criteria['hidAspitId']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //企業CD
         $stmt->bindIntValue('kigyoCode', $criteria['hidKigyoCode']);
         //地区CD
@@ -181,7 +182,7 @@ SQL;
         //作成日時
         $stmt->bindStrValue("createDate", $criteria['createDate']);
         //AspitID
-        $stmt->bindStrValue('aspitId', $criteria['aspitId']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //企業CD
         $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
         //地区CD
@@ -418,12 +419,13 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $aspitId = $this->getAspitID();
 
         if ($criteria['selectTenpoCode'] === '0') {
             //作成日時
             $stmt->bindStrValue("createDate_0", $criteria['createDate']);
             //AspitID
-            $stmt->bindStrValue('aspitId_0', $criteria['aspitId']);
+            $stmt->bindStrValue('aspitId_0', $aspitId);
             //企業CD
             $stmt->bindIntValue('kigyoCode_0', $criteria['kigyoCode']);
             //地区CD
@@ -438,7 +440,7 @@ SQL;
             //作成日時
             $stmt->bindStrValue("createDate_1", $criteria['createDate']);
             //AspitID
-            $stmt->bindStrValue('aspitId_1', $criteria['aspitId']);
+            $stmt->bindStrValue('aspitId_1', $aspitId);
             //企業CD
             $stmt->bindIntValue('kigyoCode_1', $criteria['kigyoCode']);
             //地区CD
@@ -452,7 +454,7 @@ SQL;
         //作成日時
         $stmt->bindStrValue("createDate_2", $criteria['createDate']);
         //AspitID
-        $stmt->bindStrValue('aspitId_2', $criteria['aspitId']);
+        $stmt->bindStrValue('aspitId_2', $aspitId);
         //企業CD
         $stmt->bindIntValue('kigyoCode_2', $criteria['kigyoCode']);
         $stmt->bindIntValue('kigyoCode_3', $criteria['kigyoCode']);
@@ -635,12 +637,13 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $aspitId =$this->getAspitID();
 
         if ($criteria['selectTenpoCode'] === '0') {
             //作成日時
             $stmt->bindStrValue("createDate_0", $criteria['createDate']);
             //AspitID
-            $stmt->bindStrValue('aspitId_0', $criteria['aspitId']);
+            $stmt->bindStrValue('aspitId_0', $aspitId);
             //企業CD
             $stmt->bindIntValue('kigyoCode_0', $criteria['kigyoCode']);
             //地区CD
@@ -655,7 +658,7 @@ SQL;
             //作成日時
             $stmt->bindStrValue("createDate_1", $criteria['createDate']);
             //AspitID
-            $stmt->bindStrValue('aspitId_1', $criteria['aspitId']);
+            $stmt->bindStrValue('aspitId_1', $aspitId);
             //企業CD
             $stmt->bindIntValue('kigyoCode_1', $criteria['kigyoCode']);
             //地区CD
@@ -673,9 +676,9 @@ SQL;
         $stmt->bindStrValue("createDate_3", $criteria['createDate']);
         $stmt->bindStrValue("createDate_4", $criteria['createDate']);
         //AspitID
-        $stmt->bindStrValue('aspitId_2', $criteria['aspitId']);
-        $stmt->bindStrValue('aspitId_3', $criteria['aspitId']);
-        $stmt->bindStrValue('aspitId_4', $criteria['aspitId']);
+        $stmt->bindStrValue('aspitId_2', $aspitId);
+        $stmt->bindStrValue('aspitId_3', $aspitId);
+        $stmt->bindStrValue('aspitId_4', $aspitId);
         //企業CD
         $stmt->bindIntValue('kigyoCode_2', $criteria['kigyoCode']);
         $stmt->bindIntValue('kigyoCode_3', $criteria['kigyoCode']);
@@ -768,7 +771,7 @@ SQL;
         //作成日時
         $stmt->bindStrValue("createDate", $criteria['createDate']);
         //AspitID
-        $stmt->bindStrValue('aspitId', $criteria['aspitId']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //企業CD
         $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
         //地区CD
@@ -1137,7 +1140,7 @@ SQL;
         //作成日時
         $stmt->bindStrValue('createDate', $criteria['createDate']);
         //AspitId
-        $stmt->bindStrValue('aspitId', $criteria['aspitId']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //企業CD
         $stmt->bindIntValue('kigyoCode_0', $criteria['kigyoCode']);
         $stmt->bindIntValue('kigyoCode_1', $criteria['kigyoCode']);
@@ -1355,7 +1358,7 @@ SQL;
         //作成日時
         $stmt->bindStrValue('createDate', $criteria['createDate']);
         //AspitId
-        $stmt->bindStrValue('aspitId', $criteria['aspitId']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //企業CD
         $stmt->bindIntValue('KigyoCode_0', $criteria['kigyoCode']);
         $stmt->bindIntValue('kigyoCode_1', $criteria['kigyoCode']);
@@ -1407,7 +1410,7 @@ SQL;
      * @throws AspitNoRecordException レコードなし時。
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectDeleteKamokuBudget(array $criteria, $tenpoCodeList): array
+    public function selectDeleteKamokuBudget(array $criteria, $tenpoCodeList): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -1440,7 +1443,7 @@ SQL;
             $stmt->bindStrValue('tenpoCode_' . $key, $tenpoCode);
         }
         //１行の全項目取得
-        return $stmt->selectFirstRow();
+        return $stmt->selectFirstData();
     }
 
 
