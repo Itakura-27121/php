@@ -21,6 +21,7 @@
 //DateObj
 //編集フラグ
 var isModified_meisaiForm;
+var isModified_byTff220;
 // ユーザータイプ定数
 var USER_TYPE_HONBU = "3";
 var USER_TYPE_TENPO = "4";
@@ -68,6 +69,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "pageLast":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai("last");
+                break;
+            case "commandGoToTff220":
+                //承認解除（コマンドリスト）
+                asOnClick_goToTff220();
                 break;
             case "commandRequest":
                 //申請（コマンドリスト）
@@ -316,6 +321,12 @@ function afConfirmForPageClosing() { // jshint ignore:line
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "経費売上予算入力"))) {
             return false;
         }
+    } else {
+        if (isModified_byTff220) {
+            if (!confirm("シミュレータ画面で反映した結果が申請されていません。\n画面を閉じてもよろしいですか？")) {
+                return false;
+            }
+        }
     }
     return true;
 }
@@ -469,7 +480,7 @@ function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //ボタン・セレクトボックスをクリア
-    $("#commandShonin,#commandShoninCancel,#commandDecide," +
+    $("#commandShonin,#commandShoninCancel,#commandDecide,#commandGoToTff220," +
         "#goalSettingArea,#commandRequest,#buttonArea,#selectChiku").addClass("display-none");
     //明細部のテキストをクリア
     $("#meisaiContainer td").text("");
@@ -921,7 +932,7 @@ function asControl_activity() {
         if (xSelected.val() === "0") {
             //"地区計"選択
             $("#commandDecide,#goalSettingArea").removeClass("display-none");
-            $("#commandShonin,#commandShoninCancel,#buttonArea").addClass("display-none");
+            $("#commandShonin,#commandShoninCancel,#buttonArea,#commandGoToTff220").addClass("display-none");
             $("#detailArea_loadMeisai .text-box,.copy_button").prop("disabled", true);
         } else {
             //店舗選択
@@ -929,7 +940,7 @@ function asControl_activity() {
                 //未承認
                 if (userType === USER_TYPE_HONBU || (userType === USER_TYPE_SVR && $svrTenpoFlag.val() === "1")) {
                     //本部ログインまたはSVRログインで担当店舗
-                    $("#commandShonin").removeClass("display-none");
+                    $("#commandShonin,#commandGoToTff220").removeClass("display-none");
                     $("#commandShoninCancel,#goalSettingArea").addClass("display-none");
                     $("#detailArea_loadMeisai .text-box,.copy_button").prop("disabled", false);
                 } else if ($svrTenpoFlag.val() === "0") {
@@ -940,6 +951,7 @@ function asControl_activity() {
                 }
             } else {
                 //承認済
+                $("#commandGoToTff220").addClass("display-none");
                 if (userType === USER_TYPE_HONBU) {
                     //本部ログイン
                     $("#commandShoninCancel").removeClass("display-none");
@@ -959,8 +971,9 @@ function asControl_activity() {
             //承認済み
             $("#detailArea_loadMeisai .text-box").prop("disabled", true);
             $buttonArea.addClass("display-none");
+            $("#commandGoToTff220").addClass("display-none");
         } else {
-            $("#commandRequest").removeClass("display-none");
+            $("#commandRequest,#commandGoToTff220").removeClass("display-none");
         }
         //予算区分固定の科目の制御
         $("#detailTable_loadMeisai_scroll td.this-month-input").each(function () {
@@ -973,6 +986,11 @@ function asControl_activity() {
                 }
             }
         });
+    }
+    //シミュレータ使用実績があれば、売上入力できないようにする。
+    if ($("#usedSimulator").val() === "1") {
+        $("#buttonArea").addClass("display-none");
+        $("#detailArea_loadMeisai .text-box,.copy_button").prop("disabled", true);
     }
 }
 
@@ -1048,6 +1066,16 @@ function as_update(vData) {
 /**
  * 申請ボタン押下時処理。
  */
+function asOnClick_goToTff220() {
+    //TODO：売上予算シミュレータ(Tff220)のポップアップ
+    //TODO：isModifiedはTff220側で確定押下時にTrueにするのでも良いかも
+    isModified_byTff220 = true;
+    alert("製造中です。");
+}
+
+/**
+ * 申請ボタン押下時処理。
+ */
 function asOnClick_request() {
     asHideMainMessage();
     //一番上にスクロールさせる
@@ -1056,6 +1084,7 @@ function asOnClick_request() {
         return;
     }
     isModified_meisaiForm = false;
+    isModified_byTff220 = false;
 
     //更新実行
     as_request(aspit.getFormData(meisaiForm, null, null));
@@ -1104,13 +1133,14 @@ function asOnClick_shonin() {
     var changeFlag = false;
     //一番上にスクロールさせる
     aspit.scrollTop();
-    if (isModified_meisaiForm) {
+    if (isModified_meisaiForm || isModified_byTff220) {
         changeFlag = true;
     }
     if (!confirm("承認しますが、よろしいですか？")) {
         return;
     }
     isModified_meisaiForm = false;
+    isModified_byTff220 = false;
     var xMergeData = [
         {"name": "changeFlag", "value": changeFlag}
     ];

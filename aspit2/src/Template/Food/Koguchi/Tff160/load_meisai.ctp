@@ -308,6 +308,11 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('selectTenpoCode', ['val' => $meisaiFormData['selectTenpoCode']]); ?>
 <?= $this->AspitFood->hidden('svrTenpoFlag', ['val' => $svrTenpoFlag]); ?>
 <?= $this->AspitFood->hidden('deleteKamokuKeihiBudget', ['val' => $deleteKamokuKeihiBudget]); ?>
+<?php if ($meisaiFormData['selectTenpoCode'] !== '0'): ?>
+    <?= $this->AspitFood->hidden('usedSimulator', ['val' => $keihiMeisai[0]['シミュレータ使用実績']]); ?>
+<?php else: ?>
+    <?= $this->AspitFood->hidden('usedSimulator', ['val' => '0']); ?>
+<?php endif; ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>

@@ -4,10 +4,15 @@
  *
  * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 新規作成 by 松尾み
  * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 レイアウト改修 by 吉村
+ * @version Rev 20.1.6   No.19_016  BeBloom カンファレ２次 by 松尾
  */
 
 
 /*region index用 */
+#commandGoToTff220 {
+    width: 90px;
+}
+
 #searchForm {
     height: 110px;
     padding-bottom: 10px;

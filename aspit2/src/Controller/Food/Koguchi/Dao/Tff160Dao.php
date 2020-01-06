@@ -637,7 +637,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $aspitId =$this->getAspitID();
+        $aspitId = $this->getAspitID();
 
         if ($criteria['selectTenpoCode'] === '0') {
             //作成日時
@@ -964,6 +964,7 @@ SQL;
             . ' WHEN 1 THEN CASE WHEN [WF_月度別経費売上予算].[売上予算金額] = 0 THEN 0 ELSE (ISNULL(SUM([過去経費実績].[実績金額]), 0) + ISNULL(過去仕入実績.過去仕入実績金額, 0) )/[WF_月度別経費売上予算].[売上予算金額]*100 END'
             . ' WHEN 0 THEN [M_科目].[利率]'
             . ' END) END AS 当月比率'
+            . ' ,CASE WHEN [F_店舗別月度売上予算シミュレータ結果].[企業CD] IS NULL THEN 0 ELSE 1 END AS シミュレータ使用実績'
             . '  FROM [WF_月度別経費売上予算] WITH(NOLOCK)'
             . ' LEFT JOIN ('
             . ' SELECT 企業CD,地区CD,店舗CD,科目CD,入力履歴区分,予算金額,予算比率 '
@@ -1106,6 +1107,10 @@ SQL;
             . '    ON [WF_月度別経費売上予算].[企業CD] = [前年仕入実績].[企業CD]'
             . '   AND [WF_月度別経費売上予算].[科目CD] = [前年仕入実績].[科目CD]'
             . '   AND [M_科目].[経費区分] = 0'
+            . '  LEFT JOIN [F_店舗別月度売上予算シミュレータ結果] '
+            . '    ON [F_店舗別月度売上予算シミュレータ結果].[企業CD]   = [WF_月度別経費売上予算].[企業CD] '
+            . '   AND [F_店舗別月度売上予算シミュレータ結果].[店舗CD]   = [WF_月度別経費売上予算].[店舗CD] '
+            . '   AND [F_店舗別月度売上予算シミュレータ結果].[売上年月] = [WF_月度別経費売上予算].[年月] '
             . ' WHERE [WF_月度別経費売上予算].[作成日時] = :createDate'
             . '   AND [WF_月度別経費売上予算].[AspitId] = :aspitId'
             . '   AND [WF_月度別経費売上予算].[企業CD] = :kigyoCode_5'
@@ -1129,6 +1134,7 @@ SQL;
             . ' ,[WF_月度別経費売上予算].[売上予算金額]'
             . ' , 経費予算.予算金額'
             . ' , 経費予算.予算比率'
+            . ' , [F_店舗別月度売上予算シミュレータ結果].[企業CD]'
             . ' ORDER BY '
             . ' [集計科目行番号]'
             . ' ,[集計科目].[科目CD]'
