@@ -117,10 +117,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             ];
 
             //警告カテゴリCDのリストを取得
-            $warningCategoryCodeList = array();
-            foreach ($warningCategoryList as $item) {
-                array_push($warningCategoryCodeList, $item['カテゴリCD']);
-            }
+            $warningCategoryCodeList = array_keys($warningCategoryList);
 
             //対象期間(年)の最大・最小
             if ($this->isAspit()) {
@@ -151,7 +148,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr250', 'loadHistoryLayer');
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
-            $this->addJsStringParameter('WARNING_CATEGORY_CODE_LIST', implode(',', $warningCategoryCodeList));
+            $this->addJsStringParameter('WARNING_CATEGORY_CODE_LIST_CSV', implode(',', $warningCategoryCodeList));
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'warningCategoryList'));
