@@ -13,7 +13,8 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  *
  * @version  Rev 18.10.18 No.18_041  食材マスタ関連機能改修 新規作成 by 松尾み
- * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 複写、レイヤ周りの処理実装 by 川村
+ * @version  Rev 19.1.10  No.18_057  Be BLOOM様開発案件 複写、レイヤ周りの処理実装 by 川村
+ * @version  Rev 20.1.6   No.19_016  BeBloom カンファレ２次 by 松尾
  */
 
 ?>
@@ -33,7 +34,7 @@ use App\View\AspitFoodView;
             <span id="loadNengetsu_messageText" class="notice-message"></span>
         </div>
     </div>
-    <?= $this->Form->create(NULL, ['id' => 'searchUser_criteriaForm', 'type' => 'post', 'url' => $formUrl]); ?>
+    <?= $this->Form->create(NULL, ['id' => 'searchUser_criteriaForm', 'type' => 'post']); ?>
     <div id="nengetsuContainer" class="flexbox-space-between">
         <?= $this->AspitFood->select('selectNengetsu', $requestData['selectNengetsu'], ['val' => $requestData['beforeNengetsu']]); ?>
         <div id="searchNengetsu_actionDecide" class="request-layer-action-button text-button">

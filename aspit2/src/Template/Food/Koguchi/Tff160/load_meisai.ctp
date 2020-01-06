@@ -36,7 +36,7 @@ use App\View\AspitFoodView;
                 <td class="col-before-month-results">
                     <div class="flexbox-center">
                         <label><?= h($beforeNengetsuLabel) ?></label>
-                        <div><?= $this->AspitFood->image('/img/icon/parts_cal_red.png', 'img_nengetsu', 'image-button image-calender', '年月度指定レイヤを表示します') ?></div>
+                        <div><?= $this->AspitFood->calendarIcon('nengetsu', true, true, '年月度指定レイヤを表示します') ?></div>
                     </div>
                 </td>
                 <td class="col-ratio">比率(%)</td>

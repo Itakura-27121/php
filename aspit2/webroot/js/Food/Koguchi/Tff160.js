@@ -14,6 +14,7 @@
  * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 新規作成 by 松尾み
  * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 レイアウト改修 by 吉村
  * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 複写、レイヤ周りの処理実装 by 川村
+ * @version Rev 20.1.6   No.19_016  BeBloom カンファレ２次 by 松尾
  */
 
 
@@ -119,7 +120,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //明細部フォーム：「カレンダーアイコン」リンク押下時
-    $(document).on("click", "#img_nengetsu", function () {
+    $(document).on("click", "#img_nengetsu_calender", function () {
         asOnClick_loadNengetsuLayer();
     });
 
