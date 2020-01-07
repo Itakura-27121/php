@@ -367,6 +367,48 @@ use App\View\AspitFoodView;
             <div class="padding"></div>
             <table id="criteriaTable2" class="criteria-table">
                 <tbody>
+
+     <!-- 毎回の初期値時非活性化にならない -->
+                     <tr>
+                         <td class="criteria-cell-label table-cell-center" colspan="5">警告メール設定</td>
+                     </tr>
+                     <tr>
+                         <td class="criteria-cell-label" colspan="2">送信内容</td>
+                         <td colspan="3">
+                             <?= $this->AspitFood->radio('SendMailCheck', ['0' => '全て', '1' => '未送信分のみ'], ['class' => 'warningCheckYesNo', 'val' => $warningData["警告メール送信内容"]]); ?>
+                         </td>
+                     </tr>
+                     <tr>
+                         <td class="criteria-cell-label" colspan="2">送信タイミング</td>
+                         <td colspan="3">
+                             <div class="td-radio-status">
+                                 <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?><span class="mar-10"></span>１
+                                 <select name="warningMailDay" id="warningMailDay1" class="warningMailDay">
+                                     <option value="0"></option>
+                                     <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                         <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                                     <?php } // end for ?>
+                                 </select><span class="mar-10">日</span>２
+                                 <select name="warningMailDay" id="warningMailDay2" class="warningMailDay">
+                                     <option value="0"></option>
+                                     <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                         <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                                     <?php } // end for ?>
+                                 </select><span class="mar-10">日</span>３
+                                 <select name="warningMailDay" id="warningMailDay3" class="warningMailDay">
+                                     <option value="0"></option>
+                                     <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                         <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                                     <?php } // end for ?>
+                                 </select><span class="mar-10">日</span>４
+                                 <select name="warningMailDay" id="warningMailDay4" class="warningMailDay">
+                                     <option value="0"></option>
+                                     <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                         <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                                     <?php } // end for ?>
+                                 </select>日
+                         </td>
+                     </tr>
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="5">警告メール送信先</td>
                 </tr>
@@ -411,8 +453,7 @@ use App\View\AspitFoodView;
                             <span id="svrToggleButton" class="text-button ToggleButton">▼</span>
                             <div style="clear: both;"></div>
                             </div>
-                        </td>
-                    </tr>
+
                     <?php $tmpKigyoName = ""; ?>
                     <?php for ($i = 1; $i < count($mailDataList); $i++) { ?>
                         <?php if ($fcmode === "1" && $tmpKigyoName !== $mailDataList[$i]["企業略称"]) { ?>
@@ -495,7 +536,6 @@ use App\View\AspitFoodView;
                 <?php } // end if ?>
 
                 </tbody>
-
             </table>
         </div>
 
@@ -521,3 +561,5 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'movePageForm', 'type' => 'post']); ?>
 <input type="hidden" name="fcmode" value="<?= h($fcmode) ?>">
 <?= $this->AspitFood->formEnd(); ?>
+
+
