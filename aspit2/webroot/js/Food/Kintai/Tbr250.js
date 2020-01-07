@@ -14,6 +14,7 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global WARNING_CATEGORY_CODE_LIST_CSV: false */
 
 
 /**
@@ -27,11 +28,6 @@
  *
  * @typedef {Object} searchForm
  * @property {Object} searchCriteria
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
- * @property {Object} pageLimit
  */
 
 //DateObj
@@ -43,6 +39,10 @@ var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 var dfd_kigyo;
 var dfd_tenpo;
+// ユーザータイプ定数
+var USER_TYPE_SVR = "5";
+//警告カテゴリCDのリスト
+var WARNING_CATEGORY_CODE_LIST = WARNING_CATEGORY_CODE_LIST_CSV.split(",");
 
 //region 共通定義の上書き関数
 
@@ -92,15 +92,15 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 break;
             case "img_targetDate_calender":
-                //対象期間（抽出条件コンテンツ・カレンダー） '%>
+                //対象期間（抽出条件コンテンツ・カレンダー）
                 targetDate.openCalendar();
                 break;
             case "img_targetDateFrom_calender":
-                //対象期間From（抽出条件コンテンツ・カレンダー） '%>
+                //対象期間From（抽出条件コンテンツ・カレンダー）
                 targetDateFrom.openCalendar();
                 break;
             case "img_targetDateTo_calender":
-                //対象期間To（抽出条件コンテンツ・カレンダー） '%>
+                //対象期間To（抽出条件コンテンツ・カレンダー）
                 targetDateTo.openCalendar();
                 break;
             case "buttonSelectUnselected":
@@ -151,28 +151,22 @@ function afOnloadOnce() { // jshint ignore:line
     });
     $("#outputCriteriaTable .toggle-triangle-icon").on("click", function () {
         //警告条件の開閉（表示条件コンテンツ）
-        asOnClick_toggleDisplayCategory();
+        asOnClick_toggleDisplayCategory(this);
     });
 
     /*--------------------
      * DateObj取得
      */
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
     targetDate = aspit.getDateObj("targetDate", "対象期間");
-    targetDate.minYear = MIN_YEAR;
-    targetDate.maxYear = MAX_YEAR;
-    targetDate.layerLevel = 1;
     targetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間(From)");
-    targetDateFrom.minYear = MIN_YEAR;
-    targetDateFrom.maxYear = MAX_YEAR;
-    targetDateFrom.layerLevel = 1;
     targetDateTo = aspit.getDateObj("targetDateTo", "対象期間(To)");
-    targetDateTo.minYear = MIN_YEAR;
-    targetDateTo.maxYear = MAX_YEAR;
-    targetDateTo.layerLevel = 1;
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
     var $kigyo = $("#kigyo");
+    var $tenpo = $("#tenpo");
     //企業セレクト用
     if ($kigyo.length) {
         var kigyoCriteriaFactory = function () {
@@ -203,6 +197,24 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
+    //店舗検索レイヤ
+    aspit.addSearchLayer("tenpo", "#tenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
+    //従業員検索レイヤ
+    aspit.addTextSearchLayer("employee", "#employeeSearch", 1, "#employeeCode", "#employeeName", function () {
+        var kigyoCode = 0;
+        if ($kigyo.length) {
+            kigyoCode = $kigyo.val() - 0;
+            if (kigyoCode === 0) {
+                //企業CDは必須選択
+                alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "企業"));
+                return false;
+            }
+        }
+        return {
+            "kigyoCode": kigyoCode,
+            "tenpoPkey": $tenpo.val()
+        };
+    });
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -252,18 +264,19 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
-    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
-    $("#searchcriteria-" + aspit.loadCookie("searchCriteria", 1)).prop("checked", true);
-    $("#displaykubun-" + aspit.loadCookie("displayKubun", 1)).prop("checked", true);
-    $("#displayorder-" + aspit.loadCookie("displayOrder", 1)).prop("checked", true);
+    $("input[name=searchCriteria]").val([aspit.loadCookie("searchCriteria", 1)]);
+    $("input[name=displayKubun]").val([aspit.loadCookie("displayKubun", 1)]);
+    $("input[name=displayOrder]").val([aspit.loadCookie("displayOrder", 1)]);
+    $("input[name=overtimeWriteMethod]").val([aspit.loadCookie("overtimeWriteMethod", 1)]);
     $("#overtimewritemethod-" + aspit.loadCookie("overtimeWriteMethod", 1)).prop("checked", true);
     //表示制御
     asToggleSearchBlock(true);
     targetDate.setWeekName();
     targetDateFrom.setWeekName();
     targetDateTo.setWeekName();
-    $("#outputCriteriaTable .toggle-triangle-icon:odd").removeClass("display-none");
+    $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
     asChangeSearchCriteria();
+    $("#employeeName").empty();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -372,21 +385,36 @@ function asOnClick_selectAll() {
  * 条件を全て表示ボタン押下時処理。
  */
 function asOnClick_displayAll() {
-    alert("条件を全て表示");
+    $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
+    $("#outputCriteriaTable .toggle-triangle-icon-off").addClass("display-none");
+    $("#outputCriteriaTable .warning-category-list-row").removeClass("display-none");
 }
 
 /**
  * 条件を全て非表示ボタン押下時処理。
  */
 function asOnClick_displayNoneAll() {
-    alert("条件を全て非表示");
+    $("#outputCriteriaTable .toggle-triangle-icon-on").addClass("display-none");
+    $("#outputCriteriaTable .toggle-triangle-icon-off").removeClass("display-none");
+    $("#outputCriteriaTable .warning-category-list-row").addClass("display-none");
 }
 
 /**
  * 条件表示トグルボタン押下時処理。
  */
-function asOnClick_toggleDisplayCategory() {
-    alert("警告条件の開閉処理");
+function asOnClick_toggleDisplayCategory(vObject) {
+    var categoryCode = $(vObject).parent().data("categoryCode");
+
+    //トグルボタンの表示切替
+    $(vObject).parent().children().removeClass("display-none");
+    $(vObject).addClass("display-none");
+
+    //警告リスト表示切替
+    if (vObject.id.match(/on$/)) {
+        $("#warningCategoryListRow" + categoryCode).addClass("display-none");
+    } else {
+        $("#warningCategoryListRow" + categoryCode).removeClass("display-none");
+    }
 }
 
 /**
@@ -463,7 +491,7 @@ function asOnClick_loadMeisai() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisai()) {
+    if (!afValidate_SearchCriteria()) {
         return;
     }
     if (isModified_meisaiForm) {
@@ -474,7 +502,6 @@ function asOnClick_loadMeisai() {
     isModified_meisaiForm = false;
 
     //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
     aspit.saveCookie("searchCriteria", $("input[name=searchCriteria]:checked").val());
     aspit.saveCookie("displayKubun", $("input[name=displayKubun]:checked").val());
     aspit.saveCookie("displayOrder", $("input[name=displayOrder]:checked").val());
@@ -489,83 +516,82 @@ function asOnClick_loadMeisai() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    var protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    var $protoCodeFrom = $(searchForm.protoCodeFrom);
-    var $protoCodeTo = $(searchForm.protoCodeTo);
-    var $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
+function afValidate_SearchCriteria() {
+    switch ($("input[name=searchCriteria]:checked").val()) {
         case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
+            //日付指定
+            if (!aspit.validateDateByPrefix("targetDate", "対象期間", true, true)) {
                 return false;
             }
             break;
         case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            var protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            var xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, function (str) {
-                return (str !== "");
-            });
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (var xIdx = 0; xIdx < xArray.length; xIdx++) {
-                var xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
+            //月度指定
+            if (!aspit.validateDateByPrefix("targetGetsudo", "対象期間", true, true)) {
                 return false;
             }
-            $protoCodeList.val(xArray.join("\n"));
+            break;
+        case "3":
+            //範囲指定
+            if (!aspit.validateDateByPrefix("targetDateFrom", "対象期間(開始)", true, true)) {
+                return false;
+            }
+            if (!aspit.validateDateByPrefix("targetDateTo", "対象期間(終了)", true, true)) {
+                return false;
+            }
+            //大小チェック
+            if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "対象期間")) {
+                return false;
+            }
+            //範囲チェック（１か月以内）
+            var xStart = moment(aspit.getDateByPrefix("targetDateFrom"));
+            var xEnd = moment(aspit.getDateByPrefix("targetDateTo"));
+            xStart.add(1, "months").add(-1, "days");
+            if (xStart.isBefore(xEnd)) {
+                alert("設定可能な日付の範囲を超えています。");
+                return false;
+            }
             break;
     }
-    var $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
+
+    //従業員コード：数値チェック(8,0)
+    var $employee = $("#employeeCode");
+    if (!aspit.validateNumericCode1($employee, "従業員", 8)) {
+        return false;
+    }
+
+    //企業指定チェック
+    var $kigyo = $("#kigyo");
+    if ($kigyo.length) {
+        if ($employee.val()) {
+            if ($kigyo.val() === "0") {
+                alert("従業員指定時は企業を選択してください。");
+                return false;
+            }
+        }
+    }
+
+    //警告表示条件に１件でも選択無しがある場合NG
+    var $warningList;
+    for (var xIdx = 0; xIdx < WARNING_CATEGORY_CODE_LIST.length; xIdx++) {
+        $warningList = $("#warningList" + WARNING_CATEGORY_CODE_LIST[xIdx]);
+        if (!aspit.validateSelected($warningList, "警告表示条件", [])) {
             return false;
         }
     }
+    //警告表示条件がすべて「未選択」の場合NG
+    var unselectedAllFlg = true;
+    for (xIdx = 0; xIdx < WARNING_CATEGORY_CODE_LIST.length; xIdx++) {
+        $warningList = $("#warningList" + WARNING_CATEGORY_CODE_LIST[xIdx]);
+        if (aspit.isSelected($warningList, ["1"])) {
+            unselectedAllFlg = false;
+            break;
+        }
+    }
+    if (unselectedAllFlg) {
+        alert("警告表示条件を選択してください。");
+        return false;
+    }
+
     //チェックOK
     return true;
 }
@@ -643,13 +669,9 @@ function afValidateMeisai_loadMeisai() {
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを立てる
-    appendable_loadMeisai = true;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -674,8 +696,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -726,6 +746,26 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  */
 function asOnClick_preview() {
     asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力検索条件を検証する
+    if (!afValidate_SearchCriteria()) {
+        return;
+    }
+    if (isModified_meisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+            return;
+        }
+    }
+    isModified_meisaiForm = false;
+
+    //クッキー値保存
+    aspit.saveCookie("searchCriteria", $("input[name=searchCriteria]:checked").val());
+    aspit.saveCookie("displayKubun", $("input[name=displayKubun]:checked").val());
+    aspit.saveCookie("displayOrder", $("input[name=displayOrder]:checked").val());
+    aspit.saveCookie("overtimeWriteMethod", $("input[name=overtimeWriteMethod]:checked").val());
+
     //処理待ち画像表示
     aspit.openLoadingWait();
     //検索条件入力部非表示化
@@ -817,10 +857,83 @@ function as_waitPreview(jsonOfPdf) {
 
 //endregion
 
-//region 警告再計算ボタン押下時処理
+//region 警告再計算処理
 
+/**
+ * 警告再計算ボタン押下時処理。
+ */
 function asOnClick_recalculate() {
-    return;
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力内容を検証する
+    if (!afValidate_SearchCriteria()) {
+        return;
+    }
+    if (!afValidate_recalculate()) {
+        return;
+    }
+
+    //Exe起動処理要求
+    as_kickExeTbp280(aspit.getFormData(searchForm, null, null));
+}
+
+/**
+ * 警告再計算前のチェック処理。
+ */
+function afValidate_recalculate() {
+    var $kigyo = $("#kigyo");
+    var $tenpo = $("#tenpo");
+    var xTenpoSelectedFlg = $tenpo.val() !== "0";
+
+    if ($kigyo.length) {
+        if ($kigyo.val() === "0") {
+            alert("企業を指定してください。");
+            return false;
+        }
+    } else {
+        if (FC_MODE === USER_TYPE_SVR) {
+            if (!xTenpoSelectedFlg) {
+                alert("店舗を指定してください。");
+                return false;
+            }
+        }
+    }
+
+    //現在日付と開始日を比較
+    var xStartDateStr;
+    switch ($("input[name=searchCriteria]:checked").val()) {
+        case "1":
+            //日付指定
+            xStartDateStr = aspit.getDateByPrefix("targetDate");
+            break;
+        case "2":
+            //月度指定
+            xStartDateStr = $("#targetGetsudo_Y").val() + "/" + $("#targetGetsudo_M").val() + "/1";
+            break;
+        case "3":
+            //範囲指定
+            xStartDateStr = aspit.getDateByPrefix("targetDate");
+            break;
+    }
+    var xStartDate = new moment(xStartDateStr);
+    var xTwoMonthAgo = new moment();
+    xTwoMonthAgo.setMonth(xTwoMonthAgo.getMonth() - 2);
+    xTwoMonthAgo.setDate(xTwoMonthAgo.getDate() - 1);
+
+    if (!xTenpoSelectedFlg) {
+        if (xStartDate < xTwoMonthAgo) {
+            alert("処理開始日が２か月より過去となる場合は店舗を選択してください。");
+            return false;
+        } else {
+            if (!confirm("店舗が選択無しの場合、警告再計算処理に時間がかかる事がありますがよろしいですか？")) {
+                return false;
+            }
+        }
+    }
+
+    return true;
 }
 
 //endregion
@@ -848,7 +961,7 @@ function asOnClick_kickExeDownload() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_kickExeDownload() {
-    if (!afValidate_loadMeisai()) {
+    if (!afValidate_SearchCriteria()) {
         return false;
     }
     //チェックOK
@@ -955,26 +1068,6 @@ function as_waitDownload(jsonOfWaiting) {
 //region kickExeTbp280用の関数（TBP280バッチ起動）
 
 /**
- * kickExeTbp280ボタン押下時処理。
- */
-function asOnClick_kickExeTbp280() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_kickExeTbp280()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
-        return;
-    }
-
-    //Exe起動処理要求
-    as_kickExeTbp280(aspit.getFormData(searchForm, null, null));
-}
-
-/**
  * 登録実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -992,12 +1085,12 @@ function as_kickExeTbp280(vData) {
         , url: URL_KICK_EXE_TBP_280
         , data: vData
         , success: function (json) { // 正常系処理
-            //履歴レイヤ表示
-            as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
             // 待ち合わせ（初回は10秒）
             setTimeout(function () {
-                as_wait_kickExeTbp280(json);
+                as_waitTbp280(json);
             }, 10000);
+            //Tbp290起動
+            as_kickExeTbp290(aspit.getFormData(searchForm, null, null));
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1078,26 +1171,6 @@ function as_waitTbp280(jsonOfPdf) {
 //region kickExeTbp290用の関数（TBP290バッチ起動）
 
 /**
- * kickExeTbp290ボタン押下時処理。
- */
-function asOnClick_kickExeTbp290() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_kickExeTbp290()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
-        return;
-    }
-
-    //Exe起動処理要求
-    as_kickExeTbp290(aspit.getFormData(searchForm, null, null));
-}
-
-/**
  * 登録実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -1115,11 +1188,9 @@ function as_kickExeTbp290(vData) {
         , url: URL_KICK_EXE_TBP_290
         , data: vData
         , success: function (json) { // 正常系処理
-            //履歴レイヤ表示
-            as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
             // 待ち合わせ（初回は10秒）
             setTimeout(function () {
-                as_wait_kickExeTbp290(json);
+                as_waitTbp290(json);
             }, 10000);
         }
         , error: function () { // Ajaxエラー時処理

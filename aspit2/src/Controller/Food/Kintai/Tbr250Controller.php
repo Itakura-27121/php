@@ -15,7 +15,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbr250Dao;
@@ -78,45 +77,61 @@ class Tbr250Controller extends BaseAspitKintaiController
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(2016, 0);
 
-            //・変数初期化処理
-            $dao = new Tbr250Dao($this);
-            $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
-
             //・必須マスタ存在チェック
+            $dao = new Tbr250Dao($this);
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             if ($this->getFCMode() === FcMode::FC_SEE || $this->getFCMode() === FcMode::FC_SER) {
                 //企業リストの存在チェック
-                $selectboxKigyoDao = new SelectboxKigyoDao($this);
-                if (!$selectboxKigyoDao->selectExistList($criteria)) {
+                if (!$dao->selectExistKigyoList($criteria)) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
                     return;
                 }
             }
+            //店舗リストの存在チェック
             if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
                 if (!$dao->selectExistTenpoList($criteria)) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                     return;
                 }
             }
-            //TODO: 警告カテゴリの存在チェック
-            if (false) {
+            //警告チェック設定の存在チェック
+            if (!$dao->selectExistWarningCheckSetting()) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '環境設定より警告設定の登録を行ってください。');
                 return;
             }
-            //TODO: 警告カテゴリデータの取得
+            //警告カテゴリデータの取得
+            $warningCategoryList = $dao->selectWarningCategoryList();
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
+            //・変数初期化処理
+            $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $searchFormData = [
-                'minYear' => date_create_immutable($now)->modify('-2 year')->format('Y'),
-                'maxYear' => date_create_immutable($now)->modify('+1 year')->format('Y'),
+                'fcMode'     => $this->getFCMode(),
+                'minYear',
+                'maxYear',
+                'targetDate' => date_create_immutable($today)->format('Y/m/d'),
+                'targetGetsudo',
+                'targetDateFrom',
             ];
+
+            //警告カテゴリCDのリストを取得
+            $warningCategoryCodeList = array_keys($warningCategoryList);
+
+            //対象期間(年)の最大・最小
+            if ($this->isAspit()) {
+                $searchFormData['minYear'] = DateTimeUtility::MIN_YEAR;
+                $searchFormData['maxYear'] = DateTimeUtility::MAX_YEAR;
+            } else {
+                $searchFormData['minYear'] = date_create('-1 year')->format('Y');
+                $searchFormData['maxYear'] = date_create('+2 year')->format('Y');
+            }
+
+            //締日、月度ﾌﾗｸﾞを取得する
+            list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag();
+            $searchFormData['targetGetsudo'] = $this->getGetsudo($today, $shimeDay, $getsudoFlag);
+            $searchFormData['targetDateFrom'] = $this->getGetsudoDate($searchFormData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_GET_OVERTIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST', 'tbr250', 'getOvertimeWorkLimitOverFor1MonthList');
@@ -133,12 +148,10 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr250', 'loadHistoryLayer');
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
-
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+            $this->addJsStringParameter('WARNING_CATEGORY_CODE_LIST_CSV', implode(',', $warningCategoryCodeList));
 
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('searchFormData', 'warningCategoryList'));
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -198,7 +211,6 @@ class Tbr250Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
         ];
         $dao = new Tbr250Dao($this);
         $pagingData = new PagingItem();
@@ -347,9 +359,6 @@ class Tbr250Controller extends BaseAspitKintaiController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $requestData += [
-            'protoName' => '',
-        ];
         $dao = new Tbr250Dao($this);
         $shoriId = '';
         $batchId = '';

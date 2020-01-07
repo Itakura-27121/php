@@ -122,7 +122,7 @@ use App\View\AspitFoodView;
                             <tr>
                                 <td class="meisai-cell-nengappi">2019/02/10</td>
                                 <td class="meisai-cell-warning">1日目～10日目までの時間外労働時間が設定時間超過</td>
-                                <td class="meisai-cell-config-time">30時間</td>
+                                <td class="meisai-cell-limit-time">30時間</td>
                                 <td class="meisai-cell-overtime">2.5時間</td>
                             </tr>
                         <?php endfor ?>
@@ -135,7 +135,7 @@ use App\View\AspitFoodView;
                                 <tr>
                                     <td class="meisai-cell-name">51 田中</td>
                                     <td class="meisai-cell-warning">1日目～10日目までの時間外労働時間が設定時間超過</td>
-                                    <td class="meisai-cell-config-time">30時間</td>
+                                    <td class="meisai-cell-limit-time">30時間</td>
                                     <td class="meisai-cell-overtime">2.5時間</td>
                                 </tr>
                             <?php endfor ?>

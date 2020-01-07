@@ -21,9 +21,48 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
- * @var array         $settingList
+ * @var array         $warningCategoryList
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
+
+//警告表示条件のrowspan用（2件ごとに2行 + 表示切替ボタンエリア1行）
+$rowspanOfWarningCategoryList = (int)ceil(count($warningCategoryList) / 2) * 2 + 1;
+
+//警告表示条件表示用リスト作成
+$isOdd = true;
+$warningCategoryPairList = [];
+foreach ($warningCategoryList as $item) {
+    if ($isOdd) {
+        $warningCategoryPairList[] = [
+            'left'  => $item,
+            'right' => [],
+        ];
+    } else {
+        $warningCategoryPairList[count($warningCategoryPairList) - 1]['right'] = $item;
+    }
+    $isOdd = !$isOdd;
+}
+
+
+/**
+ * 表示用警告カテゴリリストの作成処理。
+ *
+ * @param array $warningCategoryList 警告カテゴリリスト
+ * @return array 加工した警告カテゴリリスト
+ */
+$list = function ($warningCategoryList) {
+    $array = array([], []);
+    foreach ($warningCategoryList as $item) {
+        if (sizeof($array[0]) == sizeof($array[1])) {
+            array_push($array[0], $item);
+        } else {
+            array_push($array[1], $item);
+        }
+    }
+    array_push($array[1], []);
+    return $array;
+};
+
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -102,15 +141,16 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <div id="targetDate" class="">
-                        <?= $this->AspitFood->nengappi('targetDate', 2018, 2020, '2019/12/05', ['prependBlank' => false, 'withoutWeek' => false]); ?>
+                        <?= $this->AspitFood->nengappi('targetDate', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDate'], ['prependBlank' => false, 'withoutWeek' => false, 'unlimitedYear' => $isAspit]); ?>
                     </div>
                     <div id="targetGetsudo" class="display-none">
-                        <?= $this->AspitFood->nengetsu('targetGetsudo', 2018, 2020, '2019/12', ['getsudo' => true]); ?>
+                        <?= $this->AspitFood->nengetsu('targetGetsudo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetGetsudo'], ['getsudo' => true, 'unlimitedYear' => $isAspit]); ?>
+                        <?= $this->AspitFood->hidden('targetGetsudo_D', ['val' => '1']); ?>
                     </div>
                     <div id="targetDateFromTo" class="display-none">
-                        <?= $this->AspitFood->nengappi('targetDateFrom', 2018, 2020, '2019/12/05', ['prependBlank' => false, 'withoutWeek' => false]); ?>
+                        <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateFrom'], ['prependBlank' => false, 'withoutWeek' => false, 'unlimitedYear' => $isAspit]); ?>
                         ～
-                        <?= $this->AspitFood->nengappi('targetDateTo', 2018, 2020, '2019/12/05', ['prependBlank' => false, 'withoutWeek' => false]); ?>
+                        <?= $this->AspitFood->nengappi('targetDateTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDate'], ['prependBlank' => false, 'withoutWeek' => false, 'unlimitedYear' => $isAspit]); ?>
                     </div>
                 </td>
             </tr>
@@ -143,12 +183,12 @@ use App\View\AspitFoodView;
                 <td class="criteria-cell-label">従業員区分</td>
                 <td class="cell-criteria-field">
                     <?php if ($isTenpo): ?>
-                        <?= $this->AspitFood->radio('shainKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '1', 'disabled']); ?>
+                        <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '1', 'disabled']); ?>
                     <?php else: ?>
-                        <?= $this->AspitFood->radio('shainKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '2']); ?>
+                        <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '2']); ?>
                     <?php endif; ?>
                 </td>
-                <td class="criteria-cell-label-search" id="idShainSearch" style="width: 150px;">
+                <td class="criteria-cell-label-search" id="employeeSearch" style="width: 150px;">
                     従業員<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('employee'); ?>
                 </td>
@@ -181,8 +221,8 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
             <tr>
-                <?php //TODO:設定済みの警告が表示できる分だけrowspanを設定する ?>
-                <td class="criteria-cell-label cell-header-output-criteria" rowspan="15">
+                <td class="criteria-cell-label cell-header-output-criteria"
+                    rowspan=<?= $rowspanOfWarningCategoryList ?>>
                     警告表示条件
                 </td>
                 <td class="cell-criteria-field" colspan="2">
@@ -196,40 +236,33 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
 
-            <?php for ($index = 1; $index <= 6; $index++): //TODO:設定済みの警告が表示できる分だけ繰り返す ?>
+            <?php foreach ($warningCategoryPairList as $item): ?>
                 <tr>
                     <td class="criteria-cell-label cell-header-warning-list">
-                        カテゴリ名称
+                        <?= $item['left']['カテゴリ名称'] ?>
                     </td>
                     <td class="criteria-cell-label cell-header-warning-list">
-                        <div class="flexbox-space-between">
-                            カテゴリ名称
-                            <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory' . $index) ?>
+                        <div class="flexbox-space-between" data-category-code="<?= $item['left']['カテゴリCD'] ?>">
+                            <?php if ($item['right']): ?>
+                                <?= $item['right']['カテゴリ名称'] ?>
+                            <?php else: ?>
+                                <div></div>
+                            <?php endif; ?>
+                            <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory' . $item['left']['カテゴリCD']) ?>
                         </div>
                     </td>
                 </tr>
-                <tr>
+                <tr id="warningCategoryListRow<?= $item['left']['カテゴリCD'] ?>" class="warning-category-list-row">
                     <td class="cell-criteria-field cell-warning-list">
-                        <?= $this->AspitFood->select('warningList1' . $index, ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                        <?= $this->AspitFood->select('warningList' . $item['left']['カテゴリCD'], $item['left']['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
                     </td>
                     <td class="cell-criteria-field cell-warning-list">
-                        <?= $this->AspitFood->select('warningList2' . $index, ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                        <?php if ($item['right']): ?>
+                            <?= $this->AspitFood->select('warningList' . $item['right']['カテゴリCD'], $item['right']['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
-            <?php endfor; ?>
-            <tr>
-                <td class="criteria-cell-label call-header-warning-list" colspan="2">
-                    <div class="flexbox-space-between">
-                        1か月の時間外労働時間（残業時間）の警告（全て選択）
-                        <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory99') ?>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="cell-criteria-field cell-warning-list" colspan="2">
-                    <?= $this->AspitFood->select('warningList', ['全て', '未選択', '警告内容1', '警告内容2'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
-                </td>
-            </tr>
+            <?php endforeach; ?>
         </table>
     </div>
 </div>

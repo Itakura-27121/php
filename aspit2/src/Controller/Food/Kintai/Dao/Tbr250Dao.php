@@ -9,6 +9,7 @@ namespace App\Controller\Food\Kintai\Dao;
 //インポート
 use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
@@ -21,7 +22,9 @@ use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -47,9 +50,20 @@ class Tbr250Dao extends BaseAspitFoodDao
     //region index等での利用を想定したサンプルメソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
+     * 企業リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKigyoList(array $criteria)
+    {
+        $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 店舗リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -57,9 +71,37 @@ class Tbr250Dao extends BaseAspitFoodDao
      */
     public function selectExistTenpoList(array $criteria)
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 「店舗」セレクトボックス用リストデータ取得処理。
+     *
+     * @param array $criteria 検索条件
+     * @return array
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectTenpoList(array $criteria)
+    {
+        $dao = new SelectboxTenpoDao($this->info);
+        return $dao->selectList($criteria);
+    }
+
+    /**
+     * 締日、月度ﾌﾗｸﾞ取得処理。
+     *
+     * @return array(締日, 月度ﾌﾗｸﾞ)
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShimeDayAndGetsudoFlag(): array
+    {
+        $aspitSession = $this->getAspitSession();
+        $dao = new KintaiMasterDao($this->info);
+        $tmpKintaiMaster = $dao->selectTmpKintaiMaster($aspitSession->workComCode(), ['0']);
+        /** @var KintaiMaster $kintaiMaster */
+        $kintaiMaster = $tmpKintaiMaster['0'];
+        return [$kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ')];
     }
 
     /**
@@ -120,6 +162,75 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
+
+    /**
+     * 警告チェック設定の存在チェック。
+     *
+     * @return bool 存在する場合true、存在しない場合false
+     */
+    public function selectExistWarningCheckSetting(): bool
+    {
+        //TODO: 要修正
+        return true;
+    }
+
+    /**
+     * 警告カテゴリデータの取得処理。
+     *
+     * @return array 企業毎の警告内容のリスト
+     */
+    public function selectWarningCategoryList(): array
+    {
+        //TODO: SQLで警告データ取得
+        $warningList = [
+            [
+                "警告CD"   => 1,
+                "警告内容"   => "６時間勤務に４５分間の休憩無し",
+                "カテゴリCD" => 6,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "勤務時間に対する休憩時間の警告",
+            ],
+            [
+                "警告CD"   => 2,
+                "警告内容"   => "８時間勤務に１時間の休憩無し",
+                "カテゴリCD" => 6,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "勤務時間に対する休憩時間の警告"
+            ],
+            [
+                "警告CD"   => 3,
+                "警告内容"   => "連続勤務日数　設定値超過",
+                "カテゴリCD" => 3,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "連続勤務日数の警告",
+            ],
+            [
+                "警告CD"   => 4,
+                "警告内容"   => "年少者（１８歳未満）の深夜勤務",
+                "カテゴリCD" => 7,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "年少者の深夜勤務の警告"
+            ],
+        ];
+        $warningCategoryList = array_reduce($warningList, function ($carry, $warningData) {
+            if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
+                //各カテゴリCDの1件目のみ実行する処理
+                $carry[$warningData['カテゴリCD']] = [
+                    '警告CD'   => $warningData['警告CD'],
+                    '警告内容'   => ['全て', '未選択'],
+                    'カテゴリCD' => $warningData['カテゴリCD'],
+                    '法令フラグ'  => $warningData['法令フラグ'],
+                    'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
+                ];
+            }
+            //'警告内容'項目に追加する
+            $carry[$warningData['カテゴリCD']]['警告内容'][] = $warningData['警告内容'];
+            return $carry;
+        }, []);
+
+        return $warningCategoryList;
+    }
+
     //endregion
 
     //region getメソッドでの利用を想定したサンプルメソッド
