@@ -284,6 +284,9 @@ LEFT JOIN M_警告カテゴリ設定 WITH(NOLOCK)
 ON
 	MNT_警告カテゴリ.カテゴリCD = M_警告カテゴリ設定.カテゴリCD 
 AND 企業CD = :kigyoCode
+
+WHERE 			法令フラグ = 1 
+
 ORDER BY 
 	 法令フラグ DESC 
 	,表示順 

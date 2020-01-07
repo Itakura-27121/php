@@ -20,9 +20,44 @@
     float: right;
 }
 
-table > tbody > tr > td {
-    background-color: #FFFFFF;
-    /*table.detail-table 指定*/
+#mainTable_1, #mainTable_2, #mainTable_3, #mainTable_4 {
+    width: 100%;
+}
+
+#mainTable_2, #mainTable_3, #mainTable_4 {
+    margin-top: 10px;
+}
+
+#mainTable_1 > tbody > tr > td:first-child {
+    width: 280px;
+}
+
+
+#mainTable_2 > tbody > tr > td.warning-category-cell {
+    width: 250px;
+}
+
+#mainTable_2 > tbody > tr > td.warning-check-cell {
+    width: 293px;
+}
+
+#mainTable_3 > tbody > tr > td:first-child {
+    width: 280px;
+}
+
+#mainTable_4 > tbody > tr > td:first-child {
+    width: 280px;
+}
+
+/* 法令ラベルは縦書き */
+#rawLabelCell {
+    text-align: center;
+}
+
+#rawLabelCell > span {
+    -webkit-writing-mode: vertical-rl;
+    -ms-writing-mode: tb-rl;
+    writing-mode: vertical-rl;
 }
 
 table.criteria-table > tbody > tr > td:first-child {
@@ -34,18 +69,6 @@ table.criteria-table > tbody > tr > td:first-child {
     width: 50px;
 }
 
-/*法令タイトル*/
-.criteria-table tbody tr .low-title {
-    text-align: center;
-    width: 0;
-}
-
-.criteria-table tbody tr .vertical-text {
-    -webkit-writing-mode: vertical-rl;
-    -ms-writing-mode: tb-rl;
-    writing-mode: vertical-rl;
-    height: 50px
-}
 /*トグル*/
 .ToggleButton {
     float: right;
@@ -55,13 +78,14 @@ table.criteria-table > tbody > tr > td:first-child {
 }
 
 /*余白の設定*/
-.mar-10{
-    margin-right : 10px;
+.mar-10 {
+    margin-right: 10px;
 }
 
 .disabled {
-    pointer-events:none;
+    pointer-events: none;
 }
+
 .padding {
-    padding:5px;
+    padding: 5px;
 }
