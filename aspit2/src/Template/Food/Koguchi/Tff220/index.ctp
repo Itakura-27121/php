@@ -1,7 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\PageLimit;
 use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
@@ -24,6 +22,9 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @var array         $settingList
+ * @var string        $minYear
+ * @var string        $maxYear
+ * @var string        $defaultYM
  * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -80,60 +81,91 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <div class="criteria-group-header">
-        抽出条件
-    </div>
-    <div class="criteria-group-content">
-        <table id="criteriaTable" class="criteria-table">
+    <table id="criteriaTable" class="criteria-table">
+        <?php if (!$isTenpo): ?>
             <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
+                <td class="criteria-cell-label-search" id="idTenpoSearch">
+                    <label for="tenpoPkey">店舗名</label><?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('tenpo'); ?>
                 </td>
-                <td>
-                    <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                    <div class="flexbox-flex-start">
-                        <div id="protoCodeRangeArea">
-                            <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                            ～
-                            <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                        </div>
-                        <div id="protoCodeListArea" class="display-none">
-                            <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                        </div>
-                        <div id="protoCodeMethodArea">
-                            <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                        </div>
-                    </div>
+                <td class="cell-criteria-field" colspan="3">
+                    <select name="tenpoPkey" id="tenpoPkey" class="width-full">
+                        <option>選択なし</option>
+                    </select>
                 </td>
             </tr>
-            <?php if ($settingList['名称検索可否']): ?>
-                <tr>
-                    <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                    <td>
-                        ＊ <?= $this->AspitFood->text('protoName', 30, []); ?> ＊
-                    </td>
-                </tr>
-            <?php endif; ?>
-            <tr>
-                <td class="criteria-cell-label">
-                    表示件数
-                </td>
-                <td class="cell-criteria-field">
-                    <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
-                    件
-                </td>
-            </tr>
-        </table>
-    </div>
+        <?php endif; ?>
+        <tr>
+            <td class="criteria-cell-label">
+                予算算出月度
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->nengetsu('yosanCalculateYM', $minYear, $maxYear, $defaultYM, ['getsudo' => true]); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                実績参照期間
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <span>
+                    <?= $this->AspitFood->numberselect('targetGetsudoFrom', range(1, 12), ['value' => 3]); ?>
+                    ヶ月前から
+                    <?= $this->AspitFood->numberselect('targetGetsudoFrom', range(1, 24), ['value' => 3]); ?>
+                    ヶ月分
+                </span>
+                <span id="spanTargetGetsudoRange">
+                    <?php /* TODO：js制御で期間表示 */ ?>
+                    (YYYY年MM月度～YYYY年MM月度)
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                出力するシミュレータ
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->checkbox('outputMonthYosanDirectInput', ['id' => 'outputMonthYosanDirectInput', 'checked' => 'checked']); ?>
+                <label for="outputMonthYosanDirectInput">月予算直接入力</label>
+                <?= $this->AspitFood->checkbox('outputByDayOfWeek', ['id' => 'outputByDayOfWeek']); ?>
+                <label for="outputByDayOfWeek">曜日別</label>
+                <?= $this->AspitFood->checkbox('outputByWeekdayAndHoliday', ['id' => 'outputByWeekdayAndHoliday']); ?>
+                <label for="outputByWeekdayAndHoliday">平日・週末</label>
+                <?= $this->AspitFood->checkbox('outputByDate', ['id' => 'outputByDate']); ?>
+                <label for="outputByDate">日別</label>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                人件費概算入力表
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->radio('viewPersonalCostTable', ['1' => '表示する', '0' => '表示しない'], ['value' => '1']); ?>
+            </td>
+            <td class="criteria-cell-label">
+                人件費の概算集計種別
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->radio('PersonalCostInputType', ['1' => '曜日別', '2' => '平日・週末別'], ['value' => '1']); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                端数処理方法
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <span>
+                    <?php /* TODO：区分値要確認 */ ?>
+                    <?= $this->AspitFood->select('hasuShoriDigitKubun', ['1' => '10円', '2' => '100円', '3' => '1000円'], ['value' => '3']); ?>
+                    未満
+                </span>
+                <span id="hasuShoriMethodRadioButtons">
+                    <?php /* TODO：区分値要確認 */ ?>
+                    <?= $this->AspitFood->radio('hasuShoriMethodKubun', ['1' => '切り捨て', '2' => '四捨五入', '0' => '切り上げ'], ['value' => '1']); ?>
+                </span>
+            </td>
+        </tr>
+    </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>

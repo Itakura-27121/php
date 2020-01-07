@@ -16,30 +16,13 @@
 }
 
 /*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
-    width: 100px;
+#criteriaTable tr td:nth-child(2n+1) {
+    width: 144px;
 }
 
-/*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
-    width: 750px;
-}
-
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
+#spanTargetGetsudoRange,
+#hasuShoriMethodRadioButtons {
+    margin-left: 8px;
 }
 
 #requestAdditionFlexContainer {

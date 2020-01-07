@@ -24,28 +24,6 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/koguchi/tff220/ と対応。
  *
- * TODO: ・「CTPファイル＆CSSファイルだけを修正し、CTPファイルに書いたダミー値で見た目だけ作成」→チェックイン
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正」→チェックイン
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装→チェックイン
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義→チェックイン
- * TODO: ・「Controller＆Dao」を修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする）→チェックイン
- * TODO: ・Daoを修正し、ＳＱＬを実装→チェックイン
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- *
- * TODO: ソースコードのルールについて
- * TODO: ・チェックイン前にインポートの整理（Ctrl + Alt + O）とコードフォーマット（Ctrl + Alt + L）を行ってください。
- * TODO: ※テンプレートのコントローラーのインポートはちょっと多めなので、通常はインポートの整理をやらないと警告が出ると思います。
- * TODO: ・ローカル変数・パラメータ変数・functionはキャメルケース（複合語の先頭を小文字にする記法）で命名してください。
- * TODO: ・定数はスネークケース（複合語の単語の間をアンダースコア「_」で区切る記法）で命名してください。
- * TODO: ・Controllerのアクションメソッドは、「＠throws」禁止。privateメソッド等では可。
- *
- * TODO: コメントについて
- * TODO: ・説明コメントは必ず記載すること。特に関数の説明コメントの「引数」「戻り値」「例外」はある場合は必須（無い場合は書かない）
- * TODO: ・プログラム中のコメントはほどほどに書くこと。何をやっているか（What）の直訳ではなく、何のためにやるのか（Why）を心がけること。
- * TODO: ・コメントで『嘘』は書かない事。コピペした場合やプログラム実装の修正後に、コメントの修正漏れがありがち。
- * TODO: ・製造途中での「TODO」の活用を推奨。そして、製造完了時には無くなっていること。
- *
  * @category Controller
  * @version  Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */
@@ -54,8 +32,6 @@ class Tff220Controller extends BaseAspitKoguchiController
     //region 定数
     /** 画面Revision。 */
     const REVISION = '20.1.7';
-    /** 表示件数初期値。 */
-    const PAGE_LIMIT_DEFAULT = 10;
     //endregion
 
     /** @var string FCMode。 */
@@ -98,9 +74,10 @@ class Tff220Controller extends BaseAspitKoguchiController
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tff220Dao($this);
-            $searchFormData = [
-                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
-            ];
+            $searchFormData = [];
+            $minYear = DateTimeUtility::modifySameDay('today', '-1 year')->format('Y');
+            $maxYear = DateTimeUtility::modifySameDay('today', '+1 year')->format('Y');
+            $defaultYM = DateTimeUtility::modifySameDay('today', '+1 month')->format('Y/m');
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -130,7 +107,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('searchFormData', 'settingList', 'minYear', 'maxYear', 'defaultYM'));
         } catch (AspitException $e) {
             $this->logger->error('Tff220Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
