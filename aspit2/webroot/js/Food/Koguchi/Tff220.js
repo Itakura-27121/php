@@ -3,8 +3,9 @@
 /*global meisaiForm: false */
 /*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_INSERT_SIMULATOR_DATA: false */
-/*global URL_INSERT_YOSAN: false */
+/*global URL_UPDATE_SIMULATOR_DATA: false */
+/*global URL_DELETE_SIMULATOR_WORK_DATA: false */
+/*global URL_UPDATE_YOSAN: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -60,6 +61,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandOpenWindowTar200":
                 //ポップアップ（コマンドリスト）
                 asOnClick_openWindowTar200();
+                break;
+            case "commandUpdateSimulatorData":
+                //更新（コマンドリスト）
+                asOnClick_updateSimulatorData();
                 break;
 
             case "commandDummy":
@@ -285,7 +290,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-    aspit.toggleSearchBlock(vFlg);
+        aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -531,8 +536,8 @@ function afValidateMeisai_loadMeisai() {
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
+    //コマンドボタンを非表示
+    $("#commandUpdateSimulatorData").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -562,8 +567,8 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
+            //コマンドボタンを表示
+            $("#commandUpdateSimulatorData").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -699,59 +704,59 @@ function as_loadMeisai_forAppend_error(code) {
 
 //endregion
 
-//region insertSimulatorData用の関数（シミュレータ結果登録処理）
+//region updateSimulatorData用の関数（シミュレータ結果更新処理）
 
 /**
- * insertSimulatorDataボタン押下時処理。
+ * updateSimulatorDataボタン押下時処理。
  */
-function asOnClick_insertSimulatorData() {
+function asOnClick_updateSimulatorData() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    if (!afValidate_insertSimulatorData()) {
+    //入力内容を検証する
+    if (!afValidate_updateSimulatorData()) {
         return;
     }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
     isModified_meisaiForm = false;
 
-    //登録実行
-    //TODO: aspit.getFormData()の第一引数にはフォームを渡す必要がある
-    as_insertSimulatorData(aspit.getFormData(null, null, null));
+    //更新実行
+    as_updateSimulatorData(aspit.getFormData(meisaiForm, null, null));
 }
 
 /**
- * 登録対象データを検証する。
+ * 更新対象データを検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertSimulatorData() {
+function afValidate_updateSimulatorData() {
+    if (!afValidateMeisai_loadMeisai()) {
+        return false;
+    }
     //チェックOK
     return true;
 }
 
 /**
- * 登録実行処理。
+ * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_insertSimulatorData(vData) {
-
+function as_updateSimulatorData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
-    //メッセージを非表示
+    //コマンドボタンを非表示
+    $("#commandUpdateSimulatorData").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_insertSimulatorData"
-        , url: URL_INSERT_SIMULATOR_DATA
+        name: "as_updateSimulatorData"
+        , url: URL_UPDATE_SIMULATOR_DATA
         , data: vData
         , success: function (json) { // 正常系処理
             /**
@@ -759,7 +764,6 @@ function as_insertSimulatorData(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -776,59 +780,47 @@ function as_insertSimulatorData(vData) {
 
 //endregion
 
-//region insertYosan用の関数（予算確定処理）
+//region deleteSimulatorWorkData用の関数（シミュレータ結果ワーク削除処理）
 
 /**
- * insertYosanボタン押下時処理。
+ * deleteSimulatorWorkDataボタン押下時処理。
  */
-function asOnClick_insertYosan() {
+function asOnClick_deleteSimulatorWorkData() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //TODO: 入力内容を検証する
-    if (!afValidate_insertYosan()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    //if (!afValidate_deleteSimulatorWorkData()) {
+    //    return;
+    //}
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
     isModified_meisaiForm = false;
 
-    //登録実行
-    //TODO: aspit.getFormData()の第一引数にはフォームを渡す必要がある
-    as_insertYosan(aspit.getFormData(null, null, null));
+    //削除実行
+    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
+    as_deleteSimulatorWorkData(aspit.getFormData(searchForm, null, null));
 }
 
 /**
- * 登録対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_insertYosan() {
-    //チェックOK
-    return true;
-}
-
-/**
- * 登録実行処理。
+ * 削除実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_insertYosan(vData) {
-
+function as_deleteSimulatorWorkData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //TODO: 必要ならば、コマンドボタンを非表示
     //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
-    //メッセージを非表示
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_insertYosan"
-        , url: URL_INSERT_YOSAN
+        name: "as_deleteSimulatorWorkData"
+        , url: URL_DELETE_SIMULATOR_WORK_DATA
         , data: vData
         , success: function (json) { // 正常系処理
             /**
@@ -836,7 +828,82 @@ function as_insertYosan(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
 
+//endregion
+
+//region updateYosan用の関数（予算確定処理）
+
+/**
+ * updateYosanボタン押下時処理。
+ */
+function asOnClick_updateYosan() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力内容を検証する
+    if (!afValidate_updateYosan()) {
+        return;
+    }
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+    isModified_meisaiForm = false;
+
+    //更新実行
+    as_updateYosan(aspit.getFormData(meisaiForm, null, null));
+}
+
+/**
+ * 更新対象データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_updateYosan() {
+    if (!afValidateMeisai_loadMeisai()) {
+        return false;
+    }
+    //チェックOK
+    return true;
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateYosan(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandUpdateSimulatorData").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateYosan"
+        , url: URL_UPDATE_YOSAN
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー

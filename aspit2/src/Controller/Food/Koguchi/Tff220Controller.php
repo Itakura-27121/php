@@ -15,6 +15,9 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKoguchiController;
 use App\Controller\Food\Koguchi\Dao\Tff220Dao;
+use Cake\Event\Event;
+use Cake\Http\Response;
+
 
 /**
  * 「売上予算シミュレータ」画面の業務画面コントローラー。
@@ -51,6 +54,8 @@ class Tff220Controller extends BaseAspitKoguchiController
     //region 定数
     /** 画面Revision。 */
     const REVISION = '20.1.7';
+    /** 表示件数初期値。 */
+    const PAGE_LIMIT_DEFAULT = 10;
     //endregion
 
     /** @var string FCMode。 */
@@ -93,7 +98,9 @@ class Tff220Controller extends BaseAspitKoguchiController
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tff220Dao($this);
-            $searchFormData = [];
+            $searchFormData = [
+                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
+            ];
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -114,8 +121,9 @@ class Tff220Controller extends BaseAspitKoguchiController
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tff220', 'loadMeisai');
-            $this->addJsUrlParameter('URL_INSERT_SIMULATOR_DATA', 'tff220', 'insertSimulatorData');
-            $this->addJsUrlParameter('URL_INSERT_YOSAN', 'tff220', 'insertYosan');
+            $this->addJsUrlParameter('URL_UPDATE_SIMULATOR_DATA', 'tff220', 'updateSimulatorData');
+            $this->addJsUrlParameter('URL_DELETE_SIMULATOR_WORK_DATA', 'tff220', 'deleteSimulatorWorkData');
+            $this->addJsUrlParameter('URL_UPDATE_YOSAN', 'tff220', 'updateYosan');
 
             $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
@@ -194,37 +202,48 @@ class Tff220Controller extends BaseAspitKoguchiController
     }
 
     /**
-     * シミュレータ結果登録処理。
+     * シミュレータ結果更新処理。
      *
-     * URL:/ASPIT_BASE/food/koguchi/tff220/insertSimulatorData で呼ばれる。
+     * URL:/ASPIT_BASE/food/koguchi/tff220/updateSimulatorData で呼ばれる。
      */
-    public function insertSimulatorData()
+    public function updateSimulatorData()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('シミュレータ結果登録処理');
-        $this->logger->debug('Tff220Controller->insertSimulatorData：シミュレータ結果登録処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('シミュレータ結果更新処理');
+        $this->logger->debug('Tff220Controller->updateSimulatorData：シミュレータ結果更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tff220Dao($this);
+        $createDateTime = $requestData['createDateTime'];
 
-        //・登録処理
+        //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・トランザクションテーブルへの登録
+            //・ワークデータ更新
+            $this->logger->debug('Tff220Controller->updateSimulatorData：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+            //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao, $requestData) {
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                return $dao->insertRecord($requestData, $updateDateTime);
+                return $dao->updateRecords($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            $this->logger->debug('Tff220Controller->insertSimulatorData：シミュレータ結果登録処理成功');
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            if ($rowCount > 0) {
+                $this->logger->debug('Tff220Controller->updateSimulatorData：シミュレータ結果更新処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Tff220Controller->updateSimulatorData：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
         } catch (AspitException $e) {
-            $this->logger->error('Tff220Controller->insertSimulatorData：シミュレータ結果登録処理エラー', $e);
+            $this->logger->error('Tff220Controller->updateSimulatorData：シミュレータ結果更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -235,37 +254,86 @@ class Tff220Controller extends BaseAspitKoguchiController
     }
 
     /**
+     * シミュレータ結果ワーク削除処理。
+     *
+     * URL:/ASPIT_BASE/food/koguchi/tff220/deleteSimulatorWorkData で呼ばれる。
+     */
+    public function deleteSimulatorWorkData()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('削除処理');
+        $this->logger->debug('Tff220Controller->deleteSimulatorWorkData：削除処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: $this->request からの入力受け取りなど
+        $dao = new Tff220Dao($this);
+
+        //・削除処理
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
+            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+            $this->transaction(function () use ($dao) {
+                return $dao->delete();
+            }, $dao->getConnectionNo());
+            //削除成功
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+            $this->logger->error('Tff220Controller->deleteSimulatorWorkData：削除処理', $e);
+        }
+
+        //返却形式をJSON指定
+        $this->response->type('json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
      * 予算確定処理。
      *
-     * URL:/ASPIT_BASE/food/koguchi/tff220/insertYosan で呼ばれる。
+     * URL:/ASPIT_BASE/food/koguchi/tff220/updateYosan で呼ばれる。
      */
-    public function insertYosan()
+    public function updateYosan()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('予算確定処理');
-        $this->logger->debug('Tff220Controller->insertYosan：予算確定処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tff220Controller->updateYosan：予算確定処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tff220Dao($this);
+        $createDateTime = $requestData['createDateTime'];
 
-        //・登録処理
+        //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・トランザクションテーブルへの登録
+            //・ワークデータ更新
+            $this->logger->debug('Tff220Controller->updateYosan：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+            //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao, $requestData) {
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                return $dao->insertRecord($requestData, $updateDateTime);
+                return $dao->updateRecords($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            $this->logger->debug('Tff220Controller->insertYosan：予算確定処理成功');
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            if ($rowCount > 0) {
+                $this->logger->debug('Tff220Controller->updateYosan：予算確定処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Tff220Controller->updateYosan：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
         } catch (AspitException $e) {
-            $this->logger->error('Tff220Controller->insertYosan：予算確定処理エラー', $e);
+            $this->logger->error('Tff220Controller->updateYosan：予算確定処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -273,6 +341,18 @@ class Tff220Controller extends BaseAspitKoguchiController
         //・JSON形式で結果返却
         $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+
+    /**
+     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
+     *
+     * @param Event $event The beforeRender event.
+     * @return Response|null
+     */
+    public function beforeRender(Event $event)
+    {
+        return parent::beforeRender($event);
     }
 
     //region 画面の仕様に合わせて実装が必要な３メソッド
