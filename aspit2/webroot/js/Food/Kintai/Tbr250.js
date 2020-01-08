@@ -65,6 +65,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
+            case "commandDownload":
+                //ダウンロード（コマンドリスト）
+                asOnClick_download();
+                break;
             case "commandPreview":
                 //プレビュー（コマンドリスト）
                 asOnClick_preview();
@@ -698,8 +702,9 @@ function as_loadMeisai(vData) {
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
-            //明細Divを表示
+            //明細Div・コマンドボタンを表示
             $("#resultContainer").show();
+            $("#commandDownload").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -945,9 +950,9 @@ function afValidate_recalculate() {
 //region kickExeDownload用の関数（ダウンロード開始処理）
 
 /**
- * kickExeDownloadボタン押下時処理。
+ * downloadボタン押下時処理。
  */
-function asOnClick_kickExeDownload() {
+function asOnClick_download() {
     //入力内容を検証する
     if (!afValidate_kickExeDownload()) {
         return;

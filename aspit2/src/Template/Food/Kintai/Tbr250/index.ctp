@@ -73,6 +73,7 @@ $list = function ($warningCategoryList) {
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
+<li id="commandDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
 <li id="commandRecalculate" class="text-button command-button">警告<br>再計算</li>
 <li id="commandLoadHistoryLayer" class="text-button command-button">出力履歴</li>
 <li id="commandConfigurePdf" class="text-button command-button">帳票設定</li>
