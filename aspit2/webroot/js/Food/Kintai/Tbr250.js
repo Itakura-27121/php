@@ -1096,8 +1096,6 @@ function as_kickExeTbp280(vData) {
             setTimeout(function () {
                 as_waitTbp280(json);
             }, 10000);
-            //Tbp290起動
-            as_kickExeTbp290(aspit.getFormData(searchForm, null, null));
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1141,8 +1139,8 @@ function as_waitTbp280(jsonOfPdf) {
             , success: function (json) { // 正常系処理
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
-                        aspit.showPdf(jsonOfPdf.fileName, "納品明細書");
-                        aspit.closeLoadingWait();
+                        //Tbp290起動
+                        as_kickExeTbp290(aspit.getFormData(searchForm, null, null));
                         break;
                     case CODE_PROCESSING:
                         //待ち合わせ続行
@@ -1242,8 +1240,8 @@ function as_waitTbp290(jsonOfPdf) {
             , success: function (json) { // 正常系処理
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
-                        aspit.showPdf(jsonOfPdf.fileName, "納品明細書");
-                        aspit.closeLoadingWait();
+                        //検索処理実行
+                        asOnClick_loadMeisai();
                         break;
                     case CODE_PROCESSING:
                         //待ち合わせ続行
