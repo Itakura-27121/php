@@ -41,46 +41,82 @@
 /*endregion*/
 
 /*region loadMeisai用 */
-
-#paginationArea_loadMeisai {
-    width: 850px;
+/* TODO：ボタン類のレイアウト */
+div.table-title {
+    font-size: 20pt;
+    font-weight: bold;
 }
 
-#detailTable_loadMeisai {
-    width: 850px;
-    /*table.detail-table 指定*/
+div#detailArea_loadMeisai_head,
+div#detailArea_loadMeisai_body {
+    width: 1100px;
 }
 
-#detailTable_loadMeisai tbody td {
-    text-align: center;
+div#detailArea_loadMeisai_PersonalCost {
+    margin-left: 16px;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+div.simulator-header {
+    position: relative;
+    height: 72px;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+div.simulator-header div {
+    margin-top: 4px;
+    align-items: center;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+div.simulator-header span.personal-cost-table-title {
+    position: absolute;
+    bottom: 4px;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+table.detail-table {
+    width: 100%;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+/* 月情報部と詳細情報部との境界部分 */
+table.detail-table tbody tr.table-margin-row td {
+    height: 48px;
+    background-color: rgba(0, 0, 0, 0);
+    border: none;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
+table.detail-table tr td span.label-target-getsudo-range {
+    margin-left: 8px;
 }
 
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+table.detail-table tr td.yosan-uriage {
+    width: 96px;
+}
+
+table.detail-table tr td.yosan-grow-rate {
+    width: 80px;
+}
+
+table.detail-table tr td.yosan-customer-count-grow-rate-left,
+table.detail-table tr td.yosan-customer-tanka-subtract-left,
+table.detail-table tr td.yosan-personal-cost-rate {
+    width: 64px;
+}
+
+table.detail-table tr td.old-uriage,
+table.detail-table tr td.old-yosan,
+table.detail-table tr td.old-rotation-rate,
+table.detail-table tr td.input-customer-tanka,
+table.detail-table tr td.old-complete-rate,
+table.detail-table tr td.yosan-rotation-rate,
+table.detail-table tr td.yosan-ratio {
+    width: 48px;
+}
+
+table.detail-table tr td.day-of-week,
+table.detail-table tr td.date-count,
+table.detail-table tr td.old-customer-count,
+table.detail-table tr td.old-seat-count,
+table.detail-table tr td.yosan-customer-count-grow-rate-right,
+table.detail-table tr td.yosan-customer-tanka-subtract-right {
+    width: 32px;
 }
 
 /*endregion*/

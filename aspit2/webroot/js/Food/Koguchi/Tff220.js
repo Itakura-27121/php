@@ -59,10 +59,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTff160();
                 break;
-            case "commandOpenWindowTar200":
-                //ポップアップ（コマンドリスト）
-                asOnClick_openWindowTar200();
-                break;
             case "commandUpdateSimulatorData":
                 //更新（コマンドリスト）
                 asOnClick_updateSimulatorData();
@@ -79,6 +75,18 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
                 asToggleSearchBlock(true);
+                break;
+            case "buttonOpenWindowTar200":
+                //ポップアップ
+                asOnClick_openWindowTar200();
+                break;
+            case "buttonOpenWindowTar210":
+                //ポップアップ
+                asOnClick_openWindowTar210();
+                break;
+            case "buttonOpenWindowTar150":
+                //ポップアップ
+                asOnClick_openWindowTar150();
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
@@ -165,13 +173,11 @@ function afOnloadOnce() { // jshint ignore:line
             value: "0",
             text: "全ての店舗"
         }]);
+        //検索レイヤ表示用
+        aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory);
     } else {
         dfd_tenpoPkey = aspit.createDummyDeferred();
     }
-    /*--------------------
-     * 検索レイヤ表示用
-     */
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory);
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -555,6 +561,8 @@ function as_loadMeisai(vData) {
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
+            //明細部について、テキストボックス or ラベル表示の制御
+            asToggleTextBoxOrLabelForDetailTable();
             //明細Divを表示
             $("#resultContainer").show();
             //コマンドボタンを表示
@@ -570,6 +578,22 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
+}
+
+/**
+ * 明細部のテキストボックス/ラベル表示制御
+ */
+function asToggleTextBoxOrLabelForDetailTable() {
+    //TODO：ラジオボタンの選択による表示切替
+    //客数
+    $("table.detail-table tr td div.input-customer-count").removeClass("display-none");
+    $("table.detail-table tr td div.label-customer-count").addClass("display-none");
+    //客単価
+    $("table.detail-table tr td div.input-customer-tanka").addClass("display-none");
+    $("table.detail-table tr td div.label-customer-tanka").removeClass("display-none");
+    //金額
+    $("table.detail-table tr td div.input-kingaku").removeClass("display-none");
+    $("table.detail-table tr td div.label-kingaku").addClass("display-none");
 }
 
 /**

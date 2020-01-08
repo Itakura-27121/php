@@ -10,7 +10,6 @@ namespace App\Controller\Food\Koguchi;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKoguchiController;
@@ -131,51 +130,266 @@ class Tff220Controller extends BaseAspitKoguchiController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'outputMonthYosanDirectInput' => '0',
+            'outputByDayOfWeek'           => '0',
+            'outputByWeekdayAndHoliday'   => '0',
+            'outputByDate'                => '0',
         ];
         $dao = new Tff220Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
-
-                //・ワークデータを登録
-                $this->logger->debug('Tff220Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tff220Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
+            //・TODO：モック画面用のダミーデータ生成
+            $weekOfDay = ['日', '月', '火', '水', '木', '金', '土'];
+            $DateType = ['平日', '祝前日', '祝日', '週末'];
+            //月予算（シミュレータごとに要素を追加していく）
+            $monthYosanData = [];
+            //月予算直接入力
+            $monthYosanDirectInputData = [];
+            if ($requestData['outputMonthYosanDirectInput'] === '1') {
+                //月予算
+                $monthYosanData += [
+                    'monthYosanDirectInput' => [
+                        '月度'     => '2019/12',
+                        '過去実績平均' => [
+                            '売上'  => '350000',
+                            '予算'  => '300000',
+                            '客数'  => '270',
+                            '席数'  => '30',
+                            '回転率' => '9',
+                            '客単価' => '1296',
+                            '達成率' => '116.7',
+                        ],
+                        '予算'     => [
+                            '客数'     => '297',
+                            '客数伸び率'  => '10',
+                            '回転率'    => '9.9',
+                            '客単価'    => '1296',
+                            '客単価加減値' => '0',
+                            '予算伸び率'  => '10',
+                            '売上予算'   => '385000',
+                            '構成比'    => '19.7',
+                            '人件費率'   => '',
+                        ],
+                    ]
+                ];
+                //曜日別
+                for ($index = 0; $index < 7; $index++) {
+                    $monthYosanDirectInputData += [
+                        $index => [
+                            '曜日'     => $weekOfDay[$index],
+                            '日数'     => '5',
+                            '過去実績平均' => [
+                                '売上'  => '350000',
+                                '予算'  => '300000',
+                                '客数'  => '270',
+                                '席数'  => '30',
+                                '回転率' => '9',
+                                '客単価' => '1296',
+                                '達成率' => '116.7',
+                            ],
+                            '予算'     => [
+                                '客数'     => '297',
+                                '客数伸び率'  => '10',
+                                '回転率'    => '9.9',
+                                '客単価'    => '1296',
+                                '客単価加減値' => '0',
+                                '予算伸び率'  => '10',
+                                '売上予算'   => '385000',
+                                '構成比'    => '19.7',
+                                '人件費率'   => '',
+                            ],
+                        ]
+                    ];
+                }
             }
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tff220Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
+            //曜日別
+            $dayOfWeekData = [];
+            if ($requestData['outputByDayOfWeek'] === '1') {
+                //月予算
+                $monthYosanData += [
+                    'dayOfWeek' => [
+                        '月度'     => '2019/12',
+                        '過去実績平均' => [
+                            '売上'  => '350000',
+                            '予算'  => '300000',
+                            '客数'  => '270',
+                            '席数'  => '30',
+                            '回転率' => '9',
+                            '客単価' => '1296',
+                            '達成率' => '116.7',
+                        ],
+                        '予算'     => [
+                            '客数'     => '297',
+                            '客数伸び率'  => '10',
+                            '回転率'    => '9.9',
+                            '客単価'    => '1296',
+                            '客単価加減値' => '0',
+                            '予算伸び率'  => '10',
+                            '売上予算'   => '385000',
+                            '構成比'    => '19.7',
+                            '人件費率'   => '',
+                        ],
+                    ]
+                ];
+                //曜日別
+                for ($index = 0; $index < 7; $index++) {
+                    $dayOfWeekData += [
+                        $index => [
+                            '曜日'     => $weekOfDay[$index],
+                            '日数'     => '5',
+                            '過去実績平均' => [
+                                '売上'  => '350000',
+                                '予算'  => '300000',
+                                '客数'  => '270',
+                                '席数'  => '30',
+                                '回転率' => '9',
+                                '客単価' => '1296',
+                                '達成率' => '116.7',
+                            ],
+                            '予算'     => [
+                                '客数'     => '297',
+                                '客数伸び率'  => '10',
+                                '回転率'    => '9.9',
+                                '客単価'    => '1296',
+                                '客単価加減値' => '0',
+                                '予算伸び率'  => '10',
+                                '売上予算'   => '385000',
+                                '構成比'    => '19.7',
+                                '人件費率'   => '',
+                            ],
+                        ]
+                    ];
+                }
             }
+            //平日・週末
+            $weekdayAndHolidayData = [];
+            if ($requestData['outputByWeekdayAndHoliday'] === '1') {
+                //月予算
+                $monthYosanData += [
+                    'weekdayAndHoliday' => [
+                        '月度'     => '2019/12',
+                        '過去実績平均' => [
+                            '売上'  => '350000',
+                            '予算'  => '300000',
+                            '客数'  => '270',
+                            '席数'  => '30',
+                            '回転率' => '9',
+                            '客単価' => '1296',
+                            '達成率' => '116.7',
+                        ],
+                        '予算'     => [
+                            '客数'     => '297',
+                            '客数伸び率'  => '10',
+                            '回転率'    => '9.9',
+                            '客単価'    => '1296',
+                            '客単価加減値' => '0',
+                            '予算伸び率'  => '10',
+                            '売上予算'   => '385000',
+                            '構成比'    => '19.7',
+                            '人件費率'   => '',
+                        ],
+                    ]
+                ];
+                //平日・週末
+                for ($index = 0; $index < 4; $index++) {
+                    $weekdayAndHolidayData += [
+                        $index => [
+                            '曜日'     => $DateType[$index],
+                            '日数'     => '5',
+                            '過去実績平均' => [
+                                '売上'  => '350000',
+                                '予算'  => '300000',
+                                '客数'  => '270',
+                                '席数'  => '30',
+                                '回転率' => '9',
+                                '客単価' => '1296',
+                                '達成率' => '116.7',
+                            ],
+                            '予算'     => [
+                                '客数'     => '297',
+                                '客数伸び率'  => '10',
+                                '回転率'    => '9.9',
+                                '客単価'    => '1296',
+                                '客単価加減値' => '0',
+                                '予算伸び率'  => '10',
+                                '売上予算'   => '385000',
+                                '構成比'    => '19.7',
+                                '人件費率'   => '',
+                            ],
+                        ]
+                    ];
+                }
+            }
+            //日別
+            $dateData = [];
+            if ($requestData['outputByDate'] === '1') {
+                //月予算
+                $monthYosanData += [
+                    'date' => [
+                        '月度'     => '2019/12',
+                        '過去実績平均' => [
+                            '売上'  => '350000',
+                            '予算'  => '300000',
+                            '客数'  => '270',
+                            '席数'  => '30',
+                            '回転率' => '9',
+                            '客単価' => '1296',
+                            '達成率' => '116.7',
+                        ],
+                        '予算'     => [
+                            '客数'     => '297',
+                            '客数伸び率'  => '10',
+                            '回転率'    => '9.9',
+                            '客単価'    => '1296',
+                            '客単価加減値' => '0',
+                            '予算伸び率'  => '10',
+                            '売上予算'   => '385000',
+                            '構成比'    => '19.7',
+                            '人件費率'   => '',
+                        ],
+                    ]
+                ];
+                //日別
+                for ($index = 0; $index < 31; $index++) {
+                    $dateData += [
+                        $index => [
+                            '日付'     => '12/' . str_pad($index + 1, 2, '0', STR_PAD_LEFT),
+                            '曜日'     => $weekOfDay[$index % 7],
+                            '過去実績平均' => [
+                                '売上'  => '350000',
+                                '予算'  => '300000',
+                                '客数'  => '270',
+                                '席数'  => '30',
+                                '回転率' => '9',
+                                '客単価' => '1296',
+                                '達成率' => '116.7',
+                            ],
+                            '予算'     => [
+                                '客数'     => '297',
+                                '客数伸び率'  => '10',
+                                '回転率'    => '9.9',
+                                '客単価'    => '1296',
+                                '客単価加減値' => '0',
+                                '予算伸び率'  => '10',
+                                '売上予算'   => '385000',
+                                '構成比'    => '19.7',
+                                '人件費率'   => '',
+                            ],
+                        ]
+                    ];
+                }
+            }
+            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
+            //TODO：レコード無しは例外でキャッチする？
             $this->logger->error('Tff220Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData',
+            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData'));
     }
 
     /**

@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -32,19 +31,14 @@ use App\View\AspitFoodView;
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
-<!--コマンドリスト（左側）-->
-<li id="commandGotoTff160" class="text-button command-button display-none">画面遷移</li>
-<li id="commandOpenWindowTar200" class="text-button command-button display-none">ポップ<br>アップ</li>
-
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateSimulatorData" class="text-button command-button command-important display-none">更新</li>
-
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
+    <li id="commandGotoTff160" class="text-button command-button display-none">経費売上<br>予算入力</li>
     <?php if ($urlOfBackToMenu): ?>
         <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
     <?php else: ?>
@@ -202,9 +196,9 @@ use App\View\AspitFoodView;
  */
 ?>
 <?= $this->element('description_protoCode') ?>
-<div class="layer-description" id="description_protoName">
+<div class="layer-description" id="description_customerCountGrowRate_RotationRate">
     <div class="flexbox-space-between">
-        <div class="title-main">「名称(サンプル用)」の説明</div>
+        <div class="title-main">「客数伸び率・回転率」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -212,12 +206,15 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        LIKE検索用の名称を指定します
+        客数・客数伸び率・回転率のうち1項目を入力した場合、残りの2項目が自動計算されます。<br>
+        客数＝実績の客数×入力した客数伸び率 もしくは 席数×入力した回転率<br>
+        客数伸び率＝入力した客数÷実績の客数<br>
+        回転率＝入力した客数÷席数
     </div>
 </div>
-<div class="layer-description" id="description_amount">
+<div class="layer-description" id="description_customerTankaSubtract">
     <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
+        <div class="title-main">「客単価加減値」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -225,9 +222,24 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create('now')->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
+        客単価・客単価加減値のうち1項目を入力した場合、残りの項目が自動計算されます。<br>
+        客単価 = 実績の客単価 - 入力した客単価加減値<br>
+        客単価加減値 = 入力した客単価 - 実績の客単価
+    </div>
+</div>
+<div class="layer-description" id="description_yosanGrowRate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「予算伸び率」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        予算金額・予算伸び率のうち1項目を入力した場合、残りの項目が自動計算されます。<br>
+        予算金額 = 実績の売上金額 × 予算の伸び率<br>
+        予算伸び率 = 実績の売上金額 ÷ 予算の金額
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
@@ -242,6 +254,7 @@ use App\View\AspitFoodView;
 </div>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTff160Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tff160', '_base' => false])]); ?>
+<?php /* TODO：引継値 */ ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar200Form', 'type' => 'post', 'target' => 'windowTar200', 'url' => $this->Url->build(['controller' => 'Tar200', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
