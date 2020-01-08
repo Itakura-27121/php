@@ -927,12 +927,10 @@ function afValidate_recalculate() {
             break;
     }
     var xStartDate = new moment(xStartDateStr);
-    var xTwoMonthAgo = new moment();
-    xTwoMonthAgo.setMonth(xTwoMonthAgo.getMonth() - 2);
-    xTwoMonthAgo.setDate(xTwoMonthAgo.getDate() - 1);
+    var xTwoMonthAgo = new moment().subtract(2, "months");
 
     if (!xTenpoSelectedFlg) {
-        if (xStartDate < xTwoMonthAgo) {
+        if (xStartDate.isBefore(xTwoMonthAgo)) {
             alert("処理開始日が２か月より過去となる場合は店舗を選択してください。");
             return false;
         } else {
