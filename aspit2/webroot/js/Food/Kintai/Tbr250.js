@@ -277,6 +277,7 @@ function asInitialize(vResetFlg) {
     $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
     asChangeSearchCriteria();
     $("#employeeName").empty();
+    $("#outputCriteriaTable select.selectWarningList").val([0]);
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
