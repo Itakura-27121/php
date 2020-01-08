@@ -211,6 +211,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'fcMode' => $this->getFCMode(),
         ];
         $dao = new Tbr250Dao($this);
         $pagingData = new PagingItem();
@@ -256,6 +257,8 @@ class Tbr250Controller extends BaseAspitKintaiController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
+            //TODO:明細画面確認のため強制的に取得成功にしてます（あとで消す）
+            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tbr250Controller->loadMeisai：明細読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;

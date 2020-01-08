@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\UserType;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -28,20 +29,23 @@ use App\View\AspitFoodView;
                     <td>：</td>
                     <td>2019年02月01日～2019年02月28日</td>
                 </tr>
-                <?php if (true): //TODO:店舗ログイン時は非表示 ?>
+                <?php if ($this->getAspitSession()->logonUserType() != UserType::TENPO): ?>
                     <tr>
                         <td>店舗名</td>
                         <td>：</td>
                         <td><?= $this->AspitFood->select('meisaiTenpoList', ['本部', '店舗1', '店舗2', '店舗3'], ['class' => 'width-full', 'val' => '']); ?></td>
                     </tr>
                 <?php endif; ?>
-                <?php if (false): //TODO:ジー・ザーログイン時のみ表示 ?>
+                <?php if ($requestData['fcMode'] === FcMode::FC_SEE): ?>
                     <tr>
-                        <?php if ($requestData['fcMode'] === FcMode::FC_SEE): ?>
-                            <td>企業(R)</td>
-                        <?php else: ?>
-                            <td>企業(E)</td>
-                        <?php endif; ?>
+                        <td>企業(R)</td>
+                        <td>：</td>
+                        <td colspan="3"><?= h($requestData['selectedKigyoName']) ?></td>
+                        <?= $this->AspitFood->hidden('hidHeaderKigyoName', ['val' => h($requestData['selectedKigyoName'])]); ?>
+                    </tr>
+                <?php elseif ($requestData['fcMode'] === FcMode::FC_SER): ?>
+                    <tr>
+                        <td>企業(E)</td>
                         <td>：</td>
                         <td colspan="3"><?= h($requestData['selectedKigyoName']) ?></td>
                         <?= $this->AspitFood->hidden('hidHeaderKigyoName', ['val' => h($requestData['selectedKigyoName'])]); ?>
@@ -51,11 +55,11 @@ use App\View\AspitFoodView;
                     <td>従業員区分</td>
                     <td>：</td>
                     <td>全員</td>
-                    <?php if (true): //TODO:検索条件「表示順」が「従業員順」のとき ?>
+                    <?php if ($requestData['displayOrder'] === '1'): ?>
                         <td>従業員</td>
                         <td>：</td>
-                        <?php if (true): //TODO:従業員指定時 ?>
-                            <td>（従業員名）</td>
+                        <?php if ($requestData['employeeCode']): //TODO:indexにhiddenでemployeeNameを用意 ?>
+                            <td>$requestData['employeeName']</td>
                         <?php else: ?>
                             <td><?= $this->AspitFood->select('meisaiShainList', ['田中', '阿部', '山田', '加藤'], ['class' => 'width-full', 'val' => '']); ?></td>
                         <?php endif; ?>
@@ -106,7 +110,7 @@ use App\View\AspitFoodView;
                 <table id="detailTable_loadMeisai" class="detail-table">
                     <thead>
                     <tr>
-                        <?php if (false): //TODO:検索条件「表示順」が「従業員順」のとき ?>
+                        <?php if ($requestData['displayOrder'] === '1'): ?>
                             <td>年月日</td>
                         <?php else: ?>
                             <td>氏名</td>
@@ -117,7 +121,7 @@ use App\View\AspitFoodView;
                     </tr>
                     </thead>
                     <tbody>
-                    <?php if (false): //TODO:検索条件「超過時間表示」が「従業員順」のとき ?>
+                    <?php if ($requestData['displayOrder'] === '1'): ?>
                         <?php for ($index = 1; $index <= 3; $index++): //TODO:件数ループ ?>
                             <tr>
                                 <td class="meisai-cell-nengappi">2019/02/10</td>
