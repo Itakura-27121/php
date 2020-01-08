@@ -92,6 +92,7 @@ $list = function ($warningCategoryList) {
 <div class="flexbox-space-between">
     <div>
         <div class="title-main"><?= h($mainTitle); ?></div>
+        <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
     </div>
     <div class="flexbox-flex-end">
         <div id="actionToggleCriteria" class="toggle-criteria-button text-button">

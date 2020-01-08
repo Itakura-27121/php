@@ -58,8 +58,8 @@ use App\View\AspitFoodView;
                     <?php if ($requestData['displayOrder'] === '1'): ?>
                         <td>従業員</td>
                         <td>：</td>
-                        <?php if ($requestData['employeeCode']): //TODO:indexにhiddenでemployeeNameを用意 ?>
-                            <td>$requestData['employeeName']</td>
+                        <?php if ($requestData['employeeCode']): ?>
+                            <td>ワークから取得した従業員名</td>
                         <?php else: ?>
                             <td><?= $this->AspitFood->select('meisaiShainList', ['田中', '阿部', '山田', '加藤'], ['class' => 'width-full', 'val' => '']); ?></td>
                         <?php endif; ?>

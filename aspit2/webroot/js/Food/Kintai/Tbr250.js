@@ -508,6 +508,9 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("displayOrder", $("input[name=displayOrder]:checked").val());
     aspit.saveCookie("overtimeWriteMethod", $("input[name=overtimeWriteMethod]:checked").val());
 
+    //従業員名の表示クリア
+    $("#employeeName").empty();
+
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
