@@ -1,7 +1,6 @@
 <?php
 //インポート
 use App\Common\Enum\Food\FcMode;
-use App\Common\Enum\UserType;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -11,6 +10,7 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
+ * @var bool          $isTenpo
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
@@ -29,7 +29,7 @@ use App\View\AspitFoodView;
                     <td>：</td>
                     <td>2019年02月01日～2019年02月28日</td>
                 </tr>
-                <?php if ($this->getAspitSession()->logonUserType() != UserType::TENPO): ?>
+                <?php if (!$isTenpo): ?>
                     <tr>
                         <td>店舗名</td>
                         <td>：</td>

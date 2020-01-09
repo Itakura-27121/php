@@ -216,6 +216,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         $dao = new Tbr250Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $isTenpo = $this->isTenpo();
 
         try {
             if ($createDateTime === '') {
@@ -266,7 +267,7 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'isTenpo'));
     }
 
     /**
