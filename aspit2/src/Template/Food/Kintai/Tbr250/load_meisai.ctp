@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\FcMode;
 use App\Common\Item\PagingItem;
+use APP\Controller\Food\Kintai\Tbr250Controller;
 use App\View\AspitFoodView;
 
 /**
@@ -55,7 +56,7 @@ use App\View\AspitFoodView;
                     <td>従業員区分</td>
                     <td>：</td>
                     <td>全員</td>
-                    <?php if ($requestData['displayOrder'] === '1'): ?>
+                    <?php if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE): ?>
                         <td>従業員</td>
                         <td>：</td>
                         <?php if ($requestData['employeeCode']): ?>
@@ -110,7 +111,7 @@ use App\View\AspitFoodView;
                 <table id="detailTable_loadMeisai" class="detail-table">
                     <thead>
                     <tr>
-                        <?php if ($requestData['displayOrder'] === '1'): ?>
+                        <?php if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE): ?>
                             <td>年月日</td>
                         <?php else: ?>
                             <td>氏名</td>
@@ -121,7 +122,7 @@ use App\View\AspitFoodView;
                     </tr>
                     </thead>
                     <tbody>
-                    <?php if ($requestData['displayOrder'] === '1'): ?>
+                    <?php if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE): ?>
                         <?php for ($index = 1; $index <= 3; $index++): //TODO:件数ループ ?>
                             <tr>
                                 <td class="meisai-cell-nengappi">2019/02/10</td>

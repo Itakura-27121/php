@@ -184,11 +184,7 @@ $list = function ($warningCategoryList) {
             <tr>
                 <td class="criteria-cell-label">従業員区分</td>
                 <td class="cell-criteria-field">
-                    <?php if ($isTenpo): ?>
-                        <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '1', 'disabled']); ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '2']); ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->radio('employeeKubun', ['1' => '社員', '2' => 'PA', '3' => '全員'], ['val' => '3']); ?>
                 </td>
                 <td class="criteria-cell-label-search" id="employeeSearch" style="width: 150px;">
                     従業員<?= $this->AspitFood->loupeIcon(); ?>
@@ -219,7 +215,7 @@ $list = function ($warningCategoryList) {
                     超過時間表示
                 </td>
                 <td class="cell-criteria-field" colspan="2">
-                    <?= $this->AspitFood->radio('overtimeWriteMethod', ['1' => '60進法表示', '2' => '10進法表示'], ['val' => '1']); ?>
+                    <?= $this->AspitFood->radio('overtimeWriteMethod', ['1' => '６０進法表示', '2' => '１０進法表示'], ['val' => '1']); ?>
                 </td>
             </tr>
             <tr>

@@ -37,6 +37,42 @@ class Tbr250Controller extends BaseAspitKintaiController
     const REVISION = '19.12.4';
     /** ダウンロード履歴表示日数　直近3日 */
     const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
+
+    //検索条件：検索条件
+    /** @var string 検索条件：対象日付指定 */
+    const SEARCH_CRITERIA_DATE = '1';
+    /** @var string 検索条件：対象月度指定 */
+    const SEARCH_CRITERIA_GETSUDO = '2';
+    /** @var string 検索条件：範囲指定 */
+    const SEARCH_CRITERIA_FROM_TO = '3';
+
+    //検索条件：表示区分
+    /** @var string 表示条件：シフト */
+    const DISPLAY_KUBUN_SHIFT = '1';
+    /** @var string 表示条件：勤怠 */
+    const DISPLAY_KUBUN_KINTAI = '2';
+    /** @var string 表示条件：エラー */
+    const DISPLAY_KUBUN_ERROR = '3';
+
+    //検索条件：従業員区分
+    /** @var string 従業員区分：社員 */
+    const EMPLOYEE_KUBUN_SHAIN = '1';
+    /** @var string 従業員区分：PA */
+    const EMPLOYEE_KUBUN_PA = '2';
+    /** @var string 従業員区分：全員 */
+    const EMPLOYEE_KUBUN_ALL = '3';
+
+    //検索条件：表示順
+    /** @var string 表示順：従業員順 */
+    const DISPLAY_ORDER_EMPLOYEE = '1';
+    /** @var string 表示順：対象期間順 */
+    const DISPLAY_ORDER_TARGET_RANGE = '2';
+
+    //検索条件：超過時間表示
+    /** @var string 超過時間表示：６０進法表示 */
+    const OVERTIME_WRITE_METHOD_60 = '1';
+    /** @var string 超過時間表示：１０進法表示 */
+    const OVERTIME_WRITE_METHOD_10 = '2';
     //endregion
 
     /** @var string FCMode。 */
