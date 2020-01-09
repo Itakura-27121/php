@@ -149,14 +149,8 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             default:
                 if ($(this).hasClass("command-pdf")) {
-                    var fileName = $(this).data("fileName");
-                    if ($("#isEdge").val() === "true") {
-                        //PDFダウンロード
-                        asDownloadFile(fileName);
-                    } else {
-                        //PDF表示
-                        asPreviewPdf(fileName);
-                    }
+                    //PDFダウンロード・表示（履歴レイヤ）
+                    asOnClick_commandPdf(this);
                 }
                 break;
         }
@@ -1405,6 +1399,22 @@ function asDownloadFile(vFileName) {
     $(downloadFileForm.fileName).prop("value", vFileName);
     downloadFileForm.isFileServer.value = 1;
     downloadFileForm.submit();
+}
+
+/**
+ * PDFアイコン押下時処理。
+ *
+ * @param vObj 押下した要素
+ */
+function asOnClick_commandPdf(vObj) {
+    var fileName = $(vObj).data("fileName");
+    if ($("#isEdge").val() === "true") {
+        //PDFダウンロード
+        asDownloadFile(fileName);
+    } else {
+        //PDF表示
+        asPreviewPdf(fileName);
+    }
 }
 
 /**
