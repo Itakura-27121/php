@@ -77,10 +77,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
                 dateWarningStartDate.openCalendar();
                 break;
-            case "warningMailTiming":
-                //送信タイミングラジオ切替の制御 '%>
-                asMailSendTiming();
-                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -154,6 +150,26 @@ function afOnloadOnce() { // jshint ignore:line
 
     // 表示初期処理
     asInitialize(false);
+    //開閉ボタン表示
+    $(".overtime-toggle-row").removeClass("display-none");
+
+    //項目詳細で警告チェックがあるときの設定の有無の表示の制御
+    if ($("#mailCheckBox1").prop("checked")) {
+        // チェックがはいっている
+        $(".mail-check-text1").text("設定無");
+    } else {
+        // チェックがはいっていない
+        $(".mail-check-text1").text("設定有");
+    }
+
+    //項目詳細で警告メールチェックがあるときの設定の有無の表示の制御
+    if ($("#mailCheckBox2").prop("checked")) {
+        // チェックがはいっている
+        $(".mail-check-text2").text("設定無");
+    } else {
+        // チェックがはいっていない
+        $(".mail-check-text2").text("設定有");
+    }
 
     return true;
 }
@@ -190,6 +206,9 @@ function asInitialize(vResetFlg) {
 
     //セレクトボックス全部クリア
     $("#kanriKubunPkey").empty();
+
+    //開閉ボタン初期値
+    $("#toggleIcons3").removeClass("display-none");
 
     //セレクトボックス初期化処理
     jQuery.when(dfd_kanriKubunPkey())
@@ -553,19 +572,6 @@ function asToggleSvrUnit() {
         $("#svrToggleButton").text("▼");
     }
 }
-//TODO:一項目のみを開閉ボタンにする不用意な動きをするのでshow.hide（現：全て開閉してしまう）
-//詳細項目カテゴリー開閉処理
-function asToggleOverTimeUnit() {
-    for (  var i = 0;  i < 20;  i++  ) {
-      if (!$(".overtime-toggle-row_i").is(":visible")) {
-          $(".overtime-toggle-row_i").removeClass("display-none");
-        $("#overTimeToggleButton_i").text("▲");
-      } else {
-          $(".overtime-toggle-row_i").addClass("display-none");
-          $("#overTimeToggleButton_i").text("▼");
-      }
-    }
-}
 //TODO:（number==0にするとDocでエラーになるnumber===0にするとラジオボタンが反映しなくなる）
 //ラジオボタン押下での活性化の制御
 $(function asMailSendTiming(){
@@ -578,3 +584,5 @@ $(function asMailSendTiming(){
         }
     });
 });
+
+

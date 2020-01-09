@@ -34,14 +34,14 @@
 
 
 #mainTable_2 > tbody > tr > td.warning-category-cell {
-    width: 250px;
+    width: 257px;
 }
 
 #mainTable_2 > tbody > tr > td.warning-check-cell {
-    width: 293px;
+    width: 298px;
 }
 
-#mainTable_3 > tbody > tr > td:first-child {
+#mainTable_3 > tbody > tr > td.criteria-cell-label {
     width: 280px;
 }
 
