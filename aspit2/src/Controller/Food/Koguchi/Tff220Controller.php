@@ -167,8 +167,8 @@ class Tff220Controller extends BaseAspitKoguchiController
                             '客単価加減値' => '0',
                             '予算伸び率'  => '10',
                             '売上予算'   => '385000',
-                            '構成比'    => '19.7',
-                            '人件費率'   => '',
+                            '構成比'    => '',
+                            '人件費率'   => '20.2',
                         ],
                     ]
                 ];
@@ -379,6 +379,47 @@ class Tff220Controller extends BaseAspitKoguchiController
                     ];
                 }
             }
+            //人件費概算入力表
+            if ($requestData['viewPersonalCostTable'] === '1') {
+                $personalCostData = [
+                    '平日'  => [
+                        '人数'       => '8',
+                        '平均時給'     => '1000',
+                        '日数'       => '21',
+                        '平均時間'     => '8',
+                        '1日あたりの金額' => '64000',
+                        '概算金額'     => '1344000'
+                    ],
+                    '祝前日' => [
+                        '人数'       => '8',
+                        '平均時給'     => '1000',
+                        '日数'       => '21',
+                        '平均時間'     => '8',
+                        '1日あたりの金額' => '64000',
+                        '概算金額'     => '1344000'
+                    ],
+                    '祝日'  => [
+                        '人数'       => '8',
+                        '平均時給'     => '1000',
+                        '日数'       => '21',
+                        '平均時間'     => '8',
+                        '1日あたりの金額' => '64000',
+                        '概算金額'     => '1344000'
+                    ],
+                    '週末'  => [
+                        '人数'       => '8',
+                        '平均時給'     => '1000',
+                        '日数'       => '21',
+                        '平均時間'     => '8',
+                        '1日あたりの金額' => '64000',
+                        '概算金額'     => '1344000'
+                    ],
+                    '合計'  => [
+                        '1日あたりの金額' => '999999',
+                        '概算金額'     => '9999999'
+                    ],
+                ];
+            }
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             //TODO：レコード無しは例外でキャッチする？
@@ -389,7 +430,7 @@ class Tff220Controller extends BaseAspitKoguchiController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData',
-            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData'));
+            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'personalCostData'));
     }
 
     /**

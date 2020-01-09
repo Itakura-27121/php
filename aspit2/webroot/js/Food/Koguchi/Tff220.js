@@ -52,7 +52,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
      */
-    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
+    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off, .toggle-button", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
             case "commandGotoTff160":
@@ -106,31 +106,9 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
                 break;
-            case "loadMeisai_first":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "first");
-                break;
-            case "loadMeisai_prev":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
-                break;
-            case "loadMeisai_next":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
-                break;
-            case "loadMeisai_last":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "last");
-                break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.check").prop("checked", true);
-                break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.check").prop("checked", false);
-                break;
-
+            case "monthYosanDirectInputDetailToggleButton":
+                //月予算直接入力詳細テーブル表示切替
+                asOnClick_DetailTableToggleButton(".month-yosan-direct-input-detail-table", this, $(this).hasClass("transform-180"));
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -477,6 +455,23 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     }
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
+}
+
+/**
+ * loadMeisai用のページネーション開始処理。
+ *
+ * @param vTargetSelector   表示制御対象要素
+ * @param vThisObject       押下したボタン要素
+ * @param vVisibleFlag      詳細テーブル表示中のとき、True
+ */
+function asOnClick_DetailTableToggleButton(vTargetSelector, vThisObject, vVisibleFlag) {
+    if (vVisibleFlag) {
+        $(vThisObject).removeClass("transform-180");
+        $(vTargetSelector).addClass("display-none");
+    } else {
+        $(vThisObject).addClass("transform-180");
+        $(vTargetSelector).removeClass("display-none");
+    }
 }
 
 /**
