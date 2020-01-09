@@ -148,16 +148,14 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClickOutputReport(OUTPUT_CURRENT);
                 break;
             default:
-                if ($(this).hasClass("command-csv")) {
-                    //CSVＤＬ
-                    asDownloadFile($(this).find(".fileName-csv").val());
-                } else if ($(this).hasClass("command-pdf")) {
+                if ($(this).hasClass("command-pdf")) {
+                    var fileName = $(this).data("fileName");
                     if ($("#isEdge").val() === "true") {
-                        //PDFＤＬ
-                        asDownloadFile($(this).find(".fileName-pdf").val());
+                        //PDFダウンロード
+                        asDownloadFile(fileName);
                     } else {
                         //PDF表示
-                        asPreviewPdf($(this).find(".fileName-pdf").val());
+                        asPreviewPdf(fileName);
                     }
                 }
                 break;
