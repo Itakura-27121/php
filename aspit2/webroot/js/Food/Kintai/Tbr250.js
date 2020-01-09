@@ -1377,8 +1377,6 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
                 $progressMessage.empty().addClass("display-none");
             }
             aspit.openLayer(xLayerLevel);
-            //初期表示タブを指定
-            asSwitch_loadHistoryLayer_tab(open);
 
             // 処理中データが存在する場合１分毎に再表示
             if (xExistsProcessing) {
@@ -1395,57 +1393,6 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
         default:
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
-    }
-}
-
-/**
- * 履歴レイヤのタブ押下時処理。
- *
- * @param {object} obj 押下されたタブのオブジェクト
- */
-function asOnClick_loadHistoryLayer_tab(obj) {
-    asSwitch_loadHistoryLayer_tab($(obj).data("tab-type"));
-}
-
-/**
- * 履歴レイヤのタブ切り替え処理。
- *
- * @param {string} open "download" or "upload"
- */
-function asSwitch_loadHistoryLayer_tab(open) {
-    var $criteriaTab_download = $("#criteriaTab_download");
-    var $criteriaTab_upload = $("#criteriaTab_upload");
-    var $criteriaTabContent_download = $("#criteriaTabContent_download");
-    var $criteriaTabContent_upload = $("#criteriaTabContent_upload");
-    switch (open) {
-        case "download":
-            //ダウンロード
-            $criteriaTab_download.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_download.removeClass("display-none");
-            $criteriaTabContent_upload.addClass("display-none");
-            break;
-        case "upload":
-            //アップロード
-            $criteriaTab_upload.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_upload.removeClass("display-none");
-            $criteriaTabContent_download.addClass("display-none");
-            break;
-    }
-}
-
-/**
- * 履歴レイヤの詳細表示切り替え処理。
- *
- * @param {object} obj 押下された"検索設定参照"の<span>オブジェクト
- */
-function asOnClick_loadHistoryLayer_detailLink(obj) {
-    var $targetRow = $(obj).parents("tr").next();
-    if ($targetRow.hasClass("display-none")) {
-        $targetRow.removeClass("display-none");
-    } else {
-        $targetRow.addClass("display-none");
     }
 }
 
