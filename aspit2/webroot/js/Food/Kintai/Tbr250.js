@@ -147,6 +147,20 @@ function afOnloadOnce() { // jshint ignore:line
                 //データ出力（明細部）
                 asOnClickOutputReport(OUTPUT_CURRENT);
                 break;
+            default:
+                if ($(this).hasClass("command-csv")) {
+                    //CSVＤＬ
+                    asDownloadFile($(this).find(".fileName-csv").val());
+                } else if ($(this).hasClass("command-pdf")) {
+                    if ($("#isEdge").val() === "true") {
+                        //PDFＤＬ
+                        asDownloadFile($(this).find(".fileName-pdf").val());
+                    } else {
+                        //PDF表示
+                        asPreviewPdf($(this).find(".fileName-pdf").val());
+                    }
+                }
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -1435,6 +1449,26 @@ function asOnClick_loadHistoryLayer_detailLink(obj) {
     } else {
         $targetRow.addClass("display-none");
     }
+}
+
+/**
+ * ダウンロードファイルを取得する。
+ *
+ * @param vFileName 対象ファイルのパス
+ */
+function asDownloadFile(vFileName) {
+    $(downloadFileForm.fileName).prop("value", vFileName);
+    downloadFileForm.isFileServer.value = 1;
+    downloadFileForm.submit();
+}
+
+/**
+ * PDFファイルを表示する。
+ *
+ * @param vFileName 対象ファイルのパス
+ */
+function asPreviewPdf(vFileName) {
+    aspit.showFileServerPdf(vFileName, "警告者一覧");
 }
 
 //endregion
