@@ -158,6 +158,11 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_toggleDisplayCategory(this);
     });
 
+    //出力履歴の検索設定参照
+    $(document).on("click", ".link-text", function () {
+        $("#searchCondition_" + this.id).toggle();
+    });
+
     /*--------------------
      * DateObj取得
      */
