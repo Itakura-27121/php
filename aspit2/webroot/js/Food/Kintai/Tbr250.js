@@ -296,7 +296,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandPreview,#commandKickExeTbp280,#commandGotoTbr020,#commandKickExeDownload,#commandLoadHistoryLayer").removeClass("display-none");
+        $("#commandPreview,#commandDownload,#commandRecalculate,#commandLoadHistoryLayer,#commandConfigurePdf").removeClass("display-none");
     }
 
     //セレクトボックス全部クリア
