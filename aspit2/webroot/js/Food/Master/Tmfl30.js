@@ -77,6 +77,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
                 dateWarningStartDate.openCalendar();
                 break;
+            case "overtimeToggleRowBottom":
+                // 項目詳細開閉制御
+                asToggleMailUnit();
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -150,8 +154,9 @@ function afOnloadOnce() { // jshint ignore:line
 
     // 表示初期処理
     asInitialize(false);
+
     //開閉ボタン表示
-    $(".overtime-toggle-row").removeClass("display-none");
+    $("#overtimeToggleRowBottom_on").removeClass("display-none");
 
     //項目詳細で警告チェックがあるときの設定の有無の表示の制御
     if ($("#mailCheckBox1").prop("checked")) {
@@ -207,8 +212,7 @@ function asInitialize(vResetFlg) {
     //セレクトボックス全部クリア
     $("#kanriKubunPkey").empty();
 
-    //開閉ボタン初期値
-    $("#toggleIcons3").removeClass("display-none");
+
 
     //セレクトボックス初期化処理
     jQuery.when(dfd_kanriKubunPkey())
@@ -570,6 +574,20 @@ function asToggleSvrUnit() {
     } else {
         $(".svr-toggle-row").addClass("display-none");
         $("#svrToggleButton").text("▼");
+    }
+}
+
+/**
+ * 項目詳細開閉ボタン
+ *
+ */
+function asToggleMailUnit() {
+    if (!$(".overtime-toggle-row").is(":visible")) {
+        $(".overtime-toggle-row").removeClass("display-none");
+        $("#overtimeToggleRowBottom").text("▲");
+    } else {
+        $(".overtime-toggle-row").addClass("display-none");
+        $("#overtimeToggleRowBottom").text("▼");
     }
 }
 //TODO:（number==0にするとDocでエラーになるnumber===0にするとラジオボタンが反映しなくなる）

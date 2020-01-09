@@ -287,13 +287,15 @@ use App\View\AspitFoodView;
                     <div class="flexbox-space-between">
                         <div>きんむじかんのかてごりのやつ</div>
                         <?php //TODO: 開閉ボタン挿入（共通部品を使用する）開閉ボタンの初期表示ができない ?>
-                        <?= $this->AspitFood->toggleTriangleIcons('.overtime-toggle-row') ?>
+
+                        <?= $this->AspitFood->toggleTriangleIcons('overtimeToggleRowBottom') ?>
+
                     </div>
                 </td>
-                <td class="cell-plain table-cell-center mail-check-text1">設定有</td>
+                <td class="cell-plain table-cell-center mail-check-text1">設定無</td>
                 <td class="cell-plain table-cell-center mail-check-text2">設定無</td>
             </tr>
-            <tr class="overtime-toggle-row">
+            <tr id="overtimeToggleRow" class="overtime-toggle-row">
                 <td class="criteria-cell-label" colspan="2"></td>
                 <td class="criteria-cell-label table-cell-center">警告チェック</td>
                 <td class="criteria-cell-label table-cell-center ">警告メール</td>
