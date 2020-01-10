@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global URL_LOAD_MAIN: false */
 /*global URL_UPDATE_RECORD: false */
+/*global URL_SPL110: false */
 
 /**
  * 「リリースファイル対象案件管理」画面用JavaScriptファイル
@@ -42,6 +43,11 @@ function afOnloadOnce() { // jshint ignore:line
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
+    });
+
+    $("#dataArea").on("click", ".link-text", function () {
+        var no = $(this).data("no");
+        aspit.openWindow(URL_SPL110 + "?no=" + no, "spl110", 1050);
     });
 
     return true;

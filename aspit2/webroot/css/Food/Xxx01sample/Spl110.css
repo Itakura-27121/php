@@ -1,0 +1,40 @@
+@charset "utf-8";
+/**
+ * 「リリース対象（SVF・TABLE）登録」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 20.1.9   No.52 社内環境対応 新規作成 by 吉村
+ */
+
+#criteriaTable {
+    width: 200px;
+}
+
+#actionSearch {
+    width: 60px;
+    height: 16px;
+}
+
+div.criteria-none-tab {
+    margin-top: 10px;
+}
+
+#svfTable tr td:nth-child(1),
+#tableTable tr td:nth-child(1) {
+    width: 200px;
+}
+
+#svfTable tr td:nth-child(3),
+#tableTable tr td:nth-child(3) {
+    width: 100px;
+}
+
+#readOnlyTable td {
+    height: 20px;
+}
+
+.request-action-button {
+    width: 50px;
+    height: 20px;
+    font-size: 10pt;
+    margin: 1px;
+}

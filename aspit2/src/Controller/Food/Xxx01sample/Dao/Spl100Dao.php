@@ -57,6 +57,55 @@ class Spl100Dao extends BaseAspitFoodDao
  ON [管理_リリース案件マスタ].[KeyId] = [管理_Backlogアクティブ課題情報].[KeyId]
  ORDER BY
  CASE WHEN [管理_リリース案件マスタ].[案件No] > '' THEN 0 ELSE 1 END
+,CASE [管理_Backlogアクティブ課題情報].[Customステータス]
+ WHEN N'要件定義中'
+ THEN 1
+ WHEN N'概算見積依頼有り'
+ THEN 2
+ WHEN N'概算見積提出済み'
+ THEN 3
+ WHEN N'基本設計着手指示待ち'
+ THEN 11
+ WHEN N'基本設計着手可'
+ THEN 12
+ WHEN N'基本設計中'
+ THEN 13
+ WHEN N'基本設計社内レビュー'
+ THEN 14
+ WHEN N'基本設計書提出'
+ THEN 15
+ WHEN N'基本設計書確認待ち'
+ THEN 16
+ WHEN N'開発着手指示待ち'
+ THEN 21
+ WHEN N'開発着手可'
+ THEN 22
+ WHEN N'開発中（詳細設計）'
+ THEN 23
+ WHEN N'開発中（設計／製造）'
+ THEN 24
+ WHEN N'開発中（製造）'
+ THEN 25
+ WHEN N'開発中（製造／単体）'
+ THEN 26
+ WHEN N'開発中（単体）'
+ THEN 27
+ WHEN N'開発中（設計／製造／単体）'
+ THEN 28
+ WHEN N'開発中（結合テスト）'
+ THEN 29
+ WHEN N'テストリリース可'
+ THEN 41
+ WHEN N'テストリリース中'
+ THEN 42
+ WHEN N'本番リリース済'
+ THEN 51
+ WHEN N'保留'
+ THEN 61
+ WHEN N'その他'
+ THEN 71
+ ELSE 99
+ END
 ,[管理_Backlogアクティブ課題情報].[KeyId]
 SQL;
         //プリペアドステートメント
