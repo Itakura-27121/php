@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kintai;
 
 //インポート
-use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
@@ -261,16 +260,47 @@ class Tbr250Controller extends BaseAspitKintaiController
         $createDateTime = '';
         $fcMode = $this->getFCMode();
         $isTenpo = $this->isTenpo();
+        $optionCriteria = [
+            'searchCriteria' => $requestData['searchCriteria'],
+            'displayKubun' => $requestData['displayKubun'],
+            'employeeKubun' => $requestData['employeeKubun'],
+            'searchEmployeeCode' => $requestData['employeeCode'],
+            'displayOrder' => $requestData['displayOrder'],
+            'overtimeWriteMethod' => $requestData['overtimeWriteMethod'],
+        ];
+        switch($requestData['searchCriteria']){
+            case self::SEARCH_CRITERIA_DATE:
+                $optionCriteria['dateFrom'] = $requestData['targetDate'];
+                $optionCriteria['dateTo'] = '';
+                $optionCriteria['getsudo'] = '';
+                break;
+            case self::SEARCH_CRITERIA_GETSUDO:
+                //TODO:月度開始日と月度終了日の取得
+                $optionCriteria['dateFrom'] = '';
+                $optionCriteria['dateTo'] = '';
+                $optionCriteria['getsudo'] = $requestData['targetGetsudo'];
+                break;
+            case self::SEARCH_CRITERIA_FROM_TO:
+                $optionCriteria['dateFrom'] = $requestData['targetDateFrom'];
+                $optionCriteria['dateTo'] = $requestData['targetDateTo'];
+                $optionCriteria['getsudo'] = '';
+                break;
+        }
+        if($fcMode === FcMode::FC_SEE || $fcMode === FcMode::FC_SER){
+            $optionCriteria['searchKigyoCode'] = $requestData['kigyo'];
+        } else {
+            $optionCriteria['searchKigyoCode'] = $this->getAspitSession()->workComCode();
+        }
 
         try {
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
 
                 //・ログテーブルを登録
                 $this->logger->debug('Tbr250Controller->loadMeisai：[L_警告者一覧_履歴ログ]登録');
                 $dao->insertWarningListLog($createDateTime, $fcMode, self::EXECUTE_KUBUN_SEARCH, $requestData);
-                //TODO: L_警告者一覧_履歴ログ 登録処理
+                $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件]登録');
+                $dao->insertWorkCriteria($createDateTime, $fcMode, $optionCriteria);
                 $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績_検索条件]登録');
                 //TODO: SVB_警告者一覧_勤怠実績_検索条件 登録処理
                 $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績_検索条件_警告表示条件]登録');

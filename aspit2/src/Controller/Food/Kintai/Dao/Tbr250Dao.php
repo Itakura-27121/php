@@ -851,6 +851,61 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
+
+    /**
+     * [W_抽出条件]登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param string $fcMode         FCモード
+     * @param array  $optionCriteria 検索条件
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkCriteria(string $createDateTime, string $fcMode, array $optionCriteria): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [W_抽出条件]
+([作成日時],
+ [AspitID],
+ [パターンCD],
+ [DLファイル名],
+ [圧縮形式],
+ [FcMode],
+ [利用者区分],
+ [ユーザ企業CD],
+ [ユーザ店舗CD],
+ [ユーザID],
+ [オプション条件]
+)
+VALUES
+(:createDateTime,
+ :aspitId,
+ 0,
+ '',
+ 3,
+ :fcMode,
+ :workUserType,
+ :workComCode,
+ :workBrcCode,
+ :logonUserId,
+ :optionCriteria
+)
+SQL;
+        $aspitSession = $this->getAspitSession();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('fcMode', $fcMode);
+        $stmt->bindIntValue('workUserType', $aspitSession->workUserType());
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('optionCriteria', json_encode($optionCriteria));
+        //INSERT実行
+        return $stmt->executeSql();
+    }
     //endregion
 
     //region insertメソッドでの利用を想定したサンプルメソッド
