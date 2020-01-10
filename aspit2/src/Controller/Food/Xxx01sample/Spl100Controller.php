@@ -63,7 +63,7 @@ class Spl100Controller extends BaseAspitXxx01sampleController
      */
     public function index()
     {
-        $this->logger->operation('リリースファイル対象案件管理初期表示');
+        $this->logger->operation('リリースファイル対象案件管理画面初期表示');
         $this->logger->debug('Spl100Controller->index：リリースファイル対象案件管理画面初期表示');
 
         try {
@@ -77,8 +77,9 @@ class Spl100Controller extends BaseAspitXxx01sampleController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MAIN', 'spl100', 'loadMain');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'spl100', 'updateRecord');
+            $this->addJsUrlParameter('URL_SPL110', 'spl110', 'index');
         } catch (AspitException $e) {
-            $this->logger->error('Spl100Controller->index：ソース更新用画面初期表示エラー', $e);
+            $this->logger->error('Spl100Controller->index：リリースファイル対象案件管理画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         }

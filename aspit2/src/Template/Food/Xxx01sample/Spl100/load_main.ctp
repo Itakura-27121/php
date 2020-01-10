@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
         <thead>
         <tr>
             <td rowspan="2">登録<br>状態</td>
-            <td colspan="7">Backlog情報</td>
+            <td colspan="6">Backlog情報</td>
             <td colspan="2">[管理_リリース案件マスタ]情報</td>
             <td rowspan="2">操作</td>
         </tr>
@@ -27,8 +27,7 @@ use App\View\AspitFoodView;
             <td>種別</td>
             <td>課題キー</td>
             <td>件名</td>
-            <td>状態</td>
-            <td>ステータス</td>
+            <td>ステータス<br>（状態）</td>
             <td>期限日</td>
             <td>担当者</td>
             <?php /* [管理_リリース案件マスタ]情報 */ ?>
@@ -45,18 +44,21 @@ use App\View\AspitFoodView;
                 <td><?= h($row['IssueTypeName']) ?></td>
                 <td><?= h($row['IssueKey']) ?></td>
                 <td><?= h($row['Summary']) ?></td>
-                <td><?= h($row['StatusName']) ?></td>
-                <td><?= h($row['Customステータス']) ?></td>
+                <td><?= lfToBr(h($row['Customステータス'] ? $row['Customステータス'] . "\n（" . $row['StatusName'] . "）" : $row['StatusName'])) ?></td>
                 <td><?= h($row['DueDate']) ?></td>
                 <td><?= h($row['AssigneeName']) ?></td>
                 <td>
                     <?= $this->AspitFood->hidden('backupNo_' . $key, ['val' => $row['案件No']]); ?>
                     <?= $this->AspitFood->hidden('keyId_' . $key, ['val' => $row['KeyId']]); ?>
-                    <span id="no_<?= $key ?>"><?= h($row['案件No']) ?></span>
+                    <span id="no_<?= $key ?>" class="link-text" data-no="<?= h($row['案件No']) ?>">
+                        <?= h($row['案件No']) ?>
+                    </span>
                     <?= $this->AspitFood->text('newNo_' . $key, 10, ['class' => 'numeric-6 display-none', 'val' => $row['案件No'] ? $row['案件No'] : $row['KeyId']]); ?>
                 </td>
                 <td>
-                    <span id="name_<?= $key ?>"><?= h($row['案件名']) ?></span>
+                    <span id="name_<?= $key ?>" class="link-text" data-no="<?= h($row['案件No']) ?>">
+                        <?= h($row['案件名']) ?>
+                    </span>
                     <?= $this->AspitFood->text('newName_' . $key, 50, ['class' => 'width-full display-none', 'val' => $row['案件名'] ? $row['案件名'] : $row['Summary']]); ?>
                 </td>
                 <td>
