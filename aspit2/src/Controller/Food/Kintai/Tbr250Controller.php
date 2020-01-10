@@ -260,13 +260,16 @@ class Tbr250Controller extends BaseAspitKintaiController
         $createDateTime = '';
         $fcMode = $this->getFCMode();
         $isTenpo = $this->isTenpo();
+        if ($fcMode !== FcMode::FC_SEE && $fcMode !== FcMode::FC_SER) {
+            $requestData['kigyo'] = $this->getAspitSession()->workComCode();
+        }
         $optionCriteria = [
             'searchCriteria'      => $requestData['searchCriteria'],
             'displayKubun'        => $requestData['displayKubun'],
             'getsudo'             => '',
             'dateFrom'            => '',
             'dateTo'              => '',
-            'searchKigyoCode'     => '',
+            'searchKigyoCode'     => $requestData['kigyo'],
             'employeeKubun'       => $requestData['employeeKubun'],
             'searchEmployeeCode'  => $requestData['employeeCode'],
             'displayOrder'        => $requestData['displayOrder'],
@@ -292,11 +295,6 @@ class Tbr250Controller extends BaseAspitKintaiController
                         $optionCriteria['dateTo'] = $requestData['targetDateTo'];
                         break;
                 }
-                if ($fcMode === FcMode::FC_SEE || $fcMode === FcMode::FC_SER) {
-                    $optionCriteria['searchKigyoCode'] = $requestData['kigyo'];
-                } else {
-                    $optionCriteria['searchKigyoCode'] = $this->getAspitSession()->workComCode();
-                }
                 //TODO:$requestData['warningList○']から、選択した警告のリストを作成
                 $warningCodeList = [
                     [
@@ -312,6 +310,21 @@ class Tbr250Controller extends BaseAspitKintaiController
                         'warningCode'  => '1',
                     ],
                 ];
+                //TODO:$requestData['warningList15']から、「1か月の～～警告」カテゴリの選択警告のリストを作成
+                $monthWarningCodeList = [
+                    [
+                        'warningCode' => '1',
+                        'patternCode' => '1',
+                    ],
+                    [
+                        'warningCode' => '2',
+                        'patternCode' => '1',
+                    ],
+                    [
+                        'warningCode' => '1',
+                        'patternCode' => '2',
+                    ],
+                ];
 
                 //・ログテーブルを登録
                 $this->logger->debug('Tbr250Controller->loadMeisai：[L_警告者一覧_履歴ログ]登録');
@@ -322,9 +335,10 @@ class Tbr250Controller extends BaseAspitKintaiController
                 foreach ($warningCodeList as $item) {
                     $dao->insertWorkCriteriaWarning($createDateTime, $item['categoryCode'], $item['warningCode']);
                 }
-                $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績_検索条件_警告表示条件]登録');
-                //TODO: SVB_警告者一覧_勤怠実績_検索条件_警告表示条件 登録処理
-
+                $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択警告_1か月警告]登録');
+                foreach ($monthWarningCodeList as $item) {
+                    $dao->insertWorkCriteriaMonthWarning($createDateTime, $requestData['kigyo'], $item['patternCode'], $item['warningCode']);
+                }
                 //・処理ID取得
                 //TODO:登録した[L_警告者一覧_履歴ログ]から処理IDを取得
 
