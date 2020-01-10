@@ -906,6 +906,42 @@ SQL;
         //INSERT実行
         return $stmt->executeSql();
     }
+
+    /**
+     * [W_抽出条件_選択警告]登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param string $categoryCode カテゴリCD
+     * @param string $warningCode 警告CD
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkCriteriaWarning(string $createDateTime, string $categoryCode, string $warningCode): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [W_抽出条件_選択警告]
+([作成日時],
+ [AspitID],
+ [カテゴリCD],
+ [警告CD]
+)
+VALUES
+(:createDateTime,
+ :aspitId,
+ :categoryCode,
+ :warningCode
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('categoryCode', $categoryCode);
+        $stmt->bindStrValue('warningCode', $warningCode);
+        //INSERT実行
+        return $stmt->executeSql();
+    }
     //endregion
 
     //region insertメソッドでの利用を想定したサンプルメソッド

@@ -297,14 +297,31 @@ class Tbr250Controller extends BaseAspitKintaiController
                 } else {
                     $optionCriteria['searchKigyoCode'] = $this->getAspitSession()->workComCode();
                 }
+                //TODO:$requestData['warningList○']から、選択した警告のリストを作成
+                $warningCodeList = [
+                    [
+                        'categoryCode' => '1',
+                        'warningCode'  => '1',
+                    ],
+                    [
+                        'categoryCode' => '1',
+                        'warningCode'  => '3',
+                    ],
+                    [
+                        'categoryCode' => '2',
+                        'warningCode'  => '1',
+                    ],
+                ];
 
                 //・ログテーブルを登録
                 $this->logger->debug('Tbr250Controller->loadMeisai：[L_警告者一覧_履歴ログ]登録');
                 $dao->insertWarningListLog($createDateTime, $fcMode, self::EXECUTE_KUBUN_SEARCH, $requestData);
                 $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件]登録');
                 $dao->insertWorkCriteria($createDateTime, $fcMode, $optionCriteria);
-                $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績_検索条件]登録');
-                //TODO: SVB_警告者一覧_勤怠実績_検索条件 登録処理
+                $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択警告]登録');
+                foreach ($warningCodeList as $item) {
+                    $dao->insertWorkCriteriaWarning($createDateTime, $item['categoryCode'], $item['warningCode']);
+                }
                 $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績_検索条件_警告表示条件]登録');
                 //TODO: SVB_警告者一覧_勤怠実績_検索条件_警告表示条件 登録処理
 
