@@ -35,10 +35,12 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
+<?php if ($searchFormData['requestFromTff160'] !== '1'): ?>
+    <li id="commandGotoTff160" class="text-button command-button display-none">経費売上<br>予算入力</li>
+<?php endif; ?>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
-    <li id="commandGotoTff160" class="text-button command-button display-none">経費売上<br>予算入力</li>
     <?php if ($urlOfBackToMenu): ?>
         <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
     <?php else: ?>
@@ -79,7 +81,7 @@ use App\View\AspitFoodView;
         <?php if (!$isTenpo): ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idTenpoSearch">
-                    <label for="tenpoPkey">店舗名</label><?= $this->AspitFood->loupeIcon(); ?>
+                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('tenpo'); ?>
                 </td>
                 <td class="cell-criteria-field" colspan="3">

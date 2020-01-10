@@ -106,14 +106,15 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
                 break;
-            case "monthYosanDirectInputDetailToggleButton":
-                //月予算直接入力詳細テーブル表示切替
-                asOnClick_DetailTableToggleButton(".month-yosan-direct-input-detail-table", this, $(this).hasClass("transform-180"));
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
+        //三角形開閉ボタン
+        $(document).on("click", "table.detail-table .toggle-triangle-icon", function () {
+            asOnClick_DetailTableToggleButton($(this));
+        });
     });
 
     /*--------------------
@@ -460,17 +461,18 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
 /**
  * loadMeisai用のページネーション開始処理。
  *
- * @param vTargetSelector   表示制御対象要素
  * @param vThisObject       押下したボタン要素
- * @param vVisibleFlag      詳細テーブル表示中のとき、True
  */
-function asOnClick_DetailTableToggleButton(vTargetSelector, vThisObject, vVisibleFlag) {
-    if (vVisibleFlag) {
-        $(vThisObject).removeClass("transform-180");
-        $(vTargetSelector).addClass("display-none");
+function asOnClick_DetailTableToggleButton(vThisObject) {
+    $(vThisObject).addClass("display-none");
+    var xPrefix = vThisObject.prop("id").split("_")[0];
+    var $xTarget = $("table.detail-table .month-yosan-direct-input-detail-table");
+    if (vThisObject.hasClass("toggle-triangle-icon-on")) {
+        $("#" + xPrefix + "_off").removeClass("display-none");
+        $xTarget.removeClass("display-none");
     } else {
-        $(vThisObject).addClass("transform-180");
-        $(vTargetSelector).removeClass("display-none");
+        $("#" + xPrefix + "_on").removeClass("display-none");
+        $xTarget.addClass("display-none");
     }
 }
 
@@ -558,6 +560,8 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細部について、テキストボックス or ラベル表示の制御
             asToggleTextBoxOrLabelForDetailTable();
+            //三角形開閉ボタンの表示制御
+            $("table.detail-table .toggle-triangle-icon-off").removeClass("display-none");
             //明細Divを表示
             $("#resultContainer").show();
             //コマンドボタンを表示

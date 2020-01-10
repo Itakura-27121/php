@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var array         $weekdayAndHolidayData
  * @var array         $dateData
  * @var array         $personalCostData
+ * @var array         $personalCostTotalData
  * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */
 
@@ -32,12 +33,6 @@ $numberFormat = function (string $value, int $decimals = 0) {
         return $value;
     }
 };
-
-/* 定数 */
-const OLD_COL_SPAN = 7;
-const YOSAN_COL_SPAN = 9;
-const TOTAL_COL_SPAN = 18;
-const PERSONAL_COL_SPAN = 7;
 
 //TODO：各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 //TODO：テキストボックスの最大桁数は適当。要確認。
@@ -57,7 +52,7 @@ const PERSONAL_COL_SPAN = 7;
                 <table class="detail-table">
                     <thead>
                     <tr>
-                        <td class="simulator-header" colspan="<?= h(TOTAL_COL_SPAN); ?>">
+                        <td class="simulator-header" colspan="18">
                             <div class="simulator-header">
                                 <div class="flexbox-space-between">
                                     <div class="table-title flexbox-flex-start">
@@ -85,14 +80,18 @@ const PERSONAL_COL_SPAN = 7;
                     <tr>
                         <td class="getsudo" rowspan="2" colspan="2">月度</td>
                         <?php //TODO：月度セット ?>
-                        <td colspan="<?= h(OLD_COL_SPAN) ?>">
+                        <td colspan="7">
                             <span>過去実績平均</span>
                             <span class="label-target-getsudo-range">(YYYY年MM月度～YYYY年MM月度)</span>
                         </td>
-                        <td colspan="<?= h(YOSAN_COL_SPAN) ?>">
-                            <div class="table-cell-center">予算</div>
-                            <div id="monthYosanDirectInputDetailToggleButton"
-                                 class="toggle-button transform-180 table-cell-right"></div>
+                        <td colspan="9">
+                            <div class="flexbox-space-between">
+                                <div><?php /* レイアウト調整用 */ ?></div>
+                                <div>予算</div>
+                                <div>
+                                    <?= $this->AspitFood->toggleTriangleIcons('monthYosanDirectInputDetailToggleButton') ?>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                     <tr>
@@ -230,13 +229,13 @@ const PERSONAL_COL_SPAN = 7;
                     </tbody>
                     <thead class="month-yosan-direct-input-detail-table">
                     <tr class="table-margin-row">
-                        <td colspan="<?= h(TOTAL_COL_SPAN) ?>">
+                        <td colspan="18">
                             <div class="flexbox-space-between">
-                                <div id="monthYosanDirectInput_detailLabel" class="flexbox-flex-start">
+                                <div id="monthYosanDirectInput_detailLabel">
                                     <?php /* TODO：jsで文言制御 */ ?>
                                     月予算を曜日別平均割で再計算
                                 </div>
-                                <div class="flexbox-flex-end detail-table-arrow">
+                                <div class="detail-table-arrow">
                                     <?php /* TODO：画像に置き換え */ ?>
                                     ⇣
                                 </div>
@@ -268,7 +267,7 @@ const PERSONAL_COL_SPAN = 7;
                         $dayOfWeekClass = '';
                         if ($row['曜日'] === '日') {
                             $dayOfWeekClass = 'label-sunday';
-                        } else {
+                        } elseif ($row['曜日'] === '土') {
                             $dayOfWeekClass = 'label-saturday';
                         }
                         ?>
@@ -282,52 +281,52 @@ const PERSONAL_COL_SPAN = 7;
                                 <span><?= h($row['日数']) ?></span>
                             </td>
                             <td class="old-uriage table-cell-right">
-                                <span><?= h($row['過去実績平均']['売上']) ?></span>
+                                <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
                             </td>
                             <td class="old-yosan table-cell-right">
-                                <span><?= h($row['過去実績平均']['予算']) ?></span>
+                                <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
                             </td>
                             <td class="old-customer-count table-cell-right">
-                                <span><?= h($row['過去実績平均']['客数']) ?></span>
+                                <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
                             </td>
                             <td class="old-seat-count table-cell-right">
-                                <span><?= h($row['過去実績平均']['席数']) ?></span>
+                                <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
                             </td>
                             <td class="old-rotation-rate table-cell-right">
-                                <span><?= h($row['過去実績平均']['回転率']) ?></span>
+                                <span><?= h($numberFormat($row['過去実績平均']['回転率'], 1)) ?></span>
                             </td>
                             <td class="old-customer-tanka table-cell-right">
-                                <span><?= h($row['過去実績平均']['客単価']) ?></span>
+                                <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
                             </td>
                             <td class="old-complete-rate table-cell-right">
-                                <span><?= h($row['過去実績平均']['達成率']) ?>%</span>
+                                <span><?= h($numberFormat($row['過去実績平均']['達成率'], 1)) ?>%</span>
                             </td>
                             <td class="yosan-customer-count-grow-rate-left table-cell-right">
-                                <span><?= h($row['予算']['客数伸び率']) ?>%</span>
+                                <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?>%</span>
                             </td>
                             <td class="yosan-customer-count-grow-rate-right table-cell-right">
-                                <span><?= h($row['予算']['客数']) ?></span>
+                                <span><?= h($numberFormat($row['予算']['客数'])) ?></span>
                             </td>
                             <td class="yosan-rotation-rate table-cell-right">
-                                <span><?= h($row['予算']['回転率']) ?></span>
+                                <span><?= h($numberFormat($row['予算']['回転率'], 1)) ?></span>
                             </td>
                             <td class="yosan-customer-tanka-subtract-left table-cell-right">
-                                <span><?= h($row['予算']['客単価加減値']) ?>円</span>
+                                <span><?= h($numberFormat($row['予算']['客単価加減値'])) ?>円</span>
                             </td>
                             <td class="yosan-customer-tanka-subtract-right table-cell-right">
-                                <span><?= h($row['予算']['客単価']) ?></span>
+                                <span><?= h($numberFormat($row['予算']['客単価'])) ?></span>
                             </td>
                             <td class="yosan-grow-rate table-cell-right">
-                                <span><?= h($row['予算']['予算伸び率']) ?>%</span>
+                                <span><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?>%</span>
                             </td>
                             <td class="yosan-uriage table-cell-right">
-                                <span><?= h($row['予算']['売上予算']) ?></span>
+                                <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
                             </td>
                             <td class="yosan-ratio table-cell-right">
-                                <span><?= h($row['予算']['構成比']) ?>%</span>
+                                <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                             </td>
                             <td class="yosan-personal-cost-rate table-cell-right">
-                                <span><?= h($row['予算']['人件費率']) ?></span>
+                                <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -340,7 +339,7 @@ const PERSONAL_COL_SPAN = 7;
             <table id="PersonalCostTable" class="detail-table">
                 <thead>
                 <tr>
-                    <td class="simulator-header" colspan="<?= h(PERSONAL_COL_SPAN); ?>">
+                    <td class="simulator-header" colspan="7">
                         <div>人件費概算入力表</div>
                     </td>
                 </tr>
@@ -356,52 +355,47 @@ const PERSONAL_COL_SPAN = 7;
                 <tbody>
                 <?php $index = 0; ?>
                 <?php foreach ($personalCostData as $key => $row): ?>
-                    <?php if ($key === '合計'): ?>
-                        <tr>
-                            <td class="table-margin-cell" colspan="<?= h(PERSONAL_COL_SPAN - 3); ?>"></td>
-                            <td class="base-color">
-                                <?= h($key); ?>
-                            </td>
-                            <td class="cost-by-date table-cell-right">
-                                ￥<?= h($row['1日あたりの金額']); ?>
-                            </td>
-                            <td class="calculate-cost table-cell-right">
-                                ￥<?= h($row['概算金額']); ?>
-                            </td>
-                        </tr>
-                    <?php else: ?>
-                        <?php $index++; ?>
-                        <tr>
-                            <td class="date-type">
-                                <?= h($key); ?>
-                            </td>
-                            <td class="person-count">
-                                <?= $this->AspitFood->text('personCost_personCount', 5,
-                                    ['id' => "personalCost_personCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['人数']))]); ?>
-                                人
-                            </td>
-                            <td class="cost-by-hour">
-                                <?= $this->AspitFood->text('personCost_costByHour', 5,
-                                    ['id' => "personalCost_costByHour_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['平均時給']))]); ?>
-                                円
-                            </td>
-                            <td class="date-count table-cell-right">
-                                <?= h($row['日数']); ?>
-                            </td>
-                            <td class="average-time">
-                                <?= $this->AspitFood->text('personCost_averageTime', 2,
-                                    ['id' => "personalCost_averageTime_$index", 'class' => 'numeric-2', 'value' => h($row['平均時間'])]); ?>
-                                時間
-                            </td>
-                            <td class="cost-by-date table-cell-right">
-                                ￥<?= h($row['1日あたりの金額']); ?>
-                            </td>
-                            <td class="calculate-cost table-cell-right">
-                                ￥<?= h($row['概算金額']); ?>
-                            </td>
-                        </tr>
-                    <?php endif; ?>
+                    <?php $index++; ?>
+                    <tr>
+                        <td class="date-type">
+                            <?= h($key); ?>
+                        </td>
+                        <td class="person-count">
+                            <?= $this->AspitFood->text('personCost_personCount', 5,
+                                ['id' => "personalCost_personCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['人数']))]); ?>
+                            人
+                        </td>
+                        <td class="cost-by-hour">
+                            <?= $this->AspitFood->text('personCost_costByHour', 5,
+                                ['id' => "personalCost_costByHour_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['平均時給']))]); ?>
+                            円
+                        </td>
+                        <td class="date-count table-cell-right">
+                            <?= h($row['日数']); ?>
+                        </td>
+                        <td class="average-time">
+                            <?= $this->AspitFood->text('personCost_averageTime', 2,
+                                ['id' => "personalCost_averageTime_$index", 'class' => 'numeric-2', 'value' => h($row['平均時間'])]); ?>
+                            時間
+                        </td>
+                        <td class="cost-by-date table-cell-right">
+                            ￥<?= h($row['1日あたりの金額']); ?>
+                        </td>
+                        <td class="calculate-cost table-cell-right">
+                            ￥<?= h($row['概算金額']); ?>
+                        </td>
+                    </tr>
                 <?php endforeach; ?>
+                <tr>
+                    <td class="table-margin-cell" colspan="4"></td>
+                    <td class="total-label">合計</td>
+                    <td class="cost-by-date table-cell-right">
+                        ￥<?= h($personalCostTotalData['1日あたりの金額']); ?>
+                    </td>
+                    <td class="calculate-cost table-cell-right">
+                        ￥<?= h($personalCostTotalData['概算金額']); ?>
+                    </td>
+                </tr>
                 </tbody>
             </table>
         </div>

@@ -73,7 +73,9 @@ class Tff220Controller extends BaseAspitKoguchiController
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tff220Dao($this);
-            $searchFormData = [];
+            $searchFormData = [
+                'requestFromTff160' => '0',
+            ];
             $minYear = DateTimeUtility::modifySameDay('today', '-1 year')->format('Y');
             $maxYear = DateTimeUtility::modifySameDay('today', '+1 year')->format('Y');
             $defaultYM = DateTimeUtility::modifySameDay('today', '+1 month')->format('Y/m');
@@ -414,15 +416,14 @@ class Tff220Controller extends BaseAspitKoguchiController
                         '1日あたりの金額' => '64000',
                         '概算金額'     => '1344000'
                     ],
-                    '合計'  => [
-                        '1日あたりの金額' => '999999',
-                        '概算金額'     => '9999999'
-                    ],
+                ];
+                $personalCostTotalData = [
+                    '1日あたりの金額' => '999999',
+                    '概算金額'     => '9999999',
                 ];
             }
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
-            //TODO：レコード無しは例外でキャッチする？
             $this->logger->error('Tff220Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
@@ -430,7 +431,7 @@ class Tff220Controller extends BaseAspitKoguchiController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData',
-            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'personalCostData'));
+            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'personalCostData', 'personalCostTotalData'));
     }
 
     /**

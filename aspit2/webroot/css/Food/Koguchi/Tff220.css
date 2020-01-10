@@ -60,46 +60,19 @@
     border-radius: 5px;
 }
 
-table.detail-table thead tr td div.toggle-button:before {
-    content: '▲';
-    font-size: 1.4em;
-}
-
-table.detail-table thead tr td div.toggle-button {
-    cursor: pointer;
-}
-
-table.detail-table thead tr td div.transform-180 {
-    -webkit-transform: rotate(180deg);
-    -ms-transform: rotate(180deg);
-    transform: rotate(180deg);
-}
-
-table.detail-table thead tr td div.table-cell-center {
-    display: table-cell;
-    text-align: center;
-    width: 100%;
-}
-
-table.detail-table thead tr td div.table-cell-right {
-    display: table-cell;
-    text-align: right;
-    width: 100%;
-}
-
 /* テーブル関連 */
 div.table-title {
     font-size: 20pt;
     font-weight: bold;
 }
 
-div#detailArea_loadMeisai_head,
-div#detailArea_loadMeisai_body {
+#detailArea_loadMeisai_head,
+#detailArea_loadMeisai_body {
     width: 1100px;
     min-width: 1100px;
 }
 
-div#detailArea_personalCost {
+#detailArea_personalCost {
     width: 560px;
     min-width: 560px;
 }
@@ -108,6 +81,7 @@ table.detail-table thead tr td.simulator-header {
     background-color: #f0f0f0;
     color: #333333;
     height: 80px;
+    padding: 0;
     border: none;
 }
 
@@ -130,23 +104,29 @@ table.detail-table thead tr td.simulator-header div {
     margin-left: 16px;
 }
 
+#PersonalCostTable tbody tr td.total-label {
+    color: white;
+    background-color: #ff9967;
+    font-weight: bold;
+}
+
 /* 月情報部と詳細情報部との境界部分 */
 table.detail-table thead tr.table-margin-row td {
     height: 48px;
-    background-color: rgba(0, 0, 0, 0);
+    background-color: #f0f0f0;
     color: #333333;
     border: none;
     vertical-align: bottom;
 }
 
-/* 人件費概算入力表の合計左余白部分 */
-table.detail-table tbody tr td.table-margin-cell {
-    background-color: rgba(0, 0, 0, 0);
-    border: none;
-}
-
 table.detail-table thead tr.table-margin-row td div.detail-table-arrow {
     margin-right: 300px;
+}
+
+/* 人件費概算入力表の合計左余白部分 */
+#PersonalCostTable tbody tr td.table-margin-cell {
+    background-color: #f0f0f0;
+    border: none;
 }
 
 /* 列幅の個別設定など */
