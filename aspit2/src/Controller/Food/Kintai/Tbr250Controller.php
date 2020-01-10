@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kintai;
 
 //インポート
+use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
@@ -73,6 +74,16 @@ class Tbr250Controller extends BaseAspitKintaiController
     const OVERTIME_WRITE_METHOD_60 = '1';
     /** @var string 超過時間表示：１０進法表示 */
     const OVERTIME_WRITE_METHOD_10 = '2';
+
+    //実行区分
+    /** @ver string 検索 */
+    const EXECUTE_KUBUN_SEARCH = '1';
+    /** @ver string プレビュー */
+    const EXECUTE_KUBUN_PREVIEW = '2';
+    /** @ver string 全データ出力 */
+    const EXECUTE_KUBUN_ALL = '3';
+    /** @ver string 選択データ出力 */
+    const EXECUTE_KUBUN_SELECTED = '4';
     //endregion
 
     /** @var string FCMode。 */
@@ -245,13 +256,10 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'fcMode' => $this->getFCMode(),
-        ];
         $dao = new Tbr250Dao($this);
         $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
+        $createDateTime = '';
+        $fcMode = $this->getFCMode();
         $isTenpo = $this->isTenpo();
 
         try {
@@ -261,6 +269,7 @@ class Tbr250Controller extends BaseAspitKintaiController
 
                 //・ログテーブルを登録
                 $this->logger->debug('Tbr250Controller->loadMeisai：[L_警告者一覧_履歴ログ]登録');
+                $dao->insertWarningListLog($createDateTime, $fcMode, self::EXECUTE_KUBUN_SEARCH, $requestData);
                 //TODO: L_警告者一覧_履歴ログ 登録処理
                 $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績_検索条件]登録');
                 //TODO: SVB_警告者一覧_勤怠実績_検索条件 登録処理
@@ -303,7 +312,7 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'isTenpo'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'fcMode', 'isTenpo'));
     }
 
     /**

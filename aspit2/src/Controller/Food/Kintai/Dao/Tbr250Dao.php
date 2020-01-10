@@ -13,6 +13,7 @@ use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
+use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
@@ -26,6 +27,7 @@ use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Kintai\Tbr250Controller;
 use DateTimeImmutable;
 
 
@@ -44,7 +46,7 @@ class Tbr250Dao extends BaseAspitFoodDao
      */
     public function __construct(AspitItem $info)
     {
-        parent::__construct($info);
+        parent::__construct($info, ConnectionNo::KINTAI);
     }
 
     //region index等での利用を想定したサンプルメソッド群
@@ -743,6 +745,111 @@ SQL;
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //更新処理
         return $stmt->executeSql();
+    }
+    //endregion
+
+    //region 履歴ログ、抽出条件登録処理
+    /**
+     * [L_警告者一覧_履歴ログ]登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param string $fcMode         FCモード
+     * @param string $executeKubun   実行区分
+     * @param array  $criteria       検索条件
+     * @return string [L_警告者一覧_履歴ログ].[処理ID]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWarningListLog(string $createDateTime, string $fcMode, string $executeKubun, array $criteria): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_警告者一覧_履歴ログ]
+([作成日時],
+ [AspitID],
+ [ProgramId],
+ [実行ユーザID],
+ [起動元],
+ [ComType],
+ [WkComType],
+ [WkComCD],
+ [WkBrcCD],
+ [処理ステータス],
+ [ファイル名称],
+ [保存先ファイルパス],
+ [実行区分],
+ [検索企業CD],
+ [検索店舗CD],
+ [検索社員CD]
+)
+VALUES
+(:createDateTime,
+ :aspitId,
+ :programId,
+ :userId,
+ :fcMode,
+ :comType,
+ :wkComType,
+ :wkComCode,
+ :wkBrcCode,
+ 0,
+ '',
+ '',
+ :executeKubun,
+ :kigyoCode,
+ :tenpoCode,
+ :shainCode
+)
+SQL;
+        $aspitSession = $this->getAspitSession();
+        if ($executeKubun === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
+            if ($fcMode != 0) {
+                $kigyoCode = $criteria['kigyo'];
+            } else {
+                $kigyoCode = 0;
+            }
+            if ($aspitSession->logonUserType() != 4) {
+                $tenpoCode = $criteria['tenpo'];
+            } else {
+                $tenpoCode = 0;
+            }
+            if ($criteria['displayOrder'] == 1) {
+                $shainCode = $criteria['employee'];
+            } else {
+                $shainCode = 0;
+            }
+        } else {
+            $kigyoCode = 0;
+            $tenpoCode = 0;
+            $shainCode = 0;
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('programId', $this->programId);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('fcMode', $fcMode);
+        $stmt->bindIntValue('comType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('wkComType', $aspitSession->workUserType());
+        $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('executeKubun', $executeKubun);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+        //INSERT実行
+        $rowCount = $stmt->executeSql();
+        if ($rowCount > 0) {
+            //処理IDの取得
+            $shoriId = $this->conn->lastInsertId();
+            if (is_numeric($shoriId)) {
+                return $shoriId;
+            } else {
+                throw new AspitDatabaseUnexpectedException();
+            }
+        } else {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
     //endregion
 

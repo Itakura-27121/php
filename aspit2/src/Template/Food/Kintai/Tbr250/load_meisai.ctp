@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
+ * @var string        $fcMode
  * @var bool          $isTenpo
  * @var int           $resultCode
  * @var array         $requestData
@@ -37,14 +38,14 @@ use App\View\AspitFoodView;
                         <td><?= $this->AspitFood->select('meisaiTenpoList', ['本部', '店舗1', '店舗2', '店舗3'], ['class' => 'width-full', 'val' => '']); ?></td>
                     </tr>
                 <?php endif; ?>
-                <?php if ($requestData['fcMode'] === FcMode::FC_SEE): ?>
+                <?php if ($fcMode === FcMode::FC_SEE): ?>
                     <tr>
                         <td>企業(R)</td>
                         <td>：</td>
                         <td colspan="3"><?= h($requestData['selectedKigyoName']) ?></td>
                         <?= $this->AspitFood->hidden('hidHeaderKigyoName', ['val' => h($requestData['selectedKigyoName'])]); ?>
                     </tr>
-                <?php elseif ($requestData['fcMode'] === FcMode::FC_SER): ?>
+                <?php elseif ($fcMode === FcMode::FC_SER): ?>
                     <tr>
                         <td>企業(E)</td>
                         <td>：</td>
