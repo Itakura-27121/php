@@ -261,40 +261,42 @@ class Tbr250Controller extends BaseAspitKintaiController
         $fcMode = $this->getFCMode();
         $isTenpo = $this->isTenpo();
         $optionCriteria = [
-            'searchCriteria' => $requestData['searchCriteria'],
-            'displayKubun' => $requestData['displayKubun'],
-            'employeeKubun' => $requestData['employeeKubun'],
-            'searchEmployeeCode' => $requestData['employeeCode'],
-            'displayOrder' => $requestData['displayOrder'],
+            'searchCriteria'      => $requestData['searchCriteria'],
+            'displayKubun'        => $requestData['displayKubun'],
+            'getsudo'             => '',
+            'dateFrom'            => '',
+            'dateTo'              => '',
+            'searchKigyoCode'     => '',
+            'employeeKubun'       => $requestData['employeeKubun'],
+            'searchEmployeeCode'  => $requestData['employeeCode'],
+            'displayOrder'        => $requestData['displayOrder'],
             'overtimeWriteMethod' => $requestData['overtimeWriteMethod'],
         ];
-        switch($requestData['searchCriteria']){
-            case self::SEARCH_CRITERIA_DATE:
-                $optionCriteria['dateFrom'] = $requestData['targetDate'];
-                $optionCriteria['dateTo'] = '';
-                $optionCriteria['getsudo'] = '';
-                break;
-            case self::SEARCH_CRITERIA_GETSUDO:
-                //TODO:月度開始日と月度終了日の取得
-                $optionCriteria['dateFrom'] = '';
-                $optionCriteria['dateTo'] = '';
-                $optionCriteria['getsudo'] = $requestData['targetGetsudo'];
-                break;
-            case self::SEARCH_CRITERIA_FROM_TO:
-                $optionCriteria['dateFrom'] = $requestData['targetDateFrom'];
-                $optionCriteria['dateTo'] = $requestData['targetDateTo'];
-                $optionCriteria['getsudo'] = '';
-                break;
-        }
-        if($fcMode === FcMode::FC_SEE || $fcMode === FcMode::FC_SER){
-            $optionCriteria['searchKigyoCode'] = $requestData['kigyo'];
-        } else {
-            $optionCriteria['searchKigyoCode'] = $this->getAspitSession()->workComCode();
-        }
 
         try {
             if ($createDateTime === '') {
+                //登録データの作成
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                switch ($requestData['searchCriteria']) {
+                    case self::SEARCH_CRITERIA_DATE:
+                        $optionCriteria['dateFrom'] = $requestData['targetDate'];
+                        break;
+                    case self::SEARCH_CRITERIA_GETSUDO:
+                        list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag();
+                        $optionCriteria['dateFrom'] = $this->getGetsudoDate($requestData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
+                        $optionCriteria['dateTo'] = $this->getGetsudoDate($requestData['targetGetsudo'], $shimeDay, $getsudoFlag)['to'];
+                        $optionCriteria['getsudo'] = $requestData['targetGetsudo'];
+                        break;
+                    case self::SEARCH_CRITERIA_FROM_TO:
+                        $optionCriteria['dateFrom'] = $requestData['targetDateFrom'];
+                        $optionCriteria['dateTo'] = $requestData['targetDateTo'];
+                        break;
+                }
+                if ($fcMode === FcMode::FC_SEE || $fcMode === FcMode::FC_SER) {
+                    $optionCriteria['searchKigyoCode'] = $requestData['kigyo'];
+                } else {
+                    $optionCriteria['searchKigyoCode'] = $this->getAspitSession()->workComCode();
+                }
 
                 //・ログテーブルを登録
                 $this->logger->debug('Tbr250Controller->loadMeisai：[L_警告者一覧_履歴ログ]登録');
