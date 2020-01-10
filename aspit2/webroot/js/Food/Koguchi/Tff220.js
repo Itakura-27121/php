@@ -3,8 +3,9 @@
 /*global meisaiForm: false */
 /*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_INSERT_SIMULATOR_DATA: false */
-/*global URL_INSERT_YOSAN: false */
+/*global URL_UPDATE_SIMULATOR_DATA: false */
+/*global URL_DELETE_SIMULATOR_WORK_DATA: false */
+/*global URL_UPDATE_YOSAN: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -30,6 +31,7 @@
 //編集フラグ
 var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+var dfd_tenpoPkey;
 
 //region 共通定義の上書き関数
 
@@ -50,16 +52,16 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
      */
-    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
+    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off, .toggle-button", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
             case "commandGotoTff160":
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTff160();
                 break;
-            case "commandOpenWindowTar200":
-                //ポップアップ（コマンドリスト）
-                asOnClick_openWindowTar200();
+            case "commandUpdateSimulatorData":
+                //更新（コマンドリスト）
+                asOnClick_updateSimulatorData();
                 break;
 
             case "commandDummy":
@@ -73,6 +75,18 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
                 asToggleSearchBlock(true);
+                break;
+            case "buttonOpenWindowTar200":
+                //ポップアップ
+                asOnClick_openWindowTar200();
+                break;
+            case "buttonOpenWindowTar210":
+                //ポップアップ
+                asOnClick_openWindowTar210();
+                break;
+            case "buttonOpenWindowTar150":
+                //ポップアップ
+                asOnClick_openWindowTar150();
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
@@ -92,36 +106,15 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
                 break;
-            case "loadMeisai_first":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "first");
-                break;
-            case "loadMeisai_prev":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
-                break;
-            case "loadMeisai_next":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
-                break;
-            case "loadMeisai_last":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "last");
-                break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.check").prop("checked", true);
-                break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.check").prop("checked", false);
-                break;
-
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
+        //三角形開閉ボタン
+        $(document).on("click", "table.detail-table .toggle-triangle-icon", function () {
+            asOnClick_DetailTableToggleButton($(this));
+        });
     });
 
     /*--------------------
@@ -150,10 +143,20 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    /*--------------------
-     * 検索レイヤ表示用
-     */
-
+    if ($("#tenpoPkey").length > 0) {
+        //店舗セレクト用
+        var tenpoCriteriaFactory = function () {
+            return {"kigyoCode": 0};
+        };
+        dfd_tenpoPkey = aspit.createSelectboxDeferred("tenpo", "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての店舗"
+        }]);
+        //検索レイヤ表示用
+        aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory);
+    } else {
+        dfd_tenpoPkey = aspit.createDummyDeferred();
+    }
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -206,35 +209,12 @@ function asInitialize(vResetFlg) {
         $("#commandGotoTff160,#commandOpenWindowTar200,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    aspit.closeLoadingWait();
+    $("#tenpoPkey").empty();
+    dfd_tenpoPkey()
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
 }
 
 /**
@@ -479,6 +459,24 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
 }
 
 /**
+ * loadMeisai用のページネーション開始処理。
+ *
+ * @param vThisObject       押下したボタン要素
+ */
+function asOnClick_DetailTableToggleButton(vThisObject) {
+    $(vThisObject).addClass("display-none");
+    var xPrefix = vThisObject.prop("id").split("_")[0];
+    var $xTarget = $("table.detail-table .month-yosan-direct-input-detail-table");
+    if (vThisObject.hasClass("toggle-triangle-icon-on")) {
+        $("#" + xPrefix + "_off").removeClass("display-none");
+        $xTarget.removeClass("display-none");
+    } else {
+        $("#" + xPrefix + "_on").removeClass("display-none");
+        $xTarget.addClass("display-none");
+    }
+}
+
+/**
  * 明細フォーム入力データを検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
@@ -531,8 +529,8 @@ function afValidateMeisai_loadMeisai() {
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
+    //コマンドボタンを非表示
+    $("#commandUpdateSimulatorData").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -560,10 +558,14 @@ function as_loadMeisai(vData) {
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
+            //明細部について、テキストボックス or ラベル表示の制御
+            asToggleTextBoxOrLabelForDetailTable();
+            //三角形開閉ボタンの表示制御
+            $("table.detail-table .toggle-triangle-icon-off").removeClass("display-none");
             //明細Divを表示
             $("#resultContainer").show();
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
+            //コマンドボタンを表示
+            $("#commandUpdateSimulatorData").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -575,6 +577,22 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
+}
+
+/**
+ * 明細部のテキストボックス/ラベル表示制御
+ */
+function asToggleTextBoxOrLabelForDetailTable() {
+    //TODO：ラジオボタンの選択による表示切替
+    //客数
+    $("table.detail-table tr td div.input-customer-count").removeClass("display-none");
+    $("table.detail-table tr td div.label-customer-count").addClass("display-none");
+    //客単価
+    $("table.detail-table tr td div.input-customer-tanka").addClass("display-none");
+    $("table.detail-table tr td div.label-customer-tanka").removeClass("display-none");
+    //金額
+    $("table.detail-table tr td div.input-kingaku").removeClass("display-none");
+    $("table.detail-table tr td div.label-kingaku").addClass("display-none");
 }
 
 /**
@@ -699,59 +717,59 @@ function as_loadMeisai_forAppend_error(code) {
 
 //endregion
 
-//region insertSimulatorData用の関数（シミュレータ結果登録処理）
+//region updateSimulatorData用の関数（シミュレータ結果更新処理）
 
 /**
- * insertSimulatorDataボタン押下時処理。
+ * updateSimulatorDataボタン押下時処理。
  */
-function asOnClick_insertSimulatorData() {
+function asOnClick_updateSimulatorData() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    if (!afValidate_insertSimulatorData()) {
+    //入力内容を検証する
+    if (!afValidate_updateSimulatorData()) {
         return;
     }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
     isModified_meisaiForm = false;
 
-    //登録実行
-    //TODO: aspit.getFormData()の第一引数にはフォームを渡す必要がある
-    as_insertSimulatorData(aspit.getFormData(null, null, null));
+    //更新実行
+    as_updateSimulatorData(aspit.getFormData(meisaiForm, null, null));
 }
 
 /**
- * 登録対象データを検証する。
+ * 更新対象データを検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertSimulatorData() {
+function afValidate_updateSimulatorData() {
+    if (!afValidateMeisai_loadMeisai()) {
+        return false;
+    }
     //チェックOK
     return true;
 }
 
 /**
- * 登録実行処理。
+ * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_insertSimulatorData(vData) {
-
+function as_updateSimulatorData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
-    //メッセージを非表示
+    //コマンドボタンを非表示
+    $("#commandUpdateSimulatorData").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_insertSimulatorData"
-        , url: URL_INSERT_SIMULATOR_DATA
+        name: "as_updateSimulatorData"
+        , url: URL_UPDATE_SIMULATOR_DATA
         , data: vData
         , success: function (json) { // 正常系処理
             /**
@@ -759,7 +777,6 @@ function as_insertSimulatorData(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -776,59 +793,47 @@ function as_insertSimulatorData(vData) {
 
 //endregion
 
-//region insertYosan用の関数（予算確定処理）
+//region deleteSimulatorWorkData用の関数（シミュレータ結果ワーク削除処理）
 
 /**
- * insertYosanボタン押下時処理。
+ * deleteSimulatorWorkDataボタン押下時処理。
  */
-function asOnClick_insertYosan() {
+function asOnClick_deleteSimulatorWorkData() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //TODO: 入力内容を検証する
-    if (!afValidate_insertYosan()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    //if (!afValidate_deleteSimulatorWorkData()) {
+    //    return;
+    //}
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
     isModified_meisaiForm = false;
 
-    //登録実行
-    //TODO: aspit.getFormData()の第一引数にはフォームを渡す必要がある
-    as_insertYosan(aspit.getFormData(null, null, null));
+    //削除実行
+    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
+    as_deleteSimulatorWorkData(aspit.getFormData(searchForm, null, null));
 }
 
 /**
- * 登録対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_insertYosan() {
-    //チェックOK
-    return true;
-}
-
-/**
- * 登録実行処理。
+ * 削除実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_insertYosan(vData) {
-
+function as_deleteSimulatorWorkData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //TODO: 必要ならば、コマンドボタンを非表示
     //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
-    //メッセージを非表示
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_insertYosan"
-        , url: URL_INSERT_YOSAN
+        name: "as_deleteSimulatorWorkData"
+        , url: URL_DELETE_SIMULATOR_WORK_DATA
         , data: vData
         , success: function (json) { // 正常系処理
             /**
@@ -836,7 +841,82 @@ function as_insertYosan(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
 
+//endregion
+
+//region updateYosan用の関数（予算確定処理）
+
+/**
+ * updateYosanボタン押下時処理。
+ */
+function asOnClick_updateYosan() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力内容を検証する
+    if (!afValidate_updateYosan()) {
+        return;
+    }
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+    isModified_meisaiForm = false;
+
+    //更新実行
+    as_updateYosan(aspit.getFormData(meisaiForm, null, null));
+}
+
+/**
+ * 更新対象データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_updateYosan() {
+    if (!afValidateMeisai_loadMeisai()) {
+        return false;
+    }
+    //チェックOK
+    return true;
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateYosan(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandUpdateSimulatorData").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateYosan"
+        , url: URL_UPDATE_YOSAN
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー

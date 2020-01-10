@@ -16,30 +16,13 @@
 }
 
 /*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
-    width: 100px;
+#criteriaTable tr td:nth-child(2n+1) {
+    width: 144px;
 }
 
-/*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
-    width: 750px;
-}
-
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
+#spanTargetGetsudoRange,
+#hasuShoriMethodRadioButtons {
+    margin-left: 8px;
 }
 
 #requestAdditionFlexContainer {
@@ -58,46 +41,151 @@
 /*endregion*/
 
 /*region loadMeisai用 */
-
-#paginationArea_loadMeisai {
-    width: 850px;
+/* ボタン関連 */
+.meisai-button {
+    display: inline-block;
+    margin: 2px;
+    padding: 2px 20px;
+    background-color: #ea5c52;
+    color: white;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
 }
 
-#detailTable_loadMeisai {
-    width: 850px;
-    /*table.detail-table 指定*/
+.meisai-command-button {
+    display: inline-block;
+    margin: 2px;
+    padding: 2px 20px;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
 }
 
-#detailTable_loadMeisai tbody td {
-    text-align: center;
+/* テーブル関連 */
+div.table-title {
+    font-size: 20pt;
+    font-weight: bold;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+#detailArea_loadMeisai_head,
+#detailArea_loadMeisai_body {
+    width: 1100px;
+    min-width: 1100px;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailArea_personalCost {
+    width: 560px;
+    min-width: 560px;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+table.detail-table thead tr td.simulator-header {
+    background-color: #f0f0f0;
+    color: #333333;
+    height: 80px;
+    padding: 0;
+    border: none;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+table.detail-table thead tr td.simulator-header div {
+    margin-top: 4px;
+    align-items: center;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+/* 人件費概算入力表 */
+#PersonalCostTable thead tr td.simulator-header {
+    vertical-align: bottom;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
+#PersonalCostTable thead tr td.simulator-header div {
+    margin-bottom: 8px;
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#PersonalCostTable {
+    margin-left: 16px;
+}
+
+#PersonalCostTable tbody tr td.total-label {
+    color: white;
+    background-color: #ff9967;
+    font-weight: bold;
+}
+
+/* 月情報部と詳細情報部との境界部分 */
+table.detail-table thead tr.table-margin-row td {
+    height: 48px;
+    background-color: #f0f0f0;
+    color: #333333;
+    border: none;
+    vertical-align: bottom;
+}
+
+table.detail-table thead tr.table-margin-row td div.detail-table-arrow {
+    margin-right: 300px;
+}
+
+/* 人件費概算入力表の合計左余白部分 */
+#PersonalCostTable tbody tr td.table-margin-cell {
+    background-color: #f0f0f0;
+    border: none;
+}
+
+/* 列幅の個別設定など */
+table.detail-table {
+    width: 100%;
+}
+
+table.detail-table tr td span.label-target-getsudo-range {
+    margin-left: 8px;
+}
+
+table.detail-table tr td.yosan-uriage,
+#PersonalCostTable tr td.cost-by-date,
+#PersonalCostTable tr td.calculate-cost {
+    width: 96px;
+}
+
+table.detail-table tr td.yosan-grow-rate {
+    width: 80px;
+}
+
+table.detail-table tr td.getsudo,
+table.detail-table tr td.yosan-customer-count-grow-rate-left,
+table.detail-table tr td.yosan-customer-tanka-subtract-left,
+table.detail-table tr td.yosan-personal-cost-rate,
+#PersonalCostTable tr td.person-count,
+#PersonalCostTable tr td.cost-by-hour,
+#PersonalCostTable tr td.average-time {
+    width: 64px;
+}
+
+table.detail-table tr td.old-uriage,
+table.detail-table tr td.old-yosan,
+table.detail-table tr td.old-rotation-rate,
+table.detail-table tr td.input-customer-tanka,
+table.detail-table tr td.old-complete-rate,
+table.detail-table tr td.yosan-rotation-rate,
+table.detail-table tr td.yosan-ratio,
+#PersonalCostTable tr td.date-type {
+    width: 48px;
+}
+
+table.detail-table tr td.day-of-week,
+table.detail-table tr td.date-count,
+table.detail-table tr td.old-customer-count,
+table.detail-table tr td.old-seat-count,
+table.detail-table tr td.yosan-customer-count-grow-rate-right,
+table.detail-table tr td.yosan-customer-tanka-subtract-right,
+#PersonalCostTable tr td.date-count {
+    width: 32px;
+}
+
+/* 日曜、土曜の文字色 */
+table.detail-table tr td span.label-sunday {
+    color: red;
+}
+
+table.detail-table tr td span.label-saturday {
+    color: blue;
 }
 
 /*endregion*/
