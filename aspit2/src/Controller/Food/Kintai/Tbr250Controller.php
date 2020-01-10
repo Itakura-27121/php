@@ -325,6 +325,41 @@ class Tbr250Controller extends BaseAspitKintaiController
                         'patternCode' => '2',
                     ],
                 ];
+                //TODO:選択店舗のリストを作成
+                if (!$this->isTenpo()) {
+                    if ($requestData['tenpo'] === '0') {
+                        //TODO:全ての店舗を選択
+                        $tenpoList = [
+                            [
+                                'kigyo' => '8243',
+                                'tenpo' => '1'
+                            ],
+                            [
+                                'kigyo' => '8243',
+                                'tenpo' => '1001'
+                            ],
+                            [
+                                'kigyo' => '8243',
+                                'tenpo' => '1002'
+                            ],
+                        ];
+                    } else {
+                        $tenpoList = [
+                            [
+                                'kigyo' => substr($requestData['tenpo'], 0, 8),
+                                'tenpo' => substr($requestData['tenpo'], 8, 4),
+                            ],
+                        ];
+                    }
+                } else {
+                    //店舗ログイン時は自店舗を設定
+                    $tenpoList = [
+                        [
+                            'kigyo' => $this->getWorkComCode(),
+                            'tenpo' => $this->getWorkBrcCode(),
+                        ]
+                    ];
+                }
 
                 //・ログテーブルを登録
                 $this->logger->debug('Tbr250Controller->loadMeisai：[L_警告者一覧_履歴ログ]登録');
@@ -338,6 +373,10 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択警告_1か月警告]登録');
                 foreach ($monthWarningCodeList as $item) {
                     $dao->insertWorkCriteriaMonthWarning($createDateTime, $requestData['kigyo'], $item['patternCode'], $item['warningCode']);
+                }
+                $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択店舗]登録');
+                foreach ($tenpoList as $item) {
+                    $dao->insertWorkCriteriaTenpo($createDateTime, $item['kigyo'], $item['tenpo']);
                 }
                 //・処理ID取得
                 //TODO:登録した[L_警告者一覧_履歴ログ]から処理IDを取得

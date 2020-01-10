@@ -982,6 +982,42 @@ SQL;
         //INSERT実行
         return $stmt->executeSql();
     }
+
+    /**
+     * [W_抽出条件_選択店舗]登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param string $kigyoCode      企業CD
+     * @param string $tenpoCode      店舗CD
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkCriteriaTenpo(string $createDateTime, string $kigyoCode, string $tenpoCode): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [W_抽出条件_選択店舗]
+([作成日時],
+ [AspitID],
+ [選択企業CD],
+ [選択店舗CD]
+)
+VALUES
+(:createDateTime,
+ :aspitId,
+ :kigyoCode,
+ :tenpoCode
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('tenpoCode', $tenpoCode);
+        //INSERT実行
+        return $stmt->executeSql();
+    }
     //endregion
 
     //region insertメソッドでの利用を想定したサンプルメソッド
