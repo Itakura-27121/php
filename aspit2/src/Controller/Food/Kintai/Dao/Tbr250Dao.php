@@ -25,6 +25,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\Food\GetsudoTrait;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Kintai\Tbr250Controller;
@@ -851,11 +852,11 @@ SQL;
      *
      * @param string $createDateTime 作成日時
      * @param string $fcMode         FCモード
-     * @param array  $optionCriteria 検索条件
+     * @param array  $criteria 検索条件
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkCriteria(string $createDateTime, string $fcMode, array $optionCriteria): int
+    public function insertWorkCriteria(string $createDateTime, string $fcMode, array $criteria): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -887,6 +888,36 @@ VALUES
 )
 SQL;
         $aspitSession = $this->getAspitSession();
+        $optionCriteria = [
+            'searchCriteria'      => $criteria['searchCriteria'],
+            'displayKubun'        => $criteria['displayKubun'],
+            'getsudo'             => '',
+            'dateFrom'            => '',
+            'dateTo'              => '',
+            'searchKigyoCode'     => $criteria['kigyo'],
+            'employeeKubun'       => $criteria['employeeKubun'],
+            'searchEmployeeCode'  => $criteria['employeeCode'],
+            'displayOrder'        => $criteria['displayOrder'],
+            'overtimeWriteMethod' => $criteria['overtimeWriteMethod'],
+        ];
+        switch ($criteria['searchCriteria']) {
+            case Tbr250Controller::SEARCH_CRITERIA_DATE:
+                //日付指定時
+                $optionCriteria['dateFrom'] = $criteria['targetDate'];
+                break;
+            case Tbr250Controller::SEARCH_CRITERIA_GETSUDO:
+                //月度指定時
+                list($shimeDay, $getsudoFlag) = $this->selectShimeDayAndGetsudoFlag();
+                $optionCriteria['dateFrom'] = $this->getGetsudoDate($criteria['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
+                $optionCriteria['dateTo'] = $this->getGetsudoDate($criteria['targetGetsudo'], $shimeDay, $getsudoFlag)['to'];
+                $optionCriteria['getsudo'] = $criteria['targetGetsudo'];
+                break;
+            case Tbr250Controller::SEARCH_CRITERIA_FROM_TO:
+                //範囲指定時
+                $optionCriteria['dateFrom'] = $criteria['targetDateFrom'];
+                $optionCriteria['dateTo'] = $criteria['targetDateTo'];
+                break;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -1915,4 +1946,6 @@ SQL;
         return [$fileName, $filePath];
     }
     //endregion
+
+    use GetsudoTrait;
 }

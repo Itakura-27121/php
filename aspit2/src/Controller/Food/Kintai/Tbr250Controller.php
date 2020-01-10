@@ -263,38 +263,11 @@ class Tbr250Controller extends BaseAspitKintaiController
         if ($fcMode !== FcMode::FC_SEE && $fcMode !== FcMode::FC_SER) {
             $requestData['kigyo'] = $this->getAspitSession()->workComCode();
         }
-        $optionCriteria = [
-            'searchCriteria'      => $requestData['searchCriteria'],
-            'displayKubun'        => $requestData['displayKubun'],
-            'getsudo'             => '',
-            'dateFrom'            => '',
-            'dateTo'              => '',
-            'searchKigyoCode'     => $requestData['kigyo'],
-            'employeeKubun'       => $requestData['employeeKubun'],
-            'searchEmployeeCode'  => $requestData['employeeCode'],
-            'displayOrder'        => $requestData['displayOrder'],
-            'overtimeWriteMethod' => $requestData['overtimeWriteMethod'],
-        ];
 
         try {
             if ($createDateTime === '') {
                 //登録データの作成
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                switch ($requestData['searchCriteria']) {
-                    case self::SEARCH_CRITERIA_DATE:
-                        $optionCriteria['dateFrom'] = $requestData['targetDate'];
-                        break;
-                    case self::SEARCH_CRITERIA_GETSUDO:
-                        list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag();
-                        $optionCriteria['dateFrom'] = $this->getGetsudoDate($requestData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
-                        $optionCriteria['dateTo'] = $this->getGetsudoDate($requestData['targetGetsudo'], $shimeDay, $getsudoFlag)['to'];
-                        $optionCriteria['getsudo'] = $requestData['targetGetsudo'];
-                        break;
-                    case self::SEARCH_CRITERIA_FROM_TO:
-                        $optionCriteria['dateFrom'] = $requestData['targetDateFrom'];
-                        $optionCriteria['dateTo'] = $requestData['targetDateTo'];
-                        break;
-                }
                 //TODO:$requestData['warningList○']から、選択した警告のリストを作成
                 $warningCodeList = [
                     [
@@ -365,7 +338,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $this->logger->debug('Tbr250Controller->loadMeisai：[L_警告者一覧_履歴ログ]登録');
                 $dao->insertWarningListLog($createDateTime, $fcMode, self::EXECUTE_KUBUN_SEARCH, $requestData);
                 $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件]登録');
-                $dao->insertWorkCriteria($createDateTime, $fcMode, $optionCriteria);
+                $dao->insertWorkCriteria($createDateTime, $fcMode, $requestData);
                 $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択警告]登録');
                 foreach ($warningCodeList as $item) {
                     $dao->insertWorkCriteriaWarning($createDateTime, $item['categoryCode'], $item['warningCode']);
