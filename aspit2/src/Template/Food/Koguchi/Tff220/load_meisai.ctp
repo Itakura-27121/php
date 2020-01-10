@@ -52,6 +52,26 @@ $numberFormat = function (string $value, int $decimals = 0) {
             <?php /* ■ 月予算 ■ */ ?>
             <?php if ($monthYosanDirectInputData): ?>
                 <table id="monthYosanDirectInputDataTable" class="detail-table">
+                    <colgroup>
+                        <col class="day-of-week"/>
+                        <col class="date-count"/>
+                        <col class="old-uriage"/>
+                        <col class="old-yosan"/>
+                        <col class="old-customer-count"/>
+                        <col class="old-seat-count"/>
+                        <col class="old-rotation-rate"/>
+                        <col class="old-customer-tanka"/>
+                        <col class="old-complete-rate"/>
+                        <col class="yosan-customer-count-grow-rate-left"/>
+                        <col class="yosan-customer-count-grow-rate-right"/>
+                        <col class="yosan-rotation-rate"/>
+                        <col class="yosan-customer-tanka-subtract-left"/>
+                        <col class="yosan-customer-tanka-subtract-right"/>
+                        <col class="yosan-grow-rate"/>
+                        <col class="yosan-uriage"/>
+                        <col class="yosan-ratio"/>
+                        <col class="yosan-personal-cost-rate"/>
+                    </colgroup>
                     <thead>
                     <tr>
                         <td class="simulator-header" colspan="18">
@@ -339,6 +359,26 @@ $numberFormat = function (string $value, int $decimals = 0) {
             <?php /* ■ 曜日別 ■ */ ?>
             <?php if ($dayOfWeekData): ?>
                 <table id="dayOfWeekDataTable" class="detail-table">
+                    <colgroup>
+                        <col class="day-of-week"/>
+                        <col class="date-count"/>
+                        <col class="old-uriage"/>
+                        <col class="old-yosan"/>
+                        <col class="old-customer-count"/>
+                        <col class="old-seat-count"/>
+                        <col class="old-rotation-rate"/>
+                        <col class="old-customer-tanka"/>
+                        <col class="old-complete-rate"/>
+                        <col class="yosan-customer-count-grow-rate-left"/>
+                        <col class="yosan-customer-count-grow-rate-right"/>
+                        <col class="yosan-rotation-rate"/>
+                        <col class="yosan-customer-tanka-subtract-left"/>
+                        <col class="yosan-customer-tanka-subtract-right"/>
+                        <col class="yosan-grow-rate"/>
+                        <col class="yosan-uriage"/>
+                        <col class="yosan-ratio"/>
+                        <col class="yosan-personal-cost-rate"/>
+                    </colgroup>
                     <thead>
                     <tr>
                         <td class="simulator-header" colspan="18">
@@ -627,6 +667,26 @@ $numberFormat = function (string $value, int $decimals = 0) {
             <?php /* ■ 平日・週末別予算を積み上げ ■ */ ?>
             <?php if ($weekdayAndHolidayData): ?>
                 <table id="weekdayAndHolidayDataTable" class="detail-table">
+                    <colgroup>
+                        <col class="day-of-week"/>
+                        <col class="date-count"/>
+                        <col class="old-uriage"/>
+                        <col class="old-yosan"/>
+                        <col class="old-customer-count"/>
+                        <col class="old-seat-count"/>
+                        <col class="old-rotation-rate"/>
+                        <col class="old-customer-tanka"/>
+                        <col class="old-complete-rate"/>
+                        <col class="yosan-customer-count-grow-rate-left"/>
+                        <col class="yosan-customer-count-grow-rate-right"/>
+                        <col class="yosan-rotation-rate"/>
+                        <col class="yosan-customer-tanka-subtract-left"/>
+                        <col class="yosan-customer-tanka-subtract-right"/>
+                        <col class="yosan-grow-rate"/>
+                        <col class="yosan-uriage"/>
+                        <col class="yosan-ratio"/>
+                        <col class="yosan-personal-cost-rate"/>
+                    </colgroup>
                     <thead>
                     <tr>
                         <td class="simulator-header" colspan="18">
@@ -907,7 +967,172 @@ $numberFormat = function (string $value, int $decimals = 0) {
             <?php endif; ?>
             <?php /* ■ 日別予算を積み上げ ■ */ ?>
             <?php if ($dateData): ?>
+                <div id="dateDataTableHeaderContainer" class="display-none">
+                    <?php /* ↓↓↓ヘッダ固定表示用↓↓↓ */ ?>
+                    <table id="dateDataTableHeader" class="detail-table">
+                        <colgroup>
+                            <col class="day-of-week"/>
+                            <col class="date-count"/>
+                            <col class="old-uriage"/>
+                            <col class="old-yosan"/>
+                            <col class="old-customer-count"/>
+                            <col class="old-seat-count"/>
+                            <col class="old-rotation-rate"/>
+                            <col class="old-customer-tanka"/>
+                            <col class="old-complete-rate"/>
+                            <col class="yosan-customer-count-grow-rate-left"/>
+                            <col class="yosan-customer-count-grow-rate-right"/>
+                            <col class="yosan-rotation-rate"/>
+                            <col class="yosan-customer-tanka-subtract-left"/>
+                            <col class="yosan-customer-tanka-subtract-right"/>
+                            <col class="yosan-grow-rate"/>
+                            <col class="yosan-uriage"/>
+                            <col class="yosan-ratio"/>
+                            <col class="yosan-personal-cost-rate"/>
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <td class="simulator-header" colspan="18">
+                                <div class="simulator-header">
+                                    <div class="flexbox-space-between">
+                                        <div class="table-title flexbox-flex-start">
+                                            <span>■日別予算を積み上げ</span>
+                                            <span class="using-label display-none">採用中</span>
+                                        </div>
+                                        <div class="flexbox-flex-end">
+                                            <div class="text-button meisai-button">当シミュレートデータを削除</div>
+                                            <div class="text-button meisai-button">確定時に当予算を採用する</div>
+                                        </div>
+                                    </div>
+                                    <div class="flexbox-space-between">
+                                        <div class="flexbox-flex-start">
+                                            <div class="text-button meisai-button">当予算を日割で再計算</div>
+                                            <div class="text-button meisai-button">当予算を曜日別平均割で再計算</div>
+                                        </div>
+                                        <div class="flexbox-flex-end">
+                                            <?php /* TODO：ヘッダ固定とヘッダ固定じゃない方との値連動が必要 */ ?>
+                                            入力項目：
+                                            <?= $this->AspitFood->radio('inputType_fixed',
+                                                ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1']); ?>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="getsudo" rowspan="2" colspan="2">月度</td>
+                            <?php //TODO：月度セット ?>
+                            <td colspan="7">
+                                <span>過去実績平均</span>
+                                <span class="label-target-getsudo-range">(YYYY年MM月度～YYYY年MM月度)</span>
+                            </td>
+                            <td colspan="9">
+                                <div class="flexbox-space-between">
+                                    <div><?php /* レイアウト調整用 */ ?></div>
+                                    <div>予算</div>
+                                    <div>
+                                        <?= $this->AspitFood->toggleTriangleIcons('dateDetailToggleButton') ?>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="old-uriage">売上</td>
+                            <td class="old-yosan">予算</td>
+                            <td class="old-customer-count">客数</td>
+                            <td class="old-seat-count">席数</td>
+                            <td class="old-rotation-rate">回転率</td>
+                            <td class="old-customer-tanka">客単価</td>
+                            <td class="old-complete-rate">達成率</td>
+                            <td class="yosan-customer-count-grow-rate" colspan="2">客数伸び率</td>
+                            <td class="yosan-rotation-rate">回転率</td>
+                            <td class="yosan-customer-tanka-subtract" colspan="2">客単価加減値</td>
+                            <td class="yosan-grow-rate">予算伸び率</td>
+                            <td class="yosan-uriage">売上予算</td>
+                            <td class="yosan-ratio">構成比</td>
+                            <td class="yosan-personal-cost-rate">人件費率</td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php $row = $monthYosanData['date']; ?>
+                        <tr>
+                            <td class="getsudo table-cell-center" colspan="2">
+                                <span><?= h($row['月度']) ?></span>
+                            </td>
+                            <td class="old-uriage table-cell-right">
+                                <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
+                            </td>
+                            <td class="old-yosan table-cell-right">
+                                <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
+                            </td>
+                            <td class="old-customer-count table-cell-right">
+                                <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
+                            </td>
+                            <td class="old-seat-count table-cell-right">
+                                <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
+                            </td>
+                            <td class="old-rotation-rate table-cell-right">
+                                <span><?= h($numberFormat($row['過去実績平均']['回転率'], 1)) ?></span>
+                            </td>
+                            <td class="old-customer-tanka table-cell-right">
+                                <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
+                            </td>
+                            <td class="old-complete-rate table-cell-right">
+                                <span><?= h($numberFormat($row['過去実績平均']['達成率'], 1)) ?>%</span>
+                            </td>
+                            <td class="yosan-customer-count-grow-rate-left table-cell-right">
+                                <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?>%</span>
+                            </td>
+                            <td class="yosan-customer-count-grow-rate-right table-cell-right">
+                                <span><?= h($numberFormat($row['予算']['客数'])) ?></span>
+                            </td>
+                            <td class="yosan-rotation-rate table-cell-right">
+                                <span><?= h($numberFormat($row['予算']['回転率'], 1)) ?></span>
+                            </td>
+                            <td class="yosan-customer-tanka-subtract-left table-cell-right">
+                                <span><?= h($numberFormat($row['予算']['客単価加減値'])) ?>円</span>
+                            </td>
+                            <td class="yosan-customer-tanka-subtract-right table-cell-right">
+                                <span><?= h($numberFormat($row['予算']['客単価'])) ?></span>
+                            </td>
+                            <td class="yosan-grow-rate table-cell-right">
+                                <span><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?>%</span>
+                            </td>
+                            <td class="yosan-uriage table-cell-right">
+                                <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
+                            </td>
+                            <td class="yosan-ratio table-cell-right">
+                                <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
+                            </td>
+                            <td class="yosan-personal-cost-rate table-cell-right">
+                                <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <?php /* ↑↑↑ヘッダ固定表示用↑↑↑ */ ?>
                 <table id="dateDataTable" class="detail-table">
+                    <colgroup>
+                        <col class="day-of-week"/>
+                        <col class="date-count"/>
+                        <col class="old-uriage"/>
+                        <col class="old-yosan"/>
+                        <col class="old-customer-count"/>
+                        <col class="old-seat-count"/>
+                        <col class="old-rotation-rate"/>
+                        <col class="old-customer-tanka"/>
+                        <col class="old-complete-rate"/>
+                        <col class="yosan-customer-count-grow-rate-left"/>
+                        <col class="yosan-customer-count-grow-rate-right"/>
+                        <col class="yosan-rotation-rate"/>
+                        <col class="yosan-customer-tanka-subtract-left"/>
+                        <col class="yosan-customer-tanka-subtract-right"/>
+                        <col class="yosan-grow-rate"/>
+                        <col class="yosan-uriage"/>
+                        <col class="yosan-ratio"/>
+                        <col class="yosan-personal-cost-rate"/>
+                    </colgroup>
                     <thead>
                     <tr>
                         <td class="simulator-header" colspan="18">

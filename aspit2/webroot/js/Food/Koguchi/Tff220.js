@@ -111,10 +111,6 @@ function afOnloadOnce() { // jshint ignore:line
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
-        //三角形開閉ボタン
-        $(document).on("click", "table.detail-table .toggle-triangle-icon", function () {
-            asOnClick_DetailTableToggleButton($(this));
-        });
     });
 
     /*--------------------
@@ -166,13 +162,21 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 明細部イベント割り当て
      */
-    //明細部：ページ指定・表示件数変更<select>の変更イベント
-    $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
-        asStartPagination_loadMeisai(this, this.name);
+    //日別シミュレータヘッダ固定
+    $(window).scroll(function () {
+        var $xDetailTable = $("#dateDataTable");
+        if ($xDetailTable.length > 0) {
+            var xDetailTableTop = $xDetailTable.offset().top - 90;
+            if (jQuery(window).scrollTop() > xDetailTableTop) {
+                $("#dateDataTableHeaderContainer").removeClass("display-none");
+            } else {
+                $("#dateDataTableHeaderContainer").addClass("display-none");
+            }
+        }
     });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
-        this.prevValue = this.value;
+    //三角形開閉ボタン
+    $(document).on("click", "table.detail-table .toggle-triangle-icon", function () {
+        asOnClick_DetailTableToggleButton($(this));
     });
 
     //明細部フォーム：編集フラグの有効可
