@@ -93,7 +93,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     </div>
                                     <div class="flexbox-flex-end">
                                         入力項目：
-                                        <?= $this->AspitFood->radio('inputType',
+                                        <?= $this->AspitFood->radio('monthYosanDirectInput_inputType',
                                             ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1']); ?>
                                     </div>
                                 </div>
@@ -101,7 +101,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         </td>
                     </tr>
                     <tr>
-                        <td class="getsudo" rowspan="2" colspan="2">月度</td>
+                        <td rowspan="2" colspan="2">月度</td>
                         <?php //TODO：月度セット ?>
                         <td colspan="7">
                             <span>過去実績平均</span>
@@ -118,50 +118,50 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         </td>
                     </tr>
                     <tr>
-                        <td class="old-uriage">売上</td>
-                        <td class="old-yosan">予算</td>
-                        <td class="old-customer-count">客数</td>
-                        <td class="old-seat-count">席数</td>
-                        <td class="old-rotation-rate">回転率</td>
-                        <td class="old-customer-tanka">客単価</td>
-                        <td class="old-complete-rate">達成率</td>
-                        <td class="yosan-customer-count-grow-rate" colspan="2">客数伸び率</td>
-                        <td class="yosan-rotation-rate">回転率</td>
-                        <td class="yosan-customer-tanka-subtract" colspan="2">客単価加減値</td>
-                        <td class="yosan-grow-rate">予算伸び率</td>
-                        <td class="yosan-uriage">売上予算</td>
-                        <td class="yosan-ratio">構成比</td>
-                        <td class="yosan-personal-cost-rate">人件費率</td>
+                        <td>売上</td>
+                        <td>予算</td>
+                        <td>客数</td>
+                        <td>席数</td>
+                        <td>回転率</td>
+                        <td>客単価</td>
+                        <td>達成率</td>
+                        <td colspan="2">客数伸び率</td>
+                        <td>回転率</td>
+                        <td colspan="2">客単価加減値</td>
+                        <td>予算伸び率</td>
+                        <td>売上予算</td>
+                        <td>構成比</td>
+                        <td>人件費率</td>
                     </tr>
                     </thead>
                     <tbody>
                     <?php $row = $monthYosanData['monthYosanDirectInput']; ?>
                     <tr>
-                        <td class="getsudo table-cell-center" colspan="2">
+                        <td class="table-cell-center" colspan="2">
                             <span><?= h($row['月度']) ?></span>
                         </td>
-                        <td class="old-uriage table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
                         </td>
-                        <td class="old-yosan table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
                         </td>
-                        <td class="old-customer-count table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
                         </td>
-                        <td class="old-seat-count table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
                         </td>
-                        <td class="old-rotation-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['回転率'], 1)) ?></span>
                         </td>
-                        <td class="old-customer-tanka table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
                         </td>
-                        <td class="old-complete-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['達成率'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-customer-count-grow-rate-left table-cell-right">
+                        <td class="table-cell-right">
                             <div class="input-customer-count">
                                 <?= $this->AspitFood->text('customerCountGrowRate', 5,
                                     ['id' => 'input_monthYosanDirectInput_customerCountGrowRate', 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数伸び率'], 1))]); ?>
@@ -174,7 +174,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     ['id' => 'monthYosanDirectInput_customerCountGrowRate', 'value' => h($row['予算']['客数伸び率'])]) ?>
                             </div>
                         </td>
-                        <td class="yosan-customer-count-grow-rate-right table-cell-right">
+                        <td class="table-cell-right">
                             <div class="input-customer-count">
                                 <?= $this->AspitFood->text('customerCount', 5,
                                     ['id' => 'input_monthYosanDirectInput_customerCount', 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
@@ -185,7 +185,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     ['id' => 'monthYosanDirectInput_customerCount', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
                             </div>
                         </td>
-                        <td class="yosan-rotation-rate table-cell-right">
+                        <td class="table-cell-right">
                             <div class="input-customer-count">
                                 <?= $this->AspitFood->text('rotationRate', 5,
                                     ['id' => 'input_monthYosanDirectInput_rotationRate', 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['回転率'], 1))]); ?>
@@ -196,7 +196,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     ['id' => 'monthYosanDirectInput_rotationRate', 'value' => h($row['予算']['回転率'])]); ?>
                             </div>
                         </td>
-                        <td class="yosan-customer-tanka-subtract-left table-cell-right">
+                        <td class="table-cell-right">
                             <div class="input-customer-tanka">
                                 <?= $this->AspitFood->text('customerTankaSubtract', 5,
                                     ['id' => 'input_monthYosanDirectInput_customerTankaSubtract', 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価加減値']))]); ?>
@@ -208,7 +208,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     ['id' => 'monthYosanDirectInput_customerTankaSubtract', 'value' => h($row['予算']['客単価加減値'])]); ?>
                             </div>
                         </td>
-                        <td class="yosan-customer-tanka-subtract-right table-cell-right">
+                        <td class="table-cell-right">
                             <div class="input-customer-tanka">
                                 <?= $this->AspitFood->text('customerTanka', 5,
                                     ['id' => 'input_monthYosanDirectInput_customerTanka', 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価']))]); ?>
@@ -219,7 +219,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     ['id' => 'monthYosanDirectInput_customerTanka', 'value' => h($row['予算']['客単価'])]); ?>
                             </div>
                         </td>
-                        <td class="yosan-grow-rate table-cell-right">
+                        <td class="table-cell-right">
                             <div class="input-kingaku">
                                 <?= $this->AspitFood->text('yosanGrowRate', 5,
                                     ['id' => 'input_monthYosanDirectInput_yosanGrowRate', 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['予算伸び率'], 1))]); ?>
@@ -231,7 +231,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     ['id' => 'monthYosanDirectInput_yosanGrowRate', 'value' => h($row['予算']['予算伸び率'])]); ?>
                             </div>
                         </td>
-                        <td class="yosan-uriage table-cell-right">
+                        <td class="table-cell-right">
                             <div class="input-kingaku">
                                 <?= $this->AspitFood->text('uriageYosan', 9,
                                     ['id' => 'input_monthYosanDirectInput_uriageYosan', 'class' => 'numeric-9', 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
@@ -242,10 +242,10 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     ['id' => 'monthYosanDirectInput_uriageYosan', 'value' => h($row['予算']['売上予算'])]); ?>
                             </div>
                         </td>
-                        <td class="yosan-ratio table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-personal-cost-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
                         </td>
                     </tr>
@@ -266,22 +266,22 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         </td>
                     </tr>
                     <tr>
-                        <td class="day-of-week">曜日</td>
-                        <td class="date-count">日数</td>
-                        <td class="old-uriage">売上</td>
-                        <td class="old-yosan">予算</td>
-                        <td class="old-customer-count">客数</td>
-                        <td class="old-seat-count">席数</td>
-                        <td class="old-rotation-rate">回転率</td>
-                        <td class="old-customer-tanka">客単価</td>
-                        <td class="old-complete-rate">達成率</td>
-                        <td class="yosan-customer-count-grow-rate" colspan="2">客数伸び率</td>
-                        <td class="yosan-rotation-rate">回転率</td>
-                        <td class="yosan-customer-tanka-subtract" colspan="2">客単価加減値</td>
-                        <td class="yosan-grow-rate">予算伸び率</td>
-                        <td class="yosan-uriage">売上予算</td>
-                        <td class="yosan-ratio">構成比</td>
-                        <td class="yosan-personal-cost-rate">人件費率</td>
+                        <td>曜日</td>
+                        <td>日数</td>
+                        <td>売上</td>
+                        <td>予算</td>
+                        <td>客数</td>
+                        <td>席数</td>
+                        <td>回転率</td>
+                        <td>客単価</td>
+                        <td>達成率</td>
+                        <td colspan="2">客数伸び率</td>
+                        <td>回転率</td>
+                        <td colspan="2">客単価加減値</td>
+                        <td>予算伸び率</td>
+                        <td>売上予算</td>
+                        <td>構成比</td>
+                        <td>人件費率</td>
                     </tr>
                     </thead>
                     <tbody class="simulator-detail-table">
@@ -295,60 +295,60 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         }
                         ?>
                         <tr>
-                            <td class="day-of-week table-cell-center">
+                            <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
                                     <?= h($row['曜日']) ?>
                                 </span>
                             </td>
-                            <td class="date-count table-cell-center">
+                            <td class="table-cell-center">
                                 <span><?= h($row['日数']) ?></span>
                             </td>
-                            <td class="old-uriage table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
                             </td>
-                            <td class="old-yosan table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
                             </td>
-                            <td class="old-customer-count table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
                             </td>
-                            <td class="old-seat-count table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
                             </td>
-                            <td class="old-rotation-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['回転率'], 1)) ?></span>
                             </td>
-                            <td class="old-customer-tanka table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
                             </td>
-                            <td class="old-complete-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['達成率'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-customer-count-grow-rate-left table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-customer-count-grow-rate-right table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['客数'])) ?></span>
                             </td>
-                            <td class="yosan-rotation-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['回転率'], 1)) ?></span>
                             </td>
-                            <td class="yosan-customer-tanka-subtract-left table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['客単価加減値'])) ?>円</span>
                             </td>
-                            <td class="yosan-customer-tanka-subtract-right table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['客単価'])) ?></span>
                             </td>
-                            <td class="yosan-grow-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-uriage table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
                             </td>
-                            <td class="yosan-ratio table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-personal-cost-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
                             </td>
                         </tr>
@@ -400,7 +400,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     </div>
                                     <div class="flexbox-flex-end">
                                         入力項目：
-                                        <?= $this->AspitFood->radio('inputType',
+                                        <?= $this->AspitFood->radio('dayOfWeek_inputType',
                                             ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1']); ?>
                                     </div>
                                 </div>
@@ -425,20 +425,20 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         </td>
                     </tr>
                     <tr>
-                        <td class="old-uriage">売上</td>
-                        <td class="old-yosan">予算</td>
-                        <td class="old-customer-count">客数</td>
-                        <td class="old-seat-count">席数</td>
-                        <td class="old-rotation-rate">回転率</td>
-                        <td class="old-customer-tanka">客単価</td>
-                        <td class="old-complete-rate">達成率</td>
-                        <td class="yosan-customer-count-grow-rate" colspan="2">客数伸び率</td>
-                        <td class="yosan-rotation-rate">回転率</td>
-                        <td class="yosan-customer-tanka-subtract" colspan="2">客単価加減値</td>
-                        <td class="yosan-grow-rate">予算伸び率</td>
-                        <td class="yosan-uriage">売上予算</td>
-                        <td class="yosan-ratio">構成比</td>
-                        <td class="yosan-personal-cost-rate">人件費率</td>
+                        <td>売上</td>
+                        <td>予算</td>
+                        <td>客数</td>
+                        <td>席数</td>
+                        <td>回転率</td>
+                        <td>客単価</td>
+                        <td>達成率</td>
+                        <td colspan="2">客数伸び率</td>
+                        <td>回転率</td>
+                        <td colspan="2">客単価加減値</td>
+                        <td>予算伸び率</td>
+                        <td>売上予算</td>
+                        <td>構成比</td>
+                        <td>人件費率</td>
                     </tr>
                     </thead>
                     <tbody>
@@ -447,52 +447,52 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td class="getsudo table-cell-center" colspan="2">
                             <span><?= h($row['月度']) ?></span>
                         </td>
-                        <td class="old-uriage table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
                         </td>
-                        <td class="old-yosan table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
                         </td>
-                        <td class="old-customer-count table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
                         </td>
-                        <td class="old-seat-count table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
                         </td>
-                        <td class="old-rotation-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['回転率'], 1)) ?></span>
                         </td>
-                        <td class="old-customer-tanka table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
                         </td>
-                        <td class="old-complete-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['達成率'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-customer-count-grow-rate-left table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-customer-count-grow-rate-right table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客数'])) ?></span>
                         </td>
-                        <td class="yosan-rotation-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['回転率'], 1)) ?></span>
                         </td>
-                        <td class="yosan-customer-tanka-subtract-left table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客単価加減値'])) ?>円</span>
                         </td>
-                        <td class="yosan-customer-tanka-subtract-right table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客単価'])) ?></span>
                         </td>
-                        <td class="yosan-grow-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-uriage table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
                         </td>
-                        <td class="yosan-ratio table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-personal-cost-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
                         </td>
                     </tr>
@@ -513,22 +513,22 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         </td>
                     </tr>
                     <tr>
-                        <td class="day-of-week">曜日</td>
-                        <td class="date-count">日数</td>
-                        <td class="old-uriage">売上</td>
-                        <td class="old-yosan">予算</td>
-                        <td class="old-customer-count">客数</td>
-                        <td class="old-seat-count">席数</td>
-                        <td class="old-rotation-rate">回転率</td>
-                        <td class="old-customer-tanka">客単価</td>
-                        <td class="old-complete-rate">達成率</td>
-                        <td class="yosan-customer-count-grow-rate" colspan="2">客数伸び率</td>
-                        <td class="yosan-rotation-rate">回転率</td>
-                        <td class="yosan-customer-tanka-subtract" colspan="2">客単価加減値</td>
-                        <td class="yosan-grow-rate">予算伸び率</td>
-                        <td class="yosan-uriage">売上予算</td>
-                        <td class="yosan-ratio">構成比</td>
-                        <td class="yosan-personal-cost-rate">人件費率</td>
+                        <td>曜日</td>
+                        <td>日数</td>
+                        <td>売上</td>
+                        <td>予算</td>
+                        <td>客数</td>
+                        <td>席数</td>
+                        <td>回転率</td>
+                        <td>客単価</td>
+                        <td>達成率</td>
+                        <td colspan="2">客数伸び率</td>
+                        <td>回転率</td>
+                        <td colspan="2">客単価加減値</td>
+                        <td>予算伸び率</td>
+                        <td>売上予算</td>
+                        <td>構成比</td>
+                        <td>人件費率</td>
                     </tr>
                     </thead>
                     <tbody class="simulator-detail-table">
@@ -544,36 +544,36 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         $index++;
                         ?>
                         <tr>
-                            <td class="day-of-week table-cell-center">
+                            <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
                                     <?= h($row['曜日']) ?>
                                 </span>
                             </td>
-                            <td class="date-count table-cell-center">
+                            <td class="table-cell-center">
                                 <span><?= h($row['日数']) ?></span>
                             </td>
-                            <td class="old-uriage table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
                             </td>
-                            <td class="old-yosan table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
                             </td>
-                            <td class="old-customer-count table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
                             </td>
-                            <td class="old-seat-count table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
                             </td>
-                            <td class="old-rotation-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['回転率'], 1)) ?></span>
                             </td>
-                            <td class="old-customer-tanka table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
                             </td>
-                            <td class="old-complete-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['達成率'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-customer-count-grow-rate-left table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-count">
                                     <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?></span>
                                     %
@@ -585,7 +585,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "dayOfWeek_customerCountGrowRate_$index", 'value' => h($row['予算']['客数伸び率'])]) ?>
                                 </div>
                             </td>
-                            <td class="yosan-customer-count-grow-rate-right table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-count">
                                     <?= $this->AspitFood->text('customerCount', 5,
                                         ['id' => "input_dayOfWeek_customerCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
@@ -596,7 +596,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "dayOfWeek_customerCount_$index", 'value' => h($numberFormat($row['予算']['客数']))]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-rotation-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-count">
                                     <?= $this->AspitFood->text('rotationRate', 5,
                                         ['id' => "input_dayOfWeek_rotationRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['回転率'], 1))]); ?>
@@ -607,7 +607,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "dayOfWeek_rotationRate_$index", 'value' => h($row['予算']['回転率'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-customer-tanka-subtract-left table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-tanka">
                                     <?= $this->AspitFood->text('customerTankaSubtract', 5,
                                         ['id' => "input_dayOfWeek_customerTankaSubtract_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価加減値']))]); ?>
@@ -619,7 +619,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "dayOfWeek_customerTankaSubtract_$index", 'value' => h($row['予算']['客単価加減値'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-customer-tanka-subtract-right table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-tanka">
                                     <?= $this->AspitFood->text('customerTanka', 5,
                                         ['id' => "input_dayOfWeek_customerTanka_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価']))]); ?>
@@ -630,7 +630,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "dayOfWeek_customerTanka_$index", 'value' => h($row['予算']['客単価'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-grow-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-kingaku">
                                     <?= $this->AspitFood->text('yosanGrowRate', 5,
                                         ['id' => "input_dayOfWeek_yosanGrowRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['予算伸び率'], 1))]); ?>
@@ -642,7 +642,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "dayOfWeek_yosanGrowRate_$index", 'value' => h($row['予算']['予算伸び率'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-uriage table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-kingaku">
                                     <?= $this->AspitFood->text('uriageYosan', 9,
                                         ['id' => "input_dayOfWeek_uriageYosan_$index", 'class' => 'numeric-9', 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
@@ -653,10 +653,10 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "dayOfWeek_uriageYosan_$index", 'value' => h($row['予算']['売上予算'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-ratio table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-personal-cost-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
                             </td>
                         </tr>
@@ -708,7 +708,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     </div>
                                     <div class="flexbox-flex-end">
                                         入力項目：
-                                        <?= $this->AspitFood->radio('inputType',
+                                        <?= $this->AspitFood->radio('weekdayAndHoliday_inputType',
                                             ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1']); ?>
                                     </div>
                                 </div>
@@ -733,20 +733,20 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         </td>
                     </tr>
                     <tr>
-                        <td class="old-uriage">売上</td>
-                        <td class="old-yosan">予算</td>
-                        <td class="old-customer-count">客数</td>
-                        <td class="old-seat-count">席数</td>
-                        <td class="old-rotation-rate">回転率</td>
-                        <td class="old-customer-tanka">客単価</td>
-                        <td class="old-complete-rate">達成率</td>
-                        <td class="yosan-customer-count-grow-rate" colspan="2">客数伸び率</td>
-                        <td class="yosan-rotation-rate">回転率</td>
-                        <td class="yosan-customer-tanka-subtract" colspan="2">客単価加減値</td>
-                        <td class="yosan-grow-rate">予算伸び率</td>
-                        <td class="yosan-uriage">売上予算</td>
-                        <td class="yosan-ratio">構成比</td>
-                        <td class="yosan-personal-cost-rate">人件費率</td>
+                        <td>売上</td>
+                        <td>予算</td>
+                        <td>客数</td>
+                        <td>席数</td>
+                        <td>回転率</td>
+                        <td>客単価</td>
+                        <td>達成率</td>
+                        <td colspan="2">客数伸び率</td>
+                        <td>回転率</td>
+                        <td colspan="2">客単価加減値</td>
+                        <td>予算伸び率</td>
+                        <td>売上予算</td>
+                        <td>構成比</td>
+                        <td>人件費率</td>
                     </tr>
                     </thead>
                     <tbody>
@@ -755,52 +755,52 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td class="getsudo table-cell-center" colspan="2">
                             <span><?= h($row['月度']) ?></span>
                         </td>
-                        <td class="old-uriage table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
                         </td>
-                        <td class="old-yosan table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
                         </td>
-                        <td class="old-customer-count table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
                         </td>
-                        <td class="old-seat-count table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
                         </td>
-                        <td class="old-rotation-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['回転率'], 1)) ?></span>
                         </td>
-                        <td class="old-customer-tanka table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
                         </td>
-                        <td class="old-complete-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['達成率'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-customer-count-grow-rate-left table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-customer-count-grow-rate-right table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客数'])) ?></span>
                         </td>
-                        <td class="yosan-rotation-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['回転率'], 1)) ?></span>
                         </td>
-                        <td class="yosan-customer-tanka-subtract-left table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客単価加減値'])) ?>円</span>
                         </td>
-                        <td class="yosan-customer-tanka-subtract-right table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客単価'])) ?></span>
                         </td>
-                        <td class="yosan-grow-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-uriage table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
                         </td>
-                        <td class="yosan-ratio table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-personal-cost-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
                         </td>
                     </tr>
@@ -821,23 +821,22 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         </td>
                     </tr>
                     <tr>
-                        <?php /* TODO：class名がちぐはぐ。 */ ?>
-                        <td class="day-of-week"></td>
-                        <td class="date-count">日数</td>
-                        <td class="old-uriage">売上</td>
-                        <td class="old-yosan">予算</td>
-                        <td class="old-customer-count">客数</td>
-                        <td class="old-seat-count">席数</td>
-                        <td class="old-rotation-rate">回転率</td>
-                        <td class="old-customer-tanka">客単価</td>
-                        <td class="old-complete-rate">達成率</td>
-                        <td class="yosan-customer-count-grow-rate" colspan="2">客数伸び率</td>
-                        <td class="yosan-rotation-rate">回転率</td>
-                        <td class="yosan-customer-tanka-subtract" colspan="2">客単価加減値</td>
-                        <td class="yosan-grow-rate">予算伸び率</td>
-                        <td class="yosan-uriage">売上予算</td>
-                        <td class="yosan-ratio">構成比</td>
-                        <td class="yosan-personal-cost-rate">人件費率</td>
+                        <td></td>
+                        <td>日数</td>
+                        <td>売上</td>
+                        <td>予算</td>
+                        <td>客数</td>
+                        <td>席数</td>
+                        <td>回転率</td>
+                        <td>客単価</td>
+                        <td>達成率</td>
+                        <td colspan="2">客数伸び率</td>
+                        <td>回転率</td>
+                        <td colspan="2">客単価加減値</td>
+                        <td>予算伸び率</td>
+                        <td>売上予算</td>
+                        <td>構成比</td>
+                        <td>人件費率</td>
                     </tr>
                     </thead>
                     <tbody class="simulator-detail-table">
@@ -847,34 +846,34 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         $index++;
                         ?>
                         <tr>
-                            <td class="day-of-week table-cell-center">
+                            <td class="table-cell-center">
                                 <span><?= h($row['日付タイプ']) ?></span>
                             </td>
-                            <td class="date-count table-cell-center">
+                            <td class="table-cell-center">
                                 <span><?= h($row['日数']) ?></span>
                             </td>
-                            <td class="old-uriage table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
                             </td>
-                            <td class="old-yosan table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
                             </td>
-                            <td class="old-customer-count table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
                             </td>
-                            <td class="old-seat-count table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
                             </td>
-                            <td class="old-rotation-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['回転率'], 1)) ?></span>
                             </td>
-                            <td class="old-customer-tanka table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
                             </td>
-                            <td class="old-complete-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['達成率'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-customer-count-grow-rate-left table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-count">
                                     <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?></span>
                                     %
@@ -886,7 +885,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "weekdayAndHoliday_customerCountGrowRate_$index", 'value' => h($row['予算']['客数伸び率'])]) ?>
                                 </div>
                             </td>
-                            <td class="yosan-customer-count-grow-rate-right table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-count">
                                     <?= $this->AspitFood->text('customerCount', 5,
                                         ['id' => "input_weekdayAndHoliday_customerCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
@@ -897,7 +896,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "weekdayAndHoliday_customerCount_$index", 'value' => h($numberFormat($row['予算']['客数']))]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-rotation-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-count">
                                     <?= $this->AspitFood->text('rotationRate', 5,
                                         ['id' => "input_weekdayAndHoliday_rotationRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['回転率'], 1))]); ?>
@@ -908,7 +907,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "weekdayAndHoliday_rotationRate_$index", 'value' => h($row['予算']['回転率'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-customer-tanka-subtract-left table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-tanka">
                                     <?= $this->AspitFood->text('customerTankaSubtract', 5,
                                         ['id' => "input_weekdayAndHoliday_customerTankaSubtract_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価加減値']))]); ?>
@@ -920,7 +919,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "weekdayAndHoliday_customerTankaSubtract_$index", 'value' => h($row['予算']['客単価加減値'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-customer-tanka-subtract-right table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-tanka">
                                     <?= $this->AspitFood->text('customerTanka', 5,
                                         ['id' => "input_weekdayAndHoliday_customerTanka_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価']))]); ?>
@@ -931,7 +930,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "weekdayAndHoliday_customerTanka_$index", 'value' => h($row['予算']['客単価'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-grow-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-kingaku">
                                     <?= $this->AspitFood->text('yosanGrowRate', 5,
                                         ['id' => "input_weekdayAndHoliday_yosanGrowRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['予算伸び率'], 1))]); ?>
@@ -943,7 +942,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "weekdayAndHoliday_yosanGrowRate_$index", 'value' => h($row['予算']['予算伸び率'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-uriage table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-kingaku">
                                     <?= $this->AspitFood->text('uriageYosan', 9,
                                         ['id' => "input_weekdayAndHoliday_uriageYosan_$index", 'class' => 'numeric-9', 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
@@ -954,10 +953,10 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "weekdayAndHoliday_uriageYosan_$index", 'value' => h($row['予算']['売上予算'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-ratio table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-personal-cost-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
                             </td>
                         </tr>
@@ -1012,7 +1011,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         <div class="flexbox-flex-end">
                                             <?php /* TODO：ヘッダ固定とヘッダ固定じゃない方との値連動が必要 */ ?>
                                             入力項目：
-                                            <?= $this->AspitFood->radio('inputType_fixed',
+                                            <?= $this->AspitFood->radio('date_inputType_fixed',
                                                 ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1']); ?>
                                         </div>
                                     </div>
@@ -1030,27 +1029,28 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 <div class="flexbox-space-between">
                                     <div><?php /* レイアウト調整用 */ ?></div>
                                     <div>予算</div>
-                                    <div>
-                                        <?= $this->AspitFood->toggleTriangleIcons('dateDetailToggleButton') ?>
+                                    <div class="visibility-hidden">
+                                        <?php /* 固定ヘッダにはトグルボタン不要なので表示しないが、レイアウト調整のため要素は残す */ ?>
+                                        <?= $this->AspitFood->toggleTriangleIcons('dateDetailToggleButton_fixed') ?>
                                     </div>
                                 </div>
                             </td>
                         </tr>
                         <tr>
-                            <td class="old-uriage">売上</td>
-                            <td class="old-yosan">予算</td>
-                            <td class="old-customer-count">客数</td>
-                            <td class="old-seat-count">席数</td>
-                            <td class="old-rotation-rate">回転率</td>
-                            <td class="old-customer-tanka">客単価</td>
-                            <td class="old-complete-rate">達成率</td>
-                            <td class="yosan-customer-count-grow-rate" colspan="2">客数伸び率</td>
-                            <td class="yosan-rotation-rate">回転率</td>
-                            <td class="yosan-customer-tanka-subtract" colspan="2">客単価加減値</td>
-                            <td class="yosan-grow-rate">予算伸び率</td>
-                            <td class="yosan-uriage">売上予算</td>
-                            <td class="yosan-ratio">構成比</td>
-                            <td class="yosan-personal-cost-rate">人件費率</td>
+                            <td>売上</td>
+                            <td>予算</td>
+                            <td>客数</td>
+                            <td>席数</td>
+                            <td>回転率</td>
+                            <td>客単価</td>
+                            <td>達成率</td>
+                            <td colspan="2">客数伸び率</td>
+                            <td>回転率</td>
+                            <td colspan="2">客単価加減値</td>
+                            <td>予算伸び率</td>
+                            <td>売上予算</td>
+                            <td>構成比</td>
+                            <td>人件費率</td>
                         </tr>
                         </thead>
                         <tbody>
@@ -1059,52 +1059,52 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             <td class="getsudo table-cell-center" colspan="2">
                                 <span><?= h($row['月度']) ?></span>
                             </td>
-                            <td class="old-uriage table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
                             </td>
-                            <td class="old-yosan table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
                             </td>
-                            <td class="old-customer-count table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
                             </td>
-                            <td class="old-seat-count table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
                             </td>
-                            <td class="old-rotation-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['回転率'], 1)) ?></span>
                             </td>
-                            <td class="old-customer-tanka table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
                             </td>
-                            <td class="old-complete-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['達成率'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-customer-count-grow-rate-left table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-customer-count-grow-rate-right table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['客数'])) ?></span>
                             </td>
-                            <td class="yosan-rotation-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['回転率'], 1)) ?></span>
                             </td>
-                            <td class="yosan-customer-tanka-subtract-left table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['客単価加減値'])) ?>円</span>
                             </td>
-                            <td class="yosan-customer-tanka-subtract-right table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['客単価'])) ?></span>
                             </td>
-                            <td class="yosan-grow-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-uriage table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
                             </td>
-                            <td class="yosan-ratio table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-personal-cost-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
                             </td>
                         </tr>
@@ -1154,7 +1154,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     </div>
                                     <div class="flexbox-flex-end">
                                         入力項目：
-                                        <?= $this->AspitFood->radio('inputType',
+                                        <?= $this->AspitFood->radio('date_inputType',
                                             ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1']); ?>
                                     </div>
                                 </div>
@@ -1179,20 +1179,20 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         </td>
                     </tr>
                     <tr>
-                        <td class="old-uriage">売上</td>
-                        <td class="old-yosan">予算</td>
-                        <td class="old-customer-count">客数</td>
-                        <td class="old-seat-count">席数</td>
-                        <td class="old-rotation-rate">回転率</td>
-                        <td class="old-customer-tanka">客単価</td>
-                        <td class="old-complete-rate">達成率</td>
-                        <td class="yosan-customer-count-grow-rate" colspan="2">客数伸び率</td>
-                        <td class="yosan-rotation-rate">回転率</td>
-                        <td class="yosan-customer-tanka-subtract" colspan="2">客単価加減値</td>
-                        <td class="yosan-grow-rate">予算伸び率</td>
-                        <td class="yosan-uriage">売上予算</td>
-                        <td class="yosan-ratio">構成比</td>
-                        <td class="yosan-personal-cost-rate">人件費率</td>
+                        <td>売上</td>
+                        <td>予算</td>
+                        <td>客数</td>
+                        <td>席数</td>
+                        <td>回転率</td>
+                        <td>客単価</td>
+                        <td>達成率</td>
+                        <td colspan="2">客数伸び率</td>
+                        <td>回転率</td>
+                        <td colspan="2">客単価加減値</td>
+                        <td>予算伸び率</td>
+                        <td>売上予算</td>
+                        <td>構成比</td>
+                        <td>人件費率</td>
                     </tr>
                     </thead>
                     <tbody>
@@ -1201,52 +1201,52 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td class="getsudo table-cell-center" colspan="2">
                             <span><?= h($row['月度']) ?></span>
                         </td>
-                        <td class="old-uriage table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
                         </td>
-                        <td class="old-yosan table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
                         </td>
-                        <td class="old-customer-count table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
                         </td>
-                        <td class="old-seat-count table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
                         </td>
-                        <td class="old-rotation-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['回転率'], 1)) ?></span>
                         </td>
-                        <td class="old-customer-tanka table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
                         </td>
-                        <td class="old-complete-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['過去実績平均']['達成率'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-customer-count-grow-rate-left table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-customer-count-grow-rate-right table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客数'])) ?></span>
                         </td>
-                        <td class="yosan-rotation-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['回転率'], 1)) ?></span>
                         </td>
-                        <td class="yosan-customer-tanka-subtract-left table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客単価加減値'])) ?>円</span>
                         </td>
-                        <td class="yosan-customer-tanka-subtract-right table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['客単価'])) ?></span>
                         </td>
-                        <td class="yosan-grow-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-uriage table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
                         </td>
-                        <td class="yosan-ratio table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                         </td>
-                        <td class="yosan-personal-cost-rate table-cell-right">
+                        <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
                         </td>
                     </tr>
@@ -1267,23 +1267,22 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         </td>
                     </tr>
                     <tr>
-                        <?php /* TODO：class名がちぐはぐ。 */ ?>
-                        <td class="day-of-week">日付</td>
-                        <td class="date-count">曜日</td>
-                        <td class="old-uriage">売上</td>
-                        <td class="old-yosan">予算</td>
-                        <td class="old-customer-count">客数</td>
-                        <td class="old-seat-count">席数</td>
-                        <td class="old-rotation-rate">回転率</td>
-                        <td class="old-customer-tanka">客単価</td>
-                        <td class="old-complete-rate">達成率</td>
-                        <td class="yosan-customer-count-grow-rate" colspan="2">客数伸び率</td>
-                        <td class="yosan-rotation-rate">回転率</td>
-                        <td class="yosan-customer-tanka-subtract" colspan="2">客単価加減値</td>
-                        <td class="yosan-grow-rate">予算伸び率</td>
-                        <td class="yosan-uriage">売上予算</td>
-                        <td class="yosan-ratio">構成比</td>
-                        <td class="yosan-personal-cost-rate">人件費率</td>
+                        <td>日付</td>
+                        <td>曜日</td>
+                        <td>売上</td>
+                        <td>予算</td>
+                        <td>客数</td>
+                        <td>席数</td>
+                        <td>回転率</td>
+                        <td>客単価</td>
+                        <td>達成率</td>
+                        <td colspan="2">客数伸び率</td>
+                        <td>回転率</td>
+                        <td colspan="2">客単価加減値</td>
+                        <td>予算伸び率</td>
+                        <td>売上予算</td>
+                        <td>構成比</td>
+                        <td>人件費率</td>
                     </tr>
                     </thead>
                     <tbody class="simulator-detail-table">
@@ -1299,36 +1298,36 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         $index++;
                         ?>
                         <tr>
-                            <td class="day-of-week table-cell-center">
+                            <td class="table-cell-center">
                                 <span><?= h($row['日付']) ?></span>
                             </td>
-                            <td class="date-count table-cell-center">
+                            <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
                                     <?= h($row['曜日']) ?>
                                 </span>
                             </td>
-                            <td class="old-uriage table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
                             </td>
-                            <td class="old-yosan table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
                             </td>
-                            <td class="old-customer-count table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
                             </td>
-                            <td class="old-seat-count table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
                             </td>
-                            <td class="old-rotation-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['回転率'], 1)) ?></span>
                             </td>
-                            <td class="old-customer-tanka table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
                             </td>
-                            <td class="old-complete-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['達成率'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-customer-count-grow-rate-left table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-count">
                                     <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?></span>
                                     %
@@ -1340,7 +1339,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "date_customerCountGrowRate_$index", 'value' => h($row['予算']['客数伸び率'])]) ?>
                                 </div>
                             </td>
-                            <td class="yosan-customer-count-grow-rate-right table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-count">
                                     <?= $this->AspitFood->text('customerCount', 5,
                                         ['id' => "input_date_customerCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
@@ -1351,7 +1350,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "date_customerCount_$index", 'value' => h($numberFormat($row['予算']['客数']))]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-rotation-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-count">
                                     <?= $this->AspitFood->text('rotationRate', 5,
                                         ['id' => "input_date_rotationRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['回転率'], 1))]); ?>
@@ -1362,7 +1361,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "date_rotationRate_$index", 'value' => h($row['予算']['回転率'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-customer-tanka-subtract-left table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-tanka">
                                     <?= $this->AspitFood->text('customerTankaSubtract', 5,
                                         ['id' => "input_date_customerTankaSubtract_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価加減値']))]); ?>
@@ -1374,7 +1373,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "date_customerTankaSubtract_$index", 'value' => h($row['予算']['客単価加減値'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-customer-tanka-subtract-right table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-customer-tanka">
                                     <?= $this->AspitFood->text('customerTanka', 5,
                                         ['id' => "input_date_customerTanka_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価']))]); ?>
@@ -1385,7 +1384,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "date_customerTanka_$index", 'value' => h($row['予算']['客単価'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-grow-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-kingaku">
                                     <?= $this->AspitFood->text('yosanGrowRate', 5,
                                         ['id' => "input_date_yosanGrowRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['予算伸び率'], 1))]); ?>
@@ -1397,7 +1396,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "date_yosanGrowRate_$index", 'value' => h($row['予算']['予算伸び率'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-uriage table-cell-right">
+                            <td class="table-cell-right">
                                 <div class="input-kingaku">
                                     <?= $this->AspitFood->text('uriageYosan', 9,
                                         ['id' => "input_date_uriageYosan_$index", 'class' => 'numeric-9', 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
@@ -1408,10 +1407,10 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         ['id' => "date_uriageYosan_$index", 'value' => h($row['予算']['売上予算'])]); ?>
                                 </div>
                             </td>
-                            <td class="yosan-ratio table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                             </td>
-                            <td class="yosan-personal-cost-rate table-cell-right">
+                            <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
                             </td>
                         </tr>

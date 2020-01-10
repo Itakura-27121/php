@@ -180,6 +180,7 @@ table.detail-table colgroup col.yosan-personal-cost-rate,
     width: 72px;
 }
 
+table.detail-table colgroup col.day-of-week,
 table.detail-table colgroup col.old-uriage,
 table.detail-table colgroup col.old-yosan,
 table.detail-table colgroup col.old-rotation-rate,
@@ -193,7 +194,6 @@ table.detail-table colgroup col.yosan-ratio,
     width: 56px;
 }
 
-table.detail-table colgroup col.day-of-week,
 table.detail-table colgroup col.date-count,
 table.detail-table colgroup col.old-customer-count,
 table.detail-table colgroup col.old-seat-count,
