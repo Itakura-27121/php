@@ -60,6 +60,15 @@
     border-radius: 5px;
 }
 
+/* 採用中テーブル名表示 */
+table.detail-table thead tr td div.using-simulator {
+    color: green;
+}
+
+table.detail-table thead tr td div span.using-label {
+    margin-left: 32px;
+}
+
 /* テーブル関連 */
 div.table-title {
     font-size: 20pt;
@@ -70,6 +79,10 @@ div.table-title {
 #detailArea_loadMeisai_body {
     width: 1100px;
     min-width: 1100px;
+}
+
+#detailArea_loadMeisai_body table.detail-table {
+    margin-bottom: 32px;
 }
 
 #detailArea_personalCost {

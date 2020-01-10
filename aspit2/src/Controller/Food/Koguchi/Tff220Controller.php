@@ -296,7 +296,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                 for ($index = 0; $index < 4; $index++) {
                     $weekdayAndHolidayData += [
                         $index => [
-                            '曜日'     => $DateType[$index],
+                            '日付タイプ'  => $DateType[$index],
                             '日数'     => '5',
                             '過去実績平均' => [
                                 '売上'  => '350000',
@@ -355,7 +355,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                 for ($index = 0; $index < 31; $index++) {
                     $dateData += [
                         $index => [
-                            '日付'     => '12/' . str_pad($index + 1, 2, '0', STR_PAD_LEFT),
+                            '日付'     => '12/' . str_pad(strval($index + 1), 2, '0', STR_PAD_LEFT),
                             '曜日'     => $weekOfDay[$index % 7],
                             '過去実績平均' => [
                                 '売上'  => '350000',

@@ -459,15 +459,15 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
 }
 
 /**
- * loadMeisai用のページネーション開始処理。
+ * 三角形開閉ボタン押下時処理。
  *
- * @param vThisObject       押下したボタン要素
+ * @param $vThisObject       押下したボタン要素
  */
-function asOnClick_DetailTableToggleButton(vThisObject) {
-    $(vThisObject).addClass("display-none");
-    var xPrefix = vThisObject.prop("id").split("_")[0];
-    var $xTarget = $("table.detail-table .month-yosan-direct-input-detail-table");
-    if (vThisObject.hasClass("toggle-triangle-icon-on")) {
+function asOnClick_DetailTableToggleButton($vThisObject) {
+    $vThisObject.addClass("display-none");
+    var xPrefix = $vThisObject.prop("id").split("_")[0];
+    var $xTarget = $vThisObject.parents("table").children("thead.simulator-detail-table, tbody.simulator-detail-table");
+    if ($vThisObject.hasClass("toggle-triangle-icon-on")) {
         $("#" + xPrefix + "_off").removeClass("display-none");
         $xTarget.removeClass("display-none");
     } else {
@@ -562,6 +562,14 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             asToggleTextBoxOrLabelForDetailTable();
             //三角形開閉ボタンの表示制御
             $("table.detail-table .toggle-triangle-icon-off").removeClass("display-none");
+            //採用中シミュレータの表示制御
+            //TODO：とりあえず適当なのを固定で採用。最終的にはclickイベント用の関数を作ってそっちに実装を移す。
+            var $xCurrentUsingSimulator = $("#weekdayAndHolidayDataTable thead tr td div.table-title");
+            var $xNewUsingSimulator = $("#monthYosanDirectInputDataTable thead tr td div.table-title");
+            $xCurrentUsingSimulator.removeClass("using-simulator");
+            $xCurrentUsingSimulator.children("span.using-label").addClass("display-none");
+            $xNewUsingSimulator.addClass("using-simulator");
+            $xNewUsingSimulator.children("span.using-label").removeClass("display-none");
             //明細Divを表示
             $("#resultContainer").show();
             //コマンドボタンを表示
