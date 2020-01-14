@@ -218,15 +218,14 @@ SQL;
             if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
                 //各カテゴリCDの1件目のみ実行する処理
                 $carry[$warningData['カテゴリCD']] = [
-                    '警告CD'   => $warningData['警告CD'],
-                    '警告内容'   => ['全て', '未選択'],
+                    '警告内容'   => ['0' => '全て', '-1' => '未選択'],
                     'カテゴリCD' => $warningData['カテゴリCD'],
                     '法令フラグ'  => $warningData['法令フラグ'],
                     'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
                 ];
             }
             //'警告内容'項目に追加する
-            $carry[$warningData['カテゴリCD']]['警告内容'][] = $warningData['警告内容'];
+            $carry[$warningData['カテゴリCD']]['警告内容'][$warningData['警告CD']] = $warningData['警告内容'];
             return $carry;
         }, []);
 
@@ -851,7 +850,7 @@ SQL;
      *
      * @param string $createDateTime 作成日時
      * @param string $fcMode         FCモード
-     * @param array  $criteria 検索条件
+     * @param array  $criteria       検索条件
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -1944,6 +1943,7 @@ SQL;
         $filePath = $fileInfo['エラーファイルパス'];
         return [$fileName, $filePath];
     }
+
     //endregion
 
     use GetsudoTrait;
