@@ -22,31 +22,19 @@
 
 #mainTable_1, #mainTable_2, #mainTable_3, #mainTable_4 {
     width: 100%;
+    margin-bottom: 10px;
 }
 
-#mainTable_2, #mainTable_3, #mainTable_4 {
-    margin-top: 10px;
-}
-
-#mainTable_1 > tbody > tr > td:first-child {
+.main-table > tbody > tr > td:first-child {
     width: 280px;
 }
 
-
-#mainTable_2 > tbody > tr > td.warning-category-cell {
-    width: 257px;
+#mainTable_2 > tbody > tr > td:first-child {
+    width: 20px;
 }
 
-#mainTable_2 > tbody > tr > td.warning-check-cell {
-    width: 298px;
-}
-
-#mainTable_3 > tbody > tr > td.criteria-cell-label {
-    width: 280px;
-}
-
-#mainTable_4 > tbody > tr > td:first-child {
-    width: 280px;
+#mainTable_2 > tbody > tr > td:nth-child(2) {
+    width: 240px;
 }
 
 /* 法令ラベルは縦書き */
@@ -70,22 +58,12 @@ table.criteria-table > tbody > tr > td:first-child {
 }
 
 /*トグル*/
-.ToggleButton {
+.ToggleButtom {
     float: right;
     width: 50px;
-    color: white;
-    background-color: #ea5c52;
 }
 
 /*余白の設定*/
 .mar-10 {
     margin-right: 10px;
-}
-
-.disabled {
-    pointer-events: none;
-}
-
-.padding {
-    padding: 5px;
 }

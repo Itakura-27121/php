@@ -61,26 +61,30 @@ function afOnloadOnce() { // jshint ignore:line
                 //入力リセット
                 asInitialize(true);
                 break;
-            case "tenpoToggleButton":
-                // 店舗単位開閉制御
+            case "tenpoToggleRowBottom_off":
+            case "tenpoToggleRowBottom_on":
+                // SVR開閉制御
                 asToggleTenpoUnit();
                 break;
-            case "svrToggleButton":
-                // SVR単位開閉制御
+            case "svrToggleRowBottom_off":
+            case "svrToggleRowBottom_on":
+                // SVR開閉制御
                 asToggleSvrUnit();
-                break;
-            case "overTimeToggleButton":
-                // 項目カテゴリー残業時間詳細開閉制御
-                 asToggleOverTimeUnit();
                 break;
             case "img_warningStartDate_calender":
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
                 dateWarningStartDate.openCalendar();
                 break;
-            case "overtimeToggleRowBottom":
+            case "overtimeToggleRowBottom_off":
+            case "overtimeToggleRowBottom_on":
                 // 項目詳細開閉制御
                 asToggleMailUnit();
                 break;
+            case "warningMailTiming-0":
+                // 送信タイミングラジオボタン押下時の制御
+                asMailSendTiming();
+                break;
+
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -155,8 +159,14 @@ function afOnloadOnce() { // jshint ignore:line
     // 表示初期処理
     asInitialize(false);
 
-    //開閉ボタン表示
-    $("#overtimeToggleRowBottom_on").removeClass("display-none");
+    //店舗開閉ボタン表示
+    $("#tenpoToggleRowBottom_off").removeClass("display-none");
+
+    //SVR開閉ボタン表示
+    $("#overtimeToggleRowBottom_off").removeClass("display-none");
+
+    //項目詳細開閉ボタン表示
+    $("#svrToggleRowBottom_off").removeClass("display-none");
 
     //項目詳細で警告チェックがあるときの設定の有無の表示の制御
     if ($("#mailCheckBox1").prop("checked")) {
@@ -553,12 +563,14 @@ function onClickCommandWarningSelect() {
  *
  */
 function asToggleTenpoUnit() {
-    if (!$(".tenpo-toggle-row").is(":visible")) {
+    if ($(".tenpo-toggle-row").hasClass("display-none")) {
+        $("#tenpoToggleRowBottom_on").removeClass("display-none");
+        $("#tenpoToggleRowBottom_off").addClass("display-none");
         $(".tenpo-toggle-row").removeClass("display-none");
-        $("#tenpoToggleButton").text("▲");
     } else {
+        $("#tenpoToggleRowBottom_on").addClass("display-none");
+        $("#tenpoToggleRowBottom_off").removeClass("display-none");
         $(".tenpo-toggle-row").addClass("display-none");
-        $("#tenpoToggleButton").text("▼");
     }
 }
 
@@ -566,41 +578,42 @@ function asToggleTenpoUnit() {
  * SVR単位開閉処理
  *
  */
-
 function asToggleSvrUnit() {
-    if (!$(".svr-toggle-row").is(":visible")) {
+    if ($(".svr-toggle-row").hasClass("display-none")) {
+        $("#svrToggleRowBottom_on").removeClass("display-none");
+        $("#svrToggleRowBottom_off").addClass("display-none");
         $(".svr-toggle-row").removeClass("display-none");
-        $("#svrToggleButton").text("▲");
     } else {
+        $("#svrToggleRowBottom_on").addClass("display-none");
+        $("#svrToggleRowBottom_off").removeClass("display-none");
         $(".svr-toggle-row").addClass("display-none");
-        $("#svrToggleButton").text("▼");
     }
 }
-
+//TODO:（警告部重複　varで引数で記述？　var overtime=$(".overtime-toggle-row"）再考慮)
 /**
- * 項目詳細開閉ボタン
- *
+ * 項目詳細ボタン押下時処理。
  */
-function asToggleMailUnit() {
-    if (!$(".overtime-toggle-row").is(":visible")) {
-        $(".overtime-toggle-row").removeClass("display-none");
-        $("#overtimeToggleRowBottom").text("▲");
-    } else {
-        $(".overtime-toggle-row").addClass("display-none");
-        $("#overtimeToggleRowBottom").text("▼");
-    }
-}
-//TODO:（number==0にするとDocでエラーになるnumber===0にするとラジオボタンが反映しなくなる）
+ function asToggleMailUnit() {
+     if ($(".overtime-toggle-row").hasClass("display-none")) {
+         $("#overtimeToggleRowBottom_on").removeClass("display-none");
+         $("#overtimeToggleRowBottom_off").addClass("display-none");
+         $(".overtime-toggle-row").removeClass("display-none");
+     } else {
+         $("#overtimeToggleRowBottom_on").addClass("display-none");
+         $("#overtimeToggleRowBottom_off").removeClass("display-none");
+         $(".overtime-toggle-row").addClass("display-none");
+     }
+ }
+
+
+//TODO:（イベントの発生ラジオボタンを0にした時のソース記述を再度確認）
 //ラジオボタン押下での活性化の制御
-$(function asMailSendTiming(){
-    $("input[name='warningMailTiming']:radio").change( function() {
-        var number = $(this).val();
-        if(number == 0){
+function asMailSendTiming(){
+    if ($("input[id='warningMailTiming-0']")) {
+        alert(1);
             $(".warningMailDay").prop("disabled", true);
         }else{
             $(".warningMailDay").prop("disabled", false);
         }
-    });
-});
-
+}
 

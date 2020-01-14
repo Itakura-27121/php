@@ -466,9 +466,9 @@ use App\View\AspitFoodView;
                                     <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                             <?php } // end for ?>
                             <option value="99">月度末</option>
-                        </select><font class="mar-5">日目まで</font>
+                        </select><span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTime_6_1" id="inputValueOverTime_6_1" class=""
-                               maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">
+                               maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">時間
                     </td>
                 </tr>
                 <tr>
@@ -480,9 +480,9 @@ use App\View\AspitFoodView;
                                     <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                             <?php } // end for ?>
                             <option value="99">月度末</option>
-                        </select><font class="mar-5">日目まで</font>
+                        </select><span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTime_6_1" id="inputValueOverTime_6_1" class=""
-                               maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">
+                               maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">時間
                     </td>
                 </tr>
                 <tr>
@@ -494,9 +494,9 @@ use App\View\AspitFoodView;
                                     <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                             <?php } // end for ?>
                             <option value="99">月度末</option>
-                        </select><font class="mar-5">日目まで</font>
+                        </select><span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTime_6_1" id="inputValueOverTime_6_1" class=""
-                               maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">
+                               maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">時間
                     </td>
                 </tr>
                 <tr>
@@ -508,9 +508,9 @@ use App\View\AspitFoodView;
                                     <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                             <?php } // end for ?>
                             <option value="99">月度末</option>
-                        </select><font class="mar-5">日目まで</font>
+                        </select><span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTime_6_1" id="inputValueOverTime_6_1" class=""
-                               maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">
+                               maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">時間
                     </td>
                 </tr>
 
