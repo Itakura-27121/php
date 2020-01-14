@@ -291,8 +291,29 @@ SQL;
                 "カテゴリ名称" => "カテゴリ名称14"
             ],
             [
-                "警告CD"   => 52,
+                "警告CD"   => '0_52',
                 "警告内容"   => "警告内容52",
+                "カテゴリCD" => 15,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "カテゴリ名称15"
+            ],
+            [
+                "警告CD"   => '0_53',
+                "警告内容"   => "警告内容53",
+                "カテゴリCD" => 15,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "カテゴリ名称15"
+            ],
+            [
+                "警告CD"   => '0_54',
+                "警告内容"   => "警告内容54",
+                "カテゴリCD" => 15,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "カテゴリ名称15"
+            ],
+            [
+                "警告CD"   => '0_55',
+                "警告内容"   => "警告内容55",
                 "カテゴリCD" => 15,
                 "法令フラグ"  => false,
                 "カテゴリ名称" => "カテゴリ名称15"
@@ -1120,41 +1141,64 @@ SQL;
     /**
      * [W_抽出条件_選択警告_1か月警告]登録処理。
      *
+     * 「全て」または「未選択」のみ選択時は登録しない。
+     *
      * @param string $createDateTime 作成日時
-     * @param string $kigyoCode      企業CD
-     * @param string $patternCode    変形詳細ﾊﾟﾀｰﾝCD
-     * @param string $warningCode    警告CD
+     * @param array  $criteria       検索条件
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkCriteriaMonthWarning(string $createDateTime, string $kigyoCode, string $patternCode, string $warningCode): int
+    public function insertWorkCriteriaMonthWarning(string $createDateTime, array $criteria): int
     {
-        //SQL構築
-        $sql = <<<SQL
+        //選択警告リスト取得
+        $warningList = $criteria['warningList15'];
+        $aspitSession = $this->getAspitSession();
+        if ($warningList && !in_array('0', $warningList)) {
+            //「全て(0)」を含まない場合
+            //「未選択(-1)」しか選択されてない場合はスルー
+            if ($warningList === [0 => '-1']) {
+                return 0;
+            }
+            //「未選択(-1)」を外す
+            $warningList = array_diff($warningList, array('-1'));
+            $warningList = array_values($warningList);
+            //SQL構築
+            $sql = <<<SQL
 INSERT INTO [W_抽出条件_選択警告_1か月警告]
-([作成日時],
- [AspitID],
- [企業CD],
- [変形詳細ﾊﾟﾀｰﾝCD],
- [警告CD]
-)
-VALUES
-(:createDateTime,
- :aspitId,
- :kigyoCode,
- :patternCode,
- :warningCode
-)
+([作成日時]
+,[AspitID]
+,[企業CD]
+,[変形詳細ﾊﾟﾀｰﾝCD]
+,[警告CD]
+) VALUES 
+(:createDateTime, :aspitId, :kigyoCode, :patternCode, :warningCode)
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('kigyoCode', $kigyoCode);
-        $stmt->bindStrValue('patternCode', $patternCode);
-        $stmt->bindStrValue('warningCode', $warningCode);
-        //INSERT実行
-        return $stmt->executeSql();
+            //SQLのVALUE部は置き換えを行う
+            $suffixList = [];
+            $sqlValueList = [];
+            foreach ($warningList as $index => $value) {
+                $suffix = str_pad((string)$index, 4, '0', STR_PAD_LEFT);
+                $suffixList[$index] = $suffix;
+                $sqlValueList[] = "(:createDateTime_{$suffix}, :aspitId_{$suffix}, :kigyoCode_{$suffix}, :patternCode_{$suffix}, :warningCode_{$suffix})";
+            }
+            $sql = str_replace('(:createDateTime, :aspitId, :kigyoCode, :patternCode, :warningCode)', implode(',', $sqlValueList), $sql);
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            foreach ($warningList as $index => $value) {
+                //セレクトボックスのvalue値からﾊﾟﾀｰﾝCDと警告CDを取得
+                $codeList = explode('_', $value);
+                $suffix = $suffixList[$index];
+                $stmt->bindStrValue('createDateTime_' . $suffix, $createDateTime);
+                $stmt->bindStrValue('aspitId_' . $suffix, $aspitSession->aspitId());
+                $stmt->bindIntValue('kigyoCode_' . $suffix, $criteria['kigyo']);
+                $stmt->bindIntValue('patternCode_' . $suffix, $codeList[0]);
+                $stmt->bindIntValue('warningCode_' . $suffix, $codeList[1]);
+            }
+            //INSERT実行
+            return $stmt->executeSql();
+        }
+        return 0;
     }
 
     /**

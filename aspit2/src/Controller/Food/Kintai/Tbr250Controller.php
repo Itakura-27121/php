@@ -268,21 +268,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             if ($createDateTime === '') {
                 //登録データの作成
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                //TODO:$requestData['warningList15']から、「1か月の～～警告」カテゴリの選択警告のリストを作成
-                $monthWarningCodeList = [
-                    [
-                        'warningCode' => '1',
-                        'patternCode' => '1',
-                    ],
-                    [
-                        'warningCode' => '2',
-                        'patternCode' => '1',
-                    ],
-                    [
-                        'warningCode' => '1',
-                        'patternCode' => '2',
-                    ],
-                ];
                 //TODO:選択店舗のリストを作成
                 if (!$this->isTenpo()) {
                     if ($requestData['tenpo'] === '0') {
@@ -327,9 +312,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択警告]登録');
                 $dao->insertWorkCriteriaWarning($createDateTime, $requestData);
                 $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択警告_1か月警告]登録');
-                foreach ($monthWarningCodeList as $item) {
-                    $dao->insertWorkCriteriaMonthWarning($createDateTime, $requestData['kigyo'], $item['patternCode'], $item['warningCode']);
-                }
+                $dao->insertWorkCriteriaMonthWarning($createDateTime, $requestData);
                 $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択店舗]登録');
                 foreach ($tenpoList as $item) {
                     $dao->insertWorkCriteriaTenpo($createDateTime, $item['kigyo'], $item['tenpo']);
