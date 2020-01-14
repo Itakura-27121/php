@@ -8,12 +8,11 @@ namespace App\Controller\Food\Kintai\Dao;
 
 //インポート
 use App\Common\Dao\AspitStatementForBatch;
-use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
-use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
@@ -38,7 +37,7 @@ use DateTimeImmutable;
  * @category DataAccessObject
  * @version  Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
-class Tbr250Dao extends BaseAspitFoodDao
+class Tbr250Dao extends BaseKintaiDao
 {
     /**
      * コンストラクタ。
@@ -47,7 +46,7 @@ class Tbr250Dao extends BaseAspitFoodDao
      */
     public function __construct(AspitItem $info)
     {
-        parent::__construct($info, ConnectionNo::KINTAI);
+        parent::__construct($info);
     }
 
     //region index等での利用を想定したサンプルメソッド群
