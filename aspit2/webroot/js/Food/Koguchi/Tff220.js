@@ -1,7 +1,6 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_SIMULATOR_DATA: false */
 /*global URL_DELETE_SIMULATOR_WORK_DATA: false */
@@ -177,6 +176,21 @@ function afOnloadOnce() { // jshint ignore:line
     //三角形開閉ボタン
     $(document).on("click", "table.detail-table .toggle-triangle-icon", function () {
         asOnClick_DetailTableToggleButton($(this));
+    });
+    //入力項目切替
+    $(document).on("change", "table.detail-table input.radio-input-type", function () {
+        asOnChange_InputTypeRadioButton($(this));
+    });
+    //シミュレータ採用ボタン
+    $(document).on("click", "table.detail-table div.using-button", function () {
+        asOnClick_UsingSimulatorButton($(this));
+    });
+    //固定ヘッダのラジオボタンと値連動
+    $(document).on("change", "#dateDataTableFixed input.radio-input-type", function () {
+        $("#dateDataTable input.radio-input-type").val([$(this).filter(":checked").val()]);
+    });
+    $(document).on("change", "#dateDataTable input.radio-input-type", function () {
+        $("#dateDataTableFixed input.radio-input-type").val([$(this).filter(":checked").val()]);
     });
 
     //明細部フォーム：編集フラグの有効可
@@ -443,26 +457,6 @@ function afValidate_loadMeisai() {
 }
 
 /**
- * loadMeisai用のページネーション開始処理。
- *
- * @param vObj           押下ボタン<img> or 選択変更<select>
- * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
- */
-function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    var xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
-    //検索実行
-    as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
  * 三角形開閉ボタン押下時処理。
  *
  * @param $vThisObject       押下したボタン要素
@@ -478,6 +472,72 @@ function asOnClick_DetailTableToggleButton($vThisObject) {
         $("#" + xPrefix + "_on").removeClass("display-none");
         $xTarget.addClass("display-none");
     }
+}
+
+/**
+ * 入力項目ラジオボタン変更時処理。
+ *
+ * @param $vThisObject       押下したボタン要素
+ */
+function asOnChange_InputTypeRadioButton($vThisObject) {
+    var xInputType = $("input[name=" + $vThisObject.prop("name") + "]:checked").val();
+    var $xParents;
+    if ($vThisObject.prop("name") === "date_inputType_fixed") {
+        //固定ヘッダのラジオボタンは日別のみ
+        $xParents = $("#dateDataTable");
+    } else {
+        $xParents = $vThisObject.parents("table");
+    }
+    var $xInputCustomerCount = $xParents.find("tbody tr td div.input-customer-count");
+    var $xLabelCustomerCount = $xParents.find("tbody tr td div.label-customer-count");
+    var $xInputCustomerTanka = $xParents.find("tbody tr td div.input-customer-tanka");
+    var $xLabelCustomerTanka = $xParents.find("tbody tr td div.label-customer-tanka");
+    var $xInputKingaku = $xParents.find("tbody tr td div.input-kingaku");
+    var $xLabelKingaku = $xParents.find("tbody tr td div.label-kingaku");
+    switch (xInputType) {
+        case "1":
+            $xInputCustomerCount.removeClass("display-none");
+            $xLabelCustomerCount.addClass("display-none");
+            $xInputCustomerTanka.addClass("display-none");
+            $xLabelCustomerTanka.removeClass("display-none");
+            $xInputKingaku.removeClass("display-none");
+            $xLabelKingaku.addClass("display-none");
+            break;
+        case "2":
+            $xInputCustomerCount.addClass("display-none");
+            $xLabelCustomerCount.removeClass("display-none");
+            $xInputCustomerTanka.removeClass("display-none");
+            $xLabelCustomerTanka.addClass("display-none");
+            $xInputKingaku.removeClass("display-none");
+            $xLabelKingaku.addClass("display-none");
+            break;
+        default:
+            $xInputCustomerCount.removeClass("display-none");
+            $xLabelCustomerCount.addClass("display-none");
+            $xInputCustomerTanka.removeClass("display-none");
+            $xLabelCustomerTanka.addClass("display-none");
+            $xInputKingaku.addClass("display-none");
+            $xLabelKingaku.removeClass("display-none");
+    }
+}
+
+/**
+ * シミュレータ採用ボタン押下時処理。
+ *
+ * @param $vThisObject       押下したボタン要素
+ */
+function asOnClick_UsingSimulatorButton($vThisObject) {
+    var $xUsingSimulatorName = $("#usingSimulatorName");
+    var xCurrentSimulatorTableId = "#" + $xUsingSimulatorName.val() + "DataTable";
+    var xNewSimulatorName = $vThisObject.prop("id").replace("Using", "").replace("Fixed", "");
+    var xNewSimulatorTableId = "#" + xNewSimulatorName + "DataTable";
+    var $xCurrentUsingSimulator = $(xCurrentSimulatorTableId + " thead tr td div.table-title," + xCurrentSimulatorTableId + "Fixed thead tr td div.table-title");
+    var $xNewUsingSimulator = $(xNewSimulatorTableId + " thead tr td div.table-title," + xNewSimulatorTableId + "Fixed thead tr td div.table-title");
+    $xCurrentUsingSimulator.removeClass("using-simulator");
+    $xCurrentUsingSimulator.children("span.using-label").addClass("display-none");
+    $xNewUsingSimulator.addClass("using-simulator");
+    $xNewUsingSimulator.children("span.using-label").removeClass("display-none");
+    $xUsingSimulatorName.val(xNewSimulatorName);
 }
 
 /**
@@ -566,14 +626,13 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             asToggleTextBoxOrLabelForDetailTable();
             //三角形開閉ボタンの表示制御
             $("table.detail-table .toggle-triangle-icon-off").removeClass("display-none");
-            //採用中シミュレータの表示制御
-            //TODO：とりあえず適当なのを固定で採用。最終的にはclickイベント用の関数を作ってそっちに実装を移す。
-            var $xCurrentUsingSimulator = $("#weekdayAndHolidayDataTable thead tr td div.table-title");
-            var $xNewUsingSimulator = $("#monthYosanDirectInputDataTable thead tr td div.table-title");
-            $xCurrentUsingSimulator.removeClass("using-simulator");
-            $xCurrentUsingSimulator.children("span.using-label").addClass("display-none");
-            $xNewUsingSimulator.addClass("using-simulator");
-            $xNewUsingSimulator.children("span.using-label").removeClass("display-none");
+            //入力項目の表示制御
+            $("input.radio-input-type").each(function () {
+                asOnChange_InputTypeRadioButton($(this));
+            });
+            //TODO：採用中シミュレータの初期化（DB値からの値？）
+            $("usingSimulator").val("monthYosanDirectInput");   //TODO：仮置き
+            asOnClick_UsingSimulatorButton($("#monthYosanDirectInputUsing"));
             //明細Divを表示
             $("#resultContainer").show();
             //コマンドボタンを表示
@@ -632,100 +691,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
-
-//region スマートフォンの場合のみ有効な関数（明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-var appendable_loadMeisai = false;
-
-/**
- * loadMeisai用のスクロール時処理
- */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        var $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() === $window.scrollTop()) {
-                //画面下端への到達時
-                var randomTimeout = Math.random() * 10 + 1;
-                setTimeout(function () {
-                    if (appendable_loadMeisai) {
-                        appendable_loadMeisai = false;
-                        if ($(scrollForm).length) {
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_forAppend(vData) {
-    var $loadingWait = $("#loadingWait_loadMeisai");
-    var $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: function (responseHtml) {
-            var $temp = $("<div>").append(responseHtml);
-            var resultCode = $temp.find(".resultCode").val() - 0;
-            var page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: function () {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    var message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
-//endregion
 
 //endregion
 

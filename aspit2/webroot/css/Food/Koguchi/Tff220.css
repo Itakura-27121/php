@@ -110,6 +110,18 @@ table.detail-table thead tr td.simulator-header div {
     top: 90px;
 }
 
+/* 備考欄 */
+#remarksTextareaContainer div {
+    font-size: 1.2em;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+#simulatorRemarks {
+    width: 800px;
+
+}
+
 /* 人件費概算入力表 */
 #PersonalCostTable thead tr td.simulator-header {
     vertical-align: bottom;
@@ -171,8 +183,11 @@ table.detail-table colgroup col.yosan-grow-rate,
     width: 88px;
 }
 
+table.detail-table colgroup col.yosan-customer-tanka-subtract-left {
+    width: 80px;
+}
+
 table.detail-table colgroup col.yosan-customer-count-grow-rate-left,
-table.detail-table colgroup col.yosan-customer-tanka-subtract-left,
 table.detail-table colgroup col.yosan-personal-cost-rate,
 #PersonalCostTable tr td.person-count,
 #PersonalCostTable tr td.cost-by-hour,

@@ -83,7 +83,9 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     </div>
                                     <div class="flexbox-flex-end">
                                         <div class="text-button meisai-button">当シミュレートデータを削除</div>
-                                        <div class="text-button meisai-button">確定時に当予算を採用する</div>
+                                        <div id="monthYosanDirectInputUsing"
+                                             class="using-button text-button meisai-button">確定時に当予算を採用する
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="flexbox-space-between">
@@ -94,7 +96,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     <div class="flexbox-flex-end">
                                         入力項目：
                                         <?= $this->AspitFood->radio('monthYosanDirectInput_inputType',
-                                            ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1']); ?>
+                                            ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1', 'class' => 'radio-input-type']); ?>
                                     </div>
                                 </div>
                             </div>
@@ -390,7 +392,9 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     </div>
                                     <div class="flexbox-flex-end">
                                         <div class="text-button meisai-button">当シミュレートデータを削除</div>
-                                        <div class="text-button meisai-button">確定時に当予算を採用する</div>
+                                        <div id="dayOfWeekUsing" class="using-button text-button meisai-button">
+                                            確定時に当予算を採用する
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="flexbox-space-between">
@@ -401,7 +405,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     <div class="flexbox-flex-end">
                                         入力項目：
                                         <?= $this->AspitFood->radio('dayOfWeek_inputType',
-                                            ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1']); ?>
+                                            ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1', 'class' => 'radio-input-type']); ?>
                                     </div>
                                 </div>
                             </div>
@@ -698,7 +702,9 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     </div>
                                     <div class="flexbox-flex-end">
                                         <div class="text-button meisai-button">当シミュレートデータを削除</div>
-                                        <div class="text-button meisai-button">確定時に当予算を採用する</div>
+                                        <div id="weekdayAndHolidayUsing" class="using-button text-button meisai-button">
+                                            確定時に当予算を採用する
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="flexbox-space-between">
@@ -709,7 +715,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     <div class="flexbox-flex-end">
                                         入力項目：
                                         <?= $this->AspitFood->radio('weekdayAndHoliday_inputType',
-                                            ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1']); ?>
+                                            ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1', 'class' => 'radio-input-type']); ?>
                                     </div>
                                 </div>
                             </div>
@@ -968,7 +974,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
             <?php if ($dateData): ?>
                 <div id="dateDataTableHeaderContainer" class="display-none">
                     <?php /* ↓↓↓ヘッダ固定表示用↓↓↓ */ ?>
-                    <table id="dateDataTableHeader" class="detail-table">
+                    <table id="dateDataTableFixed" class="detail-table">
                         <colgroup>
                             <col class="day-of-week"/>
                             <col class="date-count"/>
@@ -1000,7 +1006,9 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         </div>
                                         <div class="flexbox-flex-end">
                                             <div class="text-button meisai-button">当シミュレートデータを削除</div>
-                                            <div class="text-button meisai-button">確定時に当予算を採用する</div>
+                                            <div id="dateUsingFixed" class="using-button text-button meisai-button">
+                                                確定時に当予算を採用する
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="flexbox-space-between">
@@ -1012,7 +1020,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                             <?php /* TODO：ヘッダ固定とヘッダ固定じゃない方との値連動が必要 */ ?>
                                             入力項目：
                                             <?= $this->AspitFood->radio('date_inputType_fixed',
-                                                ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1']); ?>
+                                                ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1', 'class' => 'radio-input-type']); ?>
                                         </div>
                                     </div>
                                 </div>
@@ -1144,7 +1152,9 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     </div>
                                     <div class="flexbox-flex-end">
                                         <div class="text-button meisai-button">当シミュレートデータを削除</div>
-                                        <div class="text-button meisai-button">確定時に当予算を採用する</div>
+                                        <div id="dateUsing" class="using-button text-button meisai-button">
+                                            確定時に当予算を採用する
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="flexbox-space-between">
@@ -1155,7 +1165,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     <div class="flexbox-flex-end">
                                         入力項目：
                                         <?= $this->AspitFood->radio('date_inputType',
-                                            ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1']); ?>
+                                            ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1', 'class' => 'radio-input-type']); ?>
                                     </div>
                                 </div>
                             </div>
@@ -1418,7 +1428,10 @@ $numberFormat = function (string $value, int $decimals = 0) {
                     </tbody>
                 </table>
             <?php endif; ?>
-
+            <div id="remarksTextareaContainer">
+                <div>備考欄</div>
+                <?= $this->AspitFood->textarea("simulatorRemarks", 5, ['id' => 'simulatorRemarks']) ?>
+            </div>
         </div>
         <?php /* TODO：js側で表示制御 */ ?>
         <div id="detailArea_personalCost">
@@ -1486,6 +1499,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
             </table>
         </div>
     </div>
+    <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName']) ?>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
