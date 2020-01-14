@@ -343,12 +343,18 @@ use App\View\AspitFoodView;
                     <td class="cell-plain td-radio-status">
                             <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>
                             <span class="mar-10"></span>１
-                            <?= $this->AspitFood->select('warningMailDay',range(1,31), ['val' => $warningData["警告メール送信設定日1"]]); ?>
+                        <select name="warningMailDay" id="warningMailDay1" class="warningMailDay">
+                            <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                            <?php } // end for ?>
+                        </select>
                             <span class="mar-10">日</span>２
-                            <span class="warningMailDay">
-                            <?= $this->AspitFood->select('warningMailDay',[' ']+range('0','31')); ?>
-                            </span>
-                        <span class="mar-10">日</span>３
+                        <select name="warningMailDay" id="warningMailDay2" class="warningMailDay">
+                            <option value="0"></option>
+                            <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                            <?php } // end for ?>
+                        </select><span class="mar-10">日</span>３
                         <select name="warningMailDay" id="warningMailDay3" class="warningMailDay">
                             <option value="0"></option>
                             <?php for ($i = 1; $i <= 31; $i++) { ?>

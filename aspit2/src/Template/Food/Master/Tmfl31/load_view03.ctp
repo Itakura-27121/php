@@ -363,6 +363,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="2">警告_シフト_残業時間
                     </td>
+                    <?php //TODO: 後でここに説明レイヤを追加 ?>
                     <td class="criteria-cell-label table-cell-center" colspan="2">警告_勤怠_残業時間</td>
                 </tr>
                 <tr>
@@ -460,15 +461,15 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label header-table-head">設定１</td>
                     <td class="cell-field bottom-table-value-first" colspan="3">１日目～
-                        <select name="inputValueOverTimeSet" id="inputValueOverTimeSet_0_1">
+                        <select name="inputValueOverTimeSet" id="inputValueOverTimeSet_0_1" class="value-over-time">
                             <option value="0"></option>
                             <?php for ($i = 2; $i <= 27; $i++) { ?>
                                     <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                             <?php } // end for ?>
                             <option value="99">月度末</option>
                         </select><span class="mar-5mar-10">日目まで</span>
-                        <input type="text" name="inputValueOverTime_6_1" id="inputValueOverTime_6_1" class=""
-                               maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">時間
+                        <input type="text" name="inputValueOverTimeSet_0_0" id="inputValueOverTimeSet_0_0" class=""
+                               maxlength="3" value="<?= h($patternData["シフト_残業時間_1年間"]) ?>">時間
                     </td>
                 </tr>
                 <tr>

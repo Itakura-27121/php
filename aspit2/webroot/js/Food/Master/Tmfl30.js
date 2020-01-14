@@ -80,10 +80,6 @@ function afOnloadOnce() { // jshint ignore:line
                 // 項目詳細開閉制御
                 asToggleMailUnit();
                 break;
-            case "warningMailTiming-0":
-                // 送信タイミングラジオボタン押下時の制御
-                asMailSendTiming();
-                break;
 
         }
         window.setTimeout(function () {
@@ -156,6 +152,12 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
 
+    //送信タイミングラジオ押下時の制御
+    $(document).on("change", "input[name=warningMailTiming]:checked", function () {
+        asMailSendTiming();
+    });
+
+
     // 表示初期処理
     asInitialize(false);
 
@@ -185,6 +187,7 @@ function afOnloadOnce() { // jshint ignore:line
         // チェックがはいっていない
         $(".mail-check-text2").text("設定有");
     }
+
 
     return true;
 }
@@ -219,9 +222,11 @@ function asInitialize(vResetFlg) {
     //表示制御
     asAllChkWarningCategoryDisableControl(true);
 
+    //送信タイミング表示制御
+    asMailSendTiming();
+
     //セレクトボックス全部クリア
     $("#kanriKubunPkey").empty();
-
 
 
     //セレクトボックス初期化処理
@@ -328,10 +333,11 @@ function asAllChkWarningCategoryDisableControl(vIsInit) {
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
  */
 function asCheckChangeWorkType() {
-    if ($("#hidKigyoChangeWorkPatternCount").val() - 0 > 0 && $("input[name='changeWorkType']:checked").val() !== $("#hidBeforeWorkType").val()) {
+    var $targetRow=$("#hidBeforeWorkType");
+    if ($("#hidKigyoChangeWorkPatternCount").val() - 0 > 0 && $("input[name='changeWorkType']:checked").val() !== $targetRow.val()) {
         //企業変形詳細パターンが１件以上あって、なおかつ変更された値がDB上に登録されている値と違うとき
         if (!confirm("変形労働の種別を変更してもよろしいですか？")) {
-            $("input[name='changeWorkType']").val([$("#hidBeforeWorkType").val()]);
+            $("input[name='changeWorkType']").val([$targetRow.val()]);
             return false;
         }
     }
@@ -563,14 +569,15 @@ function onClickCommandWarningSelect() {
  *
  */
 function asToggleTenpoUnit() {
-    if ($(".tenpo-toggle-row").hasClass("display-none")) {
+         var $targetRow=$(".tenpo-toggle-row");
+    if ($targetRow.hasClass("display-none")) {
         $("#tenpoToggleRowBottom_on").removeClass("display-none");
         $("#tenpoToggleRowBottom_off").addClass("display-none");
-        $(".tenpo-toggle-row").removeClass("display-none");
+        $targetRow.removeClass("display-none");
     } else {
         $("#tenpoToggleRowBottom_on").addClass("display-none");
         $("#tenpoToggleRowBottom_off").removeClass("display-none");
-        $(".tenpo-toggle-row").addClass("display-none");
+        $targetRow.addClass("display-none");
     }
 }
 
@@ -579,41 +586,41 @@ function asToggleTenpoUnit() {
  *
  */
 function asToggleSvrUnit() {
-    if ($(".svr-toggle-row").hasClass("display-none")) {
+        var $targetRow=$(".svr-toggle-row");
+    if ($targetRow.hasClass("display-none")) {
         $("#svrToggleRowBottom_on").removeClass("display-none");
         $("#svrToggleRowBottom_off").addClass("display-none");
-        $(".svr-toggle-row").removeClass("display-none");
+        $targetRow.removeClass("display-none");
     } else {
         $("#svrToggleRowBottom_on").addClass("display-none");
         $("#svrToggleRowBottom_off").removeClass("display-none");
-        $(".svr-toggle-row").addClass("display-none");
+        $targetRow.addClass("display-none");
     }
 }
-//TODO:（警告部重複　varで引数で記述？　var overtime=$(".overtime-toggle-row"）再考慮)
+
 /**
  * 項目詳細ボタン押下時処理。
  */
  function asToggleMailUnit() {
-     if ($(".overtime-toggle-row").hasClass("display-none")) {
+         var $targetRow=$(".overtime-toggle-row");
+     if ($targetRow.hasClass("display-none")) {
          $("#overtimeToggleRowBottom_on").removeClass("display-none");
          $("#overtimeToggleRowBottom_off").addClass("display-none");
-         $(".overtime-toggle-row").removeClass("display-none");
+         $targetRow.removeClass("display-none");
      } else {
          $("#overtimeToggleRowBottom_on").addClass("display-none");
          $("#overtimeToggleRowBottom_off").removeClass("display-none");
-         $(".overtime-toggle-row").addClass("display-none");
+         $targetRow.addClass("display-none");
      }
  }
-
-
-//TODO:（イベントの発生ラジオボタンを0にした時のソース記述を再度確認）
-//ラジオボタン押下での活性化の制御
+/**
+ * ラジオボタン押下での活性化の制御
+ */
 function asMailSendTiming(){
-    if ($("input[id='warningMailTiming-0']")) {
-        alert(1);
-            $(".warningMailDay").prop("disabled", true);
-        }else{
-            $(".warningMailDay").prop("disabled", false);
-        }
-}
+    if($("input[name=warningMailTiming]:checked").val() === "0"){
+        $(".warningMailDay").prop("disabled", true);
+    }else{
+        $(".warningMailDay").prop("disabled", false);
+    }
+  }
 

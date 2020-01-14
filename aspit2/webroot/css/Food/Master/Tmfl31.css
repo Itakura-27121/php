@@ -100,6 +100,7 @@ table#detailTable .pattern-code {
     width: 130px;
 }
 
+
 #view03LayerContainer {
     width: 800px;
     height: auto;
@@ -266,4 +267,12 @@ input#patternName {
 }
 .mar-10{
     margin-right : 10px
+}
+
+#criteriaOverTimeSetView03 input {
+    text-align: right;
+}
+
+#criteriaOverTimeSetView03 .header-table-head {
+    width: 130px;
 }
