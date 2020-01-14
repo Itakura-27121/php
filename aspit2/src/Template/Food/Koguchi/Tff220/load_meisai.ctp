@@ -127,10 +127,30 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td>回転率</td>
                         <td>客単価</td>
                         <td>達成率</td>
-                        <td colspan="2">客数伸び率</td>
-                        <td>回転率</td>
-                        <td colspan="2">客単価加減値</td>
-                        <td>予算伸び率</td>
+                        <td colspan="2">
+                            <label class="description">
+                                客数伸び率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                回転率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td colspan="2">
+                            <label class="description">
+                                客単価加減値
+                                <input type="hidden" class="id" value="description_customerTankaSubtract">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                予算伸び率
+                                <input type="hidden" class="id" value="description_yosanGrowRate">
+                            </label>
+                        </td>
                         <td>売上予算</td>
                         <td>構成比</td>
                         <td>人件費率</td>
@@ -277,10 +297,30 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td>回転率</td>
                         <td>客単価</td>
                         <td>達成率</td>
-                        <td colspan="2">客数伸び率</td>
-                        <td>回転率</td>
-                        <td colspan="2">客単価加減値</td>
-                        <td>予算伸び率</td>
+                        <td colspan="2">
+                            <label class="description">
+                                客数伸び率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                回転率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td colspan="2">
+                            <label class="description">
+                                客単価加減値
+                                <input type="hidden" class="id" value="description_customerTankaSubtract">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                予算伸び率
+                                <input type="hidden" class="id" value="description_yosanGrowRate">
+                            </label>
+                        </td>
                         <td>売上予算</td>
                         <td>構成比</td>
                         <td>人件費率</td>
@@ -430,10 +470,30 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td>回転率</td>
                         <td>客単価</td>
                         <td>達成率</td>
-                        <td colspan="2">客数伸び率</td>
-                        <td>回転率</td>
-                        <td colspan="2">客単価加減値</td>
-                        <td>予算伸び率</td>
+                        <td colspan="2">
+                            <label class="description">
+                                客数伸び率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                回転率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td colspan="2">
+                            <label class="description">
+                                客単価加減値
+                                <input type="hidden" class="id" value="description_customerTankaSubtract">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                予算伸び率
+                                <input type="hidden" class="id" value="description_yosanGrowRate">
+                            </label>
+                        </td>
                         <td>売上予算</td>
                         <td>構成比</td>
                         <td>人件費率</td>
@@ -520,10 +580,30 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td>回転率</td>
                         <td>客単価</td>
                         <td>達成率</td>
-                        <td colspan="2">客数伸び率</td>
-                        <td>回転率</td>
-                        <td colspan="2">客単価加減値</td>
-                        <td>予算伸び率</td>
+                        <td colspan="2">
+                            <label class="description">
+                                客数伸び率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                回転率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td colspan="2">
+                            <label class="description">
+                                客単価加減値
+                                <input type="hidden" class="id" value="description_customerTankaSubtract">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                予算伸び率
+                                <input type="hidden" class="id" value="description_yosanGrowRate">
+                            </label>
+                        </td>
                         <td>売上予算</td>
                         <td>構成比</td>
                         <td>人件費率</td>
@@ -734,10 +814,30 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td>回転率</td>
                         <td>客単価</td>
                         <td>達成率</td>
-                        <td colspan="2">客数伸び率</td>
-                        <td>回転率</td>
-                        <td colspan="2">客単価加減値</td>
-                        <td>予算伸び率</td>
+                        <td colspan="2">
+                            <label class="description">
+                                客数伸び率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                回転率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td colspan="2">
+                            <label class="description">
+                                客単価加減値
+                                <input type="hidden" class="id" value="description_customerTankaSubtract">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                予算伸び率
+                                <input type="hidden" class="id" value="description_yosanGrowRate">
+                            </label>
+                        </td>
                         <td>売上予算</td>
                         <td>構成比</td>
                         <td>人件費率</td>
@@ -824,10 +924,30 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td>回転率</td>
                         <td>客単価</td>
                         <td>達成率</td>
-                        <td colspan="2">客数伸び率</td>
-                        <td>回転率</td>
-                        <td colspan="2">客単価加減値</td>
-                        <td>予算伸び率</td>
+                        <td colspan="2">
+                            <label class="description">
+                                客数伸び率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                回転率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td colspan="2">
+                            <label class="description">
+                                客単価加減値
+                                <input type="hidden" class="id" value="description_customerTankaSubtract">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                予算伸び率
+                                <input type="hidden" class="id" value="description_yosanGrowRate">
+                            </label>
+                        </td>
                         <td>売上予算</td>
                         <td>構成比</td>
                         <td>人件費率</td>
@@ -1032,10 +1152,32 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             <td>回転率</td>
                             <td>客単価</td>
                             <td>達成率</td>
-                            <td colspan="2">客数伸び率</td>
-                            <td>回転率</td>
-                            <td colspan="2">客単価加減値</td>
-                            <td>予算伸び率</td>
+                            <td colspan="2">
+                                <label class="description">
+                                    客数伸び率
+                                    <input type="hidden" class="id"
+                                           value="description_customerCountGrowRate_RotationRate">
+                                </label>
+                            </td>
+                            <td>
+                                <label class="description">
+                                    回転率
+                                    <input type="hidden" class="id"
+                                           value="description_customerCountGrowRate_RotationRate">
+                                </label>
+                            </td>
+                            <td colspan="2">
+                                <label class="description">
+                                    客単価加減値
+                                    <input type="hidden" class="id" value="description_customerTankaSubtract">
+                                </label>
+                            </td>
+                            <td>
+                                <label class="description">
+                                    予算伸び率
+                                    <input type="hidden" class="id" value="description_yosanGrowRate">
+                                </label>
+                            </td>
                             <td>売上予算</td>
                             <td>構成比</td>
                             <td>人件費率</td>
@@ -1169,10 +1311,30 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td>回転率</td>
                         <td>客単価</td>
                         <td>達成率</td>
-                        <td colspan="2">客数伸び率</td>
-                        <td>回転率</td>
-                        <td colspan="2">客単価加減値</td>
-                        <td>予算伸び率</td>
+                        <td colspan="2">
+                            <label class="description">
+                                客数伸び率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                回転率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td colspan="2">
+                            <label class="description">
+                                客単価加減値
+                                <input type="hidden" class="id" value="description_customerTankaSubtract">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                予算伸び率
+                                <input type="hidden" class="id" value="description_yosanGrowRate">
+                            </label>
+                        </td>
                         <td>売上予算</td>
                         <td>構成比</td>
                         <td>人件費率</td>
@@ -1259,10 +1421,30 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td>回転率</td>
                         <td>客単価</td>
                         <td>達成率</td>
-                        <td colspan="2">客数伸び率</td>
-                        <td>回転率</td>
-                        <td colspan="2">客単価加減値</td>
-                        <td>予算伸び率</td>
+                        <td colspan="2">
+                            <label class="description">
+                                客数伸び率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                回転率
+                                <input type="hidden" class="id" value="description_customerCountGrowRate_RotationRate">
+                            </label>
+                        </td>
+                        <td colspan="2">
+                            <label class="description">
+                                客単価加減値
+                                <input type="hidden" class="id" value="description_customerTankaSubtract">
+                            </label>
+                        </td>
+                        <td>
+                            <label class="description">
+                                予算伸び率
+                                <input type="hidden" class="id" value="description_yosanGrowRate">
+                            </label>
+                        </td>
                         <td>売上予算</td>
                         <td>構成比</td>
                         <td>人件費率</td>
