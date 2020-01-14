@@ -58,7 +58,7 @@ table.criteria-table > tbody > tr > td:first-child {
 }
 
 /*トグル*/
-.ToggleButtom {
+.ToggleButton {
     float: right;
     width: 50px;
 }

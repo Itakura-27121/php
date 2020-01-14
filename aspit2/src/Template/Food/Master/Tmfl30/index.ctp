@@ -408,7 +408,7 @@ use App\View\AspitFoodView;
                     <?php if (count($mailDataList) > 1) { ?>
                     <div class=flexbox-flex-end">
                         <span>SVRメール送信先</span>
-                        <span class="ToggleButtom">
+                        <span class="ToggleButton">
                         <?= $this->AspitFood->toggleTriangleIcons('svrToggleRowBottom') ?>
                         </span><div style="clear: both;"></div>
                     </div>
@@ -445,7 +445,7 @@ use App\View\AspitFoodView;
                                    value="<?= h($mailDataList[0]['店舗CD']) ?>">
                             <?php if (count($mailDataList) > 1) { ?>
                             <span class="tenpo-toggle-label">店舗単位</span>
-                            <span class="ToggleButtom">
+                            <span class="ToggleButton">
                                 <?= $this->AspitFood->toggleTriangleIcons('tenpoToggleRowBottom') ?>
                             </span><div style="clear: both;"></div>
                         </td>
