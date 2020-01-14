@@ -213,6 +213,90 @@ SQL;
                 "法令フラグ"  => false,
                 "カテゴリ名称" => "年少者の深夜勤務の警告"
             ],
+            [
+                "警告CD"   => 5,
+                "警告内容"   => "警告内容5",
+                "カテゴリCD" => 5,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "カテゴリ名称5"
+            ],
+            [
+                "警告CD"   => 7,
+                "警告内容"   => "警告内容7",
+                "カテゴリCD" => 12,
+                "法令フラグ"  => true,
+                "カテゴリ名称" => "カテゴリ名称12"
+            ],
+            [
+                "警告CD"   => 9,
+                "警告内容"   => "警告内容9",
+                "カテゴリCD" => 10,
+                "法令フラグ"  => true,
+                "カテゴリ名称" => "カテゴリ名称10"
+            ],
+            [
+                "警告CD"   => 11,
+                "警告内容"   => "警告内容11",
+                "カテゴリCD" => 1,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "カテゴリ名称1"
+            ],
+            [
+                "警告CD"   => 14,
+                "警告内容"   => "警告内容14",
+                "カテゴリCD" => 4,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "カテゴリ名称4"
+            ],
+            [
+                "警告CD"   => 21,
+                "警告内容"   => "警告内容21",
+                "カテゴリCD" => 2,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "カテゴリ名称2"
+            ],
+            [
+                "警告CD"   => 31,
+                "警告内容"   => "警告内容31",
+                "カテゴリCD" => 8,
+                "法令フラグ"  => true,
+                "カテゴリ名称" => "カテゴリ名称8"
+            ],
+            [
+                "警告CD"   => 34,
+                "警告内容"   => "警告内容34",
+                "カテゴリCD" => 11,
+                "法令フラグ"  => true,
+                "カテゴリ名称" => "カテゴリ名称11"
+            ],
+            [
+                "警告CD"   => 41,
+                "警告内容"   => "警告内容41",
+                "カテゴリCD" => 9,
+                "法令フラグ"  => true,
+                "カテゴリ名称" => "カテゴリ名称9"
+            ],
+            [
+                "警告CD"   => 48,
+                "警告内容"   => "警告内容48",
+                "カテゴリCD" => 13,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "カテゴリ名称13"
+            ],
+            [
+                "警告CD"   => 51,
+                "警告内容"   => "警告内容51",
+                "カテゴリCD" => 14,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "カテゴリ名称14"
+            ],
+            [
+                "警告CD"   => 52,
+                "警告内容"   => "警告内容52",
+                "カテゴリCD" => 15,
+                "法令フラグ"  => false,
+                "カテゴリ名称" => "カテゴリ名称15"
+            ],
         ];
         $warningCategoryList = array_reduce($warningList, function ($carry, $warningData) {
             if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
@@ -934,36 +1018,103 @@ SQL;
      * [W_抽出条件_選択警告]登録処理。
      *
      * @param string $createDateTime 作成日時
-     * @param string $categoryCode   カテゴリCD
-     * @param string $warningCode    警告CD
+     * @param array  $criteria       検索条件
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkCriteriaWarning(string $createDateTime, string $categoryCode, string $warningCode): int
+    public function insertWorkCriteriaWarning(string $createDateTime, array $criteria): int
     {
-        //SQL構築
-        $sql = <<<SQL
+        //カテゴリCD、警告CDのリストを作成
+        //[W_抽出条件_選択警告]に登録する警告カテゴリが増えた場合はここに追加する
+        $warningCategoryList = [
+            $criteria['warningList1'],
+            $criteria['warningList2'],
+            $criteria['warningList3'],
+            $criteria['warningList4'],
+            $criteria['warningList5'],
+            $criteria['warningList6'],
+            $criteria['warningList7'],
+            $criteria['warningList8'],
+            $criteria['warningList9'],
+            $criteria['warningList10'],
+            $criteria['warningList11'],
+            $criteria['warningList12'],
+            $criteria['warningList13'],
+            $criteria['warningList14'],
+        ];
+        $aspitSession = $this->getAspitSession();
+        $count = 0; //登録件数
+        $categoryCode = 0;
+
+        foreach ($warningCategoryList as $warningList) {
+            $categoryCode++;
+
+            if ($warningList && !in_array('0', $warningList)) {
+                //「全て(0)」を含まない場合
+                //「未選択(-1)」しか選択されてない場合はスルー
+                if ($warningList === [0 => '-1']) {
+                    continue;
+                }
+                //「未選択(-1)」を外す
+                $warningList = array_diff($warningList, array('-1'));
+                $warningList = array_values($warningList);
+                //SQL構築
+                $sql = <<<SQL
 INSERT INTO [W_抽出条件_選択警告]
-([作成日時],
- [AspitID],
- [カテゴリCD],
- [警告CD]
-)
-VALUES
-(:createDateTime,
- :aspitId,
- :categoryCode,
- :warningCode
-)
+([作成日時]
+,[AspitID]
+,[カテゴリCD]
+,[警告CD]
+) VALUES 
+(:createDateTime, :aspitId, :categoryCode, :warningCode)
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('categoryCode', $categoryCode);
-        $stmt->bindStrValue('warningCode', $warningCode);
-        //INSERT実行
-        return $stmt->executeSql();
+                //SQLのVALUE部は置き換えを行う
+                $suffixList = [];
+                $sqlValueList = [];
+                foreach ($warningList as $index => $item) {
+                    $suffix = str_pad((string)$index, 4, '0', STR_PAD_LEFT);
+                    $suffixList[$index] = $suffix;
+                    $sqlValueList[] = "(:createDateTime_{$suffix}, :aspitId_{$suffix}, :categoryCode_{$suffix}, :warningCode_{$suffix})";
+                }
+                $sql = str_replace('(:createDateTime, :aspitId, :categoryCode, :warningCode)', implode(',', $sqlValueList), $sql);
+
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                foreach ($warningList as $index => $warningCode) {
+                    $suffix = $suffixList[$index];
+                    $stmt->bindStrValue('createDateTime_' . $suffix, $createDateTime);
+                    $stmt->bindStrValue('aspitId_' . $suffix, $aspitSession->aspitId());
+                    $stmt->bindIntValue('categoryCode_' . $suffix, $categoryCode);
+                    $stmt->bindIntValue('warningCode_' . $suffix, $warningCode);
+                }
+            } else {
+                //「全て(0)」を含む場合
+                //SQL構築
+                $sql = <<<SQL
+INSERT INTO [W_抽出条件_選択警告]
+([作成日時]
+,[AspitID]
+,[カテゴリCD]
+,[警告CD]
+) 
+SELECT
+ :createDateTime AS 作成日時
+,:aspitId AS AspitID
+,カテゴリCD
+,警告マスタ.[警告CD] AS 警告CD
+ FROM [MNT_警告マスタ] AS 警告マスタ WITH(NOLOCK)
+ WHERE 警告マスタ.[カテゴリCD] = :categoryCode
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
+                $stmt->bindIntValue('categoryCode', $categoryCode);
+            }
+            //INSERT実行
+            $count += $stmt->executeSql();
+        }
+        return $count;
     }
 
     /**
