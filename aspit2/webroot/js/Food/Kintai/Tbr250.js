@@ -387,7 +387,7 @@ function asChangeSearchCriteria() {
  * 「未選択」選択ボタン押下時処理。
  */
 function asOnClick_selectUnselected() {
-    $("#outputCriteriaTable select.selectWarningList").val([1]);
+    $("#outputCriteriaTable select.selectWarningList").val([-1]);
 }
 
 /**
@@ -601,7 +601,7 @@ function afValidate_SearchCriteria() {
     var unselectedAllFlg = true;
     for (xIdx = 0; xIdx < WARNING_CATEGORY_CODE_LIST.length; xIdx++) {
         $warningList = $("#warningList" + WARNING_CATEGORY_CODE_LIST[xIdx]);
-        if (aspit.isSelected($warningList, ["1"])) {
+        if (aspit.isSelected($warningList, ["-1"])) {
             unselectedAllFlg = false;
             break;
         }
