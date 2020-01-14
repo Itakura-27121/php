@@ -558,15 +558,9 @@ $numberFormat = function (string $value, int $decimals = 0) {
                     <thead class="simulator-detail-table">
                     <tr class="table-margin-row">
                         <td colspan="18">
-                            <div class="flexbox-space-between">
-                                <div id="dayOfWeek_detailLabel">
-                                    <?php /* TODO：jsで文言制御 */ ?>
-                                    月予算を曜日別平均割で再計算
-                                </div>
-                                <div class="detail-table-arrow">
-                                    <?php /* TODO：画像に置き換え */ ?>
-                                    ⇣
-                                </div>
+                            <div class="flexbox-flex-end detail-table-arrow">
+                                <?php /* TODO：画像に置き換え */ ?>
+                                ⇣
                             </div>
                         </td>
                     </tr>
@@ -902,15 +896,9 @@ $numberFormat = function (string $value, int $decimals = 0) {
                     <thead class="simulator-detail-table">
                     <tr class="table-margin-row">
                         <td colspan="18">
-                            <div class="flexbox-space-between">
-                                <div id="weekdayAndHoliday_detailLabel">
-                                    <?php /* TODO：jsで文言制御 */ ?>
-                                    月予算を曜日別平均割で再計算
-                                </div>
-                                <div class="detail-table-arrow">
-                                    <?php /* TODO：画像に置き換え */ ?>
-                                    ⇣
-                                </div>
+                            <div class="flexbox-flex-end detail-table-arrow">
+                                <?php /* TODO：画像に置き換え */ ?>
+                                ⇣
                             </div>
                         </td>
                     </tr>
@@ -1239,6 +1227,22 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             </td>
                         </tr>
                         </tbody>
+                        <thead class="simulator-detail-table">
+                        <tr class="table-margin-row">
+                            <td colspan="18">
+                                <div class="flexbox-space-between">
+                                    <div id="date_detailLabel">
+                                        <?php /* TODO：jsで文言制御 */ ?>
+                                        曜日別に割り振り
+                                    </div>
+                                    <div class="detail-table-arrow">
+                                        <?php /* TODO：画像に置き換え */ ?>
+                                        ⇣
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        </thead>
                     </table>
                 </div>
                 <?php /* ↑↑↑ヘッダ固定表示用↑↑↑ */ ?>
@@ -1402,7 +1406,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             <div class="flexbox-space-between">
                                 <div id="date_detailLabel">
                                     <?php /* TODO：jsで文言制御 */ ?>
-                                    月予算を曜日別平均割で再計算
+                                    曜日別に割り振り
                                 </div>
                                 <div class="detail-table-arrow">
                                     <?php /* TODO：画像に置き換え */ ?>

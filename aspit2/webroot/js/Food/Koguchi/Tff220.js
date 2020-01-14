@@ -244,7 +244,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
- * @param {boolean} vLayerLevel レイヤ階層値。１～３。
+ * @param {number} vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
