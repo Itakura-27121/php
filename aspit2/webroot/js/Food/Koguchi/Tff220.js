@@ -59,21 +59,12 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_gotoTff160();
                 break;
             case "commandUpdateSimulatorData":
-                //更新（コマンドリスト）
+                //一時保存（コマンドリスト）
                 asOnClick_updateSimulatorData();
                 break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
+            case "commandUpdateYosan":
+                //予算確定（コマンドリスト）
+                asOnClick_updateYosan();
                 break;
             case "buttonOpenWindowTar200":
                 //ポップアップ
@@ -89,11 +80,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                aspit.toggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -207,7 +194,7 @@ function afOnloadOnce() { // jshint ignore:line
  * 処理の最後に「aspit.closeLoadingWait()」を呼び出す必要がある。
  * ★共通定義の画面上書き★
  *
- * @param vResetFlg リセット時のみtrue
+ * @param {boolean} vResetFlg リセット時のみtrue
  */
 function asInitialize(vResetFlg) {
     if (vResetFlg) {
@@ -219,7 +206,7 @@ function asInitialize(vResetFlg) {
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
-    asToggleSearchBlock(true);
+    aspit.toggleSearchBlock(true);
     asChangeProtoCodeMethod();
 
     if (!vResetFlg) {
@@ -257,7 +244,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
- * @param vLayerLevel レイヤ階層値。１～３。
+ * @param {boolean} vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
@@ -269,23 +256,6 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 //----- 以下、画面固有関数
 
 //region index用の関数（検索条件画面）
-
-/**
- * 検索条件の表示切替処理。
- *
- * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
- */
-function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
-    aspit.toggleSearchBlock(vFlg);
-//    }
-}
 
 /**
  * コード・指定方法の変更時処理。
@@ -325,7 +295,7 @@ function asChangeProtoCodeMethod() {
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
- * @param vMessage 指定メッセージ
+ * @param {string} vMessage 指定メッセージ
  */
 function asShowMainMessage(vMessage) {
     $("#messageText").html(aspit.lfToBr(vMessage));
@@ -459,7 +429,7 @@ function afValidate_loadMeisai() {
 /**
  * 三角形開閉ボタン押下時処理。
  *
- * @param $vThisObject       押下したボタン要素
+ * @param {Object} $vThisObject       押下したボタン要素
  */
 function asOnClick_DetailTableToggleButton($vThisObject) {
     $vThisObject.addClass("display-none");
@@ -477,23 +447,16 @@ function asOnClick_DetailTableToggleButton($vThisObject) {
 /**
  * 入力項目ラジオボタン変更時処理。
  *
- * @param $vThisObject       押下したボタン要素
+ * @param {Object} $vThisObject       押下したボタン要素
  */
 function asOnChange_InputTypeRadioButton($vThisObject) {
     var xInputType = $("input[name=" + $vThisObject.prop("name") + "]:checked").val();
-    var $xParents;
-    if ($vThisObject.prop("name") === "date_inputType_fixed") {
-        //固定ヘッダのラジオボタンは日別のみ
-        $xParents = $("#dateDataTable");
-    } else {
-        $xParents = $vThisObject.parents("table");
-    }
-    var $xInputCustomerCount = $xParents.find("tbody tr td div.input-customer-count");
-    var $xLabelCustomerCount = $xParents.find("tbody tr td div.label-customer-count");
-    var $xInputCustomerTanka = $xParents.find("tbody tr td div.input-customer-tanka");
-    var $xLabelCustomerTanka = $xParents.find("tbody tr td div.label-customer-tanka");
-    var $xInputKingaku = $xParents.find("tbody tr td div.input-kingaku");
-    var $xLabelKingaku = $xParents.find("tbody tr td div.label-kingaku");
+    var $xInputCustomerCount = $vThisObject.parents("table").find("tbody tr td div.input-customer-count");
+    var $xLabelCustomerCount = $vThisObject.parents("table").find("tbody tr td div.label-customer-count");
+    var $xInputCustomerTanka = $vThisObject.parents("table").find("tbody tr td div.input-customer-tanka");
+    var $xLabelCustomerTanka = $vThisObject.parents("table").find("tbody tr td div.label-customer-tanka");
+    var $xInputKingaku = $vThisObject.parents("table").find("tbody tr td div.input-kingaku");
+    var $xLabelKingaku = $vThisObject.parents("table").find("tbody tr td div.label-kingaku");
     switch (xInputType) {
         case "1":
             $xInputCustomerCount.removeClass("display-none");
@@ -524,7 +487,7 @@ function asOnChange_InputTypeRadioButton($vThisObject) {
 /**
  * シミュレータ採用ボタン押下時処理。
  *
- * @param $vThisObject       押下したボタン要素
+ * @param {Object} $vThisObject       押下したボタン要素
  */
 function asOnClick_UsingSimulatorButton($vThisObject) {
     var $xUsingSimulatorName = $("#usingSimulatorName");
@@ -588,13 +551,13 @@ function afValidateMeisai_loadMeisai() {
 /**
  * 検索実行処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateSimulatorData").addClass("display-none");
+    $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -636,7 +599,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             //明細Divを表示
             $("#resultContainer").show();
             //コマンドボタンを表示
-            $("#commandUpdateSimulatorData").removeClass("display-none");
+            $("#commandUpdateSimulatorData,#commandUpdateYosan").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -687,7 +650,7 @@ function as_loadMeisai_error(responseText, textStatus, jqXHR) {
  */
 function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
-    asToggleSearchBlock(false);
+    aspit.toggleSearchBlock(false);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -733,13 +696,13 @@ function afValidate_updateSimulatorData() {
 /**
  * 更新実行処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_updateSimulatorData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateSimulatorData").addClass("display-none");
+    $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -761,7 +724,7 @@ function as_updateSimulatorData(vData) {
         }
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+            aspit.toggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -797,7 +760,7 @@ function asOnClick_deleteSimulatorWorkData() {
 /**
  * 削除実行処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_deleteSimulatorWorkData(vData) {
     //処理待ち画像表示
@@ -825,7 +788,7 @@ function as_deleteSimulatorWorkData(vData) {
         }
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+            aspit.toggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -873,13 +836,13 @@ function afValidate_updateYosan() {
 /**
  * 更新実行処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_updateYosan(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateSimulatorData").addClass("display-none");
+    $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -901,7 +864,7 @@ function as_updateYosan(vData) {
         }
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+            aspit.toggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

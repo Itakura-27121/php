@@ -454,6 +454,9 @@ class Tff220Controller extends BaseAspitKoguchiController
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            /*
             //・ワークデータ更新
             $this->logger->debug('Tff220Controller->updateSimulatorData：[WZ_PHPプロトタイプ用]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
@@ -475,6 +478,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
+            */
         } catch (AspitException $e) {
             $this->logger->error('Tff220Controller->updateSimulatorData：シミュレータ結果更新処理エラー', $e);
             $resultCode = $e->getCode();
@@ -544,6 +548,9 @@ class Tff220Controller extends BaseAspitKoguchiController
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            /*
             //・ワークデータ更新
             $this->logger->debug('Tff220Controller->updateYosan：[WZ_PHPプロトタイプ用]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
@@ -565,6 +572,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
+            */
         } catch (AspitException $e) {
             $this->logger->error('Tff220Controller->updateYosan：予算確定処理エラー', $e);
             $resultCode = $e->getCode();
