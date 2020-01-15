@@ -118,7 +118,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             <div class="flexbox-space-between">
                                 <div><?php /* レイアウト調整用 */ ?></div>
                                 <div>予算</div>
-                                <div>
+                                <div data-prefix="monthYosanDirectInputDetailToggleButton" data-is-fixed="false">
                                     <?= $this->AspitFood->toggleTriangleIcons('monthYosanDirectInputDetailToggleButton') ?>
                                 </div>
                             </div>
@@ -460,7 +460,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             <div class="flexbox-space-between">
                                 <div><?php /* レイアウト調整用 */ ?></div>
                                 <div>予算</div>
-                                <div>
+                                <div data-prefix="dayOfWeekDetailToggleButton" data-is-fixed="false">
                                     <?= $this->AspitFood->toggleTriangleIcons('dayOfWeekDetailToggleButton') ?>
                                 </div>
                             </div>
@@ -797,7 +797,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             <div class="flexbox-space-between">
                                 <div><?php /* レイアウト調整用 */ ?></div>
                                 <div>予算</div>
-                                <div>
+                                <div data-prefix="weekdayAndHolidayDetailToggleButton" data-is-fixed="false">
                                     <?= $this->AspitFood->toggleTriangleIcons('weekdayAndHolidayDetailToggleButton') ?>
                                 </div>
                             </div>
@@ -1127,7 +1127,8 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 <div class="flexbox-space-between">
                                     <div><?php /* レイアウト調整用 */ ?></div>
                                     <div>予算</div>
-                                    <div>
+                                    <div data-prefix="dateDetailToggleButton" data-is-fixed="true"
+                                         data-target-table-id="#dateDataTable">
                                         <?= $this->AspitFood->toggleTriangleIcons('dateDetailToggleButton_fixed') ?>
                                     </div>
                                 </div>
@@ -1301,7 +1302,8 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             <div class="flexbox-space-between">
                                 <div><?php /* レイアウト調整用 */ ?></div>
                                 <div>予算</div>
-                                <div>
+                                <div data-prefix="dateDetailToggleButton" data-is-fixed="true"
+                                     data-target-table-id="#dateDataTable">
                                     <?= $this->AspitFood->toggleTriangleIcons('dateDetailToggleButton') ?>
                                 </div>
                             </div>
