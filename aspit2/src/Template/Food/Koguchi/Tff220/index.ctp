@@ -35,6 +35,8 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
+<li id="commandUpdateSimulatorData" class="text-button command-button command-important display-none">一時保存</li>
+<li id="commandUpdateYosan" class="text-button command-button command-important display-none">予算確定</li>
 <?php if ($searchFormData['requestFromTff160'] !== '1'): ?>
     <li id="commandGotoTff160" class="text-button command-button display-none">経費売上<br>予算入力</li>
 <?php endif; ?>
@@ -163,6 +165,7 @@ use App\View\AspitFoodView;
         </tr>
     </table>
 </div>
+<?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $searchFormData['requestFromTff160']]) ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
@@ -225,7 +228,7 @@ use App\View\AspitFoodView;
     </div>
     <div class="description-text">
         客単価・客単価加減値のうち1項目を入力した場合、残りの項目が自動計算されます。<br>
-        客単価 = 実績の客単価 - 入力した客単価加減値<br>
+        客単価 = 実績の客単価 + 入力した客単価加減値<br>
         客単価加減値 = 入力した客単価 - 実績の客単価
     </div>
 </div>
@@ -241,7 +244,7 @@ use App\View\AspitFoodView;
     <div class="description-text">
         予算金額・予算伸び率のうち1項目を入力した場合、残りの項目が自動計算されます。<br>
         予算金額 = 実績の売上金額 × 予算の伸び率<br>
-        予算伸び率 = 実績の売上金額 ÷ 予算の金額
+        予算伸び率 = 予算の金額 ÷ 実績の売上金額
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

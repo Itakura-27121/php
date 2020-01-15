@@ -60,6 +60,15 @@
     border-radius: 5px;
 }
 
+/* 採用中テーブル名表示 */
+table.detail-table thead tr td div.using-simulator {
+    color: green;
+}
+
+table.detail-table thead tr td div span.using-label {
+    margin-left: 32px;
+}
+
 /* テーブル関連 */
 div.table-title {
     font-size: 20pt;
@@ -70,6 +79,10 @@ div.table-title {
 #detailArea_loadMeisai_body {
     width: 1100px;
     min-width: 1100px;
+}
+
+#detailArea_loadMeisai_body table.detail-table {
+    margin-bottom: 32px;
 }
 
 #detailArea_personalCost {
@@ -90,6 +103,38 @@ table.detail-table thead tr td.simulator-header div {
     align-items: center;
 }
 
+/* ヘッダ固定 */
+#dateDataTableHeaderContainer {
+    position: fixed;
+    width: 1100px;
+    top: 90px;
+}
+
+/* 備考欄 */
+#remarksTextareaContainer div {
+    font-size: 1.2em;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+#simulatorRemarks {
+    width: 800px;
+
+}
+
+/* 色の凡例 */
+#cellColorInformationContainer {
+    align-items: center;
+}
+
+#cellColorInformationContainer div.cell-color-information {
+    background-color: yellow;
+    width: 40px;
+    height: 16px;
+    border: 1px #bbbbbb solid;
+    margin-right: 8px;
+}
+
 /* 人件費概算入力表 */
 #PersonalCostTable thead tr td.simulator-header {
     vertical-align: bottom;
@@ -101,6 +146,7 @@ table.detail-table thead tr td.simulator-header div {
 }
 
 #PersonalCostTable {
+    table-layout: auto;
     margin-left: 16px;
 }
 
@@ -132,51 +178,55 @@ table.detail-table thead tr.table-margin-row td div.detail-table-arrow {
 /* 列幅の個別設定など */
 table.detail-table {
     width: 100%;
+    table-layout: fixed;
 }
 
 table.detail-table tr td span.label-target-getsudo-range {
     margin-left: 8px;
 }
 
-table.detail-table tr td.yosan-uriage,
-#PersonalCostTable tr td.cost-by-date,
-#PersonalCostTable tr td.calculate-cost {
-    width: 96px;
+
+table.detail-table colgroup col.yosan-uriage,
+#PersonalCostTable tr td.cost-by-date {
+    width: 104px;
 }
 
-table.detail-table tr td.yosan-grow-rate {
+table.detail-table colgroup col.yosan-grow-rate,
+#PersonalCostTable tr td.calculate-cost {
+    width: 88px;
+}
+
+table.detail-table colgroup col.yosan-customer-tanka-subtract-left {
     width: 80px;
 }
 
-table.detail-table tr td.getsudo,
-table.detail-table tr td.yosan-customer-count-grow-rate-left,
-table.detail-table tr td.yosan-customer-tanka-subtract-left,
-table.detail-table tr td.yosan-personal-cost-rate,
+table.detail-table colgroup col.yosan-customer-count-grow-rate-left,
+table.detail-table colgroup col.yosan-personal-cost-rate,
 #PersonalCostTable tr td.person-count,
 #PersonalCostTable tr td.cost-by-hour,
 #PersonalCostTable tr td.average-time {
-    width: 64px;
+    width: 72px;
 }
 
-table.detail-table tr td.old-uriage,
-table.detail-table tr td.old-yosan,
-table.detail-table tr td.old-rotation-rate,
-table.detail-table tr td.input-customer-tanka,
-table.detail-table tr td.old-complete-rate,
-table.detail-table tr td.yosan-rotation-rate,
-table.detail-table tr td.yosan-ratio,
+table.detail-table colgroup col.day-of-week,
+table.detail-table colgroup col.old-uriage,
+table.detail-table colgroup col.old-yosan,
+table.detail-table colgroup col.old-rotation-rate,
+table.detail-table colgroup col.input-customer-tanka,
+table.detail-table colgroup col.old-complete-rate,
+table.detail-table colgroup col.yosan-rotation-rate,
+table.detail-table colgroup col.yosan-customer-count-grow-rate-right,
+table.detail-table colgroup col.yosan-customer-tanka-subtract-right,
+table.detail-table colgroup col.yosan-ratio,
 #PersonalCostTable tr td.date-type {
-    width: 48px;
+    width: 56px;
 }
 
-table.detail-table tr td.day-of-week,
-table.detail-table tr td.date-count,
-table.detail-table tr td.old-customer-count,
-table.detail-table tr td.old-seat-count,
-table.detail-table tr td.yosan-customer-count-grow-rate-right,
-table.detail-table tr td.yosan-customer-tanka-subtract-right,
+table.detail-table colgroup col.date-count,
+table.detail-table colgroup col.old-customer-count,
+table.detail-table colgroup col.old-seat-count,
 #PersonalCostTable tr td.date-count {
-    width: 32px;
+    width: 40px;
 }
 
 /* 日曜、土曜の文字色 */

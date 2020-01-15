@@ -169,7 +169,6 @@ class Tff220Controller extends BaseAspitKoguchiController
                             '客単価加減値' => '0',
                             '予算伸び率'  => '10',
                             '売上予算'   => '385000',
-                            '構成比'    => '',
                             '人件費率'   => '20.2',
                         ],
                     ]
@@ -228,8 +227,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                             '客単価加減値' => '0',
                             '予算伸び率'  => '10',
                             '売上予算'   => '385000',
-                            '構成比'    => '19.7',
-                            '人件費率'   => '',
+                            '人件費率'   => '20.2',
                         ],
                     ]
                 ];
@@ -287,8 +285,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                             '客単価加減値' => '0',
                             '予算伸び率'  => '10',
                             '売上予算'   => '385000',
-                            '構成比'    => '19.7',
-                            '人件費率'   => '',
+                            '人件費率'   => '20.2',
                         ],
                     ]
                 ];
@@ -296,7 +293,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                 for ($index = 0; $index < 4; $index++) {
                     $weekdayAndHolidayData += [
                         $index => [
-                            '曜日'     => $DateType[$index],
+                            '日付タイプ'  => $DateType[$index],
                             '日数'     => '5',
                             '過去実績平均' => [
                                 '売上'  => '350000',
@@ -346,8 +343,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                             '客単価加減値' => '0',
                             '予算伸び率'  => '10',
                             '売上予算'   => '385000',
-                            '構成比'    => '19.7',
-                            '人件費率'   => '',
+                            '人件費率'   => '20.2',
                         ],
                     ]
                 ];
@@ -355,7 +351,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                 for ($index = 0; $index < 31; $index++) {
                     $dateData += [
                         $index => [
-                            '日付'     => '12/' . str_pad($index + 1, 2, '0', STR_PAD_LEFT),
+                            '日付'     => '12/' . str_pad(strval($index + 1), 2, '0', STR_PAD_LEFT),
                             '曜日'     => $weekOfDay[$index % 7],
                             '過去実績平均' => [
                                 '売上'  => '350000',
@@ -454,6 +450,9 @@ class Tff220Controller extends BaseAspitKoguchiController
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], false, $requestData['requestFromTff160'] === '1');
+            /*
             //・ワークデータ更新
             $this->logger->debug('Tff220Controller->updateSimulatorData：[WZ_PHPプロトタイプ用]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
@@ -475,6 +474,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
+            */
         } catch (AspitException $e) {
             $this->logger->error('Tff220Controller->updateSimulatorData：シミュレータ結果更新処理エラー', $e);
             $resultCode = $e->getCode();
@@ -544,6 +544,9 @@ class Tff220Controller extends BaseAspitKoguchiController
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], true, $requestData['requestFromTff160'] === '1');
+            /*
             //・ワークデータ更新
             $this->logger->debug('Tff220Controller->updateYosan：[WZ_PHPプロトタイプ用]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
@@ -565,6 +568,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
+            */
         } catch (AspitException $e) {
             $this->logger->error('Tff220Controller->updateYosan：予算確定処理エラー', $e);
             $resultCode = $e->getCode();
@@ -576,6 +580,51 @@ class Tff220Controller extends BaseAspitKoguchiController
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
+    /**
+     * 処理完了メッセージの生成（正常系のみ）。
+     *
+     * @param string $usingSimulatorName  採用シミュレータ名
+     * @param bool   $isUpdateYosan       予算確定時True
+     * @param bool   $isRequestFromTff160 遷移元がTff160(経費売上予算入力)である場合True
+     * @return string 完了メッセージ
+     */
+    private function getResultMessage(string $usingSimulatorName, bool $isUpdateYosan, bool $isRequestFromTff160): string
+    {
+        //シミュレータ名
+        switch ($usingSimulatorName) {
+            case 'monthYosanDirectInput':
+                $resultMessage = '【月予算から曜日別に割り振り】';
+                break;
+            case 'dayOfWeek':
+                $resultMessage = '【曜日別予算を積み上げ】';
+                break;
+            case 'weekdayAndHoliday':
+                $resultMessage = '【平日・週末別予算を積み上げ】';
+                break;
+            default:
+                $resultMessage = '【日別予算を積み上げ】';
+        }
+        //完了メッセージ
+        if ($isUpdateYosan) {
+            //予算確定
+            if ($isRequestFromTff160) {
+                $resultMessage .= "で予算が反映されました。\n";
+                $resultMessage .= '予算を確定する場合は、経費売上予算入力画面で申請してください。';
+            } else {
+                $resultMessage .= "で予算が適用されました。\n";
+                $resultMessage .= '更新が完了しました。';
+            }
+        } else {
+            //一時保存
+            $resultMessage .= "で予算が一時保存されました。\n";
+            if ($isRequestFromTff160) {
+                $resultMessage .= '予算を確定する場合は、経費売上予算入力画面で反映を実施してください。';
+            } else {
+                $resultMessage .= '予算を確定する場合は、本画面で確定してください。';
+            }
+        }
+        return $resultMessage;
+    }
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
