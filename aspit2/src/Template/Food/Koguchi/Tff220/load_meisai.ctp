@@ -1127,8 +1127,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 <div class="flexbox-space-between">
                                     <div><?php /* レイアウト調整用 */ ?></div>
                                     <div>予算</div>
-                                    <div class="visibility-hidden">
-                                        <?php /* 固定ヘッダにはトグルボタン不要なので表示しないが、レイアウト調整のため要素は残す */ ?>
+                                    <div>
                                         <?= $this->AspitFood->toggleTriangleIcons('dateDetailToggleButton_fixed') ?>
                                     </div>
                                 </div>

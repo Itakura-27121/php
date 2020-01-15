@@ -432,14 +432,34 @@ function afValidate_loadMeisai() {
  * @param {Object} $vThisObject       押下したボタン要素
  */
 function asOnClick_DetailTableToggleButton($vThisObject) {
-    $vThisObject.addClass("display-none");
-    var xPrefix = $vThisObject.prop("id").split("_")[0];
-    var $xTarget = $vThisObject.parents("table").children("thead.simulator-detail-table, tbody.simulator-detail-table");
-    if ($vThisObject.hasClass("toggle-triangle-icon-on")) {
+    var xSplitId = $vThisObject.prop("id").split("_");
+    var xPrefix = xSplitId.shift();
+    var xSuffix = xSplitId.pop();
+    //日別は固定ヘッダの考慮も必要
+    var xIsFixed = xPrefix === "dateDetailToggleButton";
+
+    var $xTarget;
+    if (xIsFixed) {
+        $xTarget = $("#dateDataTable").children("thead.simulator-detail-table, tbody.simulator-detail-table");
+    } else {
+        $xTarget = $vThisObject.parents("table").children("thead.simulator-detail-table, tbody.simulator-detail-table");
+    }
+
+    if (xSuffix === "on") {
+        $("#" + xPrefix + "_on").addClass("display-none");
         $("#" + xPrefix + "_off").removeClass("display-none");
+        if (xIsFixed) {
+            $("#" + xPrefix + "_fixed_on").addClass("display-none");
+            $("#" + xPrefix + "_fixed_off").removeClass("display-none");
+        }
         $xTarget.removeClass("display-none");
     } else {
         $("#" + xPrefix + "_on").removeClass("display-none");
+        $("#" + xPrefix + "_off").addClass("display-none");
+        if (xIsFixed) {
+            $("#" + xPrefix + "_fixed_on").removeClass("display-none");
+            $("#" + xPrefix + "_fixed_off").addClass("display-none");
+        }
         $xTarget.addClass("display-none");
     }
 }
