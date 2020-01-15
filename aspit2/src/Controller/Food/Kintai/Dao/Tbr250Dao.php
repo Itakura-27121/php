@@ -16,6 +16,7 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -93,17 +94,49 @@ class Tbr250Dao extends BaseKintaiDao
     /**
      * 締日、月度ﾌﾗｸﾞ取得処理。
      *
+     * @param string $kigyoCode     企業CD
+     * @param array  $tenpoList     店舗リスト
+     * @param string $employeeKubun 従業員区分
      * @return array(締日, 月度ﾌﾗｸﾞ)
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShimeDayAndGetsudoFlag(): array
+    public function selectShimeDayAndGetsudoFlag(string $kigyoCode, array $tenpoList, string $employeeKubun): array
     {
-        $aspitSession = $this->getAspitSession();
         $dao = new KintaiMasterDao($this->info);
-        $tmpKintaiMaster = $dao->selectTmpKintaiMaster($aspitSession->workComCode(), ['0']);
+        $tmpKintaiMaster = $dao->selectTmpKintaiMaster($kigyoCode, $tenpoList);
         /** @var KintaiMaster $kintaiMaster */
-        $kintaiMaster = $tmpKintaiMaster['0'];
-        return [$kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ')];
+        $kintaiMaster = current($tmpKintaiMaster);
+        if ($employeeKubun === Tbr250Controller::EMPLOYEE_KUBUN_PA) {
+            return [$kintaiMaster->getByColName('締日PA'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞPA')];
+        } else {
+            return [$kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ')];
+        }
+    }
+
+    /**
+     * 店舗取得処理。
+     *
+     * @param string $fcMode   FCモード
+     * @param string $baseDate 基点日
+     * @return array 企業ごとの店舗配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTenpo(string $fcMode, string $baseDate): array
+    {
+        //SQL構築
+        $sql = $this->getSelectedTenpoSubQuery($fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, $fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
+
+        //複数項目取得
+        $list = $stmt->selectArrayData();
+        $returnList = [];
+        foreach ($list as $item) {
+            $returnList[$item['企業CD']][] = $item['店舗CD'];
+        }
+        return $returnList;
     }
 
     /**
@@ -1010,7 +1043,7 @@ SQL;
                 break;
             case Tbr250Controller::SEARCH_CRITERIA_GETSUDO:
                 //月度指定時
-                list($shimeDay, $getsudoFlag) = $this->selectShimeDayAndGetsudoFlag();
+                list($shimeDay, $getsudoFlag) = $this->selectShimeDayAndGetsudoFlag($criteria['kigyo'], [$criteria['tenpo']], $criteria['employeeKubun']);
                 $optionCriteria['dateFrom'] = $this->getGetsudoDate($criteria['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
                 $optionCriteria['dateTo'] = $this->getGetsudoDate($criteria['targetGetsudo'], $shimeDay, $getsudoFlag)['to'];
                 $optionCriteria['getsudo'] = $criteria['targetGetsudo'];

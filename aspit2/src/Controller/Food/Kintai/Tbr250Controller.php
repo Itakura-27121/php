@@ -175,7 +175,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
 
             //締日、月度ﾌﾗｸﾞを取得する
-            list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag();
+            list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag($this->getAspitSession()->workComCode(), ['0'], self::EMPLOYEE_KUBUN_ALL);
             $searchFormData['targetGetsudo'] = $this->getGetsudo($today, $shimeDay, $getsudoFlag);
             $searchFormData['targetDateFrom'] = $this->getGetsudoDate($searchFormData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
 
@@ -243,28 +243,34 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tbr250Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        //・リクエストパラメータチェック
-        if (false) { // 検索条件が「対象月度指定」かつ従業員区分が「全員」かつ従業員CDが指定なしの場合
-            // 社員・PAの締日を検索する
-            if (false) { // 締日が同じでない場合エラー
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', 'エラーメッセージ');
-                return;
-            }
-        }
-
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-        $dao = new Tbr250Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = '';
-        $fcMode = $this->getFCMode();
-        $isTenpo = $this->isTenpo();
-        if ($fcMode !== FcMode::FC_SEE && $fcMode !== FcMode::FC_SER) {
-            $requestData['kigyo'] = $this->getAspitSession()->workComCode();
-        }
-
         try {
+            //・変数初期化処理
+            $requestData = $this->request->getData();
+            $dao = new Tbr250Dao($this);
+            $pagingData = new PagingItem();
+            $createDateTime = '';
+            $fcMode = $this->getFCMode();
+            $isTenpo = $this->isTenpo();
+            if ($fcMode !== FcMode::FC_SEE && $fcMode !== FcMode::FC_SER) {
+                $requestData['kigyo'] = $this->getAspitSession()->workComCode();
+            }
+
+            //・リクエストパラメータチェック
+            $tenpoList = $dao->selectTenpo($this->getFCMode(), $this->getBaseDate());
+            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO && $requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && $requestData['employeeCode'] == '') {
+                // 検索条件が「対象月度指定」かつ従業員区分が「全員」かつ従業員CDが指定なしの場合
+                foreach ($tenpoList as $key => $value) {
+                    $shimeDayShain = $dao->selectShimeDayAndGetsudoFlag((string)$key, $value, self::EMPLOYEE_KUBUN_SHAIN)[0];
+                    $shimeDayPa = $dao->selectShimeDayAndGetsudoFlag((string)$key, $value, self::EMPLOYEE_KUBUN_PA)[0];
+                    if ($shimeDayShain !== $shimeDayPa) {
+                        //締日が同じでない場合エラー
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', '社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。');
+                        return;
+                    }
+                }
+            }
+
             if ($createDateTime === '') {
                 //登録データの作成
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
