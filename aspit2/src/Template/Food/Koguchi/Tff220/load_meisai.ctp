@@ -87,16 +87,16 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         <span class="using-label display-none">採用中</span>
                                     </div>
                                     <div class="flexbox-flex-end">
-                                        <div class="text-button meisai-button">当シミュレートデータを削除</div>
+                                        <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
                                         <div id="monthYosanDirectInputUsing"
-                                             class="using-button text-button meisai-button">確定時に当予算を採用する
+                                             class="using-button text-button meisai-button base-color">確定時に当予算を採用する
                                         </div>
                                     </div>
                                 </div>
                                 <div class="flexbox-space-between">
                                     <div class="flexbox-flex-start">
-                                        <div class="text-button meisai-button">当予算を日割で再計算</div>
-                                        <div class="text-button meisai-button">当予算を曜日別平均割で再計算</div>
+                                        <div class="text-button meisai-button base-color">当予算を日割で再計算</div>
+                                        <div class="text-button meisai-button base-color">当予算を曜日別平均割で再計算</div>
                                     </div>
                                     <div class="flexbox-flex-end">
                                         入力項目：
@@ -435,8 +435,9 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         <span class="using-label display-none">採用中</span>
                                     </div>
                                     <div class="flexbox-flex-end">
-                                        <div class="text-button meisai-button">当シミュレートデータを削除</div>
-                                        <div id="dayOfWeekUsing" class="using-button text-button meisai-button">
+                                        <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
+                                        <div id="dayOfWeekUsing"
+                                             class="using-button text-button meisai-button base-color">
                                             確定時に当予算を採用する
                                         </div>
                                     </div>
@@ -772,8 +773,9 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                         <span class="using-label display-none">採用中</span>
                                     </div>
                                     <div class="flexbox-flex-end">
-                                        <div class="text-button meisai-button">当シミュレートデータを削除</div>
-                                        <div id="weekdayAndHolidayUsing" class="using-button text-button meisai-button">
+                                        <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
+                                        <div id="weekdayAndHolidayUsing"
+                                             class="using-button text-button meisai-button base-color">
                                             確定時に当予算を採用する
                                         </div>
                                     </div>
@@ -1103,12 +1105,13 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                     </div>
                                     <div class="flexbox-space-between">
                                         <div class="flexbox-flex-start">
-                                            <div class="text-button meisai-button">曜日別に割り振り</div>
-                                            <div class="text-button meisai-button">平日・週末別に割り振り</div>
+                                            <div class="text-button meisai-button base-color">曜日別に割り振り</div>
+                                            <div class="text-button meisai-button base-color">平日・週末別に割り振り</div>
                                         </div>
                                         <div class="flexbox-flex-end">
-                                            <div class="text-button meisai-button">当シミュレートデータを削除</div>
-                                            <div id="dateUsingFixed" class="using-button text-button meisai-button">
+                                            <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
+                                            <div id="dateUsingFixed"
+                                                 class="using-button text-button meisai-button base-color">
                                                 確定時に当予算を採用する
                                             </div>
                                         </div>
@@ -1278,12 +1281,12 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                                 <div class="flexbox-space-between">
                                     <div class="flexbox-flex-start">
-                                        <div class="text-button meisai-button">曜日別に割り振り</div>
-                                        <div class="text-button meisai-button">平日・週末別に割り振り</div>
+                                        <div class="text-button meisai-button base-color">曜日別に割り振り</div>
+                                        <div class="text-button meisai-button base-color">平日・週末別に割り振り</div>
                                     </div>
                                     <div class="flexbox-flex-end">
-                                        <div class="text-button meisai-button">当シミュレートデータを削除</div>
-                                        <div id="dateUsing" class="using-button text-button meisai-button">
+                                        <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
+                                        <div id="dateUsing" class="using-button text-button meisai-button base-color">
                                             確定時に当予算を採用する
                                         </div>
                                     </div>
@@ -1536,71 +1539,82 @@ $numberFormat = function (string $value, int $decimals = 0) {
                 <?= $this->AspitFood->textarea("simulatorRemarks", 5, ['id' => 'simulatorRemarks']) ?>
             </div>
         </div>
-        <?php /* TODO：js側で表示制御 */ ?>
-        <div id="detailArea_personalCost">
-            <table id="PersonalCostTable" class="detail-table">
-                <thead>
-                <tr>
-                    <td class="simulator-header" colspan="7">
-                        <div>人件費概算入力表</div>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="date-type"></td>
-                    <td class="person-count">人数</td>
-                    <td class="cost-by-hour">平均時給</td>
-                    <td class="date-count">日数</td>
-                    <td class="average-time">平均時間</td>
-                    <td class="cost-by-date">1日あたりの金額</td>
-                    <td class="calculate-cost">概算金額</td>
-                </tr>
-                <tbody>
-                <?php $index = 0; ?>
-                <?php foreach ($personalCostData as $key => $row): ?>
-                    <?php $index++; ?>
+        <?php if ($personalCostData): ?>
+            <div id="detailArea_personalCost">
+                <table id="PersonalCostTable" class="detail-table">
+                    <thead>
                     <tr>
-                        <td class="date-type">
-                            <?= h($key); ?>
-                        </td>
-                        <td class="person-count">
-                            <?= $this->AspitFood->text('personCost_personCount', 5,
-                                ['id' => "personalCost_personCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['人数']))]); ?>
-                            人
-                        </td>
-                        <td class="cost-by-hour">
-                            <?= $this->AspitFood->text('personCost_costByHour', 5,
-                                ['id' => "personalCost_costByHour_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['平均時給']))]); ?>
-                            円
-                        </td>
-                        <td class="date-count table-cell-right">
-                            <?= h($row['日数']); ?>
-                        </td>
-                        <td class="average-time">
-                            <?= $this->AspitFood->text('personCost_averageTime', 2,
-                                ['id' => "personalCost_averageTime_$index", 'class' => 'numeric-2', 'value' => h($row['平均時間'])]); ?>
-                            時間
-                        </td>
-                        <td class="cost-by-date table-cell-right">
-                            ￥<?= h($row['1日あたりの金額']); ?>
-                        </td>
-                        <td class="calculate-cost table-cell-right">
-                            ￥<?= h($row['概算金額']); ?>
+                        <td class="simulator-header" colspan="7">
+                            <div>人件費概算入力表</div>
                         </td>
                     </tr>
-                <?php endforeach; ?>
-                <tr>
-                    <td class="table-margin-cell" colspan="4"></td>
-                    <td class="total-label">合計</td>
-                    <td class="cost-by-date table-cell-right">
-                        ￥<?= h($personalCostTotalData['1日あたりの金額']); ?>
-                    </td>
-                    <td class="calculate-cost table-cell-right">
-                        ￥<?= h($personalCostTotalData['概算金額']); ?>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
+                    <tr>
+                        <td class="date-type"></td>
+                        <td class="person-count">人数</td>
+                        <td class="cost-by-hour">平均時給</td>
+                        <td class="date-count">日数</td>
+                        <td class="average-time">平均時間</td>
+                        <td class="cost-by-date">1日あたりの金額</td>
+                        <td class="calculate-cost">概算金額</td>
+                    </tr>
+                    <tbody>
+                    <?php $index = 0; ?>
+                    <?php foreach ($personalCostData as $key => $row): ?>
+                        <?php
+                        $dayOfWeekClass = '';
+                        if ($key === '日') {
+                            $dayOfWeekClass = 'label-sunday';
+                        } elseif ($key === '土') {
+                            $dayOfWeekClass = 'label-saturday';
+                        }
+                        $index++;
+                        ?>
+                        <tr>
+                            <td class="date-type">
+                                <span class="<?= h($dayOfWeekClass) ?>">
+                                    <?= h($key); ?>
+                                </span>
+                            </td>
+                            <td class="person-count">
+                                <?= $this->AspitFood->text('personCost_personCount', 5,
+                                    ['id' => "personalCost_personCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['人数']))]); ?>
+                                人
+                            </td>
+                            <td class="cost-by-hour">
+                                <?= $this->AspitFood->text('personCost_costByHour', 5,
+                                    ['id' => "personalCost_costByHour_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['平均時給']))]); ?>
+                                円
+                            </td>
+                            <td class="date-count table-cell-right">
+                                <?= h($row['日数']); ?>
+                            </td>
+                            <td class="average-time">
+                                <?= $this->AspitFood->text('personCost_averageTime', 2,
+                                    ['id' => "personalCost_averageTime_$index", 'class' => 'numeric-2', 'value' => h($row['平均時間'])]); ?>
+                                時間
+                            </td>
+                            <td class="cost-by-date table-cell-right">
+                                ￥<?= h($row['1日あたりの金額']); ?>
+                            </td>
+                            <td class="calculate-cost table-cell-right">
+                                ￥<?= h($row['概算金額']); ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <tr>
+                        <td class="table-margin-cell" colspan="4"></td>
+                        <td class="total-label">合計</td>
+                        <td class="cost-by-date table-cell-right">
+                            ￥<?= h($personalCostTotalData['1日あたりの金額']); ?>
+                        </td>
+                        <td class="calculate-cost table-cell-right">
+                            ￥<?= h($personalCostTotalData['概算金額']); ?>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
     </div>
     <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName']) ?>
     <?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $requestData['requestFromTff160']]) ?>

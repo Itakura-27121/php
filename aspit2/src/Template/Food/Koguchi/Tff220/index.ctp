@@ -35,10 +35,12 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateSimulatorData" class="text-button command-button command-important display-none">一時保存</li>
-<li id="commandUpdateYosan" class="text-button command-button command-important display-none">予算確定</li>
 <?php if ($searchFormData['requestFromTff160'] !== '1'): ?>
+    <li id="commandUpdateYosan" class="text-button command-button command-important display-none">予算確定</li>
     <li id="commandGotoTff160" class="text-button command-button display-none">経費売上<br>予算入力</li>
+<?php else: ?>
+    <li id="commandUpdateSimulatorData" class="text-button command-button command-important display-none">一時保存</li>
+    <li id="commandUpdateYosan" class="text-button command-button command-important display-none">予算確定</li>
 <?php endif; ?>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -107,7 +109,7 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field" colspan="3">
                 <span>
-                    <?= $this->AspitFood->numberselect('targetGetsudoFrom', range(1, 12), ['value' => 3]); ?>
+                    <?= $this->AspitFood->numberselect('targetGetsudoFrom', range(1, 24), ['value' => 3]); ?>
                     ヶ月前から
                     <?= $this->AspitFood->numberselect('targetGetsudoFrom', range(1, 24), ['value' => 3]); ?>
                     ヶ月分
@@ -144,7 +146,7 @@ use App\View\AspitFoodView;
                 人件費の概算集計種別
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->radio('PersonalCostInputType', ['1' => '曜日別', '2' => '平日・週末別'], ['value' => '1']); ?>
+                <?= $this->AspitFood->radio('personalCostInputType', ['1' => '曜日別', '2' => '平日・週末別'], ['value' => '1']); ?>
             </td>
         </tr>
         <tr>

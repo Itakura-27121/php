@@ -46,8 +46,6 @@
     display: inline-block;
     margin: 2px;
     padding: 2px 20px;
-    background-color: #ea5c52;
-    color: white;
     border: 1px solid #cccccc;
     border-radius: 5px;
 }
@@ -217,9 +215,12 @@ table.detail-table colgroup col.old-complete-rate,
 table.detail-table colgroup col.yosan-rotation-rate,
 table.detail-table colgroup col.yosan-customer-count-grow-rate-right,
 table.detail-table colgroup col.yosan-customer-tanka-subtract-right,
-table.detail-table colgroup col.yosan-ratio,
-#PersonalCostTable tr td.date-type {
+table.detail-table colgroup col.yosan-ratio {
     width: 56px;
+}
+
+#PersonalCostTable tr td.date-type {
+    width: 48px;
 }
 
 table.detail-table colgroup col.date-count,
