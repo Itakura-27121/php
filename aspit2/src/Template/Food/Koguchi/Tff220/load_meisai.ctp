@@ -51,6 +51,11 @@ $numberFormat = function (string $value, int $decimals = 0) {
         <div id="detailArea_loadMeisai_body">
             <?php /* ■ 月予算 ■ */ ?>
             <?php if ($monthYosanDirectInputData): ?>
+                <?php /* TODO：jsによる表示制御。差異のある項目を黄色にする仕掛けも必要。 */ ?>
+                <div id="cellColorInformationContainer" class="flexbox-flex-start display-none">
+                    <div class="cell-color-information"><?php /* 色の凡例 */ ?></div>
+                    <div>：実績変更によって、差異のある項目で前回入力値を表示</div>
+                </div>
                 <table id="monthYosanDirectInputDataTable" class="detail-table">
                     <colgroup>
                         <col class="day-of-week"/>
@@ -265,7 +270,6 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             </div>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
@@ -548,7 +552,6 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
@@ -886,7 +889,6 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
@@ -1220,7 +1222,6 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                             </td>
                             <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
@@ -1393,7 +1394,6 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($row['予算']['構成比'], 1)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($row['予算']['人件費率'], 1)) ?></span>
@@ -1602,8 +1602,10 @@ $numberFormat = function (string $value, int $decimals = 0) {
         </div>
     </div>
     <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName']) ?>
+    <?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $requestData['requestFromTff160']]) ?>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
+    <?php /* TODO：必要に応じて書き換え */ ?>
     <?php
     /**
      * meisaiFormに含まれる名称かどうか判定

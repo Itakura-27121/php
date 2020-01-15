@@ -122,6 +122,19 @@ table.detail-table thead tr td.simulator-header div {
 
 }
 
+/* 色の凡例 */
+#cellColorInformationContainer {
+    align-items: center;
+}
+
+#cellColorInformationContainer div.cell-color-information {
+    background-color: yellow;
+    width: 40px;
+    height: 16px;
+    border: 1px #bbbbbb solid;
+    margin-right: 8px;
+}
+
 /* 人件費概算入力表 */
 #PersonalCostTable thead tr td.simulator-header {
     vertical-align: bottom;

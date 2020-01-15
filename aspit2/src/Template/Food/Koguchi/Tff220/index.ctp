@@ -165,6 +165,7 @@ use App\View\AspitFoodView;
         </tr>
     </table>
 </div>
+<?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $searchFormData['requestFromTff160']]) ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
