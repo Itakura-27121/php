@@ -38,7 +38,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandGoToTff220" class="text-button command-button display-none">売上予算<br>シミュレータ</li>
+<li id="commandOpenWindowTff220" class="text-button command-button display-none">売上予算<br>シミュレータ</li>
 <?php if ($userType == UserType::HONBU || $userType == UserType::SVR): ?>
     <li id="commandDecide" class="text-button command-button command-important display-none">確定</li>
     <li id="commandShonin" class="text-button command-button display-none">承認</li>

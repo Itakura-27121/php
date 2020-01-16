@@ -70,9 +70,9 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai("last");
                 break;
-            case "commandGoToTff220":
-                //承認解除（コマンドリスト）
-                asOnClick_goToTff220();
+            case "commandOpenWindowTff220":
+                //売上予算シミュレータのポップアップ（コマンドリスト）
+                asOnClick_openWindowTff220();
                 break;
             case "commandRequest":
                 //申請（コマンドリスト）
@@ -480,7 +480,7 @@ function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //ボタン・セレクトボックスをクリア
-    $("#commandShonin,#commandShoninCancel,#commandDecide,#commandGoToTff220," +
+    $("#commandShonin,#commandShoninCancel,#commandDecide,#commandOpenWindowTff220," +
         "#goalSettingArea,#commandRequest,#buttonArea,#selectChiku").addClass("display-none");
     //明細部のテキストをクリア
     $("#meisaiContainer td").text("");
@@ -932,7 +932,7 @@ function asControl_activity() {
         if (xSelected.val() === "0") {
             //"地区計"選択
             $("#commandDecide,#goalSettingArea").removeClass("display-none");
-            $("#commandShonin,#commandShoninCancel,#buttonArea,#commandGoToTff220").addClass("display-none");
+            $("#commandShonin,#commandShoninCancel,#buttonArea,#commandOpenWindowTff220").addClass("display-none");
             $("#detailArea_loadMeisai .text-box,.copy_button").prop("disabled", true);
         } else {
             //店舗選択
@@ -940,7 +940,7 @@ function asControl_activity() {
                 //未承認
                 if (userType === USER_TYPE_HONBU || (userType === USER_TYPE_SVR && $svrTenpoFlag.val() === "1")) {
                     //本部ログインまたはSVRログインで担当店舗
-                    $("#commandShonin,#commandGoToTff220").removeClass("display-none");
+                    $("#commandShonin,#commandOpenWindowTff220").removeClass("display-none");
                     $("#commandShoninCancel,#goalSettingArea").addClass("display-none");
                     $("#detailArea_loadMeisai .text-box,.copy_button").prop("disabled", false);
                 } else if ($svrTenpoFlag.val() === "0") {
@@ -951,7 +951,7 @@ function asControl_activity() {
                 }
             } else {
                 //承認済
-                $("#commandGoToTff220").addClass("display-none");
+                $("#commandOpenWindowTff220").addClass("display-none");
                 if (userType === USER_TYPE_HONBU) {
                     //本部ログイン
                     $("#commandShoninCancel").removeClass("display-none");
@@ -971,9 +971,9 @@ function asControl_activity() {
             //承認済み
             $("#detailArea_loadMeisai .text-box").prop("disabled", true);
             $buttonArea.addClass("display-none");
-            $("#commandGoToTff220").addClass("display-none");
+            $("#commandOpenWindowTff220").addClass("display-none");
         } else {
-            $("#commandRequest,#commandGoToTff220").removeClass("display-none");
+            $("#commandRequest,#commandOpenWindowTff220").removeClass("display-none");
         }
         //予算区分固定の科目の制御
         $("#detailTable_loadMeisai_scroll td.this-month-input").each(function () {
@@ -1066,7 +1066,7 @@ function as_update(vData) {
 /**
  * 申請ボタン押下時処理。
  */
-function asOnClick_goToTff220() {
+function asOnClick_openWindowTff220() {
     //TODO：売上予算シミュレータ(Tff220)のポップアップ
     //TODO：isModifiedはTff220側で確定押下時にTrueにするのでも良いかも
     isModified_byTff220 = true;
