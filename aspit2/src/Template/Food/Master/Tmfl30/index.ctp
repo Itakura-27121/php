@@ -185,7 +185,7 @@ use App\View\AspitFoodView;
                         <?php // 法令タイトル ?>
                         <?php if ($i === 0 && $warningCategory[$i]["法令警告件数"] > 0) { ?>
                             <td id="rawLabelCell" class="low-title criteria-cell-label"
-                                rowspan="<?= h($titleRowSpan)+1 ?>">
+                                rowspan="<?= h($titleRowSpan+1) ?>">
                                 <span>【 法令 】</span>
                             </td>
                         <?php } // end if ?>
@@ -472,14 +472,14 @@ use App\View\AspitFoodView;
                                         type="text" style="width:32%;" maxlength="50"
                                         class="send-mail-address"
                                         name="sendMailAddress[]"
-                                        id="sendMailAddress_<?= h($i) ?>"
+                                        id="sendMailAddress2_<?= h($i) ?>"
                                         value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ2"]) ?>"
                                 >
                                 <input
                                         type="text" style="width:32%;" maxlength="50"
                                         class="send-mail-address"
                                         name="sendMailAddress[]"
-                                        id="sendMailAddress_<?= h($i) ?>"
+                                        id="sendMailAddress3_<?= h($i) ?>"
                                         value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ3"]) ?>"
                                 >
                             </td>

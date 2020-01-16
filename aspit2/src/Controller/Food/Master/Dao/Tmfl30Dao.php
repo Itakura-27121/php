@@ -122,6 +122,13 @@ sql;
                 , '労働時間チェック'       => 0
                 , '労基限度設定区分'       => 0
                 , '日毎労働時間チェック区分'   => 0
+                , '警告メール送信内容'   => 0
+                , '警告メール送信タイミング'   => 0
+                , '警告メール送信設定日1'   => 0
+                , '警告メール送信設定日2'   => 0
+                , '警告メール送信設定日3'   => 0
+                , '警告メール送信設定日4'   => 0
+
             ];
 
         }
@@ -165,16 +172,16 @@ sql;
     }
 
     /**
-     * メールアドレス情報の取得
-     *
-     * @param string $kigyoCode 企業CD
-     * @param string $fcMode    FCモード
-     * @param string $baseDate  基点日
-     * @return array
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
-     * @throws \App\Common\Exception\AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseUnexpectedException
-     */
+ * メールアドレス情報の取得
+ *
+ * @param string $kigyoCode 企業CD
+ * @param string $fcMode    FCモード
+ * @param string $baseDate  基点日
+ * @return array
+ * @throws \App\Common\Exception\AspitDatabaseArgumentException
+ * @throws \App\Common\Exception\AspitDatabaseException
+ * @throws \App\Common\Exception\AspitDatabaseUnexpectedException
+ */
     public function selectWarningMailDataList(string $kigyoCode, string $fcMode, string $baseDate)
     {
         $sql = "";
@@ -243,6 +250,58 @@ sql;
             $stmt->bindIntValue('kigyoCode', $kigyoCode);
         }
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+
+        //sql実行
+        return $stmt->selectArrayData();
+    }
+    /**
+     * SVRメールアドレス情報の取得
+     *
+     * @param string $kigyoCode 企業CD
+     * @return array
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    public function selectSvrMailDataList(string $kigyoCode)
+    {
+        $sql = <<<sql
+SELECT
+  ユーザテーブル.企業CD
+  , ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID
+  , M_ユーザ.ﾕｰｻﾞ名
+  , 送信先ｱﾄﾞﾚｽ 
+FROM
+  ( 
+    SELECT DISTINCT
+      企業CD
+      , ﾛｸﾞｲﾝﾕｰｻﾞID 
+    FROM
+      M_SVR担当店舗 WITH (NOLOCK) 
+    WHERE
+      ﾛｸﾞｲﾝ企業CD = 企業CD 
+      AND EXISTS ( 
+        SELECT
+          * 
+        FROM
+          M_ユーザ WITH (NOLOCK) 
+        WHERE
+          M_ユーザ.ﾕｰｻﾞID = M_SVR担当店舗.ﾛｸﾞｲﾝﾕｰｻﾞID 
+          AND M_ユーザ.企業CD = M_SVR担当店舗.企業CD 
+          AND M_ユーザ.利用者区分 = 5
+      )
+  ) AS ユーザテーブル 
+  LEFT JOIN M_環境設定_勤怠_SVRﾒｰﾙ送信設定 
+    ON M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVR企業CD = ユーザテーブル.企業CD 
+    AND M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVRユーザID = ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID 
+  LEFT JOIN M_ユーザ 
+    ON ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID = M_ユーザ.ﾕｰｻﾞID
+WHERE
+  ユーザテーブル.企業CD = :$kigyoCode
+sql;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
 
         //sql実行
         return $stmt->selectArrayData();
@@ -423,6 +482,12 @@ sql;
         $stmt->bindStrValue('personalCostWarning_trafficCost', $data["personalCostWarning_trafficCost"]);
         $stmt->bindStrValue('personalCostWarning_count', $data["personalCostWarning_count"]);
         $stmt->bindIntValue('dailyWorkTimeCheckKubun', $data["dailyWorkTimeCheckKubun"]);
+        $stmt->bindIntValue('warningMail', $data["warningMail"]);
+        $stmt->bindIntValue('warningMailTiming', $data["warningMailTiming"]);
+        $stmt->bindIntValue('warningMailDay1', $data["warningMailDay1"]);
+        $stmt->bindIntValue('warningMailDay2', $data["warningMailDay2"]);
+        $stmt->bindIntValue('warningMailDay3', $data["warningMailDay3"]);
+        $stmt->bindIntValue('warningMailDay4', $data["warningMailDay4"]);
         $stmt->bindStrValue('userId', $userId);
         $stmt->bindStrValue('updateDate', $updateDate);
 

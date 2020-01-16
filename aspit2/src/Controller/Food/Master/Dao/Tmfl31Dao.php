@@ -269,7 +269,7 @@ SELECT
 	,勤怠_１か月残業時間_設定1
 	,勤怠_１か月残業時間_設定2
 	,勤怠_１か月残業時間_設定3
-	,勤怠_１か月残業時間_設定4   
+	,勤怠_１か月残業時間_設定4
 	,変形詳細ﾊﾟﾀｰﾝ名称
 FROM M_企業変形詳細ﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
@@ -341,6 +341,14 @@ SELECT
     ,シフト_残業時間_2ヶ月
     ,シフト_残業時間_3ヶ月
     ,シフト_残業時間_1年間
+    ,0 AS 勤怠_１か月残業時間_設定1日数
+    ,0 AS 勤怠_１か月残業時間_設定2日数
+    ,0 AS 勤怠_１か月残業時間_設定3日数
+    ,0 AS 勤怠_１か月残業時間_設定4日数
+    ,0 AS 勤怠_１か月残業時間_設定1
+    ,0 AS 勤怠_１か月残業時間_設定2
+    ,0 AS 勤怠_１か月残業時間_設定3
+    ,0 AS 勤怠_１か月残業時間_設定4    
 FROM MNT_変形労働種別労基限度設定 
 WHERE
     変形労働 = :changeWorkType
@@ -950,11 +958,15 @@ sql;
                 $stmt->bindIntValue("inputValueOverTime_{$i}_{$j}", $data["inputValueOverTime_{$i}_{$j}"]);
             }
         }
+        //TODO:昇順及び空白の下位
         for ($i = 0; $i <= 3; $i++) {
-            for ($j = 0; $j <= 1; $j++) {
-                $stmt->bindIntValue("inputValueOverTimeSet_{$i}_{$j}", $data["inputValueOverTimeSet_{$i}_{$j}"]);
-            }
-        }
+           for ($j = 0; $j <= 1; $j++) {
+               $stmt->bindIntValue("inputValueOverTimeSet_{$i}_{$j}", $data["inputValueOverTimeSet_{$i}_{$j}"]);
+              }
+           }
+
+
+
         $stmt->bindStrValue("userId", $userId);
         $stmt->bindStrValue("createDateTime", $createDateTime);
 

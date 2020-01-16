@@ -423,7 +423,7 @@ function asStartMeisaiPagination(vObj, vPaginatorName) {
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
  */
 function afValidateSearchForm() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
+    //コード：コードチェック(最大4桁)・大小比較チェック
     var patternCodeMethod = $(searchForm.patternCodeMethod).filter(":checked").val();
     aspit.modifyTrim($(searchForm.patternCodeFrom));
     aspit.modifyTrim($(searchForm.patternCodeTo));
@@ -436,16 +436,16 @@ function afValidateSearchForm() {
     switch (patternCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($patternCodeFrom, "パターンコード", 8)) {
+            if (!aspit.validateNumericCode1($patternCodeFrom, "パターンコード", 4)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($patternCodeFrom, "パターンコード(開始)", 8)) {
+            if (!aspit.validateNumericCode1($patternCodeFrom, "パターンコード(開始)", 4)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($patternCodeTo, "パターンコード(終了)", 8)) {
+            if (!aspit.validateNumericCode1($patternCodeTo, "パターンコード(終了)", 4)) {
                 return false;
             }
             if (!aspit.validateCompareNumeric($patternCodeFrom, $patternCodeTo, "パターンコード")) {
