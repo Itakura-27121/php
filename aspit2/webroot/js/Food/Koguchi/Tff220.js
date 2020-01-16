@@ -287,9 +287,10 @@ function asChangeTargetGetsudo() {
     var xFromMoment = moment(aspit.getNengetsuByPrefix("yosanCalculateYM"), "YYYY/MM");
     xLabel = xFromMoment.add("months", -$("#targetGetsudoFrom").val()).format("YYYY年MM月度");
     xLabel += " ～ ";
-    var xToMoment = moment(xFromMoment.format("YYYY/MM"), "YYYY/MM");
-    xLabel += xToMoment.add("months", $("#targetGetsudoRange").val()).format("YYYY年MM月度");
+    var xToMoment = moment(xFromMoment.format("YYYY/MM"), "YYYY/MM").add("months", $("#targetGetsudoRange").val());
+    xLabel += xToMoment.format("YYYY年MM月度");
     $("#spanTargetGetsudoRange").text(xLabel);
+    $("#targetGetsudoTo").val(xToMoment.format("YYYY/MM"));
 }
 
 //endregion
@@ -396,81 +397,13 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    var protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    var $protoCodeFrom = $(searchForm.protoCodeFrom);
-    var $protoCodeTo = $(searchForm.protoCodeTo);
-    var $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            var protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            var xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, function (str) {
-                return (str !== "");
-            });
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (var xIdx = 0; xIdx < xArray.length; xIdx++) {
-                var xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
+    if ($("#outputMonthYosanDirectInput,#outputByDayOfWeek,#outputByWeekdayAndHoliday,#outputByDate").filter(":checked").length === 0) {
+        alert("出力するシミュレータを選択してください。");
+        return false;
     }
-    var $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
+    if (aspit.getNengetsuByPrefix("yosanCalculateYM") < $("#targetGetsudoTo").val()) {
+        alert("実績参照期間（期間）に実績参照期間（開始）以下の数値を入力してください。");
+        return false;
     }
     //チェックOK
     return true;
@@ -681,7 +614,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
  * 明細部のテキストボックス/ラベル表示制御
  */
 function asToggleTextBoxOrLabelForDetailTable() {
-    //TODO：ラジオボタンの選択による表示切替
     //客数
     $("table.detail-table tr td div.input-customer-count").removeClass("display-none");
     $("table.detail-table tr td div.label-customer-count").addClass("display-none");

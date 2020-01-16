@@ -122,9 +122,10 @@ use App\View\AspitFoodView;
                     ヶ月前から
                     <?= $this->AspitFood->numberselect('targetGetsudoRange', range(1, 24), ['value' => 3]); ?>
                     ヶ月分
+                    <?= $this->AspitFood->hidden('targetGetsudoTo', ['id' => 'targetGetsudoTo']); ?>
                 </span>
                 <span id="spanTargetGetsudoRange">
-                    <?php /* TODO：js制御で期間表示 */ ?>
+                    <?php /* js制御で期間表示 */ ?>
                 </span>
             </td>
         </tr>
@@ -200,16 +201,6 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- * エレメント取り込みの場合は省略することもできます。
- * 省略した場合は、最初の押下時にAjaxで読み込みます。
- */
-?>
 <?= $this->element('description_protoCode') ?>
 <div class="layer-description" id="description_customerCountGrowRate_RotationRate">
     <div class="flexbox-space-between">
