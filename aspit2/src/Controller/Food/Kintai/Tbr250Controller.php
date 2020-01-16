@@ -277,19 +277,10 @@ class Tbr250Controller extends BaseAspitKintaiController
             $dao->insertWorkCriteriaTenpo($createDateTime, $fcMode, $this->getBaseDate(), $requestData);
 
             //・リクエストパラメータチェック
-            $tenpoList = $dao->selectTenpo($this->getFCMode(), $this->getBaseDate());
-            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO && $requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && $requestData['employeeCode'] == '') {
-                // 検索条件が「対象月度指定」かつ従業員区分が「全員」かつ従業員CDが指定なしの場合
-                foreach ($tenpoList as $key => $value) {
-                    $shimeDayShain = $dao->selectShimeDayAndGetsudoFlag((string)$key, $value, self::EMPLOYEE_KUBUN_SHAIN)[0];
-                    $shimeDayPa = $dao->selectShimeDayAndGetsudoFlag((string)$key, $value, self::EMPLOYEE_KUBUN_PA)[0];
-                    if ($shimeDayShain !== $shimeDayPa) {
-                        //締日が同じでない場合エラー
-                        $this->viewBuilder()->setTemplate('error');
-                        $this->set('resultMessage', '社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。');
-                        return;
-                    }
-                }
+            if($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)){
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。');
+                return;
             }
 
             //・ログテーブルを登録

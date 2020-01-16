@@ -1260,11 +1260,11 @@ SQL;
         $sql .= " ) AS 抽出店舗";
         $sql .= " WHERE 1 = 1";
 
-        if($criteria['kigyo']!=='0'){
+        if ($criteria['kigyo'] !== '0') {
             //企業選択時（店舗選択時）
             $sql .= "  AND [企業CD] = :kigyoCode";
         }
-        if($criteria['tenpo']!== '0'){
+        if ($criteria['tenpo'] !== '0') {
             //店舗選択時
             $sql .= "  AND [店舗CD] = :tenpoCode";
         }
@@ -1274,14 +1274,47 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $this->bindSelectedTenpoValue($stmt, $fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
-        if($criteria['kigyo']!=='0'){
+        if ($criteria['kigyo'] !== '0') {
             $stmt->bindIntValue('kigyoCode', $criteria['kigyo']);
         }
-        if($criteria['tenpo']!== '0'){
+        if ($criteria['tenpo'] !== '0') {
             $stmt->bindIntValue('tenpoCode', $criteria['tenpo']);
         }
         //INSERT実行
         return $stmt->executeSql();
+    }
+    //endregion
+
+    //region リクエストパラメータチェック用SQL取得処理
+    /**
+     * 社員・PAの締日比較用SQL取得処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @return bool レコード有無。
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistDifferentShimeDayAndGetsudoFlag(string $createDateTime): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM TMP_店舗別勤怠基本 WITH(NOLOCK)
+WHERE
+  EXISTS (
+    SELECT *
+    FROM W_抽出条件_選択店舗 WITH(NOLOCK)
+    WHERE W_抽出条件_選択店舗.選択企業CD = TMP_店舗別勤怠基本.企業CD
+      AND W_抽出条件_選択店舗.選択店舗CD = TMP_店舗別勤怠基本.店舗CD
+      AND W_抽出条件_選択店舗.作成日時 = :createDateTime
+  )
+  AND (TMP_店舗別勤怠基本.締日 <> TMP_店舗別勤怠基本.締日PA
+    OR TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ <> TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA
+  )
+SQL;
+        //存在チェック処理
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        return $stmt->selectExistData();
     }
     //endregion
 
