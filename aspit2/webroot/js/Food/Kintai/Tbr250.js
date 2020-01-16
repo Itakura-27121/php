@@ -269,7 +269,7 @@ function afOnloadOnce() { // jshint ignore:line
  * 処理の最後に「aspit.closeLoadingWait()」を呼び出す必要がある。
  * ★共通定義の画面上書き★
  *
- * @param vResetFlg リセット時のみtrue
+ * @param {boolean} vResetFlg リセット時のみtrue
  */
 function asInitialize(vResetFlg) {
     if (vResetFlg) {
@@ -332,7 +332,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
- * @param vLayerLevel レイヤ階層値。１～３。
+ * @param {number} vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
@@ -348,7 +348,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 /**
  * 検索条件の表示切替処理。
  *
- * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
+ * @param {boolean} vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
     aspit.toggleSearchBlock(vFlg);
@@ -436,7 +436,7 @@ function asOnClick_toggleDisplayCategory(vObject) {
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
- * @param vMessage 指定メッセージ
+ * @param {string} vMessage 指定メッセージ
  */
 function asShowMainMessage(vMessage) {
     $("#messageText").html(aspit.lfToBr(vMessage));
@@ -469,7 +469,7 @@ function asOnClick_getOvertimeWorkLimitOverFor1MonthList() {
 /**
  * 取得実行処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_getOvertimeWorkLimitOverFor1MonthList(vData) {
     //Ajax呼び出し
@@ -618,8 +618,8 @@ function afValidate_SearchCriteria() {
 /**
  * loadMeisai用のページネーション開始処理。
  *
- * @param vObj           押下ボタン<img> or 選択変更<select>
- * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
+ * @param {object} vObj           押下ボタン<img> or 選択変更<select>
+ * @param {string} vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     var xPrevValue = vObj.prevValue;
@@ -683,7 +683,7 @@ function afValidateMeisai_loadMeisai() {
 /**
  * 検索実行処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadMeisai(vData) {
     //処理待ち画像表示
@@ -706,9 +706,9 @@ function as_loadMeisai(vData) {
 /**
  * as_loadMeisaiの成功時処理。
  *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
+ * @param {string} responseText レスポンステキスト
+ * @param {string} textStatus ステータス
+ * @param {object} jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
@@ -732,9 +732,9 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
 /**
  * as_loadMeisaiのエラー時処理。
  *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
+ * @param {string} responseText レスポンステキスト
+ * @param {string} textStatus ステータス
+ * @param {object} jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
@@ -744,9 +744,9 @@ function as_loadMeisai_error(responseText, textStatus, jqXHR) {
 /**
  * as_loadMeisaiの完了時処理。
  *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
+ * @param {string} responseText レスポンステキスト
+ * @param {string} textStatus ステータス
+ * @param {object} jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
@@ -989,7 +989,7 @@ function afValidate_kickExeDownload() {
 /**
  * ダウンロード用Exe起動処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_kickExeDownload(vData) {
     //処理待ち画像表示
@@ -1088,7 +1088,7 @@ function as_waitDownload(jsonOfWaiting) {
 /**
  * 登録実行処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_kickExeTbp280(vData) {
     //処理待ち画像表示
@@ -1189,7 +1189,7 @@ function as_waitTbp280(jsonOfPdf) {
 /**
  * 登録実行処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_kickExeTbp290(vData) {
     //処理待ち画像表示
@@ -1393,7 +1393,7 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
 /**
  * ダウンロードファイルを取得する。
  *
- * @param vFileName 対象ファイルのパス
+ * @param {string} vFileName 対象ファイルのパス
  */
 function asDownloadFile(vFileName) {
     $(downloadFileForm.fileName).prop("value", vFileName);
@@ -1404,7 +1404,7 @@ function asDownloadFile(vFileName) {
 /**
  * PDFアイコン押下時処理。
  *
- * @param vObj 押下した要素
+ * @param {object} vObj 押下した要素
  */
 function asOnClick_commandPdf(vObj) {
     var fileName = $(vObj).data("fileName");
@@ -1420,7 +1420,7 @@ function asOnClick_commandPdf(vObj) {
 /**
  * PDFファイルを表示する。
  *
- * @param vFileName 対象ファイルのパス
+ * @param {string} vFileName 対象ファイルのパス
  */
 function asPreviewPdf(vFileName) {
     aspit.showFileServerPdf(vFileName, "警告者一覧");
