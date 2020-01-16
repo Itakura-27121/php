@@ -1081,20 +1081,20 @@ SQL;
         //カテゴリCD、警告CDのリストを作成
         //[W_抽出条件_選択警告]に登録する警告カテゴリが増えた場合はここに追加する
         $warningCategoryList = [
-            $criteria['warningList1'],
-            $criteria['warningList2'],
-            $criteria['warningList3'],
-            $criteria['warningList4'],
-            $criteria['warningList5'],
-            $criteria['warningList6'],
-            $criteria['warningList7'],
-            $criteria['warningList8'],
-            $criteria['warningList9'],
-            $criteria['warningList10'],
-            $criteria['warningList11'],
-            $criteria['warningList12'],
-            $criteria['warningList13'],
-            $criteria['warningList14'],
+            1  => $criteria['warningList1'],
+            2  => $criteria['warningList2'],
+            3  => $criteria['warningList3'],
+            4  => $criteria['warningList4'],
+            5  => $criteria['warningList5'],
+            6  => $criteria['warningList6'],
+            7  => $criteria['warningList7'],
+            8  => $criteria['warningList8'],
+            9  => $criteria['warningList9'],
+            10 => $criteria['warningList10'],
+            11 => $criteria['warningList11'],
+            12 => $criteria['warningList12'],
+            13 => $criteria['warningList13'],
+            14 => $criteria['warningList14'],
         ];
         $aspitSession = $this->getAspitSession();
         $count = 0; //登録件数
