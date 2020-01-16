@@ -1316,6 +1316,42 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         return $stmt->selectExistData();
     }
+
+    /**
+     * [W_抽出条件_選択店舗]の勤怠締め情報更新処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $criteria       検索条件
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkCriteriaTenpo(string $createDateTime, array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [W_抽出条件_選択店舗] SET
+    [締日] = 店舗別勤怠基本.[締日]
+   ,[月度フラグ] = 店舗別勤怠基本.[月度ﾌﾗｸﾞ]
+   ,[月度] = :getsudo1
+   ,[月度開始日] = CONVERT(VARCHAR, LEFT(dbo.fn_GetGetsudoHanni2(:getsudo2 ,店舗別勤怠基本.締日 , 店舗別勤怠基本.月度ﾌﾗｸﾞ), 10), 111)
+   ,[月度終了日] = CONVERT(VARCHAR, RIGHT(dbo.fn_GetGetsudoHanni2(:getsudo3 ,店舗別勤怠基本.締日 , 店舗別勤怠基本.月度ﾌﾗｸﾞ), 10), 111)
+FROM [W_抽出条件_選択店舗] AS 選択店舗 WITH(NOLOCK)
+INNER JOIN [TMP_店舗別勤怠基本] AS 店舗別勤怠基本
+    ON 選択店舗.[選択企業CD] = 店舗別勤怠基本.[企業CD]
+        AND 選択店舗.[選択店舗CD] = 店舗別勤怠基本.[店舗CD]
+WHERE [作成日時] = :createDateTime
+    AND [AspitID] = :aspitId
+SQL;
+        $getsudo = $criteria['targetGetsudo_Y'] . '/' . sprintf('%02d', $criteria['targetGetsudo_M']);
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('getsudo1', $getsudo);
+        $stmt->bindStrValue('getsudo2', $getsudo);
+        $stmt->bindStrValue('getsudo3', $getsudo);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //UPDATE実行
+        $stmt->executeSql();
+    }
     //endregion
 
     //region insertメソッドでの利用を想定したサンプルメソッド

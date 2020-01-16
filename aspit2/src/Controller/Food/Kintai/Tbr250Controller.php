@@ -252,12 +252,12 @@ class Tbr250Controller extends BaseAspitKintaiController
             $fcMode = $this->getFCMode();
 
             //requestDataのkigyo, tenpoをセット
-            if($this->isTenpo()){
+            if ($this->isTenpo()) {
                 //店舗ログオン時
                 $requestData['kigyo'] = $this->getAspitSession()->workComCode();
                 $requestData['tenpo'] = $this->getAspitSession()->workBrcCode();
             } else {
-                if($requestData['tenpo'] !== '0'){
+                if ($requestData['tenpo'] !== '0') {
                     //店舗選択時
                     $requestData['kigyo'] = substr($requestData['tenpo'], 0, 8);
                     $requestData['tenpo'] = substr($requestData['tenpo'], 8, 4);
@@ -265,7 +265,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                     if ($fcMode === FcMode::NORMAL) {
                         //本部ログオンで店舗未選択時
                         $requestData['kigyo'] = $this->getAspitSession()->workComCode();
-                    } elseif ($fcMode === FcMode::SVR){
+                    } elseif ($fcMode === FcMode::SVR) {
                         //SVRログオンで店舗未選択時
                         $requestData['kigyo'] = '0';
                     }
@@ -277,10 +277,16 @@ class Tbr250Controller extends BaseAspitKintaiController
             $dao->insertWorkCriteriaTenpo($createDateTime, $fcMode, $this->getBaseDate(), $requestData);
 
             //・リクエストパラメータチェック
-            if($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)){
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', '社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。');
-                return;
+            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
+                //月度指定時
+                if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
+                    //選択店舗内で社員・PAで締日が異なるデータが存在した場合
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', '社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。');
+                    return;
+                } else {
+                    $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
+                }
             }
 
             //・ログテーブルを登録
