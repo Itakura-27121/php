@@ -37,7 +37,7 @@ use App\View\AspitFoodView;
 <!--コマンドリスト（右側）-->
 <?php if ($searchFormData['requestFromTff160'] !== '1'): ?>
     <li id="commandUpdateYosan" class="text-button command-button command-important display-none">予算確定</li>
-    <li id="commandGotoTff160" class="text-button command-button display-none">経費売上<br>予算入力</li>
+    <li id="commandGotoTff150" class="text-button command-button display-none">経費売上<br>予算入力</li>
 <?php else: ?>
     <li id="commandUpdateSimulatorData" class="text-button command-button command-important display-none">一時保存</li>
     <li id="commandUpdateYosan" class="text-button command-button command-important display-none">予算確定</li>
@@ -89,9 +89,18 @@ use App\View\AspitFoodView;
                     <?php $this->addSearchLayerList('tenpo'); ?>
                 </td>
                 <td class="cell-criteria-field" colspan="3">
-                    <select name="tenpoPkey" id="tenpoPkey" class="width-full">
-                        <option>選択なし</option>
-                    </select>
+                    <select name="tenpoPkey" id="tenpoPkey" class="width-full"></select>
+                </td>
+            </tr>
+        <?php else: ?>
+            <tr class="display-none">
+                <td>
+                    <?php
+                    $aspitSession = $this->getAspitSession();
+                    $tenpoPkey = str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
+                    $tenpoPkey .= str_pad($aspitSession->workBrcCode(), 4, '0', STR_PAD_LEFT);
+                    ?>
+                    <?= $this->AspitFood->hidden('tenpoPkey', ['id' => 'tenpoPkey', 'value' => $tenpoPkey]); ?>
                 </td>
             </tr>
         <?php endif; ?>
@@ -111,12 +120,11 @@ use App\View\AspitFoodView;
                 <span>
                     <?= $this->AspitFood->numberselect('targetGetsudoFrom', range(1, 24), ['value' => 3]); ?>
                     ヶ月前から
-                    <?= $this->AspitFood->numberselect('targetGetsudoFrom', range(1, 24), ['value' => 3]); ?>
+                    <?= $this->AspitFood->numberselect('targetGetsudoRange', range(1, 24), ['value' => 3]); ?>
                     ヶ月分
                 </span>
                 <span id="spanTargetGetsudoRange">
                     <?php /* TODO：js制御で期間表示 */ ?>
-                    (YYYY年MM月度～YYYY年MM月度)
                 </span>
             </td>
         </tr>
@@ -183,7 +191,7 @@ use App\View\AspitFoodView;
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
     <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_gotoTff160" value="gotoTff160">
+    <input type="button" id="dummy_gotoTff150" value="gotoTff150">
     <input type="button" id="dummy_openWindowTar200" value="openWindowTar200">
     <input type="button" id="dummy_openWindowTar210" value="openWindowTar210">
     <input type="button" id="dummy_openWindowTar150" value="openWindowTar150">
@@ -260,7 +268,7 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTff160Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tff160', '_base' => false])]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTff150Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tff150', '_base' => false])]); ?>
 <?php /* TODO：引継値 */ ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar200Form', 'type' => 'post', 'target' => 'windowTar200', 'url' => $this->Url->build(['controller' => 'Tar200', '_base' => false])]); ?>

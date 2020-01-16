@@ -23,7 +23,6 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
 
 
 /**
@@ -54,12 +53,8 @@ class Tff220Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
-
     /**
      * 店舗リストの存在チェック処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -67,101 +62,70 @@ class Tff220Dao extends BaseAspitFoodDao
      */
     public function selectExistTenpoList(array $criteria)
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }
 
     /**
-     * 設定リストの取得処理。
+     * 損益基本マスタの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array 設定リスト
-     * @throws AspitDatabaseException DBエラー発生時
+     * @return bool
+     * @throws AspitException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function selectExistMasterData(): bool
     {
-        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_仕入先].[FDB使用区分]
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_仕入先] WITH(NOLOCK)
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_仕入先].[仕入先CD] = :kigyoCode
+        $sql = <<<SQL
+SELECT *
+  FROM [M_損益基本] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
 SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_企業].[決算日]
-,[M_企業].[月度ﾌﾗｸﾞ]
-,[M_企業修正].[終了店舗表示期間]
-,CASE WHEN EXISTS (SELECT * FROM [M_中分類] WITH(NOLOCK) WHERE [M_中分類].[企業CD] = [M_企業].[企業CD])
- THEN 1
- ELSE 0
- END AS 中分類有無
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_企業] WITH(NOLOCK)
- INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [M_企業].[企業CD]
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_企業].[企業CD] = :kigyoCode
-SQL;
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
 
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
+        //１行の全項目取得
+        return $stmt->selectExistData();
     }
-    //endregion
 
-    //region getメソッドでの利用を想定したサンプルメソッド
     /**
-     * DBシステム日時の取得処理。
+     * 企業店舗ごとに保存された検索条件の取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return DateTimeImmutable DBシステム日時
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array    検索条件データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDatabaseTime(): DateTimeImmutable
+    public function selectSearchCriteria(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
- REPLACE(CONVERT(VARCHAR, GETDATE(), 121), '-', '/') AS currentDateTime
+SELECT [実績参照期間_開始] AS targetGetsudoFrom
+      ,[実績参照期間_期間] AS targetGetsudoRange
+      ,[出力するシミュレータ_月予算直接入力] AS outputMonthYosanDirectInput
+      ,[出力するシミュレータ_曜日別]         AS outputByDayOfWeek
+      ,[出力するシミュレータ_平日週末]       AS outputByWeekdayAndHoliday
+      ,[出力するシミュレータ_日別]           AS outputByDate
+      ,[人件費概算入力表]     AS viewPersonalCostTable
+      ,[人件費の概算集計種別] AS personalCostInputType
+      ,[端数処理方法_金額] AS hasuShoriDigitKubun
+      ,[端数処理方法_方法] AS hasuShoriMethodKubun
+  FROM [M_売上予算シミュレータ_検索条件] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [店舗CD] = :tenpoCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
         try {
             //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
+            return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
+            return [];
         }
     }
-    //endregion
 
     //region ワークテーブルの操作関連のサンプルメソッド群
+
     /**
      * ワークテーブル登録処理。
      *

@@ -61,7 +61,6 @@ class Tff220Controller extends BaseAspitKoguchiController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tff220Controller->index：検索条件画面初期表示');
 
@@ -71,49 +70,75 @@ class Tff220Controller extends BaseAspitKoguchiController
             parent::initializeForIndexPage(6005, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tff220Dao($this);
-            $searchFormData = [
+            $searchFormData = $this->request->getData();
+            $searchFormData += [
                 'requestFromTff160' => '0',
             ];
             $minYear = DateTimeUtility::modifySameDay('today', '-1 year')->format('Y');
             $maxYear = DateTimeUtility::modifySameDay('today', '+1 year')->format('Y');
             $defaultYM = DateTimeUtility::modifySameDay('today', '+1 month')->format('Y/m');
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            //・店舗マスタの存在チェック
             if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
+                $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
                 if (!$dao->selectExistTenpoList($criteria)) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                     return;
                 }
             }
-
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            //・損益基本マスタの存在チェック
+            if (!$dao->selectExistMasterData()) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '損益基本'));
+                return;
+            }
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
+            $this->addJsUrlParameter('URL_GET_SEARCH_CRITERIA', 'tff220', 'getSearchCriteria');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tff220', 'loadMeisai');
             $this->addJsUrlParameter('URL_UPDATE_SIMULATOR_DATA', 'tff220', 'updateSimulatorData');
             $this->addJsUrlParameter('URL_DELETE_SIMULATOR_WORK_DATA', 'tff220', 'deleteSimulatorWorkData');
             $this->addJsUrlParameter('URL_UPDATE_YOSAN', 'tff220', 'updateYosan');
 
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
-
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList', 'minYear', 'maxYear', 'defaultYM'));
+            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'defaultYM'));
         } catch (AspitException $e) {
             $this->logger->error('Tff220Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
+    }
+
+    /**
+     * 企業店舗ごとに保存された検索条件取得処理。
+     *
+     * URL:/ASPIT_BASE/food/koguchi/tff220/getSearchCriteria で呼ばれる。
+     */
+    public function getSearchCriteria()
+    {
+        $this->logger->operation('検索条件取得処理');
+        $this->logger->debug('Tff220Controller->getSearchCriteria：検索条件取得処理');
+
+        try {
+            //・変数初期化処理
+            $dao = new Tff220Dao($this);
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+            $requestData = $this->request->getData();
+
+            //・検索条件の取得
+            $searchCriteria = $dao->selectSearchCriteria($requestData);
+        } catch (AspitException $e) {
+            $this->logger->error('Tff220Controller->getSearchCriteria：検索条件取得処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage', 'searchCriteria'));
     }
 
     /**
