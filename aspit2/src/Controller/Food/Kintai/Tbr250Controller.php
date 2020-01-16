@@ -143,7 +143,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 }
             }
             //警告チェック設定の存在チェック
-            if (!$dao->selectExistWarningCheckSetting()) {
+            if (!$dao->selectExistWarningCheckSetting($this->getFCMode(), $this->baseDate)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '警告設定マスタより警告設定の登録を行ってください。');
                 return;

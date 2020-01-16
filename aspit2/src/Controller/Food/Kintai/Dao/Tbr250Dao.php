@@ -201,12 +201,26 @@ SQL;
     /**
      * 警告チェック設定の存在チェック。
      *
+     * @param string $fcMode   FCモード
+     * @param string $baseDate 基点日
      * @return bool 存在する場合true、存在しない場合false
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistWarningCheckSetting(): bool
+    public function selectExistWarningCheckSetting(string $fcMode, string $baseDate): bool
     {
-        //TODO: 要修正
-        return true;
+        //SQL構築
+        $sql = "SELECT *";
+        $sql .= " FROM [M_警告チェック設定] AS 警告チェック設定";
+        $sql .= " INNER JOIN (";
+        $sql .= $this->getSelectedTenpoSubQuery($fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
+        $sql .= " ) AS 抽出店舗";
+        $sql .= " ON 警告チェック設定.[企業CD] = 抽出店舗.[企業CD]";
+        $sql .= " WHERE 警告チェック設定.[警告フラグ] = 1";
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, $fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
+        return $stmt->selectExistData();
     }
 
     /**
