@@ -905,7 +905,7 @@ INSERT INTO [L_警告者一覧_履歴ログ]
  [AspitID],
  [ProgramId],
  [実行ユーザID],
- [起動元],
+ [FcMode],
  [ComType],
  [WkComType],
  [WkComCD],
@@ -1238,34 +1238,48 @@ SQL;
      * [W_抽出条件_選択店舗]登録処理。
      *
      * @param string $createDateTime 作成日時
-     * @param string $kigyoCode      企業CD
-     * @param string $tenpoCode      店舗CD
+     * @param string $fcMode         FCモード
+     * @param string $baseDate       基点日
+     * @param array  $criteria       検索条件
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkCriteriaTenpo(string $createDateTime, string $kigyoCode, string $tenpoCode): int
+    public function insertWorkCriteriaTenpo(string $createDateTime, string $fcMode, string $baseDate, array $criteria): int
     {
         //SQL構築
-        $sql = <<<SQL
-INSERT INTO [W_抽出条件_選択店舗]
-([作成日時],
- [AspitID],
- [選択企業CD],
- [選択店舗CD]
-)
-VALUES
-(:createDateTime,
- :aspitId,
- :kigyoCode,
- :tenpoCode
-)
-SQL;
+        $sql = " INSERT INTO";
+        $sql .= " [W_抽出条件_選択店舗]";
+        $sql .= " ([作成日時], [AspitID], [選択企業CD], [選択店舗CD])";
+        $sql .= " SELECT";
+        $sql .= "  :createDateTime";
+        $sql .= " ,:aspitId";
+        $sql .= " ,抽出店舗.企業CD";
+        $sql .= " ,抽出店舗.店舗CD";
+        $sql .= " FROM(";
+        $sql .= $this->getSelectedTenpoSubQuery($fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
+        $sql .= " ) AS 抽出店舗";
+        $sql .= " WHERE 1 = 1";
+
+        if($criteria['kigyo']!=='0'){
+            //企業選択時（店舗選択時）
+            $sql .= "  AND [企業CD] = :kigyoCode";
+        }
+        if($criteria['tenpo']!== '0'){
+            //店舗選択時
+            $sql .= "  AND [店舗CD] = :tenpoCode";
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('kigyoCode', $kigyoCode);
-        $stmt->bindStrValue('tenpoCode', $tenpoCode);
+        $this->bindSelectedTenpoValue($stmt, $fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
+        if($criteria['kigyo']!=='0'){
+            $stmt->bindIntValue('kigyoCode', $criteria['kigyo']);
+        }
+        if($criteria['tenpo']!== '0'){
+            $stmt->bindIntValue('tenpoCode', $criteria['tenpo']);
+        }
         //INSERT実行
         return $stmt->executeSql();
     }
