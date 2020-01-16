@@ -22,16 +22,17 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @var array         $warningCategoryList
+ * @var array         $outputWarningList
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 
 //警告表示条件のrowspan用（2件ごとに2行 + 表示切替ボタンエリア1行）
-$rowspanOfWarningCategoryList = (int)ceil(count($warningCategoryList) / 2) * 2 + 1;
+$rowspanOfWarningCategoryList = (int)ceil(count($outputWarningList) / 2) * 2 + 1;
 
 //警告表示条件表示用リスト作成
 $isOdd = true;
 $warningCategoryPairList = [];
-foreach ($warningCategoryList as $item) {
+foreach ($outputWarningList as $item) {
     if ($isOdd) {
         $warningCategoryPairList[] = [
             'left'  => $item,
@@ -47,12 +48,12 @@ foreach ($warningCategoryList as $item) {
 /**
  * 表示用警告カテゴリリストの作成処理。
  *
- * @param array $warningCategoryList 警告カテゴリリスト
+ * @param array $outputWarningList 警告カテゴリリスト
  * @return array 加工した警告カテゴリリスト
  */
-$list = function ($warningCategoryList) {
+$list = function ($outputWarningList) {
     $array = array([], []);
-    foreach ($warningCategoryList as $item) {
+    foreach ($outputWarningList as $item) {
         if (sizeof($array[0]) == sizeof($array[1])) {
             array_push($array[0], $item);
         } else {

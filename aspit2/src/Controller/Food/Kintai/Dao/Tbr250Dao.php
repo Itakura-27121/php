@@ -224,11 +224,34 @@ SQL;
     }
 
     /**
-     * 警告カテゴリデータの取得処理。
+     * 警告カテゴリのリスト取得処理。
+     *
+     * @return array 全ての警告カテゴリのリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectWarningCategoryList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [カテゴリCD]
+,[法令フラグ]
+,[カテゴリ名称]
+FROM [MNT_警告カテゴリマスタ]
+ORDER BY [表示順]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 表示する警告内容リスト取得処理。
      *
      * @return array 企業毎の警告内容のリスト
      */
-    public function selectWarningCategoryList(): array
+    public function selectOutputWarningList(): array
     {
         //TODO: SQLで警告データ取得
         $warningList = [
