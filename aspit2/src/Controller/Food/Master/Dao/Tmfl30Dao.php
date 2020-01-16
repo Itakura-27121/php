@@ -9,6 +9,7 @@ namespace App\Controller\Food\Master\Dao;
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\ConnectionNo;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
@@ -290,13 +291,13 @@ FROM
           AND M_ユーザ.利用者区分 = 5
       )
   ) AS ユーザテーブル 
-  LEFT JOIN M_環境設定_勤怠_SVRﾒｰﾙ送信設定 
+  LEFT JOIN aspit_kintai.dbo.M_環境設定_勤怠_SVRﾒｰﾙ送信設定 
     ON M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVR企業CD = ユーザテーブル.企業CD 
     AND M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVRユーザID = ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID 
   LEFT JOIN M_ユーザ 
     ON ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID = M_ユーザ.ﾕｰｻﾞID
 WHERE
-  ユーザテーブル.企業CD = :$kigyoCode
+  ユーザテーブル.企業CD = :kigyoCode
 sql;
 
         //プリペアドステートメント
@@ -375,6 +376,9 @@ sql;
 
         // M_環境設定_勤怠_ﾒｰﾙ送信設定の登録
         $count += $this->deleteInsertMailSendSetting($data, $userId, $updateDate);
+
+        // M_環境設定_勤怠_SVRﾒｰﾙ送信設定の登録
+        $count += $this->deleteInsertSvrMailSendSetting( $data, $userId, $updateDate);
 
         // M_警告カテゴリ設定の登録
         $count += $this->deleteInsertWarningCategory($data, $userId, $updateDate);
@@ -515,8 +519,8 @@ sql;
 
         $sql = <<<sql
 DELETE FROM [dbo].[M_環境設定_勤怠_ﾒｰﾙ送信設定]
+WHERE (企業CD = :kigyoCode_0 AND 店舗CD = :tenpoCode_0)
 sql;
-        $sql .= " WHERE (企業CD = :kigyoCode_0 AND 店舗CD = :tenpoCode_0) ";
         for ($i = 1; $i < $listCount; $i++) {
             $sql .= " OR (企業CD = :kigyoCode_{$i} AND 店舗CD = :tenpoCode_{$i}) ";
         }
@@ -573,6 +577,81 @@ sql;
 
         return $result;
     }
+
+    /**
+     * M_環境設定_勤怠_SVRﾒｰﾙ送信設定の登録処理
+     *
+     * @param array  $data       更新対象データ配列
+     * @param string $userId     ユーザーID
+     * @param string $updateDate 更新日付
+     * @return int 処理件数
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    private function deleteInsertSvrMailSendSetting(array $data, string $userId, string $updateDate)
+    {
+        $listCount = $data["hidSendSvrMailDataCount"];
+
+        if ($listCount <= 0) {
+            return 0;
+        }
+
+        $sql = <<<sql
+DELETE FROM [dbo].[M_環境設定_勤怠_SVRﾒｰﾙ送信設定]
+       WHERE (SVR企業CD = :kigyoCode_0 AND SVRユーザID = :svrUserId_0)
+sql;
+        for ($i = 1; $i < $listCount; $i++) {
+            $sql .= " OR (SVR企業CD = :kigyoCode_{$i} AND SVRユーザID = :svrUserId_{$i}) ";
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_0', $data["hidSendSvrMailKigyo"][0]);
+        $stmt->bindIntValue('svrUserId_0', $data["hidSvrUserId"][0]);
+        for ($i = 1; $i < $listCount; $i++) {
+            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendSvrMailKigyo"][$i]);
+            $stmt->bindIntValue('svrUserId_' . $i, $data["hidSvrUserId"][$i]);
+        }
+
+
+        //sql実行
+        $stmt->executeSql();
+
+        $result = 0;
+        $sql = <<<sql
+INSERT INTO M_環境設定_勤怠_SVRﾒｰﾙ送信設定 (
+	 SVR企業CD
+	,SVRユーザID
+	,送信先ｱﾄﾞﾚｽ
+	,ﾕｰｻﾞID
+	,更新日付
+) VALUES (
+	 :kigyoCode
+	,:svrUserId
+	,:svrSendAddress
+	,:userId
+	,:updateDate
+)
+sql;
+        //プリペアドステートメント
+        for ($i = 0; $i < $listCount; $i++) {
+        $execSql = str_replace(":kigyoCode", ":kigyoCode_" . $i, $sql);
+        $execSql = str_replace(":svrUserId_", ":svrUserId_" . $i, $execSql);
+        $execSql = str_replace(":svrSendAddress", ":svrSendAddress_" . $i, $execSql);
+        $stmt = $this->prepare($execSql);
+        $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo"][$i]);
+        $stmt->bindIntValue('svrUserId_' . $i, $data["hidSvrUserId"][$i]);
+        $stmt->bindStrValue('svrSendAddress' . $i, $data["svrSendMailAddress"][$i]);
+        $stmt->bindStrValue('userId', $userId);
+        $stmt->bindStrValue('updateDate', $updateDate);
+
+            //sql実行
+            $result += $stmt->executeSql();
+        }
+
+        return $result;
+    }
+
 
     /**
      * M_警告カテゴリ設定の登録処理

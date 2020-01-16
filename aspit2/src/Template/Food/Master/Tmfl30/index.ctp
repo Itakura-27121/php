@@ -19,6 +19,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var mixed[]       $warningData
  * @var mixed[]       $mailDataList
+ * @var mixed[]       $svrMailDataList
  * @var mixed[]       $warningCategory
  * @var int           $titleRowSpan
  * @var int           $resultCode
@@ -398,14 +399,14 @@ use App\View\AspitFoodView;
                         >
                     </td>
                 </tr>
-
-                    <tr>
+                <?php //▽SVRメール送信先ココから▽ ?>
+                <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="3">
-                    <input type="hidden" id="hidSendMailKigyo_0" name="hidSendMailKigyo[]"
-                           value="<?= h($mailDataList[0]['企業CD']) ?>">
-                    <input type="hidden" id="hidSendMailTenpo_0" name="hidSendMailTenpo[]"
-                           value="<?= h($mailDataList[0]['店舗CD']) ?>">
-                    <?php if (count($mailDataList) > 1) { ?>
+                    <input type="hidden" id="hidSendSvrMailKigyo_0" name="hidSendSvrMailKigyo[]"
+                           value="<?= h($svrMailDataList[0]['企業CD']) ?>">
+                    <input type="hidden" id="hidSvrUserId_0" name="hidSvrUserId[]"
+                           value="<?= h($svrMailDataList[0]['ﾛｸﾞｲﾝﾕｰｻﾞID']) ?>">
+                    <?php if (count($svrMailDataList) > 1) { ?>
                     <div class=flexbox-flex-end">
                         <span>SVRメール送信先</span>
                         <span class="ToggleButton">
@@ -414,22 +415,22 @@ use App\View\AspitFoodView;
                     </div>
 
                     <?php $tmpKigyoName = ""; ?>
-                    <?php for ($i = 1; $i < count($mailDataList); $i++) { ?>
-                        <?php if ($fcmode === "1" && $tmpKigyoName !== $mailDataList[$i]["企業略称"]) { ?>
+                    <?php for ($i = 1; $i < count($svrMailDataList); $i++) { ?>
+                        <?php if ($fcmode === "1" && $tmpKigyoName !== $svrMailDataList[$i]["M_ユーザ.ﾕｰｻﾞ名"]) { ?>
                             <tr class="svr-toggle-row display-none">
-                                <td class="criteria-cell-label"><?= h($mailDataList[$i]["企業略称"]) ?></td>
-                                <?php $tmpKigyoName = $mailDataList[$i]["企業略称"]; ?>
+                                <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["M_ユーザ.ﾕｰｻﾞ名"]) ?></td>
+                                <?php $tmpKigyoName = $svrMailDataList[$i]["M_ユーザ.ﾕｰｻﾞ名"]; ?>
                             </tr>
                         <?php } // end if ?>
                         <tr class="svr-toggle-row display-none">
-                            <td class="criteria-cell-label"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
+                            <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["M_ユーザ.ﾕｰｻﾞ名"]) ?></td>
                             <td class="cell-plain">
                                 <input
                                         type="text" style="width:99%;" maxlength="50"
                                         class="send-mail-address"
-                                        name="sendMailAddress[]"
-                                        id="sendMailAddress_<?= h($i) ?>"
-                                        value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>"
+                                        name="svrSendMailAddress[]"
+                                        id="svrSendMailAddress_<?= h($i) ?>"
+                                        value="<?= h($svrMailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>"
                                 >
                             </td>
                         </tr>
