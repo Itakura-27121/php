@@ -1343,24 +1343,38 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [W_抽出条件_選択店舗] SET
-    [締日] = 店舗別勤怠基本.[締日]
-   ,[月度フラグ] = 店舗別勤怠基本.[月度ﾌﾗｸﾞ]
-   ,[月度] = :getsudo1
-   ,[月度開始日] = CONVERT(VARCHAR, LEFT(dbo.fn_GetGetsudoHanni2(:getsudo2 ,店舗別勤怠基本.締日 , 店舗別勤怠基本.月度ﾌﾗｸﾞ), 10), 111)
-   ,[月度終了日] = CONVERT(VARCHAR, RIGHT(dbo.fn_GetGetsudoHanni2(:getsudo3 ,店舗別勤怠基本.締日 , 店舗別勤怠基本.月度ﾌﾗｸﾞ), 10), 111)
-FROM [W_抽出条件_選択店舗] AS 選択店舗 WITH(NOLOCK)
-INNER JOIN [TMP_店舗別勤怠基本] AS 店舗別勤怠基本
-    ON 選択店舗.[選択企業CD] = 店舗別勤怠基本.[企業CD]
-        AND 選択店舗.[選択店舗CD] = 店舗別勤怠基本.[店舗CD]
-WHERE [作成日時] = :createDateTime
-    AND [AspitID] = :aspitId
+ [締日] = TMP.締日
+,[月度フラグ] = TMP.月度ﾌﾗｸﾞ
+,[月度] = TMP.月度
+,[月度開始日] = LEFT(TMP.月度開始日月度終了日, 10)
+,[月度終了日] = RIGHT(TMP.月度開始日月度終了日, 10)
+ FROM (
+SELECT
+ [W_抽出条件_選択店舗].[作成日時]
+,[W_抽出条件_選択店舗].[AspitID]
+,[W_抽出条件_選択店舗].[選択企業CD]
+,[W_抽出条件_選択店舗].[選択店舗CD]
+,[TMP_店舗別勤怠基本].[締日]
+,[TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ]
+,:targetGetsudo_1 AS 月度
+,dbo.fn_GetGetsudoHanni2(:targetGetsudo_2, [TMP_店舗別勤怠基本].[締日], [TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ]) AS 月度開始日月度終了日
+ FROM [W_抽出条件_選択店舗]
+ LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+ ON [TMP_店舗別勤怠基本].[企業CD] = [W_抽出条件_選択店舗].[選択企業CD]
+ AND [TMP_店舗別勤怠基本].[店舗CD] = [W_抽出条件_選択店舗].[選択店舗CD]
+ WHERE [W_抽出条件_選択店舗].[作成日時] = :createDateTime
+ AND [W_抽出条件_選択店舗].[AspitID] = :aspitId
+) AS TMP
+ WHERE [W_抽出条件_選択店舗].[作成日時] = TMP.[作成日時]
+ AND [W_抽出条件_選択店舗].[AspitID] = TMP.[AspitID]
+ AND [W_抽出条件_選択店舗].[選択企業CD] = TMP.[選択企業CD]
+ AND [W_抽出条件_選択店舗].[選択店舗CD] = TMP.[選択店舗CD]
 SQL;
-        $getsudo = $criteria['targetGetsudo_Y'] . '/' . sprintf('%02d', $criteria['targetGetsudo_M']);
+        $targetGetsudo = $criteria['targetGetsudo_Y'] . '/' . sprintf('%02d', $criteria['targetGetsudo_M']);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('getsudo1', $getsudo);
-        $stmt->bindStrValue('getsudo2', $getsudo);
-        $stmt->bindStrValue('getsudo3', $getsudo);
+        $stmt->bindStrValue('targetGetsudo_1', $targetGetsudo);
+        $stmt->bindStrValue('targetGetsudo_2', $targetGetsudo);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //UPDATE実行
