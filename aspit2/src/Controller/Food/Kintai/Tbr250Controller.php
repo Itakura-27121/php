@@ -297,17 +297,8 @@ class Tbr250Controller extends BaseAspitKintaiController
                 }
             }
 
-            //・ログテーブルを登録
-            $this->logger->debug('Tbr250Controller->loadMeisai：[L_警告者一覧_履歴ログ]登録');
-            $dao->insertWarningListLog($createDateTime, $fcMode, self::EXECUTE_KUBUN_SEARCH, $requestData);
-            $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件]登録');
-            $dao->insertWorkCriteria($createDateTime, $fcMode, $requestData);
-            $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択警告]登録');
-            $dao->insertWorkCriteriaWarning($createDateTime, $requestData);
-            $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択警告_1か月警告]登録');
-            $dao->insertWorkCriteriaMonthWarning($createDateTime, $requestData);
-            //・処理ID取得
-            //TODO:登録した[L_警告者一覧_履歴ログ]から処理IDを取得
+            //・ログテーブルとワークテーブルを登録して処理IDを取得
+            $shoriId = $dao->insertLogAndWork($createDateTime, $fcMode, self::EXECUTE_KUBUN_SEARCH, $requestData);
 
             //・バッチ起動（TBP250.exe）
             //TODO: バッチ起動処理

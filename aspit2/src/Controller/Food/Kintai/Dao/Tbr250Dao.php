@@ -863,6 +863,26 @@ SQL;
 
     //region 履歴ログ、抽出条件登録処理
     /**
+     * ログテーブル・ワークテーブルを登録して処理IDを取得。
+     *
+     * @param string $createDateTime 作成日時
+     * @param string $fcMode         FCモード
+     * @param string $executeKubun   実行区分
+     * @param array  $criteria       検索条件
+     * @return string 処理ID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertLogAndWork(string $createDateTime, string $fcMode, string $executeKubun, array $criteria): string
+    {
+        $this->logger->debug('Tbr250Dao->insertLogAndWork：[ログテーブル・ワークテーブルを登録して処理IDを取得');
+        $shoriId = $this->insertWarningListLog($createDateTime, $fcMode, $executeKubun, $criteria);
+        $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
+        $this->insertWorkCriteriaWarning($createDateTime, $criteria);
+        $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
+        return $shoriId;
+    }
+
+    /**
      * [L_警告者一覧_履歴ログ]登録処理。
      *
      * @param string $createDateTime 作成日時
@@ -872,7 +892,7 @@ SQL;
      * @return string [L_警告者一覧_履歴ログ].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWarningListLog(string $createDateTime, string $fcMode, string $executeKubun, array $criteria): string
+    private function insertWarningListLog(string $createDateTime, string $fcMode, string $executeKubun, array $criteria): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -968,7 +988,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkCriteria(string $createDateTime, string $fcMode, array $criteria): int
+    private function insertWorkCriteria(string $createDateTime, string $fcMode, array $criteria): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1052,7 +1072,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkCriteriaWarning(string $createDateTime, array $criteria): int
+    private function insertWorkCriteriaWarning(string $createDateTime, array $criteria): int
     {
         //[カテゴリCD => 警告CDの配列]のリストを作成
         //[W_抽出条件_選択警告]に登録する警告カテゴリが増えた場合はここに追加する
@@ -1157,7 +1177,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkCriteriaMonthWarning(string $createDateTime, array $criteria): int
+    private function insertWorkCriteriaMonthWarning(string $createDateTime, array $criteria): int
     {
         //選択警告リスト取得
         $warningList = $criteria['warningList15'];
