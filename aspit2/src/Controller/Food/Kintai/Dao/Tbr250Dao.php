@@ -1339,7 +1339,7 @@ SELECT
  AND [W_抽出条件_選択店舗].[選択企業CD] = TMP.[選択企業CD]
  AND [W_抽出条件_選択店舗].[選択店舗CD] = TMP.[選択店舗CD]
 SQL;
-        $targetGetsudo = $criteria['targetGetsudo_Y'] . '/' . sprintf('%02d', $criteria['targetGetsudo_M']);
+        $targetGetsudo = $criteria['targetGetsudo_Y'] . '/' . str_pad($criteria['targetGetsudo_M'], 2, '0', STR_PAD_LEFT);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('targetGetsudo_1', $targetGetsudo);
