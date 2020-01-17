@@ -31,7 +31,7 @@ class Tmfl30Dao extends BaseAspitFoodDao
      */
     public function __construct(AspitItem $info)
     {
-        parent::__construct($info);
+        parent::__construct($info, ConnectionNo::KINTAI);
     }
 
     /**
@@ -291,7 +291,7 @@ FROM
           AND M_ユーザ.利用者区分 = 5
       )
   ) AS ユーザテーブル 
-  LEFT JOIN aspit_kintai.dbo.M_環境設定_勤怠_SVRﾒｰﾙ送信設定 
+  LEFT JOIN M_環境設定_勤怠_SVRﾒｰﾙ送信設定 
     ON M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVR企業CD = ユーザテーブル.企業CD 
     AND M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVRユーザID = ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID 
   LEFT JOIN M_ユーザ 
