@@ -10,6 +10,7 @@ namespace App\Controller\Food\Kintai;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
@@ -150,8 +151,12 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
             //警告カテゴリリスト取得
             $warningCategoryList = $dao->selectWarningCategoryList();
-            //表示する警告内容リスト取得
-            $outputWarningList = $dao->selectOutputWarningList();
+
+            $outputWarningList = [];
+            if ($this->getAspitSession()->workUserType() == UserType::HONBU || $this->getAspitSession()->workUserType() == UserType::TENPO) {
+                //店舗・本部ログオン時、表示する警告内容リスト取得
+                $outputWarningList = $dao->selectOutputWarningList($this->getAspitSession()->workComCode());
+            }
 
             //・変数初期化処理
             $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
