@@ -104,9 +104,10 @@ class Tmfl30Controller extends BaseAspitMasterController
                     $mailDataList = $dao->selectWarningMailDataList((string)$this->getWorkComCode(), $this->fcMode, $this->getBaseDate());
                     $svrMailDataList = $dao->selectSvrMailDataList((string)$this->getWorkComCode());
                     $warningCategory = $dao->selectWarningCategoryData((string)$this->getWorkComCode());
+                    $warningDetails = $dao->selectWarningDetailsData((string)$this->getWorkComCode());
                     $titleRowSpan = 4;
                     foreach ($warningCategory as $value) {
-                        if ($value["カテゴリ詳細区分"] === "1") {
+                        if ($value["警告フラグ"] === "0") {
                             $titleRowSpan++;
                         }
                     }
@@ -136,7 +137,7 @@ class Tmfl30Controller extends BaseAspitMasterController
         $this->addJsBoolParameter('IS_POPUP', $this->isPopupRequest());
 
         //・画面固有View変数の初期化
-        $this->set(compact('useWarningFlg', 'warningData', 'mailDataList', 'svrMailDataList', 'warningCategory', 'titleRowSpan', 'resultCode', 'resultMessage'));
+        $this->set(compact('useWarningFlg', 'warningData', 'mailDataList', 'svrMailDataList', 'warningCategory', 'warningDetails', 'titleRowSpan', 'resultCode', 'resultMessage'));
     }
 
     /**

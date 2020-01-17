@@ -309,7 +309,7 @@ sql;
     }
 
     /**
-     * 警告カテゴリデータを取得
+     * 警告カテゴリデータ（法令項目）を取得
      *
      * @param string $kigyoCode
      * @return array
@@ -318,39 +318,125 @@ sql;
      */
     public function selectWarningCategoryData(string $kigyoCode)
     {
+//        $sql = <<<sql
+//SELECT
+//	 MNT_警告カテゴリ.カテゴリCD
+//	,MNT_警告カテゴリ.カテゴリ名称
+//	,MNT_警告カテゴリ.カテゴリ詳細区分
+//	,(
+//		SELECT
+//			COUNT(*)
+//		FROM MNT_警告カテゴリ WITH(NOLOCK)
+//		WHERE
+//			法令フラグ = 1
+//	) AS 法令警告件数
+//	,(
+//		SELECT
+//			COUNT(*)
+//		FROM MNT_警告カテゴリ WITH(NOLOCK)
+//		WHERE
+//			MNT_警告カテゴリ.カテゴリ詳細区分 <> 0
+//	) AS 詳細区分表示件数
+//	,ISNULL(M_警告カテゴリ設定.警告フラグ, CASE WHEN MNT_警告カテゴリ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告フラグ
+//	,ISNULL(M_警告カテゴリ設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告メール送信フラグ
+//FROM MNT_警告カテゴリ WITH(NOLOCK)
+//LEFT JOIN M_警告カテゴリ設定 WITH(NOLOCK)
+//ON
+//	MNT_警告カテゴリ.カテゴリCD = M_警告カテゴリ設定.カテゴリCD
+//AND 企業CD = :kigyoCode
+//WHERE 			法令フラグ = 1
+//
+//ORDER BY
+//	 法令フラグ DESC
+//	,表示順
+//	,MNT_警告カテゴリ.カテゴリCD
+//sql;
+        // TODO: 法令警告件数が未修正
         $sql = <<<sql
-SELECT
-	 MNT_警告カテゴリ.カテゴリCD 
-	,MNT_警告カテゴリ.カテゴリ名称
-	,MNT_警告カテゴリ.カテゴリ詳細区分 
-	,(
-		SELECT 
-			COUNT(*) 
-		FROM MNT_警告カテゴリ WITH(NOLOCK)  
-		WHERE 
-			法令フラグ = 1 
-	) AS 法令警告件数 
-	,( 
-		SELECT 
-			COUNT(*) 
-		FROM MNT_警告カテゴリ WITH(NOLOCK)  
-		WHERE 
-			MNT_警告カテゴリ.カテゴリ詳細区分 <> 0 
-	) AS 詳細区分表示件数 
-	,ISNULL(M_警告カテゴリ設定.警告フラグ, CASE WHEN MNT_警告カテゴリ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告フラグ
-	,ISNULL(M_警告カテゴリ設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告メール送信フラグ
-FROM MNT_警告カテゴリ WITH(NOLOCK) 
-LEFT JOIN M_警告カテゴリ設定 WITH(NOLOCK) 
-ON
-	MNT_警告カテゴリ.カテゴリCD = M_警告カテゴリ設定.カテゴリCD 
-AND 企業CD = :kigyoCode
-WHERE 			法令フラグ = 1 
-
-ORDER BY 
-	 法令フラグ DESC 
-	,表示順 
-	,MNT_警告カテゴリ.カテゴリCD 
+select 
+   MNT_警告カテゴリマスタ.カテゴリCD
+ , カテゴリ名称
+	,警告フラグ
+	,警告メール送信フラグ
+ , CASE WHEN MNT_警告カテゴリマスタ.法令フラグ = 1 
+        THEN 0
+        ELSE 1 
+		END
+   AS 識別区分
+ , CASE WHEN MNT_警告カテゴリマスタ.法令フラグ = 1
+        THEN MNT_警告カテゴリマスタ.カテゴリCD
+        ELSE MNT_警告マスタ.警告CD
+		END 
+   AS 警告識別CD
+   ,  (SELECT
+		COUNT(*)
+	FROM MNT_警告カテゴリ
+	WHERE
+		法令フラグ = 1
+) AS 法令警告件数  
+from MNT_警告カテゴリマスタ
+left join MNT_警告マスタ
+on MNT_警告カテゴリマスタ.カテゴリCD=MNT_警告マスタ.カテゴリCD
+and MNT_警告カテゴリマスタ.法令フラグ=0
+left join M_警告チェック設定
+on MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD
+and 企業CD = :kigyoCode
+and 識別区分 = 0
+where 法令フラグ = 1
+order by 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD
 sql;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+
+        //sql実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 項目詳細データを取得
+     *
+     * @param string $kigyoCode
+     * @return array
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    public function selectWarningDetailsData(string $kigyoCode)
+    {
+
+        $sql = <<<sql
+select 
+   MNT_警告カテゴリマスタ.カテゴリCD  
+ , カテゴリ名称
+ , 警告略称 
+ , CASE WHEN MNT_警告カテゴリマスタ.法令フラグ = 1 
+        THEN 0
+        ELSE 1 
+		END
+   AS 識別区分
+  , CASE WHEN ROW_NUMBER () OVER (PARTITION BY MNT_警告カテゴリマスタ.カテゴリCD ORDER BY 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD) =1
+        THEN 1
+		ELSE 0
+		END
+	AS カテゴリCDキーブレイク	     
+ , CASE WHEN MNT_警告カテゴリマスタ.法令フラグ = 1
+        THEN MNT_警告カテゴリマスタ.カテゴリCD
+        ELSE MNT_警告マスタ.警告CD
+		END 
+   AS 警告識別CD
+ , 警告フラグ
+ , 警告メール送信フラグ
+from MNT_警告カテゴリマスタ
+left join MNT_警告マスタ
+on MNT_警告カテゴリマスタ.カテゴリCD=MNT_警告マスタ.カテゴリCD
+left join M_警告チェック設定
+on MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD
+and 企業CD = :kigyoCode
+where 識別区分 = 1
+order by 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD
+sql;
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
@@ -667,7 +753,7 @@ sql;
     {
 
         $sql = <<<sql
-DELETE FROM [dbo].[M_警告カテゴリ設定]
+DELETE FROM [dbo].[M_警告チェック設定]
 WHERE 企業CD = :kigyoCode
 sql;
 
@@ -680,15 +766,17 @@ sql;
 
         $result = 0;
         $sql = <<<sql
-INSERT INTO M_警告カテゴリ設定 (
+INSERT INTO M_警告チェック設定 (
 	 企業CD
-	,カテゴリCD
+	,識別区分
+	,警告識別CD
 	,警告フラグ
 	,警告メール送信フラグ
 	,ﾕｰｻﾞID
 	,更新日付
 ) VALUES (
 	 :kigyoCode
+	,:identificationIndicator 
 	,:categoryCode
 	,:warningFlag
 	,:warningMailSendFlag
@@ -700,6 +788,7 @@ sql;
         for ($i = 1; $i <= $data["hidWarningCategoryCounts"]; $i++) {
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('identificationIndicator', $data["identificationIndicator"][$i - 1]);
             $stmt->bindIntValue('categoryCode', $data["hidCategoryCode"][$i - 1]);
             $stmt->bindIntValue('warningFlag', (int)$data["warningCategory_" . $data["hidCategoryCode"][$i - 1]]);
             $stmt->bindIntValue('warningMailSendFlag', (int)$data["warningCategory_" . $data["hidCategoryCode"][$i - 1] . "_mail"]);

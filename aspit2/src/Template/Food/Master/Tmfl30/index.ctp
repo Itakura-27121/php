@@ -21,6 +21,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $mailDataList
  * @var mixed[]       $svrMailDataList
  * @var mixed[]       $warningCategory
+ * @var mixed[]       $warningDetails
  * @var int           $titleRowSpan
  * @var int           $resultCode
  * @var string        $resultMessage
@@ -173,7 +174,7 @@ use App\View\AspitFoodView;
                     <?php
                     // カテゴリタイトルのRowSpanを指定(カテゴリ詳細ﾌﾗｸﾞによって変動)
                     // + 勤怠実績チェック・シフトチェック・基本チェック・個別時間チェックが、全て しない の場合に非活性になるクラスに設定するかどうかを判定
-                    if ($warningCategory[$i]["カテゴリ詳細区分"] === "1") {
+                    if ($warningCategory[$i]["識別区分"] === "0") {
                         $titleRowSpanSub = 5;
                         $warningCategoryClassName = "";
 
@@ -223,11 +224,14 @@ use App\View\AspitFoodView;
                 <?php endfor; ?>
                 <?php //△法令のチェック・ココまで△ ?>
                 <?php //▽通常警告のチェック・ココから▽ ?>
-                <?php //TODO: for ($i = 0; $i < $warningCategoryCount; $i++): ?>
+                <?php
+                $warningDetailsCount = count($warningDetails);
+                ?>
+                <?php for ($i = 0; $i < $warningDetailsCount; $i++): ?>
                 <tr>
                     <td class="criteria-cell-label" colspan="2">
                         <div class="flexbox-space-between">
-                            <div>きんむじかんのかてごりのやつ</div>
+                            <?= h($warningDetails[$i]["カテゴリ名称"]) ?>
                             <?= $this->AspitFood->toggleTriangleIcons('overtimeToggleRowBottom') ?>
 
                         </div>
@@ -241,17 +245,31 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label table-cell-center ">警告メール</td>
                 </tr>
                 <tr class="overtime-toggle-row display-none">
+
                     <td class="criteria-cell-label" colspan="2">
-                        勤務時間に対する休憩時間の警告
+                        <span class="mal-10">
+                        <?= h($warningDetails[$i]["警告略称"]) ?></span>
                     </td>
-                    <td id="mailCheckBox1" class="cell-plain table-cell-center mail-check1">
-                        <?= $this->AspitFood->checkbox('dummy_0000', ['checked' => 'true']); ?>
+                    <td class="cell-plain table-cell-center mail-check1">
+                        <input type="hidden" name="categoryCode_<?= h($warningDetails[$i]['警告識別CD']) ?>"
+                               value="0">
+                        <?php $option = ['class' => $warningCategoryClassName . ' categoryCode_' . $warningDetails[$i]['警告識別CD'] . ' categoryCode'];
+                        if ((int)$warningDetails[$i]['警告フラグ'] > 0) {
+                            $option += ['checked' => 'true'];
+                        }
+                        ?>
+                        <?= $this->AspitFood->checkbox('categoryCode_' . $warningDetails[$i]['警告識別CD'], $option); ?>
                     </td>
-                    <td id="mailCheckBox2" class="cell-plain table-cell-center">
-                        <?= $this->AspitFood->checkbox('dummy_0000', ['checked' => 'true']); ?>
+                    <td class="cell-plain table-cell-center mail-check2">
+                        <?php $option = ['class' => $warningCategoryClassName . ' categoryCode_' . $warningDetails[$i]['警告識別CD']  . '_depend'];
+                        if ((int)$warningDetails[$i]['警告メール送信フラグ'] > 0) {
+                            $option += ['checked' => 'true'];
+                        }
+                        ?>
+                        <?= $this->AspitFood->checkbox('warningCategory_' . $warningDetails[$i]['警告識別CD'] . '_mail', $option); ?>
                     </td>
                 </tr>
-                <?php //TODO: endfor; ?>
+                <?php endfor; ?>
                 <?php //△通常警告のチェック・ココまで△ ?>
 
                 </tbody>

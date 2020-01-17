@@ -604,12 +604,12 @@ function asToggleSvrUnit() {
  function asToggleMailUnit() {
          var $targetRow=$(".overtime-toggle-row");
      if ($targetRow.hasClass("display-none")) {
-         $("#overtimeToggleRowBottom_on").removeClass("display-none");
-         $("#overtimeToggleRowBottom_off").addClass("display-none");
+         $("#overtimeToggleRowBottom_on_2").removeClass("display-none");
+         $("#overtimeToggleRowBottom_off_2").addClass("display-none");
          $targetRow.removeClass("display-none");
      } else {
-         $("#overtimeToggleRowBottom_on").addClass("display-none");
-         $("#overtimeToggleRowBottom_off").removeClass("display-none");
+         $("#overtimeToggleRowBottom_on_2").addClass("display-none");
+         $("#overtimeToggleRowBottom_off_2").removeClass("display-none");
          $targetRow.addClass("display-none");
      }
  }

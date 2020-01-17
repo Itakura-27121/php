@@ -67,3 +67,8 @@ table.criteria-table > tbody > tr > td:first-child {
 .mar-10 {
     margin-right: 10px;
 }
+
+/*項目詳細余白の設定*/
+.mal-10 {
+    margin-left: 15px;
+}
