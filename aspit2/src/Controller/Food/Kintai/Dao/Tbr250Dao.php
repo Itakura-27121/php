@@ -209,13 +209,17 @@ SQL;
     public function selectExistWarningCheckSetting(string $fcMode, string $baseDate): bool
     {
         //SQL構築
-        $sql = "SELECT *";
-        $sql .= " FROM [M_警告チェック設定] AS 警告チェック設定";
-        $sql .= " INNER JOIN (";
-        $sql .= $this->getSelectedTenpoSubQuery($fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
-        $sql .= " ) AS 抽出店舗";
-        $sql .= " ON 警告チェック設定.[企業CD] = 抽出店舗.[企業CD]";
-        $sql .= " WHERE 警告チェック設定.[警告フラグ] = 1";
+        $sql = <<<SQL
+SELECT *
+FROM [M_警告チェック設定] AS 警告チェック設定 
+INNER JOIN (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
+ON 警告チェック設定.[企業CD] = 抽出店舗.[企業CD]
+WHERE 警告チェック設定.[警告フラグ] = 1
+SQL;
+        //抽出店舗　置換処理
+        $search = 'SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, \'\' AS 店舗名称, 0 AS ソート用企業';
+        $replace = $this->getSelectedTenpoSubQuery($fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
+        $sql = str_replace($search, $replace, $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1219,18 +1223,25 @@ SQL;
     public function insertWorkCriteriaTenpo(string $createDateTime, string $fcMode, string $baseDate, array $criteria): int
     {
         //SQL構築
-        $sql = " INSERT INTO";
-        $sql .= " [W_抽出条件_選択店舗]";
-        $sql .= " ([作成日時], [AspitID], [選択企業CD], [選択店舗CD])";
-        $sql .= " SELECT";
-        $sql .= "  :createDateTime";
-        $sql .= " ,:aspitId";
-        $sql .= " ,抽出店舗.企業CD";
-        $sql .= " ,抽出店舗.店舗CD";
-        $sql .= " FROM(";
-        $sql .= $this->getSelectedTenpoSubQuery($fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
-        $sql .= " ) AS 抽出店舗";
-        $sql .= " WHERE 1 = 1";
+        $sql = <<<SQL
+INSERT INTO [W_抽出条件_選択店舗]
+([作成日時]
+,[AspitID]
+,[選択企業CD]
+,[選択店舗CD]
+)
+SELECT
+ :createDateTime
+,:aspitId
+,抽出店舗.[企業CD]
+,抽出店舗.[店舗CD]
+FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
+WHERE 1 = 1
+SQL;
+        //抽出店舗　置換処理
+        $search = 'SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, \'\' AS 店舗名称, 0 AS ソート用企業';
+        $replace = $this->getSelectedTenpoSubQuery($fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
+        $sql = str_replace($search, $replace, $sql);
 
         if ($criteria['kigyo'] !== '0') {
             //企業選択時（店舗選択時）
