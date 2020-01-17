@@ -1054,7 +1054,7 @@ SQL;
      */
     public function insertWorkCriteriaWarning(string $createDateTime, array $criteria): int
     {
-        //カテゴリCD、警告CDのリストを作成
+        //[カテゴリCD => 警告CDの配列]のリストを作成
         //[W_抽出条件_選択警告]に登録する警告カテゴリが増えた場合はここに追加する
         $warningCategoryList = [
             1  => $criteria['warningList1'],
@@ -1081,8 +1081,8 @@ SQL;
 
             if ($warningList && !in_array('0', $warningList)) {
                 //「全て(0)」を含まない場合
-                //「未選択(-1)」しか選択されてない場合はスルー
                 if ($warningList === [0 => '-1']) {
+                    //「未選択(-1)」しか選択されてない場合はスルー
                     continue;
                 }
                 //「未選択(-1)」を外す
