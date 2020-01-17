@@ -211,7 +211,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT *
-FROM [M_警告チェック設定] AS 警告チェック設定 
+FROM [M_警告チェック設定] AS 警告チェック設定 WITH(NOLOCK)
 INNER JOIN (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
 ON 警告チェック設定.[企業CD] = 抽出店舗.[企業CD]
 WHERE 警告チェック設定.[警告フラグ] = 1
@@ -244,7 +244,7 @@ SELECT
 ,表示警告カテゴリ.[カテゴリ名称] AS カテゴリ名称
 ,表示警告.[警告CD] AS 警告CD
 ,表示警告.[警告内容] AS 警告内容
-FROM [MNT_警告カテゴリマスタ] AS 表示警告カテゴリ
+FROM [MNT_警告カテゴリマスタ] AS 表示警告カテゴリ WITH(NOLOCK)
 LEFT JOIN(
     SELECT
      警告マスタ.[警告CD]
@@ -252,7 +252,7 @@ LEFT JOIN(
     ,警告マスタ.[カテゴリCD]
     ,警告カテゴリマスタ.[法令フラグ]
     ,警告カテゴリマスタ.[カテゴリ名称]
-    FROM [MNT_警告マスタ] AS 警告マスタ
+    FROM [MNT_警告マスタ] AS 警告マスタ WITH(NOLOCK)
     INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ
     ON 警告マスタ.[カテゴリCD] = 警告カテゴリマスタ.[カテゴリCD]
     AND 警告カテゴリマスタ.[法令フラグ] = 1
@@ -268,7 +268,7 @@ LEFT JOIN(
     ,警告マスタ.[カテゴリCD]
     ,警告カテゴリマスタ.[法令フラグ]
     ,警告カテゴリマスタ.[カテゴリ名称]
-    FROM [MNT_警告マスタ] AS 警告マスタ
+    FROM [MNT_警告マスタ] AS 警告マスタ WITH(NOLOCK)
     INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ
     ON 警告マスタ.[カテゴリCD] = 警告カテゴリマスタ.[カテゴリCD]
     AND 警告カテゴリマスタ.[法令フラグ] = 0
@@ -322,7 +322,7 @@ SELECT
  [カテゴリCD]
 ,[法令フラグ]
 ,[カテゴリ名称]
-FROM [MNT_警告カテゴリマスタ]
+FROM [MNT_警告カテゴリマスタ] WITH(NOLOCK)
 ORDER BY [表示順]
 SQL;
         //プリペアドステートメント
@@ -1327,7 +1327,7 @@ SELECT
 ,[TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ]
 ,:targetGetsudo_1 AS 月度
 ,dbo.fn_GetGetsudoHanni2(:targetGetsudo_2, [TMP_店舗別勤怠基本].[締日], [TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ]) AS 月度開始日月度終了日
- FROM [W_抽出条件_選択店舗]
+ FROM [W_抽出条件_選択店舗] WITH(NOLOCK)
  LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
  ON [TMP_店舗別勤怠基本].[企業CD] = [W_抽出条件_選択店舗].[選択企業CD]
  AND [TMP_店舗別勤怠基本].[店舗CD] = [W_抽出条件_選択店舗].[選択店舗CD]
