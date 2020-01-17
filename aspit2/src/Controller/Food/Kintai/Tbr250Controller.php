@@ -149,13 +149,13 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $this->set('resultMessage', '警告設定マスタより警告設定の登録を行ってください。');
                 return;
             }
-            //警告カテゴリリスト取得
-            $warningCategoryList = $dao->selectWarningCategoryList();
 
-            $outputWarningList = [];
+            //表示する警告内容リスト取得
             if ($this->getAspitSession()->workUserType() == UserType::HONBU || $this->getAspitSession()->workUserType() == UserType::TENPO) {
-                //店舗・本部ログオン時、表示する警告内容リスト取得
-                $outputWarningList = $dao->selectOutputWarningList($this->getAspitSession()->workComCode());
+                //店舗・本部ログオン時
+                $outputWarningList = $dao->selectOutputWarningList_HonbuTenpo($this->getAspitSession()->workComCode());
+            } else {
+                $outputWarningList = $dao->selectOutputWarningList();
             }
 
             //・変数初期化処理
@@ -204,7 +204,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsStringParameter('WARNING_CATEGORY_CODE_LIST_CSV', implode(',', $warningCategoryCodeList));
 
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'warningCategoryList', 'outputWarningList'));
+            $this->set(compact('searchFormData', 'outputWarningList'));
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

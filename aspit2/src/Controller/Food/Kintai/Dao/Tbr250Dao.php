@@ -224,36 +224,13 @@ SQL;
     }
 
     /**
-     * 警告カテゴリのリスト取得処理。
-     *
-     * @return array 全ての警告カテゴリのリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectWarningCategoryList(): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [カテゴリCD]
-,[法令フラグ]
-,[カテゴリ名称]
-FROM [MNT_警告カテゴリマスタ]
-ORDER BY [表示順]
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        //複数項目取得
-        return $stmt->selectArrayData();
-    }
-
-    /**
-     * 表示する警告内容リスト取得処理。
+     * 表示する警告内容リスト取得処理（本部・店舗ログオン時用）。
      *
      * @param string $kigyoCode 企業CD
-     * @return array 企業毎の警告内容のリスト
+     * @return array 警告カテゴリごとの表示する警告内容のリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOutputWarningList(string $kigyoCode): array
+    public function selectOutputWarningList_HonbuTenpo(string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -318,13 +295,51 @@ SQL;
                 ];
             }
             //'警告内容'項目に追加する
-            if($warningData['警告CD'] !== ''){
+            if ($warningData['警告CD'] !== '') {
                 $carry[$warningData['カテゴリCD']]['警告内容'][$warningData['警告CD']] = $warningData['警告内容'];
             }
             return $carry;
         }, []);
 
         return $warningCategoryList;
+    }
+
+    /**
+     * 表示する警告内容リスト取得処理（非本部・店舗ログオン時用）。
+     *
+     * @return array 警告カテゴリごとの表示する警告内容のリスト（全て、未選択のみ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectOutputWarningList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [カテゴリCD]
+,[法令フラグ]
+,[カテゴリ名称]
+FROM [MNT_警告カテゴリマスタ]
+ORDER BY [表示順]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //複数項目取得
+        $warningCategoryList = $stmt->selectArrayData();
+
+        $returnList = array_reduce($warningCategoryList, function ($carry, $warningData) {
+            if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
+                //各カテゴリCDの1件目のみ実行する処理
+                $carry[$warningData['カテゴリCD']] = [
+                    '警告内容'   => ['0' => '全て', '-1' => '未選択'],
+                    'カテゴリCD' => $warningData['カテゴリCD'],
+                    '法令フラグ'  => $warningData['法令フラグ'],
+                    'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
+                ];
+            }
+            return $carry;
+        }, []);
+
+        return $returnList;
     }
 
     //endregion
