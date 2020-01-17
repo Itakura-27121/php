@@ -228,13 +228,13 @@ SQL;
     }
 
     /**
-     * 表示する警告内容リスト取得処理（本部・店舗ログオン時用）。
+     * 表示する警告内容リスト取得処理。
      *
      * @param string $kigyoCode 企業CD
      * @return array 警告カテゴリごとの表示する警告内容のリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOutputWarningList_HonbuTenpo(string $kigyoCode): array
+    public function selectOutputWarningList(string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -309,12 +309,12 @@ SQL;
     }
 
     /**
-     * 表示する警告内容リスト取得処理（非本部・店舗ログオン時用）。
+     * 表示する警告内容リスト取得処理（「全て」「未選択」のみ）。
      *
-     * @return array 警告カテゴリごとの表示する警告内容のリスト（全て、未選択のみ）
+     * @return array 警告カテゴリごとの表示する警告内容のリスト（「全て」、「未選択」のみ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOutputWarningList(): array
+    public function selectOutputWarningList_noWarning(): array
     {
         //SQL構築
         $sql = <<<SQL

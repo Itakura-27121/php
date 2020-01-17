@@ -151,11 +151,11 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
 
             //表示する警告内容リスト取得
-            if ($this->getAspitSession()->workUserType() == UserType::HONBU || $this->getAspitSession()->workUserType() == UserType::TENPO) {
-                //店舗・本部ログオン時
-                $outputWarningList = $dao->selectOutputWarningList_HonbuTenpo($this->getAspitSession()->workComCode());
+            $aspitSession = $this->getAspitSession();
+            if ($this->getFCMode() === FcMode::NORMAL) {
+                $outputWarningList = $dao->selectOutputWarningList($aspitSession->workComCode());
             } else {
-                $outputWarningList = $dao->selectOutputWarningList();
+                $outputWarningList = $dao->selectOutputWarningList_noWarning();
             }
 
             //・変数初期化処理
@@ -182,7 +182,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
 
             //締日、月度ﾌﾗｸﾞを取得する
-            list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag($this->getAspitSession()->workComCode(), ['0'], self::EMPLOYEE_KUBUN_ALL);
+            list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag($aspitSession->workComCode(), ['0'], self::EMPLOYEE_KUBUN_ALL);
             $searchFormData['targetGetsudo'] = $this->getGetsudo($today, $shimeDay, $getsudoFlag);
             $searchFormData['targetDateFrom'] = $this->getGetsudoDate($searchFormData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
 
@@ -257,12 +257,13 @@ class Tbr250Controller extends BaseAspitKintaiController
             $pagingData = new PagingItem();
             $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
             $fcMode = $this->getFCMode();
+            $aspitSession = $this->getAspitSession();
 
             //requestDataのkigyo, tenpoをセット
             if ($this->isTenpo()) {
                 //店舗ログオン時
-                $requestData['kigyo'] = $this->getAspitSession()->workComCode();
-                $requestData['tenpo'] = $this->getAspitSession()->workBrcCode();
+                $requestData['kigyo'] = $aspitSession->workComCode();
+                $requestData['tenpo'] = $aspitSession->workBrcCode();
             } else {
                 if ($requestData['tenpo'] !== '0') {
                     //店舗選択時
@@ -271,7 +272,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 } else {
                     if ($fcMode === FcMode::NORMAL) {
                         //本部ログオンで店舗未選択時
-                        $requestData['kigyo'] = $this->getAspitSession()->workComCode();
+                        $requestData['kigyo'] = $aspitSession->workComCode();
                     } elseif ($fcMode === FcMode::SVR) {
                         //SVRログオンで店舗未選択時
                         $requestData['kigyo'] = '0';
