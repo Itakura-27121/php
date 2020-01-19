@@ -75,12 +75,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
                 dateWarningStartDate.openCalendar();
                 break;
-            case "overtimeToggleRowBottom_off":
-            case "overtimeToggleRowBottom_on":
-                // 項目詳細開閉制御
-                asToggleMailUnit();
-                break;
-
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -157,6 +151,12 @@ function afOnloadOnce() { // jshint ignore:line
         asMailSendTiming();
     });
 
+    //項目詳細開閉ボタンを押下際の制御
+    $(document).on("click", ".toggle-triangle-icon-on, .toggle-triangle-icon-off", function () {
+        asToggleMailUnit(this);
+    });
+
+
 
     // 表示初期処理
     asInitialize(false);
@@ -164,10 +164,10 @@ function afOnloadOnce() { // jshint ignore:line
     //店舗開閉ボタン表示
     $("#tenpoToggleRowBottom_off").removeClass("display-none");
 
-    //SVR開閉ボタン表示
-    $("#overtimeToggleRowBottom_off").removeClass("display-none");
-
     //項目詳細開閉ボタン表示
+    $(".toggle-triangle-icon-off").removeClass("display-none");
+
+    //SVR開閉ボタン表示
     $("#svrToggleRowBottom_off").removeClass("display-none");
 
     //項目詳細で警告チェックがあるときの設定の有無の表示の制御
@@ -601,18 +601,20 @@ function asToggleSvrUnit() {
 /**
  * 項目詳細ボタン押下時処理。
  */
- function asToggleMailUnit() {
-         var $targetRow=$(".overtime-toggle-row");
-     if ($targetRow.hasClass("display-none")) {
-         $("#overtimeToggleRowBottom_on_2").removeClass("display-none");
-         $("#overtimeToggleRowBottom_off_2").addClass("display-none");
-         $targetRow.removeClass("display-none");
-     } else {
-         $("#overtimeToggleRowBottom_on_2").addClass("display-none");
-         $("#overtimeToggleRowBottom_off_2").removeClass("display-none");
-         $targetRow.addClass("display-none");
-     }
- }
+    function asToggleMailUnit(vClickedObj) {
+        var categoryCD = $(vClickedObj).parent().find("input[name=overtimeToggleRowBottom]").val();
+        var $targetRow = $(".overtime-toggle-row-"+ categoryCD);
+        if ($targetRow.hasClass("display-none")) {
+            $("#overtimeToggleRowBottom_on"+ categoryCD).removeClass("display-none");
+            $("#overtimeToggleRowBottom_off"+ categoryCD).addClass("display-none");
+            $targetRow.removeClass("display-none");
+        } else {
+            $("#overtimeToggleRowBottom_on"+ categoryCD).addClass("display-none");
+            $("#overtimeToggleRowBottom_off"+ categoryCD).removeClass("display-none");
+            $targetRow.addClass("display-none");
+        }
+}
+
 /**
  * ラジオボタン押下での活性化の制御
  */
