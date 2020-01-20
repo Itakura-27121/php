@@ -10,7 +10,6 @@ namespace App\Controller\Food\Kintai;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
-use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
@@ -188,6 +187,8 @@ class Tbr250Controller extends BaseAspitKintaiController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_GET_OVERTIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST', 'tbr250', 'getOvertimeWorkLimitOverFor1MonthList');
+            $this->addJsUrlParameter('URL_KICK_EXE_TBP_250', 'tbr250', 'kickExeTbp250');
+            $this->addJsUrlParameter('URL_WAIT_TBP_250', 'tbr250', 'waitTbp250');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr250', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tbr250', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_PREVIEW', 'tbr250', 'preview');
@@ -241,6 +242,140 @@ class Tbr250Controller extends BaseAspitKintaiController
     }
 
     /**
+     * TBP250バッチ起動。
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbr250/kickExeTbp250 で呼ばれる。
+     */
+    public function kickExeTbp250()
+    {
+        $this->logger->operation('TBP250バッチ起動');
+        $this->logger->debug('Tbr250Controller->kickExeTbp250：TBP250バッチ起動' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Tbr250Dao($this);
+        $aspitSession = $this->getAspitSession();
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $shoriId = '';
+        $batchId = '';
+
+        //画面から検索値を取得
+        $requestData = $this->request->getData();
+
+        //requestDataのkigyo, tenpoをセット
+        if ($this->isTenpo()) {
+            //店舗ログオン時
+            $requestData['kigyo'] = $aspitSession->workComCode();
+            $requestData['tenpo'] = $aspitSession->workBrcCode();
+        } else {
+            if ($requestData['tenpo'] !== '0') {
+                //店舗選択時
+                $requestData['kigyo'] = substr($requestData['tenpo'], 0, 8);
+                $requestData['tenpo'] = substr($requestData['tenpo'], 8, 4);
+            } else {
+                if ($this->getFCMode() === FcMode::NORMAL) {
+                    //本部ログオンで店舗未選択時
+                    $requestData['kigyo'] = $aspitSession->workComCode();
+                } elseif ($this->getFCMode() === FcMode::SVR) {
+                    //SVRログオンで店舗未選択時
+                    $requestData['kigyo'] = '0';
+                }
+            }
+        }
+        try {
+            //・締日チェックのため[W_抽出条件_選択店舗]は先に登録する
+            $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択店舗]登録');
+            $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
+
+            //・リクエストパラメータチェック
+            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
+                //月度指定時
+                if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
+                    //選択店舗内で社員・PAで締日が異なるデータが存在した場合
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', '社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。');
+                    return;
+                } else {
+                    $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
+                }
+            }
+
+            //・ログテーブルとワークテーブルを登録して処理IDを取得
+            $shoriId = $dao->insertLogAndWork($createDateTime, $this->getFCMode(), self::EXECUTE_KUBUN_SEARCH, $requestData);
+
+            //・バッチを起動： TBP250/TBP250.exe 処理ID バッチSQLID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP250' . DS . 'TBP250.exe ' . $shoriId;
+            $this->logger->debug('Tbr250Controller->kickExeTbp250：バッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            $batchId = $result['batchId'];
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+            if ($resultCode !== CODE_SUCCESSFUL) {
+                //バッチエラー時、ログから削除
+                $dao->deleteDownloadLogTables($shoriId);
+            }
+
+        } catch (AspitException $e) {
+            $this->logger->error('Tbr250Controller->kickExeTbp250：Exe起動処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //返却形式をJSON指定
+        $this->response->type('json');
+        //結果返却
+        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+    }
+
+    /**
+     * 待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbr250/waitTbp250 で呼ばれる。
+     */
+    public function waitTbp250()
+    {
+        $this->logger->operation('待ち合わせ処理');
+        $this->logger->debug('Tbr250Controller->waitTbp250：待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $result = [
+            'resultCode'    => CODE_SUCCESSFUL,
+            'resultMessage' => '',
+        ];
+
+        //JSから渡されたデータを取得
+        $requestData = $this->request->getData();
+
+        //ステータス確認
+        $resultStatus = $this->selectBatchStatus($requestData['batchId']);
+        switch ($resultStatus['resultCode']){
+            case CODE_SUCCESSFUL:
+                //バッチ処理終了
+                //TODO:正常終了、異常終了確認SQLを実行
+                if (true){
+                    $result['resultCode'] = CODE_SUCCESSFUL;
+                } else {
+                    $result['resultCode'] = CODE_DB_ERROR;
+                }
+                break;
+            case CODE_PROCESSING:
+                //バッチ処理中
+                $result['resultCode'] = CODE_PROCESSING;
+                break;
+            default:
+                $result['resultCode'] = CODE_DB_ERROR;
+                $result['resultMessage'] = $resultStatus['resultMessage'];
+                break;
+        }
+
+        //返却形式をJSON指定
+        $this->response->type('json');
+        //結果返却
+        $this->set($result);
+    }
+
+    /**
      * 明細画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/kintai/tbr250/loadMeisai で呼ばれる。
@@ -257,52 +392,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             $pagingData = new PagingItem();
             $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
             $fcMode = $this->getFCMode();
-            $aspitSession = $this->getAspitSession();
-
-            //requestDataのkigyo, tenpoをセット
-            if ($this->isTenpo()) {
-                //店舗ログオン時
-                $requestData['kigyo'] = $aspitSession->workComCode();
-                $requestData['tenpo'] = $aspitSession->workBrcCode();
-            } else {
-                if ($requestData['tenpo'] !== '0') {
-                    //店舗選択時
-                    $requestData['kigyo'] = substr($requestData['tenpo'], 0, 8);
-                    $requestData['tenpo'] = substr($requestData['tenpo'], 8, 4);
-                } else {
-                    if ($fcMode === FcMode::NORMAL) {
-                        //本部ログオンで店舗未選択時
-                        $requestData['kigyo'] = $aspitSession->workComCode();
-                    } elseif ($fcMode === FcMode::SVR) {
-                        //SVRログオンで店舗未選択時
-                        $requestData['kigyo'] = '0';
-                    }
-                }
-            }
-
-            //締日チェックのため[W_抽出条件_選択店舗]は先に登録する
-            $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択店舗]登録');
-            $dao->insertWorkCriteriaTenpo($createDateTime, $fcMode, $this->getBaseDate(), $requestData);
-
-            //・リクエストパラメータチェック
-            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
-                //月度指定時
-                if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
-                    //選択店舗内で社員・PAで締日が異なるデータが存在した場合
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。');
-                    return;
-                } else {
-                    $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
-                }
-            }
-
-            //・ログテーブルとワークテーブルを登録して処理IDを取得
-            $shoriId = $dao->insertLogAndWork($createDateTime, $fcMode, self::EXECUTE_KUBUN_SEARCH, $requestData);
-
-            //・バッチ起動（TBP250.exe）
-            //TODO: バッチ起動処理
-            //TODO: バッチ待ち合わせ処理
 
             //・初回は１ページ目を表示
             $pagingData->page = 1;
@@ -316,8 +405,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-            //TODO:明細画面確認のため強制的に取得成功にしてます（あとで消す）
-            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tbr250Controller->loadMeisai：明細読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;

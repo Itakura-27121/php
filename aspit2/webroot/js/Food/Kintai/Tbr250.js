@@ -2,6 +2,8 @@
 /*global searchForm: false */
 /*global meisaiForm: false */
 /*global URL_GET_OVERTIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST: false */
+/*global URL_KICK_EXE_TBP_250: false */
+/*global URL_WAIT_TBP_250: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_PREVIEW: false */
 /*global URL_WAIT_PREVIEW: false */
@@ -526,8 +528,8 @@ function asOnClick_loadMeisai() {
     //従業員名の表示クリア
     $("#employeeName").empty();
 
-    //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    //Exe起動処理要求
+    as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
 }
 
 /**
@@ -1079,6 +1081,105 @@ function as_waitDownload(jsonOfWaiting) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+//endregion
+
+//region kickExeTbp250用の関数（TBP250バッチ起動）
+
+/**
+ * Exe起動処理。
+ *
+ * @param {object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_kickExeTbp250(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //検索条件入力部非表示化
+    aspit.toggleSearchBlock(false);
+    //メッセージを非表示
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_kickExeTbp250"
+        , url: URL_KICK_EXE_TBP_250
+        , data: vData
+        , success: function (json) { // 正常系処理
+            // 待ち合わせ（初回は10秒）
+            setTimeout(function () {
+                as_waitTbp250(json);
+            }, 10000);
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
+//region waitTbp250用の関数（TBP250バッチ起動の待ち合わせ）
+
+/**
+ * waitTbp250の処理。
+ *
+ * ※帳票待ち合わせのサンプル。
+ * ※このサンプルはpreviewTbp280が定義されていない場合、呼び出されません。
+ *
+ * @param {Object} jsonOfPdf
+ * @typedef {Object} jsonOfPdf
+ * @property {number} resultCode
+ * @property {string} resultMessage
+ * @property {string} batchId
+ * @property {string} fileName
+ */
+function as_waitTbp250(jsonOfPdf) {
+    if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
+        //待ち合わせ
+        var xMergeData = [
+            {"name": "batchId", "value": jsonOfPdf.batchId}
+        ];
+        var xData = aspit.getFormData(null, xMergeData, null);
+        aspit.ajaxJSON({
+            name: "asWaitPdf"
+            , url: URL_WAIT_TBP_250
+            , data: xData
+            , success: function (json) { // 正常系処理
+                switch (json.resultCode) {
+                    case CODE_SUCCESSFUL:
+                        //検索実行
+                        as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                        break;
+                    case CODE_PROCESSING:
+                        //待ち合わせ続行
+                        window.setTimeout(function () {
+                            as_waitTbp250(jsonOfPdf);
+                        }, 5000);
+                        break;
+                    default:
+                        //エラー
+                        asShowMainMessage(json.resultMessage);
+                        //処理待ち画像非表示化
+                        aspit.closeLoadingWait();
+                        break;
+                }
+            }
+            , error: function () { // Ajaxエラー時処理
+                //Ajaxエラー
+                asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        });
+    } else {
+        //エラー
+        asShowMainMessage(jsonOfPdf.resultMessage);
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
+    }
 }
 
 //endregion
