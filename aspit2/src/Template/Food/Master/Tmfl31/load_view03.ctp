@@ -461,6 +461,12 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label header-table-head">設定１</td>
                     <td class="cell-field bottom-table-value-first" colspan="3">１日目～
+                        <?php for ($i = 1; $i <= 4; $i++) { ?>
+                        <?php
+                        $setTime = $patternData['勤怠_１か月残業時間_設定'.$i.'日数'];
+                        if ($setTime > 0) {
+                        array_push($Time,[$patternData['勤怠_１か月残業時間_設定'.$i.'日数']]);
+                        ?>
                         <select name="inputValueOverTimeSet_0_1" id="inputValueOverTimeSet_0_1" class="value-over-time">
                             <?php $i = (int)substr($patternData["勤怠_１か月残業時間_設定1日数"], 0, 2); ?>
                             <option value="0"></option>
@@ -516,6 +522,8 @@ use App\View\AspitFoodView;
                         </select><span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTimeSet_3_0" id="inputValueOverTimeSet_3_0" class=""
                                maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定4"]) ?>">時間
+                        <?php } //end if ?>
+                        <?php } // end for  ?>
                     </td>
                 </tr>
 

@@ -363,11 +363,18 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">送信タイミング</td>
                     <td class="cell-plain td-radio-status">
                             <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>
-                            <span class="mar-10"></span>１
+                         <span class="mar-10"></span>１
+                        <?php for ($i = 1; $i <= 4; $i++) { ?>
+                            <?php
+                            $setDays = $warningData['警告メール送信設定日'.$i];
+                            if ($setDays > 0) {
+                                array_push($setDays,[$warningData['警告メール送信設定日'.$i]]);
+                                ?>
                         <select name="warningMailDay" id="warningMailDay1" class="warningMailDay">
                             <?php for ($i = 1; $i <= 31; $i++) { ?>
                                 <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                             <?php } // end for ?>
+                            <input type="hidden" name="warningMailDay1" value="<?= $warningData['警告メール送信設定日1']  ?>">
                         </select>
                             <span class="mar-10">日</span>２
                         <select name="warningMailDay" id="warningMailDay2" class="warningMailDay">
@@ -375,19 +382,25 @@ use App\View\AspitFoodView;
                             <?php for ($i = 1; $i <= 31; $i++) { ?>
                                 <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                             <?php } // end for ?>
+                            <input type="hidden" name="warningMailDay2" value="<?= $warningData['警告メール送信設定日2']  ?>">
                         </select><span class="mar-10">日</span>３
                         <select name="warningMailDay" id="warningMailDay3" class="warningMailDay">
                             <option value="0"></option>
                             <?php for ($i = 1; $i <= 31; $i++) { ?>
                                 <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                             <?php } // end for ?>
+                            <input type="hidden" name="warningMailDay3" value="<?= $warningData['警告メール送信設定日3']  ?>">
                         </select><span class="mar-10">日</span>４
                         <select name="warningMailDay" id="warningMailDay4" class="warningMailDay">
                             <option value="0"></option>
                             <?php for ($i = 1; $i <= 31; $i++) { ?>
                                 <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                             <?php } // end for ?>
+                            <input type="hidden" name="warningMailDay4" value="<?= $warningData['警告メール送信設定日4']  ?>">
                         </select>日
+                            <?php } //end if ?>
+                        <?php } // end for  ?>
+
                     </td>
                 </tr>
                 <tr>
@@ -433,13 +446,11 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->toggleTriangleIcons('svrToggleRowBottom') ?>
                         </span><div style="clear: both;"></div>
                     </div>
-
-                    <?php $tmpKigyoName = ""; ?>
                     <?php for ($i = 1; $i < count($svrMailDataList); $i++) { ?>
-                        <?php if ($fcmode === "1" && $tmpKigyoName !== $svrMailDataList[$i]["M_ユーザ.ﾕｰｻﾞ名"]) { ?>
+                        <?php if ($svrMailDataList[$i]["M_ユーザ.ﾕｰｻﾞ名"]) { ?>
                             <tr class="svr-toggle-row display-none">
                                 <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["M_ユーザ.ﾕｰｻﾞ名"]) ?></td>
-                                <?php $tmpKigyoName = $svrMailDataList[$i]["M_ユーザ.ﾕｰｻﾞ名"]; ?>
+                                <?php $svrMailDataList[$i]["M_ユーザ.ﾕｰｻﾞ名"]; ?>
                             </tr>
                         <?php } // end if ?>
                         <tr class="svr-toggle-row display-none">
@@ -522,7 +533,7 @@ use App\View\AspitFoodView;
 
         <?= $this->AspitFood->formEnd(); ?>
 
-    <?php else : ?>
+    <?php else: ?>
         <div id="messageContainer">
             <div class="flexbox-center">
                 <span id="messageText" class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
