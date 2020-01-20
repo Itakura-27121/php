@@ -1097,6 +1097,31 @@ SQL;
     }
     //endregion
 
+    //region TBP250バッチ起動処理で利用するメソッド
+
+    /**
+     * [L_警告者一覧_履歴ログ].[処理ステータス]取得処理。
+     *
+     * @param string $shoriId 処理ID
+     * @return string 処理ステータス
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
+     */
+    public function selectWarningListLog_shoriStatus(string $shoriId): string
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT [処理ステータス]
+FROM [L_警告者一覧_履歴ログ]
+WHERE [処理ID] = :shoriId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        return $stmt->selectFirstData();
+    }
+    //endregion
+
     //region previewメソッドでの利用を想定したサンプルメソッド
     /**
      * [SVJ_納品明細書_通常伝票]作成処理。
