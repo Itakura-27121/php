@@ -164,9 +164,16 @@ class Tff220Controller extends BaseAspitKoguchiController
         $dao = new Tff220Dao($this);
 
         try {
+            //企業マスタデータと引継値からの導出値を求める
+            $requestData += $dao->selectAdditionalData($requestData);
+
             //・検索条件登録処理
             $dao->mergeSearchCriteria($requestData, $searchDateTime);
 
+            //・月テーブル用のデータ取得処理
+            $monthYosanData = $dao->selectMonthYosanData($requestData);
+
+            //TODO：モック用ダミーデータ（あとで消す）
             $weekOfDay = ['日', '月', '火', '水', '木', '金', '土'];
             $DateType = ['平日', '祝前日', '祝日', '週末'];
             //月予算（シミュレータごとに要素を追加していく）
@@ -772,5 +779,6 @@ class Tff220Controller extends BaseAspitKoguchiController
         }
         return $this->baseDate;
     }
+
     //endregion
 }

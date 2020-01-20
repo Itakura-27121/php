@@ -18,6 +18,7 @@ use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Utility\Food\GetsudoTrait;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 
@@ -126,6 +127,45 @@ SQL;
     //region 明細画面関連のメソッド群
 
     /**
+     * 引継値から導出値を求める。
+     *
+     * @param array $requestData 画面引継値
+     * @return array 導出値
+     * @throws AspitDatabaseException DBエラー時
+     */
+    public function selectAdditionalData(array $requestData): array
+    {
+        //・締日、月度フラグを取得
+        $sql = <<<SQL
+SELECT [締日]
+      ,月度ﾌﾗｸﾞ
+  FROM [M_企業] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+
+        //SQL実行
+        try {
+            $kigyoData = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+
+        //・開始月度、終了月度から開始日、終了日、日数を求める。（この時点で $dateDiff の単位は [秒]）
+        $getsudoFrom = $this->getGetsudoDate($requestData['targetGetsudoFromYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
+        $getsudoTo = $this->getGetsudoDate($requestData['targetGetsudoToYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
+        $dateDiff = strtotime($getsudoTo['to']) - strtotime($getsudoFrom['from']);
+
+        return [
+            'targetGetsudoFromYMD' => $getsudoFrom['from'],
+            'targetGetsudoToYMD'   => $getsudoTo['to'],
+            'targetDateCount'      => $dateDiff / (60 * 60 * 24) + 1,
+        ];
+    }
+
+    /**
      * 検索条件の登録処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
@@ -135,7 +175,6 @@ SQL;
      */
     public function mergeSearchCriteria(array $requestData, string $searchDateTime): int
     {
-        //TODO：MERGEに書き換え
         $sql = <<<SQL
  MERGE INTO [M_売上予算シミュレータ_検索条件]
  USING (
@@ -224,6 +263,115 @@ SQL;
 
         //SQL実行
         return $stmt->executeSql();
+    }
+
+    /**
+     * 月テーブル用のデータ取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 月テーブルデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMonthYosanData(array $requestData): array
+    {
+        $monthYosanData = ['月度' => $requestData['yosanCalculateYM']];
+        //・過去実績平均の取得    TODO：NULL値の扱い
+        $sql = <<<SQL
+SELECT ROUND(SUM([A_日別売上F].[総売上])   / :targetGetsudoRange_01, 0) AS 売上
+      ,ROUND(SUM([A_日別売上予算F].[金額]) / :targetGetsudoRange_02, 0) AS 予算
+      ,ROUND(SUM([A_日別売上F].[客数])     / :targetGetsudoRange_03, 0) AS 客数
+      ,[M_店舗].[席数] AS 客数
+      ,CONVERT(varchar, ROUND(SUM([A_日別売上F].[客数])     / :targetGetsudoDateCount / [M_店舗].[席数], 2)) AS 回転率
+      ,ROUND(SUM([A_日別売上F].[総売上])   / SUM([A_日別売上F].[客数]), 0)     AS 客単価
+      ,CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上])   / SUM([A_日別売上予算F].[金額]), 2)) AS 達成率
+  FROM [A_日別売上F]
+  LEFT JOIN [A_日別売上予算F]
+    ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
+   AND [A_日別売上予算F].[店舗CD] = [A_日別売上F].[店舗CD]
+   AND [A_日別売上予算F].[売上日] = [A_日別売上F].[売上日]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+    ON [M_店舗].[企業CD] = [A_日別売上F].[企業CD]
+   AND [M_店舗].[店舗CD] = [A_日別売上F].[店舗CD]
+ WHERE [A_日別売上F].[企業CD]  = :kigyoCode
+   AND [A_日別売上F].[店舗CD]  = :tenpoCode
+   AND [A_日別売上F].[売上日] >= :targetGetsudoFromYMD
+   AND [A_日別売上F].[売上日] <= :targetGetsudoToYMD
+ GROUP BY
+       [M_店舗].[席数]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('targetGetsudoRange_01', $requestData['targetGetsudoRange']);
+        $stmt->bindIntValue('targetGetsudoRange_02', $requestData['targetGetsudoRange']);
+        $stmt->bindIntValue('targetGetsudoRange_03', $requestData['targetGetsudoRange']);
+        $stmt->bindIntValue('targetGetsudoDateCount', $requestData['targetDateCount']);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindStrValue('targetGetsudoFromYMD', $requestData['targetGetsudoFromYMD']);
+        $stmt->bindStrValue('targetGetsudoToYMD', $requestData['targetGetsudoToYMD']);
+
+        //SQL実行
+        try {
+            $monthYosanData['過去実績平均'] = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+
+        //・シミュレータ毎の予算の取得
+        $simulatorList = [];
+        if ($requestData['outputMonthYosanDirectInput'] === '1') {
+            $simulatorList += ['monthYosanDirectInput' => 1];
+        }
+        if ($requestData['outputByDayOfWeek'] === '1') {
+            $simulatorList += ['dayOfWeek' => 2];
+        }
+        if ($requestData['outputByWeekdayAndHoliday'] === '1') {
+            $simulatorList += ['weekdayAndHoliday' => 3];
+        }
+        if ($requestData['outputByDate'] === '1') {
+            $simulatorList += ['date' => 4];
+        }
+        foreach ($simulatorList as $simulatorName => $simulatorId) {
+            $sql = <<<SQL
+SELECT F_結果.[採用フラグ]
+      ,F_結果.[入力項目]
+      ,F_結果.[日別割り振り区分]
+      ,F_結果.[客数伸び率]
+      ,F_結果.[客数]
+      ,F_結果.[回転率]
+      ,F_結果.[客単価加減値]
+      ,F_結果.[客単価]
+      ,F_結果.[予算伸び率]
+      ,F_結果.[売上予算]
+      ,F_結果.[人件費率]
+      ,ISNULL(F_備考.[備考], '')
+  FROM [F_店舗別月度売上予算シミュレータ結果] AS F_結果
+  LEFT JOIN [F_店舗別月度売上予算シミュレータ結果_備考] AS F_備考
+    ON F_備考.[企業CD]   = F_結果.[企業CD]
+   AND F_備考.[店舗CD]   = F_結果.[店舗CD]
+   AND F_備考.[売上年月] = F_結果.[売上年月]
+ WHERE F_結果.[企業CD]           = :kigyoCode
+   AND F_結果.[店舗CD]           = :tenpoCode
+   AND F_結果.[売上年月]         = :yosanCalculateYM
+   AND F_結果.[シミュレータ種別] = :simulatorId
+SQL;
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+            $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+            $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
+            $stmt->bindIntValue('simulatorId', $simulatorId);
+
+            //SQL実行
+            try {
+                $monthYosanData['予算'][$simulatorName] = $stmt->selectFirstRow();
+            } catch (AspitNoRecordException $e) {
+                $monthYosanData['予算'][$simulatorName] = [];
+            }
+        }
+
+        return $monthYosanData;
     }
     //endregion
 
@@ -1011,5 +1159,8 @@ SQL;
         $filePath = $fileInfo['エラーファイルパス'];
         return [$fileName, $filePath];
     }
+
     //endregion
+
+    use GetsudoTrait;
 }

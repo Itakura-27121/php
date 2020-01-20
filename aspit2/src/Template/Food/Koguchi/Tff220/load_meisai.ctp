@@ -162,6 +162,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                     </tr>
                     </thead>
                     <tbody>
+                    <?php /* TODO：monthYosanDataのデータ構造に変更あり。未対応。 */ ?>
                     <?php $row = $monthYosanData['monthYosanDirectInput']; ?>
                     <tr>
                         <td class="table-cell-center" colspan="2">

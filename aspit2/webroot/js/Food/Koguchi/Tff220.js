@@ -284,13 +284,14 @@ function asHideMainMessage() {
  */
 function asChangeTargetGetsudo() {
     var xLabel;
-    var xFromMoment = moment(aspit.getNengetsuByPrefix("yosanCalculateYM"), "YYYY/MM");
-    xLabel = xFromMoment.add("months", -$("#targetGetsudoFrom").val()).format("YYYY年MM月度");
+    var xFromMoment = moment(aspit.getNengetsuByPrefix("yosanCalculateYM"), "YYYY/MM").add("months", -$("#targetGetsudoFrom").val());
+    xLabel = xFromMoment.format("YYYY年MM月度");
     xLabel += " ～ ";
     var xToMoment = moment(xFromMoment.format("YYYY/MM"), "YYYY/MM").add("months", $("#targetGetsudoRange").val());
     xLabel += xToMoment.format("YYYY年MM月度");
     $("#spanTargetGetsudoRange").text(xLabel);
-    $("#targetGetsudoTo").val(xToMoment.format("YYYY/MM"));
+    $("#targetGetsudoFromYM").val(xFromMoment.format("YYYY/MM"));
+    $("#targetGetsudoToYM").val(xToMoment.format("YYYY/MM"));
 }
 
 //endregion

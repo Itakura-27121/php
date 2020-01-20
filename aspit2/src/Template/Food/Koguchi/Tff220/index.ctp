@@ -122,7 +122,8 @@ use App\View\AspitFoodView;
                     ヶ月前から
                     <?= $this->AspitFood->numberselect('targetGetsudoRange', range(1, 24), ['value' => 3]); ?>
                     ヶ月分
-                    <?= $this->AspitFood->hidden('targetGetsudoTo', ['id' => 'targetGetsudoTo']); ?>
+                    <?= $this->AspitFood->hidden('targetGetsudoFromYM', ['id' => 'targetGetsudoFromYM']); ?>
+                    <?= $this->AspitFood->hidden('targetGetsudoToYM', ['id' => 'targetGetsudoToYM']); ?>
                 </span>
                 <span id="spanTargetGetsudoRange">
                     <?php /* js制御で期間表示 */ ?>
