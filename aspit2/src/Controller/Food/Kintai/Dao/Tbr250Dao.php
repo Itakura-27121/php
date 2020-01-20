@@ -633,7 +633,7 @@ INSERT INTO [L_警告者一覧_履歴ログ]
  [実行区分],
  [検索企業CD],
  [検索店舗CD],
- [検索社員CD]
+ [検索表示用社員CD]
 )
 VALUES
 (:createDateTime,
