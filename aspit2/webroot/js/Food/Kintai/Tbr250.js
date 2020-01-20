@@ -1161,7 +1161,7 @@ function as_waitTbp250(jsonOfPdf) {
                         break;
                     default:
                         //エラー
-                        asShowMainMessage(json.resultMessage);
+                        asShowMainMessage(aspit.lfToBr(json.resultMessage));
                         //処理待ち画像非表示化
                         aspit.closeLoadingWait();
                         break;
@@ -1176,7 +1176,7 @@ function as_waitTbp250(jsonOfPdf) {
         });
     } else {
         //エラー
-        asShowMainMessage(jsonOfPdf.resultMessage);
+        asShowMainMessage(aspit.lfToBr(jsonOfPdf.resultMessage));
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }

@@ -292,7 +292,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
                     //選択店舗内で社員・PAで締日が異なるデータが存在した場合
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。');
+                    $this->set('resultMessage', "社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。");
                     return;
                 } else {
                     $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
