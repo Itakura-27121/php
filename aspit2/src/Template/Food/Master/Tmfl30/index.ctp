@@ -237,8 +237,9 @@ use App\View\AspitFoodView;
                             <input type="hidden" name="overtimeToggleRowBottom" value="<?= $warningDetails[$i]['カテゴリCD']  ?>">
                         </div>
                     </td>
-                    <td class="cell-plain table-cell-center mail-check-text1-<?= $warningDetails[$i]['カテゴリCD']  ?>">設定無</td>
-                    <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD']  ?>">設定無</td>
+                    <td class="cell-plain table-cell-center mail-check-text1-<?= $warningDetails[$i]['カテゴリCD']  ?>">
+                        <?= h($warningDetails[$i]["フラグ"]) ?></td>
+                    <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD']  ?>"><?= h($warningDetails[$i]["メールフラグ"]) ?></td>
                 </tr>
                 <tr id="overtimeToggleRow" class="overtime-toggle-row-<?= $warningDetails[$i]['カテゴリCD']  ?> display-none">
                     <td class="criteria-cell-label" colspan="2"></td>
@@ -253,17 +254,16 @@ use App\View\AspitFoodView;
                         <input type="hidden" name="overTimeRow" value="<?= $warningDetails[$i]['警告識別CD']  ?>">
                     </td>
                     <td class="cell-plain table-cell-center mail-check1">
-                        <input type="hidden" name="categoryCode_<?= h($warningDetails[$i]['カテゴリCD']) ?>"
-                               value="0">
-                        <?php $option = ['class' => $warningCategoryClassName . ' categoryCode_' . $warningDetails[$i]['カテゴリCD'] . ' categoryCode'];
+                        <input type="hidden" name="itemWarning" value="<?= $warningDetails[$i]['カテゴリCD']  ?>">
+                        <?php $option = ['class' => ' categoryCode_' . $warningDetails[$i]['カテゴリCD'] . ' categoryCode'];
                         if ((int)$warningDetails[$i]['警告フラグ'] > 0) {
                             $option += ['checked' => 'true'];
                         }
                         ?>
-                        <?= $this->AspitFood->checkbox('categoryCode_' . $warningDetails[$i]['警告識別CD'], $option); ?>
+                        <?= $this->AspitFood->checkbox('warningCategory_' . $warningDetails[$i]['カテゴリCD'], $option); ?>
                     </td>
                     <td class="cell-plain table-cell-center mail-check2">
-                        <?php $option = ['class' => $warningCategoryClassName . ' categoryCode_' . $warningDetails[$i]['カテゴリCD']  . '_depend'];
+                        <?php $option = ['class' => ' categoryCode_' . $warningDetails[$i]['カテゴリCD']  . '_depend'];
                         if ((int)$warningDetails[$i]['警告メール送信フラグ'] > 0) {
                             $option += ['checked' => 'true'];
                         }
@@ -448,8 +448,8 @@ use App\View\AspitFoodView;
                                 <input
                                         type="text" style="width:99%;" maxlength="50"
                                         class="send-mail-address"
-                                        name="svrSendMailAddress[]"
-                                        id="svrSendMailAddress_<?= h($i) ?>"
+                                        name="svrSendAddress_[]"
+                                        id="svrSendAddress_<?= h($i) ?>"
                                         value="<?= h($svrMailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>"
                                 >
                             </td>

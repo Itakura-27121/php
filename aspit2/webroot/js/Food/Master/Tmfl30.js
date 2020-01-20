@@ -170,23 +170,7 @@ function afOnloadOnce() { // jshint ignore:line
     //SVR開閉ボタン表示
     $("#svrToggleRowBottom_off").removeClass("display-none");
 
-    //項目詳細で警告チェックがあるときの設定の有無の表示の制御
-    if ($("#mailCheckBox1").prop("checked")) {
-        // チェックがはいっている
-        $(".mail-check-text1").text("設定無");
-    } else {
-        // チェックがはいっていない
-        $(".mail-check-text1").text("設定有");
-    }
 
-    //項目詳細で警告メールチェックがあるときの設定の有無の表示の制御
-    if ($("#mailCheckBox2").prop("checked")) {
-        // チェックがはいっている
-        $(".mail-check-text2").text("設定無");
-    } else {
-        // チェックがはいっていない
-        $(".mail-check-text2").text("設定有");
-    }
 
 
     return true;

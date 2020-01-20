@@ -351,13 +351,13 @@ sql;
 //	,表示順
 //	,MNT_警告カテゴリ.カテゴリCD
 //sql;
-        // TODO: 法令警告件数が未修正
+        // TODO: 法令警告件数を再度修正
         $sql = <<<sql
 select 
    MNT_警告カテゴリマスタ.カテゴリCD
- , カテゴリ名称
-	,警告フラグ
-	,警告メール送信フラグ
+ , MNT_警告カテゴリマスタ.カテゴリ名称
+    ,ISNULL(M_警告チェック設定.警告フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告フラグ
+    ,ISNULL(M_警告チェック設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告メール送信フラグ
  , CASE WHEN MNT_警告カテゴリマスタ.法令フラグ = 1 
         THEN 0
         ELSE 1 
@@ -370,20 +370,20 @@ select
    AS 警告識別CD
    ,  (SELECT
 		COUNT(*)
-	FROM MNT_警告カテゴリ
+	FROM MNT_警告カテゴリマスタ
 	WHERE
 		法令フラグ = 1
 ) AS 法令警告件数  
-from MNT_警告カテゴリマスタ
-left join MNT_警告マスタ
-on MNT_警告カテゴリマスタ.カテゴリCD=MNT_警告マスタ.カテゴリCD
-and MNT_警告カテゴリマスタ.法令フラグ=0
-left join M_警告チェック設定
-on MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD
-and 企業CD = :kigyoCode
-and 識別区分 = 0
-where 法令フラグ = 1
-order by 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD
+FROM MNT_警告カテゴリマスタ
+LEFT JOIN MNT_警告マスタ
+ON MNT_警告カテゴリマスタ.カテゴリCD=MNT_警告マスタ.カテゴリCD
+AND MNT_警告カテゴリマスタ.法令フラグ=0
+LEFT JOIN M_警告チェック設定
+ON MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD
+AND 企業CD = :kigyoCode
+AND 識別区分 = 0
+WHERE 法令フラグ = 1
+ORDER BY 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD
 sql;
 
         //プリペアドステートメント
@@ -406,35 +406,65 @@ sql;
     {
 
         $sql = <<<sql
-select 
-   MNT_警告カテゴリマスタ.カテゴリCD  
- , カテゴリ名称
- , 警告略称 
- , CASE WHEN MNT_警告カテゴリマスタ.法令フラグ = 1 
-        THEN 0
-        ELSE 1 
-		END
-   AS 識別区分
-  , CASE WHEN ROW_NUMBER () OVER (PARTITION BY MNT_警告カテゴリマスタ.カテゴリCD ORDER BY 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD) =1
-        THEN 1
-		ELSE 0
-		END
-	AS カテゴリCDキーブレイク	     
- , CASE WHEN MNT_警告カテゴリマスタ.法令フラグ = 1
-        THEN MNT_警告カテゴリマスタ.カテゴリCD
-        ELSE MNT_警告マスタ.警告CD
-		END 
-   AS 警告識別CD
- , 警告フラグ
- , 警告メール送信フラグ
-from MNT_警告カテゴリマスタ
-left join MNT_警告マスタ
-on MNT_警告カテゴリマスタ.カテゴリCD=MNT_警告マスタ.カテゴリCD
-left join M_警告チェック設定
-on MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD
-and 企業CD = :kigyoCode
-where 識別区分 = 1
-order by 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD
+select
+  MNT_警告カテゴリマスタ.カテゴリCD
+  , カテゴリ名称
+  , 警告略称
+  , CASE 
+    WHEN MNT_警告カテゴリマスタ.法令フラグ = 1 
+      THEN 0 
+    ELSE 1 
+    END AS 識別区分
+  , CASE 
+    WHEN ROW_NUMBER() OVER ( 
+      PARTITION BY
+        MNT_警告カテゴリマスタ.カテゴリCD 
+      ORDER BY
+        表示順
+        , MNT_警告カテゴリマスタ.カテゴリCD
+        , 警告識別CD
+    ) = 1 
+      THEN 1 
+    ELSE 0 
+    END AS カテゴリCDキーブレイク
+  , CASE 
+    WHEN MNT_警告カテゴリマスタ.法令フラグ = 1 
+      THEN MNT_警告カテゴリマスタ.カテゴリCD 
+    ELSE MNT_警告マスタ.警告CD 
+    END AS 警告識別CD
+  , 警告フラグ
+  , 警告メール送信フラグ
+  , CASE 
+    WHEN COUNT(CONVERT(int, 警告フラグ)) > 0 
+      THEN '設定有'
+    ELSE '設定無' 
+    END AS フラグ
+  , CASE 
+    WHEN MAX(CONVERT(int, 警告メール送信フラグ)) > 0 
+      THEN '設定有' 
+    ELSE '設定無' 
+    END AS メールフラグ 
+from
+  MNT_警告カテゴリマスタ 
+  left join MNT_警告マスタ 
+    on MNT_警告カテゴリマスタ.カテゴリCD = MNT_警告マスタ.カテゴリCD 
+  left join M_警告チェック設定 
+    on MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD 
+    and 企業CD = :kigyoCode 
+where
+  識別区分 = 1 
+GROUP BY
+  MNT_警告カテゴリマスタ.カテゴリCD
+  , カテゴリ名称
+  , 警告略称
+  , 識別区分
+  , 警告識別CD
+  , 警告フラグ
+  , 警告メール送信フラグ
+  , MNT_警告カテゴリマスタ.法令フラグ
+  , MNT_警告カテゴリマスタ.表示順
+  , MNT_警告マスタ.警告CD
+order by 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD 
 sql;
 
         //プリペアドステートメント
@@ -722,12 +752,12 @@ sql;
         //プリペアドステートメント
         for ($i = 0; $i < $listCount; $i++) {
         $execSql = str_replace(":kigyoCode", ":kigyoCode_" . $i, $sql);
-        $execSql = str_replace(":svrUserId_", ":svrUserId_" . $i, $execSql);
+        $execSql = str_replace(":svrUserId", ":svrUserId_" . $i, $execSql);
         $execSql = str_replace(":svrSendAddress", ":svrSendAddress_" . $i, $execSql);
         $stmt = $this->prepare($execSql);
         $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo"][$i]);
         $stmt->bindIntValue('svrUserId_' . $i, $data["hidSvrUserId"][$i]);
-        $stmt->bindStrValue('svrSendAddress' . $i, $data["svrSendMailAddress"][$i]);
+        $stmt->bindStrValue('svrSendAddress_' . $i, $data["svrSendAddress"][$i]);
         $stmt->bindStrValue('userId', $userId);
         $stmt->bindStrValue('updateDate', $updateDate);
 
