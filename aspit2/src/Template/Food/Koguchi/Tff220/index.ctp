@@ -149,7 +149,7 @@ use App\View\AspitFoodView;
                 人件費概算入力表
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->radio('viewPersonalCostTable', ['1' => '表示する', '0' => '表示しない'], ['value' => '1']); ?>
+                <?= $this->AspitFood->radio('viewPersonalCostTable', ['1' => '表示する', '2' => '表示しない'], ['value' => '1']); ?>
             </td>
             <td class="criteria-cell-label">
                 人件費の概算集計種別
@@ -164,13 +164,11 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field" colspan="3">
                 <span>
-                    <?php /* TODO：区分値要確認 */ ?>
                     <?= $this->AspitFood->select('hasuShoriDigitKubun', ['1' => '10円', '2' => '100円', '3' => '1000円'], ['value' => '3']); ?>
                     未満
                 </span>
                 <span id="hasuShoriMethodRadioButtons">
-                    <?php /* TODO：区分値要確認 */ ?>
-                    <?= $this->AspitFood->radio('hasuShoriMethodKubun', ['1' => '切り捨て', '2' => '四捨五入', '0' => '切り上げ'], ['value' => '1']); ?>
+                    <?= $this->AspitFood->radio('hasuShoriMethodKubun', ['1' => '切り捨て', '2' => '四捨五入', '3' => '切り上げ'], ['value' => '1']); ?>
                 </span>
             </td>
         </tr>

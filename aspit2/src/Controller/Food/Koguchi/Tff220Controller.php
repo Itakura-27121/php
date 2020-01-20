@@ -148,13 +148,12 @@ class Tff220Controller extends BaseAspitKoguchiController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tff220Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        //・変数初期化処理  TODO：引継値の規定値
+        $searchDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $resultCode = CODE_SUCCESSFUL;
         $requestData = $this->request->getData();
         $requestData += [
             'outputMonthYosanDirectInput' => '0',
@@ -165,7 +164,9 @@ class Tff220Controller extends BaseAspitKoguchiController
         $dao = new Tff220Dao($this);
 
         try {
-            //・TODO：モック画面用のダミーデータ生成
+            //・検索条件登録処理
+            $dao->mergeSearchCriteria($requestData, $searchDateTime);
+
             $weekOfDay = ['日', '月', '火', '水', '木', '金', '土'];
             $DateType = ['平日', '祝前日', '祝日', '週末'];
             //月予算（シミュレータごとに要素を追加していく）
@@ -506,7 +507,6 @@ class Tff220Controller extends BaseAspitKoguchiController
                     '概算金額'     => '9999999',
                 ];
             }
-            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tff220Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
