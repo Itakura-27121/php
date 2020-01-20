@@ -1064,8 +1064,8 @@ SELECT
 ,[W_抽出条件_選択店舗].[AspitID]
 ,[W_抽出条件_選択店舗].[選択企業CD]
 ,[W_抽出条件_選択店舗].[選択店舗CD]
-,[TMP_店舗別勤怠基本].[締日]
-,[TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ]
+,[TMP_店舗別勤怠基本].[締日] AS 締日
+,[TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ] AS 月度ﾌﾗｸﾞ
 ,:targetGetsudo_1 AS 月度
 ,dbo.fn_GetGetsudoHanni2(:targetGetsudo_2, [TMP_店舗別勤怠基本].[締日], [TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ]) AS 月度開始日月度終了日
  FROM [W_抽出条件_選択店舗] WITH(NOLOCK)
@@ -1080,6 +1080,11 @@ SELECT
  AND [W_抽出条件_選択店舗].[選択企業CD] = TMP.[選択企業CD]
  AND [W_抽出条件_選択店舗].[選択店舗CD] = TMP.[選択店舗CD]
 SQL;
+        if ($criteria['employeeKubun'] == Tbr250Controller::EMPLOYEE_KUBUN_PA) {
+            //PAのみ検索時
+            $sql = str_replace('[TMP_店舗別勤怠基本].[締日]', '[TMP_店舗別勤怠基本].[締日PA]', $sql);
+            $sql = str_replace('[TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ]', '[TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA]', $sql);
+        }
         $targetGetsudo = $criteria['targetGetsudo_Y'] . '/' . str_pad($criteria['targetGetsudo_M'], 2, '0', STR_PAD_LEFT);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
