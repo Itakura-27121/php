@@ -1126,8 +1126,7 @@ function as_kickExeTbp250(vData) {
 /**
  * waitTbp250の処理。
  *
- * ※帳票待ち合わせのサンプル。
- * ※このサンプルはpreviewTbp280が定義されていない場合、呼び出されません。
+ * ※バッチ起動待ち合わせ。
  *
  * @param {Object} jsonOfPdf
  * @typedef {Object} jsonOfPdf

@@ -83,6 +83,9 @@ class Tbr250Controller extends BaseAspitKintaiController
     const EXECUTE_KUBUN_ALL = '3';
     /** @ver string 選択データ出力 */
     const EXECUTE_KUBUN_SELECTED = '4';
+
+    /** @ver int 選択店舗内に勤怠締め設定が異なるデータを含むエラー */
+    const CODE_TBR250_ERROR_DIFFERENT_SETTINGS = 11;
     //endregion
 
     /** @var string FCMode。 */
@@ -293,6 +296,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                     //選択店舗内で社員・PAで締日が異なるデータが存在した場合
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', "社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。");
+                    $this->set('resultCode', self::CODE_TBR250_ERROR_DIFFERENT_SETTINGS);
                     return;
                 } else {
                     $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
@@ -349,11 +353,11 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         //ステータス確認
         $resultStatus = $this->selectBatchStatus($requestData['batchId']);
-        switch ($resultStatus['resultCode']){
+        switch ($resultStatus['resultCode']) {
             case CODE_SUCCESSFUL:
                 //バッチ処理終了
                 //TODO:正常終了、異常終了確認SQLを実行
-                if (true){
+                if (true) {
                     $result['resultCode'] = CODE_SUCCESSFUL;
                 } else {
                     $result['resultCode'] = CODE_DB_ERROR;
