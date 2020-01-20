@@ -10,13 +10,17 @@
 #detailTable tbody tr td:nth-child(1),
 #detailTable tbody tr td:nth-child(2),
 #detailTable tbody tr td:nth-child(3),
-#detailTable tbody tr td:nth-child(7),
-#detailTable tbody tr td:nth-child(8) {
+#detailTable tbody tr td:nth-child(6),
+#detailTable tbody tr td:nth-child(7) {
     white-space: nowrap;
     text-align: center;
 }
 
-#detailTable tbody tr td:nth-child(11) {
+#detailTable tbody tr td:nth-child(5) {
+    white-space: nowrap;
+}
+
+#detailTable tbody tr td:nth-child(10) {
     min-width: 85px;
 }
 
