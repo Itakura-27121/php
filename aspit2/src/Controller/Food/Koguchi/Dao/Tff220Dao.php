@@ -373,6 +373,179 @@ SQL;
 
         return $monthYosanData;
     }
+
+    /**
+     * 詳細テーブル用のデータ取得処理（曜日別）。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 詳細テーブルデータ（曜日別）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDayOfWeekData(array $requestData): array
+    {
+        //・過去実績平均の取得
+        $sql = <<<SQL
+SELECT [Z_年月日].[曜日区分]
+      ,ROUND(SUM([A_日別売上F].[総売上])   / COUNT(*), 0) AS 売上
+      ,ROUND(SUM([A_日別売上予算F].[金額]) / COUNT(*), 0) AS 予算
+      ,ROUND(SUM([A_日別売上F].[客数])     / COUNT(*), 0) AS 客数
+      ,[M_店舗].[席数]
+  FROM [A_日別売上F]
+  LEFT JOIN [A_日別売上予算F]
+    ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
+   AND [A_日別売上予算F].[店舗CD] = [A_日別売上F].[店舗CD]
+   AND [A_日別売上予算F].[売上日] = [A_日別売上F].[売上日]
+ INNER JOIN [Z_年月日] WITH(NOLOCK)
+    ON [Z_年月日].[年月日] = [A_日別売上F].[売上日]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+    ON [M_店舗].[企業CD] = [A_日別売上F].[企業CD]
+   AND [M_店舗].[店舗CD] = [A_日別売上F].[店舗CD]
+ WHERE [A_日別売上F].[企業CD]  = :kigyoCode
+   AND [A_日別売上F].[店舗CD]  = :tenpoCode
+   AND [A_日別売上F].[売上日] >= :targetGetsudoFromYMD
+   AND [A_日別売上F].[売上日] <= :targetGetsudoToYMD
+ GROUP BY
+       [Z_年月日].[曜日区分]
+      ,[M_店舗].[席数]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindStrValue('targetGetsudoFromYMD', $requestData['targetGetsudoFromYMD']);
+        $stmt->bindStrValue('targetGetsudoToYMD', $requestData['targetGetsudoToYMD']);
+
+        //SQL実行
+        return $stmt->selectArrayData();
+
+        //TODO：予算の取得
+    }
+
+    /**
+     * 詳細テーブル用のデータ取得処理（平日週末別）。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 詳細テーブルデータ（平日週末別）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectWeekdayAndHolidayData(array $requestData): array
+    {
+        //・過去実績平均の取得
+        //0：平日、1：休日、2：祝日、3：祝前日 とする。
+        $sql = <<<SQL
+SELECT CASE WHEN [Z_年月日].[祝日祝前日区分] = 0
+            THEN CASE WHEN [Z_年月日].[休日区分] = 0
+                      THEN 0 ELSE 1
+                 END
+            WHEN [Z_年月日].[祝日祝前日区分] = 1
+            THEN 2
+            WHEN [Z_年月日].[祝日祝前日区分] = 2
+            THEN 3
+            ELSE CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
+                      THEN 2 ELSE 3
+                 END
+       END AS 日付区分
+      ,ROUND(SUM([A_日別売上F].[総売上])   / COUNT(*), 0) AS 売上
+      ,ROUND(SUM([A_日別売上予算F].[金額]) / COUNT(*), 0) AS 予算
+      ,ROUND(SUM([A_日別売上F].[客数])     / COUNT(*), 0) AS 客数
+      ,[M_店舗].[席数]
+  FROM [A_日別売上F]
+  LEFT JOIN [A_日別売上予算F]
+    ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
+   AND [A_日別売上予算F].[店舗CD] = [A_日別売上F].[店舗CD]
+   AND [A_日別売上予算F].[売上日] = [A_日別売上F].[売上日]
+ INNER JOIN [Z_年月日] WITH(NOLOCK)
+    ON [Z_年月日].[年月日] = [A_日別売上F].[売上日]
+ INNER JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
+    ON [M_環境設定_売上_基本設定].[企業CD] = [A_日別売上F].[企業CD]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+    ON [M_店舗].[企業CD] = [A_日別売上F].[企業CD]
+   AND [M_店舗].[店舗CD] = [A_日別売上F].[店舗CD]
+ WHERE [A_日別売上F].[企業CD]  = :kigyoCode
+   AND [A_日別売上F].[店舗CD]  = :tenpoCode
+   AND [A_日別売上F].[売上日] >= :targetGetsudoFromYMD
+   AND [A_日別売上F].[売上日] <= :targetGetsudoToYMD
+ GROUP BY
+       CASE WHEN [Z_年月日].[祝日祝前日区分] = 0
+            THEN CASE WHEN [Z_年月日].[休日区分] = 0
+                      THEN 0 ELSE 1
+                 END
+            WHEN [Z_年月日].[祝日祝前日区分] = 1
+            THEN 2
+            WHEN [Z_年月日].[祝日祝前日区分] = 2
+            THEN 3
+            ELSE CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
+                      THEN 2 ELSE 3
+                 END
+       END
+      ,[M_店舗].[席数]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindStrValue('targetGetsudoFromYMD', $requestData['targetGetsudoFromYMD']);
+        $stmt->bindStrValue('targetGetsudoToYMD', $requestData['targetGetsudoToYMD']);
+
+        //SQL実行
+        return $stmt->selectArrayData();
+
+        //TODO：予算の取得
+    }
+
+    /**
+     * 詳細テーブル用のデータ取得処理（日別）。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 詳細テーブルデータ（日別）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDateData(array $requestData): array
+    {
+        //・過去実績平均の取得
+        $sql = <<<SQL
+SELECT [Z_年月日].[年月日]
+      ,[Z_年月日].[曜日区分]
+      ,[Z_年月日].[休日区分]
+      ,ROUND(SUM([A_日別売上F].[総売上])   / COUNT(*), 0) AS 売上
+      ,ROUND(SUM([A_日別売上予算F].[金額]) / COUNT(*), 0) AS 予算
+      ,ROUND(SUM([A_日別売上F].[客数])     / COUNT(*), 0) AS 客数
+      ,[M_店舗].[席数]
+  FROM [A_日別売上F]
+  LEFT JOIN [A_日別売上予算F]
+    ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
+   AND [A_日別売上予算F].[店舗CD] = [A_日別売上F].[店舗CD]
+   AND [A_日別売上予算F].[売上日] = [A_日別売上F].[売上日]
+ INNER JOIN [Z_年月日] WITH(NOLOCK)
+    ON [Z_年月日].[年月日] = [A_日別売上F].[売上日]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+    ON [M_店舗].[企業CD] = [A_日別売上F].[企業CD]
+   AND [M_店舗].[店舗CD] = [A_日別売上F].[店舗CD]
+ WHERE [A_日別売上F].[企業CD]  = :kigyoCode
+   AND [A_日別売上F].[店舗CD]  = :tenpoCode
+   AND [A_日別売上F].[売上日] >= :targetGetsudoFromYMD
+   AND [A_日別売上F].[売上日] <= :targetGetsudoToYMD
+ GROUP BY
+       [Z_年月日].[年月日]
+      ,[Z_年月日].[曜日区分]
+      ,[Z_年月日].[休日区分]
+      ,[M_店舗].[席数]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindStrValue('targetGetsudoFromYMD', $requestData['targetGetsudoFromYMD']);
+        $stmt->bindStrValue('targetGetsudoToYMD', $requestData['targetGetsudoToYMD']);
+
+        //SQL実行
+        return $stmt->selectArrayData();
+
+        //TODO：予算の取得
+    }
     //endregion
 
     //region updateメソッドでの利用を想定したサンプルメソッド
