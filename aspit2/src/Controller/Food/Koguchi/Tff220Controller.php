@@ -173,18 +173,24 @@ class Tff220Controller extends BaseAspitKoguchiController
             //・月テーブル用のデータ取得処理
             $monthYosanData = $dao->selectMonthYosanData($requestData);
 
-            //・詳細テーブル用のデータ取得処理
+            //・詳細テーブル用のデータ取得処理（シミュレータ別）
             //月予算直接入力
             $monthYosanDirectInputData = [];
             if ($requestData['outputMonthYosanDirectInput'] === '1') {
-                $monthYosanDirectInputData = $dao->selectDayOfWeekData($requestData);
+                //過去実績平均
+                $monthYosanDirectInputData = $dao->selectDayOfWeekOldData($requestData);
+                //TODO：予算
             }
             //曜日別
             $dayOfWeekData = [];
             if ($requestData['outputByDayOfWeek'] === '1') {
-                //TODO：予算データは異なるが、過去実績平均は月予算直接入力と同じ。月予算直接入力も出力する場合、同じ処理が走ってムダ。
-                //TODO：どう対処するかは予算データの抽出を実装するときに考える。
-                $dayOfWeekData = $dao->selectDayOfWeekData($requestData);
+                //過去実績平均（月予算直接入力と同等）
+                if ($monthYosanDirectInputData) {
+                    $dayOfWeekData = $monthYosanDirectInputData;
+                } else {
+                    $dayOfWeekData = $dao->selectDayOfWeekOldData($requestData);
+                }
+                //TODO：予算
             }
             //平日・週末
             $weekdayAndHolidayData = [];

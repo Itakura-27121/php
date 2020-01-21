@@ -18,6 +18,7 @@ use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Common\Utility\Food\GetsudoTrait;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
@@ -275,15 +276,18 @@ SQL;
     public function selectMonthYosanData(array $requestData): array
     {
         $monthYosanData = ['月度' => $requestData['yosanCalculateYM']];
-        //・過去実績平均の取得    TODO：NULL値の扱い
+        //・過去実績平均の取得
         $sql = <<<SQL
-SELECT ROUND(SUM([A_日別売上F].[総売上])   / :targetGetsudoRange_01, 0) AS 売上
-      ,ROUND(SUM([A_日別売上予算F].[金額]) / :targetGetsudoRange_02, 0) AS 予算
-      ,ROUND(SUM([A_日別売上F].[客数])     / :targetGetsudoRange_03, 0) AS 客数
+SELECT CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上]) / :targetGetsudoRange_01, 0)) AS 売上
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / :targetGetsudoRange_02, 0)) AS 予算
+      ,CONVERT(varchar, ROUND(SUM([A_日別売上F].[客数]) / :targetGetsudoRange_03, 0)) AS 客数
       ,[M_店舗].[席数] AS 客数
-      ,CONVERT(varchar, ROUND(SUM([A_日別売上F].[客数])     / :targetGetsudoDateCount / [M_店舗].[席数], 2)) AS 回転率
-      ,ROUND(SUM([A_日別売上F].[総売上])   / SUM([A_日別売上F].[客数]), 0)     AS 客単価
-      ,CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上])   / SUM([A_日別売上予算F].[金額]), 2)) AS 達成率
+      ,CONVERT(varchar, ROUND(SUM([A_日別売上F].[客数]) / :targetGetsudoDateCount / [M_店舗].[席数], 2)) AS 回転率
+      ,CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上]) / SUM([A_日別売上F].[客数]), 0)) AS 客単価
+      ,CASE WHEN ISNULL(SUM([A_日別売上予算F].[金額]), 0) = 0
+            THEN 0
+            ELSE CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上]) / SUM([A_日別売上予算F].[金額]), 2))
+       END AS 達成率
   FROM [A_日別売上F]
   LEFT JOIN [A_日別売上予算F]
     ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
@@ -375,28 +379,29 @@ SQL;
     }
 
     /**
-     * 詳細テーブル用のデータ取得処理（曜日別）。
+     * 詳細テーブル 過去実績平均用のデータ取得処理（曜日別）。
      *
      * @param array $requestData 画面からのリクエストデータ
      * @return array 詳細テーブルデータ（曜日別）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDayOfWeekData(array $requestData): array
+    public function selectDayOfWeekOldData(array $requestData): array
     {
         //・過去実績平均の取得
         $sql = <<<SQL
 SELECT [Z_年月日].[曜日区分]
-      ,ROUND(SUM([A_日別売上F].[総売上])   / COUNT(*), 0) AS 売上
-      ,ROUND(SUM([A_日別売上予算F].[金額]) / COUNT(*), 0) AS 予算
-      ,ROUND(SUM([A_日別売上F].[客数])     / COUNT(*), 0) AS 客数
+      ,COUNT(*) AS 日数
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]), 0)   / COUNT(*), 0)) AS 売上
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / COUNT(*), 0)) AS 予算
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
-  FROM [A_日別売上F]
+  FROM [Z_年月日]
+  LEFT JOIN [A_日別売上F]
+    ON [A_日別売上F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [A_日別売上予算F]
     ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
    AND [A_日別売上予算F].[店舗CD] = [A_日別売上F].[店舗CD]
    AND [A_日別売上予算F].[売上日] = [A_日別売上F].[売上日]
- INNER JOIN [Z_年月日] WITH(NOLOCK)
-    ON [Z_年月日].[年月日] = [A_日別売上F].[売上日]
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = [A_日別売上F].[企業CD]
    AND [M_店舗].[店舗CD] = [A_日別売上F].[店舗CD]
@@ -417,9 +422,28 @@ SQL;
         $stmt->bindStrValue('targetGetsudoToYMD', $requestData['targetGetsudoToYMD']);
 
         //SQL実行
-        return $stmt->selectArrayData();
+        $result = $stmt->selectArrayData();
 
-        //TODO：予算の取得
+        //抽出結果を整理して返却
+        $return = [];
+        foreach ($result as $key => $row) {
+            $return += [
+                $key => [
+                    '曜日'     => DateTimeUtility::WEEKDAYS_SHORT[$row['曜日区分'] - 1],
+                    '日数'     => $row['日数'],
+                    '過去実績平均' => [
+                        '売上'  => $row['売上'],
+                        '予算'  => $row['予算'],
+                        '客数'  => $row['客数'],
+                        '席数'  => $row['席数'],
+                        '回転率' => round($row['客数'] / $row['席数'], 2),
+                        '客単価' => round($row['売上'] / $row['客数'], 0),
+                        '達成率' => (int)$row['予算'] === 0 ? 0 : round($row['売上'] / $row['予算'], 2),
+                    ],
+                ],
+            ];
+        }
+        return $return;
     }
 
     /**
@@ -446,17 +470,17 @@ SELECT CASE WHEN [Z_年月日].[祝日祝前日区分] = 0
                       THEN 2 ELSE 3
                  END
        END AS 日付区分
-      ,ROUND(SUM([A_日別売上F].[総売上])   / COUNT(*), 0) AS 売上
-      ,ROUND(SUM([A_日別売上予算F].[金額]) / COUNT(*), 0) AS 予算
-      ,ROUND(SUM([A_日別売上F].[客数])     / COUNT(*), 0) AS 客数
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]), 0)   / COUNT(*), 0)) AS 売上
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / COUNT(*), 0)) AS 予算
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
-  FROM [A_日別売上F]
+  FROM [Z_年月日]
+  LEFT JOIN [A_日別売上F]
+    ON [A_日別売上F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [A_日別売上予算F]
     ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
    AND [A_日別売上予算F].[店舗CD] = [A_日別売上F].[店舗CD]
    AND [A_日別売上予算F].[売上日] = [A_日別売上F].[売上日]
- INNER JOIN [Z_年月日] WITH(NOLOCK)
-    ON [Z_年月日].[年月日] = [A_日別売上F].[売上日]
  INNER JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
     ON [M_環境設定_売上_基本設定].[企業CD] = [A_日別売上F].[企業CD]
  INNER JOIN [M_店舗] WITH(NOLOCK)
@@ -509,17 +533,17 @@ SQL;
 SELECT [Z_年月日].[年月日]
       ,[Z_年月日].[曜日区分]
       ,[Z_年月日].[休日区分]
-      ,ROUND(SUM([A_日別売上F].[総売上])   / COUNT(*), 0) AS 売上
-      ,ROUND(SUM([A_日別売上予算F].[金額]) / COUNT(*), 0) AS 予算
-      ,ROUND(SUM([A_日別売上F].[客数])     / COUNT(*), 0) AS 客数
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]), 0)   / COUNT(*), 0)) AS 売上
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / COUNT(*), 0)) AS 予算
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
-  FROM [A_日別売上F]
+  FROM [Z_年月日]
+  LEFT JOIN [A_日別売上F]
+    ON [A_日別売上F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [A_日別売上予算F]
     ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
    AND [A_日別売上予算F].[店舗CD] = [A_日別売上F].[店舗CD]
    AND [A_日別売上予算F].[売上日] = [A_日別売上F].[売上日]
- INNER JOIN [Z_年月日] WITH(NOLOCK)
-    ON [Z_年月日].[年月日] = [A_日別売上F].[売上日]
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = [A_日別売上F].[企業CD]
    AND [M_店舗].[店舗CD] = [A_日別売上F].[店舗CD]
