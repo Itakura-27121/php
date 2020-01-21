@@ -742,16 +742,16 @@ VALUES
 SQL;
         $aspitSession = $this->getAspitSession();
         $optionCriteria = [
-            'searchCriteria'      => $criteria['searchCriteria'],
-            'displayKubun'        => $criteria['displayKubun'],
-            'getsudo'             => '',
-            'dateFrom'            => '',
-            'dateTo'              => '',
-            'searchKigyoCode'     => $criteria['kigyo'],
-            'employeeKubun'       => $criteria['employeeKubun'],
-            'searchEmployeeCode'  => $criteria['employeeCode'],
-            'displayOrder'        => $criteria['displayOrder'],
-            'overtimeWriteMethod' => $criteria['overtimeWriteMethod'],
+            'searchCriteria'            => $criteria['searchCriteria'],
+            'displayKubun'              => $criteria['displayKubun'],
+            'getsudo'                   => '',
+            'dateFrom'                  => '',
+            'dateTo'                    => '',
+            'searchKigyoCode'           => $criteria['kigyo'],
+            'employeeKubun'             => $criteria['employeeKubun'],
+            'searchDisplayEmployeeCode' => $criteria['employeeCode'],
+            'displayOrder'              => $criteria['displayOrder'],
+            'overtimeWriteMethod'       => $criteria['overtimeWriteMethod'],
         ];
         switch ($criteria['searchCriteria']) {
             case Tbr250Controller::SEARCH_CRITERIA_DATE:

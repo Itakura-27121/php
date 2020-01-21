@@ -367,8 +367,8 @@ class Tbr250Controller extends BaseAspitKintaiController
                     //バッチ処理終了
                     $shoriStatus = $dao->selectWarningListLog_shoriStatus($requestData['shoriId']);
                     //switch文で正常終了100, 抽出データ無し998, 異常終了defaultに分ける
-                //定数は自前で用意する
-                    switch ($shoriStatus){
+                    //定数は自前で用意する
+                    switch ($shoriStatus) {
                         case self::CODE_TBR250_BATCH_SUCCESS:
                             //正常終了
                             $result['resultCode'] = CODE_SUCCESSFUL;
