@@ -1133,13 +1133,14 @@ function as_kickExeTbp250(vData) {
  * @property {number} resultCode
  * @property {string} resultMessage
  * @property {string} batchId
- * @property {string} fileName
+ * @property {string} shoriId
  */
 function as_waitTbp250(jsonOfPdf) {
     if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
         var xMergeData = [
-            {"name": "batchId", "value": jsonOfPdf.batchId}
+            {"name": "batchId", "value": jsonOfPdf.batchId},
+            {"name": "shoriId", "value": jsonOfPdf.shoriId}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({

@@ -84,6 +84,12 @@ class Tbr250Controller extends BaseAspitKintaiController
     /** @ver string 選択データ出力 */
     const EXECUTE_KUBUN_SELECTED = '4';
 
+    //バッチ処理ステータス
+    /** @var int 正常終了 */
+    const CODE_TBR250_BATCH_SUCCESS = 100;
+    /** @var int 抽出データ無し */
+    const CODE_TBR250_BATCH_NO_RECORD = 998;
+
     /** @ver int 選択店舗内に勤怠締め設定が異なるデータを含むエラー */
     const CODE_TBR250_ERROR_DIFFERENT_SETTINGS = 11;
     //endregion
@@ -329,7 +335,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+        $this->set(compact('resultCode', 'batchId', 'shoriId'));
     }
 
     /**
@@ -343,6 +349,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr250Controller->waitTbp250：待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $dao = new Tbr250Dao($this);
         $result = [
             'resultCode'    => CODE_SUCCESSFUL,
             'resultMessage' => '',
@@ -352,25 +359,44 @@ class Tbr250Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData();
 
         //ステータス確認
-        $resultStatus = $this->selectBatchStatus($requestData['batchId']);
-        switch ($resultStatus['resultCode']) {
-            case CODE_SUCCESSFUL:
-                //バッチ処理終了
-                //TODO:正常終了、異常終了確認SQLを実行
-                if (true) {
-                    $result['resultCode'] = CODE_SUCCESSFUL;
-                } else {
+        $batchStatus = $this->selectBatchStatus($requestData['batchId']);
+
+        try {
+            switch ($batchStatus['resultCode']) {
+                case CODE_SUCCESSFUL:
+                    //バッチ処理終了
+                    $shoriStatus = $dao->selectWarningListLog_shoriStatus($requestData['shoriId']);
+                    //switch文で正常終了100, 抽出データ無し998, 異常終了defaultに分ける
+                //定数は自前で用意する
+                    switch ($shoriStatus){
+                        case self::CODE_TBR250_BATCH_SUCCESS:
+                            //正常終了
+                            $result['resultCode'] = CODE_SUCCESSFUL;
+                            break;
+                        case self::CODE_TBR250_BATCH_NO_RECORD:
+                            //抽出データ無し
+                            $result['resultCode'] = CODE_NO_RECORD;
+                            $result['resultMessage'] = $this->getMessage(CODE_NO_RECORD);
+                            break;
+                        default:
+                            $result['resultCode'] = CODE_DB_ERROR;
+                            $result['resultMessage'] = $this->getMessage(CODE_DB_ERROR);
+                            break;
+                    }
+                    break;
+                case CODE_PROCESSING:
+                    //バッチ処理中
+                    $result['resultCode'] = CODE_PROCESSING;
+                    break;
+                default:
                     $result['resultCode'] = CODE_DB_ERROR;
-                }
-                break;
-            case CODE_PROCESSING:
-                //バッチ処理中
-                $result['resultCode'] = CODE_PROCESSING;
-                break;
-            default:
-                $result['resultCode'] = CODE_DB_ERROR;
-                $result['resultMessage'] = $resultStatus['resultMessage'];
-                break;
+                    $result['resultMessage'] = $batchStatus['resultMessage'];
+                    break;
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tbr250Controller->waitTbp250：Exe起動待ち合わせ処理エラー', $e);
+            $result['resultCode'] = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $result['resultMessage'] = $this->getMessage($result['resultCode']);
         }
 
         //返却形式をJSON指定
