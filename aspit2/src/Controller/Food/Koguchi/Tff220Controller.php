@@ -184,9 +184,8 @@ class Tff220Controller extends BaseAspitKoguchiController
             //月予算直接入力
             $monthYosanDirectInputData = [];
             if ($requestData['outputMonthYosanDirectInput'] === '1') {
-                //過去実績平均
+                //過去実績平均（予算は画面側で計算）
                 $monthYosanDirectInputData = $dao->selectDayOfWeekOldData($requestData);
-                //TODO：予算
             }
             //曜日別
             $dayOfWeekData = [];
@@ -197,7 +196,8 @@ class Tff220Controller extends BaseAspitKoguchiController
                 } else {
                     $dayOfWeekData = $dao->selectDayOfWeekOldData($requestData);
                 }
-                //TODO：予算
+                //予算
+                $dayOfWeekData = $dao->selectDayOfWeekYosanData($requestData, $dayOfWeekData);
             }
             //平日・週末
             $weekdayAndHolidayData = [];
@@ -207,7 +207,12 @@ class Tff220Controller extends BaseAspitKoguchiController
             //日別
             $dateData = [];
             if ($requestData['outputByDate'] === '1') {
-                $dateData = $dao->selectDateData($requestData);
+                if (array_key_exists('日別割り振り区分', $monthYosanData['予算']['date'])) {
+                    $calculateByDateKubun = $monthYosanData['予算']['dateData']['日別割り振り区分'];
+                } else {
+                    $calculateByDateKubun = '1';
+                }
+                $dateData = $dao->selectDateData($requestData, $calculateByDateKubun);
             }
 
             //TODO：モック用ダミーデータ（あとで消す）
@@ -363,7 +368,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                 for ($index = 0; $index < 4; $index++) {
                     $weekdayAndHolidayData += [
                         $index => [
-                            '日付タイプ'  => $DateType[$index],
+                            '平日週末区分' => $DateType[$index],
                             '日数'     => '5',
                             '過去実績平均' => [
                                 '売上'  => '350000',
@@ -421,7 +426,7 @@ class Tff220Controller extends BaseAspitKoguchiController
                 for ($index = 0; $index < 31; $index++) {
                     $dateData += [
                         $index => [
-                            '日付'     => '12/' . str_pad(strval($index + 1), 2, '0', STR_PAD_LEFT),
+                            '売上年月日'  => '12/' . str_pad(strval($index + 1), 2, '0', STR_PAD_LEFT),
                             '曜日'     => $weekOfDay[$index % 7],
                             '過去実績平均' => [
                                 '売上'  => '350000',

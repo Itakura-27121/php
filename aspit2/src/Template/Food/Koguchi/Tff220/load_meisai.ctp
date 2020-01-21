@@ -954,7 +954,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         ?>
                         <tr>
                             <td class="table-cell-center">
-                                <span><?= h($row['日付タイプ']) ?></span>
+                                <span><?= h($row['平日週末区分']) ?></span>
                             </td>
                             <td class="table-cell-center">
                                 <span><?= h($row['日数']) ?></span>
@@ -1473,7 +1473,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         ?>
                         <tr>
                             <td class="table-cell-center">
-                                <span><?= h($row['日付']) ?></span>
+                                <span><?= h($row['売上年月日']) ?></span>
                             </td>
                             <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
