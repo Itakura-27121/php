@@ -83,7 +83,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
 
-        //１行の全項目取得
+        //存在チェック
         return $stmt->selectExistData();
     }
 
@@ -131,8 +131,8 @@ SQL;
      * 引継値から導出値を求める。
      *
      * @param array $requestData 画面引継値
-     * @return array 導出値
-     * @throws AspitDatabaseException DBエラー時
+     * @return array targetGetsudoFromYMD(開始日)、targetGetsudoToYMD(終了日)、targetDateCount(日数)を要素に持つ配列
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectAdditionalData(array $requestData): array
     {
@@ -154,15 +154,15 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
 
-        //・開始月度、終了月度から開始日、終了日、日数を求める。（この時点で $dateDiff の単位は [秒]）
+        //・開始月度、終了月度から開始日、終了日、日数を求める。
         $getsudoFrom = $this->getGetsudoDate($requestData['targetGetsudoFromYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
         $getsudoTo = $this->getGetsudoDate($requestData['targetGetsudoToYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
-        $dateDiff = strtotime($getsudoTo['to']) - strtotime($getsudoFrom['from']);
+        $dateDiff = date_create($getsudoFrom['from'])->diff(date_create($getsudoTo['to']))->days;
 
         return [
             'targetGetsudoFromYMD' => $getsudoFrom['from'],
             'targetGetsudoToYMD'   => $getsudoTo['to'],
-            'targetDateCount'      => $dateDiff / (60 * 60 * 24) + 1,
+            'targetDateCount'      => $dateDiff,
         ];
     }
 
@@ -322,21 +322,13 @@ SQL;
         }
 
         //・シミュレータ毎の予算の取得
-        $simulatorList = [];
-        if ($requestData['outputMonthYosanDirectInput'] === '1') {
-            $simulatorList += ['monthYosanDirectInput' => 1];
-        }
-        if ($requestData['outputByDayOfWeek'] === '1') {
-            $simulatorList += ['dayOfWeek' => 2];
-        }
-        if ($requestData['outputByWeekdayAndHoliday'] === '1') {
-            $simulatorList += ['weekdayAndHoliday' => 3];
-        }
-        if ($requestData['outputByDate'] === '1') {
-            $simulatorList += ['date' => 4];
-        }
-        foreach ($simulatorList as $simulatorName => $simulatorId) {
-            $sql = <<<SQL
+        $simulatorList = [
+            'monthYosanDirectInput' => $requestData['outputMonthYosanDirectInput'] ? 1 : 0,
+            'dayOfWeek'             => $requestData['outputByDayOfWeek'] ? 2 : 0,
+            'weekdayAndHoliday'     => $requestData['outputByWeekdayAndHoliday'] ? 3 : 0,
+            'date'                  => $requestData['outputByDate'] ? 4 : 0,
+        ];
+        $sql = <<<SQL
 SELECT F_結果.[採用フラグ]
       ,F_結果.[入力項目]
       ,F_結果.[日別割り振り区分]
@@ -359,19 +351,21 @@ SELECT F_結果.[採用フラグ]
    AND F_結果.[売上年月]         = :yosanCalculateYM
    AND F_結果.[シミュレータ種別] = :simulatorId
 SQL;
+        foreach ($simulatorList as $simulatorName => $simulatorId) {
+            if ($simulatorId > 0) {
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+                $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+                $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
+                $stmt->bindIntValue('simulatorId', $simulatorId);
 
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
-            $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
-            $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
-            $stmt->bindIntValue('simulatorId', $simulatorId);
-
-            //SQL実行
-            try {
-                $monthYosanData['予算'][$simulatorName] = $stmt->selectFirstRow();
-            } catch (AspitNoRecordException $e) {
-                $monthYosanData['予算'][$simulatorName] = [];
+                //SQL実行
+                try {
+                    $monthYosanData['予算'][$simulatorName] = $stmt->selectFirstRow();
+                } catch (AspitNoRecordException $e) {
+                    $monthYosanData['予算'][$simulatorName] = [];
+                }
             }
         }
 
@@ -458,14 +452,12 @@ SQL;
         //・過去実績平均の取得
         //0：平日、1：休日、2：祝日、3：祝前日 とする。
         $sql = <<<SQL
-SELECT CASE WHEN [Z_年月日].[祝日祝前日区分] = 0
+SELECT CASE [Z_年月日].[祝日祝前日区分] WHEN 0
             THEN CASE WHEN [Z_年月日].[休日区分] = 0
                       THEN 0 ELSE 1
                  END
-            WHEN [Z_年月日].[祝日祝前日区分] = 1
-            THEN 2
-            WHEN [Z_年月日].[祝日祝前日区分] = 2
-            THEN 3
+            WHEN 1 THEN 2
+            WHEN 2 THEN 3
             ELSE CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
                       THEN 2 ELSE 3
                  END

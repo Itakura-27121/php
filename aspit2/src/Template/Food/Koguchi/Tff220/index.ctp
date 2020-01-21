@@ -1,5 +1,7 @@
 <?php
 //インポート
+use App\Common\Enum\Food\EnableFilter;
+use App\Common\Utility\NumberUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -92,17 +94,6 @@ use App\View\AspitFoodView;
                     <select name="tenpoPkey" id="tenpoPkey" class="width-full"></select>
                 </td>
             </tr>
-        <?php else: ?>
-            <tr class="display-none">
-                <td>
-                    <?php
-                    $aspitSession = $this->getAspitSession();
-                    $tenpoPkey = str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
-                    $tenpoPkey .= str_pad($aspitSession->workBrcCode(), 4, '0', STR_PAD_LEFT);
-                    ?>
-                    <?= $this->AspitFood->hidden('tenpoPkey', ['id' => 'tenpoPkey', 'value' => $tenpoPkey]); ?>
-                </td>
-            </tr>
         <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
@@ -150,7 +141,7 @@ use App\View\AspitFoodView;
                 人件費概算入力表
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->radio('viewPersonalCostTable', ['1' => '表示する', '2' => '表示しない'], ['value' => '1']); ?>
+                <?= $this->AspitFood->radio('viewPersonalCostTable', [EnableFilter::ENABLE => '表示する', EnableFilter::DISABLE => '表示しない'], ['value' => '1']); ?>
             </td>
             <td class="criteria-cell-label">
                 人件費の概算集計種別
@@ -169,7 +160,8 @@ use App\View\AspitFoodView;
                     未満
                 </span>
                 <span id="hasuShoriMethodRadioButtons">
-                    <?= $this->AspitFood->radio('hasuShoriMethodKubun', ['1' => '切り捨て', '2' => '四捨五入', '3' => '切り上げ'], ['value' => '1']); ?>
+                    <?= $this->AspitFood->radio('hasuShoriMethodKubun',
+                        [NumberUtility::HASU_SHORI_METHOD_FLOOR => '切り捨て', NumberUtility::HASU_SHORI_METHOD_ROUND => '四捨五入', NumberUtility::HASU_SHORI_METHOD_CEILING => '切り上げ'], ['value' => '1']); ?>
                 </span>
             </td>
         </tr>

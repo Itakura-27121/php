@@ -151,20 +151,27 @@ class Tff220Controller extends BaseAspitKoguchiController
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tff220Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理  TODO：引継値の規定値
+        //・変数初期化処理
         $searchDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
         $resultCode = CODE_SUCCESSFUL;
         $requestData = $this->request->getData();
         $requestData += [
+            'tenpoPkey'                   => '0',
             'outputMonthYosanDirectInput' => '0',
             'outputByDayOfWeek'           => '0',
             'outputByWeekdayAndHoliday'   => '0',
             'outputByDate'                => '0',
         ];
         $dao = new Tff220Dao($this);
+        if ($requestData['tenpoPkey'] === '0') {
+            //店舗ログオン時
+            $aspitSession = $this->getAspitSession();
+            $requestData['tenpoPkey'] = str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
+            $requestData['tenpoPkey'] .= str_pad($aspitSession->workBrcCode(), 4, '0', STR_PAD_LEFT);
+        }
 
         try {
-            //企業マスタデータと引継値からの導出値を求める
+            //企業マスタデータと引継値からの導出値（開始日・終了日・日数）を求める
             $requestData += $dao->selectAdditionalData($requestData);
 
             //・検索条件登録処理
