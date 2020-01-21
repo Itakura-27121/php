@@ -643,11 +643,11 @@ sql;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_0', $data["hidSendMailKigyo"][0]);
-        $stmt->bindIntValue('tenpoCode_0', $data["hidSendMailTenpo"][0]);
+        $stmt->bindIntValue('kigyoCode_0', $data["hidSendMailKigyo_0"]);
+        $stmt->bindIntValue('tenpoCode_0', $data["hidSendMailTenpo_0"]);
         for ($i = 1; $i < $listCount; $i++) {
-            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo"][$i]);
-            $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo"][$i]);
+            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo_".$i]);
+            $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo_".$i]);
         }
 
         //sql実行
@@ -666,7 +666,7 @@ INSERT INTO M_環境設定_勤怠_ﾒｰﾙ送信設定 (
 ) VALUES (
 	 :kigyoCode
 	,:tenpoCode
-	,:sendAddress
+	,:sendAddress1
 	,:sendAddress2
 	,:sendAddress3
 	,:userId
@@ -674,16 +674,18 @@ INSERT INTO M_環境設定_勤怠_ﾒｰﾙ送信設定 (
 )
 sql;
         //プリペアドステートメント
-        for ($i = 0; $i < $listCount; $i++) {
+        for ($i = 1; $i < $listCount; $i++) {
             $execSql = str_replace(":kigyoCode", ":kigyoCode_" . $i, $sql);
             $execSql = str_replace(":tenpoCode", ":tenpoCode_" . $i, $execSql);
-            $execSql = str_replace(":sendAddress", ":sendAddress_" . $i, $execSql);
+            $execSql = str_replace(":sendAddress1", ":sendAddress1_" . $i, $execSql);
+            $execSql = str_replace(":sendAddress2", ":sendAddress2_" . $i, $execSql);
+            $execSql = str_replace(":sendAddress3", ":sendAddress3_" . $i, $execSql);
             $stmt = $this->prepare($execSql);
-            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo"][$i]);
-            $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo"][$i]);
-            $stmt->bindStrValue('sendAddress_' . $i, $data["sendMailAddress"][$i]);
-            $stmt->bindStrValue('sendAddress2_' . $i, $data["sendMailAddress2"][$i]);
-            $stmt->bindStrValue('sendAddress3_' . $i, $data["sendMailAddress3"][$i]);
+            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo_".$i]);
+            $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo_".$i]);
+            $stmt->bindStrValue('sendAddress1_' . $i, $data["sendMailAddress1_".$i]);
+            $stmt->bindStrValue('sendAddress2_' . $i, $data["sendMailAddress2_".$i]);
+            $stmt->bindStrValue('sendAddress3_' . $i, $data["sendMailAddress3_".$i]);
             $stmt->bindStrValue('userId', $userId);
             $stmt->bindStrValue('updateDate', $updateDate);
 
@@ -716,7 +718,7 @@ sql;
 DELETE FROM [dbo].[M_環境設定_勤怠_SVRﾒｰﾙ送信設定]
        WHERE (SVR企業CD = :kigyoCode_0 AND SVRユーザID = :svrUserId_0)
 sql;
-        for ($i = 1; $i < $listCount; $i++) {
+        for ($i = 0; $i < $listCount; $i++) {
             $sql .= " OR (SVR企業CD = :kigyoCode_{$i} AND SVRユーザID = :svrUserId_{$i}) ";
         }
 
