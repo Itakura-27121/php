@@ -12,7 +12,6 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -263,7 +262,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $dao = new Tbr250Dao($this);
         $aspitSession = $this->getAspitSession();
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
         $shoriId = '';
         $batchId = '';
 
@@ -335,7 +334,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId'));
+        $this->set(compact('resultCode', 'batchId', 'shoriId', 'createDateTime'));
     }
 
     /**
@@ -353,10 +352,12 @@ class Tbr250Controller extends BaseAspitKintaiController
         $result = [
             'resultCode'    => CODE_SUCCESSFUL,
             'resultMessage' => '',
+            'createDateTime' => '',
         ];
 
         //JSから渡されたデータを取得
         $requestData = $this->request->getData();
+        $result['createDateTime'] = $requestData['createDateTime'];
 
         //ステータス確認
         $batchStatus = $this->selectBatchStatus($requestData['batchId']);
@@ -418,19 +419,15 @@ class Tbr250Controller extends BaseAspitKintaiController
         try {
             //・変数初期化処理
             $requestData = $this->request->getData();
-            $dao = new Tbr250Dao($this);
-            $pagingData = new PagingItem();
-            $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
             $fcMode = $this->getFCMode();
-
-            //・初回は１ページ目を表示
-            $pagingData->page = 1;
+            $isTenpo = $this->isTenpo();
+            $dao = new Tbr250Dao($this);
 
             //・画面表示用データ取得
             $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
-            //TODO: 表示用データ取得処理（PagingItemを返す）
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
+            //TODO:↓バッチがページ番号を割り振るようになったらページ番号の引数を1にする
+            $pageData = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData, 0);
+            if (empty($pageData)) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
@@ -441,8 +438,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'fcMode', 'isTenpo'));
+        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo'));
     }
 
     /**

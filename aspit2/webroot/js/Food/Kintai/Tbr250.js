@@ -1134,13 +1134,15 @@ function as_kickExeTbp250(vData) {
  * @property {string} resultMessage
  * @property {string} batchId
  * @property {string} shoriId
+ * @property {string} createDateTime
  */
 function as_waitTbp250(jsonOfPdf) {
     if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
         var xMergeData = [
             {"name": "batchId", "value": jsonOfPdf.batchId},
-            {"name": "shoriId", "value": jsonOfPdf.shoriId}
+            {"name": "shoriId", "value": jsonOfPdf.shoriId},
+            {"name": "createDateTime", "value": jsonOfPdf.createDateTime}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
@@ -1151,7 +1153,7 @@ function as_waitTbp250(jsonOfPdf) {
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
                         //検索実行
-                        as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                        as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
                         break;
                     case CODE_PROCESSING:
                         //待ち合わせ続行

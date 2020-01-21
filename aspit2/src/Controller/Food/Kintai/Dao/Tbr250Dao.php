@@ -510,75 +510,82 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * 明細表示データ取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param PagingItem $pagingData     ページネーション用
-     * @return PagingItem 検索結果
+     * @param string $createDateTime 作成日時
+     * @param array  $criteria       検索条件
+     * @param int    $pageNumber     ページ番号（指定なしの場合:0）
+     * @param string $tenpoCode      店舗CD（指定なしの場合:0）
+     * @param string $kigyoCode      企業CD（指定なしの場合:0）
+     * @param string $employeeCode   従業員CD（指定なしの場合:0）
+     * @return array 明細表示データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
+    public function selectSearchMeisai(string $createDateTime, array $criteria, int $pageNumber = 0, string $kigyoCode = '0', string $tenpoCode = '0', string $employeeCode = '0'): array
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT
- COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] > 0
+ [企業CD]
+,[企業L名称]
+,[店舗CD]
+,[画面表示用_ページ番号]
+,[画面表示用_総ページ数]
+,[社員CD]
+,[表示用社員CD]
+,[従業員区分]
+,[氏名]
+,[年月日]
+,[警告CD]
+,[警告内容]
+,[警告内容_設定時間]
+,[警告内容_超過時間]
+,[対象期間]
+FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+AND [AspitID] = :aspitId
 SQL;
+        if ($pageNumber != 0) {
+            //ページ指定時
+            $sql .= ' AND [画面表示用_ページ番号] = :pageNumber';
+        }
+        if ($kigyoCode != 0) {
+            //企業CD指定時
+            $sql .= ' AND [企業CD] = :kigyoCode';
+        }
+        if ($tenpoCode != 0) {
+            //店舗CD指定時
+            $sql .= ' AND [店舗CD] = :tenpoCode';
+        }
+        if ($employeeCode != 0) {
+            //社員CD指定時
+            $sql .= ' AND [社員CD] = :employeeCode';
+        }
+        if ($criteria['displayOrder'] == Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+            //表示順：従業員順
+            $sql .= ' ORDER BY [画面表示用_ページ番号], [従業員区分], [表示用社員CD], [年月日], [警告CD]';
+        } else {
+            //表示順：対象期間順
+            $sql .= ' ORDER BY [画面表示用_ページ番号], [年月日], [従業員区分], [表示用社員CD], [警告CD]';
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        try {
-            //集約結果取得
-            $pagingData->total = $stmt->selectCaluculateFirst();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
+        if($pageNumber != 0){
+            $stmt->bindIntValue('pageNumber', $pageNumber);
         }
-        if ($pagingData->total === 0) {
-            return $pagingData;
+        if ($kigyoCode != 0) {
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
         }
-
-        //SQL構築(表示用リスト取得)
-        $sql = <<<SQL
-SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
-        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
-        //複数項目取得
-        $data = $stmt->selectArrayData();
-
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
-        $pagingData->data = $data;
-
-        return $pagingData;
+        if ($tenpoCode != 0) {
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        }
+        if ($employeeCode != 0) {
+            $stmt->bindIntValue('employeeCode', $employeeCode);
+        }
+        return $stmt->selectArrayData();
     }
     //endregion
 
