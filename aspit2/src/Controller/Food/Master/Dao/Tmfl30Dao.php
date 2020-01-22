@@ -808,7 +808,7 @@ INSERT INTO M_警告チェック設定 (
 )
 sql;
         //プリペアドステートメント
-        for ($i = 0; $i <= $data["hidWarningCategoryCounts"]; $i++) {
+        for ($i = 2; $i <= $data["hidWarningCategoryCounts"]+$data["hidWarningDetailsCounts"]; $i++) {
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
             $stmt->bindIntValue('identificationIndicator', $data["identificationIndicator"]);

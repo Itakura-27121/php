@@ -184,6 +184,7 @@ use App\View\AspitFoodView;
                     }
                     ?>
                     <tr>
+                        <?php //TODO:identificationCode_SQL Line815 ?>
                         <?php // 法令タイトル ?>
                         <?php if ($i === 0 && $warningCategory[$i]["法令警告件数"] > 0) { ?>
                             <td id="rawLabelCell" class="low-title criteria-cell-label"
@@ -315,6 +316,8 @@ use App\View\AspitFoodView;
                         </label>
                         <input type="hidden" id="hidWarningCategoryCount" name="hidWarningCategoryCounts"
                                value="<?= h(count($warningCategory)) ?>">
+                        <input type="hidden" id="hidWarningDetailsCount" name="hidWarningDetailsCounts"
+                               value="<?= h(count($warningDetails)) ?>">
                     </td>
                 </tr>
                 <tr>
@@ -360,8 +363,6 @@ use App\View\AspitFoodView;
             <?php /*▼ メインテーブル４（警告メール設定）ココから ▼*/ ?>
             <table id="mainTable_4" class="border-table main-table">
                 <tbody>
-
-                <!-- 毎回の初期値時非活性化にならない -->
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="3">警告メール設定</td>
                 </tr>

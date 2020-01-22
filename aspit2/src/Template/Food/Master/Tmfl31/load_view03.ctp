@@ -466,6 +466,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
+                    <?php //TODO:数字が表示されない　?>
                     <td class="criteria-cell-label header-table-head">設定１</td>
                     <td class="cell-field bottom-table-value-first" colspan="3">１日目～
                         <select name="selectValueOverTimeSet_0" id="selectValueOverTimeSet_0" class="value-over-time">
