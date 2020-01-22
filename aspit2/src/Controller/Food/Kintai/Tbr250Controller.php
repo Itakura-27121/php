@@ -279,6 +279,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         } else {
             if ($requestData['tenpo'] !== '0') {
                 //店舗選択時
+                $requestData['tenpoCode'] = substr($requestData['tenpo'], 8, 4);
                 $requestData['kigyoCode'] = substr($requestData['tenpo'], 0, 8);
             } else {
                 if ($this->getFCMode() === FcMode::NORMAL) {
