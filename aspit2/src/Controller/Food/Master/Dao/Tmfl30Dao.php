@@ -429,7 +429,7 @@ select
     ELSE '設定無' 
     END AS フラグ
   , CASE 
-    WHEN COUNT(CONVERT(int, 警告メール送信フラグ)) > 0 
+    WHEN MAX(CONVERT(int, 警告メール送信フラグ)) > 0 
       THEN '設定有' 
     ELSE '設定無' 
     END AS メールフラグ

@@ -256,22 +256,29 @@ use App\View\AspitFoodView;
                         <input type="hidden" name="identificationIndicator" value="<?= $warningDetails[$i]['識別区分']  ?>">
                         <input type="hidden" name="identificationCode_<?= h($i) ?>" value="<?= $warningDetails[$i]['警告識別CD']  ?>">
                     </td>
+
+                    <?php // チェックボックス(項目詳細カテゴリ) ?>
                     <td class="cell-plain table-cell-center mail-check1">
-                        <input type="hidden" name="itemWarning" value="<?= $warningDetails[$i]['カテゴリCD']  ?>">
-                        <?php $option = ['class' => ' categoryCode_' . $warningDetails[$i]['カテゴリCD'] . ' categoryCode'];
+                        <input type="hidden" name="warningCategory_<?= h($warningDetails[$i]['警告識別CD']) ?>"
+                               value="0">
+                        <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $warningDetails[$i]['警告識別CD'] . ' warningCategoryCheck'];
                         if ((int)$warningDetails[$i]['警告フラグ'] > 0) {
                             $option += ['checked' => 'true'];
                         }
                         ?>
-                        <?= $this->AspitFood->checkbox('warningCategory_' . $warningDetails[$i]['カテゴリCD'], $option); ?>
+                        <?= $this->AspitFood->checkbox('warningCategory_' . $warningDetails[$i]['警告識別CD'], $option); ?>
                     </td>
+
+                    <?php // チェックボックス(警告メール) ?>
                     <td class="cell-plain table-cell-center mail-check2">
-                        <?php $option = ['class' => ' categoryCode_' . $warningDetails[$i]['カテゴリCD']  . '_depend'];
+                        <input type="hidden" name="warningCategory_<?= h($warningDetails[$i]['警告識別CD']) ?>_mail"
+                               value="0">
+                        <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $warningDetails[$i]['警告識別CD'] . '_depend'];
                         if ((int)$warningDetails[$i]['警告メール送信フラグ'] > 0) {
                             $option += ['checked' => 'true'];
                         }
                         ?>
-                        <?= $this->AspitFood->checkbox('warningCategory_' . $warningDetails[$i]['カテゴリCD'] . '_mail', $option); ?>
+                        <?= $this->AspitFood->checkbox('warningCategory_' . $warningDetails[$i]['警告識別CD'] . '_mail', $option); ?>
                     </td>
                 </tr>
                 <?php endfor; ?>
@@ -306,7 +313,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('personalCostWarning_count', $option); ?>
                             カウント金額を人件費に含む
                         </label>
-                        <input type="hidden" id="hidkWarningCategoryCount" name="hidWarningCategoryCounts"
+                        <input type="hidden" id="hidWarningCategoryCount" name="hidWarningCategoryCounts"
                                value="<?= h(count($warningCategory)) ?>">
                     </td>
                 </tr>

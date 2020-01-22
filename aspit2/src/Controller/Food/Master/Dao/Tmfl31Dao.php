@@ -925,15 +925,15 @@ INSERT INTO M_企業変形詳細ﾊﾟﾀｰﾝ (
 	,:inputValueOverTime_5_0
 	,:inputValueOverTime_6_0
 	-- 勤怠_１か月残業時間_設定日数
-	,:inputValueOverTimeSet_0_1
-	,:inputValueOverTimeSet_1_1
-	,:inputValueOverTimeSet_2_1
-	,:inputValueOverTimeSet_3_1
+	,:selectValueOverTimeSet_0
+	,:selectValueOverTimeSet_1
+	,:selectValueOverTimeSet_2
+	,:selectValueOverTimeSet_3
 	-- 勤怠_１か月残業時間_設定
-	,:inputValueOverTimeSet_0_0
-	,:inputValueOverTimeSet_1_0
-	,:inputValueOverTimeSet_2_0
-	,:inputValueOverTimeSet_3_0
+	,:inputValueOverTimeSet_0
+	,:inputValueOverTimeSet_1
+	,:inputValueOverTimeSet_2
+	,:inputValueOverTimeSet_3
 	,:userId
 	,:createDateTime
 )
@@ -960,10 +960,12 @@ sql;
         }
         //TODO:昇順及び空白の下位
         for ($i = 0; $i <= 3; $i++) {
-           for ($j = 0; $j <= 1; $j++) {
-               $stmt->bindIntValue("inputValueOverTimeSet_{$i}_{$j}", $data["inputValueOverTimeSet_{$i}_{$j}"]);
-              }
-           }
+            $stmt->bindIntValue("selectValueOverTimeSet_{$i}", $data["selectValueOverTimeSet_{$i}"]);
+        }
+        for ($i = 0; $i <= 3; $i++) {
+            $stmt->bindIntValue("inputValueOverTimeSet_{$i}", $data["inputValueOverTimeSet_{$i}"]);
+        }
+
 
 
 
