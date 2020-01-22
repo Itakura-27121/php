@@ -3,9 +3,11 @@
  * 「タイムレコーダー」画面用のCSSファイル
  *
  * デザイン会社納入のソースコードを適用しているため、class名などの命名基準などが他の画面と異なる。
+ * ※そのため、改修対象範囲外についての警告やエラーは無視してよい。
+ *
  * 更新履歴 : Rev 19.1.11   No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応（新規作成） by 益田
  *           Rev 19.3.11   No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
-
+ * @version Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 /* line 6, ../../scss/common/_reset.scss */
 html {
@@ -198,9 +200,7 @@ html[data-fontsize="large"] {
 /* line 27, ../../scss/common/_base.scss */
 body {
     width: 100%;
-    font-size: 16px;
     font-size: 1.6rem;
-    -webkit-text-size-adjust: 100%;
 }
 
 @media print {
