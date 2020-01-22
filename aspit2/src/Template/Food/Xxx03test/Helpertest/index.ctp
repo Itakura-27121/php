@@ -47,7 +47,10 @@ use App\View\AspitFoodView;
             <li>AspitFoodHelper->loupeIcon()：<?= $this->AspitFood->loupeIcon() ?></li>
             <li>AspitFoodHelper->resetIcon()：<?= $this->AspitFood->resetIcon() ?></li>
             <li>AspitFoodHelper->cautionIcon()：<?= $this->AspitFood->cautionIcon() ?></li>
-            <li>AspitFoodHelper->questionIcon()：<?= $this->AspitFood->questionIcon() ?></li>
+            <li>AspitFoodHelper->questionIcon()（※デフォルト）：<?= $this->AspitFood->questionIcon() ?></li>
+            <li>AspitFoodHelper->questionIcon(['type'=>'red'])：<?= $this->AspitFood->questionIcon(['type'=>'red']) ?></li>
+            <li>AspitFoodHelper->questionIcon(['type'=>'gray'])：<?= $this->AspitFood->questionIcon(['type'=>'gray']) ?></li>
+            <li>AspitFoodHelper->questionIcon(['type'=>'white'])：<?= $this->AspitFood->questionIcon(['type'=>'white']) ?></li>
             <li>AspitFoodHelper->toggleIcon()（※初期非表示）：<?= $this->AspitFood->toggleIcons('test') ?></li>
             <li>AspitFoodHelper->toggleIconOn()：<?= $this->AspitFood->toggleIconOn() ?></li>
             <li>AspitFoodHelper->toggleIconOff()：<?= $this->AspitFood->toggleIconOff() ?></li>
