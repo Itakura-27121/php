@@ -1606,10 +1606,10 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <td class="table-margin-cell" colspan="4"></td>
                         <td class="total-label">合計</td>
                         <td class="cost-by-date table-cell-right">
-                            ￥<?= h($personalCostTotalData['1日あたりの金額']); ?>
+                            ￥<span id="personalCostTotalKingakuByDay"><?php /* TODO：jsで計算 */ ?></span>
                         </td>
                         <td class="calculate-cost table-cell-right">
-                            ￥<?= h($personalCostTotalData['概算金額']); ?>
+                            ￥<span id="personalCostTotalKingaku"><?php /* TODO：jsで計算 */ ?></span>
                         </td>
                     </tr>
                     </tbody>

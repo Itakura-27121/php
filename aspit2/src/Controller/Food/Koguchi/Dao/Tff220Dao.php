@@ -501,10 +501,8 @@ SQL;
                     break;
                 }
             }
-            if (!array_key_exists('予算', $oldRow)) {
-                //予算データ無し
-                $oldRow += ['予算' => []];
-            }
+            //未セットなら初期化
+            $oldRow += ['予算' => []];
         }
         return $oldData;
     }
@@ -519,16 +517,16 @@ SQL;
     public function selectWeekdayAndHolidayData(array $requestData): array
     {
         //・過去実績平均の取得
-        //0：平日、1：休日、2：祝日、3：祝前日 とする。
+        //1：平日、2：休日、3：祝日、4：祝前日 とする。
         $sql = <<<SQL
 SELECT CASE [Z_年月日].[祝日祝前日区分] WHEN 0
             THEN CASE WHEN [Z_年月日].[休日区分] = 0
-                      THEN 0 ELSE 1
+                      THEN 1 ELSE 2
                  END
-            WHEN 1 THEN 2
-            WHEN 2 THEN 3
+            WHEN 1 THEN 3
+            WHEN 2 THEN 4
             ELSE CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
-                      THEN 2 ELSE 3
+                      THEN 3 ELSE 4
                  END
        END AS 平日週末区分
       ,COUNT(*) AS 日数
@@ -558,28 +556,28 @@ SELECT CASE [Z_年月日].[祝日祝前日区分] WHEN 0
  GROUP BY
        CASE WHEN [Z_年月日].[祝日祝前日区分] = 0
             THEN CASE WHEN [Z_年月日].[休日区分] = 0
-                      THEN 0 ELSE 1
+                      THEN 1 ELSE 2
                  END
             WHEN [Z_年月日].[祝日祝前日区分] = 1
-            THEN 2
-            WHEN [Z_年月日].[祝日祝前日区分] = 2
             THEN 3
+            WHEN [Z_年月日].[祝日祝前日区分] = 2
+            THEN 4
             ELSE CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
-                      THEN 2 ELSE 3
+                      THEN 3 ELSE 4
                  END
        END
       ,[M_店舗].[席数]
  ORDER BY 
        CASE WHEN [Z_年月日].[祝日祝前日区分] = 0
             THEN CASE WHEN [Z_年月日].[休日区分] = 0
-                      THEN 0 ELSE 1
+                      THEN 1 ELSE 2
                  END
             WHEN [Z_年月日].[祝日祝前日区分] = 1
-            THEN 2
-            WHEN [Z_年月日].[祝日祝前日区分] = 2
             THEN 3
+            WHEN [Z_年月日].[祝日祝前日区分] = 2
+            THEN 4
             ELSE CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
-                      THEN 2 ELSE 3
+                      THEN 3 ELSE 4
                  END
        END
 SQL;
@@ -623,7 +621,7 @@ SQL;
 
         //抽出結果を整理して返却
         $return = [];
-        $kubunList = [0 => '平日', 1 => '休日', 2 => '祝日', 3 => '祝前日'];
+        $kubunList = [1 => '平日', 2 => '休日', 3 => '祝日', 4 => '祝前日'];
         foreach ($oldData as $oldRow) {
             $return += [
                 $oldRow['平日週末区分'] => [
@@ -657,9 +655,8 @@ SQL;
                         ]
                     ];
                 }
-                if (!array_key_exists('予算', $return[$oldRow['平日週末区分']])) {
-                    $return[$oldRow['平日週末区分']] += ['予算' => []];
-                }
+                //未セットなら初期化
+                $return[$oldRow['平日週末区分']] += ['予算' => []];
             }
         }
         return $return;
@@ -716,12 +713,12 @@ SQL;
             $replace = <<<PARTS
 CASE [Z_年月日].[祝日祝前日区分] WHEN 0
      THEN CASE WHEN [Z_年月日].[休日区分] = 0
-               THEN 0 ELSE 1
+               THEN 1 ELSE 2
           END
-     WHEN 1 THEN 2
-     WHEN 2 THEN 3
+     WHEN 1 THEN 3
+     WHEN 2 THEN 4
      ELSE CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
-               THEN 2 ELSE 3
+               THEN 3 ELSE 4
           END
 END AS 平日週末区分
 PARTS;
@@ -807,16 +804,130 @@ SQL;
                         ]
                     ];
                 }
-                if (!array_key_exists('予算', $return[$oldRow['売上年月日']])) {
-                    $return[$oldKey] += ['予算' => []];
-                }
+                //未セットなら初期化
+                $return[$oldKey] += ['予算' => []];
             }
         }
         return $return;
     }
-    //endregion
 
-    //region updateメソッドでの利用を想定したサンプルメソッド
+    /**
+     * 人件費概算入力表用のデータ取得処理（曜日別）。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 人件費概算入力表データ（曜日別）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPersonalCostDataByDayOfWeek(array $requestData): array
+    {
+        $sql = <<<SQL
+SELECT [曜日区分]
+      ,[人数]
+      ,[平均時給]
+      ,[日数]
+      ,CONVERT(varchar, [平均時間])
+      ,[1日あたりの金額]
+      ,[概算金額]
+  FROM [F_店舗別月度人件費概算_曜日別]
+ WHERE [企業CD]   = :kigyoCode
+   AND [店舗CD]   = :tenpoCode
+   AND [売上年月] = :yosanCalculateYM
+ ORDER BY
+       [曜日区分]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
+
+        //SQL実行
+        $result = $stmt->selectArrayData();
+
+        //抽出結果を整理して返却
+        $return = [];
+        foreach (DateTimeUtility::WEEKDAYS_SHORT as $key => $weekDayName) {
+            foreach ($result as $row) {
+                if ($key - 1 == $row['曜日区分']) {
+                    $return += [
+                        $weekDayName => [
+                            '人数'       => $row['人数'],
+                            '平均時給'     => $row['平均時給'],
+                            '日数'       => $row['日数'],
+                            '平均時間'     => $row['平均時間'],
+                            '1日あたりの金額' => $row['1日あたりの金額'],
+                            '概算金額'     => $row['概算金額'],
+                        ]
+                    ];
+                    break;
+                }
+            }
+            //未セットなら初期化
+            $return += [$weekDayName => []];
+        }
+        return $return;
+    }
+
+    /**
+     * 人件費概算入力表用のデータ取得処理（平日週末別）。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 人件費概算入力表データ（平日週末別）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPersonalCostDataByWeekdayAndHoliday(array $requestData): array
+    {
+        $sql = <<<SQL
+SELECT [平日週末区分]
+      ,[人数]
+      ,[平均時給]
+      ,[日数]
+      ,CONVERT(varchar, [平均時間])
+      ,[1日あたりの金額]
+      ,[概算金額]
+  FROM [F_店舗別月度人件費概算_平日週末別]
+ WHERE [企業CD]   = :kigyoCode
+   AND [店舗CD]   = :tenpoCode
+   AND [売上年月] = :yosanCalculateYM
+ ORDER BY
+       [平日週末区分]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
+
+        //SQL実行
+        $result = $stmt->selectArrayData();
+
+        //抽出結果を整理して返却
+        $return = [];
+        $kubunList = [1 => '平日', 2 => '休日', 3 => '祝日', 4 => '祝前日'];
+        foreach ($kubunList as $key => $dateType) {
+            foreach ($result as $row) {
+                if ($key == $row['平日週末区分']) {
+                    $return += [
+                        $dateType => [
+                            '人数'       => $row['人数'],
+                            '平均時給'     => $row['平均時給'],
+                            '日数'       => $row['日数'],
+                            '平均時間'     => $row['平均時間'],
+                            '1日あたりの金額' => $row['1日あたりの金額'],
+                            '概算金額'     => $row['概算金額'],
+                        ]
+                    ];
+                    break;
+                }
+            }
+            //未セットなら初期化
+            $return += [$dateType => []];
+        }
+        return $return;
+    }
+//endregion
+
+//region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
      * [Z_プロトタイプ設定]のレコード更新処理。
@@ -863,7 +974,8 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
+    public
+    function updateRecords(string $createDateTime, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -924,9 +1036,10 @@ SQL;
         //更新処理
         return $stmt->executeSql();
     }
-    //endregion
 
-    //region insertメソッドでの利用を想定したサンプルメソッド
+//endregion
+
+//region insertメソッドでの利用を想定したサンプルメソッド
     /**
      * [Z_プロトタイプ用]のレコード登録処理。
      *
@@ -937,7 +1050,8 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime)
+    public
+    function insertRecord(array $requestData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -976,9 +1090,10 @@ SQL;
         //登録処理
         return $stmt->executeSql();
     }
-    //endregion
 
-    //region previewメソッドでの利用を想定したサンプルメソッド
+//endregion
+
+//region previewメソッドでの利用を想定したサンプルメソッド
     /**
      * [SVJ_納品明細書_通常伝票]作成処理。
      *
@@ -990,7 +1105,8 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkForPdf(string $createDateTime): int
+    public
+    function insertWorkForPdf(string $createDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1119,7 +1235,8 @@ SQL;
      * @throws AspitNoRecordException レコードなし時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistWorkAndGetPdfSql(string $createDateTime): string
+    public
+    function selectExistWorkAndGetPdfSql(string $createDateTime): string
     {
         $sessionId = substr($this->getAspitID(), 0, 20);
         //SQL構築
@@ -1152,9 +1269,10 @@ SQL;
             throw new AspitNoRecordException();
         }
     }
-    //endregion
 
-    //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
+//endregion
+
+//region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
      *
@@ -1167,7 +1285,8 @@ SQL;
      * @return string [L_ダウンロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
+    public
+    function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
     {
         $criteriaList = [];
         $criteria = '';
@@ -1248,14 +1367,16 @@ SQL;
      * @param string $shoriId [L_ダウンロードログF].[処理ID]
      * @return int 削除行数
      */
-    public function deleteDownloadLogTables(string $shoriId): int
+    public
+    function deleteDownloadLogTables(string $shoriId): int
     {
         $dao = new LDownloadLogDao($this->info);
         return $dao->deleteDownloadLogAndCriteria($shoriId);
     }
-    //endregion
 
-    //region waitDownloadメソッドでの利用を想定したサンプルメソッド
+//endregion
+
+//region waitDownloadメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
      *
@@ -1265,7 +1386,8 @@ SQL;
      * @return string [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadStatus($shoriId): string
+    public
+    function selectDownloadStatus($shoriId): string
     {
         $dao = new LDownloadLogDao($this->info);
         return $dao->selectDownloadStatus($shoriId);
@@ -1282,14 +1404,16 @@ SQL;
      * @param string $shoriId [L_ダウンロードログF].[処理ID]
      * @return int 更新行数
      */
-    public function updateDownloadLogStatus_ProcessingToFailed($shoriId): int
+    public
+    function updateDownloadLogStatus_ProcessingToFailed($shoriId): int
     {
         $dao = new LDownloadLogDao($this->info);
         return $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
     }
-    //endregion
 
-    //region uploadFileメソッドでの利用を想定したサンプルメソッド
+//endregion
+
+//region uploadFileメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_アップロードログF] への登録処理。
      *
@@ -1300,7 +1424,8 @@ SQL;
      * @return string [L_アップロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertUploadLog(string $targetFileName, string $targetFilePath): string
+    public
+    function insertUploadLog(string $targetFileName, string $targetFilePath): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -1358,7 +1483,8 @@ SQL;
      * @param string $shoriId [L_アップロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateUploadLogStatusFailed(string $shoriId)
+    public
+    function updateUploadLogStatusFailed(string $shoriId)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1372,9 +1498,10 @@ SQL;
         //UPDATE実行
         $stmt->executeSql();
     }
-    //endregion
 
-    //region waitUploadメソッドでの利用を想定したサンプルメソッド
+//endregion
+
+//region waitUploadメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_アップロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
      *
@@ -1384,7 +1511,8 @@ SQL;
      * @return string [L_アップロードログF].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUploadLogStatus($shoriId)
+    public
+    function selectUploadLogStatus($shoriId)
     {
         //SQL構築
         $sql = 'SELECT [処理ｽﾃｰﾀｽ] FROM [L_アップロードログF] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
@@ -1410,7 +1538,8 @@ SQL;
      * @param string $shoriId [L_アップロードログF].[処理ID]
      * @return int 更新行数
      */
-    public function updateUploadLogStatus_ProcessingToFailed($shoriId)
+    public
+    function updateUploadLogStatus_ProcessingToFailed($shoriId)
     {
         try {
             //SQL構築
@@ -1429,9 +1558,10 @@ SQL;
             return 0;
         }
     }
-    //endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+//endregion
+
+//region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_ダウンロードログF] の取得処理。
      *
@@ -1442,7 +1572,8 @@ SQL;
      * @return array [L_ダウンロードログF]の２次元配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadLog(string $fcmode, int $keepDays): array
+    public
+    function selectDownloadLog(string $fcmode, int $keepDays): array
     {
         $dao = new LDownloadLogDao($this->info);
         return $dao->selectListOfDownloadLog($fcmode, $this->programId, $keepDays);
@@ -1458,7 +1589,8 @@ SQL;
      * @return array ３次元配列（ [ 処理ID =>[L_ダウンロード検索条件F]の２次元配列 ] という構造）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadCriteria(string $fcmode, int $keepDays): array
+    public
+    function selectDownloadCriteria(string $fcmode, int $keepDays): array
     {
         $dao = new LDownloadLogDao($this->info);
         return $dao->selectListOfDownloadCriteria($fcmode, $this->programId, $keepDays);
@@ -1473,7 +1605,8 @@ SQL;
      * @return array [L_アップロードログF]の２次元配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUploadHistory(int $limitCount): array
+    public
+    function selectUploadHistory(int $limitCount): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1525,7 +1658,8 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し時
      */
-    public function selectDownloadFileInfo(string $shoriId, string $fcmode, string $programId): array
+    public
+    function selectDownloadFileInfo(string $shoriId, string $fcmode, string $programId): array
     {
         $dao = new LDownloadLogDao($this->info);
         return $dao->selectDownloadFilePaths($shoriId, $fcmode, $programId);
@@ -1541,7 +1675,8 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し時
      */
-    public function selectUploadFileInfo(string $shoriId): array
+    public
+    function selectUploadFileInfo(string $shoriId): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1577,7 +1712,8 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し時
      */
-    public function selectUploadErrorFileInfo(string $shoriId): array
+    public
+    function selectUploadErrorFileInfo(string $shoriId): array
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -1601,7 +1737,6 @@ SQL;
         return [$fileName, $filePath];
     }
 
-    //endregion
-
+//endregion
     use GetsudoTrait;
 }

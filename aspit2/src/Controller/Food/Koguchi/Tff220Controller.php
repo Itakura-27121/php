@@ -215,6 +215,17 @@ class Tff220Controller extends BaseAspitKoguchiController
                 $dateData = $dao->selectDateData($requestData, $calculateByDateKubun);
             }
 
+            if ($requestData['viewPersonalCostTable'] === '1') {
+                //・人件費概算入力表用のデータ取得処理
+                if ($requestData['personalCostInputType'] === '1') {
+                    //曜日別
+                    $personalCostData = $dao->selectPersonalCostDataByDayOfWeek($requestData);
+                } else {
+                    //平日・週末別
+                    $personalCostData = $dao->selectPersonalCostDataByWeekdayAndHoliday($requestData);
+                }
+            }
+
             //TODO：モック用ダミーデータ（あとで消す）
             $weekOfDay = ['日', '月', '火', '水', '木', '金', '土'];
             $DateType = ['平日', '祝前日', '祝日', '週末'];
