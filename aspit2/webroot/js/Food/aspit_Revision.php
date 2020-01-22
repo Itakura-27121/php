@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 (function () {
     $revisionList = [
-        'Food/aspit_Food.js'                      => '19.8.21',
+        'Food/aspit_Food.js'                      => '20.1.22',
         'Food/Api/chiku.js'                       => '19.1.30',
         'Food/Api/chubunrui.js'                   => '18.10.4',
         'Food/Api/daibunrui.js'                   => '18.3.28',

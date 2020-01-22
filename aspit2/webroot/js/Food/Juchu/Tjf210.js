@@ -26,6 +26,7 @@
  * 「食材別/店舗別出荷入力」画面用JavaScriptファイル
  *
  * @version Rev 19.4.12  No.18_044  食材別出荷入力の機能追加(s-858) 新規作成 by 吉村
+ * @version Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 
 /**
@@ -3205,10 +3206,6 @@ function as_loadLayer_shiiresakiShokuzaiSearch(vSelectedData, vLayerLevel) {
         success: function () {
             aspit.apiSearch[xType].initialize(vLayerLevel, xType, xTextSelector, xLabelSelector, xCriteriaFactory);
             aspit.openLayer(vLayerLevel);
-            //３秒後に処理待ち画像非表示化（通常はレイヤ側のinitialize()）で非表示化
-            window.setTimeout(function () {
-                aspit.closeLoadingWait();
-            }, 3000);
         },
         error: function (responseText) {
             //Ajaxエラー
