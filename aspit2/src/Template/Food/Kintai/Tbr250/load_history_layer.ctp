@@ -75,17 +75,15 @@ $getStatusColorClass = function (?string $shoriStatus) {
                         <td>
                             <?php if ($row1['処理ステータス'] === '100'): ?>
                                 <?php if ($this->isEdge()): ?>
-                                    <div class="preview-download-button text-button command-pdf">
+                                    <div class="preview-download-button text-button command-pdf" data-file-name="<?= $row1['ファイル名称'] ?>">
                                         <?= $this->AspitFood->pdfIcon(['id' => 'execKubun_' . $key1, 'class' => 'execKubun']) ?>
                                         　帳票ＤＬ
-                                        <?= $this->AspitFood->hidden('hidFileName', ['class' => 'fileName-pdf', 'val' => $row1['ファイル名称']]); ?>
                                         <?= $this->AspitFood->hidden('isEdge', ['val' => 'true']); ?>
                                     </div>
                                 <?php else: ?>
-                                    <div class="preview-download-button text-button command-pdf">
+                                    <div class="preview-download-button text-button command-pdf" data-file-name="<?= $row1['ファイル名称'] ?>">
                                         <?= $this->AspitFood->pdfIcon(['id' => 'execKubun_' . $key1, 'class' => 'execKubun']) ?>
                                         　帳票表示
-                                        <?= $this->AspitFood->hidden('hidFileName', ['class' => 'fileName-pdf', 'val' => $row1['ファイル名称']]); ?>
                                         <?= $this->AspitFood->hidden('isEdge', ['val' => 'false']); ?>
                                     </div>
                                 <?php endif; ?>

@@ -21,17 +21,17 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
- * @var array         $warningCategoryList
+ * @var array         $outputWarningList
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 
 //警告表示条件のrowspan用（2件ごとに2行 + 表示切替ボタンエリア1行）
-$rowspanOfWarningCategoryList = (int)ceil(count($warningCategoryList) / 2) * 2 + 1;
+$rowspanOfWarningCategoryList = (int)ceil(count($outputWarningList) / 2) * 2 + 1;
 
 //警告表示条件表示用リスト作成
 $isOdd = true;
 $warningCategoryPairList = [];
-foreach ($warningCategoryList as $item) {
+foreach ($outputWarningList as $item) {
     if ($isOdd) {
         $warningCategoryPairList[] = [
             'left'  => $item,
@@ -47,12 +47,12 @@ foreach ($warningCategoryList as $item) {
 /**
  * 表示用警告カテゴリリストの作成処理。
  *
- * @param array $warningCategoryList 警告カテゴリリスト
+ * @param array $outputWarningList 警告カテゴリリスト
  * @return array 加工した警告カテゴリリスト
  */
-$list = function ($warningCategoryList) {
+$list = function ($outputWarningList) {
     $array = array([], []);
-    foreach ($warningCategoryList as $item) {
+    foreach ($outputWarningList as $item) {
         if (sizeof($array[0]) == sizeof($array[1])) {
             array_push($array[0], $item);
         } else {
@@ -67,15 +67,16 @@ $list = function ($warningCategoryList) {
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandPreview" class="text-button command-button">プレビュー</li>
+<li id="commandPreview" class="text-button command-button display-none">プレビュー</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandRecalculate" class="text-button command-button">警告<br>再計算</li>
-<li id="commandLoadHistoryLayer" class="text-button command-button">出力履歴</li>
-<li id="commandConfigurePdf" class="text-button command-button">帳票設定</li>
+<li id="commandDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
+<li id="commandRecalculate" class="text-button command-button display-none">警告<br>再計算</li>
+<li id="commandLoadHistoryLayer" class="text-button command-button display-none">出力履歴</li>
+<li id="commandConfigurePdf" class="text-button command-button display-none">帳票設定</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
@@ -92,6 +93,7 @@ $list = function ($warningCategoryList) {
 <div class="flexbox-space-between">
     <div>
         <div class="title-main"><?= h($mainTitle); ?></div>
+        <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
     </div>
     <div class="flexbox-flex-end">
         <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
@@ -182,11 +184,7 @@ $list = function ($warningCategoryList) {
             <tr>
                 <td class="criteria-cell-label">従業員区分</td>
                 <td class="cell-criteria-field">
-                    <?php if ($isTenpo): ?>
-                        <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '1', 'disabled']); ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '2']); ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->radio('employeeKubun', ['1' => '社員', '2' => 'PA', '3' => '全員'], ['val' => '3']); ?>
                 </td>
                 <td class="criteria-cell-label-search" id="employeeSearch" style="width: 150px;">
                     従業員<?= $this->AspitFood->loupeIcon(); ?>
@@ -217,7 +215,7 @@ $list = function ($warningCategoryList) {
                     超過時間表示
                 </td>
                 <td class="cell-criteria-field" colspan="2">
-                    <?= $this->AspitFood->radio('overtimeWriteMethod', ['1' => '60進法表示', '2' => '10進法表示'], ['val' => '1']); ?>
+                    <?= $this->AspitFood->radio('overtimeWriteMethod', ['1' => '６０進法表示', '2' => '１０進法表示'], ['val' => '1']); ?>
                 </td>
             </tr>
             <tr>
