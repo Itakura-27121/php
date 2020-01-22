@@ -670,11 +670,11 @@ SQL;
         $shainCode = 0;
         if ($executeKubun === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
             if ($fcMode != 0) {
-                $kigyoCode = $criteria['kigyo'];
+                $kigyoCode = $criteria['kigyoCode'];
             }
             if ($aspitSession->workUserType() != UserType::TENPO) {
                 //店舗ログイン時以外
-                $tenpoCode = $criteria['tenpo'];
+                $tenpoCode = $criteria['tenpoCode'];
             }
             if ($criteria['displayOrder'] == Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
                 $shainCode = $criteria['employee'];
@@ -757,7 +757,7 @@ SQL;
             'getsudo'                   => '',
             'dateFrom'                  => '',
             'dateTo'                    => '',
-            'searchKigyoCode'           => $criteria['kigyo'],
+            'searchKigyoCode'           => $criteria['kigyoCode'],
             'employeeKubun'             => $criteria['employeeKubun'],
             'searchDisplayEmployeeCode' => $criteria['employeeCode'],
             'displayOrder'              => $criteria['displayOrder'],
@@ -770,7 +770,7 @@ SQL;
                 break;
             case Tbr250Controller::SEARCH_CRITERIA_GETSUDO:
                 //月度指定時
-                list($shimeDay, $getsudoFlag) = $this->selectShimeDayAndGetsudoFlag($criteria['kigyo'], [$criteria['tenpo']], $criteria['employeeKubun']);
+                list($shimeDay, $getsudoFlag) = $this->selectShimeDayAndGetsudoFlag($criteria['kigyoCode'], [$criteria['tenpoCode']], $criteria['employeeKubun']);
                 $optionCriteria['dateFrom'] = $this->getGetsudoDate($criteria['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
                 $optionCriteria['dateTo'] = $this->getGetsudoDate($criteria['targetGetsudo'], $shimeDay, $getsudoFlag)['to'];
                 $optionCriteria['getsudo'] = $criteria['targetGetsudo'];
@@ -951,7 +951,7 @@ SQL;
                 $suffix = $suffixList[$index];
                 $stmt->bindStrValue('createDateTime_' . $suffix, $createDateTime);
                 $stmt->bindStrValue('aspitId_' . $suffix, $aspitSession->aspitId());
-                $stmt->bindIntValue('kigyoCode_' . $suffix, $criteria['kigyo']);
+                $stmt->bindIntValue('kigyoCode_' . $suffix, $criteria['kigyoCode']);
                 $stmt->bindIntValue('patternCode_' . $suffix, $codeList[0]);
                 $stmt->bindIntValue('warningCode_' . $suffix, $codeList[1]);
             }
@@ -994,11 +994,11 @@ SQL;
         $replace = $this->getSelectedTenpoSubQuery($fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
         $sql = str_replace($search, $replace, $sql);
 
-        if ($criteria['kigyo'] !== '0') {
+        if ($criteria['kigyoCode'] !== '0') {
             //企業選択時（店舗選択時）
             $sql .= "  AND [企業CD] = :kigyoCode";
         }
-        if ($criteria['tenpo'] !== '0') {
+        if ($criteria['tenpoCode'] !== '0') {
             //店舗選択時
             $sql .= "  AND [店舗CD] = :tenpoCode";
         }
@@ -1008,11 +1008,11 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $this->bindSelectedTenpoValue($stmt, $fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
-        if ($criteria['kigyo'] !== '0') {
-            $stmt->bindIntValue('kigyoCode', $criteria['kigyo']);
+        if ($criteria['kigyoCode'] !== '0') {
+            $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
         }
-        if ($criteria['tenpo'] !== '0') {
-            $stmt->bindIntValue('tenpoCode', $criteria['tenpo']);
+        if ($criteria['tenpoCode'] !== '0') {
+            $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
         }
         //INSERT実行
         return $stmt->executeSql();

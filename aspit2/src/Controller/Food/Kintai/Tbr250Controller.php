@@ -269,23 +269,24 @@ class Tbr250Controller extends BaseAspitKintaiController
         //画面から検索値を取得
         $requestData = $this->request->getData();
 
-        //requestDataのkigyo, tenpoをセット
+        //選択企業、選択店舗を取得し、$requestDataのkigyoCode, tenpoCodeとしてセット
+        $requestData['kigyoCode'] = '0';
+        $requestData['tenpoCode'] = '0';
         if ($this->isTenpo()) {
             //店舗ログオン時
-            $requestData['kigyo'] = $aspitSession->workComCode();
-            $requestData['tenpo'] = $aspitSession->workBrcCode();
+            $requestData['kigyoCode'] = $aspitSession->workComCode();
+            $requestData['tenpoCode'] = $aspitSession->workBrcCode();
         } else {
             if ($requestData['tenpo'] !== '0') {
-                //店舗選択時、店舗リストのvalue値から企業CDと店舗CD取得
-                $requestData['kigyo'] = substr($requestData['tenpo'], 0, 8);
-                $requestData['tenpo'] = substr($requestData['tenpo'], 8, 4);
+                //店舗選択時
+                $requestData['kigyoCode'] = substr($requestData['tenpo'], 0, 8);
             } else {
                 if ($this->getFCMode() === FcMode::NORMAL) {
                     //本部ログオンで店舗未選択時
-                    $requestData['kigyo'] = $aspitSession->workComCode();
-                } elseif ($this->getFCMode() === FcMode::SVR) {
-                    //SVRログオンで店舗未選択時
-                    $requestData['kigyo'] = '0';
+                    $requestData['kigyoCode'] = $aspitSession->workComCode();
+                } elseif ($this->getFCMode() === FcMode::FC_SEE || $this->getFCMode() === FcMode::FC_SER) {
+                    //FCジー・ザーで店舗未選択時
+                    $requestData['kigyoCode'] = $requestData['kigyo'];
                 }
             }
         }
