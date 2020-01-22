@@ -32,11 +32,13 @@ use App\View\AspitFoodView;
  * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 新規作成 by 松尾み
  * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 レイアウト改修 by 吉村
  * @version Rev 19.1.10  No.18_057  Be BLOOM様開発案件 複写、レイヤ周りの処理実装 by 川村
+ * @version Rev 20.1.6   No.19_016  BeBloom カンファレ２次 by 松尾
  */
 ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
+<li id="commandOpenWindowTff220" class="text-button command-button display-none">売上予算<br>シミュレータ</li>
 <?php if ($userType == UserType::HONBU || $userType == UserType::SVR): ?>
     <li id="commandDecide" class="text-button command-button command-important display-none">確定</li>
     <li id="commandShonin" class="text-button command-button display-none">承認</li>
@@ -120,8 +122,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('chikuCode', ['val' => $searchFormData['hidChikuCode']]); ?>
 <?= $this->AspitFood->hidden('chikuName', ['val' => $chikuName]); ?>
 <?= $this->AspitFood->hidden('createDate', ['val' => $searchFormData['hidCreateDateTime']]); ?>
-<?= $this->AspitFood->hidden('aspitId', ['val' => $searchFormData['hidAspitId']]); ?>
-<?= $this->AspitFood->hidden('tenpoCodeList', ['val' => $tenpoCodeList]); ?>
+<?= $this->AspitFood->hidden('tenpoCodeList', ['val' => implode(' ', $tenpoCodeList)]); ?>
 <?= $this->AspitFood->hidden('idUserType', ['val' => $userType]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 

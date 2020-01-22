@@ -27,6 +27,7 @@ use App\Controller\Food\Koguchi\Dao\Tff160Dao;
  * @category Controller
  * @version  Rev 19.1.10  No.18_057  Be BLOOM様開発案件 新規作成 by 松尾み
  * @version  Rev 19.1.10  No.18_057  Be BLOOM様開発案件 複写、レイヤ周りの処理実装 by 川村
+ * @version  Rev 20.1.6   No.19_016  BeBloom カンファレ２次 by 松尾
  */
 class Tff160Controller extends BaseAspitKoguchiController
 {
@@ -183,10 +184,16 @@ class Tff160Controller extends BaseAspitKoguchiController
         $dao = new Tff160Dao($this);
         $notShoninTenpoExistFlag = "0";
         $tenpoCodeList = [];
-        $uriageResults = [];
+        $uriageResults = [
+            '過去売上実績' => '0',
+            '過去売上客数' => '0',
+            '前年売上実績' => '0',
+            '前年売上客数' => '0'
+        ];
         try {
             $workComCode = $this->getWorkComCode();
             $logonUserId = $this->getLogonUserId();
+            $svrTenpoFlag = '';
             if ($meisaiFormData['idUserType'] === "5" && $meisaiFormData['selectTenpoCode'] !== '0') {
                 //SVRログインの場合担当店舗フラグを取得
                 if ($dao->selectSvrTenpoFlag($meisaiFormData, $workComCode, $logonUserId)) {
@@ -236,15 +243,11 @@ class Tff160Controller extends BaseAspitKoguchiController
             //売上実績取得
             foreach ($dao->selectUriageResults($meisaiFormData['kigyoCode'], $tenpoCodeList, $beforeNengetsu, $lastYearNengetsu) as $key => $row) {
                 if ($row['売上年月'] === "$beforeNengetsu") {
-                    $uriageResults += [
-                        '過去売上実績' => $row['純売上'],
-                        '過去売上客数' => $row['客数']
-                    ];
+                    $uriageResults['過去売上実績'] = $row['純売上'];
+                    $uriageResults['過去売上客数'] = $row['客数'];
                 } else {
-                    $uriageResults += [
-                        '前年売上実績' => $row['純売上'],
-                        '前年売上客数' => $row['客数']
-                    ];
+                    $uriageResults['前年売上実績'] = $row['純売上'];
+                    $uriageResults['前年売上客数'] = $row['客数'];
                 }
             }
             //売上予算取得
