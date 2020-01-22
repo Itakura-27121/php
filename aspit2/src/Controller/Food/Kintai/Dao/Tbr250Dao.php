@@ -548,21 +548,21 @@ FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
 SQL;
-        if ($pageNumber != 0) {
+        if ($pageNumber > 0) {
             //初期表示右ボタン左ボタン押下時
             $sql .= ' AND [画面表示用_ページ番号] = :pageNumber';
         }
-        if ($kigyoCode != 0) {
+        if ($kigyoCode > 0) {
             //企業CD指定時
             $sql .= ' AND [企業CD] = :kigyoCode';
         }
-        if ($tenpoCode != 0) {
+        if ($tenpoCode > 0) {
             //店舗CD指定時
             $sql .= ' AND [店舗CD] = :tenpoCode';
         }
-        if ($criteria['displayOrder'] == Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+        if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
             //表示順：従業員順
-            if ($employeeCode != 0) {
+            if ($employeeCode > 0) {
                 //社員CD指定時
                 $sql .= ' AND [社員CD] = :employeeCode';
             }
@@ -576,16 +576,16 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        if ($pageNumber != 0) {
+        if ($pageNumber > 0) {
             $stmt->bindIntValue('pageNumber', $pageNumber);
         }
-        if ($kigyoCode != 0) {
+        if ($kigyoCode > 0) {
             $stmt->bindIntValue('kigyoCode', $kigyoCode);
         }
-        if ($tenpoCode != 0) {
+        if ($tenpoCode > 0) {
             $stmt->bindIntValue('tenpoCode', $tenpoCode);
         }
-        if ($employeeCode != 0) {
+        if ($employeeCode > 0) {
             $stmt->bindIntValue('employeeCode', $employeeCode);
         }
         return $stmt->selectArrayData();
@@ -669,14 +669,14 @@ SQL;
         $tenpoCode = 0;
         $shainCode = 0;
         if ($executeKubun === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
-            if ($fcMode != 0) {
+            if ($fcMode !== 0) {
                 $kigyoCode = $criteria['kigyoCode'];
             }
-            if ($aspitSession->workUserType() != UserType::TENPO) {
+            if ($aspitSession->workUserType() !== UserType::TENPO) {
                 //店舗ログイン時以外
                 $tenpoCode = $criteria['tenpoCode'];
             }
-            if ($criteria['displayOrder'] == Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
                 $shainCode = $criteria['employee'];
             }
         }
@@ -1090,7 +1090,7 @@ SELECT
  AND [W_抽出条件_選択店舗].[選択企業CD] = TMP.[選択企業CD]
  AND [W_抽出条件_選択店舗].[選択店舗CD] = TMP.[選択店舗CD]
 SQL;
-        if ($criteria['employeeKubun'] == Tbr250Controller::EMPLOYEE_KUBUN_PA) {
+        if ($criteria['employeeKubun'] === Tbr250Controller::EMPLOYEE_KUBUN_PA) {
             //PAのみ検索時
             $sql = str_replace('[TMP_店舗別勤怠基本].[締日]', '[TMP_店舗別勤怠基本].[締日PA]', $sql);
             $sql = str_replace('[TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞ]', '[TMP_店舗別勤怠基本].[月度ﾌﾗｸﾞPA]', $sql);
