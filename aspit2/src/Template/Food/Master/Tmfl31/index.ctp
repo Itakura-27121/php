@@ -142,3 +142,68 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'movePageForm', 'type' => 'post']); ?>
 <input type="hidden" name="fcmode" value="<?= h($fcmode) ?>">
 <?= $this->AspitFood->formEnd(); ?>
+
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+    <div class="layer-description" id="description_SearchName">
+        <div class="flexbox-space-between">
+            <div class="title-main">「警告残業時間」の説明</div>
+            <div>
+                <div class="layer-closer-description layer-close-button text-button">
+                    閉じる
+                </div>
+            </div>
+        </div>
+        <?php //TODO:↓説明文　製造途中     ?>
+        <div class="description-text">
+            例）10/2時点　週初曜日が月曜日の場合
+            <table>
+                <tr>
+                    <td>
+                    </td>
+                    <td colspan="7">
+                        ・1週間ごとの累計残業時間　＝　当週の累計残業時間が対象
+                    </td>
+                </tr>
+                <td class="criteria-cell-label header-table-head">当週</td>
+                <td>月<br>10/1</td>
+                <td>火<br>10/2</td>
+                <td>水<br>10/3</td>
+                <td>木<br>10/4</td>
+                <td>金<br>10/5</td>
+                <td>土<br>10/6</td>
+                <td>日<br>10/7</td>
+            </table>
+        </div>
+    </div>
+    <div class="layer-description" id="description_minAmount">
+        <div class="flexbox-space-between">
+            <div class="title-main">「１ヶ月の残業時間警告」の説明</div>
+            <div>
+                <div class="layer-closer-description layer-close-button text-button">
+                    閉じる
+                </div>
+            </div>
+        </div>
+        <div class="description-text">
+            　月度開始の1日目から〇日目までの累計残業時間の警告設定を
+            　任意の日数と時間で、4項目まで設定可能です。
+
+            <p>　例①）設定1＝1日目～7日目まで　10時間</p>
+            <p>　　　　月度開始の1日目から7日目までの累計残業時間が、10時間を超えた場合に警告をだす。</p>
+            <p>　　　　設定2＝1日目～14日目まで　20時間</p>
+            <p>　　　　月度開始の1日目から14日目までの累計残業時間が、20時間を超えた場合に警告をだす。</p>
+            <p>　　　　設定3＝1日目～20日目まで　30時間</p>
+            <p>　　　　月度開始の1日目から20日目までの累計残業時間が、30時間を超えた場合に警告をだす。</p>
+            <p>　　　　設定4＝1日目～28日目まで　43時間</p>
+            <p>　　　　月度開始の1日目から28日目までの累計残業時間が、43時間を超えた場合に警告をだす。</p>
+            <>
+            <p>　例②）設定1＝1日目～15日目まで　25時間</p>
+            <p>　　　　月度開始の1日目から15日目までの累計残業時間が、25時間を超えた場合に警告をだす。</p>
+            <p>　　　　設定2＝1日目～27日目まで　40時間</p>
+            <p>　　　　月度開始の1日目から27日目までの累計残業時間が、40時間を超えた場合に警告をだす。</p>
+            <p></p>
+            <p>　※設定1～4全てに設定を行う必要はありません。</p>
+
+        </div>
+    </div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

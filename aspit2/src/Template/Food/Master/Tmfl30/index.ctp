@@ -195,6 +195,7 @@ use App\View\AspitFoodView;
                         <?php // カテゴリタイトル ?>
                         <td class="criteria-cell-label warning-category-cell">
                             <?= h($warningCategory[$i]["カテゴリ名称"]) ?>
+                            <input type="hidden" name="identificationCode_<?= h($i) ?>" value="<?= h($warningCategory[$i]['警告識別CD']) ?>">
                         </td>
 
                         <?php // チェックボックス(警告カテゴリ) ?>
@@ -233,6 +234,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label" colspan="2">
                         <div class="flexbox-space-between" id="overtimeToggleRowBottom">
                             <?= h($warningDetails[$i]["カテゴリ名称"]) ?>
+                            <input type="hidden" name="identificationCode_<?= h($i) ?>" value="<?= h($warningDetails[$i]['警告識別CD']) ?>">
                             <?= $this->AspitFood->toggleTriangleIcons('overtimeToggleRowBottom_' . $warningDetails[$i]['カテゴリCD']) ?>
                             <input type="hidden" name="overtimeToggleRowBottom" value="<?= $warningDetails[$i]['カテゴリCD']  ?>">
                         </div>
@@ -251,7 +253,8 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label" colspan="2">
                         <span class="mal-10">
                         <?= h($warningDetails[$i]["警告略称"]) ?></span>
-                        <input type="hidden" name="overTimeRow" value="<?= $warningDetails[$i]['警告識別CD']  ?>">
+                        <input type="hidden" name="identificationIndicator" value="<?= $warningDetails[$i]['識別区分']  ?>">
+                        <input type="hidden" name="identificationCode_<?= h($i) ?>" value="<?= $warningDetails[$i]['警告識別CD']  ?>">
                     </td>
                     <td class="cell-plain table-cell-center mail-check1">
                         <input type="hidden" name="itemWarning" value="<?= $warningDetails[$i]['カテゴリCD']  ?>">
@@ -303,6 +306,8 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('personalCostWarning_count', $option); ?>
                             カウント金額を人件費に含む
                         </label>
+                        <input type="hidden" id="hidkWarningCategoryCount" name="hidWarningCategoryCounts"
+                               value="<?= h(count($warningCategory)) ?>">
                     </td>
                 </tr>
                 <tr>
@@ -378,7 +383,10 @@ use App\View\AspitFoodView;
                         </select>
                             <span class="mar-10">日</span>２
                         <select name="warningMailDay" id="warningMailDay2" class="warningMailDay">
-                            <option value="0"></option>
+                                    <option value="0" <?php if ($warningData['警告メール送信設定日2'] === "") {
+                                        echo "selected";
+                                    } ?>>
+                                    </option>
                             <?php for ($i = 1; $i <= 31; $i++) { ?>
                                 <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
                             <?php } // end for ?>
@@ -446,11 +454,6 @@ use App\View\AspitFoodView;
                         </span><div style="clear: both;"></div>
                     </div>
                     <?php for ($i = 0; $i < count($svrMailDataList); $i++) { ?>
-                            <tr class="svr-toggle-row display-none">
-                                <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
-                                <?php $svrMailDataList[$i]["ﾕｰｻﾞ名"]; ?>
-                            </tr>
-
                         <tr class="svr-toggle-row display-none">
                             <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
                             <td class="cell-plain">

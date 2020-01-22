@@ -363,8 +363,12 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="2">警告_シフト_残業時間
                     </td>
-                    <?php //TODO: 後でここに説明レイヤを追加 ?>
-                    <td class="criteria-cell-label table-cell-center" colspan="2">警告_勤怠_残業時間</td>
+                    <td class="criteria-cell-label table-cell-center　" colspan="2">警告_勤怠_残業時間
+                        <span class="description"><?= $this->AspitFood->questionIcon(['type'=>'white']) ?>
+                            <input type="hidden" class="id" value="description_SearchName">
+                        </span>
+                    </td>
+
                 </tr>
                 <tr>
                     <td class="criteria-cell-label header-table-head">１週間ごとの累計残業時間</td>
@@ -456,67 +460,96 @@ use App\View\AspitFoodView;
             <table id="criteriaOverTimeSetView03" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label table-cell-center" colspan="4">１ヶ月の残業時間警告</td>
+                    <td class="criteria-cell-label table-cell-center" colspan="4">１ヶ月の残業時間警告
+                        <span class="description"><?= $this->AspitFood->questionIcon(['type'=>'white']) ?>
+                            <input type="hidden" class="id" value="description_minAmount">
+                    </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label header-table-head">設定１</td>
                     <td class="cell-field bottom-table-value-first" colspan="3">１日目～
-
                         <select name="inputValueOverTimeSet_0_1" id="inputValueOverTimeSet_0_1" class="value-over-time">
-                            <?php $i = (int)substr($patternData["勤怠_１か月残業時間_設定1日数"], 0, 2); ?>
-                            <option value="0"></option>
+                            <option value="0" <?php if ($patternData["勤怠_１か月残業時間_設定1日数"] === "0") {
+                                echo "selected";
+                            } ?>>
+                            </option>
                             <?php for ($i = 2; $i <= 27; $i++) { ?>
-                                    <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                                    <option value=<?= h(substr("0" . $i, -2, 2)) ?><?php if ($patternData["勤怠_１か月残業時間_設定1日数"] === "$i") {
+                                            echo "selected";
+                                        } ?>><?= h($i) ?></option>
                             <?php } // end for ?>
-                            <option value="99">月度末</option>
+                            <option value="99" <?php if ($patternData["勤怠_１か月残業時間_設定1日数"] === "99") {
+                                echo "selected";
+                            } ?>>月度末</option>
                         </select><span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTimeSet_0_0" id="inputValueOverTimeSet_0_0" class=""
-                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定1"]) ?>">時間
+                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定1"]) ?>"> 時間
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label header-table-head">設定２</td>
                     <td class="cell-field bottom-table-value-first" colspan="3">１日目～
-                        <select name="inputValueOverTimeSet_1_1" id="inputValueOverTimeSet_1_1">
-                            <?php $i = (int)substr($patternData["勤怠_１か月残業時間_設定2日数"], 0, 2); ?>
-                            <option value="0"></option>
+                        <select name="inputValueOverTimeSet_1_1" id="inputValueOverTimeSet_1_1" class="value-over-time">
+                            <option value="0" <?php if ($patternData["勤怠_１か月残業時間_設定2日数"] === "0") {
+                                echo "selected";
+                            } ?>>
+                            </option>
                             <?php for ($i = 2; $i <= 27; $i++) { ?>
-                                    <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                                <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?php if ($patternData["勤怠_１か月残業時間_設定2日数"] === "") {
+                                        echo "selected";
+                                    } ?><?= h($i) ?></option>
                             <?php } // end for ?>
-                            <option value="99">月度末</option>
+                            <option value="99" <?php if ($patternData["勤怠_１か月残業時間_設定2日数"] === "99") {
+                                echo "selected";
+                            } ?>>月度末
+                            </option>
                         </select><span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTimeSet_1_0" id="inputValueOverTimeSet_1_0" class=""
-                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定2"]) ?>">時間
+                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定2"]) ?>"> 時間
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label header-table-head">設定３</td>
                     <td class="cell-field bottom-table-value-first" colspan="3">１日目～
-                        <select name="inputValueOverTimeSet_2_1" id="inputValueOverTimeSet_2_1">
-                            <?php $i = (int)substr($patternData["勤怠_１か月残業時間_設定3日数"], 0, 2); ?>
-                            <option value="0"></option>
+                        <select name="inputValueOverTimeSet_2_1" id="inputValueOverTimeSet_2_1" class="value-over-time">
+                            <option value="0" <?php if ($patternData["勤怠_１か月残業時間_設定3日数"] === "0") {
+                                echo "selected";
+                            } ?>>
+                            </option>
                             <?php for ($i = 2; $i <= 27; $i++) { ?>
-                                    <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                                <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?php if ($patternData["勤怠_１か月残業時間_設定3日数"] === "") {
+                                        echo "selected";
+                                    } ?><?= h($i) ?></option>
                             <?php } // end for ?>
-                            <option value="99">月度末</option>
+                            <option value="99" <?php if ($patternData["勤怠_１か月残業時間_設定3日数"] === "99") {
+                                echo "selected";
+                            } ?>>月度末
+                            </option>
                         </select><span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTimeSet_2_0" id="inputValueOverTimeSet_2_0" class=""
-                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定3"]) ?>">時間
+                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定3"]) ?>"> 時間
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label header-table-head">設定４</td>
                     <td class="cell-field bottom-table-value-first" colspan="3">１日目～
-                        <select name="inputValueOverTimeSet_3_1" id="inputValueOverTimeSet_3_1">
-                            <?php $i = (int)substr($patternData["勤怠_１か月残業時間_設定4日数"], 0, 2); ?>
-                            <option value="0"></option>
+                        <select name="inputValueOverTimeSet_3_1" id="inputValueOverTimeSet_3_1" class="value-over-time">
+                            <option value="0" <?php if ($patternData["勤怠_１か月残業時間_設定4日数"] === "0") {
+                                echo "selected";
+                            } ?>>
+                            </option>
                             <?php for ($i = 2; $i <= 27; $i++) { ?>
-                                    <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?= h($i) ?></option>
+                                <option value=<?= h(substr("0" . $i, -2, 2)) ?>><?php if ($patternData["勤怠_１か月残業時間_設定4日数"] === "") {
+                                        echo "selected";
+                                    } ?><?= h($i) ?></option>
                             <?php } // end for ?>
-                            <option value="99">月度末</option>
+                            <option value="99" <?php if ($patternData["勤怠_１か月残業時間_設定4日数"] === "99") {
+                                echo "selected";
+                            } ?>>月度末
+                            </option>
                         </select><span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTimeSet_3_0" id="inputValueOverTimeSet_3_0" class=""
-                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定4"]) ?>">時間
+                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定4"]) ?>"> 時間
 
                     </td>
                 </tr>
@@ -797,4 +830,3 @@ use App\View\AspitFoodView;
     </div>
     <?= $this->AspitFood->formEnd(); ?>
 </div>
-

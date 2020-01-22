@@ -363,11 +363,7 @@ select
         ELSE 1 
 		END
    AS 識別区分
- , CASE WHEN MNT_警告カテゴリマスタ.法令フラグ = 1
-        THEN MNT_警告カテゴリマスタ.カテゴリCD
-        ELSE MNT_警告マスタ.警告CD
-		END 
-   AS 警告識別CD
+ , MNT_警告カテゴリマスタ.カテゴリCD AS 警告識別CD
    ,  (SELECT
 		COUNT(*)
 	FROM MNT_警告カテゴリマスタ
@@ -375,11 +371,8 @@ select
 		法令フラグ = 1
 ) AS 法令警告件数  
 FROM MNT_警告カテゴリマスタ
-LEFT JOIN MNT_警告マスタ
-ON MNT_警告カテゴリマスタ.カテゴリCD=MNT_警告マスタ.カテゴリCD
-AND MNT_警告カテゴリマスタ.法令フラグ=0
 LEFT JOIN M_警告チェック設定
-ON MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD
+ON MNT_警告カテゴリマスタ.カテゴリCD = M_警告チェック設定.警告識別CD
 AND 企業CD = :kigyoCode
 AND 識別区分 = 0
 WHERE 法令フラグ = 1
@@ -427,11 +420,7 @@ select
       THEN 1 
     ELSE 0 
     END AS カテゴリCDキーブレイク
-  , CASE 
-    WHEN MNT_警告カテゴリマスタ.法令フラグ = 1 
-      THEN MNT_警告カテゴリマスタ.カテゴリCD 
-    ELSE MNT_警告マスタ.警告CD 
-    END AS 警告識別CD
+  , MNT_警告マスタ.警告CD AS 警告識別CD
   , 警告フラグ
   , 警告メール送信フラグ
   , CASE 
@@ -440,19 +429,20 @@ select
     ELSE '設定無' 
     END AS フラグ
   , CASE 
-    WHEN MAX(CONVERT(int, 警告メール送信フラグ)) > 0 
+    WHEN COUNT(CONVERT(int, 警告メール送信フラグ)) > 0 
       THEN '設定有' 
     ELSE '設定無' 
-    END AS メールフラグ 
-from
+    END AS メールフラグ
+	,表示順	 
+FROM
   MNT_警告カテゴリマスタ 
-  left join MNT_警告マスタ 
-    on MNT_警告カテゴリマスタ.カテゴリCD = MNT_警告マスタ.カテゴリCD 
-  left join M_警告チェック設定 
-    on MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD 
-    and 企業CD = :kigyoCode 
-where
-  識別区分 = 1 
+  LEFT JOIN MNT_警告マスタ 
+    ON MNT_警告カテゴリマスタ.カテゴリCD = MNT_警告マスタ.カテゴリCD 
+  LEFT JOIN M_警告チェック設定 
+    ON MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD 
+    AND 企業CD = :kigyoCode
+    AND 識別区分 = 1
+WHERE 法令フラグ = 0 
 GROUP BY
   MNT_警告カテゴリマスタ.カテゴリCD
   , カテゴリ名称
@@ -497,6 +487,7 @@ sql;
         $count += $this->deleteInsertSvrMailSendSetting( $data, $userId, $updateDate);
 
         // M_警告カテゴリ設定の登録
+
         $count += $this->deleteInsertWarningCategory($data, $userId, $updateDate);
 
         return $count;
@@ -808,8 +799,8 @@ INSERT INTO M_警告チェック設定 (
 	,更新日付
 ) VALUES (
 	 :kigyoCode
-	,:identificationIndicator 
-	,:categoryCode
+	,:identificationIndicator
+	,:identificationCode
 	,:warningFlag
 	,:warningMailSendFlag
 	,:userId
@@ -817,11 +808,11 @@ INSERT INTO M_警告チェック設定 (
 )
 sql;
         //プリペアドステートメント
-        for ($i = 1; $i <= $data["hidWarningCategoryCounts"]; $i++) {
+        for ($i = 0; $i <= $data["hidWarningCategoryCounts"]; $i++) {
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('identificationIndicator', $data["identificationIndicator"][$i - 1]);
-            $stmt->bindIntValue('categoryCode', $data["hidCategoryCode"][$i - 1]);
+            $stmt->bindIntValue('identificationIndicator', $data["identificationIndicator"]);
+            $stmt->bindIntValue('identificationCode', $data["identificationCode_".$i]);
             $stmt->bindIntValue('warningFlag', (int)$data["warningCategory_" . $data["hidCategoryCode"][$i - 1]]);
             $stmt->bindIntValue('warningMailSendFlag', (int)$data["warningCategory_" . $data["hidCategoryCode"][$i - 1] . "_mail"]);
             $stmt->bindStrValue('userId', $userId);
