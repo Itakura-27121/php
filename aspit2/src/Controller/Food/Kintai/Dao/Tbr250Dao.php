@@ -22,7 +22,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\Food\Kintai\KintaiMaster;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\Food\GetsudoTrait;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
@@ -531,9 +530,12 @@ SELECT
 ,[店舗CD]
 ,[画面表示用_ページ番号]
 ,[画面表示用_総ページ数]
+,[表示区分]
+,[表示区分名称]
 ,[社員CD]
 ,[表示用社員CD]
 ,[従業員区分]
+,[従業員区分名称]
 ,[氏名]
 ,[年月日]
 ,[警告CD]
@@ -541,6 +543,7 @@ SELECT
 ,[警告内容_設定時間]
 ,[警告内容_超過時間]
 ,[対象期間]
+,[警告表示条件]
 FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
@@ -573,7 +576,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        if($pageNumber != 0){
+        if ($pageNumber != 0) {
             $stmt->bindIntValue('pageNumber', $pageNumber);
         }
         if ($kigyoCode != 0) {
