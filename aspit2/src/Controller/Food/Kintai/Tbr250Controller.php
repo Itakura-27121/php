@@ -222,15 +222,15 @@ class Tbr250Controller extends BaseAspitKintaiController
     }
 
     /**
-     * 一か月時間外労働リスト取得。
+     * 警告表示条件警告内容リスト取得。
      *
      * URL:/ASPIT_BASE/food/kintai/tbr250/getOvertimeWorkLimitOverFor1MonthList で呼ばれる。
      */
     public function getOvertimeWorkLimitOverFor1MonthList()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('一か月時間外労働リスト取得');
-        $this->logger->debug('Tbr250Controller->getOvertimeWorkLimitOverFor1MonthList：一か月時間外労働リスト取得' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('警告表示条件警告内容リスト取得');
+        $this->logger->debug('Tbr250Controller->getOvertimeWorkLimitOverFor1MonthList：警告表示条件警告内容リスト取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -240,7 +240,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             //TODO: 返却データの取得
             $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tbr250Controller->getOvertimeWorkLimitOverFor1MonthList：一か月時間外労働リスト取得エラー', $e);
+            $this->logger->error('Tbr250Controller->getOvertimeWorkLimitOverFor1MonthList：警告表示条件警告内容リスト取得エラー', $e);
             $databaseTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
         }
 
@@ -344,7 +344,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function waitTbp250()
     {
-        $this->logger->operation('待ち合わせ処理');
         $this->logger->debug('Tbr250Controller->waitTbp250：待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
