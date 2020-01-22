@@ -549,7 +549,7 @@ WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
 SQL;
         if ($pageNumber != 0) {
-            //ページ指定時
+            //初期表示右ボタン左ボタン押下時
             $sql .= ' AND [画面表示用_ページ番号] = :pageNumber';
         }
         if ($kigyoCode != 0) {
@@ -560,12 +560,12 @@ SQL;
             //店舗CD指定時
             $sql .= ' AND [店舗CD] = :tenpoCode';
         }
-        if ($employeeCode != 0) {
-            //社員CD指定時
-            $sql .= ' AND [社員CD] = :employeeCode';
-        }
         if ($criteria['displayOrder'] == Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
             //表示順：従業員順
+            if ($employeeCode != 0) {
+                //社員CD指定時
+                $sql .= ' AND [社員CD] = :employeeCode';
+            }
             $sql .= ' ORDER BY [画面表示用_ページ番号], [従業員区分], [表示用社員CD], [年月日], [警告CD]';
         } else {
             //表示順：対象期間順
@@ -606,9 +606,13 @@ SQL;
     public function insertLogAndWork(string $createDateTime, string $fcMode, string $executeKubun, array $criteria): string
     {
         $this->logger->debug('Tbr250Dao->insertLogAndWork：[ログテーブル・ワークテーブルを登録して処理IDを取得');
+        //[L_警告者一覧_履歴ログ]登録
         $shoriId = $this->insertWarningListLog($createDateTime, $fcMode, $executeKubun, $criteria);
+        //[W_抽出条件]登録
         $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
+        //[W_抽出条件_選択警告]登録
         $this->insertWorkCriteriaWarning($createDateTime, $criteria);
+        //[W_抽出条件_選択警告_1か月警告]登録
         $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
         return $shoriId;
     }
