@@ -17,7 +17,6 @@ use App\Common\Utility\DateTimeUtility;
 use App\Common\Utility\Food\GetsudoTrait;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
-
 /**
  * 「売上予算シミュレータ」画面のDAOクラス。
  *
@@ -150,14 +149,17 @@ SQL;
         }
 
         //・開始月度、終了月度から開始日、終了日、日数を求める。
-        $getsudoFrom = $this->getGetsudoDate($requestData['targetGetsudoFromYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
-        $getsudoTo = $this->getGetsudoDate($requestData['targetGetsudoToYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
-        $dateDiff = date_create($getsudoFrom['from'])->diff(date_create($getsudoTo['to']))->days;
+        $yosanCalculateYM = $this->getGetsudoDate($requestData['yosanCalculateYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
+        $targetGetsudoFromYM = $this->getGetsudoDate($requestData['targetGetsudoFromYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
+        $targetGetsudoToYM = $this->getGetsudoDate($requestData['targetGetsudoToYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
+        $dateDiff = date_create($targetGetsudoFromYM['from'])->diff(date_create($targetGetsudoToYM['to']))->days;
 
         return [
-            'targetGetsudoFromYMD' => $getsudoFrom['from'],
-            'targetGetsudoToYMD'   => $getsudoTo['to'],
-            'targetDateCount'      => $dateDiff,
+            'yosanCalculateFromYMD' => $yosanCalculateYM['from'],
+            'yosanCalculateToYMD'   => $yosanCalculateYM['to'],
+            'targetGetsudoFromYMD'  => $targetGetsudoFromYM['from'],
+            'targetGetsudoToYMD'    => $targetGetsudoToYM['to'],
+            'targetDateCount'       => $dateDiff,
         ];
     }
 
@@ -276,10 +278,10 @@ SQL;
 SELECT CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上]) / :targetGetsudoRange_01, 0)) AS 売上
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / :targetGetsudoRange_02, 0)) AS 予算
       ,CONVERT(varchar, ROUND(SUM([A_日別売上F].[客数]) / :targetGetsudoRange_03, 0)) AS 客数
-      ,[M_店舗].[席数] AS 客数
+      ,[M_店舗].[席数]
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(:targetGetsudoDateCount * [M_店舗].[席数], 0), 0), 2)) AS 回転率
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0), 0)) AS 達成率
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0) * 100, 2)) AS 達成率
   FROM [A_日別売上F]
   LEFT JOIN [A_日別売上予算F]
     ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
@@ -310,7 +312,16 @@ SQL;
         try {
             $monthYosanData['過去実績平均'] = $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            $monthYosanData['過去実績平均'] = [];
+            //実績が無い場合、すべて 0
+            $monthYosanData['過去実績平均'] = [
+                '売上'  => '0',
+                '予算'  => '0',
+                '客数'  => '0',
+                '席数'  => '0',
+                '回転率' => '0',
+                '客単価' => '0',
+                '達成率' => '0',
+            ];
         }
 
         //・シミュレータ毎の予算の取得
@@ -332,7 +343,7 @@ SELECT F_結果.[採用フラグ]
       ,F_結果.[予算伸び率]
       ,F_結果.[売上予算]
       ,F_結果.[人件費率]
-      ,ISNULL(F_備考.[備考], '')
+      ,ISNULL(F_備考.[備考], '') AS 備考
   FROM [F_店舗別月度売上予算シミュレータ結果] AS F_結果
   LEFT JOIN [F_店舗別月度売上予算シミュレータ結果_備考] AS F_備考
     ON F_備考.[企業CD]   = F_結果.[企業CD]
@@ -356,7 +367,21 @@ SQL;
                 try {
                     $monthYosanData['予算'][$simulatorName] = $stmt->selectFirstRow();
                 } catch (AspitNoRecordException $e) {
-                    $monthYosanData['予算'][$simulatorName] = [];
+                    //シミュレータ結果が無い場合、過去実績平均のまま
+                    $monthYosanData['予算'][$simulatorName] = [
+                        '採用フラグ'    => '0',
+                        '入力項目'     => '1',
+                        '日別割り振り区分' => $simulatorId === 4 ? '1' : '0',
+                        '客数伸び率'    => '0',
+                        '客数'       => $monthYosanData['過去実績平均']['客数'],
+                        '回転率'      => $monthYosanData['過去実績平均']['回転率'],
+                        '客単価加減値'   => '0',
+                        '客単価'      => $monthYosanData['過去実績平均']['客単価'],
+                        '予算伸び率'    => '0',
+                        '売上予算'     => $monthYosanData['過去実績平均']['売上'],
+                        '人件費率'     => '0',  //TODO：要確認
+                        '備考'       => '',
+                    ];
                 }
             }
         }
@@ -383,8 +408,8 @@ SELECT [Z_年月日].[曜日区分]
       ,[M_店舗].[席数]
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上F].[客数]) * COUNT(*), 0), 0), 0)) AS 客単価
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0), 2)) AS 達成率
-  FROM [Z_年月日]
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0) * 100, 2)) AS 達成率
+  FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
    AND [M_店舗].[店舗CD] = :tenpoCode
@@ -496,8 +521,20 @@ SQL;
                     break;
                 }
             }
-            //未セットなら初期化
-            $oldRow += ['予算' => []];
+            //予算データが無い場合、過去実績平均のまま
+            $oldRow += [
+                '予算' => [
+                    '客数伸び率'  => '0',
+                    '客数'     => $oldRow['過去実績平均']['客数'],
+                    '回転率'    => $oldRow['過去実績平均']['回転率'],
+                    '客単価加減値' => '0',
+                    '客単価'    => $oldRow['過去実績平均']['客単価'],
+                    '予算伸び率'  => '0',
+                    '売上予算'   => $oldRow['過去実績平均']['売上'],
+                    '構成比'    => '0',
+                    '人件費率'   => '0',    //TODO：要確認
+                ]
+            ];
         }
         return $oldData;
     }
@@ -531,8 +568,8 @@ SELECT CASE [Z_年月日].[祝日祝前日区分] WHEN 0
       ,[M_店舗].[席数]
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上F].[客数]) * COUNT(*), 0), 0), 0)) AS 客単価
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0), 2)) AS 達成率
-  FROM [Z_年月日]
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0) * 100, 2)) AS 達成率
+  FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
    AND [M_店舗].[店舗CD] = :tenpoCode
@@ -649,10 +686,23 @@ SQL;
                             '人件費率'   => $yosanRow['人件費率']
                         ]
                     ];
+                    break;
                 }
-                //未セットなら初期化
-                $return[$oldRow['平日週末区分']] += ['予算' => []];
             }
+            //予算データが無い場合、過去実績平均のまま
+            $return[$oldRow['平日週末区分']] += [
+                '予算' => [
+                    '客数伸び率'  => '0',
+                    '客数'     => $oldRow['客数'],
+                    '回転率'    => $oldRow['回転率'],
+                    '客単価加減値' => '0',
+                    '客単価'    => $oldRow['客単価'],
+                    '予算伸び率'  => '0',
+                    '売上予算'   => $oldRow['売上'],
+                    '構成比'    => '0',
+                    '人件費率'   => '0',    //TODO：要確認
+                ]
+            ];
         }
         return $return;
     }
@@ -677,8 +727,8 @@ SELECT 0 AS 曜日区分
       ,[M_店舗].[席数]
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上F].[客数]) * COUNT(*), 0), 0), 0)) AS 客単価
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0), 2)) AS 達成率
-  FROM [Z_年月日]
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0) * 100, 2)) AS 達成率
+  FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
    AND [M_店舗].[店舗CD] = :tenpoCode
@@ -702,6 +752,7 @@ SQL;
             //曜日別
             $search = '0 AS 曜日区分';
             $replace = '[Z_年月日].[曜日区分]';
+            $sqlAs = ' AS 曜日区分';
         } else {
             //平日週末別
             $search = '0 AS 平日週末区分';
@@ -715,14 +766,15 @@ CASE [Z_年月日].[祝日祝前日区分] WHEN 0
      ELSE CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
                THEN 3 ELSE 4
           END
-END AS 平日週末区分
+END
 PARTS;
+            $sqlAs = ' AS 平日週末区分';
         }
         //GROUP BY と ORDER BY の項目追加
         $sql .= ',' . $replace;
         $sql .= ' ORDER BY ' . $replace;
         //集計項目の置き換え
-        $sql = str_replace($search, $replace, $sql);
+        $sql = str_replace($search, $replace . $sqlAs, $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -762,31 +814,68 @@ SQL;
         //SQL実行
         $yosanData = $stmt->selectArrayData();
 
+        //抽出結果格納用の日付情報取得
+        $sql = <<<SQL
+SELECT [年月日]
+      ,CASE WHEN :calculateByDateKubun = 1
+            THEN [曜日区分]
+            ELSE CASE [Z_年月日].[祝日祝前日区分] WHEN 0
+                      THEN CASE WHEN [Z_年月日].[休日区分] = 0
+                                THEN 1 ELSE 2
+                           END
+                      WHEN 1 THEN 3
+                      WHEN 2 THEN 4
+                      ELSE CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
+                                THEN 3 ELSE 4
+                           END
+                 END
+       END AS keyCode
+  FROM [Z_年月日] WITH(NOLOCK)
+  LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
+    ON [M_環境設定_売上_基本設定].[企業CD] = :kigyoCode
+ WHERE [Z_年月日].[年月日] >= :yosanCalculateFromYMD
+   AND [Z_年月日].[年月日] <= :yosanCalculateToYMD
+ ORDER BY
+       [Z_年月日].[年月日]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('calculateByDateKubun', $calculateByDateKubun);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindStrValue('yosanCalculateFromYMD', $requestData['yosanCalculateFromYMD']);
+        $stmt->bindStrValue('yosanCalculateToYMD', $requestData['yosanCalculateToYMD']);
+
+        //SQL実行
+        $return = $stmt->selectArrayData();
+
         //抽出結果を整理して返却
-        $return = [];
-        foreach ($oldData as $oldRow) {
-            $oldKey = $calculateByDateKubun === '1' ? $oldRow['曜日区分'] : $oldRow['平日週末区分'];
-            $return += [
-                $oldKey => [
-                    '曜日'     => (int)$oldRow['曜日区分'] > 0 ? DateTimeUtility::WEEKDAYS_SHORT[$oldRow['曜日区分'] - 1] : '',
-                    '平日週末区分' => $oldRow['平日週末区分'],
-                    '過去実績平均' => [
-                        '売上'  => $oldRow['売上'],
-                        '予算'  => $oldRow['予算'],
-                        '客数'  => $oldRow['客数'],
-                        '席数'  => $oldRow['席数'],
-                        '回転率' => $oldRow['回転率'],
-                        '客単価' => $oldRow['客単価'],
-                        '達成率' => $oldRow['達成率'],
-                    ]
-                ],
-            ];
+        $kubunList = [1 => '平日', 2 => '休日', 3 => '祝日', 4 => '祝前日'];
+        foreach ($return as &$returnRow) {
+            //日付、過去実績平均のセット
+            foreach ($oldData as $oldRow) {
+                if ($returnRow['keyCode'] === ($calculateByDateKubun === '1' ? $oldRow['曜日区分'] : $oldRow['平日週末区分'])) {
+                    $returnRow += [
+                        '売上年月日'  => date_create_immutable($returnRow['年月日'])->format('n/j'),
+                        '曜日'     => (int)$oldRow['曜日区分'] > 0 ? DateTimeUtility::WEEKDAYS_SHORT[$oldRow['曜日区分'] - 1] : '',
+                        '平日週末区分' => (int)$oldRow['平日週末区分'] > 0 ? $kubunList[$oldRow['平日週末区分']] : '',
+                        '過去実績平均' => [
+                            '売上'  => $oldRow['売上'],
+                            '予算'  => $oldRow['予算'],
+                            '客数'  => $oldRow['客数'],
+                            '席数'  => $oldRow['席数'],
+                            '回転率' => $oldRow['回転率'],
+                            '客単価' => $oldRow['客単価'],
+                            '達成率' => $oldRow['達成率'],
+                        ],
+                    ];
+                    break;
+                }
+            }
+            //予算のセット
             foreach ($yosanData as $yosanRow) {
-                $yosanKey = $calculateByDateKubun === '1' ? $yosanRow['曜日区分'] : $yosanRow['平日週末区分'];
-                if ($oldKey === $yosanKey) {
-                    $return[$yosanKey] += [
+                if ($returnRow['keyCode'] === ($calculateByDateKubun === '1' ? $yosanRow['曜日区分'] : $yosanRow['平日週末区分'])) {
+                    $returnRow += [
                         '予算' => [
-                            '平日週末区分' => $yosanRow['平日週末区分'],
                             '客数伸び率'  => $yosanRow['客数伸び率'],
                             '客数'     => $yosanRow['客数'],
                             '回転率'    => $yosanRow['回転率'],
@@ -796,12 +885,25 @@ SQL;
                             '売上予算'   => $yosanRow['売上予算'],
                             '構成比'    => $yosanRow['構成比'],
                             '人件費率'   => $yosanRow['人件費率']
-                        ]
+                        ],
                     ];
                 }
-                //未セットなら初期化
-                $return[$oldKey] += ['予算' => []];
+                break;
             }
+            //予算データが無い場合、過去実績平均のまま
+            $returnRow += [
+                '予算' => [
+                    '客数伸び率'  => '0',
+                    '客数'     => $returnRow['過去実績平均']['客数'],
+                    '回転率'    => $returnRow['過去実績平均']['回転率'],
+                    '客単価加減値' => '0',
+                    '客単価'    => $returnRow['過去実績平均']['客単価'],
+                    '予算伸び率'  => '0',
+                    '売上予算'   => $returnRow['過去実績平均']['売上'],
+                    '構成比'    => '0',
+                    '人件費率'   => '0',    //TODO：要確認
+                ]
+            ];
         }
         return $return;
     }
@@ -858,7 +960,16 @@ SQL;
                 }
             }
             //未セットなら初期化
-            $return += [$weekDayName => []];
+            $return += [
+                $weekDayName => [
+                    '人数'       => '0',
+                    '平均時給'     => '0',
+                    '日数'       => '0',  //TODO：たぶん別途取得の必要あり
+                    '平均時間'     => '0',
+                    '1日あたりの金額' => '0',
+                    '概算金額'     => '0',
+                ]
+            ];
         }
         return $return;
     }
@@ -916,7 +1027,16 @@ SQL;
                 }
             }
             //未セットなら初期化
-            $return += [$dateType => []];
+            $return += [
+                $dateType => [
+                    '人数'       => '0',
+                    '平均時給'     => '0',
+                    '日数'       => '0',  //TODO：たぶん別途取得の必要あり
+                    '平均時間'     => '0',
+                    '1日あたりの金額' => '0',
+                    '概算金額'     => '0',
+                ]
+            ];
         }
         return $return;
     }
