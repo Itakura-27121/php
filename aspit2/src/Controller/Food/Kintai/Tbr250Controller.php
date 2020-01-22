@@ -420,20 +420,6 @@ class Tbr250Controller extends BaseAspitKintaiController
         $dao = new Tbr250Dao($this);
 
         try {
-            //・表示用対象期間を取得
-            switch ($requestData['searchCriteria']) {
-                case self::SEARCH_CRITERIA_DATE:
-                    $requestData['targetPeriod'] = $requestData['targetDate_Y'] . '年' . $requestData['targetDate_M'] . '月' . $requestData['targetDate_D'] . '日';
-                    break;
-                case self::SEARCH_CRITERIA_GETSUDO:
-                    $requestData['targetPeriod'] = $requestData['targetGetsudo_Y'] . '年' . $requestData['targetGetsudo_M'] . '月度';
-                    //TODO:月度開始日と月度終了日もセットする
-                    break;
-                case self::SEARCH_CRITERIA_FROM_TO:
-                    $requestData['targetPeriod'] = $requestData['targetDateFrom_Y'] . '年' . $requestData['targetDateFrom_M'] . '月' . $requestData['targetDateFrom_D'] . '日 ～ ';
-                    $requestData['targetPeriod'] .= $requestData['targetDateTo_Y'] . '年' . $requestData['targetDateTo_M'] . '月' . $requestData['targetDateTo_D'] . '日';
-                    break;
-            }
             //・表示用従業員区分名称を取得
             switch ($requestData['employeeKubun']) {
                 case self::EMPLOYEE_KUBUN_SHAIN:
@@ -444,18 +430,6 @@ class Tbr250Controller extends BaseAspitKintaiController
                     break;
                 case self::EMPLOYEE_KUBUN_ALL:
                     $requestData['employeeKubunName'] = '全員';
-                    break;
-            }
-            //・表示用表示区分名称を取得
-            switch ($requestData['displayKubun']) {
-                case self::DISPLAY_KUBUN_SHIFT:
-                    $requestData['displayKubunName'] = 'シフト';
-                    break;
-                case self::DISPLAY_KUBUN_KINTAI:
-                    $requestData['displayKubunName'] = '勤怠';
-                    break;
-                case self::DISPLAY_KUBUN_ERROR:
-                    $requestData['displayKubunName'] = 'エラー';
                     break;
             }
 

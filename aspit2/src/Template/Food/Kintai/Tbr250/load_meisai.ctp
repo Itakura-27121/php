@@ -22,7 +22,7 @@ use App\View\AspitFoodView;
 $pageDataByTargetPeriod = [];
 if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_TARGET_RANGE) {
     foreach ($pageData as $item) {
-        $pageDataByTargetPeriod[$item['対象期間']][] = $item;
+        $pageDataByTargetPeriod[$item['年月日']][] = $item;
     }
 }
 ?>
@@ -35,7 +35,7 @@ if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_TARGET_RANG
             <tr>
                 <td>対象期間</td>
                 <td>：</td>
-                <td><?= $requestData['targetPeriod'] ?>
+                <td><?= $pageData[0]['対象期間'] ?>
                 <td>
             </tr>
             <?php if (!$isTenpo): ?>
@@ -77,7 +77,7 @@ if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_TARGET_RANG
             <tr>
                 <td>表示区分</td>
                 <td>：</td>
-                <td><?= $requestData['displayKubunName'] ?></td>
+                <td><?= $pageData[0]['表示区分名称'] ?></td>
             </tr>
             <tr>
                 <td>警告表示条件</td>
@@ -141,7 +141,7 @@ if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_TARGET_RANG
             <?php else: ?>
                 <?php foreach ($pageDataByTargetPeriod as $targetPeriodItem): ?>
                     <tr>
-                        <td class="meisai-cell-nengappi" colspan="4"><?= $targetPeriodItem[0]['対象期間'] ?></td>
+                        <td class="meisai-cell-nengappi" colspan="4"><?= $targetPeriodItem[0]['年月日'] ?></td>
                     </tr>
                     <?php foreach ($targetPeriodItem as $dataItem): ?>
                         <tr>
