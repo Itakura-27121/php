@@ -242,6 +242,16 @@ VALUES (
        ,WK_画面入力値.更新日付
        );
 SQL;
+        //人件費概算入力表を表示しない場合、概算集計種別を更新/登録対象から除外。
+        //TODO：この置換は微妙？
+        if (!$requestData['viewPersonalCostTable']) {
+            $search = ',[人件費の概算集計種別]                = WK_画面入力値.人件費の概算集計種別';
+            $sql = str_replace($search, '', $sql);
+            $search = ',[人件費の概算集計種別]';
+            $sql = str_replace($search, '', $sql);
+            $search = ',WK_画面入力値.人件費の概算集計種別';
+            $sql = str_replace($search, '', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
@@ -282,6 +292,7 @@ SELECT CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上]) / :targetGetsud
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(:targetGetsudoDateCount * [M_店舗].[席数], 0), 0), 2)) AS 回転率
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0) * 100, 2)) AS 達成率
+      ,ISNULL([F_店舗別月度売上予算シミュレータ結果_備考].[備考], '') AS 備考
   FROM [A_日別売上F]
   LEFT JOIN [A_日別売上予算F]
     ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
@@ -290,12 +301,17 @@ SELECT CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上]) / :targetGetsud
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = [A_日別売上F].[企業CD]
    AND [M_店舗].[店舗CD] = [A_日別売上F].[店舗CD]
+  LEFT JOIN [F_店舗別月度売上予算シミュレータ結果_備考]
+    ON [F_店舗別月度売上予算シミュレータ結果_備考].[企業CD]   = [A_日別売上F].[企業CD]
+   AND [F_店舗別月度売上予算シミュレータ結果_備考].[店舗CD]   = [A_日別売上F].[店舗CD]
+   AND [F_店舗別月度売上予算シミュレータ結果_備考].[売上年月] = :yosanCalculateYM
  WHERE [A_日別売上F].[企業CD]  = :kigyoCode
    AND [A_日別売上F].[店舗CD]  = :tenpoCode
    AND [A_日別売上F].[売上日] >= :targetGetsudoFromYMD
    AND [A_日別売上F].[売上日] <= :targetGetsudoToYMD
  GROUP BY
        [M_店舗].[席数]
+      ,[F_店舗別月度売上予算シミュレータ結果_備考].[備考]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -303,6 +319,7 @@ SQL;
         $stmt->bindIntValue('targetGetsudoRange_02', $requestData['targetGetsudoRange']);
         $stmt->bindIntValue('targetGetsudoRange_03', $requestData['targetGetsudoRange']);
         $stmt->bindIntValue('targetGetsudoDateCount', $requestData['targetDateCount']);
+        $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
         $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
         $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
         $stmt->bindStrValue('targetGetsudoFromYMD', $requestData['targetGetsudoFromYMD']);
@@ -321,6 +338,7 @@ SQL;
                 '回転率' => '0',
                 '客単価' => '0',
                 '達成率' => '0',
+                '備考'  => '',
             ];
         }
 
@@ -332,27 +350,22 @@ SQL;
             'date'                  => $requestData['outputByDate'] ? 4 : 0,
         ];
         $sql = <<<SQL
-SELECT F_結果.[採用フラグ]
-      ,F_結果.[入力項目]
-      ,F_結果.[日別割り振り区分]
-      ,F_結果.[客数伸び率]
-      ,F_結果.[客数]
-      ,F_結果.[回転率]
-      ,F_結果.[客単価加減値]
-      ,F_結果.[客単価]
-      ,F_結果.[予算伸び率]
-      ,F_結果.[売上予算]
-      ,F_結果.[人件費率]
-      ,ISNULL(F_備考.[備考], '') AS 備考
-  FROM [F_店舗別月度売上予算シミュレータ結果] AS F_結果
-  LEFT JOIN [F_店舗別月度売上予算シミュレータ結果_備考] AS F_備考
-    ON F_備考.[企業CD]   = F_結果.[企業CD]
-   AND F_備考.[店舗CD]   = F_結果.[店舗CD]
-   AND F_備考.[売上年月] = F_結果.[売上年月]
- WHERE F_結果.[企業CD]           = :kigyoCode
-   AND F_結果.[店舗CD]           = :tenpoCode
-   AND F_結果.[売上年月]         = :yosanCalculateYM
-   AND F_結果.[シミュレータ種別] = :simulatorId
+SELECT [採用フラグ]
+      ,[入力項目]
+      ,[日別割り振り区分]
+      ,[客数伸び率]
+      ,[客数]
+      ,[回転率]
+      ,[客単価加減値]
+      ,[客単価]
+      ,[予算伸び率]
+      ,[売上予算]
+      ,[人件費率]
+  FROM [F_店舗別月度売上予算シミュレータ結果]
+ WHERE [企業CD]           = :kigyoCode
+   AND [店舗CD]           = :tenpoCode
+   AND [売上年月]         = :yosanCalculateYM
+   AND [シミュレータ種別] = :simulatorId
 SQL;
         foreach ($simulatorList as $simulatorName => $simulatorId) {
             if ($simulatorId > 0) {
@@ -380,7 +393,6 @@ SQL;
                         '予算伸び率'    => '0',
                         '売上予算'     => $monthYosanData['過去実績平均']['売上'],
                         '人件費率'     => '0',  //TODO：要確認
-                        '備考'       => '',
                     ];
                 }
             }

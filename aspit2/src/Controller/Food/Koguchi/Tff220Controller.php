@@ -161,6 +161,7 @@ class Tff220Controller extends BaseAspitKoguchiController
             'outputByDayOfWeek'           => '0',
             'outputByWeekdayAndHoliday'   => '0',
             'outputByDate'                => '0',
+            'personalCostInputType'       => '0',
         ];
         $dao = new Tff220Dao($this);
         if ($requestData['tenpoPkey'] === '0') {
@@ -219,6 +220,9 @@ class Tff220Controller extends BaseAspitKoguchiController
                     //平日・週末別
                     $personalCostData = $dao->selectPersonalCostDataByWeekdayAndHoliday($requestData);
                 }
+            } else {
+                //非表示
+                $personalCostData = [];
             }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tff220Controller->loadMeisai：ワーク操作処理エラー', $e);

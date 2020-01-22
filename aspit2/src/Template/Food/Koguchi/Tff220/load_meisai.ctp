@@ -1556,7 +1556,8 @@ $numberFormat = function (string $value, int $decimals = 0) {
             <?php endif; ?>
             <div id="remarksTextareaContainer">
                 <div>備考欄</div>
-                <?= $this->AspitFood->textarea("simulatorRemarks", 5, ['id' => 'simulatorRemarks']) ?>
+                <?= $this->AspitFood->textarea("simulatorRemarks", 5,
+                    ['id' => 'simulatorRemarks', 'value' => $monthYosanData['過去実績平均']['備考']]) ?>
             </div>
         </div>
         <?php if ($personalCostData): ?>
