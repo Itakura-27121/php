@@ -421,19 +421,6 @@ class Tbr250Controller extends BaseAspitKintaiController
         $dao = new Tbr250Dao($this);
 
         try {
-            //・表示用従業員区分名称を取得
-            switch ($requestData['employeeKubun']) {
-                case self::EMPLOYEE_KUBUN_SHAIN:
-                    $requestData['employeeKubunName'] = '社員';
-                    break;
-                case self::EMPLOYEE_KUBUN_PA:
-                    $requestData['employeeKubunName'] = 'PA';
-                    break;
-                case self::EMPLOYEE_KUBUN_ALL:
-                    $requestData['employeeKubunName'] = '全員';
-                    break;
-            }
-
             //・画面表示用データ取得
             $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
             //TODO:↓バッチがページ番号を割り振るようになったらページ番号の引数を1にする

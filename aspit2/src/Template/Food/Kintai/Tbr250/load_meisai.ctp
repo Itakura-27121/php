@@ -25,6 +25,23 @@ if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_TARGET_RANG
         $pageDataByTargetPeriod[$item['年月日']][] = $item;
     }
 }
+
+//表示用従業員区分名称を取得
+switch ($requestData['employeeKubun']) {
+    case Tbr250Controller::EMPLOYEE_KUBUN_SHAIN:
+        $employeeKubunName = '社員';
+        break;
+    case Tbr250Controller::EMPLOYEE_KUBUN_PA:
+        $employeeKubunName = 'PA';
+        break;
+    case Tbr250Controller::EMPLOYEE_KUBUN_ALL:
+        $employeeKubunName = '全員';
+        break;
+    default:
+        $employeeKubunName = '';
+        break;
+}
+
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
@@ -63,12 +80,12 @@ if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_TARGET_RANG
             <tr>
                 <td>従業員区分</td>
                 <td>：</td>
-                <td><?= $requestData['employeeKubunName'] ?></td>
+                <td><?= $employeeKubunName ?></td>
                 <?php if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE): ?>
                     <td>従業員</td>
                     <td>：</td>
                     <?php if ($requestData['employeeCode']): ?>
-                        <td>ワークから取得した従業員名</td>
+                        <td><?= $pageData[0]['氏名'] ?></td>
                     <?php else: ?>
                         <td><?= $this->AspitFood->select('meisaiShainList', ['田中', '阿部', '山田', '加藤'], ['class' => 'width-full', 'val' => '']); ?></td>
                     <?php endif; ?>
