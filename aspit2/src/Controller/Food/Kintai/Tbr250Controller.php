@@ -276,7 +276,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             $requestData['tenpo'] = $aspitSession->workBrcCode();
         } else {
             if ($requestData['tenpo'] !== '0') {
-                //店舗選択時
+                //店舗選択時、店舗リストのvalue値から企業CDと店舗CD取得
                 $requestData['kigyo'] = substr($requestData['tenpo'], 0, 8);
                 $requestData['tenpo'] = substr($requestData['tenpo'], 8, 4);
             } else {
@@ -366,8 +366,6 @@ class Tbr250Controller extends BaseAspitKintaiController
                 case CODE_SUCCESSFUL:
                     //バッチ処理終了
                     $shoriStatus = $dao->selectWarningListLog_shoriStatus($requestData['shoriId']);
-                    //switch文で正常終了100, 抽出データ無し998, 異常終了defaultに分ける
-                    //定数は自前で用意する
                     switch ($shoriStatus) {
                         case self::CODE_TBR250_BATCH_SUCCESS:
                             //正常終了
