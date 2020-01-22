@@ -28,6 +28,7 @@ use App\View\AspitFoodView;
  * @var string        $urlHacchuStatusList
  * @var int           $parameterShortnessFlag
  * @var string        $searchRecordLimit
+ * @version Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 ?>
 <?php if ($parameterShortnessFlag !== '1'): ?>
@@ -251,7 +252,7 @@ use App\View\AspitFoodView;
             <?php else: ?>
                 <?= $this->AspitFood->hidden('isShiiresakiSelectbox', ['value' => 'true', 'id' => 'isShiiresakiSelectbox']) ?>
                 <td class="criteria-cell-label-search" id="idShiiresakiSearch">
-                    <label for="shiiresakiAndDeliveryBumon">仕入先名<?= $this->AspitFood->loupeIcon(); ?></label>
+                    <label>仕入先名<?= $this->AspitFood->loupeIcon(); ?></label>
                     <?php $this->addSearchLayerList('shiiresakiAndDeliveryBumon'); ?>
                 </td>
                 <td>

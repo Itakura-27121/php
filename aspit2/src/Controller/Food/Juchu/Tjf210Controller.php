@@ -47,12 +47,13 @@ use Exception;
  * @version  Rev 19.8.20  No.18_044 食材別出荷入力の機能追加(s-858) 「企業」セレクトボックス・検索レイヤの検索条件に「excludeSoftMerit」を追加 by 吉村
  * @version  Rev 19.9.4   No.18_044 食材別出荷入力の機能追加(s-858) 本部単価変更時、店舗単価を再設定するように修正 by 吉村
  * @version  Rev 19.9.18  No.18_044 食材別出荷入力の機能追加(s-858) 食材追加レイヤで追加配送パターンを参照しないように修正 by 吉村
+ * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 class Tjf210Controller extends BaseAspitJuchuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '19.9.18';
+    const REVISION = '20.1.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 明細レコード件数最大値。 */

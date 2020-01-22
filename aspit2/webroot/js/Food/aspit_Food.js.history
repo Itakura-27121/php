@@ -53,8 +53,7 @@
  *              : Rev 19.8.7   No.18_015 軽減税率対応(s-57) Calculator.jsを消費税計算ストアドの修正(変更セット 44457～44459)にあわせて修正 by 松尾
  *              : Rev 19.8.7   No.18_015 軽減税率対応(s-57) 数値入力レイヤの初期値取得の際に、aspit.removeComma()追加 by 吉村
  *              : Rev 19.8.21  No.18_015 軽減税率対応(s-57) showPdfByPreviewLog()に引数「vIsFileServer」を追加 by 松尾
- *              :
- *              :
+ *              : Rev 20.1.22  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） openSearchLayer、addTextSearchLayer について、initialize()した後の３秒後に処理待ち画像を非表示にする処理を削除 by 川村
  *              : 
  *              : 
  *              : 

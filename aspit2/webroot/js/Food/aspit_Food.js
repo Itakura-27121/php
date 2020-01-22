@@ -3186,10 +3186,6 @@ if (typeof (window.Aspit) === "undefined") {
             success: function () {
                 aspit.apiSearch[vType].initialize(vLayerLevel, vType, vSelector, vValueKey, vTextKey, vCriteriaFactory);
                 aspit.openLayer(vLayerLevel);
-                //３秒後に処理待ち画像非表示化（通常はレイヤ側のinitialize()）で非表示化
-                window.setTimeout(function () {
-                    aspit.closeLoadingWait();
-                }, 3000);
             },
             error: function (responseText) {
                 //Ajaxエラー
@@ -3313,10 +3309,6 @@ if (typeof (window.Aspit) === "undefined") {
                 success: function () {
                     aspit.apiSearch[vType].initialize(vLayerLevel, vType, vTextSelector, vLabelSelector, vCriteriaFactory);
                     aspit.openLayer(vLayerLevel);
-                    //３秒後に処理待ち画像非表示化（通常はレイヤ側のinitialize()）で非表示化
-                    window.setTimeout(function () {
-                        aspit.closeLoadingWait();
-                    }, 3000);
                 },
                 error: function (responseText) {
                     //Ajaxエラー
