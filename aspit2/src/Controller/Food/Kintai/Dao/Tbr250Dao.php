@@ -224,7 +224,7 @@ LEFT JOIN(
     ,警告カテゴリマスタ.[法令フラグ]
     ,警告カテゴリマスタ.[カテゴリ名称]
     FROM [MNT_警告マスタ] AS 警告マスタ WITH(NOLOCK)
-    INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ
+    INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ WITH(NOLOCK)
     ON 警告マスタ.[カテゴリCD] = 警告カテゴリマスタ.[カテゴリCD]
     AND 警告カテゴリマスタ.[法令フラグ] = 1
     INNER JOIN [M_警告チェック設定] AS 警告チェック設定
@@ -240,7 +240,7 @@ LEFT JOIN(
     ,警告カテゴリマスタ.[法令フラグ]
     ,警告カテゴリマスタ.[カテゴリ名称]
     FROM [MNT_警告マスタ] AS 警告マスタ WITH(NOLOCK)
-    INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ
+    INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ WITH(NOLOCK)
     ON 警告マスタ.[カテゴリCD] = 警告カテゴリマスタ.[カテゴリCD]
     AND 警告カテゴリマスタ.[法令フラグ] = 0
     INNER JOIN [M_警告チェック設定] AS 警告チェック設定
@@ -1122,7 +1122,7 @@ SQL;
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT [処理ステータス]
-FROM [L_警告者一覧_履歴ログ]
+FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
 WHERE [処理ID] = :shoriId
 SQL;
         //プリペアドステートメント
