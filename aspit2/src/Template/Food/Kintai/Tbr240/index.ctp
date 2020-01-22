@@ -21,6 +21,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var mixed[]       $searchFormData
  * @version  Rev 18.11.21 No.17_088 勤怠大改修PJ_2次 新規作成 by 益田
+ * @version Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 ?>
 
@@ -116,7 +117,7 @@ use App\View\AspitFoodView;
                 <?php if (!$isTenpo): ?>
                     <tr>
                         <td class="criteria-cell-label-search" id="idTenpoSearch">
-                            <label for="tenpoPkey">店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
+                            <label>店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
                             <?php $this->addSearchLayerList('tenpo'); ?>
                         </td>
                         <td>
