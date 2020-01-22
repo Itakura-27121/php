@@ -44,7 +44,7 @@ use Cake\Http\Response;
 class Tbf230Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '2020.1.20';
+    const REVISION = '20.1.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
