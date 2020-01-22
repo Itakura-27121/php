@@ -282,18 +282,9 @@ SELECT CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上]) / :targetGetsud
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / :targetGetsudoRange_02, 0)) AS 予算
       ,CONVERT(varchar, ROUND(SUM([A_日別売上F].[客数]) / :targetGetsudoRange_03, 0)) AS 客数
       ,[M_店舗].[席数] AS 客数
-      ,CASE WHEN [M_店舗].[席数] = 0
-            THEN '0'
-            ELSE CONVERT(varchar, ROUND(SUM([A_日別売上F].[客数]) / :targetGetsudoDateCount / [M_店舗].[席数], 2))
-       END AS 回転率
-      ,CASE WHEN ISNULL(SUM([A_日別売上F].[客数]), 0) = 0
-            THEN '0'
-            ELSE CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上]) / SUM([A_日別売上F].[客数]), 0))
-       END AS 客単価
-      ,CASE WHEN ISNULL(SUM([A_日別売上予算F].[金額]), 0) = 0
-            THEN '0'
-            ELSE CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上]) / SUM([A_日別売上予算F].[金額]), 2))
-       END AS 達成率
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(:targetGetsudoDateCount * [M_店舗].[席数], 0), 0), 2)) AS 回転率
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0), 0)) AS 達成率
   FROM [A_日別売上F]
   LEFT JOIN [A_日別売上予算F]
     ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
@@ -395,6 +386,9 @@ SELECT [Z_年月日].[曜日区分]
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / COUNT(*), 0)) AS 予算
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上F].[客数]) * COUNT(*), 0), 0), 0)) AS 客単価
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0), 2)) AS 達成率
   FROM [Z_年月日]
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
@@ -438,9 +432,9 @@ SQL;
                         '予算'  => $row['予算'],
                         '客数'  => $row['客数'],
                         '席数'  => $row['席数'],
-                        '回転率' => (int)$row['席数'] === 0 ? 0 : round($row['客数'] / $row['席数'], 2),
-                        '客単価' => (int)$row['客数'] === 0 ? 0 : round($row['売上'] / $row['客数'], 0),
-                        '達成率' => (int)$row['予算'] === 0 ? 0 : round($row['売上'] / $row['予算'], 2),
+                        '回転率' => $row['回転率'],
+                        '客単価' => $row['客単価'],
+                        '達成率' => $row['達成率'],
                     ],
                 ],
             ];
@@ -542,6 +536,9 @@ SELECT CASE [Z_年月日].[祝日祝前日区分] WHEN 0
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / COUNT(*), 0)) AS 予算
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上F].[客数]) * COUNT(*), 0), 0), 0)) AS 客単価
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0), 2)) AS 達成率
   FROM [Z_年月日]
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
@@ -637,9 +634,9 @@ SQL;
                         '予算'  => $oldRow['予算'],
                         '客数'  => $oldRow['客数'],
                         '席数'  => $oldRow['席数'],
-                        '回転率' => (int)$oldRow['席数'] === 0 ? 0 : round($oldRow['客数'] / $oldRow['席数'], 2),
-                        '客単価' => (int)$oldRow['客数'] === 0 ? 0 : round($oldRow['売上'] / $oldRow['客数'], 0),
-                        '達成率' => (int)$oldRow['予算'] === 0 ? 0 : round($oldRow['売上'] / $oldRow['予算'], 2),
+                        '回転率' => $oldRow['回転率'],
+                        '客単価' => $oldRow['客単価'],
+                        '達成率' => $oldRow['達成率'],
                     ]
                 ],
             ];
@@ -686,6 +683,9 @@ SELECT 0 AS 曜日区分
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / COUNT(*), 0)) AS 予算
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上F].[客数]) * COUNT(*), 0), 0), 0)) AS 客単価
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0), 2)) AS 達成率
   FROM [Z_年月日]
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
@@ -783,9 +783,9 @@ SQL;
                         '予算'  => $oldRow['予算'],
                         '客数'  => $oldRow['客数'],
                         '席数'  => $oldRow['席数'],
-                        '回転率' => (int)$oldRow['席数'] === 0 ? 0 : round($oldRow['客数'] / $oldRow['席数'], 2),
-                        '客単価' => (int)$oldRow['客数'] === 0 ? 0 : round($oldRow['売上'] / $oldRow['客数'], 0),
-                        '達成率' => (int)$oldRow['予算'] === 0 ? 0 : round($oldRow['売上'] / $oldRow['予算'], 2),
+                        '回転率' => $oldRow['回転率'],
+                        '客単価' => $oldRow['客単価'],
+                        '達成率' => $oldRow['達成率'],
                     ]
                 ],
             ];
