@@ -36,6 +36,7 @@ use Cake\View\Helper\UrlHelper;
  * @version  Rev 19.5.30  No.18_015 軽減税率対応 calendarIcon()を追加 by 吉村
  * @version  Rev 19.6.21  No.18_015 軽減税率対応 hiddenNengappi()を追加、及び、calendarIcon()の内部実装を修正 by 吉村
  * @version  Rev 19.12.9  No.19_017 警告機能追加(s-939、s-1006) toggleTriangleIcons()が未使用だったため・三角形開閉ボタンとして流用 by 吉村
+ * @version  Rev 20.1.22  No.19_017 警告機能追加(s-939、s-1006) questionIcon(['type' => 'white'])を実装 by 吉村
  */
 class AspitFoodHelper extends Helper
 {
@@ -86,13 +87,30 @@ class AspitFoodHelper extends Helper
      */
     public function questionIcon(array $options = []): string
     {
-        $options += ['class' => 'image-icon', 'gray' => false, 'red' => false];
-        $path = 'icon/parts_question_red.png';
+        $options += ['class' => 'image-icon', 'gray' => false, 'red' => false, 'type' => 'red'];
         if ($options['gray']) {
-            $path = 'icon/parts_question_gray.png';
+            $options['type'] = 'gray';
         }
         if ($options['red']) {
-            $path = 'icon/parts_question_red.png';
+            $options['type'] = 'red';
+        }
+        switch ($options['type']) {
+            case 'gray':
+            case 'gray_gray_white':
+                //・グレー版（文字色:グレー・枠線:グレー・背景:白）
+                $path = 'icon/parts_question_gray.png';
+                break;
+            case 'white':
+            case 'red_gray_white':
+                //・白版（文字色:赤・枠線:グレー・背景:白）
+                $path = 'icon/parts_question_red_gray_white.png';
+                break;
+            case 'red':
+            case 'white_red_red':
+            default:
+                //・赤版（通常版）（文字色:白・枠線:赤・背景:赤）
+                $path = 'icon/parts_question_red.png';
+                break;
         }
         return $this->Html->image($path, $options);
     }
