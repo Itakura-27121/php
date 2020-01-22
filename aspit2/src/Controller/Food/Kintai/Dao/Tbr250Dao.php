@@ -606,13 +606,9 @@ SQL;
     public function insertLogAndWork(string $createDateTime, string $fcMode, string $executeKubun, array $criteria): string
     {
         $this->logger->debug('Tbr250Dao->insertLogAndWork：[ログテーブル・ワークテーブルを登録して処理IDを取得');
-        //[L_警告者一覧_履歴ログ]登録
         $shoriId = $this->insertWarningListLog($createDateTime, $fcMode, $executeKubun, $criteria);
-        //[W_抽出条件]登録
         $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
-        //[W_抽出条件_選択警告]登録
         $this->insertWorkCriteriaWarning($createDateTime, $criteria);
-        //[W_抽出条件_選択警告_1か月警告]登録
         $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
         return $shoriId;
     }
