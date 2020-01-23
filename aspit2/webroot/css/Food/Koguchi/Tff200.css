@@ -58,9 +58,12 @@
 /*region loadHistoryLayer用 */
 #layerContainer_loadHistoryLayer {
     min-width: 800px;
-    max-width: 1200px;
     height: auto;
     padding: 10px;
+}
+
+#uploadTable_loadHistoryLayer {
+    width: 1170px;
 }
 
 #progressMessage_loadHistoryLayer {
@@ -115,10 +118,6 @@
 #uploadTable_loadHistoryLayer > tbody td.table-cell-error-count {
     min-width: 75px;
     text-align: right;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-target-detail {
-    min-width: 75px;
 }
 
 /* ステータスカラー */
