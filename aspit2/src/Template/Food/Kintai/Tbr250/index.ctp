@@ -108,6 +108,8 @@ $list = function ($outputWarningList) {
 <!--抽出条件コンテンツ-->
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'searchForm', 'type' => 'post']); ?>
 
+<?= $this->AspitFood->hidden('hidSelectedWarning', ['val' => '']); ?>
+
 <div class="criteria-none-tab-area">
     <div id="actionResetCriteria" class="reset-criteria-button text-button">
         <?= $this->AspitFood->resetIcon(); ?>入力リセット

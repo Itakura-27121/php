@@ -263,14 +263,15 @@ SQL;
             if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
                 //各カテゴリCDの1件目のみ実行する処理
                 $carry[$warningData['カテゴリCD']] = [
-                    '警告内容'   => ['0' => '全て', '-1' => '未選択'],
+                    //TODO:動作確認用に警告追加
+                    '警告内容'   => ['0' => '全て', '-1' => '未選択', '10' => '何か警告'],
                     'カテゴリCD' => $warningData['カテゴリCD'],
                     '法令フラグ'  => $warningData['法令フラグ'],
                     'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
                 ];
             }
             //'警告内容'項目に追加する
-            if ($warningData['警告CD'] !== '') {
+            if ($warningData['警告CD'] !== null) {
                 $carry[$warningData['カテゴリCD']]['警告内容'][$warningData['警告CD']] = $warningData['警告内容'];
             }
             return $carry;
@@ -752,16 +753,17 @@ VALUES
 SQL;
         $aspitSession = $this->getAspitSession();
         $optionCriteria = [
-            'searchCriteria'            => $criteria['searchCriteria'],
-            'displayKubun'              => $criteria['displayKubun'],
-            'getsudo'                   => '',
-            'dateFrom'                  => '',
-            'dateTo'                    => '',
-            'searchKigyoCode'           => $criteria['kigyoCode'],
-            'employeeKubun'             => $criteria['employeeKubun'],
-            'searchDisplayEmployeeCode' => $criteria['employeeCode'],
-            'displayOrder'              => $criteria['displayOrder'],
-            'overtimeWriteMethod'       => $criteria['overtimeWriteMethod'],
+            'searchCriteria'             => $criteria['searchCriteria'],
+            'displayKubun'               => $criteria['displayKubun'],
+            'getsudo'                    => '',
+            'dateFrom'                   => '',
+            'dateTo'                     => '',
+            'searchKigyoCode'            => $criteria['kigyoCode'],
+            'employeeKubun'              => $criteria['employeeKubun'],
+            'searchDisplayEmployeeCode'  => $criteria['employeeCode'],
+            'displayOrder'               => $criteria['displayOrder'],
+            'overtimeWriteMethod'        => $criteria['overtimeWriteMethod'],
+            'warningCategoryInformation' => $criteria['hidSelectedWarning'],
         ];
         switch ($criteria['searchCriteria']) {
             case Tbr250Controller::SEARCH_CRITERIA_DATE:

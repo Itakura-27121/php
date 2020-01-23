@@ -519,6 +519,29 @@ function asOnClick_loadMeisai() {
     }
     isModified_meisaiForm = false;
 
+    //警告絞り込みの有無を取得
+    var $hidSelectWarning = $("#hidSelectedWarning");
+    $hidSelectWarning.val("全て");
+    var $idList = $("#outputCriteriaTable select.selectWarningList").map(function () {
+        return $(this).prop("id");
+    });
+    for (var index = 0; index < $idList.length; index++) {
+        var $warningSelector = $("#" + $idList[index]);
+        var selectedValue = $warningSelector.find("option:selected:first").val();
+        if (selectedValue === "0") {
+            //「全て」選択時
+            continue;
+        }
+        selectedValue = $warningSelector.find("option:selected:last").val();
+        if (selectedValue === "-1") {
+            //「未選択」のみ選択時
+            continue;
+        }
+        //選択された警告内容をhiddenに書き込み
+        $hidSelectWarning.val("絞り込み有 (" + $warningSelector.find("option:selected:last").text() + ") 他");
+        break;
+    }
+
     //クッキー値保存
     aspit.saveCookie("searchCriteria", $("input[name=searchCriteria]:checked").val());
     aspit.saveCookie("displayKubun", $("input[name=displayKubun]:checked").val());
