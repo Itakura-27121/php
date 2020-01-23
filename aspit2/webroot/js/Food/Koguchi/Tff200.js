@@ -349,10 +349,10 @@ function afValidate_uploadForm($iFrameContents) {
         return false;
     }
 
-    //ファイル名チェック(上限全角100文字・ファイルが設定されていてもそのファイルがCSVファイルでなければエラー)
-    var FILE_NAME_LIMIT = 200;
+    //ファイル名チェック(上限全角50文字・ファイルが設定されていてもそのファイルがCSVファイルでなければエラー)
+    var FILE_NAME_LIMIT = 100;
     if (aspit.getStringCount(fileInfo.name) > FILE_NAME_LIMIT) {
-        alert("ファイル名が全角100文字以内のファイルを選択してください");
+        alert("ファイル名が全角50文字以内のファイルを選択してください");
         return false;
     }
     var dotSplit = fileInfo.name.split(".");
