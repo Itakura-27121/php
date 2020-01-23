@@ -989,8 +989,7 @@ function asControl_activity() {
     }
     //シミュレータ使用実績があれば、売上入力できないようにする。
     if ($("#usedSimulator").val() === "1") {
-        $("#buttonArea").addClass("display-none");
-        $("#detailArea_loadMeisai .text-box,.copy_button").prop("disabled", true);
+        $("#uriageBudget").prop("disabled", true);
     }
 }
 
