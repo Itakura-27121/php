@@ -144,7 +144,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#tenpoPkey", asChangeTenpoPkey);
     $(document).on("change", "#yosanCalculateYM_Y,#yosanCalculateYM_M,#targetGetsudoFrom,#targetGetsudoRange", asChangeTargetGetsudo);
     $(document).on("change", "input[name='viewPersonalCostTable']", function () {
-        $("input[name='personalCostInputType']").prop("disabled", $("input[name='viewPersonalCostTable']:checked").val() === "0")
+        $("input[name='personalCostInputType']").prop("disabled", $("input[name='viewPersonalCostTable']:checked").val() === "0");
     });
 
     /*--------------------
@@ -172,7 +172,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //シミュレータ採用ボタン
     $(document).on("click", "table.detail-table div.using-button", function () {
-        asOnClick_UsingSimulatorButton($(this));
+        asOnClick_usingSimulatorButton($(this));
     });
     //固定ヘッダのラジオボタンと値連動
     $(document).on("change", "#dateDataTableFixed input.radio-input-type", function () {
@@ -489,7 +489,7 @@ function asOnChange_InputTypeRadioButton($vThisObject) {
  *
  * @param {Object} $vThisObject       押下したボタン要素
  */
-function asOnClick_UsingSimulatorButton($vThisObject) {
+function asOnClick_usingSimulatorButton($vThisObject) {
     var $xUsingSimulatorName = $("#usingSimulatorName");
     var xCurrentSimulatorTableId = "#" + $xUsingSimulatorName.val() + "DataTable";
     var xNewSimulatorName = $vThisObject.prop("id").replace("Using", "").replace("Fixed", "");
@@ -583,19 +583,23 @@ function as_loadMeisai(vData) {
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
-            //明細部について、テキストボックス or ラベル表示の制御
-            asToggleTextBoxOrLabelForDetailTable();
             //三角形開閉ボタンの表示制御
             $("table.detail-table .toggle-triangle-icon-off").removeClass("display-none");
             //入力項目の表示制御
             $("input.radio-input-type").each(function () {
                 asOnChange_InputTypeRadioButton($(this));
             });
-            asOnClick_UsingSimulatorButton($("#monthYosanDirectInputUsing"));
             //明細Divを表示
             $("#resultContainer").show();
-            //コマンドボタンを表示
-            $("#commandUpdateSimulatorData,#commandUpdateYosan").removeClass("display-none");
+            //予算承認ステータスによる表示制御
+            var $xToggleByShoninStatus = $("#commandUpdateSimulatorData,#commandUpdateYosan");
+            if ($("#yosanShoninStatus").val() === "2") {
+                //承認済
+                $xToggleByShoninStatus.addClass("display-none");
+            } else {
+                //未承認
+                $xToggleByShoninStatus.removeClass("display-none");
+            }
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -607,21 +611,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
-}
-
-/**
- * 明細部のテキストボックス/ラベル表示制御
- */
-function asToggleTextBoxOrLabelForDetailTable() {
-    //客数
-    $("table.detail-table tr td div.input-customer-count").removeClass("display-none");
-    $("table.detail-table tr td div.label-customer-count").addClass("display-none");
-    //客単価
-    $("table.detail-table tr td div.input-customer-tanka").addClass("display-none");
-    $("table.detail-table tr td div.label-customer-tanka").removeClass("display-none");
-    //金額
-    $("table.detail-table tr td div.input-kingaku").removeClass("display-none");
-    $("table.detail-table tr td div.label-kingaku").addClass("display-none");
 }
 
 /**

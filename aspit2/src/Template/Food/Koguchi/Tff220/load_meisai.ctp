@@ -35,6 +35,17 @@ $numberFormat = function (string $value, int $decimals = 0) {
     }
 };
 
+//入力項目区分値
+$inputTypeKubun = ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'];
+
+//採用中シミュレータ名
+$usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $carry, array $row) {
+    if ($row['採用フラグ'] === '1') {
+        $carry = $row['シミュレータ名'];
+    }
+    return $carry;
+}, 'monthYosanDirectInput');
+
 //TODO：各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 //TODO：テキストボックスの最大桁数は適当。要確認。
 ?>
@@ -52,6 +63,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
         <div id="detailArea_loadMeisai_body">
             <?php /* ■ 月予算 ■ */ ?>
             <?php if ($monthYosanDirectInputData): ?>
+                <?php $isUsing = $usingSimulatorName === 'monthYosanDirectInput'; ?>
                 <?php /* TODO：jsによる表示制御。差異のある項目を黄色にする仕掛けも必要。 */ ?>
                 <div id="cellColorInformationContainer" class="flexbox-flex-start display-none">
                     <div class="cell-color-information"><?php /* 色の凡例 */ ?></div>
@@ -82,29 +94,41 @@ $numberFormat = function (string $value, int $decimals = 0) {
                     <tr>
                         <td class="simulator-header" colspan="18">
                             <div class="simulator-header">
-                                <div class="flexbox-space-between">
-                                    <div class="table-title flexbox-flex-start">
-                                        <span>■月予算から曜日別に割り振り</span>
-                                        <span class="using-label display-none">採用中</span>
-                                    </div>
-                                    <div class="flexbox-flex-end">
-                                        <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
-                                        <div id="monthYosanDirectInputUsing"
-                                             class="using-button text-button meisai-button base-color">確定時に当予算を採用する
+                                <?php if ($yosanShoninStatus !== '2'): ?>
+                                    <?php /* 未承認 */ ?>
+                                    <div class="flexbox-space-between">
+                                        <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                                            <span>■月予算から曜日別に割り振り</span>
+                                            <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
+                                        </div>
+                                        <div class="flexbox-flex-end">
+                                            <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
+                                            <div id="monthYosanDirectInputUsing"
+                                                 class="using-button text-button meisai-button base-color">確定時に当予算を採用する
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="flexbox-space-between">
-                                    <div class="flexbox-flex-start">
-                                        <div class="text-button meisai-button base-color">当予算を日割で再計算</div>
-                                        <div class="text-button meisai-button base-color">当予算を曜日別平均割で再計算</div>
+                                    <div class="flexbox-space-between">
+                                        <div class="flexbox-flex-start">
+                                            <div class="text-button meisai-button base-color">当予算を日割で再計算</div>
+                                            <div class="text-button meisai-button base-color">当予算を曜日別平均割で再計算</div>
+                                        </div>
+                                        <div class="flexbox-flex-end">
+                                            入力項目：
+                                            <?= $this->AspitFood->radio('monthYosanDirectInput_inputType', $inputTypeKubun,
+                                                ['value' => h($monthYosanData['予算']['monthYosanDirectInput']['入力項目']), 'class' => 'radio-input-type']); ?>
+                                        </div>
+                                    </div>
+                                <?php else: ?>
+                                    <?php /* 承認済 */ ?>
+                                    <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                                        <span>■月予算から曜日別に割り振り</span>
+                                        <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
                                     </div>
                                     <div class="flexbox-flex-end">
-                                        入力項目：
-                                        <?= $this->AspitFood->radio('monthYosanDirectInput_inputType',
-                                            ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1', 'class' => 'radio-input-type']); ?>
+                                        入力項目：<?= $inputTypeKubun[$monthYosanData['予算']['monthYosanDirectInput']['入力項目']] ?>
                                     </div>
-                                </div>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>
@@ -193,7 +217,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             <span><?= h($numberFormat($oldRow['達成率'], 2)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
-                            <div class="input-customer-count">
+                            <div class="input-customer-count display-none">
                                 <?= $this->AspitFood->text('customerCountGrowRate', 5,
                                     ['id' => 'input_monthYosanDirectInput_customerCountGrowRate', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['客数伸び率'], 2))]); ?>
                                 %
@@ -206,7 +230,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             </div>
                         </td>
                         <td class="table-cell-right">
-                            <div class="input-customer-count">
+                            <div class="input-customer-count display-none">
                                 <?= $this->AspitFood->text('customerCount', 5,
                                     ['id' => 'input_monthYosanDirectInput_customerCount', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['客数']))]); ?>
                             </div>
@@ -217,7 +241,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             </div>
                         </td>
                         <td class="table-cell-right">
-                            <div class="input-customer-count">
+                            <div class="input-customer-count display-none">
                                 <?= $this->AspitFood->text('rotationRate', 5,
                                     ['id' => 'input_monthYosanDirectInput_rotationRate', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['回転率'], 2))]); ?>
                             </div>
@@ -228,7 +252,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             </div>
                         </td>
                         <td class="table-cell-right">
-                            <div class="input-customer-tanka">
+                            <div class="input-customer-tanka display-none">
                                 <?= $this->AspitFood->text('customerTankaSubtract', 5,
                                     ['id' => 'input_monthYosanDirectInput_customerTankaSubtract', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['客単価加減値']))]); ?>
                                 円
@@ -240,7 +264,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             </div>
                         </td>
                         <td class="table-cell-right">
-                            <div class="input-customer-tanka">
+                            <div class="input-customer-tanka display-none">
                                 <?= $this->AspitFood->text('customerTanka', 5,
                                     ['id' => 'input_monthYosanDirectInput_customerTanka', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['客単価']))]); ?>
                             </div>
@@ -251,7 +275,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             </div>
                         </td>
                         <td class="table-cell-right">
-                            <div class="input-kingaku">
+                            <div class="input-kingaku display-none">
                                 <?= $this->AspitFood->text('yosanGrowRate', 5,
                                     ['id' => 'input_monthYosanDirectInput_yosanGrowRate', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['予算伸び率'], 2))]); ?>
                                 %
@@ -263,7 +287,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                             </div>
                         </td>
                         <td class="table-cell-right">
-                            <div class="input-kingaku">
+                            <div class="input-kingaku display-none">
                                 <?= $this->AspitFood->text('uriageYosan', 9,
                                     ['id' => 'input_monthYosanDirectInput_uriageYosan', 'class' => 'numeric-9', 'value' => h($numberFormat($yosanRow['売上予算']))]); ?>
                             </div>
@@ -409,6 +433,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
             <?php endif; ?>
             <?php /* ■ 曜日別 ■ */ ?>
             <?php if ($dayOfWeekData): ?>
+                <?php $isUsing = $usingSimulatorName === 'dayOfWeek'; ?>
                 <table id="dayOfWeekDataTable" class="detail-table">
                     <colgroup>
                         <col class="day-of-week"/>
@@ -434,24 +459,34 @@ $numberFormat = function (string $value, int $decimals = 0) {
                     <tr>
                         <td class="simulator-header" colspan="18">
                             <div class="simulator-header">
-                                <div class="flexbox-space-between">
-                                    <div class="table-title flexbox-flex-start">
-                                        <span>■曜日別予算を積み上げ</span>
-                                        <span class="using-label display-none">採用中</span>
-                                    </div>
-                                    <div class="flexbox-flex-end">
-                                        <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
-                                        <div id="dayOfWeekUsing"
-                                             class="using-button text-button meisai-button base-color">
-                                            確定時に当予算を採用する
+                                <?php if ($yosanShoninStatus !== '2'): ?>
+                                    <div class="flexbox-space-between">
+                                        <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                                            <span>■曜日別予算を積み上げ</span>
+                                            <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
+                                        </div>
+                                        <div class="flexbox-flex-end">
+                                            <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
+                                            <div id="dayOfWeekUsing"
+                                                 class="using-button text-button meisai-button base-color">
+                                                確定時に当予算を採用する
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="flexbox-flex-end">
-                                    入力項目：
-                                    <?= $this->AspitFood->radio('dayOfWeek_inputType',
-                                        ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1', 'class' => 'radio-input-type']); ?>
-                                </div>
+                                    <div class="flexbox-flex-end">
+                                        入力項目：
+                                        <?= $this->AspitFood->radio('dayOfWeek_inputType', $inputTypeKubun,
+                                            ['value' => h($monthYosanData['予算']['dayOfWeek']['入力項目']), 'class' => 'radio-input-type']); ?>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                                        <span>■曜日別予算を積み上げ</span>
+                                        <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
+                                    </div>
+                                    <div class="flexbox-flex-end">
+                                        入力項目：<?= $inputTypeKubun[$monthYosanData['予算']['dayOfWeek']['入力項目']] ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>
@@ -659,7 +694,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 <span><?= h($numberFormat($row['過去実績平均']['達成率'], 2)) ?>%</span>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-customer-count">
+                                <div class="input-customer-count display-none">
                                     <span><?= h($numberFormat($row['予算']['客数伸び率'], 2)) ?></span>
                                     %
                                 </div>
@@ -671,7 +706,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-customer-count">
+                                <div class="input-customer-count display-none">
                                     <?= $this->AspitFood->text('customerCount', 5,
                                         ['id' => "input_dayOfWeek_customerCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
                                 </div>
@@ -682,7 +717,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-customer-count">
+                                <div class="input-customer-count display-none">
                                     <?= $this->AspitFood->text('rotationRate', 5,
                                         ['id' => "input_dayOfWeek_rotationRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['回転率'], 2))]); ?>
                                 </div>
@@ -693,7 +728,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-customer-tanka">
+                                <div class="input-customer-tanka display-none">
                                     <?= $this->AspitFood->text('customerTankaSubtract', 5,
                                         ['id' => "input_dayOfWeek_customerTankaSubtract_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価加減値']))]); ?>
                                     円
@@ -705,7 +740,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-customer-tanka">
+                                <div class="input-customer-tanka display-none">
                                     <?= $this->AspitFood->text('customerTanka', 5,
                                         ['id' => "input_dayOfWeek_customerTanka_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価']))]); ?>
                                 </div>
@@ -716,7 +751,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-kingaku">
+                                <div class="input-kingaku display-none">
                                     <?= $this->AspitFood->text('yosanGrowRate', 5,
                                         ['id' => "input_dayOfWeek_yosanGrowRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['予算伸び率'], 2))]); ?>
                                     %
@@ -728,7 +763,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-kingaku">
+                                <div class="input-kingaku display-none">
                                     <?= $this->AspitFood->text('uriageYosan', 9,
                                         ['id' => "input_dayOfWeek_uriageYosan_$index", 'class' => 'numeric-9', 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
                                 </div>
@@ -751,6 +786,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
             <?php endif; ?>
             <?php /* ■ 平日・週末別予算を積み上げ ■ */ ?>
             <?php if ($weekdayAndHolidayData): ?>
+                <?php $isUsing = $usingSimulatorName === 'weekdayAndHoliday'; ?>
                 <table id="weekdayAndHolidayDataTable" class="detail-table">
                     <colgroup>
                         <col class="day-of-week"/>
@@ -776,24 +812,34 @@ $numberFormat = function (string $value, int $decimals = 0) {
                     <tr>
                         <td class="simulator-header" colspan="18">
                             <div class="simulator-header">
-                                <div class="flexbox-space-between">
-                                    <div class="table-title flexbox-flex-start">
-                                        <span>■平日・週末別予算を積み上げ</span>
-                                        <span class="using-label display-none">採用中</span>
-                                    </div>
-                                    <div class="flexbox-flex-end">
-                                        <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
-                                        <div id="weekdayAndHolidayUsing"
-                                             class="using-button text-button meisai-button base-color">
-                                            確定時に当予算を採用する
+                                <?php if ($yosanShoninStatus !== '2'): ?>
+                                    <div class="flexbox-space-between">
+                                        <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                                            <span>■平日・週末別予算を積み上げ</span>
+                                            <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
+                                        </div>
+                                        <div class="flexbox-flex-end">
+                                            <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
+                                            <div id="weekdayAndHolidayUsing"
+                                                 class="using-button text-button meisai-button base-color">
+                                                確定時に当予算を採用する
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="flexbox-flex-end">
-                                    入力項目：
-                                    <?= $this->AspitFood->radio('weekdayAndHoliday_inputType',
-                                        ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'], ['value' => '1', 'class' => 'radio-input-type']); ?>
-                                </div>
+                                    <div class="flexbox-flex-end">
+                                        入力項目：
+                                        <?= $this->AspitFood->radio('weekdayAndHoliday_inputType', $inputTypeKubun,
+                                            ['value' => h($monthYosanData['予算']['weekdayAndHoliday']['入力項目']), 'class' => 'radio-input-type']); ?>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                                        <span>■平日・週末別予算を積み上げ</span>
+                                        <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
+                                    </div>
+                                    <div class="flexbox-flex-end">
+                                        入力項目：<?= $inputTypeKubun[$monthYosanData['予算']['weekdayAndHoliday']['入力項目']] ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>
@@ -993,7 +1039,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 <span><?= h($numberFormat($row['過去実績平均']['達成率'], 2)) ?>%</span>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-customer-count">
+                                <div class="input-customer-count display-none">
                                     <span><?= h($numberFormat($row['予算']['客数伸び率'], 2)) ?></span>
                                     %
                                 </div>
@@ -1005,7 +1051,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-customer-count">
+                                <div class="input-customer-count display-none">
                                     <?= $this->AspitFood->text('customerCount', 5,
                                         ['id' => "input_weekdayAndHoliday_customerCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
                                 </div>
@@ -1016,7 +1062,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-customer-count">
+                                <div class="input-customer-count display-none">
                                     <?= $this->AspitFood->text('rotationRate', 5,
                                         ['id' => "input_weekdayAndHoliday_rotationRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['回転率'], 2))]); ?>
                                 </div>
@@ -1027,7 +1073,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-customer-tanka">
+                                <div class="input-customer-tanka display-none">
                                     <?= $this->AspitFood->text('customerTankaSubtract', 5,
                                         ['id' => "input_weekdayAndHoliday_customerTankaSubtract_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価加減値']))]); ?>
                                     円
@@ -1039,7 +1085,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-customer-tanka">
+                                <div class="input-customer-tanka display-none">
                                     <?= $this->AspitFood->text('customerTanka', 5,
                                         ['id' => "input_weekdayAndHoliday_customerTanka_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価']))]); ?>
                                 </div>
@@ -1050,7 +1096,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-kingaku">
+                                <div class="input-kingaku display-none">
                                     <?= $this->AspitFood->text('yosanGrowRate', 5,
                                         ['id' => "input_weekdayAndHoliday_yosanGrowRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['予算伸び率'], 2))]); ?>
                                     %
@@ -1062,7 +1108,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <div class="input-kingaku">
+                                <div class="input-kingaku display-none">
                                     <?= $this->AspitFood->text('uriageYosan', 9,
                                         ['id' => "input_weekdayAndHoliday_uriageYosan_$index", 'class' => 'numeric-9', 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
                                 </div>
@@ -1085,6 +1131,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
             <?php endif; ?>
             <?php /* ■ 日別予算を積み上げ ■ */ ?>
             <?php if ($dateData): ?>
+                <?php $isUsing = $usingSimulatorName === 'date'; ?>
                 <div id="dateDataTableHeaderContainer" class="display-none">
                     <?php /* ↓↓↓ヘッダ固定表示用↓↓↓ */ ?>
                     <table id="dateDataTableFixed" class="detail-table">
@@ -1112,23 +1159,30 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <tr>
                             <td class="simulator-header" colspan="18">
                                 <div class="simulator-header">
-                                    <div class="table-title flexbox-flex-start">
-                                        <span>■日別予算を積み上げ</span>
-                                        <span class="using-label display-none">採用中</span>
-                                    </div>
-                                    <div class="flexbox-space-between">
-                                        <div class="flexbox-flex-start">
-                                            <div class="text-button meisai-button base-color">曜日別に割り振り</div>
-                                            <div class="text-button meisai-button base-color">平日・週末別に割り振り</div>
+                                    <?php if ($yosanShoninStatus !== '2'): ?>
+                                        <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                                            <span>■日別予算を積み上げ</span>
+                                            <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
                                         </div>
-                                        <div class="flexbox-flex-end">
-                                            <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
-                                            <div id="dateUsingFixed"
-                                                 class="using-button text-button meisai-button base-color">
-                                                確定時に当予算を採用する
+                                        <div class="flexbox-space-between">
+                                            <div class="flexbox-flex-start">
+                                                <div class="text-button meisai-button base-color">曜日別に割り振り</div>
+                                                <div class="text-button meisai-button base-color">平日・週末別に割り振り</div>
+                                            </div>
+                                            <div class="flexbox-flex-end">
+                                                <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
+                                                <div id="dateUsingFixed"
+                                                     class="using-button text-button meisai-button base-color">
+                                                    確定時に当予算を採用する
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    <?php else: ?>
+                                        <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                                            <span>■日別予算を積み上げ</span>
+                                            <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -1292,22 +1346,30 @@ $numberFormat = function (string $value, int $decimals = 0) {
                     <tr>
                         <td class="simulator-header" colspan="18">
                             <div class="simulator-header">
-                                <div class="table-title flexbox-flex-start">
-                                    <span>■日別予算を積み上げ</span>
-                                    <span class="using-label display-none">採用中</span>
-                                </div>
-                                <div class="flexbox-space-between">
-                                    <div class="flexbox-flex-start">
-                                        <div class="text-button meisai-button base-color">曜日別に割り振り</div>
-                                        <div class="text-button meisai-button base-color">平日・週末別に割り振り</div>
+                                <?php if ($yosanShoninStatus !== '2'): ?>
+                                    <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                                        <span>■日別予算を積み上げ</span>
+                                        <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
                                     </div>
-                                    <div class="flexbox-flex-end">
-                                        <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
-                                        <div id="dateUsing" class="using-button text-button meisai-button base-color">
-                                            確定時に当予算を採用する
+                                    <div class="flexbox-space-between">
+                                        <div class="flexbox-flex-start">
+                                            <div class="text-button meisai-button base-color">曜日別に割り振り</div>
+                                            <div class="text-button meisai-button base-color">平日・週末別に割り振り</div>
+                                        </div>
+                                        <div class="flexbox-flex-end">
+                                            <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
+                                            <div id="dateUsing"
+                                                 class="using-button text-button meisai-button base-color">
+                                                確定時に当予算を採用する
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
+                                <?php else: ?>
+                                    <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                                        <span>■日別予算を積み上げ</span>
+                                        <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>
@@ -1525,8 +1587,12 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 <span><?= h($numberFormat($row['予算']['客数伸び率'], 2)) ?>%</span>
                             </td>
                             <td class="table-cell-right">
-                                <?= $this->AspitFood->text('customerCount', 5,
-                                    ['id' => "input_date_customerCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
+                                <?php if ($yosanShoninStatus !== '2'): ?>
+                                    <?= $this->AspitFood->text('customerCount', 5,
+                                        ['id' => "input_date_customerCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
+                                <?php else: ?>
+                                    <span><?= h($numberFormat($row['予算']['客数'])) ?>%</span>
+                                <?php endif; ?>
                             </td>
                             <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['回転率'], 2)) ?></span>
@@ -1541,8 +1607,12 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 <span><?= h($numberFormat($row['予算']['予算伸び率'], 2)) ?>%</span>
                             </td>
                             <td class="table-cell-right">
-                                <?= $this->AspitFood->text('uriageYosan', 9,
-                                    ['id' => "input_date_uriageYosan_$index", 'class' => 'numeric-9', 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
+                                <?php if ($yosanShoninStatus !== '2'): ?>
+                                    <?= $this->AspitFood->text('uriageYosan', 9,
+                                        ['id' => "input_date_uriageYosan_$index", 'class' => 'numeric-9', 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
+                                <?php else: ?>
+                                    <span><?= h($numberFormat($row['予算']['売上予算'])) ?>%</span>
+                                <?php endif; ?>
                             </td>
                             <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['予算']['構成比'], 2)) ?>%</span>
@@ -1598,21 +1668,33 @@ $numberFormat = function (string $value, int $decimals = 0) {
                                 </span>
                             </td>
                             <td class="person-count">
-                                <?= $this->AspitFood->text('personCost_personCount', 5,
-                                    ['id' => "personalCost_personCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['人数']))]); ?>
+                                <?php if ($yosanShoninStatus !== '2'): ?>
+                                    <?= $this->AspitFood->text('personCost_personCount', 5,
+                                        ['id' => "personalCost_personCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['人数']))]); ?>
+                                <?php else: ?>
+                                    <span><?= h($numberFormat($row['人数'])) ?>%</span>
+                                <?php endif; ?>
                                 人
                             </td>
                             <td class="cost-by-hour">
-                                <?= $this->AspitFood->text('personCost_costByHour', 5,
-                                    ['id' => "personalCost_costByHour_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['平均時給']))]); ?>
+                                <?php if ($yosanShoninStatus !== '2'): ?>
+                                    <?= $this->AspitFood->text('personCost_costByHour', 5,
+                                        ['id' => "personalCost_costByHour_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['平均時給']))]); ?>
+                                <?php else: ?>
+                                    <span><?= h($numberFormat($row['平均時給'])) ?>%</span>
+                                <?php endif; ?>
                                 円
                             </td>
                             <td class="date-count table-cell-right">
                                 <?= h($row['日数']); ?>
                             </td>
                             <td class="average-time">
-                                <?= $this->AspitFood->text('personCost_averageTime', 2,
-                                    ['id' => "personalCost_averageTime_$index", 'class' => 'numeric-2', 'value' => h($row['平均時間'])]); ?>
+                                <?php if ($yosanShoninStatus !== '2'): ?>
+                                    <?= $this->AspitFood->text('personCost_averageTime', 2,
+                                        ['id' => "personalCost_averageTime_$index", 'class' => 'numeric-2', 'value' => h($row['平均時間'])]); ?>
+                                <?php else: ?>
+                                    <span><?= h($row['平均時間']) ?>%</span>
+                                <?php endif; ?>
                                 時間
                             </td>
                             <td class="cost-by-date table-cell-right">
@@ -1638,14 +1720,6 @@ $numberFormat = function (string $value, int $decimals = 0) {
             </div>
         <?php endif; ?>
     </div>
-    <?php
-    $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $carry, array $row) {
-        if ($row['採用フラグ'] === '1') {
-            $carry = $row['シミュレータ名'];
-        }
-        return $carry;
-    }, 'monthYosanDirectInput');
-    ?>
     <?= $this->AspitFood->hidden('yosanShoninStatus', ['id' => 'yosanShoninStatus', 'value' => $yosanShoninStatus]) ?>
     <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName', 'value' => $usingSimulatorName]) ?>
     <?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $requestData['requestFromTff160']]) ?>
