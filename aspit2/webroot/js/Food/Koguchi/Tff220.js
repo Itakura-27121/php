@@ -591,8 +591,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             $("input.radio-input-type").each(function () {
                 asOnChange_InputTypeRadioButton($(this));
             });
-            //TODO：採用中シミュレータの初期化（DB値からの値？）
-            $("usingSimulator").val("monthYosanDirectInput");   //TODO：仮置き
             asOnClick_UsingSimulatorButton($("#monthYosanDirectInputUsing"));
             //明細Divを表示
             $("#resultContainer").show();

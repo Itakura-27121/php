@@ -224,14 +224,16 @@ class Tff220Controller extends BaseAspitKoguchiController
                 //非表示
                 $personalCostData = [];
             }
+
+            //・予算承認ステータスの取得
+            $yosanShoninStatus = $dao->selectYosanShoninStatus($requestData);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tff220Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData',
+        $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus',
             'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'personalCostData', 'personalCostTotalData'));
     }
 

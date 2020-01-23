@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
+ * @var string        $yosanShoninStatus
  * @var array         $monthYosanData
  * @var array         $monthYosanDirectInputData
  * @var array         $dayOfWeekData
@@ -1637,7 +1638,16 @@ $numberFormat = function (string $value, int $decimals = 0) {
             </div>
         <?php endif; ?>
     </div>
-    <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName']) ?>
+    <?php
+    $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $carry, array $row) {
+        if ($row['採用フラグ'] === '1') {
+            $carry = $row['シミュレータ名'];
+        }
+        return $carry;
+    }, 'monthYosanDirectInput');
+    ?>
+    <?= $this->AspitFood->hidden('yosanShoninStatus', ['id' => 'yosanShoninStatus', 'value' => $yosanShoninStatus]) ?>
+    <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName', 'value' => $usingSimulatorName]) ?>
     <?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $requestData['requestFromTff160']]) ?>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>

@@ -376,7 +376,9 @@ SQL;
 
                 //SQL実行
                 try {
-                    $monthYosanData['予算'][$simulatorName] = $stmt->selectFirstRow();
+                    $monthYosanData['予算'][$simulatorName] = $stmt->selectFirstRow() + [
+                            'シミュレータ名' => $simulatorName,
+                        ];
                 } catch (AspitNoRecordException $e) {
                     //シミュレータ結果が無い場合、過去実績平均のまま
                     $monthYosanData['予算'][$simulatorName] = [
@@ -391,6 +393,7 @@ SQL;
                         '予算伸び率'    => '0',
                         '売上予算'     => $monthYosanData['過去実績平均']['売上'],
                         '人件費率'     => '0',  //TODO：要確認
+                        'シミュレータ名'  => $simulatorName,
                     ];
                 }
             }
@@ -975,6 +978,37 @@ SQL;
             ];
         }
         return $return;
+    }
+
+    /**
+     * 予算承認ステータスの取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return string 予算承認ステータス（0：初期値、1：申請中、2：承認済）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectYosanShoninStatus(array $requestData): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [ステータス]
+  FROM [F_店舗別月度売上予算申請]
+ WHERE [企業CD]   = :kigyoCode
+   AND [店舗CD]   = :tenpoCode
+   AND [売上年月] = :yosanCalculateYM
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
+
+        //SQL実行
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '0';
+        }
     }
 
 //endregion
