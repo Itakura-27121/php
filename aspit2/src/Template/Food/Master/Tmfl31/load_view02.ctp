@@ -61,7 +61,6 @@ use App\View\AspitFoodView;
     <input type="hidden" id="selectedPatternCode" name="selectedPatternCode" value="0"/>
     <input type="hidden" id="selectedPatternName" name="selectedPatternName" value=""/>
     <input type="hidden" id="kigyoCode" name="kigyoCode" value="<?= h($kigyoCode) ?>"/>
-    <input type="hidden" id="fcMode" name="fcMode" value="<?= h($fcMode) ?>"/>
     <input type="hidden" id="execMode" name="execMode" value="1"/>
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
