@@ -750,15 +750,15 @@ function afValidateUpdateDate() {
 
     // 項目定義一覧に記載の標準チェック
     for (i = 0; i <= 4; i++) {
-        if ($("#selectValueOverTimeSet_"+i).val() === "0") {
+        if ($("#selectValueOverTimeSet_" + i).val() === "0") {
             if ($("#inputValueOverTimeSet_" + i).val() > "0") {
                 alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
                 result = false;
                 return false;
             }
         }
-        if ($("#inputValueOverTimeSet_1_"+i).val() === "0") {
-            if($("#selectValueOverTimeSet_"+i).val() > "0"){
+        if ($("#inputValueOverTimeSet_" + i).val() === "0") {
+            if ($("#selectValueOverTimeSet_" + i).val() > "0") {
                 alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
                 result = false;
                 return false;
@@ -770,15 +770,15 @@ function afValidateUpdateDate() {
     }
 
     for (i = 0; i <= 4; i++) {
-        if ($("#selectValueOverTimeSet_"+i).val() === "0") {
+        if ($("#selectValueOverTimeSet_" + i).val() === "0") {
             if ($("#inputValueOverTimeSet_" + i).val() > "0") {
                 alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
                 result = false;
                 return false;
             }
         }
-        if ($("#inputValueOverTimeSet_1_"+i).val() === "0") {
-            if($("#selectValueOverTimeSet_"+i).val() > "0"){
+        if ($("#inputValueOverTimeSet_1_" + i).val() === "0") {
+            if ($("#selectValueOverTimeSet_" + i).val() > "0") {
                 alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
                 result = false;
                 return false;
@@ -789,29 +789,29 @@ function afValidateUpdateDate() {
         return false;
     }
 
-    if ($("#warningMailDay1") > $("#warningMailDay2")) {
-        if ($("#warningMailDay2") > $("#warningMailDay3")) {
-            if ($("#warningMailDay3") > $("#warningMailDay4")) {
-                alert("送信タイミング。もう一度確認して下さい。");
-                result = false;
-                return false;
-            }else {
-                alert("送信タイミング。もう一度確認して下さい。");
-                result = false;
-                return false;
-            }
-        }else {
-            alert("送信タイミング。もう一度確認して下さい。");
-            result = false;
-            return false;
-        }
-    }
-    if (!result) {
+
+    if ($("#selectValueOverTimeSet_0").val() > $("#selectValueOverTimeSet_1").val()) {
+        alert("送信タイミング。もう一度確認して下さい。");
+        result = false;
         return false;
+    } else if ($("#selectValueOverTimeSet_1").val() > $("#selectValueOverTimeSet_2").val()) {
+        alert("送信タイミング。もう一度確認して下さい。");
+        result = false;
+        return false;
+    } else if ($("#selectValueOverTimeSet_2").val() > $("#selectValueOverTimeSet_3").val()) {
+        alert("送信タイミング。もう一度確認して下さい。");
+        result = false;
+        return false;
+    } else {
 
     }
 
-    return true;
+if (!result) {
+    return false;
+
+}
+
+return true;
 }
 
 /**

@@ -959,14 +959,26 @@ sql;
             }
         }
         //TODO:昇順及び空白の下位
-        for ($i = 0; $i <= 3; $i++) {
-            $stmt->bindIntValue("selectValueOverTimeSet_{$i}", $data["selectValueOverTimeSet_{$i}"]);
-        }
-        for ($i = 0; $i <= 3; $i++) {
-            $stmt->bindIntValue("inputValueOverTimeSet_{$i}", $data["inputValueOverTimeSet_{$i}"]);
+
+        //１ヶ月の残業時間警告設定日1～4の空白値を上詰めにする。
+        $formattedArray = [];
+        for ($i = 0; $i < 4; $i++) {
+            if ($data["selectValueOverTimeSet_" . $i] !== "0") {
+                $formattedArray[] = ["selectValueOverTimeSet" => $data["selectValueOverTimeSet_" . $i],
+                                     "inputValueOverTimeSet"  => $data["inputValueOverTimeSet_" . $i]];
+            }
         }
 
+        for ($i = 0; $i < 4; $i++) {
+            if ($i < count($formattedArray)) {
+                $stmt->bindIntValue('selectValueOverTimeSet_' . $i, $formattedArray[$i]["selectValueOverTimeSet"]);
+                $stmt->bindIntValue('inputValueOverTimeSet_' . $i, $formattedArray[$i]["inputValueOverTimeSet"]);
+            } else {
+                $stmt->bindIntValue('selectValueOverTimeSet_' . $i, 0);
+                $stmt->bindIntValue('inputValueOverTimeSet_' . $i, 0);
 
+            }
+        }
 
 
         $stmt->bindStrValue("userId", $userId);
