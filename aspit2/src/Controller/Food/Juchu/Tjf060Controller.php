@@ -32,11 +32,12 @@ use Cake\Http\Response;
  * @version  Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成 by 村井
  * @version  Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version  Rev 19.9.10  No.18_015 軽減税率対応 s-57 食材選択レイヤのパラメータに"cookiePrefix"追加 by 吉村
+ * @version  Rev 20.1.22  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 class Tjf060Controller extends BaseAspitJuchuController
 {
     /** 画面Revision。 */
-    const REVISION = '19.10.2';
+    const REVISION = '20.1.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
