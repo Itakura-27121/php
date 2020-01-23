@@ -24,10 +24,13 @@
     background-color: white;
 }
 
+#uploadMainArea {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
 #detailTable_uploadForm {
     box-shadow: none;
-    margin: 10px 30px 10px;
-    width: 90%;
 }
 
 #detailTable_uploadForm .criteria-cell-label {
