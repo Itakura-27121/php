@@ -263,8 +263,7 @@ SQL;
             if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
                 //各カテゴリCDの1件目のみ実行する処理
                 $carry[$warningData['カテゴリCD']] = [
-                    //TODO:動作確認用に警告追加
-                    '警告内容'   => ['0' => '全て', '-1' => '未選択', '10' => '何か警告'],
+                    '警告内容'   => ['0' => '全て', '-1' => '未選択'],
                     'カテゴリCD' => $warningData['カテゴリCD'],
                     '法令フラグ'  => $warningData['法令フラグ'],
                     'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
@@ -753,17 +752,18 @@ VALUES
 SQL;
         $aspitSession = $this->getAspitSession();
         $optionCriteria = [
-            'searchCriteria'             => $criteria['searchCriteria'],
-            'displayKubun'               => $criteria['displayKubun'],
-            'getsudo'                    => '',
-            'dateFrom'                   => '',
-            'dateTo'                     => '',
-            'searchKigyoCode'            => $criteria['kigyoCode'],
-            'employeeKubun'              => $criteria['employeeKubun'],
-            'searchDisplayEmployeeCode'  => $criteria['employeeCode'],
-            'displayOrder'               => $criteria['displayOrder'],
-            'overtimeWriteMethod'        => $criteria['overtimeWriteMethod'],
-            'warningCategoryInformation' => $criteria['hidSelectedWarning'],
+            'searchCriteria'                       => $criteria['searchCriteria'],
+            'displayKubun'                         => $criteria['displayKubun'],
+            'getsudo'                              => '',
+            'dateFrom'                             => '',
+            'dateTo'                               => '',
+            'searchKigyoCode'                      => $criteria['kigyoCode'],
+            'employeeKubun'                        => $criteria['employeeKubun'],
+            'searchDisplayEmployeeCode'            => $criteria['employeeCode'],
+            'displayOrder'                         => $criteria['displayOrder'],
+            'overtimeWriteMethod'                  => $criteria['overtimeWriteMethod'],
+            'warningCategoryInformation'           => $criteria['hidSelectedWarning'],
+            'warningCategory15SpecificationMethod' => '',
         ];
         switch ($criteria['searchCriteria']) {
             case Tbr250Controller::SEARCH_CRITERIA_DATE:
@@ -782,6 +782,16 @@ SQL;
                 $optionCriteria['dateFrom'] = $criteria['targetDateFrom'];
                 $optionCriteria['dateTo'] = $criteria['targetDateTo'];
                 break;
+        }
+        //警告カテゴリ15の選択状況を取得
+        if (in_array('0', $criteria['warningList15'])) {
+            //「全て」選択時
+            $optionCriteria['warningCategory15SpecificationMethod'] = '0';
+        } elseif ($criteria['warningList15'] === ['-1']) {
+            //「未選択」のみ選択時
+            $optionCriteria['warningCategory15SpecificationMethod'] = '-1';
+        } else {
+            $optionCriteria['warningCategory15SpecificationMethod'] = '1';
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
