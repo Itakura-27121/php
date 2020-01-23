@@ -130,3 +130,10 @@
 }
 
 /*endregion*/
+
+/*region メッセージ用 */
+
+#messageText {
+    white-space: pre;
+}
+/*endregion*/
