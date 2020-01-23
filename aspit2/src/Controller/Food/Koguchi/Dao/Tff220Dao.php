@@ -202,7 +202,10 @@ UPDATE SET
        ,[出力するシミュレータ_平日週末]       = WK_画面入力値.出力するシミュレータ_平日週末
        ,[出力するシミュレータ_日別]           = WK_画面入力値.出力するシミュレータ_日別
        ,[人件費概算入力表]                    = WK_画面入力値.人件費概算入力表
-       ,[人件費の概算集計種別]                = WK_画面入力値.人件費の概算集計種別
+       ,[人件費の概算集計種別]                = CASE WHEN WK_画面入力値.人件費概算入力表 = 1
+                                                     THEN WK_画面入力値.人件費の概算集計種別
+                                                     ELSE [M_売上予算シミュレータ_検索条件].[人件費の概算集計種別]
+                                                END
        ,[端数処理方法_金額]                   = WK_画面入力値.端数処理方法_金額
        ,[端数処理方法_方法]                   = WK_画面入力値.端数処理方法_方法
        ,[ユーザID]                            = WK_画面入力値.ユーザID
@@ -242,15 +245,10 @@ VALUES (
        ,WK_画面入力値.更新日付
        );
 SQL;
-        //人件費概算入力表を表示しない場合、概算集計種別を更新/登録対象から除外。
-        //TODO：この置換は微妙？
+        //人件費概算入力表を表示しない場合、概算集計種別の登録は規定値（1：曜日別）とする。
         if (!$requestData['viewPersonalCostTable']) {
-            $search = ',[人件費の概算集計種別]                = WK_画面入力値.人件費の概算集計種別';
-            $sql = str_replace($search, '', $sql);
-            $search = ',[人件費の概算集計種別]';
-            $sql = str_replace($search, '', $sql);
             $search = ',WK_画面入力値.人件費の概算集計種別';
-            $sql = str_replace($search, '', $sql);
+            $sql = str_replace($search, ',1', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -452,26 +450,26 @@ SQL;
         //SQL実行
         $result = $stmt->selectArrayData();
 
-        //抽出結果を整理して返却
-        $return = [];
-        foreach ($result as $row) {
-            $return += [
-                $row['曜日区分'] => [
-                    '曜日'     => DateTimeUtility::WEEKDAYS_SHORT[$row['曜日区分'] - 1],
-                    '日数'     => $row['日数'],
-                    '過去実績平均' => [
-                        '売上'  => $row['売上'],
-                        '予算'  => $row['予算'],
-                        '客数'  => $row['客数'],
-                        '席数'  => $row['席数'],
-                        '回転率' => $row['回転率'],
-                        '客単価' => $row['客単価'],
-                        '達成率' => $row['達成率'],
-                    ],
-                ],
+        //抽出結果を整理して返却（予算は規定値で初期化しておく）
+        return array_reduce($result, function (array $carry, array $row) {
+            $carry[$row['曜日区分']] = [
+                '曜日'     => DateTimeUtility::WEEKDAYS_SHORT[$row['曜日区分'] - 1],
+                '日数'     => $row['日数'],
+                '過去実績平均' => $row,
+                '予算'     => [
+                    '客数伸び率'  => '0',
+                    '客数'     => $row['客数'],
+                    '回転率'    => $row['回転率'],
+                    '客単価加減値' => '0',
+                    '客単価'    => $row['客単価'],
+                    '予算伸び率'  => '0',
+                    '売上予算'   => $row['売上'],
+                    '構成比'    => '0',
+                    '人件費率'   => '0',    //TODO：要確認
+                ]
             ];
-        }
-        return $return;
+            return $carry;
+        }, []);
     }
 
     /**
@@ -513,42 +511,11 @@ SQL;
         //SQL実行
         $result = $stmt->selectArrayData();
 
-        //抽出結果を取得済みの過去実績平均データに追加して返却。
-        foreach ($oldData as &$oldRow) {
-            foreach ($result as $resultRow) {
-                if ($oldRow['曜日区分'] === $resultRow['曜日区分']) {
-                    $oldRow += [
-                        '予算' => [
-                            '客数伸び率'  => $resultRow['客数伸び率'],
-                            '客数'     => $resultRow['客数'],
-                            '回転率'    => $resultRow['回転率'],
-                            '客単価加減値' => $resultRow['客単価加減値'],
-                            '客単価'    => $resultRow['客単価'],
-                            '予算伸び率'  => $resultRow['予算伸び率'],
-                            '売上予算'   => $resultRow['売上予算'],
-                            '構成比'    => $resultRow['構成比'],
-                            '人件費率'   => $resultRow['人件費率'],
-                        ],
-                    ];
-                    break;
-                }
-            }
-            //予算データが無い場合、過去実績平均のまま
-            $oldRow += [
-                '予算' => [
-                    '客数伸び率'  => '0',
-                    '客数'     => $oldRow['過去実績平均']['客数'],
-                    '回転率'    => $oldRow['過去実績平均']['回転率'],
-                    '客単価加減値' => '0',
-                    '客単価'    => $oldRow['過去実績平均']['客単価'],
-                    '予算伸び率'  => '0',
-                    '売上予算'   => $oldRow['過去実績平均']['売上'],
-                    '構成比'    => '0',
-                    '人件費率'   => '0',    //TODO：要確認
-                ]
-            ];
-        }
-        return $oldData;
+        //抽出結果を規定値でセットされた予算に上書き。
+        return array_reduce($result, function (array $carry, array $row) {
+            $carry[$row['曜日区分']]['予算'] = $row;
+            return $carry;
+        }, $oldData);
     }
 
     /**
@@ -632,8 +599,27 @@ SQL;
         $stmt->bindStrValue('targetGetsudoFromYMD', $requestData['targetGetsudoFromYMD']);
         $stmt->bindStrValue('targetGetsudoToYMD', $requestData['targetGetsudoToYMD']);
 
-        //SQL実行
-        $oldData = $stmt->selectArrayData();
+        //SQLを実行して、抽出結果を過去実績平均としてセット（予算は規定値で初期化しておく）
+        $oldData = array_reduce($stmt->selectArrayData(), function (array $carry, array $row) {
+            $kubunList = [1 => '平日', 2 => '休日', 3 => '祝日', 4 => '祝前日'];
+            $carry[$row['平日週末区分']] = [
+                '平日週末区分' => $kubunList[$row['平日週末区分']],
+                '日数'     => $row['日数'],
+                '過去実績平均' => $row,
+                '予算'     => [
+                    '客数伸び率'  => '0',
+                    '客数'     => $row['客数'],
+                    '回転率'    => $row['回転率'],
+                    '客単価加減値' => '0',
+                    '客単価'    => $row['客単価'],
+                    '予算伸び率'  => '0',
+                    '売上予算'   => $row['売上'],
+                    '構成比'    => '0',
+                    '人件費率'   => '0',    //TODO：要確認
+                ]
+            ];
+            return $carry;
+        }, []);
 
         //・予算の取得
         $sql = <<<SQL
@@ -663,60 +649,11 @@ SQL;
         //SQL実行
         $yosanData = $stmt->selectArrayData();
 
-        //抽出結果を整理して返却
-        $return = [];
-        $kubunList = [1 => '平日', 2 => '休日', 3 => '祝日', 4 => '祝前日'];
-        foreach ($oldData as $oldRow) {
-            $return += [
-                $oldRow['平日週末区分'] => [
-                    '平日週末区分' => $kubunList[$oldRow['平日週末区分']],
-                    '日数'     => $oldRow['日数'],
-                    '過去実績平均' => [
-                        '売上'  => $oldRow['売上'],
-                        '予算'  => $oldRow['予算'],
-                        '客数'  => $oldRow['客数'],
-                        '席数'  => $oldRow['席数'],
-                        '回転率' => $oldRow['回転率'],
-                        '客単価' => $oldRow['客単価'],
-                        '達成率' => $oldRow['達成率'],
-                    ]
-                ],
-            ];
-            foreach ($yosanData as $yosanRow) {
-                if ($oldData['平日週末区分'] === $yosanRow['平日週末区分']) {
-                    $return[$yosanRow['平日週末区分']] += [
-                        '予算' => [
-                            '平日週末区分' => $yosanRow['平日週末区分'],
-                            '客数伸び率'  => $yosanRow['客数伸び率'],
-                            '客数'     => $yosanRow['客数'],
-                            '回転率'    => $yosanRow['回転率'],
-                            '客単価加減値' => $yosanRow['客単価加減値'],
-                            '客単価'    => $yosanRow['客単価'],
-                            '予算伸び率'  => $yosanRow['予算伸び率'],
-                            '売上予算'   => $yosanRow['売上予算'],
-                            '構成比'    => $yosanRow['構成比'],
-                            '人件費率'   => $yosanRow['人件費率']
-                        ]
-                    ];
-                    break;
-                }
-            }
-            //予算データが無い場合、過去実績平均のまま
-            $return[$oldRow['平日週末区分']] += [
-                '予算' => [
-                    '客数伸び率'  => '0',
-                    '客数'     => $oldRow['客数'],
-                    '回転率'    => $oldRow['回転率'],
-                    '客単価加減値' => '0',
-                    '客単価'    => $oldRow['客単価'],
-                    '予算伸び率'  => '0',
-                    '売上予算'   => $oldRow['売上'],
-                    '構成比'    => '0',
-                    '人件費率'   => '0',    //TODO：要確認
-                ]
-            ];
-        }
-        return $return;
+        //抽出結果を規定値でセットされた予算に上書き。
+        return array_reduce($yosanData, function (array $carry, array $row) {
+            $carry[$row['平日週末区分']]['予算'] = $row;
+            return $carry;
+        }, $oldData);
     }
 
     /**
