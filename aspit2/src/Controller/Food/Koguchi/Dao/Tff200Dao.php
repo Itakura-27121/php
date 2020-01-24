@@ -240,24 +240,34 @@ SELECT TOP 30
  WHERE ログ.[ProgramId] = :programId
  AND ログ.[作業ユーザ企業CD] = :kigyoCode
  AND ログ.[作業ユーザ店舗CD] = :tenpoCode
- AND ログ.[ログオン利用者区分] = :logonUserType
+ AND ログ.[ログオン利用者区分] <> :logonUserType
  ORDER BY ログ.[実行日時] DESC
 SQL;
         $aspitSession = $this->getAspitSession();
-        $sql = str_replace('TOP 100', "TOP {$limitCount}", $sql);
-        if ($aspitSession->logonUserType() === UserType::ASPIT) {
-            //管理者ユーザは一般ユーザの履歴を参照可能
-            $sql = str_replace('AND ログ.[ログオン利用者区分] = :logonUserType', '', $sql);
+        $sql = str_replace('SELECT TOP 30', 'SELECT TOP ' . $limitCount, $sql);
+        switch ($aspitSession->logonUserType()) {
+            case UserType::ASPIT:
+                $sql = str_replace(' AND ログ.[作業ユーザ店舗CD] = :tenpoCode', '', $sql);
+                $sql = str_replace(' AND ログ.[ログオン利用者区分] <> :logonUserType', '', $sql);
+                break;
+            case UserType::HONBU:
+                $sql = str_replace(' AND ログ.[作業ユーザ店舗CD] = :tenpoCode', '', $sql);
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
-        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        switch ($aspitSession->logonUserType()) {
+            case UserType::HONBU:
+                $stmt->bindIntValue('logonUserType', UserType::ASPIT);
+                break;
+            case UserType::TENPO:
+                $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
+                $stmt->bindIntValue('logonUserType', UserType::ASPIT);
+                break;
         }
+
         //複数項目取得
         return $stmt->selectArrayData();
     }

@@ -249,9 +249,6 @@ function asInitialize_iFrame_loadUpload(iFrame) {
             $actionUploadFile.on("click", function () {
                 $actionUploadFile.prop("disabled", true);
                 uploadFile_uploadForm($iFrameContents);
-                window.setTimeout(function () {
-                    $actionUploadFile.prop("disabled", false);
-                }, 100);
             });
 
             //・<input type=file>のファイル選択：ラベルにファイル名(最大60文字)を設定
@@ -310,8 +307,7 @@ function asInitialize_iFrame_loadUpload(iFrame) {
  * @param {object} $iFrameContents <iframe>内のコンテンツのjQueryオブジェクト
  */
 function uploadFile_uploadForm($iFrameContents) {
-    var $uploadFile = $iFrameContents.find("#uploadFile");
-    $uploadFile.prop("disabled", true);
+    var $actionUploadFile = $iFrameContents.find("#actionUploadFile");
 
     asHideMainMessage();
     //一番上にスクロールさせる
@@ -319,11 +315,9 @@ function uploadFile_uploadForm($iFrameContents) {
 
     //入力ファイルを検証する
     if (!afValidate_uploadForm($iFrameContents)) {
-        $uploadFile.prop("disabled", false);
+        $actionUploadFile.prop("disabled", false);
         return;
     }
-
-    $uploadFile.prop("disabled", false);
 
     $iFrameContents.find("#uploadForm").submit();
 
@@ -349,10 +343,10 @@ function afValidate_uploadForm($iFrameContents) {
         return false;
     }
 
-    //ファイル名チェック(上限全角100文字・ファイルが設定されていてもそのファイルがCSVファイルでなければエラー)
-    var FILE_NAME_LIMIT = 200;
+    //ファイル名チェック(上限全角50文字・ファイルが設定されていてもそのファイルがCSVファイルでなければエラー)
+    var FILE_NAME_LIMIT = 100;
     if (aspit.getStringCount(fileInfo.name) > FILE_NAME_LIMIT) {
-        alert("ファイル名が全角100文字以内のファイルを選択してください");
+        alert("ファイル名が全角50文字以内のファイルを選択してください");
         return false;
     }
     var dotSplit = fileInfo.name.split(".");
