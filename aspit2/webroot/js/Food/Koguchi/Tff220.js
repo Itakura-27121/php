@@ -162,6 +162,10 @@ function afOnloadOnce() { // jshint ignore:line
             }
         }
     });
+    //入力チェック
+    $(document).on("blur", "table.detail-table input.validate-target", function () {
+        asOnBlur_meisaiInputData($(this));
+    });
     //三角形開閉ボタン
     $(document).on("click", "table.detail-table .toggle-triangle-icon", function () {
         asOnClick_DetailTableToggleButton($(this));
@@ -504,44 +508,51 @@ function asOnClick_usingSimulatorButton($vThisObject) {
 }
 
 /**
- * 明細フォーム入力データを検証する。
+ * 明細フォーム入力データを検証・フォーマットして表示データを再計算する。
  *
+ * @param {Object} $vThisObject 検証対象jQueryオブジェクト
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidateMeisai_loadMeisai() {
-    var $obj;
-    var detailCount = $("#detailCount").val() - 0;
-    var xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
+function asOnBlur_meisaiInputData($vThisObject) {
+    //入力チェック
+    if (!validateMeisaiInputData($vThisObject)) {
+        return false;
+    }
+    //TODO：値計算とラベル更新
+}
 
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
+/**
+ * 明細フォーム入力データを検証・フォーマットする。
+ *
+ * @param $vObject 検証対象jQueryオブジェクト
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function validateMeisaiInputData($vObject) {
+    //非表示の要素はチェック不要
+    if ($vObject.is(":hidden")) {
+        return true;
+    }
+    if ($vObject.prop("id") === "simulatorRemarks") {
+        //備考（全角500文字以内）
+        if (!aspit.validateMaxLength($vObject, "備考", 1000)) {
             return false;
         }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
+    } else {
+        $vObject.val($vObject.val().split(",").join(""));
+        var xItemName = $vObject.data("itemName");
+        var xIntDigit = $vObject.data("intDigit");
+        var xDecDigit = $vObject.data("decDigit");
+        var xNoComma = xDecDigit - 0 > 0;
+        //備考以外は入力必須
+        if (!aspit.validateNotEmpty($vObject, xItemName)) {
             return false;
         }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
+        //桁数チェック
+        if (!aspit.validateNumeric($vObject, xItemName, xIntDigit, xDecDigit)) {
             return false;
         }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
+        //数値フォーマット（～～率のみ小数表示があるのでカンマ不要）
+        $vObject.val(aspit.numberFormat($vObject.val(), xDecDigit, xNoComma));
     }
 
     //チェックOK
@@ -641,7 +652,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //endregion
 
-//region updateSimulatorData用の関数（シミュレータ結果更新処理）
+//region update系の関数（一時保存、予算確定）
 
 /**
  * updateSimulatorDataボタン押下時処理。
@@ -652,29 +663,17 @@ function asOnClick_updateSimulatorData() {
     aspit.scrollTop();
 
     //入力内容を検証する
-    if (!afValidate_updateSimulatorData()) {
+    if (!afValidate_update()) {
         return;
     }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
     isModified_meisaiForm = false;
 
     //更新実行
+    //TODO：投げる値
     as_updateSimulatorData(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateSimulatorData() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
 }
 
 /**
@@ -713,6 +712,92 @@ function as_updateSimulatorData(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * updateYosanボタン押下時処理。
+ */
+function asOnClick_updateYosan() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力内容を検証する
+    if (!afValidate_update()) {
+        return;
+    }
+    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+        return;
+    }
+    isModified_meisaiForm = false;
+
+    //更新実行
+    //TODO：投げる値
+    as_updateYosan(aspit.getFormData(meisaiForm, null, null));
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateYosan(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateYosan"
+        , url: URL_UPDATE_YOSAN
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            //検索条件入力部非表示化
+            aspit.toggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 更新対象データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_update() {
+    var xValidate = true;
+    //入力値チェック
+    $("table.detail-table input.validate-target:visible").each(function () {
+        if (!validateMeisaiInputData($(this))) {
+            xValidate = false;
+            return false;
+        }
+    });
+    if (!xValidate) {
+        //上記チェックでＮＧなら抜ける
+        return false;
+    }
+    if ($("#usingSimulatorName").val() === "") {
+        alert("採用するシミュレータを選択してください。");
+        return false;
+    }
+    //チェックOK
+    return true;
 }
 
 //endregion
@@ -758,82 +843,6 @@ function as_deleteSimulatorWorkData(vData) {
     aspit.ajaxJSON({
         name: "as_deleteSimulatorWorkData"
         , url: URL_DELETE_SIMULATOR_WORK_DATA
-        , data: vData
-        , success: function (json) { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
-        }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            aspit.toggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region updateYosan用の関数（予算確定処理）
-
-/**
- * updateYosanボタン押下時処理。
- */
-function asOnClick_updateYosan() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力内容を検証する
-    if (!afValidate_updateYosan()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
-    }
-    isModified_meisaiForm = false;
-
-    //更新実行
-    as_updateYosan(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateYosan() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-/**
- * 更新実行処理。
- *
- * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateYosan(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateYosan"
-        , url: URL_UPDATE_YOSAN
         , data: vData
         , success: function (json) { // 正常系処理
             /**

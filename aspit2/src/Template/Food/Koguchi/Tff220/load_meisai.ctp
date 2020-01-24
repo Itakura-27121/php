@@ -44,7 +44,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
         $carry = $row['シミュレータ名'];
     }
     return $carry;
-}, 'monthYosanDirectInput');
+}, '');
 
 //TODO：各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 //TODO：テキストボックスの最大桁数は適当。要確認。
@@ -218,12 +218,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </td>
                         <td class="table-cell-right">
                             <div class="input-customer-count display-none">
-                                <?= $this->AspitFood->text('customerCountGrowRate', 5,
-                                    ['id' => 'input_monthYosanDirectInput_customerCountGrowRate', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['客数伸び率'], 2))]); ?>
+                                <?= $this->AspitFood->text('customerCountGrowRate', 6,
+                                    ['id'             => 'input_monthYosanDirectInput_customerCountGrowRate', 'class' => 'validate-target numeric-6', 'value' => h($numberFormat($yosanRow['客数伸び率'], 1)),
+                                     'data-item-name' => '客数伸び率', 'data-int-digit' => '4', 'data-dec-digit' => '1']); ?>
                                 %
                             </div>
                             <div class="label-customer-count">
-                                <span><?= h($numberFormat($yosanRow['客数伸び率'], 2)) ?>%</span>
+                                <span><?= h($numberFormat($yosanRow['客数伸び率'], 1)) ?>%</span>
                                 <?php /* TODO：確定時、テキスト表示ならhidden値に値を移し替えてリクエスト（カンマ除去してから）。そうでなければそのままリクエスト。 */ ?>
                                 <?= $this->AspitFood->hidden('customerCountGrowRate',
                                     ['id' => 'monthYosanDirectInput_customerCountGrowRate', 'value' => h($yosanRow['客数伸び率'])]) ?>
@@ -232,7 +233,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <td class="table-cell-right">
                             <div class="input-customer-count display-none">
                                 <?= $this->AspitFood->text('customerCount', 5,
-                                    ['id' => 'input_monthYosanDirectInput_customerCount', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['客数']))]); ?>
+                                    ['id'             => 'input_monthYosanDirectInput_customerCount', 'class' => 'validate-target numeric-6', 'value' => h($numberFormat($yosanRow['客数'])),
+                                     'data-item-name' => '客数', 'data-int-digit' => '5', 'data-dec-digit' => '0']); ?>
                             </div>
                             <div class="label-customer-count">
                                 <span><?= h($numberFormat($yosanRow['客数'])) ?></span>
@@ -242,8 +244,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </td>
                         <td class="table-cell-right">
                             <div class="input-customer-count display-none">
-                                <?= $this->AspitFood->text('rotationRate', 5,
-                                    ['id' => 'input_monthYosanDirectInput_rotationRate', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['回転率'], 2))]); ?>
+                                <?= $this->AspitFood->text('rotationRate', 8,
+                                    ['id'             => 'input_monthYosanDirectInput_rotationRate', 'class' => 'validate-target numeric-8', 'value' => h($numberFormat($yosanRow['回転率'], 2)),
+                                     'data-item-name' => '回転率', 'data-int-digit' => '5', 'data-dec-digit' => '2']); ?>
                             </div>
                             <div class="label-customer-count">
                                 <span><?= h($numberFormat($yosanRow['回転率'], 2)) ?></span>
@@ -253,8 +256,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </td>
                         <td class="table-cell-right">
                             <div class="input-customer-tanka display-none">
-                                <?= $this->AspitFood->text('customerTankaSubtract', 5,
-                                    ['id' => 'input_monthYosanDirectInput_customerTankaSubtract', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['客単価加減値']))]); ?>
+                                <?= $this->AspitFood->text('customerTankaSubtract', 6,
+                                    ['id'             => 'input_monthYosanDirectInput_customerTankaSubtract', 'class' => 'validate-target numeric-7', 'value' => h($numberFormat($yosanRow['客単価加減値'])),
+                                     'data-item-name' => '客単価加減値', 'data-int-digit' => '6', 'data-dec-digit' => '0']); ?>
                                 円
                             </div>
                             <div class="label-customer-tanka">
@@ -265,8 +269,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </td>
                         <td class="table-cell-right">
                             <div class="input-customer-tanka display-none">
-                                <?= $this->AspitFood->text('customerTanka', 5,
-                                    ['id' => 'input_monthYosanDirectInput_customerTanka', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['客単価']))]); ?>
+                                <?= $this->AspitFood->text('customerTanka', 6,
+                                    ['id'             => 'input_monthYosanDirectInput_customerTanka', 'class' => 'validate-target numeric-7', 'value' => h($numberFormat($yosanRow['客単価'])),
+                                     'data-item-name' => '客単価', 'data-int-digit' => '6', 'data-dec-digit' => '0']); ?>
                             </div>
                             <div class="label-customer-tanka">
                                 <span><?= h($numberFormat($yosanRow['客単価'])) ?></span>
@@ -276,12 +281,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </td>
                         <td class="table-cell-right">
                             <div class="input-kingaku display-none">
-                                <?= $this->AspitFood->text('yosanGrowRate', 5,
-                                    ['id' => 'input_monthYosanDirectInput_yosanGrowRate', 'class' => 'numeric-5', 'value' => h($numberFormat($yosanRow['予算伸び率'], 2))]); ?>
+                                <?= $this->AspitFood->text('yosanGrowRate', 6,
+                                    ['id'             => 'input_monthYosanDirectInput_yosanGrowRate', 'class' => 'validate-target numeric-6', 'value' => h($numberFormat($yosanRow['予算伸び率'], 1)),
+                                     'data-item-name' => '予算伸び率', 'data-int-digit' => '4', 'data-dec-digit' => '1']); ?>
                                 %
                             </div>
                             <div class="label-kingaku">
-                                <span><?= h($numberFormat($yosanRow['予算伸び率'], 2)) ?>%</span>
+                                <span><?= h($numberFormat($yosanRow['予算伸び率'], 1)) ?>%</span>
                                 <?= $this->AspitFood->hidden('yosanGrowRate',
                                     ['id' => 'monthYosanDirectInput_yosanGrowRate', 'value' => h($yosanRow['予算伸び率'])]); ?>
                             </div>
@@ -289,7 +295,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <td class="table-cell-right">
                             <div class="input-kingaku display-none">
                                 <?= $this->AspitFood->text('uriageYosan', 9,
-                                    ['id' => 'input_monthYosanDirectInput_uriageYosan', 'class' => 'numeric-9', 'value' => h($numberFormat($yosanRow['売上予算']))]); ?>
+                                    ['id'             => 'input_monthYosanDirectInput_uriageYosan', 'class' => 'validate-target numeric-11', 'value' => h($numberFormat($yosanRow['売上予算'])),
+                                     'data-item-name' => '売上予算', 'data-int-digit' => '9', 'data-dec-digit' => '0']); ?>
                             </div>
                             <div class="label-kingaku">
                                 <span><?= h($numberFormat($yosanRow['売上予算'])) ?></span>
@@ -575,7 +582,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span><?= h($numberFormat($oldRow['達成率'], 2)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($yosanRow['客数伸び率'], 2)) ?>%</span>
+                            <span><?= h($numberFormat($yosanRow['客数伸び率'], 1)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($yosanRow['客数'])) ?></span>
@@ -590,7 +597,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span><?= h($numberFormat($yosanRow['客単価'])) ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($yosanRow['予算伸び率'], 2)) ?>%</span>
+                            <span><?= h($numberFormat($yosanRow['予算伸び率'], 1)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($yosanRow['売上予算'])) ?></span>
@@ -695,11 +702,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <div class="input-customer-count display-none">
-                                    <span><?= h($numberFormat($row['予算']['客数伸び率'], 2)) ?></span>
+                                    <?= $this->AspitFood->text('customerCountGrowRate', 6,
+                                        ['id'             => 'input_dayOfWeek_customerCountGrowRate', 'class' => 'validate-target numeric-6', 'value' => h($numberFormat($yosanRow['客数伸び率'], 1)),
+                                         'data-item-name' => '客数伸び率', 'data-int-digit' => '4', 'data-dec-digit' => '1']); ?>
                                     %
                                 </div>
                                 <div class="label-customer-count">
-                                    <span><?= h($numberFormat($row['予算']['客数伸び率'], 2)) ?>%</span>
+                                    <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?>%</span>
                                     <?php /* TODO：確定時、テキスト表示ならhidden値に値を移し替えてリクエスト（カンマ除去してから）。そうでなければそのままリクエスト。 */ ?>
                                     <?= $this->AspitFood->hidden('customerCountGrowRate',
                                         ['id' => "dayOfWeek_customerCountGrowRate_$index", 'value' => h($row['予算']['客数伸び率'])]) ?>
@@ -708,7 +717,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <td class="table-cell-right">
                                 <div class="input-customer-count display-none">
                                     <?= $this->AspitFood->text('customerCount', 5,
-                                        ['id' => "input_dayOfWeek_customerCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
+                                        ['id'             => "input_dayOfWeek_customerCount_$index", 'class' => 'validate-target numeric-6', 'value' => h($numberFormat($row['予算']['客数'])),
+                                         'data-item-name' => '客数', 'data-int-digit' => '5', 'data-dec-digit' => '0']); ?>
                                 </div>
                                 <div class="label-customer-count">
                                     <span><?= h($numberFormat($row['予算']['客数'])) ?></span>
@@ -718,8 +728,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <div class="input-customer-count display-none">
-                                    <?= $this->AspitFood->text('rotationRate', 5,
-                                        ['id' => "input_dayOfWeek_rotationRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['回転率'], 2))]); ?>
+                                    <?= $this->AspitFood->text('rotationRate', 8,
+                                        ['id'             => "input_dayOfWeek_rotationRate_$index", 'class' => 'validate-target numeric-8', 'value' => h($numberFormat($row['予算']['回転率'], 2)),
+                                         'data-item-name' => '回転率', 'data-int-digit' => '5', 'data-dec-digit' => '2']); ?>
                                 </div>
                                 <div class="label-customer-count">
                                     <span><?= h($numberFormat($row['予算']['回転率'], 2)) ?></span>
@@ -729,8 +740,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <div class="input-customer-tanka display-none">
-                                    <?= $this->AspitFood->text('customerTankaSubtract', 5,
-                                        ['id' => "input_dayOfWeek_customerTankaSubtract_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価加減値']))]); ?>
+                                    <?= $this->AspitFood->text('customerTankaSubtract', 6,
+                                        ['id'             => "input_dayOfWeek_customerTankaSubtract_$index", 'class' => 'validate-target numeric-7', 'value' => h($numberFormat($row['予算']['客単価加減値'])),
+                                         'data-item-name' => '客単価加減値', 'data-int-digit' => '6', 'data-dec-digit' => '0']); ?>
                                     円
                                 </div>
                                 <div class="label-customer-tanka">
@@ -741,8 +753,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <div class="input-customer-tanka display-none">
-                                    <?= $this->AspitFood->text('customerTanka', 5,
-                                        ['id' => "input_dayOfWeek_customerTanka_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価']))]); ?>
+                                    <?= $this->AspitFood->text('customerTanka', 6,
+                                        ['id'             => "input_dayOfWeek_customerTanka_$index", 'class' => 'validate-target numeric-7', 'value' => h($numberFormat($row['予算']['客単価'])),
+                                         'data-item-name' => '客単価', 'data-int-digit' => '6', 'data-dec-digit' => '0']); ?>
                                 </div>
                                 <div class="label-customer-tanka">
                                     <span><?= h($numberFormat($row['予算']['客単価'])) ?></span>
@@ -752,12 +765,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <div class="input-kingaku display-none">
-                                    <?= $this->AspitFood->text('yosanGrowRate', 5,
-                                        ['id' => "input_dayOfWeek_yosanGrowRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['予算伸び率'], 2))]); ?>
+                                    <?= $this->AspitFood->text('yosanGrowRate', 6,
+                                        ['id'             => "input_dayOfWeek_yosanGrowRate_$index", 'class' => 'validate-target numeric-6', 'value' => h($numberFormat($row['予算']['予算伸び率'], 1)),
+                                         'data-item-name' => '予算伸び率', 'data-int-digit' => '4', 'data-dec-digit' => '1']); ?>
                                     %
                                 </div>
                                 <div class="label-kingaku">
-                                    <span><?= h($numberFormat($row['予算']['予算伸び率'], 2)) ?>%</span>
+                                    <span><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?>%</span>
                                     <?= $this->AspitFood->hidden('yosanGrowRate',
                                         ['id' => "dayOfWeek_yosanGrowRate_$index", 'value' => h($row['予算']['予算伸び率'])]); ?>
                                 </div>
@@ -765,7 +779,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <td class="table-cell-right">
                                 <div class="input-kingaku display-none">
                                     <?= $this->AspitFood->text('uriageYosan', 9,
-                                        ['id' => "input_dayOfWeek_uriageYosan_$index", 'class' => 'numeric-9', 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
+                                        ['id'             => "input_dayOfWeek_uriageYosan_$index", 'class' => 'validate-target numeric-11', 'value' => h($numberFormat($row['予算']['売上予算'])),
+                                         'data-item-name' => '売上予算', 'data-int-digit' => '9', 'data-dec-digit' => '0']); ?>
                                 </div>
                                 <div class="label-kingaku">
                                     <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
@@ -928,7 +943,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span><?= h($numberFormat($oldRow['達成率'], 2)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($yosanRow['客数伸び率'], 2)) ?>%</span>
+                            <span><?= h($numberFormat($yosanRow['客数伸び率'], 1)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($yosanRow['客数'])) ?></span>
@@ -943,7 +958,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span><?= h($numberFormat($yosanRow['客単価'])) ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($yosanRow['予算伸び率'], 2)) ?>%</span>
+                            <span><?= h($numberFormat($yosanRow['予算伸び率'], 1)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($yosanRow['売上予算'])) ?></span>
@@ -1040,11 +1055,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <div class="input-customer-count display-none">
-                                    <span><?= h($numberFormat($row['予算']['客数伸び率'], 2)) ?></span>
+                                    <?= $this->AspitFood->text('customerCountGrowRate', 6,
+                                        ['id'             => 'input_weekdayAndHoliday_customerCountGrowRate', 'class' => 'validate-target numeric-6', 'value' => h($numberFormat($yosanRow['客数伸び率'], 1)),
+                                         'data-item-name' => '客数伸び率', 'data-int-digit' => '4', 'data-dec-digit' => '1']); ?>
                                     %
                                 </div>
                                 <div class="label-customer-count">
-                                    <span><?= h($numberFormat($row['予算']['客数伸び率'], 2)) ?>%</span>
+                                    <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?>%</span>
                                     <?php /* TODO：確定時、テキスト表示ならhidden値に値を移し替えてリクエスト（カンマ除去してから）。そうでなければそのままリクエスト。 */ ?>
                                     <?= $this->AspitFood->hidden('customerCountGrowRate',
                                         ['id' => "weekdayAndHoliday_customerCountGrowRate_$index", 'value' => h($row['予算']['客数伸び率'])]) ?>
@@ -1053,7 +1070,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <td class="table-cell-right">
                                 <div class="input-customer-count display-none">
                                     <?= $this->AspitFood->text('customerCount', 5,
-                                        ['id' => "input_weekdayAndHoliday_customerCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
+                                        ['id'             => "input_weekdayAndHoliday_customerCount_$index", 'class' => 'validate-target numeric-6', 'value' => h($numberFormat($row['予算']['客数'])),
+                                         'data-item-name' => '客数', 'data-int-digit' => '5', 'data-dec-digit' => '0']); ?>
                                 </div>
                                 <div class="label-customer-count">
                                     <span><?= h($numberFormat($row['予算']['客数'])) ?></span>
@@ -1063,8 +1081,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <div class="input-customer-count display-none">
-                                    <?= $this->AspitFood->text('rotationRate', 5,
-                                        ['id' => "input_weekdayAndHoliday_rotationRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['回転率'], 2))]); ?>
+                                    <?= $this->AspitFood->text('rotationRate', 8,
+                                        ['id'             => "input_weekdayAndHoliday_rotationRate_$index", 'class' => 'validate-target numeric-8', 'value' => h($numberFormat($row['予算']['回転率'], 2)),
+                                         'data-item-name' => '回転率', 'data-int-digit' => '5', 'data-dec-digit' => '2']); ?>
                                 </div>
                                 <div class="label-customer-count">
                                     <span><?= h($numberFormat($row['予算']['回転率'], 2)) ?></span>
@@ -1074,8 +1093,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <div class="input-customer-tanka display-none">
-                                    <?= $this->AspitFood->text('customerTankaSubtract', 5,
-                                        ['id' => "input_weekdayAndHoliday_customerTankaSubtract_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価加減値']))]); ?>
+                                    <?= $this->AspitFood->text('customerTankaSubtract', 6,
+                                        ['id'             => "input_weekdayAndHoliday_customerTankaSubtract_$index", 'class' => 'validate-target numeric-7', 'value' => h($numberFormat($row['予算']['客単価加減値'])),
+                                         'data-item-name' => '客単価加減値', 'data-int-digit' => '6', 'data-dec-digit' => '0']); ?>
                                     円
                                 </div>
                                 <div class="label-customer-tanka">
@@ -1086,8 +1106,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <div class="input-customer-tanka display-none">
-                                    <?= $this->AspitFood->text('customerTanka', 5,
-                                        ['id' => "input_weekdayAndHoliday_customerTanka_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客単価']))]); ?>
+                                    <?= $this->AspitFood->text('customerTanka', 6,
+                                        ['id'             => "input_weekdayAndHoliday_customerTanka_$index", 'class' => 'validate-target numeric-7', 'value' => h($numberFormat($row['予算']['客単価'])),
+                                         'data-item-name' => '客単価', 'data-int-digit' => '6', 'data-dec-digit' => '0']); ?>
                                 </div>
                                 <div class="label-customer-tanka">
                                     <span><?= h($numberFormat($row['予算']['客単価'])) ?></span>
@@ -1097,12 +1118,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <div class="input-kingaku display-none">
-                                    <?= $this->AspitFood->text('yosanGrowRate', 5,
-                                        ['id' => "input_weekdayAndHoliday_yosanGrowRate_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['予算伸び率'], 2))]); ?>
+                                    <?= $this->AspitFood->text('yosanGrowRate', 6,
+                                        ['id'             => "input_weekdayAndHoliday_yosanGrowRate_$index", 'class' => 'validate-target numeric-6', 'value' => h($numberFormat($row['予算']['予算伸び率'], 1)),
+                                         'data-item-name' => '予算伸び率', 'data-int-digit' => '4', 'data-dec-digit' => '1']); ?>
                                     %
                                 </div>
                                 <div class="label-kingaku">
-                                    <span><?= h($numberFormat($row['予算']['予算伸び率'], 2)) ?>%</span>
+                                    <span><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?>%</span>
                                     <?= $this->AspitFood->hidden('yosanGrowRate',
                                         ['id' => "weekdayAndHoliday_yosanGrowRate_$index", 'value' => h($row['予算']['予算伸び率'])]); ?>
                                 </div>
@@ -1110,7 +1132,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <td class="table-cell-right">
                                 <div class="input-kingaku display-none">
                                     <?= $this->AspitFood->text('uriageYosan', 9,
-                                        ['id' => "input_weekdayAndHoliday_uriageYosan_$index", 'class' => 'numeric-9', 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
+                                        ['id'             => "input_weekdayAndHoliday_uriageYosan_$index", 'class' => 'validate-target numeric-11', 'value' => h($numberFormat($row['予算']['売上予算'])),
+                                         'data-item-name' => '売上予算', 'data-int-digit' => '9', 'data-dec-digit' => '0']); ?>
                                 </div>
                                 <div class="label-kingaku">
                                     <span><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
@@ -1274,7 +1297,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <span><?= h($numberFormat($oldRow['達成率'], 2)) ?>%</span>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($yosanRow['客数伸び率'], 2)) ?>%</span>
+                                <span><?= h($numberFormat($yosanRow['客数伸び率'], 1)) ?>%</span>
                             </td>
                             <td class="table-cell-right">
                                 <span><?= h($numberFormat($yosanRow['客数'])) ?></span>
@@ -1289,7 +1312,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <span><?= h($numberFormat($yosanRow['客単価'])) ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($yosanRow['予算伸び率'], 2)) ?>%</span>
+                                <span><?= h($numberFormat($yosanRow['予算伸び率'], 1)) ?>%</span>
                             </td>
                             <td class="table-cell-right">
                                 <span><?= h($numberFormat($yosanRow['売上予算'])) ?></span>
@@ -1459,7 +1482,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span><?= h($numberFormat($oldRow['達成率'], 2)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($yosanRow['客数伸び率'], 2)) ?>%</span>
+                            <span><?= h($numberFormat($yosanRow['客数伸び率'], 1)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($yosanRow['客数'])) ?></span>
@@ -1474,7 +1497,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span><?= h($numberFormat($yosanRow['客単価'])) ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($yosanRow['予算伸び率'], 2)) ?>%</span>
+                            <span><?= h($numberFormat($yosanRow['予算伸び率'], 1)) ?>%</span>
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($yosanRow['売上予算'])) ?></span>
@@ -1584,12 +1607,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <span><?= h($numberFormat($row['過去実績平均']['達成率'], 2)) ?>%</span>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['予算']['客数伸び率'], 2)) ?>%</span>
+                                <span><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?>%</span>
                             </td>
                             <td class="table-cell-right">
                                 <?php if ($yosanShoninStatus !== '2'): ?>
                                     <?= $this->AspitFood->text('customerCount', 5,
-                                        ['id' => "input_date_customerCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['予算']['客数']))]); ?>
+                                        ['id'             => "date_customerCount_$index", 'class' => 'validate-target numeric-5', 'value' => h($numberFormat($row['予算']['客数'])),
+                                         'data-item-name' => '客数', 'data-int-digit' => '5', 'data-dec-digit' => '0']); ?>
                                 <?php else: ?>
                                     <span><?= h($numberFormat($row['予算']['客数'])) ?>%</span>
                                 <?php endif; ?>
@@ -1604,12 +1628,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <span><?= h($numberFormat($row['予算']['客単価'])) ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['予算']['予算伸び率'], 2)) ?>%</span>
+                                <span><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?>%</span>
                             </td>
                             <td class="table-cell-right">
                                 <?php if ($yosanShoninStatus !== '2'): ?>
                                     <?= $this->AspitFood->text('uriageYosan', 9,
-                                        ['id' => "input_date_uriageYosan_$index", 'class' => 'numeric-9', 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
+                                        ['id'             => "date_uriageYosan_$index", 'class' => 'validate-target numeric-11', 'value' => h($numberFormat($row['予算']['売上予算'])),
+                                         'data-item-name' => '売上予算', 'data-int-digit' => '9', 'data-dec-digit' => '0']); ?>
                                 <?php else: ?>
                                     <span><?= h($numberFormat($row['予算']['売上予算'])) ?>%</span>
                                 <?php endif; ?>
@@ -1670,7 +1695,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <td class="person-count">
                                 <?php if ($yosanShoninStatus !== '2'): ?>
                                     <?= $this->AspitFood->text('personCost_personCount', 5,
-                                        ['id' => "personalCost_personCount_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['人数']))]); ?>
+                                        ['id'             => "personalCost_personCount_$index", 'class' => 'validate-target numeric-6', 'value' => h($numberFormat($row['人数'])),
+                                         'data-item-name' => '人数', 'data-int-digit' => '4', 'data-dec-digit' => '0']); ?>
                                 <?php else: ?>
                                     <span><?= h($numberFormat($row['人数'])) ?>%</span>
                                 <?php endif; ?>
@@ -1679,7 +1705,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <td class="cost-by-hour">
                                 <?php if ($yosanShoninStatus !== '2'): ?>
                                     <?= $this->AspitFood->text('personCost_costByHour', 5,
-                                        ['id' => "personalCost_costByHour_$index", 'class' => 'numeric-5', 'value' => h($numberFormat($row['平均時給']))]); ?>
+                                        ['id'             => "personalCost_costByHour_$index", 'class' => 'validate-target numeric-6', 'value' => h($numberFormat($row['平均時給'])),
+                                         'data-item-name' => '平均時給', 'data-int-digit' => '5', 'data-dec-digit' => '0']); ?>
                                 <?php else: ?>
                                     <span><?= h($numberFormat($row['平均時給'])) ?>%</span>
                                 <?php endif; ?>
@@ -1690,8 +1717,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="average-time">
                                 <?php if ($yosanShoninStatus !== '2'): ?>
-                                    <?= $this->AspitFood->text('personCost_averageTime', 2,
-                                        ['id' => "personalCost_averageTime_$index", 'class' => 'numeric-2', 'value' => h($row['平均時間'])]); ?>
+                                    <?= $this->AspitFood->text('personCost_averageTime', 8,
+                                        ['id'             => "personalCost_averageTime_$index", 'class' => 'validate-target numeric-8', 'value' => h($row['平均時間']),
+                                         'data-item-name' => '平均時間', 'data-int-digit' => '4', 'data-dec-digit' => '2']); ?>
                                 <?php else: ?>
                                     <span><?= h($row['平均時間']) ?>%</span>
                                 <?php endif; ?>
