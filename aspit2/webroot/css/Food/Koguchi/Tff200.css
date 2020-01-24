@@ -134,6 +134,7 @@
 /*region メッセージ用 */
 
 #messageText {
-    white-space: pre;
+    min-width: 550px;
 }
+
 /*endregion*/
