@@ -424,13 +424,15 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         try {
             //店舗名取得
-            if ($isTenpo) {
-                $kigyoCode = str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
-                $tenpoCode = str_pad($aspitSession->workBrcCode(), 4, '0', STR_PAD_LEFT);
-                $tenpoInfo[$kigyoCode . $tenpoCode] = $aspitSession->workBrcName();
-            } else {
+            $tenpoInfo = [];
+            if (!$isTenpo) {
                 $this->logger->debug('Tbr250Controller->loadMeisai：店舗名取得');
                 $tenpoInfo = $dao->selectTenpoInfoMeisaiForm($requestData['createDateTime']);
+            }
+            //従業員名取得
+            $employeeInfo = [];
+            if ($requestData['displayOrder'] === self::DISPLAY_ORDER_EMPLOYEE) {
+                $employeeInfo = $dao->selectEmployeeInfoMeisaiForm($requestData['createDateTime']);
             }
 
             //・画面表示用データ取得
@@ -448,7 +450,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo', 'tenpoInfo'));
+        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo', 'tenpoInfo', 'employeeInfo'));
     }
 
     /**

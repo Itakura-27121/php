@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $pageData
  * @var array         $tenpoInfo
+ * @var array         $employeeInfo
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 
@@ -61,7 +62,7 @@ switch ($requestData['employeeKubun']) {
                     <td>店舗名</td>
                     <td>：</td>
                     <?php if (count($tenpoInfo) > 1): ?>
-                        <td><?= $this->AspitFood->select('meisaiTenpo', $tenpoInfo, ['class' => 'width-full', 'multiple' => false]) ?></td>
+                        <td><?= $this->AspitFood->select('meisaiTenpoList', $tenpoInfo, ['class' => 'width-full', 'multiple' => false]) ?></td>
                     <?php else: ?>
                         <td><?= reset($tenpoInfo) ?></td>
                     <?php endif ?>
@@ -89,10 +90,10 @@ switch ($requestData['employeeKubun']) {
                 <?php if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE): ?>
                     <td>従業員</td>
                     <td>：</td>
-                    <?php if ($requestData['employeeCode']): ?>
-                        <td><?= $pageData[0]['氏名'] ?></td>
+                    <?php if (count($employeeInfo) > 1): ?>
+                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfo, ['class' => 'width-full', 'val' => '']); ?></td>
                     <?php else: ?>
-                        <td><?= $this->AspitFood->select('meisaiShainList', ['田中', '阿部', '山田', '加藤'], ['class' => 'width-full', 'val' => '']); ?></td>
+                        <td><?= reset($employeeInfo) ?></td>
                     <?php endif; ?>
                 <?php endif; ?>
             </tr>

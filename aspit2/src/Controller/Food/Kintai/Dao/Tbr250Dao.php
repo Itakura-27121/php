@@ -599,7 +599,7 @@ SQL;
      * 明細用店舗リストを取得する。
      *
      * @param string $createDateTime [SVB_警告者一覧_勤怠実績].[作成日時]
-     * @return array
+     * @return array [企業CD+店舗CD] => [店舗名称] の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectTenpoInfoMeisaiForm(string $createDateTime): array
@@ -626,6 +626,38 @@ SQL;
             $kigyoCode = str_pad((string)$item['企業CD'], 8, '0', STR_PAD_LEFT);
             $tenpoCode = str_pad((string)$item['店舗CD'], 4, '0', STR_PAD_LEFT);
             $returnList[$kigyoCode . $tenpoCode] = $item['店舗名称'];
+        }
+        return $returnList;
+    }
+
+    /**
+     * 明細用従業員リストを取得する。
+     *
+     * @param string $createDateTime [SVB_警告者一覧_勤怠実績].[作成日時]
+     * @return array [社員CD] => [氏名] の配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectEmployeeInfoMeisaiForm(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT
+ [社員CD]
+,[氏名]
+FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
+WHERE 作成日時 = :createDateTime
+AND AspitID = :aspitId
+ORDER BY [社員CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $tenpoList = $stmt->selectArrayData();
+
+        $returnList = [];
+        foreach ($tenpoList as $item) {
+            $returnList[$item['社員CD']] = $item['氏名'];
         }
         return $returnList;
     }
