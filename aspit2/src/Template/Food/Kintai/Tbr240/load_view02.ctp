@@ -17,6 +17,7 @@ use App\View\AspitFoodView;
  * @var string        $errorMessage
  * @var string        $fcmode
  * @version  Rev 18.11.21 No.17_088 勤怠大改修PJ_2次 新規作成 by 益田
+ * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 ?>
 
@@ -119,7 +120,7 @@ use App\View\AspitFoodView;
                         </td>
                         <td><?= h($row["社員区分"]) ?></td>
                         <td><?= h($row["ステータス"]) ?></td>
-                        <td><?= h($row["店舗名称"]) ?></td>
+                        <td class="table-cell-left"><?= h($row["店舗名称"]) ?></td>
                         <?php if ($meisaiFormData["bushoDisplayKubun"] === '1') { ?>
                             <td><?= h($row["部署名称"]) ?></td>
                         <?php } ?>
