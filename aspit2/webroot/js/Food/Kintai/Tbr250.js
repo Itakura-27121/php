@@ -1120,7 +1120,8 @@ function as_kickExeTbp250(vData) {
     aspit.openLoadingWait();
     //検索条件入力部非表示化
     aspit.toggleSearchBlock(false);
-    //メッセージを非表示
+    //明細Div・メッセージを非表示化
+    $("#resultContainer").hide();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
