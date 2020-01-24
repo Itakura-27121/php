@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $pageData
+ * @var array         $tenpoInfo
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 
@@ -59,7 +60,11 @@ switch ($requestData['employeeKubun']) {
                 <tr>
                     <td>店舗名</td>
                     <td>：</td>
-                    <td><?= $this->AspitFood->select('meisaiTenpo', ['本部', '店舗1', '店舗2', '店舗3'], ['class' => 'width-full', 'val' => '']); ?></td>
+                    <?php if (count($tenpoInfo) > 1): ?>
+                        <td><?= $this->AspitFood->select('meisaiTenpo', $tenpoInfo, ['class' => 'width-full', 'multiple' => false]) ?></td>
+                    <?php else: ?>
+                        <td><?= reset($tenpoInfo) ?></td>
+                    <?php endif ?>
                 </tr>
             <?php endif; ?>
             <?php if ($fcMode === FcMode::FC_SEE): ?>

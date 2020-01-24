@@ -416,12 +416,23 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr250Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $aspitSession = $this->getAspitSession();
         $requestData = $this->request->getData();
         $fcMode = $this->getFCMode();
         $isTenpo = $this->isTenpo();
         $dao = new Tbr250Dao($this);
 
         try {
+            //店舗名取得
+            if ($isTenpo) {
+                $kigyoCode = str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
+                $tenpoCode = str_pad($aspitSession->workBrcCode(), 4, '0', STR_PAD_LEFT);
+                $tenpoInfo[$kigyoCode . $tenpoCode] = $aspitSession->workBrcName();
+            } else {
+                $this->logger->debug('Tbr250Controller->loadMeisai：店舗名取得');
+                $tenpoInfo = $dao->selectTenpoInfoMeisaiForm($requestData['createDateTime']);
+            }
+
             //・画面表示用データ取得
             $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
             //TODO:↓バッチがページ番号を割り振るようになったらページ番号の引数を1にする
@@ -437,7 +448,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo'));
+        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo', 'tenpoInfo'));
     }
 
     /**

@@ -508,6 +508,10 @@ SQL;
         return $stmt;
     }
 
+    //endregion
+
+    //region loadMeisaiメソッド用処理
+
     /**
      * 明細表示データ取得処理。
      *
@@ -590,6 +594,42 @@ SQL;
         }
         return $stmt->selectArrayData();
     }
+
+    /**
+     * 明細用店舗リストを取得する。
+     *
+     * @param string $createDateTime [SVB_警告者一覧_勤怠実績].[作成日時]
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTenpoInfoMeisaiForm(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT
+ [企業CD]
+,[店舗CD]
+,[店舗名称]
+FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
+WHERE 作成日時 = :createDateTime
+AND AspitID = :aspitId
+ORDER BY [企業CD], [店舗CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $tenpoList = $stmt->selectArrayData();
+
+        $returnList = [];
+        foreach ($tenpoList as $item) {
+            $kigyoCode = str_pad((string)$item['企業CD'], 8, '0', STR_PAD_LEFT);
+            $tenpoCode = str_pad((string)$item['店舗CD'], 4, '0', STR_PAD_LEFT);
+            $returnList[$kigyoCode . $tenpoCode] = $item['店舗名称'];
+        }
+        return $returnList;
+    }
+
     //endregion
 
     //region 履歴ログ、抽出条件登録処理
