@@ -416,23 +416,23 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr250Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $aspitSession = $this->getAspitSession();
         $requestData = $this->request->getData();
         $fcMode = $this->getFCMode();
         $isTenpo = $this->isTenpo();
         $dao = new Tbr250Dao($this);
 
         try {
-            //店舗名取得
-            $tenpoInfo = [];
+            //店舗リスト取得
+            $tenpoInfoList = [];
             if (!$isTenpo) {
-                $this->logger->debug('Tbr250Controller->loadMeisai：店舗名取得');
-                $tenpoInfo = $dao->selectTenpoInfoMeisaiForm($requestData['createDateTime']);
+                $this->logger->debug('Tbr250Controller->loadMeisai：店舗リスト取得');
+                $tenpoInfoList = $dao->selectTenpoInfoMeisaiForm($requestData['createDateTime']);
             }
-            //従業員名取得
-            $employeeInfo = [];
+            //従業員リスト取得
+            $employeeInfoList = [];
             if ($requestData['displayOrder'] === self::DISPLAY_ORDER_EMPLOYEE) {
-                $employeeInfo = $dao->selectEmployeeInfoMeisaiForm($requestData['createDateTime']);
+                $this->logger->debug('Tbr250Controller->loadMeisai：従業員リスト取得');
+                $employeeInfoList = $dao->selectEmployeeInfoMeisaiForm($requestData['createDateTime']);
             }
 
             //・画面表示用データ取得
@@ -450,7 +450,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo', 'tenpoInfo', 'employeeInfo'));
+        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList'));
     }
 
     /**

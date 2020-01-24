@@ -15,8 +15,8 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $pageData
- * @var array         $tenpoInfo
- * @var array         $employeeInfo
+ * @var array         $tenpoInfoList
+ * @var array         $employeeInfoList
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 
@@ -61,10 +61,10 @@ switch ($requestData['employeeKubun']) {
                 <tr>
                     <td>店舗名</td>
                     <td>：</td>
-                    <?php if (count($tenpoInfo) > 1): ?>
-                        <td><?= $this->AspitFood->select('meisaiTenpoList', $tenpoInfo, ['class' => 'width-full', 'multiple' => false]) ?></td>
+                    <?php if (count($tenpoInfoList) > 1): ?>
+                        <td><?= $this->AspitFood->select('meisaiTenpoList', $tenpoInfoList, ['class' => 'width-full', 'multiple' => false]) ?></td>
                     <?php else: ?>
-                        <td><?= reset($tenpoInfo) ?></td>
+                        <td><?= reset($tenpoInfoList) ?></td>
                     <?php endif ?>
                 </tr>
             <?php endif; ?>
@@ -90,10 +90,10 @@ switch ($requestData['employeeKubun']) {
                 <?php if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE): ?>
                     <td>従業員</td>
                     <td>：</td>
-                    <?php if (count($employeeInfo) > 1): ?>
-                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfo, ['class' => 'width-full', 'val' => '']); ?></td>
+                    <?php if (count($employeeInfoList) > 1): ?>
+                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfoList, ['class' => 'width-full', 'val' => '']); ?></td>
                     <?php else: ?>
-                        <td><?= reset($employeeInfo) ?></td>
+                        <td><?= reset($employeeInfoList) ?></td>
                     <?php endif; ?>
                 <?php endif; ?>
             </tr>
