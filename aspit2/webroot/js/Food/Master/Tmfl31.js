@@ -24,6 +24,7 @@
  * 「警告詳細設定」画面用JavaScriptファイル
  *
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 
 //DateObj
@@ -47,6 +48,7 @@ if (IS_POPUP) {
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function afOnloadOnce() { // jshint ignore:line
 
@@ -506,6 +508,7 @@ function asSearchMeisai(vData) {
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function asSearchMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode").val() - 0) {
@@ -609,6 +612,7 @@ function asOnClickPatternName(vObj) {
  * 更新ボタン押下時処理。
  *
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function asOnClickUpdateData() {
     asHideMainMessage();
@@ -794,16 +798,16 @@ function afValidateUpdateDate() {
         alert("送信タイミング。もう一度確認して下さい。");
         result = false;
         return false;
-    } else if ($("#selectValueOverTimeSet_1").val() > $("#selectValueOverTimeSet_2").val()) {
+    }
+      if ($("#selectValueOverTimeSet_1").val() > $("#selectValueOverTimeSet_2").val()) {
         alert("送信タイミング。もう一度確認して下さい。");
         result = false;
         return false;
-    } else if ($("#selectValueOverTimeSet_2").val() > $("#selectValueOverTimeSet_3").val()) {
+    }
+      if ($("#selectValueOverTimeSet_2").val() > $("#selectValueOverTimeSet_3").val()) {
         alert("送信タイミング。もう一度確認して下さい。");
         result = false;
         return false;
-    } else {
-
     }
 
 if (!result) {
@@ -834,6 +838,7 @@ function asOnClickDeleteData() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function asUpdateData(vData) {
     //処理待ち画像表示
@@ -1102,6 +1107,7 @@ function asSearchView04Meisai_error(responseText, textStatus, jqXHR) {
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function asSearchView04Meisai_complete(responseText, textStatus, jqXHR) {
     //　検索条件入力部非表示化
@@ -1125,16 +1131,26 @@ function asCalcView04InputSummary() {
 
     $("#view04NormalTable input").each(function () {
         var key = $(this).prop("name").substr(-1, 1);
-        var val = $(this).val() - 0;
         var $inputNormalValue_sum = $("#inputNormalValue_sum_" + key);
+
+        if (!aspit.isValidNumericCode($(this).val())) {
+            $inputNormalValue_sum.text("");
+            return false;
+        }
+        var val = $(this).val() - 0;
         $inputNormalValue_sum.text($inputNormalValue_sum.text() - 0 + val);
     });
 
     // 留学生
     $("#view04InternationalTable input").each(function () {
         var key = $(this).prop("name").substr(-1, 1);
-        var val = $(this).val() - 0;
         var $inputInternationalValue_sum = $("#inputInternationalValue_sum_" + key);
+
+        if (!aspit.isValidNumericCode($(this).val())) {
+            $inputInternationalValue_sum.text("");
+            return false;
+        }
+        var val = $(this).val() - 0;
         $inputInternationalValue_sum.text($inputInternationalValue_sum.text() - 0 + val);
     });
 

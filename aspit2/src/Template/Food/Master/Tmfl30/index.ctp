@@ -91,14 +91,22 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">年開始月</td>
                     <td class="cell-plain">
-                        <?= $this->AspitFood->select('yearStartMonth', range(1, 12), ['val' => $warningData["年初日"]]); ?>
+                        <?php
+                        $option = [];
+                        for($xIdx=1 ; $xIdx <= 12 ; $xIdx++){
+                            $option[sprintf( '%02d', $xIdx)] = $xIdx;
+                        }
+                        ?>
+                        <?php $defaultValue = substr($warningData["年初日"], 0, 2); ?>
+                        <?= $this->AspitFood->select('yearStartMonth', $option, ['val' => $defaultValue]); ?>
                         月
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">月開始日</td>
                     <td class="cell-plain">
-                        <?= $this->AspitFood->select('monthStartDay', range(1, 27), ['val' => $warningData["月初日"]]); ?>
+
+                        <?= $this->AspitFood->numberselect('monthStartDay', range(2, 27), ['val' => $warningData["月初日"]]); ?>
                         日
                     </td>
                 </tr>
@@ -387,13 +395,13 @@ use App\View\AspitFoodView;
                     <td class="cell-plain td-radio-status">
                         <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>
                         <span class="mar-10"></span>１
-                        <?=$this->AspitFood->numberselect("warningMailDay1", range(1, 31),['class' => 'warningMailDay','val'=>$warningData['警告メール送信設定日1'] ]) ?>
+                        <?= $this->AspitFood->numberselect("warningMailDay1", range(1, 31), ['class' => 'warningMailDay', 'val' => $warningData['警告メール送信設定日1']]) ?>
                         <span class="mar-10">日</span>２
-                        <?=$this->AspitFood->select("warningMailDay2", [0 => ''] + range(0, 31),['class' => 'warningMailDay','val'=>$warningData['警告メール送信設定日2'] ]) ?>
+                        <?= $this->AspitFood->select("warningMailDay2", [0 => ''] + range(0, 31), ['class' => 'warningMailDay', 'val' => $warningData['警告メール送信設定日2']]) ?>
                         <span class="mar-10">日</span>３
-                        <?=$this->AspitFood->select("warningMailDay3", [0 => ''] + range(0, 31),['class' => 'warningMailDay','val'=>$warningData['警告メール送信設定日3'] ]) ?>
+                        <?= $this->AspitFood->select("warningMailDay3", [0 => ''] + range(0, 31), ['class' => 'warningMailDay', 'val' => $warningData['警告メール送信設定日3']]) ?>
                         <span class="mar-10">日</span>４
-                        <?=$this->AspitFood->select("warningMailDay4", [0 => ''] + range(0, 31),['class' => 'warningMailDay','val'=>$warningData['警告メール送信設定日4'] ]) ?>
+                        <?= $this->AspitFood->select("warningMailDay4", [0 => ''] + range(0, 31), ['class' => 'warningMailDay', 'val' => $warningData['警告メール送信設定日4']]) ?>
                         <span class="mar-10">日</span>
                     </td>
                 </tr>
