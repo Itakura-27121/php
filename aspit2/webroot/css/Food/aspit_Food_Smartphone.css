@@ -219,13 +219,119 @@ table.detail-table {
 
 /*region フォーム要素関連スタイル *****************************************/
 /*
-  input.numeric-1～13[type='text'] : 幅をスマートフォン用調整必要だが保留
-  select.numeric-1～10             : 幅をスマートフォン用調整必要だが保留
+  input.numeric-1～13[type='text'] : 数値は右寄せ
+                                   : 「width=文字数×9px」
+  select.numeric-1～10             : 「width=文字数×8+30px」
   input.nengappi-year[type='text'] : 年月日部品用
   select.nengappi-year             : 年月日部品用
   select.nengappi-month            : 年月日部品用
   select.nengappi-day              : 年月日部品用
 */
+
+input.numeric-1[type='text'] {
+    text-align: right;
+    width: 9px;
+}
+
+input.numeric-2[type='text'] {
+    text-align: right;
+    width: 18px;
+}
+
+input.numeric-3[type='text'] {
+    text-align: right;
+    width: 27px;
+}
+
+input.numeric-4[type='text'] {
+    text-align: right;
+    width: 36px;
+}
+
+input.numeric-5[type='text'] {
+    text-align: right;
+    width: 45px;
+}
+
+input.numeric-6[type='text'] {
+    text-align: right;
+    width: 54px;
+}
+
+input.numeric-7[type='text'] {
+    text-align: right;
+    width: 63px;
+}
+
+input.numeric-8[type='text'] {
+    text-align: right;
+    width: 72px;
+}
+
+input.numeric-9[type='text'] {
+    text-align: right;
+    width: 81px;
+}
+
+input.numeric-10[type='text'] {
+    text-align: right;
+    width: 90px;
+}
+
+input.numeric-11[type='text'] {
+    text-align: right;
+    width: 99px;
+}
+
+input.numeric-12[type='text'] {
+    text-align: right;
+    width: 108px;
+}
+
+input.numeric-13[type='text'] {
+    text-align: right;
+    width: 117px;
+}
+
+select.numeric-1 {
+    width: 38px; /* (8+30)px */
+}
+
+select.numeric-2 {
+    width: 46px; /* (16+30)px */
+}
+
+select.numeric-3 {
+    width: 54px; /* (24+30)px */
+}
+
+select.numeric-4 {
+    width: 62px; /* (32+30)px */
+}
+
+select.numeric-5 {
+    width: 70px; /* (40+30)px */
+}
+
+select.numeric-6 {
+    width: 78px; /* (48+30)px */
+}
+
+select.numeric-7 {
+    width: 86px; /* (56+30)px */
+}
+
+select.numeric-8 {
+    width: 94px; /* (64+30)px */
+}
+
+select.numeric-9 {
+    width: 102px; /* (72+30)px */
+}
+
+select.numeric-10 {
+    width: 110px; /* (80+30)px */
+}
 
 input.nengappi-year[type='text'] {
     width: 64px;
