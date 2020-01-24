@@ -5,7 +5,6 @@
 /*global URL_KICK_EXE_TBP_250: false */
 /*global URL_WAIT_TBP_250: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_PREVIEW: false */
 /*global URL_WAIT_PREVIEW: false */
 /*global URL_KICK_EXE_DOWNLOAD: false */
 /*global URL_WAIT_DOWNLOAD: false */
@@ -1024,7 +1023,7 @@ function as_kickExeDownload(vData) {
         , success: function (json) { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //履歴レイヤを表示
-                as_loadHistoryLayer(aspit.getFormData(null, null, null), "download", true);
+                as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
                 // 待ち合わせ（初回は10秒）
                 setTimeout(function () {
                     as_waitDownload(json);
@@ -1085,8 +1084,7 @@ function as_waitDownload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを再表示
-                    var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
-                    as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
+                    as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
                 }
             }
         }
@@ -1173,7 +1171,7 @@ function as_waitTbp250(jsonOfPdf) {
                             //明細読み込み
                             as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
                         } else {
-                            //TODO:履歴レイヤ読み込み
+                            as_loadHistoryLayer(aspit.getFormData(searchForm,null,null), false);
                         }
                         break;
                     case CODE_PROCESSING:
@@ -1431,17 +1429,16 @@ function asOnClick_loadHistoryLayer() {
     isModified_meisaiForm = false;
 
     //レイヤ表示
-    as_loadHistoryLayer(aspit.getFormData(null, null, null));
+    as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
 }
 
 /**
  * 履歴レイヤ表示処理。
  *
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param {string} open         初期表示タブ
  * @param {bool}   isProcessing 処理中フラグ
  */
-function as_loadHistoryLayer(vData, open, isProcessing) {
+function as_loadHistoryLayer(vData, isProcessing) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -1455,7 +1452,7 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
         , data: vData
         , success: function () {
             var resultCode = $("#resultCode_loadHistoryLayer").val() - 0;
-            initialize_loadHistoryLayer(resultCode, open, isProcessing);
+            initialize_loadHistoryLayer(resultCode, isProcessing);
         }
         , error: function () {
             //Ajaxエラー
@@ -1475,10 +1472,9 @@ var openTimestamp_loadHistoryLayer;
  * 履歴レイヤの初期化処理。
  *
  * @param {numeric} resultCode   結果コード
- * @param {string}  open         初期表示タブ
  * @param {bool}    isProcessing 処理中フラグ
  */
-function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
+function initialize_loadHistoryLayer(resultCode, isProcessing) {
     //TODO: 以下はレイヤレベル１の場合
     var xLayerLevel = 1;
     switch (resultCode) {
@@ -1504,9 +1500,8 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
                 setTimeout(function () {
                     // 出力履歴レイヤを表示し続けているとき
                     if ($("#layerLevel1Container").css("display") === "block" && openTimestamp_loadHistoryLayer === $("#openTimestamp_loadHistoryLayer").val()) {
-                        var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
                         var progress = !$("#progressMessage_loadHistoryLayer").hasClass("display-none");
-                        as_loadHistoryLayer(aspit.getFormData(null, null, null), open, progress);
+                        as_loadHistoryLayer(aspit.getFormData(null, null, null), progress);
                     }
                 }, 60000);
             }
