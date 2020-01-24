@@ -109,6 +109,7 @@ $list = function ($outputWarningList) {
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'searchForm', 'type' => 'post']); ?>
 
 <?= $this->AspitFood->hidden('hidSelectedWarning', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('hidExecuteKubun', ['val' => '']); ?>
 
 <div class="criteria-none-tab-area">
     <div id="actionResetCriteria" class="reset-criteria-button text-button">

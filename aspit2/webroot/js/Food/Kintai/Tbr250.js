@@ -41,8 +41,11 @@ var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 var dfd_kigyo;
 var dfd_tenpo;
-// ユーザータイプ定数
+//ユーザータイプ定数
 var USER_TYPE_SVR = "5";
+//[L_警告者一覧_履歴ログ].[実行区分]
+var EXECUTE_KUBUN_SEARCH = "1";
+var EXECUTE_KUBUN_PREVIEW = "2";
 //警告カテゴリCDのリスト
 var WARNING_CATEGORY_CODE_LIST = WARNING_CATEGORY_CODE_LIST_CSV.split(",");
 
@@ -531,6 +534,9 @@ function asOnClick_loadMeisai() {
     //従業員名の表示クリア
     $("#employeeName").empty();
 
+    //実行区分を保持
+    $("#hidExecuteKubun").val(EXECUTE_KUBUN_SEARCH);
+
     //Exe起動処理要求
     as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
 }
@@ -819,35 +825,14 @@ function asOnClick_preview() {
     aspit.saveCookie("displayOrder", $("input[name=displayOrder]:checked").val());
     aspit.saveCookie("overtimeWriteMethod", $("input[name=overtimeWriteMethod]:checked").val());
 
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //検索条件入力部非表示化
-    aspit.toggleSearchBlock(false);
-    var xData = aspit.getFormData(null, null, null);
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "asOnClick_preview"
-        , url: URL_PREVIEW
-        , data: xData
-        , success: function (jsonOfPdf) { // 正常系処理
-            if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
-                // 2秒後に待ち合わせ処理呼び出し
-                setTimeout(function () {
-                    as_waitPreview(jsonOfPdf);
-                }, 2000);
-            } else {
-                asShowMainMessage(jsonOfPdf.resultMessage);
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
-            }
-        }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
+    //従業員名の表示クリア
+    $("#employeeName").empty();
+
+    //実行区分を保持
+    $("#hidExecuteKubun").val(EXECUTE_KUBUN_PREVIEW);
+
+    //Exe起動処理要求
+    as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
 }
 
 //endregion
@@ -1184,8 +1169,12 @@ function as_waitTbp250(jsonOfPdf) {
             , success: function (json) { // 正常系処理
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
-                        //検索実行
-                        as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
+                        if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_SEARCH) {
+                            //明細読み込み
+                            as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
+                        } else {
+                            //TODO:履歴レイヤ読み込み
+                        }
                         break;
                     case CODE_PROCESSING:
                         //待ち合わせ続行
@@ -1206,6 +1195,9 @@ function as_waitTbp250(jsonOfPdf) {
                 asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
+            }
+            , complete: function () { // 共通後処理
+                $("#hidExecuteKubun").val('');
             }
         });
     } else {
