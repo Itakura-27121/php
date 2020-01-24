@@ -270,7 +270,7 @@ SQL;
                 ];
             }
             //'警告内容'項目に追加する
-            if ($warningData['警告CD'] !== null) {
+            if ($this->notEmpty($warningData['警告CD'])) {
                 $carry[$warningData['カテゴリCD']]['警告内容'][$warningData['警告CD']] = $warningData['警告内容'];
             }
             return $carry;
