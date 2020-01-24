@@ -831,13 +831,13 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr250Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tbr250Dao($this);
+        $fcMode = $this->getFCMode();
 
         try {
             //[L_警告者一覧_履歴ログ]のレコード取得
             $this->logger->debug('Tbr250Controller->loadHistoryLayer：[L_警告者一覧_履歴ログ]のレコード取得');
-            $outputLog = $dao->selectWarningListLog();
+            $outputLog = $dao->selectWarningListLog($fcMode);
 
             if ($outputLog) {
                 //[L_出力履歴ログ_検索条件F]のレコード取得
@@ -848,9 +848,8 @@ class Tbr250Controller extends BaseAspitKintaiController
             } else {
                 $resultCode = CODE_NO_RECORD_OUTPUT_HISTORY;
             }
-        } catch (/*AspitException*/ Exception $e) {
-            //TODO:daoからAspitExceptionをthrowするようになったら修正
-            //$resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitException $e) {
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $this->logger->error('Tbr250Controller->loadHistoryLayer：データ取得失敗；' . strval($e));
         }
 

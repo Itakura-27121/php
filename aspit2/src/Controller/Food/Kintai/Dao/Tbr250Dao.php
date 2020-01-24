@@ -1516,53 +1516,58 @@ SQL;
     /**
      * [L_警告者一覧_履歴ログ] の取得処理。
      *
+     * @param string $fcMode         FCモード
      * @return array [L_警告者一覧_履歴ログ]の２次元配列
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectWarningListLog(): array
+    public function selectWarningListLog(string $fcMode): array
     {
-        $array = array(
-            array(
-                "処理ID"      => 1,
-                "作成日時"      => "2019/12/04 09:00:00",
-                "AspitID"   => "aspitId",
-                "ProgramId" => "TBR250",
-                "実行ユーザID"   => "userId",
-                "起動元"       => 0,
-                "ComType"   => 3,
-                "WkComType" => 3,
-                "WkComCD"   => "8243",
-                "WkBrcCD"   => "100",
-                "処理ステータス"   => "100",
-                "処理ステータス名称" => "正常終了",
-                "ファイル名称"    => "Dummy.pdf",
-                "保存先ファイルパス" => "\\aspitfsdev2012\AspFileBackup_Kaihatsu\temprdf\Dummy.pdf",
-                "実行区分"      => "1",
-                "検索企業CD"    => 8243,
-                "検索店舗CD"    => 1,
-                "検索社員CD"    => 1,
-            ),
-            array(
-                "処理ID"      => 2,
-                "作成日時"      => "2019/12/04 09:00:00",
-                "AspitID"   => "aspitId",
-                "ProgramId" => "TBR250",
-                "実行ユーザID"   => "userId",
-                "起動元"       => 0,
-                "ComType"   => 3,
-                "WkComType" => 3,
-                "WkComCD"   => "8243",
-                "WkBrcCD"   => "100",
-                "処理ステータス"   => "99",
-                "処理ステータス名称" => "エラー",
-                "ファイル名称"    => "fileName",
-                "保存先ファイルパス" => "filePath",
-                "実行区分"      => "1",
-                "検索企業CD"    => 8243,
-                "検索店舗CD"    => 1,
-                "検索社員CD"    => 1,
-            ),
-        );
-        return $array;
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ [処理ID]
+,[作成日時]
+,[AspitID]
+,[ProgramId]
+,[実行ユーザID]
+,[FcMode]
+,[ComType]
+,[WkComCD]
+,[WkBrcCD]
+,[処理ステータス]
+,[処理ステータス名称]
+,[ファイル名称]
+,[保存先ファイルパス]
+,[実行区分]
+,[実行区分名称]
+,[出力形式_ページ番号]
+,[出力形式_日付]
+,[出力形式_時刻]
+,[検索企業CD]
+,[検索店舗CD]
+,[検索表示用社員CD]
+FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
+WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
+AND [ProgramId] = :programId
+AND [実行ユーザID] = :userId
+AND [FcMode] = :fcMode
+AND [ComType] = :comType
+AND [WkComCD] = :wkComCode
+AND [WkBrcCD] = :wkBrcCode
+AND [実行区分] <> :executeKubun
+ORDER BY [作成日時] DESC
+SQL;
+        //プリペアドステートメント
+        $aspitSession = $this->getAspitSession();
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('programId', $this->programId);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('fcMode', $fcMode);
+        $stmt->bindIntValue('comType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('executeKubun', Tbr250Controller::EXECUTE_KUBUN_SEARCH);
+        return $stmt->selectArrayData();
     }
 
     /**

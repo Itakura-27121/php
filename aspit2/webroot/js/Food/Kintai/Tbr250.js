@@ -1171,7 +1171,8 @@ function as_waitTbp250(jsonOfPdf) {
                             //明細読み込み
                             as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
                         } else {
-                            as_loadHistoryLayer(aspit.getFormData(searchForm,null,null), false);
+                            //出力履歴読み込み
+                            as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
                         }
                         break;
                     case CODE_PROCESSING:
