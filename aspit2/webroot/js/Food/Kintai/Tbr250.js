@@ -520,27 +520,7 @@ function asOnClick_loadMeisai() {
     isModified_meisaiForm = false;
 
     //警告絞り込みの有無を取得
-    var $hidSelectWarning = $("#hidSelectedWarning");
-    $hidSelectWarning.val("全て");
-    var $idList = $("#outputCriteriaTable select.selectWarningList").map(function () {
-        return $(this).prop("id");
-    });
-    for (var index = 0; index < $idList.length; index++) {
-        var $warningSelector = $("#" + $idList[index]);
-        var selectedValue = $warningSelector.find("option:selected:first").val();
-        if (selectedValue === "0") {
-            //「全て」選択時
-            continue;
-        }
-        selectedValue = $warningSelector.find("option:selected:last").val();
-        if (selectedValue === "-1") {
-            //「未選択」のみ選択時
-            continue;
-        }
-        //選択された警告内容をhiddenに書き込み
-        $hidSelectWarning.val("絞り込み有 (" + $warningSelector.find("option:selected:last").text() + ") 他");
-        break;
-    }
+    asSetHiddenSelectedWarning();
 
     //クッキー値保存
     aspit.saveCookie("searchCriteria", $("input[name=searchCriteria]:checked").val());
@@ -638,6 +618,33 @@ function afValidate_SearchCriteria() {
 
     //チェックOK
     return true;
+}
+
+/**
+ * 警告絞り込みの有無を取得してhiddenにセットする。
+ */
+function asSetHiddenSelectedWarning() {
+    var $hidSelectWarning = $("#hidSelectedWarning");
+    $hidSelectWarning.val("全て");
+    var $idList = $("#outputCriteriaTable select.selectWarningList").map(function () {
+        return $(this).prop("id");
+    });
+    for (var index = 0; index < $idList.length; index++) {
+        var $warningSelector = $("#" + $idList[index]);
+        var selectedValue = $warningSelector.find("option:selected:first").val();
+        if (selectedValue === "0") {
+            //「全て」選択時
+            continue;
+        }
+        selectedValue = $warningSelector.find("option:selected:last").val();
+        if (selectedValue === "-1") {
+            //「未選択」のみ選択時
+            continue;
+        }
+        //選択された警告内容をhiddenに書き込み
+        $hidSelectWarning.val("絞り込み有 (" + $warningSelector.find("option:selected:last").text() + ") 他");
+        break;
+    }
 }
 
 /**
@@ -786,8 +793,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 /**
  * previewボタン押下時処理。
- *
- * ※waitが定義されていない場合、帳票の内容は確認できません。
  */
 function asOnClick_preview() {
     asHideMainMessage();
@@ -804,6 +809,9 @@ function asOnClick_preview() {
         }
     }
     isModified_meisaiForm = false;
+
+    //警告絞り込みの有無を取得
+    asSetHiddenSelectedWarning();
 
     //クッキー値保存
     aspit.saveCookie("searchCriteria", $("input[name=searchCriteria]:checked").val());
