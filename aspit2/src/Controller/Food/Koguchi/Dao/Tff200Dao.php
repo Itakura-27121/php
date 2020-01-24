@@ -240,7 +240,7 @@ SELECT TOP 30
  WHERE ログ.[ProgramId] = :programId
  AND ログ.[作業ユーザ企業CD] = :kigyoCode
  AND ログ.[作業ユーザ店舗CD] = :tenpoCode
- AND NOT ログ.[ログオン利用者区分] = :logonUserType
+ AND ログ.[ログオン利用者区分] <> :logonUserType
  ORDER BY ログ.[実行日時] DESC
 SQL;
         $aspitSession = $this->getAspitSession();
@@ -248,7 +248,7 @@ SQL;
         switch ($aspitSession->logonUserType()) {
             case UserType::ASPIT:
                 $sql = str_replace(' AND ログ.[作業ユーザ店舗CD] = :tenpoCode', '', $sql);
-                $sql = str_replace(' AND NOT ログ.[ログオン利用者区分] = :logonUserType', '', $sql);
+                $sql = str_replace(' AND ログ.[ログオン利用者区分] <> :logonUserType', '', $sql);
                 break;
             case UserType::HONBU:
                 $sql = str_replace(' AND ログ.[作業ユーザ店舗CD] = :tenpoCode', '', $sql);
@@ -265,6 +265,7 @@ SQL;
             case UserType::TENPO:
                 $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
                 $stmt->bindIntValue('logonUserType', UserType::ASPIT);
+                break;
         }
 
         //複数項目取得
