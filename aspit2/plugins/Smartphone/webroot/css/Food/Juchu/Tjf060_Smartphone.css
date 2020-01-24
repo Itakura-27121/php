@@ -5,6 +5,7 @@
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成 by 白水
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
+ * @version Rev 20.1.22  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 
 /* region commonCSS　上書き */
@@ -14,6 +15,11 @@
 
 #requestAdditionContainer {
     background-color: #F0F0F0;
+}
+
+/*コマンド部*/
+.command-button {
+    min-width: 60px;
 }
 
 /*endregion*/
