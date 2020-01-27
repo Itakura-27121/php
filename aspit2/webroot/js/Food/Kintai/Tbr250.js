@@ -830,6 +830,9 @@ function asOnClick_preview() {
     //実行区分を保持
     $("#hidExecuteKubun").val(EXECUTE_KUBUN_PREVIEW);
 
+    //出力履歴表示
+    as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
+
     //Exe起動処理要求
     as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
 }
@@ -1120,10 +1123,10 @@ function as_kickExeTbp250(vData) {
         , url: URL_KICK_EXE_TBP_250
         , data: vData
         , success: function (json) { // 正常系処理
-            // 待ち合わせ（初回は10秒）
+            // 待ち合わせ（初回は5秒）
             setTimeout(function () {
                 as_waitTbp250(json);
-            }, 10000);
+            }, 5000);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1171,11 +1174,15 @@ function as_waitTbp250(jsonOfPdf) {
                             //明細読み込み
                             as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
                         } else {
-                            //出力履歴読み込み
+                            //出力履歴再読み込み
                             as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
                         }
                         break;
                     case CODE_PROCESSING:
+                        if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW) {
+                            //出力履歴再読み込み
+                            as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                        }
                         //待ち合わせ続行
                         window.setTimeout(function () {
                             as_waitTbp250(jsonOfPdf);
@@ -1196,7 +1203,7 @@ function as_waitTbp250(jsonOfPdf) {
                 aspit.closeLoadingWait();
             }
             , complete: function () { // 共通後処理
-                $("#hidExecuteKubun").val('');
+                $("#hidExecuteKubun").val("");
             }
         });
     } else {
@@ -1476,7 +1483,6 @@ var openTimestamp_loadHistoryLayer;
  * @param {bool}    isProcessing 処理中フラグ
  */
 function initialize_loadHistoryLayer(resultCode, isProcessing) {
-    //TODO: 以下はレイヤレベル１の場合
     var xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
