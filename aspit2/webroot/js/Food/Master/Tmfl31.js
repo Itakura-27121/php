@@ -269,7 +269,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //検索部：登録方法の変更イベント
     $(document).on("click", "input[name='workTimeRegisterType']", function () {
-        if ($("#worktimeregistertype-0").prop("checked")) {
+        if ($("#workTimeRegisterType-0").prop("checked")) {
             $(".tr_copyBase").hide();
         } else {
             $(".tr_copyBase").show();
@@ -277,7 +277,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //検索部：設定条件の変更イベント
     $(document).on("change", "input[name='workTimeSettingType']", function () {
-        if ($("#worktimesettingtype-0").prop("checked")) {
+        if ($("#workTimeSettingType-0").prop("checked")) {
             $("#selectSettingYear").prop("disabled", true);
         } else {
             $("#selectSettingYear").prop("disabled", false);
@@ -639,7 +639,7 @@ function asOnClickUpdateData() {
  */
 function afValidateUpdateDate() {
     // パターンCD
-    $patternCode = $("#patternCode");
+    var $patternCode = $("#patternCode");
     if ($patternCode.prop("type") !== "hidden") {
         if (!aspit.validateNotEmpty($patternCode, "パターンコード")) {
             return false;
@@ -652,7 +652,7 @@ function afValidateUpdateDate() {
     }
 
     // パターン名
-    $patternName = $("#patternName");
+    var $patternName = $("#patternName");
     if (!aspit.validateNotEmpty($patternName, "パターン名")) {
         return false;
     }
@@ -663,9 +663,9 @@ function afValidateUpdateDate() {
     // 各種数値
     var i, j, maxLength;
     var $obj;
-    var result = true;
     var alignLoopLimit = 5;
-    if ($("#workLimitSettingKubun").val() === "1") {
+    var $targetRowWorkLimitSet = $("#workLimitSettingKubun");
+    if ($targetRowWorkLimitSet.val() === "1") {
         alignLoopLimit = 3;
     }
 
@@ -691,7 +691,7 @@ function afValidateUpdateDate() {
     }
 
     alignLoopLimit = 2;
-    if ($("#workLimitSettingKubun").val() === "1") {
+    if ($targetRowWorkLimitSet.val() === "1") {
         alignLoopLimit = 1;
     }
     for (i = 3; i <= 6; i++) {
@@ -736,50 +736,47 @@ function afValidateUpdateDate() {
 
     // 項目定義一覧に記載の標準チェック
     for (i = 0; i <= 4; i++) {
-        if ($("#selectValueOverTimeSet_" + i).val() === "0") {
-            if ($("#inputValueOverTimeSet_" + i).val() > "0") {
+        var $targetSelectValueOver = $("#selectValueOverTimeSet_" + i);
+        var $targetInputValueOver = $("#inputValueOverTimeSet_" + i);
+        if ($targetSelectValueOver.val() === "0") {
+            if ($targetInputValueOver.val() > "0") {
                 alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
                 return false;
             }
         }
-        if ($("#inputValueOverTimeSet_" + i).val() === "0") {
-            if ($("#selectValueOverTimeSet_" + i).val() > "0") {
-                alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
-                return false;
-            }
-        }
-    }
-
-    for (i = 0; i <= 4; i++) {
-        if ($("#selectValueOverTimeSet_" + i).val() === "0") {
-            if ($("#inputValueOverTimeSet_" + i).val() > "0") {
-                alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
-                return false;
-            }
-        }
-        if ($("#inputValueOverTimeSet_1_" + i).val() === "0") {
-            if ($("#selectValueOverTimeSet_" + i).val() > "0") {
+        if ($targetInputValueOver.val() === "0") {
+            if ($targetSelectValueOver.val() > "0") {
                 alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
                 return false;
             }
         }
     }
 
+    var $targetSelectValueOver0 = $("#selectValueOverTimeSet_0");
+    var $targetSelectValueOver1 = $("#selectValueOverTimeSet_1");
+    var $targetSelectValueOver2 = $("#selectValueOverTimeSet_2");
+    var $targetSelectValueOver3 = $("#selectValueOverTimeSet_3");
 
-    if ($("#selectValueOverTimeSet_0").val() > $("#selectValueOverTimeSet_1").val()) {
-        alert("送信タイミング。もう一度確認して下さい。");
-        return false;
+    if ($targetSelectValueOver1.val() > 0) {
+        if ($targetSelectValueOver0.val() > $targetSelectValueOver1.val()) {
+            alert("送信タイミング。もう一度確認して下さい。");
+            return false;
+        }
     }
-      if ($("#selectValueOverTimeSet_1").val() > $("#selectValueOverTimeSet_2").val()) {
-        alert("送信タイミング。もう一度確認して下さい。");
-        return false;
+    if ($targetSelectValueOver2.val() > 0) {
+        if ($targetSelectValueOver1.val() > $targetSelectValueOver2.val()) {
+            alert("送信タイミング。もう一度確認して下さい。");
+            return false;
+        }
     }
-      if ($("#selectValueOverTimeSet_2").val() > $("#selectValueOverTimeSet_3").val()) {
-        alert("送信タイミング。もう一度確認して下さい。");
-        return false;
+    if ($targetSelectValueOver3.val() > 0) {
+        if ($targetSelectValueOver2.val() > $targetSelectValueOver3.val()) {
+            alert("送信タイミング。もう一度確認して下さい。");
+            return false;
+        }
     }
-      
-return result;
+
+    return true;
 }
 
 /**
@@ -889,10 +886,10 @@ function asOpenView03Layer(vData) {
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
  */
 function asToggleInsertPatternViewSetting() {
-    $patternCode = $("#patternCode");
-    $patternCodeLabel = $("#patternCodeLabel");
+    var $patternCode = $("#patternCode");
+    var $patternCodeLabel = $("#patternCodeLabel");
 
-    if ($("#registertype-0").prop("checked")) {
+    if ($("#registerType-0").prop("checked")) {
         $patternCode.hide();
         $patternCode.val("0");
         $patternCodeLabel.text("企業基本設定");

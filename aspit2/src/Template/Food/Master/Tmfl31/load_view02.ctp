@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var int           $resultCode
  * @var mixed[]       $meisaiFormData
+ * @var string        $kigyoCode
  */
 ?>
 

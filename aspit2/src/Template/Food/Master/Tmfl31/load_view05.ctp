@@ -8,6 +8,8 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var mixed[]       $patternData
  * @var mixed[]       $meisaiFormData
+ * @var mixed[]       $normalTempSaveDataList
+ * @var mixed[]       $internationalTempSaveDataList
  */
 ?>
 
