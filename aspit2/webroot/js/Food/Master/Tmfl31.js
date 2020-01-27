@@ -678,22 +678,16 @@ function afValidateUpdateDate() {
         for (j = 0; j <= alignLoopLimit; j++) {
             $obj = $("#inputValue_" + i + "_" + j);
             if (!aspit.validateNotEmpty($obj, "時間・日数")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateNumeric($obj, "時間・日数", maxLength, 0, 0, "")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateHankaku($obj, "時間・日数", maxLength)) {
-                result = false;
                 return false;
             }
 
         }
-    }
-    if (!result) {
-        return false;
     }
 
     alignLoopLimit = 2;
@@ -709,21 +703,15 @@ function afValidateUpdateDate() {
         for (j = 0; j <= alignLoopLimit; j++) {
             $obj = $("#inputValue_" + i + "_" + j);
             if (!aspit.validateNotEmpty($obj, "時間・日数")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateNumeric($obj, "時間・日数", maxLength, 0, 0, "")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateHankaku($obj, "時間・日数", maxLength)) {
-                result = false;
                 return false;
             }
         }
-    }
-    if (!result) {
-        return false;
     }
 
     for (i = 0; i <= 6; i++) {
@@ -735,21 +723,15 @@ function afValidateUpdateDate() {
         for (j = 0; j <= 1; j++) {
             $obj = $("#inputValueOverTime_" + i + "_" + j);
             if (!aspit.validateNotEmpty($obj, "残業時間")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateNumeric($obj, "残業時間", maxLength, 0, 0, "")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateHankaku($obj, "残業時間", maxLength)) {
-                result = false;
                 return false;
             }
         }
-    }
-    if (!result) {
-        return false;
     }
 
     // 項目定義一覧に記載の標準チェック
@@ -757,65 +739,47 @@ function afValidateUpdateDate() {
         if ($("#selectValueOverTimeSet_" + i).val() === "0") {
             if ($("#inputValueOverTimeSet_" + i).val() > "0") {
                 alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
-                result = false;
                 return false;
             }
         }
         if ($("#inputValueOverTimeSet_" + i).val() === "0") {
             if ($("#selectValueOverTimeSet_" + i).val() > "0") {
                 alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
-                result = false;
                 return false;
             }
         }
-    }
-    if (!result) {
-        return false;
     }
 
     for (i = 0; i <= 4; i++) {
         if ($("#selectValueOverTimeSet_" + i).val() === "0") {
             if ($("#inputValueOverTimeSet_" + i).val() > "0") {
                 alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
-                result = false;
                 return false;
             }
         }
         if ($("#inputValueOverTimeSet_1_" + i).val() === "0") {
             if ($("#selectValueOverTimeSet_" + i).val() > "0") {
                 alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
-                result = false;
                 return false;
             }
         }
-    }
-    if (!result) {
-        return false;
     }
 
 
     if ($("#selectValueOverTimeSet_0").val() > $("#selectValueOverTimeSet_1").val()) {
         alert("送信タイミング。もう一度確認して下さい。");
-        result = false;
         return false;
     }
       if ($("#selectValueOverTimeSet_1").val() > $("#selectValueOverTimeSet_2").val()) {
         alert("送信タイミング。もう一度確認して下さい。");
-        result = false;
         return false;
     }
       if ($("#selectValueOverTimeSet_2").val() > $("#selectValueOverTimeSet_3").val()) {
         alert("送信タイミング。もう一度確認して下さい。");
-        result = false;
         return false;
     }
-
-if (!result) {
-    return false;
-
-}
-
-return true;
+      
+return result;
 }
 
 /**
