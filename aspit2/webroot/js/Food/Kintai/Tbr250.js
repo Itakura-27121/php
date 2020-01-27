@@ -151,6 +151,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //データ出力（明細部）
                 asOnClickOutputReport(OUTPUT_CURRENT);
                 break;
+            case "Tbr020":
+                //勤怠一覧表遷移
+                asOnClick_gotoTbr020();
+                break;
+            case "Tbr040":
+                //勤怠一覧表遷移
+                asOnClick_gotoTbr040();
+                break;
             default:
                 if ($(this).hasClass("command-pdf")) {
                     //PDFダウンロード・表示（履歴レイヤ）
