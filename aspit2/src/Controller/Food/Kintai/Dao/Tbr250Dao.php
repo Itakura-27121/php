@@ -607,12 +607,12 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT DISTINCT
- CONCAT(FORMAT([企業CD], '00000000'), FORMAT([店舗CD], '0000')) AS 企業CD店舗CD
+ [改ページキー]
 ,[店舗名称]
 FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
 WHERE 作成日時 = :createDateTime
 AND AspitID = :aspitId
-ORDER BY 企業CD店舗CD
+ORDER BY [改ページキー]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
