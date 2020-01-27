@@ -666,6 +666,7 @@ SQL;
         $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
         $this->insertWorkCriteriaWarning($createDateTime, $criteria);
         $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
+        $this->registerWarningListLogCondition($shoriId, $criteria);
         return $shoriId;
     }
 
@@ -1084,6 +1085,163 @@ SQL;
         //INSERT実行
         return $stmt->executeSql();
     }
+
+    /**
+     * [L_出力履歴ログ_検索条件F] 登録処理（データ作成）。
+     *
+     * @param string $shoriId  処理ID
+     * @param array  $criteria 検索条件
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function registerWarningListLogCondition(string $shoriId, array $criteria)
+    {
+        $criteriaName = '検索条件';
+        $criteriaValue = '';
+        switch ($criteria['searchCriteria']) {
+            case Tbr250Controller::SEARCH_CRITERIA_DATE:
+                $criteriaValue = '対象日付指定';
+                break;
+            case Tbr250Controller::SEARCH_CRITERIA_GETSUDO:
+                $criteriaValue = '対象月度指定';
+                break;
+            case Tbr250Controller::SEARCH_CRITERIA_FROM_TO:
+                $criteriaValue = '範囲指定';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 1, $criteriaName, $criteriaValue);
+
+        $criteriaName = '表示区分';
+        $criteriaValue = '';
+        switch ($criteria['displayKubun']) {
+            case Tbr250Controller::DISPLAY_KUBUN_SHIFT:
+                $criteriaValue = 'シフト';
+                break;
+            case Tbr250Controller::DISPLAY_KUBUN_KINTAI:
+                $criteriaValue = '勤怠';
+                break;
+            case Tbr250Controller::DISPLAY_KUBUN_ERROR:
+                $criteriaValue = 'エラー';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 2, $criteriaName, $criteriaValue);
+
+        $criteriaName = '対象期間';
+        $criteriaValue = '';
+        switch ($criteria['searchCriteria']) {
+            case Tbr250Controller::SEARCH_CRITERIA_DATE:
+                $criteriaValue = $criteria['targetDate_Y'] . '年' . $criteria['targetDate_M'] . '月' . $criteria['targetDate_D'] . '日';
+                break;
+            case Tbr250Controller::SEARCH_CRITERIA_GETSUDO:
+                $criteriaValue = $criteria['targetGetsudo_Y'] . '年' . $criteria['targetGetsudo_M'] . '月度';
+                break;
+            case Tbr250Controller::SEARCH_CRITERIA_FROM_TO:
+                $criteriaValue = $criteria['targetDateFrom_Y'] . '年' . $criteria['targetDateFrom_M'] . '月' . $criteria['targetDateFrom_D'] . '日 ～ ';
+                $criteriaValue .= $criteria['targetDateTo_Y'] . '年' . $criteria['targetDateTo_M'] . '月' . $criteria['targetDateTo_D'] . '日';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 3, $criteriaName, $criteriaValue);
+
+        if (!empty($criteria['hidSelectedKigyoName'])) {
+            $criteriaName = '企業名';
+            $criteriaValue = $criteria['hidSelectedKigyoName'];
+            $this->insertWarningListLogCondition($shoriId, 4, $criteriaName, $criteriaValue);
+        }
+
+        if (!empty($criteria['hidSelectedTenpoName'])) {
+            $criteriaName = '店舗名';
+            $criteriaValue = $criteria['hidSelectedTenpoName'];
+            $this->insertWarningListLogCondition($shoriId, 5, $criteriaName, $criteriaValue);
+        }
+
+        $criteriaName = '従業員区分';
+        $criteriaValue = '';
+        switch ($criteria['employeeKubun']) {
+            case Tbr250Controller::EMPLOYEE_KUBUN_SHAIN:
+                $criteriaValue = '社員';
+                break;
+            case Tbr250Controller::EMPLOYEE_KUBUN_PA:
+                $criteriaValue = 'PA';
+                break;
+            case Tbr250Controller::EMPLOYEE_KUBUN_ALL:
+                $criteriaValue = '全員';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 6, $criteriaName, $criteriaValue);
+
+        if (!empty($criteria['employeeCode'])) {
+            $criteriaName = '従業員';
+            $criteriaValue = $criteria['employeeCode'];
+            $this->insertWarningListLogCondition($shoriId, 7, $criteriaName, $criteriaValue);
+        }
+
+        $criteriaName = '表示順';
+        $criteriaValue = '';
+        switch ($criteria['displayOrder']) {
+            case Tbr250Controller::DISPLAY_ORDER_EMPLOYEE:
+                $criteriaValue = '従業員順';
+                break;
+            case Tbr250Controller::DISPLAY_ORDER_TARGET_RANGE:
+                $criteriaValue = '対象期間順';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 8, $criteriaName, $criteriaValue);
+
+        $criteriaName = '超過時間表示';
+        $criteriaValue = '';
+        switch ($criteria['overtimeWriteMethod']) {
+            case Tbr250Controller::OVERTIME_WRITE_METHOD_60:
+                $criteriaValue = '６０進法表示';
+                break;
+            case Tbr250Controller::OVERTIME_WRITE_METHOD_10:
+                $criteriaValue = '１０進法表示';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 9, $criteriaName, $criteriaValue);
+
+        $criteriaName = '警告表示条件';
+        $criteriaValue = $criteria['hidSelectedWarning'];
+        $this->insertWarningListLogCondition($shoriId, 10, $criteriaName, $criteriaValue);
+    }
+
+    /**
+     * [L_出力履歴ログ_検索条件F] 登録処理（SQL発行）。
+     *
+     * @param string $shoriId       処理ID
+     * @param int    $displayOrder  表示順
+     * @param string $criteriaName  検索条件名
+     * @param string $criteriaValue 検索条件値
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWarningListLogCondition(string $shoriId, int $displayOrder, string $criteriaName, string $criteriaValue): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_出力履歴ログ_検索条件F] (
+ [処理ID]
+,[ProgramId]
+,[表示順]
+,[検索条件名]
+,[検索条件値]
+)
+VALUES (
+ :shoriId
+,:programId
+,:displayOrder
+,:criteriaName
+,:criteriaValue
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->bindStrValue('programId', $this->programId);
+        $stmt->bindIntValue('displayOrder', $displayOrder);
+        $stmt->bindStrValue('criteriaName', $criteriaName);
+        $stmt->bindStrValue('criteriaValue', $criteriaValue);
+        return $stmt->executeSql();
+    }
+
     //endregion
 
     //region リクエストパラメータチェック用SQL取得処理
@@ -1514,13 +1672,13 @@ SQL;
     /**
      * [L_警告者一覧_履歴ログ] の取得処理。
      *
-     * @param string $fcMode         FCモード
+     * @param string $fcMode FCモード
      * @return array [L_警告者一覧_履歴ログ]の２次元配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectWarningListLog(string $fcMode): array
     {
-        //SQL構築(件数取得)
+        //SQL構築
         $sql = <<<SQL
 SELECT
  [処理ID]
