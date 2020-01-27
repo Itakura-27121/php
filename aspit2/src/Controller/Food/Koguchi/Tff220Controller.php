@@ -61,7 +61,6 @@ class Tff220Controller extends BaseAspitKoguchiController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tff220Controller->index：検索条件画面初期表示');
 
@@ -71,49 +70,75 @@ class Tff220Controller extends BaseAspitKoguchiController
             parent::initializeForIndexPage(6005, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tff220Dao($this);
-            $searchFormData = [
+            $searchFormData = $this->request->getData();
+            $searchFormData += [
                 'requestFromTff160' => '0',
             ];
             $minYear = DateTimeUtility::modifySameDay('today', '-1 year')->format('Y');
             $maxYear = DateTimeUtility::modifySameDay('today', '+1 year')->format('Y');
             $defaultYM = DateTimeUtility::modifySameDay('today', '+1 month')->format('Y/m');
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            //・店舗マスタの存在チェック
             if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
+                $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
                 if (!$dao->selectExistTenpoList($criteria)) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                     return;
                 }
             }
-
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            //・損益基本マスタの存在チェック
+            if (!$dao->selectExistMasterData()) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '損益基本'));
+                return;
+            }
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
+            $this->addJsUrlParameter('URL_GET_SEARCH_CRITERIA', 'tff220', 'getSearchCriteria');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tff220', 'loadMeisai');
             $this->addJsUrlParameter('URL_UPDATE_SIMULATOR_DATA', 'tff220', 'updateSimulatorData');
             $this->addJsUrlParameter('URL_DELETE_SIMULATOR_WORK_DATA', 'tff220', 'deleteSimulatorWorkData');
             $this->addJsUrlParameter('URL_UPDATE_YOSAN', 'tff220', 'updateYosan');
 
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
-
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList', 'minYear', 'maxYear', 'defaultYM'));
+            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'defaultYM'));
         } catch (AspitException $e) {
             $this->logger->error('Tff220Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
+    }
+
+    /**
+     * 企業店舗ごとに保存された検索条件取得処理。
+     *
+     * URL:/ASPIT_BASE/food/koguchi/tff220/getSearchCriteria で呼ばれる。
+     */
+    public function getSearchCriteria()
+    {
+        $this->logger->operation('検索条件取得処理');
+        $this->logger->debug('Tff220Controller->getSearchCriteria：検索条件取得処理');
+
+        try {
+            //・変数初期化処理
+            $dao = new Tff220Dao($this);
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+            $requestData = $this->request->getData();
+
+            //・検索条件の取得
+            $searchCriteria = $dao->selectSearchCriteria($requestData);
+        } catch (AspitException $e) {
+            $this->logger->error('Tff220Controller->getSearchCriteria：検索条件取得処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage', 'searchCriteria'));
     }
 
     /**
@@ -123,310 +148,61 @@ class Tff220Controller extends BaseAspitKoguchiController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tff220Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $searchDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $resultCode = CODE_SUCCESSFUL;
         $requestData = $this->request->getData();
         $requestData += [
+            'tenpoPkey'                   => '0',
             'outputMonthYosanDirectInput' => '0',
             'outputByDayOfWeek'           => '0',
             'outputByWeekdayAndHoliday'   => '0',
             'outputByDate'                => '0',
+            'personalCostInputType'       => '0',
         ];
         $dao = new Tff220Dao($this);
+        if ($requestData['tenpoPkey'] === '0') {
+            //店舗ログオン時
+            $aspitSession = $this->getAspitSession();
+            $requestData['tenpoPkey'] = str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
+            $requestData['tenpoPkey'] .= str_pad($aspitSession->workBrcCode(), 4, '0', STR_PAD_LEFT);
+        }
 
         try {
-            //・TODO：モック画面用のダミーデータ生成
-            $weekOfDay = ['日', '月', '火', '水', '木', '金', '土'];
-            $DateType = ['平日', '祝前日', '祝日', '週末'];
-            //月予算（シミュレータごとに要素を追加していく）
-            $monthYosanData = [];
+            //企業マスタデータと引継値からの導出値（開始日・終了日・日数）を求める
+            $requestData += $dao->selectAdditionalData($requestData);
+
+            //・検索条件登録処理
+            $dao->mergeSearchCriteria($requestData, $searchDateTime);
+
+            //・月テーブル用のデータ取得処理
+            $monthYosanData = $dao->selectMonthYosanData($requestData);
+
+            //・詳細テーブル用のデータ取得処理（シミュレータ別）
             //月予算直接入力
-            $monthYosanDirectInputData = [];
-            if ($requestData['outputMonthYosanDirectInput'] === '1') {
-                //月予算
-                $monthYosanData += [
-                    'monthYosanDirectInput' => [
-                        '月度'     => '2019/12',
-                        '過去実績平均' => [
-                            '売上'  => '350000',
-                            '予算'  => '300000',
-                            '客数'  => '270',
-                            '席数'  => '30',
-                            '回転率' => '9',
-                            '客単価' => '1296',
-                            '達成率' => '116.7',
-                        ],
-                        '予算'     => [
-                            '客数'     => '297',
-                            '客数伸び率'  => '10',
-                            '回転率'    => '9.9',
-                            '客単価'    => '1296',
-                            '客単価加減値' => '0',
-                            '予算伸び率'  => '10',
-                            '売上予算'   => '385000',
-                            '人件費率'   => '20.2',
-                        ],
-                    ]
-                ];
-                //曜日別
-                for ($index = 0; $index < 7; $index++) {
-                    $monthYosanDirectInputData += [
-                        $index => [
-                            '曜日'     => $weekOfDay[$index],
-                            '日数'     => '5',
-                            '過去実績平均' => [
-                                '売上'  => '350000',
-                                '予算'  => '300000',
-                                '客数'  => '270',
-                                '席数'  => '30',
-                                '回転率' => '9',
-                                '客単価' => '1296',
-                                '達成率' => '116.7',
-                            ],
-                            '予算'     => [
-                                '客数'     => '297',
-                                '客数伸び率'  => '10',
-                                '回転率'    => '9.9',
-                                '客単価'    => '1296',
-                                '客単価加減値' => '0',
-                                '予算伸び率'  => '10',
-                                '売上予算'   => '385000',
-                                '構成比'    => '19.7',
-                                '人件費率'   => '',
-                            ],
-                        ]
-                    ];
-                }
-            }
+            $monthYosanDirectInputData = $dao->selectMonthYosanDirectInputData($requestData);
             //曜日別
-            $dayOfWeekData = [];
-            if ($requestData['outputByDayOfWeek'] === '1') {
-                //月予算
-                $monthYosanData += [
-                    'dayOfWeek' => [
-                        '月度'     => '2019/12',
-                        '過去実績平均' => [
-                            '売上'  => '350000',
-                            '予算'  => '300000',
-                            '客数'  => '270',
-                            '席数'  => '30',
-                            '回転率' => '9',
-                            '客単価' => '1296',
-                            '達成率' => '116.7',
-                        ],
-                        '予算'     => [
-                            '客数'     => '297',
-                            '客数伸び率'  => '10',
-                            '回転率'    => '9.9',
-                            '客単価'    => '1296',
-                            '客単価加減値' => '0',
-                            '予算伸び率'  => '10',
-                            '売上予算'   => '385000',
-                            '人件費率'   => '20.2',
-                        ],
-                    ]
-                ];
-                //曜日別
-                for ($index = 0; $index < 7; $index++) {
-                    $dayOfWeekData += [
-                        $index => [
-                            '曜日'     => $weekOfDay[$index],
-                            '日数'     => '5',
-                            '過去実績平均' => [
-                                '売上'  => '350000',
-                                '予算'  => '300000',
-                                '客数'  => '270',
-                                '席数'  => '30',
-                                '回転率' => '9',
-                                '客単価' => '1296',
-                                '達成率' => '116.7',
-                            ],
-                            '予算'     => [
-                                '客数'     => '297',
-                                '客数伸び率'  => '10',
-                                '回転率'    => '9.9',
-                                '客単価'    => '1296',
-                                '客単価加減値' => '0',
-                                '予算伸び率'  => '10',
-                                '売上予算'   => '385000',
-                                '構成比'    => '19.7',
-                                '人件費率'   => '',
-                            ],
-                        ]
-                    ];
-                }
-            }
+            $dayOfWeekData = $dao->selectDayOfWeekData($requestData, $monthYosanDirectInputData);
             //平日・週末
-            $weekdayAndHolidayData = [];
-            if ($requestData['outputByWeekdayAndHoliday'] === '1') {
-                //月予算
-                $monthYosanData += [
-                    'weekdayAndHoliday' => [
-                        '月度'     => '2019/12',
-                        '過去実績平均' => [
-                            '売上'  => '350000',
-                            '予算'  => '300000',
-                            '客数'  => '270',
-                            '席数'  => '30',
-                            '回転率' => '9',
-                            '客単価' => '1296',
-                            '達成率' => '116.7',
-                        ],
-                        '予算'     => [
-                            '客数'     => '297',
-                            '客数伸び率'  => '10',
-                            '回転率'    => '9.9',
-                            '客単価'    => '1296',
-                            '客単価加減値' => '0',
-                            '予算伸び率'  => '10',
-                            '売上予算'   => '385000',
-                            '人件費率'   => '20.2',
-                        ],
-                    ]
-                ];
-                //平日・週末
-                for ($index = 0; $index < 4; $index++) {
-                    $weekdayAndHolidayData += [
-                        $index => [
-                            '日付タイプ'  => $DateType[$index],
-                            '日数'     => '5',
-                            '過去実績平均' => [
-                                '売上'  => '350000',
-                                '予算'  => '300000',
-                                '客数'  => '270',
-                                '席数'  => '30',
-                                '回転率' => '9',
-                                '客単価' => '1296',
-                                '達成率' => '116.7',
-                            ],
-                            '予算'     => [
-                                '客数'     => '297',
-                                '客数伸び率'  => '10',
-                                '回転率'    => '9.9',
-                                '客単価'    => '1296',
-                                '客単価加減値' => '0',
-                                '予算伸び率'  => '10',
-                                '売上予算'   => '385000',
-                                '構成比'    => '19.7',
-                                '人件費率'   => '',
-                            ],
-                        ]
-                    ];
-                }
-            }
+            $weekdayAndHolidayData = $dao->selectWeekdayAndHolidayData($requestData);
             //日別
-            $dateData = [];
-            if ($requestData['outputByDate'] === '1') {
-                //月予算
-                $monthYosanData += [
-                    'date' => [
-                        '月度'     => '2019/12',
-                        '過去実績平均' => [
-                            '売上'  => '350000',
-                            '予算'  => '300000',
-                            '客数'  => '270',
-                            '席数'  => '30',
-                            '回転率' => '9',
-                            '客単価' => '1296',
-                            '達成率' => '116.7',
-                        ],
-                        '予算'     => [
-                            '客数'     => '297',
-                            '客数伸び率'  => '10',
-                            '回転率'    => '9.9',
-                            '客単価'    => '1296',
-                            '客単価加減値' => '0',
-                            '予算伸び率'  => '10',
-                            '売上予算'   => '385000',
-                            '人件費率'   => '20.2',
-                        ],
-                    ]
-                ];
-                //日別
-                for ($index = 0; $index < 31; $index++) {
-                    $dateData += [
-                        $index => [
-                            '日付'     => '12/' . str_pad(strval($index + 1), 2, '0', STR_PAD_LEFT),
-                            '曜日'     => $weekOfDay[$index % 7],
-                            '過去実績平均' => [
-                                '売上'  => '350000',
-                                '予算'  => '300000',
-                                '客数'  => '270',
-                                '席数'  => '30',
-                                '回転率' => '9',
-                                '客単価' => '1296',
-                                '達成率' => '116.7',
-                            ],
-                            '予算'     => [
-                                '客数'     => '297',
-                                '客数伸び率'  => '10',
-                                '回転率'    => '9.9',
-                                '客単価'    => '1296',
-                                '客単価加減値' => '0',
-                                '予算伸び率'  => '10',
-                                '売上予算'   => '385000',
-                                '構成比'    => '19.7',
-                                '人件費率'   => '',
-                            ],
-                        ]
-                    ];
-                }
-            }
-            //人件費概算入力表
-            if ($requestData['viewPersonalCostTable'] === '1') {
-                $personalCostData = [
-                    '平日'  => [
-                        '人数'       => '8',
-                        '平均時給'     => '1000',
-                        '日数'       => '21',
-                        '平均時間'     => '8',
-                        '1日あたりの金額' => '64000',
-                        '概算金額'     => '1344000'
-                    ],
-                    '祝前日' => [
-                        '人数'       => '8',
-                        '平均時給'     => '1000',
-                        '日数'       => '21',
-                        '平均時間'     => '8',
-                        '1日あたりの金額' => '64000',
-                        '概算金額'     => '1344000'
-                    ],
-                    '祝日'  => [
-                        '人数'       => '8',
-                        '平均時給'     => '1000',
-                        '日数'       => '21',
-                        '平均時間'     => '8',
-                        '1日あたりの金額' => '64000',
-                        '概算金額'     => '1344000'
-                    ],
-                    '週末'  => [
-                        '人数'       => '8',
-                        '平均時給'     => '1000',
-                        '日数'       => '21',
-                        '平均時間'     => '8',
-                        '1日あたりの金額' => '64000',
-                        '概算金額'     => '1344000'
-                    ],
-                ];
-                $personalCostTotalData = [
-                    '1日あたりの金額' => '999999',
-                    '概算金額'     => '9999999',
-                ];
-            }
-            $resultCode = CODE_SUCCESSFUL;
+            $dateData = $dao->selectDateData($requestData, $monthYosanData['予算']['date']['日別割り振り区分']);
+
+            //・人件費概算入力表用のデータ取得処理
+            $personalCostData = $dao->selectPersonalCostData($requestData);
+
+            //・予算承認ステータスの取得
+            $yosanShoninStatus = $dao->selectYosanShoninStatus($requestData);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tff220Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData',
+        $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus',
             'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'personalCostData', 'personalCostTotalData'));
     }
 
@@ -684,5 +460,6 @@ class Tff220Controller extends BaseAspitKoguchiController
         }
         return $this->baseDate;
     }
+
     //endregion
 }

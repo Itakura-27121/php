@@ -46,8 +46,6 @@
     display: inline-block;
     margin: 2px;
     padding: 2px 20px;
-    background-color: #ea5c52;
-    color: white;
     border: 1px solid #cccccc;
     border-radius: 5px;
 }
@@ -77,8 +75,8 @@ div.table-title {
 
 #detailArea_loadMeisai_head,
 #detailArea_loadMeisai_body {
-    width: 1100px;
-    min-width: 1100px;
+    width: 1200px;
+    min-width: 1200px;
 }
 
 #detailArea_loadMeisai_body table.detail-table {
@@ -86,8 +84,8 @@ div.table-title {
 }
 
 #detailArea_personalCost {
-    width: 560px;
-    min-width: 560px;
+    width: 600px;
+    min-width: 600px;
 }
 
 table.detail-table thead tr td.simulator-header {
@@ -106,7 +104,7 @@ table.detail-table thead tr td.simulator-header div {
 /* ヘッダ固定 */
 #dateDataTableHeaderContainer {
     position: fixed;
-    width: 1100px;
+    width: 1200px;
     top: 90px;
 }
 
@@ -186,7 +184,11 @@ table.detail-table tr td span.label-target-getsudo-range {
 }
 
 
-table.detail-table colgroup col.yosan-uriage,
+table.detail-table colgroup col.yosan-uriage {
+    width: 120px;
+}
+
+#PersonalCostTable tr td.average-time,
 #PersonalCostTable tr td.cost-by-date {
     width: 104px;
 }
@@ -196,15 +198,16 @@ table.detail-table colgroup col.yosan-grow-rate,
     width: 88px;
 }
 
-table.detail-table colgroup col.yosan-customer-tanka-subtract-left {
+table.detail-table colgroup col.yosan-customer-count-grow-rate-left,
+table.detail-table colgroup col.yosan-customer-tanka-subtract-left,
+table.detail-table colgroup col.yosan-rotation-rate {
     width: 80px;
 }
 
-table.detail-table colgroup col.yosan-customer-count-grow-rate-left,
+table.detail-table colgroup col.yosan-customer-count-grow-rate-right,
 table.detail-table colgroup col.yosan-personal-cost-rate,
 #PersonalCostTable tr td.person-count,
-#PersonalCostTable tr td.cost-by-hour,
-#PersonalCostTable tr td.average-time {
+#PersonalCostTable tr td.cost-by-hour {
     width: 72px;
 }
 
@@ -214,12 +217,13 @@ table.detail-table colgroup col.old-yosan,
 table.detail-table colgroup col.old-rotation-rate,
 table.detail-table colgroup col.input-customer-tanka,
 table.detail-table colgroup col.old-complete-rate,
-table.detail-table colgroup col.yosan-rotation-rate,
-table.detail-table colgroup col.yosan-customer-count-grow-rate-right,
 table.detail-table colgroup col.yosan-customer-tanka-subtract-right,
-table.detail-table colgroup col.yosan-ratio,
-#PersonalCostTable tr td.date-type {
+table.detail-table colgroup col.yosan-ratio {
     width: 56px;
+}
+
+#PersonalCostTable tr td.date-type {
+    width: 48px;
 }
 
 table.detail-table colgroup col.date-count,

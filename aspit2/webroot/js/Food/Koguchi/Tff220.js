@@ -1,6 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
+/*global URL_GET_SEARCH_CRITERIA: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_SIMULATOR_DATA: false */
 /*global URL_DELETE_SIMULATOR_WORK_DATA: false */
@@ -54,9 +55,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandGotoTff160":
+            case "commandGotoTff150":
                 //画面遷移（コマンドリスト）
-                asOnClick_gotoTff160();
+                asOnClick_gotoTff150();
                 break;
             case "commandUpdateSimulatorData":
                 //一時保存（コマンドリスト）
@@ -105,8 +106,8 @@ function afOnloadOnce() { // jshint ignore:line
     $("#dummy_loadMeisai").click(function () {
         asOnClick_loadMeisai();
     });
-    $("#dummy_gotoTff160").click(function () {
-        asOnClick_gotoTff160();
+    $("#dummy_gotoTff150").click(function () {
+        asOnClick_gotoTff150();
     });
     $("#dummy_openWindowTar200").click(function () {
         asOnClick_openWindowTar200();
@@ -130,10 +131,7 @@ function afOnloadOnce() { // jshint ignore:line
         var tenpoCriteriaFactory = function () {
             return {"kigyoCode": 0};
         };
-        dfd_tenpoPkey = aspit.createSelectboxDeferred("tenpo", "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
-            value: "0",
-            text: "全ての店舗"
-        }]);
+        dfd_tenpoPkey = aspit.createSelectboxDeferred("tenpo", "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory, "0", false, []);
         //検索レイヤ表示用
         aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory);
     } else {
@@ -143,7 +141,11 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#tenpoPkey", asChangeTenpoPkey);
+    $(document).on("change", "#yosanCalculateYM_Y,#yosanCalculateYM_M,#targetGetsudoFrom,#targetGetsudoRange", asChangeTargetGetsudo);
+    $(document).on("change", "input[name='viewPersonalCostTable']", function () {
+        $("input[name='personalCostInputType']").prop("disabled", $("input[name='viewPersonalCostTable']:checked").val() === "0");
+    });
 
     /*--------------------
      * 明細部イベント割り当て
@@ -160,6 +162,10 @@ function afOnloadOnce() { // jshint ignore:line
             }
         }
     });
+    //入力チェック
+    $(document).on("blur", "table.detail-table input.validate-target", function () {
+        asOnBlur_meisaiInputData($(this));
+    });
     //三角形開閉ボタン
     $(document).on("click", "table.detail-table .toggle-triangle-icon", function () {
         asOnClick_DetailTableToggleButton($(this));
@@ -170,7 +176,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //シミュレータ採用ボタン
     $(document).on("click", "table.detail-table div.using-button", function () {
-        asOnClick_UsingSimulatorButton($(this));
+        asOnClick_usingSimulatorButton($(this));
     });
     //固定ヘッダのラジオボタンと値連動
     $(document).on("change", "#dateDataTableFixed input.radio-input-type", function () {
@@ -207,19 +213,21 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     aspit.toggleSearchBlock(true);
-    asChangeProtoCodeMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandGotoTff160,#commandOpenWindowTar200,#commandDummy").removeClass("display-none");
+        $("#commandGotoTff150,#commandOpenWindowTar200,#commandDummy").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
+    //セレクトボックス初期化処理（処理待ち画像の非表示化は店舗チェンジイベントに任せる。）
     $("#tenpoPkey").empty();
     dfd_tenpoPkey()
+        .done(function () {
+            asChangeTenpoPkey();
+        })
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait);
+            aspit.closeLoadingWait();
+        });
 }
 
 /**
@@ -258,41 +266,6 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 //region index用の関数（検索条件画面）
 
 /**
- * コード・指定方法の変更時処理。
- */
-function asChangeProtoCodeMethod() {
-    var $protoCodeRangeArea = $("#protoCodeRangeArea");
-    var $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
-        case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
-            break;
-        case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-    }
-}
-
-/**
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param {string} vMessage 指定メッセージ
@@ -308,6 +281,89 @@ function asShowMainMessage(vMessage) {
 function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
+}
+
+/**
+ * 実績参照期間のラベル表示を変更する。
+ */
+function asChangeTargetGetsudo() {
+    var xLabel;
+    var xFromMoment = moment(aspit.getNengetsuByPrefix("yosanCalculateYM"), "YYYY/MM").add("months", -$("#targetGetsudoFrom").val());
+    xLabel = xFromMoment.format("YYYY年MM月度");
+    xLabel += " ～ ";
+    var xToMoment = moment(xFromMoment.format("YYYY/MM"), "YYYY/MM").add("months", $("#targetGetsudoRange").val());
+    xLabel += xToMoment.format("YYYY年MM月度");
+    $("#spanTargetGetsudoRange").text(xLabel);
+    $("#targetGetsudoFromYM").val(xFromMoment.format("YYYY/MM"));
+    $("#targetGetsudoToYM").val(xToMoment.format("YYYY/MM"));
+}
+
+//endregion
+
+//region getSearchCriteria用の関数（検索画面）
+
+/**
+ * 店舗セレクタ変更時処理。
+ */
+function asChangeTenpoPkey() {
+    var xTenpoPkey = $("#tenpoPkey").val();
+    var xMergeData = [
+        {"name": "kigyoCode", "value": parseInt(xTenpoPkey.substr(0, 8), 10)},
+        {"name": "tenpoCode", "value": parseInt(xTenpoPkey.substr(8, 4), 10)}
+    ];
+    as_GetSearchCriteria(aspit.getFormData(null, xMergeData, null));
+}
+
+/**
+ * 検索条件取得処理。
+ *
+ * @param {object} vData 送信データ配列
+ */
+function as_GetSearchCriteria(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asChangeTenpoPkey"
+        , url: URL_GET_SEARCH_CRITERIA
+        , data: vData
+        , success: function (json) { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                asSetSearchCriteria(json.searchCriteria);
+            } else {
+                asShowMainMessage(json.resultMessage);
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 取得した検索条件を画面にセットする。
+ *
+ * @param {object} vCriteria    取得した検索条件
+ */
+function asSetSearchCriteria(vCriteria) {
+    if (vCriteria["targetGetsudoFrom"]) {
+        //検索条件が保存されていた場合のみ
+        $("#targetGetsudoFrom").val(vCriteria["targetGetsudoFrom"]);
+        $("#targetGetsudoRange").val(vCriteria["targetGetsudoRange"]);
+        $("#outputMonthYosanDirectInput").prop("checked", vCriteria["outputMonthYosanDirectInput"] === "1");
+        $("#outputByDayOfWeek").prop("checked", vCriteria["outputByDayOfWeek"] === "1");
+        $("#outputByWeekdayAndHoliday").prop("checked", vCriteria["outputByWeekdayAndHoliday"] === "1");
+        $("#outputByDate").prop("checked", vCriteria["outputByDate"] === "1");
+        $("input[name='viewPersonalCostTable']").val([vCriteria["viewPersonalCostTable"]]);
+        $("input[name='personalCostInputType']").val([vCriteria["personalCostInputType"]]);
+        $("#hasuShoriDigitKubun").val(vCriteria["hasuShoriDigitKubun"]);
+        $("input[name='hasuShoriMethodKubun']").val([vCriteria["hasuShoriMethodKubun"]]);
+    }
+    $("#targetGetsudoRange,input[name='viewPersonalCostTable']").trigger("change");
+    aspit.closeLoadingWait();
 }
 
 //endregion
@@ -346,81 +402,13 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    var protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    var $protoCodeFrom = $(searchForm.protoCodeFrom);
-    var $protoCodeTo = $(searchForm.protoCodeTo);
-    var $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            var protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            var xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, function (str) {
-                return (str !== "");
-            });
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (var xIdx = 0; xIdx < xArray.length; xIdx++) {
-                var xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
+    if ($("#outputMonthYosanDirectInput,#outputByDayOfWeek,#outputByWeekdayAndHoliday,#outputByDate").filter(":checked").length === 0) {
+        alert("出力するシミュレータを選択してください。");
+        return false;
     }
-    var $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
+    if (aspit.getNengetsuByPrefix("yosanCalculateYM") < $("#targetGetsudoTo").val()) {
+        alert("実績参照期間（期間）に実績参照期間（開始）以下の数値を入力してください。");
+        return false;
     }
     //チェックOK
     return true;
@@ -505,7 +493,7 @@ function asOnChange_InputTypeRadioButton($vThisObject) {
  *
  * @param {Object} $vThisObject       押下したボタン要素
  */
-function asOnClick_UsingSimulatorButton($vThisObject) {
+function asOnClick_usingSimulatorButton($vThisObject) {
     var $xUsingSimulatorName = $("#usingSimulatorName");
     var xCurrentSimulatorTableId = "#" + $xUsingSimulatorName.val() + "DataTable";
     var xNewSimulatorName = $vThisObject.prop("id").replace("Using", "").replace("Fixed", "");
@@ -520,44 +508,51 @@ function asOnClick_UsingSimulatorButton($vThisObject) {
 }
 
 /**
- * 明細フォーム入力データを検証する。
+ * 明細フォーム入力データを検証・フォーマットして表示データを再計算する。
  *
+ * @param {Object} $vThisObject 検証対象jQueryオブジェクト
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidateMeisai_loadMeisai() {
-    var $obj;
-    var detailCount = $("#detailCount").val() - 0;
-    var xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
+function asOnBlur_meisaiInputData($vThisObject) {
+    //入力チェック
+    if (!validateMeisaiInputData($vThisObject)) {
+        return false;
+    }
+    //TODO：値計算とラベル更新
+}
 
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
+/**
+ * 明細フォーム入力データを検証・フォーマットする。
+ *
+ * @param $vObject 検証対象jQueryオブジェクト
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function validateMeisaiInputData($vObject) {
+    //非表示の要素はチェック不要
+    if ($vObject.is(":hidden")) {
+        return true;
+    }
+    if ($vObject.prop("id") === "simulatorRemarks") {
+        //備考（全角500文字以内）
+        if (!aspit.validateMaxLength($vObject, "備考", 1000)) {
             return false;
         }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
+    } else {
+        $vObject.val($vObject.val().split(",").join(""));
+        var xItemName = $vObject.data("itemName");
+        var xIntDigit = $vObject.data("intDigit");
+        var xDecDigit = $vObject.data("decDigit");
+        var xNoComma = xDecDigit - 0 > 0;
+        //備考以外は入力必須
+        if (!aspit.validateNotEmpty($vObject, xItemName)) {
             return false;
         }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
+        //桁数チェック
+        if (!aspit.validateNumeric($vObject, xItemName, xIntDigit, xDecDigit)) {
             return false;
         }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
+        //数値フォーマット（～～率のみ小数表示があるのでカンマ不要）
+        $vObject.val(aspit.numberFormat($vObject.val(), xDecDigit, xNoComma));
     }
 
     //チェックOK
@@ -577,8 +572,6 @@ function as_loadMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを立てる
-    appendable_loadMeisai = true;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -601,21 +594,23 @@ function as_loadMeisai(vData) {
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
-            //明細部について、テキストボックス or ラベル表示の制御
-            asToggleTextBoxOrLabelForDetailTable();
             //三角形開閉ボタンの表示制御
             $("table.detail-table .toggle-triangle-icon-off").removeClass("display-none");
             //入力項目の表示制御
             $("input.radio-input-type").each(function () {
                 asOnChange_InputTypeRadioButton($(this));
             });
-            //TODO：採用中シミュレータの初期化（DB値からの値？）
-            $("usingSimulator").val("monthYosanDirectInput");   //TODO：仮置き
-            asOnClick_UsingSimulatorButton($("#monthYosanDirectInputUsing"));
             //明細Divを表示
             $("#resultContainer").show();
-            //コマンドボタンを表示
-            $("#commandUpdateSimulatorData,#commandUpdateYosan").removeClass("display-none");
+            //予算承認ステータスによる表示制御
+            var $xToggleByShoninStatus = $("#commandUpdateSimulatorData,#commandUpdateYosan");
+            if ($("#yosanShoninStatus").val() === "2") {
+                //承認済
+                $xToggleByShoninStatus.addClass("display-none");
+            } else {
+                //未承認
+                $xToggleByShoninStatus.removeClass("display-none");
+            }
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -627,22 +622,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
-}
-
-/**
- * 明細部のテキストボックス/ラベル表示制御
- */
-function asToggleTextBoxOrLabelForDetailTable() {
-    //TODO：ラジオボタンの選択による表示切替
-    //客数
-    $("table.detail-table tr td div.input-customer-count").removeClass("display-none");
-    $("table.detail-table tr td div.label-customer-count").addClass("display-none");
-    //客単価
-    $("table.detail-table tr td div.input-customer-tanka").addClass("display-none");
-    $("table.detail-table tr td div.label-customer-tanka").removeClass("display-none");
-    //金額
-    $("table.detail-table tr td div.input-kingaku").removeClass("display-none");
-    $("table.detail-table tr td div.label-kingaku").addClass("display-none");
 }
 
 /**
@@ -673,7 +652,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //endregion
 
-//region updateSimulatorData用の関数（シミュレータ結果更新処理）
+//region update系の関数（一時保存、予算確定）
 
 /**
  * updateSimulatorDataボタン押下時処理。
@@ -684,29 +663,17 @@ function asOnClick_updateSimulatorData() {
     aspit.scrollTop();
 
     //入力内容を検証する
-    if (!afValidate_updateSimulatorData()) {
+    if (!afValidate_update()) {
         return;
     }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
         return;
     }
     isModified_meisaiForm = false;
 
     //更新実行
+    //TODO：投げる値
     as_updateSimulatorData(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateSimulatorData() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
 }
 
 /**
@@ -745,6 +712,92 @@ function as_updateSimulatorData(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * updateYosanボタン押下時処理。
+ */
+function asOnClick_updateYosan() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力内容を検証する
+    if (!afValidate_update()) {
+        return;
+    }
+    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+        return;
+    }
+    isModified_meisaiForm = false;
+
+    //更新実行
+    //TODO：投げる値
+    as_updateYosan(aspit.getFormData(meisaiForm, null, null));
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateYosan(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateYosan"
+        , url: URL_UPDATE_YOSAN
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            //検索条件入力部非表示化
+            aspit.toggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 更新対象データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_update() {
+    var xValidate = true;
+    //入力値チェック
+    $("table.detail-table input.validate-target:visible").each(function () {
+        if (!validateMeisaiInputData($(this))) {
+            xValidate = false;
+            return false;
+        }
+    });
+    if (!xValidate) {
+        //上記チェックでＮＧなら抜ける
+        return false;
+    }
+    if ($("#usingSimulatorName").val() === "") {
+        alert("採用するシミュレータを選択してください。");
+        return false;
+    }
+    //チェックOK
+    return true;
 }
 
 //endregion
@@ -813,90 +866,14 @@ function as_deleteSimulatorWorkData(vData) {
 
 //endregion
 
-//region updateYosan用の関数（予算確定処理）
+//region gotoTff150用の関数（売上経費予算入力（TFF160）への画面遷移）
 
 /**
- * updateYosanボタン押下時処理。
+ * gotoTff150ボタン押下時処理。
  */
-function asOnClick_updateYosan() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力内容を検証する
-    if (!afValidate_updateYosan()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
-    }
-    isModified_meisaiForm = false;
-
-    //更新実行
-    as_updateYosan(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateYosan() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-/**
- * 更新実行処理。
- *
- * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateYosan(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateYosan"
-        , url: URL_UPDATE_YOSAN
-        , data: vData
-        , success: function (json) { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
-        }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            aspit.toggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region gotoTff160用の関数（売上経費予算入力（TFF160）への画面遷移）
-
-/**
- * gotoTff160ボタン押下時処理。
- */
-function asOnClick_gotoTff160() {
+function asOnClick_gotoTff150() {
     if (afConfirmForPageClosing()) {
-        gotoTff160Form.submit();
+        gotoTff150Form.submit();
     }
 }
 
