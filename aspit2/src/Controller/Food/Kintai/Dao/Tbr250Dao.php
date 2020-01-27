@@ -1213,7 +1213,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWarningListLogCondition(string $shoriId, int $displayOrder, string $criteriaName, string $criteriaValue): int
+    private function insertWarningListLogCondition(string $shoriId, int $displayOrder, string $criteriaName, string $criteriaValue): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1710,7 +1710,7 @@ AND [FcMode] = :fcMode
 AND [ComType] = :comType
 AND [WkComCD] = :wkComCode
 AND [WkBrcCD] = :wkBrcCode
-AND [実行区分] <> :executeKubun
+AND [実行区分] IN (:executeKubun_1, :executeKubun_2, :executeKubun_3)
 ORDER BY [作成日時] DESC
 SQL;
         //プリペアドステートメント
@@ -1722,182 +1722,57 @@ SQL;
         $stmt->bindIntValue('comType', $aspitSession->logonUserType());
         $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
         $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
-        $stmt->bindIntValue('executeKubun', Tbr250Controller::EXECUTE_KUBUN_SEARCH);
+        $stmt->bindIntValue('executeKubun_1', Tbr250Controller::EXECUTE_KUBUN_PREVIEW);
+        $stmt->bindIntValue('executeKubun_2', Tbr250Controller::EXECUTE_KUBUN_ALL);
+        $stmt->bindIntValue('executeKubun_3', Tbr250Controller::EXECUTE_KUBUN_SELECTED);
         return $stmt->selectArrayData();
     }
 
     /**
-     * [L_出力履歴ログ_検索条件F] の取得処理。
+     * [L_出力履歴ログ_検索条件F] 取得処理。
      *
+     * @param string $fcMode FCモード
      * @return array [L_出力履歴ログ_検索条件F]の２次元配列
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectWarningListLogCondition(): array
+    public function selectWarningListLogCondition(string $fcMode): array
     {
-        //TODO:最終的にはテーブルから取得するようにする
-        $searchCriteriaList =
-            [
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "1",
-                    "検索条件名"     => "検索条件",
-                    "検索条件値"     => "対象日付指定",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "2",
-                    "検索条件名"     => "表示区分",
-                    "検索条件値"     => "シフト",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "3",
-                    "検索条件名"     => "対象期間",
-                    "検索条件値"     => "2020年01月01日",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "4",
-                    "検索条件名"     => "企業名",
-                    "検索条件値"     => "テスト企業",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "5",
-                    "検索条件名"     => "店舗名",
-                    "検索条件値"     => "テスト本部",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "6",
-                    "検索条件名"     => "従業員区分",
-                    "検索条件値"     => "社員",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "7",
-                    "検索条件名"     => "従業員",
-                    "検索条件値"     => "田中",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "8",
-                    "検索条件名"     => "表示順",
-                    "検索条件値"     => "従業員順",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "9",
-                    "検索条件名"     => "超過時間表示",
-                    "検索条件値"     => "１０進法表示",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "10",
-                    "検索条件名"     => "警告表示条件",
-                    "検索条件値"     => "全て",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "1",
-                    "検索条件名"     => "検索条件",
-                    "検索条件値"     => "対象月度指定",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "2",
-                    "検索条件名"     => "表示区分",
-                    "検索条件値"     => "勤怠",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "3",
-                    "検索条件名"     => "対象期間",
-                    "検索条件値"     => "2020年1月度",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "4",
-                    "検索条件名"     => "企業名",
-                    "検索条件値"     => "全ての企業",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "5",
-                    "検索条件名"     => "店舗名",
-                    "検索条件値"     => "全ての店舗",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "6",
-                    "検索条件名"     => "従業員区分",
-                    "検索条件値"     => "PA",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "7",
-                    "検索条件名"     => "従業員",
-                    "検索条件値"     => "指定なし",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "8",
-                    "検索条件名"     => "表示順",
-                    "検索条件値"     => "対象期間順",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "9",
-                    "検索条件名"     => "超過時間表示",
-                    "検索条件値"     => "６０進法表示",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "10",
-                    "検索条件名"     => "警告表示条件",
-                    "検索条件値"     => "絞り込み有（１日の労働時間が法令上限超過）",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-            ];
-        return $searchCriteriaList;
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [処理ID]
+,[表示順]
+,[検索条件名]
+,[検索条件値]
+FROM [L_出力履歴ログ_検索条件F] WITH(NOLOCK)
+WHERE [ProgramId] = :programId_1
+AND EXISTS (
+    SELECT * 
+    FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
+    WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
+    AND [ProgramId] = :programId_2
+    AND [実行ユーザID] = :userId
+    AND [FcMode] = :fcMode
+    AND [ComType] = :comType
+    AND [WkComCD] = :wkComCode
+    AND [WkBrcCD] = :wkBrcCode
+    AND [実行区分] IN (:executeKubun_1, :executeKubun_2, :executeKubun_3)
+)
+SQL;
+        //プリペアドステートメント
+        $aspitSession = $this->getAspitSession();
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('programId_1', $this->programId);
+        $stmt->bindStrValue('programId_2', $this->programId);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('fcMode', $fcMode);
+        $stmt->bindIntValue('comType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('executeKubun_1', Tbr250Controller::EXECUTE_KUBUN_PREVIEW);
+        $stmt->bindIntValue('executeKubun_2', Tbr250Controller::EXECUTE_KUBUN_ALL);
+        $stmt->bindIntValue('executeKubun_3', Tbr250Controller::EXECUTE_KUBUN_SELECTED);
+        return $stmt->selectArrayData();
     }
 
     //endregion

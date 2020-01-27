@@ -841,8 +841,8 @@ class Tbr250Controller extends BaseAspitKintaiController
 
             if ($outputLog) {
                 //[L_出力履歴ログ_検索条件F]のレコード取得
-                $this->logger->debug('Tbr250Controller->loadHistoryLayer：[L_警告者一覧_履歴ログ]のレコード取得');
-                $outputLogCondition = $dao->selectWarningListLogCondition();
+                $this->logger->debug('Tbr250Controller->loadHistoryLayer：[L_出力履歴ログ_検索条件F]のレコード取得');
+                $outputLogCondition = $dao->selectWarningListLogCondition($fcMode);
 
                 $resultCode = CODE_SUCCESSFUL;
             } else {
