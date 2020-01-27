@@ -655,15 +655,14 @@ SQL;
      *
      * @param string $createDateTime 作成日時
      * @param string $fcMode         FCモード
-     * @param string $executeKubun   実行区分
      * @param array  $criteria       検索条件
      * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertLogAndWork(string $createDateTime, string $fcMode, string $executeKubun, array $criteria): string
+    public function insertLogAndWork(string $createDateTime, string $fcMode, array $criteria): string
     {
         $this->logger->debug('Tbr250Dao->insertLogAndWork：[ログテーブル・ワークテーブルを登録して処理IDを取得');
-        $shoriId = $this->insertWarningListLog($createDateTime, $fcMode, $executeKubun, $criteria);
+        $shoriId = $this->insertWarningListLog($createDateTime, $fcMode, $criteria);
         $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
         $this->insertWorkCriteriaWarning($createDateTime, $criteria);
         $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
@@ -675,12 +674,11 @@ SQL;
      *
      * @param string $createDateTime 作成日時
      * @param string $fcMode         FCモード
-     * @param string $executeKubun   実行区分
      * @param array  $criteria       検索条件
      * @return string [L_警告者一覧_履歴ログ].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWarningListLog(string $createDateTime, string $fcMode, string $executeKubun, array $criteria): string
+    private function insertWarningListLog(string $createDateTime, string $fcMode, array $criteria): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -725,7 +723,7 @@ SQL;
         $kigyoCode = 0;
         $tenpoCode = 0;
         $shainCode = 0;
-        if ($executeKubun === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
+        if ($criteria['hidExecuteKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
             if ($fcMode !== 0) {
                 $kigyoCode = $criteria['kigyoCode'];
             }
@@ -748,7 +746,7 @@ SQL;
         $stmt->bindIntValue('wkComType', $aspitSession->workUserType());
         $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
         $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
-        $stmt->bindIntValue('executeKubun', $executeKubun);
+        $stmt->bindIntValue('executeKubun', $criteria['hidExecuteKubun']);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
         $stmt->bindIntValue('shainCode', $shainCode);

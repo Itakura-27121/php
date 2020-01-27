@@ -311,7 +311,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
 
             //・ログテーブルとワークテーブルを登録して処理IDを取得
-            $shoriId = $dao->insertLogAndWork($createDateTime, $this->getFCMode(), self::EXECUTE_KUBUN_SEARCH, $requestData);
+            $shoriId = $dao->insertLogAndWork($createDateTime, $this->getFCMode(), $requestData);
 
             //・バッチを起動： TBP250/TBP250.exe 処理ID バッチSQLID
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP250' . DS . 'TBP250.exe ' . $shoriId;
