@@ -162,7 +162,7 @@ function afOnloadOnce() { // jshint ignore:line
             }
         }
     });
-    //入力チェック
+    //フォーカス移動時イベント
     $(document).on("blur", "table.detail-table input.validate-target", function () {
         asOnBlur_meisaiInputData($(this));
     });
@@ -518,7 +518,8 @@ function asOnBlur_meisaiInputData($vThisObject) {
     if (!validateMeisaiInputData($vThisObject)) {
         return false;
     }
-    //TODO：値計算とラベル更新
+    //項目計算処理
+    asCalculateYosan($vThisObject);
 }
 
 /**
@@ -622,6 +623,64 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
+}
+
+/**
+ * 各予算項目の計算処理。
+ *
+ * @param $vTextObject {Object} 値が変更されたtext要素
+ *
+ * ※予算のtext要素のidの命名規則は「text_シミュレータ名_項目名(_ID)」
+ *   text要素に対応するhidden要素のidは「text_」を除去すれば得られる。
+ *   同行の予算のtext要素のidは「項目名」を置換すれば得られる。
+ *   同行の実績のhidden要素のidは「項目名」を置換し、「text_」を「hidden_」に置換すれば得られる。
+ */
+function asCalculateYosan($vTextObject) {
+    var $xTextTarget;
+    var xOldCustomerCount;
+    var xYosanCustomerCountGrowRate;
+    var xAnswer;
+    var xRound = function (value, digit, comma) {
+        value = Math.round(value * Math.pow(10, digit)) / Math.pow(10, digit);
+        return aspit.numberFormat(value, digit, comma);
+    };
+
+    if ($vTextObject.prop("id").indexOf("customerCountGrowRate") !== -1) {
+        //変更項目：客数伸び率
+        //計算項目：客数（実績.客数 * 予算.客数伸び率）
+        $xTextTarget = $("#" + $vTextObject.prop("id").replace("customerCountGrowRate", "customerCount"));
+        xOldCustomerCount = parseInt($("#" + $xTextTarget.prop("id").replace("text_", "hidden_")).val(), 10);
+        xYosanCustomerCountGrowRate = (parseFloat($vTextObject.val()) + 100) / 100;
+        xAnswer = xOldCustomerCount * xYosanCustomerCountGrowRate;
+        //計算結果のセット
+        $xTextTarget.val(xRound(xAnswer, 0, false)).trigger("change");
+    } else if ($vTextObject.prop("id").indexOf("customerCount") !== -1) {
+        //変更項目：客数
+        //計算項目：客数伸び率（予算.客数 / 実績.客数）、回転率（予算.客数 / 実績.席数）
+        //TODO：changeイベントの無限ループになりそう。一度整理する必要あり
+    } else if ($vTextObject.prop("id").indexOf("rotationRate") !== -1) {
+        //回転率
+
+    } else if ($vTextObject.prop("id").indexOf("customerTankaSubtract") !== -1) {
+        //客単価加減値
+
+    } else if ($vTextObject.prop("id").indexOf("customerTanka") !== -1) {
+        //客単価
+
+    } else if ($vTextObject.prop("id").indexOf("yosanGrowRate") !== -1) {
+        //予算伸び率
+
+    } else if ($vTextObject.prop("id").indexOf("uriageYosan") !== -1) {
+        //売上予算
+
+    }
+    //対応するラベル要素の書き換え
+    var $xHiddenTarget = $("#" + $xTextTarget.prop("id").replace("text_", ""));
+    $xHiddenTarget.val($xTextTarget.val());
+    $xHiddenTarget.prev("span").text($xTextTarget.val());
+    var $xHiddenObject = $("#" + $vTextObject.prop("id").replace("text_", ""));
+    $xHiddenObject.val($vTextObject.val());
+    $xHiddenObject.prev("span").text($vTextObject.val());
 }
 
 /**
