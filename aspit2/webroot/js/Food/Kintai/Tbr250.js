@@ -668,9 +668,9 @@ function asSetHiddenSelectedWarning() {
 }
 
 /**
- * hidden項目クリア。
+ * ワーク登録データ保持用hidden項目クリア（明細・履歴読み込み後に呼び出される）。
  */
-function asClearHidden() {
+function asClearHiddenForWork() {
     $("#hidSelectedWarning").val("");
     $("#hidSelectedKigyoName").val("");
     $("#hidSelectedTenpoName").val("");
@@ -1231,7 +1231,7 @@ function as_waitTbp250(jsonOfPdf) {
                 aspit.closeLoadingWait();
             }
             , complete: function () { // 共通後処理
-                asClearHidden();
+                asClearHiddenForWork();
             }
         });
     } else {
