@@ -40,8 +40,8 @@ var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 var dfd_kigyo;
 var dfd_tenpo;
-//ユーザータイプ定数
-var USER_TYPE_SVR = "5";
+//FCモード定数
+var FC_SVR = "3";
 //[L_警告者一覧_履歴ログ].[実行区分]
 var EXECUTE_KUBUN_SEARCH = "1";
 var EXECUTE_KUBUN_PREVIEW = "2";
@@ -961,7 +961,7 @@ function afValidate_recalculate() {
             return false;
         }
     } else {
-        if (FC_MODE === USER_TYPE_SVR) {
+        if (FC_MODE === FC_SVR) {
             if (!xTenpoSelectedFlg) {
                 alert("店舗を指定してください。");
                 return false;
