@@ -183,47 +183,16 @@ class Tff220Controller extends BaseAspitKoguchiController
 
             //・詳細テーブル用のデータ取得処理（シミュレータ別）
             //月予算直接入力
-            $monthYosanDirectInputData = [];
-            if ($requestData['outputMonthYosanDirectInput'] === '1') {
-                //過去実績平均（予算は画面側で計算）
-                $monthYosanDirectInputData = $dao->selectDayOfWeekOldData($requestData);
-            }
+            $monthYosanDirectInputData = $dao->selectMonthYosanDirectInputData($requestData);
             //曜日別
-            $dayOfWeekData = [];
-            if ($requestData['outputByDayOfWeek'] === '1') {
-                //過去実績平均（月予算直接入力と同等）
-                if ($monthYosanDirectInputData) {
-                    $dayOfWeekData = $monthYosanDirectInputData;
-                } else {
-                    $dayOfWeekData = $dao->selectDayOfWeekOldData($requestData);
-                }
-                //予算
-                $dayOfWeekData = $dao->selectDayOfWeekYosanData($requestData, $dayOfWeekData);
-            }
+            $dayOfWeekData = $dao->selectDayOfWeekData($requestData, $monthYosanDirectInputData);
             //平日・週末
-            $weekdayAndHolidayData = [];
-            if ($requestData['outputByWeekdayAndHoliday'] === '1') {
-                $weekdayAndHolidayData = $dao->selectWeekdayAndHolidayData($requestData);
-            }
+            $weekdayAndHolidayData = $dao->selectWeekdayAndHolidayData($requestData);
             //日別
-            $dateData = [];
-            if ($requestData['outputByDate'] === '1') {
-                $dateData = $dao->selectDateData($requestData, $monthYosanData['予算']['date']['日別割り振り区分']);
-            }
+            $dateData = $dao->selectDateData($requestData, $monthYosanData['予算']['date']['日別割り振り区分']);
 
-            if ($requestData['viewPersonalCostTable'] === '1') {
-                //・人件費概算入力表用のデータ取得処理
-                if ($requestData['personalCostInputType'] === '1') {
-                    //曜日別
-                    $personalCostData = $dao->selectPersonalCostDataByDayOfWeek($requestData);
-                } else {
-                    //平日・週末別
-                    $personalCostData = $dao->selectPersonalCostDataByWeekdayAndHoliday($requestData);
-                }
-            } else {
-                //非表示
-                $personalCostData = [];
-            }
+            //・人件費概算入力表用のデータ取得処理
+            $personalCostData = $dao->selectPersonalCostData($requestData);
 
             //・予算承認ステータスの取得
             $yosanShoninStatus = $dao->selectYosanShoninStatus($requestData);

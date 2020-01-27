@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -35,8 +36,9 @@ $numberFormat = function (string $value, int $decimals = 0) {
     }
 };
 
-//入力項目区分値
+//区分値
 $inputTypeKubun = ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'];
+$dayTypeList = [1 => '平日', 2 => '休日', 3 => '祝日', 4 => '祝前日'];
 
 //採用中シミュレータ名
 $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $carry, array $row) {
@@ -63,7 +65,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
         <div id="detailArea_loadMeisai_body">
             <?php /* ■ 月予算 ■ */ ?>
             <?php if ($monthYosanDirectInputData): ?>
-                <?php $isUsing = $usingSimulatorName === 'monthYosanDirectInput'; ?>
+                <?php
+                $isUsing = $usingSimulatorName === 'monthYosanDirectInput';
+                ?>
                 <?php /* TODO：jsによる表示制御。差異のある項目を黄色にする仕掛けも必要。 */ ?>
                 <div id="cellColorInformationContainer" class="flexbox-flex-start display-none">
                     <div class="cell-color-information"><?php /* 色の凡例 */ ?></div>
@@ -367,19 +371,20 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                     </tr>
                     </thead>
                     <tbody class="simulator-detail-table">
-                    <?php foreach ($monthYosanDirectInputData as $row): ?>
+                    <?php foreach ($monthYosanDirectInputData as $key => $row): ?>
                         <?php
                         $dayOfWeekClass = '';
-                        if ($row['曜日'] === '日') {
+                        if ($key - 1 === array_search('日', DateTimeUtility::WEEKDAYS_SHORT)) {
                             $dayOfWeekClass = 'label-sunday';
-                        } elseif ($row['曜日'] === '土') {
+                        } elseif
+                        ($key - 1 === array_search('土', DateTimeUtility::WEEKDAYS_SHORT)) {
                             $dayOfWeekClass = 'label-saturday';
                         }
                         ?>
                         <tr>
                             <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
-                                    <?= h($row['曜日']) ?>
+                                    <?= h(DateTimeUtility::WEEKDAYS_SHORT[$key - 1]) ?>
                                 </span>
                             </td>
                             <td class="table-cell-center">
@@ -440,7 +445,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
             <?php endif; ?>
             <?php /* ■ 曜日別 ■ */ ?>
             <?php if ($dayOfWeekData): ?>
-                <?php $isUsing = $usingSimulatorName === 'dayOfWeek'; ?>
+                <?php
+                $isUsing = $usingSimulatorName === 'dayOfWeek';
+                ?>
                 <table id="dayOfWeekDataTable" class="detail-table">
                     <colgroup>
                         <col class="day-of-week"/>
@@ -659,13 +666,15 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                     </tr>
                     </thead>
                     <tbody class="simulator-detail-table">
-                    <?php $index = 0; ?>
-                    <?php foreach ($dayOfWeekData as $row): ?>
+                    <?php
+                    $index = 0;
+                    ?>
+                    <?php foreach ($dayOfWeekData as $key => $row): ?>
                         <?php
                         $dayOfWeekClass = '';
-                        if ($row['曜日'] === '日') {
+                        if ($key - 1 === array_search('日', DateTimeUtility::WEEKDAYS_SHORT)) {
                             $dayOfWeekClass = 'label-sunday';
-                        } elseif ($row['曜日'] === '土') {
+                        } elseif ($key - 1 === array_search('土', DateTimeUtility::WEEKDAYS_SHORT)) {
                             $dayOfWeekClass = 'label-saturday';
                         }
                         $index++;
@@ -673,7 +682,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <tr>
                             <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
-                                    <?= h($row['曜日']) ?>
+                                    <?= h(DateTimeUtility::WEEKDAYS_SHORT[$key - 1]) ?>
                                 </span>
                             </td>
                             <td class="table-cell-center">
@@ -801,7 +810,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
             <?php endif; ?>
             <?php /* ■ 平日・週末別予算を積み上げ ■ */ ?>
             <?php if ($weekdayAndHolidayData): ?>
-                <?php $isUsing = $usingSimulatorName === 'weekdayAndHoliday'; ?>
+                <?php
+                $isUsing = $usingSimulatorName === 'weekdayAndHoliday';
+                ?>
                 <table id="weekdayAndHolidayDataTable" class="detail-table">
                     <colgroup>
                         <col class="day-of-week"/>
@@ -1020,14 +1031,16 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                     </tr>
                     </thead>
                     <tbody class="simulator-detail-table">
-                    <?php $index = 0; ?>
-                    <?php foreach ($weekdayAndHolidayData as $row): ?>
+                    <?php
+                    $index = 0;
+                    ?>
+                    <?php foreach ($weekdayAndHolidayData as $key => $row): ?>
                         <?php
                         $index++;
                         ?>
                         <tr>
                             <td class="table-cell-center">
-                                <span><?= h($row['平日週末区分']) ?></span>
+                                <span><?= h($dayTypeList[$key]) ?></span>
                             </td>
                             <td class="table-cell-center">
                                 <span><?= h($row['日数']) ?></span>
@@ -1154,7 +1167,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
             <?php endif; ?>
             <?php /* ■ 日別予算を積み上げ ■ */ ?>
             <?php if ($dateData): ?>
-                <?php $isUsing = $usingSimulatorName === 'date'; ?>
+                <?php
+                $isUsing = $usingSimulatorName === 'date';
+                ?>
                 <div id="dateDataTableHeaderContainer" class="display-none">
                     <?php /* ↓↓↓ヘッダ固定表示用↓↓↓ */ ?>
                     <table id="dateDataTableFixed" class="detail-table">
@@ -1565,13 +1580,15 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                     </tr>
                     </thead>
                     <tbody class="simulator-detail-table">
-                    <?php $index = 0; ?>
+                    <?php
+                    $index = 0;
+                    ?>
                     <?php foreach ($dateData as $row): ?>
                         <?php
                         $dayOfWeekClass = '';
-                        if ($row['曜日'] === '日') {
+                        if ($row['曜日区分'] - 1 === array_search('日', DateTimeUtility::WEEKDAYS_SHORT)) {
                             $dayOfWeekClass = 'label-sunday';
-                        } elseif ($row['曜日'] === '土') {
+                        } elseif ($row['曜日区分'] - 1 === array_search('土', DateTimeUtility::WEEKDAYS_SHORT)) {
                             $dayOfWeekClass = 'label-saturday';
                         }
                         $index++;
@@ -1582,7 +1599,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
-                                    <?= h($row['曜日']) ?>
+                                    <?= h(DateTimeUtility::WEEKDAYS_SHORT[$row['曜日区分'] - 1]) ?>
                                 </span>
                             </td>
                             <td class="table-cell-right">
@@ -1675,7 +1692,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <td class="calculate-cost">概算金額</td>
                     </tr>
                     <tbody>
-                    <?php $index = 0; ?>
+                    <?php
+                    $index = 0;
+                    ?>
                     <?php foreach ($personalCostData as $key => $row): ?>
                         <?php
                         $dayOfWeekClass = '';
