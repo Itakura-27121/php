@@ -521,6 +521,9 @@ function asOnClick_loadMeisai() {
     }
     isModified_meisaiForm = false;
 
+    //選択企業、選択店舗の名称を取得
+    asSetHiddenSelectedKigyoTenpo();
+
     //警告絞り込みの有無を取得
     asSetHiddenSelectedWarning();
 
@@ -626,6 +629,18 @@ function afValidate_SearchCriteria() {
 }
 
 /**
+ * 選択企業と選択店舗の名称を取得してhiddenにセットする。
+ */
+function asSetHiddenSelectedKigyoTenpo() {
+    if($("#kigyo").length){
+        $("#hidSelectedKigyoName").val($("#kigyo :selected").text());
+    }
+    if($("#tenpo").length){
+        $("#hidSelectedTenpoName").val($("#tenpo :selected").text());
+    }
+}
+
+/**
  * 警告絞り込みの有無を取得してhiddenにセットする。
  */
 function asSetHiddenSelectedWarning() {
@@ -650,6 +665,16 @@ function asSetHiddenSelectedWarning() {
         $hidSelectWarning.val("絞り込み有 (" + $warningSelector.find("option:selected:last").text() + ") 他");
         break;
     }
+}
+
+/**
+ * hidden項目クリア。
+ */
+function asClearHidden() {
+    $("#hidSelectedWarning").val("");
+    $("#hidSelectedKigyoName").val("");
+    $("#hidSelectedTenpoName").val("");
+    $("#hidExecuteKubun").val("");
 }
 
 /**
@@ -814,6 +839,9 @@ function asOnClick_preview() {
         }
     }
     isModified_meisaiForm = false;
+
+    //選択企業、選択店舗の名称を取得
+    asSetHiddenSelectedKigyoTenpo();
 
     //警告絞り込みの有無を取得
     asSetHiddenSelectedWarning();
@@ -1203,7 +1231,7 @@ function as_waitTbp250(jsonOfPdf) {
                 aspit.closeLoadingWait();
             }
             , complete: function () { // 共通後処理
-                $("#hidExecuteKubun").val("");
+                asClearHidden();
             }
         });
     } else {

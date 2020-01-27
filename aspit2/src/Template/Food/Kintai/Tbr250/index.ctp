@@ -108,6 +108,8 @@ $list = function ($outputWarningList) {
 <!--抽出条件コンテンツ-->
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'searchForm', 'type' => 'post']); ?>
 
+<?= $this->AspitFood->hidden('hidSelectedKigyoName', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('hidSelectedTenpoName', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('hidSelectedWarning', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('hidExecuteKubun', ['val' => '']); ?>
 
