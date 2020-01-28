@@ -225,11 +225,11 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($oldRow['客単価'])) ?></span>
-                            <?= $this->AspitFood->hidden('olcCustomerTanka', ['value' => $oldRow['客単価']]) ?>
+                            <?= $this->AspitFood->hidden('oldCustomerTanka', ['value' => $oldRow['客単価']]) ?>
                         </td>
                         <td class="table-cell-right">
                             <span><?= h($numberFormat($oldRow['達成率'], 2)) ?>%</span>
-                            <?= $this->AspitFood->hidden('olcCompleteRate', ['value' => $oldRow['達成率']]) ?>
+                            <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $oldRow['達成率']]) ?>
                         </td>
                         <td class="table-cell-right">
                             <div class="input-customer-count display-none">
