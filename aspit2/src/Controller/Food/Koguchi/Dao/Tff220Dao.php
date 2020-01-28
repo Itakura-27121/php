@@ -409,12 +409,29 @@ SQL;
      */
     public function selectMonthYosanDirectInputData(array $requestData): array
     {
-        $monthYosanDirectInputData = [];
         if ($requestData['outputMonthYosanDirectInput'] === '1') {
-            //過去実績平均（予算は画面側で計算）
-            $monthYosanDirectInputData = $this->selectDayOfWeekOldData($requestData);
+            //過去実績平均の抽出結果を整理して返却（予算は規定値で初期化しておく）
+            return array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) {
+                $carry[$row['曜日区分']] = [
+                    '日数'     => $row['日数'],
+                    '過去実績平均' => $row,
+                    '予算'     => [
+                        '客数伸び率'  => '0',
+                        '客数'     => $row['客数'],
+                        '回転率'    => $row['回転率'],
+                        '客単価加減値' => '0',
+                        '客単価'    => $row['客単価'],
+                        '予算伸び率'  => '0',
+                        '売上予算'   => $row['売上'],
+                        '構成比'    => '0',
+                        '人件費率'   => '0',    //TODO：要確認
+                    ]
+                ];
+                return $carry;
+            }, []);
+        } else {
+            return [];
         }
-        return $monthYosanDirectInputData;
     }
 
     /**
@@ -427,51 +444,38 @@ SQL;
      */
     public function selectDayOfWeekData(array $requestData, array $monthYosanDirectInputData): array
     {
-        $dayOfWeekData = [];
         if ($requestData['outputByDayOfWeek'] === '1') {
-            //過去実績平均（月予算直接入力と同等）
+            //過去実績平均（月予算直接入力で取得済みの場合、それを複製する。）
             if ($monthYosanDirectInputData) {
                 $dayOfWeekData = $monthYosanDirectInputData;
             } else {
-                $dayOfWeekData = $this->selectDayOfWeekOldData($requestData);
+                $dayOfWeekData = array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) {
+                    $carry[$row['曜日区分']] = [
+                        '日数'     => $row['日数'],
+                        '過去実績平均' => $row,
+                        '予算'     => [
+                            '客数伸び率'  => '0',
+                            '客数'     => $row['客数'],
+                            '回転率'    => $row['回転率'],
+                            '客単価加減値' => '0',
+                            '客単価'    => $row['客単価'],
+                            '予算伸び率'  => '0',
+                            '売上予算'   => $row['売上'],
+                            '構成比'    => '0',
+                            '人件費率'   => '0',    //TODO：要確認
+                        ]
+                    ];
+                    return $carry;
+                }, []);
             }
-            //予算
-            $dayOfWeekData = $this->selectDayOfWeekYosanData($requestData, $dayOfWeekData);
+            //抽出結果を規定値でセットされた予算に上書きして返却。
+            return array_reduce($this->selectDayOfWeekYosanData($requestData), function (array $carry, array $row) {
+                $carry[$row['曜日区分']]['予算'] = $row;
+                return $carry;
+            }, $dayOfWeekData);
+        } else {
+            return [];
         }
-        return $dayOfWeekData;
-    }
-
-    /**
-     * 平日週末別シミュレータ用 詳細テーブルデータ取得処理。
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @return array 詳細テーブルデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectWeekdayAndHolidayData(array $requestData): array
-    {
-        $weekdayAndHolidayData = [];
-        if ($requestData['outputByWeekdayAndHoliday'] === '1') {
-            $weekdayAndHolidayData = $this->selectWeekdayAndHolidayYosanData($requestData);
-        }
-        return $weekdayAndHolidayData;
-    }
-
-    /**
-     * 日別シミュレータ用 詳細テーブルデータ取得処理。
-     *
-     * @param array  $requestData 画面からのリクエストデータ
-     * @param string $divideKubun 日別割り振り区分
-     * @return array 詳細テーブルデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDateData(array $requestData, string $divideKubun): array
-    {
-        $dateData = [];
-        if ($requestData['outputByDate'] === '1') {
-            $dateData = $this->selectDateYosanData($requestData, $divideKubun);
-        }
-        return $dateData;
     }
 
     /**
@@ -523,38 +527,17 @@ SQL;
         $stmt->bindStrValue('targetGetsudoToYMD', $requestData['targetGetsudoToYMD']);
 
         //SQL実行
-        $result = $stmt->selectArrayData();
-
-        //抽出結果を整理して返却（予算は規定値で初期化しておく）
-        return array_reduce($result, function (array $carry, array $row) {
-            $carry[$row['曜日区分']] = [
-                '日数'     => $row['日数'],
-                '過去実績平均' => $row,
-                '予算'     => [
-                    '客数伸び率'  => '0',
-                    '客数'     => $row['客数'],
-                    '回転率'    => $row['回転率'],
-                    '客単価加減値' => '0',
-                    '客単価'    => $row['客単価'],
-                    '予算伸び率'  => '0',
-                    '売上予算'   => $row['売上'],
-                    '構成比'    => '0',
-                    '人件費率'   => '0',    //TODO：要確認
-                ]
-            ];
-            return $carry;
-        }, []);
+        return $stmt->selectArrayData();
     }
 
     /**
      * 詳細テーブル 予算用のデータ取得処理（曜日別）。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @param array $oldData     過去実績平均データ
      * @return array 詳細テーブルデータ（曜日別）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectDayOfWeekYosanData(array $requestData, array $oldData): array
+    private function selectDayOfWeekYosanData(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -583,13 +566,46 @@ SQL;
         $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
 
         //SQL実行
-        $result = $stmt->selectArrayData();
+        return $stmt->selectArrayData();
+    }
 
-        //抽出結果を規定値でセットされた予算に上書きして返却。
-        return array_reduce($result, function (array $carry, array $row) {
-            $carry[$row['曜日区分']]['予算'] = $row;
-            return $carry;
-        }, $oldData);
+    /**
+     * 平日週末別シミュレータ用 詳細テーブルデータ取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 詳細テーブルデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectWeekdayAndHolidayData(array $requestData): array
+    {
+        if ($requestData['outputByWeekdayAndHoliday'] === '1') {
+            //過去実績平均の抽出結果を整理して返却（予算は規定値で初期化しておく）
+            $weekdayAndHolidayData = array_reduce($this->selectWeekdayAndHolidayOldData($requestData), function (array $carry, array $row) {
+                $carry[$row['平日週末区分']] = [
+                    '日数'     => $row['日数'],
+                    '過去実績平均' => $row,
+                    '予算'     => [
+                        '客数伸び率'  => '0',
+                        '客数'     => $row['客数'],
+                        '回転率'    => $row['回転率'],
+                        '客単価加減値' => '0',
+                        '客単価'    => $row['客単価'],
+                        '予算伸び率'  => '0',
+                        '売上予算'   => $row['売上'],
+                        '構成比'    => '0',
+                        '人件費率'   => '0',    //TODO：要確認
+                    ]
+                ];
+                return $carry;
+            }, []);
+            //抽出結果を規定値でセットされた予算に上書きして返却。
+            return array_reduce($this->selectWeekdayAndHolidayYosanData($requestData), function (array $carry, array $row) {
+                $carry[$row['平日週末区分']]['予算'] = $row;
+                return $carry;
+            }, $weekdayAndHolidayData);
+        } else {
+            return [];
+        }
     }
 
     /**
@@ -599,9 +615,9 @@ SQL;
      * @return array 詳細テーブルデータ（平日週末別）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectWeekdayAndHolidayYosanData(array $requestData): array
+    private function selectWeekdayAndHolidayOldData(array $requestData): array
     {
-        //・過去実績平均の取得
+        //SQL構築
         //1：平日、2：休日、3：祝日、4：祝前日 とする。
         $sql = <<<SQL
 SELECT CASE [Z_年月日].[祝日祝前日区分]
@@ -657,27 +673,19 @@ SQL;
         $stmt->bindStrValue('targetGetsudoFromYMD', $requestData['targetGetsudoFromYMD']);
         $stmt->bindStrValue('targetGetsudoToYMD', $requestData['targetGetsudoToYMD']);
 
-        //SQLを実行して、抽出結果を過去実績平均としてセット（予算は規定値で初期化しておく）
-        $oldData = array_reduce($stmt->selectArrayData(), function (array $carry, array $row) {
-            $carry[$row['平日週末区分']] = [
-                '日数'     => $row['日数'],
-                '過去実績平均' => $row,
-                '予算'     => [
-                    '客数伸び率'  => '0',
-                    '客数'     => $row['客数'],
-                    '回転率'    => $row['回転率'],
-                    '客単価加減値' => '0',
-                    '客単価'    => $row['客単価'],
-                    '予算伸び率'  => '0',
-                    '売上予算'   => $row['売上'],
-                    '構成比'    => '0',
-                    '人件費率'   => '0',    //TODO：要確認
-                ]
-            ];
-            return $carry;
-        }, []);
+        return $stmt->selectArrayData();
+    }
 
-        //・予算の取得
+    /**
+     * 詳細テーブル用のデータ取得処理（平日週末別）。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 詳細テーブルデータ（平日週末別）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectWeekdayAndHolidayYosanData(array $requestData): array
+    {
+        //SQL構築
         $sql = <<<SQL
 SELECT [平日週末区分]
       ,[客数伸び率]
@@ -703,24 +711,125 @@ SQL;
         $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
 
         //SQL実行
-        $yosanData = $stmt->selectArrayData();
-
-        //抽出結果を規定値でセットされた予算に上書きして返却。
-        return array_reduce($yosanData, function (array $carry, array $row) {
-            $carry[$row['平日週末区分']]['予算'] = $row;
-            return $carry;
-        }, $oldData);
+        return $stmt->selectArrayData();
     }
 
     /**
-     * 詳細テーブル用のデータ取得処理（日別）。
+     * 日別シミュレータ用 詳細テーブルデータ取得処理。
+     *
+     * @param array  $requestData 画面からのリクエストデータ
+     * @param string $divideKubun 日別割り振り区分
+     * @return array 詳細テーブルデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDateData(array $requestData, string $divideKubun): array
+    {
+        if ($requestData['outputByDate'] === '1') {
+            //返却データの基となるデータの抽出
+            $dateData = $this->selectDateBaseData($requestData, $divideKubun);
+            //過去実績平均
+            $oldData = $this->selectDateOldData($requestData, $divideKubun);
+            //予算
+            $yosanData = $this->selectDateYosanData($requestData);
+            //取得したデータをもとに返却データの生成
+            foreach ($dateData as &$returnRow) {
+                //日付、過去実績平均のセット（予算は規定値で初期化しておく）
+                foreach ($oldData as $oldRow) {
+                    if ($returnRow['keyCode'] === ($divideKubun === '1' ? $oldRow['曜日区分'] : $oldRow['平日週末区分'])) {
+                        $returnRow += [
+                            '売上年月日'  => date_create_immutable($returnRow['年月日'])->format('n/j'),
+                            '曜日区分'   => $oldRow['曜日区分'],
+                            '平日週末区分' => $oldRow['平日週末区分'],
+                            '過去実績平均' => $oldRow,
+                            '予算'     => [
+                                '客数伸び率'  => '0',
+                                '客数'     => $oldRow['客数'],
+                                '回転率'    => $oldRow['回転率'],
+                                '客単価加減値' => '0',
+                                '客単価'    => $oldRow['客単価'],
+                                '予算伸び率'  => '0',
+                                '売上予算'   => $oldRow['売上'],
+                                '構成比'    => '0',
+                                '人件費率'   => '0',    //TODO：要確認
+                            ]
+                        ];
+                        break;
+                    }
+                }
+                //抽出結果を規定値でセットされた予算に上書きして返却。
+                foreach ($yosanData as $yosanRow) {
+                    if ($returnRow['keyCode'] === ($divideKubun === '1' ? $yosanRow['曜日区分'] : $yosanRow['平日週末区分'])) {
+                        $returnRow['予算'] = [
+                            '客数伸び率'  => $yosanRow['客数伸び率'],
+                            '客数'     => $yosanRow['客数'],
+                            '回転率'    => $yosanRow['回転率'],
+                            '客単価加減値' => $yosanRow['客単価加減値'],
+                            '客単価'    => $yosanRow['客単価'],
+                            '予算伸び率'  => $yosanRow['予算伸び率'],
+                            '売上予算'   => $yosanRow['売上予算'],
+                            '構成比'    => $yosanRow['構成比'],
+                            '人件費率'   => $yosanRow['人件費率']
+                        ];
+                    }
+                    break;
+                }
+            }
+            return $dateData;
+        } else {
+            return [];
+        }
+    }
+
+    /**
+     * 詳細テーブル用の基データ取得処理（日別）。
      *
      * @param array  $requestData          画面からのリクエストデータ
      * @param string $calculateByDateKubun 日別割り振り区分（1：曜日別に割り振り、2：平日週末別に割り振り）
      * @return array 詳細テーブルデータ（日別）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectDateYosanData(array $requestData, string $calculateByDateKubun): array
+    private function selectDateBaseData(array $requestData, string $calculateByDateKubun): array
+    {
+        //抽出結果格納用の日付情報取得
+        $sql = <<<SQL
+SELECT [年月日]
+      ,CASE WHEN :calculateByDateKubun = 1
+            THEN [曜日区分]
+            ELSE CASE [Z_年月日].[祝日祝前日区分]
+                      WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+                      WHEN 1 THEN 3
+                      WHEN 2 THEN 4
+                      ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+                 END
+       END AS keyCode
+  FROM [Z_年月日] WITH(NOLOCK)
+  LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
+    ON [M_環境設定_売上_基本設定].[企業CD] = :kigyoCode
+ WHERE [Z_年月日].[年月日] >= :yosanCalculateFromYMD
+   AND [Z_年月日].[年月日] <= :yosanCalculateToYMD
+ ORDER BY
+       [Z_年月日].[年月日]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('calculateByDateKubun', $calculateByDateKubun);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindStrValue('yosanCalculateFromYMD', $requestData['yosanCalculateFromYMD']);
+        $stmt->bindStrValue('yosanCalculateToYMD', $requestData['yosanCalculateToYMD']);
+
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 詳細テーブル 過去実績平均用のデータ取得処理（日別）。
+     *
+     * @param array  $requestData          画面からのリクエストデータ
+     * @param string $calculateByDateKubun 日別割り振り区分（1：曜日別に割り振り、2：平日週末別に割り振り）
+     * @return array 詳細テーブルデータ（日別）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectDateOldData(array $requestData, string $calculateByDateKubun): array
     {
         //・過去実績平均の取得
         $sql = <<<SQL
@@ -785,8 +894,18 @@ PARTS;
         $stmt->bindStrValue('targetGetsudoToYMD', $requestData['targetGetsudoToYMD']);
 
         //SQL実行
-        $oldData = $stmt->selectArrayData();
+        return $stmt->selectArrayData();
+    }
 
+    /**
+     * 詳細テーブル 予算用のデータ取得処理（日別）。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 詳細テーブルデータ（日別）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectDateYosanData(array $requestData): array
+    {
         //・予算の取得
         $sql = <<<SQL
 SELECT [売上年月日]
@@ -813,82 +932,7 @@ SQL;
         $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
 
         //SQL実行
-        $yosanData = $stmt->selectArrayData();
-
-        //抽出結果格納用の日付情報取得
-        $sql = <<<SQL
-SELECT [年月日]
-      ,CASE WHEN :calculateByDateKubun = 1
-            THEN [曜日区分]
-            ELSE CASE [Z_年月日].[祝日祝前日区分]
-                      WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
-                      WHEN 1 THEN 3
-                      WHEN 2 THEN 4
-                      ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
-                 END
-       END AS keyCode
-  FROM [Z_年月日] WITH(NOLOCK)
-  LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
-    ON [M_環境設定_売上_基本設定].[企業CD] = :kigyoCode
- WHERE [Z_年月日].[年月日] >= :yosanCalculateFromYMD
-   AND [Z_年月日].[年月日] <= :yosanCalculateToYMD
- ORDER BY
-       [Z_年月日].[年月日]
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('calculateByDateKubun', $calculateByDateKubun);
-        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
-        $stmt->bindStrValue('yosanCalculateFromYMD', $requestData['yosanCalculateFromYMD']);
-        $stmt->bindStrValue('yosanCalculateToYMD', $requestData['yosanCalculateToYMD']);
-
-        //SQL実行
-        $return = $stmt->selectArrayData();
-
-        //抽出結果を整理して返却
-        foreach ($return as &$returnRow) {
-            //日付、過去実績平均のセット（予算は規定値で初期化しておく）
-            foreach ($oldData as $oldRow) {
-                if ($returnRow['keyCode'] === ($calculateByDateKubun === '1' ? $oldRow['曜日区分'] : $oldRow['平日週末区分'])) {
-                    $returnRow += [
-                        '売上年月日'  => date_create_immutable($returnRow['年月日'])->format('n/j'),
-                        '曜日区分'   => $oldRow['曜日区分'],
-                        '平日週末区分' => $oldRow['平日週末区分'],
-                        '過去実績平均' => $oldRow,
-                        '予算'     => [
-                            '客数伸び率'  => '0',
-                            '客数'     => $oldRow['客数'],
-                            '回転率'    => $oldRow['回転率'],
-                            '客単価加減値' => '0',
-                            '客単価'    => $oldRow['客単価'],
-                            '予算伸び率'  => '0',
-                            '売上予算'   => $oldRow['売上'],
-                            '構成比'    => '0',
-                            '人件費率'   => '0',    //TODO：要確認
-                        ]
-                    ];
-                    break;
-                }
-            }
-            //抽出結果を規定値でセットされた予算に上書きして返却。
-            foreach ($yosanData as $yosanRow) {
-                if ($returnRow['keyCode'] === ($calculateByDateKubun === '1' ? $yosanRow['曜日区分'] : $yosanRow['平日週末区分'])) {
-                    $returnRow['予算'] = [
-                        '客数伸び率'  => $yosanRow['客数伸び率'],
-                        '客数'     => $yosanRow['客数'],
-                        '回転率'    => $yosanRow['回転率'],
-                        '客単価加減値' => $yosanRow['客単価加減値'],
-                        '客単価'    => $yosanRow['客単価'],
-                        '予算伸び率'  => $yosanRow['予算伸び率'],
-                        '売上予算'   => $yosanRow['売上予算'],
-                        '構成比'    => $yosanRow['構成比'],
-                        '人件費率'   => $yosanRow['人件費率']
-                    ];
-                }
-                break;
-            }
-        }
-        return $return;
+        return $stmt->selectArrayData();
     }
 
     /**
