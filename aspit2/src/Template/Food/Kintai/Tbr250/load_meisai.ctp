@@ -17,6 +17,8 @@ use App\View\AspitFoodView;
  * @var array         $pageData
  * @var array         $tenpoInfoList
  * @var array         $employeeInfoList
+ * @var string        $initialTenpo
+ * @var string        $initialEmployee
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 
@@ -62,7 +64,7 @@ switch ($requestData['employeeKubun']) {
                     <td>店舗名</td>
                     <td>：</td>
                     <?php if (count($tenpoInfoList) > 1): ?>
-                        <td><?= $this->AspitFood->select('meisaiTenpoList', $tenpoInfoList, ['class' => 'width-full', 'multiple' => false]) ?></td>
+                        <td><?= $this->AspitFood->select('meisaiTenpoList', $tenpoInfoList, ['class' => 'width-full', 'multiple' => false, 'val' => $initialTenpo]) ?></td>
                     <?php else: ?>
                         <td><?= reset($tenpoInfoList) ?></td>
                     <?php endif ?>
@@ -91,7 +93,7 @@ switch ($requestData['employeeKubun']) {
                     <td>従業員</td>
                     <td>：</td>
                     <?php if (count($employeeInfoList) > 1): ?>
-                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfoList, ['class' => 'width-full', 'val' => '']); ?></td>
+                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfoList, ['class' => 'width-full', 'val' => $initialEmployee]); ?></td>
                     <?php else: ?>
                         <td><?= reset($employeeInfoList) ?></td>
                     <?php endif; ?>

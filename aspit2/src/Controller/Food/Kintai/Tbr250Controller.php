@@ -445,13 +445,17 @@ class Tbr250Controller extends BaseAspitKintaiController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
+
+            //明細部のセレクタの初期値取得
+            $initialTenpo = $pageData[0]['改ページキー'];
+            $initialEmployee = $pageData[0]['社員CD'];
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tbr250Controller->loadMeisai：明細読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList'));
+        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList', 'initialTenpo', 'initialEmployee'));
     }
 
     /**
