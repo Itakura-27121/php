@@ -19,6 +19,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version  Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 class Tmfl31Dao extends BaseAspitFoodDao
 {
@@ -262,6 +263,14 @@ SELECT
 	,シフト_残業時間_2ヶ月
 	,シフト_残業時間_3ヶ月
 	,シフト_残業時間_1年間
+	,勤怠_１か月残業時間_設定1日数
+	,勤怠_１か月残業時間_設定2日数
+	,勤怠_１か月残業時間_設定3日数
+	,勤怠_１か月残業時間_設定4日数
+	,勤怠_１か月残業時間_設定1
+	,勤怠_１か月残業時間_設定2
+	,勤怠_１か月残業時間_設定3
+	,勤怠_１か月残業時間_設定4
 	,変形詳細ﾊﾟﾀｰﾝ名称
 FROM M_企業変形詳細ﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
@@ -333,6 +342,14 @@ SELECT
     ,シフト_残業時間_2ヶ月
     ,シフト_残業時間_3ヶ月
     ,シフト_残業時間_1年間
+    ,0 AS 勤怠_１か月残業時間_設定1日数
+    ,0 AS 勤怠_１か月残業時間_設定2日数
+    ,0 AS 勤怠_１か月残業時間_設定3日数
+    ,0 AS 勤怠_１か月残業時間_設定4日数
+    ,0 AS 勤怠_１か月残業時間_設定1
+    ,0 AS 勤怠_１か月残業時間_設定2
+    ,0 AS 勤怠_１か月残業時間_設定3
+    ,0 AS 勤怠_１か月残業時間_設定4    
 FROM MNT_変形労働種別労基限度設定 
 WHERE
     変形労働 = :changeWorkType
@@ -844,6 +861,14 @@ INSERT INTO M_企業変形詳細ﾊﾟﾀｰﾝ (
 	,シフト_残業時間_2ヶ月
 	,シフト_残業時間_3ヶ月
 	,シフト_残業時間_1年間
+	,勤怠_１か月残業時間_設定1日数
+	,勤怠_１か月残業時間_設定2日数
+	,勤怠_１か月残業時間_設定3日数
+	,勤怠_１か月残業時間_設定4日数
+	,勤怠_１か月残業時間_設定1
+	,勤怠_１か月残業時間_設定2
+	,勤怠_１か月残業時間_設定3
+	,勤怠_１か月残業時間_設定4 
 	,ﾕｰｻﾞID
 	,更新日付
 ) VALUES (
@@ -900,6 +925,16 @@ INSERT INTO M_企業変形詳細ﾊﾟﾀｰﾝ (
 	,:inputValueOverTime_4_0
 	,:inputValueOverTime_5_0
 	,:inputValueOverTime_6_0
+	-- 勤怠_１か月残業時間_設定日数
+	,:selectValueOverTimeSet_0
+	,:selectValueOverTimeSet_1
+	,:selectValueOverTimeSet_2
+	,:selectValueOverTimeSet_3
+	-- 勤怠_１か月残業時間_設定
+	,:inputValueOverTimeSet_0
+	,:inputValueOverTimeSet_1
+	,:inputValueOverTimeSet_2
+	,:inputValueOverTimeSet_3
 	,:userId
 	,:createDateTime
 )
@@ -924,6 +959,29 @@ sql;
                 $stmt->bindIntValue("inputValueOverTime_{$i}_{$j}", $data["inputValueOverTime_{$i}_{$j}"]);
             }
         }
+        //TODO:昇順及び空白の下位
+
+        //１ヶ月の残業時間警告設定日1～4の空白値を上詰めにする。
+        $formattedArray = [];
+        for ($i = 0; $i < 4; $i++) {
+            if ($data["selectValueOverTimeSet_" . $i] !== "0") {
+                $formattedArray[] = ["selectValueOverTimeSet" => $data["selectValueOverTimeSet_" . $i],
+                                     "inputValueOverTimeSet"  => $data["inputValueOverTimeSet_" . $i]];
+            }
+        }
+
+        for ($i = 0; $i < 4; $i++) {
+            if ($i < count($formattedArray)) {
+                $stmt->bindIntValue('selectValueOverTimeSet_' . $i, $formattedArray[$i]["selectValueOverTimeSet"]);
+                $stmt->bindIntValue('inputValueOverTimeSet_' . $i, $formattedArray[$i]["inputValueOverTimeSet"]);
+            } else {
+                $stmt->bindIntValue('selectValueOverTimeSet_' . $i, 0);
+                $stmt->bindIntValue('inputValueOverTimeSet_' . $i, 0);
+
+            }
+        }
+
+
         $stmt->bindStrValue("userId", $userId);
         $stmt->bindStrValue("createDateTime", $createDateTime);
 

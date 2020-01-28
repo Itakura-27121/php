@@ -9,9 +9,9 @@ namespace App\Controller\Food\Master\Dao;
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\ConnectionNo;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
-use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Utility\DateTimeUtility;
 use App\Common\Utility\Food\GetsudoTrait;
 use App\Common\Utility\Food\NendoTrait;
@@ -31,19 +31,18 @@ class Tmfl30Dao extends BaseAspitFoodDao
      */
     public function __construct(AspitItem $info)
     {
-        parent::__construct($info);
+        parent::__construct($info, ConnectionNo::KINTAI);
     }
 
     /**
      * 警告情報取得
      *
-     * @param string       $kigyoCode        企業CD
-     * @param KintaiMaster $kintaiMasterData TMP_店舗別勤怠基本マスタ
+     * @param string $kigyoCode 企業CD
      * @return array
      * @throws \App\Common\Exception\AspitDatabaseArgumentException
      * @throws \App\Common\Exception\AspitDatabaseException
      */
-    public function selectWarningData(string $kigyoCode, KintaiMaster $kintaiMasterData)
+    public function selectWarningData(string $kigyoCode)
     {
         $sql = <<<sql
 SELECT
@@ -64,7 +63,13 @@ SELECT
     ,企業変形詳細ﾊﾟﾀｰﾝ件数.件数 AS 企業変形詳細ﾊﾟﾀｰﾝ件数
     ,人件費警告金額_交通費 
     ,人件費警告金額_ｶｳﾝﾄ金額 
-    ,日毎労働時間チェック区分 
+    ,日毎労働時間チェック区分
+    ,警告メール送信内容
+    ,警告メール送信タイミング
+    ,警告メール送信設定日1
+    ,警告メール送信設定日2
+    ,警告メール送信設定日3
+    ,警告メール送信設定日4
 FROM M_企業変形 WITH(NOLOCK)
 LEFT JOIN (
     SELECT 
@@ -118,6 +123,13 @@ sql;
                 , '労働時間チェック'       => 0
                 , '労基限度設定区分'       => 0
                 , '日毎労働時間チェック区分'   => 0
+                , '警告メール送信内容'      => 0
+                , '警告メール送信タイミング'   => 0
+                , '警告メール送信設定日1'    => 0
+                , '警告メール送信設定日2'    => 0
+                , '警告メール送信設定日3'    => 0
+                , '警告メール送信設定日4'    => 0
+
             ];
 
         }
@@ -180,6 +192,8 @@ sql;
         $sql .= "       ,対象店舗TBL.店舗CD ";
         $sql .= "       ,対象店舗TBL.店舗名称 ";
         $sql .= "       ,ISNULL(ﾒｰﾙｱﾄﾞﾚｽ設定TBL.送信先ｱﾄﾞﾚｽ, '') AS 送信先ｱﾄﾞﾚｽ ";
+        $sql .= "       ,ISNULL(ﾒｰﾙｱﾄﾞﾚｽ設定TBL.送信先ｱﾄﾞﾚｽ2, '') AS 送信先ｱﾄﾞﾚｽ2 ";
+        $sql .= "       ,ISNULL(ﾒｰﾙｱﾄﾞﾚｽ設定TBL.送信先ｱﾄﾞﾚｽ3, '') AS 送信先ｱﾄﾞﾚｽ3 ";
         $sql .= " FROM ";
         // 店舗ﾃﾞｰﾀ
         $sql .= " ( ";
@@ -219,6 +233,8 @@ sql;
         $sql .= "        企業CD ";
         $sql .= "       ,店舗CD ";
         $sql .= "       ,送信先ｱﾄﾞﾚｽ ";
+        $sql .= "       ,送信先ｱﾄﾞﾚｽ2 ";
+        $sql .= "       ,送信先ｱﾄﾞﾚｽ3 ";
         $sql .= "    FROM M_環境設定_勤怠_ﾒｰﾙ送信設定 WITH(NOLOCK) ";
         $sql .= " ) ﾒｰﾙｱﾄﾞﾚｽ設定TBL ";
         $sql .= " ON ";
@@ -241,7 +257,60 @@ sql;
     }
 
     /**
-     * 警告カテゴリデータを取得
+     * SVRメールアドレス情報の取得
+     *
+     * @param string $kigyoCode 企業CD
+     * @return array
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    public function selectSvrMailDataList(string $kigyoCode)
+    {
+        $sql = <<<sql
+SELECT
+  ユーザテーブル.企業CD
+  , ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID
+  , M_ユーザ.ﾕｰｻﾞ名
+  , 送信先ｱﾄﾞﾚｽ 
+FROM
+  ( 
+    SELECT DISTINCT
+      企業CD
+      , ﾛｸﾞｲﾝﾕｰｻﾞID 
+    FROM
+      M_SVR担当店舗 WITH (NOLOCK) 
+    WHERE
+      ﾛｸﾞｲﾝ企業CD = 企業CD 
+      AND EXISTS ( 
+        SELECT
+          * 
+        FROM
+          M_ユーザ WITH (NOLOCK) 
+        WHERE
+          M_ユーザ.ﾕｰｻﾞID = M_SVR担当店舗.ﾛｸﾞｲﾝﾕｰｻﾞID 
+          AND M_ユーザ.企業CD = M_SVR担当店舗.企業CD 
+          AND M_ユーザ.利用者区分 = 5
+      )
+  ) AS ユーザテーブル 
+  LEFT JOIN M_環境設定_勤怠_SVRﾒｰﾙ送信設定 
+    ON M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVR企業CD = ユーザテーブル.企業CD 
+    AND M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVRユーザID = ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID 
+  LEFT JOIN M_ユーザ 
+    ON ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID = M_ユーザ.ﾕｰｻﾞID
+WHERE
+  ユーザテーブル.企業CD = :kigyoCode
+sql;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+
+        //sql実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 警告カテゴリデータ（法令項目）を取得
      *
      * @param string $kigyoCode
      * @return array
@@ -250,37 +319,152 @@ sql;
      */
     public function selectWarningCategoryData(string $kigyoCode)
     {
+//        $sql = <<<sql
+//SELECT
+//	 MNT_警告カテゴリ.カテゴリCD
+//	,MNT_警告カテゴリ.カテゴリ名称
+//	,MNT_警告カテゴリ.カテゴリ詳細区分
+//	,(
+//		SELECT
+//			COUNT(*)
+//		FROM MNT_警告カテゴリ WITH(NOLOCK)
+//		WHERE
+//			法令フラグ = 1
+//	) AS 法令警告件数
+//	,(
+//		SELECT
+//			COUNT(*)
+//		FROM MNT_警告カテゴリ WITH(NOLOCK)
+//		WHERE
+//			MNT_警告カテゴリ.カテゴリ詳細区分 <> 0
+//	) AS 詳細区分表示件数
+//	,ISNULL(M_警告カテゴリ設定.警告フラグ, CASE WHEN MNT_警告カテゴリ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告フラグ
+//	,ISNULL(M_警告カテゴリ設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告メール送信フラグ
+//FROM MNT_警告カテゴリ WITH(NOLOCK)
+//LEFT JOIN M_警告カテゴリ設定 WITH(NOLOCK)
+//ON
+//	MNT_警告カテゴリ.カテゴリCD = M_警告カテゴリ設定.カテゴリCD
+//AND 企業CD = :kigyoCode
+//WHERE 			法令フラグ = 1
+//
+//ORDER BY
+//	 法令フラグ DESC
+//	,表示順
+//	,MNT_警告カテゴリ.カテゴリCD
+//sql;
         $sql = <<<sql
-SELECT
-	 MNT_警告カテゴリ.カテゴリCD 
-	,MNT_警告カテゴリ.カテゴリ名称
-	,MNT_警告カテゴリ.カテゴリ詳細区分 
-	,(
-		SELECT 
-			COUNT(*) 
-		FROM MNT_警告カテゴリ WITH(NOLOCK)  
-		WHERE 
-			法令フラグ = 1 
-	) AS 法令警告件数 
-	,( 
-		SELECT 
-			COUNT(*) 
-		FROM MNT_警告カテゴリ WITH(NOLOCK)  
-		WHERE 
-			MNT_警告カテゴリ.カテゴリ詳細区分 <> 0 
-	) AS 詳細区分表示件数 
-	,ISNULL(M_警告カテゴリ設定.警告フラグ, CASE WHEN MNT_警告カテゴリ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告フラグ
-	,ISNULL(M_警告カテゴリ設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告メール送信フラグ
-FROM MNT_警告カテゴリ WITH(NOLOCK) 
-LEFT JOIN M_警告カテゴリ設定 WITH(NOLOCK) 
-ON
-	MNT_警告カテゴリ.カテゴリCD = M_警告カテゴリ設定.カテゴリCD 
+select 
+   MNT_警告カテゴリマスタ.カテゴリCD
+ , MNT_警告カテゴリマスタ.カテゴリ名称
+    ,ISNULL(M_警告チェック設定.警告フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告フラグ
+    ,ISNULL(M_警告チェック設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告メール送信フラグ
+ , CASE WHEN MNT_警告カテゴリマスタ.法令フラグ = 1 
+        THEN 0
+        ELSE 1 
+		END
+   AS 識別区分
+ , MNT_警告カテゴリマスタ.カテゴリCD AS 警告識別CD
+   ,  (SELECT
+		COUNT(*)
+	FROM MNT_警告カテゴリマスタ
+	WHERE
+		法令フラグ = 1
+) AS 法令警告件数  
+FROM MNT_警告カテゴリマスタ
+LEFT JOIN M_警告チェック設定
+ON MNT_警告カテゴリマスタ.カテゴリCD = M_警告チェック設定.警告識別CD
 AND 企業CD = :kigyoCode
-ORDER BY 
-	 法令フラグ DESC 
-	,表示順 
-	,MNT_警告カテゴリ.カテゴリCD 
+AND 識別区分 = 0
+WHERE 法令フラグ = 1
+ORDER BY 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD
 sql;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+
+        //sql実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 項目詳細データを取得
+     *
+     * @param string $kigyoCode
+     * @return array
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    public function selectWarningDetailsData(string $kigyoCode)
+    {
+
+        $sql = <<<sql
+select
+  MNT_警告カテゴリマスタ.カテゴリCD
+  , カテゴリ名称
+  , 警告略称
+  , CASE 
+    WHEN MNT_警告カテゴリマスタ.法令フラグ = 1 
+      THEN 0 
+    ELSE 1 
+    END AS 識別区分
+  , CASE 
+    WHEN ROW_NUMBER() OVER ( 
+      PARTITION BY
+        MNT_警告カテゴリマスタ.カテゴリCD 
+      ORDER BY
+        表示順
+        , MNT_警告カテゴリマスタ.カテゴリCD
+        , 警告識別CD
+    ) = 1 
+      THEN 1 
+    ELSE 0 
+    END AS カテゴリCDキーブレイク
+  , MNT_警告マスタ.警告CD AS 警告識別CD
+  , 警告フラグ
+  , 警告メール送信フラグ
+  , CASE 
+    WHEN  企業カテゴリ単位設定有無テーブル.警告設定有フラグ = 1 
+      THEN '設定有'
+    ELSE '設定無' 
+    END AS フラグ
+  , CASE 
+    WHEN 企業カテゴリ単位設定有無テーブル.警告メール送信設定有フラグ = 1 
+      THEN '設定有' 
+    ELSE '設定無' 
+    END AS メールフラグ
+	,表示順	 
+FROM
+  MNT_警告カテゴリマスタ 
+  LEFT JOIN MNT_警告マスタ 
+    ON MNT_警告カテゴリマスタ.カテゴリCD = MNT_警告マスタ.カテゴリCD 
+  LEFT JOIN M_警告チェック設定 
+    ON MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD 
+    AND 企業CD = :kigyoCode
+    AND 識別区分 = 1
+LEFT JOIN (
+    SELECT
+      M_警告チェック設定.企業CD
+      , MNT_警告マスタ.カテゴリCD
+      , MAX(CONVERT(int, 警告フラグ)) as 警告設定有フラグ
+      , MAX(CONVERT(int, 警告メール送信フラグ)) as 警告メール送信設定有フラグ
+    FROM
+      MNT_警告カテゴリマスタ
+      LEFT JOIN MNT_警告マスタ
+        ON MNT_警告マスタ.カテゴリCD= MNT_警告カテゴリマスタ.カテゴリCD
+      LEFT JOIN M_警告チェック設定 
+        ON  M_警告チェック設定.識別区分=1
+        AND M_警告チェック設定.警告識別CD=MNT_警告マスタ.警告CD
+    GROUP BY
+      企業CD
+      , MNT_警告マスタ.カテゴリCD
+  ) AS 企業カテゴリ単位設定有無テーブル
+    ON 企業カテゴリ単位設定有無テーブル.企業CD = M_警告チェック設定.企業CD
+    AND 企業カテゴリ単位設定有無テーブル.カテゴリCD = MNT_警告マスタ.カテゴリCD
+WHERE 法令フラグ = 0 
+order by 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD 
+sql;
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
@@ -307,7 +491,11 @@ sql;
         // M_環境設定_勤怠_ﾒｰﾙ送信設定の登録
         $count += $this->deleteInsertMailSendSetting($data, $userId, $updateDate);
 
+        // M_環境設定_勤怠_SVRﾒｰﾙ送信設定の登録
+        $count += $this->deleteInsertSvrMailSendSetting($data, $userId, $updateDate);
+
         // M_警告カテゴリ設定の登録
+
         $count += $this->deleteInsertWarningCategory($data, $userId, $updateDate);
 
         return $count;
@@ -355,7 +543,13 @@ INSERT INTO M_企業変形 (
 	,警告設定日数_在留期間 
 	,人件費警告金額_交通費 
 	,人件費警告金額_ｶｳﾝﾄ金額 
-	,日毎労働時間チェック区分 
+	,日毎労働時間チェック区分
+	,警告メール送信内容
+	,警告メール送信タイミング
+	,警告メール送信設定日1
+	,警告メール送信設定日2
+	,警告メール送信設定日3
+	,警告メール送信設定日4 
 	,ﾕｰｻﾞID
 	,更新日付
 ) VALUES (
@@ -377,6 +571,12 @@ INSERT INTO M_企業変形 (
 	,:personalCostWarning_trafficCost
 	,:personalCostWarning_count
 	,:dailyWorkTimeCheckKubun
+	,:warningMail
+	,:warningMailTiming
+	,:warningMailDay1
+	,:warningMailDay2
+	,:warningMailDay3
+	,:warningMailDay4
 	,:userId
 	,:updateDate
 )
@@ -401,6 +601,19 @@ sql;
         $stmt->bindStrValue('personalCostWarning_trafficCost', $data["personalCostWarning_trafficCost"]);
         $stmt->bindStrValue('personalCostWarning_count', $data["personalCostWarning_count"]);
         $stmt->bindIntValue('dailyWorkTimeCheckKubun', $data["dailyWorkTimeCheckKubun"]);
+        $stmt->bindIntValue('warningMail', $data["warningMail"]);
+        $stmt->bindIntValue('warningMailTiming', $data["warningMailTiming"]);
+        //警告メール送信設定日1～4の空白値を上詰めにする。
+        $formattedArray = [];
+        for ($i = 1; $i <= 4; $i++) {
+            if ($data["warningMailDay" . $i] !== "0") {
+                $formattedArray[] = $data["warningMailDay" . $i];
+            }
+        }
+        $formattedArray += [0, 0, 0, 0];
+        for ($i = 0; $i < 4; $i++) {
+            $stmt->bindIntValue('warningMailDay' . ($i + 1), $formattedArray[$i]);
+        }
         $stmt->bindStrValue('userId', $userId);
         $stmt->bindStrValue('updateDate', $updateDate);
 
@@ -428,19 +641,19 @@ sql;
 
         $sql = <<<sql
 DELETE FROM [dbo].[M_環境設定_勤怠_ﾒｰﾙ送信設定]
+WHERE (企業CD = :kigyoCode_0 AND 店舗CD = :tenpoCode_0)
 sql;
-        $sql .= " WHERE (企業CD = :kigyoCode_0 AND 店舗CD = :tenpoCode_0) ";
         for ($i = 1; $i < $listCount; $i++) {
             $sql .= " OR (企業CD = :kigyoCode_{$i} AND 店舗CD = :tenpoCode_{$i}) ";
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_0', $data["hidSendMailKigyo"][0]);
-        $stmt->bindIntValue('tenpoCode_0', $data["hidSendMailTenpo"][0]);
+        $stmt->bindIntValue('kigyoCode_0', $data["hidSendMailKigyo_0"]);
+        $stmt->bindIntValue('tenpoCode_0', $data["hidSendMailTenpo_0"]);
         for ($i = 1; $i < $listCount; $i++) {
-            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo"][$i]);
-            $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo"][$i]);
+            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo_" . $i]);
+            $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo_" . $i]);
         }
 
         //sql実行
@@ -452,25 +665,33 @@ INSERT INTO M_環境設定_勤怠_ﾒｰﾙ送信設定 (
 	 企業CD
 	,店舗CD
 	,送信先ｱﾄﾞﾚｽ
+	,送信先ｱﾄﾞﾚｽ2
+	,送信先ｱﾄﾞﾚｽ3
 	,ﾕｰｻﾞID
 	,更新日付
 ) VALUES (
 	 :kigyoCode
 	,:tenpoCode
-	,:sendAddress
+	,:sendAddress1
+	,:sendAddress2
+	,:sendAddress3
 	,:userId
 	,:updateDate
 )
 sql;
         //プリペアドステートメント
-        for ($i = 0; $i < $listCount; $i++) {
+        for ($i = 1; $i < $listCount; $i++) {
             $execSql = str_replace(":kigyoCode", ":kigyoCode_" . $i, $sql);
             $execSql = str_replace(":tenpoCode", ":tenpoCode_" . $i, $execSql);
-            $execSql = str_replace(":sendAddress", ":sendAddress_" . $i, $execSql);
+            $execSql = str_replace(":sendAddress1", ":sendAddress1_" . $i, $execSql);
+            $execSql = str_replace(":sendAddress2", ":sendAddress2_" . $i, $execSql);
+            $execSql = str_replace(":sendAddress3", ":sendAddress3_" . $i, $execSql);
             $stmt = $this->prepare($execSql);
-            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo"][$i]);
-            $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo"][$i]);
-            $stmt->bindStrValue('sendAddress_' . $i, $data["sendMailAddress"][$i]);
+            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo_" . $i]);
+            $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo_" . $i]);
+            $stmt->bindStrValue('sendAddress1_' . $i, $data["sendMailAddress1_" . $i]);
+            $stmt->bindStrValue('sendAddress2_' . $i, $data["sendMailAddress2_" . $i]);
+            $stmt->bindStrValue('sendAddress3_' . $i, $data["sendMailAddress3_" . $i]);
             $stmt->bindStrValue('userId', $userId);
             $stmt->bindStrValue('updateDate', $updateDate);
 
@@ -480,6 +701,81 @@ sql;
 
         return $result;
     }
+
+    /**
+     * M_環境設定_勤怠_SVRﾒｰﾙ送信設定の登録処理
+     *
+     * @param array  $data       更新対象データ配列
+     * @param string $userId     ユーザーID
+     * @param string $updateDate 更新日付
+     * @return int 処理件数
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    private function deleteInsertSvrMailSendSetting(array $data, string $userId, string $updateDate)
+    {
+        $listCount = $data["hidSendSvrMailDataCount"];
+
+        if ($listCount <= 0) {
+            return 0;
+        }
+
+        $sql = <<<sql
+DELETE FROM [dbo].[M_環境設定_勤怠_SVRﾒｰﾙ送信設定]
+       WHERE (SVR企業CD = :kigyoCode_0 AND SVRユーザID = :svrUserId_0)
+sql;
+        for ($i = 0; $i < $listCount; $i++) {
+            $sql .= " OR (SVR企業CD = :kigyoCode_{$i} AND SVRユーザID = :svrUserId_{$i}) ";
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_0', $data["hidSendSvrMailKigyo"][0]);
+        $stmt->bindIntValue('svrUserId_0', $data["hidSvrUserId"][0]);
+        for ($i = 1; $i < $listCount; $i++) {
+            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendSvrMailKigyo"][$i]);
+            $stmt->bindIntValue('svrUserId_' . $i, $data["hidSvrUserId"][$i]);
+        }
+
+
+        //sql実行
+        $stmt->executeSql();
+
+        $result = 0;
+        $sql = <<<sql
+INSERT INTO M_環境設定_勤怠_SVRﾒｰﾙ送信設定 (
+	 SVR企業CD
+	,SVRユーザID
+	,送信先ｱﾄﾞﾚｽ
+	,ﾕｰｻﾞID
+	,更新日付
+) VALUES (
+	 :kigyoCode
+	,:svrUserId
+	,:svrSendAddress
+	,:userId
+	,:updateDate
+)
+sql;
+        //プリペアドステートメント
+        for ($i = 0; $i < $listCount; $i++) {
+            $execSql = str_replace(":kigyoCode", ":kigyoCode_" . $i, $sql);
+            $execSql = str_replace(":svrUserId", ":svrUserId_" . $i, $execSql);
+            $execSql = str_replace(":svrSendAddress", ":svrSendAddress_" . $i, $execSql);
+            $stmt = $this->prepare($execSql);
+            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo"][$i]);
+            $stmt->bindIntValue('svrUserId_' . $i, $data["hidSvrUserId"][$i]);
+            $stmt->bindStrValue('svrSendAddress_' . $i, $data["svrSendAddress"][$i]);
+            $stmt->bindStrValue('userId', $userId);
+            $stmt->bindStrValue('updateDate', $updateDate);
+
+            //sql実行
+            $result += $stmt->executeSql();
+        }
+
+        return $result;
+    }
+
 
     /**
      * M_警告カテゴリ設定の登録処理
@@ -495,7 +791,7 @@ sql;
     {
 
         $sql = <<<sql
-DELETE FROM [dbo].[M_警告カテゴリ設定]
+DELETE FROM [dbo].[M_警告チェック設定]
 WHERE 企業CD = :kigyoCode
 sql;
 
@@ -508,16 +804,18 @@ sql;
 
         $result = 0;
         $sql = <<<sql
-INSERT INTO M_警告カテゴリ設定 (
+INSERT INTO M_警告チェック設定 (
 	 企業CD
-	,カテゴリCD
+	,識別区分
+	,警告識別CD
 	,警告フラグ
 	,警告メール送信フラグ
 	,ﾕｰｻﾞID
 	,更新日付
 ) VALUES (
 	 :kigyoCode
-	,:categoryCode
+	,:identificationIndicator
+	,:identificationCode
 	,:warningFlag
 	,:warningMailSendFlag
 	,:userId
@@ -525,12 +823,13 @@ INSERT INTO M_警告カテゴリ設定 (
 )
 sql;
         //プリペアドステートメント
-        for ($i = 1; $i <= $data["hidkWarningCategoryCounts"]; $i++) {
+        for ($i = 0; $i < $data["hidWarningCategoryCounts"] + $data["hidWarningDetailsCounts"]; $i++) {
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('categoryCode', $data["hidCategoryCode"][$i - 1]);
-            $stmt->bindIntValue('warningFlag', (int)$data["warningCategory_" . $data["hidCategoryCode"][$i - 1]]);
-            $stmt->bindIntValue('warningMailSendFlag', (int)$data["warningCategory_" . $data["hidCategoryCode"][$i - 1] . "_mail"]);
+            $stmt->bindIntValue('identificationIndicator', $data["identificationIndicator_" . $i]);
+            $stmt->bindIntValue('identificationCode', $data["identificationCode_" . $i]);
+            $stmt->bindIntValue('warningFlag', $data["warningCategory_" . $i]);
+            $stmt->bindIntValue('warningMailSendFlag', $data["warningCategory_" . $i . "_mail"]);
             $stmt->bindStrValue('userId', $userId);
             $stmt->bindStrValue('updateDate', $updateDate);
 
@@ -544,3 +843,4 @@ sql;
     use GetsudoTrait;
     use NendoTrait;
 }
+

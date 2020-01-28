@@ -24,6 +24,7 @@
  * 「警告詳細設定」画面用JavaScriptファイル
  *
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 
 //DateObj
@@ -47,6 +48,7 @@ if (IS_POPUP) {
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function afOnloadOnce() { // jshint ignore:line
 
@@ -267,7 +269,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //検索部：登録方法の変更イベント
     $(document).on("click", "input[name='workTimeRegisterType']", function () {
-        if ($("#worktimeregistertype-0").prop("checked")) {
+        if ($("#workTimeRegisterType-0").prop("checked")) {
             $(".tr_copyBase").hide();
         } else {
             $(".tr_copyBase").show();
@@ -275,7 +277,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //検索部：設定条件の変更イベント
     $(document).on("change", "input[name='workTimeSettingType']", function () {
-        if ($("#worktimesettingtype-0").prop("checked")) {
+        if ($("#workTimeSettingType-0").prop("checked")) {
             $("#selectSettingYear").prop("disabled", true);
         } else {
             $("#selectSettingYear").prop("disabled", false);
@@ -423,7 +425,7 @@ function asStartMeisaiPagination(vObj, vPaginatorName) {
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
  */
 function afValidateSearchForm() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
+    //コード：コードチェック(最大4桁)・大小比較チェック
     var patternCodeMethod = $(searchForm.patternCodeMethod).filter(":checked").val();
     aspit.modifyTrim($(searchForm.patternCodeFrom));
     aspit.modifyTrim($(searchForm.patternCodeTo));
@@ -436,16 +438,16 @@ function afValidateSearchForm() {
     switch (patternCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($patternCodeFrom, "パターンコード", 8)) {
+            if (!aspit.validateNumericCode1($patternCodeFrom, "パターンコード", 4)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1($patternCodeFrom, "パターンコード(開始)", 8)) {
+            if (!aspit.validateNumericCode1($patternCodeFrom, "パターンコード(開始)", 4)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1($patternCodeTo, "パターンコード(終了)", 8)) {
+            if (!aspit.validateNumericCode1($patternCodeTo, "パターンコード(終了)", 4)) {
                 return false;
             }
             if (!aspit.validateCompareNumeric($patternCodeFrom, $patternCodeTo, "パターンコード")) {
@@ -506,6 +508,7 @@ function asSearchMeisai(vData) {
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function asSearchMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode").val() - 0) {
@@ -609,6 +612,7 @@ function asOnClickPatternName(vObj) {
  * 更新ボタン押下時処理。
  *
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function asOnClickUpdateData() {
     asHideMainMessage();
@@ -635,7 +639,7 @@ function asOnClickUpdateData() {
  */
 function afValidateUpdateDate() {
     // パターンCD
-    $patternCode = $("#patternCode");
+    var $patternCode = $("#patternCode");
     if ($patternCode.prop("type") !== "hidden") {
         if (!aspit.validateNotEmpty($patternCode, "パターンコード")) {
             return false;
@@ -648,7 +652,7 @@ function afValidateUpdateDate() {
     }
 
     // パターン名
-    $patternName = $("#patternName");
+    var $patternName = $("#patternName");
     if (!aspit.validateNotEmpty($patternName, "パターン名")) {
         return false;
     }
@@ -659,9 +663,9 @@ function afValidateUpdateDate() {
     // 各種数値
     var i, j, maxLength;
     var $obj;
-    var result = true;
     var alignLoopLimit = 5;
-    if ($("#workLimitSettingKubun").val() === "1") {
+    var $targetRowWorkLimitSet = $("#workLimitSettingKubun");
+    if ($targetRowWorkLimitSet.val() === "1") {
         alignLoopLimit = 3;
     }
 
@@ -674,26 +678,20 @@ function afValidateUpdateDate() {
         for (j = 0; j <= alignLoopLimit; j++) {
             $obj = $("#inputValue_" + i + "_" + j);
             if (!aspit.validateNotEmpty($obj, "時間・日数")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateNumeric($obj, "時間・日数", maxLength, 0, 0, "")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateHankaku($obj, "時間・日数", maxLength)) {
-                result = false;
                 return false;
             }
 
         }
     }
-    if (!result) {
-        return false;
-    }
 
     alignLoopLimit = 2;
-    if ($("#workLimitSettingKubun").val() === "1") {
+    if ($targetRowWorkLimitSet.val() === "1") {
         alignLoopLimit = 1;
     }
     for (i = 3; i <= 6; i++) {
@@ -705,21 +703,15 @@ function afValidateUpdateDate() {
         for (j = 0; j <= alignLoopLimit; j++) {
             $obj = $("#inputValue_" + i + "_" + j);
             if (!aspit.validateNotEmpty($obj, "時間・日数")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateNumeric($obj, "時間・日数", maxLength, 0, 0, "")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateHankaku($obj, "時間・日数", maxLength)) {
-                result = false;
                 return false;
             }
         }
-    }
-    if (!result) {
-        return false;
     }
 
     for (i = 0; i <= 6; i++) {
@@ -731,21 +723,57 @@ function afValidateUpdateDate() {
         for (j = 0; j <= 1; j++) {
             $obj = $("#inputValueOverTime_" + i + "_" + j);
             if (!aspit.validateNotEmpty($obj, "残業時間")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateNumeric($obj, "残業時間", maxLength, 0, 0, "")) {
-                result = false;
                 return false;
             }
             if (!aspit.validateHankaku($obj, "残業時間", maxLength)) {
-                result = false;
                 return false;
             }
         }
     }
-    if (!result) {
-        return false;
+
+    // 項目定義一覧に記載の標準チェック
+    for (i = 0; i <= 4; i++) {
+        var $targetSelectValueOver = $("#selectValueOverTimeSet_" + i);
+        var $targetInputValueOver = $("#inputValueOverTimeSet_" + i);
+        if ($targetSelectValueOver.val() === "0") {
+            if ($targetInputValueOver.val() > "0") {
+                alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
+                return false;
+            }
+        }
+        if ($targetInputValueOver.val() === "0") {
+            if ($targetSelectValueOver.val() > "0") {
+                alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
+                return false;
+            }
+        }
+    }
+
+    var $targetSelectValueOver0 = $("#selectValueOverTimeSet_0");
+    var $targetSelectValueOver1 = $("#selectValueOverTimeSet_1");
+    var $targetSelectValueOver2 = $("#selectValueOverTimeSet_2");
+    var $targetSelectValueOver3 = $("#selectValueOverTimeSet_3");
+
+    if ($targetSelectValueOver1.val() > 0) {
+        if ($targetSelectValueOver0.val() > $targetSelectValueOver1.val()) {
+            alert("送信タイミング。もう一度確認して下さい。");
+            return false;
+        }
+    }
+    if ($targetSelectValueOver2.val() > 0) {
+        if ($targetSelectValueOver1.val() > $targetSelectValueOver2.val()) {
+            alert("送信タイミング。もう一度確認して下さい。");
+            return false;
+        }
+    }
+    if ($targetSelectValueOver3.val() > 0) {
+        if ($targetSelectValueOver2.val() > $targetSelectValueOver3.val()) {
+            alert("送信タイミング。もう一度確認して下さい。");
+            return false;
+        }
     }
 
     return true;
@@ -771,6 +799,7 @@ function asOnClickDeleteData() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function asUpdateData(vData) {
     //処理待ち画像表示
@@ -857,10 +886,10 @@ function asOpenView03Layer(vData) {
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
  */
 function asToggleInsertPatternViewSetting() {
-    $patternCode = $("#patternCode");
-    $patternCodeLabel = $("#patternCodeLabel");
+    var $patternCode = $("#patternCode");
+    var $patternCodeLabel = $("#patternCodeLabel");
 
-    if ($("#registertype-0").prop("checked")) {
+    if ($("#registerType-0").prop("checked")) {
         $patternCode.hide();
         $patternCode.val("0");
         $patternCodeLabel.text("企業基本設定");
@@ -1039,6 +1068,7 @@ function asSearchView04Meisai_error(responseText, textStatus, jqXHR) {
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function asSearchView04Meisai_complete(responseText, textStatus, jqXHR) {
     //　検索条件入力部非表示化
@@ -1062,16 +1092,26 @@ function asCalcView04InputSummary() {
 
     $("#view04NormalTable input").each(function () {
         var key = $(this).prop("name").substr(-1, 1);
-        var val = $(this).val() - 0;
         var $inputNormalValue_sum = $("#inputNormalValue_sum_" + key);
+
+        if (!aspit.isValidNumericCode($(this).val())) {
+            $inputNormalValue_sum.text("");
+            return false;
+        }
+        var val = $(this).val() - 0;
         $inputNormalValue_sum.text($inputNormalValue_sum.text() - 0 + val);
     });
 
     // 留学生
     $("#view04InternationalTable input").each(function () {
         var key = $(this).prop("name").substr(-1, 1);
-        var val = $(this).val() - 0;
         var $inputInternationalValue_sum = $("#inputInternationalValue_sum_" + key);
+
+        if (!aspit.isValidNumericCode($(this).val())) {
+            $inputInternationalValue_sum.text("");
+            return false;
+        }
+        var val = $(this).val() - 0;
         $inputInternationalValue_sum.text($inputInternationalValue_sum.text() - 0 + val);
     });
 

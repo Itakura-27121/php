@@ -4,6 +4,7 @@
  *  機能概要    : 「警告詳細設定」画面用レイアウト調整用スタイルシート
  *  備考        : 
  *  更新履歴    : Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ *              : Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  ************************************************************************/
 
 /***********************************************************************
@@ -99,6 +100,7 @@ table#detailTable .pattern-code {
 #criteriaTableView03 .header-table-head {
     width: 130px;
 }
+
 
 #view03LayerContainer {
     width: 800px;
@@ -257,4 +259,26 @@ input#patternName {
 
 #view04InternationalTable input {
     text-align: right;
+}
+
+/*余白の設定*/
+.mar-5mar-10{
+    margin-left : 5px;
+    margin-right : 10px
+}
+.mar-10{
+    margin-right : 10px
+}
+
+#criteriaOverTimeSetView03 input {
+    text-align: right;
+}
+
+#criteriaOverTimeSetView03 .header-table-head {
+    width: 130px;
+}
+
+.sabTable {
+    width: 100%;
+    margin-bottom: 10px;
 }

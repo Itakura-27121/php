@@ -57,7 +57,7 @@ SQL;
      *
      * @param string $kigyoCode     企業CD
      * @param array  $tenpoCodeList 店舗CDのリスト
-     * @return array [店舗CD => KintaiMaster]形式の[TMP_店舗別勤怠基本]のリスト
+     * @return KintaiMaster[] [店舗CD => KintaiMaster]形式の[TMP_店舗別勤怠基本]のリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectTmpKintaiMaster(string $kigyoCode, array $tenpoCodeList): array

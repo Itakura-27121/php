@@ -10,7 +10,7 @@
  */
 
 var isModified_meisaiForm;
-
+var dateWarningStartDate;
 //画面遷移用URL文字列
 var urlString = FC_MODE === 0 ? "" : "?fcmode=" + FC_MODE;
 if (IS_POPUP) {
@@ -32,6 +32,7 @@ var IS_CHECKED_TRUE = "1"; // チェックあり
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ *           Rev 19.12.17 No.17_001 No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function afOnloadOnce() { // jshint ignore:line
     /*--------------------
@@ -60,13 +61,15 @@ function afOnloadOnce() { // jshint ignore:line
                 //入力リセット
                 asInitialize(true);
                 break;
-            case "tenpoToggleButton":
-                // 店舗単位開閉制御
-                var tmpFlg = true;
-                if ($(".tenpo-toggle-row").is(":visible")) {
-                    tmpFlg = false;
-                }
-                asToggleTenpoUnit(tmpFlg);
+            case "tenpoToggleRowBottom_off":
+            case "tenpoToggleRowBottom_on":
+                // SVR開閉制御
+                asToggleTenpoUnit();
+                break;
+            case "svrToggleRowBottom_off":
+            case "svrToggleRowBottom_on":
+                // SVR開閉制御
+                asToggleSvrUnit();
                 break;
             case "img_warningStartDate_calender":
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
@@ -142,8 +145,33 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_meisaiForm = true;
     });
 
+
+    //送信タイミングラジオ押下時の制御
+    $(document).on("change", "input[name=warningMailTiming]:checked", function () {
+        asMailSendTiming();
+    });
+
+    //項目詳細開閉ボタンを押下際の制御
+    $(document).on("click", ".toggle-triangle-icon-on, .toggle-triangle-icon-off", function () {
+        asToggleMailUnit(this);
+    });
+
+
+
     // 表示初期処理
     asInitialize(false);
+
+    //店舗開閉ボタン表示
+    $("#tenpoToggleRowBottom_off").removeClass("display-none");
+
+    //項目詳細開閉ボタン表示
+    $(".toggle-triangle-icon-off").removeClass("display-none");
+
+    //SVR開閉ボタン表示
+    $("#svrToggleRowBottom_off").removeClass("display-none");
+
+
+
 
     return true;
 }
@@ -178,8 +206,12 @@ function asInitialize(vResetFlg) {
     //表示制御
     asAllChkWarningCategoryDisableControl(true);
 
+    //送信タイミング表示制御
+    asMailSendTiming();
+
     //セレクトボックス全部クリア
     $("#kanriKubunPkey").empty();
+
 
     //セレクトボックス初期化処理
     jQuery.when(dfd_kanriKubunPkey())
@@ -232,6 +264,7 @@ function asRadioAtLeastEitherOneOfYes() {
     if ($("input[name=workTimeCheck]:checked").val() === IS_CHECKED_TRUE) {
         return true;
     }
+    /* チェックNG */
     return false;
 }
 
@@ -284,10 +317,11 @@ function asAllChkWarningCategoryDisableControl(vIsInit) {
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
  */
 function asCheckChangeWorkType() {
-    if ($("#hidKigyoChangeWorkPatternCount").val() - 0 > 0 && $("input[name='changeWorkType']:checked").val() !== $("#hidBeforeWorkType").val()) {
+    var $targetRow=$("#hidBeforeWorkType");
+    if ($("#hidKigyoChangeWorkPatternCount").val() - 0 > 0 && $("input[name='changeWorkType']:checked").val() !== $targetRow.val()) {
         //企業変形詳細パターンが１件以上あって、なおかつ変更された値がDB上に登録されている値と違うとき
         if (!confirm("変形労働の種別を変更してもよろしいですか？")) {
-            $("input[name='changeWorkType']").val([$("#hidBeforeWorkType").val()]);
+            $("input[name='changeWorkType']").val([$targetRow.val()]);
             return false;
         }
     }
@@ -297,7 +331,6 @@ function rewriteWeekDay() {
     var date = $("#warningStartYear").val() + "/" + $("#warningStartMonth").val() + "/" + $("#warningStartDay").val();
     $("#weekDay").text(moment(date).format("(ddd)"));
 }
-
 
 /**
  * 更新時入力チェック
@@ -519,16 +552,61 @@ function onClickCommandWarningSelect() {
  * 店舗単位開閉処理
  *
  */
-function asToggleTenpoUnit(vFlg) {
-    if (vFlg !== false) {
-        vFlg = true;
-    }
-
-    if (vFlg) {
-        $(".tenpo-toggle-row").show();
-        $("#tenpoToggleButton").text("▲");
+function asToggleTenpoUnit() {
+         var $targetRow=$(".tenpo-toggle-row");
+    if ($targetRow.hasClass("display-none")) {
+        $("#tenpoToggleRowBottom_on").removeClass("display-none");
+        $("#tenpoToggleRowBottom_off").addClass("display-none");
+        $targetRow.removeClass("display-none");
     } else {
-        $(".tenpo-toggle-row").hide();
-        $("#tenpoToggleButton").text("▼");
+        $("#tenpoToggleRowBottom_on").addClass("display-none");
+        $("#tenpoToggleRowBottom_off").removeClass("display-none");
+        $targetRow.addClass("display-none");
     }
 }
+
+/**
+ * SVR単位開閉処理
+ *
+ */
+function asToggleSvrUnit() {
+        var $targetRow=$(".svr-toggle-row");
+    if ($targetRow.hasClass("display-none")) {
+        $("#svrToggleRowBottom_on").removeClass("display-none");
+        $("#svrToggleRowBottom_off").addClass("display-none");
+        $targetRow.removeClass("display-none");
+    } else {
+        $("#svrToggleRowBottom_on").addClass("display-none");
+        $("#svrToggleRowBottom_off").removeClass("display-none");
+        $targetRow.addClass("display-none");
+    }
+}
+
+/**
+ * 項目詳細ボタン押下時処理。
+ */
+    function asToggleMailUnit(vClickedObj) {
+        var categoryCD = $(vClickedObj).parent().find("input[name=overtimeToggleRowBottom]").val();
+        var $targetRow = $(".overtime-toggle-row-"+ categoryCD);
+        if ($targetRow.hasClass("display-none")) {
+            $("#overtimeToggleRowBottom_on"+ categoryCD).removeClass("display-none");
+            $("#overtimeToggleRowBottom_off"+ categoryCD).addClass("display-none");
+            $targetRow.removeClass("display-none");
+        } else {
+            $("#overtimeToggleRowBottom_on"+ categoryCD).addClass("display-none");
+            $("#overtimeToggleRowBottom_off"+ categoryCD).removeClass("display-none");
+            $targetRow.addClass("display-none");
+        }
+}
+
+/**
+ * ラジオボタン押下での活性化の制御
+ */
+function asMailSendTiming(){
+    if($("input[name=warningMailTiming]:checked").val() === "0"){
+        $(".warningMailDay").prop("disabled", true);
+    }else{
+        $(".warningMailDay").prop("disabled", false);
+    }
+  }
+

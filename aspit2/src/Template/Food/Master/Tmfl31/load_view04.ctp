@@ -6,6 +6,9 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
+ * @var string       $targetYearList
+ * @var mixed         $targetYear
+ * @var mixed[]       $formData
  * @var mixed[]       $patternData
  * @var mixed[]       $meisaiFormData
  */

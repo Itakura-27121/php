@@ -26,6 +26,7 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version  Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 class Tmfl30Controller extends BaseAspitMasterController
 {
@@ -100,12 +101,14 @@ class Tmfl30Controller extends BaseAspitMasterController
                 if ($useWarningFlg === "1") {
                     // 警告の各設定を取得
                     $dao = new Tmfl30Dao($this);
-                    $warningData = $dao->selectWarningData((string)$this->getWorkComCode(), $kintaiMasterData);
+                    $warningData = $dao->selectWarningData((string)$this->getWorkComCode());
                     $mailDataList = $dao->selectWarningMailDataList((string)$this->getWorkComCode(), $this->fcMode, $this->getBaseDate());
+                    $svrMailDataList = $dao->selectSvrMailDataList((string)$this->getWorkComCode());
                     $warningCategory = $dao->selectWarningCategoryData((string)$this->getWorkComCode());
+                    $warningDetails = $dao->selectWarningDetailsData((string)$this->getWorkComCode());
                     $titleRowSpan = 4;
                     foreach ($warningCategory as $value) {
-                        if ($value["カテゴリ詳細区分"] === "1") {
+                        if ($value["警告フラグ"] === "0") {
                             $titleRowSpan++;
                         }
                     }
@@ -135,7 +138,7 @@ class Tmfl30Controller extends BaseAspitMasterController
         $this->addJsBoolParameter('IS_POPUP', $this->isPopupRequest());
 
         //・画面固有View変数の初期化
-        $this->set(compact('useWarningFlg', 'warningData', 'mailDataList', 'warningCategory', 'titleRowSpan', 'resultCode', 'resultMessage'));
+        $this->set(compact('useWarningFlg', 'warningData', 'mailDataList', 'svrMailDataList', 'warningCategory', 'warningDetails', 'titleRowSpan', 'resultCode', 'resultMessage'));
     }
 
     /**
@@ -228,3 +231,5 @@ class Tmfl30Controller extends BaseAspitMasterController
     }
     //endregion
 }
+
+
