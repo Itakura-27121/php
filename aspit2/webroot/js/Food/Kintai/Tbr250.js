@@ -1198,8 +1198,7 @@ function as_waitTbp250(jsonOfPdf) {
         //待ち合わせ
         var xMergeData = [
             {"name": "batchId", "value": jsonOfPdf.batchId},
-            {"name": "shoriId", "value": jsonOfPdf.shoriId},
-            {"name": "createDateTime", "value": jsonOfPdf.createDateTime}
+            {"name": "shoriId", "value": jsonOfPdf.shoriId}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
@@ -1211,6 +1210,7 @@ function as_waitTbp250(jsonOfPdf) {
                     case CODE_SUCCESSFUL:
                         if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_SEARCH) {
                             //明細読み込み
+                            searchForm.createDateTime.value = jsonOfPdf.createDateTime;
                             as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
                         } else {
                             //出力履歴再読み込み
@@ -1622,6 +1622,28 @@ function asOnClick_gotoTbr040() {
     if (afConfirmForPageClosing()) {
         gotoTbr040Form.submit();
     }
+}
+
+//endregion
+
+//region ページング関係の処理
+
+/**
+ * pagePrevボタン押下時処理
+ */
+function asOnClickPagePrev() {
+    var $pageNumber = $("#hidPageNumber");
+    $pageNumber.val(($pageNumber.val() - 0) - 1);
+    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+}
+
+/**
+ * pageNextボタン押下時処理
+ */
+function asOnClickPageNext() {
+    var $pageNumber = $("#hidPageNumber");
+    $pageNumber.val(($pageNumber.val() - 0) + 1);
+    as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
 
 //endregion

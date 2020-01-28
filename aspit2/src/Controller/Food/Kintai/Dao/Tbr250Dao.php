@@ -517,14 +517,14 @@ SQL;
      *
      * @param string $createDateTime 作成日時
      * @param array  $criteria       検索条件
-     * @param int    $pageNumber     ページ番号（指定なしの場合:0）
+     * @param string $pageNumber     ページ番号
      * @param string $tenpoCode      店舗CD（指定なしの場合:0）
      * @param string $kigyoCode      企業CD（指定なしの場合:0）
      * @param string $employeeCode   従業員CD（指定なしの場合:0）
      * @return array 明細表示データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, array $criteria, int $pageNumber = 0, string $kigyoCode = '0', string $tenpoCode = '0', string $employeeCode = '0'): array
+    public function selectSearchMeisai(string $createDateTime, array $criteria, string $pageNumber, string $kigyoCode = '0', string $tenpoCode = '0', string $employeeCode = '0'): array
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
@@ -551,11 +551,8 @@ SELECT
 FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
+AND [画面表示用_ページ番号] = :pageNumber
 SQL;
-        if ($pageNumber > 0) {
-            //初期表示右ボタン左ボタン押下時
-            $sql .= ' AND [画面表示用_ページ番号] = :pageNumber';
-        }
         if ($kigyoCode > 0) {
             //企業CD指定時
             $sql .= ' AND [企業CD] = :kigyoCode';
@@ -580,9 +577,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        if ($pageNumber > 0) {
-            $stmt->bindIntValue('pageNumber', $pageNumber);
-        }
+        $stmt->bindIntValue('pageNumber', $pageNumber);
         if ($kigyoCode > 0) {
             $stmt->bindIntValue('kigyoCode', $kigyoCode);
         }

@@ -439,8 +439,7 @@ class Tbr250Controller extends BaseAspitKintaiController
 
             //・画面表示用データ取得
             $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
-            //TODO:↓バッチがページ番号を割り振るようになったらページ番号の引数を1にする
-            $pageData = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData, 0);
+            $pageData = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData, $requestData['hidPageNumber']);
             if (empty($pageData)) {
                 $resultCode = CODE_NO_RECORD;
             } else {
