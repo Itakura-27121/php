@@ -318,8 +318,10 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->logger->debug('Tbr250Controller->kickExeTbp250：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
+            $resultMessage = '';
             if ($batchId === '') {
                 $resultCode = $result['resultCode'];
+                $resultMessage = getAspitMessage($resultCode);
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -336,7 +338,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'createDateTime'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime'));
     }
 
     /**

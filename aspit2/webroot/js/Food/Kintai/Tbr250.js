@@ -640,10 +640,10 @@ function afValidate_SearchCriteria() {
  * 選択企業と選択店舗の名称を取得してhiddenにセットする。
  */
 function asSetHiddenSelectedKigyoTenpo() {
-    if($("#kigyo").length){
+    if ($("#kigyo").length) {
         $("#hidSelectedKigyoName").val($("#kigyo :selected").text());
     }
-    if($("#tenpo").length){
+    if ($("#tenpo").length) {
         $("#hidSelectedTenpoName").val($("#tenpo :selected").text());
     }
 }
@@ -865,9 +865,6 @@ function asOnClick_preview() {
 
     //実行区分を保持
     $("#hidExecuteKubun").val(EXECUTE_KUBUN_PREVIEW);
-
-    //出力履歴表示
-    as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
 
     //Exe起動処理要求
     as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
@@ -1159,6 +1156,12 @@ function as_kickExeTbp250(vData) {
         , url: URL_KICK_EXE_TBP_250
         , data: vData
         , success: function (json) { // 正常系処理
+
+            //出力履歴表示
+            if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW && json.resultCode === CODE_SUCCESSFUL) {
+                as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
+            }
+
             // 待ち合わせ（初回は5秒）
             setTimeout(function () {
                 as_waitTbp250(json);
@@ -1227,6 +1230,10 @@ function as_waitTbp250(jsonOfPdf) {
                     default:
                         //エラー
                         asShowMainMessage(aspit.lfToBr(json.resultMessage));
+                        if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW) {
+                            //出力履歴再読み込み
+                            as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                        }
                         //処理待ち画像非表示化
                         aspit.closeLoadingWait();
                         break;
