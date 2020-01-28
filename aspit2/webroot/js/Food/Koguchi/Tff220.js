@@ -639,13 +639,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
  */
 function asCalculateYosan($vObject) {
     //TODO：計算値をセットするとき、入力チェックが必要
-    //TODO：日別がうまくいかない（他と違ってinput要素が少ないため）
-    //TODO：ラベル更新いらないのでは
     //TODO：changeイベントで発火する方が良いのでは
-    //データ入力によるラベル更新
-    var $xHiddenTarget = $vObject.parent("div").next("div").children("input");
-    $xHiddenTarget.val($vObject.val());
-    $xHiddenTarget.prev("span").text($vObject.val());
     //計算・ラベル更新
     if ($vObject.prop("name") === "yosanCustomerCountGrowRate") {
         //変更項目：客数伸び率
@@ -690,10 +684,6 @@ function asCalculateCustomerCountByGrowRate($vObject) {
     xOldCustomerCount = parseInt($xRow.find("input[name=oldCustomerCount]").val().split(",").join(""), 10);
     xYosanCustomerCountGrowRate = (parseFloat($xRow.find("input[name=yosanCustomerCountGrowRate]").val()) + 100) / 100;
     $xTarget.val(hasuShoriWithComma(xOldCustomerCount * xYosanCustomerCountGrowRate, 0, false));
-    //計算結果によるラベル更新
-    var $xHiddenTarget = $xRow.find("input[name=customerCount]");
-    $xHiddenTarget.val($xTarget.val());
-    $xHiddenTarget.prev("span").text($xTarget.val());
 }
 
 /**
@@ -713,10 +703,6 @@ function asCalculateCustomerCountByRotationRate($vObject) {
     xOldSeatCount = parseInt($xRow.find("input[name=oldSeatCount]").val().split(",").join(""), 10);
     xYosanRotationRate = parseFloat($xRow.find("input[name=yosanRotationRate]").val());
     $xTarget.val(hasuShoriWithComma(xOldSeatCount * xYosanRotationRate * xTargetDateCount / xTargetGetsudoRange, 0, false));
-    //計算結果によるラベル更新
-    var $xHiddenTarget = $xRow.find("input[name=customerCount]");
-    $xHiddenTarget.val($xTarget.val());
-    $xHiddenTarget.prev("span").text($xTarget.val());
 }
 
 /**
@@ -737,10 +723,12 @@ function asCalculateCustomerCountGrowRate($vObject) {
     } else {
         $xTarget.val(hasuShoriWithComma(0, 1, true));
     }
-    //計算結果によるラベル更新
-    var $xHiddenTarget = $xRow.find("input[name=customerCountGrowRate]");
-    $xHiddenTarget.val($xTarget.val());
-    $xHiddenTarget.prev("span").text($xTarget.val());
+    if ($vObject.data("date-flag")) {
+        //日別の場合のみ、計算結果によるラベル更新
+        var $xHiddenTarget = $xRow.find("input[name=customerCountGrowRate]");
+        $xHiddenTarget.val($xTarget.val());
+        $xHiddenTarget.prev("span").text($xTarget.val());
+    }
 }
 
 /**
@@ -764,10 +752,12 @@ function asCalculateRotationRate($vObject) {
     } else {
         $xTarget.val(hasuShoriWithComma(0, 1, true));
     }
-    //計算結果によるラベル更新
-    var $xHiddenTarget = $xRow.find("input[name=RotationRate]");
-    $xHiddenTarget.val($xTarget.val());
-    $xHiddenTarget.prev("span").text($xTarget.val());
+    if ($vObject.data("date-flag")) {
+        //日別の場合のみ、計算結果によるラベル更新
+        var $xHiddenTarget = $xRow.find("input[name=rotationRate]");
+        $xHiddenTarget.val($xTarget.val());
+        $xHiddenTarget.prev("span").text($xTarget.val());
+    }
 }
 
 /**
@@ -784,10 +774,6 @@ function asCalculateCustomerTanka($vObject) {
     xOldCustomerTanka = parseInt($xRow.find("input[name=oldCustomerTanka]").val().split(",").join(""), 10);
     xYosanCustomerTankaSubtract = parseInt($xRow.find("input[name=yosanCustomerTankaSubtract]").val().split(",").join(""), 10);
     $xTarget.val(hasuShoriWithComma(xOldCustomerTanka + xYosanCustomerTankaSubtract, 0, false));
-    //計算結果によるラベル更新
-    var $xHiddenTarget = $xRow.find("input[name=customerTanka]");
-    $xHiddenTarget.val($xTarget.val());
-    $xHiddenTarget.prev("span").text($xTarget.val());
 }
 
 /**
@@ -804,10 +790,6 @@ function asCalculateCustomerTankaSubtract($vObject) {
     xOldCustomerTanka = parseInt($xRow.find("input[name=oldCustomerTanka]").val().split(",").join(""), 10);
     xYosanCustomerTanka = parseInt($xRow.find("input[name=yosanCustomerTanka]").val().split(",").join(""), 10);
     $xTarget.val(hasuShoriWithComma(xYosanCustomerTanka - xOldCustomerTanka, 0, false));
-    //計算結果によるラベル更新
-    var $xHiddenTarget = $xRow.find("input[name=customerTankaSubtract]");
-    $xHiddenTarget.val($xTarget.val());
-    $xHiddenTarget.prev("span").text($xTarget.val());
 }
 
 /**
@@ -824,10 +806,6 @@ function asCalculateUriageYosan($vObject) {
     xOldUriage = parseInt($xRow.find("input[name=oldUriage]").val().split(",").join(""), 10);
     xYosanYosanGrowRate = (parseFloat($xRow.find("input[name=yosanYosanGrowRate]").val()) + 100) / 100;
     $xTarget.val(hasuShoriWithComma(xOldUriage * xYosanYosanGrowRate, 0, false));
-    //計算結果によるラベル更新
-    var $xHiddenTarget = $xRow.find("input[name=yosanUriageYosan]");
-    $xHiddenTarget.val($xTarget.val());
-    $xHiddenTarget.prev("span").text($xTarget.val());
 }
 
 /**
@@ -848,10 +826,12 @@ function asCalculateYosanGrowRate($vObject) {
     } else {
         $xTarget.val(hasuShoriWithComma(0, 1, true));
     }
-    //計算結果によるラベル更新
-    var $xHiddenTarget = $xRow.find("input[name=yosanYosanGrowRate]");
-    $xHiddenTarget.val($xTarget.val());
-    $xHiddenTarget.prev("span").text($xTarget.val());
+    if ($vObject.data("date-flag")) {
+        //日別の場合のみ、計算結果によるラベル更新
+        var $xHiddenTarget = $xRow.find("input[name=yosanGrowRate]");
+        $xHiddenTarget.val($xTarget.val());
+        $xHiddenTarget.prev("span").text($xTarget.val());
+    }
 }
 
 //endregion
