@@ -30,9 +30,10 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 18.2.13  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 力久
  * @version  Rev 19.1.11  No.17_088 勤怠大改修PJ_2次（s-682） タイムレコーダーデザイン変更対応 by 益田
  * @version  Rev 19.3.11  No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
- * @version  Rev 19.7.24  PA月度取得時に社員の締日から取得している不具合を修正（help-4363） by 末永
+ * @version  Rev 19.7.24  【保守対応】PA月度取得時に社員の締日から取得している不具合を修正（help-4363） by 末永
  * @version  Rev 19.9.26  【保守対応】勤怠打刻エラー対応 by 力久
  * @version  Rev 19.11.7  【保守対応】新部署CD対応およびXML読み込みエラー対応 by 吉村み
+ * @version  Rev 20.1.23  【保守対応】出勤打刻をせずに退勤を打刻しようとするとエラーメッセージが表示される不具合を修正（help-5139） by 末永
  */
 class TimeRecorderDao extends KintaiDao
 {
@@ -4432,6 +4433,11 @@ sql;
             || ($kintaiData["休憩2開始時間"] !== "" && $kintaiData["休憩2終了時間"] === "")
             || ($kintaiData["休憩3開始時間"] === "" && $kintaiData["休憩3終了時間"] !== "")
             || ($kintaiData["休憩3開始時間"] !== "" && $kintaiData["休憩3終了時間"] === "")) {
+            return true;
+        }
+
+        // ③最初に退勤打刻した場合、自動設定できない⇒処理終了
+        if (!$kintaiData) {
             return true;
         }
 
