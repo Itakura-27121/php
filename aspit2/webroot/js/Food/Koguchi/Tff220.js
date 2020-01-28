@@ -33,9 +33,9 @@ var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 var dfd_tenpoPkey;
 //カンマ区切り制御を含む端数処理
-var hasuShoriWithComma = function (value, digit, comma) {
+var hasuShoriWithComma = function (value, digit, noComma) {
     value = aspit.calculateHasuByDigit(value, digit, HASU_SHORI_METHOD_ROUND);
-    return aspit.numberFormat(value, digit, comma);
+    return aspit.numberFormat(value, digit, noComma);
 };
 
 //region 共通定義の上書き関数
@@ -638,18 +638,25 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
  * ※各項目のname属性は、同じ行内では一意に定まる。（tr要素内ではname属性による要素の特定が可能）
  */
 function asCalculateYosan($vObject) {
+    //TODO：計算値をセットするとき、入力チェックが必要
+    //TODO：日別がうまくいかない（他と違ってinput要素が少ないため）
+    //データ入力によるラベル更新
+    var $xHiddenTarget = $vObject.parent("div").next("div").children("input");
+    $xHiddenTarget.val($vObject.val());
+    $xHiddenTarget.prev("span").text($vObject.val());
+    //計算・ラベル更新
     if ($vObject.prop("name") === "yosanCustomerCountGrowRate") {
         //変更項目：客数伸び率
-        asCalculateCustomerCountByGrowRate($vObject);   //客数（実績.客数 * 予算.客数伸び率）
-        //TODO：回転率（予算.客数 / 実績.席数）
+        asCalculateCustomerCountByGrowRate($vObject);       //客数（実績.客数 * 予算.客数伸び率）
+        asCalculateRotationRate($vObject);                  //回転率（予算.客数 / 実績.席数）
     } else if ($vObject.prop("name") === "yosanCustomerCount") {
         //変更項目：客数
-        //TODO：客数伸び率（予算.客数 / 実績.客数）
-        //TODO：回転率（予算.客数 / 実績.席数）
+        asCalculateCustomerCountGrowRate($vObject);         //客数伸び率（予算.客数 / 実績.客数）
+        asCalculateRotationRate($vObject);                  //回転率（予算.客数 / 実績.席数）
     } else if ($vObject.prop("name") === "yosanRotationRate") {
         //回転率
-        //TODO：客数（実績.席数 * 予算.回転率）
-        //TODO：客数伸び率（予算.客数 / 実績.客数）
+        asCalculateCustomerCountByRotationRate($vObject);   //客数（実績.席数 * 予算.回転率）
+        asCalculateCustomerCountGrowRate($vObject);         //客数伸び率（予算.客数 / 実績.客数）
     } else if ($vObject.prop("name") === "yosanCustomerTankaSubtract") {
         //客単価加減値
         //TODO：客単価（実績.客単価 * 予算.客単価加減値）
@@ -676,17 +683,87 @@ function asCalculateCustomerCountByGrowRate($vObject) {
     var $xTarget;                       //計算結果を反映する対象要素
     var xOldCustomerCount;              //過去実績平均の客数
     var xYosanCustomerCountGrowRate;    //予算の客数伸び率
-    //データ入力によるラベル更新
-    var $xHiddenObject = $xRow.find("input[name=customerCountGrowRate]");
-    $xHiddenObject.val($vObject.val());
-    $xHiddenObject.prev("span").text($vObject.val());
     //計算処理
     $xTarget = $xRow.find("input[name=yosanCustomerCount]");
-    xOldCustomerCount = parseInt($xRow.find("input[name=oldCustomerCount]").val(), 10);
+    xOldCustomerCount = parseInt($xRow.find("input[name=oldCustomerCount]").val().split(",").join(""), 10);
     xYosanCustomerCountGrowRate = (parseFloat($xRow.find("input[name=yosanCustomerCountGrowRate]").val()) + 100) / 100;
     $xTarget.val(hasuShoriWithComma(xOldCustomerCount * xYosanCustomerCountGrowRate, 0, false));
     //計算結果によるラベル更新
     var $xHiddenTarget = $xRow.find("input[name=customerCount]");
+    $xHiddenTarget.val($xTarget.val());
+    $xHiddenTarget.prev("span").text($xTarget.val());
+}
+
+/**
+ * 回転率をもとに客数計算処理。
+ * @param $vObject {Object} 値が変更されたinput要素
+ */
+function asCalculateCustomerCountByRotationRate($vObject) {
+    var $xRow = $vObject.parents("tr"); //処理対象行要素
+    var $xTarget;                       //計算結果を反映する対象要素
+    var xOldSeatCount;                  //過去実績平均の席数
+    var xYosanRotationRate;             //予算の回転率
+    //月度情報の項目を入力する場合、過去実績の参照期間日数も計算に必要。
+    var xTargetDateCount = $vObject.data("getsudo-flag") ? parseInt($("#targetDateCount").val(), 10) : 1;
+    var xTargetGetsudoRange = $vObject.data("getsudo-flag") ? parseInt($("#targetGetsudoRange").val(), 10) : 1;
+    //計算処理
+    $xTarget = $xRow.find("input[name=yosanCustomerCount]");
+    xOldSeatCount = parseInt($xRow.find("input[name=oldSeatCount]").val().split(",").join(""), 10);
+    xYosanRotationRate = parseFloat($xRow.find("input[name=yosanRotationRate]").val());
+    $xTarget.val(hasuShoriWithComma(xOldSeatCount * xYosanRotationRate * xTargetDateCount / xTargetGetsudoRange, 0, false));
+    //計算結果によるラベル更新
+    var $xHiddenTarget = $xRow.find("input[name=customerCount]");
+    $xHiddenTarget.val($xTarget.val());
+    $xHiddenTarget.prev("span").text($xTarget.val());
+}
+
+/**
+ * 客数伸び率計算処理。
+ * @param $vObject {Object} 値が変更されたinput要素
+ */
+function asCalculateCustomerCountGrowRate($vObject) {
+    var $xRow = $vObject.parents("tr"); //処理対象行要素
+    var $xTarget;                       //計算結果を反映する対象要素
+    var xOldCustomerCount;              //過去実績平均の客数
+    var xYosanCustomerCount;            //予算の客数
+    //計算処理
+    $xTarget = $xRow.find("input[name=yosanCustomerCountGrowRate]");
+    xOldCustomerCount = parseInt($xRow.find("input[name=oldCustomerCount]").val().split(",").join(""), 10);
+    xYosanCustomerCount = parseFloat($xRow.find("input[name=yosanCustomerCount]").val().split(",").join(""));
+    if (xOldCustomerCount !== 0) {
+        $xTarget.val(hasuShoriWithComma(((xYosanCustomerCount / xOldCustomerCount) - 1) * 100, 1, true));
+    } else {
+        $xTarget.val(hasuShoriWithComma(0, 1, true));
+    }
+    //計算結果によるラベル更新
+    var $xHiddenTarget = $xRow.find("input[name=customerCountGrowRate]");
+    $xHiddenTarget.val($xTarget.val());
+    $xHiddenTarget.prev("span").text($xTarget.val());
+}
+
+/**
+ * 回転率計算処理。
+ * @param $vObject {Object} 値が変更されたinput要素
+ */
+function asCalculateRotationRate($vObject) {
+    var $xRow = $vObject.parents("tr"); //処理対象行要素
+    var $xTarget;                       //計算結果を反映する対象要素
+    var xOldSeatCount;                  //過去実績平均の席数
+    var xYosanCustomerCount;            //予算の客数
+    //月度情報の項目を入力する場合、過去実績の参照期間日数も計算に必要。
+    var xTargetDateCount = $vObject.data("getsudo-flag") ? parseInt($("#targetDateCount").val(), 10) : 1;
+    var xTargetGetsudoRange = $vObject.data("getsudo-flag") ? parseInt($("#targetGetsudoRange").val(), 10) : 1;
+    //計算処理
+    $xTarget = $xRow.find("input[name=yosanRotationRate]");
+    xOldSeatCount = parseInt($xRow.find("input[name=oldSeatCount]").val().split(",").join(""), 10);
+    xYosanCustomerCount = parseInt($xRow.find("input[name=yosanCustomerCount]").val().split(",").join("")) * xTargetGetsudoRange;
+    if (xOldSeatCount !== 0) {
+        $xTarget.val(hasuShoriWithComma(xYosanCustomerCount / (xOldSeatCount * xTargetDateCount), 2, true));
+    } else {
+        $xTarget.val(hasuShoriWithComma(0, 1, true));
+    }
+    //計算結果によるラベル更新
+    var $xHiddenTarget = $xRow.find("input[name=RotationRate]");
     $xHiddenTarget.val($xTarget.val());
     $xHiddenTarget.prev("span").text($xTarget.val());
 }
