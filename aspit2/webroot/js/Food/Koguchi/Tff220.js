@@ -32,6 +32,11 @@
 var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 var dfd_tenpoPkey;
+//カンマ区切り制御を含む端数処理
+var hasuShoriWithComma = function (value, digit, comma) {
+    value = aspit.calculateHasuByDigit(value, digit, HASU_SHORI_METHOD_ROUND);
+    return aspit.numberFormat(value, digit, comma);
+};
 
 //region 共通定義の上書き関数
 
@@ -628,60 +633,65 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
 /**
  * 各予算項目の計算処理。
  *
- * @param $vTextObject {Object} 値が変更されたtext要素
+ * @param $vObject {Object} 値が変更されたinput要素
  *
- * ※予算のtext要素のidの命名規則は「text_シミュレータ名_項目名(_ID)」
- *   text要素に対応するhidden要素のidは「text_」を除去すれば得られる。
- *   同行の予算のtext要素のidは「項目名」を置換すれば得られる。
- *   同行の実績のhidden要素のidは「項目名」を置換し、「text_」を「hidden_」に置換すれば得られる。
+ * ※各項目のname属性は、同じ行内では一意に定まる。（tr要素内ではname属性による要素の特定が可能）
  */
-function asCalculateYosan($vTextObject) {
-    var $xTextTarget;
-    var xOldCustomerCount;
-    var xYosanCustomerCountGrowRate;
-    var xAnswer;
-    var xRound = function (value, digit, comma) {
-        value = Math.round(value * Math.pow(10, digit)) / Math.pow(10, digit);
-        return aspit.numberFormat(value, digit, comma);
-    };
-
-    if ($vTextObject.prop("id").indexOf("customerCountGrowRate") !== -1) {
+function asCalculateYosan($vObject) {
+    if ($vObject.prop("name") === "yosanCustomerCountGrowRate") {
         //変更項目：客数伸び率
-        //計算項目：客数（実績.客数 * 予算.客数伸び率）
-        $xTextTarget = $("#" + $vTextObject.prop("id").replace("customerCountGrowRate", "customerCount"));
-        xOldCustomerCount = parseInt($("#" + $xTextTarget.prop("id").replace("text_", "hidden_")).val(), 10);
-        xYosanCustomerCountGrowRate = (parseFloat($vTextObject.val()) + 100) / 100;
-        xAnswer = xOldCustomerCount * xYosanCustomerCountGrowRate;
-        //計算結果のセット
-        $xTextTarget.val(xRound(xAnswer, 0, false)).trigger("change");
-    } else if ($vTextObject.prop("id").indexOf("customerCount") !== -1) {
+        asCalculateCustomerCountByGrowRate($vObject);   //客数（実績.客数 * 予算.客数伸び率）
+        //TODO：回転率（予算.客数 / 実績.席数）
+    } else if ($vObject.prop("name") === "yosanCustomerCount") {
         //変更項目：客数
-        //計算項目：客数伸び率（予算.客数 / 実績.客数）、回転率（予算.客数 / 実績.席数）
-        //TODO：changeイベントの無限ループになりそう。一度整理する必要あり
-    } else if ($vTextObject.prop("id").indexOf("rotationRate") !== -1) {
+        //TODO：客数伸び率（予算.客数 / 実績.客数）
+        //TODO：回転率（予算.客数 / 実績.席数）
+    } else if ($vObject.prop("name") === "yosanRotationRate") {
         //回転率
-
-    } else if ($vTextObject.prop("id").indexOf("customerTankaSubtract") !== -1) {
+        //TODO：客数（実績.席数 * 予算.回転率）
+        //TODO：客数伸び率（予算.客数 / 実績.客数）
+    } else if ($vObject.prop("name") === "yosanCustomerTankaSubtract") {
         //客単価加減値
-
-    } else if ($vTextObject.prop("id").indexOf("customerTanka") !== -1) {
+        //TODO：客単価（実績.客単価 * 予算.客単価加減値）
+    } else if ($vObject.prop("name") === "yosanCustomerTanka") {
         //客単価
-
-    } else if ($vTextObject.prop("id").indexOf("yosanGrowRate") !== -1) {
+        //TODO：客単価加減値（予算.客単価 - 実績.客単価）
+    } else if ($vObject.prop("name") === "yosanYosanGrowRate") {
         //予算伸び率
-
-    } else if ($vTextObject.prop("id").indexOf("uriageYosan") !== -1) {
+        //TODO：売上予算（実績.売上 * 予算.予算伸び率）
+    } else if ($vObject.prop("name") === "yosanUriageYosan") {
         //売上予算
-
+        //TODO：予算伸び率（予算.売上予算 / 実績.売上）
     }
-    //対応するラベル要素の書き換え
-    var $xHiddenTarget = $("#" + $xTextTarget.prop("id").replace("text_", ""));
-    $xHiddenTarget.val($xTextTarget.val());
-    $xHiddenTarget.prev("span").text($xTextTarget.val());
-    var $xHiddenObject = $("#" + $vTextObject.prop("id").replace("text_", ""));
-    $xHiddenObject.val($vTextObject.val());
-    $xHiddenObject.prev("span").text($vTextObject.val());
 }
+
+//region 各項目の計算用
+
+/**
+ * 伸び率をもとに客数計算処理。
+ * @param $vObject {Object} 値が変更されたinput要素
+ */
+function asCalculateCustomerCountByGrowRate($vObject) {
+    var $xRow = $vObject.parents("tr"); //処理対象行要素
+    var $xTarget;                       //計算結果を反映する対象要素
+    var xOldCustomerCount;              //過去実績平均の客数
+    var xYosanCustomerCountGrowRate;    //予算の客数伸び率
+    //データ入力によるラベル更新
+    var $xHiddenObject = $xRow.find("input[name=customerCountGrowRate]");
+    $xHiddenObject.val($vObject.val());
+    $xHiddenObject.prev("span").text($vObject.val());
+    //計算処理
+    $xTarget = $xRow.find("input[name=yosanCustomerCount]");
+    xOldCustomerCount = parseInt($xRow.find("input[name=oldCustomerCount]").val(), 10);
+    xYosanCustomerCountGrowRate = (parseFloat($xRow.find("input[name=yosanCustomerCountGrowRate]").val()) + 100) / 100;
+    $xTarget.val(hasuShoriWithComma(xOldCustomerCount * xYosanCustomerCountGrowRate, 0, false));
+    //計算結果によるラベル更新
+    var $xHiddenTarget = $xRow.find("input[name=customerCount]");
+    $xHiddenTarget.val($xTarget.val());
+    $xHiddenTarget.prev("span").text($xTarget.val());
+}
+
+//endregion
 
 /**
  * as_loadMeisaiのエラー時処理。
