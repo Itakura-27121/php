@@ -496,8 +496,8 @@ SELECT [Z_年月日].[曜日区分]
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上F].[客数]) * COUNT(*), 0), 0), 0)) AS 客単価
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0) * 100, 2)) AS 達成率
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0) * 100, 2)) AS 達成率
   FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
@@ -632,8 +632,8 @@ SELECT CASE [Z_年月日].[祝日祝前日区分]
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上F].[客数]) * COUNT(*), 0), 0), 0)) AS 客単価
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0) * 100, 2)) AS 達成率
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0) * 100, 2)) AS 達成率
   FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
@@ -840,8 +840,8 @@ SELECT 0 AS 曜日区分
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上F].[客数]) * COUNT(*), 0), 0), 0)) AS 客単価
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(COUNT(*) * SUM([A_日別売上予算F].[金額]) * COUNT(*), 0), 0) * 100, 2)) AS 達成率
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0) * 100, 2)) AS 達成率
   FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
