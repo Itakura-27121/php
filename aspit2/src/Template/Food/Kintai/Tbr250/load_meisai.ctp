@@ -17,8 +17,9 @@ use App\View\AspitFoodView;
  * @var array         $pageData
  * @var array         $tenpoInfoList
  * @var array         $employeeInfoList
- * @var string        $initialTenpo
- * @var string        $initialEmployee
+ * @var string        $pageNumber
+ * @var string        $pageKey
+ * @var string        $employeeCode
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 
@@ -49,6 +50,10 @@ switch ($requestData['employeeKubun']) {
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->hidden('createDateTime', ['val' => h($requestData['createDateTime'])]); ?>
+<?= $this->AspitFood->hidden('displayOrder', ['val' => h($requestData['displayOrder'])]); ?>
+<?= $this->AspitFood->hidden('employeeKubun', ['val' => h($requestData['employeeKubun'])]); ?>
+<?= $this->AspitFood->hidden('pageNumber', ['val' => $pageNumber]); ?>
 <div id="detailArea_loadMeisai">
     <div id="searchInfo"
          class="<?= ($isTenpo) ? 'searchInfo-tenpo' : 'searchInfo-honbu'; ?> base-color-border">
@@ -64,7 +69,7 @@ switch ($requestData['employeeKubun']) {
                     <td>店舗名</td>
                     <td>：</td>
                     <?php if (count($tenpoInfoList) > 1): ?>
-                        <td><?= $this->AspitFood->select('meisaiTenpoList', $tenpoInfoList, ['class' => 'width-full', 'multiple' => false, 'val' => $initialTenpo]) ?></td>
+                        <td><?= $this->AspitFood->select('meisaiTenpoList', $tenpoInfoList, ['class' => 'width-full', 'multiple' => false, 'val' => $pageKey]) ?></td>
                     <?php else: ?>
                         <td><?= reset($tenpoInfoList) ?></td>
                     <?php endif ?>
@@ -75,14 +80,14 @@ switch ($requestData['employeeKubun']) {
                     <td>企業(R)</td>
                     <td>：</td>
                     <td colspan="3"><?= h($requestData['selectedKigyoName']) ?></td>
-                    <?= $this->AspitFood->hidden('hidHeaderKigyoName', ['val' => h($requestData['selectedKigyoName'])]); ?>
+                    <?= $this->AspitFood->hidden('selectedKigyoName', ['val' => h($requestData['selectedKigyoName'])]); ?>
                 </tr>
             <?php elseif ($fcMode === FcMode::FC_SER): ?>
                 <tr>
                     <td>企業(E)</td>
                     <td>：</td>
                     <td colspan="3"><?= h($requestData['selectedKigyoName']) ?></td>
-                    <?= $this->AspitFood->hidden('hidHeaderKigyoName', ['val' => h($requestData['selectedKigyoName'])]); ?>
+                    <?= $this->AspitFood->hidden('selectedKigyoName', ['val' => h($requestData['selectedKigyoName'])]); ?>
                 </tr>
             <?php endif; ?>
             <tr>
@@ -93,7 +98,7 @@ switch ($requestData['employeeKubun']) {
                     <td>従業員</td>
                     <td>：</td>
                     <?php if (count($employeeInfoList) > 1): ?>
-                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfoList, ['class' => 'width-full', 'val' => $initialEmployee]); ?></td>
+                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfoList, ['class' => 'width-full', 'val' => $employeeCode]); ?></td>
                     <?php else: ?>
                         <td><?= reset($employeeInfoList) ?></td>
                     <?php endif; ?>

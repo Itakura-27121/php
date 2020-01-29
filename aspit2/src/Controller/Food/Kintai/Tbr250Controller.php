@@ -424,6 +424,20 @@ class Tbr250Controller extends BaseAspitKintaiController
         $dao = new Tbr250Dao($this);
 
         try {
+            //・画面表示用データ取得
+            $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
+            $pageData = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData['paging_pageNumber'], $requestData['paging_pageKey'], $requestData['paging_employeeCode'], $requestData);
+            if (empty($pageData)) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+
+            //明細部のセレクタの初期値取得
+            $pageNumber = $pageData[0]['画面表示用_ページ番号'];
+            $pageKey = $pageData[0]['改ページキー'];
+            $employeeCode = $pageData[0]['社員CD'];
+
             //店舗リスト取得
             $tenpoInfoList = [];
             if (!$isTenpo) {
@@ -434,28 +448,16 @@ class Tbr250Controller extends BaseAspitKintaiController
             $employeeInfoList = [];
             if ($requestData['displayOrder'] === self::DISPLAY_ORDER_EMPLOYEE) {
                 $this->logger->debug('Tbr250Controller->loadMeisai：従業員リスト取得');
-                $employeeInfoList = $dao->selectEmployeeInfoMeisaiForm($requestData['createDateTime']);
+                $employeeInfoList = $dao->selectEmployeeInfoMeisaiForm($requestData['createDateTime'], $pageKey);
             }
 
-            //・画面表示用データ取得
-            $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
-            $pageData = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData, $requestData['hidPageNumber']);
-            if (empty($pageData)) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-
-            //明細部のセレクタの初期値取得
-            $initialTenpo = $pageData[0]['改ページキー'];
-            $initialEmployee = $pageData[0]['社員CD'];
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tbr250Controller->loadMeisai：明細読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList', 'initialTenpo', 'initialEmployee'));
+        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList', 'pageNumber', 'pageKey', 'employeeCode'));
     }
 
     /**

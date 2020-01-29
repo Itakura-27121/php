@@ -516,15 +516,14 @@ SQL;
      * 明細表示データ取得処理。
      *
      * @param string $createDateTime 作成日時
+     * @param string $pageNumber     ページ番号（0の場合:指定なし）
+     * @param string $pageKey        改ページキー（0の場合:指定なし）
+     * @param string $employeeCode   社員CD（0の場合:指定なし）
      * @param array  $criteria       検索条件
-     * @param string $pageNumber     ページ番号
-     * @param string $tenpoCode      店舗CD（指定なしの場合:0）
-     * @param string $kigyoCode      企業CD（指定なしの場合:0）
-     * @param string $employeeCode   従業員CD（指定なしの場合:0）
      * @return array 明細表示データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, array $criteria, string $pageNumber, string $kigyoCode = '0', string $tenpoCode = '0', string $employeeCode = '0'): array
+    public function selectSearchMeisai(string $createDateTime, string $pageNumber, string $pageKey, string $employeeCode, array $criteria): array
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
@@ -552,22 +551,18 @@ SELECT
 FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
-AND [画面表示用_ページ番号] = :pageNumber
 SQL;
-        if ($kigyoCode > 0) {
-            //企業CD指定時
-            $sql .= ' AND [企業CD] = :kigyoCode';
+        if ($pageNumber > 0) {
+            $sql .= ' AND [画面表示用_ページ番号] = :pageNumber';
         }
-        if ($tenpoCode > 0) {
-            //店舗CD指定時
-            $sql .= ' AND [店舗CD] = :tenpoCode';
+        if ($pageKey > 0) {
+            $sql .= ' AND [改ページキー] = :pageKey';
+        }
+        if ($employeeCode > 0) {
+            $sql .= ' AND [社員CD] = :employeeCode';
         }
         if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
             //表示順：従業員順
-            if ($employeeCode > 0) {
-                //社員CD指定時
-                $sql .= ' AND [社員CD] = :employeeCode';
-            }
             $sql .= ' ORDER BY [画面表示用_ページ番号], [従業員区分], [表示用社員CD], [年月日], [警告CD]';
         } else {
             //表示順：対象期間順
@@ -578,12 +573,11 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('pageNumber', $pageNumber);
-        if ($kigyoCode > 0) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        if ($pageNumber > 0) {
+            $stmt->bindIntValue('pageNumber', $pageNumber);
         }
-        if ($tenpoCode > 0) {
-            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        if ($pageKey > 0) {
+            $stmt->bindIntValue('pageKey', $pageKey);
         }
         if ($employeeCode > 0) {
             $stmt->bindIntValue('employeeCode', $employeeCode);
@@ -606,8 +600,8 @@ SELECT DISTINCT
  [改ページキー]
 ,[店舗名称]
 FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
-WHERE 作成日時 = :createDateTime
-AND AspitID = :aspitId
+WHERE [作成日時] = :createDateTime
+AND [AspitID] = :aspitId
 ORDER BY [改ページキー]
 SQL;
         //プリペアドステートメント
@@ -621,10 +615,11 @@ SQL;
      * 明細用従業員リストを取得する。
      *
      * @param string $createDateTime [SVB_警告者一覧_勤怠実績].[作成日時]
+     * @param string $pageKey        改ページキー
      * @return array [社員CD] => [氏名] の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectEmployeeInfoMeisaiForm(string $createDateTime): array
+    public function selectEmployeeInfoMeisaiForm(string $createDateTime, string $pageKey): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -632,14 +627,16 @@ SELECT DISTINCT
  [社員CD]
 ,[氏名]
 FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
-WHERE 作成日時 = :createDateTime
-AND AspitID = :aspitId
+WHERE [作成日時] = :createDateTime
+AND [AspitID] = :aspitId
+AND [改ページキー] = :pageKey
 ORDER BY [社員CD]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('pageKey', $pageKey);
         return $stmt->selectKeyValueData();
     }
 

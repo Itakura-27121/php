@@ -266,6 +266,14 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
         this.prevValue = this.value;
     });
+    //明細部：店舗セレクタ変更時イベント
+    $(document).on("change", "#meisaiTenpoList", function () {
+        asChange_meisaiTenpoList();
+    });
+    //明細部：従業員セレクタ変更時イベント
+    $(document).on("change", "#meisaiEmployeeList", function () {
+        asChange_meisaiEmployeeList();
+    });
 
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", function () {
@@ -1198,7 +1206,10 @@ function as_waitTbp250(jsonOfPdf) {
         //待ち合わせ
         var xMergeData = [
             {"name": "batchId", "value": jsonOfPdf.batchId},
-            {"name": "shoriId", "value": jsonOfPdf.shoriId}
+            {"name": "shoriId", "value": jsonOfPdf.shoriId},
+            {"name": "paging_pageNumber", "value": 1},
+            {"name": "paging_pageKey", "value": 0},
+            {"name": "paging_employeeCode", "value": 0}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
@@ -1632,18 +1643,48 @@ function asOnClick_gotoTbr040() {
  * pagePrevボタン押下時処理
  */
 function asOnClickPagePrev() {
-    var $pageNumber = $("#hidPageNumber");
-    $pageNumber.val(($pageNumber.val() - 0) - 1);
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    var xMergeData = [
+        {"name": "paging_pageNumber", "value": ($("#pageNumber").val() - 0) - 1},
+        {"name": "paging_pageKey", "value": 0},
+        {"name": "paging_employeeCode", "value": 0}
+    ];
+    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**
  * pageNextボタン押下時処理
  */
 function asOnClickPageNext() {
-    var $pageNumber = $("#hidPageNumber");
-    $pageNumber.val(($pageNumber.val() - 0) + 1);
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    var xMergeData = [
+        {"name": "paging_pageNumber", "value": ($("#pageNumber").val() - 0) + 1},
+        {"name": "paging_pageKey", "value": 0},
+        {"name": "paging_employeeCode", "value": 0}
+    ];
+    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
+}
+
+/**
+ * meisaiTenpoListセレクタ変更時処理
+ */
+function asChange_meisaiTenpoList() {
+    var xMergeData = [
+        {"name": "paging_pageNumber", "value": 0},
+        {"name": "paging_pageKey", "value": $("#meisaiTenpoList :selected").val() - 0},
+        {"name": "paging_employeeCode", "value": 0}
+    ];
+    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
+}
+
+/**
+ * meisaiEmployeeListセレクタ変更時処理
+ */
+function asChange_meisaiEmployeeList() {
+    var xMergeData = [
+        {"name": "paging_pageNumber", "value": 0},
+        {"name": "paging_pageKey", "value": $("#meisaiTenpoList :selected").val() - 0},
+        {"name": "paging_employeeCode", "value": $("#meisaiEmployeeList :selected").val() - 0}
+    ];
+    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 //endregion
