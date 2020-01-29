@@ -459,7 +459,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $row['過去実績平均']['達成率']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanCustomerCountGrowRate"><?php /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanCustomerCountGrowRate"><?php /* TODO：jsで計算 */ ?></span>%
                             </td>
                             <td class="table-cell-right">
                                 <span data-cell-name="yosanCustomerCount"><?php /* TODO：jsで計算 */ ?></span>
@@ -468,19 +468,19 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <span data-cell-name="yosanRotationRate"><?php /* TODO：jsで計算 */ ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanCustomerTankaSubtract"><?php /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanCustomerTankaSubtract"><?php /* TODO：jsで計算 */ ?></span>円
                             </td>
                             <td class="table-cell-right">
                                 <span data-cell-name="yosanCustomerTanka"><?php /* TODO：jsで計算 */ ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanYosanGrowRate"><?php /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanYosanGrowRate"><?php /* TODO：jsで計算 */ ?></span>%
                             </td>
                             <td class="table-cell-right">
                                 <span data-cell-name="yosanUriageYosan"><?php /* TODO：jsで計算 */ ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanRatio"><?php /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanRatio"><?php /* TODO：jsで計算 */ ?></span>%
                             </td>
                             <td class="table-cell-right">
                                 <span data-cell-name="yosanPersonalCostRate"><?php /* TODO：jsで計算 */ ?></span>
@@ -640,7 +640,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span><?= h($numberFormat($oldRow['達成率'], 2)) ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerCountGrowRate"><?php /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerCountGrowRate"><?php /* TODO：jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
                             <span data-cell-name="yosanCustomerCount"><?php /* TODO：jsで計算 */ ?></span>
@@ -649,13 +649,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span data-cell-name="yosanRotationRate"><?php /* TODO：jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerTankaSubtract"><?php /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerTankaSubtract"><?php /* TODO：jsで計算 */ ?></span>円
                         </td>
                         <td class="table-cell-right">
                             <span data-cell-name="yosanCustomerTanka"><?php /* TODO：jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanYosanGrowRate"><?php /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanYosanGrowRate"><?php /* TODO：jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
                             <span data-cell-name="yosanUriageYosan"><?php /* TODO：jsで計算 */ ?></span>
@@ -1037,7 +1037,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span><?= h($numberFormat($oldRow['達成率'], 2)) ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerCountGrowRate"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerCountGrowRate"><? /* TODO：jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
                             <span data-cell-name="yosanCustomerCount"><? /* TODO：jsで計算 */ ?></span>
@@ -1046,13 +1046,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span data-cell-name="yosanRotationRate"><? /* TODO：jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerTankaSubtract"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerTankaSubtract"><? /* TODO：jsで計算 */ ?></span>円
                         </td>
                         <td class="table-cell-right">
                             <span data-cell-name="yosanCustomerTanka"><? /* TODO：jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanYosanGrowRate"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanYosanGrowRate"><? /* TODO：jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
                             <span data-cell-name="yosanUriageYosan"><? /* TODO：jsで計算 */ ?></span>
@@ -1616,7 +1616,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span><?= h($numberFormat($oldRow['達成率'], 2)) ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerCountGrowRate"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerCountGrowRate"><? /* TODO：jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
                             <span data-cell-name="yosanCustomerCount"><? /* TODO：jsで計算 */ ?></span>
@@ -1625,13 +1625,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span data-cell-name="yosanRotationRate"><? /* TODO：jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerTankaSubtract"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerTankaSubtract"><? /* TODO：jsで計算 */ ?></span>円
                         </td>
                         <td class="table-cell-right">
                             <span data-cell-name="yosanCustomerTanka"><? /* TODO：jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanYosanGrowRate"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanYosanGrowRate"><? /* TODO：jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
                             <span data-cell-name="yosanUriageYosan"><? /* TODO：jsで計算 */ ?></span>
