@@ -810,7 +810,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
 function asCalculateYosan($vObject) {
     //TODO：計算値をセットするとき、入力チェックが必要
     //TODO：hidden値にセットされた値はカンマを含む可能性があるので、js側で整理するときに除去を忘れず。端数処理も。
-    //TODO：テキストボックスのカンマ区切り整形は不要かも
     //計算・ラベル更新
     switch ($vObject.prop("name")) {
         case "yosanCustomerCountGrowRate":
