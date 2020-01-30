@@ -545,7 +545,7 @@ function asOnClick_loadMeisai() {
     //警告絞り込みの有無を取得
     asSetHiddenSelectedWarning();
 
-    //選択を警告を文字列に変換して保持
+    //選択警告を文字列に変換して保持
     asSetHiddenSelectedWarningCsv();
 
     //クッキー値保存
@@ -872,6 +872,9 @@ function asOnClick_preview() {
 
     //警告絞り込みの有無を取得
     asSetHiddenSelectedWarning();
+
+    //選択警告を文字列に変換して保持
+    asSetHiddenSelectedWarningCsv();
 
     //クッキー値保存
     aspit.saveCookie("searchCriteria", $("input[name=searchCriteria]:checked").val());
