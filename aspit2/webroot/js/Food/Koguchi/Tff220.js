@@ -185,7 +185,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#dateDataTable input.radio-input-type", function () {
         $("#dateDataTableFixed input.radio-input-type").val([$(this).filter(":checked").val()]);
     });
-
+    //月予算直接入力 日割/曜日別平均割ボタン
+    $(document).on("click", "#recalculateByDay", asOnClick_recalculateByDay);
+    $(document).on("click", "#recalculateByDayOfWeek", asOnClick_recalculateByDayOfWeek);
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", function () {
         isModified_meisaiForm = true;
@@ -458,6 +460,81 @@ function afValidate_loadMeisai() {
 }
 
 /**
+ * 「当予算を日割で再計算」ボタン押下時処理。
+ *
+ * ※売上、予算、客数を日数で按分し、その値を元に他の項目も計算する
+ */
+function asOnClick_recalculateByDay() {
+    var $xTargetTable = $("#monthYosanDirectInputDataTable");
+    var $xGetsudoRow = $xTargetTable.find("tbody:not(.simulator-detail-table) tr");
+    var xYosanCalculateDateCount = parseIntRemoveComma($("#yosanCalculateDateCount").val());
+    var xUriage = hasuShoriWithComma(divideSafeZero($xGetsudoRow.find("input[name=oldUriage]").val(), xYosanCalculateDateCount), 0, false);
+    var xYosan = hasuShoriWithComma(divideSafeZero($xGetsudoRow.find("input[name=oldYosan]").val(), xYosanCalculateDateCount), 0, false);
+    var xCustomerCount = hasuShoriWithComma(divideSafeZero($xGetsudoRow.find("input[name=oldCustomerCount]").val(), xYosanCalculateDateCount), 0, false);
+    var xRotationRate = hasuShoriWithComma((divideSafeZero(xCustomerCount, $xGetsudoRow.find("input[name=oldSeatCount]").val(), 1) - 1) * 100, 2, true);
+    var xCustomerTanka = hasuShoriWithComma(divideSafeZero(xYosan, xCustomerCount), 0, false);
+    var xCompleteRate = hasuShoriWithComma((divideSafeZero(xUriage, xYosan, 1) - 1) * 100, 2, true);
+    //セット処理
+    var $xTargetRow = $xTargetTable.find("tbody.simulator-detail-table tr");
+    $xTargetRow.find("span[data-cell-name=oldUriage]").text(xUriage);
+    $xTargetRow.find("input[name=oldUriage]").val(xUriage);
+    $xTargetRow.find("span[data-cell-name=oldYosan]").text(xYosan);
+    $xTargetRow.find("input[name=oldYosan]").val(xYosan);
+    $xTargetRow.find("span[data-cell-name=oldCustomerCount]").text(xCustomerCount);
+    $xTargetRow.find("input[name=oldCustomerCount]").val(xCustomerCount);
+    $xTargetRow.find("span[data-cell-name=oldRotationRate]").text(xRotationRate);
+    $xTargetRow.find("input[name=oldRotationRate]").val(xRotationRate);
+    $xTargetRow.find("span[data-cell-name=oldCustomerTanka]").text(xCustomerTanka);
+    $xTargetRow.find("input[name=oldCustomerTanka]").val(xCustomerTanka);
+    $xTargetRow.find("span[data-cell-name=oldCompleteRate]").text(xCompleteRate);
+    $xTargetRow.find("input[name=oldCompleteRate]").val(xCompleteRate);
+    //表示値の更新
+    $xTargetTable.find("tbody tr").each(function () {
+        var $xTemp = $(this).find("input.validate-target:visible:first");
+        if ($xTemp.length > 0) {
+            asCalculateYosan($xTemp);
+        }
+    });
+}
+
+/**
+ * 「当予算を曜日別平均割で再計算」ボタン押下時処理。
+ *
+ * ※退避しているDBから取得済みのデータをセット
+ */
+function asOnClick_recalculateByDayOfWeek() {
+    var $xTargetTable = $("#monthYosanDirectInputDataTable");
+    $xTargetTable.find("tbody.simulator-detail-table tr").each(function () {
+        var xTemp;
+        xTemp = hasuShoriWithComma($(this).find("input[name=workUriage]").val(), 0, false);
+        $(this).find("span[data-cell-name=oldUriage]").text(xTemp);
+        $(this).find("input[name=oldUriage]").val(xTemp);
+        xTemp = hasuShoriWithComma($(this).find("input[name=workYosan]").val(), 0, false);
+        $(this).find("span[data-cell-name=oldYosan]").text(xTemp);
+        $(this).find("input[name=oldYosan]").val(xTemp);
+        xTemp = hasuShoriWithComma($(this).find("input[name=workCustomerCount]").val(), 0, false);
+        $(this).find("span[data-cell-name=oldCustomerCount]").text(xTemp);
+        $(this).find("input[name=oldCustomerCount]").val(xTemp);
+        xTemp = hasuShoriWithComma($(this).find("input[name=workRotationRate]").val(), 2, true);
+        $(this).find("span[data-cell-name=oldRotationRate]").text(xTemp);
+        $(this).find("input[name=oldRotationRate]").val(xTemp);
+        xTemp = hasuShoriWithComma($(this).find("input[name=workCustomerTanka]").val(), 0, false);
+        $(this).find("span[data-cell-name=oldCustomerTanka]").text(xTemp);
+        $(this).find("input[name=oldCustomerTanka]").val(xTemp);
+        xTemp = hasuShoriWithComma($(this).find("input[name=workCompleteRate]").val(), 2, true);
+        $(this).find("span[data-cell-name=oldCompleteRate]").text(xTemp);
+        $(this).find("input[name=oldCompleteRate]").val(xTemp);
+    });
+    //表示値の更新
+    $xTargetTable.find("tbody tr").each(function () {
+        var $xTemp = $(this).find("input.validate-target:visible:first");
+        if ($xTemp.length > 0) {
+            asCalculateYosan($xTemp);
+        }
+    });
+}
+
+/**
  * 三角形開閉ボタン押下時処理。
  *
  * @param {Object} $vThisObject       押下したボタン要素
@@ -657,7 +734,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                 asOnChange_InputTypeRadioButton($(this));
             });
             //表示値の更新処理
-            //TODO：まぁまぁ重い。
             $("table").find("tbody tr").each(function () {
                 var $xTemp = $(this).find("input.validate-target:visible:first");
                 if ($xTemp.length > 0) {

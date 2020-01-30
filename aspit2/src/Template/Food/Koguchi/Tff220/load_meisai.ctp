@@ -114,8 +114,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                     </div>
                                     <div class="flexbox-space-between">
                                         <div class="flexbox-flex-start">
-                                            <div class="text-button meisai-button base-color">当予算を日割で再計算</div>
-                                            <div class="text-button meisai-button base-color">当予算を曜日別平均割で再計算</div>
+                                            <div id="recalculateByDay" class="text-button meisai-button base-color">
+                                                当予算を日割で再計算
+                                            </div>
+                                            <div id="recalculateByDayOfWeek"
+                                                 class="text-button meisai-button base-color">
+                                                当予算を曜日別平均割で再計算
+                                            </div>
                                         </div>
                                         <div class="flexbox-flex-end">
                                             入力項目：
@@ -431,32 +436,38 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <?= $this->AspitFood->hidden('oldDateCount', ['value' => $row['日数']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
+                                <span data-cell-name="oldUriage"><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
                                 <?= $this->AspitFood->hidden('oldUriage', ['value' => $row['過去実績平均']['売上']]) ?>
+                                <?= $this->AspitFood->hidden('workUriage', ['value' => $row['過去実績平均']['売上']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
+                                <span data-cell-name="oldYosan"><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
                                 <?= $this->AspitFood->hidden('oldYosan', ['value' => $row['過去実績平均']['予算']]) ?>
+                                <?= $this->AspitFood->hidden('workYosan', ['value' => $row['過去実績平均']['予算']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
+                                <span data-cell-name="oldCustomerCount"><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
                                 <?= $this->AspitFood->hidden('oldCustomerCount', ['value' => $row['過去実績平均']['客数']]) ?>
+                                <?= $this->AspitFood->hidden('workCustomerCount', ['value' => $row['過去実績平均']['客数']]) ?>
                             </td>
                             <td class="table-cell-right">
                                 <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
                                 <?= $this->AspitFood->hidden('oldSeatCount', ['value' => $row['過去実績平均']['席数']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['回転率'], 2)) ?></span>
+                                <span data-cell-name="oldRotationRate"><?= h($numberFormat($row['過去実績平均']['回転率'], 2)) ?></span>
                                 <?= $this->AspitFood->hidden('oldRotationRate', ['value' => $row['過去実績平均']['回転率']]) ?>
+                                <?= $this->AspitFood->hidden('workRotationRate', ['value' => $row['過去実績平均']['回転率']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
+                                <span data-cell-name="oldCustomerTanka"><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
                                 <?= $this->AspitFood->hidden('oldCustomerTanka', ['value' => $row['過去実績平均']['客単価']]) ?>
+                                <?= $this->AspitFood->hidden('workCustomerTanka', ['value' => $row['過去実績平均']['客単価']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['達成率'], 2)) ?></span>%
+                                <span data-cell-name="oldCompleteRate"><?= h($numberFormat($row['過去実績平均']['達成率'], 2)) ?></span>%
                                 <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $row['過去実績平均']['達成率']]) ?>
+                                <?= $this->AspitFood->hidden('workCompleteRate', ['value' => $row['過去実績平均']['達成率']]) ?>
                             </td>
                             <td class="table-cell-right">
                                 <span data-cell-name="yosanCustomerCountGrowRate"><?php /* TODO：jsで計算 */ ?></span>%
@@ -1962,6 +1973,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
     </div>
     <?= $this->AspitFood->hidden('yosanShoninStatus', ['id' => 'yosanShoninStatus', 'value' => $yosanShoninStatus]) ?>
     <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName', 'value' => $usingSimulatorName]) ?>
+    <?= $this->AspitFood->hidden('yosanCalculateDateCount', ['id' => 'yosanCalculateDateCount', 'value' => count($dateData)]) ?>
     <?= $this->AspitFood->hidden('targetDateCount', ['id' => 'targetDateCount', 'value' => $requestData['targetDateCount']]) ?>
     <?= $this->AspitFood->hidden('targetGetsudoRange', ['id' => 'targetGetsudoRange', 'value' => $requestData['targetGetsudoRange']]) ?>
     <?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $requestData['requestFromTff160']]) ?>
