@@ -186,8 +186,15 @@ function afOnloadOnce() { // jshint ignore:line
         $("#dateDataTableFixed input.radio-input-type").val([$(this).filter(":checked").val()]);
     });
     //月予算直接入力 日割/曜日別平均割ボタン
-    $(document).on("click", "#recalculateByDay", asOnClick_recalculateByDay);
-    $(document).on("click", "#recalculateByDayOfWeek", asOnClick_recalculateByDayOfWeek);
+    $(document).on("click", "#recalculateByDay", asOnClick_recalculateByDayForMonthYosanDirectInput);
+    $(document).on("click", "#recalculateByDayOfWeek", asOnClick_recalculateByDayOfWeekForMonthYosanDirectInput);
+    //日別 曜日別/平日週末別割り振りボタン
+    $(document).on("click", "#divideByDayOfWeekFixed,#divideByDayOfWeek", function () {
+        asOnClick_recalculateForDate("ByDayOfWeek");
+    });
+    $(document).on("click", "#divideByWeekdayAndHolidayFixed,#divideByWeekdayAndHoliday", function () {
+        asOnClick_recalculateForDate("ByWeekdayAndHoliday");
+    });
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", function () {
         isModified_meisaiForm = true;
@@ -464,7 +471,7 @@ function afValidate_loadMeisai() {
  *
  * ※売上、予算、客数を日数で按分し、その値を元に他の項目も計算する
  */
-function asOnClick_recalculateByDay() {
+function asOnClick_recalculateByDayForMonthYosanDirectInput() {
     var $xTargetTable = $("#monthYosanDirectInputDataTable");
     var $xGetsudoRow = $xTargetTable.find("tbody:not(.simulator-detail-table) tr");
     var xYosanCalculateDateCount = parseIntRemoveComma($("#yosanCalculateDateCount").val());
@@ -502,7 +509,7 @@ function asOnClick_recalculateByDay() {
  *
  * ※退避しているDBから取得済みのデータをセット
  */
-function asOnClick_recalculateByDayOfWeek() {
+function asOnClick_recalculateByDayOfWeekForMonthYosanDirectInput() {
     var $xTargetTable = $("#monthYosanDirectInputDataTable");
     $xTargetTable.find("tbody.simulator-detail-table tr").each(function () {
         var xTemp;
@@ -527,6 +534,46 @@ function asOnClick_recalculateByDayOfWeek() {
     });
     //表示値の更新
     $xTargetTable.find("tbody tr").each(function () {
+        var $xTemp = $(this).find("input.validate-target:visible:first");
+        if ($xTemp.length > 0) {
+            asCalculateYosan($xTemp);
+        }
+    });
+}
+
+/**
+ * 「曜日別に割り振り」・「平日週末別に割り振り」ボタン押下時処理。
+ *
+ *  @param {string} vSuffix hidden要素のname属性のサフィックス（ByDayOfWeek or ByWeekdayAndHoliday）
+ */
+function asOnClick_recalculateForDate(vSuffix) {
+    var $xTargetRow = $("#dateDataTable").find("tbody.simulator-detail-table tr");
+    //TODO：自分の環境で約１秒処理にかかる。遅い。曜日ごと、平日週末ごとにクラス分けしてある程度一括処理できれば速い？
+    $xTargetRow.each(function () {
+        var xTemp;
+        xTemp = hasuShoriWithComma($(this).find("input[name=oldUriage" + vSuffix + "]").val(), 0, false);
+        $(this).find("span[data-cell-name=oldUriage]").text(xTemp);
+        $(this).find("input[name=oldUriage]").val(xTemp);
+        xTemp = hasuShoriWithComma($(this).find("input[name=oldYosan" + vSuffix + "]").val(), 0, false);
+        $(this).find("span[data-cell-name=oldYosan]").text(xTemp);
+        $(this).find("input[name=oldYosan]").val(xTemp);
+        xTemp = hasuShoriWithComma($(this).find("input[name=oldCustomerCount" + vSuffix + "]").val(), 0, false);
+        $(this).find("span[data-cell-name=oldCustomerCount]").text(xTemp);
+        $(this).find("input[name=oldCustomerCount]").val(xTemp);
+        xTemp = hasuShoriWithComma($(this).find("input[name=oldRotationRate" + vSuffix + "]").val(), 2, true);
+        $(this).find("span[data-cell-name=oldRotationRate]").text(xTemp);
+        $(this).find("input[name=oldRotationRate]").val(xTemp);
+        xTemp = hasuShoriWithComma($(this).find("input[name=oldCustomerTanka" + vSuffix + "]").val(), 0, false);
+        $(this).find("span[data-cell-name=oldCustomerTanka]").text(xTemp);
+        $(this).find("input[name=oldCustomerTanka]").val(xTemp);
+        xTemp = hasuShoriWithComma($(this).find("input[name=oldCompleteRate" + vSuffix + "]").val(), 2, true);
+        $(this).find("span[data-cell-name=oldCompleteRate]").text(xTemp);
+        $(this).find("input[name=oldCompleteRate]").val(xTemp);
+    });
+    //日別割り振り区分の更新
+    $("#divideKubun").val(vSuffix === "ByDayOfWeek" ? "1" : "2");
+    //表示値の更新
+    $xTargetRow.each(function () {
         var $xTemp = $(this).find("input.validate-target:visible:first");
         if ($xTemp.length > 0) {
             asCalculateYosan($xTemp);
@@ -762,8 +809,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
  */
 function asCalculateYosan($vObject) {
     //TODO：計算値をセットするとき、入力チェックが必要
-    //TODO：changeイベントで発火する方が良いのでは
-    //TODO：hidden値にセットされた値はカンマを含む可能性があるので、js側で整理するときに除去を忘れず
+    //TODO：hidden値にセットされた値はカンマを含む可能性があるので、js側で整理するときに除去を忘れず。端数処理も。
     //TODO：テキストボックスのカンマ区切り整形は不要かも
     //計算・ラベル更新
     switch ($vObject.prop("name")) {
@@ -831,7 +877,7 @@ function asSetHiddenByInput($vObject) {
         //客数と金額から、客単価のラベル表示値を更新 → 過去実績の客単価から客単価加減値を求める
         var xCustomerTanka = aspit.calculateHasuByDigit(divideSafeZero($xYosanUriageYosan.val(), $xYosanCustomerCount.val()), 0, HASU_SHORI_METHOD_ROUND);
         $xLabelCustomerTanka.text(aspit.numberFormat(xCustomerTanka));
-        $xLabelCustomerTankaSubtract.text(hasuShoriWithComma(xCustomerTanka - $xRow.find("input[name=oldCustomerTanka]").val(), 0, false));
+        $xLabelCustomerTankaSubtract.text(hasuShoriWithComma(xCustomerTanka - parseIntRemoveComma($xRow.find("input[name=oldCustomerTanka]").val()), 0, false));
         //hidden値反映
         $xRow.find("input[name=customerCountGrowRate]").val($xRow.find("input[name=yosanCustomerCountGrowRate]").val());
         $xRow.find("input[name=customerCount]").val($xYosanCustomerCount.val());

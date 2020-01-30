@@ -1342,8 +1342,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                         </div>
                                         <div class="flexbox-space-between">
                                             <div class="flexbox-flex-start">
-                                                <div class="text-button meisai-button base-color">曜日別に割り振り</div>
-                                                <div class="text-button meisai-button base-color">平日・週末別に割り振り</div>
+                                                <div id="divideByDayOfWeekFixed" class="text-button meisai-button base-color">曜日別に割り振り</div>
+                                                <div id="divideByWeekdayAndHolidayFixed" class="text-button meisai-button base-color">平日・週末別に割り振り</div>
                                             </div>
                                             <div class="flexbox-flex-end">
                                                 <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
@@ -1540,8 +1540,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                     </div>
                                     <div class="flexbox-space-between">
                                         <div class="flexbox-flex-start">
-                                            <div class="text-button meisai-button base-color">曜日別に割り振り</div>
-                                            <div class="text-button meisai-button base-color">平日・週末別に割り振り</div>
+                                            <div id="divideByDayOfWeek" class="text-button meisai-button base-color">曜日別に割り振り</div>
+                                            <div id="divideByWeekdayAndHoliday" class="text-button meisai-button base-color">平日・週末別に割り振り</div>
                                         </div>
                                         <div class="flexbox-flex-end">
                                             <div class="text-button meisai-button base-color">当シミュレートデータを削除</div>
@@ -1742,6 +1742,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                     <tbody class="simulator-detail-table">
                     <?php
                     $index = 0;
+                    $divideKubun = $monthYosanData['予算']['date']['日別割り振り区分'] === '1' ? '曜日別' : '平日週末別';
                     ?>
                     <?php foreach ($dateData as $row): ?>
                         <?php
@@ -1763,32 +1764,44 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 </span>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
-                                <?= $this->AspitFood->hidden('oldUriage', ['value' => $row['過去実績平均']['売上']]) ?>
+                                <span data-cell-name="oldUriage"><?= h($numberFormat($row['過去実績平均'][$divideKubun]['売上'])) ?></span>
+                                <?= $this->AspitFood->hidden('oldUriage', ['value' => $row['過去実績平均'][$divideKubun]['売上']]) ?>
+                                <?= $this->AspitFood->hidden('oldUriageByDayOfWeek', ['value' => $row['過去実績平均']['曜日別']['売上']]) ?>
+                                <?= $this->AspitFood->hidden('oldUriageByWeekdayAndHoliday', ['value' => $row['過去実績平均']['平日週末別']['売上']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
-                                <?= $this->AspitFood->hidden('oldYosan', ['value' => $row['過去実績平均']['予算']]) ?>
+                                <span data-cell-name="oldYosan"><?= h($numberFormat($row['過去実績平均'][$divideKubun]['予算'])) ?></span>
+                                <?= $this->AspitFood->hidden('oldYosan', ['value' => $row['過去実績平均'][$divideKubun]['予算']]) ?>
+                                <?= $this->AspitFood->hidden('oldYosanByDayOfWeek', ['value' => $row['過去実績平均']['曜日別']['予算']]) ?>
+                                <?= $this->AspitFood->hidden('oldYosanByWeekdayAndHoliday', ['value' => $row['過去実績平均']['平日週末別']['予算']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
-                                <?= $this->AspitFood->hidden('oldCustomerCount', ['value' => $row['過去実績平均']['客数']]) ?>
+                                <span data-cell-name="oldCustomerCount"><?= h($numberFormat($row['過去実績平均'][$divideKubun]['客数'])) ?></span>
+                                <?= $this->AspitFood->hidden('oldCustomerCount', ['value' => $row['過去実績平均'][$divideKubun]['客数']]) ?>
+                                <?= $this->AspitFood->hidden('oldCustomerCountByDayOfWeek', ['value' => $row['過去実績平均']['曜日別']['客数']]) ?>
+                                <?= $this->AspitFood->hidden('oldCustomerCountByWeekdayAndHoliday', ['value' => $row['過去実績平均']['平日週末別']['客数']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
-                                <?= $this->AspitFood->hidden('oldSeatCount', ['value' => $row['過去実績平均']['席数']]) ?>
+                                <span data-cell-name="oldSeatCount"><?= h($numberFormat($row['過去実績平均'][$divideKubun]['席数'])) ?></span>
+                                <?= $this->AspitFood->hidden('oldSeatCount', ['value' => $row['過去実績平均'][$divideKubun]['席数']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['回転率'], 2)) ?></span>
-                                <?= $this->AspitFood->hidden('oldRotationRate', ['value' => $row['過去実績平均']['回転率']]) ?>
+                                <span data-cell-name="oldRotationRate"><?= h($numberFormat($row['過去実績平均'][$divideKubun]['回転率'], 2)) ?></span>
+                                <?= $this->AspitFood->hidden('oldRotationRate', ['value' => $row['過去実績平均'][$divideKubun]['回転率']]) ?>
+                                <?= $this->AspitFood->hidden('oldRotationRateByDayOfWeek', ['value' => $row['過去実績平均']['曜日別']['回転率']]) ?>
+                                <?= $this->AspitFood->hidden('oldRotationRateByWeekdayAndHoliday', ['value' => $row['過去実績平均']['平日週末別']['回転率']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
-                                <?= $this->AspitFood->hidden('oldCustomerTanka', ['value' => $row['過去実績平均']['客単価']]) ?>
+                                <span data-cell-name="oldCustomerTanka"><?= h($numberFormat($row['過去実績平均'][$divideKubun]['客単価'])) ?></span>
+                                <?= $this->AspitFood->hidden('oldCustomerTanka', ['value' => $row['過去実績平均'][$divideKubun]['客単価']]) ?>
+                                <?= $this->AspitFood->hidden('oldCustomerTankaByDayOfWeek', ['value' => $row['過去実績平均']['曜日別']['客単価']]) ?>
+                                <?= $this->AspitFood->hidden('oldCustomerTankaByWeekdayAndHoliday', ['value' => $row['過去実績平均']['平日週末別']['客単価']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['過去実績平均']['達成率'], 2)) ?></span>%
-                                <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $row['過去実績平均']['達成率']]) ?>
+                                <span data-cell-name="oldCompleteRate"><?= h($numberFormat($row['過去実績平均'][$divideKubun]['達成率'], 2)) ?></span>%
+                                <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $row['過去実績平均'][$divideKubun]['達成率']]) ?>
+                                <?= $this->AspitFood->hidden('oldCompleteRateByDayOfWeek', ['value' => $row['過去実績平均']['曜日別']['達成率']]) ?>
+                                <?= $this->AspitFood->hidden('oldCompleteRateByWeekdayAndHoliday', ['value' => $row['過去実績平均']['平日週末別']['達成率']]) ?>
                             </td>
                             <td class="table-cell-right">
                                 <span data-cell-name="labelCustomerCountGrowRate"><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?></span>%
@@ -1973,6 +1986,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
     </div>
     <?= $this->AspitFood->hidden('yosanShoninStatus', ['id' => 'yosanShoninStatus', 'value' => $yosanShoninStatus]) ?>
     <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName', 'value' => $usingSimulatorName]) ?>
+    <?= $this->AspitFood->hidden('divideKubun', ['id' => 'divideKubun', 'value' => $monthYosanData['予算']['date']['日別割り振り区分']]) ?>
     <?= $this->AspitFood->hidden('yosanCalculateDateCount', ['id' => 'yosanCalculateDateCount', 'value' => count($dateData)]) ?>
     <?= $this->AspitFood->hidden('targetDateCount', ['id' => 'targetDateCount', 'value' => $requestData['targetDateCount']]) ?>
     <?= $this->AspitFood->hidden('targetGetsudoRange', ['id' => 'targetGetsudoRange', 'value' => $requestData['targetGetsudoRange']]) ?>

@@ -717,30 +717,34 @@ SQL;
     /**
      * 日別シミュレータ用 詳細テーブルデータ取得処理。
      *
-     * @param array  $requestData 画面からのリクエストデータ
-     * @param string $divideKubun 日別割り振り区分
+     * @param array $requestData 画面からのリクエストデータ
      * @return array 詳細テーブルデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDateData(array $requestData, string $divideKubun): array
+    public function selectDateData(array $requestData): array
     {
         if ($requestData['outputByDate'] === '1') {
             //返却データの基となるデータの抽出
-            $dateData = $this->selectDateBaseData($requestData, $divideKubun);
-            //過去実績平均
-            $oldData = $this->selectDateOldData($requestData, $divideKubun);
+            $dateData = $this->selectDateBaseData($requestData);
+            //過去実績平均（曜日別）
+            $oldDataByDayOfWeek = $this->selectDateOldData($requestData, '1');
+            //過去実績平均（平日週末別）
+            $oldDataByWeekdayAndHoliday = $this->selectDateOldData($requestData, '2');
             //予算
             $yosanData = $this->selectDateYosanData($requestData);
             //取得したデータをもとに返却データの生成
             foreach ($dateData as &$returnRow) {
-                //日付、過去実績平均のセット（予算は規定値で初期化しておく）
-                foreach ($oldData as $oldRow) {
-                    if ($returnRow['keyCode'] === ($divideKubun === '1' ? $oldRow['曜日区分'] : $oldRow['平日週末区分'])) {
+                //曜日別の過去実績平均のセット（予算、平日週末別の過去実績平均は規定値で初期化しておく）
+                foreach ($oldDataByDayOfWeek as $oldRow) {
+                    if ($returnRow['曜日区分'] === $oldRow['曜日区分']) {
                         $returnRow += [
                             '売上年月日'  => date_create_immutable($returnRow['年月日'])->format('n/j'),
                             '曜日区分'   => $oldRow['曜日区分'],
                             '平日週末区分' => $oldRow['平日週末区分'],
-                            '過去実績平均' => $oldRow,
+                            '過去実績平均' => [
+                                '曜日別'   => $oldRow,
+                                '平日週末別' => [],
+                            ],
                             '予算'     => [
                                 '客数伸び率'  => '0',
                                 '客数'     => $oldRow['客数'],
@@ -756,9 +760,16 @@ SQL;
                         break;
                     }
                 }
+                //平日週末別の過去実績平均を上書き。
+                foreach ($oldDataByWeekdayAndHoliday as $oldRow) {
+                    if ($returnRow['平日週末区分'] === $oldRow['平日週末区分']) {
+                        $returnRow['過去実績平均']['平日週末別'] = $oldRow;
+                        break;
+                    }
+                }
                 //抽出結果を規定値でセットされた予算に上書きして返却。
                 foreach ($yosanData as $yosanRow) {
-                    if ($returnRow['keyCode'] === ($divideKubun === '1' ? $yosanRow['曜日区分'] : $yosanRow['平日週末区分'])) {
+                    if ($returnRow['年月日'] === $yosanRow['売上年月日']) {
                         $returnRow['予算'] = [
                             '客数伸び率'  => $yosanRow['客数伸び率'],
                             '客数'     => $yosanRow['客数'],
@@ -783,25 +794,22 @@ SQL;
     /**
      * 詳細テーブル用の基データ取得処理（日別）。
      *
-     * @param array  $requestData          画面からのリクエストデータ
-     * @param string $calculateByDateKubun 日別割り振り区分（1：曜日別に割り振り、2：平日週末別に割り振り）
+     * @param array $requestData 画面からのリクエストデータ
      * @return array 詳細テーブルデータ（日別）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectDateBaseData(array $requestData, string $calculateByDateKubun): array
+    private function selectDateBaseData(array $requestData): array
     {
         //抽出結果格納用の日付情報取得
         $sql = <<<SQL
 SELECT [年月日]
-      ,CASE WHEN :calculateByDateKubun = 1
-            THEN [曜日区分]
-            ELSE CASE [Z_年月日].[祝日祝前日区分]
-                      WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
-                      WHEN 1 THEN 3
-                      WHEN 2 THEN 4
-                      ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
-                 END
-       END AS keyCode
+      ,[曜日区分]
+      ,CASE [Z_年月日].[祝日祝前日区分]
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+            WHEN 1 THEN 3
+            WHEN 2 THEN 4
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+       END AS 平日週末区分
   FROM [Z_年月日] WITH(NOLOCK)
   LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
     ON [M_環境設定_売上_基本設定].[企業CD] = :kigyoCode
@@ -812,7 +820,6 @@ SELECT [年月日]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('calculateByDateKubun', $calculateByDateKubun);
         $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
         $stmt->bindStrValue('yosanCalculateFromYMD', $requestData['yosanCalculateFromYMD']);
         $stmt->bindStrValue('yosanCalculateToYMD', $requestData['yosanCalculateToYMD']);

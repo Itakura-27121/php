@@ -189,7 +189,7 @@ class Tff220Controller extends BaseAspitKoguchiController
             //平日・週末
             $weekdayAndHolidayData = $dao->selectWeekdayAndHolidayData($requestData);
             //日別
-            $dateData = $dao->selectDateData($requestData, $monthYosanData['予算']['date']['日別割り振り区分']);
+            $dateData = $dao->selectDateData($requestData);
 
             //・人件費概算入力表用のデータ取得処理
             $personalCostData = $dao->selectPersonalCostData($requestData);
