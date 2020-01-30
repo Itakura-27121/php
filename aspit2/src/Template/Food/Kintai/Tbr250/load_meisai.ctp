@@ -14,14 +14,17 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * @var int           $resultCode
  * @var array         $requestData
- * @var array         $pageData
+ * @var array         $pageDataList
+ * @var array         $firstPageData
+ * @var array         $tenpoInfoList
+ * @var array         $employeeInfoList
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 
 //対象期間順の場合の表示用データ作成
 $pageDataByTargetPeriod = [];
 if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_TARGET_RANGE) {
-    foreach ($pageData as $item) {
+    foreach ($pageDataList as $item) {
         $pageDataByTargetPeriod[$item['年月日']][] = $item;
     }
 }
@@ -45,6 +48,7 @@ switch ($requestData['employeeKubun']) {
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->hidden('pageNumber', ['val' => $firstPageData['画面表示用_ページ番号']]); ?>
 <div id="detailArea_loadMeisai">
     <div id="searchInfo"
          class="<?= ($isTenpo) ? 'searchInfo-tenpo' : 'searchInfo-honbu'; ?> base-color-border">
@@ -52,14 +56,19 @@ switch ($requestData['employeeKubun']) {
             <tr>
                 <td>対象期間</td>
                 <td>：</td>
-                <td><?= $pageData[0]['対象期間'] ?>
+                <td><?= $firstPageData['対象期間'] ?>
                 <td>
             </tr>
             <?php if (!$isTenpo): ?>
                 <tr>
                     <td>店舗名</td>
                     <td>：</td>
-                    <td><?= $this->AspitFood->select('meisaiTenpo', ['本部', '店舗1', '店舗2', '店舗3'], ['class' => 'width-full', 'val' => '']); ?></td>
+                    <?php if (count($tenpoInfoList) > 1): ?>
+                        <td><?= $this->AspitFood->select('meisaiTenpoList', $tenpoInfoList, ['class' => 'width-full', 'multiple' => false, 'val' => $firstPageData['改ページキー']]) ?></td>
+                    <?php else: ?>
+                        <td><?= reset($tenpoInfoList) ?></td>
+                        <?= $this->AspitFood->hidden('meisaiTenpoList', ['val' => key($tenpoInfoList)]); ?>
+                    <?php endif ?>
                 </tr>
             <?php endif; ?>
             <?php if ($fcMode === FcMode::FC_SEE): ?>
@@ -67,14 +76,12 @@ switch ($requestData['employeeKubun']) {
                     <td>企業(R)</td>
                     <td>：</td>
                     <td colspan="3"><?= h($requestData['selectedKigyoName']) ?></td>
-                    <?= $this->AspitFood->hidden('hidHeaderKigyoName', ['val' => h($requestData['selectedKigyoName'])]); ?>
                 </tr>
             <?php elseif ($fcMode === FcMode::FC_SER): ?>
                 <tr>
                     <td>企業(E)</td>
                     <td>：</td>
                     <td colspan="3"><?= h($requestData['selectedKigyoName']) ?></td>
-                    <?= $this->AspitFood->hidden('hidHeaderKigyoName', ['val' => h($requestData['selectedKigyoName'])]); ?>
                 </tr>
             <?php endif; ?>
             <tr>
@@ -84,41 +91,42 @@ switch ($requestData['employeeKubun']) {
                 <?php if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE): ?>
                     <td>従業員</td>
                     <td>：</td>
-                    <?php if ($requestData['employeeCode']): ?>
-                        <td><?= $pageData[0]['氏名'] ?></td>
+                    <?php if (count($employeeInfoList) > 1): ?>
+                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfoList, ['class' => 'width-full', 'val' => $firstPageData['社員CD']]); ?></td>
                     <?php else: ?>
-                        <td><?= $this->AspitFood->select('meisaiShainList', ['田中', '阿部', '山田', '加藤'], ['class' => 'width-full', 'val' => '']); ?></td>
+                        <td><?= reset($employeeInfoList) ?></td>
+                        <?= $this->AspitFood->hidden('meisaiEmployeeList', ['val' => key($employeeInfoList)]); ?>
                     <?php endif; ?>
                 <?php endif; ?>
             </tr>
             <tr>
                 <td>表示区分</td>
                 <td>：</td>
-                <td><?= $pageData[0]['表示区分名称'] ?></td>
+                <td><?= $firstPageData['表示区分名称'] ?></td>
             </tr>
             <tr>
                 <td>警告表示条件</td>
                 <td>：</td>
-                <td><?= $pageData[0]['警告表示条件'] ?></td>
+                <td><?= $firstPageData['警告表示条件'] ?></td>
             </tr>
         </table>
     </div>
     <div class="flexbox-space-between">
         <div>
             <div class="flexbox-space-between">
-                <?php if ($pageData[0]['画面表示用_ページ番号'] > 1): ?>
+                <?php if ($firstPageData['画面表示用_ページ番号'] > 1): ?>
                     <div id="pagePrev" class="pagination-button text-button"><span
                                 class="pagination-symbol-prev"></span></div>
                 <?php endif; ?>
-                <?php if ($pageData[0]['画面表示用_ページ番号'] < $pageData[0]['画面表示用_総ページ数']): ?>
+                <?php if ($firstPageData['画面表示用_ページ番号'] < $firstPageData['画面表示用_総ページ数']): ?>
                     <div id="pageNext" class="pagination-button text-button"><span
                                 class="pagination-symbol-next"></span></div>
                 <?php endif; ?>
-                <?php if ($pageData[0]['画面表示用_総ページ数'] > 1): ?>
+                <?php if ($firstPageData['画面表示用_総ページ数'] > 1): ?>
                     <div id="outputAll" class="text-button command-button output-button">全データ出力</div>
                     <div id="outputSelected" class="text-button command-button output-button">選択データ出力</div>
                 <?php endif; ?>
-                <?php if ($pageData[0]['画面表示用_総ページ数'] == 1): ?>
+                <?php if ($firstPageData['画面表示用_総ページ数'] == 1): ?>
                     <div id="outputCurrent" class="text-button command-button output-button">データ出力</div>
                 <?php endif; ?>
             </div>
@@ -147,7 +155,7 @@ switch ($requestData['employeeKubun']) {
             </thead>
             <tbody>
             <?php if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE): ?>
-                <?php foreach ($pageData as $item): ?>
+                <?php foreach ($pageDataList as $item): ?>
                     <tr>
                         <td class="meisai-cell-nengappi"><?= $item['年月日'] ?></td>
                         <td class="meisai-cell-warning"><?= $item['警告内容'] ?></td>
@@ -158,7 +166,7 @@ switch ($requestData['employeeKubun']) {
             <?php else: ?>
                 <?php foreach ($pageDataByTargetPeriod as $targetPeriodItem): ?>
                     <tr>
-                        <td class="meisai-cell-nengappi" colspan="4"><?= $targetPeriodItem[0]['年月日'] ?></td>
+                        <td class="meisai-cell-nengappi" colspan="4"><?= $firstPageData['年月日'] ?></td>
                     </tr>
                     <?php foreach ($targetPeriodItem as $dataItem): ?>
                         <tr>
@@ -174,5 +182,33 @@ switch ($requestData['employeeKubun']) {
         </table>
     </div>
 </div>
+<?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
+<?php
+/**
+ * meisaiFormに含まれる名称かどうか判定
+ *
+ * @param string $name 名称
+ * @return bool meisaiFormに含まれる名称の場合true
+ */
+$includeFormName = function (string $name) {
+    $nameList = ['pageNumber', 'meisaiTenpoList', 'meisaiEmployeeList'];
+    if (in_array($name, $nameList)) {
+        return true;
+    }
+    $prefixList = ['warningList'];
+    foreach ($prefixList as $prefix) {
+        if (strpos($name, $prefix) === 0) {
+            return true;
+        }
+    }
+    return false;
+};
+?>
+<?php foreach ($requestData as $name => $value): ?>
+    <?php if (!$includeFormName($name)): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endif; ?>
+<?php endforeach; ?>
+<?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 <?php $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>

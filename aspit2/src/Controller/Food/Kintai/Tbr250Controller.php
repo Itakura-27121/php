@@ -260,14 +260,24 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr250Controller->kickExeTbp250：TBP250バッチ起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
         $dao = new Tbr250Dao($this);
         $aspitSession = $this->getAspitSession();
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
+        $createDateTime = '';
         $shoriId = '';
         $batchId = '';
 
-        //画面から検索値を取得
-        $requestData = $this->request->getData();
+        //検索、プレビュー時は作成日時を更新
+        switch ($requestData['hidExecuteKubun']) {
+            case self::EXECUTE_KUBUN_SEARCH:
+            case self::EXECUTE_KUBUN_PREVIEW:
+                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
+                break;
+            case self::EXECUTE_KUBUN_ALL:
+            case self::EXECUTE_KUBUN_SELECTED:
+                $createDateTime = $requestData['createDateTime'];
+                break;
+        }
 
         //選択企業、選択店舗を取得し、$requestDataのkigyoCode, tenpoCodeとしてセット
         $requestData['kigyoCode'] = '0';
@@ -292,34 +302,37 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
         }
         try {
-            //・締日チェックのため[W_抽出条件_選択店舗]は先に登録する
-            $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択店舗]登録');
-            $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
-
-            //・リクエストパラメータチェック
-            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
-                //月度指定時
-                if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
-                    //選択店舗内で社員・PAで締日が異なるデータが存在した場合
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', "社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。");
-                    $this->set('resultCode', self::CODE_TBR250_ERROR_DIFFERENT_SETTINGS);
-                    return;
-                } else {
-                    $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
+            if ($requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_SEARCH || $requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_PREVIEW) {
+                //・締日チェックのため[W_抽出条件_選択店舗]は先に登録する
+                $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択店舗]登録');
+                $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
+                //・リクエストパラメータチェック
+                if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
+                    //月度指定時
+                    if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
+                        //選択店舗内で社員・PAで締日が異なるデータが存在した場合
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', "社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。");
+                        $this->set('resultCode', self::CODE_TBR250_ERROR_DIFFERENT_SETTINGS);
+                        return;
+                    } else {
+                        $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
+                    }
                 }
             }
 
             //・ログテーブルとワークテーブルを登録して処理IDを取得
-            $shoriId = $dao->insertLogAndWork($createDateTime, $this->getFCMode(), self::EXECUTE_KUBUN_SEARCH, $requestData);
+            $shoriId = $dao->insertLogAndWork($createDateTime, $this->getFCMode(), $requestData);
 
             //・バッチを起動： TBP250/TBP250.exe 処理ID バッチSQLID
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP250' . DS . 'TBP250.exe ' . $shoriId;
             $this->logger->debug('Tbr250Controller->kickExeTbp250：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
+            $resultMessage = '';
             if ($batchId === '') {
                 $resultCode = $result['resultCode'];
+                $resultMessage = $result['resultMessage'];
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
@@ -336,7 +349,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'createDateTime'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime'));
     }
 
     /**
@@ -350,10 +363,12 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         //・変数初期化処理
         $dao = new Tbr250Dao($this);
+        $fcMode = $this->getFCMode();
         $result = [
             'resultCode'     => CODE_SUCCESSFUL,
             'resultMessage'  => '',
             'createDateTime' => '',
+            'filePath'       => '',
         ];
 
         //JSから渡されたデータを取得
@@ -372,6 +387,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                         case self::CODE_TBR250_BATCH_SUCCESS:
                             //正常終了
                             $result['resultCode'] = CODE_SUCCESSFUL;
+                            $result['filePath'] = $dao->selectFilePath_WarningListLog($requestData['createDateTime'], $fcMode);
                             break;
                         case self::CODE_TBR250_BATCH_NO_RECORD:
                             //抽出データ無し
@@ -424,20 +440,36 @@ class Tbr250Controller extends BaseAspitKintaiController
         try {
             //・画面表示用データ取得
             $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
-            //TODO:↓バッチがページ番号を割り振るようになったらページ番号の引数を1にする
-            $pageData = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData, 0);
-            if (empty($pageData)) {
+            $pageDataList = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData['paging_pageNumber'], $requestData['paging_pageKey'], $requestData['paging_employeeCode'], $requestData);
+            if (empty($pageDataList)) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
+
+            //先頭データを取得
+            $firstPageData = $pageDataList[0];
+
+            //店舗リスト取得
+            $tenpoInfoList = [];
+            if (!$isTenpo) {
+                $this->logger->debug('Tbr250Controller->loadMeisai：店舗リスト取得');
+                $tenpoInfoList = $dao->selectTenpoInfoListMeisaiForm($requestData['createDateTime']);
+            }
+            //従業員リスト取得
+            $employeeInfoList = [];
+            if ($requestData['displayOrder'] === self::DISPLAY_ORDER_EMPLOYEE) {
+                $this->logger->debug('Tbr250Controller->loadMeisai：従業員リスト取得');
+                $employeeInfoList = $dao->selectEmployeeInfoListMeisaiForm($requestData['createDateTime'], $firstPageData['改ページキー']);
+            }
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tbr250Controller->loadMeisai：明細読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo'));
+        $this->set(compact('resultCode', 'requestData', 'pageDataList', 'firstPageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList'));
     }
 
     /**
@@ -818,26 +850,25 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr250Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tbr250Dao($this);
+        $fcMode = $this->getFCMode();
 
         try {
             //[L_警告者一覧_履歴ログ]のレコード取得
             $this->logger->debug('Tbr250Controller->loadHistoryLayer：[L_警告者一覧_履歴ログ]のレコード取得');
-            $outputLog = $dao->selectWarningListLog();
+            $outputLog = $dao->selectWarningListLog($fcMode);
 
             if ($outputLog) {
                 //[L_出力履歴ログ_検索条件F]のレコード取得
-                $this->logger->debug('Tbr250Controller->loadHistoryLayer：[L_警告者一覧_履歴ログ]のレコード取得');
-                $outputLogCondition = $dao->selectWarningListLogCondition();
+                $this->logger->debug('Tbr250Controller->loadHistoryLayer：[L_出力履歴ログ_検索条件F]のレコード取得');
+                $outputLogCondition = $dao->selectWarningListLogCondition($fcMode);
 
                 $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_NO_RECORD_OUTPUT_HISTORY;
             }
-        } catch (/*AspitException*/ Exception $e) {
-            //TODO:daoからAspitExceptionをthrowするようになったら修正
-            //$resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitException $e) {
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $this->logger->error('Tbr250Controller->loadHistoryLayer：データ取得失敗；' . strval($e));
         }
 

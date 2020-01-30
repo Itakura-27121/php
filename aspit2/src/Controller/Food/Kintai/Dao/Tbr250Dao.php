@@ -14,6 +14,7 @@ use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -270,7 +271,7 @@ SQL;
                 ];
             }
             //'警告内容'項目に追加する
-            if ($warningData['警告CD'] !== '') {
+            if ($this->notEmpty($warningData['警告CD'])) {
                 $carry[$warningData['カテゴリCD']]['警告内容'][$warningData['警告CD']] = $warningData['警告内容'];
             }
             return $carry;
@@ -508,19 +509,22 @@ SQL;
         return $stmt;
     }
 
+    //endregion
+
+    //region loadMeisaiメソッド用処理
+
     /**
      * 明細表示データ取得処理。
      *
      * @param string $createDateTime 作成日時
+     * @param string $pageNumber     ページ番号（0の場合:指定なし）
+     * @param string $pageKey        改ページキー（0の場合:指定なし）
+     * @param string $employeeCode   社員CD（0の場合:指定なし）
      * @param array  $criteria       検索条件
-     * @param int    $pageNumber     ページ番号（指定なしの場合:0）
-     * @param string $tenpoCode      店舗CD（指定なしの場合:0）
-     * @param string $kigyoCode      企業CD（指定なしの場合:0）
-     * @param string $employeeCode   従業員CD（指定なしの場合:0）
      * @return array 明細表示データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, array $criteria, int $pageNumber = 0, string $kigyoCode = '0', string $tenpoCode = '0', string $employeeCode = '0'): array
+    public function selectSearchMeisai(string $createDateTime, string $pageNumber, string $pageKey, string $employeeCode, array $criteria): array
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
@@ -528,6 +532,7 @@ SELECT
  [企業CD]
 ,[企業L名称]
 ,[店舗CD]
+,[改ページキー]
 ,[画面表示用_ページ番号]
 ,[画面表示用_総ページ数]
 ,[表示区分]
@@ -549,23 +554,16 @@ WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
 SQL;
         if ($pageNumber > 0) {
-            //初期表示右ボタン左ボタン押下時
             $sql .= ' AND [画面表示用_ページ番号] = :pageNumber';
         }
-        if ($kigyoCode > 0) {
-            //企業CD指定時
-            $sql .= ' AND [企業CD] = :kigyoCode';
+        if ($pageKey > 0) {
+            $sql .= ' AND [改ページキー] = :pageKey';
         }
-        if ($tenpoCode > 0) {
-            //店舗CD指定時
-            $sql .= ' AND [店舗CD] = :tenpoCode';
+        if ($employeeCode > 0) {
+            $sql .= ' AND [社員CD] = :employeeCode';
         }
         if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
             //表示順：従業員順
-            if ($employeeCode > 0) {
-                //社員CD指定時
-                $sql .= ' AND [社員CD] = :employeeCode';
-            }
             $sql .= ' ORDER BY [画面表示用_ページ番号], [従業員区分], [表示用社員CD], [年月日], [警告CD]';
         } else {
             //表示順：対象期間順
@@ -579,17 +577,70 @@ SQL;
         if ($pageNumber > 0) {
             $stmt->bindIntValue('pageNumber', $pageNumber);
         }
-        if ($kigyoCode > 0) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        }
-        if ($tenpoCode > 0) {
-            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        if ($pageKey > 0) {
+            $stmt->bindIntValue('pageKey', $pageKey);
         }
         if ($employeeCode > 0) {
             $stmt->bindIntValue('employeeCode', $employeeCode);
         }
         return $stmt->selectArrayData();
     }
+
+    /**
+     * 明細用店舗リストを取得する。
+     *
+     * @param string $createDateTime [SVB_警告者一覧_勤怠実績].[作成日時]
+     * @return array [企業CD+店舗CD] => [店舗名称] の配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTenpoInfoListMeisaiForm(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT
+ [改ページキー]
+,[店舗名称]
+FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+AND [AspitID] = :aspitId
+ORDER BY [改ページキー]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 明細用従業員リストを取得する。
+     *
+     * @param string $createDateTime [SVB_警告者一覧_勤怠実績].[作成日時]
+     * @param string $pageKey        改ページキー
+     * @return array [社員CD] => [氏名] の配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectEmployeeInfoListMeisaiForm(string $createDateTime, string $pageKey): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT
+ [社員CD]
+,[氏名]
+FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+AND [AspitID] = :aspitId
+AND [改ページキー] = :pageKey
+ORDER BY [社員CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('pageKey', $pageKey);
+        return $stmt->selectKeyValueData();
+    }
+
     //endregion
 
     //region 履歴ログ、抽出条件登録処理
@@ -598,18 +649,31 @@ SQL;
      *
      * @param string $createDateTime 作成日時
      * @param string $fcMode         FCモード
-     * @param string $executeKubun   実行区分
      * @param array  $criteria       検索条件
      * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertLogAndWork(string $createDateTime, string $fcMode, string $executeKubun, array $criteria): string
+    public function insertLogAndWork(string $createDateTime, string $fcMode, array $criteria): string
     {
         $this->logger->debug('Tbr250Dao->insertLogAndWork：[ログテーブル・ワークテーブルを登録して処理IDを取得');
-        $shoriId = $this->insertWarningListLog($createDateTime, $fcMode, $executeKubun, $criteria);
-        $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
-        $this->insertWorkCriteriaWarning($createDateTime, $criteria);
-        $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
+        $shoriId = $this->insertWarningListLog($createDateTime, $fcMode, $criteria);
+        switch ($criteria['hidExecuteKubun']) {
+            case Tbr250Controller::EXECUTE_KUBUN_SEARCH:
+                $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
+                $this->insertWorkCriteriaWarning($createDateTime, $criteria);
+                $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
+                break;
+            case Tbr250Controller::EXECUTE_KUBUN_PREVIEW:
+                $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
+                $this->insertWorkCriteriaWarning($createDateTime, $criteria);
+                $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
+                $this->insertWarningListLogConditionByCriteria($shoriId, $criteria);
+                break;
+            case Tbr250Controller::EXECUTE_KUBUN_ALL:
+            case Tbr250Controller::EXECUTE_KUBUN_SELECTED:
+                $this->insertWarningListLogConditionByCriteria($shoriId, $criteria);
+                break;
+        }
         return $shoriId;
     }
 
@@ -618,12 +682,11 @@ SQL;
      *
      * @param string $createDateTime 作成日時
      * @param string $fcMode         FCモード
-     * @param string $executeKubun   実行区分
      * @param array  $criteria       検索条件
      * @return string [L_警告者一覧_履歴ログ].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWarningListLog(string $createDateTime, string $fcMode, string $executeKubun, array $criteria): string
+    private function insertWarningListLog(string $createDateTime, string $fcMode, array $criteria): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -668,16 +731,19 @@ SQL;
         $kigyoCode = 0;
         $tenpoCode = 0;
         $shainCode = 0;
-        if ($executeKubun === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
-            if ($fcMode !== 0) {
+        if ($criteria['hidExecuteKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
+            if ($fcMode === FcMode::NORMAL) {
+                $kigyoCode = $aspitSession->workComCode();
+            } else {
                 $kigyoCode = $criteria['kigyoCode'];
             }
-            if ($aspitSession->workUserType() !== UserType::TENPO) {
-                //店舗ログイン時以外
-                $tenpoCode = $criteria['tenpoCode'];
+            if ($aspitSession->workUserType() === UserType::TENPO) {
+                $tenpoCode = $aspitSession->workBrcCode();
+            } else {
+                $tenpoCode = $criteria['meisaiTenpoList'];
             }
             if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
-                $shainCode = $criteria['employee'];
+                $shainCode = $criteria['meisaiEmployeeList'];
             }
         }
         //プリペアドステートメント
@@ -691,7 +757,7 @@ SQL;
         $stmt->bindIntValue('wkComType', $aspitSession->workUserType());
         $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
         $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
-        $stmt->bindIntValue('executeKubun', $executeKubun);
+        $stmt->bindIntValue('executeKubun', $criteria['hidExecuteKubun']);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
@@ -752,16 +818,18 @@ VALUES
 SQL;
         $aspitSession = $this->getAspitSession();
         $optionCriteria = [
-            'searchCriteria'            => $criteria['searchCriteria'],
-            'displayKubun'              => $criteria['displayKubun'],
-            'getsudo'                   => '',
-            'dateFrom'                  => '',
-            'dateTo'                    => '',
-            'searchKigyoCode'           => $criteria['kigyoCode'],
-            'employeeKubun'             => $criteria['employeeKubun'],
-            'searchDisplayEmployeeCode' => $criteria['employeeCode'],
-            'displayOrder'              => $criteria['displayOrder'],
-            'overtimeWriteMethod'       => $criteria['overtimeWriteMethod'],
+            'searchCriteria'                       => $criteria['searchCriteria'],
+            'displayKubun'                         => $criteria['displayKubun'],
+            'getsudo'                              => '',
+            'dateFrom'                             => '',
+            'dateTo'                               => '',
+            'searchKigyoCode'                      => $criteria['kigyoCode'],
+            'employeeKubun'                        => $criteria['employeeKubun'],
+            'searchDisplayEmployeeCode'            => $criteria['employeeCode'],
+            'displayOrder'                         => $criteria['displayOrder'],
+            'overtimeWriteMethod'                  => $criteria['overtimeWriteMethod'],
+            'warningCategoryInformation'           => $criteria['hidSelectedWarning'],
+            'warningCategory15SpecificationMethod' => '',
         ];
         switch ($criteria['searchCriteria']) {
             case Tbr250Controller::SEARCH_CRITERIA_DATE:
@@ -780,6 +848,17 @@ SQL;
                 $optionCriteria['dateFrom'] = $criteria['targetDateFrom'];
                 $optionCriteria['dateTo'] = $criteria['targetDateTo'];
                 break;
+        }
+        //警告カテゴリ15の選択状況を取得
+        $selectedValue = explode(',', $criteria['hidSelectedWarningCsv15']);
+        if (in_array('0', $selectedValue)) {
+            //「全て」選択時
+            $optionCriteria['warningCategory15SpecificationMethod'] = '0';
+        } elseif ($selectedValue === ['-1']) {
+            //「未選択」のみ選択時
+            $optionCriteria['warningCategory15SpecificationMethod'] = '-1';
+        } else {
+            $optionCriteria['warningCategory15SpecificationMethod'] = '1';
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -808,20 +887,20 @@ SQL;
         //[カテゴリCD => 警告CDの配列]のリストを作成
         //[W_抽出条件_選択警告]に登録する警告カテゴリが増えた場合はここに追加する
         $warningCategoryList = [
-            1  => $criteria['warningList1'],
-            2  => $criteria['warningList2'],
-            3  => $criteria['warningList3'],
-            4  => $criteria['warningList4'],
-            5  => $criteria['warningList5'],
-            6  => $criteria['warningList6'],
-            7  => $criteria['warningList7'],
-            8  => $criteria['warningList8'],
-            9  => $criteria['warningList9'],
-            10 => $criteria['warningList10'],
-            11 => $criteria['warningList11'],
-            12 => $criteria['warningList12'],
-            13 => $criteria['warningList13'],
-            14 => $criteria['warningList14'],
+            1  => explode(',', $criteria['hidSelectedWarningCsv1']),
+            2  => explode(',', $criteria['hidSelectedWarningCsv2']),
+            3  => explode(',', $criteria['hidSelectedWarningCsv3']),
+            4  => explode(',', $criteria['hidSelectedWarningCsv4']),
+            5  => explode(',', $criteria['hidSelectedWarningCsv5']),
+            6  => explode(',', $criteria['hidSelectedWarningCsv6']),
+            7  => explode(',', $criteria['hidSelectedWarningCsv7']),
+            8  => explode(',', $criteria['hidSelectedWarningCsv8']),
+            9  => explode(',', $criteria['hidSelectedWarningCsv9']),
+            10 => explode(',', $criteria['hidSelectedWarningCsv10']),
+            11 => explode(',', $criteria['hidSelectedWarningCsv11']),
+            12 => explode(',', $criteria['hidSelectedWarningCsv12']),
+            13 => explode(',', $criteria['hidSelectedWarningCsv13']),
+            14 => explode(',', $criteria['hidSelectedWarningCsv14']),
         ];
         $aspitSession = $this->getAspitSession();
         $count = 0; //登録件数
@@ -911,7 +990,7 @@ SQL;
     private function insertWorkCriteriaMonthWarning(string $createDateTime, array $criteria): int
     {
         //選択警告リスト取得
-        $warningList = $criteria['warningList15'];
+        $warningList = explode(',', $criteria['hidSelectedWarningCsv15']);
         $aspitSession = $this->getAspitSession();
         if ($warningList && !in_array('0', $warningList)) {
             //「全て(0)」を含まない場合
@@ -1017,6 +1096,163 @@ SQL;
         //INSERT実行
         return $stmt->executeSql();
     }
+
+    /**
+     * [L_出力履歴ログ_検索条件F] 登録処理（データ作成）。
+     *
+     * @param string $shoriId  処理ID
+     * @param array  $criteria 検索条件
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWarningListLogConditionByCriteria(string $shoriId, array $criteria)
+    {
+        $criteriaName = '検索条件';
+        $criteriaValue = '';
+        switch ($criteria['searchCriteria']) {
+            case Tbr250Controller::SEARCH_CRITERIA_DATE:
+                $criteriaValue = '対象日付指定';
+                break;
+            case Tbr250Controller::SEARCH_CRITERIA_GETSUDO:
+                $criteriaValue = '対象月度指定';
+                break;
+            case Tbr250Controller::SEARCH_CRITERIA_FROM_TO:
+                $criteriaValue = '範囲指定';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 1, $criteriaName, $criteriaValue);
+
+        $criteriaName = '表示区分';
+        $criteriaValue = '';
+        switch ($criteria['displayKubun']) {
+            case Tbr250Controller::DISPLAY_KUBUN_SHIFT:
+                $criteriaValue = 'シフト';
+                break;
+            case Tbr250Controller::DISPLAY_KUBUN_KINTAI:
+                $criteriaValue = '勤怠';
+                break;
+            case Tbr250Controller::DISPLAY_KUBUN_ERROR:
+                $criteriaValue = 'エラー';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 2, $criteriaName, $criteriaValue);
+
+        $criteriaName = '対象期間';
+        $criteriaValue = '';
+        switch ($criteria['searchCriteria']) {
+            case Tbr250Controller::SEARCH_CRITERIA_DATE:
+                $criteriaValue = $criteria['targetDate_Y'] . '年' . $criteria['targetDate_M'] . '月' . $criteria['targetDate_D'] . '日';
+                break;
+            case Tbr250Controller::SEARCH_CRITERIA_GETSUDO:
+                $criteriaValue = $criteria['targetGetsudo_Y'] . '年' . $criteria['targetGetsudo_M'] . '月度';
+                break;
+            case Tbr250Controller::SEARCH_CRITERIA_FROM_TO:
+                $criteriaValue = $criteria['targetDateFrom_Y'] . '年' . $criteria['targetDateFrom_M'] . '月' . $criteria['targetDateFrom_D'] . '日 ～ ';
+                $criteriaValue .= $criteria['targetDateTo_Y'] . '年' . $criteria['targetDateTo_M'] . '月' . $criteria['targetDateTo_D'] . '日';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 3, $criteriaName, $criteriaValue);
+
+        if (!empty($criteria['hidSelectedKigyoName'])) {
+            $criteriaName = '企業名';
+            $criteriaValue = $criteria['hidSelectedKigyoName'];
+            $this->insertWarningListLogCondition($shoriId, 4, $criteriaName, $criteriaValue);
+        }
+
+        if (!empty($criteria['hidSelectedTenpoName'])) {
+            $criteriaName = '店舗名';
+            $criteriaValue = $criteria['hidSelectedTenpoName'];
+            $this->insertWarningListLogCondition($shoriId, 5, $criteriaName, $criteriaValue);
+        }
+
+        $criteriaName = '従業員区分';
+        $criteriaValue = '';
+        switch ($criteria['employeeKubun']) {
+            case Tbr250Controller::EMPLOYEE_KUBUN_SHAIN:
+                $criteriaValue = '社員';
+                break;
+            case Tbr250Controller::EMPLOYEE_KUBUN_PA:
+                $criteriaValue = 'PA';
+                break;
+            case Tbr250Controller::EMPLOYEE_KUBUN_ALL:
+                $criteriaValue = '全員';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 6, $criteriaName, $criteriaValue);
+
+        if (!empty($criteria['employeeCode'])) {
+            $criteriaName = '従業員';
+            $criteriaValue = $criteria['employeeCode'];
+            $this->insertWarningListLogCondition($shoriId, 7, $criteriaName, $criteriaValue);
+        }
+
+        $criteriaName = '表示順';
+        $criteriaValue = '';
+        switch ($criteria['displayOrder']) {
+            case Tbr250Controller::DISPLAY_ORDER_EMPLOYEE:
+                $criteriaValue = '従業員順';
+                break;
+            case Tbr250Controller::DISPLAY_ORDER_TARGET_RANGE:
+                $criteriaValue = '対象期間順';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 8, $criteriaName, $criteriaValue);
+
+        $criteriaName = '超過時間表示';
+        $criteriaValue = '';
+        switch ($criteria['overtimeWriteMethod']) {
+            case Tbr250Controller::OVERTIME_WRITE_METHOD_60:
+                $criteriaValue = '６０進法表示';
+                break;
+            case Tbr250Controller::OVERTIME_WRITE_METHOD_10:
+                $criteriaValue = '１０進法表示';
+                break;
+        }
+        $this->insertWarningListLogCondition($shoriId, 9, $criteriaName, $criteriaValue);
+
+        $criteriaName = '警告表示条件';
+        $criteriaValue = $criteria['hidSelectedWarning'];
+        $this->insertWarningListLogCondition($shoriId, 10, $criteriaName, $criteriaValue);
+    }
+
+    /**
+     * [L_出力履歴ログ_検索条件F] 登録処理（SQL発行）。
+     *
+     * @param string $shoriId       処理ID
+     * @param int    $displayOrder  表示順
+     * @param string $criteriaName  検索条件名
+     * @param string $criteriaValue 検索条件値
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWarningListLogCondition(string $shoriId, int $displayOrder, string $criteriaName, string $criteriaValue): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_出力履歴ログ_検索条件F] (
+ [処理ID]
+,[ProgramId]
+,[表示順]
+,[検索条件名]
+,[検索条件値]
+)
+VALUES (
+ :shoriId
+,:programId
+,:displayOrder
+,:criteriaName
+,:criteriaValue
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->bindStrValue('programId', $this->programId);
+        $stmt->bindIntValue('displayOrder', $displayOrder);
+        $stmt->bindStrValue('criteriaName', $criteriaName);
+        $stmt->bindStrValue('criteriaValue', $criteriaValue);
+        return $stmt->executeSql();
+    }
+
     //endregion
 
     //region リクエストパラメータチェック用SQL取得処理
@@ -1447,227 +1683,155 @@ SQL;
     /**
      * [L_警告者一覧_履歴ログ] の取得処理。
      *
+     * @param string $fcMode FCモード
      * @return array [L_警告者一覧_履歴ログ]の２次元配列
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectWarningListLog(): array
+    public function selectWarningListLog(string $fcMode): array
     {
-        $array = array(
-            array(
-                "処理ID"      => 1,
-                "作成日時"      => "2019/12/04 09:00:00",
-                "AspitID"   => "aspitId",
-                "ProgramId" => "TBR250",
-                "実行ユーザID"   => "userId",
-                "起動元"       => 0,
-                "ComType"   => 3,
-                "WkComType" => 3,
-                "WkComCD"   => "8243",
-                "WkBrcCD"   => "100",
-                "処理ステータス"   => "100",
-                "処理ステータス名称" => "正常終了",
-                "ファイル名称"    => "Dummy.pdf",
-                "保存先ファイルパス" => "\\aspitfsdev2012\AspFileBackup_Kaihatsu\temprdf\Dummy.pdf",
-                "実行区分"      => "1",
-                "検索企業CD"    => 8243,
-                "検索店舗CD"    => 1,
-                "検索社員CD"    => 1,
-            ),
-            array(
-                "処理ID"      => 2,
-                "作成日時"      => "2019/12/04 09:00:00",
-                "AspitID"   => "aspitId",
-                "ProgramId" => "TBR250",
-                "実行ユーザID"   => "userId",
-                "起動元"       => 0,
-                "ComType"   => 3,
-                "WkComType" => 3,
-                "WkComCD"   => "8243",
-                "WkBrcCD"   => "100",
-                "処理ステータス"   => "99",
-                "処理ステータス名称" => "エラー",
-                "ファイル名称"    => "fileName",
-                "保存先ファイルパス" => "filePath",
-                "実行区分"      => "1",
-                "検索企業CD"    => 8243,
-                "検索店舗CD"    => 1,
-                "検索社員CD"    => 1,
-            ),
-        );
-        return $array;
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [処理ID]
+,[作成日時]
+,[AspitID]
+,[ProgramId]
+,[実行ユーザID]
+,[FcMode]
+,[ComType]
+,[WkComCD]
+,[WkBrcCD]
+,[処理ステータス]
+,[処理ステータス名称]
+,[ファイル名称]
+,[保存先ファイルパス]
+,[実行区分]
+,[実行区分名称]
+,[出力形式_ページ番号]
+,[出力形式_日付]
+,[出力形式_時刻]
+,[検索企業CD]
+,[検索店舗CD]
+,[検索表示用社員CD]
+FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
+WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
+AND [ProgramId] = :programId
+AND [実行ユーザID] = :userId
+AND [FcMode] = :fcMode
+AND [ComType] = :comType
+AND [WkComCD] = :wkComCode
+AND [WkBrcCD] = :wkBrcCode
+AND [実行区分] IN (:executeKubun_1, :executeKubun_2, :executeKubun_3)
+ORDER BY [作成日時] DESC
+SQL;
+        //プリペアドステートメント
+        $aspitSession = $this->getAspitSession();
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('programId', $this->programId);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('fcMode', $fcMode);
+        $stmt->bindIntValue('comType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('executeKubun_1', Tbr250Controller::EXECUTE_KUBUN_PREVIEW);
+        $stmt->bindIntValue('executeKubun_2', Tbr250Controller::EXECUTE_KUBUN_ALL);
+        $stmt->bindIntValue('executeKubun_3', Tbr250Controller::EXECUTE_KUBUN_SELECTED);
+        return $stmt->selectArrayData();
     }
 
     /**
-     * [L_出力履歴ログ_検索条件F] の取得処理。
+     * [L_出力履歴ログ_検索条件F] 取得処理。
      *
+     * @param string $fcMode FCモード
      * @return array [L_出力履歴ログ_検索条件F]の２次元配列
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectWarningListLogCondition(): array
+    public function selectWarningListLogCondition(string $fcMode): array
     {
-        //TODO:最終的にはテーブルから取得するようにする
-        $searchCriteriaList =
-            [
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "1",
-                    "検索条件名"     => "検索条件",
-                    "検索条件値"     => "対象日付指定",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "2",
-                    "検索条件名"     => "表示区分",
-                    "検索条件値"     => "シフト",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "3",
-                    "検索条件名"     => "対象期間",
-                    "検索条件値"     => "2020年01月01日",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "4",
-                    "検索条件名"     => "企業名",
-                    "検索条件値"     => "テスト企業",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "5",
-                    "検索条件名"     => "店舗名",
-                    "検索条件値"     => "テスト本部",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "6",
-                    "検索条件名"     => "従業員区分",
-                    "検索条件値"     => "社員",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "7",
-                    "検索条件名"     => "従業員",
-                    "検索条件値"     => "田中",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "8",
-                    "検索条件名"     => "表示順",
-                    "検索条件値"     => "従業員順",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "9",
-                    "検索条件名"     => "超過時間表示",
-                    "検索条件値"     => "１０進法表示",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 1,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "10",
-                    "検索条件名"     => "警告表示条件",
-                    "検索条件値"     => "全て",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "1",
-                    "検索条件名"     => "検索条件",
-                    "検索条件値"     => "対象月度指定",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "2",
-                    "検索条件名"     => "表示区分",
-                    "検索条件値"     => "勤怠",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "3",
-                    "検索条件名"     => "対象期間",
-                    "検索条件値"     => "2020年1月度",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "4",
-                    "検索条件名"     => "企業名",
-                    "検索条件値"     => "全ての企業",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "5",
-                    "検索条件名"     => "店舗名",
-                    "検索条件値"     => "全ての店舗",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "6",
-                    "検索条件名"     => "従業員区分",
-                    "検索条件値"     => "PA",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "7",
-                    "検索条件名"     => "従業員",
-                    "検索条件値"     => "指定なし",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "8",
-                    "検索条件名"     => "表示順",
-                    "検索条件値"     => "対象期間順",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "9",
-                    "検索条件名"     => "超過時間表示",
-                    "検索条件値"     => "６０進法表示",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-                [
-                    "処理ID"      => 2,
-                    "ProgramId" => $this->programId,
-                    "表示順"       => "10",
-                    "検索条件名"     => "警告表示条件",
-                    "検索条件値"     => "絞り込み有（１日の労働時間が法令上限超過）",
-                    "作成日時"      => "2020/01/01 09:00:00",
-                ],
-            ];
-        return $searchCriteriaList;
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [処理ID]
+,[表示順]
+,[検索条件名]
+,[検索条件値]
+FROM [L_出力履歴ログ_検索条件F] WITH(NOLOCK)
+WHERE [ProgramId] = :programId_1
+AND EXISTS (
+    SELECT * 
+    FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
+    WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
+    AND [ProgramId] = :programId_2
+    AND [実行ユーザID] = :userId
+    AND [FcMode] = :fcMode
+    AND [ComType] = :comType
+    AND [WkComCD] = :wkComCode
+    AND [WkBrcCD] = :wkBrcCode
+    AND [実行区分] IN (:executeKubun_1, :executeKubun_2, :executeKubun_3)
+)
+SQL;
+        //プリペアドステートメント
+        $aspitSession = $this->getAspitSession();
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('programId_1', $this->programId);
+        $stmt->bindStrValue('programId_2', $this->programId);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('fcMode', $fcMode);
+        $stmt->bindIntValue('comType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('executeKubun_1', Tbr250Controller::EXECUTE_KUBUN_PREVIEW);
+        $stmt->bindIntValue('executeKubun_2', Tbr250Controller::EXECUTE_KUBUN_ALL);
+        $stmt->bindIntValue('executeKubun_3', Tbr250Controller::EXECUTE_KUBUN_SELECTED);
+        return $stmt->selectArrayData();
+    }
+
+    //endregion
+
+    //region outputReportメソッド用処理
+
+    /**
+     * [L_警告者一覧_履歴ログ].[保存先ファイルパス] 取得処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param string $fcMode         FCモード
+     * @return string [L_警告者一覧_履歴ログ].[保存先ファイルパス]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFilePath_WarningListLog(string $createDateTime, string $fcMode): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [保存先ファイルパス]
+FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+AND [ProgramId] = :programId
+AND [実行ユーザID] = :userId
+AND [FcMode] = :fcMode
+AND [ComType] = :comType
+AND [WkComCD] = :wkComCode
+AND [WkBrcCD] = :wkBrcCode
+AND [実行区分] = :executeKubun
+ORDER BY [作成日時] DESC
+SQL;
+        //プリペアドステートメント
+        $aspitSession = $this->getAspitSession();
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('programId', $this->programId);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('fcMode', $fcMode);
+        $stmt->bindIntValue('comType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('executeKubun', Tbr250Controller::EXECUTE_KUBUN_ALL);
+
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $ex) {
+            return "";
+        }
     }
 
     //endregion

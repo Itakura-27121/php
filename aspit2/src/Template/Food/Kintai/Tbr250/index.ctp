@@ -25,8 +25,8 @@ use App\View\AspitFoodView;
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 
-//警告表示条件のrowspan用（2件ごとに2行 + 表示切替ボタンエリア1行）
-$rowspanOfWarningCategoryList = (int)ceil(count($outputWarningList) / 2) * 2 + 1;
+//警告表示条件のrowspan用（3件ごとに2行 + 表示切替ボタンエリア1行）
+$rowspanOfWarningCategoryList = (int)ceil(count($outputWarningList) / 2) * 3 + 1;
 
 //警告表示条件表示用リスト作成
 $isOdd = true;
@@ -107,6 +107,12 @@ $list = function ($outputWarningList) {
 <?php $this->start('criteriaContents'); /*▼▼▼ 抽出条件コンテンツの開始 ▼▼▼*/ ?>
 <!--抽出条件コンテンツ-->
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'searchForm', 'type' => 'post']); ?>
+
+<?= $this->AspitFood->hidden('createDateTime', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('hidSelectedKigyoName', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('hidSelectedTenpoName', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('hidSelectedWarning', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('hidExecuteKubun', ['val' => '']); ?>
 
 <div class="criteria-none-tab-area">
     <div id="actionResetCriteria" class="reset-criteria-button text-button">
@@ -253,10 +259,12 @@ $list = function ($outputWarningList) {
                 <tr id="warningCategoryListRow<?= $item['left']['カテゴリCD'] ?>" class="warning-category-list-row">
                     <td class="cell-criteria-field cell-warning-list">
                         <?= $this->AspitFood->select('warningList' . $item['left']['カテゴリCD'], $item['left']['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                        <?= $this->AspitFood->hidden('hidSelectedWarningCsv' . $item['left']['カテゴリCD'], ['class' => 'selectedWarningCsv', 'val' => '']); ?>
                     </td>
                     <td class="cell-criteria-field cell-warning-list">
                         <?php if ($item['right']): ?>
                             <?= $this->AspitFood->select('warningList' . $item['right']['カテゴリCD'], $item['right']['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                            <?= $this->AspitFood->hidden('hidSelectedWarningCsv' . $item['right']['カテゴリCD'], ['class' => 'selectedWarningCsv', 'val' => '']); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -288,8 +296,34 @@ $list = function ($outputWarningList) {
 </div>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTbr020Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tbr020', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('createDateTime', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('searchCriteria', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('displayKubun', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('targetTermFrom', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('targetTermTo', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('targetTermGetsudo', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('kigyoCode', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('tenpoCode', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('employeeKubun', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('displayEmployeeCode', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('displayOrder', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('overtimeWorkDisplayDecimalSystem', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('pageNumber', ['val' => 0]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTbr040Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tbr040', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('createDateTime', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('searchCriteria', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('displayKubun', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('targetTermFrom', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('targetTermTo', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('targetTermGetsudo', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('kigyoCode', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('tenpoCode', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('employeeKubun', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('displayEmployeeCode', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('displayOrder', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('overtimeWorkDisplayDecimalSystem', ['val' => 0]); ?>
+<?= $this->AspitFood->hidden('pageNumber', ['val' => 0]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 
