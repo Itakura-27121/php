@@ -593,7 +593,7 @@ SQL;
      * @return array [企業CD+店舗CD] => [店舗名称] の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectTenpoInfoMeisaiForm(string $createDateTime): array
+    public function selectTenpoInfoListMeisaiForm(string $createDateTime): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -620,7 +620,7 @@ SQL;
      * @return array [社員CD] => [氏名] の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectEmployeeInfoMeisaiForm(string $createDateTime, string $pageKey): array
+    public function selectEmployeeInfoListMeisaiForm(string $createDateTime, string $pageKey): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -667,11 +667,11 @@ SQL;
                 $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
                 $this->insertWorkCriteriaWarning($createDateTime, $criteria);
                 $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
-                $this->registerWarningListLogCondition($shoriId, $criteria);
+                $this->insertWarningListLogConditionByCriteria($shoriId, $criteria);
                 break;
             case Tbr250Controller::EXECUTE_KUBUN_ALL:
             case Tbr250Controller::EXECUTE_KUBUN_SELECTED:
-                $this->registerWarningListLogCondition($shoriId, $criteria);
+                $this->insertWarningListLogConditionByCriteria($shoriId, $criteria);
                 break;
         }
         return $shoriId;
@@ -1104,7 +1104,7 @@ SQL;
      * @param array  $criteria 検索条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function registerWarningListLogCondition(string $shoriId, array $criteria)
+    public function insertWarningListLogConditionByCriteria(string $shoriId, array $criteria)
     {
         $criteriaName = '検索条件';
         $criteriaValue = '';

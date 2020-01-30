@@ -456,13 +456,13 @@ class Tbr250Controller extends BaseAspitKintaiController
             $tenpoInfoList = [];
             if (!$isTenpo) {
                 $this->logger->debug('Tbr250Controller->loadMeisai：店舗リスト取得');
-                $tenpoInfoList = $dao->selectTenpoInfoMeisaiForm($requestData['createDateTime']);
+                $tenpoInfoList = $dao->selectTenpoInfoListMeisaiForm($requestData['createDateTime']);
             }
             //従業員リスト取得
             $employeeInfoList = [];
             if ($requestData['displayOrder'] === self::DISPLAY_ORDER_EMPLOYEE) {
                 $this->logger->debug('Tbr250Controller->loadMeisai：従業員リスト取得');
-                $employeeInfoList = $dao->selectEmployeeInfoMeisaiForm($requestData['createDateTime'], $pageKey);
+                $employeeInfoList = $dao->selectEmployeeInfoListMeisaiForm($requestData['createDateTime'], $pageKey);
             }
 
         } catch (AspitDatabaseException $e) {
