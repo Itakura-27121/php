@@ -440,17 +440,15 @@ class Tbr250Controller extends BaseAspitKintaiController
         try {
             //・画面表示用データ取得
             $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
-            $pageData = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData['paging_pageNumber'], $requestData['paging_pageKey'], $requestData['paging_employeeCode'], $requestData);
-            if (empty($pageData)) {
+            $pageDataList = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData['paging_pageNumber'], $requestData['paging_pageKey'], $requestData['paging_employeeCode'], $requestData);
+            if (empty($pageDataList)) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
 
-            //明細部のセレクタの初期値取得
-            $pageNumber = $pageData[0]['画面表示用_ページ番号'];
-            $pageKey = $pageData[0]['改ページキー'];
-            $employeeCode = $pageData[0]['社員CD'];
+            //先頭データを取得
+            $firstPageData = $pageDataList[0];
 
             //店舗リスト取得
             $tenpoInfoList = [];
@@ -462,7 +460,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             $employeeInfoList = [];
             if ($requestData['displayOrder'] === self::DISPLAY_ORDER_EMPLOYEE) {
                 $this->logger->debug('Tbr250Controller->loadMeisai：従業員リスト取得');
-                $employeeInfoList = $dao->selectEmployeeInfoListMeisaiForm($requestData['createDateTime'], $pageKey);
+                $employeeInfoList = $dao->selectEmployeeInfoListMeisaiForm($requestData['createDateTime'], $firstPageData['改ページキー']);
             }
 
         } catch (AspitDatabaseException $e) {
@@ -471,7 +469,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList', 'pageNumber', 'pageKey', 'employeeCode'));
+        $this->set(compact('resultCode', 'requestData', 'pageDataList', 'firstPageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList'));
     }
 
     /**
