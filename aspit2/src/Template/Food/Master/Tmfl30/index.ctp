@@ -106,7 +106,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">月開始日</td>
                     <td class="cell-plain">
 
-                        <?= $this->AspitFood->numberselect('monthStartDay', range(2, 27), ['val' => $warningData["月初日"]]); ?>
+                        <?= $this->AspitFood->numberselect('monthStartDay', range(1, 27), ['val' => $warningData["月初日"]]); ?>
                         日
                     </td>
                 </tr>
