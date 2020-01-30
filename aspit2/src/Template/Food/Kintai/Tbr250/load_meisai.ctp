@@ -50,9 +50,6 @@ switch ($requestData['employeeKubun']) {
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-<?= $this->AspitFood->hidden('createDateTime', ['val' => h($requestData['createDateTime'])]); ?>
-<?= $this->AspitFood->hidden('displayOrder', ['val' => h($requestData['displayOrder'])]); ?>
-<?= $this->AspitFood->hidden('employeeKubun', ['val' => h($requestData['employeeKubun'])]); ?>
 <?= $this->AspitFood->hidden('pageNumber', ['val' => $pageNumber]); ?>
 <div id="detailArea_loadMeisai">
     <div id="searchInfo"
@@ -72,6 +69,7 @@ switch ($requestData['employeeKubun']) {
                         <td><?= $this->AspitFood->select('meisaiTenpoList', $tenpoInfoList, ['class' => 'width-full', 'multiple' => false, 'val' => $pageKey]) ?></td>
                     <?php else: ?>
                         <td><?= reset($tenpoInfoList) ?></td>
+                        <?= $this->AspitFood->hidden('meisaiTenpoList', ['val' => key($tenpoInfoList)]); ?>
                     <?php endif ?>
                 </tr>
             <?php endif; ?>
@@ -80,14 +78,12 @@ switch ($requestData['employeeKubun']) {
                     <td>企業(R)</td>
                     <td>：</td>
                     <td colspan="3"><?= h($requestData['selectedKigyoName']) ?></td>
-                    <?= $this->AspitFood->hidden('selectedKigyoName', ['val' => h($requestData['selectedKigyoName'])]); ?>
                 </tr>
             <?php elseif ($fcMode === FcMode::FC_SER): ?>
                 <tr>
                     <td>企業(E)</td>
                     <td>：</td>
                     <td colspan="3"><?= h($requestData['selectedKigyoName']) ?></td>
-                    <?= $this->AspitFood->hidden('selectedKigyoName', ['val' => h($requestData['selectedKigyoName'])]); ?>
                 </tr>
             <?php endif; ?>
             <tr>
@@ -101,6 +97,7 @@ switch ($requestData['employeeKubun']) {
                         <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfoList, ['class' => 'width-full', 'val' => $employeeCode]); ?></td>
                     <?php else: ?>
                         <td><?= reset($employeeInfoList) ?></td>
+                        <?= $this->AspitFood->hidden('meisaiEmployeeList', ['val' => key($employeeInfoList)]); ?>
                     <?php endif; ?>
                 <?php endif; ?>
             </tr>
@@ -187,5 +184,33 @@ switch ($requestData['employeeKubun']) {
         </table>
     </div>
 </div>
+<?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
+<?php
+/**
+ * meisaiFormに含まれる名称かどうか判定
+ *
+ * @param string $name 名称
+ * @return bool meisaiFormに含まれる名称の場合true
+ */
+$includeFormName = function (string $name) {
+    $nameList = ['pageNumber', 'meisaiTenpoList', 'meisaiEmployeeList'];
+    if (in_array($name, $nameList)) {
+        return true;
+    }
+    $prefixList = ['warningList'];
+    foreach ($prefixList as $prefix) {
+        if (strpos($name, $prefix) === 0) {
+            return true;
+        }
+    }
+    return false;
+};
+?>
+<?php foreach ($requestData as $name => $value): ?>
+    <?php if (!$includeFormName($name)): ?>
+        <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php endif; ?>
+<?php endforeach; ?>
+<?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 <?php $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>

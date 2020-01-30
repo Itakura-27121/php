@@ -14,6 +14,7 @@ use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -656,10 +657,23 @@ SQL;
     {
         $this->logger->debug('Tbr250Dao->insertLogAndWork：[ログテーブル・ワークテーブルを登録して処理IDを取得');
         $shoriId = $this->insertWarningListLog($createDateTime, $fcMode, $criteria);
-        $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
-        $this->insertWorkCriteriaWarning($createDateTime, $criteria);
-        $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
-        $this->registerWarningListLogCondition($shoriId, $criteria);
+        switch ($criteria['hidExecuteKubun']) {
+            case Tbr250Controller::EXECUTE_KUBUN_SEARCH:
+                $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
+                $this->insertWorkCriteriaWarning($createDateTime, $criteria);
+                $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
+                break;
+            case Tbr250Controller::EXECUTE_KUBUN_PREVIEW:
+                $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
+                $this->insertWorkCriteriaWarning($createDateTime, $criteria);
+                $this->insertWorkCriteriaMonthWarning($createDateTime, $criteria);
+                $this->registerWarningListLogCondition($shoriId, $criteria);
+                break;
+            case Tbr250Controller::EXECUTE_KUBUN_ALL:
+            case Tbr250Controller::EXECUTE_KUBUN_SELECTED:
+                $this->registerWarningListLogCondition($shoriId, $criteria);
+                break;
+        }
         return $shoriId;
     }
 
@@ -718,15 +732,18 @@ SQL;
         $tenpoCode = 0;
         $shainCode = 0;
         if ($criteria['hidExecuteKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
-            if ($fcMode !== 0) {
+            if ($fcMode === FcMode::NORMAL) {
+                $kigyoCode = $aspitSession->workComCode();
+            } else {
                 $kigyoCode = $criteria['kigyoCode'];
             }
-            if ($aspitSession->workUserType() !== UserType::TENPO) {
-                //店舗ログイン時以外
-                $tenpoCode = $criteria['tenpoCode'];
+            if ($aspitSession->workUserType() === UserType::TENPO) {
+                $tenpoCode = $aspitSession->workBrcCode();
+            } else {
+                $tenpoCode = $criteria['meisaiTenpoList'];
             }
             if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
-                $shainCode = $criteria['employee'];
+                $shainCode = $criteria['meisaiEmployeeList'];
             }
         }
         //プリペアドステートメント
@@ -833,10 +850,11 @@ SQL;
                 break;
         }
         //警告カテゴリ15の選択状況を取得
-        if (in_array('0', $criteria['warningList15'])) {
+        $selectedValue = explode(',', $criteria['hidSelectedWarningCsv15']);
+        if (in_array('0', $selectedValue)) {
             //「全て」選択時
             $optionCriteria['warningCategory15SpecificationMethod'] = '0';
-        } elseif ($criteria['warningList15'] === ['-1']) {
+        } elseif ($selectedValue === ['-1']) {
             //「未選択」のみ選択時
             $optionCriteria['warningCategory15SpecificationMethod'] = '-1';
         } else {
@@ -869,20 +887,20 @@ SQL;
         //[カテゴリCD => 警告CDの配列]のリストを作成
         //[W_抽出条件_選択警告]に登録する警告カテゴリが増えた場合はここに追加する
         $warningCategoryList = [
-            1  => $criteria['warningList1'],
-            2  => $criteria['warningList2'],
-            3  => $criteria['warningList3'],
-            4  => $criteria['warningList4'],
-            5  => $criteria['warningList5'],
-            6  => $criteria['warningList6'],
-            7  => $criteria['warningList7'],
-            8  => $criteria['warningList8'],
-            9  => $criteria['warningList9'],
-            10 => $criteria['warningList10'],
-            11 => $criteria['warningList11'],
-            12 => $criteria['warningList12'],
-            13 => $criteria['warningList13'],
-            14 => $criteria['warningList14'],
+            1  => explode(',', $criteria['hidSelectedWarningCsv1']),
+            2  => explode(',', $criteria['hidSelectedWarningCsv2']),
+            3  => explode(',', $criteria['hidSelectedWarningCsv3']),
+            4  => explode(',', $criteria['hidSelectedWarningCsv4']),
+            5  => explode(',', $criteria['hidSelectedWarningCsv5']),
+            6  => explode(',', $criteria['hidSelectedWarningCsv6']),
+            7  => explode(',', $criteria['hidSelectedWarningCsv7']),
+            8  => explode(',', $criteria['hidSelectedWarningCsv8']),
+            9  => explode(',', $criteria['hidSelectedWarningCsv9']),
+            10 => explode(',', $criteria['hidSelectedWarningCsv10']),
+            11 => explode(',', $criteria['hidSelectedWarningCsv11']),
+            12 => explode(',', $criteria['hidSelectedWarningCsv12']),
+            13 => explode(',', $criteria['hidSelectedWarningCsv13']),
+            14 => explode(',', $criteria['hidSelectedWarningCsv14']),
         ];
         $aspitSession = $this->getAspitSession();
         $count = 0; //登録件数
@@ -972,7 +990,7 @@ SQL;
     private function insertWorkCriteriaMonthWarning(string $createDateTime, array $criteria): int
     {
         //選択警告リスト取得
-        $warningList = $criteria['warningList15'];
+        $warningList = explode(',', $criteria['hidSelectedWarningCsv15']);
         $aspitSession = $this->getAspitSession();
         if ($warningList && !in_array('0', $warningList)) {
             //「全て(0)」を含まない場合
@@ -1766,6 +1784,54 @@ SQL;
         $stmt->bindIntValue('executeKubun_2', Tbr250Controller::EXECUTE_KUBUN_ALL);
         $stmt->bindIntValue('executeKubun_3', Tbr250Controller::EXECUTE_KUBUN_SELECTED);
         return $stmt->selectArrayData();
+    }
+
+    //endregion
+
+    //region outputReportメソッド用処理
+
+    /**
+     * [L_警告者一覧_履歴ログ].[保存先ファイルパス] 取得処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param string $fcMode         FCモード
+     * @return string [L_警告者一覧_履歴ログ].[保存先ファイルパス]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectFilePath_WarningListLog(string $createDateTime, string $fcMode): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [保存先ファイルパス]
+FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+AND [ProgramId] = :programId
+AND [実行ユーザID] = :userId
+AND [FcMode] = :fcMode
+AND [ComType] = :comType
+AND [WkComCD] = :wkComCode
+AND [WkBrcCD] = :wkBrcCode
+AND [実行区分] = :executeKubun
+ORDER BY [作成日時] DESC
+SQL;
+        //プリペアドステートメント
+        $aspitSession = $this->getAspitSession();
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('programId', $this->programId);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('fcMode', $fcMode);
+        $stmt->bindIntValue('comType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
+        $stmt->bindIntValue('executeKubun', Tbr250Controller::EXECUTE_KUBUN_ALL);
+
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $ex) {
+            return "";
+        }
     }
 
     //endregion

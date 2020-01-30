@@ -45,6 +45,8 @@ var FC_SVR = "3";
 //[L_警告者一覧_履歴ログ].[実行区分]
 var EXECUTE_KUBUN_SEARCH = "1";
 var EXECUTE_KUBUN_PREVIEW = "2";
+var EXECUTE_KUBUN_ALL = "3";
+var EXECUTE_KUBUN_SELECTED = "4";
 //警告カテゴリCDのリスト
 var WARNING_CATEGORY_CODE_LIST = WARNING_CATEGORY_CODE_LIST_CSV.split(",");
 
@@ -141,15 +143,15 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "outputAll":
                 //全データ出力（明細部）
-                asOnClickOutputReport(OUTPUT_ALL);
+                asOnClick_outputReport(EXECUTE_KUBUN_ALL);
                 break;
             case "outputSelected":
                 //選択データ出力（明細部）
-                asOnClickOutputReport(OUTPUT_SELECTED);
+                asOnClick_outputReport(EXECUTE_KUBUN_SELECTED);
                 break;
             case "outputCurrent":
-                //データ出力（明細部）
-                asOnClickOutputReport(OUTPUT_CURRENT);
+                //選択データ出力（ページ数：1のとき）（明細部）
+                asOnClick_outputReport(EXECUTE_KUBUN_SELECTED);
                 break;
             case "Tbr020":
                 //勤怠一覧表遷移
@@ -543,6 +545,9 @@ function asOnClick_loadMeisai() {
     //警告絞り込みの有無を取得
     asSetHiddenSelectedWarning();
 
+    //選択を警告を文字列に変換して保持
+    asSetHiddenSelectedWarningCsv();
+
     //クッキー値保存
     aspit.saveCookie("searchCriteria", $("input[name=searchCriteria]:checked").val());
     aspit.saveCookie("displayKubun", $("input[name=displayKubun]:checked").val());
@@ -553,7 +558,7 @@ function asOnClick_loadMeisai() {
     $("#employeeName").empty();
 
     //実行区分を保持
-    $("#hidExecuteKubun").val(EXECUTE_KUBUN_SEARCH);
+    searchForm.hidExecuteKubun.value = EXECUTE_KUBUN_SEARCH;
 
     //Exe起動処理要求
     as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
@@ -667,13 +672,12 @@ function asSetHiddenSelectedWarning() {
     });
     for (var index = 0; index < $idList.length; index++) {
         var $warningSelector = $("#" + $idList[index]);
-        var selectedValue = $warningSelector.find("option:selected:first").val();
-        if (selectedValue === "0") {
+        var selectedValues = $warningSelector.val();
+        if (selectedValues.indexOf("0") >= 0) {
             //「全て」選択時
             continue;
         }
-        selectedValue = $warningSelector.find("option:selected:last").val();
-        if (selectedValue === "-1") {
+        if (selectedValues.slice(-1)[0] === "-1") {
             //「未選択」のみ選択時
             continue;
         }
@@ -684,13 +688,20 @@ function asSetHiddenSelectedWarning() {
 }
 
 /**
- * ワーク登録データ保持用hidden項目クリア（明細・履歴読み込み後に呼び出される）。
+ * 選択した警告をカンマ区切り文字列に変換してhiddenにセットする。
  */
-function asClearHiddenForWork() {
-    $("#hidSelectedWarning").val("");
-    $("#hidSelectedKigyoName").val("");
-    $("#hidSelectedTenpoName").val("");
-    $("#hidExecuteKubun").val("");
+function asSetHiddenSelectedWarningCsv() {
+    var $hiddenIdList = $("#outputCriteriaTable .selectedWarningCsv").map(function () {
+        return $(this).prop("id");
+    });
+    var $selectIdList = $("#outputCriteriaTable select.selectWarningList").map(function () {
+        return $(this).prop("id");
+    });
+    for (var index = 0; index < $hiddenIdList.length; index++) {
+        var $hidSelectedWarningCsv = $("#" + $hiddenIdList[index]);
+        var $warningList = $("#" + $selectIdList[index]);
+        $hidSelectedWarningCsv.val($warningList.val().join(","));
+    }
 }
 
 /**
@@ -872,7 +883,7 @@ function asOnClick_preview() {
     $("#employeeName").empty();
 
     //実行区分を保持
-    $("#hidExecuteKubun").val(EXECUTE_KUBUN_PREVIEW);
+    searchForm.hidExecuteKubun.value = EXECUTE_KUBUN_PREVIEW;
 
     //Exe起動処理要求
     as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
@@ -934,6 +945,58 @@ function as_waitPreview(jsonOfPdf) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+//endregion
+
+//region 帳票出力処理
+
+/**
+ * データ出力ボタン押下時処理。
+ *
+ * @param vExecuteKubun
+ */
+function asOnClick_outputReport(vExecuteKubun) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //選択企業、選択店舗の名称を取得
+    asSetHiddenSelectedKigyoTenpo();
+
+    //警告絞り込みの有無を取得
+    asSetHiddenSelectedWarning();
+
+    //実行区分を保持
+    searchForm.hidExecuteKubun.value = vExecuteKubun;
+    meisaiForm.hidExecuteKubun.value = vExecuteKubun;
+
+    //Exe起動処理要求
+    as_kickExeTbp250(aspit.getFormData(meisaiForm, null, null));
+}
+
+/**
+ * 帳票出力処理
+ *
+ * @param {string} vFilePath
+ */
+function as_outputReport(vFilePath) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+
+    if ($("#isEdge").val() === "true") {
+        //PDFダウンロード
+        asDownloadFile(vFilePath);
+    } else {
+        //PDF表示
+        asPreviewPdf(vFilePath);
+    }
+
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion
@@ -1164,6 +1227,10 @@ function as_kickExeTbp250(vData) {
         , url: URL_KICK_EXE_TBP_250
         , data: vData
         , success: function (json) { // 正常系処理
+            //バッチ起動時点の作成日時を保持
+            if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_SEARCH || searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW){
+                $("#createDateTime").val(json.createDateTime);
+            }
 
             //出力履歴表示
             if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW && json.resultCode === CODE_SUCCESSFUL) {
@@ -1207,6 +1274,7 @@ function as_waitTbp250(jsonOfPdf) {
         var xMergeData = [
             {"name": "batchId", "value": jsonOfPdf.batchId},
             {"name": "shoriId", "value": jsonOfPdf.shoriId},
+            {"name": "createDateTime", "value": searchForm.createDateTime.value},
             {"name": "paging_pageNumber", "value": 1},
             {"name": "paging_pageKey", "value": 0},
             {"name": "paging_employeeCode", "value": 0}
@@ -1219,13 +1287,20 @@ function as_waitTbp250(jsonOfPdf) {
             , success: function (json) { // 正常系処理
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
-                        if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_SEARCH) {
-                            //明細読み込み
-                            searchForm.createDateTime.value = jsonOfPdf.createDateTime;
-                            as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
-                        } else {
-                            //出力履歴再読み込み
-                            as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                        switch (searchForm.hidExecuteKubun.value) {
+                            case EXECUTE_KUBUN_SEARCH:
+                                //明細読み込み
+                                as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
+                                break;
+                            case EXECUTE_KUBUN_PREVIEW:
+                                //出力履歴再読み込み
+                                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                                break;
+                            case EXECUTE_KUBUN_ALL:
+                            case EXECUTE_KUBUN_SELECTED:
+                                //帳票出力
+                                as_outputReport(json.filePath);
+                                break;
                         }
                         break;
                     case CODE_PROCESSING:
@@ -1255,9 +1330,6 @@ function as_waitTbp250(jsonOfPdf) {
                 asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
-            }
-            , complete: function () { // 共通後処理
-                asClearHiddenForWork();
             }
         });
     } else {

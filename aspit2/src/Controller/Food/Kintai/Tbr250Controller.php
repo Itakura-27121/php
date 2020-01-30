@@ -260,14 +260,24 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr250Controller->kickExeTbp250：TBP250バッチ起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
         $dao = new Tbr250Dao($this);
         $aspitSession = $this->getAspitSession();
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
+        $createDateTime = '';
         $shoriId = '';
         $batchId = '';
 
-        //画面から検索値を取得
-        $requestData = $this->request->getData();
+        //検索、プレビュー時は作成日時を更新
+        switch ($requestData['hidExecuteKubun']) {
+            case self::EXECUTE_KUBUN_SEARCH:
+            case self::EXECUTE_KUBUN_PREVIEW:
+                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
+                break;
+            case self::EXECUTE_KUBUN_ALL:
+            case self::EXECUTE_KUBUN_SELECTED:
+                $createDateTime = $requestData['createDateTime'];
+                break;
+        }
 
         //選択企業、選択店舗を取得し、$requestDataのkigyoCode, tenpoCodeとしてセット
         $requestData['kigyoCode'] = '0';
@@ -292,21 +302,22 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
         }
         try {
-            //・締日チェックのため[W_抽出条件_選択店舗]は先に登録する
-            $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択店舗]登録');
-            $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
-
-            //・リクエストパラメータチェック
-            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
-                //月度指定時
-                if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
-                    //選択店舗内で社員・PAで締日が異なるデータが存在した場合
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', "社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。");
-                    $this->set('resultCode', self::CODE_TBR250_ERROR_DIFFERENT_SETTINGS);
-                    return;
-                } else {
-                    $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
+            if ($requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_SEARCH || $requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_PREVIEW) {
+                //・締日チェックのため[W_抽出条件_選択店舗]は先に登録する
+                $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択店舗]登録');
+                $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
+                //・リクエストパラメータチェック
+                if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
+                    //月度指定時
+                    if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
+                        //選択店舗内で社員・PAで締日が異なるデータが存在した場合
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', "社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。");
+                        $this->set('resultCode', self::CODE_TBR250_ERROR_DIFFERENT_SETTINGS);
+                        return;
+                    } else {
+                        $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
+                    }
                 }
             }
 
@@ -352,10 +363,12 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         //・変数初期化処理
         $dao = new Tbr250Dao($this);
+        $fcMode = $this->getFCMode();
         $result = [
             'resultCode'     => CODE_SUCCESSFUL,
             'resultMessage'  => '',
             'createDateTime' => '',
+            'filePath'       => '',
         ];
 
         //JSから渡されたデータを取得
@@ -374,6 +387,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                         case self::CODE_TBR250_BATCH_SUCCESS:
                             //正常終了
                             $result['resultCode'] = CODE_SUCCESSFUL;
+                            $result['filePath'] = $dao->selectFilePath_WarningListLog($requestData['createDateTime'], $fcMode);
                             break;
                         case self::CODE_TBR250_BATCH_NO_RECORD:
                             //抽出データ無し

@@ -25,8 +25,8 @@ use App\View\AspitFoodView;
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
  */
 
-//警告表示条件のrowspan用（2件ごとに2行 + 表示切替ボタンエリア1行）
-$rowspanOfWarningCategoryList = (int)ceil(count($outputWarningList) / 2) * 2 + 1;
+//警告表示条件のrowspan用（3件ごとに2行 + 表示切替ボタンエリア1行）
+$rowspanOfWarningCategoryList = (int)ceil(count($outputWarningList) / 2) * 3 + 1;
 
 //警告表示条件表示用リスト作成
 $isOdd = true;
@@ -259,10 +259,12 @@ $list = function ($outputWarningList) {
                 <tr id="warningCategoryListRow<?= $item['left']['カテゴリCD'] ?>" class="warning-category-list-row">
                     <td class="cell-criteria-field cell-warning-list">
                         <?= $this->AspitFood->select('warningList' . $item['left']['カテゴリCD'], $item['left']['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                        <?= $this->AspitFood->hidden('hidSelectedWarningCsv' . $item['left']['カテゴリCD'], ['class' => 'selectedWarningCsv', 'val' => '']); ?>
                     </td>
                     <td class="cell-criteria-field cell-warning-list">
                         <?php if ($item['right']): ?>
                             <?= $this->AspitFood->select('warningList' . $item['right']['カテゴリCD'], $item['right']['警告内容'], ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
+                            <?= $this->AspitFood->hidden('hidSelectedWarningCsv' . $item['right']['カテゴリCD'], ['class' => 'selectedWarningCsv', 'val' => '']); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
