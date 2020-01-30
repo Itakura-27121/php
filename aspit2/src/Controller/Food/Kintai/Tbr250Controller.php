@@ -332,7 +332,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             $resultMessage = '';
             if ($batchId === '') {
                 $resultCode = $result['resultCode'];
-                $resultMessage = getAspitMessage($resultCode);
+                $resultMessage = $result['resultMessage'];
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
