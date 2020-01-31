@@ -200,125 +200,6 @@ SQL;
     }
 
     /**
-     * 表示する警告内容リスト取得処理。
-     *
-     * @param string $kigyoCode 企業CD
-     * @return array 警告カテゴリごとの表示する警告内容のリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectOutputWarningList(string $kigyoCode): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- 表示警告カテゴリ.[カテゴリCD] AS カテゴリCD
-,表示警告カテゴリ.[法令フラグ] AS 法令フラグ
-,表示警告カテゴリ.[カテゴリ名称] AS カテゴリ名称
-,表示警告.[警告CD] AS 警告CD
-,表示警告.[警告内容] AS 警告内容
-FROM [MNT_警告カテゴリマスタ] AS 表示警告カテゴリ WITH(NOLOCK)
-LEFT JOIN(
-    SELECT
-     警告マスタ.[警告CD]
-    ,警告マスタ.[警告内容]
-    ,警告マスタ.[カテゴリCD]
-    ,警告カテゴリマスタ.[法令フラグ]
-    ,警告カテゴリマスタ.[カテゴリ名称]
-    FROM [MNT_警告マスタ] AS 警告マスタ WITH(NOLOCK)
-    INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ WITH(NOLOCK)
-    ON 警告マスタ.[カテゴリCD] = 警告カテゴリマスタ.[カテゴリCD]
-    AND 警告カテゴリマスタ.[法令フラグ] = 1
-    INNER JOIN [M_警告チェック設定] AS 警告チェック設定
-    ON 警告チェック設定.[企業CD] = :kigyoCode_1
-    AND 警告チェック設定.[識別区分] = 0
-    AND 警告チェック設定.[警告識別CD] = 警告カテゴリマスタ.[カテゴリCD]
-    AND 警告チェック設定.[警告フラグ] = 1
-    UNION
-    SELECT
-     警告マスタ.[警告CD]
-    ,警告マスタ.[警告内容]
-    ,警告マスタ.[カテゴリCD]
-    ,警告カテゴリマスタ.[法令フラグ]
-    ,警告カテゴリマスタ.[カテゴリ名称]
-    FROM [MNT_警告マスタ] AS 警告マスタ WITH(NOLOCK)
-    INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ WITH(NOLOCK)
-    ON 警告マスタ.[カテゴリCD] = 警告カテゴリマスタ.[カテゴリCD]
-    AND 警告カテゴリマスタ.[法令フラグ] = 0
-    INNER JOIN [M_警告チェック設定] AS 警告チェック設定
-    ON 警告チェック設定.[企業CD] = :kigyoCode_2
-    AND 警告チェック設定.[識別区分] = 1
-    AND 警告チェック設定.[警告識別CD] = 警告マスタ.[警告CD]
-    AND 警告チェック設定.[警告フラグ] = 1
-) AS 表示警告
-ON 表示警告カテゴリ.[カテゴリCD] = 表示警告.[カテゴリCD]
-ORDER BY 表示警告カテゴリ.[表示順], 表示警告.[警告CD]
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue(':kigyoCode_1', $kigyoCode);
-        $stmt->bindIntValue(':kigyoCode_2', $kigyoCode);
-        //表示する警告を取得（表示する警告がないカテゴリは警告CD、警告内容をNULLで1件取得）
-        $warningList = $stmt->selectArrayData();
-
-        $warningCategoryList = array_reduce($warningList, function ($carry, $warningData) {
-            if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
-                //各カテゴリCDの1件目のみ実行する処理
-                $carry[$warningData['カテゴリCD']] = [
-                    '警告内容'   => ['0' => '全て', '-1' => '未選択'],
-                    'カテゴリCD' => $warningData['カテゴリCD'],
-                    '法令フラグ'  => $warningData['法令フラグ'],
-                    'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
-                ];
-            }
-            //'警告内容'項目に追加する
-            if ($this->notEmpty($warningData['警告CD'])) {
-                $carry[$warningData['カテゴリCD']]['警告内容'][$warningData['警告CD']] = $warningData['警告内容'];
-            }
-            return $carry;
-        }, []);
-
-        return $warningCategoryList;
-    }
-
-    /**
-     * 表示する警告内容リスト取得処理（「全て」「未選択」のみ）。
-     *
-     * @return array 警告カテゴリごとの表示する警告内容のリスト（「全て」、「未選択」のみ）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectOutputWarningList_noWarning(): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [カテゴリCD]
-,[法令フラグ]
-,[カテゴリ名称]
-FROM [MNT_警告カテゴリマスタ] WITH(NOLOCK)
-ORDER BY [表示順]
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        //複数項目取得
-        $warningCategoryList = $stmt->selectArrayData();
-
-        $returnList = array_reduce($warningCategoryList, function ($carry, $warningData) {
-            if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
-                //各カテゴリCDの1件目のみ実行する処理
-                $carry[$warningData['カテゴリCD']] = [
-                    '警告内容'   => ['0' => '全て', '-1' => '未選択'],
-                    'カテゴリCD' => $warningData['カテゴリCD'],
-                    '法令フラグ'  => $warningData['法令フラグ'],
-                    'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
-                ];
-            }
-            return $carry;
-        }, []);
-
-        return $returnList;
-    }
-
-    /**
      * 表示する警告内容リスト（警告カテゴリリスト）取得処理
      *
      * @param string $fcMode FCモード
@@ -367,7 +248,7 @@ SQL;
         //カテゴリリストを取得して、カテゴリ警告リストを構築
         $list = $this->selectCategoryList();
         $categoryWarningList = array_reduce($list, function ($carry, $categoryData) {
-            $carry[$categoryData['categoryCode']] = $categoryData + ['warningList' => ['0' => '全て', '-1' => '未選択']];
+            $carry[$categoryData['categoryCode']] = $categoryData + ['warningList' => []];
             return $carry;
         }, []);
 
@@ -670,7 +551,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用] 
+INSERT INTO [WZ_PHPプロトタイプ用]
 ([作成日時]
 ,[AspitID]
 ,[プロトタイプCD]
@@ -681,7 +562,7 @@ INSERT INTO [WZ_PHPプロトタイプ用]
 ,[プロトタイプファイル名]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
-) 
+)
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
@@ -1186,7 +1067,7 @@ INSERT INTO [W_抽出条件_選択警告]
 ,[AspitID]
 ,[カテゴリCD]
 ,[警告CD]
-) VALUES 
+) VALUES
 (:createDateTime, :aspitId, :categoryCode, :warningCode)
 SQL;
                 //SQLのVALUE部は置き換えを行う
@@ -1217,7 +1098,7 @@ INSERT INTO [W_抽出条件_選択警告]
 ,[AspitID]
 ,[カテゴリCD]
 ,[警告CD]
-) 
+)
 SELECT
  :createDateTime AS 作成日時
 ,:aspitId AS AspitID
@@ -1270,7 +1151,7 @@ INSERT INTO [W_抽出条件_選択警告_1か月警告]
 ,[企業CD]
 ,[変形詳細ﾊﾟﾀｰﾝCD]
 ,[警告CD]
-) VALUES 
+) VALUES
 (:createDateTime, :aspitId, :kigyoCode, :patternCode, :warningCode)
 SQL;
             //SQLのVALUE部は置き換えを行う
@@ -2019,7 +1900,7 @@ SELECT
 FROM [L_出力履歴ログ_検索条件F] WITH(NOLOCK)
 WHERE [ProgramId] = :programId_1
 AND EXISTS (
-    SELECT * 
+    SELECT *
     FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
     WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
     AND [ProgramId] = :programId_2

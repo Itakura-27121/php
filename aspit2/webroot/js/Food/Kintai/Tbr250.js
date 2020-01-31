@@ -1,7 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global URL_GET_OVERTIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST: false */
+/*global URL_GET_CATEGORY_WARNING_LIST: false */
 /*global URL_KICK_EXE_TBP_250: false */
 /*global URL_WAIT_TBP_250: false */
 /*global URL_LOAD_MEISAI: false */
@@ -222,6 +222,24 @@ function afOnloadOnce() { // jshint ignore:line
         value: "0",
         text: "全ての店舗"
     }]);
+
+    /*--------------------
+     * セレクトボックス連動設定
+     */
+    $(document).on("change", "#tenpo", function () {
+        var kigyoCode = 0;
+        var tenpoCode = 0;
+        var tenpoPkey = $tenpo.val();
+        if (tenpoPkey > 0) {
+            kigyoCode = tenpoPkey.substring(0, 8) - 0;
+            tenpoCode = tenpoPkey.substring(8) - 0;
+        }
+        var xMergeData = [
+            {"name": "kigyoCode", "value": kigyoCode},
+            {"name": "tenpoCode", "value": tenpoCode}
+        ];
+        as_getCategoryWarningList(aspit.getFormData(null, xMergeData, null));
+    });
 
     /*--------------------
      * 検索レイヤ表示用
@@ -475,41 +493,51 @@ function asHideMainMessage() {
 
 //endregion
 
-//region getOvertimeWorkLimitOverFor1MonthList用の関数（一か月時間外労働リスト取得）
-
-/**
- * getOvertimeWorkLimitOverFor1MonthListボタン押下時処理。
- *
- * ※getはボタン押下をトリガーにすることは殆どなく、onChangeやフォーカス移動などのタイミングで、
- *   最新のDB値等をJS処理用に取得する目的で用いる。
- */
-function asOnClick_getOvertimeWorkLimitOverFor1MonthList() {
-    //取得実行
-    as_getOvertimeWorkLimitOverFor1MonthList(aspit.getFormData(null, null, null));
-}
+//region getCategoryWarningList用の関数（警告カテゴリリスト取得）
 
 /**
  * 取得実行処理。
  *
  * @param {object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_getOvertimeWorkLimitOverFor1MonthList(vData) {
+function as_getCategoryWarningList(vData) {
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_getOvertimeWorkLimitOverFor1MonthList"
-        , url: URL_GET_OVERTIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST
+        name: "as_getCategoryWarningList"
+        , url: URL_GET_CATEGORY_WARNING_LIST
         , data: vData
         , success: function (json) { // 正常系処理
-            alert("getOvertimeWorkLimitOverFor1MonthListの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getOvertimeWorkLimitOverFor1MonthList");
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    for (var xIdx = 0; xIdx < WARNING_CATEGORY_CODE_LIST.length; xIdx++) {
+                        var category = WARNING_CATEGORY_CODE_LIST[xIdx];
+                        var $warningList = $("#warningList" + category);
+                        $warningList.empty();
+                        $("<option>").attr("value", 0).text("全て").appendTo($warningList);
+                        $("<option>").attr("value", -1).text("未選択").appendTo($warningList);
+                        var warningList = json.categoryWarningList[category]["warningList"];
+                        for (var xKey in warningList) {
+                            $("<option>").attr("value", xKey).text(warningList[xKey]).appendTo($warningList);
+                        }
+                        $warningList.children("option:first").prop("selected", true);
+                    }
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    asToggleSearchBlock(false);
+                    asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                    break;
+                default: //CODE_DB_ERROR
+                    asToggleSearchBlock(false);
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    break;
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
+            asToggleSearchBlock(false);
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
