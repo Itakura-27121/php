@@ -7,9 +7,6 @@
 /*global URL_DELETE_SIMULATOR_WORK_DATA: false */
 /*global URL_UPDATE_YOSAN: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「売上予算シミュレータ」画面用JavaScriptファイル
  *
@@ -20,11 +17,6 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
- * @property {Object} pageLimit
  */
 
 //DateObj
@@ -45,7 +37,6 @@ var dfd_tenpoPkey;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -99,26 +90,6 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
     });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_gotoTff150").click(function () {
-        asOnClick_gotoTff150();
-    });
-    $("#dummy_openWindowTar200").click(function () {
-        asOnClick_openWindowTar200();
-    });
-    $("#dummy_openWindowTar210").click(function () {
-        asOnClick_openWindowTar210();
-    });
-    $("#dummy_openWindowTar150").click(function () {
-        asOnClick_openWindowTar150();
-    });
-
 
     /*--------------------
      * DateObj取得
@@ -218,8 +189,6 @@ function asInitialize(vResetFlg) {
         //フォームコンポーネントの初期化
         searchForm.reset();
     }
-    //クッキー値の適用
-    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     aspit.toggleSearchBlock(true);
 
@@ -441,9 +410,6 @@ function asOnClick_loadMeisai() {
     }
     isModified_meisaiForm = false;
 
-    //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
-
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
@@ -496,12 +462,15 @@ function asOnClick_recalculateByDayForMonthYosanDirectInput() {
     $xTargetRow.find("span[data-cell-name=oldCompleteRate]").text(xCompleteRate);
     $xTargetRow.find("input[name=oldCompleteRate]").val(xCompleteRate);
     //表示値の更新
+    $("#monthYosanDirectInput_detailLabel").text("月予算を日割で再計算");
     $xTargetTable.find("tbody tr").each(function () {
         var $xTemp = $(this).find("input.validate-target:visible:first");
         if ($xTemp.length > 0) {
             asCalculateYosan($xTemp);
         }
     });
+    //入力した予算情報を詳細情報テーブルに反映
+    asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable");
 }
 
 /**
@@ -533,12 +502,15 @@ function asOnClick_recalculateByDayOfWeekForMonthYosanDirectInput() {
         $(this).find("input[name=oldCompleteRate]").val(xTemp);
     });
     //表示値の更新
+    $("#monthYosanDirectInput_detailLabel").text("月予算を曜日別平均割で再計算");
     $xTargetTable.find("tbody tr").each(function () {
         var $xTemp = $(this).find("input.validate-target:visible:first");
         if ($xTemp.length > 0) {
             asCalculateYosan($xTemp);
         }
     });
+    //入力した予算情報を詳細情報テーブルに反映
+    asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable");
 }
 
 /**
@@ -548,33 +520,36 @@ function asOnClick_recalculateByDayOfWeekForMonthYosanDirectInput() {
  */
 function asOnClick_recalculateForDate(vSuffix) {
     var $xTargetRow = $("#dateDataTable").find("tbody.simulator-detail-table tr");
-    //TODO：自分の環境で約１秒処理にかかる。遅い。曜日ごと、平日週末ごとにクラス分けしてある程度一括処理できれば速い？
-    $xTargetRow.each(function () {
+    var isDayOfWeek = vSuffix === "ByDayOfWeek";
+    var xCodeList = isDayOfWeek ? [1, 2, 3, 4, 5, 6, 7] : [1, 2, 3, 4];
+    xCodeList.forEach(function (code) {
+        var xRowSelector = "." + (isDayOfWeek ? "day-of-week-" : "weekday-and-holiday-") + code;
         var xTemp;
-        xTemp = hasuShoriWithComma($(this).find("input[name=oldUriage" + vSuffix + "]").val(), 0, false);
-        $(this).find("span[data-cell-name=oldUriage]").text(xTemp);
-        $(this).find("input[name=oldUriage]").val(xTemp);
-        xTemp = hasuShoriWithComma($(this).find("input[name=oldYosan" + vSuffix + "]").val(), 0, false);
-        $(this).find("span[data-cell-name=oldYosan]").text(xTemp);
-        $(this).find("input[name=oldYosan]").val(xTemp);
-        xTemp = hasuShoriWithComma($(this).find("input[name=oldCustomerCount" + vSuffix + "]").val(), 0, false);
-        $(this).find("span[data-cell-name=oldCustomerCount]").text(xTemp);
-        $(this).find("input[name=oldCustomerCount]").val(xTemp);
-        xTemp = hasuShoriWithComma($(this).find("input[name=oldRotationRate" + vSuffix + "]").val(), 2, true);
-        $(this).find("span[data-cell-name=oldRotationRate]").text(xTemp);
-        $(this).find("input[name=oldRotationRate]").val(xTemp);
-        xTemp = hasuShoriWithComma($(this).find("input[name=oldCustomerTanka" + vSuffix + "]").val(), 0, false);
-        $(this).find("span[data-cell-name=oldCustomerTanka]").text(xTemp);
-        $(this).find("input[name=oldCustomerTanka]").val(xTemp);
-        xTemp = hasuShoriWithComma($(this).find("input[name=oldCompleteRate" + vSuffix + "]").val(), 2, true);
-        $(this).find("span[data-cell-name=oldCompleteRate]").text(xTemp);
-        $(this).find("input[name=oldCompleteRate]").val(xTemp);
+        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldUriage" + vSuffix + "]").val(), 0, false);
+        $(xRowSelector).find("span[data-cell-name=oldUriage]").text(xTemp);
+        $(xRowSelector).find("input[name=oldUriage]").val(xTemp);
+        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldYosan" + vSuffix + "]").val(), 0, false);
+        $(xRowSelector).find("span[data-cell-name=oldYosan]").text(xTemp);
+        $(xRowSelector).find("input[name=oldYosan]").val(xTemp);
+        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldCustomerCount" + vSuffix + "]").val(), 0, false);
+        $(xRowSelector).find("span[data-cell-name=oldCustomerCount]").text(xTemp);
+        $(xRowSelector).find("input[name=oldCustomerCount]").val(xTemp);
+        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldRotationRate" + vSuffix + "]").val(), 2, true);
+        $(xRowSelector).find("span[data-cell-name=oldRotationRate]").text(xTemp);
+        $(xRowSelector).find("input[name=oldRotationRate]").val(xTemp);
+        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldCustomerTanka" + vSuffix + "]").val(), 0, false);
+        $(xRowSelector).find("span[data-cell-name=oldCustomerTanka]").text(xTemp);
+        $(xRowSelector).find("input[name=oldCustomerTanka]").val(xTemp);
+        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldCompleteRate" + vSuffix + "]").val(), 2, true);
+        $(xRowSelector).find("span[data-cell-name=oldCompleteRate]").text(xTemp);
+        $(xRowSelector).find("input[name=oldCompleteRate]").val(xTemp);
     });
     //日別割り振り区分の更新
-    $("#divideKubun").val(vSuffix === "ByDayOfWeek" ? "1" : "2");
+    $("#divideKubun").val(isDayOfWeek ? "1" : "2");
     //表示値の更新
+    $("#date_detailLabel,#date_detailLabelFixed").text(isDayOfWeek ? "曜日別に割り振り" : "平日・週末別に割り振り");
     $xTargetRow.each(function () {
-        var $xTemp = $(this).find("input.validate-target:visible:first");
+        var $xTemp = $(this).find("input[name=yosanCustomerCount]");
         if ($xTemp.length > 0) {
             asCalculateYosan($xTemp);
         }
@@ -688,6 +663,8 @@ function asOnBlur_meisaiInputData($vThisObject) {
     }
     //項目計算処理
     asCalculateYosan($vThisObject);
+    //入力した予算情報を詳細(月度)情報テーブルに反映
+    asCalculateGetsudoDetailTableData($vThisObject.parents("table").prop("id"));
 }
 
 /**
@@ -787,6 +764,11 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                     asCalculateYosan($xTemp);
                 }
             });
+            //入力した予算情報を詳細(月度)情報テーブルに反映
+            asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable");
+            asCalculateGetsudoDetailTableData("dayOfWeekDataTable");
+            asCalculateGetsudoDetailTableData("weekdayAndHolidayDataTable");
+            asCalculateGetsudoDetailTableData("dateDataTable");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -846,8 +828,6 @@ function asCalculateYosan($vObject) {
     }
     //ラベル表示の予算項目を再計算し、表示中の値をhidden値に反映
     asSetHiddenByInput($vObject);
-    //入力した予算情報を詳細(月度)情報テーブルに反映
-    asCalculateGetsudoDetailTableData($vObject.parents("table").prop("id"));
 }
 
 /**
@@ -1200,8 +1180,9 @@ function asOnClick_updateSimulatorData() {
     isModified_meisaiForm = false;
 
     //更新実行
-    //TODO：投げる値
-    as_updateSimulatorData(aspit.getFormData(meisaiForm, null, null));
+    //TODO：hidden値にセットされた各入力値をxMergeDataにセット
+    var xMergeData = [];
+    as_updateSimulatorData(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**
@@ -1260,8 +1241,9 @@ function asOnClick_updateYosan() {
     isModified_meisaiForm = false;
 
     //更新実行
-    //TODO：投げる値
-    as_updateYosan(aspit.getFormData(meisaiForm, null, null));
+    //TODO：hidden値にセットされた各入力値をxMergeDataにセット
+    var xMergeData = [];
+    as_updateYosan(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**

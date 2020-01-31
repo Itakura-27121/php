@@ -20,16 +20,6 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 /**
  * 「売上予算シミュレータ」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・チェックイン前にインポートの整理（Ctrl + Alt + O）とコードフォーマット（Ctrl + Alt + L）を行ってください。
- * TODO: ※テンプレートのコントローラーのインポートはちょっと多めなので、通常はインポートの整理をやらないと警告が出ると思います。
- * TODO: ・DAOクラスのSQL発行関数は原則「select」「selectExist」「insert」「update」「delete」「merge」「execute」のいずれかで命名してください。
- * TODO: ※SQLを発行しない関数は除きます。
- *
  * @category DataAccessObject
  * @version  Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */

@@ -47,14 +47,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
     }
     return $carry;
 }, '');
-
-//TODO：各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO：テキストボックスの最大桁数は適当。要確認。
 ?>
 
 <?php if ($monthYosanData): ?>
-    <?php /* TODO：text、hiddenの値をそのまま渡しても扱いづらそうなので、js側で整理してmergeDataとして渡す？であればformCreateはもっと後でＯＫ */ ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="detailArea_loadMeisai_head" class="flexbox-flex-end">
         <div id="buttonOpenWindowTar200" class="text-button meisai-command-button">予算実績表(曜日別)</div>
         <div id="buttonOpenWindowTar210" class="text-button meisai-command-button">予算実績表(月別)</div>
@@ -143,7 +138,6 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                     </tr>
                     <tr>
                         <td rowspan="2" colspan="2">月度</td>
-                        <?php //TODO：月度セット ?>
                         <td colspan="7">
                             <span>過去実績平均</span>
                             <span class="label-target-getsudo-range">
@@ -249,7 +243,6 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </div>
                             <div class="label-customer-count">
                                 <span data-cell-name="labelCustomerCountGrowRate"><?= h($numberFormat($yosanRow['客数伸び率'], 1)) ?></span>%
-                                <?php /* TODO：確定時、テキスト表示ならhidden値に値を移し替えてリクエスト（カンマ除去してから）。そうでなければそのままリクエスト。 */ ?>
                                 <?= $this->AspitFood->hidden('customerCountGrowRate',
                                     ['id' => 'monthYosanDirectInput_customerCountGrowRate', 'value' => h($yosanRow['客数伸び率'])]) ?>
                             </div>
@@ -365,7 +358,6 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <td colspan="18">
                             <div class="flexbox-space-between">
                                 <div id="monthYosanDirectInput_detailLabel">
-                                    <?php /* TODO：jsで文言制御 */ ?>
                                     月予算を曜日別平均割で再計算
                                 </div>
                                 <div class="detail-table-arrow">
@@ -470,31 +462,31 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <?= $this->AspitFood->hidden('workCompleteRate', ['value' => $row['過去実績平均']['達成率']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanCustomerCountGrowRate"><?php /* TODO：jsで計算 */ ?></span>%
+                                <span data-cell-name="yosanCustomerCountGrowRate"><?php /* jsで計算 */ ?></span>%
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanCustomerCount"><?php /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanCustomerCount"><?php /* jsで計算 */ ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanRotationRate"><?php /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanRotationRate"><?php /* jsで計算 */ ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanCustomerTankaSubtract"><?php /* TODO：jsで計算 */ ?></span>円
+                                <span data-cell-name="yosanCustomerTankaSubtract"><?php /* jsで計算 */ ?></span>円
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanCustomerTanka"><?php /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanCustomerTanka"><?php /* jsで計算 */ ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanYosanGrowRate"><?php /* TODO：jsで計算 */ ?></span>%
+                                <span data-cell-name="yosanYosanGrowRate"><?php /* jsで計算 */ ?></span>%
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanUriageYosan"><?php /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanUriageYosan"><?php /* jsで計算 */ ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanRatio"><?php /* TODO：jsで計算 */ ?></span>%
+                                <span data-cell-name="yosanRatio"><?php /* jsで計算 */ ?></span>%
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanPersonalCostRate"><?php /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanPersonalCostRate"><?php /* jsで計算 */ ?></span>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -564,7 +556,6 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                     </tr>
                     <tr>
                         <td class="getsudo" rowspan="2" colspan="2">月度</td>
-                        <?php //TODO：月度セット ?>
                         <td colspan="7">
                             <span>過去実績平均</span>
                             <span class="label-target-getsudo-range">
@@ -658,25 +649,25 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $oldRow['達成率']]) ?>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerCountGrowRate"><?php /* TODO：jsで計算 */ ?></span>%
+                            <span data-cell-name="yosanCustomerCountGrowRate"><?php /* jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerCount"><?php /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerCount"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanRotationRate"><?php /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanRotationRate"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerTankaSubtract"><?php /* TODO：jsで計算 */ ?></span>円
+                            <span data-cell-name="yosanCustomerTankaSubtract"><?php /* jsで計算 */ ?></span>円
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerTanka"><?php /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerTanka"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanYosanGrowRate"><?php /* TODO：jsで計算 */ ?></span>%
+                            <span data-cell-name="yosanYosanGrowRate"><?php /* jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanUriageYosan"><?php /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanUriageYosan"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
                             <?php /* 月テーブルに構成比は無し */ ?>
@@ -798,7 +789,6 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 </div>
                                 <div class="label-customer-count">
                                     <span data-cell-name="labelCustomerCountGrowRate"><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?></span>%
-                                    <?php /* TODO：確定時、テキスト表示ならhidden値に値を移し替えてリクエスト（カンマ除去してから）。そうでなければそのままリクエスト。 */ ?>
                                     <?= $this->AspitFood->hidden('customerCountGrowRate',
                                         ['id' => "dayOfWeek_customerCountGrowRate_$index", 'value' => h($row['予算']['客数伸び率'])]) ?>
                                 </div>
@@ -969,7 +959,6 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                     </tr>
                     <tr>
                         <td class="getsudo" rowspan="2" colspan="2">月度</td>
-                        <?php //TODO：月度セット ?>
                         <td colspan="7">
                             <span>過去実績平均</span>
                             <span class="label-target-getsudo-range">
@@ -1063,25 +1052,25 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $oldRow['達成率']]) ?>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerCountGrowRate"><? /* TODO：jsで計算 */ ?></span>%
+                            <span data-cell-name="yosanCustomerCountGrowRate"><?php /* jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerCount"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerCount"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanRotationRate"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanRotationRate"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerTankaSubtract"><? /* TODO：jsで計算 */ ?></span>円
+                            <span data-cell-name="yosanCustomerTankaSubtract"><?php /* jsで計算 */ ?></span>円
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerTanka"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerTanka"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanYosanGrowRate"><? /* TODO：jsで計算 */ ?></span>%
+                            <span data-cell-name="yosanYosanGrowRate"><?php /* jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanUriageYosan"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanUriageYosan"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
                             <?php /* 月テーブルに構成比は無し */ ?>
@@ -1195,7 +1184,6 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 </div>
                                 <div class="label-customer-count">
                                     <span data-cell-name="labelCustomerCountGrowRate"><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?></span>%
-                                    <?php /* TODO：確定時、テキスト表示ならhidden値に値を移し替えてリクエスト（カンマ除去してから）。そうでなければそのままリクエスト。 */ ?>
                                     <?= $this->AspitFood->hidden('customerCountGrowRate',
                                         ['id' => "weekdayAndHoliday_customerCountGrowRate_$index", 'value' => h($row['予算']['客数伸び率'])]) ?>
                                 </div>
@@ -1368,7 +1356,6 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </tr>
                         <tr>
                             <td class="getsudo" rowspan="2" colspan="2">月度</td>
-                            <?php //TODO：月度セット ?>
                             <td colspan="7">
                                 <span>過去実績平均</span>
                                 <span class="label-target-getsudo-range">
@@ -1465,25 +1452,25 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $oldRow['達成率']]) ?>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanCustomerCountGrowRate"><? /* TODO：jsで計算 */ ?></span>%
+                                <span data-cell-name="yosanCustomerCountGrowRate"><?php /* jsで計算 */ ?></span>%
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanCustomerCount"><? /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanCustomerCount"><?php /* jsで計算 */ ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanRotationRate"><? /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanRotationRate"><?php /* jsで計算 */ ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanCustomerTankaSubtract"><? /* TODO：jsで計算 */ ?></span>円
+                                <span data-cell-name="yosanCustomerTankaSubtract"><?php /* jsで計算 */ ?></span>円
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanCustomerTanka"><? /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanCustomerTanka"><?php /* jsで計算 */ ?></span>
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanYosanGrowRate"><? /* TODO：jsで計算 */ ?></span>%
+                                <span data-cell-name="yosanYosanGrowRate"><?php /* jsで計算 */ ?></span>%
                             </td>
                             <td class="table-cell-right">
-                                <span data-cell-name="yosanUriageYosan"><? /* TODO：jsで計算 */ ?></span>
+                                <span data-cell-name="yosanUriageYosan"><?php /* jsで計算 */ ?></span>
                             </td>
                             <td class="table-cell-right">
                                 <?php /* 月テーブルに構成比は無し */ ?>
@@ -1497,8 +1484,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <tr class="table-margin-row">
                             <td colspan="18">
                                 <div class="flexbox-space-between">
-                                    <div id="date_detailLabel">
-                                        <?php /* TODO：jsで文言制御 */ ?>
+                                    <div id="date_detailLabelFixed">
                                         曜日別に割り振り
                                     </div>
                                     <div class="detail-table-arrow">
@@ -1570,7 +1556,6 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                     </tr>
                     <tr>
                         <td class="getsudo" rowspan="2" colspan="2">月度</td>
-                        <?php //TODO：月度セット ?>
                         <td colspan="7">
                             <span>過去実績平均</span>
                             <span class="label-target-getsudo-range">
@@ -1665,25 +1650,25 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $oldRow['達成率']]) ?>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerCountGrowRate"><? /* TODO：jsで計算 */ ?></span>%
+                            <span data-cell-name="yosanCustomerCountGrowRate"><?php /* jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerCount"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerCount"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanRotationRate"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanRotationRate"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerTankaSubtract"><? /* TODO：jsで計算 */ ?></span>円
+                            <span data-cell-name="yosanCustomerTankaSubtract"><?php /* jsで計算 */ ?></span>円
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanCustomerTanka"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanCustomerTanka"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanYosanGrowRate"><? /* TODO：jsで計算 */ ?></span>%
+                            <span data-cell-name="yosanYosanGrowRate"><?php /* jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanUriageYosan"><? /* TODO：jsで計算 */ ?></span>
+                            <span data-cell-name="yosanUriageYosan"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
                             <?php /* 月テーブルに構成比は無し */ ?>
@@ -1698,7 +1683,6 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <td colspan="18">
                             <div class="flexbox-space-between">
                                 <div id="date_detailLabel">
-                                    <?php /* TODO：jsで文言制御 */ ?>
                                     曜日別に割り振り
                                 </div>
                                 <div class="detail-table-arrow">
@@ -1762,7 +1746,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         }
                         $index++;
                         ?>
-                        <tr>
+                        <tr class="day-of-week-<?= h($row['曜日区分']) ?> weekday-and-holiday-<?= h($row['平日週末区分']) ?>">
                             <td class="table-cell-center">
                                 <span><?= h($row['売上年月日']) ?></span>
                             </td>
@@ -1992,6 +1976,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
             </div>
         <?php endif; ?>
     </div>
+
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <?php /* 渡す必要のある入力値はhidden値にセットされるので、js側にて必要なもののみ渡すこと。 */ ?>
     <?= $this->AspitFood->hidden('yosanShoninStatus', ['id' => 'yosanShoninStatus', 'value' => $yosanShoninStatus]) ?>
     <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName', 'value' => $usingSimulatorName]) ?>
     <?= $this->AspitFood->hidden('divideKubun', ['id' => 'divideKubun', 'value' => $monthYosanData['予算']['date']['日別割り振り区分']]) ?>
@@ -1999,37 +1986,6 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
     <?= $this->AspitFood->hidden('targetDateCount', ['id' => 'targetDateCount', 'value' => $requestData['targetDateCount']]) ?>
     <?= $this->AspitFood->hidden('targetGetsudoRange', ['id' => 'targetGetsudoRange', 'value' => $requestData['targetGetsudoRange']]) ?>
     <?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $requestData['requestFromTff160']]) ?>
-
-    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
-    <?php /* TODO：必要に応じて書き換え */ ?>
-    <?php
-    /**
-     * meisaiFormに含まれる名称かどうか判定
-     *
-     * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
-     */
-    $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-        if (in_array($name, $nameList)) {
-            return true;
-        }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
-        }
-        return false;
-    };
-    ?>
-    <?php foreach ($requestData as $name => $value): ?>
-        <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php endif; ?>
-    <?php endforeach; ?>
-    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
-
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
