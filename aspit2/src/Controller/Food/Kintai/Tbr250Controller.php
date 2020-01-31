@@ -368,7 +368,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             'resultCode'     => CODE_SUCCESSFUL,
             'resultMessage'  => '',
             'createDateTime' => '',
-            'filePath'       => '',
+            'fileName'       => '',
         ];
 
         //JSから渡されたデータを取得
@@ -387,7 +387,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                         case self::CODE_TBR250_BATCH_SUCCESS:
                             //正常終了
                             $result['resultCode'] = CODE_SUCCESSFUL;
-                            $result['filePath'] = $dao->selectFilePath_WarningListLog($requestData['createDateTime'], $fcMode);
+                            $result['fileName'] = $dao->selectFileName_WarningListLog($requestData['createDateTime'], $fcMode);
                             break;
                         case self::CODE_TBR250_BATCH_NO_RECORD:
                             //抽出データ無し

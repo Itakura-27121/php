@@ -981,9 +981,9 @@ function asOnClick_outputReport(vExecuteKubun) {
 /**
  * 帳票出力処理
  *
- * @param {string} vFilePath
+ * @param {string} vFaleName
  */
-function as_outputReport(vFilePath) {
+function as_outputReport(vFileName) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
@@ -992,10 +992,10 @@ function as_outputReport(vFilePath) {
 
     if ($("#isEdge").val() === "true") {
         //PDFダウンロード
-        asDownloadFile(vFilePath);
+        asDownloadFile(vFileName);
     } else {
         //PDF表示
-        asPreviewPdf(vFilePath);
+        asPreviewPdf(vFileName);
     }
 
     //処理待ち画像非表示化
@@ -1302,7 +1302,7 @@ function as_waitTbp250(jsonOfPdf) {
                             case EXECUTE_KUBUN_ALL:
                             case EXECUTE_KUBUN_SELECTED:
                                 //帳票出力
-                                as_outputReport(json.filePath);
+                                as_outputReport(json.fileName);
                                 break;
                         }
                         break;

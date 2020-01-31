@@ -702,7 +702,6 @@ INSERT INTO [L_警告者一覧_履歴ログ]
  [WkBrcCD],
  [処理ステータス],
  [ファイル名称],
- [保存先ファイルパス],
  [実行区分],
  [検索企業CD],
  [検索店舗CD],
@@ -719,7 +718,6 @@ VALUES
  :wkComCode,
  :wkBrcCode,
  0,
- '',
  '',
  :executeKubun,
  :kigyoCode,
@@ -1704,7 +1702,6 @@ SELECT
 ,[処理ステータス]
 ,[処理ステータス名称]
 ,[ファイル名称]
-,[保存先ファイルパス]
 ,[実行区分]
 ,[実行区分名称]
 ,[出力形式_ページ番号]
@@ -1791,19 +1788,19 @@ SQL;
     //region outputReportメソッド用処理
 
     /**
-     * [L_警告者一覧_履歴ログ].[保存先ファイルパス] 取得処理。
+     * [L_警告者一覧_履歴ログ].[ファイル名称] 取得処理。
      *
      * @param string $createDateTime 作成日時
      * @param string $fcMode         FCモード
-     * @return string [L_警告者一覧_履歴ログ].[保存先ファイルパス]
+     * @return string [L_警告者一覧_履歴ログ].[ファイル名称]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFilePath_WarningListLog(string $createDateTime, string $fcMode): string
+    public function selectFileName_WarningListLog(string $createDateTime, string $fcMode): string
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
- [保存先ファイルパス]
+ [ファイル名称]
 FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
 AND [ProgramId] = :programId
