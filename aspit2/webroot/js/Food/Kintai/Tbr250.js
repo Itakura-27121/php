@@ -47,8 +47,6 @@ var EXECUTE_KUBUN_SEARCH = "1";
 var EXECUTE_KUBUN_PREVIEW = "2";
 var EXECUTE_KUBUN_ALL = "3";
 var EXECUTE_KUBUN_SELECTED = "4";
-//警告カテゴリCDのリスト
-var WARNING_CATEGORY_CODE_LIST = WARNING_CATEGORY_CODE_LIST_CSV.split(",");
 
 //region 共通定義の上書き関数
 
@@ -623,25 +621,31 @@ function afValidate_SearchCriteria() {
         }
     }
 
-    //警告表示条件に１件でも選択無しがある場合NG
-    var $warningList;
-    for (var xIdx = 0; xIdx < WARNING_CATEGORY_CODE_LIST.length; xIdx++) {
-        $warningList = $("#warningList" + WARNING_CATEGORY_CODE_LIST[xIdx]);
-        if (!aspit.validateSelected($warningList, "警告表示条件", [])) {
+    var $idList = $("#outputCriteriaTable select.selectWarningList").map(function () {
+        return $(this).prop("id");
+    });
+    //警告表示条件に1件でも選択無しがある場合NG
+    for (var index = 0; index < $idList.length; index++) {
+        if ($("#" + $idList[index]).val() === null) {
+            alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "警告表示条件"));
             return false;
         }
     }
-    //警告表示条件がすべて「未選択」の場合NG
+    //警告表示条件がすべて「未選択」のみの場合NG
     var unselectedAllFlg = true;
-    for (xIdx = 0; xIdx < WARNING_CATEGORY_CODE_LIST.length; xIdx++) {
-        $warningList = $("#warningList" + WARNING_CATEGORY_CODE_LIST[xIdx]);
-        if (aspit.isSelected($warningList, ["-1"])) {
+    for (index = 0; index < $idList.length; index++) {
+        var selectedValues = $("#" + $idList[index]).val();
+        if (selectedValues.length > 1) {
+            unselectedAllFlg = false;
+            break;
+        }
+        if (selectedValues[0] !== "-1"){
             unselectedAllFlg = false;
             break;
         }
     }
-    if (unselectedAllFlg) {
-        alert("警告表示条件を選択してください。");
+    if(unselectedAllFlg){
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED,"警告表示条件"));
         return false;
     }
 

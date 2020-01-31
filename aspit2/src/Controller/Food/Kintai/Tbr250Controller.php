@@ -176,9 +176,6 @@ class Tbr250Controller extends BaseAspitKintaiController
                 'targetDateFrom',
             ];
 
-            //警告カテゴリCDのリストを取得
-            $warningCategoryCodeList = array_keys($outputWarningList);
-
             //対象期間(年)の最大・最小
             if ($this->isAspit()) {
                 $searchFormData['minYear'] = DateTimeUtility::MIN_YEAR;
@@ -210,7 +207,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tbr250', 'loadHistoryLayer');
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
-            $this->addJsStringParameter('WARNING_CATEGORY_CODE_LIST_CSV', implode(',', $warningCategoryCodeList));
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'outputWarningList'));
