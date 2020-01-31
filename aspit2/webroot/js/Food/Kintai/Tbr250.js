@@ -302,8 +302,7 @@ function asInitialize(vResetFlg) {
     $("input[name=searchCriteria]").val([aspit.loadCookie("searchCriteria", 1)]);
     $("input[name=displayKubun]").val([aspit.loadCookie("displayKubun", 1)]);
     $("input[name=displayOrder]").val([aspit.loadCookie("displayOrder", 1)]);
-    $("input[name=overtimeWriteMethod]").val([aspit.loadCookie("overtimeWriteMethod", 1)]);
-    $("#overtimewritemethod-" + aspit.loadCookie("overtimeWriteMethod", 1)).prop("checked", true);
+    $("input[name=overtimeWriteMethod]").val([aspit.loadCookie("overtimeWriteMethod", 2)]);
     //表示制御
     asToggleSearchBlock(true);
     targetDate.setWeekName();

@@ -221,7 +221,7 @@ $list = function ($outputWarningList) {
                     超過時間表示
                 </td>
                 <td class="cell-criteria-field" colspan="2">
-                    <?= $this->AspitFood->radio('overtimeWriteMethod', ['1' => '６０進法表示', '2' => '１０進法表示'], ['val' => '1']); ?>
+                    <?= $this->AspitFood->radio('overtimeWriteMethod', ['2' => '６０進法表示', '1' => '１０進法表示'], ['val' => '2']); ?>
                 </td>
             </tr>
             <tr>
