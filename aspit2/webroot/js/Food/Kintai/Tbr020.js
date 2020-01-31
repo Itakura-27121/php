@@ -161,11 +161,6 @@ var OUTPUT_CURRENT = "3";  //データ出力
 var OUTPUT_MEISAI = "1"; //明細出力
 var OUTPUT_REPORT = "2"; //帳票出力
 
-var urlString = FC_MODE === 0 ? "" : "?fcmode=" + FC_MODE;
-if (IS_POPUP) {
-    urlString += urlString === "" ? "?popup=1" : "&popup=1";
-}
-
 //----- 共通定義の上書き
 /**
  * 画面個別の画面ロード時処理。１回だけ読み込まれる。
@@ -264,7 +259,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClickOutputReport(OUTPUT_CURRENT);
                 break;
             case "linkToTBR250":
-                asMoveProgram($("#pageMoveToTbr250Form"));
+                asMoveProgram("#pageMoveToTbr250Form");
                 break;
             default:
                 if ($(this).hasClass("command-pdf")) {
@@ -2092,44 +2087,44 @@ function asInsertDataReport(vData) {
 /**
  * 別プログラムへの遷移処理。
  *
- * @version Rev 20.1.30  No.17 警告機能追加(s-939、s-1006)  新規作成 by 力久
+ * @param {string} formId 遷移先用のフォームID
  */
-function asMoveProgram(obj) {
+function asMoveProgram(formId) {
     //hidden値セット
-    asSetSearchCriteria(obj);
+    asSetSearchCriteria(formId);
 
     //遷移処理
-    obj.submit();
+    $(formId).submit();
 }
 
 /**
  * 検索条件を送るため、hiddenにセットする。
  *
- * @version Rev 20.1.30  No.17 警告機能追加(s-939、s-1006)  新規作成 by 力久
+ * @param {string} formId 遷移先用のフォームID
  */
-function asSetSearchCriteria(obj) {
+function asSetSearchCriteria(formId) {
 
     //TBR250への遷移処理時
     //検索条件
-    $(obj.searchCriteria).val($(meisaiForm.hidSearchCondition).val());
+    $(formId + " #searchCriteria").val($(meisaiForm.hidSearchCondition).val());
     //対象期間
-    $(obj.targetDateFrom).val($(meisaiForm.searchTargetDateFrom).val());
-    $(obj.targetDateTo).val($(meisaiForm.searchTargetDateTo).val());
-    $(obj.targetYm).val($(meisaiForm.searchTargetYm).val());
+    $(formId + " #targetDateFrom").val($(meisaiForm.searchTargetDateFrom).val());
+    $(formId + " #targetDateTo").val($(meisaiForm.searchTargetDateTo).val());
+    $(formId + " #targetYm").val($(meisaiForm.searchTargetYm).val());
     //企業CD
-    $(obj.kigyoCode).val($(meisaiForm.headerKigyoCode).val());
+    $(formId + " #kigyoCode").val($(meisaiForm.headerKigyoCode).val());
     //店舗CD
     if ($(meisaiForm.headerTenpoPkey).length) {
-        $(obj.tenpoPkey).val($(meisaiForm.headerTenpoPkey).val());
+        $(formId + " #tenpoPkey").val($(meisaiForm.headerTenpoPkey).val());
     } else {
-        $(obj.tenpoPkey).val($(meisaiForm.hidTenpoPkey).val());
+        $(formId + " #tenpoPkey").val($(meisaiForm.hidTenpoPkey).val());
     }
     //従業員CD
     if ($(meisaiForm.headerEmployeeCode).length) {
-        $(obj.employeeCode).val($(meisaiForm.headerEmployeeCode).val());
+        $(formId + " #employeeCode").val($(meisaiForm.headerEmployeeCode).val());
     } else {
-        $(obj.employeeCode).val($(meisaiForm.hidEmployeeCode).val());
+        $(formId + " #employeeCode").val($(meisaiForm.hidEmployeeCode).val());
     }
     //従業員区分
-    $(obj.employeeKubun).val($(meisaiForm.searchEmployeeKubun).val());
+    $(formId + " #employeeKubun").val($(meisaiForm.searchEmployeeKubun).val());
 }
