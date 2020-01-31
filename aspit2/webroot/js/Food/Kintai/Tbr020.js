@@ -17,6 +17,22 @@
 /*global URL_UPDATE_CHECK_VIEW03: false */
 /*global URL_INSERT_REPORT: false */
 /*global INITIALIZE_SEARCH_FLAG: false */
+/*global MOVE_FROM: false */
+
+/*global RECIEVE_SERARCH_CONDITION: false */
+/*global RECIEVE_KIGYO_CODE: false */
+/*global RECIEVE_TENPO_PKEY: false */
+/*global RECIEVE_BUSHO_PKEY: false */
+/*global RECIEVE_KANRI_KUBUN: false */
+/*global RECIEVE_KANRI_KUBUN1: false */
+/*global RECIEVE_KANRI_KUBUN2: false */
+/*global RECIEVE_KANRI_KUBUN3: false */
+/*global RECIEVE_TARGET_YM: false */
+/*global RECIEVE_TARGET_DATE_FROM: false */
+/*global RECIEVE_TARGET_DATE_TO: false */
+
+//TODO:↑に入れる
+//TODO:↓消す予定
 /*global RETURN_TARGET_DATE_FROM: false */
 /*global RETURN_TARGET_DATE_TO: false */
 /*global RETURN_TARGET_YM: false */
@@ -27,7 +43,6 @@
 /*global RETURN_KANRI_KUBUN1: false */
 /*global RETURN_KANRI_KUBUN2: false */
 /*global RETURN_KANRI_KUBUN3: false */
-/*global MOVE_FROM: false */
 /*global TBR040_DATE_METHOD: false */
 /*global TBR040_TARGET_GETSUDO: false */
 /*global TBR040_TARGET_DATE_FROM: false */
@@ -291,6 +306,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
 
     //Deferredの初期値を設定
+    //TODO:↓取得元を変える予定
     var xKigyoCode = "0";
     var xTenpoPkey = "0";
     var xKanriKubun = "0";
@@ -559,6 +575,7 @@ function asInitialize(vResetFlg) {
     dateTargetDateTo.setWeekName();
     $("#employeeName").empty();
 
+    //TODO:↓取得元を変える予定
     if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
         var $targetDateFrom_Y = $("#targetDateFrom_Y");
         var $targetDateFrom_M = $("#targetDateFrom_M");

@@ -227,8 +227,21 @@ class Tbr020Controller extends BaseAspitKintaiController
         $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
         //------画面遷移用検索条件取得処理------
-        //------他画面より戻ってきた場合用検索条件取得処理------
         $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $initializeSearchFlag);
+        $this->addJsStringParameter('RECEIVE_SEARCH_CONDITION', '');
+        $this->addJsStringParameter('RECEIVE_KIGYO_CODE', '');
+        $this->addJsStringParameter('RECEIVE_TENPO_PKEY', '');
+        $this->addJsStringParameter('RECEIVE_BUSHO_PKEY', '');
+        $this->addJsStringParameter('RECEIVE_KANRI_KUBUN', '');
+        $this->addJsStringParameter('RECEIVE_KANRI_KUBUN1', '');
+        $this->addJsStringParameter('RECEIVE_KANRI_KUBUN2', '');
+        $this->addJsStringParameter('RECEIVE_KANRI_KUBUN3', '');
+        $this->addJsStringParameter('RECEIVE_TARGET_YM', '');
+        $this->addJsStringParameter('RECEIVE_TARGET_DATE_FROM', '');
+        $this->addJsStringParameter('RECEIVE_TARGET_DATE_TO', '');
+        //TODO:↑に入れる
+        //TODO;↓消す予定
+        //------他画面より戻ってきた場合用検索条件取得処理------
         if (array_key_exists('targetDateFrom', $searchFormData)) {
             $this->addJsStringParameter('RETURN_TARGET_DATE_FROM', $searchFormData['targetDateFrom']);
         }
