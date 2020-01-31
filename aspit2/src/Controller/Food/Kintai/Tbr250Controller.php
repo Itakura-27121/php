@@ -670,49 +670,96 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function kickExeTbp280()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('TBP280バッチ起動');
         $this->logger->debug('Tbr250Controller->kickExeTbp280：TBP280バッチ起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
-        $dao = new Tbr250Dao($this);
-        $shoriId = '';
-        $batchId = '';
-
-        //画面から検索値を取得
         $requestData = $this->request->getData();
+        $aspitSession = $this->getAspitSession();
+        $dao = new Tbr250Dao($this);
+        $batchId = '';
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
+        $kigyoCode = '';
+        $tenpoCode = '';
+
+        //選択企業、選択店舗を取得し、$requestDataのkigyoCode, tenpoCodeとしてセット
+        $requestData['kigyoCode'] = '0';
+        $requestData['tenpoCode'] = '0';
+        if ($this->isTenpo()) {
+            //店舗ログオン時
+            $requestData['kigyoCode'] = $aspitSession->workComCode();
+            $requestData['tenpoCode'] = $aspitSession->workBrcCode();
+        } else {
+            if ($requestData['tenpo'] !== '0') {
+                //店舗選択時
+                $requestData['tenpoCode'] = substr($requestData['tenpo'], 8, 4);
+                $requestData['kigyoCode'] = substr($requestData['tenpo'], 0, 8);
+            } else {
+                if ($this->getFCMode() === FcMode::NORMAL) {
+                    //本部ログオンで店舗未選択時
+                    $requestData['kigyoCode'] = $aspitSession->workComCode();
+                } elseif ($this->getFCMode() === FcMode::FC_SEE || $this->getFCMode() === FcMode::FC_SER) {
+                    //FCジー・ザーで店舗未選択時
+                    $requestData['kigyoCode'] = $requestData['kigyo'];
+                }
+            }
+        }
 
         try {
-            //TODO: 以下の部分はサンプルなので、実処理に合わせて修正すること
+            //・締日チェックのため[W_抽出条件_選択店舗]に登録する
+            $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択店舗]登録');
+            $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
+            //・リクエストパラメータチェック
+            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
+                //月度指定時
+                if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
+                    //選択店舗内で社員・PAで締日が異なるデータが存在した場合
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', "社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。");
+                    $this->set('resultCode', self::CODE_TBR250_ERROR_DIFFERENT_SETTINGS);
+                    return;
+                } else {
+                    $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
+                }
+            }
 
-            //トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            //バッチに渡す引数の値を取得
+            if ($requestData['displayKubun'] === self::DISPLAY_KUBUN_SHIFT) {
+                $executeControlKubun = '2';
+            } else {
+                $executeControlKubun = '1';
+            }
+            $summaryPeriodFrom = '';
+            $summaryPeriodTo = '';
+            switch ($requestData['searchCriteria']) {
+                case self::SEARCH_CRITERIA_DATE:
+                    $summaryPeriodFrom = $requestData['targetDate'];
+                    $summaryPeriodTo = '';
+                    break;
+                case self::SEARCH_CRITERIA_GETSUDO:
+                    $summaryPeriodFrom = $requestData['targetGetsudo'];
+                    $summaryPeriodTo = '';
+                    break;
+                case self::SEARCH_CRITERIA_FROM_TO:
+                    $summaryPeriodFrom = $requestData['targetDateFrom'];
+                    $summaryPeriodTo = $requestData['targetDateTo'];
+                    break;
+            }
 
-                //ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
-                //ダウンロードログテーブルに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $this->getProgramId());
-
-                return [$batchSqlId, $shoriId];
-            }, $dao->getConnectionNo());
-
-            //・ダミーバッチを起動： Dummy/Dummy.exe 処理ID バッチSQLID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'Dummy' . DS . 'Dummy.exe ' . $shoriId . ' ' . $batchSqlId;
+            //・バッチを起動： TBP280/TBP280.exe
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP280' . DS . 'TBP280.exe ' . 'aspit2' . ' ' . '{batchId}' . ' ' . $requestData['kigyoCode'] . ' ' . $executeControlKubun . ' ' . $summaryPeriodFrom . ' ' . $summaryPeriodTo;
             $this->logger->debug('Tbr250Controller->kickExeTbp280：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
+            $resultMessage = '';
             if ($batchId === '') {
                 $resultCode = $result['resultCode'];
+                $resultMessage = $result['resultMessage'];
             } else {
                 $resultCode = CODE_SUCCESSFUL;
+                $kigyoCode = $requestData['kigyoCode'];
+                $tenpoCode = $requestData['tenpoCode'];
             }
-            if ($resultCode !== CODE_SUCCESSFUL) {
-                //バッチエラー時、ログから削除
-                $dao->deleteDownloadLogTables($shoriId);
-            }
-
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->kickExeTbp280：Exe起動処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -721,7 +768,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'executeControlKubun', 'summaryPeriodFrom', 'kigyoCode', 'tenpoCode'));
     }
 
     /**
@@ -731,17 +778,33 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function waitTbp280()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('待ち合わせ処理');
         $this->logger->debug('Tbr250Controller->waitTbp280：待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りや Tbr250Dao からデータ取得など
-        //TODO: 帳票待ち合わせ処理ならば、$this->selectBatchStatusAndCheckPdf($this->request->getData('batchId'), $this->request->getData('fileName'));
+        $requestData = $this->request->getData();
         $result = [
             'resultCode'    => CODE_SUCCESSFUL,
             'resultMessage' => '',
         ];
+
+        //ステータス確認
+        $batchStatus = $this->selectBatchStatus($requestData['batchId']);
+
+        switch ($batchStatus['resultCode']) {
+            case CODE_SUCCESSFUL:
+                //正常終了
+                $result['resultCode'] = CODE_SUCCESSFUL;
+                break;
+            case CODE_PROCESSING:
+                //バッチ処理中
+                $result['resultCode'] = CODE_PROCESSING;
+                break;
+            default:
+                $result['resultCode'] = CODE_DB_ERROR;
+                $result['resultMessage'] = $batchStatus['resultMessage'];
+                break;
+        }
 
         //返却形式をJSON指定
         $this->response->type('json');
@@ -756,58 +819,33 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function kickExeTbp290()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('TBP290バッチ起動');
         $this->logger->debug('Tbr250Controller->kickExeTbp290：TBP290バッチ起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
-        $dao = new Tbr250Dao($this);
-        $shoriId = '';
-        $batchId = '';
-
-        //画面から検索値を取得
         $requestData = $this->request->getData();
+        $executeControlKubun = $requestData['executeControlKubun'];
+        $warningStartDate = $requestData['warningStartDate'];
+        $kigyoCode = $requestData['kigyoCode'];
+        $tenpoCode = $requestData['tenpoCode'];
 
-        try {
-            //TODO: 以下の部分はサンプルなので、実処理に合わせて修正すること
-
-            //トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-
-                //ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
-                //ダウンロードログテーブルに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $this->getProgramId());
-
-                return [$batchSqlId, $shoriId];
-            }, $dao->getConnectionNo());
-
-            //・ダミーバッチを起動： Dummy/Dummy.exe 処理ID バッチSQLID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'Dummy' . DS . 'Dummy.exe ' . $shoriId . ' ' . $batchSqlId;
-            $this->logger->debug('Tbr250Controller->kickExeTbp290：バッチ起動：' . $command);
-            $result = $this->requestBatchCommand($command);
-            $batchId = $result['batchId'];
-            if ($batchId === '') {
-                $resultCode = $result['resultCode'];
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-            if ($resultCode !== CODE_SUCCESSFUL) {
-                //バッチエラー時、ログから削除
-                $dao->deleteDownloadLogTables($shoriId);
-            }
-
-        } catch (AspitException $e) {
-            $this->logger->error('Tbr250Controller->kickExeTbp290：Exe起動処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        //・バッチを起動： TBP290/TBP290.exe 処理ID バッチSQLID
+        $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP290' . DS . 'TBP290.exe ' . 'aspit2' . ' ' . '{batchId}' . $executeControlKubun . ' ' . $warningStartDate . ' ' . $kigyoCode . ' ' . $tenpoCode;
+        $this->logger->debug('Tbr250Controller->kickExeTbp290：バッチ起動：' . $command);
+        $result = $this->requestBatchCommand($command);
+        $batchId = $result['batchId'];
+        $resultMessage = '';
+        if ($batchId === '') {
+            $resultCode = $result['resultCode'];
+            $resultMessage = $result['resultMessage'];
+        } else {
+            $resultCode = CODE_SUCCESSFUL;
         }
 
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId'));
     }
 
     /**
@@ -817,17 +855,33 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function waitTbp290()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('待ち合わせ処理');
         $this->logger->debug('Tbr250Controller->waitTbp290：待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りや Tbr250Dao からデータ取得など
-        //TODO: 帳票待ち合わせ処理ならば、$this->selectBatchStatusAndCheckPdf($this->request->getData('batchId'), $this->request->getData('fileName'));
+        $requestData = $this->request->getData();
         $result = [
             'resultCode'    => CODE_SUCCESSFUL,
             'resultMessage' => '',
         ];
+
+        //ステータス確認
+        $batchStatus = $this->selectBatchStatus($requestData['batchId']);
+
+        switch ($batchStatus['resultCode']) {
+            case CODE_SUCCESSFUL:
+                //正常終了
+                $result['resultCode'] = CODE_SUCCESSFUL;
+                break;
+            case CODE_PROCESSING:
+                //バッチ処理中
+                $result['resultCode'] = CODE_PROCESSING;
+                break;
+            default:
+                $result['resultCode'] = CODE_DB_ERROR;
+                $result['resultMessage'] = $batchStatus['resultMessage'];
+                break;
+        }
 
         //返却形式をJSON指定
         $this->response->type('json');

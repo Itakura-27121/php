@@ -139,7 +139,7 @@ $list = function ($outputWarningList) {
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <div id="displayKubun">
-                        <?= $this->AspitFood->radio('displayKubun', ['1' => 'シフト', '2' => '勤怠', '3' => 'エラー'], ['val' => '2']); ?>
+                        <?= $this->AspitFood->radio('displayKubun', ['1' => 'シフト', '2' => '勤怠', '3' => 'エラー'], ['val' => '1']); ?>
                     </div>
                 </td>
             </tr>
