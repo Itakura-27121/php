@@ -966,25 +966,37 @@ SQL;
     private function selectPersonalCostDataByDayOfWeek(array $requestData): array
     {
         $sql = <<<SQL
-SELECT [曜日区分]
-      ,[人数]
-      ,[平均時給]
-      ,[日数]
-      ,CONVERT(varchar, [平均時間])
-      ,[1日あたりの金額]
-      ,[概算金額]
-  FROM [F_店舗別月度人件費概算_曜日別]
- WHERE [企業CD]   = :kigyoCode
-   AND [店舗CD]   = :tenpoCode
-   AND [売上年月] = :yosanCalculateYM
+SELECT [Z_年月日].[曜日区分]
+      ,ISNULL([F_店舗別月度人件費概算_曜日別].[人数], 0) AS 人数
+      ,ISNULL([F_店舗別月度人件費概算_曜日別].[平均時給], 0) AS 平均時給
+      ,COUNT(*) AS 日数
+      ,CONVERT(varchar, ISNULL([F_店舗別月度人件費概算_曜日別].[平均時間], 0)) AS 平均時間
+      ,ISNULL([F_店舗別月度人件費概算_曜日別].[1日あたりの金額], 0) AS [1日あたりの金額]
+      ,ISNULL([F_店舗別月度人件費概算_曜日別].[概算金額], 0) AS 概算金額
+  FROM [Z_年月日] WITH(NOLOCK)
+  LEFT JOIN [F_店舗別月度人件費概算_曜日別]
+    ON [F_店舗別月度人件費概算_曜日別].[曜日区分] = [Z_年月日].[曜日区分]
+   AND [F_店舗別月度人件費概算_曜日別].[企業CD]   = :kigyoCode
+   AND [F_店舗別月度人件費概算_曜日別].[店舗CD]   = :tenpoCode
+   AND [F_店舗別月度人件費概算_曜日別].[売上年月] = :yosanCalculateYM
+ WHERE [Z_年月日].[年月日] BETWEEN :yosanCalculateFromYMD AND :yosanCalculateToYMD
+ GROUP BY 
+       [Z_年月日].[曜日区分]
+      ,[F_店舗別月度人件費概算_曜日別].[人数]
+      ,[F_店舗別月度人件費概算_曜日別].[平均時給]
+      ,[F_店舗別月度人件費概算_曜日別].[平均時間]
+      ,[F_店舗別月度人件費概算_曜日別].[1日あたりの金額]
+      ,[F_店舗別月度人件費概算_曜日別].[概算金額]
  ORDER BY
-       [曜日区分]
+       [Z_年月日].[曜日区分]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
         $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
         $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
+        $stmt->bindStrValue('yosanCalculateFromYMD', $requestData['yosanCalculateFromYMD']);
+        $stmt->bindStrValue('yosanCalculateToYMD', $requestData['yosanCalculateToYMD']);
 
         //SQL実行
         $result = $stmt->selectArrayData();
@@ -993,7 +1005,7 @@ SQL;
         $return = [];
         foreach (DateTimeUtility::WEEKDAYS_SHORT as $key => $weekDayName) {
             foreach ($result as $row) {
-                if ($key - 1 == $row['曜日区分']) {
+                if ($key + 1 == $row['曜日区分']) {
                     $return += [
                         $weekDayName => [
                             '人数'       => $row['人数'],
@@ -1007,17 +1019,6 @@ SQL;
                     break;
                 }
             }
-            //未セットなら初期化
-            $return += [
-                $weekDayName => [
-                    '人数'       => '0',
-                    '平均時給'     => '0',
-                    '日数'       => '0',  //TODO：たぶん別途取得の必要あり
-                    '平均時間'     => '0',
-                    '1日あたりの金額' => '0',
-                    '概算金額'     => '0',
-                ]
-            ];
         }
         return $return;
     }
@@ -1032,25 +1033,59 @@ SQL;
     private function selectPersonalCostDataByWeekdayAndHoliday(array $requestData): array
     {
         $sql = <<<SQL
-SELECT [平日週末区分]
+SELECT CASE [Z_年月日].[祝日祝前日区分]
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+            WHEN 1 THEN 3
+            WHEN 2 THEN 4
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+       END AS 平日週末区分
+      ,ISNULL([F_店舗別月度人件費概算_平日週末別].[人数], 0) AS 人数
+      ,ISNULL([F_店舗別月度人件費概算_平日週末別].[平均時給], 0) AS 平均時給
+      ,COUNT(*) AS 日数
+      ,CONVERT(varchar, ISNULL([F_店舗別月度人件費概算_平日週末別].[平均時間], 0)) AS 平均時間
+      ,ISNULL([F_店舗別月度人件費概算_平日週末別].[1日あたりの金額], 0) AS [1日あたりの金額]
+      ,ISNULL([F_店舗別月度人件費概算_平日週末別].[概算金額], 0) AS 概算金額
+  FROM [Z_年月日] WITH(NOLOCK)
+  LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
+    ON [企業CD] = :kigyoCode
+  LEFT JOIN [F_店舗別月度人件費概算_平日週末別]
+    ON [F_店舗別月度人件費概算_平日週末別].[平日週末区分] = CASE [Z_年月日].[祝日祝前日区分]
+                                                                 WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+                                                                 WHEN 1 THEN 3
+                                                                 WHEN 2 THEN 4
+                                                                 ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+                                                            END
+   AND [F_店舗別月度人件費概算_平日週末別].[企業CD]   = [M_環境設定_売上_基本設定].[企業CD]
+   AND [F_店舗別月度人件費概算_平日週末別].[店舗CD]   = :tenpoCode
+   AND [F_店舗別月度人件費概算_平日週末別].[売上年月] = :yosanCalculateYM
+ WHERE [Z_年月日].[年月日] BETWEEN :yosanCalculateFromYMD AND :yosanCalculateToYMD
+ GROUP BY 
+       CASE [Z_年月日].[祝日祝前日区分]
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+            WHEN 1 THEN 3
+            WHEN 2 THEN 4
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+       END
       ,[人数]
       ,[平均時給]
-      ,[日数]
-      ,CONVERT(varchar, [平均時間])
+      ,[平均時間]
       ,[1日あたりの金額]
       ,[概算金額]
-  FROM [F_店舗別月度人件費概算_平日週末別]
- WHERE [企業CD]   = :kigyoCode
-   AND [店舗CD]   = :tenpoCode
-   AND [売上年月] = :yosanCalculateYM
  ORDER BY
-       [平日週末区分]
+       CASE [Z_年月日].[祝日祝前日区分]
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+            WHEN 1 THEN 3
+            WHEN 2 THEN 4
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+       END
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
         $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
         $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
+        $stmt->bindStrValue('yosanCalculateFromYMD', $requestData['yosanCalculateFromYMD']);
+        $stmt->bindStrValue('yosanCalculateToYMD', $requestData['yosanCalculateToYMD']);
 
         //SQL実行
         $result = $stmt->selectArrayData();
@@ -1074,17 +1109,6 @@ SQL;
                     break;
                 }
             }
-            //未セットなら初期化
-            $return += [
-                $dateType => [
-                    '人数'       => '0',
-                    '平均時給'     => '0',
-                    '日数'       => '0',  //TODO：たぶん別途取得の必要あり
-                    '平均時間'     => '0',
-                    '1日あたりの金額' => '0',
-                    '概算金額'     => '0',
-                ]
-            ];
         }
         return $return;
     }

@@ -332,7 +332,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <td class="table-cell-right">
                             <div class="input-kingaku display-none">
                                 <?= $this->AspitFood->text('yosanUriageYosan', 11,
-                                    ['class'             => 'validate-target numeric-11',
+                                    ['id'                => "monthYosanDirectInput_yosanUriageYosan",
+                                     'class'             => 'validate-target numeric-11',
                                      'value'             => h($numberFormat($yosanRow['売上予算'])),
                                      'data-getsudo-flag' => '1',
                                      'data-item-name'    => '売上予算',
@@ -349,7 +350,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <?php /* 月テーブルに構成比は無し */ ?>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($yosanRow['人件費率'], 2)) ?></span>
+                            <span id="monthYosanDirectInputPersonalCostRate"><?php /* jsで計算 */ ?></span>
                         </td>
                     </tr>
                     </tbody>
@@ -407,6 +408,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                     </tr>
                     </thead>
                     <tbody class="simulator-detail-table">
+                    <?php
+                    $index = 0;
+                    ?>
                     <?php foreach ($monthYosanDirectInputData as $key => $row): ?>
                         <?php
                         $dayOfWeekClass = '';
@@ -416,8 +420,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         ($key - 1 === array_search('土', DateTimeUtility::WEEKDAYS_SHORT)) {
                             $dayOfWeekClass = 'label-saturday';
                         }
+                        $index++;
                         ?>
-                        <tr>
+                        <tr data-id="<?= h($index) ?>">
                             <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
                                     <?= h(DateTimeUtility::WEEKDAYS_SHORT[$key - 1]) ?>
@@ -667,13 +672,14 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span data-cell-name="yosanYosanGrowRate"><?php /* jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanUriageYosan"><?php /* jsで計算 */ ?></span>
+                            <span id="dayOfWeek_uriageYosan"
+                                  data-cell-name="yosanUriageYosan"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
                             <?php /* 月テーブルに構成比は無し */ ?>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($yosanRow['人件費率'], 2)) ?></span>
+                            <span id="dayOfWeekPersonalCostRate"><?php /* jsで計算 */ ?></span>
                         </td>
                     </tr>
                     </tbody>
@@ -739,7 +745,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         }
                         $index++;
                         ?>
-                        <tr>
+                        <tr data-id="<?= h($index) ?>">
                             <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
                                     <?= h(DateTimeUtility::WEEKDAYS_SHORT[$key - 1]) ?>
@@ -886,10 +892,10 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['予算']['構成比'], 2)) ?></span>%
+                                <span data-cell-name="yosanRatio"><?= h($numberFormat($row['予算']['構成比'], 2)) ?></span>%
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['予算']['人件費率'], 2)) ?></span>
+                                <span data-cell-name="yosanPersonalCostRate"><?php /* jsで計算 */ ?></span>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -1070,13 +1076,14 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span data-cell-name="yosanYosanGrowRate"><?php /* jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanUriageYosan"><?php /* jsで計算 */ ?></span>
+                            <span id="weekdayAndHoliday_uriageYosan"
+                                  data-cell-name="yosanUriageYosan"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
                             <?php /* 月テーブルに構成比は無し */ ?>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($yosanRow['人件費率'], 2)) ?></span>
+                            <span id="weekdayAndHolidayPersonalCostRate"><?php /* jsで計算 */ ?></span>
                         </td>
                     </tr>
                     </tbody>
@@ -1136,7 +1143,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <?php
                         $index++;
                         ?>
-                        <tr>
+                        <tr data-id="<?= h($index) ?>">
                             <td class="table-cell-center">
                                 <span><?= h($dayTypeList[$key]) ?></span>
                             </td>
@@ -1281,10 +1288,10 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 </div>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['予算']['構成比'], 2)) ?></span>%
+                                <span data-cell-name="yosanRatio"><?= h($numberFormat($row['予算']['構成比'], 2)) ?></span>%
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['予算']['人件費率'], 2)) ?></span>
+                                <span data-cell-name="yosanPersonalCostRate"><?php /* jsで計算 */ ?></span>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -1476,7 +1483,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <?php /* 月テーブルに構成比は無し */ ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($yosanRow['人件費率'], 2)) ?></span>
+                                <span id="datePersonalCostRateFixed"><?php /* jsで計算 */ ?></span>
                             </td>
                         </tr>
                         </tbody>
@@ -1668,13 +1675,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <span data-cell-name="yosanYosanGrowRate"><?php /* jsで計算 */ ?></span>%
                         </td>
                         <td class="table-cell-right">
-                            <span data-cell-name="yosanUriageYosan"><?php /* jsで計算 */ ?></span>
+                            <span id="date_uriageYosan" data-cell-name="yosanUriageYosan"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="table-cell-right">
                             <?php /* 月テーブルに構成比は無し */ ?>
                         </td>
                         <td class="table-cell-right">
-                            <span><?= h($numberFormat($yosanRow['人件費率'], 2)) ?></span>
+                            <span id="datePersonalCostRate"><?php /* jsで計算 */ ?></span>
                         </td>
                     </tr>
                     </tbody>
@@ -1746,7 +1753,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         }
                         $index++;
                         ?>
-                        <tr class="day-of-week-<?= h($row['曜日区分']) ?> weekday-and-holiday-<?= h($row['平日週末区分']) ?>">
+                        <tr data-id="<?= h($index) ?>"
+                            class="day-of-week-<?= h($row['曜日区分']) ?> weekday-and-holiday-<?= h($row['平日週末区分']) ?>">
                             <td class="table-cell-center">
                                 <span><?= h($row['売上年月日']) ?></span>
                             </td>
@@ -1854,10 +1862,10 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <?php endif; ?>
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['予算']['構成比'], 2)) ?></span>%
+                                <span data-cell-name="yosanRatio"><?= h($numberFormat($row['予算']['構成比'], 2)) ?></span>%
                             </td>
                             <td class="table-cell-right">
-                                <span><?= h($numberFormat($row['予算']['人件費率'], 2)) ?></span>
+                                <span data-cell-name="yosanPersonalCostRate"><?php /* jsで計算 */ ?></span>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -1872,7 +1880,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
         </div>
         <?php if ($personalCostData): ?>
             <div id="detailArea_personalCost">
-                <table id="PersonalCostTable" class="detail-table">
+                <table id="personalCostTable" class="detail-table">
                     <thead>
                     <tr>
                         <td class="simulator-header" colspan="7">
@@ -1910,8 +1918,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="person-count">
                                 <?php if ($yosanShoninStatus !== '2'): ?>
-                                    <?= $this->AspitFood->text('personCost_personCount', 6,
-                                        ['id'             => "personalCost_personCount_$index",
+                                    <?= $this->AspitFood->text('personalCount', 6,
+                                        ['id'             => "personCount_$index",
                                          'class'          => 'validate-target numeric-6',
                                          'value'          => h($numberFormat($row['人数'])),
                                          'data-item-name' => '人数',
@@ -1924,8 +1932,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="cost-by-hour">
                                 <?php if ($yosanShoninStatus !== '2'): ?>
-                                    <?= $this->AspitFood->text('personCost_costByHour', 6,
-                                        ['id'             => "personalCost_costByHour_$index",
+                                    <?= $this->AspitFood->text('costByHour', 6,
+                                        ['id'             => "costByHour_$index",
                                          'class'          => 'validate-target numeric-6',
                                          'value'          => h($numberFormat($row['平均時給'])),
                                          'data-item-name' => '平均時給',
@@ -1938,11 +1946,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="date-count table-cell-right">
                                 <?= h($row['日数']); ?>
+                                <?= $this->AspitFood->hidden('dateCount',
+                                    ['id' => "dateCount_$index", 'value' => h($row['日数'])]); ?>
                             </td>
                             <td class="average-time">
                                 <?php if ($yosanShoninStatus !== '2'): ?>
-                                    <?= $this->AspitFood->text('personCost_averageTime', 8,
-                                        ['id'             => "personalCost_averageTime_$index",
+                                    <?= $this->AspitFood->text('averageTime', 8,
+                                        ['id'             => "averageTime_$index",
                                          'class'          => 'validate-target numeric-8',
                                          'value'          => h($row['平均時間']),
                                          'data-item-name' => '平均時間',
@@ -1954,10 +1964,14 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 時間
                             </td>
                             <td class="cost-by-date table-cell-right">
-                                ￥<?= h($row['1日あたりの金額']); ?>
+                                ￥<span data-cell-name="costByDay"><?= h($row['1日あたりの金額']); ?></span>
+                                <?= $this->AspitFood->hidden('costByDay',
+                                    ['id' => "costByDay_$index", 'value' => h($row['1日あたりの金額'])]); ?>
                             </td>
                             <td class="calculate-cost table-cell-right">
-                                ￥<?= h($row['概算金額']); ?>
+                                ￥<span data-cell-name="kingaku"><?= h($row['概算金額']); ?></span>
+                                <?= $this->AspitFood->hidden('kingaku',
+                                    ['id' => "kingaku_$index", 'value' => h($row['概算金額'])]); ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -1965,10 +1979,10 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <td class="table-margin-cell" colspan="4"></td>
                         <td class="total-label">合計</td>
                         <td class="cost-by-date table-cell-right">
-                            ￥<span id="personalCostTotalKingakuByDay"><?php /* TODO：jsで計算 */ ?></span>
+                            ￥<span id="totalCostByDay"><?php /* jsで計算 */ ?></span>
                         </td>
                         <td class="calculate-cost table-cell-right">
-                            ￥<span id="personalCostTotalKingaku"><?php /* TODO：jsで計算 */ ?></span>
+                            ￥<span id="totalKingaku"><?php /* jsで計算 */ ?></span>
                         </td>
                     </tr>
                     </tbody>
@@ -1985,6 +1999,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
     <?= $this->AspitFood->hidden('yosanCalculateDateCount', ['id' => 'yosanCalculateDateCount', 'value' => count($dateData)]) ?>
     <?= $this->AspitFood->hidden('targetDateCount', ['id' => 'targetDateCount', 'value' => $requestData['targetDateCount']]) ?>
     <?= $this->AspitFood->hidden('targetGetsudoRange', ['id' => 'targetGetsudoRange', 'value' => $requestData['targetGetsudoRange']]) ?>
+    <?= $this->AspitFood->hidden('personalCostInputType', ['id' => 'personalCostInputType', 'value' => $requestData['personalCostInputType']]) ?>
     <?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $requestData['requestFromTff160']]) ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>

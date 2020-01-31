@@ -133,21 +133,21 @@ table.detail-table thead tr td.simulator-header div {
 }
 
 /* 人件費概算入力表 */
-#PersonalCostTable thead tr td.simulator-header {
+#personalCostTable thead tr td.simulator-header {
     vertical-align: bottom;
 }
 
-#PersonalCostTable thead tr td.simulator-header div {
+#personalCostTable thead tr td.simulator-header div {
     margin-bottom: 8px;
     text-align: left;
 }
 
-#PersonalCostTable {
+#personalCostTable {
     table-layout: auto;
     margin-left: 16px;
 }
 
-#PersonalCostTable tbody tr td.total-label {
+#personalCostTable tbody tr td.total-label {
     color: white;
     background-color: #ff9967;
     font-weight: bold;
@@ -167,7 +167,7 @@ table.detail-table thead tr.table-margin-row td div.detail-table-arrow {
 }
 
 /* 人件費概算入力表の合計左余白部分 */
-#PersonalCostTable tbody tr td.table-margin-cell {
+#personalCostTable tbody tr td.table-margin-cell {
     background-color: #f0f0f0;
     border: none;
 }
@@ -187,26 +187,30 @@ table.detail-table colgroup col.yosan-uriage {
     width: 120px;
 }
 
-#PersonalCostTable tr td.average-time,
-#PersonalCostTable tr td.cost-by-date {
+#personalCostTable tr td.average-time,
+#personalCostTable tr td.cost-by-date {
     width: 104px;
 }
 
+table.detail-table colgroup col.yosan-customer-tanka-subtract-left {
+    width: 96px;
+}
+
 table.detail-table colgroup col.yosan-grow-rate,
-#PersonalCostTable tr td.calculate-cost {
+#personalCostTable tr td.calculate-cost {
     width: 88px;
 }
 
 table.detail-table colgroup col.yosan-customer-count-grow-rate-left,
-table.detail-table colgroup col.yosan-customer-tanka-subtract-left,
 table.detail-table colgroup col.yosan-rotation-rate {
     width: 80px;
 }
 
 table.detail-table colgroup col.yosan-customer-count-grow-rate-right,
+table.detail-table colgroup col.yosan-customer-tanka-subtract-right,
 table.detail-table colgroup col.yosan-personal-cost-rate,
-#PersonalCostTable tr td.person-count,
-#PersonalCostTable tr td.cost-by-hour {
+#personalCostTable tr td.person-count,
+#personalCostTable tr td.cost-by-hour {
     width: 72px;
 }
 
@@ -216,19 +220,18 @@ table.detail-table colgroup col.old-yosan,
 table.detail-table colgroup col.old-rotation-rate,
 table.detail-table colgroup col.input-customer-tanka,
 table.detail-table colgroup col.old-complete-rate,
-table.detail-table colgroup col.yosan-customer-tanka-subtract-right,
 table.detail-table colgroup col.yosan-ratio {
     width: 56px;
 }
 
-#PersonalCostTable tr td.date-type {
+#personalCostTable tr td.date-type {
     width: 48px;
 }
 
 table.detail-table colgroup col.date-count,
 table.detail-table colgroup col.old-customer-count,
 table.detail-table colgroup col.old-seat-count,
-#PersonalCostTable tr td.date-count {
+#personalCostTable tr td.date-count {
     width: 40px;
 }
 
