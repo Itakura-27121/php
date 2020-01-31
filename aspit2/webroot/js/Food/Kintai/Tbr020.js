@@ -114,7 +114,8 @@
  *
  * @version Rev 18.5.9   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version Rev 19.1.8   No.17_089 勤怠大改修PJ_3次 打刻差異(抽出条件)追加 by 岩武
- * @version  Rev 19.10.21 No.19_015 サーバーOSバージョンアップ(2019) (従業員アイコンが一部条件時に動作しない不具合修正) by 藤本
+ * @version Rev 19.10.21 No.19_015 サーバーOSバージョンアップ(2019) (従業員アイコンが一部条件時に動作しない不具合修正) by 藤本
+ * @version Rev 20.1.30  No.17 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
  */
 
 //DateObj
@@ -144,6 +145,11 @@ var OUTPUT_CURRENT = "3";  //データ出力
 //処理区分
 var OUTPUT_MEISAI = "1"; //明細出力
 var OUTPUT_REPORT = "2"; //帳票出力
+
+var urlString = FC_MODE === 0 ? "" : "?fcmode=" + FC_MODE;
+if (IS_POPUP) {
+    urlString += urlString === "" ? "?popup=1" : "&popup=1";
+}
 
 //----- 共通定義の上書き
 /**
@@ -241,6 +247,9 @@ function afOnloadOnce() { // jshint ignore:line
             case "outputCurrent":
                 //データ出力（明細部）
                 asOnClickOutputReport(OUTPUT_CURRENT);
+                break;
+            case "linkToTBR250":
+                asMoveProgram($("#pageMoveToTbr250Form"));
                 break;
             default:
                 if ($(this).hasClass("command-pdf")) {
@@ -497,10 +506,6 @@ function afOnloadOnce() { // jshint ignore:line
             $(pageMoveToTbf051Form.hidMeisaiDakokuDisplay).val($(meisaiForm.hidMeisaiDakokuDisplay).val());
             pageMoveToTbf051Form.submit();
         }
-    });
-    //明細部：警告者一覧リンク
-    $(document).on("click", "#linkToTBR250", function () {
-        //Todo 警告者一覧が出来次第対応する
     });
     //明細部：全項目表示ボタン
     $(document).on("click", "#displayAll", function () {
@@ -2065,4 +2070,49 @@ function asInsertDataReport(vData) {
         , complete: function () { // 共通後処理
         }
     });
+}
+
+/**
+ * 別プログラムへの遷移処理。
+ *
+ * @version Rev 20.1.30  No.17 警告機能追加(s-939、s-1006)  新規作成 by 力久
+ */
+function asMoveProgram(obj) {
+    //hidden値セット
+    asSetSearchCriteria(obj);
+
+    //遷移処理
+    obj.submit();
+}
+
+/**
+ * 検索条件を送るため、hiddenにセットする。
+ *
+ * @version Rev 20.1.30  No.17 警告機能追加(s-939、s-1006)  新規作成 by 力久
+ */
+function asSetSearchCriteria(obj) {
+
+    //TBR250への遷移処理時
+    //検索条件
+    $(obj.searchCriteria).val($(meisaiForm.hidSearchCondition).val());
+    //対象期間
+    $(obj.targetDateFrom).val($(meisaiForm.searchTargetDateFrom).val());
+    $(obj.targetDateTo).val($(meisaiForm.searchTargetDateTo).val());
+    $(obj.targetYm).val($(meisaiForm.searchTargetYm).val());
+    //企業CD
+    $(obj.kigyoCode).val($(meisaiForm.headerKigyoCode).val());
+    //店舗CD
+    if ($(meisaiForm.headerTenpoPkey).length) {
+        $(obj.tenpoPkey).val($(meisaiForm.headerTenpoPkey).val());
+    } else {
+        $(obj.tenpoPkey).val($(meisaiForm.hidTenpoPkey).val());
+    }
+    //従業員CD
+    if ($(meisaiForm.headerEmployeeCode).length) {
+        $(obj.employeeCode).val($(meisaiForm.headerEmployeeCode).val());
+    } else {
+        $(obj.employeeCode).val($(meisaiForm.hidEmployeeCode).val());
+    }
+    //従業員区分
+    $(obj.employeeKubun).val($(meisaiForm.searchEmployeeKubun).val());
 }

@@ -34,6 +34,7 @@ use App\View\AspitFoodView;
  * @var string        $fcmode
  * @version  18.5.9   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  19.1.8   No.17_089 勤怠大改修PJ_3次 打刻差異(抽出条件)追加 by 岩武
+ * @version  20.1.30  No.17 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
  */
 ?>
 
@@ -61,6 +62,14 @@ use App\View\AspitFoodView;
            value="<?= h($meisaiFormData['headerBushoName']) ?>"/>
     <input type="hidden" name="headerEmployeeName" id="headerEmployeeName"
            value="<?= h($meisaiFormData['headerEmployeeName']) ?>"/>
+    <input type="hidden" name="searchEmployeeKubun" id="searchEmployeeKubun"
+           value="<?= h($meisaiFormData['employeeKubun']) ?>"/>
+    <input type="hidden" name="searchTargetDateFrom" id="searchTargetDateFrom"
+           value="<?= h($meisaiFormData['targetDateFrom']) ?>"/>
+    <input type="hidden" name="searchTargetDateTo" id="searchTargetDateTo"
+           value="<?= h($meisaiFormData['targetDateTo']) ?>"/>
+    <input type="hidden" name="searchTargetYm" id="searchTargetYm"
+           value="<?= h($meisaiFormData['targetYm']) ?>"/>
     <?php if ($this->isEdge()): ?>
         <input type="hidden" id="hidIsEdge" value="true">
     <?php else: ?>
@@ -145,11 +154,13 @@ use App\View\AspitFoodView;
         </tr>
     </table>
 </div>
-<div>
-    <!-- <div id="linkToTBR250" class="text-button command-button output-button">警告者一覧</div> -->
-    <?php if ($fcmode === FcMode::NORMAL || $fcmode === FcMode::FC_SEE): ?>
-        <div id="linkToTBF050" class="text-button command-button output-button">勤怠入力</div>
-    <?php endif; ?>
+<div id="divLinkSpace">
+    <div class="flexbox-flex-end">
+        <div id="linkToTBR250" class="text-button command-button output-button">警告者一覧</div>
+        <?php if ($fcmode === FcMode::NORMAL || $fcmode === FcMode::FC_SEE): ?>
+            <div id="linkToTBF050" class="text-button command-button output-button">勤怠入力</div>
+        <?php endif; ?>
+    </div>
 </div>
 <div class="flexbox-flex-start">
     <div id="outputAll" class="text-button command-button output-button">全データ出力</div>
@@ -1339,6 +1350,20 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('headerEmployeeCode', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('hidMeisaiDakokuDisplay', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
+<?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbr250Form', 'type' => 'post', 'url' => '/food/kintai/tbr250' . $urlAdd]); ?>
+<?= $this->AspitFood->hidden('moveFrom', ['val' => 'pageMoveTBR020']); ?>
+<?= $this->AspitFood->hidden('criteriaJson', ['val' => json_encode($meisaiFormData)]); ?>
+<?= $this->AspitFood->hidden('searchCriteria', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('targetDateFrom', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('targetDateTo', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('targetYM', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('kigyoCode', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('tenpoPkey', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('employeeKubun', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('employeeCode', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <input type="hidden" id="resultCode" value="<?= h($resultCode) ?>"/>

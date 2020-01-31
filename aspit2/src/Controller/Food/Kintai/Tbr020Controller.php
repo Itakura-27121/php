@@ -201,6 +201,13 @@ class Tbr020Controller extends BaseAspitKintaiController
                     $searchFormData['employeeKubun'] = $requestData['shainKubun'];
                     $initializeSearchFlag = true;
                     break;
+                case 'pageMoveTBR250':
+                    // 警告者一覧からの遷移－＞初期表示時に検索する
+                    $searchFormData['returnToTbr250'] = true;
+                    $searchFormData['criteriaJson'] = $requestData['criteriaJson'];
+                    $searchFormData['employeeKubun'] = $requestData['employeeKubun'];
+                    $initializeSearchFlag = true;
+                    break;
                 default:
                     // データ引継なし
                     break;
@@ -218,6 +225,9 @@ class Tbr020Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_INSERT_REPORT', 'tbr020', 'insertReport');
         $this->addJsNumberParameter('MIN_YEAR', $minYear);
         $this->addJsNumberParameter('MAX_YEAR', $maxYear);
+
+        //------画面遷移用検索条件取得処理------
+        //------他画面より戻ってきた場合用検索条件取得処理------
         $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $initializeSearchFlag);
         if (array_key_exists('targetDateFrom', $searchFormData)) {
             $this->addJsStringParameter('RETURN_TARGET_DATE_FROM', $searchFormData['targetDateFrom']);
@@ -273,6 +283,8 @@ class Tbr020Controller extends BaseAspitKintaiController
         if (array_key_exists('moveFrom', $requestData)) {
             $this->addJsStringParameter('MOVE_FROM', $requestData['moveFrom']);
         }
+
+        //------他画面より遷移してきた場合用検索条件取得処理------
         if (array_key_exists('dateMethod', $requestData)) {
             $this->addJsStringParameter('TBR040_DATE_METHOD', $requestData['dateMethod']);
         }
