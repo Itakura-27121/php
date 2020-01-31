@@ -19,17 +19,17 @@
 /*global INITIALIZE_SEARCH_FLAG: false */
 /*global MOVE_FROM: false */
 
-/*global RECIEVE_SERARCH_CONDITION: false */
-/*global RECIEVE_KIGYO_CODE: false */
-/*global RECIEVE_TENPO_PKEY: false */
-/*global RECIEVE_BUSHO_PKEY: false */
-/*global RECIEVE_KANRI_KUBUN: false */
-/*global RECIEVE_KANRI_KUBUN1: false */
-/*global RECIEVE_KANRI_KUBUN2: false */
-/*global RECIEVE_KANRI_KUBUN3: false */
-/*global RECIEVE_TARGET_YM: false */
-/*global RECIEVE_TARGET_DATE_FROM: false */
-/*global RECIEVE_TARGET_DATE_TO: false */
+/*global INIT_VALUE_SERARCH_CONDITION: false */
+/*global INIT_VALUE_KIGYO_CODE: false */
+/*global INIT_VALUE_TENPO_PKEY: false */
+/*global INIT_VALUE_BUSHO_PKEY: false */
+/*global INIT_VALUE_KANRI_KUBUN: false */
+/*global INIT_VALUE_KANRI_KUBUN1: false */
+/*global INIT_VALUE_KANRI_KUBUN2: false */
+/*global INIT_VALUE_KANRI_KUBUN3: false */
+/*global INIT_VALUE_TARGET_YM: false */
+/*global INIT_VALUE_TARGET_DATE_FROM: false */
+/*global INIT_VALUE_TARGET_DATE_TO: false */
 
 //TODO:↑に入れる
 //TODO:↓消す予定

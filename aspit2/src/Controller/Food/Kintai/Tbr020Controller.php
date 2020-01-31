@@ -228,17 +228,17 @@ class Tbr020Controller extends BaseAspitKintaiController
 
         //------画面遷移用検索条件取得処理------
         $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $initializeSearchFlag);
-        $this->addJsStringParameter('RECEIVE_SEARCH_CONDITION', '');
-        $this->addJsStringParameter('RECEIVE_KIGYO_CODE', '');
-        $this->addJsStringParameter('RECEIVE_TENPO_PKEY', '');
-        $this->addJsStringParameter('RECEIVE_BUSHO_PKEY', '');
-        $this->addJsStringParameter('RECEIVE_KANRI_KUBUN', '');
-        $this->addJsStringParameter('RECEIVE_KANRI_KUBUN1', '');
-        $this->addJsStringParameter('RECEIVE_KANRI_KUBUN2', '');
-        $this->addJsStringParameter('RECEIVE_KANRI_KUBUN3', '');
-        $this->addJsStringParameter('RECEIVE_TARGET_YM', '');
-        $this->addJsStringParameter('RECEIVE_TARGET_DATE_FROM', '');
-        $this->addJsStringParameter('RECEIVE_TARGET_DATE_TO', '');
+        $this->addJsStringParameter('INIT_VALUE_SEARCH_CONDITION', '');
+        $this->addJsStringParameter('INIT_VALUE_KIGYO_CODE', '');
+        $this->addJsStringParameter('INIT_VALUE_TENPO_PKEY', '');
+        $this->addJsStringParameter('INIT_VALUE_BUSHO_PKEY', '');
+        $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN', '');
+        $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN1', '');
+        $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN2', '');
+        $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN3', '');
+        $this->addJsStringParameter('INIT_VALUE_TARGET_YM', '');
+        $this->addJsStringParameter('INIT_VALUE_TARGET_DATE_FROM', '');
+        $this->addJsStringParameter('INIT_VALUE_TARGET_DATE_TO', '');
         //TODO:↑に入れる
         //TODO;↓消す予定
         //------他画面より戻ってきた場合用検索条件取得処理------
