@@ -7,6 +7,11 @@
 
 
 /*region index用 */
+
+#mainAreaContainer {
+    max-width: 980px;
+}
+
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
@@ -83,12 +88,12 @@
 
 /*明細ヘッダ(本部ログイン)*/
 .searchInfo-honbu {
-    width: 950px;
+    min-width: 800px;
 }
 
 /*明細ヘッダ(店舗ログイン)*/
 .searchInfo-tenpo {
-    width: 850px;
+    min-width: 800px;
 }
 
 /*明細ヘッダTable*/
@@ -99,12 +104,12 @@
 
 /*明細ヘッダの店舗セレクト*/
 #meisaiTenpoList {
-    width: 400px;
+    max-width: 350px;
 }
 
 /*明細ヘッダの従業員セレクト*/
-#meisaiShainList {
-    width: 200px;
+#meisaiEmployeeList {
+    max-width: 350px;
 }
 
 /*データ出力ボタン*/
