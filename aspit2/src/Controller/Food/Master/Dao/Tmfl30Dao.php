@@ -319,39 +319,7 @@ sql;
      */
     public function selectWarningCategoryData(string $kigyoCode)
     {
-//        $sql = <<<sql
-//SELECT
-//	 MNT_警告カテゴリ.カテゴリCD
-//	,MNT_警告カテゴリ.カテゴリ名称
-//	,MNT_警告カテゴリ.カテゴリ詳細区分
-//	,(
-//		SELECT
-//			COUNT(*)
-//		FROM MNT_警告カテゴリ WITH(NOLOCK)
-//		WHERE
-//			法令フラグ = 1
-//	) AS 法令警告件数
-//	,(
-//		SELECT
-//			COUNT(*)
-//		FROM MNT_警告カテゴリ WITH(NOLOCK)
-//		WHERE
-//			MNT_警告カテゴリ.カテゴリ詳細区分 <> 0
-//	) AS 詳細区分表示件数
-//	,ISNULL(M_警告カテゴリ設定.警告フラグ, CASE WHEN MNT_警告カテゴリ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告フラグ
-//	,ISNULL(M_警告カテゴリ設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告メール送信フラグ
-//FROM MNT_警告カテゴリ WITH(NOLOCK)
-//LEFT JOIN M_警告カテゴリ設定 WITH(NOLOCK)
-//ON
-//	MNT_警告カテゴリ.カテゴリCD = M_警告カテゴリ設定.カテゴリCD
-//AND 企業CD = :kigyoCode
-//WHERE 			法令フラグ = 1
-//
-//ORDER BY
-//	 法令フラグ DESC
-//	,表示順
-//	,MNT_警告カテゴリ.カテゴリCD
-//sql;
+
         $sql = <<<sql
 select 
    MNT_警告カテゴリマスタ.カテゴリCD
