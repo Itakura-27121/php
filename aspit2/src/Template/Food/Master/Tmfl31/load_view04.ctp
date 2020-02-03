@@ -9,8 +9,6 @@ use App\View\AspitFoodView;
  * @var string[]      $targetYearList
  * @var int           $targetYear
  * @var mixed[]       $formData
- * @var mixed[]       $patternData
- * @var mixed[]       $meisaiFormData
  */
 ?>
 <div id="view04LayerContainer">
