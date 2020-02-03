@@ -3,6 +3,7 @@
 /*global meisaiForm: false */
 /*global URL_GET_SEARCH_CRITERIA: false */
 /*global URL_LOAD_MEISAI: false */
+/*global URL_LOAD_DUMMY_REQUEST: false */
 /*global URL_UPDATE_SIMULATOR_DATA: false */
 /*global URL_DELETE_SIMULATOR_WORK_DATA: false */
 /*global URL_UPDATE_YOSAN: false */
@@ -24,8 +25,8 @@
 var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 var dfd_tenpoPkey;
-
-//TODO：セッション切れ対策のやつ未実装のまま
+//データ入力中のセッション切れ防止のためのリクエストを送信する周期（単位：分）
+var requestCycleTime = 20;
 
 //region 共通定義の上書き関数
 
@@ -771,6 +772,8 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             asCalculateGetsudoDetailTableData("dayOfWeekDataTable");
             asCalculateGetsudoDetailTableData("weekdayAndHolidayDataTable");
             asCalculateGetsudoDetailTableData("dateDataTable");
+            //requestCycleTimeに設定した周期で、明細画面を表示している間はリクエストを送信し続ける。（データ入力中のタイムアウト対策）
+            asSendDummyRequest();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -782,6 +785,29 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
+}
+
+/**
+ * セッションタイムアウト防止のため空のリクエストを送信する。
+ */
+function asSendDummyRequest() {
+    setTimeout(function () {
+        if ($("#resultContainer").is(":visible")) {
+            //明細表示中であればAjax呼び出し
+            aspit.ajaxJSON({
+                name: "asSendDummyRequest"
+                , url: URL_LOAD_DUMMY_REQUEST
+                , data: aspit.getFormData(null, null, null)
+                , success: function () {
+                    //何もしない
+                }
+                , error: function () {
+                    //何もしない
+                }
+                , complete: asSendDummyRequest
+            });
+        }
+    }, requestCycleTime * 60 * 1000);
 }
 
 /**

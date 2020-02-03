@@ -98,6 +98,7 @@ class Tff220Controller extends BaseAspitKoguchiController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_GET_SEARCH_CRITERIA', 'tff220', 'getSearchCriteria');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tff220', 'loadMeisai');
+            $this->addJsUrlParameter('URL_LOAD_DUMMY_REQUEST', 'tff220', 'loadDummyRequest');
             $this->addJsUrlParameter('URL_UPDATE_SIMULATOR_DATA', 'tff220', 'updateSimulatorData');
             $this->addJsUrlParameter('URL_DELETE_SIMULATOR_WORK_DATA', 'tff220', 'deleteSimulatorWorkData');
             $this->addJsUrlParameter('URL_UPDATE_YOSAN', 'tff220', 'updateYosan');
@@ -204,6 +205,19 @@ class Tff220Controller extends BaseAspitKoguchiController
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus',
             'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'personalCostData', 'personalCostTotalData'));
+    }
+
+    /**
+     * データ入力中のセッションタイムアウト防止用。処理の中身は無し。
+     *
+     * URL:/ASPIT_BASE/food/koguchi/tff220/loadDummyRequest で呼ばれる。
+     */
+    public function loadDummyRequest()
+    {
+        $resultCode = CODE_SUCCESSFUL;
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode'));
     }
 
     /**
