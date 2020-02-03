@@ -160,12 +160,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
 
             //表示する警告内容リスト取得
-            $aspitSession = $this->getAspitSession();
-            if ($this->getFCMode() === FcMode::NORMAL) {
-                $outputWarningList = $dao->selectOutputWarningList($aspitSession->workComCode());
-            } else {
-                $outputWarningList = $dao->selectOutputWarningList_noWarning();
-            }
+            $outputWarningList = $dao->selectOutputWarningList_forIndex($this->getFCMode());
 
             //・変数初期化処理
             $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
@@ -188,12 +183,12 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
 
             //締日、月度ﾌﾗｸﾞを取得する
-            list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag($aspitSession->workComCode(), ['0'], self::EMPLOYEE_KUBUN_ALL);
+            list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag($this->getAspitSession()->workComCode(), ['0'], self::EMPLOYEE_KUBUN_ALL);
             $searchFormData['targetGetsudo'] = $this->getGetsudo($today, $shimeDay, $getsudoFlag);
             $searchFormData['targetDateFrom'] = $this->getGetsudoDate($searchFormData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
 
             //・画面JavaScriptの変数初期化用配列への追加
-            $this->addJsUrlParameter('URL_GET_OVERTIME_WORK_LIMIT_OVER_FOR_1MONTH_LIST', 'tbr250', 'getOvertimeWorkLimitOverFor1MonthList');
+            $this->addJsUrlParameter('URL_GET_CATEGORY_WARNING_LIST', 'tbr250', 'getCategoryWarningList');
             $this->addJsUrlParameter('URL_KICK_EXE_TBP_250', 'tbr250', 'kickExeTbp250');
             $this->addJsUrlParameter('URL_WAIT_TBP_250', 'tbr250', 'waitTbp250');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr250', 'loadMeisai');
@@ -221,31 +216,32 @@ class Tbr250Controller extends BaseAspitKintaiController
     }
 
     /**
-     * 警告表示条件警告内容リスト取得。
+     * 警告カテゴリリスト取得。
      *
-     * URL:/ASPIT_BASE/food/kintai/tbr250/getOvertimeWorkLimitOverFor1MonthList で呼ばれる。
+     * URL:/ASPIT_BASE/food/kintai/tbr250/getCategoryWarningList で呼ばれる。
      */
-    public function getOvertimeWorkLimitOverFor1MonthList()
+    public function getCategoryWarningList()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('警告表示条件警告内容リスト取得');
-        $this->logger->debug('Tbr250Controller->getOvertimeWorkLimitOverFor1MonthList：警告表示条件警告内容リスト取得' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('警告カテゴリリスト取得');
+        $this->logger->debug('Tbr250Controller->getCategoryWarningList：警告カテゴリリスト取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tbr250Dao($this);
+        $requestData = $this->request->getData() + ['kigyoCode' => '0', 'tenpoCode' => '0'];
 
         try {
-            //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            //警告カテゴリリスト取得
+            $categoryWarningList = $dao->selectCategoryWarningList($requestData['kigyoCode'], $requestData['tenpoCode']);
+            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tbr250Controller->getOvertimeWorkLimitOverFor1MonthList：警告表示条件警告内容リスト取得エラー', $e);
-            $databaseTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            $this->logger->error('Tbr250Controller->getCategoryWarningList：警告カテゴリリスト取得', $e);
+            $categoryWarningList = [];
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('databaseTime'));
+        $this->set(compact('resultCode','categoryWarningList'));
     }
 
     /**

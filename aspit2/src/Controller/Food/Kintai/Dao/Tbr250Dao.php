@@ -201,122 +201,264 @@ SQL;
     }
 
     /**
-     * 表示する警告内容リスト取得処理。
+     * 表示する警告内容リスト（警告カテゴリリスト）取得処理
      *
-     * @param string $kigyoCode 企業CD
-     * @return array 警告カテゴリごとの表示する警告内容のリスト
+     * @param string $fcMode FCモード
+     * @return array 警告カテゴリリスト
+     *               [カテゴリCD =>
+     *                  [
+     *                      'categoryCode' => カテゴリCD,
+     *                      'categoryName' => カテゴリ名称,
+     *                      'warningList' => [警告CD => 警告内容],
+     *                  ]
+     *               ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOutputWarningList(string $kigyoCode): array
+    public function selectOutputWarningList_forIndex(string $fcMode)
     {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- 表示警告カテゴリ.[カテゴリCD] AS カテゴリCD
-,表示警告カテゴリ.[法令フラグ] AS 法令フラグ
-,表示警告カテゴリ.[カテゴリ名称] AS カテゴリ名称
-,表示警告.[警告CD] AS 警告CD
-,表示警告.[警告内容] AS 警告内容
-FROM [MNT_警告カテゴリマスタ] AS 表示警告カテゴリ WITH(NOLOCK)
-LEFT JOIN(
-    SELECT
-     警告マスタ.[警告CD]
-    ,警告マスタ.[警告内容]
-    ,警告マスタ.[カテゴリCD]
-    ,警告カテゴリマスタ.[法令フラグ]
-    ,警告カテゴリマスタ.[カテゴリ名称]
-    FROM [MNT_警告マスタ] AS 警告マスタ WITH(NOLOCK)
-    INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ WITH(NOLOCK)
-    ON 警告マスタ.[カテゴリCD] = 警告カテゴリマスタ.[カテゴリCD]
-    AND 警告カテゴリマスタ.[法令フラグ] = 1
-    INNER JOIN [M_警告チェック設定] AS 警告チェック設定
-    ON 警告チェック設定.[企業CD] = :kigyoCode_1
-    AND 警告チェック設定.[識別区分] = 0
-    AND 警告チェック設定.[警告識別CD] = 警告カテゴリマスタ.[カテゴリCD]
-    AND 警告チェック設定.[警告フラグ] = 1
-    UNION
-    SELECT
-     警告マスタ.[警告CD]
-    ,警告マスタ.[警告内容]
-    ,警告マスタ.[カテゴリCD]
-    ,警告カテゴリマスタ.[法令フラグ]
-    ,警告カテゴリマスタ.[カテゴリ名称]
-    FROM [MNT_警告マスタ] AS 警告マスタ WITH(NOLOCK)
-    INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ WITH(NOLOCK)
-    ON 警告マスタ.[カテゴリCD] = 警告カテゴリマスタ.[カテゴリCD]
-    AND 警告カテゴリマスタ.[法令フラグ] = 0
-    INNER JOIN [M_警告チェック設定] AS 警告チェック設定
-    ON 警告チェック設定.[企業CD] = :kigyoCode_2
-    AND 警告チェック設定.[識別区分] = 1
-    AND 警告チェック設定.[警告識別CD] = 警告マスタ.[警告CD]
-    AND 警告チェック設定.[警告フラグ] = 1
-) AS 表示警告
-ON 表示警告カテゴリ.[カテゴリCD] = 表示警告.[カテゴリCD]
-ORDER BY 表示警告カテゴリ.[表示順], 表示警告.[警告CD]
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue(':kigyoCode_1', $kigyoCode);
-        $stmt->bindIntValue(':kigyoCode_2', $kigyoCode);
-        //表示する警告を取得（表示する警告がないカテゴリは警告CD、警告内容をNULLで1件取得）
-        $warningList = $stmt->selectArrayData();
-
-        $warningCategoryList = array_reduce($warningList, function ($carry, $warningData) {
-            if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
-                //各カテゴリCDの1件目のみ実行する処理
-                $carry[$warningData['カテゴリCD']] = [
-                    '警告内容'   => ['0' => '全て', '-1' => '未選択'],
-                    'カテゴリCD' => $warningData['カテゴリCD'],
-                    '法令フラグ'  => $warningData['法令フラグ'],
-                    'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
-                ];
+        if ($fcMode === FcMode::NORMAL) {
+            $aspitSession = $this->getAspitSession();
+            if ($aspitSession->workUserType() === UserType::TENPO) {
+                //店舗ユーザ
+                return $this->selectCategoryWarningList($aspitSession->workComCode(), $aspitSession->workBrcCode());
+            } else {
+                //企業本部NORMAL
+                return $this->selectCategoryWarningList($aspitSession->workComCode());
             }
-            //'警告内容'項目に追加する
-            if ($this->notEmpty($warningData['警告CD'])) {
-                $carry[$warningData['カテゴリCD']]['警告内容'][$warningData['警告CD']] = $warningData['警告内容'];
-            }
-            return $carry;
-        }, []);
-
-        return $warningCategoryList;
+        } else {
+            return $this->selectCategoryWarningList();
+        }
     }
 
     /**
-     * 表示する警告内容リスト取得処理（「全て」「未選択」のみ）。
+     * 警告カテゴリリスト取得処理
      *
-     * @return array 警告カテゴリごとの表示する警告内容のリスト（「全て」、「未選択」のみ）
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return array 警告カテゴリリスト
+     *                          [カテゴリCD => [
+     *                          'categoryCode' => カテゴリCD,
+     *                          'categoryName' => カテゴリ名称,
+     *                          'warningList' => [警告CD => 警告内容],
+     *                          ]
+     *                          ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOutputWarningList_noWarning(): array
+    public function selectCategoryWarningList(string $kigyoCode = '0', string $tenpoCode = '0'): array
+    {
+        //カテゴリリストを取得して、カテゴリ警告リストを構築
+        $list = $this->selectCategoryList();
+        $categoryWarningList = array_reduce($list, function ($carry, $categoryData) {
+            $carry[$categoryData['categoryCode']] = $categoryData + ['warningList' => []];
+            return $carry;
+        }, []);
+
+        if ($kigyoCode > '0') {
+            //警告情報リスト（１か月の時間外労働時間警告を除く）を取得して、カテゴリ警告リストに警告情報を追加
+            $list = $this->selectWarningList_normal($kigyoCode, $tenpoCode);
+            $categoryWarningList = array_reduce($list, function ($carry, $warningData) {
+                $carry[$warningData['categoryCode']]['warningList'] += [$warningData['警告CD'] => $warningData['警告内容']];
+                return $carry;
+            }, $categoryWarningList);
+
+            $list = $this->selectWarningList_category15($kigyoCode, $tenpoCode);
+            $categoryWarningList = array_reduce($list, function ($carry, $warning15Data) {
+                $carry[15]['warningList'] += [$warning15Data['企業CD'] . '_' . $warning15Data['変形詳細ﾊﾟﾀｰﾝCD'] . '_' . $warning15Data['警告CD'] => $warning15Data['警告内容']];
+                return $carry;
+            }, $categoryWarningList);
+        }
+
+        return $categoryWarningList;
+    }
+
+    /**
+     * 警告カテゴリリストの取得処理
+     *
+     * @return array 警告カテゴリリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectCategoryList(): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
- [カテゴリCD]
-,[法令フラグ]
-,[カテゴリ名称]
-FROM [MNT_警告カテゴリマスタ] WITH(NOLOCK)
-ORDER BY [表示順]
+ [カテゴリCD] AS categoryCode
+,[カテゴリ名称] + CASE WHEN [法令フラグ] = 1 THEN N'【法令】' ELSE '' END AS categoryName
+ FROM [MNT_警告カテゴリマスタ] WITH(NOLOCK)
+ ORDER BY
+ [表示順]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         //複数項目取得
-        $warningCategoryList = $stmt->selectArrayData();
+        return $stmt->selectArrayData();
+    }
 
-        $returnList = array_reduce($warningCategoryList, function ($carry, $warningData) {
-            if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
-                //各カテゴリCDの1件目のみ実行する処理
-                $carry[$warningData['カテゴリCD']] = [
-                    '警告内容'   => ['0' => '全て', '-1' => '未選択'],
-                    'カテゴリCD' => $warningData['カテゴリCD'],
-                    '法令フラグ'  => $warningData['法令フラグ'],
-                    'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
-                ];
-            }
-            return $carry;
-        }, []);
+    /**
+     * 警告情報リスト（１か月の時間外労働時間警告を除く）の取得処理
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return array 警告情報リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectWarningList_normal(string $kigyoCode, string $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [MNT_警告マスタ].[カテゴリCD] AS categoryCode
+,[MNT_警告マスタ].[警告CD]
+,[MNT_警告マスタ].[警告内容]
+ FROM [MNT_警告マスタ] WITH(NOLOCK)
+ INNER JOIN [MNT_警告カテゴリマスタ] WITH(NOLOCK)
+    ON [MNT_警告カテゴリマスタ].[カテゴリCD] = [MNT_警告マスタ].[カテゴリCD]
+ WHERE [MNT_警告マスタ].[カテゴリCD] <> 15
+   AND [MNT_警告カテゴリマスタ].[法令フラグ] = 1
+   AND EXISTS
+(SELECT * FROM [M_店舗] WITH(NOLOCK)
+   LEFT JOIN [M_企業修正] AS FC判定用企業修正 WITH(NOLOCK)
+     ON FC判定用企業修正.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+    AND FC判定用企業修正.[ＦＣ店舗設定] = 1
+   LEFT JOIN [M_警告チェック設定] WITH(NOLOCK)
+     ON [M_警告チェック設定].[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+    AND [M_警告チェック設定].[識別区分] = 0
+  WHERE [M_店舗].[企業CD] = :kigyoCode_1
+    AND [M_店舗].[店舗CD] = :tenpoCode_1
+    AND [M_警告チェック設定].[警告識別CD] = [MNT_警告マスタ].[カテゴリCD]
+    AND [M_警告チェック設定].[警告フラグ] = 1
+)
 
-        return $returnList;
+UNION ALL
+
+SELECT
+ [MNT_警告マスタ].[カテゴリCD] AS categoryCode
+,[MNT_警告マスタ].[警告CD]
+,[MNT_警告マスタ].[警告内容]
+ FROM [MNT_警告マスタ] WITH(NOLOCK)
+ INNER JOIN [MNT_警告カテゴリマスタ] WITH(NOLOCK)
+    ON [MNT_警告カテゴリマスタ].[カテゴリCD] = [MNT_警告マスタ].[カテゴリCD]
+ WHERE [MNT_警告マスタ].[カテゴリCD] <> 15
+   AND [MNT_警告カテゴリマスタ].[法令フラグ] = 0
+   AND EXISTS
+(SELECT * FROM [M_店舗] WITH(NOLOCK)
+   LEFT JOIN [M_企業修正] AS FC判定用企業修正 WITH(NOLOCK)
+     ON FC判定用企業修正.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+    AND FC判定用企業修正.[ＦＣ店舗設定] = 1
+   LEFT JOIN [M_警告チェック設定] WITH(NOLOCK)
+     ON [M_警告チェック設定].[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+    AND [M_警告チェック設定].[識別区分] = 1
+  WHERE [M_店舗].[企業CD] = :kigyoCode_2
+    AND [M_店舗].[店舗CD] = :tenpoCode_2
+    AND [M_警告チェック設定].[警告識別CD] = [MNT_警告マスタ].[警告CD]
+    AND [M_警告チェック設定].[警告フラグ] = 1
+)
+ ORDER BY
+ categoryCode
+,警告CD
+SQL;
+        if ($tenpoCode > '0') {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+            $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+            $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
+            $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
+        } else {
+            $sql = str_replace('AND [M_店舗].[店舗CD] = :tenpoCode_1', '', $sql);
+            $sql = str_replace('AND [M_店舗].[店舗CD] = :tenpoCode_2', '', $sql);
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+            $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+        }
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * １か月の時間外労働時間警告の警告情報リストの取得処理
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return array 警告情報リスト
+     * @throws AspitDatabaseException
+     */
+    private function selectWarningList_category15(string $kigyoCode, string $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+
+SELECT DISTINCT
+ [M_企業変形詳細ﾊﾟﾀｰﾝ].[企業CD]
+,[M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD]
+,[MNT_警告マスタ].[警告CD]
+,CASE [MNT_警告マスタ].[警告CD]
+ WHEN 52
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定1日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定1日数]) + N'日目' END + N'の時間外労働時間が設定時間超過（' + [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝ名称] + N'・設定1）'
+ WHEN 53
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数]) + N'日目' END + N'の時間外労働時間が設定時間超過（' + [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝ名称] + N'・設定2）'
+ WHEN 54
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数]) + N'日目' END + N'の時間外労働時間が設定時間超過（' + [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝ名称] + N'・設定3）'
+ WHEN 54
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数]) + N'日目' END + N'の時間外労働時間が設定時間超過（' + [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝ名称] + N'・設定4）'
+ END AS 警告内容
+ FROM [M_店舗] WITH(NOLOCK)
+ LEFT JOIN [M_企業修正] AS FC判定用企業修正 WITH(NOLOCK)
+ ON FC判定用企業修正.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+ AND FC判定用企業修正.[ＦＣ店舗設定] = 1
+ LEFT JOIN [M_企業変形詳細ﾊﾟﾀｰﾝ選択] AS パターン選択_店舗 WITH(NOLOCK)
+ ON パターン選択_店舗.[企業CD] = [M_店舗].[企業CD]
+ AND パターン選択_店舗.[業態CD] = 0
+ AND パターン選択_店舗.[店舗CD] = [M_店舗].[店舗CD]
+ AND パターン選択_店舗.[設定企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+ LEFT JOIN [M_企業変形詳細ﾊﾟﾀｰﾝ選択] AS パターン選択_業態 WITH(NOLOCK)
+ ON パターン選択_業態.[企業CD] = [M_店舗].[企業CD]
+ AND パターン選択_業態.[業態CD] = [M_店舗].[業態CD]
+ AND パターン選択_業態.[店舗CD] = 0
+ AND パターン選択_業態.[設定企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+ LEFT JOIN [M_企業変形詳細ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ ON [M_企業変形詳細ﾊﾟﾀｰﾝ].[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+ AND [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD] = ISNULL(パターン選択_店舗.[変形詳細ﾊﾟﾀｰﾝCD], ISNULL(パターン選択_業態.[変形詳細ﾊﾟﾀｰﾝCD], 0))
+ CROSS JOIN [MNT_警告マスタ] WITH(NOLOCK)
+ WHERE [M_店舗].[企業CD] = :kigyoCode
+ AND [M_店舗].[店舗CD] = :tenpoCode
+ AND [MNT_警告マスタ].[カテゴリCD] = 15
+ AND EXISTS
+(SELECT * FROM [M_警告チェック設定] WITH(NOLOCK)
+ WHERE [M_警告チェック設定].[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+ AND [M_警告チェック設定].[識別区分] = 1
+ AND [M_警告チェック設定].[警告識別CD] = [MNT_警告マスタ].[警告CD]
+ AND [M_警告チェック設定].[警告フラグ] = 1
+ AND CASE [MNT_警告マスタ].[警告CD]
+ WHEN 52
+ THEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定1日数]
+ WHEN 53
+ THEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数]
+ WHEN 54
+ THEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数]
+ WHEN 54
+ THEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数]
+ END > 0
+)
+ ORDER BY
+ [M_企業変形詳細ﾊﾟﾀｰﾝ].[企業CD]
+,[M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD]
+,[MNT_警告マスタ].[警告CD]
+SQL;
+        if ($tenpoCode > '0') {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        } else {
+            $sql = str_replace('AND [M_店舗].[店舗CD] = :tenpoCode', '', $sql);
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        }
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
 
     //endregion
