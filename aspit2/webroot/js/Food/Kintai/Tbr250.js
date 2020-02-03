@@ -210,12 +210,17 @@ function afOnloadOnce() { // jshint ignore:line
     }
     //店舗セレクト用
     var tenpoCriteriaFactory = function () {
+        var flg;
         var kigyoCode = 0;
         if ($kigyo.length) {
             kigyoCode = $kigyo.val();
+            flg = (kigyoCode === "0");
+        } else {
+            flg = false;
         }
         return {
-            "kigyoCode": kigyoCode
+            "kigyoCode": kigyoCode,
+            "fixOnly": flg
         };
     };
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
@@ -226,6 +231,14 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックス連動設定
      */
+    if ($kigyo.length) {
+        //企業セレクトの変更イベント
+        $(document).on("change", "#kigyo", function () {
+            return jQuery.when(dfd_tenpo().then(function () {
+                $tenpo.change();
+            })/*, dfd_tenpo()*/);
+        });
+    }
     $(document).on("change", "#tenpo", function () {
         var kigyoCode = 0;
         var tenpoCode = 0;
