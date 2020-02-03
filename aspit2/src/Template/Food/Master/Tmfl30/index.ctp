@@ -194,7 +194,7 @@ use App\View\AspitFoodView;
                     ?>
                     <tr>
                         <?php // 法令タイトル ?>
-                        <?php if ($i === 0 && $warningCategory[$i]["法令警告件数"] > 0) { ?>
+                        <?php if ($i === 0 && $warningCategory[$i] > 0) { ?>
                             <td id="rawLabelCell" class="low-title criteria-cell-label"
                                 rowspan="<?= h($warningCategoryCount) ?>">
                                 <span>【 法令 】</span>

@@ -330,12 +330,6 @@ select
  ,ISNULL(M_警告チェック設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告メール送信フラグ
  , 0 AS 識別区分
  , MNT_警告カテゴリマスタ.カテゴリCD AS 警告識別CD
-   ,  (SELECT
-		COUNT(*)
-	FROM MNT_警告カテゴリマスタ
-	WHERE
-		法令フラグ = 1
-) AS 法令警告件数  
 FROM MNT_警告カテゴリマスタ
 LEFT JOIN M_警告チェック設定
 ON MNT_警告カテゴリマスタ.カテゴリCD = M_警告チェック設定.警告識別CD

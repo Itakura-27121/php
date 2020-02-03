@@ -736,23 +736,21 @@ function afValidateUpdateDate() {
     }
 
     // 項目定義一覧に記載の標準チェック
-    for (i = 0; i <= 4; i++) {
+    for (i = 0; i < 4; i++) {
         var $targetSelectValueOver = $("#selectValueOverTimeSet_" + i);
         var $targetInputValueOver = $("#inputValueOverTimeSet_" + i);
-        if ($targetSelectValueOver.val() === "0") {
-            if ($targetInputValueOver.val() > "0") {
-                alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
+        if ($targetSelectValueOver.val() !== "0") {
+            if (!aspit.validateNotEmpty($targetInputValueOver, "１ヶ月の残業時間警告")) {
                 return false;
             }
         }
-        if ($targetInputValueOver.val() === "0") {
-            if ($targetSelectValueOver.val() > "0") {
-                alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
+        if ($targetInputValueOver.val() !== "") {
+            if (!aspit.validateNumericCode1($targetSelectValueOver, "１ヶ月の残業時間警告", 2)) {
                 return false;
             }
         }
     }
-
+// TODO: No.174同様の修正を行う
     var $targetSelectValueOver0 = $("#selectValueOverTimeSet_0");
     var $targetSelectValueOver1 = $("#selectValueOverTimeSet_1");
     var $targetSelectValueOver2 = $("#selectValueOverTimeSet_2");
@@ -890,7 +888,7 @@ function asToggleInsertPatternViewSetting() {
     var $patternCode = $("#patternCode");
     var $patternCodeLabel = $("#patternCodeLabel");
 
-    if ($("#registerType-0").prop("checked")) {
+    if ($("input[name=registerType]:checked").val()=="0") {
         $patternCode.hide();
         $patternCode.val("0");
         $patternCodeLabel.text("企業基本設定");

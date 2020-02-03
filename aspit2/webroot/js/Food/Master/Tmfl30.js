@@ -603,7 +603,7 @@ function asToggleSvrUnit() {
  * ラジオボタン押下での活性化の制御
  */
 function asMailSendTiming(){
-    if($("input[name=warningMailTiming]:checked").val() === "0"){
+    if($("input[name=warningMailTiming]:checked").val() == "0"){
         $(".warningMailDay").prop("disabled", true);
     }else{
         $(".warningMailDay").prop("disabled", false);
