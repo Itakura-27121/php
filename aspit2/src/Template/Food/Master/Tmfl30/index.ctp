@@ -92,6 +92,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">年開始月</td>
                     <td class="cell-plain">
                         <?php
+                        // 年初日セレクトの<option>のvalue値は2桁0埋め
                         $option = [];
                         for($xIdx=1 ; $xIdx <= 12 ; $xIdx++){
                             $option[sprintf( '%02d', $xIdx)] = $xIdx;
@@ -246,7 +247,7 @@ use App\View\AspitFoodView;
                     <tr class="overtime-bottom">
                     <?php if ($warningDetails[$i]["カテゴリCDキーブレイク"] === '1') { ?>
                         <td class="criteria-cell-label" colspan="2">
-                            <div class="flexbox-space-between" id="overtimeToggleRowBottom">
+                            <div class="flexbox-space-between" id="overtimeToggleRowBottom_<?= h($i) ?>">
                                 <?= h($warningDetails[$i]["カテゴリ名称"]) ?>
                                 <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>"
                                        value="<?= h($warningDetails[$i]['警告識別CD']) ?>">

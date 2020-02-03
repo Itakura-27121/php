@@ -589,12 +589,12 @@ function asToggleSvrUnit() {
         var categoryCD = $(vClickedObj).parent().find("input[name=overtimeToggleRowBottom]").val();
         var $targetRow = $(".overtime-toggle-row-"+ categoryCD);
         if ($targetRow.hasClass("display-none")) {
-            $("#overtimeToggleRowBottom_on"+ categoryCD).removeClass("display-none");
-            $("#overtimeToggleRowBottom_off"+ categoryCD).addClass("display-none");
+            $("#overtimeToggleRowBottom_"+ categoryCD+"_on").removeClass("display-none");
+            $("#overtimeToggleRowBottom_"+ categoryCD+"_off").addClass("display-none");
             $targetRow.removeClass("display-none");
         } else {
-            $("#overtimeToggleRowBottom_on"+ categoryCD).addClass("display-none");
-            $("#overtimeToggleRowBottom_off"+ categoryCD).removeClass("display-none");
+            $("#overtimeToggleRowBottom_"+ categoryCD+"_on").addClass("display-none");
+            $("#overtimeToggleRowBottom_"+ categoryCD+"_off").removeClass("display-none");
             $targetRow.addClass("display-none");
         }
 }
