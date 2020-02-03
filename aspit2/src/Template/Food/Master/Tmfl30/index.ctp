@@ -193,7 +193,6 @@ use App\View\AspitFoodView;
                     }
                     ?>
                     <tr>
-                        <?php //TODO:identificationCode_SQL Line815 ?>
                         <?php // 法令タイトル ?>
                         <?php if ($i === 0 && $warningCategory[$i]["法令警告件数"] > 0) { ?>
                             <td id="rawLabelCell" class="low-title criteria-cell-label"
@@ -206,7 +205,7 @@ use App\View\AspitFoodView;
                         <td class="criteria-cell-label warning-category-cell">
                             <?= h($warningCategory[$i]["カテゴリ名称"]) ?>
                             <input type="hidden" name="identificationIndicator_<?= h($i) ?>"
-                                   value="<?= $warningCategory[$i]['識別区分'] ?>">
+                                   value="<?= h($warningCategory[$i]['識別区分']) ?>">
                             <input type="hidden" name="warningCategory_<?= h($i) ?>"
                                    value="<?= h($warningCategory[$i]['警告識別CD']) ?>">
                         </td>
@@ -253,7 +252,7 @@ use App\View\AspitFoodView;
                                        value="<?= h($warningDetails[$i]['警告識別CD']) ?>">
                                 <?= $this->AspitFood->toggleTriangleIcons('overtimeToggleRowBottom_' . $warningDetails[$i]['カテゴリCD']) ?>
                                 <input type="hidden" name="overtimeToggleRowBottom"
-                                       value="<?= $warningDetails[$i]['カテゴリCD'] ?>">
+                                       value="<?= h($warningDetails[$i]['カテゴリCD']) ?>">
                             </div>
                         </td>
                         <td class="cell-plain table-cell-center mail-check-text1-<?= $warningDetails[$i]['カテゴリCD'] ?>">
