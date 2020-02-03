@@ -403,11 +403,7 @@ select
   MNT_警告カテゴリマスタ.カテゴリCD
   , カテゴリ名称
   , 警告略称
-  , CASE 
-    WHEN MNT_警告カテゴリマスタ.法令フラグ = 1 
-      THEN 0 
-    ELSE 1 
-    END AS 識別区分
+  , 1 AS 識別区分
   , CASE 
     WHEN ROW_NUMBER() OVER ( 
       PARTITION BY
