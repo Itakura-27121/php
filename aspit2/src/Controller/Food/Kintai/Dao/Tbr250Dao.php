@@ -1675,6 +1675,35 @@ SQL;
         $dao = new LDownloadLogDao($this->info);
         return $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
     }
+
+    /**
+     * [L_CSVﾀﾞｳﾝﾛｰﾄﾞ管理F] 取得処理。
+     *
+     * @param string $shoriId 処理ID
+     * @return array ファイル名称, 保存先ファイルパス
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データ無し時
+     */
+    public function selectCsvDownloadControl(string $shoriId): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [ファイル名称]
+,[保存先ファイルパス]
+FROM [L_CSVダウンロード管理F]
+WHERE [処理ID] = :shoriId
+AND [企業CD] = :kigyoCode
+)
+SQL;
+        //プリペアドステートメント
+        $aspitSession = $this->getAspitSession();
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shoriId', $shoriId);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        return $stmt->selectFirstRow();
+    }
+
     //endregion
 
     //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
