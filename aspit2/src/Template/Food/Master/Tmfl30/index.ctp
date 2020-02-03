@@ -260,8 +260,7 @@ use App\View\AspitFoodView;
                             <?= h($warningDetails[$i]["フラグ"]) ?></td>
                         <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD'] ?>"><?= h($warningDetails[$i]["メールフラグ"]) ?></td>
                         </tr>
-                        <tr id="overtimeToggleRow"
-                            class="overtime-toggle-row-<?= $warningDetails[$i]['カテゴリCD'] ?> display-none">
+                        <tr class="overtime-toggle-row-<?= $warningDetails[$i]['カテゴリCD'] ?> display-none">
                             <td class="criteria-cell-label" colspan="2"></td>
                             <td class="criteria-cell-label table-cell-center">警告チェック</td>
                             <td class="criteria-cell-label table-cell-center ">警告メール</td>
@@ -449,9 +448,7 @@ use App\View\AspitFoodView;
                         </span>
                             <div style="clear: both;"></div>
                         </div>
-                        <?php for ($i = 0;
-                        $i < count($svrMailDataList);
-                        $i++) { ?>
+                        <?php for ($i = 0; $i < count($svrMailDataList); $i++) { ?>
                 <tr class="svr-toggle-row display-none">
                     <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
                     <td class="cell-plain">
