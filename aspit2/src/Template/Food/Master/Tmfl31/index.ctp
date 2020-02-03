@@ -153,10 +153,9 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
-        <?php //TODO:↓説明文　製造途中     ?>
         <div class="description-text">
             例）10/2時点　週初曜日が月曜日の場合
-            <table class="border-table sabTable">
+            <table class="border-table sub-table">
                 <tr>
                     <td>
                     </td>
@@ -176,7 +175,7 @@ use App\View\AspitFoodView;
                 </tr>
             </table>
             <div>
-                <table class="border-table sabTable">
+                <table class="border-table sub-table">
                     <tr>
                         <td>
                         </td>
@@ -207,7 +206,7 @@ use App\View\AspitFoodView;
                 </table>
             </div>
             <div>
-                <table class="border-table sabTable">
+                <table class="border-table sub-table">
                     <tr>
                         <td>
                         </td>
