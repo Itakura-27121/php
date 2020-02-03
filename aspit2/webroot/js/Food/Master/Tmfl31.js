@@ -268,8 +268,10 @@ function afOnloadOnce() { // jshint ignore:line
      * 労働時間設定検索部イベント割り当て
      */
     //検索部：登録方法の変更イベント
+    //登録方法ラジオボタンで"通常登録"を選択している場合は、"複写元"行を表示する
     $(document).on("click", "input[name='workTimeRegisterType']", function () {
-        if ($("#workTimeRegisterType-0").prop("checked")) {
+        if($("input[name=workTimeSettingType]:checked").val() === "0"){
+            //"複写元"行の表示・非表示の制御
             $(".tr_copyBase").hide();
         } else {
             $(".tr_copyBase").show();
