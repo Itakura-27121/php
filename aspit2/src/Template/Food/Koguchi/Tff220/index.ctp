@@ -29,8 +29,6 @@ use App\View\AspitFoodView;
  * @var string        $defaultYM
  * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -183,7 +181,6 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?= $this->element('description_protoCode') ?>
     <div class="layer-description" id="description_customerCountGrowRate_RotationRate">
         <div class="flexbox-space-between">
             <div class="title-main">「客数伸び率・回転率」の説明</div>

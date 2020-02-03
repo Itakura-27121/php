@@ -4,7 +4,6 @@
 /*global URL_GET_SEARCH_CRITERIA: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_DUMMY_REQUEST: false */
-/*global URL_UPDATE_SIMULATOR_DATA: false */
 /*global URL_DELETE_SIMULATOR_WORK_DATA: false */
 /*global URL_UPDATE_YOSAN: false */
 
@@ -55,11 +54,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandUpdateSimulatorData":
                 //一時保存（コマンドリスト）
-                asOnClick_updateSimulatorData();
+                asOnClick_updateYosan(false);
                 break;
             case "commandUpdateYosan":
                 //予算確定（コマンドリスト）
-                asOnClick_updateYosan();
+                asOnClick_updateYosan($("#requestFromTff160").val() === "0");
                 break;
             case "buttonOpenWindowTar200":
                 //ポップアップ
@@ -1283,9 +1282,11 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 //region update系の関数（一時保存、予算確定）
 
 /**
- * updateSimulatorDataボタン押下時処理。
+ * updateYosanボタン押下時処理。
+ *
+ * @param {boolean} vIsConfirm 実績の確定まで実施する場合はTrue（予算確定コマンド かつ Tff160からの遷移でない）
  */
-function asOnClick_updateSimulatorData() {
+function asOnClick_updateYosan(vIsConfirm) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1301,7 +1302,72 @@ function asOnClick_updateSimulatorData() {
 
     //更新実行
     var xMergeData = asGetMergeData();
-    as_updateSimulatorData(aspit.getFormData(meisaiForm, xMergeData, null));
+    xMergeData.push({"name": "isConfirm", "value": vIsConfirm ? "1" : "0"});
+    as_updateYosan(aspit.getFormData(meisaiForm, xMergeData, null));
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateYosan(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateYosan"
+        , url: URL_UPDATE_YOSAN
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            //検索条件入力部非表示化
+            aspit.toggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 更新対象データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_update() {
+    var xValidate = true;
+    //入力値チェック
+    $("table.detail-table input.validate-target:visible").each(function () {
+        if (!validateMeisaiInputData($(this))) {
+            xValidate = false;
+            return false;
+        }
+    });
+    if (!xValidate) {
+        //上記チェックでＮＧなら抜ける
+        return false;
+    }
+    if ($("#usingSimulatorName").val() === "") {
+        alert("採用するシミュレータを選択してください。");
+        return false;
+    }
+    //チェックOK
+    return true;
 }
 
 /**
@@ -1457,130 +1523,6 @@ function asGetMergeData() {
     }
 
     return xMergeData;
-}
-
-/**
- * 更新実行処理。
- *
- * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateSimulatorData(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateSimulatorData"
-        , url: URL_UPDATE_SIMULATOR_DATA
-        , data: vData
-        , success: function (json) { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
-        }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            aspit.toggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-/**
- * updateYosanボタン押下時処理。
- */
-function asOnClick_updateYosan() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力内容を検証する
-    if (!afValidate_update()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
-        return;
-    }
-    isModified_meisaiForm = false;
-
-    //更新実行
-    var xMergeData = asGetMergeData();
-    as_updateYosan(aspit.getFormData(meisaiForm, xMergeData, null));
-}
-
-/**
- * 更新実行処理。
- *
- * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateYosan(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateYosan"
-        , url: URL_UPDATE_YOSAN
-        , data: vData
-        , success: function (json) { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
-        }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            aspit.toggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_update() {
-    var xValidate = true;
-    //入力値チェック
-    $("table.detail-table input.validate-target:visible").each(function () {
-        if (!validateMeisaiInputData($(this))) {
-            xValidate = false;
-            return false;
-        }
-    });
-    if (!xValidate) {
-        //上記チェックでＮＧなら抜ける
-        return false;
-    }
-    if ($("#usingSimulatorName").val() === "") {
-        alert("採用するシミュレータを選択してください。");
-        return false;
-    }
-    //チェックOK
-    return true;
 }
 
 //endregion
