@@ -15,6 +15,7 @@ use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -409,7 +410,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用] 
+INSERT INTO [WZ_PHPプロトタイプ用]
 ([作成日時]
 ,[AspitID]
 ,[プロトタイプCD]
@@ -420,7 +421,7 @@ INSERT INTO [WZ_PHPプロトタイプ用]
 ,[プロトタイプファイル名]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
-) 
+)
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
@@ -923,7 +924,7 @@ INSERT INTO [W_抽出条件_選択警告]
 ,[AspitID]
 ,[カテゴリCD]
 ,[警告CD]
-) VALUES 
+) VALUES
 (:createDateTime, :aspitId, :categoryCode, :warningCode)
 SQL;
                 //SQLのVALUE部は置き換えを行う
@@ -954,7 +955,7 @@ INSERT INTO [W_抽出条件_選択警告]
 ,[AspitID]
 ,[カテゴリCD]
 ,[警告CD]
-) 
+)
 SELECT
  :createDateTime AS 作成日時
 ,:aspitId AS AspitID
@@ -1007,7 +1008,7 @@ INSERT INTO [W_抽出条件_選択警告_1か月警告]
 ,[企業CD]
 ,[変形詳細ﾊﾟﾀｰﾝCD]
 ,[警告CD]
-) VALUES 
+) VALUES
 (:createDateTime, :aspitId, :kigyoCode, :patternCode, :warningCode)
 SQL;
             //SQLのVALUE部は置き換えを行う
@@ -1543,6 +1544,127 @@ SQL;
     //endregion
 
     //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
+
+    /**
+     * [Z_バッチ実行SQL]へのCSVダウンロード用SQL登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $criteria       検索条件
+     * @return string [Z_バッチ実行SQL].[処理ID]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBatchSql_ForDownloadCSV(string $createDateTime, array $criteria): string
+    {
+        $stmt = $this->getStmt_selectForDownloadCSV($createDateTime, $criteria);
+        $dao = new ZBatchSqlDao($this->info);
+        return $dao->insertBatchSql($this->programId, $stmt);
+    }
+
+    /**
+     * CSVダウンロード用SQLのステートメントを返却する。
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $criteria       検索条件
+     * @return AspitStatementForBatch ステートメント
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function getStmt_selectForDownloadCSV(string $createDateTime, array $criteria): AspitStatementForBatch
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [企業CD] AS 企業コード
+,[企業L名称] AS 企業名称
+,[表示用社員CD] AS 従業員コード
+,[氏名]
+,[年月日]
+,[警告ｶﾃｺﾞﾘ名称] AS 警告カテゴリ
+,[警告内容]
+,[警告内容_設定時間] AS 設定時間
+,[警告内容_超過時間] AS 超過時間
+,[店舗CD] AS 店舗コード
+,[店舗名称]
+,[従業員区分]
+,[従業員区分名称]
+ FROM [SVB_警告者一覧_勤怠実績]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ ORDER BY
+ [企業CD]
+,[表示用社員CD]
+,[年月日]
+SQL;
+        if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+            //表示順：従業員順
+            $sql .= ' ORDER BY [画面表示用_ページ番号], [従業員区分], [表示用社員CD], [年月日], [警告CD]';
+        } else {
+            //表示順：対象期間順
+            $sql .= ' ORDER BY [画面表示用_ページ番号], [年月日], [従業員区分], [表示用社員CD], [警告CD]';
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepareForBatch($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        //バインド済みステートメントを返す
+        return $stmt;
+    }
+
+    /**
+     * [L_CSVダウンロード管理F]への登録処理。
+     *
+     * @param string $shoriId   [Z_バッチ実行SQL].[処理ID]
+     * @param array  $criteria  検索条件
+     * @param string $programId ProgramId
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertCsvDownloadLogTables(string $shoriId, array $criteria, string $programId)
+    {
+        $headerItem = '企業コード,企業名称,従業員コード,氏名,年月日,警告カテゴリ,警告内容,設定時間,超過時間,店舗コード,店舗名称,従業員区分,従業員区分名称';
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_CSVダウンロード管理F]
+([処理ID]
+,[企業CD]
+,[ProgramId]
+,[実行ユーザID]
+,[SQL実行DB区分]
+,[処理ステータス]
+,[処理ステータス名称]
+,[ヘッダ項目]
+,[ファイル名称]
+,[保存先ファイルパス]
+,[実行日時]
+) VALUES
+(:shoriId
+,:kigyoCode
+,:programId
+,:execUserId
+,2
+,0
+,''
+,:headerItem
+,''
+,''
+,:createDateTime
+)
+SQL;
+        $aspitSession = $this->getAspitSession();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('programId', $programId);
+        $stmt->bindStrValue('execUserId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('headerItem', $headerItem);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+
+        //INSERT実行
+        return $stmt->executeSql();
+    }
+
     /**
      * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
      *
@@ -1645,35 +1767,89 @@ SQL;
 
     //region waitDownloadメソッドでの利用を想定したサンプルメソッド
     /**
-     * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_CSVダウンロード管理F].[処理ステータス] の取得処理。
      *
      * @param string $shoriId 処理ID
-     * @return string [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]
+     * @return string [L_CSVダウンロード管理F].[処理ステータス]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadStatus($shoriId): string
+    public function selectDownloadStatus(string $shoriId): string
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectDownloadStatus($shoriId);
+        //SQL構築
+        $sql = 'SELECT [処理ステータス] FROM [L_CSVダウンロード管理F] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        //単一項目取得用
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return LStatusCode::NG;
+        }
     }
 
     /**
-     * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_CSVダウンロード管理F].[処理ステータス]が100未満だった場合に、999(異常終了)に更新する処理。
      *
      * ダウンロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
      *
-     * @param string $shoriId [L_ダウンロードログF].[処理ID]
+     * @param string $shoriId 処理ID
      * @return int 更新行数
      */
-    public function updateDownloadLogStatus_ProcessingToFailed($shoriId): int
+    public function updateDownloadLogStatus_ProcessingToFailed(string $shoriId): int
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
+        try {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [L_CSVダウンロード管理F] SET
+ [処理ステータス] = 999
+ WHERE [処理ID] = :shoriId
+   AND [処理ステータス] < 100
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            return $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+            return 0;
+        }
+    }
+    /**
+     * [L_CSVダウンロード管理F] の取得処理（ダウンロードファイルパスの取得）。
+     *
+     * @param string $shoriId   処理ID
+     * @param string $programId プログラムID
+     * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコード無し時
+     */
+    public function selectDownloadFileInfo(string $shoriId, string $programId): array
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ログ.[ファイル名称]
+,ログ.[保存先ファイルパス]
+ FROM [L_CSVダウンロード管理F] AS ログ WITH(NOLOCK)
+ WHERE ログ.[処理ID] = :shoriId
+ AND ログ.[企業CD] = :workComCode
+ AND ログ.[ProgramId] = :programId
+ AND ログ.[実行ユーザID] = :logonUserId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('programId', $programId);
+        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        //１次元配列取得用
+        $fileInfo = $stmt->selectFirstRow();
+        $fileName = $fileInfo['ファイル名称'];
+        $filePath = $fileInfo['保存先ファイルパス'];
+        return [$fileName, $filePath];
     }
     //endregion
 
@@ -1755,7 +1931,7 @@ SELECT
 FROM [L_出力履歴ログ_検索条件F] WITH(NOLOCK)
 WHERE [ProgramId] = :programId_1
 AND EXISTS (
-    SELECT * 
+    SELECT *
     FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
     WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
     AND [ProgramId] = :programId_2
