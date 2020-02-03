@@ -981,7 +981,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
                     if (xVisiblePersonalCostTable) {
                         if (xPersonalCostInputType === "1") {
                             //人件費入力が曜日別の場合、詳細テーブルの人件費率も表示できる
-                            $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(hasuShoriWithComma(divideSafeZero($("#costByDay_" + $(this).data("id")).val(), xYosanUriageYosan) * 100, 1, true) + "%");
+                            $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(hasuShoriWithComma(divideSafeZero($("#costByDay_" + $(this).data("index")).val(), xYosanUriageYosan) * 100, 1, true) + "%");
                         }
                     }
                 }
@@ -1019,13 +1019,13 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
                         case "dayOfWeekDataTable":
                             if (xPersonalCostInputType === "1") {
                                 //人件費入力が曜日別の場合、詳細テーブルの人件費率も表示できる
-                                $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(hasuShoriWithComma(divideSafeZero($("#costByDay_" + $(this).data("id")).val(), xTempUriageYosan) * 100, 1, true) + "%");
+                                $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(hasuShoriWithComma(divideSafeZero($("#costByDay_" + $(this).data("index")).val(), xTempUriageYosan) * 100, 1, true) + "%");
                             }
                             break;
                         case "weekdayAndHolidayDataTable":
                             if (xPersonalCostInputType === "2") {
                                 //人件費入力が平日週末別の場合、詳細テーブルの人件費率も表示できる
-                                $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(hasuShoriWithComma(divideSafeZero($("#costByDay_" + $(this).data("id")).val(), xTempUriageYosan) * 100, 1, true) + "%");
+                                $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(hasuShoriWithComma(divideSafeZero($("#costByDay_" + $(this).data("index")).val(), xTempUriageYosan) * 100, 1, true) + "%");
                             }
                             break;
                         case "dateDataTable":
@@ -1439,10 +1439,9 @@ function asGetMergeData() {
     if ($xTable.length > 0) {
         //曜日別
         $xRow = $xTable.find("tbody.simulator-detail-table tr");
-        xIndex = 0;
         $xRow.each(function () {
             if ($xRow.find("input.validate-target:visible").length > 0) {
-                xIndex++;
+                xIndex = $(this).data("index");
                 xAddValue(xWorkCustomerCountGrowRate, $("#dayOfWeek_customerCountGrowRate_" + xIndex).val());
                 xAddValue(xWorkCustomerCount, $("#dayOfWeek_customerCount_" + xIndex).val());
                 xAddValue(xWorkRotationRate, $("#dayOfWeek_rotationRate_" + xIndex).val());
@@ -1477,10 +1476,9 @@ function asGetMergeData() {
     if ($xTable.length > 0) {
         //平日・週末別
         $xRow = $xTable.find("tbody.simulator-detail-table tr");
-        xIndex = 0;
         $xRow.each(function () {
             if ($xRow.find("input.validate-target:visible").length > 0) {
-                xIndex++;
+                xIndex = $(this).data("index");
                 xAddValue(xWorkCustomerCountGrowRate, $("#weekdayAndHoliday_customerCountGrowRate_" + xIndex).val());
                 xAddValue(xWorkCustomerCount, $("#weekdayAndHoliday_customerCount_" + xIndex).val());
                 xAddValue(xWorkRotationRate, $("#weekdayAndHoliday_rotationRate_" + xIndex).val());
@@ -1515,10 +1513,9 @@ function asGetMergeData() {
     if ($xTable.length > 0) {
         //日別
         $xRow = $xTable.find("tbody.simulator-detail-table tr");
-        xIndex = 0;
         $xRow.each(function () {
             if ($xRow.find("input.validate-target:visible").length > 0) {
-                xIndex++;
+                xIndex = $(this).data("index");
                 xAddValue(xWorkCustomerCountGrowRate, $("#date_customerCountGrowRate_" + xIndex).val());
                 xAddValue(xWorkCustomerCount, $("#date_customerCount_" + xIndex).val());
                 xAddValue(xWorkRotationRate, $("#date_rotationRate_" + xIndex).val());

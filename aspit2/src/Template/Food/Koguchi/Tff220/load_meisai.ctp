@@ -423,7 +423,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         }
                         $index++;
                         ?>
-                        <tr data-id="<?= h($index) ?>">
+                        <tr data-index="<?= h($index) ?>">
                             <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
                                     <?= h(DateTimeUtility::WEEKDAYS_SHORT[$key - 1]) ?>
@@ -746,7 +746,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         }
                         $index++;
                         ?>
-                        <tr data-id="<?= h($index) ?>">
+                        <tr data-index="<?= h($index) ?>">
                             <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
                                     <?= h(DateTimeUtility::WEEKDAYS_SHORT[$key - 1]) ?>
@@ -1145,7 +1145,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <?php
                         $index++;
                         ?>
-                        <tr data-id="<?= h($index) ?>">
+                        <tr data-index="<?= h($index) ?>">
                             <td class="table-cell-center">
                                 <span><?= h($dayTypeList[$key]) ?></span>
                             </td>
@@ -1757,7 +1757,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         }
                         $index++;
                         ?>
-                        <tr data-id="<?= h($index) ?>"
+                        <tr data-index="<?= h($index) ?>"
                             class="day-of-week-<?= h($row['曜日区分']) ?> weekday-and-holiday-<?= h($row['平日週末区分']) ?>">
                             <td class="table-cell-center">
                                 <span><?= h($row['売上年月日']) ?></span>
