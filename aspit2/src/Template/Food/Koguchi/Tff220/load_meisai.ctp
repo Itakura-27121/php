@@ -350,7 +350,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <?php /* 月テーブルに構成比は無し */ ?>
                         </td>
                         <td class="table-cell-right">
-                            <span id="monthYosanDirectInputPersonalCostRate"><?php /* jsで計算 */ ?></span>
+                            <span id="monthYosanDirectInputPersonalCostRateLabel"><?php /* jsで計算 */ ?></span>
+                            <?= $this->AspitFood->hidden('monthYosanDirectInput_personalCostRate', ['id' => 'monthYosanDirectInput_personalCostRate']); ?>
                         </td>
                     </tr>
                     </tbody>
@@ -679,7 +680,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <?php /* 月テーブルに構成比は無し */ ?>
                         </td>
                         <td class="table-cell-right">
-                            <span id="dayOfWeekPersonalCostRate"><?php /* jsで計算 */ ?></span>
+                            <span id="dayOfWeekPersonalCostRateLabel"><?php /* jsで計算 */ ?></span>
                         </td>
                     </tr>
                     </tbody>
@@ -896,6 +897,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <span data-cell-name="yosanPersonalCostRate"><?php /* jsで計算 */ ?></span>
+                                <?= $this->AspitFood->hidden("dayOfWeek_personalCostRate", ['id' => "dayOfWeek_personalCostRate_$index"]); ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -1083,7 +1085,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <?php /* 月テーブルに構成比は無し */ ?>
                         </td>
                         <td class="table-cell-right">
-                            <span id="weekdayAndHolidayPersonalCostRate"><?php /* jsで計算 */ ?></span>
+                            <span id="weekdayAndHolidayPersonalCostRateLabel"><?php /* jsで計算 */ ?></span>
                         </td>
                     </tr>
                     </tbody>
@@ -1292,6 +1294,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <span data-cell-name="yosanPersonalCostRate"><?php /* jsで計算 */ ?></span>
+                                <?= $this->AspitFood->hidden("weekdayAndHoliday_personalCostRate", ['id' => "weekdayAndHoliday_personalCostRate_$index"]); ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -1304,6 +1307,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                 $isUsing = $usingSimulatorName === 'date';
                 ?>
                 <div id="dateDataTableHeaderContainer" class="display-none">
+                    <?= $this->AspitFood->hidden('divideKubun', ['id' => 'divideKubun', 'value' => $monthYosanData['予算']['date']['日別割り振り区分']]) ?>
                     <?php /* ↓↓↓ヘッダ固定表示用↓↓↓ */ ?>
                     <table id="dateDataTableFixed" class="detail-table">
                         <colgroup>
@@ -1483,7 +1487,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <?php /* 月テーブルに構成比は無し */ ?>
                             </td>
                             <td class="table-cell-right">
-                                <span id="datePersonalCostRateFixed"><?php /* jsで計算 */ ?></span>
+                                <span id="datePersonalCostRateLabelFixed"><?php /* jsで計算 */ ?></span>
                             </td>
                         </tr>
                         </tbody>
@@ -1681,7 +1685,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <?php /* 月テーブルに構成比は無し */ ?>
                         </td>
                         <td class="table-cell-right">
-                            <span id="datePersonalCostRate"><?php /* jsで計算 */ ?></span>
+                            <span id="datePersonalCostRateLabel"><?php /* jsで計算 */ ?></span>
                         </td>
                     </tr>
                     </tbody>
@@ -1866,6 +1870,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <span data-cell-name="yosanPersonalCostRate"><?php /* jsで計算 */ ?></span>
+                                <?= $this->AspitFood->hidden("date_personalCostRate", ['id' => "date_personalCostRate_$index"]); ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -1992,10 +1997,12 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
     </div>
 
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <?php /* 渡す必要のある入力値はhidden値にセットされるので、js側にて必要なもののみ渡すこと。 */ ?>
+    <?php /* 渡す必要のある入力値はhidden値にセットされるので、入力値以外に必要なもののみ渡すこと。 */ ?>
+    <?= $this->AspitFood->hidden('kigyoCode', ['id' => 'kigyoCode', 'value' => (int)substr($requestData['tenpoPkey'], 0, 8)]) ?>
+    <?= $this->AspitFood->hidden('tenpoCode', ['id' => 'tenpoCode', 'value' => (int)substr($requestData['tenpoPkey'], 8, 4)]) ?>
+    <?= $this->AspitFood->hidden('yosanCalculateYM', ['id' => 'yosanCalculateYM', 'value' => $requestData['yosanCalculateYM']]) ?>
     <?= $this->AspitFood->hidden('yosanShoninStatus', ['id' => 'yosanShoninStatus', 'value' => $yosanShoninStatus]) ?>
     <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName', 'value' => $usingSimulatorName]) ?>
-    <?= $this->AspitFood->hidden('divideKubun', ['id' => 'divideKubun', 'value' => $monthYosanData['予算']['date']['日別割り振り区分']]) ?>
     <?= $this->AspitFood->hidden('yosanCalculateDateCount', ['id' => 'yosanCalculateDateCount', 'value' => count($dateData)]) ?>
     <?= $this->AspitFood->hidden('targetDateCount', ['id' => 'targetDateCount', 'value' => $requestData['targetDateCount']]) ?>
     <?= $this->AspitFood->hidden('targetGetsudoRange', ['id' => 'targetGetsudoRange', 'value' => $requestData['targetGetsudoRange']]) ?>

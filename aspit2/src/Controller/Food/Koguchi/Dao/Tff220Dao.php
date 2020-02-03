@@ -165,8 +165,7 @@ SQL;
     {
         $sql = <<<SQL
  MERGE INTO [M_売上予算シミュレータ_検索条件]
- USING (
-        SELECT :kigyoCode                   AS 企業CD
+ USING (SELECT :kigyoCode                   AS 企業CD
               ,:tenpoCode                   AS 店舗CD
               ,:targetGetsudoFrom           AS 実績参照期間_開始
               ,:targetGetsudoRange          AS 実績参照期間_期間
@@ -1145,5 +1144,150 @@ SQL;
     }
 
 //endregion
+
+    //region 一時保存・確定処理関連のメソッド群
+
+    /**
+     * シミュレータ結果（月度情報）を登録する。
+     *
+     * @param array  $requestData    画面引継値
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function mergeGetsudoData(array $requestData, string $updateDateTime): int
+    {
+        //処理対象リスト生成
+        $simulatorList = [
+            1 => 'monthYosanDirectInput',
+            2 => 'dayOfWeek',
+            3 => 'weekdayAndHoliday',
+            4 => 'date',
+        ];
+        //SQL構築
+        $sql = <<<SQL
+ MERGE INTO [F_店舗別月度売上予算シミュレータ結果]
+ USING (SELECT :kigyoCode             AS 企業CD
+              ,:tenpoCode             AS 店舗CD
+              ,:uriageYM              AS 売上年月
+              ,:simulatorId           AS シミュレータ種別
+              ,:usingFlag             AS 採用フラグ
+              ,:inputType             AS 入力項目
+              ,:divideKubun           AS 日別割り振り区分
+              ,:customerCountGrowRate AS 客数伸び率
+              ,:customerCount         AS 客数
+              ,:rotationRate          AS 回転率
+              ,:customerTankaSubtract AS 客単価加減値
+              ,:customerTanka         AS 客単価
+              ,:yosanGrowRate         AS 予算伸び率
+              ,:uriageYosan           AS 売上予算
+              ,:personalCostRate      AS 人件費率
+              ,:userId                AS ユーザID
+              ,:updateDateTime        AS 更新日時
+       ) AS WK_画面入力値
+    ON [F_店舗別月度売上予算シミュレータ結果].[企業CD]           = WK_画面入力値.企業CD
+   AND [F_店舗別月度売上予算シミュレータ結果].[店舗CD]           = WK_画面入力値.店舗CD
+   AND [F_店舗別月度売上予算シミュレータ結果].[売上年月]         = WK_画面入力値.売上年月
+   AND [F_店舗別月度売上予算シミュレータ結果].[シミュレータ種別] = WK_画面入力値.シミュレータ種別
+  WHEN MATCHED THEN
+UPDATE SET 
+       [採用フラグ]       = WK_画面入力値.採用フラグ
+      ,[入力項目]         = WK_画面入力値.入力項目
+      ,[日別割り振り区分] = WK_画面入力値.日別割り振り区分
+      ,[客数伸び率]       = WK_画面入力値.客数伸び率
+      ,[客数]             = WK_画面入力値.客数
+      ,[回転率]           = WK_画面入力値.回転率
+      ,[客単価加減値]     = WK_画面入力値.客単価加減値
+      ,[客単価]           = WK_画面入力値.客単価
+      ,[予算伸び率]       = WK_画面入力値.予算伸び率
+      ,[売上予算]         = WK_画面入力値.売上予算
+      ,[人件費率]         = WK_画面入力値.人件費率
+      ,[ユーザID]         = WK_画面入力値.ユーザID
+      ,[更新日時]         = WK_画面入力値.更新日時
+  WHEN NOT MATCHED THEN
+INSERT (
+        [企業CD]
+       ,[店舗CD]
+       ,[売上年月]
+       ,[シミュレータ種別]
+       ,[採用フラグ]
+       ,[入力項目]
+       ,[日別割り振り区分]
+       ,[客数伸び率]
+       ,[客数]
+       ,[回転率]
+       ,[客単価加減値]
+       ,[客単価]
+       ,[予算伸び率]
+       ,[売上予算]
+       ,[人件費率]
+       ,[ユーザID]
+       ,[更新日時]
+       )
+VALUES (
+        WK_画面入力値.企業CD
+       ,WK_画面入力値.店舗CD
+       ,WK_画面入力値.売上年月
+       ,WK_画面入力値.シミュレータ種別
+       ,WK_画面入力値.採用フラグ
+       ,WK_画面入力値.入力項目
+       ,WK_画面入力値.日別割り振り区分
+       ,WK_画面入力値.客数伸び率
+       ,WK_画面入力値.客数
+       ,WK_画面入力値.回転率
+       ,WK_画面入力値.客単価加減値
+       ,WK_画面入力値.客単価
+       ,WK_画面入力値.予算伸び率
+       ,WK_画面入力値.売上予算
+       ,WK_画面入力値.人件費率
+       ,WK_画面入力値.ユーザID
+       ,WK_画面入力値.更新日時
+       );
+SQL;
+        $resultCount = 0;
+        foreach ($simulatorList as $simulatorId => $simulatorName) {
+            if (!is_null($requestData["{$simulatorName}_inputType"]) || ($simulatorName === 'date' && !is_null($requestData['divideKubun']))) {
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+                $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+                $stmt->bindStrValue('uriageYM', $requestData['yosanCalculateYM']);
+                $stmt->bindIntValue('simulatorId', $simulatorId);
+                $stmt->bindIntValue('usingFlag', $requestData['usingSimulatorName'] === $simulatorName ? '1' : '0');
+                $stmt->bindIntValue('inputType', $simulatorName === 'date' ? '0' : $requestData["{$simulatorName}_inputType"]);
+                $stmt->bindIntValue('divideKubun', $simulatorName === 'date' ? $requestData['divideKubun'] : '0');
+                //月予算直接入力でない場合、月度情報の各値は詳細情報から導出できるためDB保存の必要なし。
+                //TODO：実績データ変更のときの黄色背景表示のためにやっぱり登録が必要そう。
+                if ($simulatorName === 'monthYosanDirectInput') {
+                    $stmt->bindDecValue('customerCountGrowRate', $requestData["{$simulatorName}_customerCountGrowRate"]);
+                    $stmt->bindIntValue('customerCount', $requestData["{$simulatorName}_customerCount"]);
+                    $stmt->bindDecValue('rotationRate', $requestData["{$simulatorName}_rotationRate"]);
+                    $stmt->bindIntValue('customerTankaSubtract', $requestData["{$simulatorName}_customerTankaSubtract"]);
+                    $stmt->bindIntValue('customerTanka', $requestData["{$simulatorName}_customerTanka"]);
+                    $stmt->bindDecValue('yosanGrowRate', $requestData["{$simulatorName}_yosanGrowRate"]);
+                    $stmt->bindIntValue('uriageYosan', $requestData["{$simulatorName}_uriageYosan"]);
+                    $stmt->bindDecValue('personalCostRate', $requestData["{$simulatorName}_personalCostRate"]);
+                } else {
+                    $stmt->bindDecValue('customerCountGrowRate', '0');
+                    $stmt->bindIntValue('customerCount', '0');
+                    $stmt->bindDecValue('rotationRate', '0');
+                    $stmt->bindIntValue('customerTankaSubtract', '0');
+                    $stmt->bindIntValue('customerTanka', '0');
+                    $stmt->bindDecValue('yosanGrowRate', '0');
+                    $stmt->bindIntValue('uriageYosan', '0');
+                    $stmt->bindDecValue('personalCostRate', '0');
+                }
+                $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+                $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+                //SQL実行
+                $resultCount += $stmt->executeSql();
+            }
+        }
+        return $resultCount;
+    }
+
+//endregion
+
     use GetsudoTrait;
 }

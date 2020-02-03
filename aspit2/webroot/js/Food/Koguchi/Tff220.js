@@ -988,7 +988,9 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
             });
             if (xVisiblePersonalCostTable) {
                 //月度テーブルの人件費率
-                $("#monthYosanDirectInputPersonalCostRate").text(hasuShoriWithComma(divideSafeZero(aspit.trim($("#totalKingaku").text()), $("#monthYosanDirectInput_yosanUriageYosan").val()) * 100, 1, true) + "%");
+                var $monthYosanDirectInput_personalCostRate = $("#monthYosanDirectInput_personalCostRate");
+                $monthYosanDirectInput_personalCostRate.val(hasuShoriWithComma(divideSafeZero(aspit.trim($("#totalKingaku").text()), $("#monthYosanDirectInput_yosanUriageYosan").val()) * 100, 1, true));
+                $("#monthYosanDirectInputPersonalCostRateLabel").text($monthYosanDirectInput_personalCostRate.val() + "%");
             }
             break;
         case "dayOfWeekDataTable":
@@ -1055,7 +1057,9 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
             });
             if (xVisiblePersonalCostTable) {
                 //月度テーブルの人件費率
-                $("#" + vTargetTableId.replace("DataTable", "") + "PersonalCostRate").text(hasuShoriWithComma(divideSafeZero(aspit.trim($("#totalKingaku").text()), aspit.trim($("#" + vTargetTableId.replace("DataTable", "") + "_uriageYosan").text())) * 100, 1, true) + "%");
+                var $xTargetTable_personalCostRate = $("#" + vTargetTableId.replace("DataTable", "") + "_personalCostRate");
+                $xTargetTable_personalCostRate.val(hasuShoriWithComma(divideSafeZero(aspit.trim($("#totalKingaku").text()), aspit.trim($("#" + vTargetTableId.replace("DataTable", "") + "_uriageYosan").text())) * 100, 1, true));
+                $("#" + vTargetTableId.replace("DataTable", "") + "PersonalCostRateLabel").text($xTargetTable_personalCostRate.val() + "%");
             }
             break;
         default:
@@ -1284,9 +1288,9 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * updateYosanボタン押下時処理。
  *
- * @param {boolean} vIsConfirm 実績の確定まで実施する場合はTrue（予算確定コマンド かつ Tff160からの遷移でない）
+ * @param {boolean} vConfirmFlag 実績の確定まで実施する場合はTrue（予算確定コマンド かつ Tff160からの遷移でない）
  */
-function asOnClick_updateYosan(vIsConfirm) {
+function asOnClick_updateYosan(vConfirmFlag) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1302,7 +1306,7 @@ function asOnClick_updateYosan(vIsConfirm) {
 
     //更新実行
     var xMergeData = asGetMergeData();
-    xMergeData.push({"name": "isConfirm", "value": vIsConfirm ? "1" : "0"});
+    xMergeData.push({"name": "confirmFlag", "value": vConfirmFlag ? "1" : "0"});
     as_updateYosan(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
@@ -1399,14 +1403,16 @@ function asGetMergeData() {
         //月予算直接入力
         $xRow = $xTable.find("tbody:not(.simulator-detail-table) tr");
         if ($xRow.find("input.validate-target:visible").length > 0) {
-            xAddKeyValue("monthYosanDirectInput_customerCountGrowRate", $("#monthYosanDirectInput_customerCountGrowRate").val());
-            xAddKeyValue("monthYosanDirectInput_customerCount", $("#monthYosanDirectInput_customerCount").val());
-            xAddKeyValue("monthYosanDirectInput_rotationRate", $("#monthYosanDirectInput_rotationRate").val());
-            xAddKeyValue("monthYosanDirectInput_customerTankaSubtract", $("#monthYosanDirectInput_customerTankaSubtract").val());
-            xAddKeyValue("monthYosanDirectInput_customerTanka", $("#monthYosanDirectInput_customerTanka").val());
-            xAddKeyValue("monthYosanDirectInput_yosanGrowRate", $("#monthYosanDirectInput_yosanGrowRate").val());
-            xAddKeyValue("monthYosanDirectInput_uriageYosan", $("#monthYosanDirectInput_uriageYosan").val());
+            xAddKeyValue("monthYosanDirectInput_customerCountGrowRate", $("#monthYosanDirectInput_customerCountGrowRate").val(), true);
+            xAddKeyValue("monthYosanDirectInput_customerCount", $("#monthYosanDirectInput_customerCount").val(), true);
+            xAddKeyValue("monthYosanDirectInput_rotationRate", $("#monthYosanDirectInput_rotationRate").val(), true);
+            xAddKeyValue("monthYosanDirectInput_customerTankaSubtract", $("#monthYosanDirectInput_customerTankaSubtract").val(), true);
+            xAddKeyValue("monthYosanDirectInput_customerTanka", $("#monthYosanDirectInput_customerTanka").val(), true);
+            xAddKeyValue("monthYosanDirectInput_yosanGrowRate", $("#monthYosanDirectInput_yosanGrowRate").val(), true);
+            xAddKeyValue("monthYosanDirectInput_uriageYosan", $("#monthYosanDirectInput_uriageYosan").val(), true);
+            xAddKeyValue("monthYosanDirectInput_personalCostRate", $("#monthYosanDirectInput_personalCostRate").val(), true);
         }
+        xAddKeyValue("monthYosanDirectInput_inputType", $("input[name=monthYosanDirectInput_inputType]:checked").val(), true);
     }
 
     //複数行ある場合はカンマ区切り文字列にしてセットする
@@ -1418,6 +1424,7 @@ function asGetMergeData() {
     var xWorkCustomerTanka = [];
     var xWorkYosanGrowRate = [];
     var xWorkUriageYosan = [];
+    var xWorkPersonalCostRate = [];
 
     /**
      * 文字列データを数値として配列にセットする。
@@ -1443,6 +1450,7 @@ function asGetMergeData() {
                 xAddValue(xWorkCustomerTanka, $("#dayOfWeek_customerTanka_" + xIndex).val());
                 xAddValue(xWorkYosanGrowRate, $("#dayOfWeek_yosanGrowRate_" + xIndex).val());
                 xAddValue(xWorkUriageYosan, $("#dayOfWeek_uriageYosan_" + xIndex).val());
+                xAddValue(xWorkPersonalCostRate, $("#dayOfWeek_personalCostRate_" + xIndex).val());
             }
         });
         xAddKeyValue("dayOfWeek_customerCountGrowRate", xWorkCustomerCountGrowRate.join(","), false);
@@ -1452,6 +1460,8 @@ function asGetMergeData() {
         xAddKeyValue("dayOfWeek_customerTanka", xWorkCustomerTanka.join(","), false);
         xAddKeyValue("dayOfWeek_yosanGrowRate", xWorkYosanGrowRate.join(","), false);
         xAddKeyValue("dayOfWeek_uriageYosan", xWorkUriageYosan.join(","), false);
+        xAddKeyValue("dayOfWeek_personalCostRate", xWorkPersonalCostRate.join(","), false);
+        xAddKeyValue("dayOfWeek_inputType", $("input[name=dayOfWeek_inputType]:checked").val(), false);
     }
 
     xWorkCustomerCountGrowRate = [];
@@ -1461,6 +1471,7 @@ function asGetMergeData() {
     xWorkCustomerTanka = [];
     xWorkYosanGrowRate = [];
     xWorkUriageYosan = [];
+    xWorkPersonalCostRate = [];
 
     $xTable = $("#weekdayAndHolidayDataTable");
     if ($xTable.length > 0) {
@@ -1477,6 +1488,7 @@ function asGetMergeData() {
                 xAddValue(xWorkCustomerTanka, $("#weekdayAndHoliday_customerTanka_" + xIndex).val());
                 xAddValue(xWorkYosanGrowRate, $("#weekdayAndHoliday_yosanGrowRate_" + xIndex).val());
                 xAddValue(xWorkUriageYosan, $("#weekdayAndHoliday_uriageYosan_" + xIndex).val());
+                xAddValue(xWorkPersonalCostRate, $("#weekdayAndHoliday_personalCostRate_" + xIndex).val());
             }
         });
         xAddKeyValue("weekdayAndHoliday_customerCountGrowRate", xWorkCustomerCountGrowRate.join(","), false);
@@ -1486,6 +1498,8 @@ function asGetMergeData() {
         xAddKeyValue("weekdayAndHoliday_customerTanka", xWorkCustomerTanka.join(","), false);
         xAddKeyValue("weekdayAndHoliday_yosanGrowRate", xWorkYosanGrowRate.join(","), false);
         xAddKeyValue("weekdayAndHoliday_uriageYosan", xWorkUriageYosan.join(","), false);
+        xAddKeyValue("weekdayAndHoliday_personalCostRate", xWorkPersonalCostRate.join(","), false);
+        xAddKeyValue("weekdayAndHoliday_inputType", $("input[name=weekdayAndHoliday_inputType]:checked").val(), false);
     }
 
     xWorkCustomerCountGrowRate = [];
@@ -1495,6 +1509,7 @@ function asGetMergeData() {
     xWorkCustomerTanka = [];
     xWorkYosanGrowRate = [];
     xWorkUriageYosan = [];
+    xWorkPersonalCostRate = [];
 
     $xTable = $("#dateDataTable");
     if ($xTable.length > 0) {
@@ -1511,6 +1526,7 @@ function asGetMergeData() {
                 xAddValue(xWorkCustomerTanka, $("#date_customerTanka_" + xIndex).val());
                 xAddValue(xWorkYosanGrowRate, $("#date_yosanGrowRate_" + xIndex).val());
                 xAddValue(xWorkUriageYosan, $("#date_uriageYosan_" + xIndex).val());
+                xAddValue(xWorkPersonalCostRate, $("#date_personalCostRate_" + xIndex).val());
             }
         });
         xAddKeyValue("date_customerCountGrowRate", xWorkCustomerCountGrowRate.join(","), false);
@@ -1520,6 +1536,8 @@ function asGetMergeData() {
         xAddKeyValue("date_customerTanka", xWorkCustomerTanka.join(","), false);
         xAddKeyValue("date_yosanGrowRate", xWorkYosanGrowRate.join(","), false);
         xAddKeyValue("date_uriageYosan", xWorkUriageYosan.join(","), false);
+        xAddKeyValue("date_personalCostRate", xWorkPersonalCostRate.join(","), false);
+        xAddKeyValue("divideKubun", $("#divideKubun").val(), false);
     }
 
     return xMergeData;

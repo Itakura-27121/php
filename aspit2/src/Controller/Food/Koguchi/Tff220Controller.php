@@ -226,45 +226,37 @@ class Tff220Controller extends BaseAspitKoguchiController
      */
     public function updateYosan()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('一時保存・予算確定処理');
         $this->logger->debug('Tff220Controller->updateYosan：一時保存・予算確定処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $requestData += [
-            'isConfirm' => '0',
+            'isConfirm' => $requestData['confirmFlag'] === '1',
         ];
         $dao = new Tff220Dao($this);
+        $resultCode = CODE_SUCCESSFUL;
+        $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], true, $requestData['requestFromTff160'] === '1');
 
-        //・更新処理
         try {
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], true, $requestData['requestFromTff160'] === '1');
-            /*
-            //・ワークデータ更新
-            $this->logger->debug('Tff220Controller->updateYosan：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-            //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            //トランザクション処理
+            $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                //月度情報登録処理
+                $dao->MergeGetsudoData($requestData, $updateDateTime);
+                /* TODO
+                //詳細情報登録処理
+                $dao->MergeDetailData($requestData, $updateDateTime);
+                //備考登録処理
+                $dao->MergeRemarks($requestData, $updateDateTime);
+                //人件費概算登録処理
+                $dao->MergePersonalCostData($requestData, $updateDateTime);
+                if ($requestData['isConfirm']) {
+                    //予算登録処理
+                    $dao->MergeYosanData($requestData, $updateDateTime);
+                }
+                */
             }, $dao->getConnectionNo());
-
-            if ($rowCount > 0) {
-                $this->logger->debug('Tff220Controller->updateYosan：一時保存・予算確定処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tff220Controller->updateYosan：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
-            */
         } catch (AspitException $e) {
             $this->logger->error('Tff220Controller->updateYosan：一時保存・予算確定処理エラー', $e);
             $resultCode = $e->getCode();
