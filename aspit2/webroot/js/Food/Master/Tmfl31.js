@@ -1087,10 +1087,6 @@ function asCalcView04InputSummary() {
         var $inputNormalValue_sum = $("#inputNormalValue_sum_" + i);
         $inputNormalValue_sum.text("0");
     }
-    $("#inputInternationalValue_sum_0").text("0");
-    $("#inputInternationalValue_sum_2").text("0");
-    $("#inputInternationalValue_sum_4").text("0");
-
     $("#view04NormalTable input").each(function () {
         var key = $(this).prop("name").substr(-1, 1);
         var $inputNormalValue_sum = $("#inputNormalValue_sum_" + key);
@@ -1104,6 +1100,9 @@ function asCalcView04InputSummary() {
     });
 
     // 留学生
+    $("#inputInternationalValue_sum_0").text("0");
+    $("#inputInternationalValue_sum_2").text("0");
+    $("#inputInternationalValue_sum_4").text("0");
     $("#view04InternationalTable input").each(function () {
         var key = $(this).prop("name").substr(-1, 1);
         var $inputInternationalValue_sum = $("#inputInternationalValue_sum_" + key);
