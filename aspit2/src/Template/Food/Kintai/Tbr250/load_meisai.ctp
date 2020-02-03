@@ -182,6 +182,7 @@ switch ($requestData['employeeKubun']) {
         </table>
     </div>
 </div>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcMode]); ?>
 <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
 <?php
 /**

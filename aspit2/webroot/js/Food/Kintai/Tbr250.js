@@ -1331,6 +1331,7 @@ function as_waitTbp250(jsonOfPdf) {
             {"name": "batchId", "value": jsonOfPdf.batchId},
             {"name": "shoriId", "value": jsonOfPdf.shoriId},
             {"name": "createDateTime", "value": searchForm.createDateTime.value},
+            {"name": "fcmode", "value": searchForm.fcmode.value},
             {"name": "paging_pageNumber", "value": 1},
             {"name": "paging_pageKey", "value": 0},
             {"name": "paging_employeeCode", "value": 0}
