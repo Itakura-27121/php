@@ -18,7 +18,9 @@ use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbr250Dao;
 use Cake\Event\Event;
+use Cake\Filesystem\File;
 use Cake\Http\Response;
+use Exception;
 
 
 /**
@@ -200,6 +202,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tbr250', 'waitPreview');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'tbr250', 'kickExeDownload');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'tbr250', 'waitDownload');
+            $this->addJsUrlParameter('URL_DOWNLOAD_FILE', 'tbr250', 'downloadFile');
             $this->addJsUrlParameter('URL_KICK_EXE_TBP_280', 'tbr250', 'kickExeTbp280');
             $this->addJsUrlParameter('URL_WAIT_TBP_280', 'tbr250', 'waitTbp280');
             $this->addJsUrlParameter('URL_KICK_EXE_TBP_290', 'tbr250', 'kickExeTbp290');
@@ -547,43 +550,33 @@ class Tbr250Controller extends BaseAspitKintaiController
     /**
      * ダウンロード開始処理。
      *
-     * TODO: まだダウンロードファイルを作成するサンプルEXEは用意出来ていません。
-     *
      * URL:/ASPIT_BASE/food/kintai/tbr250/kickExeDownload で呼ばれる。
      */
     public function kickExeDownload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ダウンロード開始処理');
         $this->logger->debug('Tbr250Controller->kickExeDownload：ダウンロード開始処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->access('警告者一覧（csv）');
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $dao = new Tbr250Dao($this);
-        $shoriId = '';
         $batchId = '';
+        $shoriId = '';
 
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-
             //・トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData, $settingList) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+            $shoriId = $this->transaction(function () use ($dao, $requestData) {
+                //・CSVダウンロード用SQLを[Z_バッチ実行SQL]に登録
+                $batchSqlId = $dao->insertBatchSql_ForDownloadCSV($requestData['createDateTime'], $requestData);
+                //・[L_CSVダウンロード管理F]に登録
+                $dao->insertCsvDownloadLogTables($batchSqlId, $requestData, $this->getProgramId());
 
-                //・ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
-                //・ダウンロードログテーブルに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
-
-                return [$batchSqlId, $shoriId];
+                return $batchSqlId;
             }, $dao->getConnectionNo());
 
-            //・ダウンロード用サンプルバッチを起動： SPL070/SPL070.exe 処理ID バッチSQLID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId . ' ' . $batchSqlId;
+            //・CSVダウンロードバッチを起動： TWP460/TWP460.exe バッチSQLID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId;
             $this->logger->debug('Tbr250Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -591,10 +584,6 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $resultCode = $result['resultCode'];
             } else {
                 $resultCode = CODE_SUCCESSFUL;
-            }
-            if ($resultCode !== CODE_SUCCESSFUL) {
-                //・バッチエラー時、ログから削除
-                $dao->deleteDownloadLogTables($shoriId);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->kickExeDownload：ダウンロード開始処理エラー', $e);
@@ -609,8 +598,6 @@ class Tbr250Controller extends BaseAspitKintaiController
     /**
      * ダウンロード待ち合わせ処理。
      *
-     * TODO: ダウンロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/kintai/tbr250/waitDownload で呼ばれる。
      */
     public function waitDownload()
@@ -620,8 +607,6 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr250Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'batchId' => '',
@@ -662,6 +647,54 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
+
+    /**
+     * 指定ファイルのダウンロード。
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbr250/downloadFile で呼ばれる。
+     *
+     * @return Response|null ダウンロードレスポンス
+     */
+    public function downloadFile()
+    {
+        $this->logger->operation('指定ファイルのダウンロード');
+        $this->logger->debug('Tbr250Controller->downloadFile：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'shoriId'    => '',
+        ];
+        $shoriId = $requestData['shoriId'];
+        $dao = new Tbr250Dao($this);
+
+        try {
+            //・処理IDをもとにファイル名・保存先ファイルパスを取得
+            list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getProgramId());
+
+            $file = new File($filePath);
+            if (!$file->exists()) {
+                $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            }
+
+            //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
+            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
+            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
+        } catch (AspitException $e) {
+            $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        } catch (Exception $e) {
+            $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：' . strval($e));
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        }
+    }
+
 
     /**
      * TBP280バッチ起動。
