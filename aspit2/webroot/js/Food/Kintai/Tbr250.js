@@ -15,7 +15,6 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
-/*global WARNING_CATEGORY_CODE_LIST_CSV: false */
 
 
 /**
@@ -315,7 +314,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandPreview,#commandDownload,#commandRecalculate,#commandLoadHistoryLayer,#commandConfigurePdf").removeClass("display-none");
+        $("#commandPreview,#commandRecalculate,#commandLoadHistoryLayer,#commandConfigurePdf").removeClass("display-none");
     }
 
     //セレクトボックス全部クリア
@@ -843,6 +842,8 @@ function as_loadMeisai_error(responseText, textStatus, jqXHR) {
 function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
+    //コマンドボタンの表示制御
+    $("#commandDownload").removeClass("display-none");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -869,6 +870,9 @@ function asOnClick_preview() {
         }
     }
     isModified_meisaiForm = false;
+
+    //コマンドボタンの表示制御
+    $("#commandDownload").addClass("display-none");
 
     //選択企業、選択店舗の名称を取得
     asSetHiddenSelectedKigyoTenpo();
