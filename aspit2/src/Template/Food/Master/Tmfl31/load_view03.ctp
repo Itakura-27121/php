@@ -468,7 +468,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label header-table-head">設定１</td>
-                    <td class="cell-field bottom-table-value-first" colspan="3">１日目～
+                    <td class="cell-field" colspan="3">１日目～
                         <?= $this->AspitFood->select("selectValueOverTimeSet_0", ['0' => ''] + array_combine(range(2, 27), range(2, 27)) + ['99' => '月度末'], ['val' => $patternData["勤怠_１か月残業時間_設定1日数"]]) ?>
                         <span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTimeSet_0" id="inputValueOverTimeSet_0" class=""
@@ -477,7 +477,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label header-table-head">設定２</td>
-                    <td class="cell-field bottom-table-value-first" colspan="3">１日目～
+                    <td class="cell-field" colspan="3">１日目～
                         <?= $this->AspitFood->select("selectValueOverTimeSet_1", ['0' => ''] + array_combine(range(2, 27), range(2, 27)) + ['99' => '月度末'], ['val' => $patternData["勤怠_１か月残業時間_設定2日数"]]) ?>
                         <span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTimeSet_1" id="inputValueOverTimeSet_1" class=""
@@ -486,7 +486,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label header-table-head">設定３</td>
-                    <td class="cell-field bottom-table-value-first" colspan="3">１日目～
+                    <td class="cell-field" colspan="3">１日目～
                         <?= $this->AspitFood->select("selectValueOverTimeSet_2", ['0' => ''] + array_combine(range(2, 27), range(2, 27)) + ['99' => '月度末'], ['val' => $patternData["勤怠_１か月残業時間_設定3日数"]]) ?>
                         <span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTimeSet_2" id="inputValueOverTimeSet_2" class=""
@@ -495,7 +495,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label header-table-head">設定４</td>
-                    <td class="cell-field bottom-table-value-first" colspan="3">１日目～
+                    <td class="cell-field" colspan="3">１日目～
                         <?= $this->AspitFood->select("selectValueOverTimeSet_3", ['0' => ''] + array_combine(range(2, 27), range(2, 27)) + ['99' => '月度末'], ['val' => $patternData["勤怠_１か月残業時間_設定4日数"]]) ?>
                         <span class="mar-5mar-10">日目まで</span>
                         <input type="text" name="inputValueOverTimeSet_3" id="inputValueOverTimeSet_3" class=""
