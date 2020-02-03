@@ -640,7 +640,6 @@ function asOnClickUpdateData() {
  * @returns {boolean}
  */
 function afValidateUpdateDate() {
-    // パターンCD
     var $patternCode = $("#patternCode");
     if ($patternCode.prop("type") !== "hidden") {
         if (!aspit.validateNotEmpty($patternCode, "パターンコード")) {
