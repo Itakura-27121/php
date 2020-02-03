@@ -442,7 +442,7 @@ FROM
     ON MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD 
     AND 企業CD = :kigyoCode
     AND 識別区分 = 1
-LEFT JOIN (
+  LEFT JOIN (
     SELECT
       M_警告チェック設定.企業CD
       , MNT_警告マスタ.カテゴリCD
