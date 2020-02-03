@@ -15,6 +15,7 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global WARNING_CATEGORY_CODE_LIST_CSV: false */
 
 
 /**
@@ -46,6 +47,8 @@ var EXECUTE_KUBUN_SEARCH = "1";
 var EXECUTE_KUBUN_PREVIEW = "2";
 var EXECUTE_KUBUN_ALL = "3";
 var EXECUTE_KUBUN_SELECTED = "4";
+//警告カテゴリCDのリスト
+var WARNING_CATEGORY_CODE_LIST = WARNING_CATEGORY_CODE_LIST_CSV.split(",");
 
 //region 共通定義の上書き関数
 
