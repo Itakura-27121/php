@@ -277,8 +277,7 @@ use App\View\AspitFoodView;
 
                         <?php // チェックボックス(項目詳細カテゴリ) ?>
                         <td class="cell-plain table-cell-center mail-check1">
-                            <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>"
-                                   value="0">
+                            <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>" value="0">
                             <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . ($i + $warningCategoryCount) . ' warningCategoryCheck'];
                             if ((int)$warningDetails[$i]['警告フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
@@ -289,8 +288,7 @@ use App\View\AspitFoodView;
 
                         <?php // チェックボックス(警告メール) ?>
                         <td class="cell-plain table-cell-center mail-check2">
-                            <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>_mail"
-                                   value="0">
+                            <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>_mail" value="0">
                             <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . ($i + $warningCategoryCount) . '_depend'];
                             if ((int)$warningDetails[$i]['警告メール送信フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
