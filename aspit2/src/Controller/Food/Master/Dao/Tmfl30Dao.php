@@ -324,7 +324,7 @@ sql;
     {
 
         $sql = <<<sql
-select 
+SELECT 
    MNT_警告カテゴリマスタ.カテゴリCD
  , MNT_警告カテゴリマスタ.カテゴリ名称
  ,ISNULL(M_警告チェック設定.警告フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告フラグ
@@ -336,8 +336,8 @@ LEFT JOIN M_警告チェック設定
 ON MNT_警告カテゴリマスタ.カテゴリCD = M_警告チェック設定.警告識別CD
 AND 企業CD = :kigyoCode
 AND 識別区分 = 0
-WHERE 法令フラグ = 1
-ORDER BY 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD
+WHERE MNT_警告カテゴリマスタ.法令フラグ = 1
+ORDER BY MNT_警告カテゴリマスタ.表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD
 sql;
 
         //プリペアドステートメント
@@ -360,10 +360,10 @@ sql;
     {
 
         $sql = <<<sql
-select
+SELECT 
   MNT_警告カテゴリマスタ.カテゴリCD
-  , カテゴリ名称
-  , 警告略称
+  , MNT_警告カテゴリマスタ.カテゴリ名称
+  , MNT_警告マスタ.警告略称
   , 1 AS 識別区分
   , CASE 
     WHEN ROW_NUMBER() OVER ( 
@@ -419,7 +419,7 @@ FROM
     ON 企業カテゴリ単位設定有無テーブル.企業CD = M_警告チェック設定.企業CD
     AND 企業カテゴリ単位設定有無テーブル.カテゴリCD = MNT_警告マスタ.カテゴリCD
 WHERE 法令フラグ = 0 
-order by 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD 
+ORDER BY 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD 
 sql;
 
         //プリペアドステートメント
