@@ -324,13 +324,9 @@ sql;
 select 
    MNT_警告カテゴリマスタ.カテゴリCD
  , MNT_警告カテゴリマスタ.カテゴリ名称
-    ,ISNULL(M_警告チェック設定.警告フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告フラグ
-    ,ISNULL(M_警告チェック設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 'False' ELSE 'True' END) AS 警告メール送信フラグ
- , CASE WHEN MNT_警告カテゴリマスタ.法令フラグ = 1 
-        THEN 0
-        ELSE 1 
-		END
-   AS 識別区分
+ ,ISNULL(M_警告チェック設定.警告フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告フラグ
+ ,ISNULL(M_警告チェック設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告メール送信フラグ
+ , 0 AS 識別区分
  , MNT_警告カテゴリマスタ.カテゴリCD AS 警告識別CD
    ,  (SELECT
 		COUNT(*)
