@@ -299,6 +299,7 @@ FROM
     AND M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVRユーザID = 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID 
   LEFT JOIN M_ユーザ 
     ON 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID = M_ユーザ.ﾕｰｻﾞID
+	AND 企業内SVRユーザー.企業CD = M_ユーザ.企業CD
 WHERE
   企業内SVRユーザー.企業CD = :kigyoCode
 sql;
