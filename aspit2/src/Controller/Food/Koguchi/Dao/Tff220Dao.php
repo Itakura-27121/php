@@ -1254,29 +1254,16 @@ SQL;
                 $stmt->bindStrValue('uriageYM', $requestData['yosanCalculateYM']);
                 $stmt->bindIntValue('simulatorId', $simulatorId);
                 $stmt->bindIntValue('usingFlag', $requestData['usingSimulatorName'] === $simulatorName ? '1' : '0');
-                $stmt->bindIntValue('inputType', $simulatorName === 'date' ? '0' : $requestData["{$simulatorName}_inputType"]);
-                $stmt->bindIntValue('divideKubun', $simulatorName === 'date' ? $requestData['divideKubun'] : '0');
-                //月予算直接入力でない場合、月度情報の各値は詳細情報から導出できるためDB保存の必要なし。
-                //TODO：実績データ変更のときの黄色背景表示のためにやっぱり登録が必要そう。
-                if ($simulatorName === 'monthYosanDirectInput') {
-                    $stmt->bindDecValue('customerCountGrowRate', $requestData["{$simulatorName}_customerCountGrowRate"]);
-                    $stmt->bindIntValue('customerCount', $requestData["{$simulatorName}_customerCount"]);
-                    $stmt->bindDecValue('rotationRate', $requestData["{$simulatorName}_rotationRate"]);
-                    $stmt->bindIntValue('customerTankaSubtract', $requestData["{$simulatorName}_customerTankaSubtract"]);
-                    $stmt->bindIntValue('customerTanka', $requestData["{$simulatorName}_customerTanka"]);
-                    $stmt->bindDecValue('yosanGrowRate', $requestData["{$simulatorName}_yosanGrowRate"]);
-                    $stmt->bindIntValue('uriageYosan', $requestData["{$simulatorName}_uriageYosan"]);
-                    $stmt->bindDecValue('personalCostRate', $requestData["{$simulatorName}_personalCostRate"]);
-                } else {
-                    $stmt->bindDecValue('customerCountGrowRate', '0');
-                    $stmt->bindIntValue('customerCount', '0');
-                    $stmt->bindDecValue('rotationRate', '0');
-                    $stmt->bindIntValue('customerTankaSubtract', '0');
-                    $stmt->bindIntValue('customerTanka', '0');
-                    $stmt->bindDecValue('yosanGrowRate', '0');
-                    $stmt->bindIntValue('uriageYosan', '0');
-                    $stmt->bindDecValue('personalCostRate', '0');
-                }
+                $stmt->bindIntValue('inputType', $requestData["{$simulatorName}_inputType"]);
+                $stmt->bindIntValue('divideKubun', $requestData["{$simulatorName}_divideKubun"]);
+                $stmt->bindDecValue('customerCountGrowRate', $requestData["{$simulatorName}_getsudo_customerCountGrowRate"]);
+                $stmt->bindIntValue('customerCount', $requestData["{$simulatorName}_getsudo_customerCount"]);
+                $stmt->bindDecValue('rotationRate', $requestData["{$simulatorName}_getsudo_rotationRate"]);
+                $stmt->bindIntValue('customerTankaSubtract', $requestData["{$simulatorName}_getsudo_customerTankaSubtract"]);
+                $stmt->bindIntValue('customerTanka', $requestData["{$simulatorName}_getsudo_customerTanka"]);
+                $stmt->bindDecValue('yosanGrowRate', $requestData["{$simulatorName}_getsudo_yosanGrowRate"]);
+                $stmt->bindIntValue('uriageYosan', $requestData["{$simulatorName}_getsudo_uriageYosan"]);
+                $stmt->bindDecValue('personalCostRate', $requestData["{$simulatorName}_getsudo_personalCostRate"]);
                 $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
                 $stmt->bindStrValue('updateDateTime', $updateDateTime);
 

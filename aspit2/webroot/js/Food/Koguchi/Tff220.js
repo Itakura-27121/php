@@ -950,6 +950,7 @@ function asSetHiddenByInput($vObject) {
  */
 function asCalculateGetsudoDetailTableData(vTargetTableId) {
     var $xTargetTable = $("#" + vTargetTableId);
+    var xSimulatorName = vTargetTableId.replace("DataTable", "");
     var xTargetDateCount = parseIntRemoveComma($("#targetDateCount").val());
     var xTargetGetsudoRange = parseIntRemoveComma($("#targetGetsudoRange").val());
     var xIsDate = vTargetTableId === "dateDataTable";
@@ -1042,24 +1043,37 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
             xTotalUriageYosan = hasuShoriWithComma(divideSafeZero(xTotalUriageYosan, xIsDate ? 1 : xTargetGetsudoRange), 0, false);
             //計算結果の反映
             var $xGetsudoRow = $xTargetTable.find("tbody:not(.simulator-detail-table) tr");
+            var xTemp;
+            $("#" + xSimulatorName + "_customerCount").val(xTotalCustomerCount);
             $xGetsudoRow.find("span[data-cell-name=yosanCustomerCount]").text(xTotalCustomerCount);
+            $("#" + xSimulatorName + "_customerTanka").val(xTotalCustomerTanka);
             $xGetsudoRow.find("span[data-cell-name=yosanCustomerTanka]").text(xTotalCustomerTanka);
+            var $xUriageYosan = $("#" + xSimulatorName + "_uriageYosan");
+            $xUriageYosan.val(xTotalUriageYosan);
             $xGetsudoRow.find("span[data-cell-name=yosanUriageYosan]").text(xTotalUriageYosan);
-            $xGetsudoRow.find("span[data-cell-name=yosanCustomerCountGrowRate]").text(hasuShoriWithComma((divideSafeZero(xTotalCustomerCount, $xGetsudoRow.find("input[name=oldCustomerCount]").val(), 1) - 1) * 100, 1, true));
-            $xGetsudoRow.find("span[data-cell-name=yosanRotationRate]").text(hasuShoriWithComma(divideSafeZero(parseIntRemoveComma(xTotalCustomerCount) * xTargetGetsudoRange, parseIntRemoveComma($xGetsudoRow.find("input[name=oldSeatCount]").val()) * xTargetDateCount), 2, true));
-            $xGetsudoRow.find("span[data-cell-name=yosanCustomerTankaSubtract]").text(hasuShoriWithComma(parseIntRemoveComma(xTotalCustomerTanka) - parseIntRemoveComma($xGetsudoRow.find("input[name=oldCustomerTanka]").val()), 0, false));
-            $xGetsudoRow.find("span[data-cell-name=yosanYosanGrowRate]").text(hasuShoriWithComma((divideSafeZero(xTotalUriageYosan, parseIntRemoveComma($xGetsudoRow.find("input[name=oldUriage]").val()), 1) - 1) * 100, 1, true));
+            xTemp = hasuShoriWithComma((divideSafeZero(xTotalCustomerCount, $xGetsudoRow.find("input[name=oldCustomerCount]").val(), 1) - 1) * 100, 1, true);
+            $("#" + xSimulatorName + "_customerCountGrowRate").val(xTemp);
+            $xGetsudoRow.find("span[data-cell-name=yosanCustomerCountGrowRate]").text(xTemp);
+            xTemp = hasuShoriWithComma(divideSafeZero(parseIntRemoveComma(xTotalCustomerCount) * xTargetGetsudoRange, parseIntRemoveComma($xGetsudoRow.find("input[name=oldSeatCount]").val()) * xTargetDateCount), 2, true);
+            $("#" + xSimulatorName + "_rotationRate").val(xTemp);
+            $xGetsudoRow.find("span[data-cell-name=yosanRotationRate]").text(xTemp);
+            xTemp = hasuShoriWithComma(parseIntRemoveComma(xTotalCustomerTanka) - parseIntRemoveComma($xGetsudoRow.find("input[name=oldCustomerTanka]").val()), 0, false);
+            $("#" + xSimulatorName + "_customerTankaSubtract").val(xTemp);
+            $xGetsudoRow.find("span[data-cell-name=yosanCustomerTankaSubtract]").text(xTemp);
+            xTemp = hasuShoriWithComma((divideSafeZero(xTotalUriageYosan, parseIntRemoveComma($xGetsudoRow.find("input[name=oldUriage]").val()), 1) - 1) * 100, 1, true);
+            $("#" + xSimulatorName + "_yosanGrowRate").val(xTemp);
+            $xGetsudoRow.find("span[data-cell-name=yosanYosanGrowRate]").text(xTemp);
             //構成比
             $xTargetTable.find("tbody.simulator-detail-table tr").each(function () {
                 var xWorkDateCount = xIsDate ? "1" : $(this).find("input[name=oldDateCount]").val();
                 var xWorkYosanUriageYosan = parseIntRemoveComma(parseIntRemoveComma($(this).find("input[name=uriageYosan]").val())) * divideSafeZero(xWorkDateCount, xTargetGetsudoRange);
-                $(this).find("span[data-cell-name=yosanRatio]").text(hasuShoriWithComma(divideSafeZero(xWorkYosanUriageYosan, parseIntRemoveComma($("#" + vTargetTableId.replace("DataTable", "") + "_uriageYosan").text())) * 100, 1, true));
+                $(this).find("span[data-cell-name=yosanRatio]").text(hasuShoriWithComma(divideSafeZero(xWorkYosanUriageYosan, parseIntRemoveComma($xUriageYosan.text())) * 100, 1, true));
             });
             if (xVisiblePersonalCostTable) {
                 //月度テーブルの人件費率
-                var $xTargetTable_personalCostRate = $("#" + vTargetTableId.replace("DataTable", "") + "_personalCostRate");
-                $xTargetTable_personalCostRate.val(hasuShoriWithComma(divideSafeZero(aspit.trim($("#totalKingaku").text()), aspit.trim($("#" + vTargetTableId.replace("DataTable", "") + "_uriageYosan").text())) * 100, 1, true));
-                $("#" + vTargetTableId.replace("DataTable", "") + "PersonalCostRateLabel").text($xTargetTable_personalCostRate.val() + "%");
+                var $xTargetTable_personalCostRate = $("#" + xSimulatorName + "_personalCostRate");
+                $xTargetTable_personalCostRate.val(hasuShoriWithComma(divideSafeZero(aspit.trim($("#totalKingaku").text()), aspit.trim($xUriageYosan.text())) * 100, 1, true));
+                $("#" + xSimulatorName + "PersonalCostRateLabel").text($xTargetTable_personalCostRate.val() + "%");
             }
             break;
         default:
@@ -1381,7 +1395,6 @@ function afValidate_update() {
  */
 function asGetMergeData() {
     var xMergeData = [];
-    var $xTable;
     var $xRow;
 
     /**
@@ -1397,35 +1410,6 @@ function asGetMergeData() {
             xMergeData.push({"name": key, "value": value});
         }
     };
-
-    $xTable = $("#monthYosanDirectInputDataTable");
-    if ($xTable.length > 0) {
-        //月予算直接入力
-        $xRow = $xTable.find("tbody:not(.simulator-detail-table) tr");
-        if ($xRow.find("input.validate-target:visible").length > 0) {
-            xAddKeyValue("monthYosanDirectInput_customerCountGrowRate", $("#monthYosanDirectInput_customerCountGrowRate").val(), true);
-            xAddKeyValue("monthYosanDirectInput_customerCount", $("#monthYosanDirectInput_customerCount").val(), true);
-            xAddKeyValue("monthYosanDirectInput_rotationRate", $("#monthYosanDirectInput_rotationRate").val(), true);
-            xAddKeyValue("monthYosanDirectInput_customerTankaSubtract", $("#monthYosanDirectInput_customerTankaSubtract").val(), true);
-            xAddKeyValue("monthYosanDirectInput_customerTanka", $("#monthYosanDirectInput_customerTanka").val(), true);
-            xAddKeyValue("monthYosanDirectInput_yosanGrowRate", $("#monthYosanDirectInput_yosanGrowRate").val(), true);
-            xAddKeyValue("monthYosanDirectInput_uriageYosan", $("#monthYosanDirectInput_uriageYosan").val(), true);
-            xAddKeyValue("monthYosanDirectInput_personalCostRate", $("#monthYosanDirectInput_personalCostRate").val(), true);
-        }
-        xAddKeyValue("monthYosanDirectInput_inputType", $("input[name=monthYosanDirectInput_inputType]:checked").val(), true);
-    }
-
-    //複数行ある場合はカンマ区切り文字列にしてセットする
-    var xIndex;
-    var xWorkCustomerCountGrowRate = [];
-    var xWorkCustomerCount = [];
-    var xWorkRotationRate = [];
-    var xWorkCustomerTankaSubtract = [];
-    var xWorkCustomerTanka = [];
-    var xWorkYosanGrowRate = [];
-    var xWorkUriageYosan = [];
-    var xWorkPersonalCostRate = [];
-
     /**
      * 文字列データを数値として配列にセットする。
      * @param array {Array} セットする対象の配列オブジェクト
@@ -1435,107 +1419,76 @@ function asGetMergeData() {
         array.push(parseFloat(aspit.removeComma(value)));
     };
 
-    $xTable = $("#dayOfWeekDataTable");
-    if ($xTable.length > 0) {
-        //曜日別
-        $xRow = $xTable.find("tbody.simulator-detail-table tr");
-        $xRow.each(function () {
-            if ($xRow.find("input.validate-target:visible").length > 0) {
-                xIndex = $(this).data("index");
-                xAddValue(xWorkCustomerCountGrowRate, $("#dayOfWeek_customerCountGrowRate_" + xIndex).val());
-                xAddValue(xWorkCustomerCount, $("#dayOfWeek_customerCount_" + xIndex).val());
-                xAddValue(xWorkRotationRate, $("#dayOfWeek_rotationRate_" + xIndex).val());
-                xAddValue(xWorkCustomerTankaSubtract, $("#dayOfWeek_customerTankaSubtract_" + xIndex).val());
-                xAddValue(xWorkCustomerTanka, $("#dayOfWeek_customerTanka_" + xIndex).val());
-                xAddValue(xWorkYosanGrowRate, $("#dayOfWeek_yosanGrowRate_" + xIndex).val());
-                xAddValue(xWorkUriageYosan, $("#dayOfWeek_uriageYosan_" + xIndex).val());
-                xAddValue(xWorkPersonalCostRate, $("#dayOfWeek_personalCostRate_" + xIndex).val());
+    //複数行ある場合はカンマ区切り文字列にしてセットする
+    var xIndex;
+    var xWorkCustomerCountGrowRate;
+    var xWorkCustomerCount;
+    var xWorkRotationRate;
+    var xWorkCustomerTankaSubtract;
+    var xWorkCustomerTanka;
+    var xWorkYosanGrowRate;
+    var xWorkUriageYosan;
+    var xWorkRatio;
+    var xWorkPersonalCostRate;
+
+    var xTableObjectList = [$("#monthYosanDirectInputDataTable"), $("#dayOfWeekDataTable"), $("#weekdayAndHolidayDataTable"), $("#dateDataTable")];
+
+    xTableObjectList.forEach(function ($table) {
+        if ($table.length > 0) {
+            var xSimulatorName = $table.prop("id").replace("DataTable", "");
+
+            //入力区分・日別割り振り区分
+            if (xSimulatorName === "date") {
+                xAddKeyValue(xSimulatorName + "_inputType", "0", true);
+                xAddKeyValue(xSimulatorName + "_divideKubun", $("#divideKubun").val(), true);
+            } else {
+                xAddKeyValue(xSimulatorName + "_inputType", $("input[name=" + xSimulatorName + "_inputType]:checked").val(), true);
+                xAddKeyValue(xSimulatorName + "_divideKubun", "0", true);
             }
-        });
-        xAddKeyValue("dayOfWeek_customerCountGrowRate", xWorkCustomerCountGrowRate.join(","), false);
-        xAddKeyValue("dayOfWeek_customerCount", xWorkCustomerCount.join(","), false);
-        xAddKeyValue("dayOfWeek_rotationRate", xWorkRotationRate.join(","), false);
-        xAddKeyValue("dayOfWeek_customerTankaSubtract", xWorkCustomerTankaSubtract.join(","), false);
-        xAddKeyValue("dayOfWeek_customerTanka", xWorkCustomerTanka.join(","), false);
-        xAddKeyValue("dayOfWeek_yosanGrowRate", xWorkYosanGrowRate.join(","), false);
-        xAddKeyValue("dayOfWeek_uriageYosan", xWorkUriageYosan.join(","), false);
-        xAddKeyValue("dayOfWeek_personalCostRate", xWorkPersonalCostRate.join(","), false);
-        xAddKeyValue("dayOfWeek_inputType", $("input[name=dayOfWeek_inputType]:checked").val(), false);
-    }
-
-    xWorkCustomerCountGrowRate = [];
-    xWorkCustomerCount = [];
-    xWorkRotationRate = [];
-    xWorkCustomerTankaSubtract = [];
-    xWorkCustomerTanka = [];
-    xWorkYosanGrowRate = [];
-    xWorkUriageYosan = [];
-    xWorkPersonalCostRate = [];
-
-    $xTable = $("#weekdayAndHolidayDataTable");
-    if ($xTable.length > 0) {
-        //平日・週末別
-        $xRow = $xTable.find("tbody.simulator-detail-table tr");
-        $xRow.each(function () {
-            if ($xRow.find("input.validate-target:visible").length > 0) {
+            //月度情報
+            $xRow = $table.find("tbody:not(.simulator-detail-table) tr");
+            xAddKeyValue(xSimulatorName + "_getsudo_customerCountGrowRate", $("#" + xSimulatorName + "_customerCountGrowRate").val(), true);
+            xAddKeyValue(xSimulatorName + "_getsudo_customerCount", $("#" + xSimulatorName + "_customerCount").val(), true);
+            xAddKeyValue(xSimulatorName + "_getsudo_rotationRate", $("#" + xSimulatorName + "_rotationRate").val(), true);
+            xAddKeyValue(xSimulatorName + "_getsudo_customerTankaSubtract", $("#" + xSimulatorName + "_customerTankaSubtract").val(), true);
+            xAddKeyValue(xSimulatorName + "_getsudo_customerTanka", $("#" + xSimulatorName + "_customerTanka").val(), true);
+            xAddKeyValue(xSimulatorName + "_getsudo_yosanGrowRate", $("#" + xSimulatorName + "_yosanGrowRate").val(), true);
+            xAddKeyValue(xSimulatorName + "_getsudo_uriageYosan", $("#" + xSimulatorName + "_uriageYosan").val(), true);
+            xAddKeyValue(xSimulatorName + "_getsudo_personalCostRate", $("#" + xSimulatorName + "_personalCostRate").val(), true);
+            //詳細情報
+            xWorkCustomerCountGrowRate = [];
+            xWorkCustomerCount = [];
+            xWorkRotationRate = [];
+            xWorkCustomerTankaSubtract = [];
+            xWorkCustomerTanka = [];
+            xWorkYosanGrowRate = [];
+            xWorkUriageYosan = [];
+            xWorkRatio = [];
+            xWorkPersonalCostRate = [];
+            $xRow = $table.find("tbody.simulator-detail-table tr");
+            $xRow.each(function () {
                 xIndex = $(this).data("index");
-                xAddValue(xWorkCustomerCountGrowRate, $("#weekdayAndHoliday_customerCountGrowRate_" + xIndex).val());
-                xAddValue(xWorkCustomerCount, $("#weekdayAndHoliday_customerCount_" + xIndex).val());
-                xAddValue(xWorkRotationRate, $("#weekdayAndHoliday_rotationRate_" + xIndex).val());
-                xAddValue(xWorkCustomerTankaSubtract, $("#weekdayAndHoliday_customerTankaSubtract_" + xIndex).val());
-                xAddValue(xWorkCustomerTanka, $("#weekdayAndHoliday_customerTanka_" + xIndex).val());
-                xAddValue(xWorkYosanGrowRate, $("#weekdayAndHoliday_yosanGrowRate_" + xIndex).val());
-                xAddValue(xWorkUriageYosan, $("#weekdayAndHoliday_uriageYosan_" + xIndex).val());
-                xAddValue(xWorkPersonalCostRate, $("#weekdayAndHoliday_personalCostRate_" + xIndex).val());
-            }
-        });
-        xAddKeyValue("weekdayAndHoliday_customerCountGrowRate", xWorkCustomerCountGrowRate.join(","), false);
-        xAddKeyValue("weekdayAndHoliday_customerCount", xWorkCustomerCount.join(","), false);
-        xAddKeyValue("weekdayAndHoliday_rotationRate", xWorkRotationRate.join(","), false);
-        xAddKeyValue("weekdayAndHoliday_customerTankaSubtract", xWorkCustomerTankaSubtract.join(","), false);
-        xAddKeyValue("weekdayAndHoliday_customerTanka", xWorkCustomerTanka.join(","), false);
-        xAddKeyValue("weekdayAndHoliday_yosanGrowRate", xWorkYosanGrowRate.join(","), false);
-        xAddKeyValue("weekdayAndHoliday_uriageYosan", xWorkUriageYosan.join(","), false);
-        xAddKeyValue("weekdayAndHoliday_personalCostRate", xWorkPersonalCostRate.join(","), false);
-        xAddKeyValue("weekdayAndHoliday_inputType", $("input[name=weekdayAndHoliday_inputType]:checked").val(), false);
-    }
-
-    xWorkCustomerCountGrowRate = [];
-    xWorkCustomerCount = [];
-    xWorkRotationRate = [];
-    xWorkCustomerTankaSubtract = [];
-    xWorkCustomerTanka = [];
-    xWorkYosanGrowRate = [];
-    xWorkUriageYosan = [];
-    xWorkPersonalCostRate = [];
-
-    $xTable = $("#dateDataTable");
-    if ($xTable.length > 0) {
-        //日別
-        $xRow = $xTable.find("tbody.simulator-detail-table tr");
-        $xRow.each(function () {
-            if ($xRow.find("input.validate-target:visible").length > 0) {
-                xIndex = $(this).data("index");
-                xAddValue(xWorkCustomerCountGrowRate, $("#date_customerCountGrowRate_" + xIndex).val());
-                xAddValue(xWorkCustomerCount, $("#date_customerCount_" + xIndex).val());
-                xAddValue(xWorkRotationRate, $("#date_rotationRate_" + xIndex).val());
-                xAddValue(xWorkCustomerTankaSubtract, $("#date_customerTankaSubtract_" + xIndex).val());
-                xAddValue(xWorkCustomerTanka, $("#date_customerTanka_" + xIndex).val());
-                xAddValue(xWorkYosanGrowRate, $("#date_yosanGrowRate_" + xIndex).val());
-                xAddValue(xWorkUriageYosan, $("#date_uriageYosan_" + xIndex).val());
-                xAddValue(xWorkPersonalCostRate, $("#date_personalCostRate_" + xIndex).val());
-            }
-        });
-        xAddKeyValue("date_customerCountGrowRate", xWorkCustomerCountGrowRate.join(","), false);
-        xAddKeyValue("date_customerCount", xWorkCustomerCount.join(","), false);
-        xAddKeyValue("date_rotationRate", xWorkRotationRate.join(","), false);
-        xAddKeyValue("date_customerTankaSubtract", xWorkCustomerTankaSubtract.join(","), false);
-        xAddKeyValue("date_customerTanka", xWorkCustomerTanka.join(","), false);
-        xAddKeyValue("date_yosanGrowRate", xWorkYosanGrowRate.join(","), false);
-        xAddKeyValue("date_uriageYosan", xWorkUriageYosan.join(","), false);
-        xAddKeyValue("date_personalCostRate", xWorkPersonalCostRate.join(","), false);
-        xAddKeyValue("divideKubun", $("#divideKubun").val(), false);
-    }
+                xAddValue(xWorkCustomerCountGrowRate, $("#" + xSimulatorName + "_customerCountGrowRate_" + xIndex).val());
+                xAddValue(xWorkCustomerCount, $("#" + xSimulatorName + "_customerCount_" + xIndex).val());
+                xAddValue(xWorkRotationRate, $("#" + xSimulatorName + "_rotationRate_" + xIndex).val());
+                xAddValue(xWorkCustomerTankaSubtract, $("#" + xSimulatorName + "_customerTankaSubtract_" + xIndex).val());
+                xAddValue(xWorkCustomerTanka, $("#" + xSimulatorName + "_customerTanka_" + xIndex).val());
+                xAddValue(xWorkYosanGrowRate, $("#" + xSimulatorName + "_yosanGrowRate_" + xIndex).val());
+                xAddValue(xWorkUriageYosan, $("#" + xSimulatorName + "_uriageYosan_" + xIndex).val());
+                xAddValue(xWorkRatio, $("#" + xSimulatorName + "_ratio_" + xIndex).val());
+                xAddValue(xWorkPersonalCostRate, $("#" + xSimulatorName + "_personalCostRate_" + xIndex).val());
+            });
+            xAddKeyValue(xSimulatorName + "_detail_customerCountGrowRate", xWorkCustomerCountGrowRate.join(","), false);
+            xAddKeyValue(xSimulatorName + "_detail_customerCount", xWorkCustomerCount.join(","), false);
+            xAddKeyValue(xSimulatorName + "_detail_rotationRate", xWorkRotationRate.join(","), false);
+            xAddKeyValue(xSimulatorName + "_detail_customerTankaSubtract", xWorkCustomerTankaSubtract.join(","), false);
+            xAddKeyValue(xSimulatorName + "_detail_customerTanka", xWorkCustomerTanka.join(","), false);
+            xAddKeyValue(xSimulatorName + "_detail_yosanGrowRate", xWorkYosanGrowRate.join(","), false);
+            xAddKeyValue(xSimulatorName + "_detail_uriageYosan", xWorkUriageYosan.join(","), false);
+            xAddKeyValue(xSimulatorName + "_detail_ratio", xWorkRatio.join(","), false);
+            xAddKeyValue(xSimulatorName + "_detail_personalCostRate", xWorkPersonalCostRate.join(","), false);
+        }
+    });
 
     return xMergeData;
 }
