@@ -268,8 +268,8 @@ sql;
     {
         $sql = <<<sql
 SELECT
-  ユーザテーブル.企業CD
-  , ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID
+  企業内SVRユーザー.企業CD
+  , 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID
   , M_ユーザ.ﾕｰｻﾞ名
   , 送信先ｱﾄﾞﾚｽ 
 FROM
@@ -291,14 +291,14 @@ FROM
           AND M_ユーザ.企業CD = M_SVR担当店舗.企業CD 
           AND M_ユーザ.利用者区分 = 5
       )
-  ) AS ユーザテーブル 
+  ) AS 企業内SVRユーザー
   LEFT JOIN M_環境設定_勤怠_SVRﾒｰﾙ送信設定 
-    ON M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVR企業CD = ユーザテーブル.企業CD 
-    AND M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVRユーザID = ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID 
+    ON M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVR企業CD = 企業内SVRユーザー.企業CD 
+    AND M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVRユーザID = 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID 
   LEFT JOIN M_ユーザ 
-    ON ユーザテーブル.ﾛｸﾞｲﾝﾕｰｻﾞID = M_ユーザ.ﾕｰｻﾞID
+    ON 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID = M_ユーザ.ﾕｰｻﾞID
 WHERE
-  ユーザテーブル.企業CD = :kigyoCode
+  企業内SVRユーザー.企業CD = :kigyoCode
 sql;
 
         //プリペアドステートメント
