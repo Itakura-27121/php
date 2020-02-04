@@ -299,7 +299,7 @@ FROM
     AND M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVRユーザID = 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID 
   LEFT JOIN M_ユーザ 
     ON 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID = M_ユーザ.ﾕｰｻﾞID
-	AND 企業内SVRユーザー.企業CD = M_ユーザ.企業CD
+    AND 企業内SVRユーザー.企業CD = M_ユーザ.企業CD
 WHERE
   企業内SVRユーザー.企業CD = :kigyoCode
 sql;
@@ -337,7 +337,7 @@ ON MNT_警告カテゴリマスタ.カテゴリCD = M_警告チェック設定.�
 AND 企業CD = :kigyoCode
 AND 識別区分 = 0
 WHERE MNT_警告カテゴリマスタ.法令フラグ = 1
-ORDER BY MNT_警告カテゴリマスタ.表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD
+ORDER BY MNT_警告カテゴリマスタ.表示順, MNT_警告カテゴリマスタ.カテゴリCD,M_警告チェック設定.警告識別CD
 sql;
 
         //プリペアドステートメント
@@ -418,8 +418,8 @@ FROM
   ) AS 企業カテゴリ単位設定有無テーブル
     ON 企業カテゴリ単位設定有無テーブル.企業CD = M_警告チェック設定.企業CD
     AND 企業カテゴリ単位設定有無テーブル.カテゴリCD = MNT_警告マスタ.カテゴリCD
-WHERE 法令フラグ = 0 
-ORDER BY 表示順, MNT_警告カテゴリマスタ.カテゴリCD,警告識別CD 
+WHERE MNT_警告カテゴリマスタ.法令フラグ = 0 
+ORDER BY 表示順, MNT_警告カテゴリマスタ.カテゴリCD,M_警告チェック設定.警告識別CD 
 sql;
 
         //プリペアドステートメント
