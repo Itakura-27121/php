@@ -569,6 +569,7 @@ sql;
         }
         $formattedArray += [0, 0, 0, 0];
         for ($i = 0; $i < 4; $i++) {
+            sort($formattedArray);
             $stmt->bindIntValue('warningMailDay' . ($i + 1), $formattedArray[$i]);
         }
         $stmt->bindStrValue('userId', $userId);
