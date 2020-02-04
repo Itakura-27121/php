@@ -500,7 +500,7 @@ use App\View\AspitFoodView;
                     <td class="cell-field" colspan="3">１日目～
                         <?= $this->AspitFood->select("selectValueOverTimeSet_3", ['0' => ''] + array_combine(range(2, 27),
                                 range(2, 27)) + ['99' => '月度末'], ['val' => $patternData["勤怠_１か月残業時間_設定4日数"]]) ?>
-                        <span class="mar-5mar-10">日目まで</span>
+                        <span class="mar-lef5-rig10">日目まで</span>
                         <input type="text" name="inputValueOverTimeSet_3" id="inputValueOverTimeSet_3"
                                maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定4"]) ?>"> 時間
 

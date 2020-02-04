@@ -270,6 +270,14 @@ input#patternName {
     margin-right : 10px
 }
 
+.mar-lef32{
+    margin-left : 32px
+}
+
+.mar-lef50{
+    margin-left : 32px
+}
+
 #criteriaOverTimeSetView03 input {
     text-align: right;
 }
