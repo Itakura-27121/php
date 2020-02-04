@@ -195,9 +195,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_KICK_EXE_TBP_250', 'tbr250', 'kickExeTbp250');
             $this->addJsUrlParameter('URL_WAIT_TBP_250', 'tbr250', 'waitTbp250');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr250', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tbr250', 'loadMeisaiForAppend');
-            $this->addJsUrlParameter('URL_PREVIEW', 'tbr250', 'preview');
-            $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tbr250', 'waitPreview');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'tbr250', 'kickExeDownload');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'tbr250', 'waitDownload');
             $this->addJsUrlParameter('URL_DOWNLOAD_FILE', 'tbr250', 'downloadFile');
@@ -335,10 +332,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-            if ($resultCode !== CODE_SUCCESSFUL) {
-                //バッチエラー時、ログから削除
-                $dao->deleteDownloadLogTables($shoriId);
-            }
 
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->kickExeTbp250：Exe起動処理エラー', $e);
@@ -472,82 +465,6 @@ class Tbr250Controller extends BaseAspitKintaiController
     }
 
     /**
-     * 帳票生成処理。
-     *
-     * TODO: このサンプルでは、共通関数requestPdf() により帳票生成をバッチ処理にリクエストします。
-     *
-     * URL:/ASPIT_BASE/food/kintai/tbr250/preview で呼ばれる。
-     */
-    public function preview()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('帳票生成処理');
-        $this->logger->debug('Tbr250Controller->preview：帳票生成処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tbr250Dao($this);
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-
-        //TODO: 業務要件に応じて実装してください。
-        try {
-            //・ワークデータを登録
-            $dao->insertWorkForPdf($createDateTime);
-            //・ワーク抽出ＳＱＬ構築と存在チェック
-            $pdfSql = $dao->selectExistWorkAndGetPdfSql($createDateTime);
-        } catch (AspitException $e) {
-            $this->logger->error('Tbr250Controller->preview：帳票生成処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-            $batchId = '';
-            $fileName = '';
-
-            //・JSON形式で結果返却
-            $this->response->type('json');
-            $this->set(compact('resultCode', 'resultMessage', 'batchId', 'fileName'));
-            return;
-        }
-        //・帳票出力要求の送信－＞待ち合わせ用の処理IDの取得
-        $result = $this->requestPdf('sample_2.xml', $pdfSql);
-
-        //・JSON形式で結果返却
-        $this->response->type('json');
-        $this->set($result);
-    }
-
-    /**
-     * 帳票生成待ち合わせ処理。
-     *
-     * TODO: 帳票生成待ち合わせでは、'batchId' と 'fileName' が必須です。
-     *
-     * URL:/ASPIT_BASE/food/kintai/tbr250/waitPreview で呼ばれる。
-     */
-    public function waitPreview()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('待ち合わせ処理');
-        $this->logger->debug('Tbr250Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'batchId'  => '',
-            'fileName' => '',
-        ];
-        $batchId = $requestData['batchId'];
-        $fileName = $requestData['fileName'];
-
-        //・バッチ処理の問い合わせ結果取得および、帳票ファイルの存在チェック
-        $result = $this->selectBatchStatusAndCheckPdf($batchId, $fileName);
-
-        //・JSON形式で結果返却
-        $this->response->type('json');
-        $this->set($result);
-    }
-
-    /**
      * ダウンロード開始処理。
      *
      * URL:/ASPIT_BASE/food/kintai/tbr250/kickExeDownload で呼ばれる。
@@ -602,7 +519,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function waitDownload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ダウンロード待ち合わせ処理');
         $this->logger->debug('Tbr250Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
@@ -968,14 +884,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function beforeRender(Event $event)
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 

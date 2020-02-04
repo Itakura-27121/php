@@ -5,7 +5,6 @@
 /*global URL_KICK_EXE_TBP_250: false */
 /*global URL_WAIT_TBP_250: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_WAIT_PREVIEW: false */
 /*global URL_KICK_EXE_DOWNLOAD: false */
 /*global URL_WAIT_DOWNLOAD: false */
 /*global URL_KICK_EXE_TBP_280: false */
@@ -529,7 +528,9 @@ function as_getCategoryWarningList(vData) {
                         $("<option>").attr("value", -1).text("未選択").appendTo($warningList);
                         var warningList = json.categoryWarningList[category]["warningList"];
                         for (var xKey in warningList) {
-                            $("<option>").attr("value", xKey).text(warningList[xKey]).appendTo($warningList);
+                            if (warningList.hasOwnProperty(xKey)) {
+                                $("<option>").attr("value", xKey).text(warningList[xKey]).appendTo($warningList);
+                            }
                         }
                         $warningList.children("option:first").prop("selected", true);
                     }
@@ -945,64 +946,6 @@ function asOnClick_preview() {
 
 //endregion
 
-//region waitPreview用の関数（帳票生成待ち合わせ処理）
-
-/**
- * waitPreviewの処理。
- *
- * ※注：このサンプルは要改修の状態です。
- * ※このサンプルはpreviewが定義されていない場合、呼び出されません。
- *
- * @param {Object} jsonOfPdf
- * @typedef {Object} jsonOfPdf
- * @property {number} resultCode
- * @property {string} resultMessage
- * @property {string} batchId
- * @property {string} fileName
- */
-function as_waitPreview(jsonOfPdf) {
-    //待ち合わせ
-    var xMergeData = [
-        {"name": "batchId", "value": jsonOfPdf.batchId}
-        ,
-        {"name": "fileName", "value": jsonOfPdf.fileName}
-    ];
-    var xData = aspit.getFormData(null, xMergeData, null);
-    aspit.ajaxJSON({
-        name: "as_waitPreview"
-        , url: URL_WAIT_PREVIEW
-        , data: xData
-        , success: function (json) { // 正常系処理
-            switch (json.resultCode) {
-                case CODE_SUCCESSFUL:
-                    aspit.showPdf(jsonOfPdf.fileName, "納品明細書");
-                    aspit.closeLoadingWait();
-                    break;
-                case CODE_PROCESSING:
-                    //待ち合わせ続行
-                    window.setTimeout(function () {
-                        as_waitPreview(jsonOfPdf);
-                    }, 5000);
-                    break;
-                default:
-                    //エラー
-                    asShowMainMessage(json.resultMessage);
-                    //処理待ち画像非表示化
-                    aspit.closeLoadingWait();
-                    break;
-            }
-        }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
 //region 帳票出力処理
 
 /**
@@ -1032,7 +975,7 @@ function asOnClick_outputReport(vExecuteKubun) {
 /**
  * 帳票出力処理
  *
- * @param {string} vFaleName
+ * @param {string} vFileName
  */
 function as_outputReport(vFileName) {
     //処理待ち画像表示
@@ -1160,8 +1103,6 @@ function asOnClick_download() {
         return;
     }
 
-    //TODO: 必要な場合は検索条件の名称を<input type="hidden">に埋め込むと良い
-
     //ダウンロード用Exe起動処理要求
     as_kickExeDownload(aspit.getFormData(searchForm, null, null));
 }
@@ -1250,7 +1191,6 @@ function as_waitDownload(jsonOfWaiting) {
         , success: function (json) { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
-                    //TODO: 必要ならば処理ステータス表示の更新
                     if (json.status > 0) {
                         $("#shoriStatusDownload_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
                     }
