@@ -144,7 +144,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-    <div class="layer-description" id="description_SearchName">
+    <div class="layer-description" id="warningTimeOvertime">
         <div class="flexbox-space-between">
             <div class="title-main">「警告残業時間」の説明</div>
             <div>
@@ -262,7 +262,7 @@ use App\View\AspitFoodView;
             <div class="mar-lef50">・１年間の累計残業時間　＝　当年度の累計残業時間が対象</div>
         </div>
     </div>
-    <div class="layer-description" id="description_minAmount">
+    <div class="layer-description" id="warningOvertimeOneMonth">
         <div class="flexbox-space-between">
             <div class="title-main">「１ヶ月の残業時間警告」の説明</div>
             <div>

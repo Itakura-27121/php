@@ -366,7 +366,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="criteria-cell-label table-cell-center　" colspan="2">警告_勤怠_残業時間
                         <span class="description"><?= $this->AspitFood->questionIcon(['type' => 'white']) ?>
-                            <input type="hidden" class="id" value="description_SearchName">
+                            <input type="hidden" class="id" value="warningTimeOvertime">
                         </span>
                     </td>
 
@@ -463,7 +463,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="4">１ヶ月の残業時間警告
                         <span class="description"><?= $this->AspitFood->questionIcon(['type' => 'white']) ?>
-                            <input type="hidden" class="id" value="description_minAmount">
+                            <input type="hidden" class="id" value="warningOvertimeOneMonth">
                     </td>
                 </tr>
                 <tr>
