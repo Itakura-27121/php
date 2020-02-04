@@ -153,9 +153,8 @@ function afOnloadOnce() { // jshint ignore:line
 
     //項目詳細開閉ボタンを押下際の制御
     $(document).on("click", ".toggle-triangle-icon-on, .toggle-triangle-icon-off", function () {
-        asToggleMailUnit(this);
+        asToggleRow(this);
     });
-
 
 
     // 表示初期処理
@@ -169,8 +168,6 @@ function afOnloadOnce() { // jshint ignore:line
 
     //SVR開閉ボタン表示
     $("#svrToggleRowBottom_off").removeClass("display-none");
-
-
 
 
     return true;
@@ -317,7 +314,7 @@ function asAllChkWarningCategoryDisableControl(vIsInit) {
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
  */
 function asCheckChangeWorkType() {
-    var $targetRow=$("#hidBeforeWorkType");
+    var $targetRow = $("#hidBeforeWorkType");
     if ($("#hidKigyoChangeWorkPatternCount").val() - 0 > 0 && $("input[name='changeWorkType']:checked").val() !== $targetRow.val()) {
         //企業変形詳細パターンが１件以上あって、なおかつ変更された値がDB上に登録されている値と違うとき
         if (!confirm("変形労働の種別を変更してもよろしいですか？")) {
@@ -553,7 +550,7 @@ function onClickCommandWarningSelect() {
  *
  */
 function asToggleTenpoUnit() {
-         var $targetRow=$(".tenpo-toggle-row");
+    var $targetRow = $(".tenpo-toggle-row");
     if ($targetRow.hasClass("display-none")) {
         $("#tenpoToggleRowBottom_on").removeClass("display-none");
         $("#tenpoToggleRowBottom_off").addClass("display-none");
@@ -570,7 +567,7 @@ function asToggleTenpoUnit() {
  *
  */
 function asToggleSvrUnit() {
-        var $targetRow=$(".svr-toggle-row");
+    var $targetRow = $(".svr-toggle-row");
     if ($targetRow.hasClass("display-none")) {
         $("#svrToggleRowBottom_on").removeClass("display-none");
         $("#svrToggleRowBottom_off").addClass("display-none");
@@ -585,28 +582,30 @@ function asToggleSvrUnit() {
 /**
  * 項目詳細ボタン押下時処理。
  */
-    function asToggleMailUnit(vClickedObj) {
-        var categoryCD = $(vClickedObj).parent().find("input[name=overtimeToggleRowBottom]").val();
-        var $targetRow = $(".overtime-toggle-row-"+ categoryCD);
-        if ($targetRow.hasClass("display-none")) {
-            $("#overtimeToggleRowBottom_"+ categoryCD+"_on").removeClass("display-none");
-            $("#overtimeToggleRowBottom_"+ categoryCD+"_off").addClass("display-none");
-            $targetRow.removeClass("display-none");
-        } else {
-            $("#overtimeToggleRowBottom_"+ categoryCD+"_on").addClass("display-none");
-            $("#overtimeToggleRowBottom_"+ categoryCD+"_off").removeClass("display-none");
-            $targetRow.addClass("display-none");
-        }
+function asToggleRow(vClickedObj) {
+    var rowSuffix = $(vClickedObj).parent().find(".row-suffix").val();
+    var $toggleOnIcon = $(vClickedObj).parent().find(".toggle-triangle-icon-on");
+    var $toggleOffIcon = $(vClickedObj).parent().find(".toggle-triangle-icon-off");
+    var $targetRow = $(".toggle-row-" + rowSuffix);
+    if ($targetRow.hasClass("display-none")) {
+        $toggleOnIcon.removeClass("display-none");
+        $toggleOffIcon.addClass("display-none");
+        $targetRow.removeClass("display-none");
+    } else {
+        $toggleOnIcon.addClass("display-none");
+        $toggleOffIcon.removeClass("display-none");
+        $targetRow.addClass("display-none");
+    }
 }
 
 /**
  * ラジオボタン押下での活性化の制御
  */
-function asMailSendTiming(){
-    if($("input[name=warningMailTiming]:checked").val() == "0"){
+function asMailSendTiming() {
+    if ($("input[name=warningMailTiming]:checked").val() === "0") {
         $(".warningMailDay").prop("disabled", true);
-    }else{
+    } else {
         $(".warningMailDay").prop("disabled", false);
     }
-  }
+}
 

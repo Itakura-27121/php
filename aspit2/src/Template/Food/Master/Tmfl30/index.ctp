@@ -246,26 +246,25 @@ use App\View\AspitFoodView;
                     <tr class="overtime-bottom">
                     <?php if ($warningDetails[$i]["カテゴリCDキーブレイク"] === '1') { ?>
                         <td class="criteria-cell-label" colspan="2">
-                            <div class="flexbox-space-between" id="overtimeToggleRowBottom_<?= h($i) ?>">
+                            <div class="flexbox-space-between" id="overtimeToggleRowButton">
                                 <?= h($warningDetails[$i]["カテゴリ名称"]) ?>
                                 <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>"
                                        value="<?= h($warningDetails[$i]['警告識別CD']) ?>">
-                                <?= $this->AspitFood->toggleTriangleIcons('overtimeToggleRowBottom_' . $warningDetails[$i]['カテゴリCD']) ?>
-                                <input type="hidden" name="overtimeToggleRowBottom"
-                                       value="<?= h($warningDetails[$i]['カテゴリCD']) ?>">
+                                <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_' . $warningDetails[$i]['カテゴリCD']) ?>
+                                <input type="hidden" class="row-suffix" value="<?= $warningDetails[$i]['カテゴリCD'] ?>">
                             </div>
                         </td>
                         <td class="cell-plain table-cell-center mail-check-text1-<?= $warningDetails[$i]['カテゴリCD'] ?>">
                             <?= h($warningDetails[$i]["フラグ"]) ?></td>
                         <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD'] ?>"><?= h($warningDetails[$i]["メールフラグ"]) ?></td>
                         </tr>
-                        <tr class="overtime-toggle-row-<?= $warningDetails[$i]['カテゴリCD'] ?> display-none">
+                        <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
                             <td class="criteria-cell-label" colspan="2"></td>
                             <td class="criteria-cell-label table-cell-center">警告チェック</td>
                             <td class="criteria-cell-label table-cell-center ">警告メール</td>
                         </tr>
                     <?php } // end if ?>
-                    <tr class="overtime-toggle-row-<?= $warningDetails[$i]['カテゴリCD'] ?> display-none">
+                    <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
                         <td class="criteria-cell-label" colspan="2">
                         <span class="mal-10">
                         <?= h($warningDetails[$i]["警告略称"]) ?></span>
