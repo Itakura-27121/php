@@ -232,7 +232,11 @@ class Tff220Controller extends BaseAspitKoguchiController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'isConfirm' => $requestData['confirmFlag'] === '1',
+            'monthYosanDirectInput' => '0',
+            'dayOfWeek'             => '0',
+            'weekdayAndHoliday'     => '0',
+            'date'                  => '0',
+            'isConfirm'             => $requestData['confirmFlag'] === '1',
         ];
         $dao = new Tff220Dao($this);
         $resultCode = CODE_SUCCESSFUL;
@@ -244,9 +248,9 @@ class Tff220Controller extends BaseAspitKoguchiController
                 $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
                 //月度情報登録処理
                 $dao->MergeGetsudoData($requestData, $updateDateTime);
-                /* TODO
                 //詳細情報登録処理
                 $dao->MergeDetailData($requestData, $updateDateTime);
+                /* TODO
                 //備考登録処理
                 $dao->MergeRemarks($requestData, $updateDateTime);
                 //人件費概算登録処理

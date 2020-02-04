@@ -531,15 +531,15 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT [曜日区分]
-      ,[客数伸び率]
+      ,CONVERT(varchar, [客数伸び率]) AS 客数伸び率
       ,[客数]
-      ,[回転率]
+      ,CONVERT(varchar, [回転率])     AS 回転率
       ,[客単価加減値]
       ,[客単価]
-      ,[予算伸び率]
+      ,CONVERT(varchar, [予算伸び率]) AS 予算伸び率
       ,[売上予算]
-      ,[構成比]
-      ,[人件費率]
+      ,CONVERT(varchar, [構成比])     AS 構成比
+      ,CONVERT(varchar, [人件費率])   AS 人件費率
   FROM [F_店舗別月度売上予算シミュレータ結果_曜日別]
  WHERE [企業CD]   = :kigyoCode
    AND [店舗CD]   = :tenpoCode
@@ -677,15 +677,15 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT [平日週末区分]
-      ,[客数伸び率]
+      ,CONVERT(varchar, [客数伸び率]) AS 客数伸び率
       ,[客数]
-      ,[回転率]
+      ,CONVERT(varchar, [回転率])     AS 回転率
       ,[客単価加減値]
       ,[客単価]
-      ,[予算伸び率]
+      ,CONVERT(varchar, [予算伸び率]) AS 予算伸び率
       ,[売上予算]
-      ,[構成比]
-      ,[人件費率]
+      ,CONVERT(varchar, [構成比])     AS 構成比
+      ,CONVERT(varchar, [人件費率])   AS 人件費率
   FROM [F_店舗別月度売上予算シミュレータ結果_平日週末別]
  WHERE [企業CD]   = :kigyoCode
    AND [店舗CD]   = :tenpoCode
@@ -727,6 +727,7 @@ SQL;
                 foreach ($oldDataByDayOfWeek as $oldRow) {
                     if ($returnRow['曜日区分'] === $oldRow['曜日区分']) {
                         $returnRow += [
+                            '年月日'    => $returnRow['年月日'],
                             '売上年月日'  => date_create_immutable($returnRow['年月日'])->format('n/j'),
                             '曜日区分'   => $oldRow['曜日区分'],
                             '平日週末区分' => $oldRow['平日週末区分'],
@@ -770,8 +771,8 @@ SQL;
                             '構成比'    => $yosanRow['構成比'],
                             '人件費率'   => $yosanRow['人件費率']
                         ];
+                        break;
                     }
-                    break;
                 }
             }
             return $dateData;
@@ -905,15 +906,15 @@ PARTS;
         //・予算の取得
         $sql = <<<SQL
 SELECT [売上年月日]
-      ,[客数伸び率]
+      ,CONVERT(varchar, [客数伸び率]) AS 客数伸び率
       ,[客数]
-      ,[回転率]
+      ,CONVERT(varchar, [回転率])     AS 回転率
       ,[客単価加減値]
       ,[客単価]
-      ,[予算伸び率]
+      ,CONVERT(varchar, [予算伸び率]) AS 予算伸び率
       ,[売上予算]
-      ,[構成比]
-      ,[人件費率]
+      ,CONVERT(varchar, [構成比])     AS 構成比
+      ,CONVERT(varchar, [人件費率])   AS 人件費率
   FROM [F_店舗別月度売上予算シミュレータ結果_日別]
  WHERE [企業CD]   = :kigyoCode
    AND [店舗CD]   = :tenpoCode
@@ -1246,7 +1247,8 @@ VALUES (
 SQL;
         $resultCount = 0;
         foreach ($simulatorList as $simulatorId => $simulatorName) {
-            if (!is_null($requestData["{$simulatorName}_inputType"]) || ($simulatorName === 'date' && !is_null($requestData['divideKubun']))) {
+            //シミュレータ非表示の場合は対象外（客数データの有無で判断する）
+            if ($requestData[$simulatorName]) {
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
                 $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
@@ -1263,7 +1265,7 @@ SQL;
                 $stmt->bindIntValue('customerTanka', $requestData["{$simulatorName}_getsudo_customerTanka"]);
                 $stmt->bindDecValue('yosanGrowRate', $requestData["{$simulatorName}_getsudo_yosanGrowRate"]);
                 $stmt->bindIntValue('uriageYosan', $requestData["{$simulatorName}_getsudo_uriageYosan"]);
-                $stmt->bindDecValue('personalCostRate', $requestData["{$simulatorName}_getsudo_personalCostRate"]);
+                $stmt->bindDecValue('personalCostRate', $requestData["{$simulatorName}_getsudo_personalCostRate"] === '' ? '0' : $requestData["{$simulatorName}_getsudo_personalCostRate"]);
                 $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
                 $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
@@ -1272,6 +1274,413 @@ SQL;
             }
         }
         return $resultCount;
+    }
+
+    /**
+     * シミュレータ結果（詳細情報）を登録する。
+     *
+     * @param array  $requestData    画面引継値
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function mergeDetailData(array $requestData, string $updateDateTime): int
+    {
+        $return = 0;
+        //曜日別
+        if ($requestData['dayOfWeek']) {
+            $inputData = $this->getArrayByInputData($requestData, 'dayOfWeek');
+            $return += $this->mergeDetailData_dayOfWeek($requestData, $inputData, $updateDateTime);
+        }
+        //平日・週末別
+        if ($requestData['weekdayAndHoliday']) {
+            $inputData = $this->getArrayByInputData($requestData, 'weekdayAndHoliday');
+            $return += $this->mergeDetailData_weekdayAndHoliday($requestData, $inputData, $updateDateTime);
+        }
+        //日別
+        if ($requestData['date']) {
+            $inputData = $this->getArrayByInputData($requestData, 'date');
+            $return += $this->mergeDetailData_date($requestData, $inputData, $updateDateTime);
+        }
+
+        return $return;
+    }
+
+    /**
+     * カンマ区切りで受け取った入力値を配列に持ち直す。
+     * ※カンマ区切り文字列は左から順番に1行目から並んでいる前提。
+     *
+     * @param array  $requestData   画面引継値
+     * @param string $simulatorName シミュレータ名
+     * @return array カンマ区切りデータから生成した配列
+     */
+    private function getArrayByInputData(array $requestData, string $simulatorName): array
+    {
+        $return = [];
+        $rowKubunList = explode(',', $requestData["{$simulatorName}_detail_rowKubun"]);
+        $customerCountGrowRate = explode(',', $requestData["{$simulatorName}_detail_customerCountGrowRate"]);
+        $customerCount = explode(',', $requestData["{$simulatorName}_detail_customerCount"]);
+        $rotationRate = explode(',', $requestData["{$simulatorName}_detail_rotationRate"]);
+        $customerTankaSubtract = explode(',', $requestData["{$simulatorName}_detail_customerTankaSubtract"]);
+        $customerTanka = explode(',', $requestData["{$simulatorName}_detail_customerTanka"]);
+        $yosanGrowRate = explode(',', $requestData["{$simulatorName}_detail_yosanGrowRate"]);
+        $uriageYosan = explode(',', $requestData["{$simulatorName}_detail_uriageYosan"]);
+        $ratio = explode(',', $requestData["{$simulatorName}_detail_ratio"]);
+        $personalCostRate = explode(',', $requestData["{$simulatorName}_detail_personalCostRate"]);
+        if ($requestData["{$simulatorName}_detail_dateCount"]) {
+            $dateCount = explode(',', $requestData["{$simulatorName}_detail_dateCount"]);
+        }
+        foreach ($rowKubunList as $key => $value) {
+            $return[$key] = [
+                '行区分'    => $value,
+                '日数'     => $dateCount[$key],
+                '客数伸び率'  => $customerCountGrowRate[$key],
+                '客数'     => $customerCount[$key],
+                '回転率'    => $rotationRate[$key],
+                '客単価加減値' => $customerTankaSubtract[$key],
+                '客単価'    => $customerTanka[$key],
+                '予算伸び率'  => $yosanGrowRate[$key],
+                '売上予算'   => $uriageYosan[$key],
+                '構成比'    => $ratio[$key],
+                '人件費率'   => $personalCostRate[$key] === '' ? '0' : $personalCostRate[$key],
+            ];
+        }
+        return $return;
+    }
+
+    /**
+     * シミュレータ結果_曜日別（詳細情報）を登録する。
+     *
+     * @param array  $requestData    画面引継値
+     * @param array  $inputData      配列型に持ち替えた画面入力値データ
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function mergeDetailData_dayOfWeek(array $requestData, array $inputData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+ MERGE INTO [F_店舗別月度売上予算シミュレータ結果_曜日別]
+ USING (SELECT :kigyoCode             AS 企業CD
+              ,:tenpoCode             AS 店舗CD
+              ,:calculateYM           AS 売上年月
+              ,:dayOfWeekKubun        AS 曜日区分
+              ,:dateCount             AS 日数
+              ,:customerCountGrowRate AS 客数伸び率
+              ,:customerCount         AS 客数
+              ,:rotationRate          AS 回転率
+              ,:customerTankaSubtract AS 客単価加減値
+              ,:customerTanka         AS 客単価
+              ,:yosanGrowRate         AS 予算伸び率
+              ,:uriageYosan           AS 売上予算
+              ,:ratio                 AS 構成比
+              ,:personalCostRate      AS 人件費率
+              ,:userId                AS ユーザID
+              ,:updateDateTime        AS 更新日時
+       ) AS WK_画面入力値
+    ON [F_店舗別月度売上予算シミュレータ結果_曜日別].[企業CD]   = WK_画面入力値.企業CD
+   AND [F_店舗別月度売上予算シミュレータ結果_曜日別].[店舗CD]   = WK_画面入力値.店舗CD
+   AND [F_店舗別月度売上予算シミュレータ結果_曜日別].[売上年月] = WK_画面入力値.売上年月
+   AND [F_店舗別月度売上予算シミュレータ結果_曜日別].[曜日区分] = WK_画面入力値.曜日区分
+  WHEN MATCHED THEN
+UPDATE SET 
+       [客数伸び率]       = WK_画面入力値.客数伸び率
+      ,[客数]             = WK_画面入力値.客数
+      ,[回転率]           = WK_画面入力値.回転率
+      ,[客単価加減値]     = WK_画面入力値.客単価加減値
+      ,[客単価]           = WK_画面入力値.客単価
+      ,[予算伸び率]       = WK_画面入力値.予算伸び率
+      ,[売上予算]         = WK_画面入力値.売上予算
+      ,[構成比]           = WK_画面入力値.構成比
+      ,[人件費率]         = WK_画面入力値.人件費率
+      ,[ユーザID]         = WK_画面入力値.ユーザID
+      ,[更新日時]         = WK_画面入力値.更新日時
+  WHEN NOT MATCHED THEN
+INSERT (
+        [企業CD]
+       ,[店舗CD]
+       ,[売上年月]
+       ,[曜日区分]
+       ,[日数]
+       ,[客数伸び率]
+       ,[客数]
+       ,[回転率]
+       ,[客単価加減値]
+       ,[客単価]
+       ,[予算伸び率]
+       ,[売上予算]
+       ,[構成比]
+       ,[人件費率]
+       ,[ユーザID]
+       ,[更新日時]
+       )
+VALUES (
+        WK_画面入力値.企業CD
+       ,WK_画面入力値.店舗CD
+       ,WK_画面入力値.売上年月
+       ,WK_画面入力値.曜日区分
+       ,WK_画面入力値.日数
+       ,WK_画面入力値.客数伸び率
+       ,WK_画面入力値.客数
+       ,WK_画面入力値.回転率
+       ,WK_画面入力値.客単価加減値
+       ,WK_画面入力値.客単価
+       ,WK_画面入力値.予算伸び率
+       ,WK_画面入力値.売上予算
+       ,WK_画面入力値.構成比
+       ,WK_画面入力値.人件費率
+       ,WK_画面入力値.ユーザID
+       ,WK_画面入力値.更新日時
+       );
+SQL;
+        $return = 0;
+        foreach ($inputData as $key => $value) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+            $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+            $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+            $stmt->bindIntValue('dayOfWeekKubun', $inputData[$key]['行区分']);
+            $stmt->bindIntValue('dateCount', $inputData[$key]['日数']);
+            $stmt->bindDecValue('customerCountGrowRate', $inputData[$key]['客数伸び率']);
+            $stmt->bindIntValue('customerCount', $inputData[$key]['客数']);
+            $stmt->bindDecValue('rotationRate', $inputData[$key]['回転率']);
+            $stmt->bindIntValue('customerTankaSubtract', $inputData[$key]['客単価加減値']);
+            $stmt->bindIntValue('customerTanka', $inputData[$key]['客単価']);
+            $stmt->bindDecValue('yosanGrowRate', $inputData[$key]['予算伸び率']);
+            $stmt->bindIntValue('uriageYosan', $inputData[$key]['売上予算']);
+            $stmt->bindDecValue('ratio', $inputData[$key]['構成比']);
+            $stmt->bindDecValue('personalCostRate', $inputData[$key]['人件費率']);
+            $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+            //SQL実行
+            $return += $stmt->executeSql();
+        }
+        return $return;
+    }
+
+    /**
+     * シミュレータ結果_平日週末別（詳細情報）を登録する。
+     *
+     * @param array  $requestData    画面引継値
+     * @param array  $inputData      配列型に持ち替えた画面入力値データ
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function mergeDetailData_weekdayAndHoliday(array $requestData, array $inputData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+ MERGE INTO [F_店舗別月度売上予算シミュレータ結果_平日週末別]
+ USING (SELECT :kigyoCode              AS 企業CD
+              ,:tenpoCode              AS 店舗CD
+              ,:calculateYM               AS 売上年月
+              ,:weekdayAndHolidayKubun AS 平日週末区分
+              ,:dateCount              AS 日数
+              ,:customerCountGrowRate  AS 客数伸び率
+              ,:customerCount          AS 客数
+              ,:rotationRate           AS 回転率
+              ,:customerTankaSubtract  AS 客単価加減値
+              ,:customerTanka          AS 客単価
+              ,:yosanGrowRate          AS 予算伸び率
+              ,:uriageYosan            AS 売上予算
+              ,:ratio                  AS 構成比
+              ,:personalCostRate       AS 人件費率
+              ,:userId                 AS ユーザID
+              ,:updateDateTime         AS 更新日時
+       ) AS WK_画面入力値
+    ON [F_店舗別月度売上予算シミュレータ結果_平日週末別].[企業CD]       = WK_画面入力値.企業CD
+   AND [F_店舗別月度売上予算シミュレータ結果_平日週末別].[店舗CD]       = WK_画面入力値.店舗CD
+   AND [F_店舗別月度売上予算シミュレータ結果_平日週末別].[売上年月]     = WK_画面入力値.売上年月
+   AND [F_店舗別月度売上予算シミュレータ結果_平日週末別].[平日週末区分] = WK_画面入力値.平日週末区分
+  WHEN MATCHED THEN
+UPDATE SET 
+       [客数伸び率]       = WK_画面入力値.客数伸び率
+      ,[客数]             = WK_画面入力値.客数
+      ,[回転率]           = WK_画面入力値.回転率
+      ,[客単価加減値]     = WK_画面入力値.客単価加減値
+      ,[客単価]           = WK_画面入力値.客単価
+      ,[予算伸び率]       = WK_画面入力値.予算伸び率
+      ,[売上予算]         = WK_画面入力値.売上予算
+      ,[構成比]           = WK_画面入力値.構成比
+      ,[人件費率]         = WK_画面入力値.人件費率
+      ,[ユーザID]         = WK_画面入力値.ユーザID
+      ,[更新日時]         = WK_画面入力値.更新日時
+  WHEN NOT MATCHED THEN
+INSERT (
+        [企業CD]
+       ,[店舗CD]
+       ,[売上年月]
+       ,[平日週末区分]
+       ,[日数]
+       ,[客数伸び率]
+       ,[客数]
+       ,[回転率]
+       ,[客単価加減値]
+       ,[客単価]
+       ,[予算伸び率]
+       ,[売上予算]
+       ,[構成比]
+       ,[人件費率]
+       ,[ユーザID]
+       ,[更新日時]
+       )
+VALUES (
+        WK_画面入力値.企業CD
+       ,WK_画面入力値.店舗CD
+       ,WK_画面入力値.売上年月
+       ,WK_画面入力値.平日週末区分
+       ,WK_画面入力値.日数
+       ,WK_画面入力値.客数伸び率
+       ,WK_画面入力値.客数
+       ,WK_画面入力値.回転率
+       ,WK_画面入力値.客単価加減値
+       ,WK_画面入力値.客単価
+       ,WK_画面入力値.予算伸び率
+       ,WK_画面入力値.売上予算
+       ,WK_画面入力値.構成比
+       ,WK_画面入力値.人件費率
+       ,WK_画面入力値.ユーザID
+       ,WK_画面入力値.更新日時
+       );
+SQL;
+        $return = 0;
+        foreach ($inputData as $key => $value) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+            $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+            $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+            $stmt->bindIntValue('weekdayAndHolidayKubun', $inputData[$key]['行区分']);
+            $stmt->bindIntValue('dateCount', $inputData[$key]['日数']);
+            $stmt->bindDecValue('customerCountGrowRate', $inputData[$key]['客数伸び率']);
+            $stmt->bindIntValue('customerCount', $inputData[$key]['客数']);
+            $stmt->bindDecValue('rotationRate', $inputData[$key]['回転率']);
+            $stmt->bindIntValue('customerTankaSubtract', $inputData[$key]['客単価加減値']);
+            $stmt->bindIntValue('customerTanka', $inputData[$key]['客単価']);
+            $stmt->bindDecValue('yosanGrowRate', $inputData[$key]['予算伸び率']);
+            $stmt->bindIntValue('uriageYosan', $inputData[$key]['売上予算']);
+            $stmt->bindDecValue('ratio', $inputData[$key]['構成比']);
+            $stmt->bindDecValue('personalCostRate', $inputData[$key]['人件費率']);
+            $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+            //SQL実行
+            $return += $stmt->executeSql();
+        }
+        return $return;
+    }
+
+    /**
+     * シミュレータ結果_日別（詳細情報）を登録する。
+     *
+     * @param array  $requestData    画面引継値
+     * @param array  $inputData      配列型に持ち替えた画面入力値データ
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function mergeDetailData_date(array $requestData, array $inputData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+ MERGE INTO [F_店舗別月度売上予算シミュレータ結果_日別]
+ USING (SELECT :kigyoCode             AS 企業CD
+              ,:tenpoCode             AS 店舗CD
+              ,:calculateYM           AS 売上年月
+              ,:uriageYMD             AS 売上年月日
+              ,:customerCountGrowRate AS 客数伸び率
+              ,:customerCount         AS 客数
+              ,:rotationRate          AS 回転率
+              ,:customerTankaSubtract AS 客単価加減値
+              ,:customerTanka         AS 客単価
+              ,:yosanGrowRate         AS 予算伸び率
+              ,:uriageYosan           AS 売上予算
+              ,:ratio                 AS 構成比
+              ,:personalCostRate      AS 人件費率
+              ,:userId                AS ユーザID
+              ,:updateDateTime        AS 更新日時
+       ) AS WK_画面入力値
+    ON [F_店舗別月度売上予算シミュレータ結果_日別].[企業CD]   = WK_画面入力値.企業CD
+   AND [F_店舗別月度売上予算シミュレータ結果_日別].[店舗CD]   = WK_画面入力値.店舗CD
+   AND [F_店舗別月度売上予算シミュレータ結果_日別].[売上年月] = WK_画面入力値.売上年月
+   AND [F_店舗別月度売上予算シミュレータ結果_日別].[売上年月日] = WK_画面入力値.売上年月日
+  WHEN MATCHED THEN
+UPDATE SET 
+       [客数伸び率]       = WK_画面入力値.客数伸び率
+      ,[客数]             = WK_画面入力値.客数
+      ,[回転率]           = WK_画面入力値.回転率
+      ,[客単価加減値]     = WK_画面入力値.客単価加減値
+      ,[客単価]           = WK_画面入力値.客単価
+      ,[予算伸び率]       = WK_画面入力値.予算伸び率
+      ,[売上予算]         = WK_画面入力値.売上予算
+      ,[構成比]           = WK_画面入力値.構成比
+      ,[人件費率]         = WK_画面入力値.人件費率
+      ,[ユーザID]         = WK_画面入力値.ユーザID
+      ,[更新日時]         = WK_画面入力値.更新日時
+  WHEN NOT MATCHED THEN
+INSERT (
+        [企業CD]
+       ,[店舗CD]
+       ,[売上年月]
+       ,[売上年月日]
+       ,[客数伸び率]
+       ,[客数]
+       ,[回転率]
+       ,[客単価加減値]
+       ,[客単価]
+       ,[予算伸び率]
+       ,[売上予算]
+       ,[構成比]
+       ,[人件費率]
+       ,[ユーザID]
+       ,[更新日時]
+       )
+VALUES (
+        WK_画面入力値.企業CD
+       ,WK_画面入力値.店舗CD
+       ,WK_画面入力値.売上年月
+       ,WK_画面入力値.売上年月日
+       ,WK_画面入力値.客数伸び率
+       ,WK_画面入力値.客数
+       ,WK_画面入力値.回転率
+       ,WK_画面入力値.客単価加減値
+       ,WK_画面入力値.客単価
+       ,WK_画面入力値.予算伸び率
+       ,WK_画面入力値.売上予算
+       ,WK_画面入力値.構成比
+       ,WK_画面入力値.人件費率
+       ,WK_画面入力値.ユーザID
+       ,WK_画面入力値.更新日時
+       );
+SQL;
+        $return = 0;
+        foreach ($inputData as $key => $value) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+            $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+            $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+            $stmt->bindStrValue('uriageYMD', $inputData[$key]['行区分']);
+            $stmt->bindDecValue('customerCountGrowRate', $inputData[$key]['客数伸び率']);
+            $stmt->bindIntValue('customerCount', $inputData[$key]['客数']);
+            $stmt->bindDecValue('rotationRate', $inputData[$key]['回転率']);
+            $stmt->bindIntValue('customerTankaSubtract', $inputData[$key]['客単価加減値']);
+            $stmt->bindIntValue('customerTanka', $inputData[$key]['客単価']);
+            $stmt->bindDecValue('yosanGrowRate', $inputData[$key]['予算伸び率']);
+            $stmt->bindIntValue('uriageYosan', $inputData[$key]['売上予算']);
+            $stmt->bindDecValue('ratio', $inputData[$key]['構成比']);
+            $stmt->bindDecValue('personalCostRate', $inputData[$key]['人件費率']);
+            $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+            //SQL実行
+            $return += $stmt->executeSql();
+        }
+        return $return;
     }
 
 //endregion
