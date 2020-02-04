@@ -243,7 +243,7 @@ use App\View\AspitFoodView;
                 $warningDetailsCount = count($warningDetails);
                 ?>
                 <?php for ($i = 0; $i < $warningDetailsCount; $i++): ?>
-                    <tr class="overtime-bottom">
+                    <tr class="overtime-button">
                     <?php if ($warningDetails[$i]["カテゴリCDキーブレイク"] === '1') { ?>
                         <td class="criteria-cell-label" colspan="2">
                             <div class="flexbox-space-between" id="overtimeToggleRowButton">
