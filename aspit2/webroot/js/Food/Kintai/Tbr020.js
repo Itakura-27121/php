@@ -111,7 +111,7 @@
  * @property {Object} searchCriteria
  * @property {Object} targetDateFrom
  * @property {Object} targetDateTo
- * @property {Object} targetYm
+ * @property {Object} targetGetsudo
  * @property {Object} kigyoCode
  * @property {Object} tenpoPkey
  * @property {Object} employeeKubun
@@ -2074,12 +2074,9 @@ function asMoveProgram($obj) {
 function asSetSearchCriteria() {
 
     //TBR250への遷移処理時
-    //検索条件
-    $(pageMoveToTbr250Form.searchCriteria).val($(meisaiForm.hidSearchCondition).val());
     //対象期間
     $(pageMoveToTbr250Form.targetDateFrom).val($(meisaiForm.searchTargetDateFrom).val());
     $(pageMoveToTbr250Form.targetDateTo).val($(meisaiForm.searchTargetDateTo).val());
-    $(pageMoveToTbr250Form.targetYm).val($(meisaiForm.searchTargetYm).val());
     //企業CD
     $(pageMoveToTbr250Form.kigyoCode).val($(meisaiForm.headerKigyoCode).val());
     //店舗CD
@@ -2094,6 +2091,21 @@ function asSetSearchCriteria() {
     } else {
         $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.hidEmployeeCode).val());
     }
-    //従業員区分
-    $(pageMoveToTbr250Form.employeeKubun).val($(meisaiForm.searchEmployeeKubun).val());
+    //従業員区分 (警告者一覧とは値の持ち方が異なるので、変換)
+    var xEmployeeKubun = "3";
+    switch($(meisaiForm.searchEmployeeKubun).val()){
+        case "0":
+            //社員
+            xEmployeeKubun = "1";
+            break;
+        case "1":
+            //PA
+            xEmployeeKubun = "2";
+            break;
+        case "2":
+            //全員
+            xEmployeeKubun = "3";
+            break;
+    }
+    $(pageMoveToTbr250Form.employeeKubun).val(xEmployeeKubun);
 }

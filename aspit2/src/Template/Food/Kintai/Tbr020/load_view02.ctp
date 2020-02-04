@@ -156,7 +156,9 @@ use App\View\AspitFoodView;
 </div>
 <div id="divLinkSpace">
     <div class="flexbox-flex-end">
-        <div id="linkToTBR250" class="text-button command-button output-button">警告者一覧</div>
+        <?php if ($searchCondition === '3'): //検索条件が「警告者」の場合 ?>
+            <div id="linkToTBR250" class="text-button command-button output-button">警告者一覧</div>
+        <?php endif; ?>
         <?php if ($fcmode === FcMode::NORMAL || $fcmode === FcMode::FC_SEE): ?>
             <div id="linkToTBF050" class="text-button command-button output-button">勤怠入力</div>
         <?php endif; ?>
@@ -1355,10 +1357,8 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbr250Form', 'type' => 'post', 'url' => '/food/kintai/tbr250' . $urlAdd]); ?>
 <?= $this->AspitFood->hidden('moveFrom', ['val' => 'pageMoveTBR020']); ?>
 <?= $this->AspitFood->hidden('criteriaJson', ['val' => json_encode($meisaiFormData)]); ?>
-<?= $this->AspitFood->hidden('searchCriteria', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('targetDateFrom', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('targetDateTo', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('targetYm', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('kigyoCode', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('tenpoPkey', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('employeeKubun', ['val' => '']); ?>

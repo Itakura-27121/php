@@ -190,6 +190,28 @@ class Tbr250Controller extends BaseAspitKintaiController
             $searchFormData['targetGetsudo'] = $this->getGetsudo($today, $shimeDay, $getsudoFlag);
             $searchFormData['targetDateFrom'] = $this->getGetsudoDate($searchFormData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
 
+            //画面遷移時、遷移元からの検索条件取得処理
+            $jsInitValues = $this->request->getData() + [
+                'isReturnToThis' => '',
+                'moveFrom' => '',
+                'criteriaJson' => '',
+                'targetDateFrom' => '',
+                'targetDateTo' => '',
+                'kigyoCode' => '',
+                'tenpoPkey' => '',
+                'employeeKubun' => '',
+                'employeeCode' => '',
+                'initializeSearchFlag' => false,
+            ];
+            if ($jsInitValues['isReturnToThis']) {
+                //戻るボタンで遷移時
+                $jsInitValues = json_decode($jsInitValues['criteriaJson'], true);
+                $jsInitValues['initializeSearchFlag'] = true;
+            }elseif($jsInitValues['moveFrom']) {
+                //他画面から遷移時
+                $jsInitValues['initializeSearchFlag'] = true;
+            }
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_GET_CATEGORY_WARNING_LIST', 'tbr250', 'getCategoryWarningList');
             $this->addJsUrlParameter('URL_KICK_EXE_TBP_250', 'tbr250', 'kickExeTbp250');
@@ -210,6 +232,14 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
+            $this->addJsStringParameter('MOVE_FROM', $jsInitValues['moveFrom']);
+            $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $jsInitValues['initializeSearchFlag']);
+            $this->addJsStringParameter('INIT_VALUE_TARGET_DATE_FROM', $jsInitValues['targetDateFrom']);
+            $this->addJsStringParameter('INIT_VALUE_TARGET_DATE_TO', $jsInitValues['targetDateTo']);
+            $this->addJsStringParameter('INIT_VALUE_KIGYO_CODE', $jsInitValues['kigyoCode']);
+            $this->addJsStringParameter('INIT_VALUE_TENPO_PKEY', $jsInitValues['tenpoPkey']);
+            $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_KUBUN', $jsInitValues['employeeKubun']);
+            $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_CODE', $jsInitValues['employeeCode']);
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'outputWarningList'));
         } catch (AspitException $e) {

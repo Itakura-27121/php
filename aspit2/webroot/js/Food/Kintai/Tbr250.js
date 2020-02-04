@@ -17,6 +17,14 @@
 /*global MAX_YEAR: false */
 /*global WARNING_CATEGORY_CODE_LIST_CSV: false */
 
+/*global MOVE_FROM: false */
+/*global INITIALIZE_SEARCH_FLAG: false */
+/*global INIT_VALUE_TARGET_DATE_FROM: false */
+/*global INIT_VALUE_TARGET_DATE_TO: false */
+/*global INIT_VALUE_KIGYO_CODE: false */
+/*global INIT_VALUE_TENPO_PKEY: false */
+/*global INIT_VALUE_EMPLOYEE_KUBUN: false */
+/*global INIT_VALUE_EMPLOYEE_CODE: false */
 
 /**
  * 「警告者一覧」画面用JavaScriptファイル
@@ -29,6 +37,8 @@
  *
  * @typedef {Object} searchForm
  * @property {Object} searchCriteria
+ * @property {Object} displayKubun
+ * @property {Object} employeeKubun
  */
 
 //DateObj
@@ -194,6 +204,18 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    var xKigyoCode = "0";
+    var xTenpoPkey = "0";
+    if (INITIALIZE_SEARCH_FLAG) {
+        //他画面から(遷移/戻り)時
+        if ($(searchForm.fcmode).val() === "1") {
+            xKigyoCode = INIT_VALUE_KIGYO_CODE;
+        }
+        if (!$(searchForm.isTenpo).val()) {
+            xTenpoPkey = INIT_VALUE_TENPO_PKEY;
+        }
+    }
+
     var $kigyo = $("#kigyo");
     var $tenpo = $("#tenpo");
     //企業セレクト用
@@ -201,7 +223,7 @@ function afOnloadOnce() { // jshint ignore:line
         var kigyoCriteriaFactory = function () {
             return {};
         };
-        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, xKigyoCode, false, [{
             value: "0",
             text: "全ての企業"
         }]);
@@ -223,7 +245,7 @@ function afOnloadOnce() { // jshint ignore:line
             "fixOnly": flg
         };
     };
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, xTenpoPkey, false, [{
         value: "0",
         text: "全ての店舗"
     }]);
@@ -346,6 +368,66 @@ function asInitialize(vResetFlg) {
     $("#employeeName").empty();
     $("#outputCriteriaTable select.selectWarningList").val([0]);
 
+    if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
+        var $targetDateFrom_Y = $("#targetDateFrom_Y");
+        var $targetDateFrom_M = $("#targetDateFrom_M");
+        var $targetDateFrom_D = $("#targetDateFrom_D");
+        var $targetDateTo_Y = $("#targetDateTo_Y");
+        var $targetDateTo_M = $("#targetDateTo_M");
+        var $targetDateTo_D = $("#targetDateTo_D");
+        switch (MOVE_FROM) {
+            case "pageMoveTBR020": //勤怠一覧表から遷移
+                //勤怠一覧表から受け取った検索条件をセットする
+                //検索条件、対象期間
+                $(searchForm.searchCriteria).val(["3"]);
+                asChangeSearchCriteria();
+                $targetDateFrom_Y.val(INIT_VALUE_TARGET_DATE_FROM.substring(0, 4));
+                $targetDateFrom_M.val(INIT_VALUE_TARGET_DATE_FROM.substring(5, 7));
+                $targetDateFrom_D.val(INIT_VALUE_TARGET_DATE_FROM.substring(8, 10));
+                $targetDateTo_Y.val(INIT_VALUE_TARGET_DATE_TO.substring(0, 4));
+                $targetDateTo_M.val(INIT_VALUE_TARGET_DATE_TO.substring(5, 7));
+                $targetDateTo_D.val(INIT_VALUE_TARGET_DATE_TO.substring(8, 10));
+                targetDateFrom.setWeekName();
+                targetDateTo.setWeekName();
+                //表示区分
+                $(searchForm.displayKubun).val(["2"]);
+
+                //従業員区分
+                $(searchForm.employeeKubun).val([INIT_VALUE_EMPLOYEE_KUBUN]);
+
+                //従業員コード
+                $(searchForm.employeeCode).val(INIT_VALUE_EMPLOYEE_CODE);
+                break;
+            default: //戻る遷移
+                //TODO:まだコピーしてきただけ
+                //画面遷移前の検索条件をセットする
+                //対象期間
+                switch ($(searchForm.searchCondition).filter(":checked").val()) {
+                    case "1": //対象日付指定
+                        $targetDateFrom_Y.val(INIT_VALUE_TARGET_DATE_FROM.substring(0, 4));
+                        $targetDateFrom_M.val(INIT_VALUE_TARGET_DATE_FROM.substring(5, 7));
+                        $targetDateFrom_D.val(INIT_VALUE_TARGET_DATE_FROM.substring(8, 10));
+                        dateTargetDateFrom.setWeekName();
+                        break;
+                    case "2": //対象月度指定
+                        $targetGetsudo_Y.val(INIT_VALUE_TARGET_GETSUDO.substring(0, 4));
+                        $targetGetsudo_M.val(INIT_VALUE_TARGET_GETSUDO.substring(5, 7));
+                        break;
+                    case "3": //範囲指定
+                        $targetDateFrom_Y.val(INIT_VALUE_TARGET_DATE_FROM.substring(0, 4));
+                        $targetDateFrom_M.val(INIT_VALUE_TARGET_DATE_FROM.substring(5, 7));
+                        $targetDateFrom_D.val(INIT_VALUE_TARGET_DATE_FROM.substring(8, 10));
+                        $targetDateTo_Y.val(INIT_VALUE_TARGET_DATE_TO.substring(0, 4));
+                        $targetDateTo_M.val(INIT_VALUE_TARGET_DATE_TO.substring(5, 7));
+                        $targetDateTo_D.val(INIT_VALUE_TARGET_DATE_TO.substring(8, 10));
+                        dateTargetDateFrom.setWeekName();
+                        dateTargetDateTo.setWeekName();
+                        break;
+                }
+                break;
+        }
+    }
+
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandPreview,#commandRecalculate,#commandLoadHistoryLayer,#commandConfigurePdf").removeClass("display-none");
@@ -359,7 +441,14 @@ function asInitialize(vResetFlg) {
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
-        .always(aspit.closeLoadingWait);
+        .always(function () {
+            if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
+                //初期検索処理
+                asOnClick_loadMeisai();
+            } else {
+                aspit.closeLoadingWait();
+            }
+        });
 }
 
 /**
