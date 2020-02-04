@@ -15,6 +15,7 @@ use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -200,122 +201,264 @@ SQL;
     }
 
     /**
-     * 表示する警告内容リスト取得処理。
+     * 表示する警告内容リスト（警告カテゴリリスト）取得処理
      *
-     * @param string $kigyoCode 企業CD
-     * @return array 警告カテゴリごとの表示する警告内容のリスト
+     * @param string $fcMode FCモード
+     * @return array 警告カテゴリリスト
+     *               [カテゴリCD =>
+     *                  [
+     *                      'categoryCode' => カテゴリCD,
+     *                      'categoryName' => カテゴリ名称,
+     *                      'warningList' => [警告CD => 警告内容],
+     *                  ]
+     *               ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOutputWarningList(string $kigyoCode): array
+    public function selectOutputWarningList_forIndex(string $fcMode)
     {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- 表示警告カテゴリ.[カテゴリCD] AS カテゴリCD
-,表示警告カテゴリ.[法令フラグ] AS 法令フラグ
-,表示警告カテゴリ.[カテゴリ名称] AS カテゴリ名称
-,表示警告.[警告CD] AS 警告CD
-,表示警告.[警告内容] AS 警告内容
-FROM [MNT_警告カテゴリマスタ] AS 表示警告カテゴリ WITH(NOLOCK)
-LEFT JOIN(
-    SELECT
-     警告マスタ.[警告CD]
-    ,警告マスタ.[警告内容]
-    ,警告マスタ.[カテゴリCD]
-    ,警告カテゴリマスタ.[法令フラグ]
-    ,警告カテゴリマスタ.[カテゴリ名称]
-    FROM [MNT_警告マスタ] AS 警告マスタ WITH(NOLOCK)
-    INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ WITH(NOLOCK)
-    ON 警告マスタ.[カテゴリCD] = 警告カテゴリマスタ.[カテゴリCD]
-    AND 警告カテゴリマスタ.[法令フラグ] = 1
-    INNER JOIN [M_警告チェック設定] AS 警告チェック設定
-    ON 警告チェック設定.[企業CD] = :kigyoCode_1
-    AND 警告チェック設定.[識別区分] = 0
-    AND 警告チェック設定.[警告識別CD] = 警告カテゴリマスタ.[カテゴリCD]
-    AND 警告チェック設定.[警告フラグ] = 1
-    UNION
-    SELECT
-     警告マスタ.[警告CD]
-    ,警告マスタ.[警告内容]
-    ,警告マスタ.[カテゴリCD]
-    ,警告カテゴリマスタ.[法令フラグ]
-    ,警告カテゴリマスタ.[カテゴリ名称]
-    FROM [MNT_警告マスタ] AS 警告マスタ WITH(NOLOCK)
-    INNER JOIN [MNT_警告カテゴリマスタ] AS 警告カテゴリマスタ WITH(NOLOCK)
-    ON 警告マスタ.[カテゴリCD] = 警告カテゴリマスタ.[カテゴリCD]
-    AND 警告カテゴリマスタ.[法令フラグ] = 0
-    INNER JOIN [M_警告チェック設定] AS 警告チェック設定
-    ON 警告チェック設定.[企業CD] = :kigyoCode_2
-    AND 警告チェック設定.[識別区分] = 1
-    AND 警告チェック設定.[警告識別CD] = 警告マスタ.[警告CD]
-    AND 警告チェック設定.[警告フラグ] = 1
-) AS 表示警告
-ON 表示警告カテゴリ.[カテゴリCD] = 表示警告.[カテゴリCD]
-ORDER BY 表示警告カテゴリ.[表示順], 表示警告.[警告CD]
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue(':kigyoCode_1', $kigyoCode);
-        $stmt->bindIntValue(':kigyoCode_2', $kigyoCode);
-        //表示する警告を取得（表示する警告がないカテゴリは警告CD、警告内容をNULLで1件取得）
-        $warningList = $stmt->selectArrayData();
-
-        $warningCategoryList = array_reduce($warningList, function ($carry, $warningData) {
-            if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
-                //各カテゴリCDの1件目のみ実行する処理
-                $carry[$warningData['カテゴリCD']] = [
-                    '警告内容'   => ['0' => '全て', '-1' => '未選択'],
-                    'カテゴリCD' => $warningData['カテゴリCD'],
-                    '法令フラグ'  => $warningData['法令フラグ'],
-                    'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
-                ];
+        if ($fcMode === FcMode::NORMAL) {
+            $aspitSession = $this->getAspitSession();
+            if ($aspitSession->workUserType() === UserType::TENPO) {
+                //店舗ユーザ
+                return $this->selectCategoryWarningList($aspitSession->workComCode(), $aspitSession->workBrcCode());
+            } else {
+                //企業本部NORMAL
+                return $this->selectCategoryWarningList($aspitSession->workComCode());
             }
-            //'警告内容'項目に追加する
-            if ($this->notEmpty($warningData['警告CD'])) {
-                $carry[$warningData['カテゴリCD']]['警告内容'][$warningData['警告CD']] = $warningData['警告内容'];
-            }
-            return $carry;
-        }, []);
-
-        return $warningCategoryList;
+        } else {
+            return $this->selectCategoryWarningList();
+        }
     }
 
     /**
-     * 表示する警告内容リスト取得処理（「全て」「未選択」のみ）。
+     * 警告カテゴリリスト取得処理
      *
-     * @return array 警告カテゴリごとの表示する警告内容のリスト（「全て」、「未選択」のみ）
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return array 警告カテゴリリスト
+     *                          [カテゴリCD => [
+     *                          'categoryCode' => カテゴリCD,
+     *                          'categoryName' => カテゴリ名称,
+     *                          'warningList' => [警告CD => 警告内容],
+     *                          ]
+     *                          ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOutputWarningList_noWarning(): array
+    public function selectCategoryWarningList(string $kigyoCode = '0', string $tenpoCode = '0'): array
+    {
+        //カテゴリリストを取得して、カテゴリ警告リストを構築
+        $list = $this->selectCategoryList();
+        $categoryWarningList = array_reduce($list, function ($carry, $categoryData) {
+            $carry[$categoryData['categoryCode']] = $categoryData + ['warningList' => []];
+            return $carry;
+        }, []);
+
+        if ($kigyoCode > '0') {
+            //警告情報リスト（１か月の時間外労働時間警告を除く）を取得して、カテゴリ警告リストに警告情報を追加
+            $list = $this->selectWarningList_normal($kigyoCode, $tenpoCode);
+            $categoryWarningList = array_reduce($list, function ($carry, $warningData) {
+                $carry[$warningData['categoryCode']]['warningList'] += [$warningData['警告CD'] => $warningData['警告内容']];
+                return $carry;
+            }, $categoryWarningList);
+
+            $list = $this->selectWarningList_category15($kigyoCode, $tenpoCode);
+            $categoryWarningList = array_reduce($list, function ($carry, $warning15Data) {
+                $carry[15]['warningList'] += [$warning15Data['企業CD'] . '_' . $warning15Data['変形詳細ﾊﾟﾀｰﾝCD'] . '_' . $warning15Data['警告CD'] => $warning15Data['警告内容']];
+                return $carry;
+            }, $categoryWarningList);
+        }
+
+        return $categoryWarningList;
+    }
+
+    /**
+     * 警告カテゴリリストの取得処理
+     *
+     * @return array 警告カテゴリリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectCategoryList(): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
- [カテゴリCD]
-,[法令フラグ]
-,[カテゴリ名称]
-FROM [MNT_警告カテゴリマスタ] WITH(NOLOCK)
-ORDER BY [表示順]
+ [カテゴリCD] AS categoryCode
+,[カテゴリ名称] + CASE WHEN [法令フラグ] = 1 THEN N'【法令】' ELSE '' END AS categoryName
+ FROM [MNT_警告カテゴリマスタ] WITH(NOLOCK)
+ ORDER BY
+ [表示順]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         //複数項目取得
-        $warningCategoryList = $stmt->selectArrayData();
+        return $stmt->selectArrayData();
+    }
 
-        $returnList = array_reduce($warningCategoryList, function ($carry, $warningData) {
-            if (!array_key_exists($warningData['カテゴリCD'], $carry)) {
-                //各カテゴリCDの1件目のみ実行する処理
-                $carry[$warningData['カテゴリCD']] = [
-                    '警告内容'   => ['0' => '全て', '-1' => '未選択'],
-                    'カテゴリCD' => $warningData['カテゴリCD'],
-                    '法令フラグ'  => $warningData['法令フラグ'],
-                    'カテゴリ名称' => $warningData['カテゴリ名称'] . ($warningData['法令フラグ'] ? '【法令】' : ''),
-                ];
-            }
-            return $carry;
-        }, []);
+    /**
+     * 警告情報リスト（１か月の時間外労働時間警告を除く）の取得処理
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return array 警告情報リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectWarningList_normal(string $kigyoCode, string $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [MNT_警告マスタ].[カテゴリCD] AS categoryCode
+,[MNT_警告マスタ].[警告CD]
+,[MNT_警告マスタ].[警告内容]
+ FROM [MNT_警告マスタ] WITH(NOLOCK)
+ INNER JOIN [MNT_警告カテゴリマスタ] WITH(NOLOCK)
+    ON [MNT_警告カテゴリマスタ].[カテゴリCD] = [MNT_警告マスタ].[カテゴリCD]
+ WHERE [MNT_警告マスタ].[カテゴリCD] <> 15
+   AND [MNT_警告カテゴリマスタ].[法令フラグ] = 1
+   AND EXISTS
+(SELECT * FROM [M_店舗] WITH(NOLOCK)
+   LEFT JOIN [M_企業修正] AS FC判定用企業修正 WITH(NOLOCK)
+     ON FC判定用企業修正.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+    AND FC判定用企業修正.[ＦＣ店舗設定] = 1
+   LEFT JOIN [M_警告チェック設定] WITH(NOLOCK)
+     ON [M_警告チェック設定].[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+    AND [M_警告チェック設定].[識別区分] = 0
+  WHERE [M_店舗].[企業CD] = :kigyoCode_1
+    AND [M_店舗].[店舗CD] = :tenpoCode_1
+    AND [M_警告チェック設定].[警告識別CD] = [MNT_警告マスタ].[カテゴリCD]
+    AND [M_警告チェック設定].[警告フラグ] = 1
+)
 
-        return $returnList;
+UNION ALL
+
+SELECT
+ [MNT_警告マスタ].[カテゴリCD] AS categoryCode
+,[MNT_警告マスタ].[警告CD]
+,[MNT_警告マスタ].[警告内容]
+ FROM [MNT_警告マスタ] WITH(NOLOCK)
+ INNER JOIN [MNT_警告カテゴリマスタ] WITH(NOLOCK)
+    ON [MNT_警告カテゴリマスタ].[カテゴリCD] = [MNT_警告マスタ].[カテゴリCD]
+ WHERE [MNT_警告マスタ].[カテゴリCD] <> 15
+   AND [MNT_警告カテゴリマスタ].[法令フラグ] = 0
+   AND EXISTS
+(SELECT * FROM [M_店舗] WITH(NOLOCK)
+   LEFT JOIN [M_企業修正] AS FC判定用企業修正 WITH(NOLOCK)
+     ON FC判定用企業修正.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+    AND FC判定用企業修正.[ＦＣ店舗設定] = 1
+   LEFT JOIN [M_警告チェック設定] WITH(NOLOCK)
+     ON [M_警告チェック設定].[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+    AND [M_警告チェック設定].[識別区分] = 1
+  WHERE [M_店舗].[企業CD] = :kigyoCode_2
+    AND [M_店舗].[店舗CD] = :tenpoCode_2
+    AND [M_警告チェック設定].[警告識別CD] = [MNT_警告マスタ].[警告CD]
+    AND [M_警告チェック設定].[警告フラグ] = 1
+)
+ ORDER BY
+ categoryCode
+,警告CD
+SQL;
+        if ($tenpoCode > '0') {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+            $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+            $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
+            $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
+        } else {
+            $sql = str_replace('AND [M_店舗].[店舗CD] = :tenpoCode_1', '', $sql);
+            $sql = str_replace('AND [M_店舗].[店舗CD] = :tenpoCode_2', '', $sql);
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+            $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+        }
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * １か月の時間外労働時間警告の警告情報リストの取得処理
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return array 警告情報リスト
+     * @throws AspitDatabaseException
+     */
+    private function selectWarningList_category15(string $kigyoCode, string $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+
+SELECT DISTINCT
+ [M_企業変形詳細ﾊﾟﾀｰﾝ].[企業CD]
+,[M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD]
+,[MNT_警告マスタ].[警告CD]
+,CASE [MNT_警告マスタ].[警告CD]
+ WHEN 52
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定1日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定1日数]) + N'日目' END + N'の時間外労働時間が設定時間超過（' + [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝ名称] + N'・設定1）'
+ WHEN 53
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数]) + N'日目' END + N'の時間外労働時間が設定時間超過（' + [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝ名称] + N'・設定2）'
+ WHEN 54
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数]) + N'日目' END + N'の時間外労働時間が設定時間超過（' + [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝ名称] + N'・設定3）'
+ WHEN 54
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数]) + N'日目' END + N'の時間外労働時間が設定時間超過（' + [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝ名称] + N'・設定4）'
+ END AS 警告内容
+ FROM [M_店舗] WITH(NOLOCK)
+ LEFT JOIN [M_企業修正] AS FC判定用企業修正 WITH(NOLOCK)
+ ON FC判定用企業修正.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+ AND FC判定用企業修正.[ＦＣ店舗設定] = 1
+ LEFT JOIN [M_企業変形詳細ﾊﾟﾀｰﾝ選択] AS パターン選択_店舗 WITH(NOLOCK)
+ ON パターン選択_店舗.[企業CD] = [M_店舗].[企業CD]
+ AND パターン選択_店舗.[業態CD] = 0
+ AND パターン選択_店舗.[店舗CD] = [M_店舗].[店舗CD]
+ AND パターン選択_店舗.[設定企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+ LEFT JOIN [M_企業変形詳細ﾊﾟﾀｰﾝ選択] AS パターン選択_業態 WITH(NOLOCK)
+ ON パターン選択_業態.[企業CD] = [M_店舗].[企業CD]
+ AND パターン選択_業態.[業態CD] = [M_店舗].[業態CD]
+ AND パターン選択_業態.[店舗CD] = 0
+ AND パターン選択_業態.[設定企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+ LEFT JOIN [M_企業変形詳細ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ ON [M_企業変形詳細ﾊﾟﾀｰﾝ].[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+ AND [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD] = ISNULL(パターン選択_店舗.[変形詳細ﾊﾟﾀｰﾝCD], ISNULL(パターン選択_業態.[変形詳細ﾊﾟﾀｰﾝCD], 0))
+ CROSS JOIN [MNT_警告マスタ] WITH(NOLOCK)
+ WHERE [M_店舗].[企業CD] = :kigyoCode
+ AND [M_店舗].[店舗CD] = :tenpoCode
+ AND [MNT_警告マスタ].[カテゴリCD] = 15
+ AND EXISTS
+(SELECT * FROM [M_警告チェック設定] WITH(NOLOCK)
+ WHERE [M_警告チェック設定].[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+ AND [M_警告チェック設定].[識別区分] = 1
+ AND [M_警告チェック設定].[警告識別CD] = [MNT_警告マスタ].[警告CD]
+ AND [M_警告チェック設定].[警告フラグ] = 1
+ AND CASE [MNT_警告マスタ].[警告CD]
+ WHEN 52
+ THEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定1日数]
+ WHEN 53
+ THEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数]
+ WHEN 54
+ THEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数]
+ WHEN 54
+ THEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数]
+ END > 0
+)
+ ORDER BY
+ [M_企業変形詳細ﾊﾟﾀｰﾝ].[企業CD]
+,[M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD]
+,[MNT_警告マスタ].[警告CD]
+SQL;
+        if ($tenpoCode > '0') {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        } else {
+            $sql = str_replace('AND [M_店舗].[店舗CD] = :tenpoCode', '', $sql);
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        }
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
 
     //endregion
@@ -409,7 +552,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用] 
+INSERT INTO [WZ_PHPプロトタイプ用]
 ([作成日時]
 ,[AspitID]
 ,[プロトタイプCD]
@@ -420,7 +563,7 @@ INSERT INTO [WZ_PHPプロトタイプ用]
 ,[プロトタイプファイル名]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
-) 
+)
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
@@ -537,6 +680,8 @@ SELECT
 ,[画面表示用_総ページ数]
 ,[表示区分]
 ,[表示区分名称]
+,[企業Rコード]
+,[企業R名称]
 ,[社員CD]
 ,[表示用社員CD]
 ,[従業員区分]
@@ -702,7 +847,6 @@ INSERT INTO [L_警告者一覧_履歴ログ]
  [WkBrcCD],
  [処理ステータス],
  [ファイル名称],
- [保存先ファイルパス],
  [実行区分],
  [検索企業CD],
  [検索店舗CD],
@@ -719,7 +863,6 @@ VALUES
  :wkComCode,
  :wkBrcCode,
  0,
- '',
  '',
  :executeKubun,
  :kigyoCode,
@@ -925,7 +1068,7 @@ INSERT INTO [W_抽出条件_選択警告]
 ,[AspitID]
 ,[カテゴリCD]
 ,[警告CD]
-) VALUES 
+) VALUES
 (:createDateTime, :aspitId, :categoryCode, :warningCode)
 SQL;
                 //SQLのVALUE部は置き換えを行う
@@ -956,7 +1099,7 @@ INSERT INTO [W_抽出条件_選択警告]
 ,[AspitID]
 ,[カテゴリCD]
 ,[警告CD]
-) 
+)
 SELECT
  :createDateTime AS 作成日時
 ,:aspitId AS AspitID
@@ -1009,7 +1152,7 @@ INSERT INTO [W_抽出条件_選択警告_1か月警告]
 ,[企業CD]
 ,[変形詳細ﾊﾟﾀｰﾝCD]
 ,[警告CD]
-) VALUES 
+) VALUES
 (:createDateTime, :aspitId, :kigyoCode, :patternCode, :warningCode)
 SQL;
             //SQLのVALUE部は置き換えを行う
@@ -1545,6 +1688,127 @@ SQL;
     //endregion
 
     //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
+
+    /**
+     * [Z_バッチ実行SQL]へのCSVダウンロード用SQL登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $criteria       検索条件
+     * @return string [Z_バッチ実行SQL].[処理ID]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBatchSql_ForDownloadCSV(string $createDateTime, array $criteria): string
+    {
+        $stmt = $this->getStmt_selectForDownloadCSV($createDateTime, $criteria);
+        $dao = new ZBatchSqlDao($this->info);
+        return $dao->insertBatchSql($this->programId, $stmt);
+    }
+
+    /**
+     * CSVダウンロード用SQLのステートメントを返却する。
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $criteria       検索条件
+     * @return AspitStatementForBatch ステートメント
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function getStmt_selectForDownloadCSV(string $createDateTime, array $criteria): AspitStatementForBatch
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [企業CD] AS 企業コード
+,[企業L名称] AS 企業名称
+,[表示用社員CD] AS 従業員コード
+,[氏名]
+,[年月日]
+,[警告ｶﾃｺﾞﾘ名称] AS 警告カテゴリ
+,[警告内容]
+,[警告内容_設定時間] AS 設定時間
+,[警告内容_超過時間] AS 超過時間
+,[店舗CD] AS 店舗コード
+,[店舗名称]
+,[従業員区分]
+,[従業員区分名称]
+ FROM [SVB_警告者一覧_勤怠実績]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ ORDER BY
+ [企業CD]
+,[表示用社員CD]
+,[年月日]
+SQL;
+        if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+            //表示順：従業員順
+            $sql .= ' ORDER BY [画面表示用_ページ番号], [従業員区分], [表示用社員CD], [年月日], [警告CD]';
+        } else {
+            //表示順：対象期間順
+            $sql .= ' ORDER BY [画面表示用_ページ番号], [年月日], [従業員区分], [表示用社員CD], [警告CD]';
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepareForBatch($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        //バインド済みステートメントを返す
+        return $stmt;
+    }
+
+    /**
+     * [L_CSVダウンロード管理F]への登録処理。
+     *
+     * @param string $shoriId   [Z_バッチ実行SQL].[処理ID]
+     * @param array  $criteria  検索条件
+     * @param string $programId ProgramId
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertCsvDownloadLogTables(string $shoriId, array $criteria, string $programId)
+    {
+        $headerItem = '企業コード,企業名称,従業員コード,氏名,年月日,警告カテゴリ,警告内容,設定時間,超過時間,店舗コード,店舗名称,従業員区分,従業員区分名称';
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_CSVダウンロード管理F]
+([処理ID]
+,[企業CD]
+,[ProgramId]
+,[実行ユーザID]
+,[SQL実行DB区分]
+,[処理ステータス]
+,[処理ステータス名称]
+,[ヘッダ項目]
+,[ファイル名称]
+,[保存先ファイルパス]
+,[実行日時]
+) VALUES
+(:shoriId
+,:kigyoCode
+,:programId
+,:execUserId
+,2
+,0
+,''
+,:headerItem
+,''
+,''
+,:createDateTime
+)
+SQL;
+        $aspitSession = $this->getAspitSession();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('programId', $programId);
+        $stmt->bindStrValue('execUserId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('headerItem', $headerItem);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+
+        //INSERT実行
+        return $stmt->executeSql();
+    }
+
     /**
      * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
      *
@@ -1647,36 +1911,119 @@ SQL;
 
     //region waitDownloadメソッドでの利用を想定したサンプルメソッド
     /**
-     * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_CSVダウンロード管理F].[処理ステータス] の取得処理。
      *
      * @param string $shoriId 処理ID
-     * @return string [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]
+     * @return string [L_CSVダウンロード管理F].[処理ステータス]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDownloadStatus($shoriId): string
+    public function selectDownloadStatus(string $shoriId): string
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectDownloadStatus($shoriId);
+        //SQL構築
+        $sql = 'SELECT [処理ステータス] FROM [L_CSVダウンロード管理F] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        //単一項目取得用
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return LStatusCode::NG;
+        }
     }
 
     /**
-     * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_CSVダウンロード管理F].[処理ステータス]が100未満だった場合に、999(異常終了)に更新する処理。
      *
      * ダウンロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
      *
-     * @param string $shoriId [L_ダウンロードログF].[処理ID]
+     * @param string $shoriId 処理ID
      * @return int 更新行数
      */
-    public function updateDownloadLogStatus_ProcessingToFailed($shoriId): int
+    public function updateDownloadLogStatus_ProcessingToFailed(string $shoriId): int
     {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
+        try {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [L_CSVダウンロード管理F] SET
+ [処理ステータス] = 999
+ WHERE [処理ID] = :shoriId
+   AND [処理ステータス] < 100
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            return $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+            return 0;
+        }
     }
+    /**
+     * [L_CSVダウンロード管理F] の取得処理（ダウンロードファイルパスの取得）。
+     *
+     * @param string $shoriId   処理ID
+     * @param string $programId プログラムID
+     * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコード無し時
+     */
+    public function selectDownloadFileInfo(string $shoriId, string $programId): array
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ログ.[ファイル名称]
+,ログ.[保存先ファイルパス]
+ FROM [L_CSVダウンロード管理F] AS ログ WITH(NOLOCK)
+ WHERE ログ.[処理ID] = :shoriId
+ AND ログ.[企業CD] = :workComCode
+ AND ログ.[ProgramId] = :programId
+ AND ログ.[実行ユーザID] = :logonUserId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shoriId', $shoriId);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('programId', $programId);
+        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        //１次元配列取得用
+        $fileInfo = $stmt->selectFirstRow();
+        $fileName = $fileInfo['ファイル名称'];
+        $filePath = $fileInfo['保存先ファイルパス'];
+        return [$fileName, $filePath];
+    }
+
+    /**
+     * [L_CSVﾀﾞｳﾝﾛｰﾄﾞ管理F] 取得処理。
+     *
+     * @param string $shoriId 処理ID
+     * @return array ファイル名称, 保存先ファイルパス
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データ無し時
+     */
+    public function selectCsvDownloadControl(string $shoriId): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [ファイル名称]
+,[保存先ファイルパス]
+FROM [L_CSVダウンロード管理F]
+WHERE [処理ID] = :shoriId
+AND [企業CD] = :kigyoCode
+)
+SQL;
+        //プリペアドステートメント
+        $aspitSession = $this->getAspitSession();
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shoriId', $shoriId);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        return $stmt->selectFirstRow();
+    }
+
     //endregion
 
     //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
@@ -1704,7 +2051,6 @@ SELECT
 ,[処理ステータス]
 ,[処理ステータス名称]
 ,[ファイル名称]
-,[保存先ファイルパス]
 ,[実行区分]
 ,[実行区分名称]
 ,[出力形式_ページ番号]
@@ -1758,7 +2104,7 @@ SELECT
 FROM [L_出力履歴ログ_検索条件F] WITH(NOLOCK)
 WHERE [ProgramId] = :programId_1
 AND EXISTS (
-    SELECT * 
+    SELECT *
     FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
     WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
     AND [ProgramId] = :programId_2
@@ -1791,19 +2137,19 @@ SQL;
     //region outputReportメソッド用処理
 
     /**
-     * [L_警告者一覧_履歴ログ].[保存先ファイルパス] 取得処理。
+     * [L_警告者一覧_履歴ログ].[ファイル名称] 取得処理。
      *
      * @param string $createDateTime 作成日時
      * @param string $fcMode         FCモード
-     * @return string [L_警告者一覧_履歴ログ].[保存先ファイルパス]
+     * @return string [L_警告者一覧_履歴ログ].[ファイル名称]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFilePath_WarningListLog(string $createDateTime, string $fcMode): string
+    public function selectFileName_WarningListLog(string $createDateTime, string $fcMode): string
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
- [保存先ファイルパス]
+ [ファイル名称]
 FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
 AND [ProgramId] = :programId
