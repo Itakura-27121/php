@@ -255,8 +255,8 @@ use App\View\AspitFoodView;
                             </div>
                         </td>
                         <td class="cell-plain table-cell-center mail-check-text1-<?= $warningDetails[$i]['カテゴリCD'] ?>">
-                            <?= h($warningDetails[$i]["フラグ"]) ?></td>
-                        <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD'] ?>"><?= h($warningDetails[$i]["メールフラグ"]) ?></td>
+                            <?= h($warningDetails[$i]["警告設定有無ラベル"]) ?></td>
+                        <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD'] ?>"><?= h($warningDetails[$i]["警告メール送信設定有無ラベル"]) ?></td>
                         </tr>
                         <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
                             <td class="criteria-cell-label" colspan="2"></td>

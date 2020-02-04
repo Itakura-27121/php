@@ -370,9 +370,9 @@ SELECT
       PARTITION BY
         MNT_警告カテゴリマスタ.カテゴリCD 
       ORDER BY
-        表示順
+        MNT_警告カテゴリマスタ.表示順
         , MNT_警告カテゴリマスタ.カテゴリCD
-        , 警告識別CD
+        , MNT_警告マスタ.警告CD
     ) = 1 
       THEN 1 
     ELSE 0 
@@ -384,27 +384,27 @@ SELECT
     WHEN  企業カテゴリ単位設定有無テーブル.警告設定有フラグ = 1 
       THEN '設定有'
     ELSE '設定無' 
-    END AS フラグ
+    END AS 警告設定有無ラベル
   , CASE 
     WHEN 企業カテゴリ単位設定有無テーブル.警告メール送信設定有フラグ = 1 
       THEN '設定有' 
     ELSE '設定無' 
-    END AS メールフラグ
-	,表示順	 
+    END AS 警告メール送信設定有無ラベル
+	,MNT_警告カテゴリマスタ.表示順	 
 FROM
   MNT_警告カテゴリマスタ 
   LEFT JOIN MNT_警告マスタ 
     ON MNT_警告カテゴリマスタ.カテゴリCD = MNT_警告マスタ.カテゴリCD 
   LEFT JOIN M_警告チェック設定 
-    ON MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD 
-    AND 企業CD = :kigyoCode
+    ON 企業CD = :kigyoCode
     AND 識別区分 = 1
+    AND MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD
   LEFT JOIN (
     SELECT
       M_警告チェック設定.企業CD
       , MNT_警告マスタ.カテゴリCD
-      , MAX(CONVERT(int, 警告フラグ)) as 警告設定有フラグ
-      , MAX(CONVERT(int, 警告メール送信フラグ)) as 警告メール送信設定有フラグ
+      , MAX(CONVERT(int, 警告フラグ)) AS 警告設定有フラグ
+      , MAX(CONVERT(int, 警告メール送信フラグ)) AS 警告メール送信設定有フラグ
     FROM
       MNT_警告カテゴリマスタ
       LEFT JOIN MNT_警告マスタ
@@ -413,13 +413,13 @@ FROM
         ON  M_警告チェック設定.識別区分=1
         AND M_警告チェック設定.警告識別CD=MNT_警告マスタ.警告CD
     GROUP BY
-      企業CD
+      M_警告チェック設定.企業CD
       , MNT_警告マスタ.カテゴリCD
   ) AS 企業カテゴリ単位設定有無テーブル
     ON 企業カテゴリ単位設定有無テーブル.企業CD = M_警告チェック設定.企業CD
     AND 企業カテゴリ単位設定有無テーブル.カテゴリCD = MNT_警告マスタ.カテゴリCD
 WHERE MNT_警告カテゴリマスタ.法令フラグ = 0 
-ORDER BY 表示順, MNT_警告カテゴリマスタ.カテゴリCD,M_警告チェック設定.警告識別CD 
+ORDER BY MNT_警告カテゴリマスタ.表示順, MNT_警告カテゴリマスタ.カテゴリCD,M_警告チェック設定.警告識別CD 
 sql;
 
         //プリペアドステートメント
