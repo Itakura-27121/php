@@ -160,14 +160,8 @@ function afOnloadOnce() { // jshint ignore:line
     // 表示初期処理
     asInitialize(false);
 
-    //店舗開閉ボタン表示
-    $("#tenpoToggleRowBottom_off").removeClass("display-none");
-
     //項目詳細開閉ボタン表示
     $(".toggle-triangle-icon-off").removeClass("display-none");
-
-    //SVR開閉ボタン表示
-    $("#svrToggleRowBottom_off").removeClass("display-none");
 
 
     return true;
@@ -543,40 +537,6 @@ function onClickCommandWarningSelect() {
     var $movePageForm = $("#movePageForm");
     $movePageForm.attr("action", "./tmfl32" + urlString);
     $movePageForm.submit();
-}
-
-/**
- * 店舗単位開閉処理
- *
- */
-function asToggleTenpoUnit() {
-    var $targetRow = $(".tenpo-toggle-row");
-    if ($targetRow.hasClass("display-none")) {
-        $("#tenpoToggleRowBottom_on").removeClass("display-none");
-        $("#tenpoToggleRowBottom_off").addClass("display-none");
-        $targetRow.removeClass("display-none");
-    } else {
-        $("#tenpoToggleRowBottom_on").addClass("display-none");
-        $("#tenpoToggleRowBottom_off").removeClass("display-none");
-        $targetRow.addClass("display-none");
-    }
-}
-
-/**
- * SVR単位開閉処理
- *
- */
-function asToggleSvrUnit() {
-    var $targetRow = $(".svr-toggle-row");
-    if ($targetRow.hasClass("display-none")) {
-        $("#svrToggleRowBottom_on").removeClass("display-none");
-        $("#svrToggleRowBottom_off").addClass("display-none");
-        $targetRow.removeClass("display-none");
-    } else {
-        $("#svrToggleRowBottom_on").addClass("display-none");
-        $("#svrToggleRowBottom_off").removeClass("display-none");
-        $targetRow.addClass("display-none");
-    }
 }
 
 /**

@@ -94,8 +94,8 @@ use App\View\AspitFoodView;
                         <?php
                         // 年初日セレクトの<option>のvalue値は2桁0埋め
                         $option = [];
-                        for($xIdx=1 ; $xIdx <= 12 ; $xIdx++){
-                            $option[sprintf( '%02d', $xIdx)] = $xIdx;
+                        for ($xIdx = 1; $xIdx <= 12; $xIdx++) {
+                            $option[sprintf('%02d', $xIdx)] = $xIdx;
                         }
                         ?>
                         <?php $defaultValue = substr($warningData["年初日"], 0, 2); ?>
@@ -287,7 +287,8 @@ use App\View\AspitFoodView;
 
                         <?php // チェックボックス(警告メール) ?>
                         <td class="cell-plain table-cell-center mail-check2">
-                            <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>_mail" value="0">
+                            <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>_mail"
+                                   value="0">
                             <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . ($i + $warningCategoryCount) . '_depend'];
                             if ((int)$warningDetails[$i]['警告メール送信フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
@@ -440,12 +441,15 @@ use App\View\AspitFoodView;
                         <div class=flexbox-flex-end">
                             <span>SVRメール送信先</span>
                             <span class="ToggleButton">
-                        <?= $this->AspitFood->toggleTriangleIcons('svrToggleRowBottom') ?>
+                        <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_svr') ?>
+                                <input type="hidden" class="row-suffix" value="svr">
                         </span>
                             <div style="clear: both;"></div>
                         </div>
-                        <?php for ($i = 0; $i < count($svrMailDataList); $i++) { ?>
-                <tr class="svr-toggle-row display-none">
+                        <?php for ($i = 0;
+                        $i < count($svrMailDataList);
+                        $i++) { ?>
+                <tr class="toggle-row-svr display-none">
                     <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
                     <td class="cell-plain">
                         <input
@@ -465,7 +469,8 @@ use App\View\AspitFoodView;
                         <?php if (count($mailDataList) > 1) { ?>
                         <span class="tenpo-toggle-label">店舗単位</span>
                         <span class="ToggleButton">
-                                <?= $this->AspitFood->toggleTriangleIcons('tenpoToggleRowBottom') ?>
+                                <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_tenpo') ?>
+                            <input type="hidden" class="row-suffix" value="tenpo">
                             </span>
                         <div style="clear: both;"></div>
                     </td>
@@ -473,12 +478,12 @@ use App\View\AspitFoodView;
                 <?php $tmpKigyoName = ""; ?>
                 <?php for ($i = 1; $i < count($mailDataList); $i++) { ?>
                     <?php if ($fcmode === "1" && $tmpKigyoName !== $mailDataList[$i]["企業略称"]) { ?>
-                        <tr class="tenpo-toggle-row">
+                        <tr class="toggle-row-tenpo display-none">
                             <td class="criteria-cell-label"><?= h($mailDataList[$i]["企業略称"]) ?></td>
                             <?php $tmpKigyoName = $mailDataList[$i]["企業略称"]; ?>
                         </tr>
                     <?php } // end if ?>
-                    <tr class="tenpo-toggle-row display-none">
+                    <tr class="toggle-row-tenpo display-none">
                         <td class="criteria-cell-label"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
                         <td class="cell-plain">
                             <input
