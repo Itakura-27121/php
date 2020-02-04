@@ -64,6 +64,10 @@
  * @property {Object} hidEmployeeCode
  * @property {Object} pageNumber
  * @property {Object} hidMeisaiDakokuDisplay
+ * @property {Object} searchTargetDateFrom
+ * @property {Object} searchTargetDateTo
+ * @property {Object} searchTargetYm
+ * @property {Object} searchEmployeeKubun
  */
 
 /**
@@ -98,6 +102,20 @@
  * @property {Object} headerBushoPkey
  * @property {Object} headerEmployeeCode
  * @property {Object} hidMeisaiDakokuDisplay
+ */
+
+/**
+ * 勤怠一覧表遷移用フォームの要素定義
+ *
+ * @typedef {Object} pageMoveToTbr250Form
+ * @property {Object} searchCriteria
+ * @property {Object} targetDateFrom
+ * @property {Object} targetDateTo
+ * @property {Object} targetYm
+ * @property {Object} kigyoCode
+ * @property {Object} tenpoPkey
+ * @property {Object} employeeKubun
+ * @property {Object} employeeCode
  */
 
 /**
@@ -235,7 +253,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClickOutputReport(OUTPUT_CURRENT);
                 break;
             case "linkToTBR250":
-                asMoveProgram("#pageMoveToTbr250Form");
+                asMoveProgram($("#pageMoveToTbr250Form"));
                 break;
             default:
                 if ($(this).hasClass("command-pdf")) {
@@ -2039,44 +2057,43 @@ function asInsertDataReport(vData) {
 /**
  * 別プログラムへの遷移処理。
  *
- * @param {string} formId 遷移先用のフォームID
+ * @param {object} $obj 遷移先用フォームのjQueryオブジェクト
  */
-function asMoveProgram(formId) {
+function asMoveProgram($obj) {
     //hidden値セット
-    asSetSearchCriteria(formId);
+    asSetSearchCriteria();
 
     //遷移処理
-    $(formId).submit();
+    $obj.submit();
 }
 
 /**
  * 検索条件を送るため、hiddenにセットする。
  *
- * @param {string} formId 遷移先用のフォームID
  */
-function asSetSearchCriteria(formId) {
+function asSetSearchCriteria() {
 
     //TBR250への遷移処理時
     //検索条件
-    $(formId + " #searchCriteria").val($(meisaiForm.hidSearchCondition).val());
+    $(pageMoveToTbr250Form.searchCriteria).val($(meisaiForm.hidSearchCondition).val());
     //対象期間
-    $(formId + " #targetDateFrom").val($(meisaiForm.searchTargetDateFrom).val());
-    $(formId + " #targetDateTo").val($(meisaiForm.searchTargetDateTo).val());
-    $(formId + " #targetYm").val($(meisaiForm.searchTargetYm).val());
+    $(pageMoveToTbr250Form.targetDateFrom).val($(meisaiForm.searchTargetDateFrom).val());
+    $(pageMoveToTbr250Form.targetDateTo).val($(meisaiForm.searchTargetDateTo).val());
+    $(pageMoveToTbr250Form.targetYm).val($(meisaiForm.searchTargetYm).val());
     //企業CD
-    $(formId + " #kigyoCode").val($(meisaiForm.headerKigyoCode).val());
+    $(pageMoveToTbr250Form.kigyoCode).val($(meisaiForm.headerKigyoCode).val());
     //店舗CD
     if ($(meisaiForm.headerTenpoPkey).length) {
-        $(formId + " #tenpoPkey").val($(meisaiForm.headerTenpoPkey).val());
+        $(pageMoveToTbr250Form.tenpoPkey).val($(meisaiForm.headerTenpoPkey).val());
     } else {
-        $(formId + " #tenpoPkey").val($(meisaiForm.hidTenpoPkey).val());
+        $(pageMoveToTbr250Form.tenpoPkey).val($(meisaiForm.hidTenpoPkey).val());
     }
     //従業員CD
     if ($(meisaiForm.headerEmployeeCode).length) {
-        $(formId + " #employeeCode").val($(meisaiForm.headerEmployeeCode).val());
+        $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.headerEmployeeCode).val());
     } else {
-        $(formId + " #employeeCode").val($(meisaiForm.hidEmployeeCode).val());
+        $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.hidEmployeeCode).val());
     }
     //従業員区分
-    $(formId + " #employeeKubun").val($(meisaiForm.searchEmployeeKubun).val());
+    $(pageMoveToTbr250Form.employeeKubun).val($(meisaiForm.searchEmployeeKubun).val());
 }
