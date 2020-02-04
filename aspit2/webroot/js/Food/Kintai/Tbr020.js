@@ -19,7 +19,7 @@
 /*global INITIALIZE_SEARCH_FLAG: false */
 /*global MOVE_FROM: false */
 
-/*global INIT_VALUE_SERARCH_CONDITION: false */
+/*global INIT_VALUE_SEARCH_CONDITION: false */
 /*global INIT_VALUE_KIGYO_CODE: false */
 /*global INIT_VALUE_TENPO_PKEY: false */
 /*global INIT_VALUE_BUSHO_PKEY: false */
@@ -30,30 +30,6 @@
 /*global INIT_VALUE_TARGET_YM: false */
 /*global INIT_VALUE_TARGET_DATE_FROM: false */
 /*global INIT_VALUE_TARGET_DATE_TO: false */
-
-//TODO:↑に入れる
-//TODO:↓消す予定
-/*global RETURN_TARGET_DATE_FROM: false */
-/*global RETURN_TARGET_DATE_TO: false */
-/*global RETURN_TARGET_YM: false */
-/*global RETURN_KIGYO_CODE: false */
-/*global RETURN_TENPO_PKEY: false */
-/*global RETURN_BUSHO_PKEY: false */
-/*global RETURN_KANRI_KUBUN: false */
-/*global RETURN_KANRI_KUBUN1: false */
-/*global RETURN_KANRI_KUBUN2: false */
-/*global RETURN_KANRI_KUBUN3: false */
-/*global TBR040_DATE_METHOD: false */
-/*global TBR040_TARGET_GETSUDO: false */
-/*global TBR040_TARGET_DATE_FROM: false */
-/*global TBR040_TARGET_DATE_TO: false */
-/*global TBR040_KIGYO: false */
-/*global TBR040_TENPO: false */
-/*global TBR040_BUSHO: false */
-/*global TBR040_KANRI_KUBUN: false */
-/*global TBR040_KANRI_KUBUN1: false */
-/*global TBR040_KANRI_KUBUN2: false */
-/*global TBR040_KANRI_KUBUN3: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -301,7 +277,6 @@ function afOnloadOnce() { // jshint ignore:line
      */
 
     //Deferredの初期値を設定
-    //TODO:↓取得元を変える予定
     var xKigyoCode = "0";
     var xTenpoPkey = "0";
     var xKanriKubun = "0";
@@ -309,32 +284,17 @@ function afOnloadOnce() { // jshint ignore:line
     var xKanriKubun2 = "0";
     var xKanriKubun3 = "0";
     if (INITIALIZE_SEARCH_FLAG) {
-        switch (MOVE_FROM) {
-            case "pageMoveTBR040": //勤怠集計表から遷移
-                if ($(searchForm.fcmode).val() === "1") {
-                    xKigyoCode = TBR040_KIGYO;
-                }
-                if (!$(searchForm.isTenpo).val()) {
-                    xTenpoPkey = TBR040_TENPO.split(",");
-                }
-                xKanriKubun = TBR040_KANRI_KUBUN.split(",");
-                xKanriKubun1 = TBR040_KANRI_KUBUN1;
-                xKanriKubun2 = TBR040_KANRI_KUBUN2;
-                xKanriKubun3 = TBR040_KANRI_KUBUN3;
-                break;
-            default: //戻る遷移
-                if ($(searchForm.fcmode).val() === "1") {
-                    xKigyoCode = RETURN_KIGYO_CODE;
-                }
-                if (!$(searchForm.isTenpo).val()) {
-                    xTenpoPkey = RETURN_TENPO_PKEY.split(",");
-                }
-                xKanriKubun = RETURN_KANRI_KUBUN.split(",");
-                xKanriKubun1 = RETURN_KANRI_KUBUN1;
-                xKanriKubun2 = RETURN_KANRI_KUBUN2;
-                xKanriKubun3 = RETURN_KANRI_KUBUN3;
-                break;
+        //他画面から(遷移/戻り)時
+        if ($(searchForm.fcmode).val() === "1") {
+            xKigyoCode = INIT_VALUE_KIGYO_CODE;
         }
+        if (!$(searchForm.isTenpo).val()) {
+            xTenpoPkey = INIT_VALUE_TENPO_PKEY.split(",");
+        }
+        xKanriKubun = INIT_VALUE_KANRI_KUBUN.split(",");
+        xKanriKubun1 = INIT_VALUE_KANRI_KUBUN1;
+        xKanriKubun2 = INIT_VALUE_KANRI_KUBUN2;
+        xKanriKubun3 = INIT_VALUE_KANRI_KUBUN3;
     }
 
     var $kigyoCode = $("#kigyoCode");
@@ -570,7 +530,6 @@ function asInitialize(vResetFlg) {
     dateTargetDateTo.setWeekName();
     $("#employeeName").empty();
 
-    //TODO:↓取得元を変える予定
     if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
         var $targetDateFrom_Y = $("#targetDateFrom_Y");
         var $targetDateFrom_M = $("#targetDateFrom_M");
@@ -585,22 +544,22 @@ function asInitialize(vResetFlg) {
             case "pageMoveTBR040": //勤怠集計表から遷移
                 //勤怠集計表から受け取った検索条件をセットする
                 //検索条件、対象期間
-                if (TBR040_DATE_METHOD === "0") {
+                if (INIT_VALUE_SEARCH_CONDITION === "0") {
                     //月度の場合は従業員別(月度)検索
                     $(searchForm.searchCondition).val(["1"]);
                     asChangeSearchCondition();
-                    $targetYm_Y.val(TBR040_TARGET_GETSUDO.substring(0, 4));
-                    $targetYm_M.val(TBR040_TARGET_GETSUDO.substring(5, 7));
+                    $targetYm_Y.val(INIT_VALUE_TARGET_YM.substring(0, 4));
+                    $targetYm_M.val(INIT_VALUE_TARGET_YM.substring(5, 7));
                 } else {
                     //日付範囲指定の場合は従業員別(範囲指定)検索
                     $(searchForm.searchCondition).val(["2"]);
                     asChangeSearchCondition();
-                    $targetDateFrom_Y.val(TBR040_TARGET_DATE_FROM.substring(0, 4));
-                    $targetDateFrom_M.val(TBR040_TARGET_DATE_FROM.substring(5, 7));
-                    $targetDateFrom_D.val(TBR040_TARGET_DATE_FROM.substring(8, 10));
-                    $targetDateTo_Y.val(TBR040_TARGET_DATE_TO.substring(0, 4));
-                    $targetDateTo_M.val(TBR040_TARGET_DATE_TO.substring(5, 7));
-                    $targetDateTo_D.val(TBR040_TARGET_DATE_TO.substring(8, 10));
+                    $targetDateFrom_Y.val(INIT_VALUE_TARGET_DATE_FROM.substring(0, 4));
+                    $targetDateFrom_M.val(INIT_VALUE_TARGET_DATE_FROM.substring(5, 7));
+                    $targetDateFrom_D.val(INIT_VALUE_TARGET_DATE_FROM.substring(8, 10));
+                    $targetDateTo_Y.val(INIT_VALUE_TARGET_DATE_TO.substring(0, 4));
+                    $targetDateTo_M.val(INIT_VALUE_TARGET_DATE_TO.substring(5, 7));
+                    $targetDateTo_D.val(INIT_VALUE_TARGET_DATE_TO.substring(8, 10));
                     dateTargetDateFrom.setWeekName();
                     dateTargetDateTo.setWeekName();
                 }
@@ -610,23 +569,23 @@ function asInitialize(vResetFlg) {
                 //対象期間
                 switch ($(searchForm.searchCondition).filter(":checked").val()) {
                     case "0": //日付指定
-                        $targetDateFrom_Y.val(RETURN_TARGET_DATE_FROM.substring(0, 4));
-                        $targetDateFrom_M.val(RETURN_TARGET_DATE_FROM.substring(5, 7));
-                        $targetDateFrom_D.val(RETURN_TARGET_DATE_FROM.substring(8, 10));
+                        $targetDateFrom_Y.val(INIT_VALUE_TARGET_DATE_FROM.substring(0, 4));
+                        $targetDateFrom_M.val(INIT_VALUE_TARGET_DATE_FROM.substring(5, 7));
+                        $targetDateFrom_D.val(INIT_VALUE_TARGET_DATE_FROM.substring(8, 10));
                         dateTargetDateFrom.setWeekName();
                         break;
                     case "1": //従業員別(月度)
-                        $targetYm_Y.val(RETURN_TARGET_YM.substring(0, 4));
-                        $targetYm_M.val(RETURN_TARGET_YM.substring(5, 7));
+                        $targetYm_Y.val(INIT_VALUE_TARGET_YM.substring(0, 4));
+                        $targetYm_M.val(INIT_VALUE_TARGET_YM.substring(5, 7));
                         break;
                     case "2": //従業員別(範囲指定)
                     case "3": //警告者
-                        $targetDateFrom_Y.val(RETURN_TARGET_DATE_FROM.substring(0, 4));
-                        $targetDateFrom_M.val(RETURN_TARGET_DATE_FROM.substring(5, 7));
-                        $targetDateFrom_D.val(RETURN_TARGET_DATE_FROM.substring(8, 10));
-                        $targetDateTo_Y.val(RETURN_TARGET_DATE_TO.substring(0, 4));
-                        $targetDateTo_M.val(RETURN_TARGET_DATE_TO.substring(5, 7));
-                        $targetDateTo_D.val(RETURN_TARGET_DATE_TO.substring(8, 10));
+                        $targetDateFrom_Y.val(INIT_VALUE_TARGET_DATE_FROM.substring(0, 4));
+                        $targetDateFrom_M.val(INIT_VALUE_TARGET_DATE_FROM.substring(5, 7));
+                        $targetDateFrom_D.val(INIT_VALUE_TARGET_DATE_FROM.substring(8, 10));
+                        $targetDateTo_Y.val(INIT_VALUE_TARGET_DATE_TO.substring(0, 4));
+                        $targetDateTo_M.val(INIT_VALUE_TARGET_DATE_TO.substring(5, 7));
+                        $targetDateTo_D.val(INIT_VALUE_TARGET_DATE_TO.substring(8, 10));
                         dateTargetDateFrom.setWeekName();
                         dateTargetDateTo.setWeekName();
                         break;
@@ -742,14 +701,7 @@ function asCreateBushoList() {
     //Deferredの初期値を設定
     var xBushoPkey = "0";
     if (INITIALIZE_SEARCH_FLAG) {
-        switch (MOVE_FROM) {
-            case "pageMoveTBR040": //勤怠集計表から遷移
-                xBushoPkey = TBR040_BUSHO.split(",");
-                break;
-            default: //戻る遷移
-                xBushoPkey = RETURN_BUSHO_PKEY.split(",");
-                break;
-        }
+        xBushoPkey = INIT_VALUE_BUSHO_PKEY.split(",");
     }
 
     var $kigyoCode = $("#kigyoCode");
