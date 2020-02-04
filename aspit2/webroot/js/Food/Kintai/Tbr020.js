@@ -17,28 +17,19 @@
 /*global URL_UPDATE_CHECK_VIEW03: false */
 /*global URL_INSERT_REPORT: false */
 /*global INITIALIZE_SEARCH_FLAG: false */
-/*global RETURN_TARGET_DATE_FROM: false */
-/*global RETURN_TARGET_DATE_TO: false */
-/*global RETURN_TARGET_YM: false */
-/*global RETURN_KIGYO_CODE: false */
-/*global RETURN_TENPO_PKEY: false */
-/*global RETURN_BUSHO_PKEY: false */
-/*global RETURN_KANRI_KUBUN: false */
-/*global RETURN_KANRI_KUBUN1: false */
-/*global RETURN_KANRI_KUBUN2: false */
-/*global RETURN_KANRI_KUBUN3: false */
 /*global MOVE_FROM: false */
-/*global TBR040_DATE_METHOD: false */
-/*global TBR040_TARGET_GETSUDO: false */
-/*global TBR040_TARGET_DATE_FROM: false */
-/*global TBR040_TARGET_DATE_TO: false */
-/*global TBR040_KIGYO: false */
-/*global TBR040_TENPO: false */
-/*global TBR040_BUSHO: false */
-/*global TBR040_KANRI_KUBUN: false */
-/*global TBR040_KANRI_KUBUN1: false */
-/*global TBR040_KANRI_KUBUN2: false */
-/*global TBR040_KANRI_KUBUN3: false */
+
+/*global INIT_VALUE_SEARCH_CONDITION: false */
+/*global INIT_VALUE_KIGYO_CODE: false */
+/*global INIT_VALUE_TENPO_PKEY: false */
+/*global INIT_VALUE_BUSHO_PKEY: false */
+/*global INIT_VALUE_KANRI_KUBUN: false */
+/*global INIT_VALUE_KANRI_KUBUN1: false */
+/*global INIT_VALUE_KANRI_KUBUN2: false */
+/*global INIT_VALUE_KANRI_KUBUN3: false */
+/*global INIT_VALUE_TARGET_YM: false */
+/*global INIT_VALUE_TARGET_DATE_FROM: false */
+/*global INIT_VALUE_TARGET_DATE_TO: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -73,6 +64,10 @@
  * @property {Object} hidEmployeeCode
  * @property {Object} pageNumber
  * @property {Object} hidMeisaiDakokuDisplay
+ * @property {Object} searchTargetDateFrom
+ * @property {Object} searchTargetDateTo
+ * @property {Object} searchTargetYm
+ * @property {Object} searchEmployeeKubun
  */
 
 /**
@@ -110,11 +105,26 @@
  */
 
 /**
+ * 勤怠一覧表遷移用フォームの要素定義
+ *
+ * @typedef {Object} pageMoveToTbr250Form
+ * @property {Object} searchCriteria
+ * @property {Object} targetDateFrom
+ * @property {Object} targetDateTo
+ * @property {Object} targetYm
+ * @property {Object} kigyoCode
+ * @property {Object} tenpoPkey
+ * @property {Object} employeeKubun
+ * @property {Object} employeeCode
+ */
+
+/**
  * 「勤怠一覧表」画面用JavaScriptファイル
  *
  * @version Rev 18.5.9   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version Rev 19.1.8   No.17_089 勤怠大改修PJ_3次 打刻差異(抽出条件)追加 by 岩武
- * @version  Rev 19.10.21 No.19_015 サーバーOSバージョンアップ(2019) (従業員アイコンが一部条件時に動作しない不具合修正) by 藤本
+ * @version Rev 19.10.21 No.19_015 サーバーOSバージョンアップ(2019) (従業員アイコンが一部条件時に動作しない不具合修正) by 藤本
+ * @version Rev 20.1.30  No.17 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
  */
 
 //DateObj
@@ -242,6 +252,9 @@ function afOnloadOnce() { // jshint ignore:line
                 //データ出力（明細部）
                 asOnClickOutputReport(OUTPUT_CURRENT);
                 break;
+            case "linkToTBR250":
+                asMoveProgram($("#pageMoveToTbr250Form"));
+                break;
             default:
                 if ($(this).hasClass("command-pdf")) {
                     if ($("#isEdge").val() === "true") {
@@ -289,32 +302,17 @@ function afOnloadOnce() { // jshint ignore:line
     var xKanriKubun2 = "0";
     var xKanriKubun3 = "0";
     if (INITIALIZE_SEARCH_FLAG) {
-        switch (MOVE_FROM) {
-            case "pageMoveTBR040": //勤怠集計表から遷移
-                if ($(searchForm.fcmode).val() === "1") {
-                    xKigyoCode = TBR040_KIGYO;
-                }
-                if (!$(searchForm.isTenpo).val()) {
-                    xTenpoPkey = TBR040_TENPO.split(",");
-                }
-                xKanriKubun = TBR040_KANRI_KUBUN.split(",");
-                xKanriKubun1 = TBR040_KANRI_KUBUN1;
-                xKanriKubun2 = TBR040_KANRI_KUBUN2;
-                xKanriKubun3 = TBR040_KANRI_KUBUN3;
-                break;
-            default: //戻る遷移
-                if ($(searchForm.fcmode).val() === "1") {
-                    xKigyoCode = RETURN_KIGYO_CODE;
-                }
-                if (!$(searchForm.isTenpo).val()) {
-                    xTenpoPkey = RETURN_TENPO_PKEY.split(",");
-                }
-                xKanriKubun = RETURN_KANRI_KUBUN.split(",");
-                xKanriKubun1 = RETURN_KANRI_KUBUN1;
-                xKanriKubun2 = RETURN_KANRI_KUBUN2;
-                xKanriKubun3 = RETURN_KANRI_KUBUN3;
-                break;
+        //他画面から(遷移/戻り)時
+        if ($(searchForm.fcmode).val() === "1") {
+            xKigyoCode = INIT_VALUE_KIGYO_CODE;
         }
+        if (!$(searchForm.isTenpo).val()) {
+            xTenpoPkey = INIT_VALUE_TENPO_PKEY.split(",");
+        }
+        xKanriKubun = INIT_VALUE_KANRI_KUBUN.split(",");
+        xKanriKubun1 = INIT_VALUE_KANRI_KUBUN1;
+        xKanriKubun2 = INIT_VALUE_KANRI_KUBUN2;
+        xKanriKubun3 = INIT_VALUE_KANRI_KUBUN3;
     }
 
     var $kigyoCode = $("#kigyoCode");
@@ -498,10 +496,6 @@ function afOnloadOnce() { // jshint ignore:line
             pageMoveToTbf051Form.submit();
         }
     });
-    //明細部：警告者一覧リンク
-    $(document).on("click", "#linkToTBR250", function () {
-        //Todo 警告者一覧が出来次第対応する
-    });
     //明細部：全項目表示ボタン
     $(document).on("click", "#displayAll", function () {
         asAllDisplay();
@@ -568,22 +562,22 @@ function asInitialize(vResetFlg) {
             case "pageMoveTBR040": //勤怠集計表から遷移
                 //勤怠集計表から受け取った検索条件をセットする
                 //検索条件、対象期間
-                if (TBR040_DATE_METHOD === "0") {
+                if (INIT_VALUE_SEARCH_CONDITION === "0") {
                     //月度の場合は従業員別(月度)検索
                     $(searchForm.searchCondition).val(["1"]);
                     asChangeSearchCondition();
-                    $targetYm_Y.val(TBR040_TARGET_GETSUDO.substring(0, 4));
-                    $targetYm_M.val(TBR040_TARGET_GETSUDO.substring(5, 7));
+                    $targetYm_Y.val(INIT_VALUE_TARGET_YM.substring(0, 4));
+                    $targetYm_M.val(INIT_VALUE_TARGET_YM.substring(5, 7));
                 } else {
                     //日付範囲指定の場合は従業員別(範囲指定)検索
                     $(searchForm.searchCondition).val(["2"]);
                     asChangeSearchCondition();
-                    $targetDateFrom_Y.val(TBR040_TARGET_DATE_FROM.substring(0, 4));
-                    $targetDateFrom_M.val(TBR040_TARGET_DATE_FROM.substring(5, 7));
-                    $targetDateFrom_D.val(TBR040_TARGET_DATE_FROM.substring(8, 10));
-                    $targetDateTo_Y.val(TBR040_TARGET_DATE_TO.substring(0, 4));
-                    $targetDateTo_M.val(TBR040_TARGET_DATE_TO.substring(5, 7));
-                    $targetDateTo_D.val(TBR040_TARGET_DATE_TO.substring(8, 10));
+                    $targetDateFrom_Y.val(INIT_VALUE_TARGET_DATE_FROM.substring(0, 4));
+                    $targetDateFrom_M.val(INIT_VALUE_TARGET_DATE_FROM.substring(5, 7));
+                    $targetDateFrom_D.val(INIT_VALUE_TARGET_DATE_FROM.substring(8, 10));
+                    $targetDateTo_Y.val(INIT_VALUE_TARGET_DATE_TO.substring(0, 4));
+                    $targetDateTo_M.val(INIT_VALUE_TARGET_DATE_TO.substring(5, 7));
+                    $targetDateTo_D.val(INIT_VALUE_TARGET_DATE_TO.substring(8, 10));
                     dateTargetDateFrom.setWeekName();
                     dateTargetDateTo.setWeekName();
                 }
@@ -593,23 +587,23 @@ function asInitialize(vResetFlg) {
                 //対象期間
                 switch ($(searchForm.searchCondition).filter(":checked").val()) {
                     case "0": //日付指定
-                        $targetDateFrom_Y.val(RETURN_TARGET_DATE_FROM.substring(0, 4));
-                        $targetDateFrom_M.val(RETURN_TARGET_DATE_FROM.substring(5, 7));
-                        $targetDateFrom_D.val(RETURN_TARGET_DATE_FROM.substring(8, 10));
+                        $targetDateFrom_Y.val(INIT_VALUE_TARGET_DATE_FROM.substring(0, 4));
+                        $targetDateFrom_M.val(INIT_VALUE_TARGET_DATE_FROM.substring(5, 7));
+                        $targetDateFrom_D.val(INIT_VALUE_TARGET_DATE_FROM.substring(8, 10));
                         dateTargetDateFrom.setWeekName();
                         break;
                     case "1": //従業員別(月度)
-                        $targetYm_Y.val(RETURN_TARGET_YM.substring(0, 4));
-                        $targetYm_M.val(RETURN_TARGET_YM.substring(5, 7));
+                        $targetYm_Y.val(INIT_VALUE_TARGET_YM.substring(0, 4));
+                        $targetYm_M.val(INIT_VALUE_TARGET_YM.substring(5, 7));
                         break;
                     case "2": //従業員別(範囲指定)
                     case "3": //警告者
-                        $targetDateFrom_Y.val(RETURN_TARGET_DATE_FROM.substring(0, 4));
-                        $targetDateFrom_M.val(RETURN_TARGET_DATE_FROM.substring(5, 7));
-                        $targetDateFrom_D.val(RETURN_TARGET_DATE_FROM.substring(8, 10));
-                        $targetDateTo_Y.val(RETURN_TARGET_DATE_TO.substring(0, 4));
-                        $targetDateTo_M.val(RETURN_TARGET_DATE_TO.substring(5, 7));
-                        $targetDateTo_D.val(RETURN_TARGET_DATE_TO.substring(8, 10));
+                        $targetDateFrom_Y.val(INIT_VALUE_TARGET_DATE_FROM.substring(0, 4));
+                        $targetDateFrom_M.val(INIT_VALUE_TARGET_DATE_FROM.substring(5, 7));
+                        $targetDateFrom_D.val(INIT_VALUE_TARGET_DATE_FROM.substring(8, 10));
+                        $targetDateTo_Y.val(INIT_VALUE_TARGET_DATE_TO.substring(0, 4));
+                        $targetDateTo_M.val(INIT_VALUE_TARGET_DATE_TO.substring(5, 7));
+                        $targetDateTo_D.val(INIT_VALUE_TARGET_DATE_TO.substring(8, 10));
                         dateTargetDateFrom.setWeekName();
                         dateTargetDateTo.setWeekName();
                         break;
@@ -725,14 +719,7 @@ function asCreateBushoList() {
     //Deferredの初期値を設定
     var xBushoPkey = "0";
     if (INITIALIZE_SEARCH_FLAG) {
-        switch (MOVE_FROM) {
-            case "pageMoveTBR040": //勤怠集計表から遷移
-                xBushoPkey = TBR040_BUSHO.split(",");
-                break;
-            default: //戻る遷移
-                xBushoPkey = RETURN_BUSHO_PKEY.split(",");
-                break;
-        }
+        xBushoPkey = INIT_VALUE_BUSHO_PKEY.split(",");
     }
 
     var $kigyoCode = $("#kigyoCode");
@@ -2065,4 +2052,48 @@ function asInsertDataReport(vData) {
         , complete: function () { // 共通後処理
         }
     });
+}
+
+/**
+ * 別プログラムへの遷移処理。
+ *
+ * @param {object} $obj 遷移先用フォームのjQueryオブジェクト
+ */
+function asMoveProgram($obj) {
+    //hidden値セット
+    asSetSearchCriteria();
+
+    //遷移処理
+    $obj.submit();
+}
+
+/**
+ * 検索条件を送るため、hiddenにセットする。
+ *
+ */
+function asSetSearchCriteria() {
+
+    //TBR250への遷移処理時
+    //検索条件
+    $(pageMoveToTbr250Form.searchCriteria).val($(meisaiForm.hidSearchCondition).val());
+    //対象期間
+    $(pageMoveToTbr250Form.targetDateFrom).val($(meisaiForm.searchTargetDateFrom).val());
+    $(pageMoveToTbr250Form.targetDateTo).val($(meisaiForm.searchTargetDateTo).val());
+    $(pageMoveToTbr250Form.targetYm).val($(meisaiForm.searchTargetYm).val());
+    //企業CD
+    $(pageMoveToTbr250Form.kigyoCode).val($(meisaiForm.headerKigyoCode).val());
+    //店舗CD
+    if ($(meisaiForm.headerTenpoPkey).length) {
+        $(pageMoveToTbr250Form.tenpoPkey).val($(meisaiForm.headerTenpoPkey).val());
+    } else {
+        $(pageMoveToTbr250Form.tenpoPkey).val($(meisaiForm.hidTenpoPkey).val());
+    }
+    //従業員CD
+    if ($(meisaiForm.headerEmployeeCode).length) {
+        $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.headerEmployeeCode).val());
+    } else {
+        $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.hidEmployeeCode).val());
+    }
+    //従業員区分
+    $(pageMoveToTbr250Form.employeeKubun).val($(meisaiForm.searchEmployeeKubun).val());
 }
