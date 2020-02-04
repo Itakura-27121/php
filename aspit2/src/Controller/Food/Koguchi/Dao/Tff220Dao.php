@@ -1357,7 +1357,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeDetailData_dayOfWeek(array $requestData, array $inputData, string $updateDateTime): int
+    private function mergeDetailData_dayOfWeek(array $requestData, array $inputData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1470,7 +1470,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeDetailData_weekdayAndHoliday(array $requestData, array $inputData, string $updateDateTime): int
+    private function mergeDetailData_weekdayAndHoliday(array $requestData, array $inputData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1583,7 +1583,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeDetailData_date(array $requestData, array $inputData, string $updateDateTime): int
+    private function mergeDetailData_date(array $requestData, array $inputData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1681,6 +1681,65 @@ SQL;
             $return += $stmt->executeSql();
         }
         return $return;
+    }
+
+    /**
+     * シミュレータ結果（詳細情報）を登録する。
+     *
+     * @param array  $requestData    画面引継値
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function mergeRemarks(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+ MERGE INTO [F_店舗別月度売上予算シミュレータ結果_備考]
+ USING (SELECT :kigyoCode      AS 企業CD
+              ,:tenpoCode      AS 店舗CD
+              ,:calculateYM    AS 売上年月
+              ,:remarks        AS 備考
+              ,:userId         AS ユーザID
+              ,:updateDateTime AS 更新日時
+       ) AS WK_画面入力値
+    ON [F_店舗別月度売上予算シミュレータ結果_備考].[企業CD]   = WK_画面入力値.企業CD
+   AND [F_店舗別月度売上予算シミュレータ結果_備考].[店舗CD]   = WK_画面入力値.店舗CD
+   AND [F_店舗別月度売上予算シミュレータ結果_備考].[売上年月] = WK_画面入力値.売上年月
+  WHEN MATCHED THEN
+UPDATE SET 
+       [備考]     = WK_画面入力値.備考
+      ,[ユーザID] = WK_画面入力値.ユーザID
+      ,[更新日時] = WK_画面入力値.更新日時
+  WHEN NOT MATCHED THEN
+INSERT (
+        [企業CD]
+       ,[店舗CD]
+       ,[売上年月]
+       ,[備考]
+       ,[ユーザID]
+       ,[更新日時]
+       )
+VALUES (
+        WK_画面入力値.企業CD
+       ,WK_画面入力値.店舗CD
+       ,WK_画面入力値.売上年月
+       ,WK_画面入力値.備考
+       ,WK_画面入力値.ユーザID
+       ,WK_画面入力値.更新日時
+       );
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+        $stmt->bindStrValue('remarks', $requestData['simulatorRemarks']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+        //SQL実行
+        return $stmt->executeSql();
     }
 
 //endregion

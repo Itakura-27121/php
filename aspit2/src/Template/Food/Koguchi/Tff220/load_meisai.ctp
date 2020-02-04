@@ -2048,6 +2048,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
     <?= $this->AspitFood->hidden('yosanCalculateDateCount', ['id' => 'yosanCalculateDateCount', 'value' => count($dateData)]) ?>
     <?= $this->AspitFood->hidden('targetDateCount', ['id' => 'targetDateCount', 'value' => $requestData['targetDateCount']]) ?>
     <?= $this->AspitFood->hidden('targetGetsudoRange', ['id' => 'targetGetsudoRange', 'value' => $requestData['targetGetsudoRange']]) ?>
+    <?= $this->AspitFood->hidden('viewPersonalCostTable', ['id' => 'viewPersonalCostTable', 'value' => $requestData['viewPersonalCostTable']]) ?>
     <?= $this->AspitFood->hidden('personalCostInputType', ['id' => 'personalCostInputType', 'value' => $requestData['personalCostInputType']]) ?>
     <?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $requestData['requestFromTff160']]) ?>
     <?= $this->AspitFood->formEnd(); ?>

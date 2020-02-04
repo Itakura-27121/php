@@ -250,11 +250,15 @@ class Tff220Controller extends BaseAspitKoguchiController
                 $dao->MergeGetsudoData($requestData, $updateDateTime);
                 //詳細情報登録処理
                 $dao->MergeDetailData($requestData, $updateDateTime);
-                /* TODO
                 //備考登録処理
-                $dao->MergeRemarks($requestData, $updateDateTime);
+                if ($requestData['simulatorRemarks']) {
+                    $dao->MergeRemarks($requestData, $updateDateTime);
+                }
+                /* TODO
                 //人件費概算登録処理
-                $dao->MergePersonalCostData($requestData, $updateDateTime);
+                if ($requestData['viewPersonalCostTable'] === '1') {
+                    $dao->MergePersonalCostData($requestData, $updateDateTime);
+                }
                 if ($requestData['isConfirm']) {
                     //予算登録処理
                     $dao->MergeYosanData($requestData, $updateDateTime);

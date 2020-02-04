@@ -1514,6 +1514,8 @@ function asGetMergeData() {
             }
         }
     });
+    //備考
+    xAddKeyValue("simulatorRemarks", $("#simulatorRemarks").val(), false);
 
     return xMergeData;
 }
