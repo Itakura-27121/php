@@ -270,8 +270,7 @@ function afOnloadOnce() { // jshint ignore:line
     //検索部：登録方法の変更イベント
     //登録方法ラジオボタンで"通常登録"を選択している場合は、"複写元"行を表示する
     $(document).on("click", "input[name='workTimeRegisterType']", function () {
-        if($("input[name=workTimeSettingType]:checked").val() === "0"){
-            //"複写元"行の表示・非表示の制御
+        if ($("input[name=workTimeSettingType]:checked").val() === "0") {
             $(".tr_copyBase").hide();
         } else {
             $(".tr_copyBase").show();
@@ -888,7 +887,7 @@ function asToggleInsertPatternViewSetting() {
     var $patternCode = $("#patternCode");
     var $patternCodeLabel = $("#patternCodeLabel");
 
-    if ($("input[name=registerType]:checked").val()=="0") {
+    if ($("input[name=registerType]:checked").val() == "0") {
         $patternCode.hide();
         $patternCode.val("0");
         $patternCodeLabel.text("企業基本設定");
