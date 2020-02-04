@@ -516,13 +516,13 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT DISTINCT
- [社員CD]
+ [表示用社員CD]
 ,[氏名]
 FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
 AND [改ページキー] = :pageKey
-ORDER BY [社員CD]
+ORDER BY [表示用社員CD]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

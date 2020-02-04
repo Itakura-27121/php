@@ -94,7 +94,7 @@ switch ($requestData['employeeKubun']) {
                     <td>従業員</td>
                     <td>：</td>
                     <?php if (count($employeeInfoList) > 1): ?>
-                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfoList, ['class' => 'width-full', 'val' => $firstPageData['社員CD']]); ?></td>
+                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfoList, ['class' => 'width-full', 'val' => $firstPageData['表示用社員CD']]); ?></td>
                     <?php else: ?>
                         <td><?= reset($employeeInfoList) ?></td>
                         <?= $this->AspitFood->hidden('meisaiEmployeeList', ['val' => key($employeeInfoList)]); ?>
