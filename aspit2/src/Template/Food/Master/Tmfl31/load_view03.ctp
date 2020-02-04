@@ -685,71 +685,71 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label table-cell-center" colspan="2">警告_勤怠_残業時間</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／１週間</td>
+                    <td class="criteria-cell-label header-table-head">１週間ごとの累計残業時間</td>
                     <td class="cell-field bottom-table-value-first">
                         <?= h($patternData["シフト_残業時間_1週間"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／１週間</td>
+                    <td class="criteria-cell-label header-table-head">１週間ごとの累計残業時間</td>
                     <td class="cell-field bottom-table-value-first">
                         <?= h($patternData["勤怠_残業時間_1週間"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／２週間</td>
+                    <td class="criteria-cell-label header-table-head">２週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_2週間"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／２週間</td>
+                    <td class="criteria-cell-label header-table-head">２週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_2週間"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／４週間</td>
+                    <td class="criteria-cell-label header-table-head">４週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_4週間"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／４週間</td>
+                    <td class="criteria-cell-label header-table-head">４週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_4週間"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／１ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">１ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_1ヶ月"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／１ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">１ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_1ヶ月"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／２ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">２ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_2ヶ月"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／２ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">２ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_2ヶ月"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／３ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">３ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_3ヶ月"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／３ヶ月</td>
+                    <td class="criteria-cell-label header-table-head">３ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_3ヶ月"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">残業時間／１年間</td>
+                    <td class="criteria-cell-label header-table-head">１年間の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_1年間"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">残業時間／１年間</td>
+                    <td class="criteria-cell-label header-table-head">１年間の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_1年間"]) ?>
                     </td>
