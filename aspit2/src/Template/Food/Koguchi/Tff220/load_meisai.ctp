@@ -1961,12 +1961,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <td class="date-type">
                                 <span class="<?= h($dayOfWeekClass) ?>">
                                     <?= h($key); ?>
+                                    <?= $this->AspitFood->hidden('rowKubun', ['id' => "personalCost_rowKubun_$index", 'value' => $row['行区分']]) ?>
                                 </span>
                             </td>
                             <td class="person-count">
                                 <?php if ($yosanShoninStatus !== '2'): ?>
                                     <?= $this->AspitFood->text('personalCount', 6,
-                                        ['id'             => "personCount_$index",
+                                        ['id'             => "personalCost_personalCount_$index",
                                          'class'          => 'validate-target numeric-6',
                                          'value'          => h($numberFormat($row['人数'])),
                                          'data-item-name' => '人数',
@@ -1980,7 +1981,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <td class="cost-by-hour">
                                 <?php if ($yosanShoninStatus !== '2'): ?>
                                     <?= $this->AspitFood->text('costByHour', 6,
-                                        ['id'             => "costByHour_$index",
+                                        ['id'             => "personalCost_costByHour_$index",
                                          'class'          => 'validate-target numeric-6',
                                          'value'          => h($numberFormat($row['平均時給'])),
                                          'data-item-name' => '平均時給',
@@ -1994,12 +1995,12 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <td class="date-count table-cell-right">
                                 <?= h($row['日数']); ?>
                                 <?= $this->AspitFood->hidden('dateCount',
-                                    ['id' => "dateCount_$index", 'value' => h($row['日数'])]); ?>
+                                    ['id' => "personalCost_dateCount_$index", 'value' => h($row['日数'])]); ?>
                             </td>
                             <td class="average-time">
                                 <?php if ($yosanShoninStatus !== '2'): ?>
                                     <?= $this->AspitFood->text('averageTime', 8,
-                                        ['id'             => "averageTime_$index",
+                                        ['id'             => "personalCost_averageTime_$index",
                                          'class'          => 'validate-target numeric-8',
                                          'value'          => h($row['平均時間']),
                                          'data-item-name' => '平均時間',
@@ -2013,12 +2014,12 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             <td class="cost-by-date table-cell-right">
                                 ￥<span data-cell-name="costByDay"><?= h($row['1日あたりの金額']); ?></span>
                                 <?= $this->AspitFood->hidden('costByDay',
-                                    ['id' => "costByDay_$index", 'value' => h($row['1日あたりの金額'])]); ?>
+                                    ['id' => "personalCost_costByDay_$index", 'value' => h($row['1日あたりの金額'])]); ?>
                             </td>
                             <td class="calculate-cost table-cell-right">
                                 ￥<span data-cell-name="kingaku"><?= h($row['概算金額']); ?></span>
                                 <?= $this->AspitFood->hidden('kingaku',
-                                    ['id' => "kingaku_$index", 'value' => h($row['概算金額'])]); ?>
+                                    ['id' => "personalCost_kingaku_$index", 'value' => h($row['概算金額'])]); ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

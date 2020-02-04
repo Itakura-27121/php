@@ -982,7 +982,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
                     if (xVisiblePersonalCostTable) {
                         if (xPersonalCostInputType === "1") {
                             //人件費入力が曜日別の場合、詳細テーブルの人件費率も表示できる
-                            xTemp = hasuShoriWithComma(divideSafeZero($("#costByDay_" + $(this).data("index")).val(), xYosanUriageYosan) * 100, 1, true);
+                            xTemp = hasuShoriWithComma(divideSafeZero($("#personalCost_costByDay_" + $(this).data("index")).val(), xYosanUriageYosan) * 100, 1, true);
                             $(this).find("input[name=personalCostRate]").val(xTemp);
                             $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(xTemp + "%");
                         }
@@ -1022,7 +1022,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
                         case "dayOfWeekDataTable":
                             if (xPersonalCostInputType === "1") {
                                 //人件費入力が曜日別の場合、詳細テーブルの人件費率も表示できる
-                                xTemp = hasuShoriWithComma(divideSafeZero($("#costByDay_" + $(this).data("index")).val(), xTempUriageYosan) * 100, 1, true);
+                                xTemp = hasuShoriWithComma(divideSafeZero($("#personalCost_costByDay_" + $(this).data("index")).val(), xTempUriageYosan) * 100, 1, true);
                                 $(this).find("input[name=personalCostRate]").val(xTemp);
                                 $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(xTemp + "%");
                             }
@@ -1030,7 +1030,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
                         case "weekdayAndHolidayDataTable":
                             if (xPersonalCostInputType === "2") {
                                 //人件費入力が平日週末別の場合、詳細テーブルの人件費率も表示できる
-                                xTemp = hasuShoriWithComma(divideSafeZero($("#costByDay_" + $(this).data("index")).val(), xTempUriageYosan) * 100, 1, true);
+                                xTemp = hasuShoriWithComma(divideSafeZero($("#personalCost_costByDay_" + $(this).data("index")).val(), xTempUriageYosan) * 100, 1, true);
                                 $(this).find("input[name=personalCostRate]").val(xTemp);
                                 $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(xTemp + "%");
                             }
@@ -1516,6 +1516,36 @@ function asGetMergeData() {
     });
     //備考
     xAddKeyValue("simulatorRemarks", $("#simulatorRemarks").val(), false);
+    //人件費概算入力表
+    var $xPersonalCostTable = $("#personalCostTable");
+    if ($xPersonalCostTable.length > 0) {
+        xWorkRowKubun = [];
+        xWorkDateCount = [];
+        var xWorkPersonalCount = [];
+        var xWorkCostByHour = [];
+        var xWorkAverageTime = [];
+        var xWorkCostByDay = [];
+        var xWorkKingaku = [];
+        $xPersonalCostTable.find("tbody tr").each(function () {
+            xIndex = $(this).data("index");
+            if (xIndex) {
+                xAddValueAsNumeric(xWorkRowKubun, $("#personalCost_rowKubun_" + xIndex).val());
+                xAddValueAsNumeric(xWorkPersonalCount, $("#personalCost_personalCount_" + xIndex).val());
+                xAddValueAsNumeric(xWorkCostByHour, $("#personalCost_costByHour_" + xIndex).val());
+                xAddValueAsNumeric(xWorkDateCount, $("#personalCost_dateCount_" + xIndex).val());
+                xAddValueAsNumeric(xWorkAverageTime, $("#personalCost_averageTime_" + xIndex).val());
+                xAddValueAsNumeric(xWorkCostByDay, $("#personalCost_costByDay_" + xIndex).val());
+                xAddValueAsNumeric(xWorkKingaku, $("#personalCost_kingaku_" + xIndex).val());
+            }
+        });
+        xAddKeyValue("personalCost_rowKubun", xWorkRowKubun.join(","), false);
+        xAddKeyValue("personalCost_personalCount", xWorkPersonalCount.join(","), false);
+        xAddKeyValue("personalCost_costByHour", xWorkCostByHour.join(","), false);
+        xAddKeyValue("personalCost_dateCount", xWorkDateCount.join(","), false);
+        xAddKeyValue("personalCost_averageTime", xWorkAverageTime.join(","), false);
+        xAddKeyValue("personalCost_costByDay", xWorkCostByDay.join(","), false);
+        xAddKeyValue("personalCost_kingaku", xWorkKingaku.join(","), false);
+    }
 
     return xMergeData;
 }

@@ -1008,6 +1008,7 @@ SQL;
                 if ($key + 1 == $row['曜日区分']) {
                     $return += [
                         $weekDayName => [
+                            '行区分'      => $row['曜日区分'],
                             '人数'       => $row['人数'],
                             '平均時給'     => $row['平均時給'],
                             '日数'       => $row['日数'],
@@ -1098,6 +1099,7 @@ SQL;
                 if ($key == $row['平日週末区分']) {
                     $return += [
                         $dateType => [
+                            '行区分'      => $row['平日週末区分'],
                             '人数'       => $row['人数'],
                             '平均時給'     => $row['平均時給'],
                             '日数'       => $row['日数'],
@@ -1289,17 +1291,17 @@ SQL;
         $return = 0;
         //曜日別
         if ($requestData['dayOfWeek']) {
-            $inputData = $this->getArrayByInputData($requestData, 'dayOfWeek');
+            $inputData = $this->getArrayByDetailTableData($requestData, 'dayOfWeek');
             $return += $this->mergeDetailData_dayOfWeek($requestData, $inputData, $updateDateTime);
         }
         //平日・週末別
         if ($requestData['weekdayAndHoliday']) {
-            $inputData = $this->getArrayByInputData($requestData, 'weekdayAndHoliday');
+            $inputData = $this->getArrayByDetailTableData($requestData, 'weekdayAndHoliday');
             $return += $this->mergeDetailData_weekdayAndHoliday($requestData, $inputData, $updateDateTime);
         }
         //日別
         if ($requestData['date']) {
-            $inputData = $this->getArrayByInputData($requestData, 'date');
+            $inputData = $this->getArrayByDetailTableData($requestData, 'date');
             $return += $this->mergeDetailData_date($requestData, $inputData, $updateDateTime);
         }
 
@@ -1307,14 +1309,14 @@ SQL;
     }
 
     /**
-     * カンマ区切りで受け取った入力値を配列に持ち直す。
+     * カンマ区切りで受け取った入力値を配列に持ち直す。（詳細テーブル）
      * ※カンマ区切り文字列は左から順番に1行目から並んでいる前提。
      *
      * @param array  $requestData   画面引継値
      * @param string $simulatorName シミュレータ名
      * @return array カンマ区切りデータから生成した配列
      */
-    private function getArrayByInputData(array $requestData, string $simulatorName): array
+    private function getArrayByDetailTableData(array $requestData, string $simulatorName): array
     {
         $return = [];
         $rowKubunList = explode(',', $requestData["{$simulatorName}_detail_rowKubun"]);
@@ -1435,23 +1437,23 @@ VALUES (
        );
 SQL;
         $return = 0;
-        foreach ($inputData as $key => $value) {
+        foreach ($inputData as $row) {
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
             $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
             $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
-            $stmt->bindIntValue('dayOfWeekKubun', $inputData[$key]['行区分']);
-            $stmt->bindIntValue('dateCount', $inputData[$key]['日数']);
-            $stmt->bindDecValue('customerCountGrowRate', $inputData[$key]['客数伸び率']);
-            $stmt->bindIntValue('customerCount', $inputData[$key]['客数']);
-            $stmt->bindDecValue('rotationRate', $inputData[$key]['回転率']);
-            $stmt->bindIntValue('customerTankaSubtract', $inputData[$key]['客単価加減値']);
-            $stmt->bindIntValue('customerTanka', $inputData[$key]['客単価']);
-            $stmt->bindDecValue('yosanGrowRate', $inputData[$key]['予算伸び率']);
-            $stmt->bindIntValue('uriageYosan', $inputData[$key]['売上予算']);
-            $stmt->bindDecValue('ratio', $inputData[$key]['構成比']);
-            $stmt->bindDecValue('personalCostRate', $inputData[$key]['人件費率']);
+            $stmt->bindIntValue('dayOfWeekKubun', $row['行区分']);
+            $stmt->bindIntValue('dateCount', $row['日数']);
+            $stmt->bindDecValue('customerCountGrowRate', $row['客数伸び率']);
+            $stmt->bindIntValue('customerCount', $row['客数']);
+            $stmt->bindDecValue('rotationRate', $row['回転率']);
+            $stmt->bindIntValue('customerTankaSubtract', $row['客単価加減値']);
+            $stmt->bindIntValue('customerTanka', $row['客単価']);
+            $stmt->bindDecValue('yosanGrowRate', $row['予算伸び率']);
+            $stmt->bindIntValue('uriageYosan', $row['売上予算']);
+            $stmt->bindDecValue('ratio', $row['構成比']);
+            $stmt->bindDecValue('personalCostRate', $row['人件費率']);
             $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
@@ -1548,23 +1550,23 @@ VALUES (
        );
 SQL;
         $return = 0;
-        foreach ($inputData as $key => $value) {
+        foreach ($inputData as $row) {
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
             $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
             $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
-            $stmt->bindIntValue('weekdayAndHolidayKubun', $inputData[$key]['行区分']);
-            $stmt->bindIntValue('dateCount', $inputData[$key]['日数']);
-            $stmt->bindDecValue('customerCountGrowRate', $inputData[$key]['客数伸び率']);
-            $stmt->bindIntValue('customerCount', $inputData[$key]['客数']);
-            $stmt->bindDecValue('rotationRate', $inputData[$key]['回転率']);
-            $stmt->bindIntValue('customerTankaSubtract', $inputData[$key]['客単価加減値']);
-            $stmt->bindIntValue('customerTanka', $inputData[$key]['客単価']);
-            $stmt->bindDecValue('yosanGrowRate', $inputData[$key]['予算伸び率']);
-            $stmt->bindIntValue('uriageYosan', $inputData[$key]['売上予算']);
-            $stmt->bindDecValue('ratio', $inputData[$key]['構成比']);
-            $stmt->bindDecValue('personalCostRate', $inputData[$key]['人件費率']);
+            $stmt->bindIntValue('weekdayAndHolidayKubun', $row['行区分']);
+            $stmt->bindIntValue('dateCount', $row['日数']);
+            $stmt->bindDecValue('customerCountGrowRate', $row['客数伸び率']);
+            $stmt->bindIntValue('customerCount', $row['客数']);
+            $stmt->bindDecValue('rotationRate', $row['回転率']);
+            $stmt->bindIntValue('customerTankaSubtract', $row['客単価加減値']);
+            $stmt->bindIntValue('customerTanka', $row['客単価']);
+            $stmt->bindDecValue('yosanGrowRate', $row['予算伸び率']);
+            $stmt->bindIntValue('uriageYosan', $row['売上予算']);
+            $stmt->bindDecValue('ratio', $row['構成比']);
+            $stmt->bindDecValue('personalCostRate', $row['人件費率']);
             $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
@@ -1658,22 +1660,22 @@ VALUES (
        );
 SQL;
         $return = 0;
-        foreach ($inputData as $key => $value) {
+        foreach ($inputData as $row) {
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
             $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
             $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
-            $stmt->bindStrValue('uriageYMD', $inputData[$key]['行区分']);
-            $stmt->bindDecValue('customerCountGrowRate', $inputData[$key]['客数伸び率']);
-            $stmt->bindIntValue('customerCount', $inputData[$key]['客数']);
-            $stmt->bindDecValue('rotationRate', $inputData[$key]['回転率']);
-            $stmt->bindIntValue('customerTankaSubtract', $inputData[$key]['客単価加減値']);
-            $stmt->bindIntValue('customerTanka', $inputData[$key]['客単価']);
-            $stmt->bindDecValue('yosanGrowRate', $inputData[$key]['予算伸び率']);
-            $stmt->bindIntValue('uriageYosan', $inputData[$key]['売上予算']);
-            $stmt->bindDecValue('ratio', $inputData[$key]['構成比']);
-            $stmt->bindDecValue('personalCostRate', $inputData[$key]['人件費率']);
+            $stmt->bindStrValue('uriageYMD', $row['行区分']);
+            $stmt->bindDecValue('customerCountGrowRate', $row['客数伸び率']);
+            $stmt->bindIntValue('customerCount', $row['客数']);
+            $stmt->bindDecValue('rotationRate', $row['回転率']);
+            $stmt->bindIntValue('customerTankaSubtract', $row['客単価加減値']);
+            $stmt->bindIntValue('customerTanka', $row['客単価']);
+            $stmt->bindDecValue('yosanGrowRate', $row['予算伸び率']);
+            $stmt->bindIntValue('uriageYosan', $row['売上予算']);
+            $stmt->bindDecValue('ratio', $row['構成比']);
+            $stmt->bindDecValue('personalCostRate', $row['人件費率']);
             $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
@@ -1684,7 +1686,7 @@ SQL;
     }
 
     /**
-     * シミュレータ結果（詳細情報）を登録する。
+     * シミュレータ結果（備考）を登録する。
      *
      * @param array  $requestData    画面引継値
      * @param string $updateDateTime 更新日時
@@ -1740,6 +1742,247 @@ SQL;
 
         //SQL実行
         return $stmt->executeSql();
+    }
+
+    /**
+     * 人件費概算入力表データを登録する。
+     *
+     * @param array  $requestData    画面引継値
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function mergePersonalCostData(array $requestData, string $updateDateTime): int
+    {
+        $return = 0;
+        $inputData = $this->getArrayByPersonalCostData($requestData);
+        if ($requestData['personalCostInputType'] === '1') {
+            //曜日別
+            $return += $this->mergePersonalCostData_dayOfWeek($requestData, $inputData, $updateDateTime);
+        } else {
+            //平日・週末別
+            $return += $this->mergePersonalCostData_weekdayAndHoliday($requestData, $inputData, $updateDateTime);
+        }
+        return $return;
+    }
+
+    /**
+     * カンマ区切りで受け取った入力値を配列に持ち直す。（人件費概算入力表）
+     * ※カンマ区切り文字列は左から順番に1行目から並んでいる前提。
+     *
+     * @param array $requestData 画面引継値
+     * @return array カンマ区切りデータから生成した配列
+     */
+    private function getArrayByPersonalCostData(array $requestData): array
+    {
+        $return = [];
+        $rowKubunList = explode(',', $requestData["personalCost_rowKubun"]);
+        $personalCount = explode(',', $requestData["personalCost_personalCount"]);
+        $costByHour = explode(',', $requestData["personalCost_costByHour"]);
+        $dateCount = explode(',', $requestData["personalCost_dateCount"]);
+        $averageTime = explode(',', $requestData["personalCost_averageTime"]);
+        $costByDay = explode(',', $requestData["personalCost_costByDay"]);
+        $kingaku = explode(',', $requestData["personalCost_kingaku"]);
+        foreach ($rowKubunList as $key => $value) {
+            $return[$key] = [
+                '行区分'      => $value,
+                '人数'       => $personalCount[$key],
+                '平均時給'     => $costByHour[$key],
+                '日数'       => $dateCount[$key],
+                '平均時間'     => $averageTime[$key],
+                '1日あたりの金額' => $costByDay[$key],
+                '概算金額'     => $kingaku[$key],
+            ];
+        }
+        return $return;
+    }
+
+    /**
+     * 人件費概算入力表データ（曜日別）を登録する。
+     *
+     * @param array  $requestData    画面引継値
+     * @param array  $inputData      配列型に持ち替えた画面入力値データ
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function mergePersonalCostData_dayOfWeek(array $requestData, array $inputData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+ MERGE INTO [F_店舗別月度人件費概算_曜日別]
+ USING (SELECT :kigyoCode      AS 企業CD
+              ,:tenpoCode      AS 店舗CD
+              ,:calculateYM    AS 売上年月
+              ,:dayOfWeekKubun AS 曜日区分
+              ,:personalCount  AS 人数
+              ,:costByHour     AS 平均時給
+              ,:dateCount      AS 日数
+              ,:averageTime    AS 平均時間
+              ,:costByDay      AS [1日あたりの金額]
+              ,:kingaku        AS 概算金額
+              ,:userId         AS ユーザID
+              ,:updateDateTime AS 更新日時
+       ) AS WK_画面入力値
+    ON [F_店舗別月度人件費概算_曜日別].[企業CD]   = WK_画面入力値.企業CD
+   AND [F_店舗別月度人件費概算_曜日別].[店舗CD]   = WK_画面入力値.店舗CD
+   AND [F_店舗別月度人件費概算_曜日別].[売上年月] = WK_画面入力値.売上年月
+   AND [F_店舗別月度人件費概算_曜日別].[曜日区分] = WK_画面入力値.曜日区分
+  WHEN MATCHED THEN
+UPDATE SET 
+       [人数]            = WK_画面入力値.人数
+      ,[平均時給]        = WK_画面入力値.平均時給
+      ,[日数]            = WK_画面入力値.日数
+      ,[平均時間]        = WK_画面入力値.平均時間
+      ,[1日あたりの金額] = WK_画面入力値.[1日あたりの金額]
+      ,[概算金額]        = WK_画面入力値.概算金額
+      ,[ユーザID]        = WK_画面入力値.ユーザID
+      ,[更新日時]        = WK_画面入力値.更新日時
+  WHEN NOT MATCHED THEN
+INSERT (
+        [企業CD]
+       ,[店舗CD]
+       ,[売上年月]
+       ,[曜日区分]
+       ,[人数]
+       ,[平均時給]
+       ,[日数]
+       ,[平均時間]
+       ,[1日あたりの金額]
+       ,[概算金額]
+       ,[ユーザID]
+       ,[更新日時]
+       )
+VALUES (
+        WK_画面入力値.企業CD
+       ,WK_画面入力値.店舗CD
+       ,WK_画面入力値.売上年月
+       ,WK_画面入力値.曜日区分
+       ,WK_画面入力値.人数
+       ,WK_画面入力値.平均時給
+       ,WK_画面入力値.日数
+       ,WK_画面入力値.平均時間
+       ,WK_画面入力値.[1日あたりの金額]
+       ,WK_画面入力値.概算金額
+       ,WK_画面入力値.ユーザID
+       ,WK_画面入力値.更新日時
+       );
+SQL;
+        $return = 0;
+        foreach ($inputData as $row) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+            $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+            $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+            $stmt->bindIntValue('dayOfWeekKubun', $row['行区分']);
+            $stmt->bindIntValue('personalCount', $row['人数']);
+            $stmt->bindIntValue('costByHour', $row['平均時給']);
+            $stmt->bindIntValue('dateCount', $row['日数']);
+            $stmt->bindIntValue('averageTime', $row['平均時間']);
+            $stmt->bindIntValue('costByDay', $row['1日あたりの金額']);
+            $stmt->bindIntValue('kingaku', $row['概算金額']);
+            $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+            //SQL実行
+            $return += $stmt->executeSql();
+        }
+        return $return;
+    }
+
+    /**
+     * 人件費概算入力表データ（平日・週末別）を登録する。
+     *
+     * @param array  $requestData    画面引継値
+     * @param array  $inputData      配列型に持ち替えた画面入力値データ
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function mergePersonalCostData_weekdayAndHoliday(array $requestData, array $inputData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+ MERGE INTO [F_店舗別月度人件費概算_平日週末別]
+ USING (SELECT :kigyoCode              AS 企業CD
+              ,:tenpoCode              AS 店舗CD
+              ,:calculateYM            AS 売上年月
+              ,:weekdayAndHolidayKubun AS 平日週末区分
+              ,:personalCount          AS 人数
+              ,:costByHour             AS 平均時給
+              ,:dateCount              AS 日数
+              ,:averageTime            AS 平均時間
+              ,:costByDay              AS [1日あたりの金額]
+              ,:kingaku                AS 概算金額
+              ,:userId                 AS ユーザID
+              ,:updateDateTime         AS 更新日時
+       ) AS WK_画面入力値
+    ON [F_店舗別月度人件費概算_平日週末別].[企業CD]       = WK_画面入力値.企業CD
+   AND [F_店舗別月度人件費概算_平日週末別].[店舗CD]       = WK_画面入力値.店舗CD
+   AND [F_店舗別月度人件費概算_平日週末別].[売上年月]     = WK_画面入力値.売上年月
+   AND [F_店舗別月度人件費概算_平日週末別].[平日週末区分] = WK_画面入力値.平日週末区分
+  WHEN MATCHED THEN
+UPDATE SET 
+       [人数]            = WK_画面入力値.人数
+      ,[平均時給]        = WK_画面入力値.平均時給
+      ,[日数]            = WK_画面入力値.日数
+      ,[平均時間]        = WK_画面入力値.平均時間
+      ,[1日あたりの金額] = WK_画面入力値.[1日あたりの金額]
+      ,[概算金額]        = WK_画面入力値.概算金額
+      ,[ユーザID]        = WK_画面入力値.ユーザID
+      ,[更新日時]        = WK_画面入力値.更新日時
+  WHEN NOT MATCHED THEN
+INSERT (
+        [企業CD]
+       ,[店舗CD]
+       ,[売上年月]
+       ,[平日週末区分]
+       ,[人数]
+       ,[平均時給]
+       ,[日数]
+       ,[平均時間]
+       ,[1日あたりの金額]
+       ,[概算金額]
+       ,[ユーザID]
+       ,[更新日時]
+       )
+VALUES (
+        WK_画面入力値.企業CD
+       ,WK_画面入力値.店舗CD
+       ,WK_画面入力値.売上年月
+       ,WK_画面入力値.平日週末区分
+       ,WK_画面入力値.人数
+       ,WK_画面入力値.平均時給
+       ,WK_画面入力値.日数
+       ,WK_画面入力値.平均時間
+       ,WK_画面入力値.[1日あたりの金額]
+       ,WK_画面入力値.概算金額
+       ,WK_画面入力値.ユーザID
+       ,WK_画面入力値.更新日時
+       );
+SQL;
+        $return = 0;
+        foreach ($inputData as $row) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+            $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+            $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+            $stmt->bindIntValue('weekdayAndHolidayKubun', $row['行区分']);
+            $stmt->bindIntValue('personalCount', $row['人数']);
+            $stmt->bindIntValue('costByHour', $row['平均時給']);
+            $stmt->bindIntValue('dateCount', $row['日数']);
+            $stmt->bindIntValue('averageTime', $row['平均時間']);
+            $stmt->bindIntValue('costByDay', $row['1日あたりの金額']);
+            $stmt->bindIntValue('kingaku', $row['概算金額']);
+            $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+            //SQL実行
+            $return += $stmt->executeSql();
+        }
+        return $return;
     }
 
 //endregion
