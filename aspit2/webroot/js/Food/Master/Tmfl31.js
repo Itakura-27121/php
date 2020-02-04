@@ -749,27 +749,23 @@ function afValidateUpdateDate() {
             }
         }
     }
-// TODO: No.174同様の修正を行う
     var $targetSelectValueOver0 = $("#selectValueOverTimeSet_0");
     var $targetSelectValueOver1 = $("#selectValueOverTimeSet_1");
     var $targetSelectValueOver2 = $("#selectValueOverTimeSet_2");
     var $targetSelectValueOver3 = $("#selectValueOverTimeSet_3");
 
     if ($targetSelectValueOver1.val() > 0) {
-        if ($targetSelectValueOver0.val() > $targetSelectValueOver1.val()) {
-            alert("送信タイミング。もう一度確認して下さい。");
+        if (!aspit.validateCompareNumeric($targetSelectValueOver0, $targetSelectValueOver1, "日にちの設定")) {
             return false;
         }
     }
     if ($targetSelectValueOver2.val() > 0) {
-        if ($targetSelectValueOver1.val() > $targetSelectValueOver2.val()) {
-            alert("送信タイミング。もう一度確認して下さい。");
+        if (!aspit.validateCompareNumeric($targetSelectValueOver1, $targetSelectValueOver2, "日にちの設定")) {
             return false;
         }
     }
     if ($targetSelectValueOver3.val() > 0) {
-        if ($targetSelectValueOver2.val() > $targetSelectValueOver3.val()) {
-            alert("送信タイミング。もう一度確認して下さい。");
+        if (!aspit.validateCompareNumeric($targetSelectValueOver2, $targetSelectValueOver3, "日にちの設定")) {
             return false;
         }
     }
