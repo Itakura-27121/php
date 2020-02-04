@@ -338,7 +338,7 @@ class Tbr020Controller extends BaseAspitKintaiController
         //遷移元
         if (array_key_exists('moveFrom', $requestData)) {
             //他画面から遷移
-            $jsInitValues['moveFrom'] = $searchFormData['moveFrom'];
+            $jsInitValues['moveFrom'] = $requestData['moveFrom'];
         }
 
         //・画面JavaScriptの変数初期化用配列への追加
