@@ -878,12 +878,12 @@ SQL;
             if ($fcMode === FcMode::NORMAL) {
                 $kigyoCode = $aspitSession->workComCode();
             } else {
-                $kigyoCode = $criteria['kigyoCode'];
+                $kigyoCode = $criteria['meisaiKigyoCode'];
             }
             if ($aspitSession->workUserType() === UserType::TENPO) {
                 $tenpoCode = $aspitSession->workBrcCode();
             } else {
-                $tenpoCode = $criteria['meisaiTenpoList'];
+                $tenpoCode = $criteria['meisaiTenpoCode'];
             }
             if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
                 $shainCode = $criteria['meisaiEmployeeList'];

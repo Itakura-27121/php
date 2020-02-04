@@ -82,8 +82,8 @@ switch ($requestData['employeeKubun']) {
                         <td><?= $this->AspitFood->select('meisaiTenpoList', $tenpoInfoList, ['class' => 'width-full', 'multiple' => false, 'val' => $firstPageData['改ページキー']]) ?></td>
                     <?php else: ?>
                         <td><?= reset($tenpoInfoList) ?></td>
-                        <?= $this->AspitFood->hidden('meisaiTenpoList', ['val' => key($tenpoInfoList)]); ?>
                     <?php endif ?>
+                    <?= $this->AspitFood->hidden('meisaiTenpoCode', ['val' => $firstPageData['店舗CD']]); ?>
                 </tr>
             <?php endif; ?>
             <tr>
