@@ -63,13 +63,15 @@ switch ($requestData['employeeKubun']) {
                 <tr>
                     <td>企業(R)</td>
                     <td>：</td>
-                    <td colspan="3"><?= h($requestData['hidSelectedKigyoName']) ?></td>
+                    <td colspan="3"><?= $firstPageData['企業R名称'] ?></td>
+                    <?= $this->AspitFood->hidden('meisaiKigyoCode', ['val' => $firstPageData['企業Rコード']]); ?>
                 </tr>
             <?php elseif ($fcMode === FcMode::FC_SER): ?>
                 <tr>
                     <td>企業(E)</td>
                     <td>：</td>
-                    <td colspan="3"><?= h($requestData['hidSelectedKigyoName']) ?></td>
+                    <td colspan="3"><?= $firstPageData['企業R名称'] ?></td>
+                    <?= $this->AspitFood->hidden('meisaiKigyoCode', ['val' => $firstPageData['企業Rコード']]); ?>
                 </tr>
             <?php endif; ?>
             <?php if (!$isTenpo): ?>
