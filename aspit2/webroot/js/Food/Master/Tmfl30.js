@@ -362,27 +362,18 @@ function afValidateUpdate() {
 
     // 有効期限 日付 入力チェック
     // パスポート
-    var $warningLimit_passport = $("input[name='warningLimit_passport']");
-    if ($warningLimit_passport.prop("disabled") === false) {
-        if (!aspit.validateNumericCode0($warningLimit_passport, "警告設定日数", 3)) {
-            return false;
-        }
+    if (!aspit.validateNumericCode0($("input[name='warningLimit_passport']"), "警告設定日数", 3)) {
+        return false;
     }
 
     // ビザ
-    var $warningLimit_visa = $("input[name='warningLimit_visa']");
-    if ($warningLimit_visa.prop("disabled") === false) {
-        if (!aspit.validateNumericCode0($warningLimit_visa, "警告設定日数", 3)) {
-            return false;
-        }
+    if (!aspit.validateNumericCode0($("input[name='warningLimit_visa']"), "警告設定日数", 3)) {
+        return false;
     }
 
     // 在留期間
-    var $warningLimit_stay = $("input[name='warningLimit_stay']");
-    if ($warningLimit_stay.prop("disabled") === false) {
-        if (!aspit.validateNumericCode0($warningLimit_stay, "警告設定日数", 3)) {
-            return false;
-        }
+    if (!aspit.validateNumericCode0($("input[name='warningLimit_stay']"), "警告設定日数", 3)) {
+        return false;
     }
 
     // メール設定
