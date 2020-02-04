@@ -164,7 +164,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">当週</td>
+                    <td class="criteria-cell-label header-table-head table-cell-center">当週</td>
                     <td class="table-cell-center">月<br>10/1</td>
                     <td class="table-cell-center">火<br>10/2</td>
                     <td class="table-cell-center">水<br>10/3</td>
@@ -184,7 +184,7 @@ use App\View\AspitFoodView;
                         </td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">当週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">当週</td>
                         <td class="table-cell-center">月<br>10/1</td>
                         <td class="table-cell-center">火<br>10/2</td>
                         <td class="table-cell-center">水<br>10/3</td>
@@ -194,7 +194,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>10/7</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">前週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">前週</td>
                         <td class="table-cell-center">月<br>9/24</td>
                         <td class="table-cell-center">火<br>9/25</td>
                         <td class="table-cell-center">水<br>9/26</td>
@@ -215,7 +215,7 @@ use App\View\AspitFoodView;
                         </td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">当週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">当週</td>
                         <td class="table-cell-center">月<br>10/1</td>
                         <td class="table-cell-center">火<br>10/2</td>
                         <td class="table-cell-center">水<br>10/3</td>
@@ -225,7 +225,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>10/7</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">前週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">前週</td>
                         <td class="table-cell-center">月<br>9/24</td>
                         <td class="table-cell-center">火<br>9/25</td>
                         <td class="table-cell-center">水<br>9/26</td>
@@ -235,7 +235,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>9/30</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">前々週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">前々週</td>
                         <td class="table-cell-center">月<br>9/17</td>
                         <td class="table-cell-center">火<br>9/18</td>
                         <td class="table-cell-center">水<br>9/19</td>
@@ -245,7 +245,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>9/23</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">前週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">3週前</td>
                         <td class="table-cell-center">月<br>9/10</td>
                         <td class="table-cell-center">火<br>9/11</td>
                         <td class="table-cell-center">水<br>9/12</td>
@@ -256,10 +256,10 @@ use App\View\AspitFoodView;
                     </tr>
                 </table>
             </div>
-            <p>・１ヶ月の累計残業時間　＝　当月度の累計残業時間が対象</p>
-            <p>・２ヶ月の累計残業時間　＝　当月度～前月度の累計残業時間が対象</p>
-            <p>・３ヶ月の累計残業時間　＝　当月度～前々月度の累計残業時間が対象</p>
-            <p>・１年間の累計残業時間　＝　当年度の累計残業時間が対象</p>
+            <div class="description-text">・１ヶ月の累計残業時間　＝　当月度の累計残業時間が対象</div>
+            <div class="description-text">・２ヶ月の累計残業時間　＝　当月度～前月度の累計残業時間が対象</div>
+            <div class="description-text">・３ヶ月の累計残業時間　＝　当月度～前々月度の累計残業時間が対象</div>
+            <div class="description-text">・１年間の累計残業時間　＝　当年度の累計残業時間が対象</div>
         </div>
     </div>
     <div class="layer-description" id="description_minAmount">
