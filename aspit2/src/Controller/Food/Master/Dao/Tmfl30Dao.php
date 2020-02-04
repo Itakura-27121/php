@@ -294,10 +294,10 @@ FROM
           AND M_ユーザ.利用者区分 = 5
       )
   ) AS 企業内SVRユーザー
-  LEFT JOIN M_環境設定_勤怠_SVRﾒｰﾙ送信設定 
+  LEFT JOIN M_環境設定_勤怠_SVRﾒｰﾙ送信設定 WITH(NOLOCK)
     ON M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVR企業CD = 企業内SVRユーザー.企業CD 
     AND M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVRユーザID = 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID 
-  LEFT JOIN M_ユーザ 
+  LEFT JOIN M_ユーザ WITH(NOLOCK)
     ON 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID = M_ユーザ.ﾕｰｻﾞID
     AND 企業内SVRユーザー.企業CD = M_ユーザ.企業CD
 WHERE
@@ -331,8 +331,8 @@ SELECT
  ,ISNULL(M_警告チェック設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告メール送信フラグ
  , 0 AS 識別区分
  , MNT_警告カテゴリマスタ.カテゴリCD AS 警告識別CD
-FROM MNT_警告カテゴリマスタ
-LEFT JOIN M_警告チェック設定
+FROM MNT_警告カテゴリマスタ WITH(NOLOCK) 
+LEFT JOIN M_警告チェック設定 WITH(NOLOCK)
 ON MNT_警告カテゴリマスタ.カテゴリCD = M_警告チェック設定.警告識別CD
 AND 企業CD = :kigyoCode
 AND 識別区分 = 0
@@ -393,9 +393,9 @@ SELECT
 	,MNT_警告カテゴリマスタ.表示順	 
 FROM
   MNT_警告カテゴリマスタ 
-  LEFT JOIN MNT_警告マスタ 
+  LEFT JOIN MNT_警告マスタ WITH(NOLOCK) 
     ON MNT_警告カテゴリマスタ.カテゴリCD = MNT_警告マスタ.カテゴリCD 
-  LEFT JOIN M_警告チェック設定 
+  LEFT JOIN M_警告チェック設定 WITH(NOLOCK)
     ON 企業CD = :kigyoCode
     AND 識別区分 = 1
     AND MNT_警告マスタ.警告CD = M_警告チェック設定.警告識別CD
@@ -406,10 +406,10 @@ FROM
       , MAX(CONVERT(int, 警告フラグ)) AS 警告設定有フラグ
       , MAX(CONVERT(int, 警告メール送信フラグ)) AS 警告メール送信設定有フラグ
     FROM
-      MNT_警告カテゴリマスタ
-      LEFT JOIN MNT_警告マスタ
+      MNT_警告カテゴリマスタ WITH(NOLOCK) 
+      LEFT JOIN MNT_警告マスタ WITH(NOLOCK)
         ON MNT_警告マスタ.カテゴリCD= MNT_警告カテゴリマスタ.カテゴリCD
-      LEFT JOIN M_警告チェック設定 
+      LEFT JOIN M_警告チェック設定 WITH(NOLOCK) 
         ON  M_警告チェック設定.識別区分=1
         AND M_警告チェック設定.警告識別CD=MNT_警告マスタ.警告CD
     GROUP BY
