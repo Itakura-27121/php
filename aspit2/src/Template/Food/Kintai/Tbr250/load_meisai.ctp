@@ -71,6 +71,7 @@ switch ($requestData['employeeKubun']) {
                     <td>：</td>
                     <td colspan="3"><?= h($requestData['hidSelectedKigyoName']) ?></td>
                 </tr>
+            <?php endif; ?>
             <?php if (!$isTenpo): ?>
                 <tr>
                     <td>店舗名</td>
@@ -82,7 +83,6 @@ switch ($requestData['employeeKubun']) {
                         <?= $this->AspitFood->hidden('meisaiTenpoList', ['val' => key($tenpoInfoList)]); ?>
                     <?php endif ?>
                 </tr>
-            <?php endif; ?>
             <?php endif; ?>
             <tr>
                 <td>従業員区分</td>
