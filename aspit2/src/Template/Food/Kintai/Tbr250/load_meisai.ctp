@@ -59,6 +59,18 @@ switch ($requestData['employeeKubun']) {
                 <td><?= $firstPageData['対象期間'] ?>
                 <td>
             </tr>
+            <?php if ($fcMode === FcMode::FC_SEE): ?>
+                <tr>
+                    <td>企業(R)</td>
+                    <td>：</td>
+                    <td colspan="3"><?= h($requestData['hidSelectedKigyoName']) ?></td>
+                </tr>
+            <?php elseif ($fcMode === FcMode::FC_SER): ?>
+                <tr>
+                    <td>企業(E)</td>
+                    <td>：</td>
+                    <td colspan="3"><?= h($requestData['hidSelectedKigyoName']) ?></td>
+                </tr>
             <?php if (!$isTenpo): ?>
                 <tr>
                     <td>店舗名</td>
@@ -71,18 +83,6 @@ switch ($requestData['employeeKubun']) {
                     <?php endif ?>
                 </tr>
             <?php endif; ?>
-            <?php if ($fcMode === FcMode::FC_SEE): ?>
-                <tr>
-                    <td>企業(R)</td>
-                    <td>：</td>
-                    <td colspan="3"><?= h($requestData['selectedKigyoName']) ?></td>
-                </tr>
-            <?php elseif ($fcMode === FcMode::FC_SER): ?>
-                <tr>
-                    <td>企業(E)</td>
-                    <td>：</td>
-                    <td colspan="3"><?= h($requestData['selectedKigyoName']) ?></td>
-                </tr>
             <?php endif; ?>
             <tr>
                 <td>従業員区分</td>
