@@ -1209,6 +1209,7 @@ WHERE
     WHERE W_抽出条件_選択店舗.選択企業CD = TMP_店舗別勤怠基本.企業CD
       AND W_抽出条件_選択店舗.選択店舗CD = TMP_店舗別勤怠基本.店舗CD
       AND W_抽出条件_選択店舗.作成日時 = :createDateTime
+      AND W_抽出条件_選択店舗.AspitID = :aspitId
   )
   AND (TMP_店舗別勤怠基本.締日 <> TMP_店舗別勤怠基本.締日PA
     OR TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ <> TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA
@@ -1217,6 +1218,7 @@ SQL;
         //存在チェック処理
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         return $stmt->selectExistData();
     }
 
