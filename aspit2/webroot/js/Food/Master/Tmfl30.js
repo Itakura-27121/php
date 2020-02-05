@@ -534,7 +534,7 @@ function onClickCommandWarningSelect() {
  * (警告チェック詳細・SVRメール送信先・店舗メール送信先)内トグルボタン押下時処理。
  */
 function asToggleRow(vClickedObj) {
-    var rowSuffix = $(vClickedObj).parent().find(".row-suffix").val();
+    var rowSuffix = $(vClickedObj).parent().parent().find(".row-suffix").val();
     var $toggleOnIcon = $(vClickedObj).parent().find(".toggle-triangle-icon-on");
     var $toggleOffIcon = $(vClickedObj).parent().find(".toggle-triangle-icon-off");
     var $targetRow = $(".toggle-row-" + rowSuffix);
