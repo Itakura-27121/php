@@ -7,6 +7,7 @@
  * 「警告設定」画面用JavaScriptファイル
  *
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 19.12.17 No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 
 var isModified_meisaiForm;
@@ -32,7 +33,7 @@ var IS_CHECKED_TRUE = "1"; // チェックあり
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
- *           Rev 19.12.17 No.17_001 No.19_017  警告機能追加(s-939、s-1006) by 川浪
+ * @version Rev 19.12.17 No.17_001 No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function afOnloadOnce() { // jshint ignore:line
     /*--------------------
@@ -60,16 +61,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionResetInput":
                 //入力リセット
                 asInitialize(true);
-                break;
-            case "tenpoToggleRowBottom_off":
-            case "tenpoToggleRowBottom_on":
-                // SVR開閉制御
-                asToggleTenpoUnit();
-                break;
-            case "svrToggleRowBottom_off":
-            case "svrToggleRowBottom_on":
-                // SVR開閉制御
-                asToggleSvrUnit();
                 break;
             case "img_warningStartDate_calender":
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
@@ -550,7 +541,7 @@ function asToggleRow(vClickedObj) {
 }
 
 /**
- * ラジオボタン押下での活性化の制御
+ * 警告メール設定エリアの「送信タイミング」ラジオボタン押下時処理
  */
 function asMailSendTiming() {
     if ($("input[name=warningMailTiming]:checked").val() === "0") {
