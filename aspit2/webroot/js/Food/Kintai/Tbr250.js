@@ -413,13 +413,13 @@ function asInitialize(vResetFlg) {
         //表示順
         xDisplayOrder = (INIT_VALUE_DISPLAY_ORDER !== "") ? INIT_VALUE_DISPLAY_ORDER : xDisplayOrder;
         //超過時間表示
-        xOvertimeWriteMethod = (INIT_VALUE_OVERTIME_WRITE_METHOD !== "") ? INIT_VALUE_OVERTIME_WRITE_METHOD : xOvertimeWriteMethod ;
+        xOvertimeWriteMethod = (INIT_VALUE_OVERTIME_WRITE_METHOD !== "") ? INIT_VALUE_OVERTIME_WRITE_METHOD : xOvertimeWriteMethod;
     }
     //初期値の適用
     $("input[name=searchCriteria]").val([xSearchCriteria]);
     $("input[name=displayKubun]").val([xDisplayKubun]);
     $("input[name=displayOrder]").val([xDisplayOrder]);
-    $("input[name=overtimeWriteMethod]").val([xOvertimeWriteMethod ]);
+    $("input[name=overtimeWriteMethod]").val([xOvertimeWriteMethod]);
 
     //表示制御
     asToggleSearchBlock(true);
@@ -445,18 +445,18 @@ function asInitialize(vResetFlg) {
         .then(function () {
             //セレクトボックス初期化成功時
             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-                if(IS_RETURN_TO_THIS) {
+                if (IS_RETURN_TO_THIS) {
                     //戻る
                     asOnClick_loadMeisai();
                     //asOnClickPagePrev(); //TODO:とりあえず、nextとprevの関数は一緒にして指定したページに飛ぶような形でよさそうな気がする
-                }else{
+                } else {
                     //初期検索処理
                     asOnClick_loadMeisai();
                 }
             } else {
                 aspit.closeLoadingWait();
             }
-        }, function() {
+        }, function () {
             //セレクトボックス初期化エラー時
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             aspit.closeLoadingWait();
