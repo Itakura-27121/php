@@ -45,7 +45,7 @@ class Tbr250Dao extends BaseKintaiDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド
 
     /**
      * 企業リストの存在チェック処理。
@@ -400,7 +400,7 @@ SQL;
 
     //endregion
 
-    //region loadMeisaiメソッド用処理
+    //region 明細画面で必要なデータ取得処理
 
     /**
      * 明細表示データ取得処理。
@@ -1144,7 +1144,7 @@ SQL;
 
     //endregion
 
-    //region リクエストパラメータチェック用SQL取得処理
+    //region リクエストパラメータチェック用処理
     /**
      * 社員・PAの締日比較用SQL取得処理。
      *
@@ -1286,7 +1286,7 @@ SQL;
     }
     //endregion
 
-    //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
+    //region kickExeDownloadでの利用を想定したメソッド
 
     /**
      * [Z_バッチ実行SQL]へのCSVダウンロード用SQL登録処理。
@@ -1410,7 +1410,7 @@ SQL;
 
     //endregion
 
-    //region waitDownloadメソッドでの利用を想定したサンプルメソッド
+    //region waitDownloadでの利用を想定したメソッド
     /**
      * [L_CSVダウンロード管理F].[処理ステータス] の取得処理。
      *
@@ -1527,7 +1527,7 @@ SQL;
 
     //endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+    //region loadHistoryLayerでの利用を想定したメソッド
     /**
      * [L_警告者一覧_履歴ログ] の取得処理。
      *
@@ -1635,7 +1635,7 @@ SQL;
 
     //endregion
 
-    //region outputReportメソッド用処理
+    //region outputReportでの利用を想定したメソッド
 
     /**
      * [L_警告者一覧_履歴ログ].[ファイル名称] 取得処理。

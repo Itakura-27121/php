@@ -1167,8 +1167,6 @@ function as_kickExeDownload(vData) {
 /**
  * waitDownloadの処理。
  *
- * ※このサンプルはkickExeDownloadが定義されていない場合、呼び出されません。
- *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
@@ -1501,8 +1499,7 @@ function as_kickExeTbp290(vData) {
 /**
  * waitTbp290の処理。
  *
- * ※帳票待ち合わせのサンプル。
- * ※このサンプルはpreviewTbp290が定義されていない場合、呼び出されません。
+ * 帳票待ち合わせ処理。
  *
  * @param {Object} jsonOfPdf
  * @typedef {Object} jsonOfPdf
