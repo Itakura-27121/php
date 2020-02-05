@@ -135,9 +135,5 @@ $getStatusColorClass = function (?string $shoriStatus) {
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
-    <?= $this->Form->create(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
-    <input type="hidden" name="fileName" id="fileName">
-    <input type="hidden" name="isFileServer" id="isFileServer">
-    <?= $this->Form->end(); ?>
     <input type="hidden" id="resultCode_loadHistoryLayer" value="<?= h($resultCode) ?>"/>
 </div>
