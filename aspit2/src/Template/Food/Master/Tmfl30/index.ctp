@@ -212,7 +212,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <?php } // end if ?>
 
                         <?php // カテゴリタイトル ?>
-                        <td class="criteria-cell-label warning-category-cell">
+                        <td class="criteria-cell-label">
                             <?= h($warningCategory[$i]["カテゴリ名称"]) ?>
                             <input type="hidden" name="identificationIndicator_<?= h($i) ?>"
                                    value="<?= h($warningCategory[$i]['識別区分']) ?>">

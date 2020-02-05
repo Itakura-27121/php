@@ -344,7 +344,7 @@ sql;
     }
 
     /**
-     * 項目詳細データを取得
+     * 警告カテゴリデータおよび警告詳細データを取得（法令項目以外）
      *
      * @param string $kigyoCode
      * @return array
@@ -387,7 +387,7 @@ SELECT
     END AS 警告メール送信設定有無ラベル
 	,MNT_警告カテゴリマスタ.表示順	 
 FROM
-  MNT_警告カテゴリマスタ 
+  MNT_警告カテゴリマスタ WITH(NOLOCK) 
   LEFT JOIN MNT_警告マスタ WITH(NOLOCK) 
     ON MNT_警告カテゴリマスタ.カテゴリCD = MNT_警告マスタ.カテゴリCD 
   LEFT JOIN M_警告チェック設定 WITH(NOLOCK)
