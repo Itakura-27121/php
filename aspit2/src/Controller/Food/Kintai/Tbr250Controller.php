@@ -192,15 +192,19 @@ class Tbr250Controller extends BaseAspitKintaiController
 
             //画面遷移時、遷移元からの検索条件取得処理
             $jsInitValues = $this->request->getData() + [
-                'isReturnToThis' => '',
+                'isReturnToThis' => '0',
                 'moveFrom' => '',
                 'criteriaJson' => '',
+                'searchCriteria' => '3',
+                'displayKubun' => '2',
                 'targetDateFrom' => '',
                 'targetDateTo' => '',
                 'kigyoCode' => '0',
                 'tenpoPkey' => '0',
                 'employeeKubun' => '',
                 'employeeCode' => '',
+                'displayOrder' => '',
+                'overtimeWriteMethod' => '',
                 'initializeSearchFlag' => false,
             ];
             if ($jsInitValues['isReturnToThis']) {
@@ -232,14 +236,20 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
-            $this->addJsStringParameter('MOVE_FROM', $jsInitValues['moveFrom']);
+            $this->addJsStringParameter('MOVE_FROM', $jsInitValues['moveFrom']); //TODO:要らないかも
+            $this->addJsBoolParameter('IS_RETURN_TO_THIS', ($jsInitValues['isReturnToThis'] === '1'));
             $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $jsInitValues['initializeSearchFlag']);
+            $this->addJsStringParameter('INIT_VALUE_SEARCH_CRITERIA', $jsInitValues['searchCriteria']);
+            $this->addJsStringParameter('INIT_VALUE_DISPLAY_KUBUN', $jsInitValues['displayKubun']);
             $this->addJsStringParameter('INIT_VALUE_TARGET_DATE_FROM', $jsInitValues['targetDateFrom']);
             $this->addJsStringParameter('INIT_VALUE_TARGET_DATE_TO', $jsInitValues['targetDateTo']);
             $this->addJsStringParameter('INIT_VALUE_KIGYO_CODE', $jsInitValues['kigyoCode']);
             $this->addJsStringParameter('INIT_VALUE_TENPO_PKEY', $jsInitValues['tenpoPkey']);
             $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_KUBUN', $jsInitValues['employeeKubun']);
             $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_CODE', $jsInitValues['employeeCode']);
+            $this->addJsStringParameter('INIT_VALUE_DISPLAY_ORDER', $jsInitValues['displayOrder']);
+            $this->addJsStringParameter('INIT_VALUE_OVERTIME_WRITE_METHOD', $jsInitValues['overtimeWriteMethod']);
+
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'outputWarningList'));
         } catch (AspitException $e) {
