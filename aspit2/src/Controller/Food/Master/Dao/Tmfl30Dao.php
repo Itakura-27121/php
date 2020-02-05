@@ -21,6 +21,7 @@ use App\Common\Utility\Food\NendoTrait;
  *
  * @category DataAccessObject
  * @version  Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version  Rev 20.2.5   No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 class Tmfl30Dao extends BaseAspitFoodDao
 {
@@ -761,43 +762,55 @@ sql;
         $stmt->executeSql();
 
         $result = 0;
-        $sql = <<<sql
-INSERT INTO M_警告チェック設定 (
-	 企業CD
-	,識別区分
-	,警告識別CD
-	,警告フラグ
-	,警告メール送信フラグ
-	,ﾕｰｻﾞID
-	,更新日付
-) VALUES (
-	 :kigyoCode
-	,:identificationIndicator
-	,:identificationCode
-	,:warningFlag
-	,:warningMailSendFlag
-	,:userId
-	,:updateDate
-)
-sql;
-        //プリペアドステートメント
-        for ($i = 0; $i < $data["hidWarningCategoryCounts"] + $data["hidWarningDetailsCounts"]; $i++) {
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('identificationIndicator', $data["identificationIndicator_" . $i]);
-            $stmt->bindIntValue('identificationCode', $data["identificationCode_" . $i]);
-            $stmt->bindIntValue('warningFlag', $data["warningCategory_" . $i]);
-            $stmt->bindIntValue('warningMailSendFlag', $data["warningCategory_" . $i . "_mail"]);
-            $stmt->bindStrValue('userId', $userId);
-            $stmt->bindStrValue('updateDate', $updateDate);
 
-            //sql実行
-            $result += $stmt->executeSql();
+        //SQL構築(INSERT部)
+        $sql = /** @lang text */
+
+            <<<SQLPARTS
+INSERT INTO [M_警告チェック設定] 
+( 	 [企業CD]
+    ,[識別区分]
+    ,[警告識別CD]
+    ,[警告フラグ]
+    ,[警告メール送信フラグ]
+    ,[ﾕｰｻﾞID]
+    ,[更新日付]
+) VALUES 
+SQLPARTS;
+        //SQL構築(VALUES部)
+        $sqlValueList = [];
+        for ($i = 0; $i < $data["hidWarningCategoryCounts"] + $data["hidWarningDetailsCounts"]; $i++) {
+            $sqlValueList[] = <<<SQLPARTS
+            (
+             :kigyoCode_{$i}
+            ,:identificationIndicator_{$i}
+            ,:identificationCode_{$i}
+            ,:warningFlag_{$i}
+            ,:warningMailSendFlag_{$i}
+            ,:userId_{$i}
+            ,:updateDate_{$i}
+            )
+SQLPARTS;
         }
+        $sql .= implode(',', $sqlValueList);
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        for ($i = 0; $i < $data["hidWarningCategoryCounts"] + $data["hidWarningDetailsCounts"]; $i++) {
+
+            $stmt->bindIntValue('kigyoCode_' . $i, $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('identificationIndicator_' . $i, $data["identificationIndicator_" . $i]);
+            $stmt->bindIntValue('identificationCode_' . $i, $data["identificationCode_" . $i]);
+            $stmt->bindIntValue('warningFlag_' . $i, $data["warningCategory_" . $i]);
+            $stmt->bindIntValue('warningMailSendFlag_' . $i, $data["warningCategory_" . $i . "_mail"]);
+            $stmt->bindStrValue('userId_' . $i, $userId);
+            $stmt->bindStrValue('updateDate_' . $i, $updateDate);
+        }
+        //INSERT実行
+        $result += $stmt->executeSql();
         return $result;
     }
 
-    //getGetsudo()とgetGetsudoDate()とgetGetsudoDateByDate()を追加
+//getGetsudo()とgetGetsudoDate()とgetGetsudoDateByDate()を追加
     use GetsudoTrait;
     use NendoTrait;
 }
