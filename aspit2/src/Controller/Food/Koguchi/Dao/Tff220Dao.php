@@ -384,7 +384,7 @@ SQL;
                         '客単価'      => $monthYosanData['過去実績平均']['客単価'],
                         '予算伸び率'    => '0',
                         '売上予算'     => $monthYosanData['過去実績平均']['売上'],
-                        '人件費率'     => '0',  //TODO：要確認
+                        '人件費率'     => '0',
                         'シミュレータ名'  => $simulatorName,
                     ];
                 }
@@ -405,7 +405,7 @@ SQL;
     {
         if ($requestData['outputMonthYosanDirectInput'] === '1') {
             //過去実績平均の抽出結果を整理して返却（予算は規定値で初期化しておく）
-            return array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) {
+            $monthYosanDirectInputData = array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) {
                 $carry[$row['曜日区分']] = [
                     '日数'     => $row['日数'],
                     '過去実績平均' => $row,
@@ -418,14 +418,58 @@ SQL;
                         '予算伸び率'  => '0',
                         '売上予算'   => $row['売上'],
                         '構成比'    => '0',
-                        '人件費率'   => '0',    //TODO：要確認
+                        '人件費率'   => '0',
                     ]
                 ];
                 return $carry;
             }, []);
+            //抽出結果を規定値でセットされた予算に上書きして返却。
+            return array_reduce($this->selectMonthYosanDirectInputYosanData($requestData), function (array $carry, array $row) {
+                $carry[$row['曜日区分']]['予算'] = $row;
+                return $carry;
+            }, $monthYosanDirectInputData);
         } else {
             return [];
         }
+    }
+
+    /**
+     * 詳細テーブル 予算用のデータ取得処理（月予算直接入力）。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 詳細テーブルデータ（月予算直接入力）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectMonthYosanDirectInputYosanData(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [曜日区分]
+      ,CONVERT(varchar, [客数伸び率]) AS 客数伸び率
+      ,[客数]
+      ,CONVERT(varchar, [回転率])     AS 回転率
+      ,[客単価加減値]
+      ,[客単価]
+      ,CONVERT(varchar, [予算伸び率]) AS 予算伸び率
+      ,[売上予算]
+      ,CONVERT(varchar, [構成比])     AS 構成比
+      ,CONVERT(varchar, [人件費率])   AS 人件費率
+  FROM [F_店舗別月度売上予算シミュレータ結果_月予算直接入力]
+ WHERE [企業CD]   = :kigyoCode
+   AND [店舗CD]   = :tenpoCode
+   AND [売上年月] = :yosanCalculateYM
+ ORDER BY
+       [曜日区分]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
+
+        //SQL実行
+        return $stmt->selectArrayData();
     }
 
     /**
@@ -456,7 +500,7 @@ SQL;
                             '予算伸び率'  => '0',
                             '売上予算'   => $row['売上'],
                             '構成比'    => '0',
-                            '人件費率'   => '0',    //TODO：要確認
+                            '人件費率'   => '0',
                         ]
                     ];
                     return $carry;
@@ -587,7 +631,7 @@ SQL;
                         '予算伸び率'  => '0',
                         '売上予算'   => $row['売上'],
                         '構成比'    => '0',
-                        '人件費率'   => '0',    //TODO：要確認
+                        '人件費率'   => '0',
                     ]
                 ];
                 return $carry;
@@ -749,7 +793,7 @@ SQL;
                                 '予算伸び率'  => '0',
                                 '売上予算'   => $oldRow['売上'],
                                 '構成比'    => '0',
-                                '人件費率'   => '0',    //TODO：要確認
+                                '人件費率'   => '0',
                             ]
                         ];
                         break;
@@ -1287,6 +1331,11 @@ SQL;
     public function mergeDetailData(array $requestData, string $updateDateTime): int
     {
         $return = 0;
+        //月予算直接入力
+        if ($requestData['monthYosanDirectInput']) {
+            $inputData = $this->getArrayByDetailTableData($requestData, 'monthYosanDirectInput');
+            $return += $this->mergeDetailData_monthYosanDirectInput($requestData, $inputData, $updateDateTime);
+        }
         //曜日別
         if ($requestData['dayOfWeek']) {
             $inputData = $this->getArrayByDetailTableData($requestData, 'dayOfWeek');
@@ -1327,13 +1376,13 @@ SQL;
         $uriageYosan = explode(',', $requestData["{$simulatorName}_detail_uriageYosan"]);
         $ratio = explode(',', $requestData["{$simulatorName}_detail_ratio"]);
         $personalCostRate = explode(',', $requestData["{$simulatorName}_detail_personalCostRate"]);
+        $dateCount = [];
         if ($requestData["{$simulatorName}_detail_dateCount"]) {
             $dateCount = explode(',', $requestData["{$simulatorName}_detail_dateCount"]);
         }
         foreach ($rowKubunList as $key => $value) {
             $return[$key] = [
                 '行区分'    => $value,
-                '日数'     => $dateCount[$key],
                 '客数伸び率'  => $customerCountGrowRate[$key],
                 '客数'     => $customerCount[$key],
                 '回転率'    => $rotationRate[$key],
@@ -1344,6 +1393,122 @@ SQL;
                 '構成比'    => $ratio[$key],
                 '人件費率'   => $personalCostRate[$key] === '' ? '0' : $personalCostRate[$key],
             ];
+            if ($requestData["{$simulatorName}_detail_dateCount"]) {
+                $return[$key]['日数'] = $dateCount[$key];
+            }
+        }
+        return $return;
+    }
+
+    /**
+     * シミュレータ結果_月予算直接入力（詳細情報）を登録する。
+     *
+     * @param array  $requestData    画面引継値
+     * @param array  $inputData      配列型に持ち替えた画面入力値データ
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function mergeDetailData_monthYosanDirectInput(array $requestData, array $inputData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+ MERGE INTO [F_店舗別月度売上予算シミュレータ結果_月予算直接入力]
+ USING (SELECT :kigyoCode             AS 企業CD
+              ,:tenpoCode             AS 店舗CD
+              ,:calculateYM           AS 売上年月
+              ,:dayOfWeekKubun        AS 曜日区分
+              ,:dateCount             AS 日数
+              ,:customerCountGrowRate AS 客数伸び率
+              ,:customerCount         AS 客数
+              ,:rotationRate          AS 回転率
+              ,:customerTankaSubtract AS 客単価加減値
+              ,:customerTanka         AS 客単価
+              ,:yosanGrowRate         AS 予算伸び率
+              ,:uriageYosan           AS 売上予算
+              ,:ratio                 AS 構成比
+              ,:personalCostRate      AS 人件費率
+              ,:userId                AS ユーザID
+              ,:updateDateTime        AS 更新日時
+       ) AS WK_画面入力値
+    ON [F_店舗別月度売上予算シミュレータ結果_月予算直接入力].[企業CD]   = WK_画面入力値.企業CD
+   AND [F_店舗別月度売上予算シミュレータ結果_月予算直接入力].[店舗CD]   = WK_画面入力値.店舗CD
+   AND [F_店舗別月度売上予算シミュレータ結果_月予算直接入力].[売上年月] = WK_画面入力値.売上年月
+   AND [F_店舗別月度売上予算シミュレータ結果_月予算直接入力].[曜日区分] = WK_画面入力値.曜日区分
+  WHEN MATCHED THEN
+UPDATE SET 
+       [客数伸び率]       = WK_画面入力値.客数伸び率
+      ,[客数]             = WK_画面入力値.客数
+      ,[回転率]           = WK_画面入力値.回転率
+      ,[客単価加減値]     = WK_画面入力値.客単価加減値
+      ,[客単価]           = WK_画面入力値.客単価
+      ,[予算伸び率]       = WK_画面入力値.予算伸び率
+      ,[売上予算]         = WK_画面入力値.売上予算
+      ,[構成比]           = WK_画面入力値.構成比
+      ,[人件費率]         = WK_画面入力値.人件費率
+      ,[ユーザID]         = WK_画面入力値.ユーザID
+      ,[更新日時]         = WK_画面入力値.更新日時
+  WHEN NOT MATCHED THEN
+INSERT (
+        [企業CD]
+       ,[店舗CD]
+       ,[売上年月]
+       ,[曜日区分]
+       ,[日数]
+       ,[客数伸び率]
+       ,[客数]
+       ,[回転率]
+       ,[客単価加減値]
+       ,[客単価]
+       ,[予算伸び率]
+       ,[売上予算]
+       ,[構成比]
+       ,[人件費率]
+       ,[ユーザID]
+       ,[更新日時]
+       )
+VALUES (
+        WK_画面入力値.企業CD
+       ,WK_画面入力値.店舗CD
+       ,WK_画面入力値.売上年月
+       ,WK_画面入力値.曜日区分
+       ,WK_画面入力値.日数
+       ,WK_画面入力値.客数伸び率
+       ,WK_画面入力値.客数
+       ,WK_画面入力値.回転率
+       ,WK_画面入力値.客単価加減値
+       ,WK_画面入力値.客単価
+       ,WK_画面入力値.予算伸び率
+       ,WK_画面入力値.売上予算
+       ,WK_画面入力値.構成比
+       ,WK_画面入力値.人件費率
+       ,WK_画面入力値.ユーザID
+       ,WK_画面入力値.更新日時
+       );
+SQL;
+        $return = 0;
+        foreach ($inputData as $row) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+            $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+            $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+            $stmt->bindIntValue('dayOfWeekKubun', $row['行区分']);
+            $stmt->bindIntValue('dateCount', $row['日数']);
+            $stmt->bindDecValue('customerCountGrowRate', $row['客数伸び率']);
+            $stmt->bindIntValue('customerCount', $row['客数']);
+            $stmt->bindDecValue('rotationRate', $row['回転率']);
+            $stmt->bindIntValue('customerTankaSubtract', $row['客単価加減値']);
+            $stmt->bindIntValue('customerTanka', $row['客単価']);
+            $stmt->bindDecValue('yosanGrowRate', $row['予算伸び率']);
+            $stmt->bindIntValue('uriageYosan', $row['売上予算']);
+            $stmt->bindDecValue('ratio', $row['構成比']);
+            $stmt->bindDecValue('personalCostRate', $row['人件費率']);
+            $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+            //SQL実行
+            $return += $stmt->executeSql();
         }
         return $return;
     }

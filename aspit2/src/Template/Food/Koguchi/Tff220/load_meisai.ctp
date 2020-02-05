@@ -441,10 +441,11 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 <span class="<?= h($dayOfWeekClass) ?>">
                                     <?= h(DateTimeUtility::WEEKDAYS_SHORT[$key - 1]) ?>
                                 </span>
+                                    <?= $this->AspitFood->hidden('rowKubun', ['id' => "monthYosanDirectInput_rowKubun_$index", 'value' => $key]) ?>
                                 </td>
                                 <td class="table-cell-center">
                                     <span><?= h($row['日数']) ?></span>
-                                    <?= $this->AspitFood->hidden('dateCount', ['value' => $row['日数']]) ?>
+                                    <?= $this->AspitFood->hidden('dateCount', ['id' => "monthYosanDirectInput_dateCount_$index", 'value' => $row['日数']]) ?>
                                 </td>
                                 <td class="table-cell-right">
                                     <span data-cell-name="oldUriage"><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>

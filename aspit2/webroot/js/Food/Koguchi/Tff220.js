@@ -953,6 +953,7 @@ function asSetHiddenByInput($vObject) {
  * ※構成比、人件費率の計算・セットもここで行う。
  */
 function asCalculateGetsudoDetailTableData(vTargetTableId) {
+    var xIndex;
     var $xTargetTable = $("#" + vTargetTableId);
     var xSimulatorName = vTargetTableId.replace("DataTable", "");
     var xTargetDateCount = parseIntRemoveComma($("#targetDateCount").val());
@@ -969,25 +970,37 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
             $xTargetTable.find("tbody.simulator-detail-table tr").each(function () {
                 if ($(this).find("span[data-cell-name=yosanCustomerCountGrowRate]").length > 0) {
                     //取得値と実績データから残りの項目値の計算（※客数 = 0 のとき、客単価加減値 = 0 とする。）
+                    xIndex = $(this).data("index");
                     var xResultCustomerCount = hasuShoriWithComma(((100 + parseIntRemoveComma(xCustomerCountGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldCustomerCount]").val()), 0, false);
                     var xCustomerTankaSubtract = xResultCustomerCount - 0 === 0 ? 0 : $xTargetTable.find("input[name=customerTankaSubtract]").val();
                     $(this).find("span[data-cell-name=yosanCustomerCountGrowRate]").text(xCustomerCountGrowRate);
+                    $("#monthYosanDirectInput_customerCountGrowRate_" + xIndex).val(xCustomerCountGrowRate);
                     $(this).find("span[data-cell-name=yosanCustomerTankaSubtract]").text(xCustomerTankaSubtract);
+                    $("#monthYosanDirectInput_customerTankaSubtract_" + xIndex).val(xCustomerTankaSubtract);
                     $(this).find("span[data-cell-name=yosanYosanGrowRate]").text(xYosanGrowRate);
+                    $("#monthYosanDirectInput_yosanGrowRate_" + xIndex).val(xYosanGrowRate);
                     $(this).find("span[data-cell-name=yosanCustomerCount]").text(xResultCustomerCount);
-                    $(this).find("span[data-cell-name=yosanRotationRate]").text(hasuShoriWithComma(divideSafeZero(xResultCustomerCount, $(this).find("input[name=oldSeatCount]").val()), 2, true));
-                    $(this).find("span[data-cell-name=yosanCustomerTanka]").text(hasuShoriWithComma(parseIntRemoveComma($(this).find("input[name=oldCustomerTanka]").val()) + parseIntRemoveComma(xCustomerTankaSubtract), 0, false));
+                    $("#monthYosanDirectInput_customerCount_" + xIndex).val(xResultCustomerCount);
+                    xTemp = hasuShoriWithComma(divideSafeZero(xResultCustomerCount, $(this).find("input[name=oldSeatCount]").val()), 2, true);
+                    $(this).find("span[data-cell-name=yosanRotationRate]").text(xTemp);
+                    $("#monthYosanDirectInput_rotationRate_" + xIndex).val(xTemp);
+                    xTemp = hasuShoriWithComma(parseIntRemoveComma($(this).find("input[name=oldCustomerTanka]").val()) + parseIntRemoveComma(xCustomerTankaSubtract), 0, false);
+                    $(this).find("span[data-cell-name=yosanCustomerTanka]").text(xTemp);
+                    $("#monthYosanDirectInput_customerTanka_" + xIndex).val(xTemp);
                     var xYosanUriageYosan = hasuShoriWithComma(((100 + parseIntRemoveComma(xYosanGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldUriage]").val()), 0, false);
                     $(this).find("span[data-cell-name=yosanUriageYosan]").text(xYosanUriageYosan);
+                    $("#monthYosanDirectInput_uriageYosan_" + xIndex).val(xYosanUriageYosan);
                     //構成比
                     var xWorkYosanUriageYosan = parseIntRemoveComma(xYosanUriageYosan) * divideSafeZero($(this).find("input[name=dateCount]").val(), xTargetGetsudoRange);
-                    $(this).find("span[data-cell-name=yosanRatio]").text(hasuShoriWithComma(divideSafeZero(xWorkYosanUriageYosan, $("#monthYosanDirectInput_uriageYosan").val()) * 100, 1, true));
+                    xTemp = hasuShoriWithComma(divideSafeZero(xWorkYosanUriageYosan, $("#monthYosanDirectInput_uriageYosan").val()) * 100, 1, true);
+                    $(this).find("span[data-cell-name=yosanRatio]").text(xTemp);
+                    $("#monthYosanDirectInput_ratio_" + xIndex).val(xTemp);
                     //人件費率
                     if (xVisiblePersonalCostTable) {
                         if (xPersonalCostInputType === "1") {
                             //人件費入力が曜日別の場合、詳細テーブルの人件費率も表示できる
                             xTemp = hasuShoriWithComma(divideSafeZero($("#personalCost_costByDay_" + $(this).data("index")).val(), xYosanUriageYosan) * 100, 1, true);
-                            $(this).find("input[name=personalCostRate]").val(xTemp);
+                            $("#monthYosanDirectInput_personalCostRate_" + xIndex).val(xTemp);
                             $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(xTemp + "%");
                         }
                     }
@@ -1077,7 +1090,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
             $xGetsudoRow.find("span[data-cell-name=yosanYosanGrowRate]").text(xTemp);
             //構成比
             $xTargetTable.find("tbody.simulator-detail-table tr").each(function () {
-                var xIndex = $(this).data("index");
+                xIndex = $(this).data("index");
                 var xWorkDateCount = xIsDate ? "1" : $(this).find("input[name=dateCount]").val();
                 var xWorkYosanUriageYosan = parseIntRemoveComma(parseIntRemoveComma($(this).find("input[name=uriageYosan]").val())) * divideSafeZero(xWorkDateCount, xTargetGetsudoRange);
                 xTemp = hasuShoriWithComma(divideSafeZero(xWorkYosanUriageYosan, parseIntRemoveComma($xUriageYosan.text())) * 100, 1, true);
