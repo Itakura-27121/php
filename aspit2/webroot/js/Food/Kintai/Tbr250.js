@@ -204,17 +204,6 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    var xKigyoCode = "0";
-    var xTenpoPkey = "0";
-    if (INITIALIZE_SEARCH_FLAG) {
-        //他画面から(遷移/戻り)時
-        if ($(searchForm.fcmode).val() === "1") {
-            xKigyoCode = INIT_VALUE_KIGYO_CODE;
-        }
-        if (!$(searchForm.isTenpo).val()) {
-            xTenpoPkey = INIT_VALUE_TENPO_PKEY;
-        }
-    }
 
     var $kigyo = $("#kigyo");
     var $tenpo = $("#tenpo");
@@ -223,7 +212,7 @@ function afOnloadOnce() { // jshint ignore:line
         var kigyoCriteriaFactory = function () {
             return {};
         };
-        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, xKigyoCode, false, [{
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, INIT_VALUE_KIGYO_CODE, false, [{
             value: "0",
             text: "全ての企業"
         }]);
@@ -245,7 +234,7 @@ function afOnloadOnce() { // jshint ignore:line
             "fixOnly": flg
         };
     };
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, xTenpoPkey, false, [{
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, INIT_VALUE_TENPO_PKEY, false, [{
         value: "0",
         text: "全ての店舗"
     }]);
