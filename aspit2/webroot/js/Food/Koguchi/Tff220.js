@@ -763,18 +763,29 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             $("input.radio-input-type").each(function () {
                 asOnChange_InputTypeRadioButton($(this));
             });
-            //表示値の更新処理  TODO：シミュレータ結果の保存有無によって表示値更新 or 計算値と比較して黄色背景表示 に分岐が必要。
-            $("table").find("tbody tr").each(function () {
-                var $xTemp = $(this).find("input.validate-target:visible:first");
-                if ($xTemp.length > 0) {
-                    asCalculateYosan($xTemp);
+            //シミュレータごとに表示値の計算、反映
+            ["monthYosanDirectInputDataTable", "dayOfWeekDataTable", "weekdayAndHolidayDataTable", "dateDataTable"].forEach(function (tableId) {
+                var $xTable = $("#" + tableId);
+                if ($xTable.length > 0) {
+                    var xSimulatorName = tableId.replace("DataTable", "");
+                    if ($("#" + xSimulatorName + "_exists").val() === "1") {
+                        //シミュレータ結果が存在する場合、表示値はそのままで計算値との比較を行い、差があれば黄色背景表示とする。
+
+                        //人件費率概算入力表の合計欄のみ計算が必要
+                        asCalculatePersonalCost($("#personalCost_personalCount_1"));
+                    } else {
+                        //シミュレータ結果が存在しない場合、実績から表示値を計算する
+                        $xTable.find("tbody tr").each(function () {
+                            var $xTemp = $(this).find("input.validate-target:visible:first");
+                            if ($xTemp.length > 0) {
+                                asCalculateYosan($xTemp);
+                            }
+                        });
+                        //入力した予算情報を詳細(月度)情報テーブルに反映
+                        asCalculateGetsudoDetailTableData(tableId);
+                    }
                 }
             });
-            //入力した予算情報を詳細(月度)情報テーブルに反映
-            asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable");
-            asCalculateGetsudoDetailTableData("dayOfWeekDataTable");
-            asCalculateGetsudoDetailTableData("weekdayAndHolidayDataTable");
-            asCalculateGetsudoDetailTableData("dateDataTable");
             //requestCycleTimeに設定した周期で、明細画面を表示している間はリクエストを送信し続ける。（データ入力中のタイムアウト対策）
             asSendDummyRequest();
             break;

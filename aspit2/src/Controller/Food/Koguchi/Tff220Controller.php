@@ -183,13 +183,21 @@ class Tff220Controller extends BaseAspitKoguchiController
 
             //・詳細テーブル用のデータ取得処理（シミュレータ別）
             //月予算直接入力
-            $monthYosanDirectInputData = $dao->selectMonthYosanDirectInputData($requestData);
+            $temp = $dao->selectMonthYosanDirectInputData($requestData);
+            $monthYosanDirectInputData = $temp['シミュレータデータ'];
+            $existsMonthYosanDirectInputData = $temp['シミュレータ結果有無'];
             //曜日別
-            $dayOfWeekData = $dao->selectDayOfWeekData($requestData, $monthYosanDirectInputData);
+            $temp = $dao->selectDayOfWeekData($requestData, $monthYosanDirectInputData);
+            $dayOfWeekData = $temp['シミュレータデータ'];
+            $existsDayOfWeekData = $temp['シミュレータ結果有無'];
             //平日・週末
-            $weekdayAndHolidayData = $dao->selectWeekdayAndHolidayData($requestData);
+            $temp = $dao->selectWeekdayAndHolidayData($requestData);
+            $weekdayAndHolidayData = $temp['シミュレータデータ'];
+            $existsWeekdayAndHolidayData = $temp['シミュレータ結果有無'];
             //日別
-            $dateData = $dao->selectDateData($requestData);
+            $temp = $dao->selectDateData($requestData);
+            $dateData = $temp['シミュレータデータ'];
+            $existsDateData = $temp['シミュレータ結果有無'];
 
             //・人件費概算入力表用のデータ取得処理
             $personalCostData = $dao->selectPersonalCostData($requestData);
@@ -202,7 +210,7 @@ class Tff220Controller extends BaseAspitKoguchiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus',
+        $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData',
             'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'personalCostData', 'personalCostTotalData'));
     }
 

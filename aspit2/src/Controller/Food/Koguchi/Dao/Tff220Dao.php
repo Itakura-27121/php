@@ -343,14 +343,14 @@ SQL;
 SELECT [採用フラグ]
       ,[入力項目]
       ,[日別割り振り区分]
-      ,[客数伸び率]
+      ,CONVERT(varchar, [客数伸び率]) AS 客数伸び率
       ,[客数]
-      ,[回転率]
+      ,CONVERT(varchar, [回転率])     AS 回転率
       ,[客単価加減値]
       ,[客単価]
-      ,[予算伸び率]
+      ,CONVERT(varchar, [予算伸び率]) AS 予算伸び率
       ,[売上予算]
-      ,[人件費率]
+      ,CONVERT(varchar, [人件費率])   AS 人件費率
   FROM [F_店舗別月度売上予算シミュレータ結果]
  WHERE [企業CD]           = :kigyoCode
    AND [店舗CD]           = :tenpoCode
@@ -424,10 +424,13 @@ SQL;
                 return $carry;
             }, []);
             //抽出結果を規定値でセットされた予算に上書きして返却。
-            return array_reduce($this->selectMonthYosanDirectInputYosanData($requestData), function (array $carry, array $row) {
+            $yosanData = $this->selectMonthYosanDirectInputYosanData($requestData);
+            $return['シミュレータデータ'] = array_reduce($yosanData, function (array $carry, array $row) {
                 $carry[$row['曜日区分']]['予算'] = $row;
                 return $carry;
             }, $monthYosanDirectInputData);
+            $return['シミュレータ結果有無'] = count($yosanData) > 0 ? '1' : '0';
+            return $return;
         } else {
             return [];
         }
@@ -507,10 +510,13 @@ SQL;
                 }, []);
             }
             //抽出結果を規定値でセットされた予算に上書きして返却。
-            return array_reduce($this->selectDayOfWeekYosanData($requestData), function (array $carry, array $row) {
+            $yosanData = $this->selectDayOfWeekYosanData($requestData);
+            $return['シミュレータデータ'] = array_reduce($yosanData, function (array $carry, array $row) {
                 $carry[$row['曜日区分']]['予算'] = $row;
                 return $carry;
             }, $dayOfWeekData);
+            $return['シミュレータ結果有無'] = count($yosanData) > 0 ? '1' : '0';
+            return $return;
         } else {
             return [];
         }
@@ -637,10 +643,13 @@ SQL;
                 return $carry;
             }, []);
             //抽出結果を規定値でセットされた予算に上書きして返却。
-            return array_reduce($this->selectWeekdayAndHolidayYosanData($requestData), function (array $carry, array $row) {
+            $yosanData = $this->selectWeekdayAndHolidayYosanData($requestData);
+            $return['シミュレータデータ'] = array_reduce($yosanData, function (array $carry, array $row) {
                 $carry[$row['平日週末区分']]['予算'] = $row;
                 return $carry;
             }, $weekdayAndHolidayData);
+            $return['シミュレータ結果有無'] = count($yosanData) > 0 ? '1' : '0';
+            return $return;
         } else {
             return [];
         }
@@ -824,7 +833,11 @@ SQL;
                     }
                 }
             }
-            return $dateData;
+            $return = [
+                'シミュレータデータ'  => $dateData,
+                'シミュレータ結果有無' => count($yosanData) > 0 ? '1' : '0',
+            ];
+            return $return;
         } else {
             return [];
         }
