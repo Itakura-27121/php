@@ -1607,7 +1607,7 @@ SELECT
 ,[検索店舗CD]
 ,[検索表示用社員CD]
 FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
-WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
+WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 120), '-', '/')
 AND [ProgramId] = :programId
 AND [実行ユーザID] = :userId
 AND [FcMode] = :fcMode
@@ -1620,6 +1620,7 @@ SQL;
         //プリペアドステートメント
         $aspitSession = $this->getAspitSession();
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('keepDays', Tbr250Controller::DOWNLOAD_HISTORY_KEEP_DAYS);
         $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindIntValue('fcMode', $fcMode);
@@ -1636,7 +1637,7 @@ SQL;
      * [L_出力履歴ログ_検索条件F] 取得処理。
      *
      * @param string $fcMode FCモード
-     * @return array [L_出力履歴ログ_検索条件F]の２次元配列
+     * @return array ３次元配列 （ [処理ID] => [L_出力履歴ログ_検索条件F]の２次元配列 ）
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectWarningListLogCondition(string $fcMode): array
@@ -1653,7 +1654,7 @@ WHERE [ProgramId] = :programId_1
 AND EXISTS (
     SELECT *
     FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
-    WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
+    WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 120), '-', '/')
     AND [ProgramId] = :programId_2
     AND [実行ユーザID] = :userId
     AND [FcMode] = :fcMode
@@ -1666,6 +1667,7 @@ SQL;
         //プリペアドステートメント
         $aspitSession = $this->getAspitSession();
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('keepDays', Tbr250Controller::DOWNLOAD_HISTORY_KEEP_DAYS);
         $stmt->bindStrValue('programId_1', $this->programId);
         $stmt->bindStrValue('programId_2', $this->programId);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
@@ -1676,7 +1678,16 @@ SQL;
         $stmt->bindIntValue('executeKubun_1', Tbr250Controller::EXECUTE_KUBUN_PREVIEW);
         $stmt->bindIntValue('executeKubun_2', Tbr250Controller::EXECUTE_KUBUN_ALL);
         $stmt->bindIntValue('executeKubun_3', Tbr250Controller::EXECUTE_KUBUN_SELECTED);
-        return $stmt->selectArrayData();
+
+        //２次元配列取得
+        $list = $stmt->selectArrayData();
+
+        //処理IDをキーとした３次元配列にする
+        $resultList = [];
+        foreach ($list as $item) {
+            $resultList[$item['処理ID']][] = $item;
+        }
+        return $resultList;
     }
 
     //endregion
