@@ -1363,8 +1363,8 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->hidden('targetDateFrom', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('targetDateTo', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('kigyoCode', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('tenpoPkey', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('kigyo', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('tenpo', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('employeeKubun', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('employeeCode', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>

@@ -30,6 +30,8 @@
 /*global INIT_VALUE_TARGET_YM: false */
 /*global INIT_VALUE_TARGET_DATE_FROM: false */
 /*global INIT_VALUE_TARGET_DATE_TO: false */
+/*global INIT_VALUE_EMPLOYEE_KUBUN: false */
+/*global INIT_VALUE_EMPLOYEE_CODE: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -112,8 +114,8 @@
  * @property {Object} targetDateFrom
  * @property {Object} targetDateTo
  * @property {Object} targetGetsudo
- * @property {Object} kigyoCode
- * @property {Object} tenpoPkey
+ * @property {Object} kigyo
+ * @property {Object} tenpo
  * @property {Object} employeeKubun
  * @property {Object} employeeCode
  */
@@ -203,6 +205,10 @@ function afOnloadOnce() { // jshint ignore:line
                                 returnToTbr042Form.submit();
                                 break;
                         }
+                        break;
+                    default:
+                        //勤怠集計表以外から遷移時の戻る押下時
+                        backToPrePageForm.submit();
                         break;
                 }
                 break;
@@ -582,8 +588,13 @@ function asInitialize(vResetFlg) {
                     dateTargetDateTo.setWeekName();
                 }
                 break;
-            default: //戻る遷移
+            default:
+                //戻る遷移 または 勤怠集計表以外から遷移時
                 //画面遷移前の検索条件をセットする
+                //検索条件
+                $(searchForm.searchCondition).val([INIT_VALUE_SEARCH_CONDITION]);
+                asChangeSearchCondition();
+
                 //対象期間
                 switch ($(searchForm.searchCondition).filter(":checked").val()) {
                     case "0": //日付指定
@@ -608,6 +619,11 @@ function asInitialize(vResetFlg) {
                         dateTargetDateTo.setWeekName();
                         break;
                 }
+                //従業員区分
+                $(searchForm.employeeKubun).val([INIT_VALUE_EMPLOYEE_KUBUN]);
+                //従業員コード
+                $(searchForm.employeeCode).val(INIT_VALUE_EMPLOYEE_CODE);
+
                 break;
         }
     }
@@ -2080,13 +2096,13 @@ function asSetSearchCriteria() {
     $(pageMoveToTbr250Form.targetDateTo).val($(meisaiForm.searchTargetDateTo).val());
     //企業CD
     //企業は開いているページの企業CDを遷移
-    $(pageMoveToTbr250Form.kigyoCode).val($(meisaiForm.headerKigyoCode).val());
+    $(pageMoveToTbr250Form.kigyo).val($(meisaiForm.headerKigyoCode).val());
     //店舗CD
     //勤怠一覧表(マルチセレクト)→警告者一覧(シングルセレクト)のため、開いている店舗CDを遷移
     if ($(meisaiForm.headerTenpoPkey).length) {
-        $(pageMoveToTbr250Form.tenpoPkey).val($(meisaiForm.headerTenpoPkey).val());
+        $(pageMoveToTbr250Form.tenpo).val($(meisaiForm.headerTenpoPkey).val());
     } else {
-        $(pageMoveToTbr250Form.tenpoPkey).val($(meisaiForm.hidTenpoPkey).val());
+        $(pageMoveToTbr250Form.tenpo).val($(meisaiForm.hidTenpoPkey).val());
     }
     //従業員CD
     //検索条件で指定した従業員CDを遷移

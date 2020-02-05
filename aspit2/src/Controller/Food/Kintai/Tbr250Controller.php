@@ -200,10 +200,12 @@ class Tbr250Controller extends BaseAspitKintaiController
                 'backUrl' => '',
                 'searchCriteria' => '3',
                 'displayKubun' => '2',
+                'targetDate' => '',
                 'targetDateFrom' => '',
                 'targetDateTo' => '',
-                'kigyoCode' => '0',
-                'tenpoPkey' => '0',
+                'targetGetsudo' => '',
+                'kigyo' => '0',
+                'tenpo' => '0',
                 'employeeKubun' => '',
                 'employeeCode' => '',
                 'displayOrder' => '',
@@ -212,7 +214,12 @@ class Tbr250Controller extends BaseAspitKintaiController
             ];
             if ($jsInitValues['isReturnToThis']) {
                 //戻るボタンで遷移時
-                $jsInitValues = json_decode($jsInitValues['criteriaJson'], true);
+                $jsInitValues = json_decode($jsInitValues['criteriaJson'], true) + [
+                        'isReturnToThis' => $jsInitValues['isReturnToThis'],
+                        'moveFrom' => $jsInitValues['moveFrom'],
+                        'kigyo' => '0',
+                        'tenpo' => '0',
+                    ];
                 $jsInitValues['initializeSearchFlag'] = true;
             }elseif($jsInitValues['moveFrom']) {
                 //他画面から遷移時
@@ -246,10 +253,12 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $jsInitValues['initializeSearchFlag']);
             $this->addJsStringParameter('INIT_VALUE_SEARCH_CRITERIA', $jsInitValues['searchCriteria']);
             $this->addJsStringParameter('INIT_VALUE_DISPLAY_KUBUN', $jsInitValues['displayKubun']);
+            $this->addJsStringParameter('INIT_VALUE_TARGET_DATE', $jsInitValues['targetDate']);
             $this->addJsStringParameter('INIT_VALUE_TARGET_DATE_FROM', $jsInitValues['targetDateFrom']);
             $this->addJsStringParameter('INIT_VALUE_TARGET_DATE_TO', $jsInitValues['targetDateTo']);
-            $this->addJsStringParameter('INIT_VALUE_KIGYO_CODE', $jsInitValues['kigyoCode']);
-            $this->addJsStringParameter('INIT_VALUE_TENPO_PKEY', $jsInitValues['tenpoPkey']);
+            $this->addJsStringParameter('INIT_VALUE_TARGET_GETSUDO', $jsInitValues['targetGetsudo']);
+            $this->addJsStringParameter('INIT_VALUE_KIGYO_CODE', $jsInitValues['kigyo']);
+            $this->addJsStringParameter('INIT_VALUE_TENPO_PKEY', $jsInitValues['tenpo']);
             $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_KUBUN', $jsInitValues['employeeKubun']);
             $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_CODE', $jsInitValues['employeeCode']);
             $this->addJsStringParameter('INIT_VALUE_DISPLAY_ORDER', $jsInitValues['displayOrder']);
@@ -479,6 +488,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData();
         $fcMode = $this->getFCMode();
         $isTenpo = $this->isTenpo();
+        $isPopup = $this->isPopup();
         $dao = new Tbr250Dao($this);
 
         try {
@@ -506,6 +516,26 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $this->logger->debug('Tbr250Controller->loadMeisai：従業員リスト取得');
                 $employeeInfoList = $dao->selectEmployeeInfoListMeisaiForm($requestData['createDateTime'], $firstPageData['改ページキー']);
             }
+            //画面遷移用年月日FromTo取得
+            $requestData['searchTargetDateFrom'] = '';
+            $requestData['searchTargetDateTo'] = '';
+            switch ($requestData['searchCriteria']) {
+                case self::SEARCH_CRITERIA_DATE:
+                    $requestData['searchTargetDateFrom'] = $requestData['targetDate'];
+                    $requestData['searchTargetDateTo'] = $requestData['targetDate'];
+                    break;
+                case self::SEARCH_CRITERIA_GETSUDO:
+                    //締日、月度ﾌﾗｸﾞを取得する
+                    list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag($firstPageData['企業CD'], [$firstPageData['店舗CD']], self::EMPLOYEE_KUBUN_ALL);
+                    $getsudoDate = $this->getGetsudoDate($requestData['targetGetsudo'], $shimeDay, $getsudoFlag);
+                    $requestData['searchTargetDateFrom'] = $getsudoDate['from'];
+                    $requestData['searchTargetDateTo'] = $getsudoDate['to'];
+                    break;
+                case self::SEARCH_CRITERIA_FROM_TO:
+                    $requestData['searchTargetDateFrom'] = $requestData['targetDateFrom'];
+                    $requestData['searchTargetDateTo'] = $requestData['targetDateTo'];
+                    break;
+            }
 
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tbr250Controller->loadMeisai：明細読み込み処理エラー', $e);
@@ -513,7 +543,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pageDataList', 'firstPageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList'));
+        $this->set(compact('resultCode', 'requestData', 'pageDataList', 'firstPageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList', 'isPopup'));
     }
 
     /**

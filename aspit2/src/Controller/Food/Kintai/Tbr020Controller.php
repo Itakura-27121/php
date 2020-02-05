@@ -101,6 +101,7 @@ class Tbr020Controller extends BaseAspitKintaiController
                 'isReturnToThis' => 0, //戻る遷移かどうか
                 'moveFrom'       => '', //遷移元プログラムID
                 'criteriaJson'   => '', //戻る遷移用の情報
+                'backUrl'        => '', //戻る遷移用のURL
             ];
 
         //[M_勤怠基本]データ取得
@@ -142,11 +143,12 @@ class Tbr020Controller extends BaseAspitKintaiController
             'targetYm'          => $this->getGetsudo('today', $kintaiMaster_tenpo->getByColName('締日'), $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ')),
             'getsudoFrom'       => $getsudo['from'],
             'tenpoPkey'         => '',
-            'returnToTbr040'    => false,
             'kigyoCodeForSvr'   => $this->getWorkComCode(),
             'returnToTbr040Url' => '/food/kintai/tbr040',
+            'criteriaJson'      => '',
+            'backUrl'           => '',
+            'moveFrom'          => '',
         ];
-        //TODO:「returnToTbr040」は消す
 
         //勤怠集計表の戻るためのURL
         //↓この「fcmode」「popup」の渡し方は非推奨なので、真似しないこと(getでなくpostで渡す) ココカラ↓
@@ -196,25 +198,26 @@ class Tbr020Controller extends BaseAspitKintaiController
             $searchFormData = $pageMoveTbr020Criteria + $searchFormData;
             $initializeSearchFlag = true;
         } else {
-            switch ($requestData['moveFrom']) {
-                case 'pageMoveTBR040':
-                    // 勤怠集計表からの遷移－＞初期表示時に検索する
-                    $searchFormData['returnToTbr040'] = true;
-                    $searchFormData['criteriaJson'] = $requestData['criteriaJson'];
-                    $searchFormData['kanriKubunCondition'] = $requestData['kanriKubunConditions'];
-                    $searchFormData['employeeKubun'] = $requestData['shainKubun'];
-                    $initializeSearchFlag = true;
-                    break;
-                case 'pageMoveTBR250':
-                    // 警告者一覧からの遷移－＞初期表示時に検索する
-                    $searchFormData['returnToTbr250'] = true;
-                    $searchFormData['criteriaJson'] = $requestData['criteriaJson'];
-                    $searchFormData['employeeKubun'] = $requestData['employeeKubun'];
-                    $initializeSearchFlag = true;
-                    break;
-                default:
-                    // データ引継なし
-                    break;
+            if ($requestData['backUrl']) {
+                // 他画面からの遷移－＞初期表示時に検索する
+                $searchFormData['criteriaJson'] = $requestData['criteriaJson'];
+                $searchFormData['backUrl'] = $requestData['backUrl'];
+                $initializeSearchFlag = true;
+            } else {
+                switch ($requestData['moveFrom']) {
+                    case 'pageMoveTBR040':
+                        // 勤怠集計表からの遷移－＞初期表示時に検索する
+                        $searchFormData['backUrl'] = '/food/kintai/tbr040'; //勤怠集計表からもらった方がよい
+                        $searchFormData['moveFrom'] = $requestData['moveFrom'];
+                        $searchFormData['criteriaJson'] = $requestData['criteriaJson'];
+                        $searchFormData['kanriKubunCondition'] = $requestData['kanriKubunConditions'];
+                        $searchFormData['employeeKubun'] = $requestData['shainKubun'];
+                        $initializeSearchFlag = true;
+                        break;
+                    default:
+                        // データ引継なし
+                        break;
+                }
             }
         }
 
@@ -222,22 +225,27 @@ class Tbr020Controller extends BaseAspitKintaiController
         //他画面からの条件($requestData)優先
         $jsInitValues = [
             'searchCondition' => '',
-            'targetDateFrom' => '',
-            'targetDateTo' => '',
-            'targetYm' => '',
-            'kigyoCode' => '',
-            'tenpoPkey' => '',
-            'bushoPkey' => '',
-            'kanriKubun' => '',
-            'kanriKubun1' => '',
-            'kanriKubun2' => '',
-            'kanriKubun3' => '',
-            'moveFrom' => '',
+            'targetDateFrom'  => '',
+            'targetDateTo'    => '',
+            'targetYm'        => '',
+            'kigyoCode'       => '',
+            'tenpoPkey'       => '',
+            'bushoPkey'       => '',
+            'kanriKubun'      => '',
+            'kanriKubun1'     => '',
+            'kanriKubun2'     => '',
+            'kanriKubun3'     => '',
+            'employeeKubun'   => '',
+            'employeeCode'    => '',
+            'moveFrom'        => '',
         ];
         //検索条件
         if (array_key_exists('dateMethod', $requestData)) {
             //他画面から遷移
             $jsInitValues['searchCondition'] = $requestData['dateMethod'];
+        } elseif (array_key_exists('searchCondition', $searchFormData)) {
+            //他画面から戻り
+            $jsInitValues['searchCondition'] = $searchFormData['searchCondition'];
         }
         //対象期間
         if (array_key_exists('targetDateFrom', $requestData)) {
@@ -257,7 +265,7 @@ class Tbr020Controller extends BaseAspitKintaiController
         if (array_key_exists('targetGetsudo', $requestData)) {
             //他画面から遷移
             $jsInitValues['targetYm'] = $requestData['targetGetsudo'];
-        }elseif (array_key_exists('targetYm', $searchFormData)) {
+        } elseif (array_key_exists('targetYm', $searchFormData)) {
             //他画面から戻り
             $jsInitValues['targetYm'] = $searchFormData['targetYm'];
         }
@@ -326,7 +334,7 @@ class Tbr020Controller extends BaseAspitKintaiController
         if (array_key_exists('kanriKubun2', $requestData)) {
             //他画面から遷移
             $jsInitValues['kanriKubun2'] = $requestData['kanriKubun2'];
-        }elseif (array_key_exists('kanriKubun2', $searchFormData)) {
+        } elseif (array_key_exists('kanriKubun2', $searchFormData)) {
             //他画面から戻り
             $jsInitValues['kanriKubun2'] = $searchFormData['kanriKubun2'];
         }
@@ -334,9 +342,25 @@ class Tbr020Controller extends BaseAspitKintaiController
         if (array_key_exists('kanriKubun3', $requestData)) {
             //他画面から遷移
             $jsInitValues['kanriKubun3'] = $requestData['kanriKubun3'];
-        }elseif (array_key_exists('kanriKubun3', $searchFormData)) {
+        } elseif (array_key_exists('kanriKubun3', $searchFormData)) {
             //他画面から戻り
             $jsInitValues['kanriKubun3'] = $searchFormData['kanriKubun3'];
+        }
+        //従業員区分
+        if (array_key_exists('employeeKubun', $requestData)) {
+            //他画面から遷移
+            $jsInitValues['employeeKubun'] = $requestData['employeeKubun'];
+        } elseif (array_key_exists('employeeKubun', $searchFormData)) {
+            //他画面から戻り
+            $jsInitValues['employeeKubun'] = $searchFormData['employeeKubun'];
+        }
+        //従業員
+        if (array_key_exists('employeeCode', $requestData)) {
+            //他画面から遷移
+            $jsInitValues['employeeCode'] = $requestData['employeeCode'];
+        } elseif (array_key_exists('employeeCode', $searchFormData)) {
+            //他画面から戻り
+            $jsInitValues['employeeCode'] = $searchFormData['employeeCode'];
         }
         //遷移元
         if (array_key_exists('moveFrom', $requestData)) {
@@ -368,6 +392,8 @@ class Tbr020Controller extends BaseAspitKintaiController
         $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN1', $jsInitValues['kanriKubun1']);
         $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN2', $jsInitValues['kanriKubun2']);
         $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN3', $jsInitValues['kanriKubun3']);
+        $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_KUBUN', $jsInitValues['employeeKubun']);
+        $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_CODE', $jsInitValues['employeeCode']);
         $this->addJsStringParameter('MOVE_FROM', $jsInitValues['moveFrom']);
 
         //・画面固有View変数の初期化

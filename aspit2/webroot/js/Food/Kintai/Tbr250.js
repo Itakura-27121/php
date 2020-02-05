@@ -21,8 +21,10 @@
 /*global INITIALIZE_SEARCH_FLAG: false */
 /*global INIT_VALUE_SEARCH_CRITERIA: false */
 /*global INIT_VALUE_DISPLAY_KUBUN: false */
+/*global INIT_VALUE_TARGET_DATE: false */
 /*global INIT_VALUE_TARGET_DATE_FROM: false */
 /*global INIT_VALUE_TARGET_DATE_TO: false */
+/*global INIT_VALUE_TARGET_GETSUDO: false */
 /*global INIT_VALUE_KIGYO_CODE: false */
 /*global INIT_VALUE_TENPO_PKEY: false */
 /*global INIT_VALUE_EMPLOYEE_KUBUN: false */
@@ -46,6 +48,12 @@
  * @property {Object} employeeCode
  * @property {Object} displayOrder
  * @property {Object} overtimeWriteMethod
+ */
+
+/**
+ * 勤怠一覧表遷移用フォームの要素定義
+ *
+ * @typedef {Object} pageMoveToTbr020Form
  */
 
 //DateObj
@@ -108,7 +116,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //帳票設定（コマンドリスト）
                 aspit.openConfigurePdfLayer();
                 break;
-            case "commandBack":
+            case "commandGoBack":
                 //戻る（コマンドリスト）
                 backToPrePageForm.submit();
                 break;
@@ -176,7 +184,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "Tbr020":
                 //勤怠一覧表遷移
-                asOnClick_gotoTbr020();
+                asOnClick_goToTbr020();
                 break;
             case "Tbr040":
                 //勤怠一覧表遷移
@@ -360,26 +368,33 @@ function asInitialize(vResetFlg) {
     var xDisplayOrder = aspit.loadCookie("displayOrder", 1);
     var xOvertimeWriteMethod = aspit.loadCookie("overtimeWriteMethod", 2);
 
-    //ここに367～415行目に相当する画面遷移時の処理を一部書き換えつつ差し込み
     if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
         //初期値の取得（画面遷移時）
         //検索条件
         xSearchCriteria = INIT_VALUE_SEARCH_CRITERIA;
         //対象期間
-        var $targetDateFrom_Y = $("#targetDateFrom_Y");
-        var $targetDateFrom_M = $("#targetDateFrom_M");
-        var $targetDateFrom_D = $("#targetDateFrom_D");
-        var $targetDateTo_Y = $("#targetDateTo_Y");
-        var $targetDateTo_M = $("#targetDateTo_M");
-        var $targetDateTo_D = $("#targetDateTo_D");
         switch (INIT_VALUE_SEARCH_CRITERIA) {
             case "1": //対象日付指定
-                //TODO:まだ
+                var $targetDate_Y = $("#targetDate_Y");
+                var $targetDate_M = $("#targetDate_M");
+                var $targetDate_D = $("#targetDate_D");
+                $targetDate_Y.val(INIT_VALUE_TARGET_DATE.substring(0, 4));
+                $targetDate_M.val(INIT_VALUE_TARGET_DATE.substring(5, 7));
+                $targetDate_D.val(INIT_VALUE_TARGET_DATE.substring(8, 10));
                 break;
             case "2": //対象月度指定
-                //TODO:まだ
+                var $targetGetsudo_Y = $("#targetGetsudo_Y");
+                var $targetGetsudo_M = $("#targetGetsudo_M");
+                $targetGetsudo_Y.val(INIT_VALUE_TARGET_GETSUDO.substring(0, 4));
+                $targetGetsudo_M.val(INIT_VALUE_TARGET_GETSUDO.substring(5, 7));
                 break;
             case "3": //範囲指定
+                var $targetDateFrom_Y = $("#targetDateFrom_Y");
+                var $targetDateFrom_M = $("#targetDateFrom_M");
+                var $targetDateFrom_D = $("#targetDateFrom_D");
+                var $targetDateTo_Y = $("#targetDateTo_Y");
+                var $targetDateTo_M = $("#targetDateTo_M");
+                var $targetDateTo_D = $("#targetDateTo_D");
                 $targetDateFrom_Y.val(INIT_VALUE_TARGET_DATE_FROM.substring(0, 4));
                 $targetDateFrom_M.val(INIT_VALUE_TARGET_DATE_FROM.substring(5, 7));
                 $targetDateFrom_D.val(INIT_VALUE_TARGET_DATE_FROM.substring(8, 10));
@@ -430,8 +445,14 @@ function asInitialize(vResetFlg) {
         .then(function () {
             //セレクトボックス初期化成功時
             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-                //初期検索処理
-                asOnClick_loadMeisai();
+                if(IS_RETURN_TO_THIS) {
+                    //戻る
+                    asOnClick_loadMeisai();
+                    //asOnClickPagePrev(); //TODO:とりあえず、nextとprevの関数は一緒にして指定したページに飛ぶような形でよさそうな気がする
+                }else{
+                    //初期検索処理
+                    asOnClick_loadMeisai();
+                }
             } else {
                 aspit.closeLoadingWait();
             }
@@ -1840,9 +1861,10 @@ function asPreviewPdf(vFileName) {
 /**
  * gotoTbr020ボタン押下時処理。
  */
-function asOnClick_gotoTbr020() {
+function asOnClick_goToTbr020() {
     if (afConfirmForPageClosing()) {
-        gotoTbr020Form.submit();
+        $(pageMoveToTbr020Form.pageNumber).val($("#pageNumber").val());
+        pageMoveToTbr020Form.submit();
     }
 }
 

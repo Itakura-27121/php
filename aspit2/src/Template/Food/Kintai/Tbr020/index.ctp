@@ -36,7 +36,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<?php if ($searchFormData['returnToTbr040']): //TODO:条件を変える ?>
+<?php if ($searchFormData['backUrl']): ?>
     <li id="commandBack" class="text-button command-button">戻る</li>
 <?php endif; ?>
 <li id="commandOutputLog" class="text-button command-button">出力履歴</li>
@@ -120,11 +120,7 @@ use App\View\AspitFoodView;
                     <label>検索条件</label>
                 </td>
                 <td colspan="3">
-                    <?php if (array_key_exists('searchCondition', $searchFormData)): ?>
-                        <?= $this->AspitFood->radio('searchCondition', ['0' => '日付指定', '1' => '従業員別(月度)', '2' => '従業員別(範囲指定)', '3' => '警告者'], ['val' => $searchFormData['searchCondition']]) ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->radio('searchCondition', ['0' => '日付指定', '1' => '従業員別(月度)', '2' => '従業員別(範囲指定)', '3' => '警告者'], ['val' => '0']) ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->radio('searchCondition', ['0' => '日付指定', '1' => '従業員別(月度)', '2' => '従業員別(範囲指定)', '3' => '警告者'], ['val' => '0']) ?>
                 </td>
             </tr>
             <tr>
@@ -209,11 +205,7 @@ use App\View\AspitFoodView;
                     <label>従業員区分</label>
                 </td>
                 <td>
-                    <?php if (array_key_exists('employeeKubun', $searchFormData)): ?>
-                        <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'PA', '2' => '全員'], ['val' => $searchFormData['employeeKubun']]) ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'PA', '2' => '全員'], ['val' => '2']) ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'PA', '2' => '全員'], ['val' => '2']) ?>
                 </td>
                 <td class="criteria-cell-label">
                     <label id="outputUnitLabel">出力単位</label>
@@ -253,11 +245,7 @@ use App\View\AspitFoodView;
                     <?php $this->addSearchLayerList('employee'); ?>
                 </td>
                 <td colspan="3">
-                    <?php if (array_key_exists('employeeCode', $searchFormData)): ?>
-                        <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8', 'val' => $searchFormData['employeeCode']]); ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8']); ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8']); ?>
                     <label id="employeeName"></label>
                 </td>
             </tr>
@@ -511,7 +499,7 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?php if ($searchFormData['returnToTbr040']): ?>
+<?php if ($searchFormData['moveFrom'] === 'pageMoveTBR040'): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'returnToTbr040Form', 'type' => 'post', 'url' => $searchFormData['returnToTbr040Url']]); ?>
     <?= $this->AspitFood->hidden('isReturnToThis', ['val' => '1']); ?>
     <?= $this->AspitFood->hidden('criteriaJson', ['val' => $searchFormData['criteriaJson']]); ?>
@@ -527,3 +515,9 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('fcmode', ['val' => '2']); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'backToPrePageForm', 'type' => 'post', 'url' => $searchFormData['backUrl']]); ?>
+<?= $this->AspitFood->hidden('isReturnToThis', ['val' => '1']); ?>
+<?= $this->AspitFood->hidden('criteriaJson', ['val' => $searchFormData['criteriaJson']]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
+<?= $this->AspitFood->hidden('popup', ['val' => $isPopup ? '1' : '0']); ?>
+<?= $this->AspitFood->formEnd(); ?>
