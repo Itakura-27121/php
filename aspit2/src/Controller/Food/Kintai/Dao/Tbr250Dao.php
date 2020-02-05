@@ -996,7 +996,7 @@ SQL;
      * @param array  $criteria 検索条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWarningListLogConditionByCriteria(string $shoriId, array $criteria)
+    private function insertWarningListLogConditionByCriteria(string $shoriId, array $criteria)
     {
         $criteriaName = '検索条件';
         $criteriaValue = '';
