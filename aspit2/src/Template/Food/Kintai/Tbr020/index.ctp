@@ -245,7 +245,7 @@ use App\View\AspitFoodView;
                     <?php $this->addSearchLayerList('employee'); ?>
                 </td>
                 <td colspan="3">
-                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8']); ?>
+                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8', 'val' => '']); ?>
                     <label id="employeeName"></label>
                 </td>
             </tr>
