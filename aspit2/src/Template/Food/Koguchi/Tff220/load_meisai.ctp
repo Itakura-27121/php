@@ -78,7 +78,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                 <?php /* TODO：jsによる表示制御。差異のある項目を黄色にする仕掛けも必要。 */ ?>
                 <div id="monthYosanDirectInputContainer">
                     <div id="cellColorInformationContainer" class="flexbox-flex-start display-none">
-                        <div class="cell-color-information"><?php /* 色の凡例 */ ?></div>
+                        <div class="cell-color-different"><?php /* 色の凡例 */ ?></div>
                         <div>：実績変更によって、差異のある項目で前回入力値を表示</div>
                     </div>
                     <table id="monthYosanDirectInputDataTable" class="detail-table">

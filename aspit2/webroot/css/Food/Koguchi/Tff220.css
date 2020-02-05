@@ -124,12 +124,16 @@ table.detail-table thead tr td.simulator-header div {
     align-items: center;
 }
 
-#cellColorInformationContainer div.cell-color-information {
+#cellColorInformationContainer div.cell-color-different {
     background-color: yellow;
     width: 40px;
     height: 16px;
     border: 1px #bbbbbb solid;
     margin-right: 8px;
+}
+
+table.detail-table tbody tr td.cell-color-different {
+    background-color: yellow;
 }
 
 /* 人件費概算入力表 */
