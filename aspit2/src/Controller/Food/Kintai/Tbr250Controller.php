@@ -153,9 +153,6 @@ class Tbr250Controller extends BaseAspitKintaiController
                 return;
             }
 
-            //表示する警告内容リスト取得
-            $outputWarningList = $dao->selectOutputWarningList_forIndex($this->getFCMode());
-
             //・変数初期化処理
             $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $searchFormData = [
@@ -165,6 +162,9 @@ class Tbr250Controller extends BaseAspitKintaiController
                 'targetGetsudo',
                 'targetDateFrom',
             ];
+
+            //表示する警告内容リスト取得
+            $outputWarningList = $dao->selectOutputWarningList_forIndex($this->getFCMode());
 
             //警告カテゴリCDのリストを取得
             $warningCategoryCodeList = array_keys($outputWarningList);
