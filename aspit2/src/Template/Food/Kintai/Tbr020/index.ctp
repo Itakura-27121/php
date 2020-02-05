@@ -36,7 +36,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<?php if ($searchFormData['returnToTbr040']): ?>
+<?php if ($searchFormData['returnToTbr040']): //TODO:条件を変える ?>
     <li id="commandBack" class="text-button command-button">戻る</li>
 <?php endif; ?>
 <li id="commandOutputLog" class="text-button command-button">出力履歴</li>

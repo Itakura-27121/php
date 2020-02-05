@@ -146,8 +146,10 @@ class Tbr020Controller extends BaseAspitKintaiController
             'kigyoCodeForSvr'   => $this->getWorkComCode(),
             'returnToTbr040Url' => '/food/kintai/tbr040',
         ];
+        //TODO:「returnToTbr040」は消す
 
         //勤怠集計表の戻るためのURL
+        //↓この「fcmode」「popup」の渡し方は非推奨なので、真似しないこと(getでなくpostで渡す) ココカラ↓
         if ($this->getFCMode() !== FcMode::NORMAL) {
             $searchFormData['returnToTbr040Url'] .= '?fcmode=' . $this->getFCMode();
         }
@@ -158,6 +160,7 @@ class Tbr020Controller extends BaseAspitKintaiController
                 $searchFormData['returnToTbr040Url'] .= '&popup=1';
             }
         }
+        //↑この「fcmode」「popup」の渡し方は非推奨なので、真似しないこと(getでなくpostで渡す) ココマデ↑
 
         //店舗ログイン時は店舗コードを設定する
         if ($this->isTenpo()) {
