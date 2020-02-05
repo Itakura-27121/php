@@ -998,7 +998,7 @@ SQL;
      */
     private function insertWarningListLogConditionByCriteria(string $shoriId, array $criteria)
     {
-        $criteriaName = '検索条件';
+        $criteriaList = [];
         $criteriaValue = '';
         switch ($criteria['searchCriteria']) {
             case Tbr250Controller::SEARCH_CRITERIA_DATE:
@@ -1011,9 +1011,12 @@ SQL;
                 $criteriaValue = '範囲指定';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 1, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 1,
+            'name'  => '抽出条件',
+            'value' => $criteriaValue,
+        ];
 
-        $criteriaName = '表示区分';
         $criteriaValue = '';
         switch ($criteria['displayKubun']) {
             case Tbr250Controller::DISPLAY_KUBUN_SHIFT:
@@ -1026,9 +1029,12 @@ SQL;
                 $criteriaValue = 'エラー';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 2, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 2,
+            'name'  => '表示区分',
+            'value' => $criteriaValue,
+        ];
 
-        $criteriaName = '対象期間';
         $criteriaValue = '';
         switch ($criteria['searchCriteria']) {
             case Tbr250Controller::SEARCH_CRITERIA_DATE:
@@ -1042,21 +1048,28 @@ SQL;
                 $criteriaValue .= $criteria['targetDateTo_Y'] . '年' . $criteria['targetDateTo_M'] . '月' . $criteria['targetDateTo_D'] . '日';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 3, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 3,
+            'name'  => '対象期間',
+            'value' => $criteriaValue,
+        ];
 
         if (!empty($criteria['hidSelectedKigyoName'])) {
-            $criteriaName = '企業名';
-            $criteriaValue = $criteria['hidSelectedKigyoName'];
-            $this->insertWarningListLogCondition($shoriId, 4, $criteriaName, $criteriaValue);
+            $criteriaList[] = [
+                'order' => 4,
+                'name'  => '企業名',
+                'value' => $criteria['hidSelectedKigyoName'],
+            ];
         }
 
         if (!empty($criteria['hidSelectedTenpoName'])) {
-            $criteriaName = '店舗名';
-            $criteriaValue = $criteria['hidSelectedTenpoName'];
-            $this->insertWarningListLogCondition($shoriId, 5, $criteriaName, $criteriaValue);
+            $criteriaList[] = [
+                'order' => 5,
+                'name'  => '店舗名',
+                'value' => $criteria['hidSelectedTenpoName'],
+            ];
         }
 
-        $criteriaName = '従業員区分';
         $criteriaValue = '';
         switch ($criteria['employeeKubun']) {
             case Tbr250Controller::EMPLOYEE_KUBUN_SHAIN:
@@ -1069,15 +1082,20 @@ SQL;
                 $criteriaValue = '全員';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 6, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 6,
+            'name'  => '従業員区分',
+            'value' => $criteriaValue,
+        ];
 
         if (!empty($criteria['employeeCode'])) {
-            $criteriaName = '従業員';
-            $criteriaValue = $criteria['employeeCode'];
-            $this->insertWarningListLogCondition($shoriId, 7, $criteriaName, $criteriaValue);
+            $criteriaList[] = [
+                'order' => 7,
+                'name'  => '従業員',
+                'value' => $criteria['employeeCode'],
+            ];
         }
 
-        $criteriaName = '表示順';
         $criteriaValue = '';
         switch ($criteria['displayOrder']) {
             case Tbr250Controller::DISPLAY_ORDER_EMPLOYEE:
@@ -1087,9 +1105,12 @@ SQL;
                 $criteriaValue = '対象期間順';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 8, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 8,
+            'name'  => '表示順',
+            'value' => $criteriaValue,
+        ];
 
-        $criteriaName = '超過時間表示';
         $criteriaValue = '';
         switch ($criteria['overtimeWriteMethod']) {
             case Tbr250Controller::OVERTIME_WRITE_METHOD_60:
@@ -1099,24 +1120,30 @@ SQL;
                 $criteriaValue = '１０進法表示';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 9, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 9,
+            'name'  => '超過時間表示',
+            'value' => $criteriaValue,
+        ];
 
-        $criteriaName = '警告表示条件';
-        $criteriaValue = $criteria['hidSelectedWarning'];
-        $this->insertWarningListLogCondition($shoriId, 10, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 10,
+            'name'  => '警告表示条件',
+            'value' => $criteria['hidSelectedWarning'],
+        ];
+
+        $this->insertWarningListLogCondition($shoriId, $criteriaList);
     }
 
     /**
      * [L_出力履歴ログ_検索条件F] 登録処理（SQL発行）。
      *
-     * @param string $shoriId       処理ID
-     * @param int    $displayOrder  表示順
-     * @param string $criteriaName  検索条件名
-     * @param string $criteriaValue 検索条件値
+     * @param string $shoriId      処理ID
+     * @param array  $criteriaList 表示順, 検索条件名, 検索条件値のリスト
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWarningListLogCondition(string $shoriId, int $displayOrder, string $criteriaName, string $criteriaValue): int
+    private function insertWarningListLogCondition(string $shoriId, array $criteriaList): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1127,22 +1154,36 @@ INSERT INTO [L_出力履歴ログ_検索条件F] (
 ,[検索条件名]
 ,[検索条件値]
 )
-VALUES (
- :shoriId
-,:programId
-,:displayOrder
-,:criteriaName
-,:criteriaValue
-)
+VALUES (:shoriId, :programId, :displayOrder, :criteriaName, :criteriaValue)
 SQL;
+        //SQLのVALUE部は置き換えを行う（検索条件名・検索条件値は文字列が長い場合は切り捨てる）
+        $suffixList = [];
+        $sqlValueList = [];
+        foreach ($criteriaList as $index => $criteria) {
+            $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
+            $suffixList[$index] = $suffix;
+            $sqlValueList[] = "(:shoriId_{$suffix}, :programId_{$suffix}, :displayOrder_{$suffix}, :criteriaName_{$suffix}, :criteriaValue_{$suffix})";
+        }
+        $sql = str_replace('(:shoriId, :programId, :displayOrder, :criteriaName, :criteriaValue)', implode(',', $sqlValueList), $sql);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindStrValue('programId', $this->programId);
-        $stmt->bindIntValue('displayOrder', $displayOrder);
-        $stmt->bindStrValue('criteriaName', $criteriaName);
-        $stmt->bindStrValue('criteriaValue', $criteriaValue);
-        return $stmt->executeSql();
+        $orderNumber = 1;
+        foreach ($criteriaList as $index => $criteria) {
+            $suffix = $suffixList[$index];
+            $stmt->bindIntValue('shoriId_' . $suffix, $shoriId);
+            $stmt->bindStrValue('programId_' . $suffix, $this->programId);
+            $stmt->bindIntValue('displayOrder_' . $suffix, $criteria['order']);
+            $stmt->bindStrValue('criteriaName_' . $suffix, $criteria['name']);
+            $stmt->bindStrValue('criteriaValue_' . $suffix, $criteria['value']);
+            $orderNumber++;
+        }
+        //INSERT実行
+        $rowCount = $stmt->executeSql();
+        if ($rowCount <= 0) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+        return $rowCount;
     }
 
     //endregion
