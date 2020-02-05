@@ -290,44 +290,6 @@ class Tff220Controller extends BaseAspitKoguchiController
     }
 
     /**
-     * シミュレータ結果ワーク削除処理。
-     *
-     * URL:/ASPIT_BASE/food/koguchi/tff220/deleteSimulatorWorkData で呼ばれる。
-     */
-    public function deleteSimulatorWorkData()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('削除処理');
-        $this->logger->debug('Tff220Controller->deleteSimulatorWorkData：削除処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
-        $dao = new Tff220Dao($this);
-
-        //・削除処理
-        //TODO: 業務要件に応じて実装してください。
-        try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
-            }, $dao->getConnectionNo());
-            //削除成功
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
-        } catch (AspitException $e) {
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-            $this->logger->error('Tff220Controller->deleteSimulatorWorkData：削除処理', $e);
-        }
-
-        //返却形式をJSON指定
-        $this->response->type('json');
-        //結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
-    }
-
-    /**
      * 処理完了メッセージの生成（正常系のみ）。
      *
      * @param string $usingSimulatorName  採用シミュレータ名
@@ -367,6 +329,40 @@ class Tff220Controller extends BaseAspitKoguchiController
             $resultMessage .= '予算を確定する場合は、本画面で確定してください。';
         }
         return $resultMessage;
+    }
+
+    /**
+     * シミュレータ結果ワーク削除処理。
+     *
+     * URL:/ASPIT_BASE/food/koguchi/tff220/deleteSimulatorWorkData で呼ばれる。
+     */
+    public function deleteSimulatorWorkData()
+    {
+        $this->logger->operation('削除処理');
+        $this->logger->debug('Tff220Controller->deleteSimulatorWorkData：削除処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Tff220Dao($this);
+        $requestData = $this->request->getData();
+
+        //・削除処理
+        try {
+            $this->transaction(function () use ($dao, $requestData) {
+                $dao->deleteSimulatorData($requestData);
+            }, $dao->getConnectionNo());
+            //削除成功
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+            $this->logger->error('Tff220Controller->deleteSimulatorWorkData：削除処理', $e);
+        }
+
+        //返却形式をJSON指定
+        $this->response->type('json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
     }
 
     /**

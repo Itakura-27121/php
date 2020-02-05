@@ -36,7 +36,7 @@ class Tff220Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region 検索画面関連のメソッド群
+//region 検索画面関連のメソッド群
 
     /**
      * 店舗リストの存在チェック処理。
@@ -108,9 +108,9 @@ SQL;
             return [];
         }
     }
-    //endregion
+//endregion
 
-    //region 明細画面関連のメソッド群
+//region 明細画面関連のメソッド群
 
     /**
      * 引継値から導出値を求める。
@@ -1153,7 +1153,7 @@ SQL;
 
 //endregion
 
-    //region 一時保存・確定処理関連のメソッド群
+//region 一時保存・確定処理関連のメソッド群
 
     /**
      * シミュレータ結果（月度情報）を登録する。
@@ -2509,6 +2509,166 @@ SQL;
         $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
         $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
         $stmt->bindIntValue('usingSimulatorId', $requestData['usingSimulatorId']);
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+//endregion
+
+//region 削除処理関連のメソッド群
+
+    /**
+     * シミュレータデータの削除処理。
+     *
+     * @param array $requestData 画面引継値
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteSimulatorData(array $requestData): int
+    {
+        $return = 0;
+        // [F_店舗別月度売上予算シミュレータ結果] の削除
+        $return += $this->deleteSimulatorDataGetsudo($requestData);
+        switch ($requestData['targetSimulatorId']) {
+            case '1':   //月予算直接入力
+                $return += $this->deleteMonthYosanDirectInputSimulator($requestData);
+                break;
+            case '2':   //曜日別
+                $return += $this->deleteDayOfWeekSimulator($requestData);
+                break;
+            case '3':   //平日週末別
+                $return += $this->deleteWeekdayAndHolidaySimulator($requestData);
+                break;
+            case '4':   //日別
+                $return += $this->deleteDateSimulator($requestData);
+                break;
+        }
+        return $return;
+    }
+
+    /**
+     * [F_店舗別月度売上予算シミュレータ結果] の削除処理。
+     *
+     * @param array $requestData 画面引継値
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteSimulatorDataGetsudo(array $requestData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [F_店舗別月度売上予算シミュレータ結果]
+ WHERE [企業CD]           = :kigyoCode
+   AND [店舗CD]           = :tenpoCode
+   AND [売上年月]         = :calculateYM
+   AND [シミュレータ種別] = :simulatorId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+        $stmt->bindIntValue('simulatorId', $requestData['targetSimulatorId']);
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [F_店舗別月度売上予算シミュレータ結果_月予算直接入力] の削除処理。
+     *
+     * @param array $requestData 画面引継値
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteMonthYosanDirectInputSimulator(array $requestData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [F_店舗別月度売上予算シミュレータ結果_月予算直接入力]
+ WHERE [企業CD]           = :kigyoCode
+   AND [店舗CD]           = :tenpoCode
+   AND [売上年月]         = :calculateYM
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [F_店舗別月度売上予算シミュレータ結果_曜日別] の削除処理。
+     *
+     * @param array $requestData 画面引継値
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteDayOfWeekSimulator(array $requestData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [F_店舗別月度売上予算シミュレータ結果_曜日別]
+ WHERE [企業CD]           = :kigyoCode
+   AND [店舗CD]           = :tenpoCode
+   AND [売上年月]         = :calculateYM
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [F_店舗別月度売上予算シミュレータ結果_平日週末別] の削除処理。
+     *
+     * @param array $requestData 画面引継値
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWeekdayAndHolidaySimulator(array $requestData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [F_店舗別月度売上予算シミュレータ結果_平日週末別]
+ WHERE [企業CD]           = :kigyoCode
+   AND [店舗CD]           = :tenpoCode
+   AND [売上年月]         = :calculateYM
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [F_店舗別月度売上予算シミュレータ結果_日別] の削除処理。
+     *
+     * @param array $requestData 画面引継値
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteDateSimulator(array $requestData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [F_店舗別月度売上予算シミュレータ結果_日別]
+ WHERE [企業CD]           = :kigyoCode
+   AND [店舗CD]           = :tenpoCode
+   AND [売上年月]         = :calculateYM
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
         //SQL実行
         return $stmt->executeSql();
     }

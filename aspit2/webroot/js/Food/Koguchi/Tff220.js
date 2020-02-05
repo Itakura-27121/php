@@ -151,6 +151,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "table.detail-table div.using-button", function () {
         asOnClick_usingSimulatorButton($(this));
     });
+    //シミュレータ削除ボタン
+    $(document).on("click", "table.detail-table div.delete-button", function () {
+        asOnClick_deleteSimulatorButton($(this));
+    });
     //固定ヘッダのラジオボタンと値連動
     $(document).on("change", "#dateDataTableFixed input.radio-input-type", function () {
         $("#dateDataTable input.radio-input-type").val([$(this).filter(":checked").val()]);
@@ -1556,58 +1560,54 @@ function asGetMergeData() {
 
 /**
  * deleteSimulatorWorkDataボタン押下時処理。
+ *
+ * @param {Object} $vThisObject       押下したボタン要素
  */
-function asOnClick_deleteSimulatorWorkData() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deleteSimulatorWorkData()) {
-    //    return;
-    //}
+function asOnClick_deleteSimulatorButton($vThisObject) {
+    //対象シミュレータが採用中でないこと
+    if ($vThisObject.data("simulatorName") === $("#usingSimulatorName").val()) {
+        alert("採用中のシミュレータを削除することはできません。");
+        return;
+    }
+    //対象シミュレータ以外に表示中のシミュレータが存在すること
+    if ($("div.delete-button:not([data-simulator-name=" + $vThisObject.data("simulatorName") + "]):visible").length === 0) {
+        alert("シミュレータを全て削除することはできません。");
+        return;
+    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
     isModified_meisaiForm = false;
 
     //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteSimulatorWorkData(aspit.getFormData(searchForm, null, null));
+    var xMergeData = [
+        {"name": "targetSimulatorId", "value": $vThisObject.data("simulatorId")}
+    ];
+    as_deleteSimulatorWorkData(aspit.getFormData(meisaiForm, xMergeData, null), $vThisObject.data("simulatorName"));
 }
 
 /**
  * 削除実行処理。
  *
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {string} vSimulatorName 対象シミュレータ名
  */
-function as_deleteSimulatorWorkData(vData) {
+function as_deleteSimulatorWorkData(vData, vSimulatorName) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deleteSimulatorWorkData"
         , url: URL_DELETE_SIMULATOR_WORK_DATA
         , data: vData
-        , success: function (json) { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
+        , success: function () { // 正常系処理
+            $("#" + vSimulatorName + "Container").remove();
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            aspit.toggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
