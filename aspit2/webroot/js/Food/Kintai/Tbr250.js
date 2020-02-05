@@ -427,16 +427,18 @@ function asInitialize(vResetFlg) {
     //セレクトボックス初期化処理
     dfd_kigyo()
         .then(dfd_tenpo)
-        .fail(function () {
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(function () {
+        .then(function () {
+            //セレクトボックス初期化成功時
             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
                 //初期検索処理
                 asOnClick_loadMeisai();
             } else {
                 aspit.closeLoadingWait();
             }
+        }, function() {
+            //セレクトボックス初期化エラー時
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            aspit.closeLoadingWait();
         });
 }
 

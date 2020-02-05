@@ -615,6 +615,7 @@ function asInitialize(vResetFlg) {
     //セレクトボックス全部クリア
     $("#kigyoCode, #tenpoPkey, #kanriKubun, #kanriKubun1, #kanriKubun2, #kanriKubun3").empty();
     //セレクトボックス初期化処理
+    //メモ：サンプルコード「https://cosmicb-2s.backlog.com/alias/wiki/242437」のように修正したいが、検証時間の都合上見送る. 2020/02/05 時点
     if (dfd_kigyoCode) {
         //企業初期化
         //->店舗初期化
