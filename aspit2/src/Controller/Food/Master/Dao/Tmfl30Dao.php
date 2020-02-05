@@ -227,7 +227,6 @@ sql;
         $sql .= "       ,0 AS 店舗CD ";
         $sql .= "       ,'本部一括受け' AS 店舗名称 ";
         $sql .= "       ,0 AS 表示順 ";
-        $sql .= " FROM M_企業 WITH(NOLOCK) ";
         $sql .= " ) AS 対象店舗TBL ";
         $sql .= " LEFT JOIN ";
         $sql .= " ( ";
