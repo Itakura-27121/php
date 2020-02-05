@@ -140,7 +140,6 @@ switch ($requestData['employeeKubun']) {
             </div>
         </div>
     </div>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
