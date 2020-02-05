@@ -122,6 +122,7 @@ sql;
                 , 'シフトチェック'        => 0
                 , '共通チェック'         => 0
                 , '労働時間チェック'       => 0
+                , '留学生管理区分'        => 0
                 , '労基限度設定区分'       => 0
                 , '日毎労働時間チェック区分'   => 0
                 , '警告メール送信内容'      => 0
@@ -453,7 +454,6 @@ sql;
         $count += $this->deleteInsertSvrMailSendSetting($data, $userId, $updateDate);
 
         // M_警告カテゴリ設定の登録
-
         $count += $this->deleteInsertWarningCategory($data, $userId, $updateDate);
 
         return $count;
