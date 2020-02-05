@@ -955,20 +955,23 @@ SELECT
 ,抽出店舗.[企業CD]
 ,抽出店舗.[店舗CD]
 FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
-WHERE 1 = 1
 SQL;
         //抽出店舗　置換処理
         $search = 'SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, \'\' AS 店舗名称, 0 AS ソート用企業';
         $replace = $this->getSelectedTenpoSubQuery($fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
         $sql = str_replace($search, $replace, $sql);
 
+        $sqlCriteriaList = [];
         if ($criteria['kigyoCode'] !== '0') {
             //企業選択時（店舗選択時）
-            $sql .= "  AND [企業CD] = :kigyoCode";
+            $sqlCriteriaList[] = "[企業CD] = :kigyoCode";
         }
         if ($criteria['tenpoCode'] !== '0') {
             //店舗選択時
-            $sql .= "  AND [店舗CD] = :tenpoCode";
+            $sqlCriteriaList[] = "[店舗CD] = :tenpoCode";
+        }
+        if ($sqlCriteriaList) {
+            $sql .= "  WHERE " . implode(" AND ", $sqlCriteriaList);
         }
 
         //プリペアドステートメント
