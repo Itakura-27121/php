@@ -85,12 +85,6 @@ class Tbr250Controller extends BaseAspitKintaiController
     /** @ver string 選択データ出力 */
     const EXECUTE_KUBUN_SELECTED = '4';
 
-    //バッチ処理ステータス
-    /** @var int 正常終了 */
-    const CODE_TBR250_BATCH_SUCCESS = 100;
-    /** @var int 抽出データ無し */
-    const CODE_TBR250_BATCH_NO_RECORD = 998;
-
     /** @ver int 選択店舗内に勤怠締め設定が異なるデータを含むエラー */
     const CODE_TBR250_ERROR_DIFFERENT_SETTINGS = 11;
     //endregion
@@ -376,12 +370,12 @@ class Tbr250Controller extends BaseAspitKintaiController
                     //バッチ処理終了
                     $shoriStatus = $dao->selectWarningListLog_shoriStatus($requestData['shoriId']);
                     switch ($shoriStatus) {
-                        case self::CODE_TBR250_BATCH_SUCCESS:
+                        case LStatusCode::SUCCESSFUL:
                             //正常終了
                             $result['resultCode'] = CODE_SUCCESSFUL;
                             $result['fileName'] = $dao->selectFileName_WarningListLog($requestData['createDateTime'], $fcMode);
                             break;
-                        case self::CODE_TBR250_BATCH_NO_RECORD:
+                        case LStatusCode::NO_DATA:
                             //抽出データ無し
                             $result['resultCode'] = CODE_NO_RECORD;
                             $result['resultMessage'] = $this->getMessage(CODE_NO_RECORD);
