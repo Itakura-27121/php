@@ -159,7 +159,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             //・変数初期化処理
             $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $searchFormData = [
-                'fcMode'     => $this->getFCMode(),
                 'minYear',
                 'maxYear',
                 'targetDate' => date_create_immutable($today)->format('Y/m/d'),
