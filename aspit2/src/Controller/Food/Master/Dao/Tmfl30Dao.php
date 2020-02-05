@@ -568,9 +568,9 @@ sql;
                 $formattedArray[] = $data["warningMailDay" . $i];
             }
         }
+        sort($formattedArray);
         $formattedArray += [0, 0, 0, 0];
         for ($i = 0; $i < 4; $i++) {
-            sort($formattedArray);
             $stmt->bindIntValue('warningMailDay' . ($i + 1), $formattedArray[$i]);
         }
         $stmt->bindStrValue('userId', $userId);
@@ -619,45 +619,54 @@ sql;
         $stmt->executeSql();
 
         $result = 0;
-        $sql = <<<sql
-INSERT INTO M_環境設定_勤怠_ﾒｰﾙ送信設定 (
-	 企業CD
-	,店舗CD
-	,送信先ｱﾄﾞﾚｽ
-	,送信先ｱﾄﾞﾚｽ2
-	,送信先ｱﾄﾞﾚｽ3
-	,ﾕｰｻﾞID
-	,更新日付
-) VALUES (
-	 :kigyoCode
-	,:tenpoCode
-	,:sendAddress1
-	,:sendAddress2
-	,:sendAddress3
-	,:userId
-	,:updateDate
-)
-sql;
-        //プリペアドステートメント
+        //SQL構築(INSERT部)
+        $sql = /** @lang text */
+
+            <<<SQLPARTS
+INSERT INTO [M_環境設定_勤怠_ﾒｰﾙ送信設定] (
+	 [企業CD]
+	,[店舗CD]
+	,[送信先ｱﾄﾞﾚｽ]
+	,[送信先ｱﾄﾞﾚｽ2]
+	,[送信先ｱﾄﾞﾚｽ3]
+	,[ﾕｰｻﾞID]
+	,[更新日付]
+) VALUES
+SQLPARTS;
+        //SQL構築(VALUES部)
+        $sqlValueList = [];
         for ($i = 1; $i < $listCount; $i++) {
-            $execSql = str_replace(":kigyoCode", ":kigyoCode_" . $i, $sql);
-            $execSql = str_replace(":tenpoCode", ":tenpoCode_" . $i, $execSql);
-            $execSql = str_replace(":sendAddress1", ":sendAddress1_" . $i, $execSql);
-            $execSql = str_replace(":sendAddress2", ":sendAddress2_" . $i, $execSql);
-            $execSql = str_replace(":sendAddress3", ":sendAddress3_" . $i, $execSql);
-            $stmt = $this->prepare($execSql);
-            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo_" . $i]);
-            $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo_" . $i]);
-            $stmt->bindStrValue('sendAddress1_' . $i, $data["sendMailAddress1_" . $i]);
-            $stmt->bindStrValue('sendAddress2_' . $i, $data["sendMailAddress2_" . $i]);
-            $stmt->bindStrValue('sendAddress3_' . $i, $data["sendMailAddress3_" . $i]);
-            $stmt->bindStrValue('userId', $userId);
-            $stmt->bindStrValue('updateDate', $updateDate);
-
-            //sql実行
-            $result += $stmt->executeSql();
+            $sqlValueList[] = <<<SQLPARTS
+            (
+	 :kigyoCode_{$i}
+	,:tenpoCode_{$i}
+	,:sendAddress1_{$i}
+	,:sendAddress2_{$i}
+	,:sendAddress3_{$i}
+	,:userId_{$i}
+	,:updateDate_{$i}
+)
+SQLPARTS;
         }
-
+        $sql .= implode(',', $sqlValueList);
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        for ($i = 1; $i < $listCount; $i++) {
+                $execSql = str_replace(":kigyoCode_" . $i, ":kigyoCode_" . $i, $sql);
+                $execSql = str_replace(":tenpoCode_" . $i, ":tenpoCode_" . $i, $execSql);
+                $execSql = str_replace(":sendAddress1_" . $i, ":sendAddress1_" . $i, $execSql);
+                $execSql = str_replace(":sendAddress2_" . $i, ":sendAddress2_" . $i, $execSql);
+                $execSql = str_replace(":sendAddress3_" . $i, ":sendAddress3_" . $i, $execSql);
+                $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo_" . $i]);
+                $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo_" . $i]);
+                $stmt->bindStrValue('sendAddress1_' . $i, $data["sendMailAddress1_" . $i]);
+                $stmt->bindStrValue('sendAddress2_' . $i, $data["sendMailAddress2_" . $i]);
+                $stmt->bindStrValue('sendAddress3_' . $i, $data["sendMailAddress3_" . $i]);
+                $stmt->bindStrValue('userId_' . $i, $userId);
+                $stmt->bindStrValue('updateDate_' . $i, $updateDate);
+        }
+        //INSERT実行
+        $result += $stmt->executeSql();
         return $result;
     }
 
@@ -671,7 +680,8 @@ sql;
      * @throws \App\Common\Exception\AspitDatabaseArgumentException
      * @throws \App\Common\Exception\AspitDatabaseException
      */
-    private function deleteInsertSvrMailSendSetting(array $data, string $userId, string $updateDate)
+    private
+    function deleteInsertSvrMailSendSetting(array $data, string $userId, string $updateDate)
     {
         $listCount = $data["hidSendSvrMailDataCount"];
 
@@ -746,7 +756,8 @@ sql;
      * @throws \App\Common\Exception\AspitDatabaseArgumentException
      * @throws \App\Common\Exception\AspitDatabaseException
      */
-    private function deleteInsertWarningCategory(array $data, string $userId, string $updateDate)
+    private
+    function deleteInsertWarningCategory(array $data, string $userId, string $updateDate)
     {
 
         $sql = <<<sql
