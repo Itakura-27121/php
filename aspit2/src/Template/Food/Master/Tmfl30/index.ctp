@@ -27,6 +27,24 @@ use App\View\AspitFoodView;
  * @var string        $resultMessage
  * @var string        $useWarningFlg
  */
+
+/**
+ * ゼロパディングを考慮したkey-value型の連番配列を生成する
+ *
+ * @param int $start 開始値
+ * @param int $end   終了値
+ * @param int $digit 桁数
+ * @return array key-value型の連番配列( `{ [01] => 1 ,[02] => 2, [03] => 3}` のような配列)
+ */
+function rangeZeroPad(int $start, int $end, int $digit)
+{
+    $option = [];
+    for ($xIdx = $start; $xIdx <= $end; $xIdx++) {
+        $option[sprintf("%0000{$digit}d", $xIdx)] = $xIdx;
+    }
+    return $option;
+}
+
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -91,23 +109,15 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">年開始月</td>
                     <td class="cell-plain">
-                        <?php
-                        // 年初日セレクトの<option>のvalue値は2桁0埋め
-                        $option = [];
-                        for ($xIdx = 1; $xIdx <= 12; $xIdx++) {
-                            $option[sprintf('%02d', $xIdx)] = $xIdx;
-                        }
-                        ?>
                         <?php $defaultValue = substr($warningData["年初日"], 0, 2); ?>
-                        <?= $this->AspitFood->select('yearStartMonth', $option, ['val' => $defaultValue]); ?>
+                        <?= $this->AspitFood->select('yearStartMonth', rangeZeroPad(1, 12, 2), ['val' => $defaultValue]); ?>
                         月
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">月開始日</td>
                     <td class="cell-plain">
-
-                        <?= $this->AspitFood->numberselect('monthStartDay', range(1, 27), ['val' => $warningData["月初日"]]); ?>
+                        <?= $this->AspitFood->select('monthStartDay', rangeZeroPad(1, 27, 2), ['val' => sprintf("%02d", $warningData["月初日"])]); ?>
                         日
                     </td>
                 </tr>
