@@ -440,7 +440,7 @@ SELECT
 ,SVB_警告者一覧.[警告表示条件]
 ,企業マスタ.[企業略称]
 FROM [SVB_警告者一覧_勤怠実績] AS SVB_警告者一覧 WITH(NOLOCK)
-LEFT JOIN [M_企業] AS 企業マスタ ON SVB_警告者一覧.企業CD = 企業マスタ.企業CD
+LEFT JOIN [M_企業] AS 企業マスタ WITH(NOLOCK) ON SVB_警告者一覧.企業CD = 企業マスタ.企業CD
 WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
 SQL;
@@ -1187,11 +1187,11 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT 社員CD
-FROM M_社員
-WHERE 企業CD = :kigyoCode
-AND 店舗CD = :tenpoCode
-AND 表示用社員CD = :employeeCode
+SELECT [社員CD]
+FROM [M_社員] WITH(NOLOCK)
+WHERE [企業CD] = :kigyoCode
+AND [店舗CD] = :tenpoCode
+AND [表示用社員CD] = :employeeCode
 SQL;
         //存在チェック処理
         $stmt = $this->prepare($sql);
