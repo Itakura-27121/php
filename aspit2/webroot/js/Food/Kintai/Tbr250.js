@@ -349,26 +349,18 @@ function asInitialize(vResetFlg) {
         //フォームコンポーネントの初期化
         searchForm.reset();
     }
-    //クッキー値の適用
-    $("input[name=searchCriteria]").val([aspit.loadCookie("searchCriteria", 1)]);
-    $("input[name=displayKubun]").val([aspit.loadCookie("displayKubun", 1)]);
-    $("input[name=displayOrder]").val([aspit.loadCookie("displayOrder", 1)]);
-    $("input[name=overtimeWriteMethod]").val([aspit.loadCookie("overtimeWriteMethod", 2)]);
-    //表示制御
-    asToggleSearchBlock(true);
-    targetDate.setWeekName();
-    targetDateFrom.setWeekName();
-    targetDateTo.setWeekName();
-    $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
-    asChangeSearchCriteria();
-    $("#employeeName").empty();
-    $("#outputCriteriaTable select.selectWarningList").val([0]);
 
+    //初期値の取得（Cookieから）
+    var xSearchCriteria = aspit.loadCookie("searchCriteria", 1);
+    var xDisplayKubun = aspit.loadCookie("displayKubun", 1);
+    var xDisplayOrder = aspit.loadCookie("displayOrder", 1);
+    var xOvertimeWriteMethod = aspit.loadCookie("overtimeWriteMethod", 2);
+
+    //ここに367～415行目に相当する画面遷移時の処理を一部書き換えつつ差し込み
     if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-        //画面遷移前の検索条件をセットする
+        //初期値の取得（画面遷移時）
         //検索条件
-        $(searchForm.searchCriteria).val([INIT_VALUE_SEARCH_CRITERIA]);
-        asChangeSearchCriteria();
+        xSearchCriteria = INIT_VALUE_SEARCH_CRITERIA;
         //対象期間
         var $targetDateFrom_Y = $("#targetDateFrom_Y");
         var $targetDateFrom_M = $("#targetDateFrom_M");
@@ -390,29 +382,36 @@ function asInitialize(vResetFlg) {
                 $targetDateTo_Y.val(INIT_VALUE_TARGET_DATE_TO.substring(0, 4));
                 $targetDateTo_M.val(INIT_VALUE_TARGET_DATE_TO.substring(5, 7));
                 $targetDateTo_D.val(INIT_VALUE_TARGET_DATE_TO.substring(8, 10));
-                targetDateFrom.setWeekName();
-                targetDateTo.setWeekName();
                 break;
         }
 
         //表示区分
-        $(searchForm.displayKubun).val([INIT_VALUE_DISPLAY_KUBUN]);
-
+        xDisplayKubun = INIT_VALUE_DISPLAY_KUBUN;
         //従業員区分
         $(searchForm.employeeKubun).val([INIT_VALUE_EMPLOYEE_KUBUN]);
-
         //従業員コード
         $(searchForm.employeeCode).val(INIT_VALUE_EMPLOYEE_CODE);
-
-        if(IS_RETURN_TO_THIS){ //戻る遷移
-                //TODO:勤怠一覧表から来た場合、↓のはクッキーを効かせたいので、こうなりそう？
-                //表示順
-                $(searchForm.displayOrder).val([INIT_VALUE_DISPLAY_ORDER]);
-
-                //超過時間表示
-                $(searchForm.overtimeWriteMethod).val([INIT_VALUE_OVERTIME_WRITE_METHOD]);
-        }
+        //表示順
+        xDisplayOrder = (INIT_VALUE_DISPLAY_ORDER !== "") ? INIT_VALUE_DISPLAY_ORDER : xDisplayOrder;
+        //超過時間表示
+        xOvertimeWriteMethod = (INIT_VALUE_OVERTIME_WRITE_METHOD !== "") ? INIT_VALUE_OVERTIME_WRITE_METHOD : xOvertimeWriteMethod ;
     }
+    //初期値の適用
+    $("input[name=searchCriteria]").val([xSearchCriteria]);
+    $("input[name=displayKubun]").val([xDisplayKubun]);
+    $("input[name=displayOrder]").val([xDisplayOrder]);
+    $("input[name=overtimeWriteMethod]").val([xOvertimeWriteMethod ]);
+
+    //表示制御
+    asToggleSearchBlock(true);
+    targetDate.setWeekName();
+    targetDateFrom.setWeekName();
+    targetDateTo.setWeekName();
+    $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
+    asChangeSearchCriteria();
+    $("#employeeName").empty();
+    $("#outputCriteriaTable select.selectWarningList").val([0]);
+
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
