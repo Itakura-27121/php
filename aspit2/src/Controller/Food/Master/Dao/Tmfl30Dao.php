@@ -689,60 +689,63 @@ SQLPARTS;
             return 0;
         }
 
+        $whereList = [];
         $sql = <<<sql
 DELETE FROM [dbo].[M_環境設定_勤怠_SVRﾒｰﾙ送信設定]
-       WHERE (SVR企業CD = :kigyoCode_0 AND SVRユーザID = :svrUserId_0)
 sql;
         for ($i = 0; $i < $listCount; $i++) {
-            $sql .= " OR (SVR企業CD = :kigyoCode_{$i} AND SVRユーザID = :svrUserId_{$i}) ";
+            $whereList[] = "(SVR企業CD = :kigyoCode_{$i} AND SVRユーザID = :svrUserId_{$i})";
         }
+        $sql .= " WHERE ". implode(" OR ",$whereList);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_0', $data["hidSendSvrMailKigyo"][0]);
-        $stmt->bindIntValue('svrUserId_0', $data["hidSvrUserId"][0]);
-        for ($i = 1; $i < $listCount; $i++) {
-            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendSvrMailKigyo"][$i]);
-            $stmt->bindIntValue('svrUserId_' . $i, $data["hidSvrUserId"][$i]);
+        for ($i = 0; $i < $listCount; $i++) {
+            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSvrMail_KigyoCode_{$i}"]);
+            $stmt->bindStrValue('svrUserId_' . $i, $data["hidSvrMail_SvrUserId_{$i}"]);
         }
-
-
         //sql実行
         $stmt->executeSql();
 
-        $result = 0;
-        $sql = <<<sql
-INSERT INTO M_環境設定_勤怠_SVRﾒｰﾙ送信設定 (
-	 SVR企業CD
-	,SVRユーザID
-	,送信先ｱﾄﾞﾚｽ
-	,ﾕｰｻﾞID
-	,更新日付
-) VALUES (
-	 :kigyoCode
-	,:svrUserId
-	,:svrSendAddress
-	,:userId
-	,:updateDate
-)
-sql;
+        //SQL構築(INSERT部)
+        $sql = /** @lang text */
+        <<<SQLPARTS
+        INSERT INTO M_環境設定_勤怠_SVRﾒｰﾙ送信設定 (
+          SVR企業CD
+          ,SVRユーザID
+          ,送信先ｱﾄﾞﾚｽ
+          ,ﾕｰｻﾞID
+          ,更新日付
+        ) VALUES 
+SQLPARTS;
+
+        //SQL構築(VALUES部)
+        $sqlValueList = [];
+        for ($i = 0; $i < $listCount; $i++) {
+            $sqlValueList[] = <<<SQLPARTS
+            (
+              :kigyoCode_{$i}
+              ,:svrUserId_{$i}
+              ,:svrSendAddress_{$i}
+              ,:userId_{$i}
+              ,:updateDate_{$i}
+            )
+SQLPARTS;
+        }
+        
+        $sql .= implode(',', $sqlValueList);
+        $stmt = $this->prepare($sql);
         //プリペアドステートメント
         for ($i = 0; $i < $listCount; $i++) {
-            $execSql = str_replace(":kigyoCode", ":kigyoCode_" . $i, $sql);
-            $execSql = str_replace(":svrUserId", ":svrUserId_" . $i, $execSql);
-            $execSql = str_replace(":svrSendAddress", ":svrSendAddress_" . $i, $execSql);
-            $stmt = $this->prepare($execSql);
-            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo"][$i]);
-            $stmt->bindIntValue('svrUserId_' . $i, $data["hidSvrUserId"][$i]);
-            $stmt->bindStrValue('svrSendAddress_' . $i, $data["svrSendAddress"][$i]);
-            $stmt->bindStrValue('userId', $userId);
-            $stmt->bindStrValue('updateDate', $updateDate);
-
-            //sql実行
-            $result += $stmt->executeSql();
+            $stmt->bindIntValue("kigyoCode_{$i}" , $data["hidSvrMail_KigyoCode_{$i}"]);
+            $stmt->bindStrValue("svrUserId_{$i}" , $data["hidSvrMail_SvrUserId_{$i}"]);
+            $stmt->bindStrValue("svrSendAddress_{$i}" , $data["hidSvrMail_SendAddress_{$i}"]);
+            $stmt->bindStrValue("userId_{$i}" , $userId);
+            $stmt->bindStrValue("updateDate_{$i}" , $updateDate);
         }
 
-        return $result;
+        //sql実行
+        return $stmt->executeSql();
     }
 
 
