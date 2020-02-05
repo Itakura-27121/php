@@ -2078,19 +2078,18 @@ function asSetSearchCriteria() {
     $(pageMoveToTbr250Form.targetDateFrom).val($(meisaiForm.searchTargetDateFrom).val());
     $(pageMoveToTbr250Form.targetDateTo).val($(meisaiForm.searchTargetDateTo).val());
     //企業CD
+    //企業は開いているページの企業CDを遷移
     $(pageMoveToTbr250Form.kigyoCode).val($(meisaiForm.headerKigyoCode).val());
     //店舗CD
+    //勤怠一覧表(マルチセレクト)→警告者一覧(シングルセレクト)のため、開いている店舗CDを遷移
     if ($(meisaiForm.headerTenpoPkey).length) {
         $(pageMoveToTbr250Form.tenpoPkey).val($(meisaiForm.headerTenpoPkey).val());
     } else {
         $(pageMoveToTbr250Form.tenpoPkey).val($(meisaiForm.hidTenpoPkey).val());
     }
     //従業員CD
-    if ($(meisaiForm.headerEmployeeCode).length) {
-        $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.headerEmployeeCode).val());
-    } else {
-        $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.hidEmployeeCode).val());
-    }
+    //検索条件で指定した従業員CDを遷移
+    $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.hidEmployeeCode).val());
     //従業員区分 (警告者一覧とは値の持ち方が異なるので、変換)
     var xEmployeeKubun = "3";
     switch($(meisaiForm.searchEmployeeKubun).val()){
