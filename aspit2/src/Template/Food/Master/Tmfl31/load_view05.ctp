@@ -9,6 +9,8 @@ use App\View\AspitFoodView;
  * @var mixed[]       $meisaiFormData
  * @var mixed[]       $normalTempSaveDataList
  * @var mixed[]       $internationalTempSaveDataList
+ * @var int           $resultCode
+ * @var string        $resultMessage
  */
 ?>
 

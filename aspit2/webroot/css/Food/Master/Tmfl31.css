@@ -262,19 +262,12 @@ input#patternName {
 }
 
 /*余白の設定*/
-.mar-lef5-rig10{
+#criteriaOverTimeSetView03 > span.until-day-span {
     margin-left : 5px;
     margin-right : 10px
 }
-.mar-10{
-    margin-right : 10px
-}
 
-.mar-lef32{
-    margin-left : 32px
-}
-
-.mar-lef50{
+.description-span{
     margin-left : 32px
 }
 

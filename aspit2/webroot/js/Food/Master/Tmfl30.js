@@ -531,7 +531,7 @@ function onClickCommandWarningSelect() {
 }
 
 /**
- * 項目詳細ボタン押下時処理。
+ * (警告チェック詳細・SVRメール送信先・店舗メール送信先)内トグルボタン押下時処理。
  */
 function asToggleRow(vClickedObj) {
     var rowSuffix = $(vClickedObj).parent().find(".row-suffix").val();
