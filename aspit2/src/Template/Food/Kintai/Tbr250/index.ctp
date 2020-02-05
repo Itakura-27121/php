@@ -73,6 +73,9 @@ $list = function ($outputWarningList) {
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
+<?php if ($searchFormData['backUrl']): ?>
+    <li id="commandBack" class="text-button command-button">戻る</li>
+<?php endif; ?>
 <li id="commandDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
 <li id="commandRecalculate" class="text-button command-button display-none">警告<br>再計算</li>
 <li id="commandLoadHistoryLayer" class="text-button command-button display-none">出力履歴</li>
@@ -332,5 +335,13 @@ $list = function ($outputWarningList) {
 <?= $this->AspitFood->hidden('overtimeWorkDisplayDecimalSystem', ['val' => 0]); ?>
 <?= $this->AspitFood->hidden('pageNumber', ['val' => 0]); ?>
 <?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'backToPrePageForm', 'type' => 'post', 'url' => $searchFormData['backUrl']]); ?>
+<?= $this->AspitFood->hidden('isReturnToThis', ['val' => '1']); ?>
+<?= $this->AspitFood->hidden('criteriaJson', ['val' => $searchFormData['criteriaJson']]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
+<?= $this->AspitFood->hidden('popup', ['val' => $isPopup ? '1' : '0']); ?>
+<?= $this->AspitFood->formEnd(); ?>
+
 
 

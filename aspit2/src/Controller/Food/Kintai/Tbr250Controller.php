@@ -166,6 +166,8 @@ class Tbr250Controller extends BaseAspitKintaiController
             $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $searchFormData = [
                 'fcMode'     => $this->getFCMode(),
+                'criteriaJson' => '',
+                'backUrl' => '',
                 'minYear',
                 'maxYear',
                 'targetDate' => date_create_immutable($today)->format('Y/m/d'),
@@ -195,6 +197,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 'isReturnToThis' => '0',
                 'moveFrom' => '',
                 'criteriaJson' => '',
+                'backUrl' => '',
                 'searchCriteria' => '3',
                 'displayKubun' => '2',
                 'targetDateFrom' => '',
@@ -213,6 +216,8 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $jsInitValues['initializeSearchFlag'] = true;
             }elseif($jsInitValues['moveFrom']) {
                 //他画面から遷移時
+                $searchFormData['criteriaJson'] = $jsInitValues['criteriaJson'];
+                $searchFormData['backUrl'] = $jsInitValues['backUrl'];
                 $jsInitValues['initializeSearchFlag'] = true;
             }
 
