@@ -1997,7 +1997,6 @@ SQL;
 
         // [A_日別売上予算F] の登録処理
         $inputData = $this->selectYosanDataByDay($requestData);
-        //TODO：按分計算で出た誤差を最大比率の計算結果に分配加算して調整する必要アリ
         $return += $this->mergeYosanDataByDay($inputData, $updateDateTime);
         // [A_月別売上予算F] の登録処理
         $return += $this->mergeYosanDataByMonth($requestData, $updateDateTime);
@@ -2022,7 +2021,7 @@ SELECT [F_店舗別月度売上予算シミュレータ結果].[企業CD]
       ,[F_店舗別月度売上予算シミュレータ結果].[店舗CD]
       ,[Z_年月日].[年月日] AS 売上日
       ,:calculateNendo_1 AS 売上年度
-      ,ROUND(CASE WHEN CONVERT(numeric, :maxCustomerCountRatio) = 0
+      ,ROUND(CASE WHEN CONVERT(numeric, :maxCustomerCountRatio_1) = 0
                   THEN [F_店舗別月度売上予算シミュレータ結果].[客数]
                   ELSE CASE CASE [Z_年月日].[祝日祝前日区分]
                             WHEN 0 THEN [Z_年月日].[曜日区分]
@@ -2042,7 +2041,25 @@ SELECT [F_店舗別月度売上予算シミュレータ結果].[企業CD]
                        ELSE        [M_曜日別売上比率].[曜日客数比率7]
                        END * [F_店舗別月度売上予算シミュレータ結果].[客数]
              END / CONVERT(numeric, :totalCustomerCountRatio), 0) AS 客数
-      ,ROUND(CASE WHEN CONVERT(numeric, :maxKingakuRatio) = 0
+      ,CASE WHEN CASE CASE [Z_年月日].[祝日祝前日区分]
+                      WHEN 0 THEN [Z_年月日].[曜日区分]
+                      WHEN 1 THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                      WHEN 2 THEN [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                      WHEN 3 THEN CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
+                                       THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                                       ELSE [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                                  END
+                      END
+                 WHEN 1 THEN [M_曜日別売上比率].[曜日客数比率1]
+                 WHEN 2 THEN [M_曜日別売上比率].[曜日客数比率2]
+                 WHEN 3 THEN [M_曜日別売上比率].[曜日客数比率3]
+                 WHEN 4 THEN [M_曜日別売上比率].[曜日客数比率4]
+                 WHEN 5 THEN [M_曜日別売上比率].[曜日客数比率5]
+                 WHEN 6 THEN [M_曜日別売上比率].[曜日客数比率6]
+                 ELSE        [M_曜日別売上比率].[曜日客数比率7]
+                 END = :maxCustomerCountRatio_2
+            THEN 1 ELSE 0 END AS 客数最大比率フラグ
+      ,ROUND(CASE WHEN CONVERT(numeric, :maxKingakuRatio_1) = 0
                   THEN [F_店舗別月度売上予算シミュレータ結果].[売上予算]
                   ELSE CASE CASE [Z_年月日].[祝日祝前日区分]
                             WHEN 0 THEN [Z_年月日].[曜日区分]
@@ -2062,6 +2079,24 @@ SELECT [F_店舗別月度売上予算シミュレータ結果].[企業CD]
                        ELSE        [M_曜日別売上比率].[曜日金額比率7]
                        END * [F_店舗別月度売上予算シミュレータ結果].[売上予算]
              END / CONVERT(numeric, :totalKingakuRatio), 0) AS 金額
+      ,CASE WHEN CASE CASE [Z_年月日].[祝日祝前日区分]
+                      WHEN 0 THEN [Z_年月日].[曜日区分]
+                      WHEN 1 THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                      WHEN 2 THEN [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                      WHEN 3 THEN CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
+                                       THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                                       ELSE [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                                  END
+                      END
+                 WHEN 1 THEN [M_曜日別売上比率].[曜日金額比率1]
+                 WHEN 2 THEN [M_曜日別売上比率].[曜日金額比率2]
+                 WHEN 3 THEN [M_曜日別売上比率].[曜日金額比率3]
+                 WHEN 4 THEN [M_曜日別売上比率].[曜日金額比率4]
+                 WHEN 5 THEN [M_曜日別売上比率].[曜日金額比率5]
+                 WHEN 6 THEN [M_曜日別売上比率].[曜日金額比率6]
+                 ELSE        [M_曜日別売上比率].[曜日金額比率7]
+                 END = :maxKingakuRatio_2
+            THEN 1 ELSE 0 END AS 金額最大比率フラグ
   FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [F_店舗別月度売上予算シミュレータ結果]
     ON [F_店舗別月度売上予算シミュレータ結果].[企業CD]           = :kigyoCode
@@ -2074,12 +2109,16 @@ SELECT [F_店舗別月度売上予算シミュレータ結果].[企業CD]
   LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
     ON [M_環境設定_売上_基本設定].[企業CD] = [F_店舗別月度売上予算シミュレータ結果].[企業CD]
  WHERE [Z_年月日].[年月日] BETWEEN :calculateFromYMD AND :calculateToYMD
+ ORDER BY
+       [Z_年月日].[年月日]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindDecValue('maxCustomerCountRatio', $ratioDataList['最大曜日客数比率']);
+        $stmt->bindDecValue('maxCustomerCountRatio_1', $ratioDataList['最大曜日客数比率']);
+        $stmt->bindDecValue('maxCustomerCountRatio_2', $ratioDataList['最大曜日客数比率']);
         $stmt->bindDecValue('totalCustomerCountRatio', $ratioDataList['曜日客数比率合計']);
-        $stmt->bindDecValue('maxKingakuRatio', $ratioDataList['最大曜日金額比率']);
+        $stmt->bindDecValue('maxKingakuRatio_1', $ratioDataList['最大曜日金額比率']);
+        $stmt->bindDecValue('maxKingakuRatio_2', $ratioDataList['最大曜日金額比率']);
         $stmt->bindDecValue('totalKingakuRatio', $ratioDataList['曜日金額比率合計']);
         $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
         $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
@@ -2091,7 +2130,79 @@ SQL;
         $stmt->bindStrValue('calculateToYMD', $requestData['yosanCalculateToYMD']);
 
         //SQL実行
-        return $stmt->selectArrayData();
+        $result = $stmt->selectArrayData();
+
+        //按分計算による誤差を調整して返却
+        return $this->calculateDifferent($result, $requestData);
+    }
+
+    /**
+     * 按分計算による誤差を調整する。
+     * @param array $result      按分計算結果
+     * @param array $requestData 画面引継値
+     * @return array 誤差を調整した按分計算結果
+     */
+    private function calculateDifferent(array $result, array $requestData): array
+    {
+        //按分計算の誤差を最大比率の曜日に分配加算して合計が一致するように調整する。
+        $usingSimulatorName = $requestData['usingSimulatorName'];
+        $dateCountData = array_reduce($result, function (array $carry, array $item) {
+            if ($item['客数最大比率フラグ'] === '1') {
+                $carry['客数最大比率日数']++;
+            }
+            if ($item['金額最大比率フラグ'] === '1') {
+                $carry['金額最大比率日数']++;
+            }
+            return $carry;
+        }, ['客数最大比率日数' => 0, '金額最大比率日数' => 0]);
+
+        /**
+         * 客数、金額の合計を求めて予算との差分を返却する一時関数。
+         * @param array $result       按分計算結果
+         * @param bool  $shouldDivide 差分を最大比率日数で分配する場合はTrue
+         * @return array
+         */
+        $getDifferent = function (array $result, bool $shouldDivide) use ($requestData, $usingSimulatorName, $dateCountData) {
+            $sum = array_reduce($result, function (array $carry, array $item) {
+                $carry['合計客数'] += $item['客数'];
+                $carry['合計金額'] += $item['金額'];
+                return $carry;
+            }, ['合計客数' => 0, '合計金額' => 0]);
+            $diffCustomerCount = $requestData["{$usingSimulatorName}_getsudo_customerCount"] - $sum['合計客数'];
+            $diffKingaku = $requestData["{$usingSimulatorName}_getsudo_uriageYosan"] - $sum['合計金額'];
+            if ($shouldDivide) {
+                $diffCustomerCount = (int)($diffCustomerCount / $dateCountData['客数最大比率日数']);
+                $diffKingaku = (int)($diffKingaku / $dateCountData['金額最大比率日数']);
+            }
+            return ['客数差分' => $diffCustomerCount, '金額差分' => $diffKingaku];
+        };
+
+        //差分を求めて最大比率の曜日に分配する。
+        $diff = $getDifferent($result, true);
+        foreach ($result as &$item) {
+            if ($item['客数最大比率フラグ'] === '1') {
+                $item['客数'] += $diff['客数差分'];
+            }
+            if ($item['金額最大比率フラグ'] === '1') {
+                $item['金額'] += $diff['金額差分'];
+            }
+        }
+
+        //改めて差分を求めて、まだ残っている差分があれば一番目の最大比率の日に加算する。
+        $diff = $getDifferent($result, false);
+        foreach ($result as &$item) {
+            if ($item['客数最大比率フラグ'] === '1') {
+                $item['客数'] += $diff['客数差分'];
+                break;
+            }
+        }
+        foreach ($result as &$item) {
+            if ($item['金額最大比率フラグ'] === '1') {
+                $item['金額'] += $diff['金額差分'];
+                break;
+            }
+        }
+        return $result;
     }
 
     /**
