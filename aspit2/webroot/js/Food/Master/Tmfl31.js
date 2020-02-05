@@ -268,8 +268,9 @@ function afOnloadOnce() { // jshint ignore:line
      * 労働時間設定検索部イベント割り当て
      */
     //検索部：登録方法の変更イベント
+    //登録方法ラジオボタンで"通常登録"を選択している場合は、"複写元"行を表示する
     $(document).on("click", "input[name='workTimeRegisterType']", function () {
-        if ($("#workTimeRegisterType-0").prop("checked")) {
+        if ($("input[name=workTimeSettingType]:checked").val() === "0") {
             $(".tr_copyBase").hide();
         } else {
             $(".tr_copyBase").show();
@@ -638,7 +639,6 @@ function asOnClickUpdateData() {
  * @returns {boolean}
  */
 function afValidateUpdateDate() {
-    // パターンCD
     var $patternCode = $("#patternCode");
     if ($patternCode.prop("type") !== "hidden") {
         if (!aspit.validateNotEmpty($patternCode, "パターンコード")) {
@@ -735,43 +735,37 @@ function afValidateUpdateDate() {
     }
 
     // 項目定義一覧に記載の標準チェック
-    for (i = 0; i <= 4; i++) {
+    for (i = 0; i < 4; i++) {
         var $targetSelectValueOver = $("#selectValueOverTimeSet_" + i);
         var $targetInputValueOver = $("#inputValueOverTimeSet_" + i);
-        if ($targetSelectValueOver.val() === "0") {
-            if ($targetInputValueOver.val() > "0") {
-                alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
+        if ($targetSelectValueOver.val() !== "0") {
+            if (!aspit.validateNotEmpty($targetInputValueOver, "１ヶ月の残業時間警告")) {
                 return false;
             }
         }
-        if ($targetInputValueOver.val() === "0") {
-            if ($targetSelectValueOver.val() > "0") {
-                alert("１ヶ月の残業時間警告が不正です。もう一度確認して下さい。");
+        if ($targetInputValueOver.val() !== "") {
+            if (!aspit.validateNumericCode1($targetSelectValueOver, "１ヶ月の残業時間警告", 2)) {
                 return false;
             }
         }
     }
-
     var $targetSelectValueOver0 = $("#selectValueOverTimeSet_0");
     var $targetSelectValueOver1 = $("#selectValueOverTimeSet_1");
     var $targetSelectValueOver2 = $("#selectValueOverTimeSet_2");
     var $targetSelectValueOver3 = $("#selectValueOverTimeSet_3");
 
     if ($targetSelectValueOver1.val() > 0) {
-        if ($targetSelectValueOver0.val() > $targetSelectValueOver1.val()) {
-            alert("送信タイミング。もう一度確認して下さい。");
+        if (!aspit.validateCompareNumeric($targetSelectValueOver0, $targetSelectValueOver1, "日にちの設定")) {
             return false;
         }
     }
     if ($targetSelectValueOver2.val() > 0) {
-        if ($targetSelectValueOver1.val() > $targetSelectValueOver2.val()) {
-            alert("送信タイミング。もう一度確認して下さい。");
+        if (!aspit.validateCompareNumeric($targetSelectValueOver1, $targetSelectValueOver2, "日にちの設定")) {
             return false;
         }
     }
     if ($targetSelectValueOver3.val() > 0) {
-        if ($targetSelectValueOver2.val() > $targetSelectValueOver3.val()) {
-            alert("送信タイミング。もう一度確認して下さい。");
+        if (!aspit.validateCompareNumeric($targetSelectValueOver2, $targetSelectValueOver3, "日にちの設定")) {
             return false;
         }
     }
@@ -889,7 +883,7 @@ function asToggleInsertPatternViewSetting() {
     var $patternCode = $("#patternCode");
     var $patternCodeLabel = $("#patternCodeLabel");
 
-    if ($("#registerType-0").prop("checked")) {
+    if ($("input[name=registerType]:checked").val() == "0") {
         $patternCode.hide();
         $patternCode.val("0");
         $patternCodeLabel.text("企業基本設定");
@@ -1086,10 +1080,6 @@ function asCalcView04InputSummary() {
         var $inputNormalValue_sum = $("#inputNormalValue_sum_" + i);
         $inputNormalValue_sum.text("0");
     }
-    $("#inputInternationalValue_sum_0").text("0");
-    $("#inputInternationalValue_sum_2").text("0");
-    $("#inputInternationalValue_sum_4").text("0");
-
     $("#view04NormalTable input").each(function () {
         var key = $(this).prop("name").substr(-1, 1);
         var $inputNormalValue_sum = $("#inputNormalValue_sum_" + key);
@@ -1103,6 +1093,9 @@ function asCalcView04InputSummary() {
     });
 
     // 留学生
+    $("#inputInternationalValue_sum_0").text("0");
+    $("#inputInternationalValue_sum_2").text("0");
+    $("#inputInternationalValue_sum_4").text("0");
     $("#view04InternationalTable input").each(function () {
         var key = $(this).prop("name").substr(-1, 1);
         var $inputInternationalValue_sum = $("#inputInternationalValue_sum_" + key);

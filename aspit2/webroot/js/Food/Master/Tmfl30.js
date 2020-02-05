@@ -153,24 +153,15 @@ function afOnloadOnce() { // jshint ignore:line
 
     //項目詳細開閉ボタンを押下際の制御
     $(document).on("click", ".toggle-triangle-icon-on, .toggle-triangle-icon-off", function () {
-        asToggleMailUnit(this);
+        asToggleRow(this);
     });
-
 
 
     // 表示初期処理
     asInitialize(false);
 
-    //店舗開閉ボタン表示
-    $("#tenpoToggleRowBottom_off").removeClass("display-none");
-
     //項目詳細開閉ボタン表示
     $(".toggle-triangle-icon-off").removeClass("display-none");
-
-    //SVR開閉ボタン表示
-    $("#svrToggleRowBottom_off").removeClass("display-none");
-
-
 
 
     return true;
@@ -317,7 +308,7 @@ function asAllChkWarningCategoryDisableControl(vIsInit) {
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
  */
 function asCheckChangeWorkType() {
-    var $targetRow=$("#hidBeforeWorkType");
+    var $targetRow = $("#hidBeforeWorkType");
     if ($("#hidKigyoChangeWorkPatternCount").val() - 0 > 0 && $("input[name='changeWorkType']:checked").val() !== $targetRow.val()) {
         //企業変形詳細パターンが１件以上あって、なおかつ変更された値がDB上に登録されている値と違うとき
         if (!confirm("変形労働の種別を変更してもよろしいですか？")) {
@@ -371,27 +362,18 @@ function afValidateUpdate() {
 
     // 有効期限 日付 入力チェック
     // パスポート
-    var $warningLimit_passport = $("input[name='warningLimit_passport']");
-    if ($warningLimit_passport.prop("disabled") === false) {
-        if (!aspit.validateNumericCode0($warningLimit_passport, "警告設定日数", 3)) {
-            return false;
-        }
+    if (!aspit.validateNumericCode0($("input[name='warningLimit_passport']"), "警告設定日数", 3)) {
+        return false;
     }
 
     // ビザ
-    var $warningLimit_visa = $("input[name='warningLimit_visa']");
-    if ($warningLimit_visa.prop("disabled") === false) {
-        if (!aspit.validateNumericCode0($warningLimit_visa, "警告設定日数", 3)) {
-            return false;
-        }
+    if (!aspit.validateNumericCode0($("input[name='warningLimit_visa']"), "警告設定日数", 3)) {
+        return false;
     }
 
     // 在留期間
-    var $warningLimit_stay = $("input[name='warningLimit_stay']");
-    if ($warningLimit_stay.prop("disabled") === false) {
-        if (!aspit.validateNumericCode0($warningLimit_stay, "警告設定日数", 3)) {
-            return false;
-        }
+    if (!aspit.validateNumericCode0($("input[name='warningLimit_stay']"), "警告設定日数", 3)) {
+        return false;
     }
 
     // メール設定
@@ -549,64 +531,32 @@ function onClickCommandWarningSelect() {
 }
 
 /**
- * 店舗単位開閉処理
- *
+ * (警告チェック詳細・SVRメール送信先・店舗メール送信先)内トグルボタン押下時処理。
  */
-function asToggleTenpoUnit() {
-         var $targetRow=$(".tenpo-toggle-row");
+function asToggleRow(vClickedObj) {
+    var rowSuffix = $(vClickedObj).parent().find(".row-suffix").val();
+    var $toggleOnIcon = $(vClickedObj).parent().find(".toggle-triangle-icon-on");
+    var $toggleOffIcon = $(vClickedObj).parent().find(".toggle-triangle-icon-off");
+    var $targetRow = $(".toggle-row-" + rowSuffix);
     if ($targetRow.hasClass("display-none")) {
-        $("#tenpoToggleRowBottom_on").removeClass("display-none");
-        $("#tenpoToggleRowBottom_off").addClass("display-none");
+        $toggleOnIcon.removeClass("display-none");
+        $toggleOffIcon.addClass("display-none");
         $targetRow.removeClass("display-none");
     } else {
-        $("#tenpoToggleRowBottom_on").addClass("display-none");
-        $("#tenpoToggleRowBottom_off").removeClass("display-none");
+        $toggleOnIcon.addClass("display-none");
+        $toggleOffIcon.removeClass("display-none");
         $targetRow.addClass("display-none");
     }
-}
-
-/**
- * SVR単位開閉処理
- *
- */
-function asToggleSvrUnit() {
-        var $targetRow=$(".svr-toggle-row");
-    if ($targetRow.hasClass("display-none")) {
-        $("#svrToggleRowBottom_on").removeClass("display-none");
-        $("#svrToggleRowBottom_off").addClass("display-none");
-        $targetRow.removeClass("display-none");
-    } else {
-        $("#svrToggleRowBottom_on").addClass("display-none");
-        $("#svrToggleRowBottom_off").removeClass("display-none");
-        $targetRow.addClass("display-none");
-    }
-}
-
-/**
- * 項目詳細ボタン押下時処理。
- */
-    function asToggleMailUnit(vClickedObj) {
-        var categoryCD = $(vClickedObj).parent().find("input[name=overtimeToggleRowBottom]").val();
-        var $targetRow = $(".overtime-toggle-row-"+ categoryCD);
-        if ($targetRow.hasClass("display-none")) {
-            $("#overtimeToggleRowBottom_on"+ categoryCD).removeClass("display-none");
-            $("#overtimeToggleRowBottom_off"+ categoryCD).addClass("display-none");
-            $targetRow.removeClass("display-none");
-        } else {
-            $("#overtimeToggleRowBottom_on"+ categoryCD).addClass("display-none");
-            $("#overtimeToggleRowBottom_off"+ categoryCD).removeClass("display-none");
-            $targetRow.addClass("display-none");
-        }
 }
 
 /**
  * ラジオボタン押下での活性化の制御
  */
-function asMailSendTiming(){
-    if($("input[name=warningMailTiming]:checked").val() === "0"){
+function asMailSendTiming() {
+    if ($("input[name=warningMailTiming]:checked").val() === "0") {
         $(".warningMailDay").prop("disabled", true);
-    }else{
+    } else {
         $(".warningMailDay").prop("disabled", false);
     }
-  }
+}
 
