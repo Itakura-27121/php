@@ -269,38 +269,29 @@ sql;
     {
         $sql = <<<sql
 SELECT
-  企業内SVRユーザー.企業CD
+    企業内SVRユーザー.企業CD
   , 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID
   , CASE WHEN M_ユーザ.ﾕｰｻﾞ名 <> '' 
          THEN M_ユーザ.ﾕｰｻﾞ名
          ELSE '(会員様コード : ' + 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID + ')' END AS ﾕｰｻﾞ名
-  , 送信先ｱﾄﾞﾚｽ 
+  , ISNULL(M_環境設定_勤怠_SVRﾒｰﾙ送信設定.送信先ｱﾄﾞﾚｽ ,'') AS 送信先ｱﾄﾞﾚｽ 
 FROM
   ( 
     SELECT DISTINCT
-      企業CD
+        企業CD
       , ﾛｸﾞｲﾝﾕｰｻﾞID 
     FROM
       M_SVR担当店舗 WITH (NOLOCK) 
     WHERE
       ﾛｸﾞｲﾝ企業CD = 企業CD 
-      AND EXISTS ( 
-        SELECT
-          * 
-        FROM
-          M_ユーザ WITH (NOLOCK) 
-        WHERE
-          M_ユーザ.ﾕｰｻﾞID = M_SVR担当店舗.ﾛｸﾞｲﾝﾕｰｻﾞID 
-          AND M_ユーザ.企業CD = M_SVR担当店舗.企業CD 
-          AND M_ユーザ.利用者区分 = 5
-      )
   ) AS 企業内SVRユーザー
+  INNER JOIN M_ユーザ WITH(NOLOCK)
+     ON M_ユーザ.ﾕｰｻﾞID = 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID
+    AND M_ユーザ.企業CD = 企業内SVRユーザー.企業CD
+    AND M_ユーザ.利用者区分 = 5
   LEFT JOIN M_環境設定_勤怠_SVRﾒｰﾙ送信設定 WITH(NOLOCK)
     ON M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVR企業CD = 企業内SVRユーザー.企業CD 
     AND M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVRユーザID = 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID 
-  LEFT JOIN M_ユーザ WITH(NOLOCK)
-    ON 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID = M_ユーザ.ﾕｰｻﾞID
-    AND 企業内SVRユーザー.企業CD = M_ユーザ.企業CD
 WHERE
   企業内SVRユーザー.企業CD = :kigyoCode
 sql;
