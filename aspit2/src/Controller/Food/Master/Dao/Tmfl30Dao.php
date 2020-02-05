@@ -319,17 +319,20 @@ sql;
 SELECT 
    MNT_警告カテゴリマスタ.カテゴリCD
  , MNT_警告カテゴリマスタ.カテゴリ名称
- ,ISNULL(M_警告チェック設定.警告フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告フラグ
- ,ISNULL(M_警告チェック設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告メール送信フラグ
+ , ISNULL(M_警告チェック設定.警告フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告フラグ
+ , ISNULL(M_警告チェック設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告メール送信フラグ
  , 0 AS 識別区分
  , MNT_警告カテゴリマスタ.カテゴリCD AS 警告識別CD
 FROM MNT_警告カテゴリマスタ WITH(NOLOCK) 
 LEFT JOIN M_警告チェック設定 WITH(NOLOCK)
-ON MNT_警告カテゴリマスタ.カテゴリCD = M_警告チェック設定.警告識別CD
-AND 企業CD = :kigyoCode
-AND 識別区分 = 0
+  ON M_警告チェック設定.企業CD = :kigyoCode
+ AND M_警告チェック設定.識別区分 = 0
+ AND M_警告チェック設定.警告識別CD = MNT_警告カテゴリマスタ.カテゴリCD
 WHERE MNT_警告カテゴリマスタ.法令フラグ = 1
-ORDER BY MNT_警告カテゴリマスタ.表示順, MNT_警告カテゴリマスタ.カテゴリCD,M_警告チェック設定.警告識別CD
+ORDER BY
+    MNT_警告カテゴリマスタ.表示順
+  , MNT_警告カテゴリマスタ.カテゴリCD
+  , M_警告チェック設定.警告識別CD
 sql;
 
         //プリペアドステートメント
