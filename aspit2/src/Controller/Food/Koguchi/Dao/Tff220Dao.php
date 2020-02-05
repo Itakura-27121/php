@@ -15,6 +15,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Common\Utility\Food\GetsudoTrait;
+use App\Common\Utility\Food\NendoTrait;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 /**
@@ -123,7 +124,9 @@ SQL;
         //・締日、月度フラグを取得
         $sql = <<<SQL
 SELECT [締日]
-      ,月度ﾌﾗｸﾞ
+      ,[決算月]
+      ,[月度ﾌﾗｸﾞ]
+      ,[年度ﾌﾗｸﾞ]
   FROM [M_企業] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
 SQL;
@@ -140,6 +143,7 @@ SQL;
 
         //・開始月度、終了月度から開始日、終了日、日数を求める。
         $yosanCalculateYM = $this->getGetsudoDate($requestData['yosanCalculateYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
+        $yosanCalculateNendo = $this->getNendoByGetsudo($requestData['yosanCalculateYM'], $kigyoData['決算月'], $kigyoData['年度ﾌﾗｸﾞ']);
         $targetGetsudoFromYM = $this->getGetsudoDate($requestData['targetGetsudoFromYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
         $targetGetsudoToYM = $this->getGetsudoDate($requestData['targetGetsudoToYM'], $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
         $dateDiff = date_create($targetGetsudoFromYM['from'])->diff(date_create($targetGetsudoToYM['to']))->days;
@@ -147,6 +151,7 @@ SQL;
         return [
             'yosanCalculateFromYMD' => $yosanCalculateYM['from'],
             'yosanCalculateToYMD'   => $yosanCalculateYM['to'],
+            'yosanCalculateNendo'   => $yosanCalculateNendo,
             'targetGetsudoFromYMD'  => $targetGetsudoFromYM['from'],
             'targetGetsudoToYMD'    => $targetGetsudoToYM['to'],
             'targetDateCount'       => $dateDiff,
@@ -1160,13 +1165,6 @@ SQL;
      */
     public function mergeGetsudoData(array $requestData, string $updateDateTime): int
     {
-        //処理対象リスト生成
-        $simulatorList = [
-            1 => 'monthYosanDirectInput',
-            2 => 'dayOfWeek',
-            3 => 'weekdayAndHoliday',
-            4 => 'date',
-        ];
         //SQL構築
         $sql = <<<SQL
  MERGE INTO [F_店舗別月度売上予算シミュレータ結果]
@@ -1248,7 +1246,7 @@ VALUES (
        );
 SQL;
         $resultCount = 0;
-        foreach ($simulatorList as $simulatorId => $simulatorName) {
+        foreach ($requestData['simulatorList'] as $simulatorId => $simulatorName) {
             //シミュレータ非表示の場合は対象外（客数データの有無で判断する）
             if ($requestData[$simulatorName]) {
                 //プリペアドステートメント
@@ -1985,7 +1983,426 @@ SQL;
         return $return;
     }
 
+    /**
+     * 人件費概算入力表データを登録する。
+     *
+     * @param array  $requestData    画面引継値
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function mergeYosanData(array $requestData, string $updateDateTime): int
+    {
+        $return = 0;
+
+        // [A_日別売上予算F] の登録処理
+        $inputData = $this->selectYosanDataByDay($requestData);
+        //TODO：按分計算で出た誤差を最大比率の計算結果に分配加算して調整する必要アリ
+        $return += $this->mergeYosanDataByDay($inputData, $updateDateTime);
+        // [A_月別売上予算F] の登録処理
+        $return += $this->mergeYosanDataByMonth($requestData, $updateDateTime);
+
+        return $return;
+    }
+
+    /**
+     * [A_日別売上予算F] 登録用のデータを抽出する。
+     *
+     * @param array $requestData 画面引継値
+     * @return array 登録用データ
+     * @throws AspitDatabaseException DBエラー時
+     */
+    private function selectYosanDataByDay(array $requestData): array
+    {
+        //曜日金額比率、曜日客数比率の最大値を取得
+        $ratioDataList = $this->selectMaxAndTotalRatioByDayOfWeek($requestData);
+        //SQL構築
+        $sql = <<<SQL
+SELECT [F_店舗別月度売上予算シミュレータ結果].[企業CD]
+      ,[F_店舗別月度売上予算シミュレータ結果].[店舗CD]
+      ,[Z_年月日].[年月日] AS 売上日
+      ,:calculateNendo_1 AS 売上年度
+      ,ROUND(CASE WHEN CONVERT(numeric, :maxCustomerCountRatio) = 0
+                  THEN [F_店舗別月度売上予算シミュレータ結果].[客数]
+                  ELSE CASE CASE [Z_年月日].[祝日祝前日区分]
+                            WHEN 0 THEN [Z_年月日].[曜日区分]
+                            WHEN 1 THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                            WHEN 2 THEN [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                            WHEN 3 THEN CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
+                                             THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                                             ELSE [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                                        END
+                            END
+                       WHEN 1 THEN [M_曜日別売上比率].[曜日客数比率1]
+                       WHEN 2 THEN [M_曜日別売上比率].[曜日客数比率2]
+                       WHEN 3 THEN [M_曜日別売上比率].[曜日客数比率3]
+                       WHEN 4 THEN [M_曜日別売上比率].[曜日客数比率4]
+                       WHEN 5 THEN [M_曜日別売上比率].[曜日客数比率5]
+                       WHEN 6 THEN [M_曜日別売上比率].[曜日客数比率6]
+                       ELSE        [M_曜日別売上比率].[曜日客数比率7]
+                       END * [F_店舗別月度売上予算シミュレータ結果].[客数]
+             END / CONVERT(numeric, :totalCustomerCountRatio), 0) AS 客数
+      ,ROUND(CASE WHEN CONVERT(numeric, :maxKingakuRatio) = 0
+                  THEN [F_店舗別月度売上予算シミュレータ結果].[売上予算]
+                  ELSE CASE CASE [Z_年月日].[祝日祝前日区分]
+                            WHEN 0 THEN [Z_年月日].[曜日区分]
+                            WHEN 1 THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                            WHEN 2 THEN [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                            WHEN 3 THEN CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
+                                             THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                                             ELSE [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                                        END
+                            END
+                       WHEN 1 THEN [M_曜日別売上比率].[曜日金額比率1]
+                       WHEN 2 THEN [M_曜日別売上比率].[曜日金額比率2]
+                       WHEN 3 THEN [M_曜日別売上比率].[曜日金額比率3]
+                       WHEN 4 THEN [M_曜日別売上比率].[曜日金額比率4]
+                       WHEN 5 THEN [M_曜日別売上比率].[曜日金額比率5]
+                       WHEN 6 THEN [M_曜日別売上比率].[曜日金額比率6]
+                       ELSE        [M_曜日別売上比率].[曜日金額比率7]
+                       END * [F_店舗別月度売上予算シミュレータ結果].[売上予算]
+             END / CONVERT(numeric, :totalKingakuRatio), 0) AS 金額
+  FROM [Z_年月日] WITH(NOLOCK)
+ INNER JOIN [F_店舗別月度売上予算シミュレータ結果]
+    ON [F_店舗別月度売上予算シミュレータ結果].[企業CD]           = :kigyoCode
+   AND [F_店舗別月度売上予算シミュレータ結果].[店舗CD]           = :tenpoCode
+   AND [F_店舗別月度売上予算シミュレータ結果].[売上年月]         = :calculateYM
+   AND [F_店舗別月度売上予算シミュレータ結果].[シミュレータ種別] = :usingSimulatorId
+  LEFT JOIN [M_曜日別売上比率] WITH(NOLOCK)
+    ON [M_曜日別売上比率].[企業CD] = [F_店舗別月度売上予算シミュレータ結果].[企業CD]
+   AND [M_曜日別売上比率].[年度]   = :calculateNendo_2
+  LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
+    ON [M_環境設定_売上_基本設定].[企業CD] = [F_店舗別月度売上予算シミュレータ結果].[企業CD]
+ WHERE [Z_年月日].[年月日] BETWEEN :calculateFromYMD AND :calculateToYMD
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindDecValue('maxCustomerCountRatio', $ratioDataList['最大曜日客数比率']);
+        $stmt->bindDecValue('totalCustomerCountRatio', $ratioDataList['曜日客数比率合計']);
+        $stmt->bindDecValue('maxKingakuRatio', $ratioDataList['最大曜日金額比率']);
+        $stmt->bindDecValue('totalKingakuRatio', $ratioDataList['曜日金額比率合計']);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+        $stmt->bindIntValue('usingSimulatorId', $requestData['usingSimulatorId']);
+        $stmt->bindStrValue('calculateNendo_1', $requestData['yosanCalculateNendo']);
+        $stmt->bindStrValue('calculateNendo_2', $requestData['yosanCalculateNendo']);
+        $stmt->bindStrValue('calculateFromYMD', $requestData['yosanCalculateFromYMD']);
+        $stmt->bindStrValue('calculateToYMD', $requestData['yosanCalculateToYMD']);
+
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 曜日金額比率、曜日客数比率それぞれの最大値・合計値を取得。
+     *
+     * @param array $requestData 画面引継値
+     * @return array ['最大曜日金額比率'、'最大曜日客数比率']
+     * @throws AspitDatabaseException DBエラー時
+     */
+    private function selectMaxAndTotalRatioByDayOfWeek(array $requestData): array
+    {
+        //比率合計の初期値は予算算出月度の日数（比率設定が無い場合は単純に日数で等分するため）
+        $return = [
+            '最大曜日金額比率' => '0',
+            '最大曜日客数比率' => '0',
+            '曜日金額比率合計' => $requestData['yosanCalculateDateCount'],
+            '曜日客数比率合計' => $requestData['yosanCalculateDateCount'],
+        ];
+        //SQL構築（最大比率の取得）
+        $sql = <<<SQL
+SELECT CONVERT(varchar, [M_曜日別売上比率].[曜日金額比率1]) AS 曜日金額比率1
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日金額比率2]) AS 曜日金額比率2
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日金額比率3]) AS 曜日金額比率3
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日金額比率4]) AS 曜日金額比率4
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日金額比率5]) AS 曜日金額比率5
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日金額比率6]) AS 曜日金額比率6
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日金額比率7]) AS 曜日金額比率7
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日客数比率1]) AS 曜日客数比率1
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日客数比率2]) AS 曜日客数比率2
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日客数比率3]) AS 曜日客数比率3
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日客数比率4]) AS 曜日客数比率4
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日客数比率5]) AS 曜日客数比率5
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日客数比率6]) AS 曜日客数比率6
+      ,CONVERT(varchar, [M_曜日別売上比率].[曜日客数比率7]) AS 曜日客数比率7
+  FROM [M_店舗] WITH(NOLOCK)
+ INNER JOIN [M_曜日別売上比率] WITH(NOLOCK)
+    ON [M_曜日別売上比率].[企業CD] = [M_店舗].[企業CD]
+   AND [M_曜日別売上比率].[業態CD] = [M_店舗].[業態CD]
+ WHERE [M_店舗].[企業CD]         = :kigyoCode
+   AND [M_店舗].[店舗CD]         = :tenpoCode
+   AND [M_曜日別売上比率].[年度] = :calculateNendo
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('calculateNendo', $requestData['yosanCalculateNendo']);
+
+        //SQL実行
+        try {
+            $result = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return $return;
+        }
+
+        //最大比率の取得
+        foreach ($result as $key => $ratio) {
+            if (strpos($key, '曜日金額比率') !== false) {
+                if ((int)$return['最大曜日金額比率'] < (int)$ratio) {
+                    $return['最大曜日金額比率'] = $ratio;
+                }
+            } else {
+                if ((int)$return['最大曜日客数比率'] < (int)$ratio) {
+                    $return['最大曜日客数比率'] = $ratio;
+                }
+            }
+        }
+
+        //比率が全て 0 の場合、比率合計の取得は不要
+        if ($return['最大曜日金額比率'] == 0 && $return['最大曜日客数比率'] == 0) {
+            return $return;
+        }
+
+        //SQL構築（比率合計の取得）
+        $sql = <<<SQL
+SELECT CONVERT(varchar, SUM(CASE CASE [Z_年月日].[祝日祝前日区分]
+                                      WHEN 0 THEN [Z_年月日].[曜日区分]
+                                      WHEN 1 THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                                      WHEN 2 THEN [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                                      WHEN 3 THEN CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
+                                                       THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                                                       ELSE [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                                                  END
+                                      END
+                                 WHEN 1 THEN [M_曜日別売上比率].[曜日金額比率1]
+                                 WHEN 2 THEN [M_曜日別売上比率].[曜日金額比率2]
+                                 WHEN 3 THEN [M_曜日別売上比率].[曜日金額比率3]
+                                 WHEN 4 THEN [M_曜日別売上比率].[曜日金額比率4]
+                                 WHEN 5 THEN [M_曜日別売上比率].[曜日金額比率5]
+                                 WHEN 6 THEN [M_曜日別売上比率].[曜日金額比率6]
+                                 ELSE        [M_曜日別売上比率].[曜日金額比率7]
+                                 END
+                           )
+              ) AS 曜日金額比率合計
+      ,CONVERT(varchar, SUM(CASE CASE [Z_年月日].[祝日祝前日区分]
+                                      WHEN 0 THEN [Z_年月日].[曜日区分]
+                                      WHEN 1 THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                                      WHEN 2 THEN [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                                      WHEN 3 THEN CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1
+                                                       THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
+                                                       ELSE [M_曜日別売上比率].[祝祭前日計算ﾌﾗｸﾞ]
+                                                  END
+                                      END
+                                 WHEN 1 THEN [M_曜日別売上比率].[曜日客数比率1]
+                                 WHEN 2 THEN [M_曜日別売上比率].[曜日客数比率2]
+                                 WHEN 3 THEN [M_曜日別売上比率].[曜日客数比率3]
+                                 WHEN 4 THEN [M_曜日別売上比率].[曜日客数比率4]
+                                 WHEN 5 THEN [M_曜日別売上比率].[曜日客数比率5]
+                                 WHEN 6 THEN [M_曜日別売上比率].[曜日客数比率6]
+                                 ELSE        [M_曜日別売上比率].[曜日客数比率7]
+                                 END
+                           )
+              ) AS 曜日客数比率合計
+  FROM [M_店舗] WITH(NOLOCK)
+ INNER JOIN [M_曜日別売上比率] WITH(NOLOCK)
+    ON [M_曜日別売上比率].[企業CD] = [M_店舗].[企業CD]
+   AND [M_曜日別売上比率].[業態CD] = [M_店舗].[業態CD]
+ INNER JOIN [Z_年月日] WITH(NOLOCK)
+    ON [Z_年月日].[年月日] BETWEEN :calculateFromYMD AND :calculateToYMD
+  LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
+    ON [M_環境設定_売上_基本設定].[企業CD] = [M_店舗].[企業CD]
+ WHERE [M_店舗].[企業CD]         = :kigyoCode
+   AND [M_店舗].[店舗CD]         = :tenpoCode
+   AND [M_曜日別売上比率].[年度] = :calculateNendo
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('calculateNendo', $requestData['yosanCalculateNendo']);
+        $stmt->bindStrValue('calculateFromYMD', $requestData['yosanCalculateFromYMD']);
+        $stmt->bindStrValue('calculateToYMD', $requestData['yosanCalculateToYMD']);
+
+        //SQL実行
+        try {
+            $result = $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return $return;
+        }
+        $return['曜日金額比率合計'] = $result['曜日金額比率合計'];
+        $return['曜日客数比率合計'] = $result['曜日客数比率合計'];
+        return $return;
+    }
+
+    /**
+     * [A_日別売上予算F] の登録処理。
+     *
+     * @param array  $inputData      予算算出月度開始日～終了日までの1日ごとの予算データ
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function mergeYosanDataByDay(array $inputData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<PARTS
+ MERGE INTO [A_日別売上予算F]
+ USING (
+PARTS;
+
+        $selectList = [];
+        foreach ($inputData as $key => $row) {
+            $id = str_pad('' . $key, 2, '0', STR_PAD_LEFT);
+            $selectList[] = <<<PARTS
+SELECT :kigyoCode_$id      AS 企業CD
+      ,:tenpoCode_$id      AS 店舗CD
+      ,:uriageDate_$id     AS 売上日
+      ,:uriageNendo_$id    AS 売上年度
+      ,:customerCount_$id  AS 客数
+      ,:kingaku_$id        AS 金額
+      ,0                   AS 値引金額
+      ,:userId_$id         AS ユーザID
+      ,:updateDateTime_$id AS 更新日時
+PARTS;
+        }
+        $sql .= implode(' UNION ALL ', $selectList);
+
+        $sql .= <<<PARTS
+       ) AS WK_画面入力値
+    ON [A_日別売上予算F].[企業CD] = WK_画面入力値.企業CD
+   AND [A_日別売上予算F].[店舗CD] = WK_画面入力値.店舗CD
+   AND [A_日別売上予算F].[売上日] = WK_画面入力値.売上日
+  WHEN MATCHED THEN
+UPDATE SET
+       [売上年度] = WK_画面入力値.売上年度
+      ,[客数]     = WK_画面入力値.客数
+      ,[金額]     = WK_画面入力値.金額
+      ,[値引金額] = WK_画面入力値.値引金額
+      ,[ﾕｰｻﾞID]   = WK_画面入力値.ユーザID
+      ,[更新日付] = WK_画面入力値.更新日時
+  WHEN NOT MATCHED THEN
+INSERT (
+        [企業CD]
+       ,[店舗CD]
+       ,[売上日]
+       ,[売上年度]
+       ,[客数]
+       ,[金額]
+       ,[値引金額]
+       ,[ﾕｰｻﾞID]
+       ,[更新日付]
+       )
+VALUES (
+        WK_画面入力値.企業CD
+       ,WK_画面入力値.店舗CD
+       ,WK_画面入力値.売上日
+       ,WK_画面入力値.売上年度
+       ,WK_画面入力値.客数
+       ,WK_画面入力値.金額
+       ,WK_画面入力値.値引金額
+       ,WK_画面入力値.ユーザID
+       ,WK_画面入力値.更新日時
+       );
+PARTS;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        foreach ($inputData as $key => $row) {
+            $id = str_pad('' . $key, 2, '0', STR_PAD_LEFT);
+            $stmt->bindIntValue("kigyoCode_$id", $row['企業CD']);
+            $stmt->bindIntValue("tenpoCode_$id", $row['店舗CD']);
+            $stmt->bindStrValue("uriageDate_$id", $row['売上日']);
+            $stmt->bindStrValue("uriageNendo_$id", $row['売上年度']);
+            $stmt->bindIntValue("customerCount_$id", $row['客数']);
+            $stmt->bindIntValue("kingaku_$id", $row['金額']);
+            $stmt->bindStrValue("userId_$id", $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue("updateDateTime_$id", $updateDateTime);
+        }
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [A_月別売上予算F] の登録処理。
+     *
+     * @param array  $requestData    画面引継値
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function mergeYosanDataByMonth(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+ MERGE INTO [A_月別売上予算F]
+ USING (SELECT [企業CD]
+              ,[店舗CD]
+              ,[売上年月]
+              ,:calculateNendo    AS 売上年度
+              ,[客数]
+              ,[売上予算]      AS 金額
+              ,0               AS 値引金額
+              ,0               AS 売上件数
+              ,:userId         AS ユーザID
+              ,:updateDateTime AS 更新日時
+          FROM [F_店舗別月度売上予算シミュレータ結果] WITH(NOLOCK)
+         WHERE [企業CD]           = :kigyoCode
+           AND [店舗CD]           = :tenpoCode
+           AND [売上年月]         = :calculateYM
+           AND [シミュレータ種別] = :usingSimulatorId
+       ) AS WK_画面入力値
+    ON [A_月別売上予算F].[企業CD]   = WK_画面入力値.企業CD
+   AND [A_月別売上予算F].[店舗CD]   = WK_画面入力値.店舗CD
+   AND [A_月別売上予算F].[売上年月] = WK_画面入力値.売上年月
+  WHEN MATCHED THEN
+UPDATE SET
+       [売上年度] = WK_画面入力値.売上年度
+      ,[客数]     = WK_画面入力値.客数
+      ,[金額]     = WK_画面入力値.金額
+      ,[値引金額] = WK_画面入力値.値引金額
+      ,[ﾕｰｻﾞID]   = WK_画面入力値.ユーザID
+      ,[更新日付] = WK_画面入力値.更新日時
+  WHEN NOT MATCHED THEN
+INSERT (
+        [企業CD]
+       ,[店舗CD]
+       ,[売上年月]
+       ,[売上年度]
+       ,[客数]
+       ,[金額]
+       ,[値引金額]
+       ,[売上件数]
+       ,[ﾕｰｻﾞID]
+       ,[更新日付]
+       )
+VALUES (
+        WK_画面入力値.企業CD
+       ,WK_画面入力値.店舗CD
+       ,WK_画面入力値.売上年月
+       ,WK_画面入力値.売上年度
+       ,WK_画面入力値.客数
+       ,WK_画面入力値.金額
+       ,WK_画面入力値.値引金額
+       ,WK_画面入力値.売上件数
+       ,WK_画面入力値.ユーザID
+       ,WK_画面入力値.更新日時
+       );
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('calculateNendo', $requestData['yosanCalculateNendo']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
+        $stmt->bindIntValue('usingSimulatorId', $requestData['usingSimulatorId']);
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
 //endregion
 
-    use GetsudoTrait;
+    use GetsudoTrait, NendoTrait;
 }

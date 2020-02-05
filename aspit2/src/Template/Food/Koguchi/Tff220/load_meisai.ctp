@@ -2044,6 +2044,9 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
     <?= $this->AspitFood->hidden('kigyoCode', ['id' => 'kigyoCode', 'value' => (int)substr($requestData['tenpoPkey'], 0, 8)]) ?>
     <?= $this->AspitFood->hidden('tenpoCode', ['id' => 'tenpoCode', 'value' => (int)substr($requestData['tenpoPkey'], 8, 4)]) ?>
     <?= $this->AspitFood->hidden('yosanCalculateYM', ['id' => 'yosanCalculateYM', 'value' => $requestData['yosanCalculateYM']]) ?>
+    <?= $this->AspitFood->hidden('yosanCalculateFromYMD', ['id' => 'yosanCalculateFromYMD', 'value' => $requestData['yosanCalculateFromYMD']]) ?>
+    <?= $this->AspitFood->hidden('yosanCalculateToYMD', ['id' => 'yosanCalculateToYMD', 'value' => $requestData['yosanCalculateToYMD']]) ?>
+    <?= $this->AspitFood->hidden('yosanCalculateNendo', ['id' => 'yosanCalculateNendo', 'value' => $requestData['yosanCalculateNendo']]) ?>
     <?= $this->AspitFood->hidden('yosanShoninStatus', ['id' => 'yosanShoninStatus', 'value' => $yosanShoninStatus]) ?>
     <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName', 'value' => $usingSimulatorName]) ?>
     <?= $this->AspitFood->hidden('yosanCalculateDateCount', ['id' => 'yosanCalculateDateCount', 'value' => count($dateData)]) ?>

@@ -242,6 +242,21 @@ class Tff220Controller extends BaseAspitKoguchiController
         $resultCode = CODE_SUCCESSFUL;
         $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], true, $requestData['requestFromTff160'] === '1');
 
+        //採用シミュレータIDの取得
+        $requestData['simulatorList'] = [
+            1 => 'monthYosanDirectInput',
+            2 => 'dayOfWeek',
+            3 => 'weekdayAndHoliday',
+            4 => 'date',
+        ];
+        foreach ($requestData['simulatorList'] as $simulatorId => $simulatorName) {
+            if ($requestData['usingSimulatorName'] === $simulatorName) {
+                $requestData['usingSimulatorId'] = $simulatorId;
+                break;
+            }
+        }
+
+
         try {
             //トランザクション処理
             $this->transaction(function () use ($dao, $requestData) {
@@ -258,12 +273,10 @@ class Tff220Controller extends BaseAspitKoguchiController
                 if ($requestData['viewPersonalCostTable'] === '1') {
                     $dao->MergePersonalCostData($requestData, $updateDateTime);
                 }
-                /* TODO
                 if ($requestData['isConfirm']) {
                     //予算登録処理
                     $dao->MergeYosanData($requestData, $updateDateTime);
                 }
-                */
             }, $dao->getConnectionNo());
         } catch (AspitException $e) {
             $this->logger->error('Tff220Controller->updateYosan：一時保存・予算確定処理エラー', $e);
