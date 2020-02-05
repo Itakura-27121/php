@@ -1405,6 +1405,7 @@ function as_kickExeTbp280(vData) {
  * @property {string} summaryPeriodFrom
  * @property {string} kigyoCode
  * @property {string} tenpoCode
+ * @property {string} shainCode
  */
 function as_waitTbp280(jsonOfPdf) {
     if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
@@ -1414,7 +1415,8 @@ function as_waitTbp280(jsonOfPdf) {
             {"name": "executeControlKubun", "value": jsonOfPdf.executeControlKubun},
             {"name": "warningStartDate", "value": jsonOfPdf.summaryPeriodFrom},
             {"name": "kigyoCode", "value": jsonOfPdf.kigyoCode},
-            {"name": "tenpoCode", "value": jsonOfPdf.tenpoCode}
+            {"name": "tenpoCode", "value": jsonOfPdf.tenpoCode},
+            {"name": "shainCode", "value": jsonOfPdf.shainCode}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({

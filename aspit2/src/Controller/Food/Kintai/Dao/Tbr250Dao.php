@@ -142,13 +142,13 @@ SQL;
      *
      * @param string $fcMode FCモード
      * @return array 警告カテゴリリスト
-     *               [カテゴリCD =>
-     *                  [
-     *                      'categoryCode' => カテゴリCD,
-     *                      'categoryName' => カテゴリ名称,
-     *                      'warningList' => [警告CD => 警告内容],
-     *                  ]
-     *               ]
+     *                       [カテゴリCD =>
+     *                       [
+     *                       'categoryCode' => カテゴリCD,
+     *                       'categoryName' => カテゴリ名称,
+     *                       'warningList' => [警告CD => 警告内容],
+     *                       ]
+     *                       ]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectOutputWarningList_forIndex(string $fcMode)
@@ -1177,6 +1177,35 @@ SQL;
     }
 
     /**
+     * 社員CD取得処理（リクエストパラメータチェック）。
+     *
+     * @param array $criteria 検索条件
+     * @return string 社員CD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShainCode(array $criteria): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT 社員CD
+FROM M_社員
+WHERE 企業CD = :kigyoCode
+AND 店舗CD = :tenpoCode
+AND 表示用社員CD = :employeeCode
+SQL;
+        //存在チェック処理
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindIntValue('employeeCode', $criteria['employeeCode']);
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return "";
+        }
+    }
+
+    /**
      * [W_抽出条件_選択店舗]の勤怠締め情報更新処理。
      *
      * @param string $createDateTime 作成日時
@@ -1432,6 +1461,7 @@ SQL;
             return 0;
         }
     }
+
     /**
      * [L_CSVダウンロード管理F] の取得処理（ダウンロードファイルパスの取得）。
      *

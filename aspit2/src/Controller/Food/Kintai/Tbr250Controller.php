@@ -242,7 +242,7 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('resultCode','categoryWarningList'));
+        $this->set(compact('resultCode', 'categoryWarningList'));
     }
 
     /**
@@ -579,7 +579,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'shoriId'    => '',
+            'shoriId' => '',
         ];
         $shoriId = $requestData['shoriId'];
         $dao = new Tbr250Dao($this);
@@ -630,6 +630,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
         $kigyoCode = '';
         $tenpoCode = '';
+        $shainCode = '';
 
         //選択企業、選択店舗を取得し、$requestDataのkigyoCode, tenpoCodeとしてセット
         $requestData['kigyoCode'] = '0';
@@ -671,6 +672,9 @@ class Tbr250Controller extends BaseAspitKintaiController
                     $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
                 }
             }
+            if ($requestData['employeeCode'] > 0) {
+                $shainCode = $dao->selectShainCode($requestData);
+            }
 
             //バッチに渡す引数の値を取得
             if ($requestData['displayKubun'] === self::DISPLAY_KUBUN_SHIFT) {
@@ -695,8 +699,14 @@ class Tbr250Controller extends BaseAspitKintaiController
                     break;
             }
 
-            //・バッチを起動： TBP280/TBP280.exe
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP280' . DS . 'TBP280.exe ' . 'aspit2' . ' ' . '{batchId}' . ' ' . $requestData['kigyoCode'] . ' ' . $executeControlKubun . ' ' . $summaryPeriodFrom . ' ' . $summaryPeriodTo;
+            //・バッチを起動： TBP280/TBP280.exe 識別用キーワード バッチ処理ID 企業CD 実行制御区分 集計期間From 集計期間To
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP280' . DS . 'TBP280.exe';
+            $command .= ' ' . 'aspit2';
+            $command .= ' ' . '{batchId}';
+            $command .= ' ' . $requestData['kigyoCode'];
+            $command .= ' ' . $executeControlKubun;
+            $command .= ' ' . $summaryPeriodFrom;
+            $command .= ' ' . $summaryPeriodTo;
             $this->logger->debug('Tbr250Controller->kickExeTbp280：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -717,7 +727,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'executeControlKubun', 'summaryPeriodFrom', 'kigyoCode', 'tenpoCode'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'executeControlKubun', 'summaryPeriodFrom', 'kigyoCode', 'tenpoCode', 'shainCode'));
     }
 
     /**
@@ -777,9 +787,17 @@ class Tbr250Controller extends BaseAspitKintaiController
         $warningStartDate = $requestData['warningStartDate'];
         $kigyoCode = $requestData['kigyoCode'];
         $tenpoCode = $requestData['tenpoCode'];
+        $shainCode = $requestData['shainCode'];
 
-        //・バッチを起動： TBP290/TBP290.exe 処理ID バッチSQLID
-        $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP290' . DS . 'TBP290.exe ' . 'aspit2' . ' ' . '{batchId}' . $executeControlKubun . ' ' . $warningStartDate . ' ' . $kigyoCode . ' ' . $tenpoCode;
+        //・バッチを起動： TBP290/TBP290.exe 識別用キーワード バッチ処理ID 実行制御区分 警告開始日 企業CD 店舗CD 社員CD
+        $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP290' . DS . 'TBP290.exe';
+        $command .= ' ' . 'aspit2';
+        $command .= ' ' . '{batchId}';
+        $command .= ' ' . $executeControlKubun;
+        $command .= ' ' . $warningStartDate;
+        $command .= ' ' . $kigyoCode;
+        $command .= ' ' . $tenpoCode;
+        $command .= ' ' . $shainCode;
         $this->logger->debug('Tbr250Controller->kickExeTbp290：バッチ起動：' . $command);
         $result = $this->requestBatchCommand($command);
         $batchId = $result['batchId'];
