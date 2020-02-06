@@ -454,8 +454,8 @@ function asOnClick_recalculateByDayForMonthYosanDirectInput() {
     var xUriage = hasuShoriWithComma(divideSafeZero($xGetsudoRow.find("input[name=oldUriage]").val(), xYosanCalculateDateCount), 0, false);
     var xYosan = hasuShoriWithComma(divideSafeZero($xGetsudoRow.find("input[name=oldYosan]").val(), xYosanCalculateDateCount), 0, false);
     var xCustomerCount = hasuShoriWithComma(divideSafeZero($xGetsudoRow.find("input[name=oldCustomerCount]").val(), xYosanCalculateDateCount), 0, false);
-    var xRotationRate = hasuShoriWithComma((divideSafeZero(xCustomerCount, $xGetsudoRow.find("input[name=oldSeatCount]").val(), 1) - 1) * 100, 2, true);
-    var xCustomerTanka = hasuShoriWithComma(divideSafeZero(xYosan, xCustomerCount), 0, false);
+    var xRotationRate = hasuShoriWithComma(divideSafeZero(xCustomerCount, $xGetsudoRow.find("input[name=oldSeatCount]").val()), 2, true);
+    var xCustomerTanka = hasuShoriWithComma(divideSafeZero(xUriage, xCustomerCount), 0, false);
     var xCompleteRate = hasuShoriWithComma((divideSafeZero(xUriage, xYosan, 1) - 1) * 100, 2, true);
     //セット処理
     var $xTargetRow = $xTargetTable.find("tbody.simulator-detail-table tr");
@@ -857,7 +857,6 @@ function asCheckDifferent(tableId) {
             }
         }
     };
-    //TODO：blurイベントなどによって表示値の更新があった場合、更新された要素は通常背景色に戻す。
 
     // ■月度テーブル■
     $("#" + tableId + " tbody:not(.simulator-detail-table) tr").each(function () {
@@ -1057,6 +1056,14 @@ function asSetHiddenByInput($vObject) {
         $xRow.find("input[name=customerTanka]").val(aspit.trim($xLabelCustomerTanka.text()));
         $xRow.find("input[name=yosanGrowRate]").val($xRow.find("input[name=yosanYosanGrowRate]").val());
         $xRow.find("input[name=uriageYosan]").val($xYosanUriageYosan.val());
+        //hidden値から客数と金額のラベル表示値、客単価の入力値を同期
+        $xRow.find("span[data-cell-name=labelCustomerCountGrowRate]").text($xRow.find("input[name=customerCountGrowRate]").val());
+        $xRow.find("span[data-cell-name=labelCustomerCount]").text($xRow.find("input[name=customerCount]").val());
+        $xRow.find("span[data-cell-name=labelRotationRate]").text($xRow.find("input[name=rotationRate]").val());
+        $xRow.find("span[data-cell-name=labelYosanGrowRate]").text($xRow.find("input[name=yosanGrowRate]").val());
+        $xRow.find("span[data-cell-name=labelUriageYosan]").text($xRow.find("input[name=uriageYosan]").val());
+        $xRow.find("input[name=yosanCustomerTankaSubtract]").val($xRow.find("input[name=customerTankaSubtract]").val());
+        $xRow.find("input[name=yosanCustomerTanka]").val($xRow.find("input[name=customerTanka]").val());
     } else if (xInputType === "2") {
         //客単価と金額
         $xLabelCustomerCountGrowRate = $xRow.find("span[data-cell-name=labelCustomerCountGrowRate]");
@@ -1082,6 +1089,14 @@ function asSetHiddenByInput($vObject) {
         $xRow.find("input[name=customerTanka]").val($xYosanCustomerTanka.val());
         $xRow.find("input[name=yosanGrowRate]").val($xRow.find("input[name=yosanYosanGrowRate]").val());
         $xRow.find("input[name=uriageYosan]").val($xYosanUriageYosan.val());
+        //hidden値から客単価と金額のラベル表示値、客数の入力値を同期
+        $xRow.find("span[data-cell-name=labelCustomerTankaSubtract]").text($xRow.find("input[name=customerTankaSubtract]").val());
+        $xRow.find("span[data-cell-name=labelCustomerTanka]").text($xRow.find("input[name=customerTanka]").val());
+        $xRow.find("span[data-cell-name=labelYosanGrowRate]").text($xRow.find("input[name=yosanGrowRate]").val());
+        $xRow.find("span[data-cell-name=labelUriageYosan]").text($xRow.find("input[name=uriageYosan]").val());
+        $xRow.find("input[name=yosanCustomerCountGrowRate]").val($xRow.find("input[name=customerCountGrowRate]").val());
+        $xRow.find("input[name=yosanCustomerCount]").val($xRow.find("input[name=customerCount]").val());
+        $xRow.find("input[name=yosanRotationRate]").val($xRow.find("input[name=rotationRate]").val());
     } else {
         //客数と客単価
         $xLabelYosanGrowRate = $xRow.find("span[data-cell-name=labelYosanGrowRate]");
@@ -1093,6 +1108,7 @@ function asSetHiddenByInput($vObject) {
         $xLabelUriageYosan.text(aspit.numberFormat(xUriageYosan));
         var $xOldUriage = $xRow.find("input[name=oldUriage]");
         $xLabelYosanGrowRate.text(hasuShoriWithComma(divideSafeZero(xUriageYosan, $xOldUriage.val()), 0, false));
+        //hidden値反映
         $xRow.find("input[name=customerCountGrowRate]").val($xRow.find("input[name=yosanCustomerCountGrowRate]").val());
         $xRow.find("input[name=customerCount]").val($xYosanCustomerCount.val());
         $xRow.find("input[name=rotationRate]").val($xRow.find("input[name=yosanRotationRate]").val());
@@ -1100,6 +1116,14 @@ function asSetHiddenByInput($vObject) {
         $xRow.find("input[name=customerTanka]").val($xYosanCustomerTanka.val());
         $xRow.find("input[name=yosanGrowRate]").val(aspit.trim($xLabelYosanGrowRate.text()));
         $xRow.find("input[name=uriageYosan]").val(aspit.trim($xLabelUriageYosan.text()));
+        //hidden値から客数と客単価のラベル表示値、金額の入力値を同期
+        $xRow.find("span[data-cell-name=labelCustomerCountGrowRate]").text($xRow.find("input[name=customerCountGrowRate]").val());
+        $xRow.find("span[data-cell-name=labelCustomerCount]").text($xRow.find("input[name=customerCount]").val());
+        $xRow.find("span[data-cell-name=labelRotationRate]").text($xRow.find("input[name=rotationRate]").val());
+        $xRow.find("span[data-cell-name=labelCustomerTankaSubtract]").text($xRow.find("input[name=customerTankaSubtract]").val());
+        $xRow.find("span[data-cell-name=labelCustomerTanka]").text($xRow.find("input[name=customerTanka]").val());
+        $xRow.find("input[name=yosanYosanGrowRate]").val($xRow.find("input[name=yosanGrowRate]").val());
+        $xRow.find("input[name=yosanUriageYosan]").val($xRow.find("input[name=uriageYosan]").val());
     }
 }
 

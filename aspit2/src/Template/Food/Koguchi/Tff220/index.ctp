@@ -239,14 +239,17 @@ use App\View\AspitFoodView;
     </div>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTff150Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tff150', '_base' => false])]); ?>
-<?php /* TODO：引継値 */ ?>
 <?= $this->AspitFood->formEnd(); ?>
+<?php /* TODO：↓asp側では遷移元からの検索条件をcookieを使って引き継いでいる？PHP→ASPなのでasp側に細工が必要？ */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar200Form', 'type' => 'post', 'target' => 'windowTar200', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/ta/tar200/default.asp']); ?>
     <input type="hidden" name="popup" value="1">
+    <input type="hidden" name="hidDispCount" value="1">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar210Form', 'type' => 'post', 'target' => 'windowTar210', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/ta/tar210/default.asp']); ?>
     <input type="hidden" name="popup" value="1">
+    <input type="hidden" name="hidDispCount" value="1">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar150Form', 'type' => 'post', 'target' => 'windowTar150', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/ta/tar150/default.asp']); ?>
     <input type="hidden" name="popup" value="1">
+    <input type="hidden" name="hidDispCount" value="1">
 <?= $this->AspitFood->formEnd(); ?>
