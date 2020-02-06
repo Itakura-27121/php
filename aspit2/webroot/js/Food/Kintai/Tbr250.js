@@ -137,11 +137,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "pagePrev":
                 //前のデータ（明細部）
-                asOnClickPagePrev();
+                asPageMovement(-1);
                 break;
             case "pageNext":
                 //次のデータ（明細部）
-                asOnClickPageNext();
+                asPageMovement(1);
                 break;
             case "outputAll":
                 //全データ出力（明細部）
@@ -1726,23 +1726,13 @@ function asOnClick_gotoTbr040() {
 //region ページング関係の処理
 
 /**
- * pagePrevボタン押下時処理
+ * ページ移動処理
+ *
+ * @param {int} vPageMove ページ移動量
  */
-function asOnClickPagePrev() {
+function asPageMovement(vPageMove) {
     var xMergeData = [
-        {"name": "paging_pageNumber", "value": ($("#pageNumber").val() - 0) - 1},
-        {"name": "paging_pageKey", "value": 0},
-        {"name": "paging_employeeCode", "value": 0}
-    ];
-    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
-}
-
-/**
- * pageNextボタン押下時処理
- */
-function asOnClickPageNext() {
-    var xMergeData = [
-        {"name": "paging_pageNumber", "value": ($("#pageNumber").val() - 0) + 1},
+        {"name": "paging_pageNumber", "value": ($("#pageNumber").val() - 0) + vPageMove},
         {"name": "paging_pageKey", "value": 0},
         {"name": "paging_employeeCode", "value": 0}
     ];
