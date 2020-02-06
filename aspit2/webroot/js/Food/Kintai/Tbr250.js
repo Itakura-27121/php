@@ -477,7 +477,7 @@ function asOnClick_toggleDisplayCategory(vObject) {
     $(vObject).addClass("display-none");
 
     //警告リスト表示切替
-    if (vObject.id.match(/on$/)) {
+    if ($(vObject).hasClass("toggle-triangle-icon-on")) {
         $("#warningCategoryListRow" + categoryCode).addClass("display-none");
     } else {
         $("#warningCategoryListRow" + categoryCode).removeClass("display-none");
