@@ -486,7 +486,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             }, $dao->getConnectionNo());
 
             //・CSVダウンロードバッチを起動： TWP460/TWP460.exe バッチSQLID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId;
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP470' . DS . 'TWP460.exe ' . $shoriId;
             $this->logger->debug('Tbr250Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
