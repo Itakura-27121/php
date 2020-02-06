@@ -28,6 +28,9 @@
  *
  * @typedef {Object} searchForm
  * @property {Object} searchCriteria
+ * @property {Object} createDateTime
+ * @property {object} hidExecuteKubun
+ * @property {Object} fcmode
  */
 
 //DateObj
