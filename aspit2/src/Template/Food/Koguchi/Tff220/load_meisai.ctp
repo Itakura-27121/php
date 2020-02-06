@@ -2054,6 +2054,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                     <tbody>
                     <?php
                     $index = 0;
+                    $totalCostByDay = 0;
+                    $totalKingaku = 0;
                     ?>
                     <?php foreach ($personalCostData as $key => $row): ?>
                         <?php
@@ -2064,6 +2066,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             $dayOfWeekClass = 'label-saturday';
                         }
                         $index++;
+                        $totalCostByDay += (int)$row['1日あたりの金額'];
+                        $totalKingaku += (int)$row['概算金額'];
                         ?>
                         <tr data-index="<?= h($index) ?>">
                             <td class="date-type">
@@ -2135,10 +2139,10 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         <td class="table-margin-cell" colspan="4"></td>
                         <td class="total-label">合計</td>
                         <td class="cost-by-date table-cell-right">
-                            ￥<span id="totalCostByDay"><?php /* jsで計算 */ ?></span>
+                            ￥<span id="totalCostByDay"><?= h($totalCostByDay) ?></span>
                         </td>
                         <td class="calculate-cost table-cell-right">
-                            ￥<span id="totalKingaku"><?php /* jsで計算 */ ?></span>
+                            ￥<span id="totalKingaku"><?= h($totalKingaku) ?></span>
                         </td>
                     </tr>
                     </tbody>
