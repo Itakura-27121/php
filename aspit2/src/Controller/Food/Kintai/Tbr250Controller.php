@@ -162,13 +162,6 @@ class Tbr250Controller extends BaseAspitKintaiController
                 'targetGetsudo' => '',
                 'targetDateFrom' => '',
             ];
-
-            //表示する警告内容リスト取得
-            $outputWarningList = $dao->selectOutputWarningList_forIndex($this->getFCMode());
-
-            //警告カテゴリCDのリストを取得
-            $warningCategoryCodeList = array_keys($outputWarningList);
-
             //対象期間(年)の最大・最小
             if ($this->isAspit()) {
                 $searchFormData['minYear'] = DateTimeUtility::MIN_YEAR;
@@ -177,11 +170,15 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $searchFormData['minYear'] = date_create('-1 year')->format('Y');
                 $searchFormData['maxYear'] = date_create('+2 year')->format('Y');
             }
-
             //締日、月度ﾌﾗｸﾞを取得する
             list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag($this->getAspitSession()->workComCode(), ['0'], self::EMPLOYEE_KUBUN_ALL);
             $searchFormData['targetGetsudo'] = $this->getGetsudo($today, $shimeDay, $getsudoFlag);
             $searchFormData['targetDateFrom'] = $this->getGetsudoDate($searchFormData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
+
+            //表示する警告内容リスト取得
+            $outputWarningList = $dao->selectOutputWarningList_forIndex($this->getFCMode());
+            //警告カテゴリCDのリストを取得
+            $warningCategoryCodeList = array_keys($outputWarningList);
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_GET_CATEGORY_WARNING_LIST', 'tbr250', 'getCategoryWarningList');
