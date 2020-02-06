@@ -156,11 +156,11 @@ class Tbr250Controller extends BaseAspitKintaiController
             //・変数初期化処理
             $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $searchFormData = [
-                'minYear',
-                'maxYear',
+                'minYear' => '',
+                'maxYear' => '',
                 'targetDate' => date_create_immutable($today)->format('Y/m/d'),
-                'targetGetsudo',
-                'targetDateFrom',
+                'targetGetsudo' => '',
+                'targetDateFrom' => '',
             ];
 
             //表示する警告内容リスト取得
