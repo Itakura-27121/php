@@ -301,7 +301,6 @@ $list = function ($outputWarningList) {
 </div>
 <div id="resultContainer">
 </div>
-<?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ ダウンロードフォーム ▼▼▼*/ ?>
 <?= $this->Form->create(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
