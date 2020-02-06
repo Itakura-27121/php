@@ -33,6 +33,14 @@
  * @property {Object} fcmode
  */
 
+/**
+ * 明細フォームの要素定義
+ *
+ * @typedef {Object} meisaiForm
+ * @property {Object} pageNumber
+ * @property {object} hidExecuteKubun
+ */
+
 //DateObj
 var targetDate;
 var targetDateFrom;
@@ -137,11 +145,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "pagePrev":
                 //前のデータ（明細部）
-                asPageMovement(-1);
+                asPageMovement((meisaiForm.pageNumber.value - 0) - 1);
                 break;
             case "pageNext":
                 //次のデータ（明細部）
-                asPageMovement(1);
+                asPageMovement((meisaiForm.pageNumber.value - 0) + 1);
                 break;
             case "outputAll":
                 //全データ出力（明細部）
@@ -1728,11 +1736,11 @@ function asOnClick_gotoTbr040() {
 /**
  * ページ移動処理
  *
- * @param {int} vPageMove ページ移動量
+ * @param {int} vPageNumber ページ番号
  */
-function asPageMovement(vPageMove) {
+function asPageMovement(vPageNumber) {
     var xMergeData = [
-        {"name": "paging_pageNumber", "value": ($("#pageNumber").val() - 0) + vPageMove},
+        {"name": "paging_pageNumber", "value": vPageNumber},
         {"name": "paging_pageKey", "value": 0},
         {"name": "paging_employeeCode", "value": 0}
     ];
