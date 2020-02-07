@@ -1800,6 +1800,7 @@ SQL;
               ,:tenpoCode             AS 店舗CD
               ,:calculateYM           AS 売上年月
               ,:uriageYMD             AS 売上年月日
+              ,:dayOfWeekKubun        AS 曜日区分
               ,:customerCountGrowRate AS 客数伸び率
               ,:customerCount         AS 客数
               ,:rotationRate          AS 回転率
@@ -1835,6 +1836,7 @@ INSERT (
        ,[店舗CD]
        ,[売上年月]
        ,[売上年月日]
+       ,[曜日区分]
        ,[客数伸び率]
        ,[客数]
        ,[回転率]
@@ -1852,6 +1854,7 @@ VALUES (
        ,WK_画面入力値.店舗CD
        ,WK_画面入力値.売上年月
        ,WK_画面入力値.売上年月日
+       ,WK_画面入力値.曜日区分
        ,WK_画面入力値.客数伸び率
        ,WK_画面入力値.客数
        ,WK_画面入力値.回転率
@@ -1872,7 +1875,8 @@ SQL;
             $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
             $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
             $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
-            $stmt->bindStrValue('uriageYMD', $row['行区分']);
+            $stmt->bindStrValue('uriageYMD', substr($row['行区分'], 0, 10));
+            $stmt->bindStrValue('dayOfWeekKubun', substr($row['行区分'], 10, 1));
             $stmt->bindDecValue('customerCountGrowRate', $row['客数伸び率']);
             $stmt->bindIntValue('customerCount', $row['客数']);
             $stmt->bindDecValue('rotationRate', $row['回転率']);
@@ -2085,7 +2089,7 @@ SQL;
             $stmt->bindIntValue('personalCount', $row['人数']);
             $stmt->bindIntValue('costByHour', $row['平均時給']);
             $stmt->bindIntValue('dateCount', $row['日数']);
-            $stmt->bindIntValue('averageTime', $row['平均時間']);
+            $stmt->bindDecValue('averageTime', $row['平均時間']);
             $stmt->bindIntValue('costByDay', $row['1日あたりの金額']);
             $stmt->bindIntValue('kingaku', $row['概算金額']);
             $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
@@ -2179,7 +2183,7 @@ SQL;
             $stmt->bindIntValue('personalCount', $row['人数']);
             $stmt->bindIntValue('costByHour', $row['平均時給']);
             $stmt->bindIntValue('dateCount', $row['日数']);
-            $stmt->bindIntValue('averageTime', $row['平均時間']);
+            $stmt->bindDecValue('averageTime', $row['平均時間']);
             $stmt->bindIntValue('costByDay', $row['1日あたりの金額']);
             $stmt->bindIntValue('kingaku', $row['概算金額']);
             $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());

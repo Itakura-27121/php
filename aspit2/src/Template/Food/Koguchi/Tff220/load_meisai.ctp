@@ -1980,7 +1980,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 class="day-of-week-<?= h($row['曜日区分']) ?> weekday-and-holiday-<?= h($row['平日週末区分']) ?>">
                                 <td class="table-cell-center">
                                     <span><?= h($row['売上年月日']) ?></span>
-                                    <?= $this->AspitFood->hidden('rowKubun', ['id' => "date_rowKubun_$index", 'value' => $row['年月日']]) ?>
+                                    <?= $this->AspitFood->hidden('rowKubun', ['id' => "date_rowKubun_$index", 'value' => $row['年月日'] . $row['曜日区分']]) ?>
                                 </td>
                                 <td class="table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
