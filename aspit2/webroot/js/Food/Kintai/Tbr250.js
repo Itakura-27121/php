@@ -675,13 +675,28 @@ function afValidate_SearchCriteria() {
         }
     }
 
+    //警告表示条件チェック
+    if (!asValidate_WarningList()) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "警告表示条件"));
+        return false;
+    }
+
+    //チェックOK
+    return true;
+}
+
+/**
+ * 警告表示条件チェック処理
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function asValidate_WarningList() {
     var $idList = $("#outputCriteriaTable select.selectWarningList").map(function () {
         return $(this).prop("id");
     });
     //警告表示条件に1件でも選択無しがある場合NG
     for (var index = 0; index < $idList.length; index++) {
         if ($("#" + $idList[index]).val() === null) {
-            alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "警告表示条件"));
             return false;
         }
     }
@@ -699,7 +714,6 @@ function afValidate_SearchCriteria() {
         }
     }
     if (unselectedAllFlg) {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "警告表示条件"));
         return false;
     }
 
@@ -1020,9 +1034,6 @@ function asOnClick_recalculate() {
     aspit.scrollTop();
 
     //入力内容を検証する
-    if (!afValidate_SearchCriteria()) {
-        return;
-    }
     if (!afValidate_recalculate()) {
         return;
     }
@@ -1096,6 +1107,12 @@ function afValidate_recalculate() {
                 return false;
             }
         }
+    }
+
+    //警告表示条件チェック
+    if (!asValidate_WarningList()) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "警告表示条件"));
+        return false;
     }
 
     return true;
