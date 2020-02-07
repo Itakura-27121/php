@@ -21,6 +21,7 @@ use App\View\AspitFoodView;
  * @var array         $dayOfWeekData
  * @var array         $weekdayAndHolidayData
  * @var array         $dateData
+ * @var string        $calculateDateCount
  * @var array         $personalCostData
  * @var array         $personalCostTotalData
  * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
@@ -45,7 +46,7 @@ $numberFormat = function (string $value, int $decimals = 0) {
 
 //区分値
 $inputTypeKubun = ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'];
-$dayTypeList = [1 => '平日', 2 => '休日', 3 => '祝日', 4 => '祝前日'];
+$dayTypeList = [1 => '平日', 2 => '祝前日', 3 => '祝日', 4 => '週末'];
 
 //採用中シミュレータ名
 $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $carry, array $row) {
@@ -155,7 +156,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </tr>
                         <tr>
                             <td rowspan="2" colspan="2">月度</td>
-                            <td colspan="7">
+                            <td colspan="7" class="table-cell-light-color">
                                 <span>過去実績平均</span>
                                 <span class="label-target-getsudo-range">
                                 (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
@@ -174,13 +175,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                         </tr>
                         <tr>
-                            <td>売上</td>
-                            <td>予算</td>
-                            <td>客数</td>
-                            <td>席数</td>
-                            <td>回転率</td>
-                            <td>客単価</td>
-                            <td>達成率</td>
+                            <td class="table-cell-light-color">売上</td>
+                            <td class="table-cell-light-color">予算</td>
+                            <td class="table-cell-light-color">客数</td>
+                            <td class="table-cell-light-color">席数</td>
+                            <td class="table-cell-light-color">回転率</td>
+                            <td class="table-cell-light-color">客単価</td>
+                            <td class="table-cell-light-color">達成率</td>
                             <td colspan="2">
                                 <label class="description">
                                     客数伸び率
@@ -300,8 +301,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                             <td class="table-cell-right">
                                 <div class="input-customer-tanka display-none">
-                                    <?= $this->AspitFood->text('yosanCustomerTankaSubtract', 7,
-                                        ['class'             => 'validate-target numeric-7',
+                                    <?= $this->AspitFood->text('yosanCustomerTankaSubtract', 8,
+                                        ['class'             => 'validate-target numeric-8',
                                          'value'             => h($numberFormat($yosanRow['客単価加減値'])),
                                          'data-getsudo-flag' => '1',
                                          'data-item-name'    => '客単価加減値',
@@ -390,15 +391,28 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                         </tr>
                         <tr>
-                            <td>曜日</td>
-                            <td>日数</td>
-                            <td>売上</td>
-                            <td>予算</td>
-                            <td>客数</td>
-                            <td>席数</td>
-                            <td>回転率</td>
-                            <td>客単価</td>
-                            <td>達成率</td>
+                            <td rowspan="2">曜日</td>
+                            <td rowspan="2">日数</td>
+                            <td colspan="7" class="table-cell-light-color">
+                                <span>過去実績平均</span>
+                                <span class="label-target-getsudo-range">
+                                (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
+                                ～
+                                <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>)
+                            </span>
+                            </td>
+                            <td colspan="9">
+                                <div class="flexbox-center">予算</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="table-cell-light-color">売上</td>
+                            <td class="table-cell-light-color">予算</td>
+                            <td class="table-cell-light-color">客数</td>
+                            <td class="table-cell-light-color">席数</td>
+                            <td class="table-cell-light-color">回転率</td>
+                            <td class="table-cell-light-color">客単価</td>
+                            <td class="table-cell-light-color">達成率</td>
                             <td colspan="2">
                                 <label class="description">
                                     客数伸び率
@@ -613,7 +627,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </tr>
                         <tr>
                             <td class="getsudo" rowspan="2" colspan="2">月度</td>
-                            <td colspan="7">
+                            <td colspan="7" class="table-cell-light-color">
                                 <span>過去実績平均</span>
                                 <span class="label-target-getsudo-range">
                                 (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
@@ -632,13 +646,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                         </tr>
                         <tr>
-                            <td>売上</td>
-                            <td>予算</td>
-                            <td>客数</td>
-                            <td>席数</td>
-                            <td>回転率</td>
-                            <td>客単価</td>
-                            <td>達成率</td>
+                            <td class="table-cell-light-color">売上</td>
+                            <td class="table-cell-light-color">予算</td>
+                            <td class="table-cell-light-color">客数</td>
+                            <td class="table-cell-light-color">席数</td>
+                            <td class="table-cell-light-color">回転率</td>
+                            <td class="table-cell-light-color">客単価</td>
+                            <td class="table-cell-light-color">達成率</td>
                             <td colspan="2">
                                 <label class="description">
                                     客数伸び率
@@ -763,15 +777,28 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                         </tr>
                         <tr>
-                            <td>曜日</td>
-                            <td>日数</td>
-                            <td>売上</td>
-                            <td>予算</td>
-                            <td>客数</td>
-                            <td>席数</td>
-                            <td>回転率</td>
-                            <td>客単価</td>
-                            <td>達成率</td>
+                            <td rowspan="2">曜日</td>
+                            <td rowspan="2">日数</td>
+                            <td colspan="7" class="table-cell-light-color">
+                                <span>過去実績平均</span>
+                                <span class="label-target-getsudo-range">
+                                (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
+                                ～
+                                <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>)
+                            </span>
+                            </td>
+                            <td colspan="9">
+                                <div class="flexbox-center">予算</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="table-cell-light-color">売上</td>
+                            <td class="table-cell-light-color">予算</td>
+                            <td class="table-cell-light-color">客数</td>
+                            <td class="table-cell-light-color">席数</td>
+                            <td class="table-cell-light-color">回転率</td>
+                            <td class="table-cell-light-color">客単価</td>
+                            <td class="table-cell-light-color">達成率</td>
                             <td colspan="2">
                                 <label class="description">
                                     客数伸び率
@@ -904,8 +931,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 </td>
                                 <td class="table-cell-right">
                                     <div class="input-customer-tanka display-none">
-                                        <?= $this->AspitFood->text('yosanCustomerTankaSubtract', 7,
-                                            ['class'          => 'validate-target numeric-7',
+                                        <?= $this->AspitFood->text('yosanCustomerTankaSubtract', 8,
+                                            ['class'          => 'validate-target numeric-8',
                                              'value'          => h($numberFormat($row['予算']['客単価加減値'])),
                                              'data-item-name' => '客単価加減値',
                                              'data-int-digit' => '6',
@@ -1052,7 +1079,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </tr>
                         <tr>
                             <td class="getsudo" rowspan="2" colspan="2">月度</td>
-                            <td colspan="7">
+                            <td colspan="7" class="table-cell-light-color">
                                 <span>過去実績平均</span>
                                 <span class="label-target-getsudo-range">
                                 (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
@@ -1071,13 +1098,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                         </tr>
                         <tr>
-                            <td>売上</td>
-                            <td>予算</td>
-                            <td>客数</td>
-                            <td>席数</td>
-                            <td>回転率</td>
-                            <td>客単価</td>
-                            <td>達成率</td>
+                            <td class="table-cell-light-color">売上</td>
+                            <td class="table-cell-light-color">予算</td>
+                            <td class="table-cell-light-color">客数</td>
+                            <td class="table-cell-light-color">席数</td>
+                            <td class="table-cell-light-color">回転率</td>
+                            <td class="table-cell-light-color">客単価</td>
+                            <td class="table-cell-light-color">達成率</td>
                             <td colspan="2">
                                 <label class="description">
                                     客数伸び率
@@ -1202,15 +1229,28 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                         </tr>
                         <tr>
-                            <td></td>
-                            <td>日数</td>
-                            <td>売上</td>
-                            <td>予算</td>
-                            <td>客数</td>
-                            <td>席数</td>
-                            <td>回転率</td>
-                            <td>客単価</td>
-                            <td>達成率</td>
+                            <td rowspan="2"></td>
+                            <td rowspan="2">日数</td>
+                            <td colspan="7" class="table-cell-light-color">
+                                <span>過去実績平均</span>
+                                <span class="label-target-getsudo-range">
+                                (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
+                                ～
+                                <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>)
+                            </span>
+                            </td>
+                            <td colspan="9">
+                                <div class="flexbox-center">予算</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="table-cell-light-color">売上</td>
+                            <td class="table-cell-light-color">予算</td>
+                            <td class="table-cell-light-color">客数</td>
+                            <td class="table-cell-light-color">席数</td>
+                            <td class="table-cell-light-color">回転率</td>
+                            <td class="table-cell-light-color">客単価</td>
+                            <td class="table-cell-light-color">達成率</td>
                             <td colspan="2">
                                 <label class="description">
                                     客数伸び率
@@ -1335,8 +1375,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 </td>
                                 <td class="table-cell-right">
                                     <div class="input-customer-tanka display-none">
-                                        <?= $this->AspitFood->text('yosanCustomerTankaSubtract', 7,
-                                            ['class'          => 'validate-target numeric-7',
+                                        <?= $this->AspitFood->text('yosanCustomerTankaSubtract', 8,
+                                            ['class'          => 'validate-target numeric-8',
                                              'value'          => h($numberFormat($row['予算']['客単価加減値'])),
                                              'data-item-name' => '客単価加減値',
                                              'data-int-digit' => '6',
@@ -1486,7 +1526,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </tr>
                             <tr>
                                 <td class="getsudo" rowspan="2" colspan="2">月度</td>
-                                <td colspan="7">
+                                <td colspan="7" class="table-cell-light-color">
                                     <span>過去実績平均</span>
                                     <span class="label-target-getsudo-range">
                                 (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
@@ -1506,13 +1546,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 </td>
                             </tr>
                             <tr>
-                                <td>売上</td>
-                                <td>予算</td>
-                                <td>客数</td>
-                                <td>席数</td>
-                                <td>回転率</td>
-                                <td>客単価</td>
-                                <td>達成率</td>
+                                <td class="table-cell-light-color">売上</td>
+                                <td class="table-cell-light-color">予算</td>
+                                <td class="table-cell-light-color">客数</td>
+                                <td class="table-cell-light-color">席数</td>
+                                <td class="table-cell-light-color">回転率</td>
+                                <td class="table-cell-light-color">客単価</td>
+                                <td class="table-cell-light-color">達成率</td>
                                 <td colspan="2">
                                     <label class="description">
                                         客数伸び率
@@ -1691,7 +1731,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </tr>
                         <tr>
                             <td class="getsudo" rowspan="2" colspan="2">月度</td>
-                            <td colspan="7">
+                            <td colspan="7" class="table-cell-light-color">
                                 <span>過去実績平均</span>
                                 <span class="label-target-getsudo-range">
                                 (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
@@ -1711,13 +1751,13 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                         </tr>
                         <tr>
-                            <td>売上</td>
-                            <td>予算</td>
-                            <td>客数</td>
-                            <td>席数</td>
-                            <td>回転率</td>
-                            <td>客単価</td>
-                            <td>達成率</td>
+                            <td class="table-cell-light-color">売上</td>
+                            <td class="table-cell-light-color">予算</td>
+                            <td class="table-cell-light-color">客数</td>
+                            <td class="table-cell-light-color">席数</td>
+                            <td class="table-cell-light-color">回転率</td>
+                            <td class="table-cell-light-color">客単価</td>
+                            <td class="table-cell-light-color">達成率</td>
                             <td colspan="2">
                                 <label class="description">
                                     客数伸び率
@@ -1847,15 +1887,28 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                             </td>
                         </tr>
                         <tr>
-                            <td>日付</td>
-                            <td>曜日</td>
-                            <td>売上</td>
-                            <td>予算</td>
-                            <td>客数</td>
-                            <td>席数</td>
-                            <td>回転率</td>
-                            <td>客単価</td>
-                            <td>達成率</td>
+                            <td rowspan="2">日付</td>
+                            <td rowspan="2">曜日</td>
+                            <td colspan="7" class="table-cell-light-color">
+                                <span>過去実績平均</span>
+                                <span class="label-target-getsudo-range">
+                                (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
+                                ～
+                                <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>)
+                            </span>
+                            </td>
+                            <td colspan="9">
+                                <div class="flexbox-center">予算</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="table-cell-light-color">売上</td>
+                            <td class="table-cell-light-color">予算</td>
+                            <td class="table-cell-light-color">客数</td>
+                            <td class="table-cell-light-color">席数</td>
+                            <td class="table-cell-light-color">回転率</td>
+                            <td class="table-cell-light-color">客単価</td>
+                            <td class="table-cell-light-color">達成率</td>
                             <td colspan="2">
                                 <label class="description">
                                     客数伸び率
@@ -1961,8 +2014,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                 </td>
                                 <td class="table-cell-right">
                                     <?php if ($yosanShoninStatus !== '2'): ?>
-                                        <?= $this->AspitFood->text('yosanCustomerCount', 5,
-                                            ['class'          => 'validate-target numeric-5',
+                                        <?= $this->AspitFood->text('yosanCustomerCount', 6,
+                                            ['class'          => 'validate-target numeric-6',
                                              'value'          => h($numberFormat($row['予算']['客数'])),
                                              'data-date-flag' => '1',
                                              'data-item-name' => '客数',
@@ -2043,7 +2096,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         </td>
                     </tr>
                     <tr>
-                        <td class="date-type"></td>
+                        <td class="date-type"><?= h($requestData['personalCostInputType'] === '1' ? '曜日' : ''); ?></td>
                         <td class="person-count">人数</td>
                         <td class="cost-by-hour">平均時給</td>
                         <td class="date-count">日数</td>
@@ -2070,7 +2123,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                         $totalKingaku += (int)$row['概算金額'];
                         ?>
                         <tr data-index="<?= h($index) ?>">
-                            <td class="date-type">
+                            <td class="date-type table-cell-center">
                                 <span class="<?= h($dayOfWeekClass) ?>">
                                     <?= h($key); ?>
                                     <?= $this->AspitFood->hidden('rowKubun', ['id' => "personalCost_rowKubun_$index", 'value' => $row['行区分']]) ?>
@@ -2161,7 +2214,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
     <?= $this->AspitFood->hidden('yosanCalculateNendo', ['id' => 'yosanCalculateNendo', 'value' => $requestData['yosanCalculateNendo']]) ?>
     <?= $this->AspitFood->hidden('yosanShoninStatus', ['id' => 'yosanShoninStatus', 'value' => $yosanShoninStatus]) ?>
     <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName', 'value' => $usingSimulatorName]) ?>
-    <?= $this->AspitFood->hidden('yosanCalculateDateCount', ['id' => 'yosanCalculateDateCount', 'value' => count($dateData)]) ?>
+    <?= $this->AspitFood->hidden('yosanCalculateDateCount', ['id' => 'yosanCalculateDateCount', 'value' => $calculateDateCount]) ?>
     <?= $this->AspitFood->hidden('targetDateCount', ['id' => 'targetDateCount', 'value' => $requestData['targetDateCount']]) ?>
     <?= $this->AspitFood->hidden('targetGetsudoRange', ['id' => 'targetGetsudoRange', 'value' => $requestData['targetGetsudoRange']]) ?>
     <?= $this->AspitFood->hidden('viewPersonalCostTable', ['id' => 'viewPersonalCostTable', 'value' => $requestData['viewPersonalCostTable']]) ?>

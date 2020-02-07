@@ -127,6 +127,15 @@ class Tff220Controller extends BaseAspitKoguchiController
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
             $requestData = $this->request->getData();
+            $requestData += [
+                'kigyoCode' => '0',
+                'tenpoCode' => '0',
+            ];
+            if ($requestData['kigyoCode'] === '0' && $requestData['tenpoCode'] === '0') {
+                $aspitSession = $this->getAspitSession();
+                $requestData['kigyoCode'] = $aspitSession->workComCode();
+                $requestData['tenpoCode'] .= $aspitSession->workBrcCode();
+            }
 
             //・検索条件の取得
             $searchCriteria = $dao->selectSearchCriteria($requestData);
@@ -198,6 +207,7 @@ class Tff220Controller extends BaseAspitKoguchiController
             $temp = $dao->selectDateData($requestData);
             $dateData = $temp['シミュレータデータ'];
             $existsDateData = $temp['シミュレータ結果有無'];
+            $calculateDateCount = $temp['予算算出月度日数'];
 
             //・人件費概算入力表用のデータ取得処理
             $personalCostData = $dao->selectPersonalCostData($requestData);
@@ -211,7 +221,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData',
-            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'personalCostData', 'personalCostTotalData'));
+            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'personalCostTotalData'));
     }
 
     /**

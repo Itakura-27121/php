@@ -337,11 +337,14 @@ function asChangeTargetGetsudo() {
  * 店舗セレクタ変更時処理。
  */
 function asChangeTenpoPkey() {
+    var xMergeData = [];
     var xTenpoPkey = $("#tenpoPkey").val();
-    var xMergeData = [
-        {"name": "kigyoCode", "value": parseIntRemoveComma(xTenpoPkey.substr(0, 8))},
-        {"name": "tenpoCode", "value": parseIntRemoveComma(xTenpoPkey.substr(8, 4))}
-    ];
+    if (xTenpoPkey) {
+        xMergeData = [
+            {"name": "kigyoCode", "value": parseIntRemoveComma(xTenpoPkey.substr(0, 8))},
+            {"name": "tenpoCode", "value": parseIntRemoveComma(xTenpoPkey.substr(8, 4))}
+        ];
+    }
     as_GetSearchCriteria(aspit.getFormData(null, xMergeData, null));
 }
 
@@ -594,7 +597,7 @@ function asOnClick_DetailTableToggleButton($vThisObject) {
             $("#" + xPrefix + "_fixed_on").addClass("display-none");
             $("#" + xPrefix + "_fixed_off").removeClass("display-none");
         }
-        $xTarget.removeClass("display-none");
+        $xTarget.addClass("display-none");
     } else {
         $("#" + xPrefix + "_on").removeClass("display-none");
         $("#" + xPrefix + "_off").addClass("display-none");
@@ -602,7 +605,7 @@ function asOnClick_DetailTableToggleButton($vThisObject) {
             $("#" + xPrefix + "_fixed_on").removeClass("display-none");
             $("#" + xPrefix + "_fixed_off").addClass("display-none");
         }
-        $xTarget.addClass("display-none");
+        $xTarget.removeClass("display-none");
     }
 }
 
@@ -768,7 +771,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                 $xToggleByShoninStatus.removeClass("display-none");
             }
             //三角形開閉ボタンの表示制御
-            $("table.detail-table .toggle-triangle-icon-off").removeClass("display-none");
+            $("table.detail-table .toggle-triangle-icon-on").removeClass("display-none");
             //入力項目の表示制御
             $("input.radio-input-type").each(function () {
                 asOnChange_InputTypeRadioButton($(this));
