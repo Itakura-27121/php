@@ -158,7 +158,7 @@ use App\View\AspitFoodView;
                 </span>
                     <span id="hasuShoriMethodRadioButtons">
                     <?= $this->AspitFood->radio('hasuShoriMethodKubun',
-                        [NumberUtility::HASU_SHORI_METHOD_FLOOR => '切り捨て', NumberUtility::HASU_SHORI_METHOD_ROUND => '四捨五入', NumberUtility::HASU_SHORI_METHOD_CEILING => '切り上げ'], ['value' => '1']); ?>
+                        [NumberUtility::HASU_SHORI_METHOD_FLOOR => '切り捨て', NumberUtility::HASU_SHORI_METHOD_ROUND => '四捨五入', NumberUtility::HASU_SHORI_METHOD_CEILING => '切り上げ'], ['value' => NumberUtility::HASU_SHORI_METHOD_FLOOR]); ?>
                 </span>
                 </td>
             </tr>

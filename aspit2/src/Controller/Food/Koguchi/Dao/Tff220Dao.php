@@ -8,6 +8,7 @@ namespace App\Controller\Food\Koguchi\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
@@ -37,6 +38,21 @@ class Tff220Dao extends BaseAspitFoodDao
     }
 
 //region 検索画面関連のメソッド群
+
+    /**
+     * ﾛｸﾞｵﾝ企業CDからシステム月度を求める。
+     *
+     * @return string システム月度 + '/01'（yyyy/MM/01）
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectSystemGetsudo(): string
+    {
+        $dao = new MKigyoDao($this->info);
+        $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
+        $kigyoData = $dao->selectByKigyoCode($this->getAspitSession()->workComCode());
+        $getsudo = $this->getGetsudo($today, $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
+        return $getsudo . '/01';
+    }
 
     /**
      * 店舗リストの存在チェック処理。

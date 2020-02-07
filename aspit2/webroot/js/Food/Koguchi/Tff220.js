@@ -128,13 +128,15 @@ function afOnloadOnce() { // jshint ignore:line
         var $xDetailTable = $("#dateDataTable");
         if ($xDetailTable.length > 0) {
             var xDetailTableTop = $xDetailTable.offset().top - 90;
+            var offsetWidth = jQuery(window).scrollLeft();
             if (jQuery(window).scrollTop() > xDetailTableTop) {
-                $("#dateDataTableHeaderContainer").removeClass("display-none");
+                $("#dateDataTableHeaderContainer").css({"left": 10 - offsetWidth}).show();
             } else {
-                $("#dateDataTableHeaderContainer").addClass("display-none");
+                $("#dateDataTableHeaderContainer").hide();
             }
         }
     });
+
     //フォーカス移動時イベント
     $(document).on("blur", "table.detail-table input.validate-target", function () {
         asOnBlur_meisaiInputData($(this));
@@ -435,10 +437,13 @@ function asOnClick_loadMeisai() {
 function afValidate_loadMeisai() {
     if ($("#outputMonthYosanDirectInput,#outputByDayOfWeek,#outputByWeekdayAndHoliday,#outputByDate").filter(":checked").length === 0) {
         alert("出力するシミュレータを選択してください。");
+        aspit.setFocus($("#outputMonthYosanDirectInput"));
         return false;
     }
-    if (aspit.getNengetsuByPrefix("yosanCalculateYM") < $("#targetGetsudoTo").val()) {
+    var $xTargetGetsudoRange = $("#targetGetsudoRange");
+    if ($("#targetGetsudoFrom").val() < $xTargetGetsudoRange.val()) {
         alert("実績参照期間（期間）に実績参照期間（開始）以下の数値を入力してください。");
+        aspit.setFocus($xTargetGetsudoRange);
         return false;
     }
     //チェックOK
@@ -1140,7 +1145,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
     var xIndex;
     var $xTargetTable = $("#" + vTargetTableId);
     var xSimulatorName = vTargetTableId.replace("DataTable", "");
-    var xTargetDateCount = parseIntRemoveComma($("#targetDateCount").val());
+    var xCalculateDateCount = parseIntRemoveComma($("#yosanCalculateDateCount").val());
     var xTargetGetsudoRange = parseIntRemoveComma($("#targetGetsudoRange").val());
     var xIsDate = vTargetTableId === "dateDataTable";
     var xVisiblePersonalCostTable = $("#detailArea_personalCost").length > 0;
@@ -1263,7 +1268,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
             xTemp = hasuShoriWithComma((divideSafeZero(xTotalCustomerCount, $xGetsudoRow.find("input[name=oldCustomerCount]").val(), 1) - 1) * 100, 1, true);
             $("#" + xSimulatorName + "_customerCountGrowRate").val(xTemp);
             $xGetsudoRow.find("span[data-cell-name=yosanCustomerCountGrowRate]").text(xTemp);
-            xTemp = hasuShoriWithComma(divideSafeZero(parseIntRemoveComma(xTotalCustomerCount) * xTargetGetsudoRange, parseIntRemoveComma($xGetsudoRow.find("input[name=oldSeatCount]").val()) * xTargetDateCount), 2, true);
+            xTemp = hasuShoriWithComma(divideSafeZero(parseIntRemoveComma(xTotalCustomerCount), parseIntRemoveComma($xGetsudoRow.find("input[name=oldSeatCount]").val()) * xCalculateDateCount), 2, true);
             $("#" + xSimulatorName + "_rotationRate").val(xTemp);
             $xGetsudoRow.find("span[data-cell-name=yosanRotationRate]").text(xTemp);
             xTemp = hasuShoriWithComma(parseIntRemoveComma(xTotalCustomerTanka) - parseIntRemoveComma($xGetsudoRow.find("input[name=oldCustomerTanka]").val()), 0, false);
@@ -1367,13 +1372,12 @@ function asCalculateRotationRate($vObject) {
     var xOldSeatCount;                  //過去実績平均の席数
     var xYosanCustomerCount;            //予算の客数
     //月度情報の項目を入力する場合、過去実績の参照期間日数も計算に必要。
-    var xTargetDateCount = $vObject.data("getsudo-flag") ? parseIntRemoveComma($("#targetDateCount").val()) : 1;
-    var xTargetGetsudoRange = $vObject.data("getsudo-flag") ? parseInt($("#targetGetsudoRange").val()) : 1;
+    var xCalculateDateCount = $vObject.data("getsudo-flag") ? parseIntRemoveComma($("#yosanCalculateDateCount").val()) : 1;
     //計算処理
     $xTarget = $xRow.find("input[name=yosanRotationRate]");
     xOldSeatCount = parseIntRemoveComma($xRow.find("input[name=oldSeatCount]").val());
-    xYosanCustomerCount = parseIntRemoveComma($xRow.find("input[name=yosanCustomerCount]").val()) * xTargetGetsudoRange;
-    $xTarget.val(hasuShoriWithComma(divideSafeZero(xYosanCustomerCount, xOldSeatCount * xTargetDateCount), 2, true));
+    xYosanCustomerCount = parseIntRemoveComma($xRow.find("input[name=yosanCustomerCount]").val());
+    $xTarget.val(hasuShoriWithComma(divideSafeZero(xYosanCustomerCount, xOldSeatCount * xCalculateDateCount), 2, true));
     if ($vObject.data("date-flag")) {
         //日別の場合のみ、計算結果によるラベル更新
         var $xHiddenTarget = $xRow.find("input[name=rotationRate]");
@@ -1799,12 +1803,24 @@ function as_deleteSimulatorWorkData(vData, vSimulatorName) {
         name: "as_deleteSimulatorWorkData"
         , url: URL_DELETE_SIMULATOR_WORK_DATA
         , data: vData
-        , success: function () { // 正常系処理
-            $("#" + vSimulatorName + "Container").remove();
+        , success: function (json) { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //正常
+                $("#" + vSimulatorName + "Container").remove();
+            } else {
+                //DBエラー
+                asShowMainMessage(json.resultMessage);
+                //明細部、コマンド部の表示制御
+                $("#resultContainer").empty().hide();
+                $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //明細部、コマンド部の表示制御
+            $("#resultContainer").empty().hide();
+            $("#commandUpdateSimulatorData,#commandUpdateYosan").addClass("display-none");
         }
         , complete: function () { // 共通後処理
             //処理待ち画像非表示化

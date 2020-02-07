@@ -77,7 +77,9 @@ class Tff220Controller extends BaseAspitKoguchiController
             ];
             $minYear = DateTimeUtility::modifySameDay('today', '-1 year')->format('Y');
             $maxYear = DateTimeUtility::modifySameDay('today', '+1 year')->format('Y');
-            $defaultYM = DateTimeUtility::modifySameDay('today', '+1 month')->format('Y/m');
+
+            //システム日付から月度を求め、次月度を予算算出月度の初期値とする。
+            $defaultYM = DateTimeUtility::modifySameDay($dao->selectSystemGetsudo(), '+1 month')->format('Y/m');
 
             //・店舗マスタの存在チェック
             if (!$this->isTenpo()) {
