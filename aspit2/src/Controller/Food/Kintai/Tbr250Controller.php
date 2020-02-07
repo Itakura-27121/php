@@ -85,12 +85,6 @@ class Tbr250Controller extends BaseAspitKintaiController
     /** @ver string 選択データ出力 */
     const EXECUTE_KUBUN_SELECTED = '4';
 
-    //バッチ処理ステータス
-    /** @var int 正常終了 */
-    const CODE_TBR250_BATCH_SUCCESS = 100;
-    /** @var int 抽出データ無し */
-    const CODE_TBR250_BATCH_NO_RECORD = 998;
-
     /** @ver int 選択店舗内に勤怠締め設定が異なるデータを含むエラー */
     const CODE_TBR250_ERROR_DIFFERENT_SETTINGS = 11;
     //endregion
@@ -159,23 +153,15 @@ class Tbr250Controller extends BaseAspitKintaiController
                 return;
             }
 
-            //表示する警告内容リスト取得
-            $outputWarningList = $dao->selectOutputWarningList_forIndex($this->getFCMode());
-
             //・変数初期化処理
             $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $searchFormData = [
-                'fcMode'     => $this->getFCMode(),
-                'minYear',
-                'maxYear',
+                'minYear' => '',
+                'maxYear' => '',
                 'targetDate' => date_create_immutable($today)->format('Y/m/d'),
-                'targetGetsudo',
-                'targetDateFrom',
+                'targetGetsudo' => '',
+                'targetDateFrom' => '',
             ];
-
-            //警告カテゴリCDのリストを取得
-            $warningCategoryCodeList = array_keys($outputWarningList);
-
             //対象期間(年)の最大・最小
             if ($this->isAspit()) {
                 $searchFormData['minYear'] = DateTimeUtility::MIN_YEAR;
@@ -184,20 +170,21 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $searchFormData['minYear'] = date_create('-1 year')->format('Y');
                 $searchFormData['maxYear'] = date_create('+2 year')->format('Y');
             }
-
             //締日、月度ﾌﾗｸﾞを取得する
             list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag($this->getAspitSession()->workComCode(), ['0'], self::EMPLOYEE_KUBUN_ALL);
             $searchFormData['targetGetsudo'] = $this->getGetsudo($today, $shimeDay, $getsudoFlag);
             $searchFormData['targetDateFrom'] = $this->getGetsudoDate($searchFormData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
+
+            //表示する警告内容リスト取得
+            $outputWarningList = $dao->selectOutputWarningList_forIndex($this->getFCMode());
+            //警告カテゴリCDのリストを取得
+            $warningCategoryCodeList = array_keys($outputWarningList);
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_GET_CATEGORY_WARNING_LIST', 'tbr250', 'getCategoryWarningList');
             $this->addJsUrlParameter('URL_KICK_EXE_TBP_250', 'tbr250', 'kickExeTbp250');
             $this->addJsUrlParameter('URL_WAIT_TBP_250', 'tbr250', 'waitTbp250');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbr250', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tbr250', 'loadMeisaiForAppend');
-            $this->addJsUrlParameter('URL_PREVIEW', 'tbr250', 'preview');
-            $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tbr250', 'waitPreview');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'tbr250', 'kickExeDownload');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'tbr250', 'waitDownload');
             $this->addJsUrlParameter('URL_DOWNLOAD_FILE', 'tbr250', 'downloadFile');
@@ -245,7 +232,7 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('resultCode','categoryWarningList'));
+        $this->set(compact('resultCode', 'categoryWarningList'));
     }
 
     /**
@@ -335,10 +322,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-            if ($resultCode !== CODE_SUCCESSFUL) {
-                //バッチエラー時、ログから削除
-                $dao->deleteDownloadLogTables($shoriId);
-            }
 
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->kickExeTbp250：Exe起動処理エラー', $e);
@@ -383,12 +366,12 @@ class Tbr250Controller extends BaseAspitKintaiController
                     //バッチ処理終了
                     $shoriStatus = $dao->selectWarningListLog_shoriStatus($requestData['shoriId']);
                     switch ($shoriStatus) {
-                        case self::CODE_TBR250_BATCH_SUCCESS:
+                        case LStatusCode::SUCCESSFUL:
                             //正常終了
                             $result['resultCode'] = CODE_SUCCESSFUL;
                             $result['fileName'] = $dao->selectFileName_WarningListLog($requestData['createDateTime'], $fcMode);
                             break;
-                        case self::CODE_TBR250_BATCH_NO_RECORD:
+                        case LStatusCode::NO_DATA:
                             //抽出データ無し
                             $result['resultCode'] = CODE_NO_RECORD;
                             $result['resultMessage'] = $this->getMessage(CODE_NO_RECORD);
@@ -472,82 +455,6 @@ class Tbr250Controller extends BaseAspitKintaiController
     }
 
     /**
-     * 帳票生成処理。
-     *
-     * TODO: このサンプルでは、共通関数requestPdf() により帳票生成をバッチ処理にリクエストします。
-     *
-     * URL:/ASPIT_BASE/food/kintai/tbr250/preview で呼ばれる。
-     */
-    public function preview()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('帳票生成処理');
-        $this->logger->debug('Tbr250Controller->preview：帳票生成処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tbr250Dao($this);
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-
-        //TODO: 業務要件に応じて実装してください。
-        try {
-            //・ワークデータを登録
-            $dao->insertWorkForPdf($createDateTime);
-            //・ワーク抽出ＳＱＬ構築と存在チェック
-            $pdfSql = $dao->selectExistWorkAndGetPdfSql($createDateTime);
-        } catch (AspitException $e) {
-            $this->logger->error('Tbr250Controller->preview：帳票生成処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-            $batchId = '';
-            $fileName = '';
-
-            //・JSON形式で結果返却
-            $this->response->type('json');
-            $this->set(compact('resultCode', 'resultMessage', 'batchId', 'fileName'));
-            return;
-        }
-        //・帳票出力要求の送信－＞待ち合わせ用の処理IDの取得
-        $result = $this->requestPdf('sample_2.xml', $pdfSql);
-
-        //・JSON形式で結果返却
-        $this->response->type('json');
-        $this->set($result);
-    }
-
-    /**
-     * 帳票生成待ち合わせ処理。
-     *
-     * TODO: 帳票生成待ち合わせでは、'batchId' と 'fileName' が必須です。
-     *
-     * URL:/ASPIT_BASE/food/kintai/tbr250/waitPreview で呼ばれる。
-     */
-    public function waitPreview()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('待ち合わせ処理');
-        $this->logger->debug('Tbr250Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'batchId'  => '',
-            'fileName' => '',
-        ];
-        $batchId = $requestData['batchId'];
-        $fileName = $requestData['fileName'];
-
-        //・バッチ処理の問い合わせ結果取得および、帳票ファイルの存在チェック
-        $result = $this->selectBatchStatusAndCheckPdf($batchId, $fileName);
-
-        //・JSON形式で結果返却
-        $this->response->type('json');
-        $this->set($result);
-    }
-
-    /**
      * ダウンロード開始処理。
      *
      * URL:/ASPIT_BASE/food/kintai/tbr250/kickExeDownload で呼ばれる。
@@ -576,7 +483,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             }, $dao->getConnectionNo());
 
             //・CSVダウンロードバッチを起動： TWP460/TWP460.exe バッチSQLID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId;
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP470' . DS . 'TWP460.exe ' . $shoriId;
             $this->logger->debug('Tbr250Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -602,7 +509,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function waitDownload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ダウンロード待ち合わせ処理');
         $this->logger->debug('Tbr250Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
@@ -663,7 +569,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'shoriId'    => '',
+            'shoriId' => '',
         ];
         $shoriId = $requestData['shoriId'];
         $dao = new Tbr250Dao($this);
@@ -714,6 +620,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
         $kigyoCode = '';
         $tenpoCode = '';
+        $shainCode = '';
 
         //選択企業、選択店舗を取得し、$requestDataのkigyoCode, tenpoCodeとしてセット
         $requestData['kigyoCode'] = '0';
@@ -755,6 +662,9 @@ class Tbr250Controller extends BaseAspitKintaiController
                     $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
                 }
             }
+            if ($requestData['employeeCode'] > 0) {
+                $shainCode = $dao->selectShainCode($requestData);
+            }
 
             //バッチに渡す引数の値を取得
             if ($requestData['displayKubun'] === self::DISPLAY_KUBUN_SHIFT) {
@@ -779,8 +689,14 @@ class Tbr250Controller extends BaseAspitKintaiController
                     break;
             }
 
-            //・バッチを起動： TBP280/TBP280.exe
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP280' . DS . 'TBP280.exe ' . 'aspit2' . ' ' . '{batchId}' . ' ' . $requestData['kigyoCode'] . ' ' . $executeControlKubun . ' ' . $summaryPeriodFrom . ' ' . $summaryPeriodTo;
+            //・バッチを起動： TBP280/TBP280.exe 識別用キーワード バッチ処理ID 企業CD 実行制御区分 集計期間From 集計期間To
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP280' . DS . 'TBP280.exe';
+            $command .= ' ' . 'aspit2';
+            $command .= ' ' . '{batchId}';
+            $command .= ' ' . $requestData['kigyoCode'];
+            $command .= ' ' . $executeControlKubun;
+            $command .= ' ' . $summaryPeriodFrom;
+            $command .= ' ' . $summaryPeriodTo;
             $this->logger->debug('Tbr250Controller->kickExeTbp280：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -801,7 +717,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'executeControlKubun', 'summaryPeriodFrom', 'kigyoCode', 'tenpoCode'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'executeControlKubun', 'summaryPeriodFrom', 'kigyoCode', 'tenpoCode', 'shainCode'));
     }
 
     /**
@@ -861,9 +777,17 @@ class Tbr250Controller extends BaseAspitKintaiController
         $warningStartDate = $requestData['warningStartDate'];
         $kigyoCode = $requestData['kigyoCode'];
         $tenpoCode = $requestData['tenpoCode'];
+        $shainCode = $requestData['shainCode'];
 
-        //・バッチを起動： TBP290/TBP290.exe 処理ID バッチSQLID
-        $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP290' . DS . 'TBP290.exe ' . 'aspit2' . ' ' . '{batchId}' . $executeControlKubun . ' ' . $warningStartDate . ' ' . $kigyoCode . ' ' . $tenpoCode;
+        //・バッチを起動： TBP290/TBP290.exe 識別用キーワード バッチ処理ID 実行制御区分 警告開始日 企業CD 店舗CD 社員CD
+        $command = AspitPath::getPathOfBatchDotNet() . DS . 'TBP290' . DS . 'TBP290.exe';
+        $command .= ' ' . 'aspit2';
+        $command .= ' ' . '{batchId}';
+        $command .= ' ' . $executeControlKubun;
+        $command .= ' ' . $warningStartDate;
+        $command .= ' ' . $kigyoCode;
+        $command .= ' ' . $tenpoCode;
+        $command .= ' ' . $shainCode;
         $this->logger->debug('Tbr250Controller->kickExeTbp290：バッチ起動：' . $command);
         $result = $this->requestBatchCommand($command);
         $batchId = $result['batchId'];
@@ -968,14 +892,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function beforeRender(Event $event)
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 

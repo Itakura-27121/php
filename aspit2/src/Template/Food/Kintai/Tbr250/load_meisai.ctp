@@ -63,15 +63,15 @@ switch ($requestData['employeeKubun']) {
                 <tr>
                     <td>企業(R)</td>
                     <td>：</td>
-                    <td colspan="3"><?= $firstPageData['企業R名称'] ?></td>
-                    <?= $this->AspitFood->hidden('meisaiKigyoCode', ['val' => $firstPageData['企業Rコード']]); ?>
+                    <td colspan="3"><?= $firstPageData['企業略称'] ?></td>
+                    <?= $this->AspitFood->hidden('meisaiKigyoCode', ['val' => $firstPageData['企業CD']]); ?>
                 </tr>
             <?php elseif ($fcMode === FcMode::FC_SER): ?>
                 <tr>
                     <td>企業(E)</td>
                     <td>：</td>
-                    <td colspan="3"><?= $firstPageData['企業R名称'] ?></td>
-                    <?= $this->AspitFood->hidden('meisaiKigyoCode', ['val' => $firstPageData['企業Rコード']]); ?>
+                    <td colspan="3"><?= $firstPageData['企業略称'] ?></td>
+                    <?= $this->AspitFood->hidden('meisaiKigyoCode', ['val' => $firstPageData['企業CD']]); ?>
                 </tr>
             <?php endif; ?>
             <?php if (!$isTenpo): ?>
@@ -82,8 +82,8 @@ switch ($requestData['employeeKubun']) {
                         <td><?= $this->AspitFood->select('meisaiTenpoList', $tenpoInfoList, ['class' => 'width-full', 'multiple' => false, 'val' => $firstPageData['改ページキー']]) ?></td>
                     <?php else: ?>
                         <td><?= reset($tenpoInfoList) ?></td>
-                        <?= $this->AspitFood->hidden('meisaiTenpoList', ['val' => key($tenpoInfoList)]); ?>
                     <?php endif ?>
+                    <?= $this->AspitFood->hidden('meisaiTenpoCode', ['val' => $firstPageData['店舗CD']]); ?>
                 </tr>
             <?php endif; ?>
             <tr>
@@ -94,7 +94,7 @@ switch ($requestData['employeeKubun']) {
                     <td>従業員</td>
                     <td>：</td>
                     <?php if (count($employeeInfoList) > 1): ?>
-                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfoList, ['class' => 'width-full', 'val' => $firstPageData['社員CD']]); ?></td>
+                        <td><?= $this->AspitFood->select('meisaiEmployeeList', $employeeInfoList, ['class' => 'width-full', 'val' => $firstPageData['表示用社員CD']]); ?></td>
                     <?php else: ?>
                         <td><?= reset($employeeInfoList) ?></td>
                         <?= $this->AspitFood->hidden('meisaiEmployeeList', ['val' => key($employeeInfoList)]); ?>
@@ -140,7 +140,6 @@ switch ($requestData['employeeKubun']) {
             </div>
         </div>
     </div>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>

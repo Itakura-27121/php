@@ -302,6 +302,13 @@ $list = function ($outputWarningList) {
 <div id="resultContainer">
 </div>
 
+<?php /*▼▼▼ ダウンロードフォーム ▼▼▼*/ ?>
+<?= $this->Form->create(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
+<input type="hidden" name="fileName" id="fileName">
+<input type="hidden" name="isFileServer" id="isFileServer">
+<?= $this->Form->end(); /*ダウンロードフォームの終了*/ ?>
+
+<?php /*▼▼▼ 画面遷移用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTbr020Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tbr020', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('createDateTime', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('searchCriteria', ['val' => 0]); ?>

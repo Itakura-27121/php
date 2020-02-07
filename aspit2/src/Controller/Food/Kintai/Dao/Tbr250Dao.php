@@ -10,10 +10,7 @@ namespace App\Controller\Food\Kintai\Dao;
 use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Dao\Food\Kintai\KintaiMasterDao;
-use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
-use App\Common\Dao\ParameterInfoList;
-use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
@@ -28,7 +25,6 @@ use App\Common\Utility\Food\GetsudoTrait;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Kintai\Tbr250Controller;
-use DateTimeImmutable;
 
 
 /**
@@ -49,7 +45,7 @@ class Tbr250Dao extends BaseKintaiDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド
 
     /**
      * 企業リストの存在チェック処理。
@@ -113,65 +109,6 @@ class Tbr250Dao extends BaseKintaiDao
     }
 
     /**
-     * 設定リストの取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array 設定リスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectSettingList(): array
-    {
-        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_仕入先].[FDB使用区分]
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_仕入先] WITH(NOLOCK)
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_仕入先].[仕入先CD] = :kigyoCode
-SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_企業].[決算日]
-,[M_企業].[月度ﾌﾗｸﾞ]
-,[M_企業修正].[終了店舗表示期間]
-,CASE WHEN EXISTS (SELECT * FROM [M_中分類] WITH(NOLOCK) WHERE [M_中分類].[企業CD] = [M_企業].[企業CD])
- THEN 1
- ELSE 0
- END AS 中分類有無
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_企業] WITH(NOLOCK)
- INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [M_企業].[企業CD]
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_企業].[企業CD] = :kigyoCode
-SQL;
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-
-    /**
      * 警告チェック設定の存在チェック。
      *
      * @param string $fcMode   FCモード
@@ -205,13 +142,13 @@ SQL;
      *
      * @param string $fcMode FCモード
      * @return array 警告カテゴリリスト
-     *               [カテゴリCD =>
-     *                  [
-     *                      'categoryCode' => カテゴリCD,
-     *                      'categoryName' => カテゴリ名称,
-     *                      'warningList' => [警告CD => 警告内容],
-     *                  ]
-     *               ]
+     *                       [カテゴリCD =>
+     *                       [
+     *                       'categoryCode' => カテゴリCD,
+     *                       'categoryName' => カテゴリ名称,
+     *                       'warningList' => [警告CD => 警告内容],
+     *                       ]
+     *                       ]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectOutputWarningList_forIndex(string $fcMode)
@@ -463,198 +400,7 @@ SQL;
 
     //endregion
 
-    //region getメソッドでの利用を想定したサンプルメソッド
-    /**
-     * DBシステム日時の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- REPLACE(CONVERT(VARCHAR, GETDATE(), 121), '-', '/') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
-
-    //region ワークテーブルの操作関連のサンプルメソッド群
-    /**
-     * [Z_バッチ実行SQL]へのワークテーブル登録SQL登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return string [Z_バッチ実行SQL].[処理ID]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertBatchSql_ForInsertWork(string $createDateTime, array $criteria): string
-    {
-        //事前削除
-        $this->deleteWorkTable($createDateTime);
-        //検索条件をバッチ実行SQLに保存し、処理IDを返す
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $criteria);
-        $dao = new ZBatchSqlDao($this->info);
-        return $dao->insertBatchSql($this->programId, $stmt);
-    }
-
-    /**
-     * ワークテーブル事前削除
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function deleteWorkTable(string $createDateTime)
-    {
-        //SQL構築
-        //TODO: （※DELETE文はなぜかdbo.から始めないと警告になる）
-        $sql = <<<SQL
-DELETE FROM [dbo].[WZ_PHPプロトタイプ用]
- WHERE [dbo].[WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [dbo].[WZ_PHPプロトタイプ用].[AspitID] = :aspitId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //SQL実行
-        $stmt->executeSql();
-    }
-
-    /**
-     * insertWorkTable()用のステートメントを返却する。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return AspitStatementForBatch ステートメント
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function getStmt_insertWorkByCriteria(string $createDateTime, array $criteria): AspitStatementForBatch
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用]
-([作成日時]
-,[AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
-SELECT
- :createDateTime AS [作成日時]
-,:aspitId AS [AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
- FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE 1 = 1
-SQL;
-        //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-
-        //---------------------------------------------------------
-        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
-        // 残りの条件は後述
-        //---------------------------------------------------------
-
-        //--------------------
-        // コード
-        //--------------------
-        $protoCodeList = [];
-        switch ($criteria['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] = :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($protoCodeList); $idx++) {
-                        $parameter = 'protoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $protoCodeList[$idx]);
-                    }
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] IN (' . implode(',', $parameterList) . ')';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] LIKE :protoCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $protoCodeLike = $this->formatToForwardMatch($criteria['protoCodeFrom']);
-                    $parameterInfoList->addStrValue('protoCodeLike', $protoCodeLike);
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] >= :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                if ($this->notEmpty($criteria['protoCodeTo'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] <= :protoCodeTo';
-                    $parameterInfoList->addIntValue('protoCodeTo', $criteria['protoCodeTo']);
-                }
-                break;
-        }
-
-        //--------------------
-        // 名称
-        //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
-            $sql .= ' AND [Z_プロトタイプ用].[プロトタイプ名称] like :protoName';
-            //TODO: あいまい検索では formatToFuzzySearch() を使うこと
-            $protoNameLike = $this->formatToFuzzySearch($criteria['protoName']);
-            $parameterInfoList->addStrValue('protoName', $protoNameLike);
-        }
-
-        //プリペアドステートメント
-        //TODO: insertBatchSql_ForInsertWork()が要らない場合は、prepareForBatch()の代わりにprepare()を使ってください。
-        $stmt = $this->prepareForBatch($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-
-        //バインド済みステートメントを返す
-        return $stmt;
-    }
-
-    //endregion
-
-    //region loadMeisaiメソッド用処理
+    //region 明細画面で必要なデータ取得処理
 
     /**
      * 明細表示データ取得処理。
@@ -672,29 +418,29 @@ SQL;
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT
- [企業CD]
-,[企業L名称]
-,[店舗CD]
-,[改ページキー]
-,[画面表示用_ページ番号]
-,[画面表示用_総ページ数]
-,[表示区分]
-,[表示区分名称]
-,[企業Rコード]
-,[企業R名称]
-,[社員CD]
-,[表示用社員CD]
-,[従業員区分]
-,[従業員区分名称]
-,[氏名]
-,[年月日]
-,[警告CD]
-,[警告内容]
-,[警告内容_設定時間]
-,[警告内容_超過時間]
-,[対象期間]
-,[警告表示条件]
-FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
+ SVB_警告者一覧.[企業CD]
+,SVB_警告者一覧.[企業L名称]
+,SVB_警告者一覧.[店舗CD]
+,SVB_警告者一覧.[改ページキー]
+,SVB_警告者一覧.[画面表示用_ページ番号]
+,SVB_警告者一覧.[画面表示用_総ページ数]
+,SVB_警告者一覧.[表示区分]
+,SVB_警告者一覧.[表示区分名称]
+,SVB_警告者一覧.[社員CD]
+,SVB_警告者一覧.[表示用社員CD]
+,SVB_警告者一覧.[従業員区分]
+,SVB_警告者一覧.[従業員区分名称]
+,SVB_警告者一覧.[氏名]
+,SVB_警告者一覧.[年月日]
+,SVB_警告者一覧.[警告CD]
+,SVB_警告者一覧.[警告内容]
+,SVB_警告者一覧.[警告内容_設定時間]
+,SVB_警告者一覧.[警告内容_超過時間]
+,SVB_警告者一覧.[対象期間]
+,SVB_警告者一覧.[警告表示条件]
+,企業マスタ.[企業略称]
+FROM [SVB_警告者一覧_勤怠実績] AS SVB_警告者一覧 WITH(NOLOCK)
+LEFT JOIN [M_企業] AS 企業マスタ WITH(NOLOCK) ON SVB_警告者一覧.企業CD = 企業マスタ.企業CD
 WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
 SQL;
@@ -770,13 +516,13 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT DISTINCT
- [社員CD]
+ [表示用社員CD]
 ,[氏名]
 FROM [SVB_警告者一覧_勤怠実績] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
 AND [改ページキー] = :pageKey
-ORDER BY [社員CD]
+ORDER BY [表示用社員CD]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -875,15 +621,15 @@ SQL;
         $tenpoCode = 0;
         $shainCode = 0;
         if ($criteria['hidExecuteKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
-            if ($fcMode === FcMode::NORMAL) {
+            if ($fcMode === FcMode::NORMAL || $fcMode === FcMode::SVR) {
                 $kigyoCode = $aspitSession->workComCode();
             } else {
-                $kigyoCode = $criteria['kigyoCode'];
+                $kigyoCode = $criteria['meisaiKigyoCode'];
             }
             if ($aspitSession->workUserType() === UserType::TENPO) {
                 $tenpoCode = $aspitSession->workBrcCode();
             } else {
-                $tenpoCode = $criteria['meisaiTenpoList'];
+                $tenpoCode = $criteria['meisaiTenpoCode'];
             }
             if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
                 $shainCode = $criteria['meisaiEmployeeList'];
@@ -1209,20 +955,23 @@ SELECT
 ,抽出店舗.[企業CD]
 ,抽出店舗.[店舗CD]
 FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
-WHERE 1 = 1
 SQL;
         //抽出店舗　置換処理
         $search = 'SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, \'\' AS 店舗名称, 0 AS ソート用企業';
         $replace = $this->getSelectedTenpoSubQuery($fcMode, TenpoKubun::ALL, $baseDate, 'prefix');
         $sql = str_replace($search, $replace, $sql);
 
+        $sqlCriteriaList = [];
         if ($criteria['kigyoCode'] !== '0') {
             //企業選択時（店舗選択時）
-            $sql .= "  AND [企業CD] = :kigyoCode";
+            $sqlCriteriaList[] = "[企業CD] = :kigyoCode";
         }
         if ($criteria['tenpoCode'] !== '0') {
             //店舗選択時
-            $sql .= "  AND [店舗CD] = :tenpoCode";
+            $sqlCriteriaList[] = "[店舗CD] = :tenpoCode";
+        }
+        if ($sqlCriteriaList) {
+            $sql .= "  WHERE " . implode(" AND ", $sqlCriteriaList);
         }
 
         //プリペアドステートメント
@@ -1247,9 +996,9 @@ SQL;
      * @param array  $criteria 検索条件
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWarningListLogConditionByCriteria(string $shoriId, array $criteria)
+    private function insertWarningListLogConditionByCriteria(string $shoriId, array $criteria)
     {
-        $criteriaName = '検索条件';
+        $criteriaList = [];
         $criteriaValue = '';
         switch ($criteria['searchCriteria']) {
             case Tbr250Controller::SEARCH_CRITERIA_DATE:
@@ -1262,9 +1011,12 @@ SQL;
                 $criteriaValue = '範囲指定';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 1, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 1,
+            'name'  => '抽出条件',
+            'value' => $criteriaValue,
+        ];
 
-        $criteriaName = '表示区分';
         $criteriaValue = '';
         switch ($criteria['displayKubun']) {
             case Tbr250Controller::DISPLAY_KUBUN_SHIFT:
@@ -1277,9 +1029,12 @@ SQL;
                 $criteriaValue = 'エラー';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 2, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 2,
+            'name'  => '表示区分',
+            'value' => $criteriaValue,
+        ];
 
-        $criteriaName = '対象期間';
         $criteriaValue = '';
         switch ($criteria['searchCriteria']) {
             case Tbr250Controller::SEARCH_CRITERIA_DATE:
@@ -1293,21 +1048,28 @@ SQL;
                 $criteriaValue .= $criteria['targetDateTo_Y'] . '年' . $criteria['targetDateTo_M'] . '月' . $criteria['targetDateTo_D'] . '日';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 3, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 3,
+            'name'  => '対象期間',
+            'value' => $criteriaValue,
+        ];
 
         if (!empty($criteria['hidSelectedKigyoName'])) {
-            $criteriaName = '企業名';
-            $criteriaValue = $criteria['hidSelectedKigyoName'];
-            $this->insertWarningListLogCondition($shoriId, 4, $criteriaName, $criteriaValue);
+            $criteriaList[] = [
+                'order' => 4,
+                'name'  => '企業名',
+                'value' => $criteria['hidSelectedKigyoName'],
+            ];
         }
 
         if (!empty($criteria['hidSelectedTenpoName'])) {
-            $criteriaName = '店舗名';
-            $criteriaValue = $criteria['hidSelectedTenpoName'];
-            $this->insertWarningListLogCondition($shoriId, 5, $criteriaName, $criteriaValue);
+            $criteriaList[] = [
+                'order' => 5,
+                'name'  => '店舗名',
+                'value' => $criteria['hidSelectedTenpoName'],
+            ];
         }
 
-        $criteriaName = '従業員区分';
         $criteriaValue = '';
         switch ($criteria['employeeKubun']) {
             case Tbr250Controller::EMPLOYEE_KUBUN_SHAIN:
@@ -1320,15 +1082,20 @@ SQL;
                 $criteriaValue = '全員';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 6, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 6,
+            'name'  => '従業員区分',
+            'value' => $criteriaValue,
+        ];
 
         if (!empty($criteria['employeeCode'])) {
-            $criteriaName = '従業員';
-            $criteriaValue = $criteria['employeeCode'];
-            $this->insertWarningListLogCondition($shoriId, 7, $criteriaName, $criteriaValue);
+            $criteriaList[] = [
+                'order' => 7,
+                'name'  => '従業員',
+                'value' => $criteria['employeeCode'],
+            ];
         }
 
-        $criteriaName = '表示順';
         $criteriaValue = '';
         switch ($criteria['displayOrder']) {
             case Tbr250Controller::DISPLAY_ORDER_EMPLOYEE:
@@ -1338,9 +1105,12 @@ SQL;
                 $criteriaValue = '対象期間順';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 8, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 8,
+            'name'  => '表示順',
+            'value' => $criteriaValue,
+        ];
 
-        $criteriaName = '超過時間表示';
         $criteriaValue = '';
         switch ($criteria['overtimeWriteMethod']) {
             case Tbr250Controller::OVERTIME_WRITE_METHOD_60:
@@ -1350,24 +1120,30 @@ SQL;
                 $criteriaValue = '１０進法表示';
                 break;
         }
-        $this->insertWarningListLogCondition($shoriId, 9, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 9,
+            'name'  => '超過時間表示',
+            'value' => $criteriaValue,
+        ];
 
-        $criteriaName = '警告表示条件';
-        $criteriaValue = $criteria['hidSelectedWarning'];
-        $this->insertWarningListLogCondition($shoriId, 10, $criteriaName, $criteriaValue);
+        $criteriaList[] = [
+            'order' => 10,
+            'name'  => '警告表示条件',
+            'value' => $criteria['hidSelectedWarning'],
+        ];
+
+        $this->insertWarningListLogCondition($shoriId, $criteriaList);
     }
 
     /**
      * [L_出力履歴ログ_検索条件F] 登録処理（SQL発行）。
      *
-     * @param string $shoriId       処理ID
-     * @param int    $displayOrder  表示順
-     * @param string $criteriaName  検索条件名
-     * @param string $criteriaValue 検索条件値
+     * @param string $shoriId      処理ID
+     * @param array  $criteriaList 表示順, 検索条件名, 検索条件値のリスト
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWarningListLogCondition(string $shoriId, int $displayOrder, string $criteriaName, string $criteriaValue): int
+    private function insertWarningListLogCondition(string $shoriId, array $criteriaList): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1378,27 +1154,41 @@ INSERT INTO [L_出力履歴ログ_検索条件F] (
 ,[検索条件名]
 ,[検索条件値]
 )
-VALUES (
- :shoriId
-,:programId
-,:displayOrder
-,:criteriaName
-,:criteriaValue
-)
+VALUES (:shoriId, :programId, :displayOrder, :criteriaName, :criteriaValue)
 SQL;
+        //SQLのVALUE部は置き換えを行う（検索条件名・検索条件値は文字列が長い場合は切り捨てる）
+        $suffixList = [];
+        $sqlValueList = [];
+        foreach ($criteriaList as $index => $criteria) {
+            $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
+            $suffixList[$index] = $suffix;
+            $sqlValueList[] = "(:shoriId_{$suffix}, :programId_{$suffix}, :displayOrder_{$suffix}, :criteriaName_{$suffix}, :criteriaValue_{$suffix})";
+        }
+        $sql = str_replace('(:shoriId, :programId, :displayOrder, :criteriaName, :criteriaValue)', implode(',', $sqlValueList), $sql);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindStrValue('programId', $this->programId);
-        $stmt->bindIntValue('displayOrder', $displayOrder);
-        $stmt->bindStrValue('criteriaName', $criteriaName);
-        $stmt->bindStrValue('criteriaValue', $criteriaValue);
-        return $stmt->executeSql();
+        $orderNumber = 1;
+        foreach ($criteriaList as $index => $criteria) {
+            $suffix = $suffixList[$index];
+            $stmt->bindIntValue('shoriId_' . $suffix, $shoriId);
+            $stmt->bindStrValue('programId_' . $suffix, $this->programId);
+            $stmt->bindIntValue('displayOrder_' . $suffix, $criteria['order']);
+            $stmt->bindStrValue('criteriaName_' . $suffix, $criteria['name']);
+            $stmt->bindStrValue('criteriaValue_' . $suffix, $criteria['value']);
+            $orderNumber++;
+        }
+        //INSERT実行
+        $rowCount = $stmt->executeSql();
+        if ($rowCount <= 0) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+        return $rowCount;
     }
 
     //endregion
 
-    //region リクエストパラメータチェック用SQL取得処理
+    //region リクエストパラメータチェック用処理
     /**
      * 社員・PAの締日比較用SQL取得処理。
      *
@@ -1419,6 +1209,7 @@ WHERE
     WHERE W_抽出条件_選択店舗.選択企業CD = TMP_店舗別勤怠基本.企業CD
       AND W_抽出条件_選択店舗.選択店舗CD = TMP_店舗別勤怠基本.店舗CD
       AND W_抽出条件_選択店舗.作成日時 = :createDateTime
+      AND W_抽出条件_選択店舗.AspitID = :aspitId
   )
   AND (TMP_店舗別勤怠基本.締日 <> TMP_店舗別勤怠基本.締日PA
     OR TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ <> TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA
@@ -1427,7 +1218,37 @@ SQL;
         //存在チェック処理
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         return $stmt->selectExistData();
+    }
+
+    /**
+     * 社員CD取得処理（リクエストパラメータチェック）。
+     *
+     * @param array $criteria 検索条件
+     * @return string 社員CD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShainCode(array $criteria): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [社員CD]
+FROM [M_社員] WITH(NOLOCK)
+WHERE [企業CD] = :kigyoCode
+AND [店舗CD] = :tenpoCode
+AND [表示用社員CD] = :employeeCode
+SQL;
+        //存在チェック処理
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        $stmt->bindIntValue('employeeCode', $criteria['employeeCode']);
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return "";
+        }
     }
 
     /**
@@ -1511,183 +1332,7 @@ SQL;
     }
     //endregion
 
-    //region previewメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [SVJ_納品明細書_通常伝票]作成処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * サンプルなのでべたべたに固定値。
-     *
-     * @param string $createDateTime [SVJ_納品明細書_通常伝票].[作成日時]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertWorkForPdf(string $createDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [SVJ_納品明細書_通常伝票]
-([SESSIONID]
-,[作成日時]
-,[企業CD]
-,[企業名]
-,[FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
-,[FCｵｰﾅｰ企業CD]
-,[FCｵｰﾅｰ企業名]
-,[店舗CD]
-,[店舗名]
-,[部門CD]
-,[部門名称]
-,[伝票番号]
-,[伝票区分]
-,[仕入先CD]
-,[仕入先名]
-,[営業所CD]
-,[営業所名]
-,[売上日]
-,[発注日]
-,[納品日]
-,[行番号]
-,[企業食材CD]
-,[企業食材名称]
-,[業者食材CD]
-,[業者食材名称]
-,[規格]
-,[入数]
-,[発注数量]
-,[発注単位]
-,[単位]
-,[納品数量]
-,[単価]
-,[食材合計金額]
-,[伝票判定区分]
-,[伝票符号]
-,[税出力区分]
-,[外税対象金額]
-,[消費税]
-,[合計金額]
-,[伝票金額]
-,[店舗仕入単価設定区分]
-,[選択ﾌﾗｸﾞ]
-,[納品先CD]
-,[納品先名称]
-,[納品先住所]
-,[伝票発行区分]
-,[更新ﾌﾗｸﾞ]
-,[摘要文言]
-,[配送ﾊﾟﾀｰﾝCD]
-,[配送ﾊﾟﾀｰﾝ名称]
-)
- VALUES
-(:sessionId
-,:createDateTime
-,0
-,''
-,0
-,0
-,''
-,0
-,''
-,0
-,''
-,0
-,0
-,0
-,''
-,0
-,''
-,''
-,''
-,''
-,0
-,''
-,''
-,''
-,''
-,''
-,0
-,0
-,''
-,''
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,1
-,''
-,''
-,''
-,0
-,0
-,''
-,0
-,''
-)
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('sessionId', substr($this->getAspitID(), 0, 20));
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        //INSERT実行
-        $rowCount = $stmt->executeSql();
-        $stmt = NULL;
-        return $rowCount;
-    }
-
-    /**
-     * ワーク存在チェックと帳票用SQL取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [SVJ_納品明細書_通常伝票].[作成日時]
-     * @return string 帳票用SQL（※データなし時は空文字・※帳票用SQLはアドホッククエリ）
-     * @throws AspitNoRecordException レコードなし時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectExistWorkAndGetPdfSql(string $createDateTime): string
-    {
-        $sessionId = substr($this->getAspitID(), 0, 20);
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [SVJ_納品明細書_通常伝票].*
-,CASE WHEN [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1'
- THEN (CASE WHEN [FCｵｰﾅｰ企業CD] = '0' THEN [企業CD] ELSE ISNULL([FCｵｰﾅｰ企業CD],[企業CD]) END)
- ELSE [企業CD]
- END AS 表示企業CD
-,CASE WHEN [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1'
- THEN (CASE WHEN [FCｵｰﾅｰ企業CD] = '0' THEN [企業名] ELSE ISNULL([FCｵｰﾅｰ企業名],[企業名]) END)
- ELSE [企業名]
- END AS 表示企業名
- FROM [SVJ_納品明細書_通常伝票] WITH(NOLOCK)
- WHERE [SESSIONID] = '{$sessionId}'
- AND [作成日時] = '{$createDateTime}'
- AND [選択ﾌﾗｸﾞ] = 1
- ORDER BY
- [企業CD]
-,[伝票番号]
-,[納品日]
-,[行番号]
-SQL;
-        //存在チェック処理
-        $stmt = $this->prepare($sql);
-        if ($stmt->selectExistData()) {
-            return $sql;
-        } else {
-            throw new AspitNoRecordException();
-        }
-    }
-    //endregion
-
-    //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
+    //region kickExeDownloadでの利用を想定したメソッド
 
     /**
      * [Z_バッチ実行SQL]へのCSVダウンロード用SQL登録処理。
@@ -1809,107 +1454,9 @@ SQL;
         return $stmt->executeSql();
     }
 
-    /**
-     * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $settingList    設定リスト
-     * @param string $programId      プログラムID
-     * @return string [L_ダウンロードログF].[処理ID]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
-    {
-        $criteriaList = [];
-        $criteria = '';
-
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
-                    } else {
-                        $criteria = '指定無し';
-                    }
-                }
-                break;
-        }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
-
-        if ($settingList['名称検索可否']) {
-            if ($this->notEmpty($requestData['protoName'])) {
-                $criteria = $requestData['protoName'];
-            } else {
-                $criteria = '指定無し';
-            }
-            $criteriaList[] = ['name' => '名称', 'value' => $criteria];
-        }
-
-
-        $dao = new LDownloadLogDao($this->info);
-        $shoriId = $dao->insertDownloadLog($createDateTime, $programId, '');
-        $dao->insertDownloadCriteria($shoriId, $createDateTime, $criteriaList);
-        return $shoriId;
-    }
-
-    /**
-     * [L_ダウンロードログF]と[L_ダウンロード検索条件F] の削除処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * ダウンロード用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
-     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
-     *
-     * @param string $shoriId [L_ダウンロードログF].[処理ID]
-     * @return int 削除行数
-     */
-    public function deleteDownloadLogTables(string $shoriId): int
-    {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->deleteDownloadLogAndCriteria($shoriId);
-    }
     //endregion
 
-    //region waitDownloadメソッドでの利用を想定したサンプルメソッド
+    //region waitDownloadでの利用を想定したメソッド
     /**
      * [L_CSVダウンロード管理F].[処理ステータス] の取得処理。
      *
@@ -1960,6 +1507,7 @@ SQL;
             return 0;
         }
     }
+
     /**
      * [L_CSVダウンロード管理F] の取得処理（ダウンロードファイルパスの取得）。
      *
@@ -2014,7 +1562,6 @@ SELECT
 FROM [L_CSVダウンロード管理F]
 WHERE [処理ID] = :shoriId
 AND [企業CD] = :kigyoCode
-)
 SQL;
         //プリペアドステートメント
         $aspitSession = $this->getAspitSession();
@@ -2026,7 +1573,7 @@ SQL;
 
     //endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+    //region loadHistoryLayerでの利用を想定したメソッド
     /**
      * [L_警告者一覧_履歴ログ] の取得処理。
      *
@@ -2060,7 +1607,7 @@ SELECT
 ,[検索店舗CD]
 ,[検索表示用社員CD]
 FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
-WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
+WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 120), '-', '/')
 AND [ProgramId] = :programId
 AND [実行ユーザID] = :userId
 AND [FcMode] = :fcMode
@@ -2073,6 +1620,7 @@ SQL;
         //プリペアドステートメント
         $aspitSession = $this->getAspitSession();
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('keepDays', Tbr250Controller::DOWNLOAD_HISTORY_KEEP_DAYS);
         $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindIntValue('fcMode', $fcMode);
@@ -2089,7 +1637,7 @@ SQL;
      * [L_出力履歴ログ_検索条件F] 取得処理。
      *
      * @param string $fcMode FCモード
-     * @return array [L_出力履歴ログ_検索条件F]の２次元配列
+     * @return array ３次元配列 （ [処理ID] => [L_出力履歴ログ_検索条件F]の２次元配列 ）
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectWarningListLogCondition(string $fcMode): array
@@ -2106,7 +1654,7 @@ WHERE [ProgramId] = :programId_1
 AND EXISTS (
     SELECT *
     FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
-    WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
+    WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 120), '-', '/')
     AND [ProgramId] = :programId_2
     AND [実行ユーザID] = :userId
     AND [FcMode] = :fcMode
@@ -2119,6 +1667,7 @@ SQL;
         //プリペアドステートメント
         $aspitSession = $this->getAspitSession();
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('keepDays', Tbr250Controller::DOWNLOAD_HISTORY_KEEP_DAYS);
         $stmt->bindStrValue('programId_1', $this->programId);
         $stmt->bindStrValue('programId_2', $this->programId);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
@@ -2129,12 +1678,21 @@ SQL;
         $stmt->bindIntValue('executeKubun_1', Tbr250Controller::EXECUTE_KUBUN_PREVIEW);
         $stmt->bindIntValue('executeKubun_2', Tbr250Controller::EXECUTE_KUBUN_ALL);
         $stmt->bindIntValue('executeKubun_3', Tbr250Controller::EXECUTE_KUBUN_SELECTED);
-        return $stmt->selectArrayData();
+
+        //２次元配列取得
+        $list = $stmt->selectArrayData();
+
+        //処理IDをキーとした３次元配列にする
+        $resultList = [];
+        foreach ($list as $item) {
+            $resultList[$item['処理ID']][] = $item;
+        }
+        return $resultList;
     }
 
     //endregion
 
-    //region outputReportメソッド用処理
+    //region outputReportでの利用を想定したメソッド
 
     /**
      * [L_警告者一覧_履歴ログ].[ファイル名称] 取得処理。
