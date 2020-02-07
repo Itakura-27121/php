@@ -8,6 +8,7 @@ namespace App\Controller\Food\Koguchi\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
@@ -37,6 +38,21 @@ class Tff220Dao extends BaseAspitFoodDao
     }
 
 //region 検索画面関連のメソッド群
+
+    /**
+     * ﾛｸﾞｵﾝ企業CDからシステム月度を求める。
+     *
+     * @return string システム月度 + '/01'（yyyy/MM/01）
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectSystemGetsudo(): string
+    {
+        $dao = new MKigyoDao($this->info);
+        $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
+        $kigyoData = $dao->selectByKigyoCode($this->getAspitSession()->workComCode());
+        $getsudo = $this->getGetsudo($today, $kigyoData['締日'], $kigyoData['月度ﾌﾗｸﾞ']);
+        return $getsudo . '/01';
+    }
 
     /**
      * 店舗リストの存在チェック処理。
@@ -432,7 +448,10 @@ SQL;
             $return['シミュレータ結果有無'] = count($yosanData) > 0 ? '1' : '0';
             return $return;
         } else {
-            return [];
+            return [
+                'シミュレータデータ'  => [],
+                'シミュレータ結果有無' => '0',
+            ];
         }
     }
 
@@ -518,7 +537,10 @@ SQL;
             $return['シミュレータ結果有無'] = count($yosanData) > 0 ? '1' : '0';
             return $return;
         } else {
-            return [];
+            return [
+                'シミュレータデータ'  => [],
+                'シミュレータ結果有無' => '0',
+            ];
         }
     }
 
@@ -651,7 +673,10 @@ SQL;
             $return['シミュレータ結果有無'] = count($yosanData) > 0 ? '1' : '0';
             return $return;
         } else {
-            return [];
+            return [
+                'シミュレータデータ'  => [],
+                'シミュレータ結果有無' => '0',
+            ];
         }
     }
 
@@ -665,13 +690,13 @@ SQL;
     private function selectWeekdayAndHolidayOldData(array $requestData): array
     {
         //SQL構築
-        //1：平日、2：休日、3：祝日、4：祝前日 とする。
+        //1：平日、2：祝前日、3：祝日、4：週末 とする。
         $sql = <<<SQL
 SELECT CASE [Z_年月日].[祝日祝前日区分]
-            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
             WHEN 1 THEN 3
-            WHEN 2 THEN 4
-            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+            WHEN 2 THEN 2
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
        END AS 平日週末区分
       ,COUNT(*) AS 日数
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]), 0)   / COUNT(*), 0)) AS 売上
@@ -699,18 +724,18 @@ SELECT CASE [Z_年月日].[祝日祝前日区分]
    AND [Z_年月日].[年月日] <= :targetGetsudoToYMD
  GROUP BY
        CASE [Z_年月日].[祝日祝前日区分]
-            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
             WHEN 1 THEN 3
-            WHEN 2 THEN 4
-            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+            WHEN 2 THEN 2
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
        END
       ,[M_店舗].[席数]
  ORDER BY 
        CASE [Z_年月日].[祝日祝前日区分]
-            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
             WHEN 1 THEN 3
-            WHEN 2 THEN 4
-            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+            WHEN 2 THEN 2
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
        END
 SQL;
         //プリペアドステートメント
@@ -770,9 +795,9 @@ SQL;
      */
     public function selectDateData(array $requestData): array
     {
+        //返却データの基となるデータの抽出
+        $dateData = $this->selectDateBaseData($requestData);
         if ($requestData['outputByDate'] === '1') {
-            //返却データの基となるデータの抽出
-            $dateData = $this->selectDateBaseData($requestData);
             //過去実績平均（曜日別）
             $oldDataByDayOfWeek = $this->selectDateOldData($requestData, '1');
             //過去実績平均（平日週末別）
@@ -786,7 +811,7 @@ SQL;
                     if ($returnRow['曜日区分'] === $oldRow['曜日区分']) {
                         $returnRow += [
                             '年月日'    => $returnRow['年月日'],
-                            '売上年月日'  => date_create_immutable($returnRow['年月日'])->format('n/j'),
+                            '売上年月日'  => date_create_immutable($returnRow['年月日'])->format('m/d'),
                             '曜日区分'   => $oldRow['曜日区分'],
                             '平日週末区分' => $oldRow['平日週末区分'],
                             '過去実績平均' => [
@@ -836,10 +861,15 @@ SQL;
             $return = [
                 'シミュレータデータ'  => $dateData,
                 'シミュレータ結果有無' => count($yosanData) > 0 ? '1' : '0',
+                '予算算出月度日数'   => count($dateData),
             ];
             return $return;
         } else {
-            return [];
+            return [
+                'シミュレータデータ'  => [],
+                'シミュレータ結果有無' => '0',
+                '予算算出月度日数'   => count($dateData),
+            ];
         }
     }
 
@@ -857,10 +887,10 @@ SQL;
 SELECT [年月日]
       ,[曜日区分]
       ,CASE [Z_年月日].[祝日祝前日区分]
-            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
             WHEN 1 THEN 3
-            WHEN 2 THEN 4
-            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+            WHEN 2 THEN 2
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
        END AS 平日週末区分
   FROM [Z_年月日] WITH(NOLOCK)
   LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
@@ -931,10 +961,10 @@ SQL;
             $search = '0 AS 平日週末区分';
             $replace = <<<PARTS
 CASE [Z_年月日].[祝日祝前日区分]
-     WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+     WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
      WHEN 1 THEN 3
-     WHEN 2 THEN 4
-     ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+     WHEN 2 THEN 2
+     ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
 END
 PARTS;
             $sqlAs = ' AS 平日週末区分';
@@ -1097,10 +1127,10 @@ SQL;
     {
         $sql = <<<SQL
 SELECT CASE [Z_年月日].[祝日祝前日区分]
-            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
             WHEN 1 THEN 3
-            WHEN 2 THEN 4
-            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+            WHEN 2 THEN 2
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
        END AS 平日週末区分
       ,ISNULL([F_店舗別月度人件費概算_平日週末別].[人数], 0) AS 人数
       ,ISNULL([F_店舗別月度人件費概算_平日週末別].[平均時給], 0) AS 平均時給
@@ -1113,10 +1143,10 @@ SELECT CASE [Z_年月日].[祝日祝前日区分]
     ON [企業CD] = :kigyoCode
   LEFT JOIN [F_店舗別月度人件費概算_平日週末別]
     ON [F_店舗別月度人件費概算_平日週末別].[平日週末区分] = CASE [Z_年月日].[祝日祝前日区分]
-                                                                 WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+                                                                 WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
                                                                  WHEN 1 THEN 3
-                                                                 WHEN 2 THEN 4
-                                                                 ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+                                                                 WHEN 2 THEN 2
+                                                                 ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
                                                             END
    AND [F_店舗別月度人件費概算_平日週末別].[企業CD]   = [M_環境設定_売上_基本設定].[企業CD]
    AND [F_店舗別月度人件費概算_平日週末別].[店舗CD]   = :tenpoCode
@@ -1124,10 +1154,10 @@ SELECT CASE [Z_年月日].[祝日祝前日区分]
  WHERE [Z_年月日].[年月日] BETWEEN :yosanCalculateFromYMD AND :yosanCalculateToYMD
  GROUP BY 
        CASE [Z_年月日].[祝日祝前日区分]
-            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
             WHEN 1 THEN 3
-            WHEN 2 THEN 4
-            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+            WHEN 2 THEN 2
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
        END
       ,[人数]
       ,[平均時給]
@@ -1136,10 +1166,10 @@ SELECT CASE [Z_年月日].[祝日祝前日区分]
       ,[概算金額]
  ORDER BY
        CASE [Z_年月日].[祝日祝前日区分]
-            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 2 END)
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
             WHEN 1 THEN 3
-            WHEN 2 THEN 4
-            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 4 END)
+            WHEN 2 THEN 2
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
        END
 SQL;
         //プリペアドステートメント
@@ -1155,7 +1185,7 @@ SQL;
 
         //抽出結果を整理して返却
         $return = [];
-        $kubunList = [1 => '平日', 2 => '休日', 3 => '祝日', 4 => '祝前日'];
+        $kubunList = [1 => '平日', 2 => '祝前日', 3 => '祝日', 4 => '週末'];
         foreach ($kubunList as $key => $dateType) {
             foreach ($result as $row) {
                 if ($key == $row['平日週末区分']) {

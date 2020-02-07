@@ -37,10 +37,10 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
     <!--コマンドリスト（右側）-->
 <?php if ($searchFormData['requestFromTff160'] !== '1'): ?>
+    <li id="commandUpdateSimulatorData" class="text-button command-button command-important display-none">一時保存</li>
     <li id="commandUpdateYosan" class="text-button command-button command-important display-none">予算確定</li>
     <li id="commandGotoTff150" class="text-button command-button display-none">経費売上<br>予算入力</li>
 <?php else: ?>
-    <li id="commandUpdateSimulatorData" class="text-button command-button command-important display-none">一時保存</li>
     <li id="commandUpdateYosan" class="text-button command-button command-important display-none">予算確定</li>
 <?php endif; ?>
 <?php if ($isPopup): ?>
@@ -107,17 +107,15 @@ use App\View\AspitFoodView;
                     実績参照期間
                 </td>
                 <td class="cell-criteria-field" colspan="3">
-                <span>
+                    <span id="targetGetsudoRangeSelect">
                     <?= $this->AspitFood->numberselect('targetGetsudoFrom', range(1, 24), ['value' => 3]); ?>
                     ヶ月前から
                     <?= $this->AspitFood->numberselect('targetGetsudoRange', range(1, 24), ['value' => 3]); ?>
                     ヶ月分
                     <?= $this->AspitFood->hidden('targetGetsudoFromYM', ['id' => 'targetGetsudoFromYM']); ?>
-                    <?= $this->AspitFood->hidden('targetGetsudoToYM', ['id' => 'targetGetsudoToYM']); ?>
-                </span>
-                    <span id="spanTargetGetsudoRange">
-                    <?php /* js制御で期間表示 */ ?>
-                </span>
+                        <?= $this->AspitFood->hidden('targetGetsudoToYM', ['id' => 'targetGetsudoToYM']); ?>
+                    </span>
+                    （<span id="spanTargetGetsudoRange"><?php /* js制御で期間表示 */ ?></span>）
                 </td>
             </tr>
             <tr>
@@ -160,7 +158,7 @@ use App\View\AspitFoodView;
                 </span>
                     <span id="hasuShoriMethodRadioButtons">
                     <?= $this->AspitFood->radio('hasuShoriMethodKubun',
-                        [NumberUtility::HASU_SHORI_METHOD_FLOOR => '切り捨て', NumberUtility::HASU_SHORI_METHOD_ROUND => '四捨五入', NumberUtility::HASU_SHORI_METHOD_CEILING => '切り上げ'], ['value' => '1']); ?>
+                        [NumberUtility::HASU_SHORI_METHOD_FLOOR => '切り捨て', NumberUtility::HASU_SHORI_METHOD_ROUND => '四捨五入', NumberUtility::HASU_SHORI_METHOD_CEILING => '切り上げ'], ['value' => NumberUtility::HASU_SHORI_METHOD_FLOOR]); ?>
                 </span>
                 </td>
             </tr>
@@ -208,8 +206,9 @@ use App\View\AspitFoodView;
         </div>
         <div class="description-text">
             客単価・客単価加減値のうち1項目を入力した場合、残りの項目が自動計算されます。<br>
-            客単価 = 実績の客単価 + 入力した客単価加減値<br>
-            客単価加減値 = 入力した客単価 - 実績の客単価
+            客単価＝実績の客単価＋入力した客単価加減値<br>
+            客単価加減値＝入力した客単価－実績の客単価
+
         </div>
     </div>
     <div class="layer-description" id="description_yosanGrowRate">
@@ -223,8 +222,9 @@ use App\View\AspitFoodView;
         </div>
         <div class="description-text">
             予算金額・予算伸び率のうち1項目を入力した場合、残りの項目が自動計算されます。<br>
-            予算金額 = 実績の売上金額 × 予算の伸び率<br>
-            予算伸び率 = 予算の金額 ÷ 実績の売上金額
+            予算金額＝実績の売上金額×予算の伸び率<br>
+            予算伸び率＝予算の金額÷実績の売上金額
+
         </div>
     </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
