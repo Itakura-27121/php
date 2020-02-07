@@ -258,7 +258,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                          'data-getsudo-flag' => '1',
                                          'data-item-name'    => '客数伸び率',
                                          'data-int-digit'    => '3',
-                                         'data-dec-digit'    => '1']); ?>
+                                         'data-dec-digit'    => '1',
+                                         'data-not-minus'    => '0']); ?>
                                     %
                                 </div>
                                 <div class="label-customer-count">
@@ -275,7 +276,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                          'data-getsudo-flag' => '1',
                                          'data-item-name'    => '客数',
                                          'data-int-digit'    => '5',
-                                         'data-dec-digit'    => '0']); ?>
+                                         'data-dec-digit'    => '0',
+                                         'data-not-minus'    => '1']); ?>
                                 </div>
                                 <div class="label-customer-count">
                                     <span data-cell-name="labelCustomerCount"><?= h($numberFormat($yosanRow['客数'])) ?></span>
@@ -291,7 +293,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                          'data-getsudo-flag' => '1',
                                          'data-item-name'    => '回転率',
                                          'data-int-digit'    => '3',
-                                         'data-dec-digit'    => '2']); ?>
+                                         'data-dec-digit'    => '2',
+                                         'data-not-minus'    => '1']); ?>
                                 </div>
                                 <div class="label-customer-count">
                                     <span data-cell-name="labelRotationRate"><?= h($numberFormat($yosanRow['回転率'], 2)) ?></span>
@@ -307,7 +310,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                          'data-getsudo-flag' => '1',
                                          'data-item-name'    => '客単価加減値',
                                          'data-int-digit'    => '6',
-                                         'data-dec-digit'    => '0']); ?>
+                                         'data-dec-digit'    => '0',
+                                         'data-not-minus'    => '0']); ?>
                                     円
                                 </div>
                                 <div class="label-customer-tanka">
@@ -324,7 +328,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                          'data-getsudo-flag' => '1',
                                          'data-item-name'    => '客単価',
                                          'data-int-digit'    => '6',
-                                         'data-dec-digit'    => '0']); ?>
+                                         'data-dec-digit'    => '0',
+                                         'data-not-minus'    => '1']); ?>
                                 </div>
                                 <div class="label-customer-tanka">
                                     <span data-cell-name="labelCustomerTanka"><?= h($numberFormat($yosanRow['客単価'])) ?></span>
@@ -340,7 +345,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                          'data-getsudo-flag' => '1',
                                          'data-item-name'    => '予算伸び率',
                                          'data-int-digit'    => '3',
-                                         'data-dec-digit'    => '1']); ?>
+                                         'data-dec-digit'    => '1',
+                                         'data-not-minus'    => '0']); ?>
                                     %
                                 </div>
                                 <div class="label-kingaku">
@@ -358,7 +364,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                          'data-getsudo-flag' => '1',
                                          'data-item-name'    => '売上予算',
                                          'data-int-digit'    => '9',
-                                         'data-dec-digit'    => '0']); ?>
+                                         'data-dec-digit'    => '0',
+                                         'data-not-minus'    => '1']); ?>
                                 </div>
                                 <div class="label-kingaku">
                                     <span data-cell-name="labelUriageYosan"><?= h($numberFormat($yosanRow['売上予算'])) ?></span>
@@ -890,7 +897,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['客数伸び率'], 1)),
                                              'data-item-name' => '客数伸び率',
                                              'data-int-digit' => '3',
-                                             'data-dec-digit' => '1']); ?>
+                                             'data-dec-digit' => '1',
+                                             'data-not-minus' => '0']); ?>
                                         %
                                     </div>
                                     <div class="label-customer-count">
@@ -906,7 +914,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['客数'])),
                                              'data-item-name' => '客数',
                                              'data-int-digit' => '5',
-                                             'data-dec-digit' => '0']); ?>
+                                             'data-dec-digit' => '0',
+                                             'data-not-minus' => '1']); ?>
                                     </div>
                                     <div class="label-customer-count">
                                         <span data-cell-name="labelCustomerCount"><?= h($numberFormat($row['予算']['客数'])) ?></span>
@@ -921,7 +930,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['回転率'], 2)),
                                              'data-item-name' => '回転率',
                                              'data-int-digit' => '3',
-                                             'data-dec-digit' => '2']); ?>
+                                             'data-dec-digit' => '2',
+                                             'data-not-minus' => '1']); ?>
                                     </div>
                                     <div class="label-customer-count">
                                         <span data-cell-name="labelRotationRate"><?= h($numberFormat($row['予算']['回転率'], 2)) ?></span>
@@ -936,7 +946,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['客単価加減値'])),
                                              'data-item-name' => '客単価加減値',
                                              'data-int-digit' => '6',
-                                             'data-dec-digit' => '0']); ?>
+                                             'data-dec-digit' => '0',
+                                             'data-not-minus' => '0']); ?>
                                         円
                                     </div>
                                     <div class="label-customer-tanka">
@@ -952,7 +963,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['客単価'])),
                                              'data-item-name' => '客単価',
                                              'data-int-digit' => '6',
-                                             'data-dec-digit' => '0']); ?>
+                                             'data-dec-digit' => '0',
+                                             'data-not-minus' => '1']); ?>
                                     </div>
                                     <div class="label-customer-tanka">
                                         <span data-cell-name="labelCustomerTanka"><?= h($numberFormat($row['予算']['客単価'])) ?></span>
@@ -967,7 +979,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['予算伸び率'], 1)),
                                              'data-item-name' => '予算伸び率',
                                              'data-int-digit' => '3',
-                                             'data-dec-digit' => '1']); ?>
+                                             'data-dec-digit' => '1',
+                                             'data-not-minus' => '0']); ?>
                                         %
                                     </div>
                                     <div class="label-kingaku">
@@ -983,7 +996,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['売上予算'])),
                                              'data-item-name' => '売上予算',
                                              'data-int-digit' => '9',
-                                             'data-dec-digit' => '0']); ?>
+                                             'data-dec-digit' => '0',
+                                             'data-not-minus' => '1']); ?>
                                     </div>
                                     <div class="label-kingaku">
                                         <span data-cell-name="labelUriageYosan"><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
@@ -1334,7 +1348,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['客数伸び率'], 1)),
                                              'data-item-name' => '客数伸び率',
                                              'data-int-digit' => '3',
-                                             'data-dec-digit' => '1']); ?>
+                                             'data-dec-digit' => '1',
+                                             'data-not-minus' => '0']); ?>
                                         %
                                     </div>
                                     <div class="label-customer-count">
@@ -1350,7 +1365,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['客数'])),
                                              'data-item-name' => '客数',
                                              'data-int-digit' => '5',
-                                             'data-dec-digit' => '0']); ?>
+                                             'data-dec-digit' => '0',
+                                             'data-not-minus' => '1']); ?>
                                     </div>
                                     <div class="label-customer-count">
                                         <span data-cell-name="labelCustomerCount"><?= h($numberFormat($row['予算']['客数'])) ?></span>
@@ -1365,7 +1381,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['回転率'], 2)),
                                              'data-item-name' => '回転率',
                                              'data-int-digit' => '3',
-                                             'data-dec-digit' => '2']); ?>
+                                             'data-dec-digit' => '2',
+                                             'data-not-minus' => '1']); ?>
                                     </div>
                                     <div class="label-customer-count">
                                         <span data-cell-name="labelRotationRate"><?= h($numberFormat($row['予算']['回転率'], 2)) ?></span>
@@ -1380,7 +1397,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['客単価加減値'])),
                                              'data-item-name' => '客単価加減値',
                                              'data-int-digit' => '6',
-                                             'data-dec-digit' => '0']); ?>
+                                             'data-dec-digit' => '0',
+                                             'data-not-minus' => '0']); ?>
                                         円
                                     </div>
                                     <div class="label-customer-tanka">
@@ -1396,7 +1414,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['客単価'])),
                                              'data-item-name' => '客単価',
                                              'data-int-digit' => '6',
-                                             'data-dec-digit' => '0']); ?>
+                                             'data-dec-digit' => '0',
+                                             'data-not-minus' => '1']); ?>
                                     </div>
                                     <div class="label-customer-tanka">
                                         <span data-cell-name="labelCustomerTanka"><?= h($numberFormat($row['予算']['客単価'])) ?></span>
@@ -1411,7 +1430,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['予算伸び率'], 1)),
                                              'data-item-name' => '予算伸び率',
                                              'data-int-digit' => '3',
-                                             'data-dec-digit' => '1']); ?>
+                                             'data-dec-digit' => '1',
+                                             'data-not-minus' => '0']); ?>
                                         %
                                     </div>
                                     <div class="label-kingaku">
@@ -1427,7 +1447,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'value'          => h($numberFormat($row['予算']['売上予算'])),
                                              'data-item-name' => '売上予算',
                                              'data-int-digit' => '9',
-                                             'data-dec-digit' => '0']); ?>
+                                             'data-dec-digit' => '0',
+                                             'data-not-minus' => '1']); ?>
                                     </div>
                                     <div class="label-kingaku">
                                         <span data-cell-name="labelUriageYosan"><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
@@ -2020,7 +2041,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'data-date-flag' => '1',
                                              'data-item-name' => '客数',
                                              'data-int-digit' => '5',
-                                             'data-dec-digit' => '0']); ?>
+                                             'data-dec-digit' => '0',
+                                             'data-not-minus' => '1']); ?>
                                         <?= $this->AspitFood->hidden('customerCount',
                                             ['id' => "date_customerCount_$index", 'value' => h($numberFormat($row['予算']['客数']))]); ?>
                                     <?php else: ?>
@@ -2057,7 +2079,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                              'data-date-flag' => '1',
                                              'data-item-name' => '売上予算',
                                              'data-int-digit' => '9',
-                                             'data-dec-digit' => '0']); ?>
+                                             'data-dec-digit' => '0',
+                                             'data-not-minus' => '1']); ?>
                                         <?= $this->AspitFood->hidden('uriageYosan',
                                             ['id' => "date_uriageYosan_$index", 'value' => h($numberFormat($row['予算']['売上予算']))]); ?>
                                     <?php else: ?>
@@ -2137,7 +2160,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                          'value'          => h($numberFormat($row['人数'])),
                                          'data-item-name' => '人数',
                                          'data-int-digit' => '4',
-                                         'data-dec-digit' => '0']); ?>
+                                         'data-dec-digit' => '0',
+                                         'data-not-minus' => '1']); ?>
                                 <?php else: ?>
                                     <span><?= h($numberFormat($row['人数'])) ?></span>%
                                 <?php endif; ?>
@@ -2151,7 +2175,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                          'value'          => h($numberFormat($row['平均時給'])),
                                          'data-item-name' => '平均時給',
                                          'data-int-digit' => '5',
-                                         'data-dec-digit' => '0']); ?>
+                                         'data-dec-digit' => '0',
+                                         'data-not-minus' => '1']); ?>
                                 <?php else: ?>
                                     <span><?= h($numberFormat($row['平均時給'])) ?></span>%
                                 <?php endif; ?>
@@ -2170,7 +2195,8 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
                                          'value'          => h($row['平均時間']),
                                          'data-item-name' => '平均時間',
                                          'data-int-digit' => '2',
-                                         'data-dec-digit' => '2']); ?>
+                                         'data-dec-digit' => '2',
+                                         'data-not-minus' => '1']); ?>
                                 <?php else: ?>
                                     <span><?= h($row['平均時間']) ?></span>%
                                 <?php endif; ?>

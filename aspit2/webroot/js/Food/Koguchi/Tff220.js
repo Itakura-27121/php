@@ -712,13 +712,14 @@ function validateMeisaiInputData($vObject) {
         var xItemName = $vObject.data("itemName");
         var xIntDigit = $vObject.data("intDigit");
         var xDecDigit = $vObject.data("decDigit");
+        var xMinValue = $vObject.data("notMinus") - 0 === 1 ? 0 : undefined;
         var xNoComma = xDecDigit - 0 > 0;
         //備考以外は入力必須
         if (!aspit.validateNotEmpty($vObject, xItemName)) {
             return false;
         }
         //桁数チェック
-        if (!aspit.validateNumeric($vObject, xItemName, xIntDigit, xDecDigit)) {
+        if (!aspit.validateNumeric($vObject, xItemName, xIntDigit, xDecDigit, xMinValue)) {
             return false;
         }
         //数値フォーマット（～～率のみ小数表示があるのでカンマ不要）
