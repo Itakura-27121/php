@@ -446,31 +446,35 @@ function rangeZeroPad(int $start, int $end, int $digit)
                     </td>
                 </tr>
                 <?php //▽SVRメール送信先ココから▽ ?>
-                <tr>
-                    <td class="criteria-cell-label table-cell-center" colspan="3">
-                        <div class="flexbox-space-between">
-                            <div style="clear: both;"></div>
-                            <div>SVRメール送信先</div>
-                            <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_svr') ?>
-                        </div>
-                        <input type="hidden" class="row-suffix" value="svr">
-                        <input type="hidden" name="hidSendSvrMailDataCount" value="<?= h(count($svrMailDataList)) ?>">
-                    </td>
-                </tr>
-                <?php for ($i = 0; $i < count($svrMailDataList); $i++) { ?>
-                    <tr class="toggle-row-svr display-none">
-                        <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
-                        <td class="cell-plain">
-                            <input type="text" style="width:99%;" maxlength="50" class="send-mail-address"
-                                   name="hidSvrMail_SendAddress_<?= h($i) ?>" id="hidSvrMail_SendAddress_<?= h($i) ?>"
-                                   value="<?= h($svrMailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>">
-                            <input type="hidden" name="hidSvrMail_KigyoCode_<?= h($i) ?>"
-                                   value="<?= h($svrMailDataList[$i]["企業CD"]) ?>">
-                            <input type="hidden" name="hidSvrMail_SvrUserId_<?= h($i) ?>"
-                                   value="<?= h($svrMailDataList[$i]["ﾛｸﾞｲﾝﾕｰｻﾞID"]) ?>">
+                <?php if (count($svrMailDataList) > 0): ?>
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center" colspan="3">
+                            <div class="flexbox-space-between">
+                                <div style="clear: both;"></div>
+                                <div>SVRメール送信先</div>
+                                <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_svr') ?>
+                            </div>
+                            <input type="hidden" class="row-suffix" value="svr">
+                            <input type="hidden" name="hidSendSvrMailDataCount"
+                                   value="<?= h(count($svrMailDataList)) ?>">
                         </td>
                     </tr>
-                <?php } // end for ?>
+                    <?php for ($i = 0; $i < count($svrMailDataList); $i++): ?>
+                        <tr class="toggle-row-svr display-none">
+                            <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
+                            <td class="cell-plain">
+                                <input type="text" style="width:99%;" maxlength="50" class="send-mail-address"
+                                       name="hidSvrMail_SendAddress_<?= h($i) ?>"
+                                       id="hidSvrMail_SendAddress_<?= h($i) ?>"
+                                       value="<?= h($svrMailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>">
+                                <input type="hidden" name="hidSvrMail_KigyoCode_<?= h($i) ?>"
+                                       value="<?= h($svrMailDataList[$i]["企業CD"]) ?>">
+                                <input type="hidden" name="hidSvrMail_SvrUserId_<?= h($i) ?>"
+                                       value="<?= h($svrMailDataList[$i]["ﾛｸﾞｲﾝﾕｰｻﾞID"]) ?>">
+                            </td>
+                        </tr>
+                    <?php endfor; ?>
+                <?php endif; ?>
 
                 <?php //▽店舗送信先ココから▽ ?>
                 <?php if (count($mailDataList) > 1) { ?>
