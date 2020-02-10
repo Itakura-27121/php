@@ -164,7 +164,7 @@ SELECT [日数]
   , [月所定時間]
   , [月所定日数]
   , [月所定時間限度]
-  , [月所定日数限度] 
+  , [月所定日数限度]
 FROM [MNT_月別所定時間所定日数初期値]
 ORDER BY [日数]
 SQL;
@@ -270,47 +270,47 @@ SELECT
     ,[M_社員].[表示用社員CD]
     ,[M_社員].[氏名]
     ,[M_社員].[社員区分]
-     
+
     ,[M_社員].[基本開始時間0]
     ,[M_社員].[基本終了時間0]
     ,[M_社員].[休憩開始時間0]
     ,[M_社員].[休憩終了時間0]
-     
+
     ,[M_社員].[基本開始時間1]
     ,[M_社員].[基本終了時間1]
     ,[M_社員].[休憩開始時間1]
     ,[M_社員].[休憩終了時間1]
-     
+
     ,[M_社員].[基本開始時間2]
     ,[M_社員].[基本終了時間2]
     ,[M_社員].[休憩開始時間2]
     ,[M_社員].[休憩終了時間2]
-     
+
     ,[M_社員].[基本開始時間3]
     ,[M_社員].[基本終了時間3]
     ,[M_社員].[休憩開始時間3]
     ,[M_社員].[休憩終了時間3]
-     
+
     ,[M_社員].[基本開始時間4]
     ,[M_社員].[基本終了時間4]
     ,[M_社員].[休憩開始時間4]
     ,[M_社員].[休憩終了時間4]
-     
+
     ,[M_社員].[基本開始時間5]
     ,[M_社員].[基本終了時間5]
     ,[M_社員].[休憩開始時間5]
     ,[M_社員].[休憩終了時間5]
-     
+
     ,[M_社員].[基本開始時間6]
     ,[M_社員].[基本終了時間6]
     ,[M_社員].[休憩開始時間6]
     ,[M_社員].[休憩終了時間6]
-     
+
     ,[M_社員].[基本開始時間7]
     ,[M_社員].[基本終了時間7]
     ,[M_社員].[休憩開始時間7]
     ,[M_社員].[休憩終了時間7]
-    
+
      --旧
     ,[M_社員].[店舗CD]
     ,[M_社員].[部署CD]
@@ -348,7 +348,7 @@ SELECT
   LEFT JOIN [M_企業修正]
     AS 新店舗FC企業修正 WITH(NOLOCK)
     ON 新店舗FC企業修正.[企業CD] = 新店舗.[FCｵｰﾅｰ企業CD]
-   
+
  WHERE [M_社員].[企業CD] = :kigyoCode
    AND [M_社員].[社員CD] = :shainCode
 SQL;
@@ -689,43 +689,43 @@ SQL;
             $sql .= <<<PARTS
 SELECT
   M_月別所定時間所定日数設定_企業.年月
-  , CASE WHEN M_月別所定時間所定日数設定_旧店舗.企業CD IS NOT NULL 
-    THEN M_月別所定時間所定日数設定_旧店舗.月所定時間 
-    ELSE CASE 
-      WHEN M_月別所定時間所定日数設定_旧業態.企業CD IS NOT NULL 
-      THEN M_月別所定時間所定日数設定_旧業態.月所定時間 
-      ELSE M_月別所定時間所定日数設定_企業.月所定時間 
-      END 
+  , CASE WHEN M_月別所定時間所定日数設定_旧店舗.企業CD IS NOT NULL
+    THEN M_月別所定時間所定日数設定_旧店舗.月所定時間
+    ELSE CASE
+      WHEN M_月別所定時間所定日数設定_旧業態.企業CD IS NOT NULL
+      THEN M_月別所定時間所定日数設定_旧業態.月所定時間
+      ELSE M_月別所定時間所定日数設定_企業.月所定時間
+      END
     END 月所定時間
-  , CASE WHEN M_月別所定時間所定日数設定_旧店舗.企業CD IS NOT NULL 
-    THEN M_月別所定時間所定日数設定_旧店舗.月所定日数 
-    ELSE CASE 
-      WHEN M_月別所定時間所定日数設定_旧業態.企業CD IS NOT NULL 
-      THEN M_月別所定時間所定日数設定_旧業態.月所定日数 
-      ELSE M_月別所定時間所定日数設定_企業.月所定日数 
-      END 
-    END 月所定日数 
+  , CASE WHEN M_月別所定時間所定日数設定_旧店舗.企業CD IS NOT NULL
+    THEN M_月別所定時間所定日数設定_旧店舗.月所定日数
+    ELSE CASE
+      WHEN M_月別所定時間所定日数設定_旧業態.企業CD IS NOT NULL
+      THEN M_月別所定時間所定日数設定_旧業態.月所定日数
+      ELSE M_月別所定時間所定日数設定_企業.月所定日数
+      END
+    END 月所定日数
 FROM M_店舗 AS 旧店舗 WITH(NOLOCK)
-  LEFT JOIN M_月別所定時間所定日数設定 AS M_月別所定時間所定日数設定_旧店舗 WITH(NOLOCK) 
-    ON M_月別所定時間所定日数設定_旧店舗.企業CD = 旧店舗.企業CD 
-    AND M_月別所定時間所定日数設定_旧店舗.業態CD = 旧店舗.業態CD 
-    AND M_月別所定時間所定日数設定_旧店舗.店舗CD = 旧店舗.店舗CD 
+  LEFT JOIN M_月別所定時間所定日数設定 AS M_月別所定時間所定日数設定_旧店舗 WITH(NOLOCK)
+    ON M_月別所定時間所定日数設定_旧店舗.企業CD = 旧店舗.企業CD
+    AND M_月別所定時間所定日数設定_旧店舗.業態CD = 旧店舗.業態CD
+    AND M_月別所定時間所定日数設定_旧店舗.店舗CD = 旧店舗.店舗CD
 {$sqlWhere1}
-  LEFT JOIN M_月別所定時間所定日数設定 AS M_月別所定時間所定日数設定_旧業態 WITH(NOLOCK) 
-    ON M_月別所定時間所定日数設定_旧業態.企業CD = 旧店舗.企業CD 
-    AND M_月別所定時間所定日数設定_旧業態.業態CD = 旧店舗.業態CD 
-    AND M_月別所定時間所定日数設定_旧業態.店舗CD = 0 
+  LEFT JOIN M_月別所定時間所定日数設定 AS M_月別所定時間所定日数設定_旧業態 WITH(NOLOCK)
+    ON M_月別所定時間所定日数設定_旧業態.企業CD = 旧店舗.企業CD
+    AND M_月別所定時間所定日数設定_旧業態.業態CD = 旧店舗.業態CD
+    AND M_月別所定時間所定日数設定_旧業態.店舗CD = 0
 {$sqlWhere2}
-  LEFT JOIN M_月別所定時間所定日数設定 AS M_月別所定時間所定日数設定_企業 WITH(NOLOCK) 
-    ON M_月別所定時間所定日数設定_企業.企業CD = 旧店舗.企業CD 
-    AND M_月別所定時間所定日数設定_企業.業態CD = 0 
-    AND M_月別所定時間所定日数設定_企業.店舗CD = 0 
+  LEFT JOIN M_月別所定時間所定日数設定 AS M_月別所定時間所定日数設定_企業 WITH(NOLOCK)
+    ON M_月別所定時間所定日数設定_企業.企業CD = 旧店舗.企業CD
+    AND M_月別所定時間所定日数設定_企業.業態CD = 0
+    AND M_月別所定時間所定日数設定_企業.店舗CD = 0
 {$sqlWhere3}
 WHERE
-  旧店舗.企業CD = :kigyoCode1 
-  AND 旧店舗.店舗CD = :tenpoCode1 
-  AND M_月別所定時間所定日数設定_企業.月所定時間 IS NOT NULL 
-  AND M_月別所定時間所定日数設定_企業.月所定日数 IS NOT NULL 
+  旧店舗.企業CD = :kigyoCode1
+  AND 旧店舗.店舗CD = :tenpoCode1
+  AND M_月別所定時間所定日数設定_企業.月所定時間 IS NOT NULL
+  AND M_月別所定時間所定日数設定_企業.月所定日数 IS NOT NULL
 PARTS;
         }
         if ($targetNenGetsudoOldTenpo !== [] && $targetNenGetsudoNewTenpo !== []) {
@@ -751,38 +751,38 @@ PARTS;
             $sql .= <<<PARTS
 SELECT
   M_月別所定時間所定日数設定_企業.年月
-  , CASE WHEN M_月別所定時間所定日数設定_新店舗.企業CD IS NOT NULL 
-      THEN M_月別所定時間所定日数設定_新店舗.月所定時間 
-      ELSE CASE 
-        WHEN M_月別所定時間所定日数設定_新業態.企業CD IS NOT NULL 
-        THEN M_月別所定時間所定日数設定_新業態.月所定時間 
-        ELSE M_月別所定時間所定日数設定_企業.月所定時間 
-        END 
+  , CASE WHEN M_月別所定時間所定日数設定_新店舗.企業CD IS NOT NULL
+      THEN M_月別所定時間所定日数設定_新店舗.月所定時間
+      ELSE CASE
+        WHEN M_月別所定時間所定日数設定_新業態.企業CD IS NOT NULL
+        THEN M_月別所定時間所定日数設定_新業態.月所定時間
+        ELSE M_月別所定時間所定日数設定_企業.月所定時間
+        END
       END 月所定時間
-  , CASE 
-      WHEN M_月別所定時間所定日数設定_新店舗.企業CD IS NOT NULL 
-      THEN M_月別所定時間所定日数設定_新店舗.月所定日数 
-      ELSE CASE 
-        WHEN M_月別所定時間所定日数設定_新業態.企業CD IS NOT NULL 
-        THEN M_月別所定時間所定日数設定_新業態.月所定日数 
-        ELSE M_月別所定時間所定日数設定_企業.月所定日数 
-        END 
+  , CASE
+      WHEN M_月別所定時間所定日数設定_新店舗.企業CD IS NOT NULL
+      THEN M_月別所定時間所定日数設定_新店舗.月所定日数
+      ELSE CASE
+        WHEN M_月別所定時間所定日数設定_新業態.企業CD IS NOT NULL
+        THEN M_月別所定時間所定日数設定_新業態.月所定日数
+        ELSE M_月別所定時間所定日数設定_企業.月所定日数
+        END
       END 月所定日数
 FROM M_店舗 AS 新店舗 WITH(NOLOCK)
   LEFT JOIN M_月別所定時間所定日数設定 AS M_月別所定時間所定日数設定_新店舗  WITH(NOLOCK)
-    ON M_月別所定時間所定日数設定_新店舗.企業CD = 新店舗.企業CD 
-    AND M_月別所定時間所定日数設定_新店舗.業態CD = 新店舗.業態CD 
-    AND M_月別所定時間所定日数設定_新店舗.店舗CD = 新店舗.店舗CD 
+    ON M_月別所定時間所定日数設定_新店舗.企業CD = 新店舗.企業CD
+    AND M_月別所定時間所定日数設定_新店舗.業態CD = 新店舗.業態CD
+    AND M_月別所定時間所定日数設定_新店舗.店舗CD = 新店舗.店舗CD
 {$sqlWhere4}
   LEFT JOIN M_月別所定時間所定日数設定 AS M_月別所定時間所定日数設定_新業態  WITH(NOLOCK)
-    ON M_月別所定時間所定日数設定_新業態.企業CD = 新店舗.企業CD 
-    AND M_月別所定時間所定日数設定_新業態.業態CD = 新店舗.業態CD 
-    AND M_月別所定時間所定日数設定_新業態.店舗CD = 0 
+    ON M_月別所定時間所定日数設定_新業態.企業CD = 新店舗.企業CD
+    AND M_月別所定時間所定日数設定_新業態.業態CD = 新店舗.業態CD
+    AND M_月別所定時間所定日数設定_新業態.店舗CD = 0
 {$sqlWhere5}
   LEFT JOIN M_月別所定時間所定日数設定 AS M_月別所定時間所定日数設定_企業  WITH(NOLOCK)
-    ON M_月別所定時間所定日数設定_企業.企業CD = 新店舗.企業CD 
-    AND M_月別所定時間所定日数設定_企業.業態CD = 0 
-    AND M_月別所定時間所定日数設定_企業.店舗CD = 0 
+    ON M_月別所定時間所定日数設定_企業.企業CD = 新店舗.企業CD
+    AND M_月別所定時間所定日数設定_企業.業態CD = 0
+    AND M_月別所定時間所定日数設定_企業.店舗CD = 0
 {$sqlWhere6}
 WHERE 新店舗.企業CD = :kigyoCode2
   AND 新店舗.店舗CD = :tenpoCode2
@@ -1311,8 +1311,8 @@ sql;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT 
-INTO [L_勤怠共通管理F] ( 
+INSERT
+INTO [L_勤怠共通管理F] (
   [作成日時]
   , [AspitID]
   , [企業CD]
@@ -1324,8 +1324,8 @@ INTO [L_勤怠共通管理F] (
   , [まるめ時間]
   , [カウント]
   , [起動区分]
-) 
-VALUES ( 
+)
+VALUES (
   :createDateTime
   , :aspitID
   , :kigyoCode
@@ -1337,7 +1337,7 @@ VALUES (
   , :roundTime
   , :count
   , :exeStartKubun
-) 
+)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1374,10 +1374,10 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [処理結果] 
-  , [エラー社員CD] 
+SELECT [処理結果]
+  , [エラー社員CD]
 FROM [L_勤怠共通管理F] WITH(NOLOCK)
-WHERE [処理ID] = :shoriId 
+WHERE [処理ID] = :shoriId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1587,8 +1587,8 @@ SQL;
     public function selectExistKintaiMaster(string $kigyoCode): bool
     {
         $sql = <<<SQL
-SELECT 企業CD 
-FROM M_勤怠基本 WITH (NOLOCK) 
+SELECT 企業CD
+FROM M_勤怠基本 WITH (NOLOCK)
 WHERE 企業CD = :kigyoCode
 SQL;
         //プリペアドステートメント
