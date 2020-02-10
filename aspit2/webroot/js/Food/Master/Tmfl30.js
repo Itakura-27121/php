@@ -111,9 +111,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     // 警告使用開始日変更時
-    $(document).on("change", "#warningStartYear, #warningStartMonth, #warningStartDay", function () {
-        // 曜日の書き換え
-        rewriteWeekDay();
+    $(document).on("change", "#warningStartDate_Y, #warningStartDate_M, #warningStartDate_D", function () {
+        asChangeWarningStartDate();
     });
 
     // 警告カテゴリ使用制御
@@ -182,8 +181,8 @@ function asInitialize(vResetFlg) {
             $(".warningCategoryCheck").prop("disabled", true);
         }
     }
-    // 曜日表示
-    rewriteWeekDay();
+    // 警告使用開始日 初期化
+    asChangeWarningStartDate();
 
     //表示制御
     asAllChkWarningCategoryDisableControl(true);
@@ -309,9 +308,12 @@ function asCheckChangeWorkType() {
     }
 }
 
-function rewriteWeekDay() {
-    var date = $("#warningStartYear").val() + "/" + $("#warningStartMonth").val() + "/" + $("#warningStartDay").val();
-    $("#weekDay").text(moment(date).format("(ddd)"));
+/**
+ * 警告使用開始日 日付部品 値変更時イベント
+ * (曜日ラベル更新)
+ */
+function asChangeWarningStartDate() {
+    dateWarningStartDate.setWeekName();
 }
 
 /**
