@@ -260,7 +260,7 @@ class Tff220Controller extends BaseAspitKoguchiController
         ];
         $dao = new Tff220Dao($this);
         $resultCode = CODE_SUCCESSFUL;
-        $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], true, $requestData['requestFromTff160'] === '1');
+        $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], $requestData['isConfirm'], $requestData['requestFromTff160'] === '1');
 
         //採用シミュレータIDの取得
         $requestData['simulatorList'] = [
