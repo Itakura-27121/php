@@ -269,13 +269,13 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD'] ?>"><?= h($warningDetails[$i]["警告メール送信設定有無ラベル"]) ?></td>
                         </tr>
                         <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
-                            <td class="warning-detail-level criteria-cell-label" colspan="2"></td>
-                            <td class="warning-detail-level criteria-cell-label table-cell-center">警告チェック</td>
-                            <td class="warning-detail-level criteria-cell-label table-cell-center ">警告メール</td>
+                            <td class="detail-toggle-down criteria-cell-label" colspan="2"></td>
+                            <td class="detail-toggle-down criteria-cell-label table-cell-center">警告チェック</td>
+                            <td class="detail-toggle-down criteria-cell-label table-cell-center ">警告メール</td>
                         </tr>
                     <?php } // end if ?>
                     <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
-                        <td class="warning-detail-level criteria-cell-label" colspan="2">
+                        <td class="detail-toggle-down criteria-cell-label" colspan="2">
                         <span class="mal-10">
                         <?= h($warningDetails[$i]["警告略称"]) ?></span>
                             <input type="hidden" name="identificationIndicator_<?= h($i + $warningCategoryCount) ?>"
@@ -461,7 +461,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                     </tr>
                     <?php for ($i = 0; $i < count($svrMailDataList); $i++): ?>
                         <tr class="toggle-row-svr display-none">
-                            <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
+                            <td class="detail-toggle-down criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
                             <td class="cell-plain">
                                 <input type="text" style="width:99%;" maxlength="50" class="send-mail-address"
                                        name="hidSvrMail_SendAddress_<?= h($i) ?>"
@@ -493,12 +493,12 @@ function rangeZeroPad(int $start, int $end, int $digit)
                     <?php for ($i = 1; $i < count($mailDataList); $i++) { ?>
                         <?php if ($fcmode === "1" && $tmpKigyoName !== $mailDataList[$i]["企業略称"]) { ?>
                             <tr class="toggle-row-tenpo display-none">
-                                <td class="criteria-cell-label"><?= h($mailDataList[$i]["企業略称"]) ?></td>
+                                <td class="criteria-cell-label" colspan="2"><?= h($mailDataList[$i]["企業略称"]) ?></td>
                                 <?php $tmpKigyoName = $mailDataList[$i]["企業略称"]; ?>
                             </tr>
                         <?php } // end if ?>
                         <tr class="toggle-row-tenpo display-none">
-                            <td class="criteria-cell-label"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
+                            <td class="detail-toggle-down criteria-cell-label"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
                             <td class="cell-plain">
                                 <input
                                         type="text" style="width:32%;" maxlength="50"
