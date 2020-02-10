@@ -173,7 +173,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
             </table>
             <?php /*▲ メインテーブル１（基本的な設定項目）ココまで ▲*/ ?>
             <?php /*▼ メインテーブル２（警告チェック設定な項目）ココから ▼*/ ?>
-            <table id="mainTable_2" class="border-table">
+            <table id="mainTable_2" class="main-table border-table">
                 <tbody>
                 <?php if ($warningCategory): ?>
                     <tr>
@@ -269,13 +269,13 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD'] ?>"><?= h($warningDetails[$i]["警告メール送信設定有無ラベル"]) ?></td>
                         </tr>
                         <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
-                            <td class="criteria-cell-label" colspan="2"></td>
-                            <td class="criteria-cell-label table-cell-center">警告チェック</td>
-                            <td class="criteria-cell-label table-cell-center ">警告メール</td>
+                            <td class="warning-detail-level criteria-cell-label" colspan="2"></td>
+                            <td class="warning-detail-level criteria-cell-label table-cell-center">警告チェック</td>
+                            <td class="warning-detail-level criteria-cell-label table-cell-center ">警告メール</td>
                         </tr>
                     <?php } // end if ?>
                     <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
-                        <td class="criteria-cell-label" colspan="2">
+                        <td class="warning-detail-level criteria-cell-label" colspan="2">
                         <span class="mal-10">
                         <?= h($warningDetails[$i]["警告略称"]) ?></span>
                             <input type="hidden" name="identificationIndicator_<?= h($i + $warningCategoryCount) ?>"
