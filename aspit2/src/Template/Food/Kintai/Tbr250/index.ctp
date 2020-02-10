@@ -305,22 +305,6 @@ $list = function ($outputWarningList) {
 <div id="resultContainer">
 </div>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTbr040Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tbr040', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('createDateTime', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('searchCriteria', ['val' => 0]); ?>
-<?= $this->AspitFood->hidden('displayKubun', ['val' => 0]); ?>
-<?= $this->AspitFood->hidden('targetTermFrom', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('targetTermTo', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('targetTermGetsudo', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('kigyoCode', ['val' => 0]); ?>
-<?= $this->AspitFood->hidden('tenpoCode', ['val' => 0]); ?>
-<?= $this->AspitFood->hidden('employeeKubun', ['val' => 0]); ?>
-<?= $this->AspitFood->hidden('displayEmployeeCode', ['val' => 0]); ?>
-<?= $this->AspitFood->hidden('displayOrder', ['val' => 0]); ?>
-<?= $this->AspitFood->hidden('overtimeWorkDisplayDecimalSystem', ['val' => 0]); ?>
-<?= $this->AspitFood->hidden('pageNumber', ['val' => 0]); ?>
-<?= $this->AspitFood->formEnd(); ?>
-
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'backToPrePageForm', 'type' => 'post', 'url' => $searchFormData['backUrl']]); ?>
 <?= $this->AspitFood->hidden('isReturnToThis', ['val' => '1']); ?>
 <?= $this->AspitFood->hidden('criteriaJson', ['val' => $searchFormData['criteriaJson']]); ?>

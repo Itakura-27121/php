@@ -165,12 +165,12 @@ class Tbr250Controller extends BaseAspitKintaiController
             //・変数初期化処理
             $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $searchFormData = [
-                'fcMode'     => $this->getFCMode(),
+                'fcMode'       => $this->getFCMode(),
                 'criteriaJson' => '',
-                'backUrl' => '',
+                'backUrl'      => '',
                 'minYear',
                 'maxYear',
-                'targetDate' => date_create_immutable($today)->format('Y/m/d'),
+                'targetDate'   => date_create_immutable($today)->format('Y/m/d'),
                 'targetGetsudo',
                 'targetDateFrom',
             ];
@@ -194,34 +194,34 @@ class Tbr250Controller extends BaseAspitKintaiController
 
             //画面遷移時、遷移元からの検索条件取得処理
             $jsInitValues = $this->request->getData() + [
-                'isReturnToThis' => '0',
-                'moveFrom' => '',
-                'criteriaJson' => '',
-                'backUrl' => '',
-                'searchCriteria' => '3',
-                'displayKubun' => '2',
-                'targetDate' => '',
-                'targetDateFrom' => '',
-                'targetDateTo' => '',
-                'targetGetsudo' => '',
-                'kigyo' => '0',
-                'tenpo' => '0',
-                'employeeKubun' => '',
-                'employeeCode' => '',
-                'displayOrder' => '',
-                'overtimeWriteMethod' => '',
-                'initializeSearchFlag' => false,
-            ];
+                    'isReturnToThis'       => '0',
+                    'moveFrom'             => '',
+                    'criteriaJson'         => '',
+                    'backUrl'              => '',
+                    'searchCriteria'       => '3',
+                    'displayKubun'         => '2',
+                    'targetDate'           => '',
+                    'targetDateFrom'       => '',
+                    'targetDateTo'         => '',
+                    'targetGetsudo'        => '',
+                    'kigyo'                => '0',
+                    'tenpo'                => '0',
+                    'employeeKubun'        => '',
+                    'employeeCode'         => '',
+                    'displayOrder'         => '',
+                    'overtimeWriteMethod'  => '',
+                    'initializeSearchFlag' => false,
+                ];
             if ($jsInitValues['isReturnToThis']) {
                 //戻るボタンで遷移時
                 $jsInitValues = json_decode($jsInitValues['criteriaJson'], true) + [
                         'isReturnToThis' => $jsInitValues['isReturnToThis'],
-                        'moveFrom' => $jsInitValues['moveFrom'],
-                        'kigyo' => '0',
-                        'tenpo' => '0',
+                        'moveFrom'       => $jsInitValues['moveFrom'],
+                        'kigyo'          => '0',
+                        'tenpo'          => '0',
                     ];
                 $jsInitValues['initializeSearchFlag'] = true;
-            }elseif($jsInitValues['moveFrom']) {
+            } elseif ($jsInitValues['moveFrom']) {
                 //他画面から遷移時
                 $searchFormData['criteriaJson'] = $jsInitValues['criteriaJson'];
                 $searchFormData['backUrl'] = $jsInitValues['backUrl'];
@@ -299,7 +299,7 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('resultCode','categoryWarningList'));
+        $this->set(compact('resultCode', 'categoryWarningList'));
     }
 
     /**
@@ -516,24 +516,46 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $this->logger->debug('Tbr250Controller->loadMeisai：従業員リスト取得');
                 $employeeInfoList = $dao->selectEmployeeInfoListMeisaiForm($requestData['createDateTime'], $firstPageData['改ページキー']);
             }
-            //画面遷移用年月日FromTo取得
-            $requestData['searchTargetDateFrom'] = '';
-            $requestData['searchTargetDateTo'] = '';
+            //画面遷移用検索条件作成処理
+            //検索条件/対象期間
+            $requestData['toTbr020SearchTargetDateFrom'] = '';
+            $requestData['toTbr020SearchTargetDateTo'] = '';
+            $requestData['toTbr040DateMethod'] = '';
+            $requestData['toTbr040SearchTargetDateFrom'] = '';
+            $requestData['toTbr040SearchTargetDateSpan'] = '';
+            $requestData['toTbr040SearchTargetGetsudo'] = '';
             switch ($requestData['searchCriteria']) {
                 case self::SEARCH_CRITERIA_DATE:
-                    $requestData['searchTargetDateFrom'] = $requestData['targetDate'];
-                    $requestData['searchTargetDateTo'] = $requestData['targetDate'];
+                    //勤怠一覧表
+                    $requestData['toTbr020SearchTargetDateFrom'] = $requestData['targetDate'];
+                    $requestData['toTbr020SearchTargetDateTo'] = $requestData['targetDate'];
+                    //勤怠集計表(従業員別)
+                    $requestData['toTbr040DateMethod'] = '1';
+                    $requestData['toTbr040SearchTargetDateFrom'] = $requestData['targetDate'];
+                    $requestData['toTbr040SearchTargetDateSpan'] = '1';
                     break;
                 case self::SEARCH_CRITERIA_GETSUDO:
+                    //勤怠一覧表
                     //締日、月度ﾌﾗｸﾞを取得する
                     list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag($firstPageData['企業CD'], [$firstPageData['店舗CD']], self::EMPLOYEE_KUBUN_ALL);
                     $getsudoDate = $this->getGetsudoDate($requestData['targetGetsudo'], $shimeDay, $getsudoFlag);
-                    $requestData['searchTargetDateFrom'] = $getsudoDate['from'];
-                    $requestData['searchTargetDateTo'] = $getsudoDate['to'];
+                    $requestData['toTbr020SearchTargetDateFrom'] = $getsudoDate['from'];
+                    $requestData['toTbr020SearchTargetDateTo'] = $getsudoDate['to'];
+                    //勤怠集計表(従業員別)
+                    $requestData['toTbr040DateMethod'] = '0';
+                    $requestData['toTbr040SearchTargetGetsudo'] = $requestData['targetGetsudo'];
                     break;
                 case self::SEARCH_CRITERIA_FROM_TO:
-                    $requestData['searchTargetDateFrom'] = $requestData['targetDateFrom'];
-                    $requestData['searchTargetDateTo'] = $requestData['targetDateTo'];
+                    //勤怠一覧表
+                    $requestData['toTbr020SearchTargetDateFrom'] = $requestData['targetDateFrom'];
+                    $requestData['toTbr020SearchTargetDateTo'] = $requestData['targetDateTo'];
+                    //勤怠集計表(従業員別)
+                    $requestData['toTbr040DateMethod'] = '1';
+                    $date1 = $requestData['targetDateFrom'];
+                    $date2 = $requestData['targetDateTo'];
+                    $dayDiff = (strtotime($date2) - strtotime($date1)) / (3600 * 24);
+                    $requestData['toTbr040SearchTargetDateFrom'] = $requestData['targetDateFrom'];
+                    $requestData['toTbr040SearchTargetDateSpan'] = strval($dayDiff + 1);
                     break;
             }
 
@@ -738,7 +760,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'shoriId'    => '',
+            'shoriId' => '',
         ];
         $shoriId = $requestData['shoriId'];
         $dao = new Tbr250Dao($this);

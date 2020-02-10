@@ -56,6 +56,12 @@
  * @typedef {Object} pageMoveToTbr020Form
  */
 
+/**
+ * 勤怠集計表(従業員別)遷移用フォームの要素定義
+ *
+ * @typedef {Object} pageMoveToTbr040Form
+ */
+
 //DateObj
 var targetDate;
 var targetDateFrom;
@@ -188,7 +194,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "Tbr040":
                 //勤怠一覧表遷移
-                asOnClick_gotoTbr040();
+                asOnClick_goToTbr040();
                 break;
             default:
                 if ($(this).hasClass("command-pdf")) {
@@ -1875,9 +1881,13 @@ function asOnClick_goToTbr020() {
 /**
  * gotoTbr040ボタン押下時処理。
  */
-function asOnClick_gotoTbr040() {
+function asOnClick_goToTbr040() {
     if (afConfirmForPageClosing()) {
-        gotoTbr040Form.submit();
+        $(pageMoveToTbr040Form.pageNumber).val($("#pageNumber").val());
+
+
+
+        pageMoveToTbr040Form.submit();
     }
 }
 
