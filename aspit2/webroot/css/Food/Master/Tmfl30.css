@@ -53,8 +53,8 @@ table.criteria-table > tbody > tr > td:first-child {
     width: 280px;
 }
 
-/* 警告詳細単位ブロック */
-.main-table > tbody > tr > td.warning-detail-level {    
+/* 警告詳細単位ブロック・SVRメール送信先明細ブロック・店舗単位メール送信先明細ブロック */
+.main-table > tbody > tr > td.detail-toggle-down {    
     background-color: #f0877f;
 }
 
