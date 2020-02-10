@@ -55,6 +55,37 @@ class Tff220Dao extends BaseAspitFoodDao
     }
 
     /**
+     * 店舗名の取得処理。
+     *
+     * @param array $searchFormData 画面引継値
+     * @return string 店舗名
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTenpoName(array $searchFormData): string
+    {
+        $kigyoCode = substr($searchFormData['tenpoPkey_fromTff160'], 0, 8);
+        $tenpoCode = substr($searchFormData['tenpoPkey_fromTff160'], 8, 4);
+        //SQL構築
+        $sql = <<<SQL
+SELECT [店舗名称]
+  FROM [M_店舗] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [店舗CD] = :tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+
+        //SQL実行
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
      * 店舗リストの存在チェック処理。
      *
      * @param array $criteria 検索条件

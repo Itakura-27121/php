@@ -73,10 +73,17 @@ class Tff220Controller extends BaseAspitKoguchiController
             $dao = new Tff220Dao($this);
             $searchFormData = $this->request->getData();
             $searchFormData += [
-                'requestFromTff160' => '0',
+                'requestFromTff160'      => '0',
+                'tenpoPkey_fromTff160'   => '0',
+                'tenpoName_fromTff160'   => '',
+                'calculateYM_fromTff160' => '',
             ];
             $minYear = DateTimeUtility::modifySameDay('today', '-1 year')->format('Y');
             $maxYear = DateTimeUtility::modifySameDay('today', '+1 year')->format('Y');
+            if ($searchFormData['requestFromTff160'] === '1') {
+                //ポップアップ表示時、店舗名の取得
+                $searchFormData['tenpoName_fromTff160'] = $dao->selectTenpoName($searchFormData);
+            }
 
             //システム日付から月度を求め、次月度を予算算出月度の初期値とする。
             $defaultYM = DateTimeUtility::modifySameDay($dao->selectSystemGetsudo(), '+1 month')->format('Y/m');
