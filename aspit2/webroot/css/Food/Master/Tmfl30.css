@@ -53,6 +53,11 @@ table.criteria-table > tbody > tr > td:first-child {
     width: 280px;
 }
 
+/* 警告詳細単位ブロック */
+.main-table > tbody > tr > td.warning-detail-level {    
+    background-color: #f0877f;
+}
+
 /* input */
 .criteria-table .input-alpha-num {
     width: 50px;

@@ -159,10 +159,12 @@ class Tmfl30Controller extends BaseAspitMasterController
                 , "warningLimit_stay"               => "0"
                 , "personalCostWarning_trafficCost" => "0"
                 , "personalCostWarning_count"       => "0"
-                , "warningMailDay1"       => "0"
-                , "warningMailDay2"       => "0"
-                , "warningMailDay3"       => "0"
-                , "warningMailDay4"       => "0"
+                , "hidSendMailDataCount"            => "0"
+                , "hidSendSvrMailDataCount"         => "0"
+                , "warningMailDay1"                 => "0"
+                , "warningMailDay2"                 => "0"
+                , "warningMailDay3"                 => "0"
+                , "warningMailDay4"                 => "0"
             ];
         $dao = new Tmfl30Dao($this);
 

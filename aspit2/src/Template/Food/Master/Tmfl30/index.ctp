@@ -27,6 +27,24 @@ use App\View\AspitFoodView;
  * @var string        $resultMessage
  * @var string        $useWarningFlg
  */
+
+/**
+ * ゼロパディングを考慮したkey-value型の連番配列を生成する
+ *
+ * @param int $start 開始値
+ * @param int $end   終了値
+ * @param int $digit 桁数
+ * @return array key-value型の連番配列( `{ [01] => 1 ,[02] => 2, [03] => 3}` のような配列)
+ */
+function rangeZeroPad(int $start, int $end, int $digit)
+{
+    $option = [];
+    for ($xIdx = $start; $xIdx <= $end; $xIdx++) {
+        $option[sprintf("%0000{$digit}d", $xIdx)] = $xIdx;
+    }
+    return $option;
+}
+
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -91,23 +109,15 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">年開始月</td>
                     <td class="cell-plain">
-                        <?php
-                        // 年初日セレクトの<option>のvalue値は2桁0埋め
-                        $option = [];
-                        for ($xIdx = 1; $xIdx <= 12; $xIdx++) {
-                            $option[sprintf('%02d', $xIdx)] = $xIdx;
-                        }
-                        ?>
                         <?php $defaultValue = substr($warningData["年初日"], 0, 2); ?>
-                        <?= $this->AspitFood->select('yearStartMonth', $option, ['val' => $defaultValue]); ?>
+                        <?= $this->AspitFood->select('yearStartMonth', rangeZeroPad(1, 12, 2), ['val' => $defaultValue]); ?>
                         月
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">月開始日</td>
                     <td class="cell-plain">
-
-                        <?= $this->AspitFood->numberselect('monthStartDay', range(1, 27), ['val' => $warningData["月初日"]]); ?>
+                        <?= $this->AspitFood->select('monthStartDay', rangeZeroPad(1, 27, 2), ['val' => sprintf("%02d", $warningData["月初日"])]); ?>
                         日
                     </td>
                 </tr>
@@ -163,7 +173,7 @@ use App\View\AspitFoodView;
             </table>
             <?php /*▲ メインテーブル１（基本的な設定項目）ココまで ▲*/ ?>
             <?php /*▼ メインテーブル２（警告チェック設定な項目）ココから ▼*/ ?>
-            <table id="mainTable_2" class="border-table">
+            <table id="mainTable_2" class="main-table border-table">
                 <tbody>
                 <?php if ($warningCategory): ?>
                     <tr>
@@ -202,7 +212,7 @@ use App\View\AspitFoodView;
                         <?php } // end if ?>
 
                         <?php // カテゴリタイトル ?>
-                        <td class="criteria-cell-label warning-category-cell">
+                        <td class="criteria-cell-label">
                             <?= h($warningCategory[$i]["カテゴリ名称"]) ?>
                             <input type="hidden" name="identificationIndicator_<?= h($i) ?>"
                                    value="<?= h($warningCategory[$i]['識別区分']) ?>">
@@ -259,13 +269,13 @@ use App\View\AspitFoodView;
                         <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD'] ?>"><?= h($warningDetails[$i]["警告メール送信設定有無ラベル"]) ?></td>
                         </tr>
                         <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
-                            <td class="criteria-cell-label" colspan="2"></td>
-                            <td class="criteria-cell-label table-cell-center">警告チェック</td>
-                            <td class="criteria-cell-label table-cell-center ">警告メール</td>
+                            <td class="warning-detail-level criteria-cell-label" colspan="2"></td>
+                            <td class="warning-detail-level criteria-cell-label table-cell-center">警告チェック</td>
+                            <td class="warning-detail-level criteria-cell-label table-cell-center ">警告メール</td>
                         </tr>
                     <?php } // end if ?>
                     <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
-                        <td class="criteria-cell-label" colspan="2">
+                        <td class="warning-detail-level criteria-cell-label" colspan="2">
                         <span class="mal-10">
                         <?= h($warningDetails[$i]["警告略称"]) ?></span>
                             <input type="hidden" name="identificationIndicator_<?= h($i + $warningCategoryCount) ?>"
@@ -436,92 +446,93 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <?php //▽SVRメール送信先ココから▽ ?>
-                <tr>
-                    <td class="criteria-cell-label table-cell-center" colspan="3">
-                        <div class=flexbox-flex-end">
-                            <span>SVRメール送信先</span>
-                            <span class="ToggleButton">
-                        <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_svr') ?>
-                                <input type="hidden" class="row-suffix" value="svr">
-                        </span>
-                            <div style="clear: both;"></div>
-                        </div>
-                        <?php for ($i = 0;
-                        $i < count($svrMailDataList);
-                        $i++) { ?>
-                <tr class="toggle-row-svr display-none">
-                    <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
-                    <td class="cell-plain">
-                        <input
-                                type="text" style="width:99%;" maxlength="50"
-                                class="send-mail-address"
-                                name="svrSendAddress_"
-                                id="svrSendAddress_<?= h($i) ?>"
-                                value="<?= h($svrMailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>"
-                        >
-                    </td>
-                    <?php } // end for ?>
-                </tr>
-
-                <?php //▽店舗送信先ココから▽ ?>
-                <tr>
-                    <td class="criteria-cell-label table-cell-center" colspan="3">
-                        <?php if (count($mailDataList) > 1) { ?>
-                        <span class="tenpo-toggle-label">店舗単位</span>
-                        <span class="ToggleButton">
-                                <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_tenpo') ?>
-                            <input type="hidden" class="row-suffix" value="tenpo">
-                            </span>
-                        <div style="clear: both;"></div>
-                    </td>
-                </tr>
-                <?php $tmpKigyoName = ""; ?>
-                <?php for ($i = 1; $i < count($mailDataList); $i++) { ?>
-                    <?php if ($fcmode === "1" && $tmpKigyoName !== $mailDataList[$i]["企業略称"]) { ?>
-                        <tr class="toggle-row-tenpo display-none">
-                            <td class="criteria-cell-label"><?= h($mailDataList[$i]["企業略称"]) ?></td>
-                            <?php $tmpKigyoName = $mailDataList[$i]["企業略称"]; ?>
-                        </tr>
-                    <?php } // end if ?>
-                    <tr class="toggle-row-tenpo display-none">
-                        <td class="criteria-cell-label"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
-                        <td class="cell-plain">
-                            <input
-                                    type="text" style="width:32%;" maxlength="50"
-                                    class="send-mail-address"
-                                    name="sendMailAddress1_<?= h($i) ?>"
-                                    id="sendMailAddress1_<?= h($i) ?>"
-                                    value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>"
-                            >
-                            <input
-                                    type="text" style="width:32%;" maxlength="50"
-                                    class="send-mail-address"
-                                    name="sendMailAddress2_<?= h($i) ?>"
-                                    id="sendMailAddress2_<?= h($i) ?>"
-                                    value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ2"]) ?>"
-                            >
-                            <input
-                                    type="text" style="width:32%;" maxlength="50"
-                                    class="send-mail-address"
-                                    name="sendMailAddress3_<?= h($i) ?>"
-                                    id="sendMailAddress3_<?= h($i) ?>"
-                                    value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ3"]) ?>"
-                            >
-                            <input type="hidden" id="hidSendMailKigyo_<?= h($i) ?>" name="hidSendMailKigyo_<?= h($i) ?>"
-                                   value="<?= h($mailDataList[$i]['企業CD']) ?>">
-                            <input type="hidden" id="hidSendMailTenpo_<?= h($i) ?>" name="hidSendMailTenpo_<?= h($i) ?>"
-                                   value="<?= h($mailDataList[$i]['店舗CD']) ?>">
+                <?php if (count($svrMailDataList) > 0): ?>
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center" colspan="3">
+                            <div class="flexbox-space-between">
+                                <div style="clear: both;"></div>
+                                <div>SVRメール送信先</div>
+                                <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_svr') ?>
+                            </div>
+                            <input type="hidden" class="row-suffix" value="svr">
+                            <input type="hidden" name="hidSendSvrMailDataCount"
+                                   value="<?= h(count($svrMailDataList)) ?>">
                         </td>
                     </tr>
-                <?php } // end for ?>
-                <?php } // end if ?>
+                    <?php for ($i = 0; $i < count($svrMailDataList); $i++): ?>
+                        <tr class="toggle-row-svr display-none">
+                            <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
+                            <td class="cell-plain">
+                                <input type="text" style="width:99%;" maxlength="50" class="send-mail-address"
+                                       name="hidSvrMail_SendAddress_<?= h($i) ?>"
+                                       id="hidSvrMail_SendAddress_<?= h($i) ?>"
+                                       value="<?= h($svrMailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>">
+                                <input type="hidden" name="hidSvrMail_KigyoCode_<?= h($i) ?>"
+                                       value="<?= h($svrMailDataList[$i]["企業CD"]) ?>">
+                                <input type="hidden" name="hidSvrMail_SvrUserId_<?= h($i) ?>"
+                                       value="<?= h($svrMailDataList[$i]["ﾛｸﾞｲﾝﾕｰｻﾞID"]) ?>">
+                            </td>
+                        </tr>
+                    <?php endfor; ?>
+                <?php endif; ?>
 
+                <?php //▽店舗送信先ココから▽ ?>
+                <?php if (count($mailDataList) > 1) { ?>
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center" colspan="3">
+                            <div class="flexbox-space-between">
+                                <div style="clear: both;"></div>
+                                <div>店舗単位</div>
+                                <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_tenpo') ?>
+                            </div>
+                            <input type="hidden" class="row-suffix" value="tenpo">
+                            <input type="hidden" name="hidSendMailDataCount" value="<?= h(count($mailDataList)) ?>">
+                        </td>
+                    </tr>
+                    <?php $tmpKigyoName = ""; ?>
+                    <?php for ($i = 1; $i < count($mailDataList); $i++) { ?>
+                        <?php if ($fcmode === "1" && $tmpKigyoName !== $mailDataList[$i]["企業略称"]) { ?>
+                            <tr class="toggle-row-tenpo display-none">
+                                <td class="criteria-cell-label"><?= h($mailDataList[$i]["企業略称"]) ?></td>
+                                <?php $tmpKigyoName = $mailDataList[$i]["企業略称"]; ?>
+                            </tr>
+                        <?php } // end if ?>
+                        <tr class="toggle-row-tenpo display-none">
+                            <td class="criteria-cell-label"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
+                            <td class="cell-plain">
+                                <input
+                                        type="text" style="width:32%;" maxlength="50"
+                                        class="send-mail-address"
+                                        name="sendMailAddress1_<?= h($i) ?>"
+                                        id="sendMailAddress1_<?= h($i) ?>"
+                                        value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>"
+                                >
+                                <input
+                                        type="text" style="width:32%;" maxlength="50"
+                                        class="send-mail-address"
+                                        name="sendMailAddress2_<?= h($i) ?>"
+                                        id="sendMailAddress2_<?= h($i) ?>"
+                                        value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ2"]) ?>"
+                                >
+                                <input
+                                        type="text" style="width:32%;" maxlength="50"
+                                        class="send-mail-address"
+                                        name="sendMailAddress3_<?= h($i) ?>"
+                                        id="sendMailAddress3_<?= h($i) ?>"
+                                        value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ3"]) ?>"
+                                >
+                                <input type="hidden" id="hidSendMailKigyo_<?= h($i) ?>"
+                                       name="hidSendMailKigyo_<?= h($i) ?>" value="<?= h($mailDataList[$i]['企業CD']) ?>">
+                                <input type="hidden" id="hidSendMailTenpo_<?= h($i) ?>"
+                                       name="hidSendMailTenpo_<?= h($i) ?>" value="<?= h($mailDataList[$i]['店舗CD']) ?>">
+                            </td>
+                        </tr>
+                    <?php } // end for ?>
+                <?php } // end if ?>
                 </tbody>
             </table>
         </div>
 
-        <input type="hidden" id="hidSendMailDataCount" name="hidSendMailDataCount"
-               value="<?= h(count($mailDataList)) ?>">
         <input type="hidden" id="hidSelectedKanriKubun" name="hidSelectedKanriKubun"
                value="<?= h($warningData["留学生管理区分"]) ?>">
         <input type="hidden" id="hidKigyoChangeWorkPatternCount" name="hidKigyoChangeWorkPatternCount"

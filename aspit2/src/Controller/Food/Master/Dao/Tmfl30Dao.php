@@ -122,6 +122,7 @@ sql;
                 , 'シフトチェック'        => 0
                 , '共通チェック'         => 0
                 , '労働時間チェック'       => 0
+                , '留学生管理区分'        => 0
                 , '労基限度設定区分'       => 0
                 , '日毎労働時間チェック区分'   => 0
                 , '警告メール送信内容'      => 0
@@ -226,7 +227,6 @@ sql;
         $sql .= "       ,0 AS 店舗CD ";
         $sql .= "       ,'本部一括受け' AS 店舗名称 ";
         $sql .= "       ,0 AS 表示順 ";
-        $sql .= " FROM M_企業 WITH(NOLOCK) ";
         $sql .= " ) AS 対象店舗TBL ";
         $sql .= " LEFT JOIN ";
         $sql .= " ( ";
@@ -269,38 +269,29 @@ sql;
     {
         $sql = <<<sql
 SELECT
-  企業内SVRユーザー.企業CD
+    企業内SVRユーザー.企業CD
   , 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID
   , CASE WHEN M_ユーザ.ﾕｰｻﾞ名 <> '' 
          THEN M_ユーザ.ﾕｰｻﾞ名
          ELSE '(会員様コード : ' + 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID + ')' END AS ﾕｰｻﾞ名
-  , 送信先ｱﾄﾞﾚｽ 
+  , ISNULL(M_環境設定_勤怠_SVRﾒｰﾙ送信設定.送信先ｱﾄﾞﾚｽ ,'') AS 送信先ｱﾄﾞﾚｽ 
 FROM
   ( 
     SELECT DISTINCT
-      企業CD
+        企業CD
       , ﾛｸﾞｲﾝﾕｰｻﾞID 
     FROM
       M_SVR担当店舗 WITH (NOLOCK) 
     WHERE
       ﾛｸﾞｲﾝ企業CD = 企業CD 
-      AND EXISTS ( 
-        SELECT
-          * 
-        FROM
-          M_ユーザ WITH (NOLOCK) 
-        WHERE
-          M_ユーザ.ﾕｰｻﾞID = M_SVR担当店舗.ﾛｸﾞｲﾝﾕｰｻﾞID 
-          AND M_ユーザ.企業CD = M_SVR担当店舗.企業CD 
-          AND M_ユーザ.利用者区分 = 5
-      )
   ) AS 企業内SVRユーザー
+  INNER JOIN M_ユーザ WITH(NOLOCK)
+     ON M_ユーザ.ﾕｰｻﾞID = 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID
+    AND M_ユーザ.企業CD = 企業内SVRユーザー.企業CD
+    AND M_ユーザ.利用者区分 = 5
   LEFT JOIN M_環境設定_勤怠_SVRﾒｰﾙ送信設定 WITH(NOLOCK)
     ON M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVR企業CD = 企業内SVRユーザー.企業CD 
     AND M_環境設定_勤怠_SVRﾒｰﾙ送信設定.SVRユーザID = 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID 
-  LEFT JOIN M_ユーザ WITH(NOLOCK)
-    ON 企業内SVRユーザー.ﾛｸﾞｲﾝﾕｰｻﾞID = M_ユーザ.ﾕｰｻﾞID
-    AND 企業内SVRユーザー.企業CD = M_ユーザ.企業CD
 WHERE
   企業内SVRユーザー.企業CD = :kigyoCode
 sql;
@@ -328,17 +319,20 @@ sql;
 SELECT 
    MNT_警告カテゴリマスタ.カテゴリCD
  , MNT_警告カテゴリマスタ.カテゴリ名称
- ,ISNULL(M_警告チェック設定.警告フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告フラグ
- ,ISNULL(M_警告チェック設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告メール送信フラグ
+ , ISNULL(M_警告チェック設定.警告フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告フラグ
+ , ISNULL(M_警告チェック設定.警告メール送信フラグ, CASE WHEN MNT_警告カテゴリマスタ.カテゴリCD IN ( 13 , 14 ) THEN 0 ELSE 1 END) AS 警告メール送信フラグ
  , 0 AS 識別区分
  , MNT_警告カテゴリマスタ.カテゴリCD AS 警告識別CD
 FROM MNT_警告カテゴリマスタ WITH(NOLOCK) 
 LEFT JOIN M_警告チェック設定 WITH(NOLOCK)
-ON MNT_警告カテゴリマスタ.カテゴリCD = M_警告チェック設定.警告識別CD
-AND 企業CD = :kigyoCode
-AND 識別区分 = 0
+  ON M_警告チェック設定.企業CD = :kigyoCode
+ AND M_警告チェック設定.識別区分 = 0
+ AND M_警告チェック設定.警告識別CD = MNT_警告カテゴリマスタ.カテゴリCD
 WHERE MNT_警告カテゴリマスタ.法令フラグ = 1
-ORDER BY MNT_警告カテゴリマスタ.表示順, MNT_警告カテゴリマスタ.カテゴリCD,M_警告チェック設定.警告識別CD
+ORDER BY
+    MNT_警告カテゴリマスタ.表示順
+  , MNT_警告カテゴリマスタ.カテゴリCD
+  , M_警告チェック設定.警告識別CD
 sql;
 
         //プリペアドステートメント
@@ -350,7 +344,7 @@ sql;
     }
 
     /**
-     * 項目詳細データを取得
+     * 警告カテゴリデータおよび警告詳細データを取得（法令項目以外）
      *
      * @param string $kigyoCode
      * @return array
@@ -393,7 +387,7 @@ SELECT
     END AS 警告メール送信設定有無ラベル
 	,MNT_警告カテゴリマスタ.表示順	 
 FROM
-  MNT_警告カテゴリマスタ 
+  MNT_警告カテゴリマスタ WITH(NOLOCK) 
   LEFT JOIN MNT_警告マスタ WITH(NOLOCK) 
     ON MNT_警告カテゴリマスタ.カテゴリCD = MNT_警告マスタ.カテゴリCD 
   LEFT JOIN M_警告チェック設定 WITH(NOLOCK)
@@ -453,7 +447,6 @@ sql;
         $count += $this->deleteInsertSvrMailSendSetting($data, $userId, $updateDate);
 
         // M_警告カテゴリ設定の登録
-
         $count += $this->deleteInsertWarningCategory($data, $userId, $updateDate);
 
         return $count;
@@ -599,75 +592,67 @@ sql;
         }
 
         $sql = <<<sql
-DELETE FROM [dbo].[M_環境設定_勤怠_ﾒｰﾙ送信設定]
-WHERE (企業CD = :kigyoCode_0 AND 店舗CD = :tenpoCode_0)
+        DELETE FROM [dbo].[M_環境設定_勤怠_ﾒｰﾙ送信設定]
 sql;
-        for ($i = 1; $i < $listCount; $i++) {
-            $sql .= " OR (企業CD = :kigyoCode_{$i} AND 店舗CD = :tenpoCode_{$i}) ";
+
+        $whereList = [];
+        for ($i = 0; $i < $listCount; $i++) {
+            $whereList[] = "(企業CD = :kigyoCode_{$i} AND 店舗CD = :tenpoCode_{$i})";
         }
+        $sql .= " WHERE " . implode(" OR ", $whereList);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_0', $data["hidSendMailKigyo_0"]);
-        $stmt->bindIntValue('tenpoCode_0', $data["hidSendMailTenpo_0"]);
-        for ($i = 1; $i < $listCount; $i++) {
-            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo_" . $i]);
-            $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo_" . $i]);
+        for ($i = 0; $i < $listCount; $i++) {
+            $stmt->bindIntValue("kigyoCode_{$i}", $data["hidSendMailKigyo_{$i}"]);
+            $stmt->bindIntValue("tenpoCode_{$i}", $data["hidSendMailTenpo_{$i}"]);
         }
 
         //sql実行
         $stmt->executeSql();
 
-        $result = 0;
         //SQL構築(INSERT部)
         $sql = /** @lang text */
-
             <<<SQLPARTS
-INSERT INTO [M_環境設定_勤怠_ﾒｰﾙ送信設定] (
-	 [企業CD]
-	,[店舗CD]
-	,[送信先ｱﾄﾞﾚｽ]
-	,[送信先ｱﾄﾞﾚｽ2]
-	,[送信先ｱﾄﾞﾚｽ3]
-	,[ﾕｰｻﾞID]
-	,[更新日付]
-) VALUES
+        INSERT INTO [M_環境設定_勤怠_ﾒｰﾙ送信設定] (
+             [企業CD]
+            ,[店舗CD]
+            ,[送信先ｱﾄﾞﾚｽ]
+            ,[送信先ｱﾄﾞﾚｽ2]
+            ,[送信先ｱﾄﾞﾚｽ3]
+            ,[ﾕｰｻﾞID]
+            ,[更新日付]
+        ) VALUES
 SQLPARTS;
         //SQL構築(VALUES部)
         $sqlValueList = [];
-        for ($i = 1; $i < $listCount; $i++) {
+        for ($i = 0; $i < $listCount; $i++) {
             $sqlValueList[] = <<<SQLPARTS
             (
-	 :kigyoCode_{$i}
-	,:tenpoCode_{$i}
-	,:sendAddress1_{$i}
-	,:sendAddress2_{$i}
-	,:sendAddress3_{$i}
-	,:userId_{$i}
-	,:updateDate_{$i}
-)
+             :kigyoCode_{$i}
+            ,:tenpoCode_{$i}
+            ,:sendAddress1_{$i}
+            ,:sendAddress2_{$i}
+            ,:sendAddress3_{$i}
+            ,:userId_{$i}
+            ,:updateDate_{$i}
+            )
 SQLPARTS;
         }
         $sql .= implode(',', $sqlValueList);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        for ($i = 1; $i < $listCount; $i++) {
-                $execSql = str_replace(":kigyoCode_" . $i, ":kigyoCode_" . $i, $sql);
-                $execSql = str_replace(":tenpoCode_" . $i, ":tenpoCode_" . $i, $execSql);
-                $execSql = str_replace(":sendAddress1_" . $i, ":sendAddress1_" . $i, $execSql);
-                $execSql = str_replace(":sendAddress2_" . $i, ":sendAddress2_" . $i, $execSql);
-                $execSql = str_replace(":sendAddress3_" . $i, ":sendAddress3_" . $i, $execSql);
-                $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo_" . $i]);
-                $stmt->bindIntValue('tenpoCode_' . $i, $data["hidSendMailTenpo_" . $i]);
-                $stmt->bindStrValue('sendAddress1_' . $i, $data["sendMailAddress1_" . $i]);
-                $stmt->bindStrValue('sendAddress2_' . $i, $data["sendMailAddress2_" . $i]);
-                $stmt->bindStrValue('sendAddress3_' . $i, $data["sendMailAddress3_" . $i]);
-                $stmt->bindStrValue('userId_' . $i, $userId);
-                $stmt->bindStrValue('updateDate_' . $i, $updateDate);
+        for ($i = 0; $i < $listCount; $i++) {
+            $stmt->bindIntValue("kigyoCode_{$i}", $data["hidSendMailKigyo_{$i}"]);
+            $stmt->bindIntValue("tenpoCode_{$i}", $data["hidSendMailTenpo_{$i}"]);
+            $stmt->bindStrValue("sendAddress1_{$i}", $data["sendMailAddress1_{$i}"]);
+            $stmt->bindStrValue("sendAddress2_{$i}", $data["sendMailAddress2_{$i}"]);
+            $stmt->bindStrValue("sendAddress3_{$i}", $data["sendMailAddress3_{$i}"]);
+            $stmt->bindStrValue("userId_{$i}", $userId);
+            $stmt->bindStrValue("updateDate_{$i}", $updateDate);
         }
         //INSERT実行
-        $result += $stmt->executeSql();
-        return $result;
+        return $stmt->executeSql();
     }
 
     /**
@@ -689,60 +674,63 @@ SQLPARTS;
             return 0;
         }
 
+        $whereList = [];
         $sql = <<<sql
-DELETE FROM [dbo].[M_環境設定_勤怠_SVRﾒｰﾙ送信設定]
-       WHERE (SVR企業CD = :kigyoCode_0 AND SVRユーザID = :svrUserId_0)
+        DELETE FROM [dbo].[M_環境設定_勤怠_SVRﾒｰﾙ送信設定]
 sql;
         for ($i = 0; $i < $listCount; $i++) {
-            $sql .= " OR (SVR企業CD = :kigyoCode_{$i} AND SVRユーザID = :svrUserId_{$i}) ";
+            $whereList[] = "(SVR企業CD = :kigyoCode_{$i} AND SVRユーザID = :svrUserId_{$i})";
         }
+        $sql .= " WHERE " . implode(" OR ", $whereList);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_0', $data["hidSendSvrMailKigyo"][0]);
-        $stmt->bindIntValue('svrUserId_0', $data["hidSvrUserId"][0]);
-        for ($i = 1; $i < $listCount; $i++) {
-            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendSvrMailKigyo"][$i]);
-            $stmt->bindIntValue('svrUserId_' . $i, $data["hidSvrUserId"][$i]);
+        for ($i = 0; $i < $listCount; $i++) {
+            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSvrMail_KigyoCode_{$i}"]);
+            $stmt->bindStrValue('svrUserId_' . $i, $data["hidSvrMail_SvrUserId_{$i}"]);
         }
-
-
         //sql実行
         $stmt->executeSql();
 
-        $result = 0;
-        $sql = <<<sql
-INSERT INTO M_環境設定_勤怠_SVRﾒｰﾙ送信設定 (
-	 SVR企業CD
-	,SVRユーザID
-	,送信先ｱﾄﾞﾚｽ
-	,ﾕｰｻﾞID
-	,更新日付
-) VALUES (
-	 :kigyoCode
-	,:svrUserId
-	,:svrSendAddress
-	,:userId
-	,:updateDate
-)
-sql;
-        //プリペアドステートメント
-        for ($i = 0; $i < $listCount; $i++) {
-            $execSql = str_replace(":kigyoCode", ":kigyoCode_" . $i, $sql);
-            $execSql = str_replace(":svrUserId", ":svrUserId_" . $i, $execSql);
-            $execSql = str_replace(":svrSendAddress", ":svrSendAddress_" . $i, $execSql);
-            $stmt = $this->prepare($execSql);
-            $stmt->bindIntValue('kigyoCode_' . $i, $data["hidSendMailKigyo"][$i]);
-            $stmt->bindIntValue('svrUserId_' . $i, $data["hidSvrUserId"][$i]);
-            $stmt->bindStrValue('svrSendAddress_' . $i, $data["svrSendAddress"][$i]);
-            $stmt->bindStrValue('userId', $userId);
-            $stmt->bindStrValue('updateDate', $updateDate);
+        //SQL構築(INSERT部)
+        $sql = /** @lang text */
+            <<<SQLPARTS
+        INSERT INTO M_環境設定_勤怠_SVRﾒｰﾙ送信設定 (
+           SVR企業CD
+          ,SVRユーザID
+          ,送信先ｱﾄﾞﾚｽ
+          ,ﾕｰｻﾞID
+          ,更新日付
+        ) VALUES 
+SQLPARTS;
 
-            //sql実行
-            $result += $stmt->executeSql();
+        //SQL構築(VALUES部)
+        $sqlValueList = [];
+        for ($i = 0; $i < $listCount; $i++) {
+            $sqlValueList[] = <<<SQLPARTS
+            (
+              :kigyoCode_{$i}
+              ,:svrUserId_{$i}
+              ,:svrSendAddress_{$i}
+              ,:userId_{$i}
+              ,:updateDate_{$i}
+            )
+SQLPARTS;
         }
 
-        return $result;
+        $sql .= implode(',', $sqlValueList);
+        $stmt = $this->prepare($sql);
+        //プリペアドステートメント
+        for ($i = 0; $i < $listCount; $i++) {
+            $stmt->bindIntValue("kigyoCode_{$i}", $data["hidSvrMail_KigyoCode_{$i}"]);
+            $stmt->bindStrValue("svrUserId_{$i}", $data["hidSvrMail_SvrUserId_{$i}"]);
+            $stmt->bindStrValue("svrSendAddress_{$i}", $data["hidSvrMail_SendAddress_{$i}"]);
+            $stmt->bindStrValue("userId_{$i}", $userId);
+            $stmt->bindStrValue("updateDate_{$i}", $updateDate);
+        }
+
+        //sql実行
+        return $stmt->executeSql();
     }
 
 
@@ -761,8 +749,8 @@ sql;
     {
 
         $sql = <<<sql
-DELETE FROM [dbo].[M_警告チェック設定]
-WHERE 企業CD = :kigyoCode
+        DELETE FROM [dbo].[M_警告チェック設定]
+        WHERE 企業CD = :kigyoCode
 sql;
 
         //プリペアドステートメント
@@ -772,21 +760,19 @@ sql;
         //sql実行
         $stmt->executeSql();
 
-        $result = 0;
-
         //SQL構築(INSERT部)
         $sql = /** @lang text */
 
             <<<SQLPARTS
-INSERT INTO [M_警告チェック設定] 
-( 	 [企業CD]
-    ,[識別区分]
-    ,[警告識別CD]
-    ,[警告フラグ]
-    ,[警告メール送信フラグ]
-    ,[ﾕｰｻﾞID]
-    ,[更新日付]
-) VALUES 
+       INSERT INTO [M_警告チェック設定] 
+       ( 	 [企業CD]
+           ,[識別区分]
+           ,[警告識別CD]
+           ,[警告フラグ]
+           ,[警告メール送信フラグ]
+           ,[ﾕｰｻﾞID]
+           ,[更新日付]
+       ) VALUES 
 SQLPARTS;
         //SQL構築(VALUES部)
         $sqlValueList = [];
@@ -807,7 +793,6 @@ SQLPARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         for ($i = 0; $i < $data["hidWarningCategoryCounts"] + $data["hidWarningDetailsCounts"]; $i++) {
-
             $stmt->bindIntValue('kigyoCode_' . $i, $this->getAspitSession()->workComCode());
             $stmt->bindIntValue('identificationIndicator_' . $i, $data["identificationIndicator_" . $i]);
             $stmt->bindIntValue('identificationCode_' . $i, $data["identificationCode_" . $i]);
@@ -817,8 +802,7 @@ SQLPARTS;
             $stmt->bindStrValue('updateDate_' . $i, $updateDate);
         }
         //INSERT実行
-        $result += $stmt->executeSql();
-        return $result;
+        return $stmt->executeSql();
     }
 
 //getGetsudo()とgetGetsudoDate()とgetGetsudoDateByDate()を追加
