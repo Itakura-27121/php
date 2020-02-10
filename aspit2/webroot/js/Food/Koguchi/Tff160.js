@@ -1065,16 +1065,6 @@ function as_update(vData) {
 /**
  * 申請ボタン押下時処理。
  */
-function asOnClick_openWindowTff220() {
-    //TODO：売上予算シミュレータ(Tff220)のポップアップ
-    //TODO：isModifiedはTff220側で確定押下時にTrueにするのでも良いかも
-    isModified_byTff220 = true;
-    alert("製造中です。");
-}
-
-/**
- * 申請ボタン押下時処理。
- */
 function asOnClick_request() {
     asHideMainMessage();
     //一番上にスクロールさせる
@@ -1415,6 +1405,26 @@ function asUpdate_beforeResults(vJson) {
             asShowLayerMessage(getAspitMessage(vJson.resultCode));
     }
 
+}
+
+//endregion
+
+//region openWindowTff220用の関数（売上予算シミュレータ(TFF220)へのポップアップ）
+
+// ポップアップウィンドウ
+var windowTff220;
+
+/**
+ * openWindowTff220ボタン押下時処理。
+ */
+function asOnClick_openWindowTff220() {
+    //TODO：isModifiedはTff220側で確定押下時にTrueにするのでも良いかも
+    isModified_byTff220 = true;
+    if (windowTff220 != null && !windowTff220.closed) {
+        windowTff220.close();
+    }
+    windowTff220 = aspit.openWindow("", "windowTff220", 1100, 600);
+    openWindowTff220Form.submit();
 }
 
 //endregion
