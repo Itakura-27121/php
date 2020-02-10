@@ -31,7 +31,8 @@ use App\Common\Utility\Food\NendoTrait;
  *
  * @category DataAccessObject
  * @version  Rev 18.2.13  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 力久
- * @version  Rev 19.11.6 保守対応・ShainSettingのメンバ最小化に合わせてselectShainInfo()を最小化 by 吉村
+ * @version  Rev 19.11.6  保守対応・ShainSettingのメンバ最小化に合わせてselectShainInfo()を最小化 by 吉村
+ * @version  Rev 20.2.10  保守対応・No.97 静脈認証で従業員が出てこない（help-5210） by 吉村
  */
 abstract class BaseKintaiDao extends BaseAspitFoodDao
 {
@@ -1509,7 +1510,7 @@ SQL;
         $sql .= "         FROM  M_店舗別応援先店舗 WITH(NOLOCK) ";
         $sql .= "         WHERE ";
         $sql .= "             M_店舗別応援先店舗.企業CD = TMP_応援先設定.企業CD ";
-        $sql .= "         AND M_店舗別応援先店舗.店舗CD = TMP_応援先設定.店舗CD ";
+        $sql .= "         AND M_店舗別応援先店舗.店舗CD = CASE WHEN TMP_応援先設定.新店舗開始日 <= :targetDate_{$prefix}_4 THEN TMP_応援先設定.新店舗CD ELSE TMP_応援先設定.店舗CD END ";
         $sql .= "         AND M_店舗別応援先店舗.応援先店舗CD = TMP_応援先設定.応援先店舗CD ";
         $sql .= "     ) ";
         $sql .= " AND NOT EXISTS ";
@@ -1552,6 +1553,7 @@ SQL;
             $stmt->bindStrValue("targetDate_{$prefix}_1", $targetDate);
             $stmt->bindStrValue("targetDate_{$prefix}_2", $targetDate);
             $stmt->bindStrValue("targetDate_{$prefix}_3", $targetDate);
+            $stmt->bindStrValue("targetDate_{$prefix}_4", $targetDate);
             $stmt->bindIntValue("kigyoCode_{$prefix}_0", $kigyoCode);
             $stmt->bindIntValue("kigyoCode_{$prefix}_1", $kigyoCode);
             $stmt->bindIntValue("kigyoCode_{$prefix}_2", $kigyoCode);
