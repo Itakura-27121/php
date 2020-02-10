@@ -398,8 +398,7 @@ SQL;
             switch (strlen($roundTime)) {
                 case 0:
                     //入力無の場合は丸めない
-                    $returnValue = "";
-                    return $returnValue;
+                    return "";
                     break;
                 case 1:
                 case 2:
@@ -412,8 +411,7 @@ SQL;
                     $roundTime = mb_substr($roundTime, 0, 2, "UTF-8") . ":" . mb_substr($roundTime, (2) * (-1), 2, "UTF-8");
                     break;
                 default:
-                    $returnValue = "";
-                    return $returnValue;
+                    return "";
                     break;
             }
         }
@@ -447,9 +445,7 @@ SQL;
             }
         }
 
-        $returnValue = (substr("00" . $hour, -2, 2)) . ":" . (substr("00" . $Minute, -2, 2));    //戻り値セット
-
-        return $returnValue;
+        return (substr("00" . $hour, -2, 2)) . ":" . (substr("00" . $Minute, -2, 2));
     }
 
     /**
@@ -991,7 +987,6 @@ PARTS;
 
         // ■■新所属店舗設定■■
         If ($selectNewTenpoCode !== "0") {
-            ;
             $sql .= " UNION ALL";
             $sql .= " SELECT";
             $sql .= " 優先順位";
@@ -1356,8 +1351,7 @@ SQL;
         $rowCount = $stmt->executeSql();
         if ($rowCount > 0) {
             //処理IDの取得
-            $batchId = $this->conn->lastInsertId();
-            return $batchId;
+            return $this->conn->lastInsertId();
         } else {
             throw new AspitUnexpectedException();
         }
