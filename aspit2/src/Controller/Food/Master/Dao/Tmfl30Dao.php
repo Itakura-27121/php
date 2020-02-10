@@ -561,7 +561,8 @@ sql;
                 $formattedArray[] = $data["warningMailDay" . $i];
             }
         }
-        sort($formattedArray);
+        $formattedArray = array_unique($formattedArray);    //重複値排除
+        sort($formattedArray);                              //昇順ソート
         $formattedArray += [0, 0, 0, 0];
         for ($i = 0; $i < 4; $i++) {
             $stmt->bindIntValue('warningMailDay' . ($i + 1), $formattedArray[$i]);
