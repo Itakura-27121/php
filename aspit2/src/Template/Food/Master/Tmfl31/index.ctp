@@ -144,7 +144,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-    <div class="layer-description" id="description_SearchName">
+    <div class="layer-description" id="warningTimeOvertime">
         <div class="flexbox-space-between">
             <div class="title-main">「警告残業時間」の説明</div>
             <div>
@@ -153,10 +153,9 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
-        <?php //TODO:↓説明文　製造途中     ?>
         <div class="description-text">
             例）10/2時点　週初曜日が月曜日の場合
-            <table class="border-table sabTable">
+            <table class="border-table sub-table">
                 <tr>
                     <td>
                     </td>
@@ -165,7 +164,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">当週</td>
+                    <td class="criteria-cell-label header-table-head table-cell-center">当週</td>
                     <td class="table-cell-center">月<br>10/1</td>
                     <td class="table-cell-center">火<br>10/2</td>
                     <td class="table-cell-center">水<br>10/3</td>
@@ -176,7 +175,7 @@ use App\View\AspitFoodView;
                 </tr>
             </table>
             <div>
-                <table class="border-table sabTable">
+                <table class="border-table sub-table">
                     <tr>
                         <td>
                         </td>
@@ -185,7 +184,7 @@ use App\View\AspitFoodView;
                         </td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">当週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">当週</td>
                         <td class="table-cell-center">月<br>10/1</td>
                         <td class="table-cell-center">火<br>10/2</td>
                         <td class="table-cell-center">水<br>10/3</td>
@@ -195,7 +194,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>10/7</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">前週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">前週</td>
                         <td class="table-cell-center">月<br>9/24</td>
                         <td class="table-cell-center">火<br>9/25</td>
                         <td class="table-cell-center">水<br>9/26</td>
@@ -207,7 +206,7 @@ use App\View\AspitFoodView;
                 </table>
             </div>
             <div>
-                <table class="border-table sabTable">
+                <table class="border-table sub-table">
                     <tr>
                         <td>
                         </td>
@@ -216,7 +215,7 @@ use App\View\AspitFoodView;
                         </td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">当週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">当週</td>
                         <td class="table-cell-center">月<br>10/1</td>
                         <td class="table-cell-center">火<br>10/2</td>
                         <td class="table-cell-center">水<br>10/3</td>
@@ -226,7 +225,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>10/7</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">前週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">前週</td>
                         <td class="table-cell-center">月<br>9/24</td>
                         <td class="table-cell-center">火<br>9/25</td>
                         <td class="table-cell-center">水<br>9/26</td>
@@ -236,7 +235,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>9/30</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">前々週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">前々週</td>
                         <td class="table-cell-center">月<br>9/17</td>
                         <td class="table-cell-center">火<br>9/18</td>
                         <td class="table-cell-center">水<br>9/19</td>
@@ -246,7 +245,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>9/23</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">前週</td>
+                        <td class="criteria-cell-label header-table-head table-cell-center">3週前</td>
                         <td class="table-cell-center">月<br>9/10</td>
                         <td class="table-cell-center">火<br>9/11</td>
                         <td class="table-cell-center">水<br>9/12</td>
@@ -257,41 +256,43 @@ use App\View\AspitFoodView;
                     </tr>
                 </table>
             </div>
-            <p>・１ヶ月の累計残業時間　＝　当月度の累計残業時間が対象</p>
-            <p>・２ヶ月の累計残業時間　＝　当月度～前月度の累計残業時間が対象</p>
-            <p>・３ヶ月の累計残業時間　＝　当月度～前々月度の累計残業時間が対象</p>
-            <p>・１年間の累計残業時間　＝　当年度の累計残業時間が対象</p>
+            <div class="description-span">・１ヶ月の累計残業時間　＝　当月度の累計残業時間が対象<br/>
+                ・２ヶ月の累計残業時間　＝　当月度～前月度の累計残業時間が対象<br/>
+                ・３ヶ月の累計残業時間　＝　当月度～前々月度の累計残業時間が対象<br/>
+                ・１年間の累計残業時間　＝　当年度の累計残業時間が対象</div>
+            </div>
+            </di
         </div>
-    </div>
-    <div class="layer-description" id="description_minAmount">
-        <div class="flexbox-space-between">
-            <div class="title-main">「１ヶ月の残業時間警告」の説明</div>
-            <div>
-                <div class="layer-closer-description layer-close-button text-button">
-                    閉じる
+        <div class="layer-description" id="warningOvertimeOneMonth">
+            <div class="flexbox-space-between">
+                <div class="title-main">「１ヶ月の残業時間警告」の説明</div>
+                <div>
+                    <div class="layer-closer-description layer-close-button text-button">
+                        閉じる
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="description-text">
-            <p>　月度開始の1日目から〇日目までの累計残業時間の警告設定を</p>
-            <p>　任意の日数と時間で、4項目まで設定可能です。</p>
-            <p><br></p>
-            <p>　例①）設定1＝1日目～7日目まで　10時間</p>
-            <p>　　　　月度開始の1日目から7日目までの累計残業時間が、10時間を超えた場合に警告をだす。</p>
-            <p>　　　　設定2＝1日目～14日目まで　20時間</p>
-            <p>　　　　月度開始の1日目から14日目までの累計残業時間が、20時間を超えた場合に警告をだす。</p>
-            <p>　　　　設定3＝1日目～20日目まで　30時間</p>
-            <p>　　　　月度開始の1日目から20日目までの累計残業時間が、30時間を超えた場合に警告をだす。</p>
-            <p>　　　　設定4＝1日目～28日目まで　43時間</p>
-            <p>　　　　月度開始の1日目から28日目までの累計残業時間が、43時間を超えた場合に警告をだす。</p>
-            <p><br></p>
-            <p>　例②）設定1＝1日目～15日目まで　25時間</p>
-            <p>　　　　月度開始の1日目から15日目までの累計残業時間が、25時間を超えた場合に警告をだす。</p>
-            <p>　　　　設定2＝1日目～27日目まで　40時間</p>
-            <p>　　　　月度開始の1日目から27日目までの累計残業時間が、40時間を超えた場合に警告をだす。</p>
-            <p><br></p>
-            <p>　※設定1～4全てに設定を行う必要はありません。</p>
+            <div class="description-text">
+            <span>月度開始の1日目から〇日目までの累計残業時間の警告設定を<br/>
+            任意の日数と時間で、4項目まで設定可能です。</span>
+                <br/><br/>
+                <div>例①）設定1＝1日目～7日目まで　10時間</div>
+                <div class="description-text">月度開始の1日目から7日目までの累計残業時間が、10時間を超えた場合に警告をだす。<br/>
+                    設定2＝1日目～14日目まで　20時間<br/>
+                    月度開始の1日目から14日目までの累計残業時間が、20時間を超えた場合に警告をだす。<br/>
+                    設定3＝1日目～20日目まで　30時間<br/>
+                    月度開始の1日目から20日目までの累計残業時間が、30時間を超えた場合に警告をだす。<br/>
+                    設定4＝1日目～28日目まで　43時間<br/>
+                    月度開始の1日目から28日目までの累計残業時間が、43時間を超えた場合に警告をだす。
+                </div>
+                <div>例②）設定1＝1日目～15日目まで　25時間</div>
+                <div class="description-text">月度開始の1日目から15日目までの累計残業時間が、25時間を超えた場合に警告をだす。<br/>
+                    設定2＝1日目～27日目まで　40時間<br/>
+                    月度開始の1日目から27日目までの累計残業時間が、40時間を超えた場合に警告をだす。
+                </div>
+                <br/>
+                <div>※設定1～4全てに設定を行う必要はありません。</div>
 
+            </div>
         </div>
-    </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

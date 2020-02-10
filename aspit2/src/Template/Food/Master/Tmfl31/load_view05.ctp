@@ -6,10 +6,11 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var mixed[]       $patternData
  * @var mixed[]       $meisaiFormData
  * @var mixed[]       $normalTempSaveDataList
  * @var mixed[]       $internationalTempSaveDataList
+ * @var int           $resultCode
+ * @var string        $resultMessage
  */
 ?>
 

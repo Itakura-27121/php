@@ -28,7 +28,7 @@ use App\Controller\Food\Master\Dao\Tmfl31Dao;
 class Tmfl31Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '18.6.15';
+    const REVISION = '20.1.24';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 

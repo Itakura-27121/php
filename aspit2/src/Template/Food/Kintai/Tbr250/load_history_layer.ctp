@@ -104,27 +104,16 @@ $getStatusColorClass = function (?string $shoriStatus) {
                     </tr>
                     <tr id="searchCondition_<?= $key1 ?>" class="display-none">
                         <td colspan="5">
-                            <table id="detailTable_loadHistoryLayer_searchCondition" class="detail-table">
-                                <?php foreach ($outputLogCondition as $key2 => $row2): ?>
-                                    <?php if ($row1['処理ID'] === $row2['処理ID']): ?>
-                                        <tr>
-                                            <?php if ($key2 % 2): ?>
-                                                <td class="output-log-line-even">
-                                                    <span><?= h($row2['検索条件名']) ?></span>
-                                                </td>
-                                                <td class="output-log-line-even">
-                                                    <span><?= h($row2['検索条件値']) ?></span>
-                                                </td>
-                                            <?php else: ?>
-                                                <td class="output-log-line-odd">
-                                                    <span><?= h($row2['検索条件名']) ?></span>
-                                                </td>
-                                                <td class="output-log-line-odd">
-                                                    <span><?= h($row2['検索条件値']) ?></span>
-                                                </td>
-                                            <?php endif; ?>
-                                        </tr>
-                                    <?php endif; ?>
+                            <table class="detail-table search-condition-table">
+                                <?php foreach ($outputLogCondition[$row1['処理ID']] as $criteria): ?>
+                                    <tr>
+                                        <td>
+                                            <span><?= h($criteria['検索条件名']) ?></span>
+                                        </td>
+                                        <td>
+                                            <span><?= lfToBr(h($criteria['検索条件値'])) ?></span>
+                                        </td>
+                                    </tr>
                                 <?php endforeach; ?>
                             </table>
                         </td>
@@ -135,9 +124,5 @@ $getStatusColorClass = function (?string $shoriStatus) {
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
-    <?= $this->Form->create(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
-    <input type="hidden" name="fileName" id="fileName">
-    <input type="hidden" name="isFileServer" id="isFileServer">
-    <?= $this->Form->end(); ?>
     <input type="hidden" id="resultCode_loadHistoryLayer" value="<?= h($resultCode) ?>"/>
 </div>

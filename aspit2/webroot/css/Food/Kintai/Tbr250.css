@@ -227,13 +227,11 @@ table#detailTable_loadHistoryLayer_searchCondition tbody tr td:nth-child(2) {
     white-space: nowrap;
 }
 
-/*詳細の奇数行(子テーブル)*/
-table.detail-table tbody tr td.output-log-line-odd {
+table.search-condition-table > tbody > tr:nth-child(2n+1) > td {
     background-color: white;
 }
 
-/*詳細の偶数行(子テーブル)*/
-table.detail-table tbody tr td.output-log-line-even {
+table.search-condition-table > tbody > tr:nth-child(2n) > td {
     background-color: #f5f9fc;
 }
 

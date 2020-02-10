@@ -92,9 +92,10 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">年開始月</td>
                     <td class="cell-plain">
                         <?php
+                        // 年初日セレクトの<option>のvalue値は2桁0埋め
                         $option = [];
-                        for($xIdx=1 ; $xIdx <= 12 ; $xIdx++){
-                            $option[sprintf( '%02d', $xIdx)] = $xIdx;
+                        for ($xIdx = 1; $xIdx <= 12; $xIdx++) {
+                            $option[sprintf('%02d', $xIdx)] = $xIdx;
                         }
                         ?>
                         <?php $defaultValue = substr($warningData["年初日"], 0, 2); ?>
@@ -192,11 +193,10 @@ use App\View\AspitFoodView;
                     }
                     ?>
                     <tr>
-                        <?php //TODO:identificationCode_SQL Line815 ?>
                         <?php // 法令タイトル ?>
-                        <?php if ($i === 0 && $warningCategory[$i]["法令警告件数"] > 0) { ?>
+                        <?php if ($i === 0 && $warningCategoryCount > 0) { ?>
                             <td id="rawLabelCell" class="low-title criteria-cell-label"
-                                rowspan="<?= $warningCategoryCount ?>">
+                                rowspan="<?= h($warningCategoryCount) ?>">
                                 <span>【 法令 】</span>
                             </td>
                         <?php } // end if ?>
@@ -205,7 +205,7 @@ use App\View\AspitFoodView;
                         <td class="criteria-cell-label warning-category-cell">
                             <?= h($warningCategory[$i]["カテゴリ名称"]) ?>
                             <input type="hidden" name="identificationIndicator_<?= h($i) ?>"
-                                   value="<?= $warningCategory[$i]['識別区分'] ?>">
+                                   value="<?= h($warningCategory[$i]['識別区分']) ?>">
                             <input type="hidden" name="warningCategory_<?= h($i) ?>"
                                    value="<?= h($warningCategory[$i]['警告識別CD']) ?>">
                         </td>
@@ -243,30 +243,28 @@ use App\View\AspitFoodView;
                 $warningDetailsCount = count($warningDetails);
                 ?>
                 <?php for ($i = 0; $i < $warningDetailsCount; $i++): ?>
-                    <tr class="overtime-bottom">
+                    <tr class="overtime-button">
                     <?php if ($warningDetails[$i]["カテゴリCDキーブレイク"] === '1') { ?>
                         <td class="criteria-cell-label" colspan="2">
-                            <div class="flexbox-space-between" id="overtimeToggleRowBottom">
+                            <div class="flexbox-space-between" id="overtimeToggleRowButton">
                                 <?= h($warningDetails[$i]["カテゴリ名称"]) ?>
                                 <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>"
                                        value="<?= h($warningDetails[$i]['警告識別CD']) ?>">
-                                <?= $this->AspitFood->toggleTriangleIcons('overtimeToggleRowBottom_' . $warningDetails[$i]['カテゴリCD']) ?>
-                                <input type="hidden" name="overtimeToggleRowBottom"
-                                       value="<?= $warningDetails[$i]['カテゴリCD'] ?>">
+                                <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_' . $warningDetails[$i]['カテゴリCD']) ?>
+                                <input type="hidden" class="row-suffix" value="<?= $warningDetails[$i]['カテゴリCD'] ?>">
                             </div>
                         </td>
                         <td class="cell-plain table-cell-center mail-check-text1-<?= $warningDetails[$i]['カテゴリCD'] ?>">
-                            <?= h($warningDetails[$i]["フラグ"]) ?></td>
-                        <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD'] ?>"><?= h($warningDetails[$i]["メールフラグ"]) ?></td>
+                            <?= h($warningDetails[$i]["警告設定有無ラベル"]) ?></td>
+                        <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD'] ?>"><?= h($warningDetails[$i]["警告メール送信設定有無ラベル"]) ?></td>
                         </tr>
-                        <tr id="overtimeToggleRow"
-                            class="overtime-toggle-row-<?= $warningDetails[$i]['カテゴリCD'] ?> display-none">
+                        <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
                             <td class="criteria-cell-label" colspan="2"></td>
                             <td class="criteria-cell-label table-cell-center">警告チェック</td>
                             <td class="criteria-cell-label table-cell-center ">警告メール</td>
                         </tr>
                     <?php } // end if ?>
-                    <tr class="overtime-toggle-row-<?= $warningDetails[$i]['カテゴリCD'] ?> display-none">
+                    <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
                         <td class="criteria-cell-label" colspan="2">
                         <span class="mal-10">
                         <?= h($warningDetails[$i]["警告略称"]) ?></span>
@@ -278,8 +276,7 @@ use App\View\AspitFoodView;
 
                         <?php // チェックボックス(項目詳細カテゴリ) ?>
                         <td class="cell-plain table-cell-center mail-check1">
-                            <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>"
-                                   value="0">
+                            <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>" value="0">
                             <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . ($i + $warningCategoryCount) . ' warningCategoryCheck'];
                             if ((int)$warningDetails[$i]['警告フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
@@ -444,14 +441,15 @@ use App\View\AspitFoodView;
                         <div class=flexbox-flex-end">
                             <span>SVRメール送信先</span>
                             <span class="ToggleButton">
-                        <?= $this->AspitFood->toggleTriangleIcons('svrToggleRowBottom') ?>
+                        <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_svr') ?>
+                                <input type="hidden" class="row-suffix" value="svr">
                         </span>
                             <div style="clear: both;"></div>
                         </div>
                         <?php for ($i = 0;
                         $i < count($svrMailDataList);
                         $i++) { ?>
-                <tr class="svr-toggle-row display-none">
+                <tr class="toggle-row-svr display-none">
                     <td class="criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
                     <td class="cell-plain">
                         <input
@@ -471,7 +469,8 @@ use App\View\AspitFoodView;
                         <?php if (count($mailDataList) > 1) { ?>
                         <span class="tenpo-toggle-label">店舗単位</span>
                         <span class="ToggleButton">
-                                <?= $this->AspitFood->toggleTriangleIcons('tenpoToggleRowBottom') ?>
+                                <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_tenpo') ?>
+                            <input type="hidden" class="row-suffix" value="tenpo">
                             </span>
                         <div style="clear: both;"></div>
                     </td>
@@ -479,12 +478,12 @@ use App\View\AspitFoodView;
                 <?php $tmpKigyoName = ""; ?>
                 <?php for ($i = 1; $i < count($mailDataList); $i++) { ?>
                     <?php if ($fcmode === "1" && $tmpKigyoName !== $mailDataList[$i]["企業略称"]) { ?>
-                        <tr class="tenpo-toggle-row">
+                        <tr class="toggle-row-tenpo display-none">
                             <td class="criteria-cell-label"><?= h($mailDataList[$i]["企業略称"]) ?></td>
                             <?php $tmpKigyoName = $mailDataList[$i]["企業略称"]; ?>
                         </tr>
                     <?php } // end if ?>
-                    <tr class="tenpo-toggle-row display-none">
+                    <tr class="toggle-row-tenpo display-none">
                         <td class="criteria-cell-label"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
                         <td class="cell-plain">
                             <input

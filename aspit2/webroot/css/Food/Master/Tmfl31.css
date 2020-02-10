@@ -262,12 +262,13 @@ input#patternName {
 }
 
 /*余白の設定*/
-.mar-5mar-10{
+#criteriaOverTimeSetView03 > span.until-day-span {
     margin-left : 5px;
     margin-right : 10px
 }
-.mar-10{
-    margin-right : 10px
+
+.description-span{
+    margin-left : 32px
 }
 
 #criteriaOverTimeSetView03 input {
@@ -278,7 +279,7 @@ input#patternName {
     width: 130px;
 }
 
-.sabTable {
+.sub-table {
     width: 100%;
     margin-bottom: 10px;
 }
