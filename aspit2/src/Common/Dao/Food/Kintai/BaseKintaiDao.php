@@ -1444,7 +1444,7 @@ SQL;
         $sql .= " AND M_社員.応援区分 = 1 ";
         $sql .= " AND M_店舗別応援先店舗.企業CD IS NOT NULL ";
         $sql .= " AND NOT EXISTS ( ";
-        $sql .= " SELECT *  FROM [M_従業員別応援先店舗] ";
+        $sql .= " SELECT *  FROM [M_従業員別応援先店舗] WITH(NOLOCK) ";
         $sql .= " WHERE M_社員.企業CD = M_従業員別応援先店舗.企業CD ";
         $sql .= " AND  M_社員.社員CD = M_従業員別応援先店舗.社員CD ";
         $sql .= " ) ";
@@ -1471,14 +1471,14 @@ SQL;
         $sql .= "           ,M_社員.新店舗開始日 ";
         $sql .= "           ,0 AS 応援交通費 ";
         $sql .= "           ,ISNULL(TMP_店舗別勤怠基本.交通費支払元, 0) AS 交通費支払元 ";
-        $sql .= "       FROM [M_店舗] AS M_店舗 ";
+        $sql .= "       FROM [M_店舗] AS M_店舗 WITH(NOLOCK) ";
         $sql .= "       INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK) ";
         $sql .= "       ON ";
         $sql .= "           M_店舗.企業CD = M_社員.企業CD ";
         if ($isSpecificEmployee === "1") {
             $sql .= "       AND M_社員.社員CD = :employeeCode_{$prefix}_2 ";
         }
-        $sql .= "       LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 ";
+        $sql .= "       LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH(NOLOCK) ";
         $sql .= "       ON ";
         $sql .= "           M_店舗.企業CD = M_従業員別応援先店舗.企業CD ";
         $sql .= "       AND M_社員.社員CD = M_従業員別応援先店舗.社員CD ";
