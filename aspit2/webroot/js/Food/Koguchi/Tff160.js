@@ -1418,7 +1418,6 @@ var windowTff220;
  * openWindowTff220ボタン押下時処理。
  */
 function asOnClick_openWindowTff220() {
-    //TODO：isModifiedはTff220側で確定押下時にTrueにするのでも良いかも
     isModified_byTff220 = true;
     if (windowTff220 != null && !windowTff220.closed) {
         windowTff220.close();
