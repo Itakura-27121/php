@@ -259,40 +259,40 @@ use App\View\AspitFoodView;
             <div class="description-span">・１ヶ月の累計残業時間　＝　当月度の累計残業時間が対象<br/>
                 ・２ヶ月の累計残業時間　＝　当月度～前月度の累計残業時間が対象<br/>
                 ・３ヶ月の累計残業時間　＝　当月度～前々月度の累計残業時間が対象<br/>
-                ・１年間の累計残業時間　＝　当年度の累計残業時間が対象</div>
+                ・１年間の累計残業時間　＝　当年度の累計残業時間が対象
             </div>
-            </di
         </div>
-        <div class="layer-description" id="warningOvertimeOneMonth">
-            <div class="flexbox-space-between">
-                <div class="title-main">「１ヶ月の残業時間警告」の説明</div>
-                <div>
-                    <div class="layer-closer-description layer-close-button text-button">
-                        閉じる
-                    </div>
+    </div>
+    <div class="layer-description" id="warningOvertimeOneMonth">
+        <div class="flexbox-space-between">
+            <div class="title-main">「１ヶ月の残業時間警告」の説明</div>
+            <div>
+                <div class="layer-closer-description layer-close-button text-button">
+                    閉じる
                 </div>
             </div>
-            <div class="description-text">
-            <span>月度開始の1日目から〇日目までの累計残業時間の警告設定を<br/>
+        </div>
+        <div class="description-text">
+        <span>月度開始の1日目から〇日目までの累計残業時間の警告設定を<br/>
             任意の日数と時間で、4項目まで設定可能です。</span>
-                <br/><br/>
-                <div>例①）設定1＝1日目～7日目まで　10時間</div>
-                <div class="description-text">月度開始の1日目から7日目までの累計残業時間が、10時間を超えた場合に警告をだす。<br/>
-                    設定2＝1日目～14日目まで　20時間<br/>
-                    月度開始の1日目から14日目までの累計残業時間が、20時間を超えた場合に警告をだす。<br/>
-                    設定3＝1日目～20日目まで　30時間<br/>
-                    月度開始の1日目から20日目までの累計残業時間が、30時間を超えた場合に警告をだす。<br/>
-                    設定4＝1日目～28日目まで　43時間<br/>
-                    月度開始の1日目から28日目までの累計残業時間が、43時間を超えた場合に警告をだす。
-                </div>
-                <div>例②）設定1＝1日目～15日目まで　25時間</div>
-                <div class="description-text">月度開始の1日目から15日目までの累計残業時間が、25時間を超えた場合に警告をだす。<br/>
-                    設定2＝1日目～27日目まで　40時間<br/>
-                    月度開始の1日目から27日目までの累計残業時間が、40時間を超えた場合に警告をだす。
-                </div>
-                <br/>
-                <div>※設定1～4全てに設定を行う必要はありません。</div>
-
+            <br/><br/>
+            <div>例①）設定1＝1日目～7日目まで　10時間</div>
+            <div class="description-text">月度開始の1日目から7日目までの累計残業時間が、10時間を超えた場合に警告をだす。<br/>
+                設定2＝1日目～14日目まで　20時間<br/>
+                月度開始の1日目から14日目までの累計残業時間が、20時間を超えた場合に警告をだす。<br/>
+                設定3＝1日目～20日目まで　30時間<br/>
+                月度開始の1日目から20日目までの累計残業時間が、30時間を超えた場合に警告をだす。<br/>
+                設定4＝1日目～28日目まで　43時間<br/>
+                月度開始の1日目から28日目までの累計残業時間が、43時間を超えた場合に警告をだす。
             </div>
+            <div>例②）設定1＝1日目～15日目まで　25時間</div>
+            <div class="description-text">月度開始の1日目から15日目までの累計残業時間が、25時間を超えた場合に警告をだす。<br/>
+                設定2＝1日目～27日目まで　40時間<br/>
+                月度開始の1日目から27日目までの累計残業時間が、40時間を超えた場合に警告をだす。
+            </div>
+            <br/>
+            <div>※設定1～4全てに設定を行う必要はありません。</div>
+
         </div>
+    </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
