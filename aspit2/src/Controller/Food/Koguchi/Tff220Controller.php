@@ -266,6 +266,7 @@ class Tff220Controller extends BaseAspitKoguchiController
             'isConfirm'             => $requestData['confirmFlag'] === '1',
         ];
         $dao = new Tff220Dao($this);
+        $usingUriageYosan = '0';
         $resultCode = CODE_SUCCESSFUL;
         $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], $requestData['isConfirm'], $requestData['requestFromTff160'] === '1');
 
@@ -279,6 +280,7 @@ class Tff220Controller extends BaseAspitKoguchiController
         foreach ($requestData['simulatorList'] as $simulatorId => $simulatorName) {
             if ($requestData['usingSimulatorName'] === $simulatorName) {
                 $requestData['usingSimulatorId'] = $simulatorId;
+                $usingUriageYosan = $requestData["{$simulatorName}_getsudo_uriageYosan"];
                 break;
             }
         }
@@ -313,7 +315,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'usingUriageYosan'));
     }
 
     /**

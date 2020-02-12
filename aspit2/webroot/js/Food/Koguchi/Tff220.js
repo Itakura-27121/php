@@ -22,6 +22,7 @@
 //DateObj
 //編集フラグ
 var isModified_meisaiForm;
+var isUpdated;
 //セレクトボックス用のDeferredインタフェース
 var dfd_tenpoPkey;
 //データ入力中のセッション切れ防止のためのリクエストを送信する周期（単位：分）
@@ -233,6 +234,13 @@ function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "売上予算シミュレータ"))) {
             return false;
+        }
+    } else {
+        if (isUpdated && $("#requestFromTff160").val() === "1") {
+            //ポップアップ表示 かつ 更新完了の場合、閉じるボタン押下で親ウィンドウの売上予算に値を反映
+            var xUsingUriageYosan = $("#usingUriageYosan").val();
+            window.opener.$("#uriageBudget").val(aspit.numberFormat(xUsingUriageYosan), 0, false);
+            window.opener.$("#hiddenUriageBudget").val(xUsingUriageYosan);
         }
     }
     return true;
@@ -748,6 +756,7 @@ function validateMeisaiInputData($vObject) {
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadMeisai(vData) {
+    isUpdated = false;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
@@ -1588,8 +1597,12 @@ function as_updateYosan(vData) {
         , success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {number} resultCode
              * @property {string} resultMessage
+             * @property {number} usingUriageYosan
              */
+            isUpdated = true;
+            $("#usingUriageYosan").val(json.usingUriageYosan);
             asShowMainMessage(json.resultMessage);
         }
         , error: function () { // Ajaxエラー時処理
