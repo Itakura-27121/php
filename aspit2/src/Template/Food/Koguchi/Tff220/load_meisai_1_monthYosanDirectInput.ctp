@@ -360,10 +360,7 @@ $isUsing = $usingSimulatorName === 'monthYosanDirectInput';
                     <div id="monthYosanDirectInput_detailLabel">
                         月予算を曜日別平均割で再計算
                     </div>
-                    <div class="detail-table-arrow">
-                        <?php /* TODO：画像に置き換え */ ?>
-                        ↓
-                    </div>
+                    <div class="detail-table-arrow-down"></div>
                 </div>
             </td>
         </tr>

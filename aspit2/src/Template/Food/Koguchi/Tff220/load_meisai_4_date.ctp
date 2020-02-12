@@ -240,10 +240,7 @@ $isUsing = $usingSimulatorName === 'date';
                         <div id="date_detailLabelFixed">
                             曜日別に割り振り
                         </div>
-                        <div class="detail-table-arrow">
-                            <?php /* TODO：画像に置き換え */ ?>
-                            ↑
-                        </div>
+                        <div class="detail-table-arrow-up"></div>
                     </div>
                 </td>
             </tr>
@@ -462,10 +459,7 @@ $isUsing = $usingSimulatorName === 'date';
                     <div id="date_detailLabel">
                         曜日別に割り振り
                     </div>
-                    <div class="detail-table-arrow">
-                        <?php /* TODO：画像に置き換え */ ?>
-                        ↑
-                    </div>
+                    <div class="detail-table-arrow-up"></div>
                 </div>
             </td>
         </tr>

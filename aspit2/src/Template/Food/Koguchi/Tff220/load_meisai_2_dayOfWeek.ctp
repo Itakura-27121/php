@@ -252,9 +252,9 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
         <thead class="simulator-detail-table">
         <tr class="table-margin-row">
             <td colspan="18">
-                <div class="flexbox-flex-end detail-table-arrow">
-                    <?php /* TODO：画像に置き換え */ ?>
-                    ↑
+                <div class="flexbox-space-between">
+                    <div></div>
+                    <div class="detail-table-arrow-up"></div>
                 </div>
             </td>
         </tr>

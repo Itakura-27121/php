@@ -115,6 +115,7 @@ table.detail-table thead tr td.simulator-header div {
     height: 200px;
     left: 15px;
     top: 90px;
+    z-index: 10;
 }
 
 /* 備考欄 */
@@ -176,8 +177,16 @@ table.detail-table thead tr.table-margin-row td {
     vertical-align: bottom;
 }
 
-table.detail-table thead tr.table-margin-row td div.detail-table-arrow {
+table.detail-table thead tr.table-margin-row td div.detail-table-arrow-down {
     margin-right: 300px;
+    top: -24px;
+}
+
+table.detail-table thead tr.table-margin-row td div.detail-table-arrow-up {
+    -webkit-transform: rotate(180deg);
+    transform: rotate(180deg);
+    margin-right: 300px;
+    top: 0;
 }
 
 /* 人件費概算入力表の合計左余白部分 */
@@ -256,3 +265,21 @@ table.detail-table tr td span.label-saturday {
 }
 
 /*endregion*/
+
+.detail-table-arrow-up::before,
+.detail-table-arrow-down::before {
+    position: absolute;
+    content: "";
+    border: solid 100px transparent;
+    border-top: solid 24px #ff9967;
+    top: 24px;
+    left: -50px;
+}
+
+.detail-table-arrow-up,
+.detail-table-arrow-down {
+    position: relative;
+    height: 24px;
+    width: 100px;
+    background-color: #ff9967;
+}
