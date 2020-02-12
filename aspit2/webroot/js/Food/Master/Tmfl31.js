@@ -734,39 +734,40 @@ function afValidateUpdateDate() {
         }
     }
 
-    // 項目定義一覧に記載の標準チェック
+    // １ヶ月の残業時間警告 設定１～４
     for (i = 0; i < 4; i++) {
         var $targetSelectValueOver = $("#selectValueOverTimeSet_" + i);
         var $targetInputValueOver = $("#inputValueOverTimeSet_" + i);
+        // 正の整数チェック ("○○時間"テキストボックス)
+        if (!aspit.validateNumericCode1($targetInputValueOver, "１ヶ月の残業時間警告", 3)) {
+            return false;
+        }
+        // 必須チェック ("○○時間"テキストボックス)
         if ($targetSelectValueOver.val() !== "0") {
             if (!aspit.validateNotEmpty($targetInputValueOver, "１ヶ月の残業時間警告")) {
                 return false;
             }
         }
+        // 必須チェック ("○○日まで"セレクトボックス)
         if ($targetInputValueOver.val() !== "") {
             if (!aspit.validateNumericCode1($targetSelectValueOver, "１ヶ月の残業時間警告", 2)) {
                 return false;
             }
         }
     }
-    var $targetSelectValueOver0 = $("#selectValueOverTimeSet_0");
-    var $targetSelectValueOver1 = $("#selectValueOverTimeSet_1");
-    var $targetSelectValueOver2 = $("#selectValueOverTimeSet_2");
-    var $targetSelectValueOver3 = $("#selectValueOverTimeSet_3");
 
-    if ($targetSelectValueOver1.val() > 0) {
-        if (!aspit.validateCompareNumeric($targetSelectValueOver0, $targetSelectValueOver1, "日にちの設定")) {
-            return false;
-        }
-    }
-    if ($targetSelectValueOver2.val() > 0) {
-        if (!aspit.validateCompareNumeric($targetSelectValueOver1, $targetSelectValueOver2, "日にちの設定")) {
-            return false;
-        }
-    }
-    if ($targetSelectValueOver3.val() > 0) {
-        if (!aspit.validateCompareNumeric($targetSelectValueOver2, $targetSelectValueOver3, "日にちの設定")) {
-            return false;
+    // １ヶ月の残業時間警告 設定１～４ (日付セレクト大小チェック)
+    for (i = 0; i < 3; i++) {
+        var $targetFrom = $("#selectValueOverTimeSet_" + i);
+        var $targetTo = $("#selectValueOverTimeSet_" + (i + 1));
+        if ($targetFrom.val() > 0 && $targetTo.val() > 0) {
+            if (!aspit.validateCompareNumeric($targetFrom, $targetTo, "日にちの設定")) {
+                return false;
+            }else if($targetFrom.val() == $targetTo.val()){
+                alert(getAspitMessage(CODE_VALIDATE_REVERSE, "日にちの設定"));
+                aspit.setFocus($targetTo);
+                return false;
+            }
         }
     }
 
