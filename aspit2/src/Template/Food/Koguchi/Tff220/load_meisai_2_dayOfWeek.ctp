@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Koguchi\Item\Tff220Define;
 use App\View\AspitFoodView;
 
 /**
@@ -16,36 +17,8 @@ use App\View\AspitFoodView;
  * @var array         $dayOfWeekData
  * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */
-
-/**
- * 数値フォーマット（数値評価できない場合はそのまま）
- * @param string $value    フォーマット対象
- * @param int    $decimals 小数以下の桁数
- * @return string フォーマット文字列
- */
-$numberFormat = function (string $value, int $decimals = 0) {
-    if (is_numeric($value)) {
-        return number_format((float)$value, $decimals);
-    } else {
-        return $value;
-    }
-};
-
-//区分値
-$inputTypeKubun = ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'];
-
-//採用中シミュレータ名
-$usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $carry, array $row) {
-    if ($row['採用フラグ'] === '1') {
-        $carry = $row['シミュレータ名'];
-    }
-    return $carry;
-}, '');
 ?>
 
-<?php
-$isUsing = $usingSimulatorName === 'dayOfWeek';
-?>
 <div id="dayOfWeekContainer">
     <table id="dayOfWeekDataTable" class="detail-table">
         <colgroup>
@@ -74,9 +47,9 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                 <div class="simulator-header">
                     <?php if ($yosanShoninStatus !== '2'): ?>
                         <div class="flexbox-space-between">
-                            <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                            <div class="table-title flexbox-flex-start <?= Tff220Define::isUsingSimulator('dayOfWeek', $monthYosanData) ? 'using-simulator' : '' ?>">
                                 <span>■曜日別予算を積み上げ</span>
-                                <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
+                                <span class="using-label <?= Tff220Define::isUsingSimulator('dayOfWeek', $monthYosanData) ? '' : 'display-none' ?>">採用中</span>
                             </div>
                             <div class="flexbox-flex-end">
                                 <div id="dayOfWeekDelete"
@@ -92,16 +65,16 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                         </div>
                         <div class="flexbox-flex-end">
                             入力項目：
-                            <?= $this->AspitFood->radio('dayOfWeek_inputType', $inputTypeKubun,
+                            <?= $this->AspitFood->radio('dayOfWeek_inputType', Tff220Define::getInputTypeKubunList(),
                                 ['value' => h($monthYosanData['予算']['dayOfWeek']['入力項目']), 'class' => 'radio-input-type']); ?>
                         </div>
                     <?php else: ?>
-                        <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                        <div class="table-title flexbox-flex-start <?= Tff220Define::isUsingSimulator('dayOfWeek', $monthYosanData) ? 'using-simulator' : '' ?>">
                             <span>■曜日別予算を積み上げ</span>
-                            <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
+                            <span class="using-label <?= Tff220Define::isUsingSimulator('dayOfWeek', $monthYosanData) ? '' : 'display-none' ?>">採用中</span>
                         </div>
                         <div class="flexbox-flex-end">
-                            入力項目：<?= $inputTypeKubun[$monthYosanData['予算']['dayOfWeek']['入力項目']] ?>
+                            入力項目：<?= Tff220Define::getInputTypeKubun((int)[$monthYosanData['予算']['dayOfWeek']['入力項目']]) ?>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -176,66 +149,66 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                 <span><?= h($monthYosanData['月度']) ?></span>
             </td>
             <td class="table-cell-right">
-                <span><?= h($numberFormat($oldRow['売上'])) ?></span>
+                <span><?= h(Tff220Define::formatNumber($oldRow['売上'])) ?></span>
                 <?= $this->AspitFood->hidden('oldUriage', ['value' => $oldRow['売上']]) ?>
             </td>
             <td class="table-cell-right">
-                <span><?= h($numberFormat($oldRow['予算'])) ?></span>
+                <span><?= h(Tff220Define::formatNumber($oldRow['予算'])) ?></span>
                 <?= $this->AspitFood->hidden('oldYosan', ['value' => $oldRow['予算']]) ?>
             </td>
             <td class="table-cell-right">
-                <span><?= h($numberFormat($oldRow['客数'])) ?></span>
+                <span><?= h(Tff220Define::formatNumber($oldRow['客数'])) ?></span>
                 <?= $this->AspitFood->hidden('oldCustomerCount', ['value' => $oldRow['客数']]) ?>
             </td>
             <td class="table-cell-right">
-                <span><?= h($numberFormat($oldRow['席数'])) ?></span>
+                <span><?= h(Tff220Define::formatNumber($oldRow['席数'])) ?></span>
                 <?= $this->AspitFood->hidden('oldSeatCount', ['value' => $oldRow['席数']]) ?>
             </td>
             <td class="table-cell-right">
-                <span><?= h($numberFormat($oldRow['回転率'], 2)) ?></span>
+                <span><?= h(Tff220Define::formatNumber($oldRow['回転率'], 2)) ?></span>
                 <?= $this->AspitFood->hidden('oldRotationRate', ['value' => $oldRow['回転率']]) ?>
             </td>
             <td class="table-cell-right">
-                <span><?= h($numberFormat($oldRow['客単価'])) ?></span>
+                <span><?= h(Tff220Define::formatNumber($oldRow['客単価'])) ?></span>
                 <?= $this->AspitFood->hidden('oldCustomerTanka', ['value' => $oldRow['客単価']]) ?>
             </td>
             <td class="table-cell-right">
-                <span><?= h($numberFormat($oldRow['達成率'], 2)) ?></span>%
+                <span><?= h(Tff220Define::formatNumber($oldRow['達成率'], 2)) ?></span>%
                 <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $oldRow['達成率']]) ?>
             </td>
             <td class="table-cell-right">
-                <span data-cell-name="yosanCustomerCountGrowRate"><?= h($numberFormat($yosanRow['客数伸び率'], 1)) ?></span>%
+                <span data-cell-name="yosanCustomerCountGrowRate"><?= h(Tff220Define::formatNumber($yosanRow['客数伸び率'], 1)) ?></span>%
                 <?= $this->AspitFood->hidden('customerCountGrowRate',
                     ['id' => 'dayOfWeek_customerCountGrowRate', 'value' => $yosanRow['客数伸び率']]) ?>
             </td>
             <td class="table-cell-right">
-                <span data-cell-name="yosanCustomerCount"><?= h($numberFormat($yosanRow['客数'])) ?></span>
+                <span data-cell-name="yosanCustomerCount"><?= h(Tff220Define::formatNumber($yosanRow['客数'])) ?></span>
                 <?= $this->AspitFood->hidden('customerCount',
                     ['id' => 'dayOfWeek_customerCount', 'value' => $yosanRow['客数']]) ?>
             </td>
             <td class="table-cell-right">
-                <span data-cell-name="yosanRotationRate"><?= h($numberFormat($yosanRow['回転率'], 2)) ?></span>
+                <span data-cell-name="yosanRotationRate"><?= h(Tff220Define::formatNumber($yosanRow['回転率'], 2)) ?></span>
                 <?= $this->AspitFood->hidden('rotationRate',
                     ['id' => 'dayOfWeek_rotationRate', 'value' => $yosanRow['回転率']]) ?>
             </td>
             <td class="table-cell-right">
-                <span data-cell-name="yosanCustomerTankaSubtract"><?= h($numberFormat($yosanRow['客単価加減値'])) ?></span>円
+                <span data-cell-name="yosanCustomerTankaSubtract"><?= h(Tff220Define::formatNumber($yosanRow['客単価加減値'])) ?></span>円
                 <?= $this->AspitFood->hidden('customerTankaSubtract',
                     ['id' => 'dayOfWeek_customerTankaSubtract', 'value' => $yosanRow['客単価加減値']]) ?>
             </td>
             <td class="table-cell-right">
-                <span data-cell-name="yosanCustomerTanka"><?= h($numberFormat($yosanRow['客単価'])) ?></span>
+                <span data-cell-name="yosanCustomerTanka"><?= h(Tff220Define::formatNumber($yosanRow['客単価'])) ?></span>
                 <?= $this->AspitFood->hidden('customerTanka',
                     ['id' => 'dayOfWeek_customerTanka', 'value' => $yosanRow['客単価']]) ?>
             </td>
             <td class="table-cell-right">
-                <span data-cell-name="yosanYosanGrowRate"><?= h($numberFormat($yosanRow['予算伸び率'], 1)) ?></span>%
+                <span data-cell-name="yosanYosanGrowRate"><?= h(Tff220Define::formatNumber($yosanRow['予算伸び率'], 1)) ?></span>%
                 <?= $this->AspitFood->hidden('yosanGrowRate',
                     ['id' => 'dayOfWeek_yosanGrowRate', 'value' => $yosanRow['予算伸び率']]) ?>
             </td>
             <td class="table-cell-right">
                             <span id="dayOfWeekUriageYosan"
-                                  data-cell-name="yosanUriageYosan"><?= h($numberFormat($yosanRow['売上予算'])) ?></span>
+                                  data-cell-name="yosanUriageYosan"><?= h(Tff220Define::formatNumber($yosanRow['売上予算'])) ?></span>
                 <?= $this->AspitFood->hidden('uriageYosan',
                     ['id' => 'dayOfWeek_uriageYosan', 'value' => $yosanRow['売上予算']]) ?>
             </td>
@@ -243,7 +216,7 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                 <?php /* 月テーブルに構成比は無し */ ?>
             </td>
             <td class="table-cell-right">
-                <span id="dayOfWeekPersonalCostRateLabel"><?= h($numberFormat($yosanRow['人件費率'], 1) . '%') ?></span>
+                <span id="dayOfWeekPersonalCostRateLabel"><?= h(Tff220Define::formatNumber($yosanRow['人件費率'], 1) . '%') ?></span>
                 <?= $this->AspitFood->hidden('personalCostRate',
                     ['id' => 'dayOfWeek_personalCostRate', 'value' => $yosanRow['人件費率']]) ?>
             </td>
@@ -338,38 +311,38 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                     <?= $this->AspitFood->hidden('dateCount', ['id' => "dayOfWeek_dateCount_$index", 'value' => $row['日数']]) ?>
                 </td>
                 <td class="table-cell-right">
-                    <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
+                    <span><?= h(Tff220Define::formatNumber($row['過去実績平均']['売上'])) ?></span>
                     <?= $this->AspitFood->hidden('oldUriage', ['value' => $row['過去実績平均']['売上']]) ?>
                 </td>
                 <td class="table-cell-right">
-                    <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
+                    <span><?= h(Tff220Define::formatNumber($row['過去実績平均']['予算'])) ?></span>
                     <?= $this->AspitFood->hidden('oldYosan', ['value' => $row['過去実績平均']['予算']]) ?>
                 </td>
                 <td class="table-cell-right">
-                    <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
+                    <span><?= h(Tff220Define::formatNumber($row['過去実績平均']['客数'])) ?></span>
                     <?= $this->AspitFood->hidden('oldCustomerCount', ['value' => $row['過去実績平均']['客数']]) ?>
                 </td>
                 <td class="table-cell-right">
-                    <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
+                    <span><?= h(Tff220Define::formatNumber($row['過去実績平均']['席数'])) ?></span>
                     <?= $this->AspitFood->hidden('oldSeatCount', ['value' => $row['過去実績平均']['席数']]) ?>
                 </td>
                 <td class="table-cell-right">
-                    <span><?= h($numberFormat($row['過去実績平均']['回転率']), 2) ?></span>
+                    <span><?= h(Tff220Define::formatNumber($row['過去実績平均']['回転率']), 2) ?></span>
                     <?= $this->AspitFood->hidden('oldRotationRate', ['value' => $row['過去実績平均']['回転率']]) ?>
                 </td>
                 <td class="table-cell-right">
-                    <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
+                    <span><?= h(Tff220Define::formatNumber($row['過去実績平均']['客単価'])) ?></span>
                     <?= $this->AspitFood->hidden('oldCustomerTanka', ['value' => $row['過去実績平均']['客単価']]) ?>
                 </td>
                 <td class="table-cell-right">
-                    <span><?= h($numberFormat($row['過去実績平均']['達成率'], 2)) ?></span>%
+                    <span><?= h(Tff220Define::formatNumber($row['過去実績平均']['達成率'], 2)) ?></span>%
                     <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $row['過去実績平均']['達成率']]) ?>
                 </td>
                 <td class="table-cell-right">
                     <div class="input-customer-count display-none">
                         <?= $this->AspitFood->text('yosanCustomerCountGrowRate', 6,
                             ['class'          => 'validate-target numeric-6',
-                             'value'          => h($numberFormat($row['予算']['客数伸び率'], 1)),
+                             'value'          => h(Tff220Define::formatNumber($row['予算']['客数伸び率'], 1)),
                              'data-item-name' => '客数伸び率',
                              'data-int-digit' => '3',
                              'data-dec-digit' => '1',
@@ -377,7 +350,7 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                         %
                     </div>
                     <div class="label-customer-count">
-                        <span data-cell-name="labelCustomerCountGrowRate"><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?></span>%
+                        <span data-cell-name="labelCustomerCountGrowRate"><?= h(Tff220Define::formatNumber($row['予算']['客数伸び率'], 1)) ?></span>%
                         <?= $this->AspitFood->hidden('customerCountGrowRate',
                             ['id' => "dayOfWeek_customerCountGrowRate_$index", 'value' => h($row['予算']['客数伸び率'])]) ?>
                     </div>
@@ -386,30 +359,30 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                     <div class="input-customer-count display-none">
                         <?= $this->AspitFood->text('yosanCustomerCount', 6,
                             ['class'          => 'validate-target numeric-6',
-                             'value'          => h($numberFormat($row['予算']['客数'])),
+                             'value'          => h(Tff220Define::formatNumber($row['予算']['客数'])),
                              'data-item-name' => '客数',
                              'data-int-digit' => '5',
                              'data-dec-digit' => '0',
                              'data-not-minus' => '1']); ?>
                     </div>
                     <div class="label-customer-count">
-                        <span data-cell-name="labelCustomerCount"><?= h($numberFormat($row['予算']['客数'])) ?></span>
+                        <span data-cell-name="labelCustomerCount"><?= h(Tff220Define::formatNumber($row['予算']['客数'])) ?></span>
                         <?= $this->AspitFood->hidden('customerCount',
-                            ['id' => "dayOfWeek_customerCount_$index", 'value' => h($numberFormat($row['予算']['客数']))]); ?>
+                            ['id' => "dayOfWeek_customerCount_$index", 'value' => h(Tff220Define::formatNumber($row['予算']['客数']))]); ?>
                     </div>
                 </td>
                 <td class="table-cell-right">
                     <div class="input-customer-count display-none">
                         <?= $this->AspitFood->text('yosanRotationRate', 6,
                             ['class'          => 'validate-target numeric-6',
-                             'value'          => h($numberFormat($row['予算']['回転率'], 2)),
+                             'value'          => h(Tff220Define::formatNumber($row['予算']['回転率'], 2)),
                              'data-item-name' => '回転率',
                              'data-int-digit' => '3',
                              'data-dec-digit' => '2',
                              'data-not-minus' => '1']); ?>
                     </div>
                     <div class="label-customer-count">
-                        <span data-cell-name="labelRotationRate"><?= h($numberFormat($row['予算']['回転率'], 2)) ?></span>
+                        <span data-cell-name="labelRotationRate"><?= h(Tff220Define::formatNumber($row['予算']['回転率'], 2)) ?></span>
                         <?= $this->AspitFood->hidden('rotationRate',
                             ['id' => "dayOfWeek_rotationRate_$index", 'value' => h($row['予算']['回転率'])]); ?>
                     </div>
@@ -418,7 +391,7 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                     <div class="input-customer-tanka display-none">
                         <?= $this->AspitFood->text('yosanCustomerTankaSubtract', 8,
                             ['class'          => 'validate-target numeric-8',
-                             'value'          => h($numberFormat($row['予算']['客単価加減値'])),
+                             'value'          => h(Tff220Define::formatNumber($row['予算']['客単価加減値'])),
                              'data-item-name' => '客単価加減値',
                              'data-int-digit' => '6',
                              'data-dec-digit' => '0',
@@ -426,7 +399,7 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                         円
                     </div>
                     <div class="label-customer-tanka">
-                        <span data-cell-name="labelCustomerTankaSubtract"><?= h($numberFormat($row['予算']['客単価加減値'])) ?></span>円
+                        <span data-cell-name="labelCustomerTankaSubtract"><?= h(Tff220Define::formatNumber($row['予算']['客単価加減値'])) ?></span>円
                         <?= $this->AspitFood->hidden('customerTankaSubtract',
                             ['id' => "dayOfWeek_customerTankaSubtract_$index", 'value' => h($row['予算']['客単価加減値'])]); ?>
                     </div>
@@ -435,14 +408,14 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                     <div class="input-customer-tanka display-none">
                         <?= $this->AspitFood->text('yosanCustomerTanka', 7,
                             ['class'          => 'validate-target numeric-7',
-                             'value'          => h($numberFormat($row['予算']['客単価'])),
+                             'value'          => h(Tff220Define::formatNumber($row['予算']['客単価'])),
                              'data-item-name' => '客単価',
                              'data-int-digit' => '6',
                              'data-dec-digit' => '0',
                              'data-not-minus' => '1']); ?>
                     </div>
                     <div class="label-customer-tanka">
-                        <span data-cell-name="labelCustomerTanka"><?= h($numberFormat($row['予算']['客単価'])) ?></span>
+                        <span data-cell-name="labelCustomerTanka"><?= h(Tff220Define::formatNumber($row['予算']['客単価'])) ?></span>
                         <?= $this->AspitFood->hidden('customerTanka',
                             ['id' => "dayOfWeek_customerTanka_$index", 'value' => h($row['予算']['客単価'])]); ?>
                     </div>
@@ -451,7 +424,7 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                     <div class="input-kingaku display-none">
                         <?= $this->AspitFood->text('yosanYosanGrowRate', 6,
                             ['class'          => 'validate-target numeric-6',
-                             'value'          => h($numberFormat($row['予算']['予算伸び率'], 1)),
+                             'value'          => h(Tff220Define::formatNumber($row['予算']['予算伸び率'], 1)),
                              'data-item-name' => '予算伸び率',
                              'data-int-digit' => '3',
                              'data-dec-digit' => '1',
@@ -459,7 +432,7 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                         %
                     </div>
                     <div class="label-kingaku">
-                        <span data-cell-name="labelYosanGrowRate"><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?></span>%
+                        <span data-cell-name="labelYosanGrowRate"><?= h(Tff220Define::formatNumber($row['予算']['予算伸び率'], 1)) ?></span>%
                         <?= $this->AspitFood->hidden('yosanGrowRate',
                             ['id' => "dayOfWeek_yosanGrowRate_$index", 'value' => h($row['予算']['予算伸び率'])]); ?>
                     </div>
@@ -468,26 +441,26 @@ $isUsing = $usingSimulatorName === 'dayOfWeek';
                     <div class="input-kingaku display-none">
                         <?= $this->AspitFood->text('yosanUriageYosan', 11,
                             ['class'          => 'validate-target numeric-11',
-                             'value'          => h($numberFormat($row['予算']['売上予算'])),
+                             'value'          => h(Tff220Define::formatNumber($row['予算']['売上予算'])),
                              'data-item-name' => '売上予算',
                              'data-int-digit' => '9',
                              'data-dec-digit' => '0',
                              'data-not-minus' => '1']); ?>
                     </div>
                     <div class="label-kingaku">
-                        <span data-cell-name="labelUriageYosan"><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
+                        <span data-cell-name="labelUriageYosan"><?= h(Tff220Define::formatNumber($row['予算']['売上予算'])) ?></span>
                         <?= $this->AspitFood->hidden('uriageYosan',
                             ['id' => "dayOfWeek_uriageYosan_$index", 'value' => h($row['予算']['売上予算'])]); ?>
                     </div>
                 </td>
                 <td class="table-cell-right">
-                    <span data-cell-name="yosanRatio"><?= h($numberFormat($row['予算']['構成比'], 1)) ?></span>%
+                    <span data-cell-name="yosanRatio"><?= h(Tff220Define::formatNumber($row['予算']['構成比'], 1)) ?></span>%
                     <?= $this->AspitFood->hidden('ratio',
                         ['id' => "dayOfWeek_ratio_$index", 'value' => $row['予算']['構成比']]); ?>
                 </td>
                 <td class="table-cell-right">
                     <?php if ($requestData['personalCostInputType'] === '1'): ?>
-                        <span data-cell-name="yosanPersonalCostRate"><?= h($numberFormat($row['予算']['人件費率']) . '%') ?></span>
+                        <span data-cell-name="yosanPersonalCostRate"><?= h(Tff220Define::formatNumber($row['予算']['人件費率']) . '%') ?></span>
                     <?php else: ?>
                         <span data-cell-name="yosanPersonalCostRate"></span>
                     <?php endif; ?>

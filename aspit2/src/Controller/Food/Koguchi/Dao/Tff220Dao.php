@@ -18,6 +18,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Common\Utility\Food\GetsudoTrait;
 use App\Common\Utility\Food\NendoTrait;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Koguchi\Item\Tff220Define;
 
 /**
  * 「売上予算シミュレータ」画面のDAOクラス。
@@ -1216,8 +1217,7 @@ SQL;
 
         //抽出結果を整理して返却
         $return = [];
-        $kubunList = [1 => '平日', 2 => '祝前日', 3 => '祝日', 4 => '週末'];
-        foreach ($kubunList as $key => $dateType) {
+        foreach (Tff220Define::getDayTypeKubunList() as $key => $dateType) {
             foreach ($result as $row) {
                 if ($key == $row['平日週末区分']) {
                     $return += [

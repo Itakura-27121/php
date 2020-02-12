@@ -254,13 +254,10 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar200Form', 'type' => 'post', 'target' => 'windowTar200', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/ta/tar200/default.asp']); ?>
     <input type="hidden" name="popup" value="1">
-    <input type="hidden" name="hidDispCount" value="1">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar210Form', 'type' => 'post', 'target' => 'windowTar210', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/ta/tar210/default.asp']); ?>
     <input type="hidden" name="popup" value="1">
-    <input type="hidden" name="hidDispCount" value="1">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar150Form', 'type' => 'post', 'target' => 'windowTar150', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/ta/tar150/default.asp']); ?>
     <input type="hidden" name="popup" value="1">
-    <input type="hidden" name="hidDispCount" value="1">
 <?= $this->AspitFood->formEnd(); ?>
