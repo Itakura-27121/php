@@ -248,9 +248,10 @@ use App\View\AspitFoodView;
     <div id="resultContainer">
     </div>
 
+<?= $this->AspitFood->hidden('usingUriageYosan', ['id' => 'usingUriageYosan']); ?>
+
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTff150Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tff150', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
-<?php /* TODO：↓asp側では遷移元からの検索条件をcookieを使って引き継いでいる？PHP→ASPなのでasp側に細工が必要？ */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar200Form', 'type' => 'post', 'target' => 'windowTar200', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/ta/tar200/default.asp']); ?>
     <input type="hidden" name="popup" value="1">
     <input type="hidden" name="hidDispCount" value="1">

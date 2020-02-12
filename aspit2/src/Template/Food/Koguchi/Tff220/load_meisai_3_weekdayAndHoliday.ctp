@@ -1,0 +1,493 @@
+<?php
+//インポート
+use App\View\AspitFoodView;
+
+/**
+ * 「売上予算シミュレータ」の明細画面の平日週末別テーブル部品のCTPファイル。
+ * ※load_meisai.ctp から include される。
+ *
+ * ・Viewクラス
+ * @var AspitFoodView $this
+ * ・include元と共通の変数
+ * @var array         $requestData
+ * @var string        $yosanShoninStatus
+ * @var array         $monthYosanData
+ * @var array         $weekdayAndHolidayData
+ * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
+ */
+
+/**
+ * 数値フォーマット（数値評価できない場合はそのまま）
+ * @param string $value    フォーマット対象
+ * @param int    $decimals 小数以下の桁数
+ * @return string フォーマット文字列
+ */
+$numberFormat = function (string $value, int $decimals = 0) {
+    if (is_numeric($value)) {
+        return number_format((float)$value, $decimals);
+    } else {
+        return $value;
+    }
+};
+
+//区分値
+$inputTypeKubun = ['1' => '客数と金額', '2' => '客単価と金額', '3' => '客数と客単価'];
+$dayTypeList = [1 => '平日', 2 => '祝前日', 3 => '祝日', 4 => '週末'];
+
+//採用中シミュレータ名
+$usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $carry, array $row) {
+    if ($row['採用フラグ'] === '1') {
+        $carry = $row['シミュレータ名'];
+    }
+    return $carry;
+}, '');
+?>
+
+<?php
+$isUsing = $usingSimulatorName === 'weekdayAndHoliday';
+?>
+<div id="weekdayAndHolidayContainer">
+    <table id="weekdayAndHolidayDataTable" class="detail-table">
+        <colgroup>
+            <col class="day-of-week"/>
+            <col class="date-count"/>
+            <col class="old-uriage"/>
+            <col class="old-yosan"/>
+            <col class="old-customer-count"/>
+            <col class="old-seat-count"/>
+            <col class="old-rotation-rate"/>
+            <col class="old-customer-tanka"/>
+            <col class="old-complete-rate"/>
+            <col class="yosan-customer-count-grow-rate-left"/>
+            <col class="yosan-customer-count-grow-rate-right"/>
+            <col class="yosan-rotation-rate"/>
+            <col class="yosan-customer-tanka-subtract-left"/>
+            <col class="yosan-customer-tanka-subtract-right"/>
+            <col class="yosan-grow-rate"/>
+            <col class="yosan-uriage"/>
+            <col class="yosan-ratio"/>
+            <col class="yosan-personal-cost-rate"/>
+        </colgroup>
+        <thead>
+        <tr>
+            <td class="simulator-header" colspan="18">
+                <div class="simulator-header">
+                    <?php if ($yosanShoninStatus !== '2'): ?>
+                        <div class="flexbox-space-between">
+                            <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                                <span>■平日・週末別予算を積み上げ</span>
+                                <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
+                            </div>
+                            <div class="flexbox-flex-end">
+                                <div id="weekdayAndHolidayDelete"
+                                     data-simulator-name="weekdayAndHoliday" data-simulator-id="3"
+                                     class="delete-button text-button meisai-button base-color">
+                                    当シミュレートデータを削除
+                                </div>
+                                <div id="weekdayAndHolidayUsing"
+                                     class="using-button text-button meisai-button base-color">
+                                    確定時に当予算を採用する
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flexbox-flex-end">
+                            入力項目：
+                            <?= $this->AspitFood->radio('weekdayAndHoliday_inputType', $inputTypeKubun,
+                                ['value' => h($monthYosanData['予算']['weekdayAndHoliday']['入力項目']), 'class' => 'radio-input-type']); ?>
+                        </div>
+                    <?php else: ?>
+                        <div class="table-title flexbox-flex-start <?= $isUsing ? 'using-simulator' : '' ?>">
+                            <span>■平日・週末別予算を積み上げ</span>
+                            <span class="using-label <?= $isUsing ? '' : 'display-none' ?>">採用中</span>
+                        </div>
+                        <div class="flexbox-flex-end">
+                            入力項目：<?= $inputTypeKubun[$monthYosanData['予算']['weekdayAndHoliday']['入力項目']] ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="getsudo" rowspan="2" colspan="2">月度</td>
+            <td colspan="7" class="table-cell-light-color">
+                <span>過去実績平均</span>
+                <span class="label-target-getsudo-range">
+                                (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
+                                ～
+                                <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>)
+                            </span>
+            </td>
+            <td colspan="9">
+                <div class="flexbox-space-between">
+                    <div><?php /* レイアウト調整用 */ ?></div>
+                    <div>予算</div>
+                    <div data-prefix="weekdayAndHolidayDetailToggleButton" data-is-fixed="false">
+                        <?= $this->AspitFood->toggleTriangleIcons('weekdayAndHolidayDetailToggleButton') ?>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="table-cell-light-color">売上</td>
+            <td class="table-cell-light-color">予算</td>
+            <td class="table-cell-light-color">客数</td>
+            <td class="table-cell-light-color">席数</td>
+            <td class="table-cell-light-color">回転率</td>
+            <td class="table-cell-light-color">客単価</td>
+            <td class="table-cell-light-color">達成率</td>
+            <td colspan="2">
+                <label class="description">
+                    客数伸び率
+                    <input type="hidden" class="id"
+                           value="description_customerCountGrowRate_RotationRate">
+                </label>
+            </td>
+            <td>
+                <label class="description">
+                    回転率
+                    <input type="hidden" class="id"
+                           value="description_customerCountGrowRate_RotationRate">
+                </label>
+            </td>
+            <td colspan="2">
+                <label class="description">
+                    客単価加減値
+                    <input type="hidden" class="id" value="description_customerTankaSubtract">
+                </label>
+            </td>
+            <td>
+                <label class="description">
+                    予算伸び率
+                    <input type="hidden" class="id" value="description_yosanGrowRate">
+                </label>
+            </td>
+            <td>売上予算</td>
+            <td>構成比</td>
+            <td>人件費率</td>
+        </tr>
+        </thead>
+        <tbody>
+        <?php
+        $oldRow = $monthYosanData['過去実績平均'];
+        $yosanRow = $monthYosanData['予算']['weekdayAndHoliday'];
+        ?>
+        <tr>
+            <td class="getsudo table-cell-center" colspan="2">
+                <span><?= h($monthYosanData['月度']) ?></span>
+            </td>
+            <td class="table-cell-right">
+                <span><?= h($numberFormat($oldRow['売上'])) ?></span>
+                <?= $this->AspitFood->hidden('oldUriage', ['value' => $oldRow['売上']]) ?>
+            </td>
+            <td class="table-cell-right">
+                <span><?= h($numberFormat($oldRow['予算'])) ?></span>
+                <?= $this->AspitFood->hidden('oldYosan', ['value' => $oldRow['予算']]) ?>
+            </td>
+            <td class="table-cell-right">
+                <span><?= h($numberFormat($oldRow['客数'])) ?></span>
+                <?= $this->AspitFood->hidden('oldCustomerCount', ['value' => $oldRow['客数']]) ?>
+            </td>
+            <td class="table-cell-right">
+                <span><?= h($numberFormat($oldRow['席数'])) ?></span>
+                <?= $this->AspitFood->hidden('oldSeatCount', ['value' => $oldRow['席数']]) ?>
+            </td>
+            <td class="table-cell-right">
+                <span><?= h($numberFormat($oldRow['回転率'], 2)) ?></span>
+                <?= $this->AspitFood->hidden('oldRotationRate', ['value' => $oldRow['回転率']]) ?>
+            </td>
+            <td class="table-cell-right">
+                <span><?= h($numberFormat($oldRow['客単価'])) ?></span>
+                <?= $this->AspitFood->hidden('oldCustomerTanka', ['value' => $oldRow['客単価']]) ?>
+            </td>
+            <td class="table-cell-right">
+                <span><?= h($numberFormat($oldRow['達成率'], 2)) ?></span>%
+                <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $oldRow['達成率']]) ?>
+            </td>
+            <td class="table-cell-right">
+                <span data-cell-name="yosanCustomerCountGrowRate"><?= h($numberFormat($yosanRow['客数伸び率'])) ?></span>%
+                <?= $this->AspitFood->hidden("customerCountGrowRate",
+                    ['id' => "weekdayAndHoliday_customerCountGrowRate", 'value' => $yosanRow['客数伸び率']]); ?>
+            </td>
+            <td class="table-cell-right">
+                <span data-cell-name="yosanCustomerCount"><?= h($numberFormat($yosanRow['客数'])) ?></span>
+                <?= $this->AspitFood->hidden("customerCount",
+                    ['id' => "weekdayAndHoliday_customerCount", 'value' => $yosanRow['客数']]); ?>
+            </td>
+            <td class="table-cell-right">
+                <span data-cell-name="yosanRotationRate"><?= h($numberFormat($yosanRow['回転率'], 2)) ?></span>
+                <?= $this->AspitFood->hidden("rotationRate",
+                    ['id' => "weekdayAndHoliday_rotationRate", 'value' => $yosanRow['回転率']]); ?>
+            </td>
+            <td class="table-cell-right">
+                <span data-cell-name="yosanCustomerTankaSubtract"><?= h($numberFormat($yosanRow['客単価加減値'])) ?></span>円
+                <?= $this->AspitFood->hidden("customerTankaSubtract",
+                    ['id' => "weekdayAndHoliday_customerTankaSubtract", 'value' => $yosanRow['客単価加減値']]); ?>
+            </td>
+            <td class="table-cell-right">
+                <span data-cell-name="yosanCustomerTanka"><?= h($numberFormat($yosanRow['客単価'])) ?></span>
+                <?= $this->AspitFood->hidden("customerTanka",
+                    ['id' => "weekdayAndHoliday_customerTanka", 'value' => $yosanRow['客単価']]); ?>
+            </td>
+            <td class="table-cell-right">
+                <span data-cell-name="yosanYosanGrowRate"><?= h($numberFormat($yosanRow['予算伸び率'], 1)) ?></span>%
+                <?= $this->AspitFood->hidden("yosanGrowRate",
+                    ['id' => "weekdayAndHoliday_yosanGrowRate", 'value' => $yosanRow['予算伸び率']]); ?>
+            </td>
+            <td class="table-cell-right">
+                            <span id="weekdayAndHolidayUriageYosan"
+                                  data-cell-name="yosanUriageYosan"><?= h($numberFormat($yosanRow['売上予算'])) ?></span>
+                <?= $this->AspitFood->hidden("uriageYosan",
+                    ['id' => "weekdayAndHoliday_uriageYosan", 'value' => $yosanRow['売上予算']]); ?>
+            </td>
+            <td class="table-cell-right">
+                <?php /* 月テーブルに構成比は無し */ ?>
+            </td>
+            <td class="table-cell-right">
+                <span id="weekdayAndHolidayPersonalCostRateLabel"><?= h($numberFormat($yosanRow['人件費率'], 1) . '%') ?></span>
+                <?= $this->AspitFood->hidden("personalCostRate",
+                    ['id' => "weekdayAndHoliday_personalCostRate", 'value' => $yosanRow['人件費率']]); ?>
+            </td>
+        </tr>
+        </tbody>
+        <thead class="simulator-detail-table">
+        <tr class="table-margin-row">
+            <td colspan="18">
+                <div class="flexbox-space-between">
+                    <div></div>
+                    <div class="detail-table-arrow-up"></div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td rowspan="2"></td>
+            <td rowspan="2">日数</td>
+            <td colspan="7" class="table-cell-light-color">
+                <span>過去実績平均</span>
+                <span class="label-target-getsudo-range">
+                                (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
+                                ～
+                                <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>)
+                            </span>
+            </td>
+            <td colspan="9">
+                <div class="flexbox-center">予算</div>
+            </td>
+        </tr>
+        <tr>
+            <td class="table-cell-light-color">売上</td>
+            <td class="table-cell-light-color">予算</td>
+            <td class="table-cell-light-color">客数</td>
+            <td class="table-cell-light-color">席数</td>
+            <td class="table-cell-light-color">回転率</td>
+            <td class="table-cell-light-color">客単価</td>
+            <td class="table-cell-light-color">達成率</td>
+            <td colspan="2">
+                <label class="description">
+                    客数伸び率
+                    <input type="hidden" class="id"
+                           value="description_customerCountGrowRate_RotationRate">
+                </label>
+            </td>
+            <td>
+                <label class="description">
+                    回転率
+                    <input type="hidden" class="id"
+                           value="description_customerCountGrowRate_RotationRate">
+                </label>
+            </td>
+            <td colspan="2">
+                <label class="description">
+                    客単価加減値
+                    <input type="hidden" class="id" value="description_customerTankaSubtract">
+                </label>
+            </td>
+            <td>
+                <label class="description">
+                    予算伸び率
+                    <input type="hidden" class="id" value="description_yosanGrowRate">
+                </label>
+            </td>
+            <td>売上予算</td>
+            <td>構成比</td>
+            <td>人件費率</td>
+        </tr>
+        </thead>
+        <tbody class="simulator-detail-table">
+        <?php
+        $index = 0;
+        ?>
+        <?php foreach ($weekdayAndHolidayData as $key => $row): ?>
+            <?php
+            $index++;
+            ?>
+            <tr data-index="<?= h($index) ?>">
+                <td class="table-cell-center">
+                    <span><?= h($dayTypeList[$key]) ?></span>
+                    <?= $this->AspitFood->hidden('rowKubun', ['id' => "weekdayAndHoliday_rowKubun_$index", 'value' => $key]) ?>
+                </td>
+                <td class="table-cell-center">
+                    <span><?= h($row['日数']) ?></span>
+                    <?= $this->AspitFood->hidden('dateCount', ['id' => "weekdayAndHoliday_dateCount_$index", 'value' => $row['日数']]) ?>
+                </td>
+                <td class="table-cell-right">
+                    <span><?= h($numberFormat($row['過去実績平均']['売上'])) ?></span>
+                    <?= $this->AspitFood->hidden('oldUriage', ['value' => $row['過去実績平均']['売上']]) ?>
+                </td>
+                <td class="table-cell-right">
+                    <span><?= h($numberFormat($row['過去実績平均']['予算'])) ?></span>
+                    <?= $this->AspitFood->hidden('oldYosan', ['value' => $row['過去実績平均']['予算']]) ?>
+                </td>
+                <td class="table-cell-right">
+                    <span><?= h($numberFormat($row['過去実績平均']['客数'])) ?></span>
+                    <?= $this->AspitFood->hidden('oldCustomerCount', ['value' => $row['過去実績平均']['客数']]) ?>
+                </td>
+                <td class="table-cell-right">
+                    <span><?= h($numberFormat($row['過去実績平均']['席数'])) ?></span>
+                    <?= $this->AspitFood->hidden('oldSeatCount', ['value' => $row['過去実績平均']['席数']]) ?>
+                </td>
+                <td class="table-cell-right">
+                    <span><?= h($numberFormat($row['過去実績平均']['回転率'], 2)) ?></span>
+                    <?= $this->AspitFood->hidden('oldRotationRate', ['value' => $row['過去実績平均']['回転率']]) ?>
+                </td>
+                <td class="table-cell-right">
+                    <span><?= h($numberFormat($row['過去実績平均']['客単価'])) ?></span>
+                    <?= $this->AspitFood->hidden('oldCustomerTanka', ['value' => $row['過去実績平均']['客単価']]) ?>
+                </td>
+                <td class="table-cell-right">
+                    <span><?= h($numberFormat($row['過去実績平均']['達成率'], 2)) ?></span>%
+                    <?= $this->AspitFood->hidden('oldCompleteRate', ['value' => $row['過去実績平均']['達成率']]) ?>
+                </td>
+                <td class="table-cell-right">
+                    <div class="input-customer-count display-none">
+                        <?= $this->AspitFood->text('yosanCustomerCountGrowRate', 6,
+                            ['class'          => 'validate-target numeric-6',
+                             'value'          => h($numberFormat($row['予算']['客数伸び率'], 1)),
+                             'data-item-name' => '客数伸び率',
+                             'data-int-digit' => '3',
+                             'data-dec-digit' => '1',
+                             'data-not-minus' => '0']); ?>
+                        %
+                    </div>
+                    <div class="label-customer-count">
+                        <span data-cell-name="labelCustomerCountGrowRate"><?= h($numberFormat($row['予算']['客数伸び率'], 1)) ?></span>%
+                        <?= $this->AspitFood->hidden('customerCountGrowRate',
+                            ['id' => "weekdayAndHoliday_customerCountGrowRate_$index", 'value' => h($row['予算']['客数伸び率'])]) ?>
+                    </div>
+                </td>
+                <td class="table-cell-right">
+                    <div class="input-customer-count display-none">
+                        <?= $this->AspitFood->text('yosanCustomerCount', 6,
+                            ['class'          => 'validate-target numeric-6',
+                             'value'          => h($numberFormat($row['予算']['客数'])),
+                             'data-item-name' => '客数',
+                             'data-int-digit' => '5',
+                             'data-dec-digit' => '0',
+                             'data-not-minus' => '1']); ?>
+                    </div>
+                    <div class="label-customer-count">
+                        <span data-cell-name="labelCustomerCount"><?= h($numberFormat($row['予算']['客数'])) ?></span>
+                        <?= $this->AspitFood->hidden('customerCount',
+                            ['id' => "weekdayAndHoliday_customerCount_$index", 'value' => h($numberFormat($row['予算']['客数']))]); ?>
+                    </div>
+                </td>
+                <td class="table-cell-right">
+                    <div class="input-customer-count display-none">
+                        <?= $this->AspitFood->text('yosanRotationRate', 6,
+                            ['class'          => 'validate-target numeric-6',
+                             'value'          => h($numberFormat($row['予算']['回転率'], 2)),
+                             'data-item-name' => '回転率',
+                             'data-int-digit' => '3',
+                             'data-dec-digit' => '2',
+                             'data-not-minus' => '1']); ?>
+                    </div>
+                    <div class="label-customer-count">
+                        <span data-cell-name="labelRotationRate"><?= h($numberFormat($row['予算']['回転率'], 2)) ?></span>
+                        <?= $this->AspitFood->hidden('rotationRate',
+                            ['id' => "weekdayAndHoliday_rotationRate_$index", 'value' => h($row['予算']['回転率'])]); ?>
+                    </div>
+                </td>
+                <td class="table-cell-right">
+                    <div class="input-customer-tanka display-none">
+                        <?= $this->AspitFood->text('yosanCustomerTankaSubtract', 8,
+                            ['class'          => 'validate-target numeric-8',
+                             'value'          => h($numberFormat($row['予算']['客単価加減値'])),
+                             'data-item-name' => '客単価加減値',
+                             'data-int-digit' => '6',
+                             'data-dec-digit' => '0',
+                             'data-not-minus' => '0']); ?>
+                        円
+                    </div>
+                    <div class="label-customer-tanka">
+                        <span data-cell-name="labelCustomerTankaSubtract"><?= h($numberFormat($row['予算']['客単価加減値'])) ?></span>円
+                        <?= $this->AspitFood->hidden('customerTankaSubtract',
+                            ['id' => "weekdayAndHoliday_customerTankaSubtract_$index", 'value' => h($row['予算']['客単価加減値'])]); ?>
+                    </div>
+                </td>
+                <td class="table-cell-right">
+                    <div class="input-customer-tanka display-none">
+                        <?= $this->AspitFood->text('yosanCustomerTanka', 7,
+                            ['class'          => 'validate-target numeric-7',
+                             'value'          => h($numberFormat($row['予算']['客単価'])),
+                             'data-item-name' => '客単価',
+                             'data-int-digit' => '6',
+                             'data-dec-digit' => '0',
+                             'data-not-minus' => '1']); ?>
+                    </div>
+                    <div class="label-customer-tanka">
+                        <span data-cell-name="labelCustomerTanka"><?= h($numberFormat($row['予算']['客単価'])) ?></span>
+                        <?= $this->AspitFood->hidden('customerTanka',
+                            ['id' => "weekdayAndHoliday_customerTanka_$index", 'value' => h($row['予算']['客単価'])]); ?>
+                    </div>
+                </td>
+                <td class="table-cell-right">
+                    <div class="input-kingaku display-none">
+                        <?= $this->AspitFood->text('yosanYosanGrowRate', 6,
+                            ['class'          => 'validate-target numeric-6',
+                             'value'          => h($numberFormat($row['予算']['予算伸び率'], 1)),
+                             'data-item-name' => '予算伸び率',
+                             'data-int-digit' => '3',
+                             'data-dec-digit' => '1',
+                             'data-not-minus' => '0']); ?>
+                        %
+                    </div>
+                    <div class="label-kingaku">
+                        <span data-cell-name="labelYosanGrowRate"><?= h($numberFormat($row['予算']['予算伸び率'], 1)) ?></span>%
+                        <?= $this->AspitFood->hidden('yosanGrowRate',
+                            ['id' => "weekdayAndHoliday_yosanGrowRate_$index", 'value' => h($row['予算']['予算伸び率'])]); ?>
+                    </div>
+                </td>
+                <td class="table-cell-right">
+                    <div class="input-kingaku display-none">
+                        <?= $this->AspitFood->text('yosanUriageYosan', 11,
+                            ['class'          => 'validate-target numeric-11',
+                             'value'          => h($numberFormat($row['予算']['売上予算'])),
+                             'data-item-name' => '売上予算',
+                             'data-int-digit' => '9',
+                             'data-dec-digit' => '0',
+                             'data-not-minus' => '1']); ?>
+                    </div>
+                    <div class="label-kingaku">
+                        <span data-cell-name="labelUriageYosan"><?= h($numberFormat($row['予算']['売上予算'])) ?></span>
+                        <?= $this->AspitFood->hidden('uriageYosan',
+                            ['id' => "weekdayAndHoliday_uriageYosan_$index", 'value' => h($row['予算']['売上予算'])]); ?>
+                    </div>
+                </td>
+                <td class="table-cell-right">
+                    <span data-cell-name="yosanRatio"><?= h($numberFormat($row['予算']['構成比'], 1)) ?></span>%
+                    <?= $this->AspitFood->hidden('ratio',
+                        ['id' => "weekdayAndHoliday_ratio_$index", 'value' => $row['予算']['構成比']]); ?>
+                </td>
+                <td class="table-cell-right">
+                    <?php if ($requestData['personalCostInputType'] === '2'): ?>
+                        <span data-cell-name="yosanPersonalCostRate"><?= h($numberFormat($row['予算']['人件費率'], 1) . '%') ?></span>
+                    <?php else: ?>
+                        <span data-cell-name="yosanPersonalCostRate"></span>
+                    <?php endif; ?>
+                    <?= $this->AspitFood->hidden("personalCostRate",
+                        ['id' => "weekdayAndHoliday_personalCostRate_$index", 'value' => $row['予算']['人件費率']]); ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
