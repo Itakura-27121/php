@@ -55,6 +55,37 @@ class Tff220Dao extends BaseAspitFoodDao
     }
 
     /**
+     * 店舗名の取得処理。
+     *
+     * @param array $searchFormData 画面引継値
+     * @return string 店舗名
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTenpoName(array $searchFormData): string
+    {
+        $kigyoCode = substr($searchFormData['tenpoPkey_fromTff160'], 0, 8);
+        $tenpoCode = substr($searchFormData['tenpoPkey_fromTff160'], 8, 4);
+        //SQL構築
+        $sql = <<<SQL
+SELECT [店舗名称]
+  FROM [M_店舗] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [店舗CD] = :tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+
+        //SQL実行
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
      * 店舗リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
@@ -1800,6 +1831,7 @@ SQL;
               ,:tenpoCode             AS 店舗CD
               ,:calculateYM           AS 売上年月
               ,:uriageYMD             AS 売上年月日
+              ,:dayOfWeekKubun        AS 曜日区分
               ,:customerCountGrowRate AS 客数伸び率
               ,:customerCount         AS 客数
               ,:rotationRate          AS 回転率
@@ -1835,6 +1867,7 @@ INSERT (
        ,[店舗CD]
        ,[売上年月]
        ,[売上年月日]
+       ,[曜日区分]
        ,[客数伸び率]
        ,[客数]
        ,[回転率]
@@ -1852,6 +1885,7 @@ VALUES (
        ,WK_画面入力値.店舗CD
        ,WK_画面入力値.売上年月
        ,WK_画面入力値.売上年月日
+       ,WK_画面入力値.曜日区分
        ,WK_画面入力値.客数伸び率
        ,WK_画面入力値.客数
        ,WK_画面入力値.回転率
@@ -1872,7 +1906,8 @@ SQL;
             $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
             $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
             $stmt->bindStrValue('calculateYM', $requestData['yosanCalculateYM']);
-            $stmt->bindStrValue('uriageYMD', $row['行区分']);
+            $stmt->bindStrValue('uriageYMD', substr($row['行区分'], 0, 10));
+            $stmt->bindStrValue('dayOfWeekKubun', substr($row['行区分'], 10, 1));
             $stmt->bindDecValue('customerCountGrowRate', $row['客数伸び率']);
             $stmt->bindIntValue('customerCount', $row['客数']);
             $stmt->bindDecValue('rotationRate', $row['回転率']);
@@ -2085,7 +2120,7 @@ SQL;
             $stmt->bindIntValue('personalCount', $row['人数']);
             $stmt->bindIntValue('costByHour', $row['平均時給']);
             $stmt->bindIntValue('dateCount', $row['日数']);
-            $stmt->bindIntValue('averageTime', $row['平均時間']);
+            $stmt->bindDecValue('averageTime', $row['平均時間']);
             $stmt->bindIntValue('costByDay', $row['1日あたりの金額']);
             $stmt->bindIntValue('kingaku', $row['概算金額']);
             $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
@@ -2179,7 +2214,7 @@ SQL;
             $stmt->bindIntValue('personalCount', $row['人数']);
             $stmt->bindIntValue('costByHour', $row['平均時給']);
             $stmt->bindIntValue('dateCount', $row['日数']);
-            $stmt->bindIntValue('averageTime', $row['平均時間']);
+            $stmt->bindDecValue('averageTime', $row['平均時間']);
             $stmt->bindIntValue('costByDay', $row['1日あたりの金額']);
             $stmt->bindIntValue('kingaku', $row['概算金額']);
             $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
@@ -2341,16 +2376,17 @@ SQL;
         $result = $stmt->selectArrayData();
 
         //按分計算による誤差を調整して返却
-        return $this->calculateDifferent($result, $requestData);
+        return $this->calculateDifferent($result, $ratioDataList, $requestData);
     }
 
     /**
      * 按分計算による誤差を調整する。
-     * @param array $result      按分計算結果
-     * @param array $requestData 画面引継値
+     * @param array $result        按分計算結果
+     * @param array $ratioDataList 曜日別売上比率
+     * @param array $requestData   画面引継値
      * @return array 誤差を調整した按分計算結果
      */
-    private function calculateDifferent(array $result, array $requestData): array
+    private function calculateDifferent(array $result, array $ratioDataList, array $requestData): array
     {
         //按分計算の誤差を最大比率の曜日に分配加算して合計が一致するように調整する。
         $usingSimulatorName = $requestData['usingSimulatorName'];
@@ -2364,52 +2400,55 @@ SQL;
             return $carry;
         }, ['客数最大比率日数' => 0, '金額最大比率日数' => 0]);
 
-        /**
-         * 客数、金額の合計を求めて予算との差分を返却する一時関数。
-         * @param array $result       按分計算結果
-         * @param bool  $shouldDivide 差分を最大比率日数で分配する場合はTrue
-         * @return array
-         */
-        $getDifferent = function (array $result, bool $shouldDivide) use ($requestData, $usingSimulatorName, $dateCountData) {
-            $sum = array_reduce($result, function (array $carry, array $item) {
-                $carry['合計客数'] += $item['客数'];
-                $carry['合計金額'] += $item['金額'];
-                return $carry;
-            }, ['合計客数' => 0, '合計金額' => 0]);
-            $diffCustomerCount = $requestData["{$usingSimulatorName}_getsudo_customerCount"] - $sum['合計客数'];
-            $diffKingaku = $requestData["{$usingSimulatorName}_getsudo_uriageYosan"] - $sum['合計金額'];
-            if ($shouldDivide) {
-                $diffCustomerCount = (int)($diffCustomerCount / $dateCountData['客数最大比率日数']);
-                $diffKingaku = (int)($diffKingaku / $dateCountData['金額最大比率日数']);
-            }
-            return ['客数差分' => $diffCustomerCount, '金額差分' => $diffKingaku];
-        };
+        foreach (['customerCount' => '客数', 'uriageYosan' => '金額'] as $keyName => $colName) {
+            if ($ratioDataList["最大曜日{$colName}比率"] !== '0') {
+                // 🔻 [M_曜日別売上比率] に設定が存在する場合
+                /**
+                 * 客数(金額)の合計を求めて予算との差分を返却する一時関数。
+                 * @param array $result       按分計算結果
+                 * @param bool  $shouldDivide 差分を最大比率日数で分配する場合はTrue
+                 * @return int 差額
+                 */
+                $getDifferent = function (array $result, bool $shouldDivide) use ($requestData, $usingSimulatorName, $dateCountData, $keyName, $colName): int {
+                    $sum = array_reduce($result, function (array $carry, array $item) use ($colName) {
+                        $carry["合計{$colName}"] += $item[$colName];
+                        return $carry;
+                    }, ["合計{$colName}" => 0]);
+                    $diff = $requestData["{$usingSimulatorName}_getsudo_{$keyName}"] - $sum["合計{$colName}"];
+                    if ($shouldDivide) {
+                        $diff = (int)($diff / $dateCountData["{$colName}最大比率日数"]);
+                    }
+                    return $diff;
+                };
 
-        //差分を求めて最大比率の曜日に分配する。
-        $diff = $getDifferent($result, true);
-        foreach ($result as &$item) {
-            if ($item['客数最大比率フラグ'] === '1') {
-                $item['客数'] += $diff['客数差分'];
-            }
-            if ($item['金額最大比率フラグ'] === '1') {
-                $item['金額'] += $diff['金額差分'];
+                //差分を求めて最大比率の曜日に分配する。
+                $diff = $getDifferent($result, true);
+                foreach ($result as &$item) {
+                    if ($item["{$colName}最大比率フラグ"] === '1') {
+                        $item[$colName] += $diff["{$colName}差分"];
+                    }
+                }
+
+                //改めて差分を求めて、まだ残っている差分があれば一番目の最大比率の日に加算する。
+                $diff = $getDifferent($result, false);
+                foreach ($result as &$item) {
+                    if ($item["{$colName}最大比率フラグ"] === '1') {
+                        $item[$colName] += $diff["{$colName}差分"];
+                        break;
+                    }
+                }
+            } else {
+                // 🔻 [M_曜日別売上比率] に設定が存在しない場合
+                $index = 0;
+                $diff = $requestData["{$usingSimulatorName}_getsudo_{$keyName}"] - (int)($result[$index][$colName] * $ratioDataList["曜日{$colName}比率合計"]);
+                while ($diff !== 0) {
+                    //差が無くなるまで、売上日昇順に 1 加算(or 減算)していく
+                    $result[$index++][$colName] += $diff < 0 ? -1 : 1;
+                    $diff += $diff < 0 ? 1 : -1;
+                }
             }
         }
 
-        //改めて差分を求めて、まだ残っている差分があれば一番目の最大比率の日に加算する。
-        $diff = $getDifferent($result, false);
-        foreach ($result as &$item) {
-            if ($item['客数最大比率フラグ'] === '1') {
-                $item['客数'] += $diff['客数差分'];
-                break;
-            }
-        }
-        foreach ($result as &$item) {
-            if ($item['金額最大比率フラグ'] === '1') {
-                $item['金額'] += $diff['金額差分'];
-                break;
-            }
-        }
         return $result;
     }
 

@@ -208,11 +208,13 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandGotoTff150,#commandOpenWindowTar200,#commandDummy").removeClass("display-none");
     }
+
     //セレクトボックス初期化処理（処理待ち画像の非表示化は店舗チェンジイベントに任せる。）
     $("#tenpoPkey").empty();
     dfd_tenpoPkey()
         .done(function () {
-            asChangeTenpoPkey();
+            //Tff160(経費売上予算入力)からポップアップ表示の場合、自動検索実行
+            asChangeTenpoPkey($("#requestFromTff160").val() === "1");
         })
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -321,7 +323,8 @@ function asHideMainMessage() {
  */
 function asChangeTargetGetsudo() {
     var xLabel;
-    var xFromMoment = moment(aspit.getNengetsuByPrefix("yosanCalculateYM"), "YYYY/MM").add("months", -$("#targetGetsudoFrom").val());
+    var xYosanCalculateYM = $("#requestFromTff160").val() === "1" ? $("#yosanCalculateYM").val() : aspit.getNengetsuByPrefix("yosanCalculateYM");
+    var xFromMoment = moment(xYosanCalculateYM, "YYYY/MM").add("months", -$("#targetGetsudoFrom").val());
     xLabel = xFromMoment.format("YYYY年MM月度");
     xLabel += " ～ ";
     var xToMoment = moment(xFromMoment.format("YYYY/MM"), "YYYY/MM").add("months", parseIntRemoveComma($("#targetGetsudoRange").val()) - 1);
@@ -337,25 +340,28 @@ function asChangeTargetGetsudo() {
 
 /**
  * 店舗セレクタ変更時処理。
+ * @param {boolean} vShouldSearch 自動検索実行が必要な場合はTrue（未指定時False）
  */
-function asChangeTenpoPkey() {
+function asChangeTenpoPkey(vShouldSearch) {
     var xMergeData = [];
     var xTenpoPkey = $("#tenpoPkey").val();
+    var xShouldSearch = vShouldSearch === true;
     if (xTenpoPkey) {
         xMergeData = [
             {"name": "kigyoCode", "value": parseIntRemoveComma(xTenpoPkey.substr(0, 8))},
             {"name": "tenpoCode", "value": parseIntRemoveComma(xTenpoPkey.substr(8, 4))}
         ];
     }
-    as_GetSearchCriteria(aspit.getFormData(null, xMergeData, null));
+    as_GetSearchCriteria(aspit.getFormData(null, xMergeData, null), xShouldSearch);
 }
 
 /**
  * 検索条件取得処理。
  *
  * @param {object} vData 送信データ配列
+ * @param {boolean} vShouldSearch 自動検索実行が必要な場合はTrue
  */
-function as_GetSearchCriteria(vData) {
+function as_GetSearchCriteria(vData, vShouldSearch) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
@@ -366,6 +372,10 @@ function as_GetSearchCriteria(vData) {
         , success: function (json) { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
                 asSetSearchCriteria(json.searchCriteria);
+                if (vShouldSearch) {
+                    //自動検索実行
+                    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                }
             } else {
                 asShowMainMessage(json.resultMessage);
                 aspit.closeLoadingWait();
@@ -399,7 +409,9 @@ function asSetSearchCriteria(vCriteria) {
         $("input[name='hasuShoriMethodKubun']").val([vCriteria["hasuShoriMethodKubun"]]);
     }
     $("#targetGetsudoRange,input[name='viewPersonalCostTable']").trigger("change");
-    aspit.closeLoadingWait();
+    if ($("#requestFromTff160").val() !== "1") {
+        aspit.closeLoadingWait();
+    }
 }
 
 //endregion
@@ -441,7 +453,7 @@ function afValidate_loadMeisai() {
         return false;
     }
     var $xTargetGetsudoRange = $("#targetGetsudoRange");
-    if ($("#targetGetsudoFrom").val() < $xTargetGetsudoRange.val()) {
+    if ($("#targetGetsudoFrom").val() - 0 < $xTargetGetsudoRange.val() - 0) {
         alert("実績参照期間（期間）に実績参照期間（開始）以下の数値を入力してください。");
         aspit.setFocus($xTargetGetsudoRange);
         return false;
