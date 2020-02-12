@@ -90,6 +90,10 @@ var EXECUTE_KUBUN_SELECTED = "4";
 //警告カテゴリCDのリスト
 var WARNING_CATEGORY_CODE_LIST = WARNING_CATEGORY_CODE_LIST_CSV.split(",");
 
+var defaultKigyoCode = "0"; //企業CD選択値格納用(初期値とリセット時で中身変更)
+var defaultTenpoCode = "0"; //店舗CD選択値格納用(初期値とリセット時で中身変更)
+var useInitValue = true; //True：選択値として遷移時の値を使用 False：選択値として"0"を使用
+
 //region 共通定義の上書き関数
 
 /**
@@ -244,9 +248,16 @@ function afOnloadOnce() { // jshint ignore:line
     //企業セレクト用
     if ($kigyo.length) {
         var kigyoCriteriaFactory = function () {
-            return {};
+            if(useInitValue){
+                defaultKigyoCode = INIT_VALUE_KIGYO_CODE;
+            }else{
+                defaultKigyoCode = "0";
+            }
+            return {
+                "defaultValue": defaultKigyoCode
+            };
         };
-        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, INIT_VALUE_KIGYO_CODE, false, [{
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
             value: "0",
             text: "全ての企業"
         }]);
@@ -263,12 +274,18 @@ function afOnloadOnce() { // jshint ignore:line
         } else {
             flg = false;
         }
+        if(useInitValue){
+            defaultTenpoCode = INIT_VALUE_TENPO_PKEY;
+        }else{
+            defaultTenpoCode = "0";
+        }
         return {
             "kigyoCode": kigyoCode,
-            "fixOnly": flg
+            "fixOnly": flg,
+            "defaultValue": defaultTenpoCode
         };
     };
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, INIT_VALUE_TENPO_PKEY, false, [{
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての店舗"
     }]);
@@ -383,7 +400,7 @@ function asInitialize(vResetFlg) {
     var xDisplayOrder = aspit.loadCookie("displayOrder", 1);
     var xOvertimeWriteMethod = aspit.loadCookie("overtimeWriteMethod", 2);
 
-    if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
+    if (INITIALIZE_SEARCH_FLAG && (!vResetFlg || !IS_RETURN_TO_THIS)) {
         //初期値の取得（画面遷移時）
         //検索条件
         xSearchCriteria = INIT_VALUE_SEARCH_CRITERIA;
@@ -452,6 +469,7 @@ function asInitialize(vResetFlg) {
         $("#commandPreview,#commandRecalculate,#commandLoadHistoryLayer,#commandConfigurePdf").removeClass("display-none");
     }
 
+    useInitValue = (!vResetFlg || !IS_RETURN_TO_THIS); //セレクトボックスの初期値使用フラグ設定
     //セレクトボックス全部クリア
     $("#kigyo, #tenpo").empty();
     //セレクトボックス初期化処理
