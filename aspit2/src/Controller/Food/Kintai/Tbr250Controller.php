@@ -196,6 +196,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                     'employeeCode'         => '',
                     'displayOrder'         => '',
                     'overtimeWriteMethod'  => '',
+                    'paging_pageNumber'    => '',
                     'initializeSearchFlag' => false,
                 ];
             if ($jsInitValues['isReturnToThis']) {
@@ -249,6 +250,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_CODE', $jsInitValues['employeeCode']);
             $this->addJsStringParameter('INIT_VALUE_DISPLAY_ORDER', $jsInitValues['displayOrder']);
             $this->addJsStringParameter('INIT_VALUE_OVERTIME_WRITE_METHOD', $jsInitValues['overtimeWriteMethod']);
+            $this->addJsStringParameter('INIT_VALUE_PAGE_NUMBER', $jsInitValues['paging_pageNumber']);
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'outputWarningList'));

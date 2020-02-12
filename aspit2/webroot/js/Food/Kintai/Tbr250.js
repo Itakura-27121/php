@@ -30,6 +30,7 @@
 /*global INIT_VALUE_EMPLOYEE_CODE: false */
 /*global INIT_VALUE_DISPLAY_ORDER: false */
 /*global INIT_VALUE_OVERTIME_WRITE_METHOD: false */
+/*global INIT_VALUE_PAGE_NUMBER: false */
 
 /**
  * 「警告者一覧」画面用JavaScriptファイル
@@ -461,8 +462,8 @@ function asInitialize(vResetFlg) {
             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
                 if (IS_RETURN_TO_THIS) {
                     //戻る
+                    //TODO:勤怠一覧表などが再検索なので、とりあえず + meisaiFormがないとページ遷移の関数が呼べない
                     asOnClick_loadMeisai();
-                    //asOnClickPagePrev(); //TODO:とりあえず、nextとprevの関数は一緒にして指定したページに飛ぶような形でよさそうな気がする
                 } else {
                     //初期検索処理
                     asOnClick_loadMeisai();
@@ -1817,7 +1818,6 @@ function asPreviewPdf(vFileName) {
  */
 function asOnClick_goToTbr020() {
     if (afConfirmForPageClosing()) {
-        $(pageMoveToTbr020Form.pageNumber).val($("#pageNumber").val());
         pageMoveToTbr020Form.submit();
     }
 }
@@ -1831,10 +1831,6 @@ function asOnClick_goToTbr020() {
  */
 function asOnClick_goToTbr040() {
     if (afConfirmForPageClosing()) {
-        $(pageMoveToTbr040Form.pageNumber).val($("#pageNumber").val());
-
-
-
         pageMoveToTbr040Form.submit();
     }
 }
