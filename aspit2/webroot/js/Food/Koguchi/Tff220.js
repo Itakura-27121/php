@@ -1499,24 +1499,26 @@ function asCalculatePersonalCost($vObject) {
     //小計の計算
     var xPersonalCount = parseIntRemoveComma($xRow.find("input[name=personalCount]").val());
     var xCostByHour = parseIntRemoveComma($xRow.find("input[name=costByHour]").val());
-    var xAverageTime = parseIntRemoveComma($xRow.find("input[name=averageTime]").val());
+    var xAverageTime = parseFloat(aspit.removeComma($xRow.find("input[name=averageTime]").val()));
     var xDateCount = parseIntRemoveComma($xRow.find("input[name=dateCount]").val());
     var xTemp;
     xTemp = hasuShoriWithComma(xCostByHour * xAverageTime * xPersonalCount, 0, false);
     $xRow.find("span[data-cell-name=costByDay]").text(xTemp);
     $xRow.find("input[name=costByDay]").val(xTemp);
-    $xRow.find("span[data-cell-name=kingaku]").text(hasuShoriWithComma(xCostByHour * xAverageTime * xPersonalCount * xDateCount, 0, false));
+    xTemp = hasuShoriWithComma(xCostByHour * xAverageTime * xPersonalCount * xDateCount, 0, false);
+    $xRow.find("span[data-cell-name=kingaku]").text(xTemp);
     $xRow.find("input[name=kingaku]").val(xTemp);
     //合計の計算
-    xPersonalCount = xCostByHour = 0;
+    var xTotalCostByDay = 0;
+    var xTotalKingaku = 0;
     $("#personalCostTable").find("tbody tr").each(function () {
         if ($(this).find("input[name=personalCount]").length > 0) {
-            xCostByHour += parseIntRemoveComma(aspit.trim($(this).find("span[data-cell-name=costByDay]").text()));
-            xPersonalCount += parseIntRemoveComma($(this).find("input[name=personalCount]").val());
+            xTotalCostByDay += parseIntRemoveComma(aspit.trim($(this).find("span[data-cell-name=costByDay]").text()));
+            xTotalKingaku += parseIntRemoveComma(aspit.trim($(this).find("span[data-cell-name=kingaku]").text()));
         }
     });
-    $("#totalCostByDay").text(hasuShoriWithComma(xCostByHour, 0, false));
-    $("#totalKingaku").text(hasuShoriWithComma(xCostByHour * xPersonalCount, 0, false));
+    $("#totalCostByDay").text(hasuShoriWithComma(xTotalCostByDay, 0, false));
+    $("#totalKingaku").text(hasuShoriWithComma(xTotalKingaku, 0, false));
 }
 
 //endregion

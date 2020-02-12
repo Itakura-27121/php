@@ -111,12 +111,12 @@ use App\View\AspitFoodView;
                     時間
                 </td>
                 <td class="cost-by-date table-cell-right">
-                    ￥<span data-cell-name="costByDay"><?= h($row['1日あたりの金額']); ?></span>
+                    ￥<span data-cell-name="costByDay"><?= h(Tff220Define::formatNumber($row['1日あたりの金額'])); ?></span>
                     <?= $this->AspitFood->hidden('costByDay',
                         ['id' => "personalCost_costByDay_$index", 'value' => h($row['1日あたりの金額'])]); ?>
                 </td>
                 <td class="calculate-cost table-cell-right">
-                    ￥<span data-cell-name="kingaku"><?= h($row['概算金額']); ?></span>
+                    ￥<span data-cell-name="kingaku"><?= h(Tff220Define::formatNumber($row['概算金額'])); ?></span>
                     <?= $this->AspitFood->hidden('kingaku',
                         ['id' => "personalCost_kingaku_$index", 'value' => h($row['概算金額'])]); ?>
                 </td>

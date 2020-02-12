@@ -331,22 +331,23 @@ SELECT CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上]) / :targetGetsud
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0) * 100, 2)) AS 達成率
       ,ISNULL([F_店舗別月度売上予算シミュレータ結果_備考].[備考], '') AS 備考
-  FROM [A_日別売上F]
-  LEFT JOIN [A_日別売上予算F]
-    ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
-   AND [A_日別売上予算F].[店舗CD] = [A_日別売上F].[店舗CD]
-   AND [A_日別売上予算F].[売上日] = [A_日別売上F].[売上日]
+  FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
-    ON [M_店舗].[企業CD] = [A_日別売上F].[企業CD]
-   AND [M_店舗].[店舗CD] = [A_日別売上F].[店舗CD]
+    ON [M_店舗].[企業CD] = :kigyoCode
+   AND [M_店舗].[店舗CD] = :tenpoCode
+  LEFT JOIN [A_日別売上F]
+    ON [A_日別売上F].[企業CD] = [M_店舗].[企業CD]
+   AND [A_日別売上F].[店舗CD] = [M_店舗].[店舗CD]
+   AND [A_日別売上F].[売上日] = [Z_年月日].[年月日]
+  LEFT JOIN [A_日別売上予算F]
+    ON [A_日別売上予算F].[企業CD] = [M_店舗].[企業CD]
+   AND [A_日別売上予算F].[店舗CD] = [M_店舗].[店舗CD]
+   AND [A_日別売上予算F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [F_店舗別月度売上予算シミュレータ結果_備考]
-    ON [F_店舗別月度売上予算シミュレータ結果_備考].[企業CD]   = [A_日別売上F].[企業CD]
-   AND [F_店舗別月度売上予算シミュレータ結果_備考].[店舗CD]   = [A_日別売上F].[店舗CD]
+    ON [F_店舗別月度売上予算シミュレータ結果_備考].[企業CD]   = [M_店舗].[企業CD]
+   AND [F_店舗別月度売上予算シミュレータ結果_備考].[店舗CD]   = [M_店舗].[店舗CD]
    AND [F_店舗別月度売上予算シミュレータ結果_備考].[売上年月] = :yosanCalculateYM
- WHERE [A_日別売上F].[企業CD]  = :kigyoCode
-   AND [A_日別売上F].[店舗CD]  = :tenpoCode
-   AND [A_日別売上F].[売上日] >= :targetGetsudoFromYMD
-   AND [A_日別売上F].[売上日] <= :targetGetsudoToYMD
+ WHERE [Z_年月日].[年月日] BETWEEN :targetGetsudoFromYMD AND :targetGetsudoToYMD
  GROUP BY
        [M_店舗].[席数]
       ,[F_店舗別月度売上予算シミュレータ結果_備考].[備考]
@@ -357,9 +358,9 @@ SQL;
         $stmt->bindIntValue('targetGetsudoRange_02', $requestData['targetGetsudoRange']);
         $stmt->bindIntValue('targetGetsudoRange_03', $requestData['targetGetsudoRange']);
         $stmt->bindIntValue('targetGetsudoDateCount', $requestData['targetDateCount']);
-        $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
         $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
         $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
         $stmt->bindStrValue('targetGetsudoFromYMD', $requestData['targetGetsudoFromYMD']);
         $stmt->bindStrValue('targetGetsudoToYMD', $requestData['targetGetsudoToYMD']);
 
@@ -443,6 +444,73 @@ SQL;
     }
 
     /**
+     * 予算算出月度の曜日別日数の取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 曜日別日数データリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDateCountByDayOfWeek(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [曜日区分]
+      ,COUNT(*) AS 日数
+  FROM [Z_年月日] WITH(NOLOCK)
+ WHERE [年月日] BETWEEN :calculateFromYMD AND :calculateToYMD
+ GROUP BY
+       [曜日区分]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('calculateFromYMD', $requestData['yosanCalculateFromYMD']);
+        $stmt->bindStrValue('calculateToYMD', $requestData['yosanCalculateToYMD']);
+
+        //SQL実行
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 予算算出月度の平日週末別日数の取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array 平日週末別日数データリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDateCountByWeekdayAndHoliday(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT CASE [Z_年月日].[祝日祝前日区分]
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
+            WHEN 1 THEN 3
+            WHEN 2 THEN 2
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
+       END AS 平日週末区分
+      ,COUNT(*) AS 日数
+  FROM [Z_年月日] WITH(NOLOCK)
+  LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
+    ON [M_環境設定_売上_基本設定].[企業CD] = :kigyoCode
+ WHERE [年月日] BETWEEN :calculateFromYMD AND :calculateToYMD
+ GROUP BY
+       CASE [Z_年月日].[祝日祝前日区分]
+            WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
+            WHEN 1 THEN 3
+            WHEN 2 THEN 2
+            ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
+       END
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindStrValue('calculateFromYMD', $requestData['yosanCalculateFromYMD']);
+        $stmt->bindStrValue('calculateToYMD', $requestData['yosanCalculateToYMD']);
+
+        //SQL実行
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
      * 月予算直接入力シミュレータ用 詳細テーブルデータ取得処理。
      *
      * @param array $requestData 画面からのリクエストデータ
@@ -452,9 +520,12 @@ SQL;
     public function selectMonthYosanDirectInputData(array $requestData): array
     {
         if ($requestData['outputMonthYosanDirectInput'] === '1') {
+            //予算算出月度の曜日別日数を取得
+            $dateCountList = $this->selectDateCountByDayOfWeek($requestData);
             //過去実績平均の抽出結果を整理して返却（予算は規定値で初期化しておく）
-            $monthYosanDirectInputData = array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) {
+            $monthYosanDirectInputData = array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) use ($dateCountList) {
                 $carry[$row['曜日区分']] = [
+                    '表示日数'   => $dateCountList[$row['曜日区分']],
                     '日数'     => $row['日数'],
                     '過去実績平均' => $row,
                     '予算'     => [
@@ -537,12 +608,15 @@ SQL;
     public function selectDayOfWeekData(array $requestData, array $monthYosanDirectInputData): array
     {
         if ($requestData['outputByDayOfWeek'] === '1') {
+            //予算算出月度の曜日別日数を取得
+            $dateCountList = $this->selectDateCountByDayOfWeek($requestData);
             //過去実績平均（月予算直接入力で取得済みの場合、それを複製する。）
             if ($monthYosanDirectInputData) {
                 $dayOfWeekData = $monthYosanDirectInputData;
             } else {
-                $dayOfWeekData = array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) {
+                $dayOfWeekData = array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) use ($dateCountList) {
                     $carry[$row['曜日区分']] = [
+                        '表示日数'   => $dateCountList[$row['曜日区分']],
                         '日数'     => $row['日数'],
                         '過去実績平均' => $row,
                         '予算'     => [
@@ -603,13 +677,12 @@ SELECT [Z_年月日].[曜日区分]
   LEFT JOIN [A_日別売上F]
     ON [A_日別売上F].[企業CD]  = [M_店舗].[企業CD]
    AND [A_日別売上F].[店舗CD]  = [M_店舗].[店舗CD]
-   AND [A_日別売上F].[売上日] = [Z_年月日].[年月日]
+   AND [A_日別売上F].[売上日]  = [Z_年月日].[年月日]
   LEFT JOIN [A_日別売上予算F]
-    ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
-   AND [A_日別売上予算F].[店舗CD] = [A_日別売上F].[店舗CD]
-   AND [A_日別売上予算F].[売上日] = [A_日別売上F].[売上日]
- WHERE [Z_年月日].[年月日] >= :targetGetsudoFromYMD
-   AND [Z_年月日].[年月日] <= :targetGetsudoToYMD
+    ON [A_日別売上予算F].[企業CD] = [M_店舗].[企業CD]
+   AND [A_日別売上予算F].[店舗CD] = [M_店舗].[店舗CD]
+   AND [A_日別売上予算F].[売上日] = [Z_年月日].[年月日]
+ WHERE [Z_年月日].[年月日] BETWEEN :targetGetsudoFromYMD AND :targetGetsudoToYMD
  GROUP BY
        [Z_年月日].[曜日区分]
       ,[M_店舗].[席数]
@@ -677,9 +750,12 @@ SQL;
     public function selectWeekdayAndHolidayData(array $requestData): array
     {
         if ($requestData['outputByWeekdayAndHoliday'] === '1') {
+            //予算算出月度の曜日別日数を取得
+            $dateCountList = $this->selectDateCountByWeekdayAndHoliday($requestData);
             //過去実績平均の抽出結果を整理して返却（予算は規定値で初期化しておく）
-            $weekdayAndHolidayData = array_reduce($this->selectWeekdayAndHolidayOldData($requestData), function (array $carry, array $row) {
+            $weekdayAndHolidayData = array_reduce($this->selectWeekdayAndHolidayOldData($requestData), function (array $carry, array $row) use ($dateCountList) {
                 $carry[$row['平日週末区分']] = [
+                    '表示日数'   => $dateCountList[$row['平日週末区分']],
                     '日数'     => $row['日数'],
                     '過去実績平均' => $row,
                     '予算'     => [
@@ -747,13 +823,12 @@ SELECT CASE [Z_年月日].[祝日祝前日区分]
    AND [A_日別売上F].[店舗CD] = [M_店舗].[店舗CD]
    AND [A_日別売上F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [A_日別売上予算F]
-    ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
-   AND [A_日別売上予算F].[店舗CD] = [A_日別売上F].[店舗CD]
-   AND [A_日別売上予算F].[売上日] = [A_日別売上F].[売上日]
+    ON [A_日別売上予算F].[企業CD] = [M_店舗].[企業CD]
+   AND [A_日別売上予算F].[店舗CD] = [M_店舗].[店舗CD]
+   AND [A_日別売上予算F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
     ON [M_環境設定_売上_基本設定].[企業CD] = [A_日別売上F].[企業CD]
- WHERE [Z_年月日].[年月日] >= :targetGetsudoFromYMD
-   AND [Z_年月日].[年月日] <= :targetGetsudoToYMD
+ WHERE [Z_年月日].[年月日] BETWEEN :targetGetsudoFromYMD AND :targetGetsudoToYMD
  GROUP BY
        CASE [Z_年月日].[祝日祝前日区分]
             WHEN 0 THEN (CASE WHEN [Z_年月日].[休日区分] = 0 THEN 1 ELSE 4 END)
@@ -972,13 +1047,12 @@ SELECT 0 AS 曜日区分
    AND [A_日別売上F].[店舗CD] = [M_店舗].[店舗CD]
    AND [A_日別売上F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [A_日別売上予算F]
-    ON [A_日別売上予算F].[企業CD] = [A_日別売上F].[企業CD]
-   AND [A_日別売上予算F].[店舗CD] = [A_日別売上F].[店舗CD]
-   AND [A_日別売上予算F].[売上日] = [A_日別売上F].[売上日]
+    ON [A_日別売上予算F].[企業CD] = [M_店舗].[企業CD]
+   AND [A_日別売上予算F].[店舗CD] = [M_店舗].[店舗CD]
+   AND [A_日別売上予算F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
     ON [M_環境設定_売上_基本設定].[企業CD] = [A_日別売上F].[企業CD]
- WHERE [Z_年月日].[年月日] >= :targetGetsudoFromYMD
-   AND [Z_年月日].[年月日] <= :targetGetsudoToYMD
+ WHERE [Z_年月日].[年月日] BETWEEN :targetGetsudoFromYMD AND :targetGetsudoToYMD
  GROUP BY
        [M_店舗].[席数]
 SQL;
@@ -2416,9 +2490,9 @@ SQL;
                     }, ["合計{$colName}" => 0]);
                     $diff = $requestData["{$usingSimulatorName}_getsudo_{$keyName}"] - $sum["合計{$colName}"];
                     if ($shouldDivide) {
-                        $diff = (int)($diff / $dateCountData["{$colName}最大比率日数"]);
+                        $diff = $diff / $dateCountData["{$colName}最大比率日数"];
                     }
-                    return $diff;
+                    return (int)$diff;
                 };
 
                 //差分を求めて最大比率の曜日に分配する。
@@ -2589,8 +2663,13 @@ SQL;
         } catch (AspitNoRecordException $e) {
             return $return;
         }
-        $return['曜日金額比率合計'] = $result['曜日金額比率合計'];
-        $return['曜日客数比率合計'] = $result['曜日客数比率合計'];
+        //比率合計が 0 でなければセット
+        if ($result['曜日金額比率合計'] - 0 > 0) {
+            $return['曜日金額比率合計'] = $result['曜日金額比率合計'];
+        }
+        if ($result['曜日客数比率合計'] - 0 > 0) {
+            $return['曜日客数比率合計'] = $result['曜日客数比率合計'];
+        }
         return $return;
     }
 
