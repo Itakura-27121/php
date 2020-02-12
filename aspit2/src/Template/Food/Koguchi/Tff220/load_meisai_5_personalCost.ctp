@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Koguchi\Item\Tff220Define;
 use App\View\AspitFoodView;
 
 /**
@@ -15,20 +16,6 @@ use App\View\AspitFoodView;
  * @var array         $personalCostData
  * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */
-
-/**
- * 数値フォーマット（数値評価できない場合はそのまま）
- * @param string $value    フォーマット対象
- * @param int    $decimals 小数以下の桁数
- * @return string フォーマット文字列
- */
-$numberFormat = function (string $value, int $decimals = 0) {
-    if (is_numeric($value)) {
-        return number_format((float)$value, $decimals);
-    } else {
-        return $value;
-    }
-};
 ?>
 
 <div id="detailArea_personalCost">
@@ -78,13 +65,13 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <?= $this->AspitFood->text('personalCount', 5,
                             ['id'             => "personalCost_personalCount_$index",
                              'class'          => 'validate-target numeric-5',
-                             'value'          => h($numberFormat($row['人数'])),
+                             'value'          => h(Tff220Define::formatNumber($row['人数'])),
                              'data-item-name' => '人数',
                              'data-int-digit' => '4',
                              'data-dec-digit' => '0',
                              'data-not-minus' => '1']); ?>
                     <?php else: ?>
-                        <span><?= h($numberFormat($row['人数'])) ?></span>%
+                        <span><?= h(Tff220Define::formatNumber($row['人数'])) ?></span>%
                     <?php endif; ?>
                     人
                 </td>
@@ -93,13 +80,13 @@ $numberFormat = function (string $value, int $decimals = 0) {
                         <?= $this->AspitFood->text('costByHour', 6,
                             ['id'             => "personalCost_costByHour_$index",
                              'class'          => 'validate-target numeric-6',
-                             'value'          => h($numberFormat($row['平均時給'])),
+                             'value'          => h(Tff220Define::formatNumber($row['平均時給'])),
                              'data-item-name' => '平均時給',
                              'data-int-digit' => '5',
                              'data-dec-digit' => '0',
                              'data-not-minus' => '1']); ?>
                     <?php else: ?>
-                        <span><?= h($numberFormat($row['平均時給'])) ?></span>%
+                        <span><?= h(Tff220Define::formatNumber($row['平均時給'])) ?></span>%
                     <?php endif; ?>
                     円
                 </td>

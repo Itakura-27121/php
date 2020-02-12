@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Koguchi\Item\Tff220Define;
 use App\View\AspitFoodView;
 
 /**
@@ -24,14 +25,6 @@ use App\View\AspitFoodView;
  * @var array         $personalCostData
  * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */
-
-//採用中シミュレータ名
-$usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $carry, array $row) {
-    if ($row['採用フラグ'] === '1') {
-        $carry = $row['シミュレータ名'];
-    }
-    return $carry;
-}, '');
 ?>
 
 <?php if ($monthYosanData): ?>
@@ -89,7 +82,7 @@ $usingSimulatorName = array_reduce($monthYosanData['予算'], function (string $
     <?= $this->AspitFood->hidden('yosanCalculateToYMD', ['id' => 'yosanCalculateToYMD', 'value' => $requestData['yosanCalculateToYMD']]) ?>
     <?= $this->AspitFood->hidden('yosanCalculateNendo', ['id' => 'yosanCalculateNendo', 'value' => $requestData['yosanCalculateNendo']]) ?>
     <?= $this->AspitFood->hidden('yosanShoninStatus', ['id' => 'yosanShoninStatus', 'value' => $yosanShoninStatus]) ?>
-    <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName', 'value' => $usingSimulatorName]) ?>
+    <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName', 'value' => Tff220Define::getUsingSimulatorName($monthYosanData)]) ?>
     <?= $this->AspitFood->hidden('yosanCalculateDateCount', ['id' => 'yosanCalculateDateCount', 'value' => $calculateDateCount]) ?>
     <?= $this->AspitFood->hidden('targetDateCount', ['id' => 'targetDateCount', 'value' => $requestData['targetDateCount']]) ?>
     <?= $this->AspitFood->hidden('targetGetsudoRange', ['id' => 'targetGetsudoRange', 'value' => $requestData['targetGetsudoRange']]) ?>
