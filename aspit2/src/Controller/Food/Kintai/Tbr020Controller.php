@@ -239,133 +239,87 @@ class Tbr020Controller extends BaseAspitKintaiController
             'employeeCode'    => '',
             'moveFrom'        => '',
         ];
-        //検索条件
-        if (array_key_exists('dateMethod', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['searchCondition'] = $requestData['dateMethod'];
-        } elseif (array_key_exists('searchCondition', $searchFormData)) {
-            //他画面から戻り
+
+        if ($requestData['isReturnToThis']) {
+            // 戻るボタンにより遷移
             $jsInitValues['searchCondition'] = $searchFormData['searchCondition'];
-        }
-        //対象期間
-        if (array_key_exists('targetDateFrom', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['targetDateFrom'] = $requestData['targetDateFrom'];
-        } elseif (array_key_exists('targetDateFrom', $searchFormData)) {
-            //他画面から戻り
             $jsInitValues['targetDateFrom'] = $searchFormData['targetDateFrom'];
-        }
-        if (array_key_exists('targetDateTo', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['targetDateTo'] = $requestData['targetDateTo'];
-        } elseif (array_key_exists('targetDateTo', $searchFormData)) {
-            //他画面から戻り
             $jsInitValues['targetDateTo'] = $searchFormData['targetDateTo'];
-        }
-        if (array_key_exists('targetGetsudo', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['targetYm'] = $requestData['targetGetsudo'];
-        } elseif (array_key_exists('targetYm', $searchFormData)) {
-            //他画面から戻り
             $jsInitValues['targetYm'] = $searchFormData['targetYm'];
-        }
-        //企業リスト
-        if (array_key_exists('kigyo', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['kigyoCode'] = $requestData['kigyo'];
-        } elseif (array_key_exists('kigyoCode', $searchFormData)) {
-            //他画面から戻り
-            $jsInitValues['kigyoCode'] = $searchFormData['kigyoCode'];
-        }
-        //店舗リスト
-        if (array_key_exists('tenpo', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['tenpoPkey'] = $requestData['tenpo'];
-        } elseif (array_key_exists('tenpoPkey', $searchFormData) && is_array($searchFormData['tenpoPkey'])) {
-            //他画面から戻り
-            $tenpoPkey = '';
-            foreach ((array)$searchFormData['tenpoPkey'] as $key => $row) {
-                $tenpoPkey .= $row;
-                if ($key < count((array)$searchFormData['tenpoPkey']) - 1) {
-                    $tenpoPkey .= ',';
-                }
+            if (array_key_exists('kigyoCode', $requestData)) {
+                $jsInitValues['kigyoCode'] = $requestData['kigyoCode'];
             }
-            $jsInitValues['tenpoPkey'] = $tenpoPkey;
-        }
-        //部署リスト
-        if (array_key_exists('busho', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['bushoPkey'] = $requestData['busho'];
-        } elseif (array_key_exists('bushoPkey', $searchFormData) && is_array($searchFormData['bushoPkey'])) {
-            //他画面から戻り
-            $bushoPkey = '';
-            foreach ((array)$searchFormData['bushoPkey'] as $key => $row) {
-                $bushoPkey .= $row;
-                if ($key < count((array)$searchFormData['bushoPkey']) - 1) {
-                    $bushoPkey .= ',';
-                }
+            if (is_array($searchFormData['tenpoPkey'])) {
+                $jsInitValues['tenpoPkey'] = implode(',', $searchFormData['tenpoPkey']);
             }
-            $jsInitValues['bushoPkey'] = $bushoPkey;
-        }
-        //管理区分マルチリスト(管理区分条件：OR)
-        if (array_key_exists('kanriKubun', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['kanriKubun'] = $requestData['kanriKubun'];
-        } elseif (array_key_exists('kanriKubun', $searchFormData) && is_array($searchFormData['kanriKubun'])) {
-            //他画面から戻り
-            $kanriKubun = '';
-            foreach ((array)$searchFormData['kanriKubun'] as $key => $row) {
-                $kanriKubun .= $row;
-                if ($key < count((array)$searchFormData['kanriKubun']) - 1) {
-                    $kanriKubun .= ',';
-                }
+            if (is_array($searchFormData['bushoPkey'])) {
+                $jsInitValues['bushoPkey'] = implode(',', $searchFormData['bushoPkey']);
             }
-            $jsInitValues['kanriKubun'] = $kanriKubun;
-        }
-        //管理区分リスト1(管理区分条件：AND)
-        if (array_key_exists('kanriKubun1', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['kanriKubun1'] = $requestData['kanriKubun1'];
-        } elseif (array_key_exists('kanriKubun1', $searchFormData)) {
-            //他画面から戻り
+            if (is_array($searchFormData['kanriKubun'])) {
+                $jsInitValues['kanriKubun'] = implode(',', $searchFormData['kanriKubun']);
+            }
             $jsInitValues['kanriKubun1'] = $searchFormData['kanriKubun1'];
-        }
-        //管理区分リスト2(管理区分条件：AND)
-        if (array_key_exists('kanriKubun2', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['kanriKubun2'] = $requestData['kanriKubun2'];
-        } elseif (array_key_exists('kanriKubun2', $searchFormData)) {
-            //他画面から戻り
             $jsInitValues['kanriKubun2'] = $searchFormData['kanriKubun2'];
-        }
-        //管理区分リスト3(管理区分条件：AND)
-        if (array_key_exists('kanriKubun3', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['kanriKubun3'] = $requestData['kanriKubun3'];
-        } elseif (array_key_exists('kanriKubun3', $searchFormData)) {
-            //他画面から戻り
             $jsInitValues['kanriKubun3'] = $searchFormData['kanriKubun3'];
-        }
-        //従業員区分
-        if (array_key_exists('employeeKubun', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['employeeKubun'] = $requestData['employeeKubun'];
-        } elseif (array_key_exists('employeeKubun', $searchFormData)) {
-            //他画面から戻り
             $jsInitValues['employeeKubun'] = $searchFormData['employeeKubun'];
-        }
-        //従業員
-        if (array_key_exists('employeeCode', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['employeeCode'] = $requestData['employeeCode'];
-        } elseif (array_key_exists('employeeCode', $searchFormData)) {
-            //他画面から戻り
             $jsInitValues['employeeCode'] = $searchFormData['employeeCode'];
-        }
-        //遷移元
-        if (array_key_exists('moveFrom', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['moveFrom'] = $requestData['moveFrom'];
+
+        }elseif($requestData['backUrl'] || $requestData['moveFrom']){
+            // 他画面からの遷移
+            //検索条件
+            if (array_key_exists('dateMethod', $requestData)) {
+                $jsInitValues['searchCondition'] = $requestData['dateMethod'];
+            }
+            //対象期間
+            if (array_key_exists('targetDateFrom', $requestData)) {
+                $jsInitValues['targetDateFrom'] = $requestData['targetDateFrom'];
+            }
+            if (array_key_exists('targetDateTo', $requestData)) {
+                $jsInitValues['targetDateTo'] = $requestData['targetDateTo'];
+            }
+            if (array_key_exists('targetGetsudo', $requestData)) {
+                $jsInitValues['targetYm'] = $requestData['targetGetsudo'];
+            }
+            //企業リスト
+            if (array_key_exists('kigyo', $requestData)) {
+                $jsInitValues['kigyoCode'] = $requestData['kigyo'];
+            }
+            //店舗リスト
+            if (array_key_exists('tenpo', $requestData)) {
+                $jsInitValues['tenpoPkey'] = $requestData['tenpo'];
+            }
+            //部署リスト
+            if (array_key_exists('busho', $requestData)) {
+                $jsInitValues['bushoPkey'] = $requestData['busho'];
+            }
+            //管理区分マルチリスト(管理区分条件：OR)
+            if (array_key_exists('kanriKubun', $requestData)) {
+                $jsInitValues['kanriKubun'] = $requestData['kanriKubun'];
+            }
+            //管理区分リスト1(管理区分条件：AND)
+            if (array_key_exists('kanriKubun1', $requestData)) {
+                $jsInitValues['kanriKubun1'] = $requestData['kanriKubun1'];
+            }
+            //管理区分リスト2(管理区分条件：AND)
+            if (array_key_exists('kanriKubun2', $requestData)) {
+                $jsInitValues['kanriKubun2'] = $requestData['kanriKubun2'];
+            }
+            //管理区分リスト3(管理区分条件：AND)
+            if (array_key_exists('kanriKubun3', $requestData)) {
+                $jsInitValues['kanriKubun3'] = $requestData['kanriKubun3'];
+            }
+            //従業員区分
+            if (array_key_exists('employeeKubun', $requestData)) {
+                $jsInitValues['employeeKubun'] = $requestData['employeeKubun'];
+            }
+            //従業員
+            if (array_key_exists('employeeCode', $requestData)) {
+                $jsInitValues['employeeCode'] = $requestData['employeeCode'];
+            }
+            //遷移元
+            if (array_key_exists('moveFrom', $requestData)) {
+                $jsInitValues['moveFrom'] = $requestData['moveFrom'];
+            }
         }
 
         //・画面JavaScriptの変数初期化用配列への追加

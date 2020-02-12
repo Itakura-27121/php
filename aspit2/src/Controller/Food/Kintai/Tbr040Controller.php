@@ -313,7 +313,7 @@ class Tbr040Controller extends BaseAspitKintaiController
         //------画面遷移用検索条件取得処理------
         //他画面からの条件($requestData)優先
         $jsInitValues = [
-            'searchCriteria' => '0',
+            'dateMethod'     => '0',
             'targetGetsudo'  => $searchFormData['targetDateFrom'],
             'targetDateFrom' => $searchFormData['targetDateFrom'],
             'dayList'        => '31',
@@ -324,82 +324,66 @@ class Tbr040Controller extends BaseAspitKintaiController
             'kanriKubun'     => '0',
         ];
 
-        //検索条件
-        if (array_key_exists('searchCriteria', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['searchCriteria'] = $requestData['searchCriteria'];
-        } elseif (array_key_exists('searchCriteria', $searchFormData)) {
-            //他画面から戻り
-            $jsInitValues['searchCriteria'] = $searchFormData['searchCriteria'];
-        }
-        //対象期間(月度)
-        if (array_key_exists('targetGetsudo', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['targetGetsudo'] = $requestData['targetGetsudo'];
-        } elseif (array_key_exists('targetGetsudo', $searchFormData)) {
-            //他画面から戻り
+        if ($requestData['isReturnToThis']) {
+            //戻るボタン(勤怠一覧表)により遷移
+            $jsInitValues['dateMethod'] = $searchFormData['dateMethod'];
             $jsInitValues['targetGetsudo'] = $searchFormData['targetGetsudo'];
-        }
-        //対象期間(日付From)
-        if (array_key_exists('targetDateFrom', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['targetDateFrom'] = $requestData['targetDateFrom'];
-        } elseif (array_key_exists('targetDateFrom', $searchFormData)) {
-            //他画面から戻り
             $jsInitValues['targetDateFrom'] = $searchFormData['targetDateFrom'];
-        }
-        //対象期間(日付範囲)
-        if (array_key_exists('dayList', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['dayList'] = $requestData['dayList'];
-        } elseif (array_key_exists('dayList', $searchFormData)) {
-            //他画面から戻り
             $jsInitValues['dayList'] = $searchFormData['dayList'];
-        }
-        //企業リスト
-        if (array_key_exists('kigyo', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['kigyo'] = $requestData['kigyo'];
-        } elseif (array_key_exists('kigyo', $searchFormData)) {
-            //他画面から戻り
-            $jsInitValues['kigyo'] = $searchFormData['kigyo'];
-        }
-        //店舗リスト
-        if (array_key_exists('tenpo', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['tenpo'] = $requestData['tenpo'];
-        } elseif (array_key_exists('tenpo', $searchFormData) && is_array($searchFormData['tenpo'])) {
-            //他画面から戻り
-            $jsInitValues['tenpo'] = implode(',', $searchFormData['tenpo']);
-        }
-        //部署リスト
-        if (array_key_exists('busho', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['busho'] = $requestData['busho'];
-        } elseif (array_key_exists('busho', $searchFormData) && is_array($searchFormData['busho'])) {
-            //他画面から戻り
-            $jsInitValues['busho'] = implode(',', $searchFormData['busho']);
-        }
-        //従業員区分
-        if (array_key_exists('employeeKubun', $requestData)) {
-            //他画面から遷移
-            $jsInitValues['employeeKubun'] = $requestData['employeeKubun'];
-        } elseif (array_key_exists('employeeKubun', $searchFormData)) {
-            //他画面から戻り
+            if (array_key_exists('kigyo', $requestData)) {
+                $jsInitValues['kigyo'] = $requestData['kigyo'];
+            }
+            if (is_array($searchFormData['tenpo'])) {
+                $searchFormData['hidTenpo'] = implode(',', $searchFormData['tenpo']);
+                $jsInitValues['tenpo'] = implode(',', $searchFormData['tenpo']);
+            }
+            if (is_array($searchFormData['busho'])) {
+                $searchFormData['hidBusho'] = implode(',', $searchFormData['busho']);
+                $jsInitValues['busho'] = implode(',', $searchFormData['busho']);
+            }
             $jsInitValues['employeeKubun'] = $searchFormData['employeeKubun'];
+            if (is_array($searchFormData['kanriKubun'])) {
+                $searchFormData['hidKanriKubun'] = implode(',', $searchFormData['kanriKubun']);
+                $jsInitValues['kanriKubun'] = implode(',', $searchFormData['kanriKubun']);
+            }
+        } else if ($requestData['backUrl']) {
+            // 他画面からの遷移－＞初期表示時に検索する
+            //検索条件
+            if (array_key_exists('dateMethod', $requestData)) {
+                $jsInitValues['dateMethod'] = $requestData['dateMethod'];
+            }
+            //対象期間(月度)
+            if (array_key_exists('targetGetsudo', $requestData)) {
+                if($requestData['targetGetsudo'] !== ''){
+                    $jsInitValues['targetGetsudo'] = $requestData['targetGetsudo'];
+                }
+            }
+            //対象期間(日付From)
+            if (array_key_exists('targetDateFrom', $requestData)) {
+                if($requestData['targetDateFrom'] !== ''){
+                    $jsInitValues['targetDateFrom'] = $requestData['targetDateFrom'];
+                }
+            }
+            //対象期間(日付範囲)
+            if (array_key_exists('dayList', $requestData)) {
+                if($requestData['dayList'] !== ''){
+                    $jsInitValues['dayList'] = $requestData['dayList'];
+                }
+            }
+            //企業リスト
+            if (array_key_exists('kigyo', $requestData)) {
+                $jsInitValues['kigyo'] = $requestData['kigyo'];
+            }
+            //店舗リスト
+            if (array_key_exists('tenpo', $requestData)) {
+                $jsInitValues['tenpo'] = $requestData['tenpo'];
+            }
+            //従業員区分
+            if (array_key_exists('employeeKubun', $requestData)) {
+                $jsInitValues['employeeKubun'] = $requestData['employeeKubun'];
+            }
         }
 
-        //TODO:調整予定
-        //hidden値用に配列を文字列にする
-        if (is_array($searchFormData['tenpo'])) {
-            $searchFormData['hidTenpo'] = implode(',', $searchFormData['tenpo']);
-        }
-        if (is_array($searchFormData['busho'])) {
-            $searchFormData['hidBusho'] = implode(',', $searchFormData['busho']);
-        }
-        if (is_array($searchFormData['kanriKubun'])) {
-            $searchFormData['hidKanriKubun'] = implode(',', $searchFormData['kanriKubun']);
-        }
         //勤怠一覧表への遷移の為のURL
         $searchFormData['pageMoveToTBR020Url'] = '/food/kintai/tbr020';
         if ($searchFormData['fcMode'] !== FcMode::NORMAL) {
@@ -429,7 +413,7 @@ class Tbr040Controller extends BaseAspitKintaiController
 
         $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $initializeSearchFlag);
         $this->addJsBoolParameter('IS_RETURN_TO_THIS', ($requestData['isReturnToThis'] === '1'));
-        $this->addJsStringParameter('INIT_VALUE_DATE_METHOD', $jsInitValues['searchCriteria']);
+        $this->addJsStringParameter('INIT_VALUE_DATE_METHOD', $jsInitValues['dateMethod']);
         $this->addJsStringParameter('INIT_VALUE_TARGET_GETSUDO', $jsInitValues['targetGetsudo']);
         $this->addJsStringParameter('INIT_VALUE_TARGET_DATE_FROM', $jsInitValues['targetDateFrom']);
         $this->addJsStringParameter('INIT_VALUE_TARGET_DAY_LIST', $jsInitValues['dayList']);
