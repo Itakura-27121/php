@@ -323,9 +323,9 @@ SQL;
         $monthYosanData = ['月度' => $requestData['yosanCalculateYM']];
         //・過去実績平均の取得
         $sql = <<<SQL
-SELECT CONVERT(varchar, ROUND(SUM([A_日別売上F].[総売上]) / :targetGetsudoRange_01, 0)) AS 売上
+SELECT CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]), 0) / :targetGetsudoRange_01, 0)) AS 売上
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / :targetGetsudoRange_02, 0)) AS 予算
-      ,CONVERT(varchar, ROUND(SUM([A_日別売上F].[客数]) / :targetGetsudoRange_03, 0)) AS 客数
+      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0) / :targetGetsudoRange_03, 0)) AS 客数
       ,[M_店舗].[席数]
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(:targetGetsudoDateCount * [M_店舗].[席数], 0), 0), 2)) AS 回転率
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
