@@ -32,9 +32,9 @@ class Tff220Define
     public static function getInputTypeKubunList(): array
     {
         return [
-            self::INPUT_TYPE_CUSTOMER_COUNT_AND_KINGAKU => '客数と金額',
-            self::INPUT_TYPE_CUSTOMER_COUNT_AND_KINGAKU => '客単価と金額',
-            self::INPUT_TYPE_CUSTOMER_COUNT_AND_KINGAKU => '客数と客単価',
+            self::INPUT_TYPE_CUSTOMER_COUNT_AND_KINGAKU        => '客数と金額',
+            self::INPUT_TYPE_CUSTOMER_TANKA_AND_KINGAKU        => '客単価と金額',
+            self::INPUT_TYPE_CUSTOMER_COUNT_AND_CUSTOMER_TANKA => '客数と客単価',
         ];
     }
 
