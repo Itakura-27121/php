@@ -253,6 +253,13 @@ class Tbr250Controller extends BaseAspitKintaiController
         $shoriId = '';
         $batchId = '';
 
+        //アクセスログ出力
+        if ($requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_SEARCH) {
+            $this->logger->access('警告者一覧');
+        } elseif ($requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_PREVIEW) {
+            $this->logger->access('警告者一覧(帳票)');
+        }
+
         //検索、プレビュー時は作成日時を更新
         switch ($requestData['hidExecuteKubun']) {
             case self::EXECUTE_KUBUN_SEARCH:
@@ -290,7 +297,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         try {
             if ($requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_SEARCH || $requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_PREVIEW) {
                 //・締日チェックのため[W_抽出条件_選択店舗]は先に登録する
-                $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択店舗]登録');
+                $this->logger->debug('Tbr250Controller->kickExeTbp250：[W_抽出条件_選択店舗]登録');
                 $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
                 //・リクエストパラメータチェック
                 if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO && $requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['employeeCode'])) {
@@ -647,7 +654,7 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         try {
             //・締日チェックのため[W_抽出条件_選択店舗]に登録する
-            $this->logger->debug('Tbr250Controller->loadMeisai：[W_抽出条件_選択店舗]登録');
+            $this->logger->debug('Tbr250Controller->kickExeTbp280：[W_抽出条件_選択店舗]登録');
             $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
             //・リクエストパラメータチェック
             if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO && $requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['employeeCode'])) {
