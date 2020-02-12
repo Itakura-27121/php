@@ -230,7 +230,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData',
-            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'personalCostTotalData'));
+            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData'));
     }
 
     /**
