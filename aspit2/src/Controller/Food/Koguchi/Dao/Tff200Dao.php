@@ -294,11 +294,10 @@ SELECT
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[ProgramId] = :programId
  AND ログ.[作業ユーザ企業CD] = :kigyoCode
- AND ログ.[作業ユーザ店舗CD] = :tenpoCode
 SQL;
         $aspitSession = $this->getAspitSession();
-        if ($aspitSession->logonUserType() !== UserType::TENPO) {
-            $sql = str_replace(' AND ログ.[作業ユーザ店舗CD] = :tenpoCode', '', $sql);
+        if ($aspitSession->logonUserType() === UserType::TENPO) {
+            $sql .= ' AND ログ.[作業ユーザ店舗CD] = :tenpoCode';
         }
 
         //プリペアドステートメント
@@ -336,10 +335,9 @@ SELECT
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[ProgramId] = :programId
  AND ログ.[作業ユーザ企業CD] = :kigyoCode
- AND ログ.[作業ユーザ店舗CD] = :tenpoCode
 SQL;
-        if ($aspitSession->logonUserType() !== UserType::TENPO) {
-            $sql = str_replace(' AND ログ.[作業ユーザ店舗CD] = :tenpoCode', '', $sql);
+        if ($aspitSession->logonUserType() === UserType::TENPO) {
+            $sql .= ' AND ログ.[作業ユーザ店舗CD] = :tenpoCode';
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
