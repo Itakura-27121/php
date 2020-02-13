@@ -294,16 +294,20 @@ SELECT
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[ProgramId] = :programId
  AND ログ.[作業ユーザ企業CD] = :kigyoCode
- AND ログ.[作業ユーザ店舗CD] = :tenpoCode
 SQL;
         $aspitSession = $this->getAspitSession();
+        if ($aspitSession->logonUserType() === UserType::TENPO) {
+            $sql .= ' AND ログ.[作業ユーザ店舗CD] = :tenpoCode';
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
         $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
+        if ($aspitSession->logonUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
+        }
         //１次元配列取得用
         $fileInfo = $stmt->selectFirstRow();
         $fileName = $fileInfo['ファイル名'];
@@ -331,14 +335,18 @@ SELECT
  WHERE ログ.[処理ID] = :shoriId
  AND ログ.[ProgramId] = :programId
  AND ログ.[作業ユーザ企業CD] = :kigyoCode
- AND ログ.[作業ユーザ店舗CD] = :tenpoCode
 SQL;
+        if ($aspitSession->logonUserType() === UserType::TENPO) {
+            $sql .= ' AND ログ.[作業ユーザ店舗CD] = :tenpoCode';
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
         $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
+        if ($aspitSession->logonUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
+        }
         //１次元配列取得用
         $fileInfo = $stmt->selectFirstRow();
         $fileName = 'err_' . $fileInfo['ファイル名'];
