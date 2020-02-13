@@ -21,21 +21,29 @@
     float: right;
 }
 
+/* 明細エリア(テーブル1～4) */
 #mainTable_1, #mainTable_2, #mainTable_3, #mainTable_4 {
     width: 100%;
     margin-bottom: 10px;
 }
 
-.main-table > tbody > tr > td:first-child {
-    width: 280px;
+/* 明細エリア(テーブル2特定) */
+/* (テーブル2.列1 = width:14px  + padding:10px + border:1px =  25px) */
+#mainTable_2 > tbody > tr > td.first-col {
+    width: 14px;
+}
+/* (テーブル2.列2 = width:295px + padding:10px + border:1px = 306px) */
+#mainTable_2 > tbody > tr > td.second-col {
+    width: 295px;
+}
+#mainTable_2 > tbody > tr > td.third-col {
+    width: 300px;
 }
 
-#mainTable_2 > tbody > tr > td:first-child {
-    width: 20px;
-}
-
-#mainTable_2 > tbody > tr > td:nth-child(2) {
-    width: 240px;
+/* 明細エリア(テーブル2以外) */
+/* (テーブル2以外.列1 = width:320px  + padding:10px + border:1px =  331px) */
+.main-table > tbody > tr > td.first-col {
+    width: 320px;
 }
 
 /* 法令ラベルは縦書き */

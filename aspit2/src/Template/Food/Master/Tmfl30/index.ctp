@@ -101,7 +101,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
             <table id="mainTable_1" class="border-table main-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">変形労働種別</td>
+                    <td class="criteria-cell-label first-col">変形労働種別</td>
                     <td class="cell-plain">
                         <?= $this->AspitFood->radio('changeWorkType', ['0' => '標準', '1' => '週変形', '2' => '月変形', '3' => '年変形'], ['val' => $warningData["変形労働"]]); ?>
                     </td>
@@ -205,14 +205,14 @@ function rangeZeroPad(int $start, int $end, int $digit)
                     <tr>
                         <?php // 法令タイトル ?>
                         <?php if ($i === 0 && $warningCategoryCount > 0) { ?>
-                            <td id="rawLabelCell" class="low-title criteria-cell-label"
+                            <td id="rawLabelCell" class="low-title criteria-cell-label first-col"
                                 rowspan="<?= h($warningCategoryCount) ?>">
                                 <span>【 法令 】</span>
                             </td>
                         <?php } // end if ?>
 
                         <?php // カテゴリタイトル ?>
-                        <td class="criteria-cell-label">
+                        <td class="criteria-cell-label second-col">
                             <?= h($warningCategory[$i]["カテゴリ名称"]) ?>
                             <input type="hidden" name="identificationIndicator_<?= h($i) ?>"
                                    value="<?= h($warningCategory[$i]['識別区分']) ?>">
@@ -221,7 +221,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         </td>
 
                         <?php // チェックボックス(警告カテゴリ) ?>
-                        <td class="cell-plain table-cell-center warning-check-cell">
+                        <td class="cell-plain table-cell-center warning-check-cell third-col">
                             <input type="hidden" name="warningCategory_<?= h($i) ?>"
                                    value="0">
                             <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $i . ' warningCategoryCheck'];
@@ -317,7 +317,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
             <table id="mainTable_3" class="border-table main-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">人件費の金額</td>
+                    <td class="criteria-cell-label first-col">人件費の金額</td>
                     <td class="cell-plain">
                         <input type="hidden" name="personalCostWarning_trafficCost" value="0">
                         <?php $option = ['class' => $warningCategoryClassName, 'id' => 'personalCostWarning_trafficCost'];
@@ -346,7 +346,9 @@ function rangeZeroPad(int $start, int $end, int $digit)
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label" rowspan="3">警告設定日数</td>
+                    <td class="criteria-cell-label multiple-lines-text first-col" rowspan="3">
+                        外国人の就労における必要書類の有効期限の<br/>警告設定日数<br/>(※0の場合は未設定となります)
+                    </td>
                     <td class="cell-plain">
                         <span style="width:100px;">旅券(パスポート)</span>期限切れ
                         <?= $this->AspitFood->text('warningLimit_passport'
@@ -392,7 +394,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                     <td class="criteria-cell-label table-cell-center" colspan="3">警告メール設定</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">送信内容</td>
+                    <td class="criteria-cell-label first-col">送信内容</td>
                     <td class="cell-plain">
                         <?= $this->AspitFood->radio('warningMail', ['0' => '全て', '1' => '未送信分のみ'], ['class' => 'warningCheckYesNo', 'val' => $warningData["警告メール送信内容"]]); ?>
                     </td>
