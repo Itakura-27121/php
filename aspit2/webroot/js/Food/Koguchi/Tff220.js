@@ -331,12 +331,15 @@ function asHideMainMessage() {
  */
 function asChangeTargetGetsudo() {
     var xLabel;
+    var $xTargetGetsudoRange = $("#targetGetsudoRange");
     var xYosanCalculateYM = $("#requestFromTff160").val() === "1" ? $("#yosanCalculateYM").val() : aspit.getNengetsuByPrefix("yosanCalculateYM");
     var xFromMoment = moment(xYosanCalculateYM, "YYYY/MM").add("months", -$("#targetGetsudoFrom").val());
     xLabel = xFromMoment.format("YYYY年MM月度");
-    xLabel += " ～ ";
-    var xToMoment = moment(xFromMoment.format("YYYY/MM"), "YYYY/MM").add("months", parseIntRemoveComma($("#targetGetsudoRange").val()) - 1);
-    xLabel += xToMoment.format("YYYY年MM月度");
+    var xToMoment = moment(xFromMoment.format("YYYY/MM"), "YYYY/MM").add("months", parseIntRemoveComma($xTargetGetsudoRange.val()) - 1);
+    if ($xTargetGetsudoRange.val() - 0 > 1) {
+        xLabel += " ～ ";
+        xLabel += xToMoment.format("YYYY年MM月度");
+    }
     $("#spanTargetGetsudoRange").text(xLabel);
     $("#targetGetsudoFromYM").val(xFromMoment.format("YYYY/MM"));
     $("#targetGetsudoToYM").val(xToMoment.format("YYYY/MM"));
