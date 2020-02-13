@@ -101,7 +101,6 @@ table#detailTable .pattern-code {
     width: 130px;
 }
 
-
 #view03LayerContainer {
     width: 800px;
     height: auto;
@@ -263,12 +262,8 @@ input#patternName {
 
 /*余白の設定*/
 #criteriaOverTimeSetView03 > span.until-day-span {
-    margin-left : 5px;
-    margin-right : 10px
-}
-
-.description-span{
-    margin-left : 32px
+    margin-left: 5px;
+    margin-right: 10px
 }
 
 #criteriaOverTimeSetView03 input {
@@ -283,3 +278,14 @@ input#patternName {
     width: 100%;
     margin-bottom: 10px;
 }
+
+/* 説明レイヤ内の字下げエリア */
+.layer-description .description-indent-block {
+    margin-left: 2.5em;
+}
+
+/* 「警告残業時間」の説明 内テーブル 1列目(ヘッダ) */
+#warningTimeOvertime .sub-table tbody tr td:first-child {
+    width: 45px;
+}
+

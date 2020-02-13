@@ -254,6 +254,7 @@ function asRadioAtLeastEitherOneOfYes() {
  * @param vIsInit 初期化時表示判定（True：初期化時、False：初期化時でない）
  *
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 19.12.17 No.19_017  警告機能追加(s-939、s-1006) by 藤本
  */
 function asAllChkWarningCategoryDisableControl(vIsInit) {
 
@@ -271,22 +272,9 @@ function asAllChkWarningCategoryDisableControl(vIsInit) {
     // 警告カテゴリのチェック使用可否によってチェックボックスの状態を変更
     if (!asRadioAtLeastEitherOneOfYes()) {
         $warningCategoryCheck.prop("disabled", true);
-        // [外国人の就労における必要書類の有効期限の警告]のみ活性制御対象外
-        $("input[name='warningCategory_13']").prop("disabled", false);
-
         // 初期化時表示のとき、全て非活性なら全チェック
         if (vIsInit) {
-            $("input[type='checkbox']").each(function () {
-                // [外国人の就労における必要書類の有効期限の警告],[人件費警告金額設定の警告]はチェック制御対象外
-                if ($(this).attr("name") !== "warningCategory_13" &&
-                    $(this).attr("name") !== "warningCategory_13_mail" &&
-                    $(this).attr("name") !== "warningCategory_14" &&
-                    $(this).attr("name") !== "warningCategory_14_mail"
-                ) {
-                    $(this).prop("checked", true);
-                }
-
-            });
+            $("input[type='checkbox']").prop("checked", true);
         }
     }
 }
