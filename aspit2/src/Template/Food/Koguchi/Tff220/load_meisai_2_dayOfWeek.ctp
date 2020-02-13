@@ -307,7 +307,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('rowKubun', ['id' => "dayOfWeek_rowKubun_$index", 'value' => $key]) ?>
                 </td>
                 <td class="table-cell-center">
-                    <span><?= h($row['日数']) ?></span>
+                    <span><?= h($row['表示日数']) ?></span>
                     <?= $this->AspitFood->hidden('dateCount', ['id' => "dayOfWeek_dateCount_$index", 'value' => $row['日数']]) ?>
                 </td>
                 <td class="table-cell-right">
@@ -460,7 +460,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="table-cell-right">
                     <?php if ($requestData['personalCostInputType'] === '1'): ?>
-                        <span data-cell-name="yosanPersonalCostRate"><?= h(Tff220Define::formatNumber($row['予算']['人件費率']) . '%') ?></span>
+                        <span data-cell-name="yosanPersonalCostRate"><?= h(Tff220Define::formatNumber($row['予算']['人件費率'], 1) . '%') ?></span>
                     <?php else: ?>
                         <span data-cell-name="yosanPersonalCostRate"></span>
                     <?php endif; ?>
