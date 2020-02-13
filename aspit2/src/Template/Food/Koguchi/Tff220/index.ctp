@@ -90,7 +90,12 @@ use App\View\AspitFoodView;
                         <?php $this->addSearchLayerList('tenpo'); ?>
                     </td>
                     <td class="cell-criteria-field" colspan="3">
-                        <select name="tenpoPkey" id="tenpoPkey" class="width-full"></select>
+                        <?php if ($searchFormData['requestFromTff160'] === '1'): ?>
+                            <?= h($searchFormData['tenpoName_fromTff160']); ?>
+                            <?= $this->AspitFood->hidden('tenpoPkey', ['id' => 'tenpoPkey', 'value' => $searchFormData['tenpoPkey_fromTff160']]) ?>
+                        <?php else: ?>
+                            <select name="tenpoPkey" id="tenpoPkey" class="width-full"></select>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -99,7 +104,12 @@ use App\View\AspitFoodView;
                     予算算出月度
                 </td>
                 <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->nengetsu('yosanCalculateYM', $minYear, $maxYear, $defaultYM, ['getsudo' => true]); ?>
+                    <?php if ($searchFormData['requestFromTff160'] === '1'): ?>
+                        <?= h(date_create_immutable($searchFormData['calculateYM_fromTff160'] . '/01')->format('Y年m月度')); ?>
+                        <?= $this->AspitFood->hidden('yosanCalculateYM', ['id' => 'yosanCalculateYM', 'value' => $searchFormData['calculateYM_fromTff160']]); ?>
+                    <?php else: ?>
+                        <?= $this->AspitFood->nengetsu('yosanCalculateYM', $minYear, $maxYear, $defaultYM, ['getsudo' => true]); ?>
+                    <?php endif; ?>
                 </td>
             </tr>
             <tr>
@@ -238,18 +248,16 @@ use App\View\AspitFoodView;
     <div id="resultContainer">
     </div>
 
+<?= $this->AspitFood->hidden('usingUriageYosan', ['id' => 'usingUriageYosan']); ?>
+
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTff150Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tff150', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
-<?php /* TODO：↓asp側では遷移元からの検索条件をcookieを使って引き継いでいる？PHP→ASPなのでasp側に細工が必要？ */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar200Form', 'type' => 'post', 'target' => 'windowTar200', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/ta/tar200/default.asp']); ?>
     <input type="hidden" name="popup" value="1">
-    <input type="hidden" name="hidDispCount" value="1">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar210Form', 'type' => 'post', 'target' => 'windowTar210', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/ta/tar210/default.asp']); ?>
     <input type="hidden" name="popup" value="1">
-    <input type="hidden" name="hidDispCount" value="1">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar150Form', 'type' => 'post', 'target' => 'windowTar150', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/ta/tar150/default.asp']); ?>
     <input type="hidden" name="popup" value="1">
-    <input type="hidden" name="hidDispCount" value="1">
 <?= $this->AspitFood->formEnd(); ?>

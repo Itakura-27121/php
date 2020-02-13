@@ -7,6 +7,7 @@
  * 「警告設定」画面用JavaScriptファイル
  *
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version Rev 19.12.17 No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 
 var isModified_meisaiForm;
@@ -32,7 +33,7 @@ var IS_CHECKED_TRUE = "1"; // チェックあり
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
- *           Rev 19.12.17 No.17_001 No.19_017  警告機能追加(s-939、s-1006) by 川浪
+ * @version Rev 19.12.17 No.17_001 No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function afOnloadOnce() { // jshint ignore:line
     /*--------------------
@@ -60,16 +61,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionResetInput":
                 //入力リセット
                 asInitialize(true);
-                break;
-            case "tenpoToggleRowBottom_off":
-            case "tenpoToggleRowBottom_on":
-                // SVR開閉制御
-                asToggleTenpoUnit();
-                break;
-            case "svrToggleRowBottom_off":
-            case "svrToggleRowBottom_on":
-                // SVR開閉制御
-                asToggleSvrUnit();
                 break;
             case "img_warningStartDate_calender":
                 //年齢（抽出条件コンテンツ・カレンダー） '%>
@@ -120,9 +111,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     // 警告使用開始日変更時
-    $(document).on("change", "#warningStartYear, #warningStartMonth, #warningStartDay", function () {
-        // 曜日の書き換え
-        rewriteWeekDay();
+    $(document).on("change", "#warningStartDate_Y, #warningStartDate_M, #warningStartDate_D", function () {
+        asChangeWarningStartDate();
     });
 
     // 警告カテゴリ使用制御
@@ -191,8 +181,8 @@ function asInitialize(vResetFlg) {
             $(".warningCategoryCheck").prop("disabled", true);
         }
     }
-    // 曜日表示
-    rewriteWeekDay();
+    // 警告使用開始日 初期化
+    asChangeWarningStartDate();
 
     //表示制御
     asAllChkWarningCategoryDisableControl(true);
@@ -318,9 +308,12 @@ function asCheckChangeWorkType() {
     }
 }
 
-function rewriteWeekDay() {
-    var date = $("#warningStartYear").val() + "/" + $("#warningStartMonth").val() + "/" + $("#warningStartDay").val();
-    $("#weekDay").text(moment(date).format("(ddd)"));
+/**
+ * 警告使用開始日 日付部品 値変更時イベント
+ * (曜日ラベル更新)
+ */
+function asChangeWarningStartDate() {
+    dateWarningStartDate.setWeekName();
 }
 
 /**
@@ -534,7 +527,7 @@ function onClickCommandWarningSelect() {
  * (警告チェック詳細・SVRメール送信先・店舗メール送信先)内トグルボタン押下時処理。
  */
 function asToggleRow(vClickedObj) {
-    var rowSuffix = $(vClickedObj).parent().find(".row-suffix").val();
+    var rowSuffix = $(vClickedObj).parent().parent().find(".row-suffix").val();
     var $toggleOnIcon = $(vClickedObj).parent().find(".toggle-triangle-icon-on");
     var $toggleOffIcon = $(vClickedObj).parent().find(".toggle-triangle-icon-off");
     var $targetRow = $(".toggle-row-" + rowSuffix);
@@ -550,7 +543,7 @@ function asToggleRow(vClickedObj) {
 }
 
 /**
- * ラジオボタン押下での活性化の制御
+ * 警告メール設定エリアの「送信タイミング」ラジオボタン押下時処理
  */
 function asMailSendTiming() {
     if ($("input[name=warningMailTiming]:checked").val() === "0") {

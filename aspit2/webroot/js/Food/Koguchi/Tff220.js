@@ -22,6 +22,7 @@
 //DateObj
 //編集フラグ
 var isModified_meisaiForm;
+var isUpdated;
 //セレクトボックス用のDeferredインタフェース
 var dfd_tenpoPkey;
 //データ入力中のセッション切れ防止のためのリクエストを送信する周期（単位：分）
@@ -208,11 +209,13 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandGotoTff150,#commandOpenWindowTar200,#commandDummy").removeClass("display-none");
     }
+
     //セレクトボックス初期化処理（処理待ち画像の非表示化は店舗チェンジイベントに任せる。）
     $("#tenpoPkey").empty();
     dfd_tenpoPkey()
         .done(function () {
-            asChangeTenpoPkey();
+            //Tff160(経費売上予算入力)からポップアップ表示の場合、自動検索実行
+            asChangeTenpoPkey($("#requestFromTff160").val() === "1");
         })
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -231,6 +234,13 @@ function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "売上予算シミュレータ"))) {
             return false;
+        }
+    } else {
+        if (isUpdated && $("#requestFromTff160").val() === "1") {
+            //ポップアップ表示 かつ 更新完了の場合、閉じるボタン押下で親ウィンドウの売上予算に値を反映
+            var xUsingUriageYosan = $("#usingUriageYosan").val();
+            window.opener.$("#uriageBudget").val(aspit.numberFormat(xUsingUriageYosan), 0, false);
+            window.opener.$("#hiddenUriageBudget").val(xUsingUriageYosan);
         }
     }
     return true;
@@ -321,7 +331,8 @@ function asHideMainMessage() {
  */
 function asChangeTargetGetsudo() {
     var xLabel;
-    var xFromMoment = moment(aspit.getNengetsuByPrefix("yosanCalculateYM"), "YYYY/MM").add("months", -$("#targetGetsudoFrom").val());
+    var xYosanCalculateYM = $("#requestFromTff160").val() === "1" ? $("#yosanCalculateYM").val() : aspit.getNengetsuByPrefix("yosanCalculateYM");
+    var xFromMoment = moment(xYosanCalculateYM, "YYYY/MM").add("months", -$("#targetGetsudoFrom").val());
     xLabel = xFromMoment.format("YYYY年MM月度");
     xLabel += " ～ ";
     var xToMoment = moment(xFromMoment.format("YYYY/MM"), "YYYY/MM").add("months", parseIntRemoveComma($("#targetGetsudoRange").val()) - 1);
@@ -337,25 +348,28 @@ function asChangeTargetGetsudo() {
 
 /**
  * 店舗セレクタ変更時処理。
+ * @param {boolean} vShouldSearch 自動検索実行が必要な場合はTrue（未指定時False）
  */
-function asChangeTenpoPkey() {
+function asChangeTenpoPkey(vShouldSearch) {
     var xMergeData = [];
     var xTenpoPkey = $("#tenpoPkey").val();
+    var xShouldSearch = vShouldSearch === true;
     if (xTenpoPkey) {
         xMergeData = [
             {"name": "kigyoCode", "value": parseIntRemoveComma(xTenpoPkey.substr(0, 8))},
             {"name": "tenpoCode", "value": parseIntRemoveComma(xTenpoPkey.substr(8, 4))}
         ];
     }
-    as_GetSearchCriteria(aspit.getFormData(null, xMergeData, null));
+    as_GetSearchCriteria(aspit.getFormData(null, xMergeData, null), xShouldSearch);
 }
 
 /**
  * 検索条件取得処理。
  *
  * @param {object} vData 送信データ配列
+ * @param {boolean} vShouldSearch 自動検索実行が必要な場合はTrue
  */
-function as_GetSearchCriteria(vData) {
+function as_GetSearchCriteria(vData, vShouldSearch) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
@@ -366,6 +380,10 @@ function as_GetSearchCriteria(vData) {
         , success: function (json) { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
                 asSetSearchCriteria(json.searchCriteria);
+                if (vShouldSearch) {
+                    //自動検索実行
+                    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                }
             } else {
                 asShowMainMessage(json.resultMessage);
                 aspit.closeLoadingWait();
@@ -399,7 +417,9 @@ function asSetSearchCriteria(vCriteria) {
         $("input[name='hasuShoriMethodKubun']").val([vCriteria["hasuShoriMethodKubun"]]);
     }
     $("#targetGetsudoRange,input[name='viewPersonalCostTable']").trigger("change");
-    aspit.closeLoadingWait();
+    if ($("#requestFromTff160").val() !== "1") {
+        aspit.closeLoadingWait();
+    }
 }
 
 //endregion
@@ -441,7 +461,7 @@ function afValidate_loadMeisai() {
         return false;
     }
     var $xTargetGetsudoRange = $("#targetGetsudoRange");
-    if ($("#targetGetsudoFrom").val() < $xTargetGetsudoRange.val()) {
+    if ($("#targetGetsudoFrom").val() - 0 < $xTargetGetsudoRange.val() - 0) {
         alert("実績参照期間（期間）に実績参照期間（開始）以下の数値を入力してください。");
         aspit.setFocus($xTargetGetsudoRange);
         return false;
@@ -736,6 +756,7 @@ function validateMeisaiInputData($vObject) {
  * @param {Object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadMeisai(vData) {
+    isUpdated = false;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
@@ -1478,24 +1499,26 @@ function asCalculatePersonalCost($vObject) {
     //小計の計算
     var xPersonalCount = parseIntRemoveComma($xRow.find("input[name=personalCount]").val());
     var xCostByHour = parseIntRemoveComma($xRow.find("input[name=costByHour]").val());
-    var xAverageTime = parseIntRemoveComma($xRow.find("input[name=averageTime]").val());
+    var xAverageTime = parseFloat(aspit.removeComma($xRow.find("input[name=averageTime]").val()));
     var xDateCount = parseIntRemoveComma($xRow.find("input[name=dateCount]").val());
     var xTemp;
     xTemp = hasuShoriWithComma(xCostByHour * xAverageTime * xPersonalCount, 0, false);
     $xRow.find("span[data-cell-name=costByDay]").text(xTemp);
     $xRow.find("input[name=costByDay]").val(xTemp);
-    $xRow.find("span[data-cell-name=kingaku]").text(hasuShoriWithComma(xCostByHour * xAverageTime * xPersonalCount * xDateCount, 0, false));
+    xTemp = hasuShoriWithComma(xCostByHour * xAverageTime * xPersonalCount * xDateCount, 0, false);
+    $xRow.find("span[data-cell-name=kingaku]").text(xTemp);
     $xRow.find("input[name=kingaku]").val(xTemp);
     //合計の計算
-    xPersonalCount = xCostByHour = 0;
+    var xTotalCostByDay = 0;
+    var xTotalKingaku = 0;
     $("#personalCostTable").find("tbody tr").each(function () {
         if ($(this).find("input[name=personalCount]").length > 0) {
-            xCostByHour += parseIntRemoveComma(aspit.trim($(this).find("span[data-cell-name=costByDay]").text()));
-            xPersonalCount += parseIntRemoveComma($(this).find("input[name=personalCount]").val());
+            xTotalCostByDay += parseIntRemoveComma(aspit.trim($(this).find("span[data-cell-name=costByDay]").text()));
+            xTotalKingaku += parseIntRemoveComma(aspit.trim($(this).find("span[data-cell-name=kingaku]").text()));
         }
     });
-    $("#totalCostByDay").text(hasuShoriWithComma(xCostByHour, 0, false));
-    $("#totalKingaku").text(hasuShoriWithComma(xCostByHour * xPersonalCount, 0, false));
+    $("#totalCostByDay").text(hasuShoriWithComma(xTotalCostByDay, 0, false));
+    $("#totalKingaku").text(hasuShoriWithComma(xTotalKingaku, 0, false));
 }
 
 //endregion
@@ -1576,8 +1599,12 @@ function as_updateYosan(vData) {
         , success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {number} resultCode
              * @property {string} resultMessage
+             * @property {number} usingUriageYosan
              */
+            isUpdated = true;
+            $("#usingUriageYosan").val(json.usingUriageYosan);
             asShowMainMessage(json.resultMessage);
         }
         , error: function () { // Ajaxエラー時処理

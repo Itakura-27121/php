@@ -133,6 +133,14 @@ use App\View\AspitFoodView;
 </div>
 <div id="meisaiContainer">
 </div>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTff220Form', 'type' => 'post', 'target' => 'windowTff220', 'url' => $this->Url->build(['controller' => 'Tff220', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<input type="hidden" name="requestFromTff160" value="1">
+<input type="hidden" name="tenpoPkey_fromTff160"
+       value="<?= h(str_pad($searchFormData['hidKigyoCode'], 8, '0', STR_PAD_LEFT) . str_pad($searchFormData['hidTenpoCode'], 4, '0', STR_PAD_LEFT)); ?>">
+<input type="hidden" name="calculateYM_fromTff160" value="<?= h($searchFormData['hidNengetsu']); ?>">
+<?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
 

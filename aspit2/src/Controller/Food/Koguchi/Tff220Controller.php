@@ -73,10 +73,17 @@ class Tff220Controller extends BaseAspitKoguchiController
             $dao = new Tff220Dao($this);
             $searchFormData = $this->request->getData();
             $searchFormData += [
-                'requestFromTff160' => '0',
+                'requestFromTff160'      => '0',
+                'tenpoPkey_fromTff160'   => '0',
+                'tenpoName_fromTff160'   => '',
+                'calculateYM_fromTff160' => '',
             ];
             $minYear = DateTimeUtility::modifySameDay('today', '-1 year')->format('Y');
             $maxYear = DateTimeUtility::modifySameDay('today', '+1 year')->format('Y');
+            if ($searchFormData['requestFromTff160'] === '1') {
+                //ポップアップ表示時、店舗名の取得
+                $searchFormData['tenpoName_fromTff160'] = $dao->selectTenpoName($searchFormData);
+            }
 
             //システム日付から月度を求め、次月度を予算算出月度の初期値とする。
             $defaultYM = DateTimeUtility::modifySameDay($dao->selectSystemGetsudo(), '+1 month')->format('Y/m');
@@ -223,7 +230,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData',
-            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'personalCostTotalData'));
+            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData'));
     }
 
     /**
@@ -259,8 +266,9 @@ class Tff220Controller extends BaseAspitKoguchiController
             'isConfirm'             => $requestData['confirmFlag'] === '1',
         ];
         $dao = new Tff220Dao($this);
+        $usingUriageYosan = '0';
         $resultCode = CODE_SUCCESSFUL;
-        $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], true, $requestData['requestFromTff160'] === '1');
+        $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], $requestData['isConfirm'], $requestData['requestFromTff160'] === '1');
 
         //採用シミュレータIDの取得
         $requestData['simulatorList'] = [
@@ -272,6 +280,7 @@ class Tff220Controller extends BaseAspitKoguchiController
         foreach ($requestData['simulatorList'] as $simulatorId => $simulatorName) {
             if ($requestData['usingSimulatorName'] === $simulatorName) {
                 $requestData['usingSimulatorId'] = $simulatorId;
+                $usingUriageYosan = $requestData["{$simulatorName}_getsudo_uriageYosan"];
                 break;
             }
         }
@@ -306,7 +315,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'usingUriageYosan'));
     }
 
     /**
@@ -336,17 +345,17 @@ class Tff220Controller extends BaseAspitKoguchiController
         //完了メッセージ
         if ($isConfirm) {
             //予算確定
+            $resultMessage .= "で予算が適用されました。\n";
+            $resultMessage .= '更新が完了しました。';
+        } else {
+            //一時保存（Tff160からポップアップの場合もこっち）
             if ($isRequestFromTff160) {
                 $resultMessage .= "で予算が反映されました。\n";
                 $resultMessage .= '予算を確定する場合は、経費売上予算入力画面で申請してください。';
             } else {
-                $resultMessage .= "で予算が適用されました。\n";
-                $resultMessage .= '更新が完了しました。';
+                $resultMessage .= "で予算が一時保存されました。\n";
+                $resultMessage .= '予算を確定する場合は、本画面で確定してください。';
             }
-        } else {
-            //一時保存
-            $resultMessage .= "で予算が一時保存されました。\n";
-            $resultMessage .= '予算を確定する場合は、本画面で確定してください。';
         }
         return $resultMessage;
     }
