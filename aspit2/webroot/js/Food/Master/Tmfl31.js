@@ -774,10 +774,10 @@ function afValidateUpdateDate() {
         $targetFrom = $("#inputValueOverTimeSet_" + i);
         $targetTo = $("#inputValueOverTimeSet_" + (i + 1));
         if ($targetFrom.val() > 0 && $targetTo.val() > 0) {
-            if (!aspit.validateCompareNumeric($targetFrom, $targetTo, "日にちの設定")) {
+            if (!aspit.validateCompareNumeric($targetFrom, $targetTo, "時間の設定")) {
                 return false;
             } else if ($targetFrom.val() == $targetTo.val()) {
-                alert(getAspitMessage(CODE_VALIDATE_REVERSE, "日にちの設定"));
+                alert(getAspitMessage(CODE_VALIDATE_REVERSE, "時間の設定"));
                 aspit.setFocus($targetTo);
                 return false;
             }
