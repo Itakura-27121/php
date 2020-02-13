@@ -756,15 +756,28 @@ function afValidateUpdateDate() {
         }
     }
 
-    // １ヶ月の残業時間警告 設定１～４ (日付セレクト大小チェック)
+    // １ヶ月の残業時間警告 設定１～４ (大小チェック)
     for (i = 0; i < 3; i++) {
+        // 日付セレクト
         var $targetFrom = $("#selectValueOverTimeSet_" + i);
         var $targetTo = $("#selectValueOverTimeSet_" + (i + 1));
         if ($targetFrom.val() > 0 && $targetTo.val() > 0) {
             if (!aspit.validateCompareNumeric($targetFrom, $targetTo, "日にちの設定")) {
                 return false;
-            }else if($targetFrom.val() == $targetTo.val()){
+            } else if ($targetFrom.val() == $targetTo.val()) {
                 alert(getAspitMessage(CODE_VALIDATE_REVERSE, "日にちの設定"));
+                aspit.setFocus($targetTo);
+                return false;
+            }
+        }
+        // 時間テキスト
+        $targetFrom = $("#inputValueOverTimeSet_" + i);
+        $targetTo = $("#inputValueOverTimeSet_" + (i + 1));
+        if ($targetFrom.val() > 0 && $targetTo.val() > 0) {
+            if (!aspit.validateCompareNumeric($targetFrom, $targetTo, "時間の設定")) {
+                return false;
+            } else if ($targetFrom.val() == $targetTo.val()) {
+                alert(getAspitMessage(CODE_VALIDATE_REVERSE, "時間の設定"));
                 aspit.setFocus($targetTo);
                 return false;
             }
