@@ -156,7 +156,9 @@ use App\View\AspitFoodView;
 </div>
 <div id="divLinkSpace">
     <div class="flexbox-flex-end">
-        <div id="linkToTBR250" class="text-button command-button output-button">警告者一覧</div>
+        <?php if ($searchCondition === '3'): //検索条件が「警告者」の場合 ?>
+            <div id="linkToTBR250" class="text-button command-button output-button">警告者一覧</div>
+        <?php endif; ?>
         <?php if ($fcmode === FcMode::NORMAL || $fcmode === FcMode::FC_SEE): ?>
             <div id="linkToTBF050" class="text-button command-button output-button">勤怠入力</div>
         <?php endif; ?>
@@ -1352,18 +1354,19 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbr250Form', 'type' => 'post', 'url' => '/food/kintai/tbr250' . $urlAdd]); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbr250Form', 'type' => 'post', 'url' => '/food/kintai/tbr250']); ?>
 <?= $this->AspitFood->hidden('moveFrom', ['val' => 'pageMoveTBR020']); ?>
 <?= $this->AspitFood->hidden('criteriaJson', ['val' => json_encode($meisaiFormData)]); ?>
-<?= $this->AspitFood->hidden('searchCriteria', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('backUrl', ['val' => '/food/kintai/tbr020']); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
+<?= $this->AspitFood->hidden('popup', ['val' => $meisaiFormData['isPopup'] ? '1' : '0']); ?>
+
 <?= $this->AspitFood->hidden('targetDateFrom', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('targetDateTo', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('targetYm', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('kigyoCode', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('tenpoPkey', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('kigyo', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('tenpo', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('employeeKubun', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('employeeCode', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <input type="hidden" id="resultCode" value="<?= h($resultCode) ?>"/>

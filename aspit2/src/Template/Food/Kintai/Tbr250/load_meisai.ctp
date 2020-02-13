@@ -12,6 +12,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var string        $fcMode
  * @var bool          $isTenpo
+ * @var bool          $isPopup
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $pageDataList
@@ -212,5 +213,39 @@ $includeFormName = function (string $name) {
     <?php endif; ?>
 <?php endforeach; ?>
 <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
-<?php $this->AspitFood->formEnd(); ?>
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php /*▽▽▽ 画面遷移用フォーム ▽▽▽*/ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbr020Form', 'type' => 'post', 'url' => '/food/kintai/tbr020']); ?>
+<?= $this->AspitFood->hidden('moveFrom', ['val' => 'pageMoveTBR250']); ?>
+<?= $this->AspitFood->hidden('criteriaJson', ['val' => json_encode($requestData)]); ?>
+<?= $this->AspitFood->hidden('backUrl', ['val' => '/food/kintai/tbr250']); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcMode]); ?>
+<?= $this->AspitFood->hidden('popup', ['val' => $isPopup ? '1' : '0']); ?>
+
+<?= $this->AspitFood->hidden('dateMethod', ['val' => '3']); ?>
+<?= $this->AspitFood->hidden('targetDateFrom', ['val' => $requestData['toTbr020SearchTargetDateFrom']]); ?>
+<?= $this->AspitFood->hidden('targetDateTo', ['val' => $requestData['toTbr020SearchTargetDateTo']]); ?>
+<?= $this->AspitFood->hidden('kigyo', ['val' => isset($requestData['kigyo']) ? $requestData['kigyo'] : '0']); ?>
+<?= $this->AspitFood->hidden('tenpo', ['val' => isset($requestData['tenpo']) ? $requestData['tenpo'] : '0']); ?>
+<?= $this->AspitFood->hidden('employeeKubun', ['val' => bcsub($requestData['employeeKubun'], '1', 0)]); //勤怠一覧表が[0, 1, 2] 警告者一覧が[1, 2, 3]のため ?>
+<?= $this->AspitFood->hidden('employeeCode', ['val' => $requestData['employeeCode']]); ?>
+<?= $this->AspitFood->formEnd(); ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbr040Form', 'type' => 'post', 'url' => '/food/kintai/tbr040']); ?>
+<?= $this->AspitFood->hidden('moveFrom', ['val' => 'pageMoveTBR250']); ?>
+<?= $this->AspitFood->hidden('criteriaJson', ['val' => json_encode($requestData)]); ?>
+<?= $this->AspitFood->hidden('backUrl', ['val' => '/food/kintai/tbr250']); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcMode]); ?>
+<?= $this->AspitFood->hidden('popup', ['val' => $isPopup ? '1' : '0']); ?>
+
+<?= $this->AspitFood->hidden('dateMethod', ['val' => $requestData['toTbr040DateMethod']]); ?>
+<?= $this->AspitFood->hidden('targetGetsudo', ['val' => $requestData['toTbr040SearchTargetGetsudo']]); ?>
+<?= $this->AspitFood->hidden('targetDateFrom', ['val' => $requestData['toTbr040SearchTargetDateFrom']]); ?>
+<?= $this->AspitFood->hidden('dayList', ['val' => $requestData['toTbr040SearchTargetDateSpan']]); ?>
+<?= $this->AspitFood->hidden('kigyo', ['val' => isset($requestData['kigyo']) ? $requestData['kigyo'] : '0']); ?>
+<?= $this->AspitFood->hidden('tenpo', ['val' => isset($requestData['tenpo']) ? $requestData['tenpo'] : '0']); ?>
+<?= $this->AspitFood->hidden('employeeKubun', ['val' => bcsub($requestData['employeeKubun'], '1', 0)]); //勤怠集計表が[0, 1, 2] 警告者一覧が[1, 2, 3]のため ?>
+<?= $this->AspitFood->formEnd(); ?>
+
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>

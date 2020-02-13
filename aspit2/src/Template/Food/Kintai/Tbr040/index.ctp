@@ -29,6 +29,9 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
+<?php if ($searchFormData['backUrl']): ?>
+    <li id="commandBack" class="text-button command-button">戻る</li>
+<?php endif; ?>
 <li id="commandDownload" class="text-button command-button">ダウン<br>ロード</li>
 <li id="commandOutputLog" class="text-button command-button">出力履歴</li>
 <div class="description cell-background-color">
@@ -391,3 +394,9 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'backToPrePageForm', 'type' => 'post', 'url' => $searchFormData['backUrl']]); ?>
+<?= $this->AspitFood->hidden('isReturnToThis', ['val' => '1']); ?>
+<?= $this->AspitFood->hidden('criteriaJson', ['val' => $searchFormData['criteriaJson']]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
+<?= $this->AspitFood->hidden('popup', ['val' => $isPopup ? '1' : '0']); ?>
+<?= $this->AspitFood->formEnd(); ?>

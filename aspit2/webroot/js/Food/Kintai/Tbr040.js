@@ -13,8 +13,17 @@
 /*global URL_WAIT_KINTAI_COMMON_BATCH: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
-/*global INITIALIZE_SEARCH_FLAG: false */
 /*global pageMoveToTBR020Form: false */
+
+/*global INITIALIZE_SEARCH_FLAG: false */
+/*global IS_RETURN_TO_THIS: false */
+/*global INIT_VALUE_DATE_METHOD: false */
+/*global INIT_VALUE_TARGET_GETSUDO: false */
+/*global INIT_VALUE_TARGET_DATE_FROM: false */
+/*global INIT_VALUE_TARGET_DAY_LIST: false */
+/*global INIT_VALUE_KIGYO_CODE: false */
+/*global INIT_VALUE_TENPO_PKEY: false */
+/*global INIT_VALUE_EMPLOYEE_KUBUN: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -128,6 +137,11 @@ function afOnloadOnce() { // jshint ignore:line
                 //条件表示（コマンドリスト）
                 asToggleSearchBlock(true);
                 break;
+            case "commandBack":
+                //戻る（コマンドリスト）
+                //勤怠集計表以外から遷移時の戻る押下時
+                backToPrePageForm.submit();
+                break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
                 if (aspit.isSmartphone()) {
@@ -207,7 +221,7 @@ function afOnloadOnce() { // jshint ignore:line
         var kigyoCriteriaFactory = function () {
             return {};
         };
-        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, $("#hidKigyo").val(), false, [{
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, INIT_VALUE_KIGYO_CODE, false, [{
             value: "0",
             text: "全ての企業"
         }]);
@@ -224,12 +238,11 @@ function afOnloadOnce() { // jshint ignore:line
             "kigyoCode": kigyoCode
         };
     };
-    var hidTenpo = [];
-    var $hidTenpo = $("#hidTenpo");
-    if ($hidTenpo.length) {
-        hidTenpo = $hidTenpo.val().split(",");
+    var xTenpoPkey = "0";
+    if (!$(searchForm.isTenpo).val()) {
+        xTenpoPkey = INIT_VALUE_TENPO_PKEY.split(",");
     }
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, hidTenpo, false, [{
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, xTenpoPkey, false, [{
         value: "0",
         text: "全ての店舗"
     }]);
@@ -410,16 +423,53 @@ function asInitialize(vResetFlg) {
         //フォームコンポーネントの初期化
         searchForm.reset();
     }
-    if (!INITIALIZE_SEARCH_FLAG) {
-        //クッキー値の適用(※戻るボタン(勤怠一覧表)により遷移時以外のみ)
-        $("#datemethod-" + aspit.loadCookie("dateMethod", 0)).prop("checked", true);
-        $("#shainkubun-" + aspit.loadCookie("shainKubun", 2)).prop("checked", true);
-        $("#personalcostwarning-" + aspit.loadCookie("personalCostWarning", 1)).prop("checked", true);
-        $("#displaytargetdata-" + aspit.loadCookie("displayTargetData", 1)).prop("checked", true);
-        $("#ouen-" + aspit.loadCookie("ouen", 0)).prop("checked", true);
-        $("#trafficcost-" + aspit.loadCookie("trafficCostDisplay", 0)).prop("checked", true);
-        $("#countkingaku-" + aspit.loadCookie("countKingaku", 0)).prop("checked", true);
+
+
+    //クッキー値の適用(※戻るボタン(勤怠一覧表)により遷移時以外のみ)
+    var xDataMethod = aspit.loadCookie("dateMethod", 0);
+    var xShainKubun = aspit.loadCookie("shainKubun", 2);
+    var xPersonalCostWarning = aspit.loadCookie("personalCostWarning", 2);
+    var xDisplayTargetData = aspit.loadCookie("displayTargetData", 2);
+    var xOuen = aspit.loadCookie("ouen", 2);
+    var xTrafficCost = aspit.loadCookie("trafficCostDisplay", 2);
+    var xCountKingaku = aspit.loadCookie("countKingaku", 2);
+
+    if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
+        //初期値の取得（画面遷移時）
+        //検索条件
+        xDataMethod = INIT_VALUE_DATE_METHOD;
+        //対象期間
+        switch (INIT_VALUE_DATE_METHOD) {
+            case "0": //対象月度指定
+                var $targetGetsudo_Y = $("#targetGetsudo_Y");
+                var $targetGetsudo_M = $("#targetGetsudo_M");
+                $targetGetsudo_Y.val(INIT_VALUE_TARGET_GETSUDO.substring(0, 4));
+                $targetGetsudo_M.val(INIT_VALUE_TARGET_GETSUDO.substring(5, 7));
+                break;
+            case "1": //日付範囲指定
+                var $targetDateFrom_Y = $("#targetDateFrom_Y");
+                var $targetDateFrom_M = $("#targetDateFrom_M");
+                var $targetDateFrom_D = $("#targetDateFrom_D");
+                var $dayList = $("#dayList");
+                $targetDateFrom_Y.val(INIT_VALUE_TARGET_DATE_FROM.substring(0, 4));
+                $targetDateFrom_M.val(INIT_VALUE_TARGET_DATE_FROM.substring(5, 7));
+                $targetDateFrom_D.val(INIT_VALUE_TARGET_DATE_FROM.substring(8, 10));
+                $dayList.val(INIT_VALUE_TARGET_DAY_LIST);
+                break;
+        }
+
+        //従業員区分
+        xShainKubun = INIT_VALUE_EMPLOYEE_KUBUN;
     }
+    //初期値の適用
+    $("input[name=dateMethod]").val([xDataMethod]);
+    $("input[name=shainKubun]").val([xShainKubun]);
+    $("input[name=personalCostWarning]").val([xPersonalCostWarning]);
+    $("input[name=displayTargetData]").val([xDisplayTargetData]);
+    $("input[name=ouen]").val([xOuen]);
+    $("input[name=trafficCostDisplay]").val([xTrafficCost]);
+    $("input[name=countKingaku]").val([xCountKingaku]);
+
     //表示制御
     asToggleSearchBlock(true);
     asChangeDateMethod();
@@ -427,6 +477,8 @@ function asInitialize(vResetFlg) {
     asChangeTargetDate();
     asChangePdfFormatList();
     dateTargetDateFrom.setWeekName();
+
+
     //セレクトボックス全部クリア
     $("#kigyo, #tenpo, #busho, #kanriKubun").empty();
     //セレクトボックス初期化処理
@@ -447,7 +499,13 @@ function asInitialize(vResetFlg) {
             .always(function () {
                 if (INITIALIZE_SEARCH_FLAG) {
                     //初期検索処理
-                    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                    if (IS_RETURN_TO_THIS) {
+                        //ワーク取得のみ
+                        as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                    } else {
+                        //ワーク作成から
+                        asOnClick_loadMeisai();
+                    }
                 } else {
                     aspit.closeLoadingWait();
                 }
@@ -469,7 +527,13 @@ function asInitialize(vResetFlg) {
                 .always(function () {
                     if (INITIALIZE_SEARCH_FLAG) {
                         //初期検索処理
-                        as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                        if (IS_RETURN_TO_THIS) {
+                            //ワーク取得のみ
+                            as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                        } else {
+                            //ワーク作成から
+                            asOnClick_loadMeisai();
+                        }
                     } else {
                         aspit.closeLoadingWait();
                     }

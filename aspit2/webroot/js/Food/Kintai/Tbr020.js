@@ -30,6 +30,8 @@
 /*global INIT_VALUE_TARGET_YM: false */
 /*global INIT_VALUE_TARGET_DATE_FROM: false */
 /*global INIT_VALUE_TARGET_DATE_TO: false */
+/*global INIT_VALUE_EMPLOYEE_KUBUN: false */
+/*global INIT_VALUE_EMPLOYEE_CODE: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -111,9 +113,9 @@
  * @property {Object} searchCriteria
  * @property {Object} targetDateFrom
  * @property {Object} targetDateTo
- * @property {Object} targetYm
- * @property {Object} kigyoCode
- * @property {Object} tenpoPkey
+ * @property {Object} targetGetsudo
+ * @property {Object} kigyo
+ * @property {Object} tenpo
  * @property {Object} employeeKubun
  * @property {Object} employeeCode
  */
@@ -203,6 +205,10 @@ function afOnloadOnce() { // jshint ignore:line
                                 returnToTbr042Form.submit();
                                 break;
                         }
+                        break;
+                    default:
+                        //勤怠集計表以外から遷移時の戻る押下時
+                        backToPrePageForm.submit();
                         break;
                 }
                 break;
@@ -582,8 +588,13 @@ function asInitialize(vResetFlg) {
                     dateTargetDateTo.setWeekName();
                 }
                 break;
-            default: //戻る遷移
+            default:
+                //戻る遷移 または 勤怠集計表以外から遷移時
                 //画面遷移前の検索条件をセットする
+                //検索条件
+                $(searchForm.searchCondition).val([INIT_VALUE_SEARCH_CONDITION]);
+                asChangeSearchCondition();
+
                 //対象期間
                 switch ($(searchForm.searchCondition).filter(":checked").val()) {
                     case "0": //日付指定
@@ -608,6 +619,11 @@ function asInitialize(vResetFlg) {
                         dateTargetDateTo.setWeekName();
                         break;
                 }
+                //従業員区分
+                $(searchForm.employeeKubun).val([INIT_VALUE_EMPLOYEE_KUBUN]);
+                //従業員コード
+                $(searchForm.employeeCode).val(INIT_VALUE_EMPLOYEE_CODE);
+
                 break;
         }
     }
@@ -615,6 +631,7 @@ function asInitialize(vResetFlg) {
     //セレクトボックス全部クリア
     $("#kigyoCode, #tenpoPkey, #kanriKubun, #kanriKubun1, #kanriKubun2, #kanriKubun3").empty();
     //セレクトボックス初期化処理
+    //メモ：サンプルコード「https://cosmicb-2s.backlog.com/alias/wiki/242437」のように修正したいが、検証時間の都合上見送る. 2020/02/05 時点
     if (dfd_kigyoCode) {
         //企業初期化
         //->店舗初期化
@@ -2074,26 +2091,37 @@ function asMoveProgram($obj) {
 function asSetSearchCriteria() {
 
     //TBR250への遷移処理時
-    //検索条件
-    $(pageMoveToTbr250Form.searchCriteria).val($(meisaiForm.hidSearchCondition).val());
     //対象期間
     $(pageMoveToTbr250Form.targetDateFrom).val($(meisaiForm.searchTargetDateFrom).val());
     $(pageMoveToTbr250Form.targetDateTo).val($(meisaiForm.searchTargetDateTo).val());
-    $(pageMoveToTbr250Form.targetYm).val($(meisaiForm.searchTargetYm).val());
     //企業CD
-    $(pageMoveToTbr250Form.kigyoCode).val($(meisaiForm.headerKigyoCode).val());
+    //企業は開いているページの企業CDを遷移
+    $(pageMoveToTbr250Form.kigyo).val($(meisaiForm.headerKigyoCode).val());
     //店舗CD
+    //勤怠一覧表(マルチセレクト)→警告者一覧(シングルセレクト)のため、開いている店舗CDを遷移
     if ($(meisaiForm.headerTenpoPkey).length) {
-        $(pageMoveToTbr250Form.tenpoPkey).val($(meisaiForm.headerTenpoPkey).val());
+        $(pageMoveToTbr250Form.tenpo).val($(meisaiForm.headerTenpoPkey).val());
     } else {
-        $(pageMoveToTbr250Form.tenpoPkey).val($(meisaiForm.hidTenpoPkey).val());
+        $(pageMoveToTbr250Form.tenpo).val($(meisaiForm.hidTenpoPkey).val());
     }
     //従業員CD
-    if ($(meisaiForm.headerEmployeeCode).length) {
-        $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.headerEmployeeCode).val());
-    } else {
-        $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.hidEmployeeCode).val());
+    //検索条件で指定した従業員CDを遷移
+    $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.hidEmployeeCode).val());
+    //従業員区分 (警告者一覧とは値の持ち方が異なるので、変換)
+    var xEmployeeKubun = "3";
+    switch($(meisaiForm.searchEmployeeKubun).val()){
+        case "0":
+            //社員
+            xEmployeeKubun = "1";
+            break;
+        case "1":
+            //PA
+            xEmployeeKubun = "2";
+            break;
+        case "2":
+            //全員
+            xEmployeeKubun = "3";
+            break;
     }
-    //従業員区分
-    $(pageMoveToTbr250Form.employeeKubun).val($(meisaiForm.searchEmployeeKubun).val());
+    $(pageMoveToTbr250Form.employeeKubun).val(xEmployeeKubun);
 }
