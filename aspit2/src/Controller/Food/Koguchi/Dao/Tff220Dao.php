@@ -2374,7 +2374,7 @@ SELECT [F_店舗別月度売上予算シミュレータ結果].[企業CD]
       ,[F_店舗別月度売上予算シミュレータ結果].[店舗CD]
       ,[Z_年月日].[年月日] AS 売上日
       ,:calculateNendo_1 AS 売上年度
-      ,ROUND(CASE WHEN CONVERT(numeric, :maxCustomerCountRatio_1) = 0
+      ,ROUND(CASE WHEN CONVERT(money, :maxCustomerCountRatio_1) = 0
                   THEN [F_店舗別月度売上予算シミュレータ結果].[客数]
                   ELSE CASE CASE [Z_年月日].[祝日祝前日区分]
                             WHEN 0 THEN [Z_年月日].[曜日区分]
@@ -2393,7 +2393,7 @@ SELECT [F_店舗別月度売上予算シミュレータ結果].[企業CD]
                        WHEN 6 THEN [M_曜日別売上比率].[曜日客数比率6]
                        ELSE        [M_曜日別売上比率].[曜日客数比率7]
                        END * [F_店舗別月度売上予算シミュレータ結果].[客数]
-             END / CONVERT(numeric, :totalCustomerCountRatio), 0) AS 客数
+             END / CONVERT(money, :totalCustomerCountRatio), 0) AS 客数
       ,CASE WHEN CASE CASE [Z_年月日].[祝日祝前日区分]
                       WHEN 0 THEN [Z_年月日].[曜日区分]
                       WHEN 1 THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
@@ -2412,7 +2412,7 @@ SELECT [F_店舗別月度売上予算シミュレータ結果].[企業CD]
                  ELSE        [M_曜日別売上比率].[曜日客数比率7]
                  END = :maxCustomerCountRatio_2
             THEN 1 ELSE 0 END AS 客数最大比率フラグ
-      ,ROUND(CASE WHEN CONVERT(numeric, :maxKingakuRatio_1) = 0
+      ,ROUND(CASE WHEN CONVERT(money, :maxKingakuRatio_1) = 0
                   THEN [F_店舗別月度売上予算シミュレータ結果].[売上予算]
                   ELSE CASE CASE [Z_年月日].[祝日祝前日区分]
                             WHEN 0 THEN [Z_年月日].[曜日区分]
@@ -2431,7 +2431,7 @@ SELECT [F_店舗別月度売上予算シミュレータ結果].[企業CD]
                        WHEN 6 THEN [M_曜日別売上比率].[曜日金額比率6]
                        ELSE        [M_曜日別売上比率].[曜日金額比率7]
                        END * [F_店舗別月度売上予算シミュレータ結果].[売上予算]
-             END / CONVERT(numeric, :totalKingakuRatio), 0) AS 金額
+             END / CONVERT(money, :totalKingakuRatio), 0) AS 金額
       ,CASE WHEN CASE CASE [Z_年月日].[祝日祝前日区分]
                       WHEN 0 THEN [Z_年月日].[曜日区分]
                       WHEN 1 THEN [M_曜日別売上比率].[祝祭当日計算ﾌﾗｸﾞ]
@@ -2535,17 +2535,19 @@ SQL;
                 $diff = $getDifferent($result, true);
                 foreach ($result as &$item) {
                     if ($item["{$colName}最大比率フラグ"] === '1') {
-                        $item[$colName] += $diff["{$colName}差分"];
+                        $item[$colName] += $diff;
                     }
                 }
 
-                //改めて差分を求めて、まだ残っている差分があれば一番目の最大比率の日に加算する。
+                //改めて差分を求めて、差が無くなるまで最大比率の日付に売上日昇順で 1 加算していく
                 $diff = $getDifferent($result, false);
-                foreach ($result as &$item) {
-                    if ($item["{$colName}最大比率フラグ"] === '1') {
-                        $item[$colName] += $diff["{$colName}差分"];
-                        break;
+                $index = 0;
+                while ($diff !== 0) {
+                    if ($result[$index]["{$colName}最大比率フラグ"] === '1') {
+                        $result[$index][$colName] += 1;
+                        $diff += $diff < 0 ? 1 : -1;
                     }
+                    $index++;
                 }
             } else {
                 // 🔻 [M_曜日別売上比率] に設定が存在しない場合
