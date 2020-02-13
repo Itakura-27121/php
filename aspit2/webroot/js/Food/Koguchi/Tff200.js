@@ -499,7 +499,7 @@ function initialize_loadHistoryLayer(resultCode, isProcessing) {
             }
             aspit.openLayer(xLayerLevel);
 
-            // 処理中データが存在する場合10秒毎に再表示
+            // 処理中データが存在する場合5秒毎に再表示
             if (xExistsProcessing) {
                 setTimeout(function () {
                     // 出力履歴レイヤを表示し続けているとき
@@ -507,7 +507,7 @@ function initialize_loadHistoryLayer(resultCode, isProcessing) {
                         var progress = !$("#progressMessage_loadHistoryLayer").hasClass("display-none");
                         as_loadHistoryLayer(aspit.getFormData(null, null, null), progress);
                     }
-                }, 10000);
+                }, 5000);
             }
             break;
         default:
