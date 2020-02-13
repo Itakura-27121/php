@@ -223,7 +223,7 @@ use App\View\AspitFoodView;
                 <?php /* 月テーブルに構成比は無し */ ?>
             </td>
             <td class="table-cell-right">
-                <span id="weekdayAndHolidayPersonalCostRateLabel">f
+                <span id="weekdayAndHolidayPersonalCostRateLabel">
                     <?php if ($requestData['viewPersonalCostTable'] === '1'): ?>
                         <?= h(Tff220Define::formatNumber($yosanRow['人件費率'], 1) . '%') ?>
                     <?php endif; ?>

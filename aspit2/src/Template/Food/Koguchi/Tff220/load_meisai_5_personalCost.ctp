@@ -71,7 +71,7 @@ use App\View\AspitFoodView;
                              'data-dec-digit' => '0',
                              'data-not-minus' => '1']); ?>
                     <?php else: ?>
-                        <span><?= h(Tff220Define::formatNumber($row['人数'])) ?></span>%
+                        <span><?= h(Tff220Define::formatNumber($row['人数'])) ?></span>
                     <?php endif; ?>
                     人
                 </td>
@@ -86,7 +86,7 @@ use App\View\AspitFoodView;
                              'data-dec-digit' => '0',
                              'data-not-minus' => '1']); ?>
                     <?php else: ?>
-                        <span><?= h(Tff220Define::formatNumber($row['平均時給'])) ?></span>%
+                        <span><?= h(Tff220Define::formatNumber($row['平均時給'])) ?></span>
                     <?php endif; ?>
                     円
                 </td>
@@ -106,7 +106,7 @@ use App\View\AspitFoodView;
                              'data-dec-digit' => '2',
                              'data-not-minus' => '1']); ?>
                     <?php else: ?>
-                        <span><?= h($row['平均時間']) ?></span>%
+                        <span><?= h($row['平均時間']) ?></span>
                     <?php endif; ?>
                     時間
                 </td>

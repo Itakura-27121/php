@@ -853,9 +853,33 @@ function asCheckDifferent(tableId) {
     var xSimulatorValue;    //DBに保存されたシミュレータ結果の値
     var xIsDate = tableId === "dateDataTable";
 
-    //月度テーブルと詳細テーブルとで比較方法が共通しているもの
+    //回転率の差異チェック（客数から回転率、または回転率から客数の計算結果どちらかで差異が無ければＯＫ）
+    var checkDifferentRotationRate = function ($vThisObject, xIsGetsudo) {
+        var xYosanCalculateDateCount = xIsGetsudo ? parseIntRemoveComma($("#yosanCalculateDateCount").val()) : 1;
+        var xCustomerCountByDay = parseFloat(divideSafeZero($vThisObject.find("input[name=customerCount]").val(), xYosanCalculateDateCount));
+        var xOldSeatCount = parseIntRemoveComma($vThisObject.find("input[name=oldSeatCount]").val());
+        xCalculateValue = hasuShoriWithComma(divideSafeZero(xCustomerCountByDay, xOldSeatCount), 2, true);
+        xSimulatorValue = $vThisObject.find("input[name=rotationRate]").val();
+        var xIsDifferent = parseFloat(xCalculateValue) !== parseFloat(xSimulatorValue);
+        if (xIsDifferent) {
+            xCalculateValue = hasuShoriWithComma(xOldSeatCount * parseFloat($vThisObject.find("input[name=rotationRate]").val()) * xYosanCalculateDateCount, 0, true);
+            xSimulatorValue = $vThisObject.find("input[name=customerCount]").val();
+            xIsDifferent = parseIntRemoveComma(xCalculateValue) !== parseIntRemoveComma(xSimulatorValue);
+        }
+        if (xIsDifferent) {
+            $vThisObject.find("input[name=rotationRate]").parents("td").addClass("cell-color-different");
+            if (xIsDate && xIsGetsudo) {
+                $("#dateDataTableFixed").find("span[data-cell-name=yosanRotationRate]").parents("td").addClass("cell-color-different");
+            }
+        } else {
+            $vThisObject.find("input[name=rotationRate]").parents("td").removeClass("cell-color-different");
+            if (xIsDate && xIsGetsudo) {
+                $("#dateDataTableFixed").find("span[data-cell-name=yosanRotationRate]").parents("td").removeClass("cell-color-different");
+            }
+        }
+    };
     //客数の差異チェック（客数から客数伸び率、または客数伸び率から客数の計算結果どちらかで差異が無ければＯＫ）
-    var $checkDifferentCustomerCount = function ($vThisObject, xIsGetsudo) {
+    var checkDifferentCustomerCount = function ($vThisObject, xIsGetsudo) {
         var xCustomerCount = parseIntRemoveComma($vThisObject.find("input[name=customerCount]").val());
         var xOldCustomerCount = parseIntRemoveComma($vThisObject.find("input[name=oldCustomerCount]").val());
         var xIsDifferent = false;
@@ -882,7 +906,7 @@ function asCheckDifferent(tableId) {
         }
     };
     //客単価の差異チェック
-    var $checkDifferentCustomerTanka = function ($vThisObject, xIsGetsudo) {
+    var checkDifferentCustomerTanka = function ($vThisObject, xIsGetsudo) {
         var xCustomerTankaSubtract = parseIntRemoveComma($vThisObject.find("input[name=customerTankaSubtract]").val());
         var xOldCustomerTanka = parseIntRemoveComma($vThisObject.find("input[name=oldCustomerTanka]").val());
         xCalculateValue = xOldCustomerTanka + xCustomerTankaSubtract;
@@ -900,7 +924,7 @@ function asCheckDifferent(tableId) {
         }
     };
     //売上予算の差異チェック（売上予算から予算伸び率、または予算伸び率から売上予算の計算結果どちらかで差異が無ければＯＫ）
-    var $checkDifferentUriageYosan = function ($vThisObject, xIsGetsudo) {
+    var checkDifferentUriageYosan = function ($vThisObject, xIsGetsudo) {
         var xUriageYosan = parseIntRemoveComma($vThisObject.find("input[name=uriageYosan]").val());
         var xOldUriage = parseIntRemoveComma($vThisObject.find("input[name=oldUriage]").val());
         var xIsDifferent = false;
@@ -929,44 +953,18 @@ function asCheckDifferent(tableId) {
 
     // ■月度テーブル■
     $("#" + tableId + " tbody:not(.simulator-detail-table) tr").each(function () {
-        //回転率の差異チェック（1日あたりの客数と席数から求める）
-        var xCustomerCountByDay = parseFloat(divideSafeZero(parseIntRemoveComma($(this).find("input[name=customerCount]").val()), $("#yosanCalculateDateCount").val()));
-        var xOldSeatCount = parseIntRemoveComma($(this).find("input[name=oldSeatCount]").val());
-        xCalculateValue = hasuShoriWithComma(divideSafeZero(xCustomerCountByDay, xOldSeatCount), 2, true);
-        xSimulatorValue = $(this).find("input[name=rotationRate]").val();
-        if (parseFloat(xCalculateValue) !== parseFloat(xSimulatorValue)) {
-            $(this).find("input[name=rotationRate]").parents("td").addClass("cell-color-different");
-            if (xIsDate) {
-                $("#dateDataTableFixed").find("span[data-cell-name=yosanRotationRate]").parents("td").addClass("cell-color-different");
-            }
-        } else {
-            $(this).find("input[name=rotationRate]").parents("td").removeClass("cell-color-different");
-            if (xIsDate) {
-                $("#dateDataTableFixed").find("span[data-cell-name=yosanRotationRate]").parents("td").removeClass("cell-color-different");
-            }
-        }
-
+        //回転率の差異チェック
+        checkDifferentRotationRate($(this), true);
         //客数の差異チェック
-        $checkDifferentCustomerCount($(this), true);
+        checkDifferentCustomerCount($(this), true);
         //客単価の差異チェック
-        $checkDifferentCustomerTanka($(this), true);
+        checkDifferentCustomerTanka($(this), true);
         //売上予算の差異チェック
-        $checkDifferentUriageYosan($(this), true);
+        checkDifferentUriageYosan($(this), true);
     });
 
     // ■詳細テーブル■
     $("#" + tableId + " tbody.simulator-detail-table tr").each(function () {
-        //回転率の差異チェック
-        var xCustomerCount = parseIntRemoveComma($(this).find("input[name=customerCount]").val());
-        var xOldSeatCount = parseIntRemoveComma($(this).find("input[name=oldSeatCount]").val());
-        xCalculateValue = hasuShoriWithComma(divideSafeZero(xCustomerCount, xOldSeatCount), 2, true);
-        xSimulatorValue = $(this).find("input[name=rotationRate]").val();
-        if (parseFloat(xCalculateValue) !== parseFloat(xSimulatorValue)) {
-            $(this).find("input[name=rotationRate]").parents("td").addClass("cell-color-different");
-        } else {
-            $(this).find("input[name=rotationRate]").parents("td").removeClass("cell-color-different");
-        }
-
         //構成比の差異チェック
         var xGetsudoUriageYosan = parseIntRemoveComma($("#" + tableId + " tbody:not(.simulator-detail-table) tr").find("input[name=uriageYosan]").val());
         var xDetailUriageYosan = parseIntRemoveComma($(this).find("input[name=uriageYosan]").val());
@@ -981,13 +979,14 @@ function asCheckDifferent(tableId) {
         } else {
             $(this).find("input[name=ratio]").parents("td").removeClass("cell-color-different");
         }
-
+        //回転率の差異チェック
+        checkDifferentRotationRate($(this), false);
         //客数の差異チェック
-        $checkDifferentCustomerCount($(this), false);
+        checkDifferentCustomerCount($(this), false);
         //客単価の差異チェック
-        $checkDifferentCustomerTanka($(this), false);
+        checkDifferentCustomerTanka($(this), false);
         //売上予算の差異チェック
-        $checkDifferentUriageYosan($(this), false);
+        checkDifferentUriageYosan($(this), false);
     });
 
     //凡例の表示制御（非表示→表示のみ）
@@ -1377,13 +1376,12 @@ function asCalculateCustomerCountByRotationRate($vObject) {
     var xOldSeatCount;                  //過去実績平均の席数
     var xYosanRotationRate;             //予算の回転率
     //月度情報の項目を入力する場合、過去実績の参照期間日数も計算に必要。
-    var xTargetDateCount = $vObject.data("getsudo-flag") ? parseIntRemoveComma($("#targetDateCount").val()) : 1;
-    var xTargetGetsudoRange = $vObject.data("getsudo-flag") ? parseIntRemoveComma($("#targetGetsudoRange").val()) : 1;
+    var xCalculateDateCount = $vObject.data("getsudo-flag") ? parseIntRemoveComma($("#yosanCalculateDateCount").val()) : 1;
     //計算処理
     $xTarget = $xRow.find("input[name=yosanCustomerCount]");
     xOldSeatCount = parseIntRemoveComma($xRow.find("input[name=oldSeatCount]").val());
     xYosanRotationRate = parseFloat($xRow.find("input[name=yosanRotationRate]").val());
-    $xTarget.val(hasuShoriWithComma(xOldSeatCount * xYosanRotationRate * xTargetDateCount / xTargetGetsudoRange, 0, false));
+    $xTarget.val(hasuShoriWithComma(xOldSeatCount * xYosanRotationRate * xCalculateDateCount, 0, false));
 }
 
 /**

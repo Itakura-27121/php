@@ -61,8 +61,12 @@ use App\View\AspitFoodView;
             ?>
             <div id="remarksTextareaContainer">
                 <div>備考欄</div>
-                <?= $this->AspitFood->textarea("simulatorRemarks", 5,
-                    ['id' => 'simulatorRemarks', 'value' => $monthYosanData['過去実績平均']['備考']]) ?>
+                <?php if ($yosanShoninStatus !== '2'): ?>
+                    <?= $this->AspitFood->textarea("simulatorRemarks", 5,
+                        ['id' => 'simulatorRemarks', 'value' => $monthYosanData['過去実績平均']['備考']]) ?>
+                <?php else: ?>
+                    <?= $monthYosanData['過去実績平均']['備考'] ?>
+                <?php endif; ?>
             </div>
         </div>
         <?php

@@ -760,22 +760,25 @@ SQL;
             $dateCountList = $this->selectDateCountByWeekdayAndHoliday($requestData);
             //過去実績平均の抽出結果を整理して返却（予算は規定値で初期化しておく）
             $weekdayAndHolidayData = array_reduce($this->selectWeekdayAndHolidayOldData($requestData), function (array $carry, array $row) use ($dateCountList) {
-                $carry[$row['平日週末区分']] = [
-                    '表示日数'   => $dateCountList[$row['平日週末区分']],
-                    '日数'     => $row['日数'],
-                    '過去実績平均' => $row,
-                    '予算'     => [
-                        '客数伸び率'  => '0',
-                        '客数'     => $row['客数'],
-                        '回転率'    => $row['回転率'],
-                        '客単価加減値' => '0',
-                        '客単価'    => $row['客単価'],
-                        '予算伸び率'  => '0',
-                        '売上予算'   => $row['売上'],
-                        '構成比'    => '0',
-                        '人件費率'   => '0',
-                    ]
-                ];
+                //予算算出月度に対応する平日週末区分が 1日も存在しなければ行自体不要。（月度によっては祝日、祝前日は存在しない可能性アリ）
+                if (array_key_exists($row['平日週末区分'], $dateCountList)) {
+                    $carry[$row['平日週末区分']] = [
+                        '表示日数'   => $dateCountList[$row['平日週末区分']],
+                        '日数'     => $row['日数'],
+                        '過去実績平均' => $row,
+                        '予算'     => [
+                            '客数伸び率'  => '0',
+                            '客数'     => $row['客数'],
+                            '回転率'    => $row['回転率'],
+                            '客単価加減値' => '0',
+                            '客単価'    => $row['客単価'],
+                            '予算伸び率'  => '0',
+                            '売上予算'   => $row['売上'],
+                            '構成比'    => '0',
+                            '人件費率'   => '0',
+                        ]
+                    ];
+                }
                 return $carry;
             }, []);
             //抽出結果を規定値でセットされた予算に上書きして返却。
@@ -858,7 +861,34 @@ SQL;
         $stmt->bindStrValue('targetGetsudoFromYMD', $requestData['targetGetsudoFromYMD']);
         $stmt->bindStrValue('targetGetsudoToYMD', $requestData['targetGetsudoToYMD']);
 
-        return $stmt->selectArrayData();
+        $result = $stmt->selectArrayData();
+
+        //対象期間内に 1日も存在しない平日週末区分があれば規定値をセットしておく。
+        $return = [];
+        foreach (Tff220Define::getDayTypeKubunList() as $key => $dateType) {
+            $existsDateType = false;
+            foreach ($result as $row) {
+                if ($key == $row['平日週末区分']) {
+                    $return[] = $row;
+                    $existsDateType = true;
+                    break;
+                }
+            }
+            if (!$existsDateType) {
+                $return[] = [
+                    '平日週末区分' => $key,
+                    '日数'     => '0',
+                    '売上'     => '0',
+                    '予算'     => '0',
+                    '客数'     => '0',
+                    '席数'     => '0',
+                    '回転率'    => '0',
+                    '客単価'    => '0',
+                    '達成率'    => '0',
+                ];
+            }
+        }
+        return $return;
     }
 
     /**
