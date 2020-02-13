@@ -466,47 +466,19 @@ use App\View\AspitFoodView;
                             <input type="hidden" class="id" value="warningOvertimeOneMonth">
                     </td>
                 </tr>
-                <tr>
-                    <td class="criteria-cell-label header-table-head">設定１</td>
-                    <td class="cell-field" colspan="3">１日目～
-                        <?= $this->AspitFood->select("selectValueOverTimeSet_0", ['0' => ''] + array_combine(range(2, 27),
-                                range(2, 27)) + ['99' => '月度末'], ['val' => $patternData["勤怠_１か月残業時間_設定1日数"]]) ?>
-                        <span class="until-day-span">日目まで</span>
-                        <input type="text" name="inputValueOverTimeSet_0" id="inputValueOverTimeSet_0"
-                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定1"]) ?>"> 時間
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label header-table-head">設定２</td>
-                    <td class="cell-field" colspan="3">１日目～
-                        <?= $this->AspitFood->select("selectValueOverTimeSet_1", ['0' => ''] + array_combine(range(2, 27), range(2, 27)) + ['99' => '月度末'], ['val' => $patternData["勤怠_１か月残業時間_設定2日数"]]) ?>
-                        <span class="until-day-span">日目まで</span>
-                        <input type="text" name="inputValueOverTimeSet_1" id="inputValueOverTimeSet_1"
-                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定2"]) ?>"> 時間
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label header-table-head">設定３</td>
-                    <td class="cell-field" colspan="3">１日目～
-                        <?= $this->AspitFood->select("selectValueOverTimeSet_2", ['0' => ''] + array_combine(range(2, 27),
-                                range(2, 27)) + ['99' => '月度末'], ['val' => $patternData["勤怠_１か月残業時間_設定3日数"]]) ?>
-                        <span class="until-day-span">日目まで</span>
-                        <input type="text" name="inputValueOverTimeSet_2" id="inputValueOverTimeSet_2"
-                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定3"]) ?>"> 時間
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label header-table-head">設定４</td>
-                    <td class="cell-field" colspan="3">１日目～
-                        <?= $this->AspitFood->select("selectValueOverTimeSet_3", ['0' => ''] + array_combine(range(2, 27),
-                                range(2, 27)) + ['99' => '月度末'], ['val' => $patternData["勤怠_１か月残業時間_設定4日数"]]) ?>
-                        <span class="until-day-span">日目まで</span>
-                        <input type="text" name="inputValueOverTimeSet_3" id="inputValueOverTimeSet_3"
-                               maxlength="3" value="<?= h($patternData["勤怠_１か月残業時間_設定4"]) ?>"> 時間
-
-                    </td>
-                </tr>
-
+                <?php for ($xSettingNumber = 1; $xSettingNumber <= 4; $xSettingNumber++): ?>
+                    <?php $xRowIndex = $xSettingNumber - 1 ?>
+                    <tr>
+                        <td class="criteria-cell-label header-table-head">
+                            設定<?= h(mb_convert_kana($xSettingNumber, "N")) ?></td>
+                        <td class="cell-field" colspan="3">１日目～
+                            <?= $this->AspitFood->select("selectValueOverTimeSet_${xRowIndex}", ['0' => ''] + array_combine(range(2, 27), range(2, 27)) + ['99' => '月度末'], ['val' => $patternData["勤怠_１か月残業時間_設定${xSettingNumber}日数"]]) ?>
+                            <span class="until-day-span">日目まで</span>
+                            <?= $this->AspitFood->text("inputValueOverTimeSet_${xRowIndex}", 3, ['class' => 'numeric-3', 'val' => ($patternData["勤怠_１か月残業時間_設定${xSettingNumber}"] !== "0" ? $patternData["勤怠_１か月残業時間_設定${xSettingNumber}"] : "")]); ?>
+                            時間
+                        </td>
+                    </tr>
+                <?php endfor ?>
                 </tbody>
             </table>
 
