@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
 ?>
 
 <div id="monthYosanDirectInputContainer">
-    <div id="cellColorInformationContainer" class="flexbox-flex-start display-none">
+    <div id="monthYosanDirectInput_cellColorInformationContainer" class="flexbox-flex-start display-none">
         <div class="cell-color-different"><?php /* 色の凡例 */ ?></div>
         <div>：実績変更によって、差異のある項目で前回入力値を表示</div>
     </div>
@@ -320,7 +320,11 @@ use App\View\AspitFoodView;
                 <?php /* 月テーブルに構成比は無し */ ?>
             </td>
             <td class="table-cell-right">
-                <span id="monthYosanDirectInputPersonalCostRateLabel"><?= h(Tff220Define::formatNumber($yosanRow['人件費率'], 1) . '%') ?></span>
+                <span id="monthYosanDirectInputPersonalCostRateLabel">
+                    <?php if ($requestData['viewPersonalCostTable'] === '1'): ?>
+                        <?= h(Tff220Define::formatNumber($yosanRow['人件費率'], 1) . '%') ?>
+                    <?php endif; ?>
+                </span>
                 <?= $this->AspitFood->hidden('monthYosanDirectInput_personalCostRate',
                     ['id' => 'monthYosanDirectInput_personalCostRate', 'value' => h($yosanRow['人件費率'])]); ?>
             </td>

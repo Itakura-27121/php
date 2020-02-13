@@ -20,6 +20,10 @@ use App\View\AspitFoodView;
 ?>
 
 <div id="dateContainer">
+    <div id="date_cellColorInformationContainer" class="flexbox-flex-start display-none">
+        <div class="cell-color-different"><?php /* 色の凡例 */ ?></div>
+        <div>：実績変更によって、差異のある項目で前回入力値を表示</div>
+    </div>
     <div id="dateDataTableHeaderContainer" class="display-none">
         <?= $this->AspitFood->hidden('divideKubun', ['id' => 'divideKubun', 'value' => $monthYosanData['予算']['date']['日別割り振り区分']]) ?>
         <?php /* ↓↓↓ヘッダ固定表示用↓↓↓ */ ?>
@@ -205,7 +209,11 @@ use App\View\AspitFoodView;
                     <?php /* 月テーブルに構成比は無し */ ?>
                 </td>
                 <td class="table-cell-right">
-                    <span id="datePersonalCostRateLabelFixed"><?= h(Tff220Define::formatNumber($yosanRow['人件費率'], 1) . '%') ?></span>
+                    <span id="datePersonalCostRateLabelFixed">
+                        <?php if ($requestData['viewPersonalCostTable'] === '1'): ?>
+                            <?= h(Tff220Define::formatNumber($yosanRow['人件費率'], 1) . '%') ?>
+                        <?php endif; ?>
+                    </span>
                 </td>
             </tr>
             </tbody>
@@ -422,7 +430,11 @@ use App\View\AspitFoodView;
                 <?php /* 月テーブルに構成比は無し */ ?>
             </td>
             <td class="table-cell-right">
-                <span id="datePersonalCostRateLabel"><?= h(Tff220Define::formatNumber($yosanRow['人件費率'], 1) . '%') ?></span>
+                <span id="datePersonalCostRateLabel">
+                    <?php if ($requestData['viewPersonalCostTable'] === '1'): ?>
+                        <?= h(Tff220Define::formatNumber($yosanRow['人件費率'], 1) . '%') ?>
+                    <?php endif; ?>
+                </span>
                 <?= $this->AspitFood->hidden("personalCostRate",
                     ['id' => "date_personalCostRate", 'value' => $yosanRow['人件費率']]); ?>
             </td>
@@ -625,7 +637,11 @@ use App\View\AspitFoodView;
                         ['id' => "date_ratio_$index", 'value' => $row['予算']['構成比']]); ?>
                 </td>
                 <td class="table-cell-right">
-                    <span data-cell-name="yosanPersonalCostRate"><?= h(Tff220Define::formatNumber($row['予算']['人件費率'], 1) . '%') ?></span>
+                    <span data-cell-name="yosanPersonalCostRate">
+                        <?php if ($requestData['viewPersonalCostTable'] === '1'): ?>
+                            <?= h(Tff220Define::formatNumber($row['予算']['人件費率'], 1) . '%') ?>
+                        <?php endif; ?>
+                    </span>
                     <?= $this->AspitFood->hidden("personalCostRate",
                         ['id' => "date_personalCostRate_$index", 'value' => $row['予算']['人件費率']]); ?>
                 </td>

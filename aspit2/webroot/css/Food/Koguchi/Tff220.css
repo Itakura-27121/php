@@ -131,11 +131,17 @@ table.detail-table thead tr td.simulator-header div {
 }
 
 /* 色の凡例 */
-#cellColorInformationContainer {
+#monthYosanDirectInput_cellColorInformationContainer,
+#dayOfWeek_cellColorInformationContainer,
+#weekdayAndHoliday_cellColorInformationContainer,
+#date_cellColorInformationContainer {
     align-items: center;
 }
 
-#cellColorInformationContainer div.cell-color-different {
+#monthYosanDirectInput_cellColorInformationContainer div.cell-color-different,
+#dayOfWeek_cellColorInformationContainer div.cell-color-different,
+#weekdayAndHoliday_cellColorInformationContainer div.cell-color-different,
+#date_cellColorInformationContainer div.cell-color-different {
     background-color: yellow;
     width: 40px;
     height: 16px;

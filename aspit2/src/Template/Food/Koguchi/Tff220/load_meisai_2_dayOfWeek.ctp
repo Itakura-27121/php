@@ -20,6 +20,10 @@ use App\View\AspitFoodView;
 ?>
 
 <div id="dayOfWeekContainer">
+    <div id="dayOfWeek_cellColorInformationContainer" class="flexbox-flex-start display-none">
+        <div class="cell-color-different"><?php /* 色の凡例 */ ?></div>
+        <div>：実績変更によって、差異のある項目で前回入力値を表示</div>
+    </div>
     <table id="dayOfWeekDataTable" class="detail-table">
         <colgroup>
             <col class="day-of-week"/>
@@ -216,7 +220,11 @@ use App\View\AspitFoodView;
                 <?php /* 月テーブルに構成比は無し */ ?>
             </td>
             <td class="table-cell-right">
-                <span id="dayOfWeekPersonalCostRateLabel"><?= h(Tff220Define::formatNumber($yosanRow['人件費率'], 1) . '%') ?></span>
+                <span id="dayOfWeekPersonalCostRateLabel">
+                    <?php if ($requestData['viewPersonalCostTable'] === '1'): ?>
+                        <?= h(Tff220Define::formatNumber($yosanRow['人件費率'], 1) . '%') ?>
+                    <?php endif; ?>
+                </span>
                 <?= $this->AspitFood->hidden('personalCostRate',
                     ['id' => 'dayOfWeek_personalCostRate', 'value' => $yosanRow['人件費率']]) ?>
             </td>
