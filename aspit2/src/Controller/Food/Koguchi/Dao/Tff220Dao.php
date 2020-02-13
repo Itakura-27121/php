@@ -202,7 +202,7 @@ SQL;
             'yosanCalculateNendo'   => $yosanCalculateNendo,
             'targetGetsudoFromYMD'  => $targetGetsudoFromYM['from'],
             'targetGetsudoToYMD'    => $targetGetsudoToYM['to'],
-            'targetDateCount'       => $dateDiff,
+            'targetDateCount'       => $dateDiff + 1,
         ];
     }
 
@@ -327,9 +327,9 @@ SELECT CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]), 0) / :t
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / :targetGetsudoRange_02, 0)) AS 予算
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0) / :targetGetsudoRange_03, 0)) AS 客数
       ,[M_店舗].[席数]
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(:targetGetsudoDateCount * [M_店舗].[席数], 0), 0), 2)) AS 回転率
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0) * 100, 2)) AS 達成率
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[客数]) / :targetGetsudoRange_04, 0)   / ROUND(NULLIF(:targetGetsudoDateCount * [M_店舗].[席数], 0) / :targetGetsudoRange_05, 0), 0), 2)) AS 回転率
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[総売上]) / :targetGetsudoRange_06, 0) / ROUND(NULLIF(SUM([A_日別売上F].[客数]), 0) / :targetGetsudoRange_07, 0), 0), 0)) AS 客単価
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[総売上]) / :targetGetsudoRange_08, 0) / ROUND(NULLIF(SUM([A_日別売上予算F].[金額]), 0) / :targetGetsudoRange_09, 0), 0) * 100, 2)) AS 達成率
       ,ISNULL([F_店舗別月度売上予算シミュレータ結果_備考].[備考], '') AS 備考
   FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
@@ -357,6 +357,12 @@ SQL;
         $stmt->bindIntValue('targetGetsudoRange_01', $requestData['targetGetsudoRange']);
         $stmt->bindIntValue('targetGetsudoRange_02', $requestData['targetGetsudoRange']);
         $stmt->bindIntValue('targetGetsudoRange_03', $requestData['targetGetsudoRange']);
+        $stmt->bindIntValue('targetGetsudoRange_04', $requestData['targetGetsudoRange']);
+        $stmt->bindIntValue('targetGetsudoRange_05', $requestData['targetGetsudoRange']);
+        $stmt->bindIntValue('targetGetsudoRange_06', $requestData['targetGetsudoRange']);
+        $stmt->bindIntValue('targetGetsudoRange_07', $requestData['targetGetsudoRange']);
+        $stmt->bindIntValue('targetGetsudoRange_08', $requestData['targetGetsudoRange']);
+        $stmt->bindIntValue('targetGetsudoRange_09', $requestData['targetGetsudoRange']);
         $stmt->bindIntValue('targetGetsudoDateCount', $requestData['targetDateCount']);
         $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
         $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));

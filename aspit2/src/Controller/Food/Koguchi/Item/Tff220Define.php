@@ -89,14 +89,15 @@ class Tff220Define
     #region 各明細ctpファイルからの利用を想定した関数群
 
     /**
-     * 数値をカンマ区切りフォーマットして返却する。（非数値はそのまま返す）
+     * 数値をカンマ区切りフォーマットして返却する。（非数値はそのまま、nullは空文字として返す）
      *
-     * @param string $value    フォーマット対象
-     * @param int    $decimals 小数以下の桁数（省略時 0）
+     * @param mixed $value    フォーマット対象
+     * @param int   $decimals 小数以下の桁数（省略時 0）
      * @return string フォーマット文字列
      */
-    public static function formatNumber(string $value, int $decimals = 0)
+    public static function formatNumber($value, int $decimals = 0)
     {
+        $value = is_null($value) ? '' : $value;
         if (is_numeric($value)) {
             return number_format((float)$value, $decimals);
         } else {

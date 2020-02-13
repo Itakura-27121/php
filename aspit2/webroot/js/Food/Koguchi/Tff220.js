@@ -331,12 +331,15 @@ function asHideMainMessage() {
  */
 function asChangeTargetGetsudo() {
     var xLabel;
+    var $xTargetGetsudoRange = $("#targetGetsudoRange");
     var xYosanCalculateYM = $("#requestFromTff160").val() === "1" ? $("#yosanCalculateYM").val() : aspit.getNengetsuByPrefix("yosanCalculateYM");
     var xFromMoment = moment(xYosanCalculateYM, "YYYY/MM").add("months", -$("#targetGetsudoFrom").val());
     xLabel = xFromMoment.format("YYYY年MM月度");
-    xLabel += " ～ ";
-    var xToMoment = moment(xFromMoment.format("YYYY/MM"), "YYYY/MM").add("months", parseIntRemoveComma($("#targetGetsudoRange").val()) - 1);
-    xLabel += xToMoment.format("YYYY年MM月度");
+    var xToMoment = moment(xFromMoment.format("YYYY/MM"), "YYYY/MM").add("months", parseIntRemoveComma($xTargetGetsudoRange.val()) - 1);
+    if ($xTargetGetsudoRange.val() - 0 > 1) {
+        xLabel += " ～ ";
+        xLabel += xToMoment.format("YYYY年MM月度");
+    }
     $("#spanTargetGetsudoRange").text(xLabel);
     $("#targetGetsudoFromYM").val(xFromMoment.format("YYYY/MM"));
     $("#targetGetsudoToYM").val(xToMoment.format("YYYY/MM"));
@@ -986,6 +989,12 @@ function asCheckDifferent(tableId) {
         //売上予算の差異チェック
         $checkDifferentUriageYosan($(this), false);
     });
+
+    //凡例の表示制御（非表示→表示のみ）
+    if ($("#" + tableId).find(".cell-color-different").length > 0) {
+        var simulatorName = tableId.replace("DataTable", "");
+        $("#" + simulatorName + "_cellColorInformationContainer").removeClass("display-none");
+    }
 }
 
 /**
@@ -1325,6 +1334,9 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
                 var $xTargetTable_personalCostRate = $("#" + xSimulatorName + "_personalCostRate");
                 $xTargetTable_personalCostRate.val(hasuShoriWithComma(divideSafeZero(aspit.trim($("#totalKingaku").text()), aspit.trim($xUriageYosan.val())) * 100, 1, true));
                 $("#" + xSimulatorName + "PersonalCostRateLabel").text($xTargetTable_personalCostRate.val() + "%");
+                if (xIsDate) {
+                    $("#" + xSimulatorName + "PersonalCostRateLabelFixed").text($xTargetTable_personalCostRate.val() + "%");
+                }
             }
             break;
         default:
