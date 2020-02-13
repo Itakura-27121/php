@@ -346,7 +346,9 @@ function rangeZeroPad(int $start, int $end, int $digit)
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label" rowspan="3">警告設定日数</td>
+                    <td class="criteria-cell-label multiple-lines-text" rowspan="3">
+                        外国人の就労における必要書類の有効期限の<br/>警告設定日数<br/>(※0の場合は未設定となります)
+                    </td>
                     <td class="cell-plain">
                         <span style="width:100px;">旅券(パスポート)</span>期限切れ
                         <?= $this->AspitFood->text('warningLimit_passport'
