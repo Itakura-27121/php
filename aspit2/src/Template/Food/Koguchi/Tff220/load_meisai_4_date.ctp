@@ -94,10 +94,10 @@ use App\View\AspitFoodView;
                     <span class="label-target-getsudo-range">
                     (
                     <?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
-                    <?php if ($requestData['targetGetsudoFromYM'] !== $requestData['targetGetsudoToYM']): ?>
-                        ～
-                        <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>
-                    <?php endif; ?>
+                        <?php if ($requestData['targetGetsudoFromYM'] !== $requestData['targetGetsudoToYM']): ?>
+                            ～
+                            <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>
+                        <?php endif; ?>
                     )
                 </span>
                 </td>
