@@ -102,10 +102,14 @@ use App\View\AspitFoodView;
             <td colspan="7" class="table-cell-light-color">
                 <span>過去実績平均</span>
                 <span class="label-target-getsudo-range">
-                                (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
-                                ～
-                                <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>)
-                            </span>
+                    (
+                    <?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
+                    <?php if ($requestData['targetGetsudoFromYM'] !== $requestData['targetGetsudoToYM']): ?>
+                        ～
+                        <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>
+                    <?php endif; ?>
+                    )
+                </span>
             </td>
             <td colspan="9">
                 <div class="flexbox-space-between">
@@ -347,10 +351,14 @@ use App\View\AspitFoodView;
             <td colspan="7" class="table-cell-light-color">
                 <span>過去実績平均</span>
                 <span class="label-target-getsudo-range">
-                                (<?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
-                                ～
-                                <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>)
-                            </span>
+                    (
+                    <?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
+                    <?php if ($requestData['targetGetsudoFromYM'] !== $requestData['targetGetsudoToYM']): ?>
+                        ～
+                        <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>
+                    <?php endif; ?>
+                    )
+                </span>
             </td>
             <td colspan="9">
                 <div class="flexbox-center">予算</div>
