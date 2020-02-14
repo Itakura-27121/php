@@ -469,30 +469,34 @@ function asInitialize(vResetFlg) {
     }
 
     useInitValue = (!vResetFlg || !IS_RETURN_TO_THIS); //セレクトボックスの初期値使用フラグ設定
-    //セレクトボックス全部クリア
-    $("#kigyo, #tenpo").empty();
-    //セレクトボックス初期化処理
-    dfd_kigyo()
-        .then(dfd_tenpo)
-        .then(function () {
-            //セレクトボックス初期化成功時
-            if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-                if (IS_RETURN_TO_THIS) {
-                    //戻る
-                    //TODO:勤怠一覧表などが再検索なので、とりあえず + meisaiFormがないとページ遷移の関数が呼べない
-                    asOnClick_loadMeisai();
+    if ($("#tenpo").length) {
+        //セレクトボックス全部クリア
+        $("#kigyo, #tenpo").empty();
+        //セレクトボックス初期化処理
+        dfd_kigyo()
+            .then(dfd_tenpo)
+            .then(function () {
+                //セレクトボックス初期化成功時
+                if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
+                    if (IS_RETURN_TO_THIS) {
+                        //戻る
+                        //TODO:勤怠一覧表などが再検索なので、とりあえず + meisaiFormがないとページ遷移の関数が呼べない
+                        asOnClick_loadMeisai();
+                    } else {
+                        //初期検索処理
+                        asOnClick_loadMeisai();
+                    }
                 } else {
-                    //初期検索処理
-                    asOnClick_loadMeisai();
+                    aspit.closeLoadingWait();
                 }
-            } else {
+            }, function () {
+                //セレクトボックス初期化エラー時
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 aspit.closeLoadingWait();
-            }
-        }, function () {
-            //セレクトボックス初期化エラー時
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            aspit.closeLoadingWait();
-        });
+            });
+    } else {
+        aspit.closeLoadingWait();
+    }
 }
 
 /**
