@@ -755,17 +755,17 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->logger->debug('Tbr250Controller->kickExeTbp280：[W_抽出条件_選択店舗]登録');
             $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
             //・リクエストパラメータチェック
-            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO && $requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['employeeCode'])) {
-                //月度指定時
-                if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
-                    //選択店舗内で社員・PAで締日が異なるデータが存在した場合
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', "社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。");
-                    $this->set('resultCode', self::CODE_TBR250_ERROR_DIFFERENT_SETTINGS);
-                    return;
-                } else {
-                    $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
+            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
+                if ($requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['employeeCode'])) {
+                    if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
+                        //選択店舗内で社員・PAで締日が異なるデータが存在した場合
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', "社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。");
+                        $this->set('resultCode', self::CODE_TBR250_ERROR_DIFFERENT_SETTINGS);
+                        return;
+                    }
                 }
+                $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
             }
             if ($requestData['employeeCode'] > 0) {
                 $shainCode = $dao->selectShainCode($requestData);
