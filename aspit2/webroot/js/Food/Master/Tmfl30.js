@@ -115,7 +115,7 @@ function afOnloadOnce() { // jshint ignore:line
         asChangeWarningStartDate();
     });
 
-    // 警告カテゴリ使用制御
+    // 警告チェックボックス使用制御
     $(document).on("change", ".warningCheckYesNo", function () {
         if (asRadioAtLeastEitherOneOfYes()) {
             $(".warningCategoryCheck").prop("disabled", false);
@@ -125,7 +125,7 @@ function afOnloadOnce() { // jshint ignore:line
         asAllChkWarningCategoryDisableControl(false);
     });
 
-    // 警告カテゴリチェック変更時
+    // 警告チェックボックス変更時
     $(document).on("change", ".warningCategoryCheck", function () {
         asAllChkWarningCategoryDisableControl(false);
     });
@@ -250,7 +250,7 @@ function asRadioAtLeastEitherOneOfYes() {
 }
 
 /**
- * 「警告チェックの内容をカテゴリごとの選択する」のチェックボックス全て一括のDisable制御
+ * 「警告チェックの内容を選択する」のチェックボックス全て一括のDisable制御
  * @param vIsInit 初期化時表示判定（True：初期化時、False：初期化時でない）
  *
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
@@ -269,7 +269,7 @@ function asAllChkWarningCategoryDisableControl(vIsInit) {
         }
     });
 
-    // 警告カテゴリのチェック使用可否によってチェックボックスの状態を変更
+    // 警告チェック使用可否によってチェックボックスの状態を変更
     if (!asRadioAtLeastEitherOneOfYes()) {
         $warningCategoryCheck.prop("disabled", true);
         // 初期化時表示のとき、全て非活性なら全チェック
@@ -320,7 +320,7 @@ function afValidateUpdate() {
         return false;
     }
 
-    // カテゴリ選択必須チェック
+    // 警告チェックボックス選択必須チェック
     var categoryMailCheckCount = 0;
     var $categoryMail;
     if (asRadioAtLeastEitherOneOfYes()) {
@@ -336,7 +336,7 @@ function afValidateUpdate() {
             }
         });
         if (categoryCheckCount <= 0) {
-            alert("警告チェックを行う場合、カテゴリを１つ以上選択してください。");
+            alert("警告チェックを行う場合、警告チェックの内容を１つ以上選択してください。");
             return false;
         }
     }
@@ -375,7 +375,7 @@ function afValidateUpdate() {
         return false;
     }
 
-    //カテゴリごとの警告メールの選択とメールアドレスとの設定でどちらかのみの場合の警告
+    //警告メール送信対象選択チェックボックスと送信メールアドレステキストのどちらか片方のみ設定されている場合の警告
     if (categoryMailCheckCount > 0 && mailAddressInputFlg) {
         if (!confirm("警告メールの対象選択と警告メール送信先の設定がいずれかのみの場合メールは送信されません。よろしいでしょうか？")) {
             return false;
