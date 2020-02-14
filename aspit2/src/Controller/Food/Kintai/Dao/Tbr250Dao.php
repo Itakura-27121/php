@@ -1587,7 +1587,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  [処理ID]
-,[作成日時]
+,LEFT([作成日時], 19) AS 作成日時
 ,[AspitID]
 ,[ProgramId]
 ,[実行ユーザID]
