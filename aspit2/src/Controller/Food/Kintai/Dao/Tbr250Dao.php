@@ -914,14 +914,14 @@ SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             foreach ($warningList as $index => $value) {
-                //セレクトボックスのvalue値からﾊﾟﾀｰﾝCDと警告CDを取得
+                //セレクトボックスのvalue値から企業CD、ﾊﾟﾀｰﾝCD、警告CDを取得
                 $codeList = explode('_', $value);
                 $suffix = $suffixList[$index];
                 $stmt->bindStrValue('createDateTime_' . $suffix, $createDateTime);
                 $stmt->bindStrValue('aspitId_' . $suffix, $aspitSession->aspitId());
-                $stmt->bindIntValue('kigyoCode_' . $suffix, $criteria['kigyoCode']);
-                $stmt->bindIntValue('patternCode_' . $suffix, $codeList[0]);
-                $stmt->bindIntValue('warningCode_' . $suffix, $codeList[1]);
+                $stmt->bindIntValue('kigyoCode_' . $suffix, $codeList[0]);
+                $stmt->bindIntValue('patternCode_' . $suffix, $codeList[1]);
+                $stmt->bindIntValue('warningCode_' . $suffix, $codeList[2]);
             }
             //INSERT実行
             return $stmt->executeSql();
