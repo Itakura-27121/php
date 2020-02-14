@@ -71,7 +71,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                     $statusColorClass = $getStatusColorClass($row1["処理ステータス"]);
                     $statusName = LStatusCode::getDisplayName($row1['処理ステータス'], 5);
                     ?>
-                    <tr>
+                    <tr class="history-row">
                         <td>
                             <?php if ($row1['処理ステータス'] === '100'): ?>
                                 <?php if ($this->isEdge()): ?>
