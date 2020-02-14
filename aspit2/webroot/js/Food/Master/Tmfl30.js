@@ -361,6 +361,7 @@ function afValidateUpdate() {
     var mailAddressInputFlg = false;
     var mailResult = true;
     $(".send-mail-address").each(function () {
+        $(this).val(aspit.trim($(this).val()));
         if ($(this).val() !== "") {
             mailAddressInputFlg = true;
             if (!aspit.isValidMailAddress($(this).val())) {
