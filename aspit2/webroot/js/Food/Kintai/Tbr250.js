@@ -30,7 +30,6 @@
 /*global INIT_VALUE_EMPLOYEE_CODE: false */
 /*global INIT_VALUE_DISPLAY_ORDER: false */
 /*global INIT_VALUE_OVERTIME_WRITE_METHOD: false */
-/*global INIT_VALUE_PAGE_NUMBER: false */
 
 /**
  * 「警告者一覧」画面用JavaScriptファイル
@@ -248,9 +247,9 @@ function afOnloadOnce() { // jshint ignore:line
     //企業セレクト用
     if ($kigyo.length) {
         var kigyoCriteriaFactory = function () {
-            if(useInitValue){
+            if (useInitValue) {
                 defaultKigyoCode = INIT_VALUE_KIGYO_CODE;
-            }else{
+            } else {
                 defaultKigyoCode = "0";
             }
             return {
@@ -274,9 +273,9 @@ function afOnloadOnce() { // jshint ignore:line
         } else {
             flg = false;
         }
-        if(useInitValue){
+        if (useInitValue) {
             defaultTenpoCode = INIT_VALUE_TENPO_PKEY;
-        }else{
+        } else {
             defaultTenpoCode = "0";
         }
         return {
@@ -736,6 +735,12 @@ function asOnClick_loadMeisai() {
     //実行区分を保持
     searchForm.hidExecuteKubun.value = EXECUTE_KUBUN_SEARCH;
 
+    //検索条件入力部非表示化
+    aspit.toggleSearchBlock(false);
+    //明細Div・メッセージを非表示化
+    $("#resultContainer").hide();
+    asHideMainMessage();
+
     //Exe起動処理要求
     as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
 }
@@ -1089,6 +1094,12 @@ function asOnClick_preview() {
     //実行区分を保持
     searchForm.hidExecuteKubun.value = EXECUTE_KUBUN_PREVIEW;
 
+    //検索条件入力部非表示化
+    aspit.toggleSearchBlock(false);
+    //明細Div・メッセージを非表示化
+    $("#resultContainer").hide();
+    asHideMainMessage();
+
     //Exe起動処理要求
     as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
 }
@@ -1129,9 +1140,6 @@ function asOnClick_outputReport(vExecuteKubun) {
 function as_outputReport(vFileName) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
 
     if ($("#isEdge").val() === "true") {
         //PDFダウンロード
@@ -1375,11 +1383,6 @@ function as_waitDownload(jsonOfWaiting) {
 function as_kickExeTbp250(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //検索条件入力部非表示化
-    aspit.toggleSearchBlock(false);
-    //明細Div・メッセージを非表示化
-    $("#resultContainer").hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_kickExeTbp250"
