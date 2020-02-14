@@ -71,9 +71,9 @@ class Tbr250Controller extends BaseAspitKintaiController
 
     //検索条件：超過時間表示
     /** @var string 超過時間表示：６０進法表示 */
-    const OVERTIME_WRITE_METHOD_60 = '1';
+    const OVERTIME_WRITE_METHOD_60 = '2';
     /** @var string 超過時間表示：１０進法表示 */
-    const OVERTIME_WRITE_METHOD_10 = '2';
+    const OVERTIME_WRITE_METHOD_10 = '1';
 
     //実行区分
     /** @ver string 検索 */
