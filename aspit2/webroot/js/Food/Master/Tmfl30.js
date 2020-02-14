@@ -115,7 +115,7 @@ function afOnloadOnce() { // jshint ignore:line
         asChangeWarningStartDate();
     });
 
-    // 警告カテゴリ使用制御
+    // 警告チェックボックス使用制御
     $(document).on("change", ".warningCheckYesNo", function () {
         if (asRadioAtLeastEitherOneOfYes()) {
             $(".warningCategoryCheck").prop("disabled", false);
@@ -125,7 +125,7 @@ function afOnloadOnce() { // jshint ignore:line
         asAllChkWarningCategoryDisableControl(false);
     });
 
-    // 警告カテゴリチェック変更時
+    // 警告チェックボックス変更時
     $(document).on("change", ".warningCategoryCheck", function () {
         asAllChkWarningCategoryDisableControl(false);
     });
@@ -250,7 +250,7 @@ function asRadioAtLeastEitherOneOfYes() {
 }
 
 /**
- * 「警告チェックの内容をカテゴリごとの選択する」のチェックボックス全て一括のDisable制御
+ * 「警告チェックの内容を選択する」のチェックボックス全て一括のDisable制御
  * @param vIsInit 初期化時表示判定（True：初期化時、False：初期化時でない）
  *
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
@@ -258,24 +258,32 @@ function asRadioAtLeastEitherOneOfYes() {
  */
 function asAllChkWarningCategoryDisableControl(vIsInit) {
 
-    var className;
-    var $warningCategoryCheck = $(".warningCategoryCheck");
-    $warningCategoryCheck.each(function () {
-        className = $(this).attr("name") + "_depend";
-        if ($(this).is(":checked") && $(this).is(":disabled") === false) {
-            $("." + className).prop("disabled", false);
-        } else {
-            $("." + className).prop("disabled", true);
-        }
-    });
-
-    // 警告カテゴリのチェック使用可否によってチェックボックスの状態を変更
+    var $warningCheckBox = $(".warningCategoryCheck");
+    var $mailCheckBox = $(".warning-checkbox-mail");
+    // 警告チェック使用可否によってチェックボックスの状態を変更
     if (!asRadioAtLeastEitherOneOfYes()) {
-        $warningCategoryCheck.prop("disabled", true);
-        // 初期化時表示のとき、全て非活性なら全チェック
+        // 警告チェック使用不可の場合についての活性/チェック制御は以下の通り
+        // ・警告チェックボックス、警告メールチェックボックスともに非活性
+        // ・初期表示時の場合は警告チェックボックス、警告メールチェックボックスともにチェックONとする。
+        //　 (↑警告チェック使用開始(使用不可→使用可)にした際のデフォルトを「全警告内容対象」にしたいため)
+        $warningCheckBox.prop("disabled", true);
+        $mailCheckBox.prop("disabled", true);
         if (vIsInit) {
-            $("input[type='checkbox']").prop("checked", true);
+            $warningCheckBox.prop("checked", true);
+            $mailCheckBox.prop("checked", true);
         }
+    } else {
+        // 警告チェック使用可能の場合についての活性制御は以下の通り
+        // ・警告チェックボックスは活性
+        // ・警告メールチェックボックスは上記チェックボックスがONで活性、OFFなら非活性
+        $warningCheckBox.each(function () {
+            $mailCheckBox = $(this).parent().parent().find(".warning-checkbox-mail");
+            if ($(this).is(":checked")) {
+                $mailCheckBox.prop("disabled", false);
+            } else {
+                $mailCheckBox.prop("disabled", true);
+            }
+        });
     }
 }
 
@@ -320,7 +328,7 @@ function afValidateUpdate() {
         return false;
     }
 
-    // カテゴリ選択必須チェック
+    // 警告チェックボックス選択必須チェック
     var categoryMailCheckCount = 0;
     var $categoryMail;
     if (asRadioAtLeastEitherOneOfYes()) {
@@ -336,7 +344,7 @@ function afValidateUpdate() {
             }
         });
         if (categoryCheckCount <= 0) {
-            alert("警告チェックを行う場合、カテゴリを１つ以上選択してください。");
+            alert("警告チェックを行う場合、警告チェックの内容を１つ以上選択してください。");
             return false;
         }
     }
@@ -361,6 +369,7 @@ function afValidateUpdate() {
     var mailAddressInputFlg = false;
     var mailResult = true;
     $(".send-mail-address").each(function () {
+        $(this).val(aspit.trim($(this).val()));
         if ($(this).val() !== "") {
             mailAddressInputFlg = true;
             if (!aspit.isValidMailAddress($(this).val())) {
@@ -375,7 +384,7 @@ function afValidateUpdate() {
         return false;
     }
 
-    //カテゴリごとの警告メールの選択とメールアドレスとの設定でどちらかのみの場合の警告
+    //警告メール送信対象選択チェックボックスと送信メールアドレステキストのどちらか片方のみ設定されている場合の警告
     if (categoryMailCheckCount > 0 && mailAddressInputFlg) {
         if (!confirm("警告メールの対象選択と警告メール送信先の設定がいずれかのみの場合メールは送信されません。よろしいでしょうか？")) {
             return false;

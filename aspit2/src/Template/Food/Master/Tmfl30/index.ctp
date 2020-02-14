@@ -224,7 +224,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <td class="cell-plain table-cell-center warning-check-cell third-col">
                             <input type="hidden" name="warningCategory_<?= h($i) ?>"
                                    value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $i . ' warningCategoryCheck'];
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategoryCheck'];
                             if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
@@ -236,7 +236,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <td class="cell-plain table-cell-center warning-check-cell">
                             <input type="hidden" name="warningCategory_<?= h($i) ?>_mail"
                                    value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $i . '_depend'];
+                            <?php $option = ['class' => $warningCategoryClassName . "warning-checkbox-mail"];
                             if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
@@ -287,7 +287,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <?php // チェックボックス(項目詳細カテゴリ) ?>
                         <td class="cell-plain table-cell-center mail-check1">
                             <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>" value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . ($i + $warningCategoryCount) . ' warningCategoryCheck'];
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategoryCheck'];
                             if ((int)$warningDetails[$i]['警告フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
@@ -299,7 +299,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <td class="cell-plain table-cell-center mail-check2">
                             <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>_mail"
                                    value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . ($i + $warningCategoryCount) . '_depend'];
+                            <?php $option = ['class' => $warningCategoryClassName . ' warning-checkbox-mail'];
                             if ((int)$warningDetails[$i]['警告メール送信フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
@@ -421,21 +421,21 @@ function rangeZeroPad(int $start, int $end, int $digit)
                     <td class="criteria-cell-label">本部一括受け</td>
                     <td class="cell-plain">
                         <input
-                                type="text" style="width:32%;" maxlength="50"
+                                type="text" style="width:32%;" maxlength="100"
                                 class="send-mail-address"
                                 name="sendMailAddress1_0"
                                 id="sendMailAddress1_0"
                                 value="<?= h($mailDataList[0]['送信先ｱﾄﾞﾚｽ']) ?>"
                         >
                         <input
-                                type="text" style="width:32%;" maxlength="50"
+                                type="text" style="width:32%;" maxlength="100"
                                 class="send-mail-address"
                                 name="sendMailAddress2_0"
                                 id="sendMailAddress2_0"
                                 value="<?= h($mailDataList[0]['送信先ｱﾄﾞﾚｽ2']) ?>"
                         >
                         <input
-                                type="text" style="width:32%;" maxlength="50"
+                                type="text" style="width:32%;" maxlength="100"
                                 class="send-mail-address"
                                 name="sendMailAddress3_0"
                                 id="sendMailAddress3_0"
@@ -465,7 +465,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <tr class="toggle-row-svr display-none">
                             <td class="detail-toggle-down criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
                             <td class="cell-plain">
-                                <input type="text" style="width:99%;" maxlength="50" class="send-mail-address"
+                                <input type="text" style="width:99%;" maxlength="100" class="send-mail-address"
                                        name="hidSvrMail_SendAddress_<?= h($i) ?>"
                                        id="hidSvrMail_SendAddress_<?= h($i) ?>"
                                        value="<?= h($svrMailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>">
@@ -503,21 +503,21 @@ function rangeZeroPad(int $start, int $end, int $digit)
                             <td class="detail-toggle-down criteria-cell-label"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
                             <td class="cell-plain">
                                 <input
-                                        type="text" style="width:32%;" maxlength="50"
+                                        type="text" style="width:32%;" maxlength="100"
                                         class="send-mail-address"
                                         name="sendMailAddress1_<?= h($i) ?>"
                                         id="sendMailAddress1_<?= h($i) ?>"
                                         value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>"
                                 >
                                 <input
-                                        type="text" style="width:32%;" maxlength="50"
+                                        type="text" style="width:32%;" maxlength="100"
                                         class="send-mail-address"
                                         name="sendMailAddress2_<?= h($i) ?>"
                                         id="sendMailAddress2_<?= h($i) ?>"
                                         value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ2"]) ?>"
                                 >
                                 <input
-                                        type="text" style="width:32%;" maxlength="50"
+                                        type="text" style="width:32%;" maxlength="100"
                                         class="send-mail-address"
                                         name="sendMailAddress3_<?= h($i) ?>"
                                         id="sendMailAddress3_<?= h($i) ?>"
