@@ -104,12 +104,12 @@
 
 /*明細ヘッダの店舗セレクト*/
 #meisaiTenpoList {
-    max-width: 350px;
+    width: 250px;
 }
 
 /*明細ヘッダの従業員セレクト*/
 #meisaiEmployeeList {
-    max-width: 350px;
+    width: 250px;
 }
 
 /*データ出力ボタン*/
