@@ -354,6 +354,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#targetDateFrom_Y, #targetDateFrom_M, #targetDateFrom_D", targetDateFrom.setWeekName);
     //検索フォーム：対象期間To
     $(document).on("change", "#targetDateTo_Y, #targetDateTo_M, #targetDateTo_D", targetDateTo.setWeekName);
+    //検索フォーム：警告表示条件
+    $(document).on("change", "#outputCriteriaTable select.selectWarningList", asChangeSelectWarningList);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -466,7 +468,7 @@ function asInitialize(vResetFlg) {
     $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
     asChangeSearchCriteria();
     $("#employeeName").empty();
-    $("#outputCriteriaTable select.selectWarningList").val([0]);
+    $("#outputCriteriaTable select.selectWarningList").val([0]).change();
 
 
     if (!vResetFlg) {
@@ -578,14 +580,14 @@ function asChangeSearchCriteria() {
  * 「未選択」選択ボタン押下時処理。
  */
 function asOnClick_selectUnselected() {
-    $("#outputCriteriaTable select.selectWarningList").val([-1]);
+    $("#outputCriteriaTable select.selectWarningList").val([-1]).change();
 }
 
 /**
  * 「全て」選択ボタン押下時処理。
  */
 function asOnClick_selectAll() {
-    $("#outputCriteriaTable select.selectWarningList").val([0]);
+    $("#outputCriteriaTable select.selectWarningList").val([0]).change();
 }
 
 /**
@@ -621,6 +623,32 @@ function asOnClick_toggleDisplayCategory(vObject) {
         $("#warningCategoryListRow" + categoryCode).addClass("display-none");
     } else {
         $("#warningCategoryListRow" + categoryCode).removeClass("display-none");
+    }
+}
+
+/**
+ * 検索フォーム：警告表示条件の変更時処理。
+ *
+ * 「(全て選択)」「(0件選択)」「(3件選択)」のような表示を行う。
+ * "未選択"は選択数に含めない。
+ */
+function asChangeSelectWarningList() {
+    var $warningList = $(this);
+    var categoryCode = $warningList.data("categoryCode");
+    var $selectedCount = $("#selectedCountOfCategory" + categoryCode);
+    var selectedValues = $warningList.val();
+    if (selectedValues === null) {
+        selectedValues = ["-1"];
+        $warningList.val([-1]);
+    }
+    if (selectedValues.indexOf("0") >= 0) {
+        $selectedCount.text("(全て選択)");
+    } else {
+        var count = selectedValues.length;
+        if (selectedValues.indexOf("-1") >= 0) {
+            count--;
+        }
+        $selectedCount.text("(" + count + "件選択)");
     }
 }
 
@@ -673,6 +701,7 @@ function as_getCategoryWarningList(vData) {
                             }
                         }
                         $warningList.children("option:first").prop("selected", true);
+                        $warningList.change();
                     }
                     break;
                 case CODE_SQL_TIMEOUT:
