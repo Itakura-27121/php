@@ -337,7 +337,7 @@ SELECT DISTINCT
  THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数]) + N'日目' END + N'の時間外労働設定時間超過（' + CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD]) + N'・設定2）'
  WHEN 54
  THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数]) + N'日目' END + N'の時間外労働設定時間超過（' + CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD]) + N'・設定3）'
- WHEN 54
+ WHEN 55
  THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数]) + N'日目' END + N'の時間外労働設定時間超過（' + CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD]) + N'・設定4）'
  END AS 警告内容
  FROM [M_店舗] WITH(NOLOCK)
@@ -374,7 +374,7 @@ SELECT DISTINCT
  THEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数]
  WHEN 54
  THEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数]
- WHEN 54
+ WHEN 55
  THEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数]
  END > 0
 )

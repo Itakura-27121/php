@@ -246,12 +246,12 @@ $list = function ($outputWarningList) {
             <?php foreach ($warningCategoryPairList as $item): ?>
                 <tr>
                     <td class="criteria-cell-label cell-header-warning-list">
-                        <?= $item['left']['categoryName'] ?>
+                        <?= $item['left']['categoryName'] ?><span id="selectedCountOfCategory<?= $item['left']['categoryCode'] ?>"></span>
                     </td>
                     <td class="criteria-cell-label cell-header-warning-list">
                         <div class="flexbox-space-between" data-category-code="<?= $item['left']['categoryCode'] ?>">
                             <?php if ($item['right']): ?>
-                                <?= $item['right']['categoryName'] ?>
+                                <?= $item['right']['categoryName'] ?><span id="selectedCountOfCategory<?= $item['right']['categoryCode'] ?>"></span>
                             <?php else: ?>
                                 <div></div>
                             <?php endif; ?>
@@ -262,18 +262,32 @@ $list = function ($outputWarningList) {
                 <tr id="warningCategoryListRow<?= $item['left']['categoryCode'] ?>" class="warning-category-list-row">
                     <td class="cell-criteria-field cell-warning-list">
                         <?php
+                        $categoryCode = $item['left']['categoryCode'];
                         $warningList = ['0' => '全て', '-1' => '未選択'] + $item['left']['warningList'];
+                        $selectAttributes = [
+                            'data-category-code' => $categoryCode,
+                            'class'              => 'width-full selectWarningList',
+                            'multiple'           => true,
+                            'size'               => 3,
+                        ];
                         ?>
-                        <?= $this->AspitFood->select('warningList' . $item['left']['categoryCode'], $warningList, ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
-                        <?= $this->AspitFood->hidden('hidSelectedWarningCsv' . $item['left']['categoryCode'], ['class' => 'selectedWarningCsv', 'val' => '']); ?>
+                        <?= $this->AspitFood->select('warningList' . $categoryCode, $warningList, $selectAttributes) ?>
+                        <?= $this->AspitFood->hidden('hidSelectedWarningCsv' . $categoryCode, ['class' => 'selectedWarningCsv', 'val' => '']); ?>
                     </td>
                     <td class="cell-criteria-field cell-warning-list">
                         <?php if ($item['right']): ?>
                             <?php
+                            $categoryCode = $item['right']['categoryCode'];
                             $warningList = ['0' => '全て', '-1' => '未選択'] + $item['right']['warningList'];
+                            $selectAttributes = [
+                                'data-category-code' => $categoryCode,
+                                'class'              => 'width-full selectWarningList',
+                                'multiple'           => true,
+                                'size'               => 3,
+                            ];
                             ?>
-                            <?= $this->AspitFood->select('warningList' . $item['right']['categoryCode'], $warningList, ['class' => 'width-full selectWarningList', 'multiple' => true, 'size' => 3]) ?>
-                            <?= $this->AspitFood->hidden('hidSelectedWarningCsv' . $item['right']['categoryCode'], ['class' => 'selectedWarningCsv', 'val' => '']); ?>
+                            <?= $this->AspitFood->select('warningList' . $categoryCode, $warningList, $selectAttributes) ?>
+                            <?= $this->AspitFood->hidden('hidSelectedWarningCsv' . $categoryCode, ['class' => 'selectedWarningCsv', 'val' => '']); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
