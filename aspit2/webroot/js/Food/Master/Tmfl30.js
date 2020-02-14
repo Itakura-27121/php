@@ -258,24 +258,32 @@ function asRadioAtLeastEitherOneOfYes() {
  */
 function asAllChkWarningCategoryDisableControl(vIsInit) {
 
-    var className;
-    var $warningCategoryCheck = $(".warningCategoryCheck");
-    $warningCategoryCheck.each(function () {
-        className = $(this).attr("name") + "_depend";
-        if ($(this).is(":checked") && $(this).is(":disabled") === false) {
-            $("." + className).prop("disabled", false);
-        } else {
-            $("." + className).prop("disabled", true);
-        }
-    });
-
+    var $warningCheckBox = $(".warningCategoryCheck");
+    var $mailCheckBox = $(".warning-checkbox-mail");
     // 警告チェック使用可否によってチェックボックスの状態を変更
     if (!asRadioAtLeastEitherOneOfYes()) {
-        $warningCategoryCheck.prop("disabled", true);
-        // 初期化時表示のとき、全て非活性なら全チェック
-        if (vIsInit) {
-            $("input[type='checkbox']").prop("checked", true);
+        // 警告チェック使用不可の場合についての活性/チェック制御は以下の通り
+        // ・警告チェックボックス、警告メールチェックボックスともに非活性
+        // ・初期表示時の場合は警告チェックボックス、警告メールチェックボックスともにチェックONとする。
+        //　 (↑警告チェック使用開始(使用不可→使用可)にした際のデフォルトを「全警告内容対象」にしたいため)
+        $warningCheckBox.prop("disabled", true);
+        $mailCheckBox.prop("disabled", true);
+        if(vIsInit){
+            $warningCheckBox.prop("checked", true);
+            $mailCheckBox.prop("checked", true);
         }
+    }else{
+        // 警告チェック使用可能の場合についての活性制御は以下の通り
+        // ・警告チェックボックスは活性
+        // ・警告メールチェックボックスは上記チェックボックスがONで活性、OFFなら非活性
+        $warningCheckBox.each(function () {
+            $mailCheckBox = $(this).parent().parent().find(".warning-checkbox-mail");
+            if ($(this).is(":checked")) {
+                $mailCheckBox.prop("disabled", false);
+            } else {
+                $mailCheckBox.prop("disabled", true);
+            }
+        });
     }
 }
 

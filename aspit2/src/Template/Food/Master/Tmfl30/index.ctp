@@ -224,7 +224,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <td class="cell-plain table-cell-center warning-check-cell third-col">
                             <input type="hidden" name="warningCategory_<?= h($i) ?>"
                                    value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . $i . ' warningCategoryCheck'];
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategoryCheck'];
                             if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
@@ -236,7 +236,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <td class="cell-plain table-cell-center warning-check-cell">
                             <input type="hidden" name="warningCategory_<?= h($i) ?>_mail"
                                    value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . $i . '_depend'];
+                            <?php $option = ['class' => $warningCategoryClassName . "warning-checkbox-mail"];
                             if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
@@ -287,7 +287,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <?php // チェックボックス(項目詳細カテゴリ) ?>
                         <td class="cell-plain table-cell-center mail-check1">
                             <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>" value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . ' chkChkWarningCategory_' . ($i + $warningCategoryCount) . ' warningCategoryCheck'];
+                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategoryCheck'];
                             if ((int)$warningDetails[$i]['警告フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
@@ -299,7 +299,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <td class="cell-plain table-cell-center mail-check2">
                             <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>_mail"
                                    value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategory_' . ($i + $warningCategoryCount) . '_depend'];
+                            <?php $option = ['class' => $warningCategoryClassName . ' warning-checkbox-mail'];
                             if ((int)$warningDetails[$i]['警告メール送信フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
