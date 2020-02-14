@@ -159,23 +159,23 @@ switch ($requestData['employeeKubun']) {
             <?php if ($requestData['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE): ?>
                 <?php foreach ($pageDataList as $item): ?>
                     <tr>
-                        <td class="meisai-cell-nengappi"><?= $item['年月日'] ?></td>
-                        <td class="meisai-cell-warning"><?= $item['警告内容'] ?></td>
-                        <td class="meisai-cell-limit-time"><?= $item['警告内容_設定時間'] ?></td>
-                        <td class="meisai-cell-overtime"><?= $item['警告内容_超過時間'] ?></td>
+                        <td class="cell-center"><?= $item['年月日'] ?></td>
+                        <td class="cell-left"><?= $item['警告内容'] ?></td>
+                        <td class="cell-center"><?= $item['警告内容_設定時間'] ?></td>
+                        <td class="cell-center"><?= $item['警告内容_超過時間'] ?></td>
                     </tr>
                 <?php endforeach; ?>
             <?php else: ?>
                 <?php foreach ($pageDataByTargetPeriod as $targetPeriodItem): ?>
                     <tr>
-                        <td class="meisai-cell-nengappi" colspan="4"><?= $firstPageData['年月日'] ?></td>
+                        <td class="cell-left" colspan="4"><?= $firstPageData['年月日'] ?></td>
                     </tr>
                     <?php foreach ($targetPeriodItem as $dataItem): ?>
                         <tr>
-                            <td class="meisai-cell-name"><?= $dataItem['氏名'] ?></td>
-                            <td class="meisai-cell-warning"><?= $dataItem['警告内容'] ?></td>
-                            <td class="meisai-cell-limit-time"><?= $dataItem['警告内容_設定時間'] ?></td>
-                            <td class="meisai-cell-overtime"><?= $dataItem['警告内容_超過時間'] ?></td>
+                            <td class="cell-left"><?= $dataItem['氏名'] ?></td>
+                            <td class="cell-left"><?= $dataItem['警告内容'] ?></td>
+                            <td class="cell-center"><?= $dataItem['警告内容_設定時間'] ?></td>
+                            <td class="cell-center"><?= $dataItem['警告内容_超過時間'] ?></td>
                         </tr>
                     <?php endforeach; ?>
                 <?php endforeach; ?>

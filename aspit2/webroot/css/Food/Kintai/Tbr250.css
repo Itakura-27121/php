@@ -129,19 +129,11 @@
     /*table.detail-table 指定*/
 }
 
-#detailTable_loadMeisai tbody tr td.meisai-cell-left {
+table td.cell-left {
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.meisai-cell-warning {
-    text-align: left;
-}
-
-#detailTable_loadMeisai tbody tr td.meisai-cell-limit-time {
-    text-align: center;
-}
-
-#detailTable_loadMeisai tbody tr td.meisai-cell-overtime{
+table td.cell-center {
     text-align: center;
 }
 
