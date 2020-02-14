@@ -268,11 +268,11 @@ function asAllChkWarningCategoryDisableControl(vIsInit) {
         //　 (↑警告チェック使用開始(使用不可→使用可)にした際のデフォルトを「全警告内容対象」にしたいため)
         $warningCheckBox.prop("disabled", true);
         $mailCheckBox.prop("disabled", true);
-        if(vIsInit){
+        if (vIsInit) {
             $warningCheckBox.prop("checked", true);
             $mailCheckBox.prop("checked", true);
         }
-    }else{
+    } else {
         // 警告チェック使用可能の場合についての活性制御は以下の通り
         // ・警告チェックボックスは活性
         // ・警告メールチェックボックスは上記チェックボックスがONで活性、OFFなら非活性

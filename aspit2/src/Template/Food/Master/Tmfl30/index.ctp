@@ -421,21 +421,21 @@ function rangeZeroPad(int $start, int $end, int $digit)
                     <td class="criteria-cell-label">本部一括受け</td>
                     <td class="cell-plain">
                         <input
-                                type="text" style="width:32%;" maxlength="50"
+                                type="text" style="width:32%;" maxlength="100"
                                 class="send-mail-address"
                                 name="sendMailAddress1_0"
                                 id="sendMailAddress1_0"
                                 value="<?= h($mailDataList[0]['送信先ｱﾄﾞﾚｽ']) ?>"
                         >
                         <input
-                                type="text" style="width:32%;" maxlength="50"
+                                type="text" style="width:32%;" maxlength="100"
                                 class="send-mail-address"
                                 name="sendMailAddress2_0"
                                 id="sendMailAddress2_0"
                                 value="<?= h($mailDataList[0]['送信先ｱﾄﾞﾚｽ2']) ?>"
                         >
                         <input
-                                type="text" style="width:32%;" maxlength="50"
+                                type="text" style="width:32%;" maxlength="100"
                                 class="send-mail-address"
                                 name="sendMailAddress3_0"
                                 id="sendMailAddress3_0"
@@ -465,7 +465,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <tr class="toggle-row-svr display-none">
                             <td class="detail-toggle-down criteria-cell-label"><?= h($svrMailDataList[$i]["ﾕｰｻﾞ名"]) ?></td>
                             <td class="cell-plain">
-                                <input type="text" style="width:99%;" maxlength="50" class="send-mail-address"
+                                <input type="text" style="width:99%;" maxlength="100" class="send-mail-address"
                                        name="hidSvrMail_SendAddress_<?= h($i) ?>"
                                        id="hidSvrMail_SendAddress_<?= h($i) ?>"
                                        value="<?= h($svrMailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>">
@@ -503,21 +503,21 @@ function rangeZeroPad(int $start, int $end, int $digit)
                             <td class="detail-toggle-down criteria-cell-label"><?= h($mailDataList[$i]["店舗名称"]) ?></td>
                             <td class="cell-plain">
                                 <input
-                                        type="text" style="width:32%;" maxlength="50"
+                                        type="text" style="width:32%;" maxlength="100"
                                         class="send-mail-address"
                                         name="sendMailAddress1_<?= h($i) ?>"
                                         id="sendMailAddress1_<?= h($i) ?>"
                                         value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ"]) ?>"
                                 >
                                 <input
-                                        type="text" style="width:32%;" maxlength="50"
+                                        type="text" style="width:32%;" maxlength="100"
                                         class="send-mail-address"
                                         name="sendMailAddress2_<?= h($i) ?>"
                                         id="sendMailAddress2_<?= h($i) ?>"
                                         value="<?= h($mailDataList[$i]["送信先ｱﾄﾞﾚｽ2"]) ?>"
                                 >
                                 <input
-                                        type="text" style="width:32%;" maxlength="50"
+                                        type="text" style="width:32%;" maxlength="100"
                                         class="send-mail-address"
                                         name="sendMailAddress3_<?= h($i) ?>"
                                         id="sendMailAddress3_<?= h($i) ?>"
