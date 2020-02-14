@@ -728,6 +728,41 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
             </table>
+            <?php /* １ヶ月の残業時間警告に関しては設定済みの値のみ表示する。(0:未設定) */
+            if ($patternData["勤怠_１か月残業時間_設定1日数"] !== "0" ||
+                $patternData["勤怠_１か月残業時間_設定2日数"] !== "0" ||
+                $patternData["勤怠_１か月残業時間_設定3日数"] !== "0" ||
+                $patternData["勤怠_１か月残業時間_設定4日数"] !== "0"): ?>
+                <br/>
+                <table id="criteriaOverTimeSetView03" class="criteria-table">
+                    <tbody>
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center" colspan="4">１ヶ月の残業時間警告</td>
+                    </tr>
+                    <?php for ($xSettingNumber = 1; $xSettingNumber <= 4; $xSettingNumber++): ?>
+                        <?php if ($patternData["勤怠_１か月残業時間_設定${xSettingNumber}日数"] !== "0"): ?>
+                            <?php $xRowIndex = $xSettingNumber - 1 ?>
+                            <tr>
+                                <td class="criteria-cell-label header-table-head">
+                                    設定<?= h(mb_convert_kana($xSettingNumber, "N")) ?></td>
+                                <td class="cell-field" colspan="3">１日目～
+                                    <span>
+                                <?php if ($patternData["勤怠_１か月残業時間_設定${xSettingNumber}日数"] !== "99"): ?>
+                                    <?= h($patternData["勤怠_１か月残業時間_設定${xSettingNumber}日数"]) ?>日目
+                                <?php else: ?>
+                                    月度末
+                                <?php endif; ?>
+                            </span>
+                                    <span>まで</span>
+                                    <span><?= h($patternData["勤怠_１か月残業時間_設定${xSettingNumber}"]) ?></span>
+                                    時間
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+                    <?php endfor ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
         <?php } // end if ?>
 
         <?php if ($meisaiFormData["moveFromPatternSelectFlg"] !== "1") { ?>
