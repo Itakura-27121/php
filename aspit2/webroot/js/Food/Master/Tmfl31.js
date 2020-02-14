@@ -756,29 +756,34 @@ function afValidateUpdateDate() {
         }
     }
 
-    // １ヶ月の残業時間警告 設定１～４ (大小チェック)
-    for (i = 0; i < 3; i++) {
+    // １ヶ月の残業時間警告 設定１～４のうち設定値有りのもの(セレクトもテキストも空白ではない設定)のみを抽出する。
+    var overTimeSet_CheckList = [];
+    for (i = 0; i < 4; i++) {
+        var $targetSelect = $("#selectValueOverTimeSet_" + i);
+        var $targetText = $("#inputValueOverTimeSet_" + i);
+        if ($targetSelect.val() > 0 && $targetText.val() > 0) {
+            overTimeSet_CheckList.push({
+                "$targetSelect": $targetSelect
+                , "$targetText": $targetText
+            });
+        }
+    }
+
+    // １ヶ月の残業時間警告 設定１～４ (大小チェック) (※設定値無し(空白値)の行を除く)
+    for (i = 0; i < overTimeSet_CheckList.length - 1; i++) {
         // 日付セレクト
-        var $targetFrom = $("#selectValueOverTimeSet_" + i);
-        var $targetTo = $("#selectValueOverTimeSet_" + (i + 1));
+        var $targetFrom = overTimeSet_CheckList[i].$targetSelect;
+        var $targetTo = overTimeSet_CheckList[i + 1].$targetSelect;
         if ($targetFrom.val() > 0 && $targetTo.val() > 0) {
-            if (!aspit.validateCompareNumeric($targetFrom, $targetTo, "日にちの設定")) {
-                return false;
-            } else if ($targetFrom.val() == $targetTo.val()) {
-                alert(getAspitMessage(CODE_VALIDATE_REVERSE, "日にちの設定"));
-                aspit.setFocus($targetTo);
+            if (!asValidateCompareNumeric($targetFrom, $targetTo, "日にち")) {
                 return false;
             }
         }
         // 時間テキスト
-        $targetFrom = $("#inputValueOverTimeSet_" + i);
-        $targetTo = $("#inputValueOverTimeSet_" + (i + 1));
+        $targetFrom = overTimeSet_CheckList[i].$targetText;
+        $targetTo = overTimeSet_CheckList[i + 1].$targetText;
         if ($targetFrom.val() > 0 && $targetTo.val() > 0) {
-            if (!aspit.validateCompareNumeric($targetFrom, $targetTo, "時間の設定")) {
-                return false;
-            } else if ($targetFrom.val() == $targetTo.val()) {
-                alert(getAspitMessage(CODE_VALIDATE_REVERSE, "時間の設定"));
-                aspit.setFocus($targetTo);
+            if (!asValidateCompareNumeric($targetFrom, $targetTo, "時間")) {
                 return false;
             }
         }
@@ -786,6 +791,31 @@ function afValidateUpdateDate() {
 
     return true;
 }
+
+/**
+ * セレクトボックス値およびテキスト値の大小比較（数値順）を行う
+ * 共通であるaspit.validateCompareNumericを使用しなかった理由は以下2点。
+ * ・共通ではイコールを含まない「＞」NGのチェックだが、イコールを含む「≧」NGのチェックとしたかった為
+ * ・文言を個別で用意したかったため
+ *
+ * @param {object}  $target1 : 判定対象要素１。
+ * @param {object}  $target2 : 判定対象要素２。
+ * @param {string}  name     : 判定対象の名称。
+ * @returns {boolean} 妥当な場合true。いずれかが未入力の場合もtrue。
+ */
+function asValidateCompareNumeric($target1, $target2, name) {
+    var value1 = $target1.val();
+    var value2 = $target2.val();
+    if (value1 === "" || value2 === "") {
+        return true;
+    }
+    if (value1 - 0 >= value2 - 0) {
+        alert("設定１～４の" + name + "は昇順で入力してください。");
+        aspit.setFocus($target2);
+        return false;
+    }
+    return true;
+};
 
 /**
  * 更新ボタン押下時処理。
