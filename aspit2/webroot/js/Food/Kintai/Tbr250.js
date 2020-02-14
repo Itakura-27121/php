@@ -305,8 +305,13 @@ function afOnloadOnce() { // jshint ignore:line
         var kigyoCode = 0;
         var tenpoCode = 0;
         var tenpoPkey = $tenpo.val();
+        if ($kigyo.length) {
+            kigyoCode = $kigyo.val();
+        }
         if (tenpoPkey > 0) {
-            kigyoCode = tenpoPkey.substring(0, 8) - 0;
+            if (kigyoCode === 0) {
+                kigyoCode = tenpoPkey.substring(0, 8) - 0;
+            }
             tenpoCode = tenpoPkey.substring(8) - 0;
         }
         var xMergeData = [
