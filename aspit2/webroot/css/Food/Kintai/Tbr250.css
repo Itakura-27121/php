@@ -240,11 +240,11 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 }
 
 /* ステータスカラー */
-#downloadTable_loadHistoryLayer td.status-processing, #uploadTable_loadHistoryLayer td.status-processing {
+#detailTable_loadHistoryLayer td.status-processing {
     color: blue;
 }
 
-#downloadTable_loadHistoryLayer td.status-processing-error, #uploadTable_loadHistoryLayer td.status-processing-error {
+#detailTable_loadHistoryLayer td.status-processing-error {
     color: red;
 }
 

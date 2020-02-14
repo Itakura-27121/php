@@ -95,7 +95,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                         <td>
                             <span><?= h($row1['実行ユーザID']) ?></span>
                         </td>
-                        <td>
+                        <td class="<?= $statusColorClass ?>">
                             <span><?= h($row1['処理ステータス名称']) ?></span>
                         </td>
                         <td>
