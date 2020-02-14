@@ -521,6 +521,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    $("#historyLayerClose").val("1");
     return true;
 }
 
@@ -1396,6 +1397,7 @@ function as_kickExeTbp250(vData) {
 
             //出力履歴表示
             if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW && json.resultCode === CODE_SUCCESSFUL) {
+                $("#historyLayerClose").val("0");
                 as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
             }
 
@@ -1728,6 +1730,8 @@ function asOnClick_loadHistoryLayer() {
     }
     isModified_meisaiForm = false;
 
+    $("#historyLayerClose").val("0");
+
     //レイヤ表示
     as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
 }
@@ -1739,6 +1743,9 @@ function asOnClick_loadHistoryLayer() {
  * @param {bool}   isProcessing 処理中フラグ
  */
 function as_loadHistoryLayer(vData, isProcessing) {
+    if ($("#historyLayerClose").val() === "1") {
+        return;
+    }
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア

@@ -116,6 +116,7 @@ $list = function ($outputWarningList) {
 <?= $this->AspitFood->hidden('hidSelectedTenpoName', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('hidSelectedWarning', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('hidExecuteKubun', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('historyLayerClose', ['val' => '1']); ?>
 
 <div class="criteria-none-tab-area">
     <div id="actionResetCriteria" class="reset-criteria-button text-button">
