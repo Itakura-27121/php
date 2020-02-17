@@ -451,7 +451,7 @@ SQL;
             $sql .= ' AND [改ページキー] = :pageKey';
         }
         if ($employeeCode > 0) {
-            $sql .= ' AND [社員CD] = :employeeCode';
+            $sql .= ' AND [表示用社員CD] = :employeeCode';
         }
         if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
             //表示順：従業員順
