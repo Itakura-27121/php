@@ -1173,6 +1173,9 @@ function asOnClick_recalculate() {
     if (!afValidate_recalculate()) {
         return;
     }
+    if (!confirm("警告再計算処理を実行します。よろしいですか？")){
+        return;
+    }
 
     //選択企業、選択店舗の名称を取得
     asSetHiddenSelectedKigyoTenpo();
