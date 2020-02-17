@@ -140,6 +140,7 @@ use App\View\AspitFoodView;
 <input type="hidden" name="tenpoPkey_fromTff160"
        value="<?= h(str_pad($searchFormData['hidKigyoCode'], 8, '0', STR_PAD_LEFT) . str_pad($searchFormData['hidTenpoCode'], 4, '0', STR_PAD_LEFT)); ?>">
 <input type="hidden" name="calculateYM_fromTff160" value="<?= h($searchFormData['hidNengetsu']); ?>">
+<input type="hidden" name="fcmode" value="<?= h($fcmode) ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 

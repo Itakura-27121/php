@@ -174,5 +174,6 @@ use App\View\AspitFoodView;
 <input type="hidden" name="hidChikuCode" value="">
 <input type="hidden" name="hidTenpoCode" value="">
 <input type="hidden" name="hidNengetsu" value="">
+<?= $this->AspitFood->hidden('fcmode', ['value' => $fcmode]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ 経費売上予算入力画面用フォーム ▲▲▲*/ ?>
