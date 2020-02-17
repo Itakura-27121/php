@@ -815,7 +815,7 @@ function asValidateCompareNumeric($target1, $target2, name) {
         return false;
     }
     return true;
-};
+}
 
 /**
  * 更新ボタン押下時処理。
@@ -927,7 +927,7 @@ function asToggleInsertPatternViewSetting() {
     var $patternCode = $("#patternCode");
     var $patternCodeLabel = $("#patternCodeLabel");
 
-    if ($("input[name=registerType]:checked").val() == "0") {
+    if ($("input[name=registerType]:checked").val() === "0") {
         $patternCode.hide();
         $patternCode.val("0");
         $patternCodeLabel.text("企業基本設定");
