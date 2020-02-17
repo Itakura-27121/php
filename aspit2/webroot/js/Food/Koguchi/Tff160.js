@@ -325,15 +325,13 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "経費売上予算入力"))) {
+    if (isModified_byTff220) {
+        if (!confirm("シミュレータ画面で反映した結果が申請されていません。\n画面を閉じてもよろしいですか？")) {
             return false;
         }
-    } else {
-        if (isModified_byTff220) {
-            if (!confirm("シミュレータ画面で反映した結果が申請されていません。\n画面を閉じてもよろしいですか？")) {
-                return false;
-            }
+    } else if (isModified_meisaiForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "経費売上予算入力"))) {
+            return false;
         }
     }
     return true;
@@ -447,6 +445,10 @@ function asStartPagination_loadMeisai(vPaginatorName) {
         $("#beforePage").removeClass("display-none");
         $("#afterPage").removeClass("display-none");
     }
+    //Tff220ポップアップ用のhidden値更新
+    var xPadKigyoCode = ("00000000" + $("#kigyoCode").val()).substr(-8);
+    var xPadTenpoCode = ("0000" + xTenpoCode).substr(-4);
+    $("#tenpoPkey_fromTff160").val(xPadKigyoCode + xPadTenpoCode);
 
     var xMergeData = [
         {"name": "selectTenpoCode", "value": xTenpoCode}
