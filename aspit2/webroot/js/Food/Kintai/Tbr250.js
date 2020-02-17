@@ -1173,7 +1173,7 @@ function asOnClick_recalculate() {
     if (!afValidate_recalculate()) {
         return;
     }
-    if (!confirm("警告再計算処理を実行します。よろしいですか？")){
+    if (!confirm("警告再計算処理を実行します。よろしいですか？")) {
         return;
     }
 
@@ -1450,7 +1450,6 @@ function as_waitTbp250(jsonOfPdf) {
             {"name": "paging_employeeCode", "value": 0}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
-        var $historyLayer = $("#layerLevel1Container");
         aspit.ajaxJSON({
             name: "asWaitPdf"
             , url: URL_WAIT_TBP_250
@@ -1458,6 +1457,9 @@ function as_waitTbp250(jsonOfPdf) {
             , success: function (json) { // 正常系処理
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
+                        if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW && $("#layerLevel1Container").css("display") === "none") {
+                            return;
+                        }
                         switch (searchForm.hidExecuteKubun.value) {
                             case EXECUTE_KUBUN_SEARCH:
                                 //明細読み込み
@@ -1465,9 +1467,7 @@ function as_waitTbp250(jsonOfPdf) {
                                 break;
                             case EXECUTE_KUBUN_PREVIEW:
                                 //出力履歴再読み込み
-                                if ($historyLayer.css("display") === "block") {
-                                    as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
-                                }
+                                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
                                 break;
                             case EXECUTE_KUBUN_ALL:
                             case EXECUTE_KUBUN_SELECTED:
@@ -1479,9 +1479,7 @@ function as_waitTbp250(jsonOfPdf) {
                     case CODE_PROCESSING:
                         if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW) {
                             //出力履歴再読み込み
-                            if ($historyLayer.css("display") === "block") {
-                                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
-                            }
+                            as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
                         }
                         //待ち合わせ続行
                         window.setTimeout(function () {
@@ -1493,9 +1491,7 @@ function as_waitTbp250(jsonOfPdf) {
                         asShowMainMessage(aspit.lfToBr(json.resultMessage));
                         if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW) {
                             //出力履歴再読み込み
-                            if ($historyLayer.css("display") === "block") {
-                                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
-                            }
+                            as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
                         }
                         //処理待ち画像非表示化
                         aspit.closeLoadingWait();
