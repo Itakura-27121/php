@@ -226,7 +226,7 @@ use App\View\AspitFoodView;
                 <td colspan="18">
                     <div class="flexbox-space-between">
                         <div id="date_detailLabelFixed">
-                            曜日別に割り振り
+                            <?= h($monthYosanData['予算']['date']['日別割り振り区分'] === '2' ? '平日・週末別に割り振り' : '曜日別に割り振り'); ?>
                         </div>
                         <div class="detail-table-arrow-up"></div>
                     </div>
@@ -453,7 +453,7 @@ use App\View\AspitFoodView;
             <td colspan="18">
                 <div class="flexbox-space-between">
                     <div id="date_detailLabel">
-                        曜日別に割り振り
+                        <?= h($monthYosanData['予算']['date']['日別割り振り区分'] === '2' ? '平日・週末別に割り振り' : '曜日別に割り振り'); ?>
                     </div>
                     <div class="detail-table-arrow-up"></div>
                 </div>

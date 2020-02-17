@@ -831,7 +831,7 @@ SELECT CASE [Z_年月日].[祝日祝前日区分]
    AND [A_日別売上予算F].[店舗CD] = [M_店舗].[店舗CD]
    AND [A_日別売上予算F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
-    ON [M_環境設定_売上_基本設定].[企業CD] = [A_日別売上F].[企業CD]
+    ON [M_環境設定_売上_基本設定].[企業CD] = [M_店舗].[企業CD]
  WHERE [Z_年月日].[年月日] BETWEEN :targetGetsudoFromYMD AND :targetGetsudoToYMD
  GROUP BY
        CASE [Z_年月日].[祝日祝前日区分]
@@ -1082,7 +1082,7 @@ SELECT 0 AS 曜日区分
    AND [A_日別売上予算F].[店舗CD] = [M_店舗].[店舗CD]
    AND [A_日別売上予算F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
-    ON [M_環境設定_売上_基本設定].[企業CD] = [A_日別売上F].[企業CD]
+    ON [M_環境設定_売上_基本設定].[企業CD] = [M_店舗].[企業CD]
  WHERE [Z_年月日].[年月日] BETWEEN :targetGetsudoFromYMD AND :targetGetsudoToYMD
  GROUP BY
        [M_店舗].[席数]
