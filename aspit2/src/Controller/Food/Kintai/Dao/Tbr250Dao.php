@@ -727,9 +727,6 @@ SQL;
                 break;
             case Tbr250Controller::SEARCH_CRITERIA_GETSUDO:
                 //月度指定時
-                list($shimeDay, $getsudoFlag) = $this->selectShimeDayAndGetsudoFlag($criteria['kigyoCode'], [$criteria['tenpoCode']], $criteria['employeeKubun']);
-                $optionCriteria['dateFrom'] = $this->getGetsudoDate($criteria['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
-                $optionCriteria['dateTo'] = $this->getGetsudoDate($criteria['targetGetsudo'], $shimeDay, $getsudoFlag)['to'];
                 $optionCriteria['getsudo'] = $criteria['targetGetsudo'];
                 break;
             case Tbr250Controller::SEARCH_CRITERIA_FROM_TO:
@@ -1330,6 +1327,35 @@ SQL;
         $stmt->bindIntValue('shoriId', $shoriId);
         return $stmt->selectFirstData();
     }
+    //endregion
+
+    //region TBP280バッチ起動処理で利用するメソッド
+
+    /**
+     * [W_抽出条件_選択店舗]から最早月度開始日、最遅月度終了日を取得する処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @return array 最早月度開始日, 最遅月度終了日
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
+     */
+    public function selectWorkCriteriaTenpo(string $createDateTime): array
+    {
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT MIN([月度開始日]) AS 月度開始日
+ ,MAX([月度終了日]) AS 月度終了日
+FROM [W_抽出条件_選択店舗] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue(':createDateTime', $createDateTime);
+        $stmt->bindStrValue(':aspitId', $this->getAspitID());
+        return $stmt->selectFirstRow();
+    }
+
     //endregion
 
     //region kickExeDownloadでの利用を想定したメソッド

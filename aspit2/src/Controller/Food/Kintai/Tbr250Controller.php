@@ -785,8 +785,9 @@ class Tbr250Controller extends BaseAspitKintaiController
                     $summaryPeriodTo = '';
                     break;
                 case self::SEARCH_CRITERIA_GETSUDO:
-                    $summaryPeriodFrom = $requestData['targetGetsudo'];
-                    $summaryPeriodTo = '';
+                    $getsudoStartEndDay = $dao->selectWorkCriteriaTenpo($createDateTime);
+                    $summaryPeriodFrom = $getsudoStartEndDay['月度開始日'];
+                    $summaryPeriodTo = $getsudoStartEndDay['月度終了日'];
                     break;
                 case self::SEARCH_CRITERIA_FROM_TO:
                     $summaryPeriodFrom = $requestData['targetDateFrom'];
