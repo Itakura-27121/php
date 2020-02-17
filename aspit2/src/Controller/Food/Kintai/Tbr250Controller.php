@@ -71,9 +71,9 @@ class Tbr250Controller extends BaseAspitKintaiController
 
     //検索条件：超過時間表示
     /** @var string 超過時間表示：６０進法表示 */
-    const OVERTIME_WRITE_METHOD_60 = '1';
+    const OVERTIME_WRITE_METHOD_60 = '2';
     /** @var string 超過時間表示：１０進法表示 */
-    const OVERTIME_WRITE_METHOD_10 = '2';
+    const OVERTIME_WRITE_METHOD_10 = '1';
 
     //実行区分
     /** @ver string 検索 */
@@ -193,7 +193,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                     'kigyo'                => '0',
                     'tenpo'                => '0',
                     'employeeKubun'        => '',
-                    'employeeCode'         => '',
+                    'displayEmployeeCode'  => '',
                     'displayOrder'         => '',
                     'overtimeWriteMethod'  => '',
                     'paging_pageNumber'    => '',
@@ -247,7 +247,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsStringParameter('INIT_VALUE_KIGYO_CODE', $jsInitValues['kigyo']);
             $this->addJsStringParameter('INIT_VALUE_TENPO_PKEY', $jsInitValues['tenpo']);
             $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_KUBUN', $jsInitValues['employeeKubun']);
-            $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_CODE', $jsInitValues['employeeCode']);
+            $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_CODE', $jsInitValues['displayEmployeeCode']);
             $this->addJsStringParameter('INIT_VALUE_DISPLAY_ORDER', $jsInitValues['displayOrder']);
             $this->addJsStringParameter('INIT_VALUE_OVERTIME_WRITE_METHOD', $jsInitValues['overtimeWriteMethod']);
             $this->addJsStringParameter('INIT_VALUE_PAGE_NUMBER', $jsInitValues['paging_pageNumber']);
@@ -356,7 +356,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
                 //・リクエストパラメータチェック
                 if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
-                    if ($requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['employeeCode'])) {
+                    if ($requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['displayEmployeeCode'])) {
                         if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
                             //選択店舗内で社員・PAで締日が異なるデータが存在した場合
                             $this->viewBuilder()->setTemplate('error');
@@ -485,7 +485,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         try {
             //・画面表示用データ取得
             $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
-            $pageDataList = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData['paging_pageNumber'], $requestData['paging_pageKey'], $requestData['paging_employeeCode'], $requestData);
+            $pageDataList = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData['paging_pageNumber'], $requestData['paging_pageKey'], $requestData['paging_displayEmployeeCode'], $requestData);
             if (empty($pageDataList)) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -755,19 +755,19 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->logger->debug('Tbr250Controller->kickExeTbp280：[W_抽出条件_選択店舗]登録');
             $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
             //・リクエストパラメータチェック
-            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO && $requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['employeeCode'])) {
-                //月度指定時
-                if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
-                    //選択店舗内で社員・PAで締日が異なるデータが存在した場合
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', "社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。");
-                    $this->set('resultCode', self::CODE_TBR250_ERROR_DIFFERENT_SETTINGS);
-                    return;
-                } else {
-                    $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
+            if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
+                if ($requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['displayEmployeeCode'])) {
+                    if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
+                        //選択店舗内で社員・PAで締日が異なるデータが存在した場合
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', "社員とPAで勤怠締の設定が異なるデータを含んでいます。\n条件を絞るか、期間指定にて再度検索を行ってください。");
+                        $this->set('resultCode', self::CODE_TBR250_ERROR_DIFFERENT_SETTINGS);
+                        return;
+                    }
                 }
+                $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
             }
-            if ($requestData['employeeCode'] > 0) {
+            if ($requestData['displayEmployeeCode'] > 0) {
                 $shainCode = $dao->selectShainCode($requestData);
             }
 
@@ -785,8 +785,9 @@ class Tbr250Controller extends BaseAspitKintaiController
                     $summaryPeriodTo = '';
                     break;
                 case self::SEARCH_CRITERIA_GETSUDO:
-                    $summaryPeriodFrom = $requestData['targetGetsudo'];
-                    $summaryPeriodTo = '';
+                    $getsudoStartEndDay = $dao->selectWorkCriteriaTenpo($createDateTime);
+                    $summaryPeriodFrom = $getsudoStartEndDay['月度開始日'];
+                    $summaryPeriodTo = $getsudoStartEndDay['月度終了日'];
                     break;
                 case self::SEARCH_CRITERIA_FROM_TO:
                     $summaryPeriodFrom = $requestData['targetDateFrom'];

@@ -200,7 +200,7 @@ $list = function ($outputWarningList) {
                     <?php $this->addSearchLayerList('employee'); ?>
                 </td>
                 <td class="cell-criteria-field">
-                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8']) ?>
+                    <?= $this->AspitFood->text('displayEmployeeCode', 8, ['class' => 'numeric-8']) ?>
                     <span id="employeeName"></span>
                 </td>
             </tr>
