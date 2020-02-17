@@ -1296,8 +1296,8 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
             });
             //客数、売上予算は月度ごと、客単価は客数*日数ごとに平均を求める
             xTotalCustomerTanka = hasuShoriWithComma(divideSafeZero(xTotalCustomerTanka, xTotalCustomerCount), 0, false);
-            xTotalCustomerCount = parseIntRemoveComma(xTotalCustomerCount);
-            xTotalUriageYosan = parseIntRemoveComma(xTotalUriageYosan);
+            xTotalCustomerCount = aspit.numberFormat(xTotalCustomerCount, 0, false);
+            xTotalUriageYosan = aspit.numberFormat(xTotalUriageYosan, 0, false);
             //計算結果の反映
             var $xGetsudoRow = $xTargetTable.find("tbody:not(.simulator-detail-table) tr");
             var xTemp;
