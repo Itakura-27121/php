@@ -465,15 +465,15 @@ function asInitialize(vResetFlg) {
     targetDate.setWeekName();
     targetDateFrom.setWeekName();
     targetDateTo.setWeekName();
-    $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
     asChangeSearchCriteria();
     $("#employeeName").empty();
     $("#outputCriteriaTable select.selectWarningList").val([0]).change();
 
 
     if (!vResetFlg) {
-        //コマンドボタンの表示制御
+        //コマンドボタンと条件表示トグルボタンの表示制御
         $("#commandPreview,#commandRecalculate,#commandLoadHistoryLayer,#commandConfigurePdf").removeClass("display-none");
+        $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
     }
 
     useInitValue = (!vResetFlg || !IS_RETURN_TO_THIS); //セレクトボックスの初期値使用フラグ設定
