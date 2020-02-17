@@ -1159,7 +1159,7 @@ function asSetHiddenByInput($vObject) {
         var xUriageYosan = parseIntRemoveComma($xYosanCustomerTanka.val()) * parseIntRemoveComma($xYosanCustomerCount.val());
         $xLabelUriageYosan.text(aspit.numberFormat(xUriageYosan));
         var $xOldUriage = $xRow.find("input[name=oldUriage]");
-        $xLabelYosanGrowRate.text(hasuShoriWithComma(divideSafeZero(xUriageYosan, $xOldUriage.val()), 0, false));
+        $xLabelYosanGrowRate.text(hasuShoriWithComma((divideSafeZero(xUriageYosan, $xOldUriage.val()) - 1) * 100, 1, true));
         //hidden値反映
         $xRow.find("input[name=customerCountGrowRate]").val($xRow.find("input[name=yosanCustomerCountGrowRate]").val());
         $xRow.find("input[name=customerCount]").val($xYosanCustomerCount.val());
