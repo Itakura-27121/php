@@ -270,7 +270,7 @@ function afOnloadOnce() { // jshint ignore:line
     //検索部：登録方法の変更イベント
     //登録方法ラジオボタンで"通常登録"を選択している場合は、"複写元"行を表示する
     $(document).on("click", "input[name='workTimeRegisterType']", function () {
-        if ($("input[name=workTimeSettingType]:checked").val() === "0") {
+        if ($("input[name=workTimeRegisterType]:checked").val() === "0") {
             $(".tr_copyBase").hide();
         } else {
             $(".tr_copyBase").show();
@@ -278,7 +278,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //検索部：設定条件の変更イベント
     $(document).on("change", "input[name='workTimeSettingType']", function () {
-        if ($("#workTimeSettingType-0").prop("checked")) {
+        if ($("input[name=workTimeSettingType]:checked").val() === "0") {
             $("#selectSettingYear").prop("disabled", true);
         } else {
             $("#selectSettingYear").prop("disabled", false);
