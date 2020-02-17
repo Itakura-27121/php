@@ -80,6 +80,8 @@ var isModified_meisaiForm;
 var dfd_kigyo;
 var dfd_tenpo;
 //FCモード定数
+var FC_SEE = "1";
+var FC_SER = "2";
 var FC_SVR = "3";
 //[L_警告者一覧_履歴ログ].[実行区分]
 var EXECUTE_KUBUN_SEARCH = "1";
@@ -798,10 +800,10 @@ function afValidate_SearchCriteria() {
     }
 
     //企業指定チェック
-    var $kigyo = $("#kigyo");
-    if ($kigyo.length) {
+    var xFcMode = $("#fcmode").val();
+    if (xFcMode === FC_SEE || xFcMode === FC_SER) {
         if ($employee.val()) {
-            if ($kigyo.val() === "0") {
+            if ($("#kigyo").val() === "0") {
                 alert("従業員指定時は企業を選択してください。");
                 return false;
             }
@@ -1203,19 +1205,22 @@ function afValidate_recalculate() {
     var $kigyo = $("#kigyo");
     var $tenpo = $("#tenpo");
     var xTenpoSelectedFlg = $tenpo.val() !== "0";
+    var xFcMode = $("#fcmode").val();
 
-    if ($kigyo.length) {
-        if ($kigyo.val() === "0") {
-            alert("企業を指定してください。");
-            return false;
-        }
-    } else {
-        if (FC_MODE === FC_SVR) {
+    switch (xFcMode) {
+        case FC_SEE:
+        case FC_SER:
+            if ($kigyo.val() === "0") {
+                alert("企業を指定してください。");
+                return false;
+            }
+            break;
+        case FC_SVR:
             if (!xTenpoSelectedFlg) {
                 alert("店舗を指定してください。");
                 return false;
             }
-        }
+            break;
     }
 
     //現在日付と開始日を比較
