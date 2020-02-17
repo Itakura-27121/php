@@ -1305,6 +1305,9 @@ function afValidateTempSaveUpdate() {
 * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
 */
 function asUpdateTempSaveData(vData) {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
     // 編集ﾌﾗｸﾞの更新
     isModified_view03 = true;
     isModified_view04 = false;
