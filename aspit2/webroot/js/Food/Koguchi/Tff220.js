@@ -245,7 +245,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
         if (isUpdated && $("#requestFromTff160").val() === "1") {
             //ポップアップ表示 かつ 更新完了の場合、閉じるボタン押下で親ウィンドウの売上予算に値を反映
             var xUsingUriageYosan = $("#usingUriageYosan").val();
-            window.opener.$("#uriageBudget").val(aspit.numberFormat(xUsingUriageYosan), 0, false);
+            window.opener.$("#uriageBudget").val(aspit.numberFormat(xUsingUriageYosan), 0, false).prop("disabled", true);
             window.opener.$("#hiddenUriageBudget").val(xUsingUriageYosan);
         }
     }
