@@ -44,7 +44,7 @@
  * @property {Object} searchCriteria
  * @property {Object} displayKubun
  * @property {Object} employeeKubun
- * @property {Object} employeeCode
+ * @property {Object} displayEmployeeCode
  * @property {Object} displayOrder
  * @property {Object} overtimeWriteMethod
  * @property {Object} createDateTime
@@ -321,7 +321,7 @@ function afOnloadOnce() { // jshint ignore:line
     //店舗検索レイヤ
     aspit.addSearchLayer("tenpo", "#tenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
     //従業員検索レイヤ
-    aspit.addTextSearchLayer("employee", "#employeeSearch", 1, "#employeeCode", "#employeeName", function () {
+    aspit.addTextSearchLayer("employee", "#employeeSearch", 1, "#displayEmployeeCode", "#employeeName", function () {
         var kigyoCode = 0;
         if ($kigyo.length) {
             kigyoCode = $kigyo.val() - 0;
@@ -440,7 +440,7 @@ function asInitialize(vResetFlg) {
         //従業員区分
         $(searchForm.employeeKubun).val([INIT_VALUE_EMPLOYEE_KUBUN]);
         //従業員コード
-        $(searchForm.employeeCode).val(INIT_VALUE_EMPLOYEE_CODE);
+        $(searchForm.displayEmployeeCode).val(INIT_VALUE_EMPLOYEE_CODE);
         //表示順
         xDisplayOrder = (INIT_VALUE_DISPLAY_ORDER !== "") ? INIT_VALUE_DISPLAY_ORDER : xDisplayOrder;
         //超過時間表示
@@ -792,7 +792,7 @@ function afValidate_SearchCriteria() {
     }
 
     //従業員コード：数値チェック(8,0)
-    var $employee = $("#employeeCode");
+    var $employee = $("#displayEmployeeCode");
     if (!aspit.validateNumericCode1($employee, "従業員", 8)) {
         return false;
     }
@@ -1447,7 +1447,7 @@ function as_waitTbp250(jsonOfPdf) {
             {"name": "fcmode", "value": searchForm.fcmode.value},
             {"name": "paging_pageNumber", "value": 1},
             {"name": "paging_pageKey", "value": 0},
-            {"name": "paging_employeeCode", "value": 0}
+            {"name": "paging_displayEmployeeCode", "value": 0}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
@@ -1896,7 +1896,7 @@ function asPageMovement(vPageNumber) {
     var xMergeData = [
         {"name": "paging_pageNumber", "value": vPageNumber},
         {"name": "paging_pageKey", "value": 0},
-        {"name": "paging_employeeCode", "value": 0}
+        {"name": "paging_displayEmployeeCode", "value": 0}
     ];
     as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
 }
@@ -1908,7 +1908,7 @@ function asChange_meisaiTenpoList() {
     var xMergeData = [
         {"name": "paging_pageNumber", "value": 0},
         {"name": "paging_pageKey", "value": $("#meisaiTenpoList :selected").val() - 0},
-        {"name": "paging_employeeCode", "value": 0}
+        {"name": "paging_displayEmployeeCode", "value": 0}
     ];
     as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
 }
@@ -1920,7 +1920,7 @@ function asChange_meisaiEmployeeList() {
     var xMergeData = [
         {"name": "paging_pageNumber", "value": 0},
         {"name": "paging_pageKey", "value": $("#meisaiTenpoList :selected").val() - 0},
-        {"name": "paging_employeeCode", "value": $("#meisaiEmployeeList :selected").val() - 0}
+        {"name": "paging_displayEmployeeCode", "value": $("#meisaiEmployeeList :selected").val() - 0}
     ];
     as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
 }

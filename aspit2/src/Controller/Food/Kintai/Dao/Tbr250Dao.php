@@ -405,15 +405,15 @@ SQL;
     /**
      * 明細表示データ取得処理。
      *
-     * @param string $createDateTime 作成日時
-     * @param string $pageNumber     ページ番号（0の場合:指定なし）
-     * @param string $pageKey        改ページキー（0の場合:指定なし）
-     * @param string $employeeCode   社員CD（0の場合:指定なし）
-     * @param array  $criteria       検索条件
+     * @param string $createDateTime      作成日時
+     * @param string $pageNumber          ページ番号（0の場合:指定なし）
+     * @param string $pageKey             改ページキー（0の場合:指定なし）
+     * @param string $displayEmployeeCode 表示用社員CD（0の場合:指定なし）
+     * @param array  $criteria            検索条件
      * @return array 明細表示データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai(string $createDateTime, string $pageNumber, string $pageKey, string $employeeCode, array $criteria): array
+    public function selectSearchMeisai(string $createDateTime, string $pageNumber, string $pageKey, string $displayEmployeeCode, array $criteria): array
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
@@ -450,8 +450,8 @@ SQL;
         if ($pageKey > 0) {
             $sql .= ' AND [改ページキー] = :pageKey';
         }
-        if ($employeeCode > 0) {
-            $sql .= ' AND [表示用社員CD] = :employeeCode';
+        if ($displayEmployeeCode > 0) {
+            $sql .= ' AND [表示用社員CD] = :displayEmployeeCode';
         }
         if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
             //表示順：従業員順
@@ -471,8 +471,8 @@ SQL;
         if ($pageKey > 0) {
             $stmt->bindIntValue('pageKey', $pageKey);
         }
-        if ($employeeCode > 0) {
-            $stmt->bindIntValue('employeeCode', $employeeCode);
+        if ($displayEmployeeCode > 0) {
+            $stmt->bindIntValue('displayEmployeeCode', $displayEmployeeCode);
         }
         return $stmt->selectArrayData();
     }
@@ -508,7 +508,7 @@ SQL;
      *
      * @param string $createDateTime [SVB_警告者一覧_勤怠実績].[作成日時]
      * @param string $pageKey        改ページキー
-     * @return array [社員CD] => [氏名] の配列
+     * @return array [表示用社員CD] => [氏名] の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectEmployeeInfoListMeisaiForm(string $createDateTime, string $pageKey): array
@@ -714,7 +714,7 @@ SQL;
             'dateTo'                               => '',
             'searchKigyoCode'                      => $criteria['kigyoCode'],
             'employeeKubun'                        => $criteria['employeeKubun'],
-            'searchDisplayEmployeeCode'            => $criteria['employeeCode'],
+            'searchDisplayEmployeeCode'            => $criteria['displayEmployeeCode'],
             'displayOrder'                         => $criteria['displayOrder'],
             'overtimeWriteMethod'                  => $criteria['overtimeWriteMethod'],
             'warningCategoryInformation'           => $criteria['hidSelectedWarning'],
@@ -1088,11 +1088,11 @@ SQL;
             'value' => $criteriaValue,
         ];
 
-        if (!empty($criteria['employeeCode'])) {
+        if (!empty($criteria['displayEmployeeCode'])) {
             $criteriaList[] = [
                 'order' => 7,
                 'name'  => '従業員',
-                'value' => $criteria['employeeCode'],
+                'value' => $criteria['displayEmployeeCode'],
             ];
         }
 
@@ -1237,13 +1237,13 @@ SELECT [社員CD]
 FROM [M_社員] WITH(NOLOCK)
 WHERE [企業CD] = :kigyoCode
 AND [店舗CD] = :tenpoCode
-AND [表示用社員CD] = :employeeCode
+AND [表示用社員CD] = :displayEmployeeCode
 SQL;
         //存在チェック処理
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
         $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
-        $stmt->bindIntValue('employeeCode', $criteria['employeeCode']);
+        $stmt->bindIntValue('displayEmployeeCode', $criteria['displayEmployeeCode']);
         try {
             return $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {

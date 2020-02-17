@@ -229,7 +229,7 @@ $includeFormName = function (string $name) {
 <?= $this->AspitFood->hidden('kigyo', ['val' => isset($requestData['kigyo']) ? $requestData['kigyo'] : '0']); ?>
 <?= $this->AspitFood->hidden('tenpo', ['val' => isset($requestData['tenpo']) ? $requestData['tenpo'] : '0']); ?>
 <?= $this->AspitFood->hidden('employeeKubun', ['val' => bcsub($requestData['employeeKubun'], '1', 0)]); //勤怠一覧表が[0, 1, 2] 警告者一覧が[1, 2, 3]のため ?>
-<?= $this->AspitFood->hidden('employeeCode', ['val' => $requestData['employeeCode']]); ?>
+<?= $this->AspitFood->hidden('displayEmployeeCode', ['val' => $requestData['displayEmployeeCode']]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTbr040Form', 'type' => 'post', 'url' => '/food/kintai/tbr040']); ?>

@@ -193,7 +193,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                     'kigyo'                => '0',
                     'tenpo'                => '0',
                     'employeeKubun'        => '',
-                    'employeeCode'         => '',
+                    'displayEmployeeCode'  => '',
                     'displayOrder'         => '',
                     'overtimeWriteMethod'  => '',
                     'paging_pageNumber'    => '',
@@ -247,7 +247,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsStringParameter('INIT_VALUE_KIGYO_CODE', $jsInitValues['kigyo']);
             $this->addJsStringParameter('INIT_VALUE_TENPO_PKEY', $jsInitValues['tenpo']);
             $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_KUBUN', $jsInitValues['employeeKubun']);
-            $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_CODE', $jsInitValues['employeeCode']);
+            $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_CODE', $jsInitValues['displayEmployeeCode']);
             $this->addJsStringParameter('INIT_VALUE_DISPLAY_ORDER', $jsInitValues['displayOrder']);
             $this->addJsStringParameter('INIT_VALUE_OVERTIME_WRITE_METHOD', $jsInitValues['overtimeWriteMethod']);
             $this->addJsStringParameter('INIT_VALUE_PAGE_NUMBER', $jsInitValues['paging_pageNumber']);
@@ -356,7 +356,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
                 //・リクエストパラメータチェック
                 if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
-                    if ($requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['employeeCode'])) {
+                    if ($requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['displayEmployeeCode'])) {
                         if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
                             //選択店舗内で社員・PAで締日が異なるデータが存在した場合
                             $this->viewBuilder()->setTemplate('error');
@@ -485,7 +485,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         try {
             //・画面表示用データ取得
             $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
-            $pageDataList = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData['paging_pageNumber'], $requestData['paging_pageKey'], $requestData['paging_employeeCode'], $requestData);
+            $pageDataList = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData['paging_pageNumber'], $requestData['paging_pageKey'], $requestData['paging_displayEmployeeCode'], $requestData);
             if (empty($pageDataList)) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -756,7 +756,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
             //・リクエストパラメータチェック
             if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
-                if ($requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['employeeCode'])) {
+                if ($requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['displayEmployeeCode'])) {
                     if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
                         //選択店舗内で社員・PAで締日が異なるデータが存在した場合
                         $this->viewBuilder()->setTemplate('error');
@@ -767,7 +767,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 }
                 $dao->updateWorkCriteriaTenpo($createDateTime, $requestData);
             }
-            if ($requestData['employeeCode'] > 0) {
+            if ($requestData['displayEmployeeCode'] > 0) {
                 $shainCode = $dao->selectShainCode($requestData);
             }
 
