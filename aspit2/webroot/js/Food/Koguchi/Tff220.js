@@ -967,11 +967,7 @@ function asCheckDifferent(tableId) {
     $("#" + tableId + " tbody.simulator-detail-table tr").each(function () {
         //構成比の差異チェック
         var xGetsudoUriageYosan = parseIntRemoveComma($("#" + tableId + " tbody:not(.simulator-detail-table) tr").find("input[name=uriageYosan]").val());
-        var xDetailUriageYosan = parseIntRemoveComma($(this).find("input[name=uriageYosan]").val());
-        if (!xIsDate) {
-            //日別でない場合、[日数/対象月度数] 倍する必要あり
-            xDetailUriageYosan *= $(this).find("input[name=dateCount]").val() / $("#targetGetsudoRange").val();
-        }
+        var xDetailUriageYosan = parseIntRemoveComma($(this).find("input[name=uriageYosan]").val()) * (xIsDate ? 1 : parseIntRemoveComma($(this).find("input[name=dateCount]").val()));
         xCalculateValue = hasuShoriWithComma(divideSafeZero(xDetailUriageYosan, xGetsudoUriageYosan) * 100, 1, true);
         xSimulatorValue = $(this).find("input[name=ratio]").val();
         if (parseFloat(xCalculateValue) !== parseFloat(xSimulatorValue)) {
@@ -1188,7 +1184,6 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
     var $xTargetTable = $("#" + vTargetTableId);
     var xSimulatorName = vTargetTableId.replace("DataTable", "");
     var xCalculateDateCount = parseIntRemoveComma($("#yosanCalculateDateCount").val());
-    var xTargetGetsudoRange = parseIntRemoveComma($("#targetGetsudoRange").val());
     var xIsDate = vTargetTableId === "dateDataTable";
     var xVisiblePersonalCostTable = $("#detailArea_personalCost").length > 0;
     var xPersonalCostInputType = $("#personalCostInputType").val();
@@ -1222,7 +1217,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
                     $(this).find("span[data-cell-name=yosanUriageYosan]").text(xYosanUriageYosan);
                     $("#monthYosanDirectInput_uriageYosan_" + xIndex).val(xYosanUriageYosan);
                     //構成比
-                    var xWorkYosanUriageYosan = parseIntRemoveComma(xYosanUriageYosan) * divideSafeZero($(this).find("input[name=dateCount]").val(), xTargetGetsudoRange);
+                    var xWorkYosanUriageYosan = parseIntRemoveComma(xYosanUriageYosan) * parseIntRemoveComma($(this).find("input[name=dateCount]").val());
                     xTemp = hasuShoriWithComma(divideSafeZero(xWorkYosanUriageYosan, $("#monthYosanDirectInput_uriageYosan").val()) * 100, 1, true);
                     $(this).find("span[data-cell-name=yosanRatio]").text(xTemp);
                     $("#monthYosanDirectInput_ratio_" + xIndex).val(xTemp);
@@ -1295,8 +1290,8 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
             });
             //客数、売上予算は月度ごと、客単価は客数*日数ごとに平均を求める
             xTotalCustomerTanka = hasuShoriWithComma(divideSafeZero(xTotalCustomerTanka, xTotalCustomerCount), 0, false);
-            xTotalCustomerCount = hasuShoriWithComma(divideSafeZero(xTotalCustomerCount, xIsDate ? 1 : xTargetGetsudoRange), 0, false);
-            xTotalUriageYosan = hasuShoriWithComma(divideSafeZero(xTotalUriageYosan, xIsDate ? 1 : xTargetGetsudoRange), 0, false);
+            xTotalCustomerCount = parseIntRemoveComma(xTotalCustomerCount);
+            xTotalUriageYosan = parseIntRemoveComma(xTotalUriageYosan);
             //計算結果の反映
             var $xGetsudoRow = $xTargetTable.find("tbody:not(.simulator-detail-table) tr");
             var xTemp;
@@ -1323,7 +1318,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
             $xTargetTable.find("tbody.simulator-detail-table tr").each(function () {
                 xIndex = $(this).data("index");
                 var xWorkDateCount = xIsDate ? "1" : $(this).find("input[name=dateCount]").val();
-                var xWorkYosanUriageYosan = parseIntRemoveComma(parseIntRemoveComma($(this).find("input[name=uriageYosan]").val())) * divideSafeZero(xWorkDateCount, xIsDate ? 1 : xTargetGetsudoRange);
+                var xWorkYosanUriageYosan = parseIntRemoveComma(parseIntRemoveComma($(this).find("input[name=uriageYosan]").val())) * xWorkDateCount;
                 xTemp = hasuShoriWithComma(divideSafeZero(xWorkYosanUriageYosan, parseIntRemoveComma($xUriageYosan.val())) * 100, 1, true);
                 $("#" + xSimulatorName + "_ratio_" + xIndex).val(xTemp);
                 $(this).find("span[data-cell-name=yosanRatio]").text(xTemp);

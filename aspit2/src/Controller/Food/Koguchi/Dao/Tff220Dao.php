@@ -531,8 +531,7 @@ SQL;
             //過去実績平均の抽出結果を整理して返却（予算は規定値で初期化しておく）
             $monthYosanDirectInputData = array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) use ($dateCountList) {
                 $carry[$row['曜日区分']] = [
-                    '表示日数'   => $dateCountList[$row['曜日区分']],
-                    '日数'     => $row['日数'],
+                    '日数'     => $dateCountList[$row['曜日区分']],
                     '過去実績平均' => $row,
                     '予算'     => [
                         '客数伸び率'  => '0',
@@ -622,8 +621,7 @@ SQL;
             } else {
                 $dayOfWeekData = array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) use ($dateCountList) {
                     $carry[$row['曜日区分']] = [
-                        '表示日数'   => $dateCountList[$row['曜日区分']],
-                        '日数'     => $row['日数'],
+                        '日数'     => $dateCountList[$row['曜日区分']],
                         '過去実績平均' => $row,
                         '予算'     => [
                             '客数伸び率'  => '0',
@@ -668,14 +666,13 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT [Z_年月日].[曜日区分]
-      ,COUNT(*) AS 日数
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]), 0)   / COUNT(*), 0)) AS 売上
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / COUNT(*), 0)) AS 予算
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0) * 100, 2)) AS 達成率
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[客数]) / COUNT(*), 0)   / NULLIF([M_店舗].[席数], 0), 0), 2)) AS 回転率
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[総売上]) / COUNT(*), 0) / NULLIF(ROUND(SUM([A_日別売上F].[客数]) / COUNT(*), 0), 0), 0), 0)) AS 客単価
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[総売上]) / COUNT(*), 0) / NULLIF(ROUND(SUM([A_日別売上予算F].[金額]) / COUNT(*), 0), 0), 0) * 100, 2)) AS 達成率
   FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
@@ -763,8 +760,7 @@ SQL;
                 //予算算出月度に対応する平日週末区分が 1日も存在しなければ行自体不要。（月度によっては祝日、祝前日は存在しない可能性アリ）
                 if (array_key_exists($row['平日週末区分'], $dateCountList)) {
                     $carry[$row['平日週末区分']] = [
-                        '表示日数'   => $dateCountList[$row['平日週末区分']],
-                        '日数'     => $row['日数'],
+                        '日数'     => $dateCountList[$row['平日週末区分']],
                         '過去実績平均' => $row,
                         '予算'     => [
                             '客数伸び率'  => '0',
@@ -815,14 +811,13 @@ SELECT CASE [Z_年月日].[祝日祝前日区分]
             WHEN 2 THEN 2
             ELSE (CASE WHEN [M_環境設定_売上_基本設定].[祝日かつ祝前日取扱区分] = 1 THEN 3 ELSE 2 END)
        END AS 平日週末区分
-      ,COUNT(*) AS 日数
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]), 0)   / COUNT(*), 0)) AS 売上
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / COUNT(*), 0)) AS 予算
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0) * 100, 2)) AS 達成率
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[客数]) / COUNT(*), 0)   / NULLIF([M_店舗].[席数], 0), 0), 2)) AS 回転率
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[総売上]) / COUNT(*), 0) / NULLIF(ROUND(SUM([A_日別売上F].[客数]) / COUNT(*), 0), 0), 0), 0)) AS 客単価
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[総売上]) / COUNT(*), 0) / NULLIF(ROUND(SUM([A_日別売上予算F].[金額]) / COUNT(*), 0), 0), 0) * 100, 2)) AS 達成率
   FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
@@ -836,7 +831,7 @@ SELECT CASE [Z_年月日].[祝日祝前日区分]
    AND [A_日別売上予算F].[店舗CD] = [M_店舗].[店舗CD]
    AND [A_日別売上予算F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
-    ON [M_環境設定_売上_基本設定].[企業CD] = [A_日別売上F].[企業CD]
+    ON [M_環境設定_売上_基本設定].[企業CD] = [M_店舗].[企業CD]
  WHERE [Z_年月日].[年月日] BETWEEN :targetGetsudoFromYMD AND :targetGetsudoToYMD
  GROUP BY
        CASE [Z_年月日].[祝日祝前日区分]
@@ -1071,9 +1066,9 @@ SELECT 0 AS 曜日区分
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上予算F].[金額]), 0) / COUNT(*), 0)) AS 予算
       ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数]), 0)     / COUNT(*), 0)) AS 客数
       ,[M_店舗].[席数]
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[客数])   / NULLIF(COUNT(*) * [M_店舗].[席数], 0), 0), 2)) AS 回転率
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上F].[客数]), 0), 0), 0)) AS 客単価
-      ,CONVERT(varchar, ROUND(ISNULL(SUM([A_日別売上F].[総売上]) / NULLIF(SUM([A_日別売上予算F].[金額]), 0), 0) * 100, 2)) AS 達成率
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[客数]) / COUNT(*), 0)   / NULLIF([M_店舗].[席数], 0), 0), 2)) AS 回転率
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[総売上]) / COUNT(*), 0) / NULLIF(ROUND(SUM([A_日別売上F].[客数]) / COUNT(*), 0), 0), 0), 0)) AS 客単価
+      ,CONVERT(varchar, ROUND(ISNULL(ROUND(SUM([A_日別売上F].[総売上]) / COUNT(*), 0) / NULLIF(ROUND(SUM([A_日別売上予算F].[金額]) / COUNT(*), 0), 0), 0) * 100, 2)) AS 達成率
   FROM [Z_年月日] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = :kigyoCode
@@ -1087,7 +1082,7 @@ SELECT 0 AS 曜日区分
    AND [A_日別売上予算F].[店舗CD] = [M_店舗].[店舗CD]
    AND [A_日別売上予算F].[売上日] = [Z_年月日].[年月日]
   LEFT JOIN [M_環境設定_売上_基本設定] WITH(NOLOCK)
-    ON [M_環境設定_売上_基本設定].[企業CD] = [A_日別売上F].[企業CD]
+    ON [M_環境設定_売上_基本設定].[企業CD] = [M_店舗].[企業CD]
  WHERE [Z_年月日].[年月日] BETWEEN :targetGetsudoFromYMD AND :targetGetsudoToYMD
  GROUP BY
        [M_店舗].[席数]
@@ -2544,7 +2539,7 @@ SQL;
                 $index = 0;
                 while ($diff !== 0) {
                     if ($result[$index]["{$colName}最大比率フラグ"] === '1') {
-                        $result[$index][$colName] += 1;
+                        $result[$index][$colName] += $diff < 0 ? -1 : 1;
                         $diff += $diff < 0 ? 1 : -1;
                     }
                     $index++;
