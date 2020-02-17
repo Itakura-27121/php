@@ -525,7 +525,6 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    $("#historyLayerClose").val("1");
     return true;
 }
 
@@ -1401,7 +1400,6 @@ function as_kickExeTbp250(vData) {
 
             //出力履歴表示
             if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW && json.resultCode === CODE_SUCCESSFUL) {
-                $("#historyLayerClose").val("0");
                 as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
             }
 
@@ -1449,6 +1447,7 @@ function as_waitTbp250(jsonOfPdf) {
             {"name": "paging_employeeCode", "value": 0}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
+        var $historyLayer = $("#layerLevel1Container");
         aspit.ajaxJSON({
             name: "asWaitPdf"
             , url: URL_WAIT_TBP_250
@@ -1463,7 +1462,9 @@ function as_waitTbp250(jsonOfPdf) {
                                 break;
                             case EXECUTE_KUBUN_PREVIEW:
                                 //出力履歴再読み込み
-                                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                                if ($historyLayer.css("display") === "block") {
+                                    as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                                }
                                 break;
                             case EXECUTE_KUBUN_ALL:
                             case EXECUTE_KUBUN_SELECTED:
@@ -1475,7 +1476,9 @@ function as_waitTbp250(jsonOfPdf) {
                     case CODE_PROCESSING:
                         if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW) {
                             //出力履歴再読み込み
-                            as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                            if ($historyLayer.css("display") === "block") {
+                                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                            }
                         }
                         //待ち合わせ続行
                         window.setTimeout(function () {
@@ -1487,7 +1490,9 @@ function as_waitTbp250(jsonOfPdf) {
                         asShowMainMessage(aspit.lfToBr(json.resultMessage));
                         if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW) {
                             //出力履歴再読み込み
-                            as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                            if ($historyLayer.css("display") === "block") {
+                                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                            }
                         }
                         //処理待ち画像非表示化
                         aspit.closeLoadingWait();
@@ -1734,8 +1739,6 @@ function asOnClick_loadHistoryLayer() {
     }
     isModified_meisaiForm = false;
 
-    $("#historyLayerClose").val("0");
-
     //レイヤ表示
     as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
 }
@@ -1747,9 +1750,6 @@ function asOnClick_loadHistoryLayer() {
  * @param {bool}   isProcessing 処理中フラグ
  */
 function as_loadHistoryLayer(vData, isProcessing) {
-    if ($("#historyLayerClose").val() === "1") {
-        return;
-    }
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
