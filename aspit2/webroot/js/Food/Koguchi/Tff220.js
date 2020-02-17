@@ -27,6 +27,7 @@ var isUpdated;
 var dfd_tenpoPkey;
 //データ入力中のセッション切れ防止のためのリクエストを送信する周期（単位：分）
 var requestCycleTime = 20;
+var shouldSendDummyRequest = true;
 
 //region 共通定義の上書き関数
 
@@ -180,7 +181,12 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_recalculateForDate("ByWeekdayAndHoliday");
     });
     //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", function () {
+    $(document).on("blur", "#resultContainer input", function () {
+        if (shouldSendDummyRequest) {
+            //データ入力中のタイムアウト防止のため、requestCycleTimeに設定した周期で裏で空のリクエストを送信する。
+            shouldSendDummyRequest = false;
+            asSendDummyRequest();
+        }
         isModified_meisaiForm = true;
     });
 
@@ -239,7 +245,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
         if (isUpdated && $("#requestFromTff160").val() === "1") {
             //ポップアップ表示 かつ 更新完了の場合、閉じるボタン押下で親ウィンドウの売上予算に値を反映
             var xUsingUriageYosan = $("#usingUriageYosan").val();
-            window.opener.$("#uriageBudget").val(aspit.numberFormat(xUsingUriageYosan), 0, false);
+            window.opener.$("#uriageBudget").val(aspit.numberFormat(xUsingUriageYosan), 0, false).prop("disabled", true);
             window.opener.$("#hiddenUriageBudget").val(xUsingUriageYosan);
         }
     }
@@ -829,8 +835,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                     }
                 }
             });
-            //requestCycleTimeに設定した周期で、明細画面を表示している間はリクエストを送信し続ける。（データ入力中のタイムアウト対策）
-            asSendDummyRequest();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -1011,6 +1015,8 @@ function asSendDummyRequest() {
                 }
                 , complete: asSendDummyRequest
             });
+        } else {
+            shouldSendDummyRequest = true;
         }
     }, requestCycleTime * 60 * 1000);
 }
@@ -1290,8 +1296,8 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
             });
             //客数、売上予算は月度ごと、客単価は客数*日数ごとに平均を求める
             xTotalCustomerTanka = hasuShoriWithComma(divideSafeZero(xTotalCustomerTanka, xTotalCustomerCount), 0, false);
-            xTotalCustomerCount = parseIntRemoveComma(xTotalCustomerCount);
-            xTotalUriageYosan = parseIntRemoveComma(xTotalUriageYosan);
+            xTotalCustomerCount = aspit.numberFormat(xTotalCustomerCount, 0, false);
+            xTotalUriageYosan = aspit.numberFormat(xTotalUriageYosan, 0, false);
             //計算結果の反映
             var $xGetsudoRow = $xTargetTable.find("tbody:not(.simulator-detail-table) tr");
             var xTemp;

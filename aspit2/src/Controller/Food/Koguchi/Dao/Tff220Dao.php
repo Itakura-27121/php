@@ -1470,7 +1470,7 @@ VALUES (
 SQL;
         $resultCount = 0;
         foreach ($requestData['simulatorList'] as $simulatorId => $simulatorName) {
-            //シミュレータ非表示の場合は対象外（客数データの有無で判断する）
+            //シミュレータ非表示の場合は対象外
             if ($requestData[$simulatorName]) {
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
