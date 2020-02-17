@@ -246,15 +246,19 @@ $list = function ($outputWarningList) {
             <?php foreach ($warningCategoryPairList as $item): ?>
                 <tr>
                     <td class="criteria-cell-label cell-header-warning-list">
-                        <?= $item['left']['categoryName'] ?><span id="selectedCountOfCategory<?= $item['left']['categoryCode'] ?>"></span>
+                        <div>
+                            <?= $item['left']['categoryName'] ?>
+                            <span id="selectedCountOfCategory<?= $item['left']['categoryCode'] ?>"></span>
+                        </div>
                     </td>
                     <td class="criteria-cell-label cell-header-warning-list">
                         <div class="flexbox-space-between" data-category-code="<?= $item['left']['categoryCode'] ?>">
-                            <?php if ($item['right']): ?>
-                                <?= $item['right']['categoryName'] ?><span id="selectedCountOfCategory<?= $item['right']['categoryCode'] ?>"></span>
-                            <?php else: ?>
-                                <div></div>
-                            <?php endif; ?>
+                            <div>
+                                <?php if ($item['right']): ?>
+                                    <?= $item['right']['categoryName'] ?>
+                                    <span id="selectedCountOfCategory<?= $item['right']['categoryCode'] ?>"></span>
+                                <?php endif; ?>
+                            </div>
                             <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory' . $item['left']['categoryCode']) ?>
                         </div>
                     </td>
