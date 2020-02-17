@@ -43,22 +43,15 @@ use App\View\AspitFoodView;
     <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'patternForm', 'type' => 'post']); ?>
     <div id="view03Meisai">
-
-        <?php if ($meisaiFormData["execMode"] === "1" && $patternData["existsKigyoBasePattern"] === "0") { ?>
-            <table class="criteria-table">
-                <tbody>
+        <table id="criteriaTableView03" class="criteria-table">
+            <tbody>
+            <?php if ($meisaiFormData["execMode"] === "1" && $patternData["existsKigyoBasePattern"] === "0") { ?>
                 <tr>
-                    <td class="cell-field table-cell-center">
+                    <td class="cell-field table-cell-center" colspan="2">
                         <?= $this->AspitFood->radio('registerType', ["0" => "企業基本設定", "1" => "パターン設定"], ['val' => "0"]); ?>
                     </td>
                 </tr>
-                </tbody>
-            </table>
-        <?php } // end if ?>
-
-
-        <table id="criteriaTableView03" class="criteria-table header-table">
-            <tbody>
+            <?php } // end if ?>
             <tr>
                 <?php if ($meisaiFormData["execMode"] === "1") { ?>
                     <td id="patternCodeLabel" class="criteria-cell-label">パターンコード</td>
