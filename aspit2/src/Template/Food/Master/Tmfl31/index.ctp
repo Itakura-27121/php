@@ -159,12 +159,12 @@ use App\View\AspitFoodView;
                 <tr>
                     <td>
                     </td>
-                    <td class="criteria-cell-label header-table-head" colspan="7">
+                    <td class="criteria-cell-label" colspan="7">
                         ・1週間ごとの累計残業時間　＝　当週の累計残業時間が対象
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head table-cell-center">当週</td>
+                    <td class="criteria-cell-label table-cell-center">当週</td>
                     <td class="table-cell-center">月<br>10/1</td>
                     <td class="table-cell-center">火<br>10/2</td>
                     <td class="table-cell-center">水<br>10/3</td>
@@ -179,12 +179,12 @@ use App\View\AspitFoodView;
                     <tr>
                         <td>
                         </td>
-                        <td class="criteria-cell-label header-table-head" colspan="7">
+                        <td class="criteria-cell-label" colspan="7">
                             ・2週間ごとの累計残業時間　＝　当週～前週の累計残業時間が対象
                         </td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head table-cell-center">当週</td>
+                        <td class="criteria-cell-label table-cell-center">当週</td>
                         <td class="table-cell-center">月<br>10/1</td>
                         <td class="table-cell-center">火<br>10/2</td>
                         <td class="table-cell-center">水<br>10/3</td>
@@ -194,7 +194,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>10/7</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head table-cell-center">前週</td>
+                        <td class="criteria-cell-label table-cell-center">前週</td>
                         <td class="table-cell-center">月<br>9/24</td>
                         <td class="table-cell-center">火<br>9/25</td>
                         <td class="table-cell-center">水<br>9/26</td>
@@ -210,12 +210,12 @@ use App\View\AspitFoodView;
                     <tr>
                         <td>
                         </td>
-                        <td class="criteria-cell-label header-table-head" colspan="7">
+                        <td class="criteria-cell-label" colspan="7">
                             ・4週間ごとの累計残業時間　＝　当週～3週前の累計残業時間が対象
                         </td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head table-cell-center">当週</td>
+                        <td class="criteria-cell-label table-cell-center">当週</td>
                         <td class="table-cell-center">月<br>10/1</td>
                         <td class="table-cell-center">火<br>10/2</td>
                         <td class="table-cell-center">水<br>10/3</td>
@@ -225,7 +225,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>10/7</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head table-cell-center">前週</td>
+                        <td class="criteria-cell-label table-cell-center">前週</td>
                         <td class="table-cell-center">月<br>9/24</td>
                         <td class="table-cell-center">火<br>9/25</td>
                         <td class="table-cell-center">水<br>9/26</td>
@@ -235,7 +235,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>9/30</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head table-cell-center">前々週</td>
+                        <td class="criteria-cell-label table-cell-center">前々週</td>
                         <td class="table-cell-center">月<br>9/17</td>
                         <td class="table-cell-center">火<br>9/18</td>
                         <td class="table-cell-center">水<br>9/19</td>
@@ -245,7 +245,7 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">日<br>9/23</td>
                     </tr>
                     <tr>
-                        <td class="criteria-cell-label header-table-head table-cell-center">3週前</td>
+                        <td class="criteria-cell-label table-cell-center">3週前</td>
                         <td class="table-cell-center">月<br>9/10</td>
                         <td class="table-cell-center">火<br>9/11</td>
                         <td class="table-cell-center">水<br>9/12</td>

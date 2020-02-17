@@ -61,7 +61,7 @@ use App\View\AspitFoodView;
             <tbody>
             <tr>
                 <?php if ($meisaiFormData["execMode"] === "1") { ?>
-                    <td id="patternCodeLabel" class="criteria-cell-label header-table-head">パターンコード</td>
+                    <td id="patternCodeLabel" class="criteria-cell-label">パターンコード</td>
                     <?php if ($meisaiFormData["moveFromPatternSelectFlg"] === "1") { ?>
                         <td class="cell-field"><?= h($meisaiFormData["selectedPatternCode"]) ?></td>
                     <?php } else { ?>
@@ -70,13 +70,13 @@ use App\View\AspitFoodView;
                         </td>
                     <?php } // end if ?>
                 <?php } else if ($meisaiFormData["selectedPatternCode"] === "0") { ?>
-                    <td class="criteria-cell-label header-table-head table-cell-center" colspan="2">
+                    <td class="criteria-cell-label table-cell-center" colspan="2">
                         企業基本設定
                         <input type="hidden" id="patternCode" name="patternCode"
                                value="<?= h($meisaiFormData["selectedPatternCode"]) ?>">
                     </td>
                 <?php } else { ?>
-                    <td class="criteria-cell-label header-table-head">パターンコード</td>
+                    <td class="criteria-cell-label">パターンコード</td>
                     <td class="cell-field">
                         <?= h($meisaiFormData["selectedPatternCode"]) ?>
                         <input type="hidden" id="patternCode" name="patternCode"
@@ -85,7 +85,7 @@ use App\View\AspitFoodView;
                 <?php } // end if ?>
             </tr>
             <tr>
-                <td class="criteria-cell-label header-table-head">
+                <td class="criteria-cell-label">
                     パターン名
                 </td>
                 <td class="cell-field">
@@ -112,7 +112,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label table-cell-center" colspan="4">労基限度_勤怠_一般</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">日／労働時間</td>
+                    <td class="criteria-cell-label">日／労働時間</td>
                     <td class="criteria-cell-label">社員</td>
                     <td class="cell-field">
                         <input type="text" name="inputValue_0_0" id="inputValue_0_0" maxlength="2"
@@ -157,7 +157,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">週／労働時間</td>
+                    <td class="criteria-cell-label">週／労働時間</td>
                     <td class="criteria-cell-label">社員</td>
                     <td class="cell-field">
                         <input type="text" name="inputValue_1_0" id="inputValue_1_0" maxlength="3"
@@ -202,7 +202,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">週／労働時間／月・年換算用</td>
+                    <td class="criteria-cell-label">週／労働時間／月・年換算用</td>
                     <td class="criteria-cell-label">社員</td>
                     <td class="cell-field">
                         <input type="text" name="inputValue_2_0" id="inputValue_2_0" maxlength="3"
@@ -248,7 +248,7 @@ use App\View\AspitFoodView;
                 </tr>
 
                 <tr>
-                    <td class="criteria-cell-label header-table-head">年間労働日数</td>
+                    <td class="criteria-cell-label">年間労働日数</td>
                     <td class="cell-field" colspan="4">
                         <input type="text" name="inputValue_3_0" id="inputValue_3_0" maxlength="3"
                                value="<?= h($patternData["シフト_年間労働日数_警告"]) ?>">
@@ -270,7 +270,7 @@ use App\View\AspitFoodView;
                 </tr>
 
                 <tr>
-                    <td class="criteria-cell-label header-table-head">連続勤務日数</td>
+                    <td class="criteria-cell-label">連続勤務日数</td>
                     <td class="cell-field" colspan="4">
                         <input type="text" name="inputValue_4_0" id="inputValue_4_0" maxlength="3"
                                value="<?= h($patternData["シフト_連続勤務日数_警告"]) ?>">
@@ -298,7 +298,7 @@ use App\View\AspitFoodView;
                 </tr>
 
                 <tr>
-                    <td class="criteria-cell-label header-table-head">日／労働時間</td>
+                    <td class="criteria-cell-label">日／労働時間</td>
                     <td class="cell-field" colspan="4">
                         <input type="text" name="inputValue_5_0" id="inputValue_5_0" maxlength="2"
                                value="<?= h($patternData["シフト_留学生労働時間_日"]) ?>">
@@ -320,7 +320,7 @@ use App\View\AspitFoodView;
                 </tr>
 
                 <tr>
-                    <td class="criteria-cell-label header-table-head">週／労働時間</td>
+                    <td class="criteria-cell-label">週／労働時間</td>
                     <td class="cell-field" colspan="4">
                         <input type="text" name="inputValue_6_0" id="inputValue_6_0" maxlength="3"
                                value="<?= h($patternData["シフト_留学生労働時間_週"]) ?>">
@@ -344,10 +344,10 @@ use App\View\AspitFoodView;
             </table>
             <br>
             <?php if ($patternData["変形労働"] === "3") { ?>
-                <table class="criteria-table">
+                <table id="criteriaTableWorkTimePerMonth" class="criteria-table">
                     <tbody>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">月／労働時間</td>
+                        <td class="criteria-cell-label">月／労働時間</td>
                         <td class="cell-field">
                             <div id="actionOpenLayer04" class="reset-criteria-button text-button">
                                 労働時間設定
@@ -364,7 +364,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="2">警告_シフト_残業時間
                     </td>
-                    <td class="criteria-cell-label table-cell-center　" colspan="2">警告_勤怠_残業時間
+                    <td class="criteria-cell-label table-cell-center" colspan="2">警告_勤怠_残業時間
                         <span class="description"><?= $this->AspitFood->questionIcon(['type' => 'white']) ?>
                             <input type="hidden" class="id" value="warningTimeOvertime">
                         </span>
@@ -372,84 +372,84 @@ use App\View\AspitFoodView;
 
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">１週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">１週間ごとの累計残業時間</td>
                     <td class="cell-field bottom-table-value-first">
                         <input type="text" name="inputValueOverTime_0_0" id="inputValueOverTime_0_0"
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_1週間"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">１週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">１週間ごとの累計残業時間</td>
                     <td class="cell-field bottom-table-value-first">
                         <input type="text" name="inputValueOverTime_0_1" id="inputValueOverTime_0_1"
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_1週間"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">２週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">２週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_1_0" id="inputValueOverTime_1_0"
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_2週間"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">２週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">２週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_1_1" id="inputValueOverTime_1_1"
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_2週間"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">４週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">４週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_2_0" id="inputValueOverTime_2_0"
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_4週間"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">４週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">４週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_2_1" id="inputValueOverTime_2_1"
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_4週間"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">１ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">１ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_3_0" id="inputValueOverTime_3_0"
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_1ヶ月"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">１ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">１ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_3_1" id="inputValueOverTime_3_1"
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_1ヶ月"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">２ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">２ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_4_0" id="inputValueOverTime_4_0"
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_2ヶ月"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">２ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">２ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_4_1" id="inputValueOverTime_4_1"
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_2ヶ月"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">３ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">３ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_5_0" id="inputValueOverTime_5_0"
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_3ヶ月"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">３ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">３ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_5_1" id="inputValueOverTime_5_1"
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_3ヶ月"]) ?>">
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">１年間の累計残業時間</td>
+                    <td class="criteria-cell-label">１年間の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_6_0" id="inputValueOverTime_6_0"
                                maxlength="3" value="<?= h($patternData["シフト_残業時間_1年間"]) ?>">
                     </td>
-                    <td class="criteria-cell-label header-table-head">１年間の累計残業時間</td>
+                    <td class="criteria-cell-label">１年間の累計残業時間</td>
                     <td class="cell-field">
                         <input type="text" name="inputValueOverTime_6_1" id="inputValueOverTime_6_1"
                                maxlength="3" value="<?= h($patternData["勤怠_残業時間_1年間"]) ?>">
@@ -469,7 +469,7 @@ use App\View\AspitFoodView;
                 <?php for ($xSettingNumber = 1; $xSettingNumber <= 4; $xSettingNumber++): ?>
                     <?php $xRowIndex = $xSettingNumber - 1 ?>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">
+                        <td class="criteria-cell-label">
                             設定<?= h(mb_convert_kana($xSettingNumber, "N")) ?></td>
                         <td class="cell-field" colspan="3">１日目～
                             <?= $this->AspitFood->select("selectValueOverTimeSet_${xRowIndex}", ['0' => ''] + array_combine(range(2, 27), range(2, 27)) + ['99' => '月度末'], ['val' => $patternData["勤怠_１か月残業時間_設定${xSettingNumber}日数"]]) ?>
@@ -492,7 +492,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label table-cell-center" colspan="4">労基限度_勤怠_一般</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">日／労働時間</td>
+                    <td class="criteria-cell-label">日／労働時間</td>
                     <td class="criteria-cell-label">社員</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_社員労働時間_日"]) ?>
@@ -519,7 +519,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">週／労働時間</td>
+                    <td class="criteria-cell-label">週／労働時間</td>
                     <td class="criteria-cell-label">社員</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_社員労働時間_週"]) ?>
@@ -546,7 +546,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">週／労働時間／月・年2換算用</td>
+                    <td class="criteria-cell-label">週／労働時間／月・年2換算用</td>
                     <td class="criteria-cell-label">社員</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_社員労働時間_週_月年換算"]) ?>
@@ -574,7 +574,7 @@ use App\View\AspitFoodView;
                 </tr>
 
                 <tr>
-                    <td class="criteria-cell-label header-table-head">年間労働日数</td>
+                    <td class="criteria-cell-label">年間労働日数</td>
                     <td class="cell-field" colspan="4">
                         <?= h($patternData["シフト_年間労働日数_警告"]) ?>
                     </td>
@@ -587,7 +587,7 @@ use App\View\AspitFoodView;
                 </tr>
 
                 <tr>
-                    <td class="criteria-cell-label header-table-head">連続勤務日数</td>
+                    <td class="criteria-cell-label">連続勤務日数</td>
                     <td class="cell-field" colspan="4">
                         <?= h($patternData["シフト_連続勤務日数_警告"]) ?>
                     </td>
@@ -606,7 +606,7 @@ use App\View\AspitFoodView;
                 </tr>
 
                 <tr>
-                    <td class="criteria-cell-label header-table-head">日／労働時間</td>
+                    <td class="criteria-cell-label">日／労働時間</td>
                     <td class="cell-field" colspan="4">
                         <?= h($patternData["シフト_留学生労働時間_日"]) ?>
                     </td>
@@ -619,7 +619,7 @@ use App\View\AspitFoodView;
                 </tr>
 
                 <tr>
-                    <td class="criteria-cell-label header-table-head">週／労働時間</td>
+                    <td class="criteria-cell-label">週／労働時間</td>
                     <td class="cell-field" colspan="4">
                         <?= h($patternData["シフト_留学生労働時間_週"]) ?>
                     </td>
@@ -638,7 +638,7 @@ use App\View\AspitFoodView;
                 <table class="criteria-table">
                     <tbody>
                     <tr>
-                        <td class="criteria-cell-label header-table-head">月／労働時間</td>
+                        <td class="criteria-cell-label">月／労働時間</td>
                         <td class="cell-field">
                             <div id="actionOpenLayer04" class="reset-criteria-button text-button">
                                 労働時間設定
@@ -657,71 +657,71 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label table-cell-center" colspan="2">警告_勤怠_残業時間</td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">１週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">１週間ごとの累計残業時間</td>
                     <td class="cell-field bottom-table-value-first">
                         <?= h($patternData["シフト_残業時間_1週間"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">１週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">１週間ごとの累計残業時間</td>
                     <td class="cell-field bottom-table-value-first">
                         <?= h($patternData["勤怠_残業時間_1週間"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">２週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">２週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_2週間"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">２週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">２週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_2週間"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">４週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">４週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_4週間"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">４週間ごとの累計残業時間</td>
+                    <td class="criteria-cell-label">４週間ごとの累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_4週間"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">１ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">１ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_1ヶ月"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">１ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">１ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_1ヶ月"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">２ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">２ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_2ヶ月"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">２ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">２ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_2ヶ月"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">３ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">３ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_3ヶ月"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">３ヶ月の累計残業時間</td>
+                    <td class="criteria-cell-label">３ヶ月の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_3ヶ月"]) ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label header-table-head">１年間の累計残業時間</td>
+                    <td class="criteria-cell-label">１年間の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_残業時間_1年間"]) ?>
                     </td>
-                    <td class="criteria-cell-label header-table-head">１年間の累計残業時間</td>
+                    <td class="criteria-cell-label">１年間の累計残業時間</td>
                     <td class="cell-field">
                         <?= h($patternData["勤怠_残業時間_1年間"]) ?>
                     </td>
@@ -743,7 +743,7 @@ use App\View\AspitFoodView;
                         <?php if ($patternData["勤怠_１か月残業時間_設定${xSettingNumber}日数"] !== "0"): ?>
                             <?php $xRowIndex = $xSettingNumber - 1 ?>
                             <tr>
-                                <td class="criteria-cell-label header-table-head">
+                                <td class="criteria-cell-label">
                                     設定<?= h(mb_convert_kana($xSettingNumber, "N")) ?></td>
                                 <td class="cell-field" colspan="3">１日目～
                                     <span>
