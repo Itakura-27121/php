@@ -426,7 +426,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('rowKubun', ['id' => "monthYosanDirectInput_rowKubun_$index", 'value' => $key]) ?>
                 </td>
                 <td class="table-cell-center">
-                    <span><?= h($row['表示日数']) ?></span>
+                    <span><?= h($row['日数']) ?></span>
                     <?= $this->AspitFood->hidden('dateCount', ['id' => "monthYosanDirectInput_dateCount_$index", 'value' => $row['日数']]) ?>
                 </td>
                 <td class="table-cell-right">

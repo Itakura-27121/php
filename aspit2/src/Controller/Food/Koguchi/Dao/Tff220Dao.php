@@ -531,8 +531,7 @@ SQL;
             //過去実績平均の抽出結果を整理して返却（予算は規定値で初期化しておく）
             $monthYosanDirectInputData = array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) use ($dateCountList) {
                 $carry[$row['曜日区分']] = [
-                    '表示日数'   => $dateCountList[$row['曜日区分']],
-                    '日数'     => $row['日数'],
+                    '日数'     => $dateCountList[$row['曜日区分']],
                     '過去実績平均' => $row,
                     '予算'     => [
                         '客数伸び率'  => '0',
@@ -622,8 +621,7 @@ SQL;
             } else {
                 $dayOfWeekData = array_reduce($this->selectDayOfWeekOldData($requestData), function (array $carry, array $row) use ($dateCountList) {
                     $carry[$row['曜日区分']] = [
-                        '表示日数'   => $dateCountList[$row['曜日区分']],
-                        '日数'     => $row['日数'],
+                        '日数'     => $dateCountList[$row['曜日区分']],
                         '過去実績平均' => $row,
                         '予算'     => [
                             '客数伸び率'  => '0',
@@ -763,8 +761,7 @@ SQL;
                 //予算算出月度に対応する平日週末区分が 1日も存在しなければ行自体不要。（月度によっては祝日、祝前日は存在しない可能性アリ）
                 if (array_key_exists($row['平日週末区分'], $dateCountList)) {
                     $carry[$row['平日週末区分']] = [
-                        '表示日数'   => $dateCountList[$row['平日週末区分']],
-                        '日数'     => $row['日数'],
+                        '日数'     => $dateCountList[$row['平日週末区分']],
                         '過去実績平均' => $row,
                         '予算'     => [
                             '客数伸び率'  => '0',
@@ -2544,7 +2541,7 @@ SQL;
                 $index = 0;
                 while ($diff !== 0) {
                     if ($result[$index]["{$colName}最大比率フラグ"] === '1') {
-                        $result[$index][$colName] += 1;
+                        $result[$index][$colName] += $diff < 0 ? -1 : 1;
                         $diff += $diff < 0 ? 1 : -1;
                     }
                     $index++;

@@ -323,7 +323,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('rowKubun', ['id' => "dayOfWeek_rowKubun_$index", 'value' => $key]) ?>
                 </td>
                 <td class="table-cell-center">
-                    <span><?= h($row['表示日数']) ?></span>
+                    <span><?= h($row['日数']) ?></span>
                     <?= $this->AspitFood->hidden('dateCount', ['id' => "dayOfWeek_dateCount_$index", 'value' => $row['日数']]) ?>
                 </td>
                 <td class="table-cell-right">
@@ -343,7 +343,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('oldSeatCount', ['value' => $row['過去実績平均']['席数']]) ?>
                 </td>
                 <td class="table-cell-right">
-                    <span><?= h(Tff220Define::formatNumber($row['過去実績平均']['回転率']), 2) ?></span>
+                    <span><?= h(Tff220Define::formatNumber($row['過去実績平均']['回転率'], 2)) ?></span>
                     <?= $this->AspitFood->hidden('oldRotationRate', ['value' => $row['過去実績平均']['回転率']]) ?>
                 </td>
                 <td class="table-cell-right">
