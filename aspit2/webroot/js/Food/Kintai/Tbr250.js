@@ -758,22 +758,22 @@ function afValidate_SearchCriteria() {
     switch ($("input[name=searchCriteria]:checked").val()) {
         case "1":
             //日付指定
-            if (!aspit.validateDateByPrefix("targetDate", "対象期間", true, true)) {
+            if (!aspit.validateDateByPrefix("targetDate", "対象期間", true, false)) {
                 return false;
             }
             break;
         case "2":
             //月度指定
-            if (!aspit.validateDateByPrefix("targetGetsudo", "対象期間", true, true)) {
+            if (!aspit.validateDateByPrefix("targetGetsudo", "対象期間", true, false)) {
                 return false;
             }
             break;
         case "3":
             //範囲指定
-            if (!aspit.validateDateByPrefix("targetDateFrom", "対象期間(開始)", true, true)) {
+            if (!aspit.validateDateByPrefix("targetDateFrom", "対象期間(開始)", true, false)) {
                 return false;
             }
-            if (!aspit.validateDateByPrefix("targetDateTo", "対象期間(終了)", true, true)) {
+            if (!aspit.validateDateByPrefix("targetDateTo", "対象期間(終了)", true, false)) {
                 return false;
             }
             //大小チェック
