@@ -273,13 +273,18 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 
 /**
  * カンマ区切り制御を含む端数処理
- * @param xValue {number} 対象値
- * @param xDigit {number} 小数点以下桁数
- * @param xNoComma {boolean} カンマ区切り無効のときTrue
+ * @param vValue {number} 対象値
+ * @param vDigit {number} 端数処理桁数（正の数：小数桁数、負の数：整数桁数）
+ * @param vNoComma {boolean} カンマ区切り無効のときTrue
+ * @param vMethod {number} 端数処理方法（未指定時は四捨五入）
  */
-function hasuShoriWithComma(xValue, xDigit, xNoComma) {
-    xValue = aspit.calculateHasuByDigit(xValue, xDigit, HASU_SHORI_METHOD_ROUND);
-    return aspit.numberFormat(xValue, xDigit, xNoComma);
+function hasuShoriWithComma(vValue, vDigit, vNoComma, vMethod) {
+    vDigit = parseIntRemoveComma(vDigit);
+    vMethod = parseIntRemoveComma(vMethod);
+    var xMethod = vMethod === undefined ? HASU_SHORI_METHOD_ROUND : vMethod;
+    var xPow = Math.pow(10, vDigit);
+    var xValue = aspit.calculateHasuByDigit(aspit.calculateHasuByDigit(vValue * xPow, 0, xMethod) / xPow, 0, HASU_SHORI_METHOD_ROUND);
+    return aspit.numberFormat(xValue, 0, vNoComma);
 }
 
 /**
@@ -937,7 +942,7 @@ function asCheckDifferent(tableId) {
             xSimulatorValue = $vThisObject.find("input[name=yosanGrowRate]").val();
             xIsDifferent = parseFloat(xCalculateValue) !== parseFloat(xSimulatorValue);
             if (xIsDifferent) {
-                xCalculateValue = hasuShoriWithComma(xOldUriage * (100 + parseFloat(xSimulatorValue)) / 100, 0, true);
+                xCalculateValue = hasuShoriWithComma(xOldUriage * (100 + parseFloat(xSimulatorValue)) / 100, -$("#hasuShoriDigitKubun").val(), true, $("#hasuShoriMethodKubun").val());
                 xSimulatorValue = xUriageYosan;
                 xIsDifferent = parseFloat(xCalculateValue) !== parseFloat(xSimulatorValue);
             }
@@ -1059,7 +1064,8 @@ function asCalculateYosan($vObject) {
             asCalculateUriageYosan($vObject);                   //売上予算（実績.売上 * 予算.予算伸び率）
             break;
         case "yosanUriageYosan":
-            //変更項目：売上予算
+            //変更項目：売上予算（事前に入力値を端数処理する必要あり）
+            $vObject.val(hasuShoriWithComma(parseIntRemoveComma($vObject.val()), -$("#hasuShoriDigitKubun").val(), false, $("#hasuShoriMethodKubun").val()));
             asCalculateYosanGrowRate($vObject);                 //予算伸び率（予算.売上予算 / 実績.売上）
             break;
         case "personalCount":
@@ -1156,8 +1162,8 @@ function asSetHiddenByInput($vObject) {
         $xYosanCustomerCount = $xRow.find("input[name=yosanCustomerCount]");
         $xYosanCustomerTanka = $xRow.find("input[name=yosanCustomerTanka]");
         //客数と客単価から、売上予算のラベル表示値を更新 → 過去実績の売上から予算伸び率を求める
-        var xUriageYosan = parseIntRemoveComma($xYosanCustomerTanka.val()) * parseIntRemoveComma($xYosanCustomerCount.val());
-        $xLabelUriageYosan.text(aspit.numberFormat(xUriageYosan));
+        var xUriageYosan = hasuShoriWithComma(parseIntRemoveComma($xYosanCustomerTanka.val()) * parseIntRemoveComma($xYosanCustomerCount.val()), -$("#hasuShoriDigitKubun").val(), false, $("#hasuShoriMethodKubun").val());
+        $xLabelUriageYosan.text(xUriageYosan);
         var $xOldUriage = $xRow.find("input[name=oldUriage]");
         $xLabelYosanGrowRate.text(hasuShoriWithComma((divideSafeZero(xUriageYosan, $xOldUriage.val()) - 1) * 100, 1, true));
         //hidden値反映
@@ -1476,7 +1482,7 @@ function asCalculateUriageYosan($vObject) {
     $xTarget = $xRow.find("input[name=yosanUriageYosan]");
     xOldUriage = parseIntRemoveComma($xRow.find("input[name=oldUriage]").val());
     xYosanYosanGrowRate = (parseFloat($xRow.find("input[name=yosanYosanGrowRate]").val()) + 100) / 100;
-    $xTarget.val(hasuShoriWithComma(xOldUriage * xYosanYosanGrowRate, 0, false));
+    $xTarget.val(hasuShoriWithComma(xOldUriage * xYosanYosanGrowRate, -$("#hasuShoriDigitKubun").val(), false, $("#hasuShoriMethodKubun").val()));
 }
 
 /**

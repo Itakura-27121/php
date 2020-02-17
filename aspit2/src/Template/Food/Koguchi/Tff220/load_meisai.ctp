@@ -77,6 +77,9 @@ use App\View\AspitFoodView;
         ?>
     </div>
 
+    <?= $this->AspitFood->hidden('hasuShoriDigitKubun', ['id' => 'hasuShoriDigitKubun', 'value' => $requestData['hasuShoriDigitKubun']]) ?>
+    <?= $this->AspitFood->hidden('hasuShoriMethodKubun', ['id' => 'hasuShoriMethodKubun', 'value' => $requestData['hasuShoriMethodKubun']]) ?>
+
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <?php /* 渡す必要のある入力値はhidden値にセットされるので、入力値以外に必要なもののみ渡すこと。 */ ?>
     <?= $this->AspitFood->hidden('kigyoCode', ['id' => 'kigyoCode', 'value' => (int)substr($requestData['tenpoPkey'], 0, 8)]) ?>
