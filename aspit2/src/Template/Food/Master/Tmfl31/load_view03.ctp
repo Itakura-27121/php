@@ -484,7 +484,7 @@ use App\View\AspitFoodView;
 
         <?php } else { ?>
 
-            <table class="criteria-table">
+            <table id="criteriaTableDetailView03" class="criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="5">警告_シフト_一般</td>
@@ -546,7 +546,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">週／労働時間／月・年2換算用</td>
+                    <td class="criteria-cell-label">週／労働時間／月・年換算用</td>
                     <td class="criteria-cell-label">社員</td>
                     <td class="cell-field">
                         <?= h($patternData["シフト_社員労働時間_週_月年換算"]) ?>
@@ -635,7 +635,7 @@ use App\View\AspitFoodView;
             <br>
 
             <?php if ($patternData["変形労働"] === "3") { ?>
-                <table class="criteria-table">
+                <table id="criteriaTableWorkTimePerMonth" class="criteria-table">
                     <tbody>
                     <tr>
                         <td class="criteria-cell-label">月／労働時間</td>
@@ -649,7 +649,7 @@ use App\View\AspitFoodView;
                 </table>
                 <br>
             <?php } ?>
-            <table class="criteria-table">
+            <table id="criteriaTableOverTimeView03" class="criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="2">警告_シフト_残業時間

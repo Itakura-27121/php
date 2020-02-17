@@ -118,7 +118,7 @@ input#patternName {
 
 /* 警告詳細設定レイヤ：テーブル1 (パターンコード,パターン名) */
 /*   25% : 75% */
-#criteriaTableView03 tr:nth-child(1) td:nth-child(1) {
+#criteriaTableView03 tr:nth-child(2) td:nth-child(1) {
     width: 25%;
 }
 
