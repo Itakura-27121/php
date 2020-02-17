@@ -1285,12 +1285,14 @@ function afValidateTempSaveUpdate() {
     // 判定ﾌﾗｸﾞ
     var ret = true;
 
-    $("#view04NormalTable").find(":input").each(function () {
+    $("#view04NormalTable, #view04InternationalTable").find("input[type=text]").each(function () {
+        if (!aspit.validateNotEmpty($(this), "月の労働時間")) {
+            ret = false;
+            return ret;
+        }
         if (!aspit.validateNumericCode0($(this), "月の労働時間", 3)) {
             ret = false;
-
-            // ループを抜ける
-            return false;
+            return ret;
         }
     });
 
