@@ -24,6 +24,7 @@ use App\View\AspitFoodView;
         <div class="cell-color-different"><?php /* 色の凡例 */ ?></div>
         <div>：実績変更によって、差異のある項目で前回入力値を表示</div>
     </div>
+    <?= $this->AspitFood->hidden('recalculateKubun', ['id' => 'recalculateKubun', 'value' => $monthYosanData['予算']['monthYosanDirectInput']['月予算直接入力再計算区分']]) ?>
     <table id="monthYosanDirectInputDataTable" class="detail-table">
         <colgroup>
             <col class="day-of-week"/>
@@ -70,12 +71,12 @@ use App\View\AspitFoodView;
                         </div>
                         <div class="flexbox-space-between">
                             <div class="flexbox-flex-start">
-                                <div id="recalculateByDay" class="text-button meisai-button base-color">
-                                    当予算を日割で再計算
-                                </div>
                                 <div id="recalculateByDayOfWeek"
                                      class="text-button meisai-button base-color">
                                     当予算を曜日別平均割で再計算
+                                </div>
+                                <div id="recalculateByDay" class="text-button meisai-button base-color">
+                                    当予算を日割で再計算
                                 </div>
                             </div>
                             <div class="flexbox-flex-end">
@@ -339,7 +340,7 @@ use App\View\AspitFoodView;
             <td colspan="18">
                 <div class="flexbox-space-between">
                     <div id="monthYosanDirectInput_detailLabel">
-                        月予算を曜日別平均割で再計算
+                        <?= h($monthYosanData['予算']['monthYosanDirectInput']['月予算直接入力再計算区分'] === '2' ? '月予算を日割で再計算' : '月予算を曜日別平均割で再計算'); ?>
                     </div>
                     <div class="detail-table-arrow-down"></div>
                 </div>

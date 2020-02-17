@@ -397,6 +397,7 @@ SQL;
         $sql = <<<SQL
 SELECT [採用フラグ]
       ,[入力項目]
+      ,[月予算直接入力再計算区分]
       ,[日別割り振り区分]
       ,CONVERT(varchar, [客数伸び率]) AS 客数伸び率
       ,[客数]
@@ -429,18 +430,19 @@ SQL;
                 } catch (AspitNoRecordException $e) {
                     //シミュレータ結果が無い場合、過去実績平均のまま
                     $monthYosanData['予算'][$simulatorName] = [
-                        '採用フラグ'    => '0',
-                        '入力項目'     => '1',
-                        '日別割り振り区分' => $simulatorId === 4 ? '1' : '0',
-                        '客数伸び率'    => '0',
-                        '客数'       => $monthYosanData['過去実績平均']['客数'],
-                        '回転率'      => $monthYosanData['過去実績平均']['回転率'],
-                        '客単価加減値'   => '0',
-                        '客単価'      => $monthYosanData['過去実績平均']['客単価'],
-                        '予算伸び率'    => '0',
-                        '売上予算'     => $monthYosanData['過去実績平均']['売上'],
-                        '人件費率'     => '0',
-                        'シミュレータ名'  => $simulatorName,
+                        '採用フラグ'        => '0',
+                        '入力項目'         => '1',
+                        '月予算直接入力再計算区分' => $simulatorId === 1 ? '1' : '0',
+                        '日別割り振り区分'     => $simulatorId === 4 ? '1' : '0',
+                        '客数伸び率'        => '0',
+                        '客数'           => $monthYosanData['過去実績平均']['客数'],
+                        '回転率'          => $monthYosanData['過去実績平均']['回転率'],
+                        '客単価加減値'       => '0',
+                        '客単価'          => $monthYosanData['過去実績平均']['客単価'],
+                        '予算伸び率'        => '0',
+                        '売上予算'         => $monthYosanData['過去実績平均']['売上'],
+                        '人件費率'         => '0',
+                        'シミュレータ名'      => $simulatorName,
                     ];
                 }
             }
@@ -1397,6 +1399,7 @@ SQL;
               ,:simulatorId           AS シミュレータ種別
               ,:usingFlag             AS 採用フラグ
               ,:inputType             AS 入力項目
+              ,:recalculateKubun      AS 月予算直接入力再計算区分
               ,:divideKubun           AS 日別割り振り区分
               ,:customerCountGrowRate AS 客数伸び率
               ,:customerCount         AS 客数
@@ -1415,19 +1418,20 @@ SQL;
    AND [F_店舗別月度売上予算シミュレータ結果].[シミュレータ種別] = WK_画面入力値.シミュレータ種別
   WHEN MATCHED THEN
 UPDATE SET 
-       [採用フラグ]       = WK_画面入力値.採用フラグ
-      ,[入力項目]         = WK_画面入力値.入力項目
-      ,[日別割り振り区分] = WK_画面入力値.日別割り振り区分
-      ,[客数伸び率]       = WK_画面入力値.客数伸び率
-      ,[客数]             = WK_画面入力値.客数
-      ,[回転率]           = WK_画面入力値.回転率
-      ,[客単価加減値]     = WK_画面入力値.客単価加減値
-      ,[客単価]           = WK_画面入力値.客単価
-      ,[予算伸び率]       = WK_画面入力値.予算伸び率
-      ,[売上予算]         = WK_画面入力値.売上予算
-      ,[人件費率]         = WK_画面入力値.人件費率
-      ,[ユーザID]         = WK_画面入力値.ユーザID
-      ,[更新日時]         = WK_画面入力値.更新日時
+       [採用フラグ]               = WK_画面入力値.採用フラグ
+      ,[入力項目]                 = WK_画面入力値.入力項目
+      ,[月予算直接入力再計算区分] = WK_画面入力値.月予算直接入力再計算区分
+      ,[日別割り振り区分]         = WK_画面入力値.日別割り振り区分
+      ,[客数伸び率]               = WK_画面入力値.客数伸び率
+      ,[客数]                     = WK_画面入力値.客数
+      ,[回転率]                   = WK_画面入力値.回転率
+      ,[客単価加減値]             = WK_画面入力値.客単価加減値
+      ,[客単価]                   = WK_画面入力値.客単価
+      ,[予算伸び率]               = WK_画面入力値.予算伸び率
+      ,[売上予算]                 = WK_画面入力値.売上予算
+      ,[人件費率]                 = WK_画面入力値.人件費率
+      ,[ユーザID]                 = WK_画面入力値.ユーザID
+      ,[更新日時]                 = WK_画面入力値.更新日時
   WHEN NOT MATCHED THEN
 INSERT (
         [企業CD]
@@ -1436,6 +1440,7 @@ INSERT (
        ,[シミュレータ種別]
        ,[採用フラグ]
        ,[入力項目]
+       ,[月予算直接入力再計算区分]
        ,[日別割り振り区分]
        ,[客数伸び率]
        ,[客数]
@@ -1455,6 +1460,7 @@ VALUES (
        ,WK_画面入力値.シミュレータ種別
        ,WK_画面入力値.採用フラグ
        ,WK_画面入力値.入力項目
+       ,WK_画面入力値.月予算直接入力再計算区分
        ,WK_画面入力値.日別割り振り区分
        ,WK_画面入力値.客数伸び率
        ,WK_画面入力値.客数
@@ -1480,6 +1486,7 @@ SQL;
                 $stmt->bindIntValue('simulatorId', $simulatorId);
                 $stmt->bindIntValue('usingFlag', $requestData['usingSimulatorName'] === $simulatorName ? '1' : '0');
                 $stmt->bindIntValue('inputType', $requestData["{$simulatorName}_inputType"]);
+                $stmt->bindIntValue('recalculateKubun', $requestData["{$simulatorName}_recalculateKubun"]);
                 $stmt->bindIntValue('divideKubun', $requestData["{$simulatorName}_divideKubun"]);
                 $stmt->bindDecValue('customerCountGrowRate', $requestData["{$simulatorName}_getsudo_customerCountGrowRate"]);
                 $stmt->bindIntValue('customerCount', $requestData["{$simulatorName}_getsudo_customerCount"]);

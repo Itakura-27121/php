@@ -168,7 +168,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //月予算直接入力 日割/曜日別平均割ボタン
     $(document).on("click", "#recalculateByDay", function () {
-        asOnClick_recalculateByDayForMonthYosanDirectInput();
+        asOnClick_recalculateByDayForMonthYosanDirectInput(false);
     });
     $(document).on("click", "#recalculateByDayOfWeek", function () {
         asOnClick_recalculateByDayOfWeekForMonthYosanDirectInput();
@@ -283,7 +283,7 @@ function hasuShoriWithComma(vValue, vDigit, vNoComma, vMethod) {
     vMethod = parseIntRemoveComma(vMethod);
     var xMethod = vMethod === undefined ? HASU_SHORI_METHOD_ROUND : vMethod;
     var xPow = Math.pow(10, vDigit);
-    var xValue = aspit.calculateHasuByDigit(aspit.calculateHasuByDigit(vValue * xPow, 0, xMethod) / xPow, 0, HASU_SHORI_METHOD_ROUND);
+    var xValue = aspit.calculateHasuByDigit(aspit.calculateHasuByDigit(vValue * xPow, 0, xMethod) / xPow, vDigit > 0 ? vDigit : 0, HASU_SHORI_METHOD_ROUND);
     return aspit.numberFormat(xValue, 0, vNoComma);
 }
 
@@ -487,9 +487,10 @@ function afValidate_loadMeisai() {
 /**
  * 「当予算を日割で再計算」ボタン押下時処理。
  *
+ * @param vIsInitialize {boolean} 初期表示時True
  * ※売上、予算、客数を日数で按分し、その値を元に他の項目も計算する
  */
-function asOnClick_recalculateByDayForMonthYosanDirectInput() {
+function asOnClick_recalculateByDayForMonthYosanDirectInput(vIsInitialize) {
     var $xTargetTable = $("#monthYosanDirectInputDataTable");
     var $xGetsudoRow = $xTargetTable.find("tbody:not(.simulator-detail-table) tr");
     var xYosanCalculateDateCount = parseIntRemoveComma($("#yosanCalculateDateCount").val());
@@ -513,15 +514,18 @@ function asOnClick_recalculateByDayForMonthYosanDirectInput() {
     $xTargetRow.find("input[name=oldCustomerTanka]").val(xCustomerTanka);
     $xTargetRow.find("span[data-cell-name=oldCompleteRate]").text(xCompleteRate);
     $xTargetRow.find("input[name=oldCompleteRate]").val(xCompleteRate);
-    //表示値の更新
-    $("#monthYosanDirectInput_detailLabel").text("月予算を日割で再計算");
-    $xTargetTable.find("tbody tr").each(function () {
-        $(this).find("input.validate-target:visible").each(function () {
-            asCalculateYosan($(this));
+    //表示値の更新（初期表示時以外）
+    if (!vIsInitialize) {
+        $("#recalculateKubun").val("2");
+        $("#monthYosanDirectInput_detailLabel").text("月予算を日割で再計算");
+        $xTargetTable.find("tbody tr").each(function () {
+            $(this).find("input.validate-target:visible").each(function () {
+                asCalculateYosan($(this));
+            });
         });
-    });
-    //入力した予算情報を詳細情報テーブルに反映
-    asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable");
+        //入力した予算情報を詳細情報テーブルに反映
+        asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable");
+    }
 }
 
 /**
@@ -553,6 +557,7 @@ function asOnClick_recalculateByDayOfWeekForMonthYosanDirectInput() {
         $(this).find("input[name=oldCompleteRate]").val(xTemp);
     });
     //表示値の更新
+    $("#recalculateKubun").val("1");
     $("#monthYosanDirectInput_detailLabel").text("月予算を曜日別平均割で再計算");
     $xTargetTable.find("tbody tr").each(function () {
         $(this).find("input.validate-target:visible").each(function () {
@@ -817,6 +822,10 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             $("input.radio-input-type").each(function () {
                 asOnChange_InputTypeRadioButton($(this));
             });
+            //月予算直接入力の再計算区分に応じて実績を再表示
+            if ($("#recalculateKubun").val() === "2") {
+                asOnClick_recalculateByDayForMonthYosanDirectInput(true);
+            }
             //シミュレータごとに表示値の計算、反映
             ["monthYosanDirectInputDataTable", "dayOfWeekDataTable", "weekdayAndHolidayDataTable", "dateDataTable"].forEach(function (tableId) {
                 var $xTable = $("#" + tableId);
@@ -1716,13 +1725,18 @@ function asGetMergeData() {
             var xSimulatorName = $table.prop("id").replace("DataTable", "");
             xAddKeyValue(xSimulatorName, "1");
 
-            //入力区分・日別割り振り区分
+            //入力区分・月予算直接入力再計算区分・日別割り振り区分
             if (xSimulatorName === "date") {
                 xAddKeyValue(xSimulatorName + "_inputType", "0", true);
                 xAddKeyValue(xSimulatorName + "_divideKubun", $("#divideKubun").val(), true);
             } else {
                 xAddKeyValue(xSimulatorName + "_inputType", $("input[name=" + xSimulatorName + "_inputType]:checked").val(), true);
                 xAddKeyValue(xSimulatorName + "_divideKubun", "0", true);
+            }
+            if (xSimulatorName === "monthYosanDirectInput") {
+                xAddKeyValue(xSimulatorName + "_recalculateKubun", $("#recalculateKubun").val(), true);
+            } else {
+                xAddKeyValue(xSimulatorName + "_recalculateKubun", "0", true);
             }
             //月度情報
             $xRow = $table.find("tbody:not(.simulator-detail-table) tr");
