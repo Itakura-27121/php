@@ -74,11 +74,6 @@ input#patternNameSearch {
  結果詳細領域コンテンツ
   #detailTable : 詳細領域表
 */
-#criteriaTable {
-    min-width: 1000px;
-    /*table.detail-table 指定*/
-}
-
 table#detailTable .pattern-code {
     text-align: right;
     width: 20%;
@@ -92,15 +87,12 @@ table#detailTable .pattern-code {
  パターン情報レイヤ
   #view03LayerContainer : レイヤ領域の外枠（div）
   #view03Meisai         : レイヤ明細領域（div）
+  #criteriaTableView03           : レイヤ内テーブル1
+  #criteriaTableDetailView03     : レイヤ内テーブル2
+  #criteriaTableWorkTimePerMonth : レイヤ内テーブル3
+  #criteriaTableOverTimeView03   : レイヤ内テーブル4
+  #criteriaOverTimeSetView03     : レイヤ内テーブル5
  */
-#criteriaTableView03 {
-    width: 100%;
-}
-
-#criteriaTableView03 .header-table-head {
-    width: 130px;
-}
-
 #view03LayerContainer {
     width: 800px;
     height: auto;
@@ -124,20 +116,38 @@ input#patternName {
     width: 400px;
 }
 
-#criteriaTable .header-table {
-    width: 40%;
+/* 警告詳細設定レイヤ：テーブル1 (パターンコード,パターン名) */
+/*   25% : 75% */
+#criteriaTableView03 tr:nth-child(2) td:nth-child(1) {
+    width: 25%;
 }
 
-#criteriaTable .header-table #patternName {
-    width: 100%;
+/* 警告詳細設定レイヤ：テーブル2 (警告_シフト_一般,警告_勤怠_一般,労基限度_勤怠_一般...) */
+/*   25% : 6.25%(×12セル) */
+#criteriaTableDetailView03 tr:nth-child(2) td:nth-child(1) {
+    width: 25%;
 }
 
-#view03Meisai tr:nth-child(2) td.header-table-head {
-    width: 220px;
+#criteriaTableDetailView03 tr:nth-child(2) td:nth-child(n+2):nth-child(-n+12) {
+    width: 6.25%;
 }
 
-#view03Meisai .bottom-table-value-first {
-    width: 185px;
+/* 警告詳細設定レイヤ：テーブル3 (月／労働時間) */
+/*   25% : 75% */
+#criteriaTableWorkTimePerMonth tr:nth-child(1) td:nth-child(1) {
+    width: 25%;
+}
+
+/* 警告詳細設定レイヤ：テーブル4 (警告_シフト_残業時間,警告_勤怠_残業時間) */
+/*   25%(×4セル) */
+#criteriaTableOverTimeView03 tr:nth-child(2) td:nth-child(n+1):nth-child(-n+3) {
+    width: 25%;
+}
+
+/* 警告詳細設定レイヤ：テーブル5 (１ヶ月の残業時間警告) */
+/*   25% : 75% */
+#criteriaOverTimeSetView03 tr:nth-child(2) td:nth-child(1) {
+    width: 25%;
 }
 
 #view03LayerContainer .request-action-button {
@@ -268,10 +278,6 @@ input#patternName {
 
 #criteriaOverTimeSetView03 input {
     text-align: right;
-}
-
-#criteriaOverTimeSetView03 .header-table-head {
-    width: 130px;
 }
 
 .sub-table {

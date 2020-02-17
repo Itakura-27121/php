@@ -270,7 +270,7 @@ function afOnloadOnce() { // jshint ignore:line
     //検索部：登録方法の変更イベント
     //登録方法ラジオボタンで"通常登録"を選択している場合は、"複写元"行を表示する
     $(document).on("click", "input[name='workTimeRegisterType']", function () {
-        if ($("input[name=workTimeSettingType]:checked").val() === "0") {
+        if ($("input[name=workTimeRegisterType]:checked").val() === "0") {
             $(".tr_copyBase").hide();
         } else {
             $(".tr_copyBase").show();
@@ -278,7 +278,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //検索部：設定条件の変更イベント
     $(document).on("change", "input[name='workTimeSettingType']", function () {
-        if ($("#workTimeSettingType-0").prop("checked")) {
+        if ($("input[name=workTimeSettingType]:checked").val() === "0") {
             $("#selectSettingYear").prop("disabled", true);
         } else {
             $("#selectSettingYear").prop("disabled", false);
@@ -815,7 +815,7 @@ function asValidateCompareNumeric($target1, $target2, name) {
         return false;
     }
     return true;
-};
+}
 
 /**
  * 更新ボタン押下時処理。
@@ -927,7 +927,7 @@ function asToggleInsertPatternViewSetting() {
     var $patternCode = $("#patternCode");
     var $patternCodeLabel = $("#patternCodeLabel");
 
-    if ($("input[name=registerType]:checked").val() == "0") {
+    if ($("input[name=registerType]:checked").val() === "0") {
         $patternCode.hide();
         $patternCode.val("0");
         $patternCodeLabel.text("企業基本設定");
@@ -1285,12 +1285,14 @@ function afValidateTempSaveUpdate() {
     // 判定ﾌﾗｸﾞ
     var ret = true;
 
-    $("#view04NormalTable").find(":input").each(function () {
+    $("#view04NormalTable, #view04InternationalTable").find("input[type=text]").each(function () {
+        if (!aspit.validateNotEmpty($(this), "月の労働時間")) {
+            ret = false;
+            return ret;
+        }
         if (!aspit.validateNumericCode0($(this), "月の労働時間", 3)) {
             ret = false;
-
-            // ループを抜ける
-            return false;
+            return ret;
         }
     });
 
@@ -1303,6 +1305,9 @@ function afValidateTempSaveUpdate() {
 * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
 */
 function asUpdateTempSaveData(vData) {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
     // 編集ﾌﾗｸﾞの更新
     isModified_view03 = true;
     isModified_view04 = false;

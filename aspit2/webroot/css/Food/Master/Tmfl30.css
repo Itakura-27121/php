@@ -32,10 +32,12 @@
 #mainTable_2 > tbody > tr > td.first-col {
     width: 14px;
 }
+
 /* (テーブル2.列2 = width:295px + padding:10px + border:1px = 306px) */
 #mainTable_2 > tbody > tr > td.second-col {
     width: 295px;
 }
+
 #mainTable_2 > tbody > tr > td.third-col {
     width: 300px;
 }
@@ -55,6 +57,7 @@
     -webkit-writing-mode: vertical-rl;
     -ms-writing-mode: tb-rl;
     writing-mode: vertical-rl;
+    height: max-content; /* Chrome表示時にheight未指定だと改行されるためheight指定 */
 }
 
 table.criteria-table > tbody > tr > td:first-child {
@@ -62,7 +65,7 @@ table.criteria-table > tbody > tr > td:first-child {
 }
 
 /* 警告詳細単位ブロック・SVRメール送信先明細ブロック・店舗単位メール送信先明細ブロック */
-.main-table > tbody > tr > td.detail-toggle-down {    
+.main-table > tbody > tr > td.detail-toggle-down {
     background-color: #f0877f;
 }
 
