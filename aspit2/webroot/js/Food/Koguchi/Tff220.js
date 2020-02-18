@@ -26,7 +26,7 @@ var isUpdated;
 //セレクトボックス用のDeferredインタフェース
 var dfd_tenpoPkey;
 //データ入力中のセッション切れ防止のためのリクエストを送信する周期（単位：分）
-var requestCycleTime = 1;
+var requestCycleTime = 20;
 var shouldSendDummyRequest = false;
 
 //region 共通定義の上書き関数
@@ -1357,7 +1357,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
                 }
             });
             //月度情報の取得
-            xTotalCustomerTanka = hasuShoriWithComma(divideSafeZero(xTotalCustomerTanka, xTotalCustomerCount), 0, false);
+            xTotalCustomerTanka = hasuShoriWithComma(divideSafeZero(xTotalUriageYosan, xTotalCustomerCount), 0, false);
             xTotalCustomerCount = aspit.numberFormat(xTotalCustomerCount, 0, false);
             xTotalUriageYosan = hasuShoriWithComma(xTotalUriageYosan, -$("#hasuShoriDigitKubun").val(), false, $("#hasuShoriMethodKubun").val());
             //計算結果の反映
