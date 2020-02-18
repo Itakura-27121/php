@@ -494,7 +494,7 @@ function asOnClick_recalculateByDayForMonthYosanDirectInput(vIsInitialize) {
     var xCustomerCount = hasuShoriWithComma(divideSafeZero($xGetsudoRow.find("input[name=oldCustomerCount]").val(), xYosanCalculateDateCount), 0, false);
     var xRotationRate = hasuShoriWithComma(divideSafeZero(xCustomerCount, $xGetsudoRow.find("input[name=oldSeatCount]").val()), 2, true);
     var xCustomerTanka = hasuShoriWithComma(divideSafeZero(xUriage, xCustomerCount), 0, false);
-    var xCompleteRate = hasuShoriWithComma((divideSafeZero(xUriage, xYosan, 1) - 1) * 100, 2, true);
+    var xCompleteRate = hasuShoriWithComma((divideSafeZero(xUriage, xYosan)) * 100, 2, true);
     //セット処理
     var $xTargetRow = $xTargetTable.find("tbody.simulator-detail-table tr");
     $xTargetRow.find("span[data-cell-name=oldUriage]").text(xUriage);
