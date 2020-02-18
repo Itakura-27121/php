@@ -196,8 +196,8 @@ FROM [M_企業仕入先] WITH(NOLOCK)
 LEFT JOIN(
     SELECT  S_仕入伝票HF.仕入先CD
         , S_仕入伝票HF.企業CD
-        , SUM(CASE WHEN 伝票区分 = 2 THEN ISNULL(店舗伝票外税消費税金額, 0) ELSE 0 END ) AS 調整外税消費税
-        , SUM(CASE WHEN 伝票区分 = 2 THEN ISNULL(店舗伝票内税消費税金額, 0) ELSE 0 END ) AS 調整内税消費税
+        , SUM(ISNULL(店舗伝票外税消費税金額, 0)) AS 調整外税消費税
+        , SUM(ISNULL(店舗伝票内税消費税金額, 0)) AS 調整内税消費税
     FROM S_仕入伝票HF WITH(NOLOCK) 
         INNER JOIN [M_企業仕入先]
           ON [M_企業仕入先].[企業CD] = [S_仕入伝票HF].[企業CD]
@@ -206,10 +206,10 @@ LEFT JOIN(
               ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [S_仕入伝票HF].[企業CD]
              AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
     WHERE [S_仕入伝票HF].[仕入先CD] = :shiiresakiCode_03
-     AND [S_仕入伝票HF].[企業CD] = :kigyoCode_01
+     AND [S_仕入伝票HF].[伝票区分] = 2
      AND [S_仕入伝票HF].[精算仕入日] 
-         BETWEEN LEFT(dbo.fn_GetGetsudoHanni2(:shimeNengetsu_05, [M_企業仕入先].[締日], 1), 10)  
-         AND    RIGHT(dbo.fn_GetGetsudoHanni2(:shimeNengetsu_06, [M_企業仕入先].[締日], 1), 10)
+        BETWEEN LEFT(dbo.fn_GetGetsudoHanni2(:shimeNengetsu_05, [M_企業仕入先].[締日], 1), 10)  
+        AND    RIGHT(dbo.fn_GetGetsudoHanni2(:shimeNengetsu_06, [M_企業仕入先].[締日], 1), 10)
     GROUP BY [S_仕入伝票HF].[企業CD],[S_仕入伝票HF].[仕入先CD]) WK
     ON [M_企業仕入先].[仕入先CD] = [WK].[仕入先CD]
    AND [M_企業仕入先].[企業CD] = [WK].[企業CD]
@@ -238,7 +238,6 @@ SQL;
         $parameterInfoList->addIntValue('shiiresakiCode_01', $aspitSession->workComCode());
         $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
         $parameterInfoList->addIntValue('shiiresakiCode_03', $aspitSession->workComCode());
-        $parameterInfoList->addIntValue('kigyoCode_01', $aspitSession->workComCode());
         $parameterInfoList->addStrValue('shimeNengetsu_01', $criteria['shimeNengetsu']);
         $parameterInfoList->addStrValue('shimeNengetsu_02', $criteria['shimeNengetsu']);
         $parameterInfoList->addStrValue('shimeNengetsu_03', $criteria['shimeNengetsu']);
