@@ -24,6 +24,7 @@ use App\Controller\Food\Kaikake\Dao\Tkf220Dao;
  *
  * @category Controller
  * @version  Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 村井
+ *           Rev 20.2.14   No.86 「請求書」「買掛承認」の画面仕様変更の件（s-1044）by 田中 瑞也
  */
 class Tkf220Controller extends BaseAspitKaikakeController
 {

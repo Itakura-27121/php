@@ -23,6 +23,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 村井
+ *           Rev 20.2.17   No.86 「請求書」「買掛承認」の画面仕様変更の件（s-1044） by 田中(瑞)
  */
 class Tkf220Dao extends BaseAspitFoodDao
 {
@@ -139,6 +140,7 @@ INSERT INTO [WK_買掛締承認]
  ,[仮締状態区分]
  ,[選択ﾌﾗｸﾞ]
  ,[行番号]
+ ,[調整消費税金額]
 ) 
 SELECT
   :createDateTime AS [作成日時]
@@ -146,7 +148,7 @@ SELECT
  ,:shiiresakiCode_01
  ,[M_企業仕入先].[企業CD]
  ,[M_企業].[企業略称]
- ,CASE WHEN :shimeNengetsu_01 < :newTaxRateStartDate 
+ ,CASE WHEN :shimeNengetsu_01 < :newTaxRateStartDate_01
        THEN [S_買掛仮締F].[当月仕入高]
        ELSE [S_買掛仮締F].[当月仕入高] - [S_買掛仮締F].[当月仕入消費税高_内税消費税金額]
        END AS [買掛税抜金額]
@@ -173,7 +175,11 @@ SELECT
                    ELSE 0 END 
        ELSE 0
       END AS [選択ﾌﾗｸﾞ]
- ,ROW_NUMBER() OVER (ORDER BY [M_企業仕入先].[企業CD]) AS [行番号]
+  ,ROW_NUMBER() OVER (ORDER BY [M_企業仕入先].[企業CD]) AS [行番号]
+  ,CASE WHEN :shimeNengetsu_05 < :newTaxRateStartDate_02
+  THEN 調整外税消費税
+  ELSE (調整外税消費税 + 調整内税消費税)
+  END
 FROM [M_企業仕入先] WITH(NOLOCK)
   INNER JOIN [M_企業]
     ON [M_企業].[企業CD] = [M_企業仕入先].[企業CD]
@@ -181,6 +187,26 @@ FROM [M_企業仕入先] WITH(NOLOCK)
     ON [M_企業仕入先].[企業CD] = [S_買掛仮締F].[企業CD] 
    AND [M_企業仕入先].[仕入先CD] = [S_買掛仮締F].[仕入先CD]
    AND LEFT([S_買掛仮締F].[買掛締年月日], 7) = :shimeNengetsu_02
+LEFT JOIN(
+    SELECT  S_仕入伝票HF.仕入先CD
+        , S_仕入伝票HF.企業CD
+        , SUM(CASE WHEN 伝票区分 = 2 THEN (店舗伝票外税消費税金額) ELSE 0 END ) AS 調整外税消費税
+        , SUM(CASE WHEN 伝票区分 = 2 THEN (店舗伝票内税消費税金額) ELSE 0 END ) AS 調整内税消費税
+    FROM S_仕入伝票HF WITH(NOLOCK) 
+        INNER JOIN [M_企業仕入先]
+          ON [M_企業仕入先].[企業CD] = [S_仕入伝票HF].[企業CD]
+         AND [M_企業仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
+            LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
+              ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [S_仕入伝票HF].[企業CD]
+             AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+    WHERE [S_仕入伝票HF].[仕入先CD] = :shiiresakiCode_03
+     AND [S_仕入伝票HF].[企業CD] = :kigyoCode_01
+     AND [S_仕入伝票HF].[精算仕入日] 
+         BETWEEN LEFT(dbo.fn_GetGetsudoHanni2(:shimeNengetsu_03, [M_企業仕入先].[締日], 1), 10)  
+         AND    RIGHT(dbo.fn_GetGetsudoHanni2(:shimeNengetsu_04, [M_企業仕入先].[締日], 1), 10)
+    GROUP BY [S_仕入伝票HF].[企業CD],[S_仕入伝票HF].[仕入先CD]) WK
+    ON [M_企業仕入先].[仕入先CD] = [WK].[仕入先CD]
+   AND [M_企業仕入先].[企業CD] = [WK].[企業CD]
 WHERE [M_企業仕入先].[仕入先CD] = :shiiresakiCode_02
    AND [S_買掛仮締F].[仮締承認ﾌﾗｸﾞ] = :shonin
    AND [M_企業仕入先].[買掛締承認区分] = 1
@@ -200,11 +226,18 @@ SQL;
 
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('newTaxRateStartDate', $this->selectNewTaxRateStartDate());
+        $parameterInfoList->addStrValue('newTaxRateStartDate_01', $this->selectNewTaxRateStartDate());
+        $parameterInfoList->addStrValue('newTaxRateStartDate_02', $this->selectNewTaxRateStartDate());
         $parameterInfoList->addIntValue('shiiresakiCode_01', $aspitSession->workComCode());
         $parameterInfoList->addIntValue('shiiresakiCode_02', $aspitSession->workComCode());
+        $parameterInfoList->addIntValue('shiiresakiCode_03', $aspitSession->workComCode());
+        $parameterInfoList->addIntValue('kigyoCode_01', $aspitSession->workComCode());
         $parameterInfoList->addStrValue('shimeNengetsu_01', $criteria['shimeNengetsu']);
         $parameterInfoList->addStrValue('shimeNengetsu_02', $criteria['shimeNengetsu']);
+        $parameterInfoList->addStrValue('shimeNengetsu_03', $criteria['shimeNengetsu']);
+        $parameterInfoList->addStrValue('shimeNengetsu_04', $criteria['shimeNengetsu']);
+        $parameterInfoList->addStrValue('shimeNengetsu_05', $criteria['shimeNengetsu']);
+
         //プリペアドステートメント
         $stmt = $this->prepareForBatch($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
