@@ -1128,6 +1128,7 @@ function asCalcView04InputSummary() {
         var key = $(this).prop("name").substr(-1, 1);
         var $inputNormalValue_sum = $("#inputNormalValue_sum_" + key);
 
+        $(this).val(aspit.trim($(this).val()));  //空白文字の削除
         if (!aspit.isValidNumericCode($(this).val())) {
             $inputNormalValue_sum.text("");
             return false;
@@ -1144,6 +1145,7 @@ function asCalcView04InputSummary() {
         var key = $(this).prop("name").substr(-1, 1);
         var $inputInternationalValue_sum = $("#inputInternationalValue_sum_" + key);
 
+        $(this).val(aspit.trim($(this).val()));
         if (!aspit.isValidNumericCode($(this).val())) {
             $inputInternationalValue_sum.text("");
             return false;

@@ -71,6 +71,10 @@
     /*table.detail-table 指定*/
 }
 
+table.kigyo-title-table {
+    margin-bottom: 15px;
+}
+
 #patternSelectTitleLabel {
     color: #fff;
     background-color: #ea5c52;
