@@ -195,8 +195,6 @@ class Tff220Controller extends BaseAspitKoguchiController
 
             //・前回検索から端数処理方法が変更されているかどうかの取得
             $isDifferentHasuShoriCriteria = $dao->selectIsDifferentHasuShoriCriteria($requestData);
-            //・検索条件登録処理
-            $dao->mergeSearchCriteria($requestData, $searchDateTime);
 
             //・詳細テーブル用のデータ取得処理（シミュレータ別）
             //月予算直接入力
@@ -292,6 +290,8 @@ class Tff220Controller extends BaseAspitKoguchiController
             //トランザクション処理
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                //検索条件登録処理
+                $dao->mergeSearchCriteria($requestData, $updateDateTime);
                 //月度情報登録処理
                 $dao->MergeGetsudoData($requestData, $updateDateTime);
                 //詳細情報登録処理

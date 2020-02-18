@@ -239,111 +239,6 @@ SQL;
     }
 
     /**
-     * 検索条件の登録処理。
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $searchDateTime 検索日時
-     * @return int 処理件数
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function mergeSearchCriteria(array $requestData, string $searchDateTime): int
-    {
-        $sql = <<<SQL
- MERGE INTO [M_売上予算シミュレータ_検索条件]
- USING (SELECT :kigyoCode                   AS 企業CD
-              ,:tenpoCode                   AS 店舗CD
-              ,:targetGetsudoFrom           AS 実績参照期間_開始
-              ,:targetGetsudoRange          AS 実績参照期間_期間
-              ,:outputMonthYosanDirectInput AS 出力するシミュレータ_月予算直接入力
-              ,:outputByDayOfWeek           AS 出力するシミュレータ_曜日別
-              ,:outputByWeekdayAndHoliday   AS 出力するシミュレータ_平日週末
-              ,:outputByDate                AS 出力するシミュレータ_日別
-              ,:viewPersonalCostTable       AS 人件費概算入力表
-              ,:personalCostInputType       AS 人件費の概算集計種別
-              ,:hasuShoriDigitKubun         AS 端数処理方法_金額
-              ,:hasuShoriMethodKubun        AS 端数処理方法_方法
-              ,:userId                      AS ユーザID
-              ,:updateDateTime              AS 更新日付
-       ) AS WK_画面入力値
-    ON [M_売上予算シミュレータ_検索条件].[企業CD] = WK_画面入力値.企業CD
-   AND [M_売上予算シミュレータ_検索条件].[店舗CD] = WK_画面入力値.店舗CD
-  WHEN MATCHED THEN
-UPDATE SET
-        [実績参照期間_開始]                   = WK_画面入力値.実績参照期間_開始
-       ,[実績参照期間_期間]                   = WK_画面入力値.実績参照期間_期間
-       ,[出力するシミュレータ_月予算直接入力] = WK_画面入力値.出力するシミュレータ_月予算直接入力
-       ,[出力するシミュレータ_曜日別]         = WK_画面入力値.出力するシミュレータ_曜日別
-       ,[出力するシミュレータ_平日週末]       = WK_画面入力値.出力するシミュレータ_平日週末
-       ,[出力するシミュレータ_日別]           = WK_画面入力値.出力するシミュレータ_日別
-       ,[人件費概算入力表]                    = WK_画面入力値.人件費概算入力表
-       ,[人件費の概算集計種別]                = CASE WHEN WK_画面入力値.人件費概算入力表 = 1
-                                                     THEN WK_画面入力値.人件費の概算集計種別
-                                                     ELSE [M_売上予算シミュレータ_検索条件].[人件費の概算集計種別]
-                                                END
-       ,[端数処理方法_金額]                   = WK_画面入力値.端数処理方法_金額
-       ,[端数処理方法_方法]                   = WK_画面入力値.端数処理方法_方法
-       ,[ユーザID]                            = WK_画面入力値.ユーザID
-       ,[更新日付]                            = WK_画面入力値.更新日付
-  WHEN NOT MATCHED THEN
-INSERT
-       (
-        [企業CD]
-       ,[店舗CD]
-       ,[実績参照期間_開始]
-       ,[実績参照期間_期間]
-       ,[出力するシミュレータ_月予算直接入力]
-       ,[出力するシミュレータ_曜日別]        
-       ,[出力するシミュレータ_平日週末]      
-       ,[出力するシミュレータ_日別]          
-       ,[人件費概算入力表]    
-       ,[人件費の概算集計種別]
-       ,[端数処理方法_金額]
-       ,[端数処理方法_方法]
-       ,[ユーザID]
-       ,[更新日付]
-       )
-VALUES (
-        WK_画面入力値.企業CD
-       ,WK_画面入力値.店舗CD
-       ,WK_画面入力値.実績参照期間_開始
-       ,WK_画面入力値.実績参照期間_期間
-       ,WK_画面入力値.出力するシミュレータ_月予算直接入力
-       ,WK_画面入力値.出力するシミュレータ_曜日別        
-       ,WK_画面入力値.出力するシミュレータ_平日週末      
-       ,WK_画面入力値.出力するシミュレータ_日別          
-       ,WK_画面入力値.人件費概算入力表    
-       ,CASE WHEN WK_画面入力値.人件費概算入力表 = 1
-             THEN WK_画面入力値.人件費の概算集計種別
-             ELSE 1
-        END
-       ,WK_画面入力値.端数処理方法_金額
-       ,WK_画面入力値.端数処理方法_方法
-       ,WK_画面入力値.ユーザID
-       ,WK_画面入力値.更新日付
-       );
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
-        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
-        $stmt->bindIntValue('targetGetsudoFrom', $requestData['targetGetsudoFrom']);
-        $stmt->bindIntValue('targetGetsudoRange', $requestData['targetGetsudoRange']);
-        $stmt->bindIntValue('outputMonthYosanDirectInput', $requestData['outputMonthYosanDirectInput']);
-        $stmt->bindIntValue('outputByDayOfWeek', $requestData['outputByDayOfWeek']);
-        $stmt->bindIntValue('outputByWeekdayAndHoliday', $requestData['outputByWeekdayAndHoliday']);
-        $stmt->bindIntValue('outputByDate', $requestData['outputByDate']);
-        $stmt->bindIntValue('viewPersonalCostTable', $requestData['viewPersonalCostTable']);
-        $stmt->bindIntValue('personalCostInputType', $requestData['personalCostInputType']);
-        $stmt->bindIntValue('hasuShoriDigitKubun', $requestData['hasuShoriDigitKubun']);
-        $stmt->bindIntValue('hasuShoriMethodKubun', $requestData['hasuShoriMethodKubun']);
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $searchDateTime);
-
-        //SQL実行
-        return $stmt->executeSql();
-    }
-
-    /**
      * 月テーブル用のデータ取得処理。
      *
      * @param array  $requestData        画面からのリクエストデータ
@@ -1411,6 +1306,111 @@ SQL;
 //endregion
 
 //region 一時保存・確定処理関連のメソッド群
+
+    /**
+     * 検索条件の登録処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $searchDateTime 検索日時
+     * @return int 処理件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function mergeSearchCriteria(array $requestData, string $searchDateTime): int
+    {
+        $sql = <<<SQL
+ MERGE INTO [M_売上予算シミュレータ_検索条件]
+ USING (SELECT :kigyoCode                   AS 企業CD
+              ,:tenpoCode                   AS 店舗CD
+              ,:targetGetsudoFrom           AS 実績参照期間_開始
+              ,:targetGetsudoRange          AS 実績参照期間_期間
+              ,:outputMonthYosanDirectInput AS 出力するシミュレータ_月予算直接入力
+              ,:outputByDayOfWeek           AS 出力するシミュレータ_曜日別
+              ,:outputByWeekdayAndHoliday   AS 出力するシミュレータ_平日週末
+              ,:outputByDate                AS 出力するシミュレータ_日別
+              ,:viewPersonalCostTable       AS 人件費概算入力表
+              ,:personalCostInputType       AS 人件費の概算集計種別
+              ,:hasuShoriDigitKubun         AS 端数処理方法_金額
+              ,:hasuShoriMethodKubun        AS 端数処理方法_方法
+              ,:userId                      AS ユーザID
+              ,:updateDateTime              AS 更新日付
+       ) AS WK_画面入力値
+    ON [M_売上予算シミュレータ_検索条件].[企業CD] = WK_画面入力値.企業CD
+   AND [M_売上予算シミュレータ_検索条件].[店舗CD] = WK_画面入力値.店舗CD
+  WHEN MATCHED THEN
+UPDATE SET
+        [実績参照期間_開始]                   = WK_画面入力値.実績参照期間_開始
+       ,[実績参照期間_期間]                   = WK_画面入力値.実績参照期間_期間
+       ,[出力するシミュレータ_月予算直接入力] = WK_画面入力値.出力するシミュレータ_月予算直接入力
+       ,[出力するシミュレータ_曜日別]         = WK_画面入力値.出力するシミュレータ_曜日別
+       ,[出力するシミュレータ_平日週末]       = WK_画面入力値.出力するシミュレータ_平日週末
+       ,[出力するシミュレータ_日別]           = WK_画面入力値.出力するシミュレータ_日別
+       ,[人件費概算入力表]                    = WK_画面入力値.人件費概算入力表
+       ,[人件費の概算集計種別]                = CASE WHEN WK_画面入力値.人件費概算入力表 = 1
+                                                     THEN WK_画面入力値.人件費の概算集計種別
+                                                     ELSE [M_売上予算シミュレータ_検索条件].[人件費の概算集計種別]
+                                                END
+       ,[端数処理方法_金額]                   = WK_画面入力値.端数処理方法_金額
+       ,[端数処理方法_方法]                   = WK_画面入力値.端数処理方法_方法
+       ,[ユーザID]                            = WK_画面入力値.ユーザID
+       ,[更新日付]                            = WK_画面入力値.更新日付
+  WHEN NOT MATCHED THEN
+INSERT
+       (
+        [企業CD]
+       ,[店舗CD]
+       ,[実績参照期間_開始]
+       ,[実績参照期間_期間]
+       ,[出力するシミュレータ_月予算直接入力]
+       ,[出力するシミュレータ_曜日別]        
+       ,[出力するシミュレータ_平日週末]      
+       ,[出力するシミュレータ_日別]          
+       ,[人件費概算入力表]    
+       ,[人件費の概算集計種別]
+       ,[端数処理方法_金額]
+       ,[端数処理方法_方法]
+       ,[ユーザID]
+       ,[更新日付]
+       )
+VALUES (
+        WK_画面入力値.企業CD
+       ,WK_画面入力値.店舗CD
+       ,WK_画面入力値.実績参照期間_開始
+       ,WK_画面入力値.実績参照期間_期間
+       ,WK_画面入力値.出力するシミュレータ_月予算直接入力
+       ,WK_画面入力値.出力するシミュレータ_曜日別        
+       ,WK_画面入力値.出力するシミュレータ_平日週末      
+       ,WK_画面入力値.出力するシミュレータ_日別          
+       ,WK_画面入力値.人件費概算入力表    
+       ,CASE WHEN WK_画面入力値.人件費概算入力表 = 1
+             THEN WK_画面入力値.人件費の概算集計種別
+             ELSE 1
+        END
+       ,WK_画面入力値.端数処理方法_金額
+       ,WK_画面入力値.端数処理方法_方法
+       ,WK_画面入力値.ユーザID
+       ,WK_画面入力値.更新日付
+       );
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindIntValue('targetGetsudoFrom', $requestData['targetGetsudoFrom']);
+        $stmt->bindIntValue('targetGetsudoRange', $requestData['targetGetsudoRange']);
+        $stmt->bindIntValue('outputMonthYosanDirectInput', $requestData['outputMonthYosanDirectInput']);
+        $stmt->bindIntValue('outputByDayOfWeek', $requestData['outputByDayOfWeek']);
+        $stmt->bindIntValue('outputByWeekdayAndHoliday', $requestData['outputByWeekdayAndHoliday']);
+        $stmt->bindIntValue('outputByDate', $requestData['outputByDate']);
+        $stmt->bindIntValue('viewPersonalCostTable', $requestData['viewPersonalCostTable']);
+        $stmt->bindIntValue('personalCostInputType', $requestData['personalCostInputType']);
+        $stmt->bindIntValue('hasuShoriDigitKubun', $requestData['hasuShoriDigitKubun']);
+        $stmt->bindIntValue('hasuShoriMethodKubun', $requestData['hasuShoriMethodKubun']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $searchDateTime);
+
+        //SQL実行
+        return $stmt->executeSql();
+    }
 
     /**
      * シミュレータ結果（月度情報）を登録する。

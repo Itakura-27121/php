@@ -78,8 +78,6 @@ use App\View\AspitFoodView;
         ?>
     </div>
 
-    <?= $this->AspitFood->hidden('hasuShoriDigitKubun', ['id' => 'hasuShoriDigitKubun', 'value' => $requestData['hasuShoriDigitKubun']]) ?>
-    <?= $this->AspitFood->hidden('hasuShoriMethodKubun', ['id' => 'hasuShoriMethodKubun', 'value' => $requestData['hasuShoriMethodKubun']]) ?>
     <?= $this->AspitFood->hidden('isDifferentHasuShoriCriteria', ['id' => 'isDifferentHasuShoriCriteria', 'value' => $isDifferentHasuShoriCriteria]) ?>
 
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
@@ -94,10 +92,19 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('usingSimulatorName', ['id' => 'usingSimulatorName', 'value' => Tff220Define::getUsingSimulatorName($monthYosanData)]) ?>
     <?= $this->AspitFood->hidden('yosanCalculateDateCount', ['id' => 'yosanCalculateDateCount', 'value' => $calculateDateCount]) ?>
     <?= $this->AspitFood->hidden('targetDateCount', ['id' => 'targetDateCount', 'value' => $requestData['targetDateCount']]) ?>
+    <?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $requestData['requestFromTff160']]) ?>
+    <?php /* ↓検索実行時点の条件↓ */ ?>
+    <?= $this->AspitFood->hidden('targetGetsudoFrom', ['value' => $requestData['targetGetsudoFrom']]) ?>
+    <?= $this->AspitFood->hidden('outputMonthYosanDirectInput', ['value' => $requestData['outputMonthYosanDirectInput']]) ?>
+    <?= $this->AspitFood->hidden('outputByDayOfWeek', ['value' => $requestData['outputByDayOfWeek']]) ?>
+    <?= $this->AspitFood->hidden('outputByWeekdayAndHoliday', ['value' => $requestData['outputByWeekdayAndHoliday']]) ?>
+    <?= $this->AspitFood->hidden('outputByDate', ['value' => $requestData['outputByDate']]) ?>
+    <?= $this->AspitFood->hidden('outputByDayOfWeek', ['value' => $requestData['outputByDayOfWeek']]) ?>
     <?= $this->AspitFood->hidden('targetGetsudoRange', ['id' => 'targetGetsudoRange', 'value' => $requestData['targetGetsudoRange']]) ?>
     <?= $this->AspitFood->hidden('viewPersonalCostTable', ['id' => 'viewPersonalCostTable', 'value' => $requestData['viewPersonalCostTable']]) ?>
     <?= $this->AspitFood->hidden('personalCostInputType', ['id' => 'personalCostInputType', 'value' => $requestData['personalCostInputType']]) ?>
-    <?= $this->AspitFood->hidden('requestFromTff160', ['id' => 'requestFromTff160', 'value' => $requestData['requestFromTff160']]) ?>
+    <?= $this->AspitFood->hidden('hasuShoriDigitKubun', ['id' => 'hasuShoriDigitKubun', 'value' => $requestData['hasuShoriDigitKubun']]) ?>
+    <?= $this->AspitFood->hidden('hasuShoriMethodKubun', ['id' => 'hasuShoriMethodKubun', 'value' => $requestData['hasuShoriMethodKubun']]) ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
