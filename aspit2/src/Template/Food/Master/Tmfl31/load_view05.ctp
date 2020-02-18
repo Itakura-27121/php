@@ -335,7 +335,9 @@ use App\View\AspitFoodView;
                 ※月・年間の労働時間の上限は、月／労働時間の設定内容が優先されます。
             </td>
             <td>
-                <?php if ($meisaiFormData["moveFromPatternSelectFlg"] !== "1" && !(count($normalTempSaveDataList) === 0 && count($internationalTempSaveDataList) === 0)) { ?>
+                <?php if ($meisaiFormData["moveFromPatternSelectFlg"] !== "1" && 
+                          $meisaiFormData["workTimeRegisterType"] === "0" && 
+                          !(count($normalTempSaveDataList) === 0 && count($internationalTempSaveDataList) === 0)) { ?>
                     <div id="actionTempSaveDelete" class="request-action-button text-button">
                         一時削除
                     </div>
