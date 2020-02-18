@@ -1875,7 +1875,8 @@ function asSetHiddenSelectedWarning() {
         }
         if (selectedValues.slice(-1)[0] === "-1") {
             //「未選択」のみ選択時
-            continue;
+            $hidSelectWarning.val("絞り込み有 (" + $(".span-category-name")[index].innerText + ") 他");
+            break;
         }
         //選択された警告内容をhiddenに書き込み
         $hidSelectWarning.val("絞り込み有 (" + $warningSelector.find("option:selected:last").text() + ") 他");

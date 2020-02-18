@@ -247,7 +247,7 @@ $list = function ($outputWarningList) {
                 <tr>
                     <td class="criteria-cell-label cell-header-warning-list">
                         <div>
-                            <?= $item['left']['categoryName'] ?>
+                            <span class="span-category-name"><?= $item['left']['categoryName'] ?></span>
                             <span id="selectedCountOfCategory<?= $item['left']['categoryCode'] ?>"></span>
                         </div>
                     </td>
@@ -255,7 +255,7 @@ $list = function ($outputWarningList) {
                         <div class="flexbox-space-between" data-category-code="<?= $item['left']['categoryCode'] ?>">
                             <div>
                                 <?php if ($item['right']): ?>
-                                    <?= $item['right']['categoryName'] ?>
+                                    <span class="span-category-name"><?= $item['right']['categoryName'] ?></span>
                                     <span id="selectedCountOfCategory<?= $item['right']['categoryCode'] ?>"></span>
                                 <?php endif; ?>
                             </div>
