@@ -149,12 +149,15 @@ SELECT
  ,[M_企業仕入先].[企業CD]
  ,[M_企業].[企業略称]
  ,CASE WHEN :shimeNengetsu_01 < :newTaxRateStartDate_01
-       THEN [S_買掛仮締F].[当月仕入高]
-       ELSE [S_買掛仮締F].[当月仕入高] - [S_買掛仮締F].[当月仕入消費税高_内税消費税金額]
+       THEN ISNULL([S_買掛仮締F].[当月仕入高], 0)
+       ELSE ISNULL([S_買掛仮締F].[当月仕入高], 0) - 
+            ISNULL([S_買掛仮締F].[当月仕入消費税高_内税消費税金額], 0)
        END AS [買掛税抜金額]
  ,CASE WHEN :shimeNengetsu_02 < :newTaxRateStartDate_02
-       THEN [S_買掛仮締F].[当月仕入消費税高] - [WK].[調整外税消費税]
-       ELSE [S_買掛仮締F].[当月仕入消費税高] - ([WK].[調整外税消費税] + [WK].[調整内税消費税])
+       THEN ISNULL([S_買掛仮締F].[当月仕入消費税高], 0) - 
+            ISNULL([WK].[調整外税消費税], 0)
+       ELSE ISNULL([S_買掛仮締F].[当月仕入消費税高], 0) - 
+            (ISNULL([WK].[調整外税消費税], 0) + ISNULL([WK].[調整内税消費税], 0))
        END AS [買掛消費税]
  ,RIGHT(LEFT([S_買掛仮締F].[仮締処理日時], 16), 11) AS [仮締日時]
  ,RIGHT(LEFT([S_買掛仮締F].[仮締承認日時], 16), 11) AS [承認日時]
@@ -193,8 +196,8 @@ FROM [M_企業仕入先] WITH(NOLOCK)
 LEFT JOIN(
     SELECT  S_仕入伝票HF.仕入先CD
         , S_仕入伝票HF.企業CD
-        , SUM(CASE WHEN 伝票区分 = 2 THEN (店舗伝票外税消費税金額) ELSE 0 END ) AS 調整外税消費税
-        , SUM(CASE WHEN 伝票区分 = 2 THEN (店舗伝票内税消費税金額) ELSE 0 END ) AS 調整内税消費税
+        , SUM(CASE WHEN 伝票区分 = 2 THEN ISNULL(店舗伝票外税消費税金額, 0) ELSE 0 END ) AS 調整外税消費税
+        , SUM(CASE WHEN 伝票区分 = 2 THEN ISNULL(店舗伝票内税消費税金額, 0) ELSE 0 END ) AS 調整内税消費税
     FROM S_仕入伝票HF WITH(NOLOCK) 
         INNER JOIN [M_企業仕入先]
           ON [M_企業仕入先].[企業CD] = [S_仕入伝票HF].[企業CD]
