@@ -894,7 +894,7 @@ function as_kickExeTbp250(vData) {
 
             //出力履歴表示
             if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW && json.resultCode === CODE_SUCCESSFUL) {
-                as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
+                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
             }
 
             // 待ち合わせ（初回は5秒）
@@ -1078,7 +1078,7 @@ function asOnClick_loadHistoryLayer() {
     isModified_meisaiForm = false;
 
     //レイヤ表示
-    as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
+    as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
 }
 
 /**
