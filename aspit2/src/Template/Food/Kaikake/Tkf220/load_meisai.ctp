@@ -73,7 +73,7 @@ $numberFormatFunc = function ($val, $kubun): string {
                 <td><?= $isOldTaxRate ? '売掛外税<br>消費税金額' : '売掛消費税金額'; ?></td>
                 <td><?= $isOldTaxRate ? '買掛外税<br>対象金額' : '買掛税抜金額'; ?></td>
                 <td><?= $isOldTaxRate ? '買掛外税<br>消費税金額' : '買掛消費税金額'; ?></td>
-                <td><?= $isOldTaxRate ? '調整外税<br>消費税金額' : '消費税差異金額'; ?></td>
+                <td><?= $isOldTaxRate ? '調整外税<br>消費税金額' : '調整消費税金額'; ?></td>
                 <td><?= $isOldTaxRate ? '外税対象<br>差異金額' : '税抜金額差異金額'; ?></td>
                 <td><?= $isOldTaxRate ? '外税消費税<br>差異金額' : '消費税差異金額'; ?></td>
                 <td>仮締日時</td>
