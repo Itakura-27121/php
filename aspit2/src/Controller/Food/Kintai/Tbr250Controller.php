@@ -290,6 +290,8 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->set(compact('resultCode', 'categoryWarningList'));
     }
 
+    //region TBP250バッチ起動
+
     /**
      * TBP250バッチ起動。
      *
@@ -465,247 +467,9 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->set($result);
     }
 
-    /**
-     * 明細画面HTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/kintai/tbr250/loadMeisai で呼ばれる。
-     */
-    public function loadMeisai()
-    {
-        $this->logger->operation('明細画面HTML読み込み処理');
-        $this->logger->debug('Tbr250Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+    //endregion
 
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-        $fcMode = $this->getFCMode();
-        $isTenpo = $this->isTenpo();
-        $isPopup = $this->isPopup();
-        $dao = new Tbr250Dao($this);
-
-        try {
-            //・画面表示用データ取得
-            $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
-            $pageDataList = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData['paging_pageNumber'], $requestData['paging_pageKey'], $requestData['paging_displayEmployeeCode'], $requestData);
-            if (empty($pageDataList)) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-
-            //先頭データを取得
-            $firstPageData = $pageDataList[0];
-
-            //店舗リスト取得
-            $tenpoInfoList = [];
-            if (!$isTenpo) {
-                $this->logger->debug('Tbr250Controller->loadMeisai：店舗リスト取得');
-                $tenpoInfoList = $dao->selectTenpoInfoListMeisaiForm($requestData['createDateTime']);
-            }
-            //従業員リスト取得
-            $employeeInfoList = [];
-            if ($requestData['displayOrder'] === self::DISPLAY_ORDER_EMPLOYEE) {
-                $this->logger->debug('Tbr250Controller->loadMeisai：従業員リスト取得');
-                $employeeInfoList = $dao->selectEmployeeInfoListMeisaiForm($requestData['createDateTime'], $firstPageData['改ページキー']);
-            }
-            //画面遷移用検索条件作成処理
-            //検索条件/対象期間
-            $requestData['toTbr020SearchTargetDateFrom'] = '';
-            $requestData['toTbr020SearchTargetDateTo'] = '';
-            $requestData['toTbr040DateMethod'] = '';
-            $requestData['toTbr040SearchTargetDateFrom'] = '';
-            $requestData['toTbr040SearchTargetDateSpan'] = '';
-            $requestData['toTbr040SearchTargetGetsudo'] = '';
-            switch ($requestData['searchCriteria']) {
-                case self::SEARCH_CRITERIA_DATE:
-                    //勤怠一覧表
-                    $requestData['toTbr020SearchTargetDateFrom'] = $requestData['targetDate'];
-                    $requestData['toTbr020SearchTargetDateTo'] = $requestData['targetDate'];
-                    //勤怠集計表(従業員別)
-                    $requestData['toTbr040DateMethod'] = '1';
-                    $requestData['toTbr040SearchTargetDateFrom'] = $requestData['targetDate'];
-                    $requestData['toTbr040SearchTargetDateSpan'] = '1';
-                    break;
-                case self::SEARCH_CRITERIA_GETSUDO:
-                    //勤怠一覧表
-                    //締日、月度ﾌﾗｸﾞを取得する
-                    list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag($firstPageData['企業CD'], [$firstPageData['店舗CD']], self::EMPLOYEE_KUBUN_ALL);
-                    $getsudoDate = $this->getGetsudoDate($requestData['targetGetsudo'], $shimeDay, $getsudoFlag);
-                    $requestData['toTbr020SearchTargetDateFrom'] = $getsudoDate['from'];
-                    $requestData['toTbr020SearchTargetDateTo'] = $getsudoDate['to'];
-                    //勤怠集計表(従業員別)
-                    $requestData['toTbr040DateMethod'] = '0';
-                    $requestData['toTbr040SearchTargetGetsudo'] = $requestData['targetGetsudo'];
-                    break;
-                case self::SEARCH_CRITERIA_FROM_TO:
-                    //勤怠一覧表
-                    $requestData['toTbr020SearchTargetDateFrom'] = $requestData['targetDateFrom'];
-                    $requestData['toTbr020SearchTargetDateTo'] = $requestData['targetDateTo'];
-                    //勤怠集計表(従業員別)
-                    $requestData['toTbr040DateMethod'] = '1';
-                    $date1 = $requestData['targetDateFrom'];
-                    $date2 = $requestData['targetDateTo'];
-                    $dayDiff = (strtotime($date2) - strtotime($date1)) / (3600 * 24);
-                    $requestData['toTbr040SearchTargetDateFrom'] = $requestData['targetDateFrom'];
-                    $requestData['toTbr040SearchTargetDateSpan'] = strval($dayDiff + 1);
-                    break;
-            }
-
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tbr250Controller->loadMeisai：明細読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pageDataList', 'firstPageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList', 'isPopup'));
-    }
-
-    /**
-     * ダウンロード開始処理。
-     *
-     * URL:/ASPIT_BASE/food/kintai/tbr250/kickExeDownload で呼ばれる。
-     */
-    public function kickExeDownload()
-    {
-        $this->logger->operation('ダウンロード開始処理');
-        $this->logger->debug('Tbr250Controller->kickExeDownload：ダウンロード開始処理' . var_export($this->request->getData(), TRUE));
-        $this->logger->access('警告者一覧（csv）');
-
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-        $dao = new Tbr250Dao($this);
-        $batchId = '';
-        $shoriId = '';
-
-        try {
-            //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData) {
-                //・CSVダウンロード用SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForDownloadCSV($requestData['createDateTime'], $requestData);
-                //・[L_CSVダウンロード管理F]に登録
-                $dao->insertCsvDownloadLogTables($batchSqlId, $requestData, $this->getProgramId());
-
-                return $batchSqlId;
-            }, $dao->getConnectionNo());
-
-            //・CSVダウンロードバッチを起動： TWP460/TWP460.exe バッチSQLID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP470' . DS . 'TWP460.exe ' . $shoriId;
-            $this->logger->debug('Tbr250Controller->kickExeDownload：バッチ起動：' . $command);
-            $result = $this->requestBatchCommand($command);
-            $batchId = $result['batchId'];
-            if ($batchId === '') {
-                $resultCode = $result['resultCode'];
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitException $e) {
-            $this->logger->error('Tbr250Controller->kickExeDownload：ダウンロード開始処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・JSON形式で結果返却
-        $this->response->type('json');
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
-    }
-
-    /**
-     * ダウンロード待ち合わせ処理。
-     *
-     * URL:/ASPIT_BASE/food/kintai/tbr250/waitDownload で呼ばれる。
-     */
-    public function waitDownload()
-    {
-        $this->logger->operation('ダウンロード待ち合わせ処理');
-        $this->logger->debug('Tbr250Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-        $requestData += [
-            'batchId' => '',
-            'shoriId' => '',
-        ];
-        $batchId = $requestData['batchId'];
-        $shoriId = $requestData['shoriId'];
-        $dao = new Tbr250Dao($this);
-
-        //・バッチ
-        $batchStatus = $this->selectBatchStatus($batchId);
-        $resultCode = $batchStatus['resultCode'];
-        $resultMessage = $batchStatus['resultMessage'];
-
-        try {
-            switch ($resultCode) {
-                case CODE_SUCCESSFUL:
-                case CODE_PROCESSING:
-                    //・処理IDをもとに処理ステータスを取得
-                    $status = $dao->selectDownloadStatus($shoriId);
-                    break;
-                default:
-                    //・バッチ起動時に異常終了
-                    $status = LStatusCode::NG;
-                    //・ダウンロードログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
-                    $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
-                    break;
-            }
-
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tbr250Controller->waitDownload：ダウンロード待ち合わせ処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
-            $status = LStatusCode::NG;
-        }
-
-        //・JSON形式で結果返却
-        $this->response->type('json');
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
-    }
-
-    /**
-     * 指定ファイルのダウンロード。
-     *
-     * URL:/ASPIT_BASE/food/kintai/tbr250/downloadFile で呼ばれる。
-     *
-     * @return Response|null ダウンロードレスポンス
-     */
-    public function downloadFile()
-    {
-        $this->logger->operation('指定ファイルのダウンロード');
-        $this->logger->debug('Tbr250Controller->downloadFile：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-        $requestData += [
-            'shoriId' => '',
-        ];
-        $shoriId = $requestData['shoriId'];
-        $dao = new Tbr250Dao($this);
-
-        try {
-            //・処理IDをもとにファイル名・保存先ファイルパスを取得
-            list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getProgramId());
-
-            $file = new File($filePath);
-            if (!$file->exists()) {
-                $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            }
-
-            //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
-            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
-        } catch (AspitException $e) {
-            $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：', $e);
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        } catch (Exception $e) {
-            $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：' . strval($e));
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        }
-    }
-
+    //region TBP280起動
 
     /**
      * TBP280バッチ起動。
@@ -867,6 +631,10 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->set($result);
     }
 
+    //endregion
+
+    //region TBP290起動
+
     /**
      * TBP290バッチ起動。
      *
@@ -952,6 +720,208 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->set($result);
     }
 
+    //endregion
+
+    //region ダウンロード処理
+
+    /**
+     * ダウンロード開始処理。
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbr250/kickExeDownload で呼ばれる。
+     */
+    public function kickExeDownload()
+    {
+        $this->logger->operation('ダウンロード開始処理');
+        $this->logger->debug('Tbr250Controller->kickExeDownload：ダウンロード開始処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->access('警告者一覧（csv）');
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tbr250Dao($this);
+        $batchId = '';
+        $shoriId = '';
+
+        try {
+            //・トランザクション処理
+            $shoriId = $this->transaction(function () use ($dao, $requestData) {
+                //・CSVダウンロード用SQLを[Z_バッチ実行SQL]に登録
+                $batchSqlId = $dao->insertBatchSql_ForDownloadCSV($requestData['createDateTime'], $requestData);
+                //・[L_CSVダウンロード管理F]に登録
+                $dao->insertCsvDownloadLogTables($batchSqlId, $requestData, $this->getProgramId());
+
+                return $batchSqlId;
+            }, $dao->getConnectionNo());
+
+            //・CSVダウンロードバッチを起動： TWP460/TWP460.exe バッチSQLID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP470' . DS . 'TWP460.exe ' . $shoriId;
+            $this->logger->debug('Tbr250Controller->kickExeDownload：バッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            $batchId = $result['batchId'];
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tbr250Controller->kickExeDownload：ダウンロード開始処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+    }
+
+    /**
+     * ダウンロード待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbr250/waitDownload で呼ばれる。
+     */
+    public function waitDownload()
+    {
+        $this->logger->operation('ダウンロード待ち合わせ処理');
+        $this->logger->debug('Tbr250Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'batchId' => '',
+            'shoriId' => '',
+        ];
+        $batchId = $requestData['batchId'];
+        $shoriId = $requestData['shoriId'];
+        $dao = new Tbr250Dao($this);
+
+        //・バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+
+        try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //・処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectDownloadStatus($shoriId);
+                    break;
+                default:
+                    //・バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //・ダウンロードログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
+                    break;
+            }
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tbr250Controller->waitDownload：ダウンロード待ち合わせ処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
+    }
+
+    //endregion
+
+    //region 画面読み込み処理
+
+    /**
+     * 明細画面HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbr250/loadMeisai で呼ばれる。
+     */
+    public function loadMeisai()
+    {
+        $this->logger->operation('明細画面HTML読み込み処理');
+        $this->logger->debug('Tbr250Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $fcMode = $this->getFCMode();
+        $isTenpo = $this->isTenpo();
+        $isPopup = $this->isPopup();
+        $dao = new Tbr250Dao($this);
+
+        try {
+            //・画面表示用データ取得
+            $this->logger->debug('Tbr250Controller->loadMeisai：[SVB_警告者一覧_勤怠実績]から表示用データを取得');
+            $pageDataList = $dao->selectSearchMeisai($requestData['createDateTime'], $requestData['paging_pageNumber'], $requestData['paging_pageKey'], $requestData['paging_displayEmployeeCode'], $requestData);
+            if (empty($pageDataList)) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+
+            //先頭データを取得
+            $firstPageData = $pageDataList[0];
+
+            //店舗リスト取得
+            $tenpoInfoList = [];
+            if (!$isTenpo) {
+                $this->logger->debug('Tbr250Controller->loadMeisai：店舗リスト取得');
+                $tenpoInfoList = $dao->selectTenpoInfoListMeisaiForm($requestData['createDateTime']);
+            }
+            //従業員リスト取得
+            $employeeInfoList = [];
+            if ($requestData['displayOrder'] === self::DISPLAY_ORDER_EMPLOYEE) {
+                $this->logger->debug('Tbr250Controller->loadMeisai：従業員リスト取得');
+                $employeeInfoList = $dao->selectEmployeeInfoListMeisaiForm($requestData['createDateTime'], $firstPageData['改ページキー']);
+            }
+            //画面遷移用検索条件作成処理
+            //検索条件/対象期間
+            $requestData['toTbr020SearchTargetDateFrom'] = '';
+            $requestData['toTbr020SearchTargetDateTo'] = '';
+            $requestData['toTbr040DateMethod'] = '';
+            $requestData['toTbr040SearchTargetDateFrom'] = '';
+            $requestData['toTbr040SearchTargetDateSpan'] = '';
+            $requestData['toTbr040SearchTargetGetsudo'] = '';
+            switch ($requestData['searchCriteria']) {
+                case self::SEARCH_CRITERIA_DATE:
+                    //勤怠一覧表
+                    $requestData['toTbr020SearchTargetDateFrom'] = $requestData['targetDate'];
+                    $requestData['toTbr020SearchTargetDateTo'] = $requestData['targetDate'];
+                    //勤怠集計表(従業員別)
+                    $requestData['toTbr040DateMethod'] = '1';
+                    $requestData['toTbr040SearchTargetDateFrom'] = $requestData['targetDate'];
+                    $requestData['toTbr040SearchTargetDateSpan'] = '1';
+                    break;
+                case self::SEARCH_CRITERIA_GETSUDO:
+                    //勤怠一覧表
+                    //締日、月度ﾌﾗｸﾞを取得する
+                    list($shimeDay, $getsudoFlag) = $dao->selectShimeDayAndGetsudoFlag($firstPageData['企業CD'], [$firstPageData['店舗CD']], self::EMPLOYEE_KUBUN_ALL);
+                    $getsudoDate = $this->getGetsudoDate($requestData['targetGetsudo'], $shimeDay, $getsudoFlag);
+                    $requestData['toTbr020SearchTargetDateFrom'] = $getsudoDate['from'];
+                    $requestData['toTbr020SearchTargetDateTo'] = $getsudoDate['to'];
+                    //勤怠集計表(従業員別)
+                    $requestData['toTbr040DateMethod'] = '0';
+                    $requestData['toTbr040SearchTargetGetsudo'] = $requestData['targetGetsudo'];
+                    break;
+                case self::SEARCH_CRITERIA_FROM_TO:
+                    //勤怠一覧表
+                    $requestData['toTbr020SearchTargetDateFrom'] = $requestData['targetDateFrom'];
+                    $requestData['toTbr020SearchTargetDateTo'] = $requestData['targetDateTo'];
+                    //勤怠集計表(従業員別)
+                    $requestData['toTbr040DateMethod'] = '1';
+                    $date1 = $requestData['targetDateFrom'];
+                    $date2 = $requestData['targetDateTo'];
+                    $dayDiff = (strtotime($date2) - strtotime($date1)) / (3600 * 24);
+                    $requestData['toTbr040SearchTargetDateFrom'] = $requestData['targetDateFrom'];
+                    $requestData['toTbr040SearchTargetDateSpan'] = strval($dayDiff + 1);
+                    break;
+            }
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tbr250Controller->loadMeisai：明細読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'requestData', 'pageDataList', 'firstPageData', 'fcMode', 'isTenpo', 'tenpoInfoList', 'employeeInfoList', 'isPopup'));
+    }
+
     /**
      * 履歴レイヤHTML読み込み処理。
      *
@@ -989,6 +959,58 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->set(compact('resultCode', 'outputLog', 'outputLogCondition'));
     }
 
+    //endregion
+
+    //region ファイルダウンロード処理
+
+    /**
+     * 指定ファイルのダウンロード。
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbr250/downloadFile で呼ばれる。
+     *
+     * @return Response|null ダウンロードレスポンス
+     */
+    public function downloadFile()
+    {
+        $this->logger->operation('指定ファイルのダウンロード');
+        $this->logger->debug('Tbr250Controller->downloadFile：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'shoriId' => '',
+        ];
+        $shoriId = $requestData['shoriId'];
+        $dao = new Tbr250Dao($this);
+
+        try {
+            //・処理IDをもとにファイル名・保存先ファイルパスを取得
+            list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getProgramId());
+
+            $file = new File($filePath);
+            if (!$file->exists()) {
+                $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            }
+
+            //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
+            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
+            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
+        } catch (AspitException $e) {
+            $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        } catch (Exception $e) {
+            $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：' . strval($e));
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        }
+    }
+
+    //endregion
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
