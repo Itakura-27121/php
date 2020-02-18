@@ -210,7 +210,7 @@ class Tmfl31Controller extends BaseAspitMasterController
                 'yearStartDate'            => '01/01',
                 'moveFromPatternSelectFlg' => '0'
             ];
-        if(trim((string)$formData['patternCode']) === "" ) {
+        if (trim((string)$formData['patternCode']) === "") {
             $formData['patternCode'] = "0";
         }
 
@@ -259,52 +259,36 @@ class Tmfl31Controller extends BaseAspitMasterController
                 'settingTypeNormal'        => '0',
                 'settingTypeInternational' => '0',
             ];
-        if(trim((string)$meisaiFormData['patternCode']) === "" ) {
+        if (trim((string)$meisaiFormData['patternCode']) === "") {
             $meisaiFormData['patternCode'] = "0";
         }
 
         $dao = new Tmfl31Dao($this);
         $resultMessage = "";
+
+        $normalTempSaveDataList = [];
+        $internationalTempSaveDataList = [];
+
         try {
             // 一般の一時保存データを取得
-            $normalTempSaveDataList = [];
             if ($meisaiFormData["settingTypeNormal"] === "1") {
                 $normalTempSaveDataList = $dao->selectTempSaveDataList($meisaiFormData, 0);
                 if (count($normalTempSaveDataList) <= 0) {
                     // 一時保存データがない場合はワーク作成
                     $dao->insertDefaultTempSaveData($meisaiFormData, "0");
-
                     // 再度取得
                     $normalTempSaveDataList = $dao->selectTempSaveDataList($meisaiFormData, 0);
-                } else {
-                    if ($normalTempSaveDataList[0]["削除ﾌﾗｸﾞ"] === "1") {
-                        $normalTempSaveDataList = [];
-                        if ($meisaiFormData["workTimeRegisterType"] === self::WORK_TIME_REGISTER_COPY) {
-                            // 複写の場合はエラー
-                            $resultMessage = "複写元情報が一時削除されています。";
-                        }
-                    }
                 }
             }
 
             // 留学生の一時保存データを取得
-            $internationalTempSaveDataList = [];
             if ($meisaiFormData["settingTypeInternational"] === "1") {
                 $internationalTempSaveDataList = $dao->selectTempSaveDataList($meisaiFormData, 1);
                 if (count($internationalTempSaveDataList) <= 0) {
                     // 一時保存データがない場合はワーク作成
                     $dao->insertDefaultTempSaveData($meisaiFormData, "1");
-
                     // 再度取得
                     $internationalTempSaveDataList = $dao->selectTempSaveDataList($meisaiFormData, 1);
-                } else {
-                    if ($internationalTempSaveDataList[0]["削除ﾌﾗｸﾞ"] === "1") {
-                        $internationalTempSaveDataList = [];
-                        if ($meisaiFormData["workTimeRegisterType"] === self::WORK_TIME_REGISTER_COPY) {
-                            // 複写の場合はエラー
-                            $resultMessage = "複写元情報が一時削除されています。";
-                        }
-                    }
                 }
             }
 
@@ -342,11 +326,11 @@ class Tmfl31Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $requestData = $this->request->getData()
-        + [
-            'createDateTime'           => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME),
-            'patternCode'              => '0',
-        ];
-        if(trim((string)$requestData['patternCode']) === "" ) {
+            + [
+                'createDateTime' => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME),
+                'patternCode'    => '0',
+            ];
+        if (trim((string)$requestData['patternCode']) === "") {
             $requestData['patternCode'] = "0";
         }
         $dao = new Tmfl31Dao($this);
