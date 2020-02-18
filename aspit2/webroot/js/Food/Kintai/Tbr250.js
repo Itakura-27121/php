@@ -480,12 +480,11 @@ function asInitialize(vResetFlg) {
     asChangeSearchCriteria();
     $("#employeeName").empty();
     $("#outputCriteriaTable select.selectWarningList").val([0]).change();
-
+    asOnClick_displayAll();
 
     if (!vResetFlg) {
-        //コマンドボタンと条件表示トグルボタンの表示制御
+        //コマンドボタンの表示制御
         $("#commandPreview,#commandRecalculate,#commandLoadHistoryLayer,#commandConfigurePdf").removeClass("display-none");
-        $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
     }
 
     useInitValue = (!vResetFlg || !IS_RETURN_TO_THIS); //セレクトボックスの初期値使用フラグ設定
