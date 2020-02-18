@@ -351,6 +351,7 @@ SELECT
  ,[仮締状態区分]
  ,[選択ﾌﾗｸﾞ]
  ,[行番号]
+ ,[調整消費税金額]
 FROM [WK_買掛締承認] WITH(NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [AspitID] = :aspitId
