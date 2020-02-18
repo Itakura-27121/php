@@ -198,9 +198,6 @@ class Tff220Controller extends BaseAspitKoguchiController
             //・検索条件登録処理
             $dao->mergeSearchCriteria($requestData, $searchDateTime);
 
-            //・月テーブル用のデータ取得処理
-            $monthYosanData = $dao->selectMonthYosanData($requestData);
-
             //・詳細テーブル用のデータ取得処理（シミュレータ別）
             //月予算直接入力
             $temp = $dao->selectMonthYosanDirectInputData($requestData);
@@ -219,6 +216,9 @@ class Tff220Controller extends BaseAspitKoguchiController
             $dateData = $temp['シミュレータデータ'];
             $existsDateData = $temp['シミュレータ結果有無'];
             $calculateDateCount = $temp['予算算出月度日数'];
+
+            //・月テーブル用のデータ取得処理
+            $monthYosanData = $dao->selectMonthYosanData($requestData, strval($calculateDateCount));
 
             //・人件費概算入力表用のデータ取得処理
             $personalCostData = $dao->selectPersonalCostData($requestData);
