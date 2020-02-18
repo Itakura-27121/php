@@ -1091,6 +1091,7 @@ function asCalculateYosan($vObject) {
         case "yosanCustomerCountGrowRate":
             //変更項目：客数伸び率
             asCalculateCustomerCountByGrowRate($vObject);       //客数（実績.客数 * 予算.客数伸び率）
+            asCalculateRotationRate($vObject);                  //回転率（予算.客数 / 実績.席数）
             break;
         case "yosanCustomerCount":
             //変更項目：客数
@@ -1100,6 +1101,7 @@ function asCalculateYosan($vObject) {
         case "yosanRotationRate":
             //変更項目：回転率
             asCalculateCustomerCountByRotationRate($vObject);   //客数（実績.席数 * 予算.回転率）
+            asCalculateCustomerCountGrowRate($vObject);         //客数伸び率（予算.客数 / 実績.客数）
             break;
         case "yosanCustomerTankaSubtract":
             //変更項目：客単価加減値
