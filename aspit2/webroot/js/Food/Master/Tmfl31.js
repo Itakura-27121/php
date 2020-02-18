@@ -1128,13 +1128,16 @@ function asCalcView04InputSummary() {
         var key = $(this).prop("name").substr(-1, 1);
         var $inputNormalValue_sum = $("#inputNormalValue_sum_" + key);
 
-        $(this).val(aspit.trim($(this).val()));  //空白文字の削除
-        if (!aspit.isValidNumericCode($(this).val())) {
+        // 不正値の場合は対応する集計エリアを空文字にする
+        if (!aspit.isValidNumericCode($(this).val()) || !aspit.notEmpty(aspit.trim($(this).val()))) {
             $inputNormalValue_sum.text("");
-            return false;
+            return true;  //.eachループ継続
         }
-        var val = $(this).val() - 0;
-        $inputNormalValue_sum.text($inputNormalValue_sum.text() - 0 + val);
+        // 対象の集計エリアで不正値が１つも無い場合にのみ加算処理を行う
+        if (aspit.notEmpty($inputNormalValue_sum.text())) {
+            var val = $(this).val() - 0;
+            $inputNormalValue_sum.text($inputNormalValue_sum.text() - 0 + val);
+        }
     });
 
     // 留学生
@@ -1145,13 +1148,16 @@ function asCalcView04InputSummary() {
         var key = $(this).prop("name").substr(-1, 1);
         var $inputInternationalValue_sum = $("#inputInternationalValue_sum_" + key);
 
-        $(this).val(aspit.trim($(this).val()));
-        if (!aspit.isValidNumericCode($(this).val())) {
+        // 不正値の場合は対応する集計エリアを空文字にする
+        if (!aspit.isValidNumericCode($(this).val()) || !aspit.notEmpty(aspit.trim($(this).val()))) {
             $inputInternationalValue_sum.text("");
-            return false;
+            return true;  //.eachループ継続
         }
-        var val = $(this).val() - 0;
-        $inputInternationalValue_sum.text($inputInternationalValue_sum.text() - 0 + val);
+        // 対象の集計エリアで不正値が１つも無い場合にのみ加算処理を行う
+        if (aspit.notEmpty($inputInternationalValue_sum.text())) {
+            var val = $(this).val() - 0;
+            $inputInternationalValue_sum.text($inputInternationalValue_sum.text() - 0 + val);
+        }
     });
 
 }
