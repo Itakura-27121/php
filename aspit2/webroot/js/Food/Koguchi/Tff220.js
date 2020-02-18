@@ -1359,9 +1359,9 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
                 }
             });
             //月度情報の取得
-            xTotalCustomerTanka = hasuShoriWithComma(divideSafeZero(xTotalUriageYosan, xTotalCustomerCount), 0, false);
             xTotalCustomerCount = aspit.numberFormat(xTotalCustomerCount, 0, false);
             xTotalUriageYosan = hasuShoriWithComma(xTotalUriageYosan, -$("#hasuShoriDigitKubun").val(), false, $("#hasuShoriMethodKubun").val());
+            xTotalCustomerTanka = hasuShoriWithComma(divideSafeZero(xTotalUriageYosan, xTotalCustomerCount), 0, false);
             //計算結果の反映
             var $xGetsudoRow = $xTargetTable.find("tbody:not(.simulator-detail-table) tr");
             var xTemp;
