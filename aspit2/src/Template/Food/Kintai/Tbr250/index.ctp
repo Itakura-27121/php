@@ -327,6 +327,7 @@ $list = function ($outputWarningList) {
 <?= $this->Form->create(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <input type="hidden" name="fileName" id="fileName">
 <input type="hidden" name="isFileServer" id="isFileServer">
+<input type="hidden" name="shoriId" id="shoriId">
 <?= $this->Form->end(); /*ダウンロードフォームの終了*/ ?>
 
 <?php /*▼▼▼ 画面遷移用フォーム ▼▼▼*/ ?>

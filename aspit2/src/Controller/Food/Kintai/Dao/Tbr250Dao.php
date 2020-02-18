@@ -1404,17 +1404,13 @@ SELECT
  FROM [SVB_警告者一覧_勤怠実績]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- ORDER BY
- [企業CD]
-,[表示用社員CD]
-,[年月日]
 SQL;
         if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
             //表示順：従業員順
-            $sql .= ' ORDER BY [画面表示用_ページ番号], [従業員区分], [表示用社員CD], [年月日], [警告CD]';
+            $sql .= ' ORDER BY [企業CD], [店舗CD], [従業員区分], [表示用社員CD], [年月日], [警告CD]';
         } else {
             //表示順：対象期間順
-            $sql .= ' ORDER BY [画面表示用_ページ番号], [年月日], [従業員区分], [表示用社員CD], [警告CD]';
+            $sql .= ' ORDER BY [企業CD], [店舗CD], [年月日], [従業員区分], [従業員CD], [警告CD]';
         }
 
         //プリペアドステートメント

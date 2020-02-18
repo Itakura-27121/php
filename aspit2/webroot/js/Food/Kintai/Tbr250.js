@@ -70,7 +70,18 @@
  * 勤怠集計表(従業員別)遷移用フォームの要素定義
  *
  * @typedef {Object} pageMoveToTbr040Form
- *///DateObj
+ */
+
+/**
+ * ファイルダウンロードフォームの要素定義
+ *
+ * @typedef {Object} downloadFileForm
+ * @property {Object} fileName
+ * @property {Object} isFileServer
+ * @property {Object} shoriId
+ */
+
+//DateObj
 var targetDate;
 var targetDateFrom;
 var targetDateTo;
@@ -1583,12 +1594,10 @@ function as_kickExeDownload(vData) {
         , data: vData
         , success: function (json) { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                //履歴レイヤを表示
-                as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
-                // 待ち合わせ（初回は10秒）
+                // 待ち合わせ（初回は5秒）
                 setTimeout(function () {
                     as_waitDownload(json);
-                }, 10000);
+                }, 5000);
             } else {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 //処理待ち画像非表示化
@@ -1627,19 +1636,23 @@ function as_waitDownload(jsonOfWaiting) {
         , url: URL_WAIT_DOWNLOAD
         , data: xData
         , success: function (json) { // 正常系処理
-            if ($("#layerLevel1Container").css("display") === "block") {
-                if (json.status < 100) {
-                    if (json.status > 0) {
-                        $("#shoriStatusDownload_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
-                    }
-                    //毎秒更新チェック
-                    setTimeout(function () {
-                        as_waitDownload(jsonOfWaiting);
-                    }, 1000);
-                } else {
-                    //履歴レイヤを再表示
-                    as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
-                }
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    //ファイルダウンロード
+                    asDownloadFileByShoriId(json.shoriId);
+                    break;
+                case CODE_PROCESSING:
+                    //待ち合わせ続行
+                    window.setTimeout(function () {
+                        as_waitDownload(jsonOfPdf);
+                    }, 5000);
+                    break;
+                default:
+                    //エラー
+                    asShowMainMessage(json.resultMessage);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
             }
         }
         , error: function () { // Ajaxエラー時処理
@@ -1649,6 +1662,16 @@ function as_waitDownload(jsonOfWaiting) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * ダウンロードファイルを取得する。
+ *
+ * @param {number} vShoriId 処理ID
+ */
+function asDownloadFileByShoriId(vShoriId) {
+    $(downloadFileForm.shoriId).prop("value", vShoriId);
+    downloadFileForm.submit();
 }
 
 //endregion

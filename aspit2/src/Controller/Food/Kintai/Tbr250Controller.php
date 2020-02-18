@@ -753,7 +753,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             }, $dao->getConnectionNo());
 
             //・CSVダウンロードバッチを起動： TWP460/TWP460.exe バッチSQLID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP470' . DS . 'TWP460.exe ' . $shoriId;
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TWP460' . DS . 'TWP460.exe ' . $shoriId;
             $this->logger->debug('Tbr250Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -838,15 +838,20 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $requestData += [
-            'shoriId' => '',
-        ];
-        $shoriId = $requestData['shoriId'];
         $dao = new Tbr250Dao($this);
 
         try {
-            //・処理IDをもとにファイル名・保存先ファイルパスを取得
-            list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getProgramId());
+            if (empty($requestData['shoriId'])){
+                $fileName = $requestData['fileName'];
+                if ($requestData['isFileServer']) {
+                    $filePath = AspitPath::getPathOfFileServerPdf() . DS . $fileName;
+                } else {
+                    $filePath = AspitPath::getPathOfPdf() . DS . $fileName;
+                }
+            } else {
+                //・処理IDをもとにファイル名・保存先ファイルパスを取得
+                list($fileName, $filePath) = $dao->selectDownloadFileInfo($requestData['shoriId'], $this->getProgramId());
+            }
 
             $file = new File($filePath);
             if (!$file->exists()) {
