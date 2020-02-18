@@ -17,16 +17,14 @@ use App\View\AspitFoodView;
 ?>
 
 <?php if ($pagingData->total > 0): ?>
-    <?php if ($meisaiFormData["fcMode"] === "1") { ?>
-        <div id="divKigyoTitle" style="margin:15px 10px">
-            <table>
-                <tr>
-                    <td class="base-color" style="padding-left:10px" width="170px">
-                        <?= h($selectedKigyoName) ?>
-                    </td>
-                </tr>
-            </table>
-        </div>
+    <?php if ($meisaiFormData["fcMode"] === "1") { ?>        
+        <table class="kigyo-title-table">
+        <tr>
+            <td class="criteria-cell-label">
+                <?= h($selectedKigyoName) ?>
+            </td>
+        </tr>
+        </table>
     <?php } // end if ?>
 
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
