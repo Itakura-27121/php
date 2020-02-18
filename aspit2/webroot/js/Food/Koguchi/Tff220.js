@@ -274,17 +274,16 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 /**
  * カンマ区切り制御を含む端数処理
  * @param vValue {number} 対象値
- * @param vDigit {number} 端数処理桁数（正の数：小数桁数、負の数：整数桁数）
+ * @param vDigit {number} 端数桁数（0:1の位まで有効、1:小数第1位まで有効、2:小数第2位まで有効…、-1:10の位まで有効、-2:100の位まで有効…）
  * @param vNoComma {boolean} カンマ区切り無効のときTrue
  * @param vMethod {number} 端数処理方法（未指定時は四捨五入）
  */
 function hasuShoriWithComma(vValue, vDigit, vNoComma, vMethod) {
     vDigit = parseIntRemoveComma(vDigit);
     vMethod = parseIntRemoveComma(vMethod);
-    var xMethod = vMethod === undefined ? HASU_SHORI_METHOD_ROUND : vMethod;
-    var xPow = Math.pow(10, vDigit);
-    var xValue = aspit.calculateHasuByDigit(aspit.calculateHasuByDigit(vValue * xPow, 0, xMethod) / xPow, vDigit > 0 ? vDigit : 0, HASU_SHORI_METHOD_ROUND);
-    return aspit.numberFormat(xValue, 0, vNoComma);
+    vMethod = [HASU_SHORI_METHOD_FLOOR, HASU_SHORI_METHOD_CEILING].indexOf(vMethod) === -1 ? HASU_SHORI_METHOD_ROUND : vMethod;
+    var xValue = aspit.calculateHasuByDigit(vValue, vDigit, vMethod);
+    return aspit.numberFormat(xValue, vDigit > 0 ? vDigit : 0, vNoComma);
 }
 
 /**
@@ -831,21 +830,26 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                 var $xTable = $("#" + tableId);
                 if ($xTable.length > 0) {
                     var xSimulatorName = tableId.replace("DataTable", "");
-                    if ($("#" + xSimulatorName + "_exists").val() === "1") {
+                    if ($("#isDifferentHasuShoriCriteria").val() === "1" || $("#" + xSimulatorName + "_exists").val() !== "1") {
+                        //前回検索から端数処理方法が変更されている、またはシミュレータ結果が存在しない場合、実績から表示値を計算する。
+                        $xTable.find("tbody tr").each(function () {
+                            var $xTemp;
+                            if (tableId === "dateDataTable") {
+                                $xTemp = $(this).find("input[name=yosanCustomerCount],input[name=yosanUriageYosan]");
+                            } else {
+                                $xTemp = $(this).find("input[name=yosanCustomerCountGrowRate],input[name=yosanCustomerTankaSubtract],input[name=yosanYosanGrowRate]");
+                            }
+                            $xTemp.each(function () {
+                                asCalculateYosan($(this));
+                            });
+                        });
+                        //入力した予算情報を詳細(月度)情報テーブルに反映
+                        asCalculateGetsudoDetailTableData(tableId);
+                    } else {
                         //シミュレータ結果が存在する場合、表示値はそのままで計算値との比較を行い、差があれば黄色背景表示とする。
                         asCheckDifferent(tableId);
                         //人件費率概算入力表の合計欄のみ計算が必要
                         asCalculatePersonalCost($("#personalCost_personalCount_1"));
-                    } else {
-                        //シミュレータ結果が存在しない場合、実績から表示値を計算する
-                        $xTable.find("tbody tr").each(function () {
-                            var $xTemp = $(this).find("input.validate-target:visible:first");
-                            if ($xTemp.length > 0) {
-                                asCalculateYosan($xTemp);
-                            }
-                        });
-                        //入力した予算情報を詳細(月度)情報テーブルに反映
-                        asCalculateGetsudoDetailTableData(tableId);
                     }
                 }
             });
@@ -1143,11 +1147,10 @@ function asSetHiddenByInput($vObject) {
         var $xOldCustomerCount = $xRow.find("input[name=oldCustomerCount]");
         $xLabelCustomerCount.text(xCustomerCount);
         $xLabelCustomerCountGrowRate.text(hasuShoriWithComma((divideSafeZero(xCustomerCount, $xOldCustomerCount.val(), 1) - 1) * 100, 1, true));
-        //回転率の計算では月度情報の項目入力の場合、過去実績の参照期間日数も計算に必要。
-        var xTargetDateCount = $vObject.data("getsudo-flag") ? parseIntRemoveComma($("#targetDateCount").val()) : 1;
-        var xTargetGetsudoRange = $vObject.data("getsudo-flag") ? parseInt($("#targetGetsudoRange").val()) : 1;
+        //回転率の計算では月度情報の項目入力の場合、1日あたりの客数をもとに計算する必要あり
+        var xCalculateDateCount = $vObject.data("getsudo-flag") ? parseIntRemoveComma($("#yosanCalculateDateCount").val()) : 1;
         var $xOldSeatCount = $xRow.find("input[name=oldSeatCount]");
-        $xLabelRotationRate.text(hasuShoriWithComma(divideSafeZero(xCustomerCount * xTargetGetsudoRange, $xOldSeatCount.val() * xTargetDateCount), 2, true));
+        $xLabelRotationRate.text(hasuShoriWithComma(divideSafeZero(xCustomerCount, $xOldSeatCount.val() * xCalculateDateCount), 2, true));
         //hidden値反映
         $xRow.find("input[name=customerCountGrowRate]").val(aspit.trim($xLabelCustomerCountGrowRate.text()));
         $xRow.find("input[name=customerCount]").val(aspit.trim($xLabelCustomerCount.text()));
@@ -1234,7 +1237,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
                     xTemp = hasuShoriWithComma(parseIntRemoveComma($(this).find("input[name=oldCustomerTanka]").val()) + parseIntRemoveComma(xCustomerTankaSubtract), 0, false);
                     $(this).find("span[data-cell-name=yosanCustomerTanka]").text(xTemp);
                     $("#monthYosanDirectInput_customerTanka_" + xIndex).val(xTemp);
-                    var xYosanUriageYosan = hasuShoriWithComma(((100 + parseFloat(xYosanGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldUriage]").val()), 0, false);
+                    var xYosanUriageYosan = hasuShoriWithComma(((100 + parseFloat(xYosanGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldUriage]").val()), -$("#hasuShoriDigitKubun").val(), false, $("#hasuShoriMethodKubun").val());
                     $(this).find("span[data-cell-name=yosanUriageYosan]").text(xYosanUriageYosan);
                     $("#monthYosanDirectInput_uriageYosan_" + xIndex).val(xYosanUriageYosan);
                     //構成比

@@ -193,6 +193,8 @@ class Tff220Controller extends BaseAspitKoguchiController
             //企業マスタデータと引継値からの導出値（開始日・終了日・日数）を求める
             $requestData += $dao->selectAdditionalData($requestData);
 
+            //・前回検索から端数処理方法が変更されているかどうかの取得
+            $isDifferentHasuShoriCriteria = $dao->selectIsDifferentHasuShoriCriteria($requestData);
             //・検索条件登録処理
             $dao->mergeSearchCriteria($requestData, $searchDateTime);
 
@@ -230,7 +232,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData',
-            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData'));
+            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'isDifferentHasuShoriCriteria'));
     }
 
     /**

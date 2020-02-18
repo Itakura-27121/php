@@ -207,6 +207,38 @@ SQL;
     }
 
     /**
+     * 前回検索から端数処理方法が変更されているかどうかの取得処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return string 1：前回から変更あり、0：前回から変更無し
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectIsDifferentHasuShoriCriteria(array $requestData): string
+    {
+        $sql = <<<SQL
+SELECT CASE WHEN :previousDigitKubun <> [端数処理方法_金額] OR :previousMethodKubun <> [端数処理方法_方法]
+            THEN 1 ELSE 0
+       END AS 端数処理方法変更フラグ
+  FROM [M_売上予算シミュレータ_検索条件]
+ WHERE [企業CD] = :kigyoCode
+   AND [店舗CD] = :tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindIntValue('previousDigitKubun', $requestData['hasuShoriDigitKubun']);
+        $stmt->bindIntValue('previousMethodKubun', $requestData['hasuShoriMethodKubun']);
+
+        //SQL実行
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '0';
+        }
+    }
+
+    /**
      * 検索条件の登録処理。
      *
      * @param array  $requestData    画面からのリクエストデータ
