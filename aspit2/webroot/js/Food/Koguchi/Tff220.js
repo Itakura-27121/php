@@ -26,8 +26,8 @@ var isUpdated;
 //セレクトボックス用のDeferredインタフェース
 var dfd_tenpoPkey;
 //データ入力中のセッション切れ防止のためのリクエストを送信する周期（単位：分）
-var requestCycleTime = 20;
-var shouldSendDummyRequest = true;
+var requestCycleTime = 1;
+var shouldSendDummyRequest = false;
 
 //region 共通定義の上書き関数
 
@@ -182,12 +182,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //明細部フォーム：編集フラグの有効可
     $(document).on("blur", "#resultContainer input", function () {
-        if (shouldSendDummyRequest) {
-            //データ入力中のタイムアウト防止のため、requestCycleTimeに設定した周期で裏で空のリクエストを送信する。
-            shouldSendDummyRequest = false;
-            asSendDummyRequest();
-        }
         isModified_meisaiForm = true;
+        shouldSendDummyRequest = true;
     });
 
     return true;
@@ -853,6 +849,8 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                     }
                 }
             });
+            //データ入力中のタイムアウト防止のため、requestCycleTimeに設定した周期で裏で空のリクエストを送信する。
+            asSendDummyRequest();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -1059,21 +1057,23 @@ function asCheckDifferent(vTableId, vIsInitialize) {
 function asSendDummyRequest() {
     setTimeout(function () {
         if ($("#resultContainer").is(":visible")) {
-            //明細表示中であればAjax呼び出し
-            aspit.ajaxJSON({
-                name: "asSendDummyRequest"
-                , url: URL_LOAD_DUMMY_REQUEST
-                , data: aspit.getFormData(null, null, null)
-                , success: function () {
-                    //何もしない
-                }
-                , error: function () {
-                    //何もしない
-                }
-                , complete: asSendDummyRequest
-            });
-        } else {
-            shouldSendDummyRequest = true;
+            if (shouldSendDummyRequest) {
+                //前回のダミーリクエスト以降明細入力あり かつ 明細表示中であればAjax呼び出し
+                aspit.ajaxJSON({
+                    name: "asSendDummyRequest"
+                    , url: URL_LOAD_DUMMY_REQUEST
+                    , data: aspit.getFormData(null, null, null)
+                    , success: function () {
+                        //何もしない
+                    }
+                    , error: function () {
+                        //何もしない
+                    }
+                });
+                shouldSendDummyRequest = false;
+            }
+            //明細表示中である限り繰り返し処理
+            asSendDummyRequest();
         }
     }, requestCycleTime * 60 * 1000);
 }
