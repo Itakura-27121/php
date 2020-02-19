@@ -256,11 +256,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //労働時間設定検索部：設定条件の変更イベント (TMFL31/TMFL32 共通)
     $(document).on("change", "input[name='workTimeSettingType']", function () {
-        if ($("input[name=workTimeSettingType]:checked").val() === "0") {
-            $("#selectSettingYear").prop("disabled", true);
-        } else {
-            $("#selectSettingYear").prop("disabled", false);
-        }
+        asChangeWorkTimeSettingType();
     });
 
     return true;
@@ -1231,6 +1227,18 @@ function asShowView04Message(vMessage) {
 function asHideView04Message() {
     $("#view04messageText").empty();
     $("#view04messageContainer").addClass("display-none");
+}
+
+/**
+ * 労働時間設定レイヤ「設定条件」ラジオボタン変更時イベント
+ *
+ */
+function asChangeWorkTimeSettingType() {
+    if ($("input[name=workTimeSettingType]:checked").val() === "0") {
+        $("#selectSettingYear").prop("disabled", true);
+    } else {
+        $("#selectSettingYear").prop("disabled", false);
+    }
 }
 
 /**
