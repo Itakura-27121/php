@@ -771,6 +771,7 @@ use App\View\AspitFoodView;
             </div>
         <?php } // end if ?>
 
+        <input type="hidden" id="kigyoCode" name="kigyoCode" value="<?= h($meisaiFormData["kigyoCode"]) ?>">
         <input type="hidden" id="view03execMode" name="execMode" value="<?= h($meisaiFormData["execMode"]) ?>">
         <input type="hidden" id="workLimitSettingKubun" name="workLimitSettingKubun"
                value="<?= h($patternData["労基限度設定区分"]) ?>">

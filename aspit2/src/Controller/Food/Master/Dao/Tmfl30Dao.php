@@ -612,48 +612,68 @@ sql;
         //sql実行
         $stmt->executeSql();
 
-        //SQL構築(INSERT部)
-        $sql = /** @lang text */
-            <<<SQLPARTS
-        INSERT INTO [M_環境設定_勤怠_ﾒｰﾙ送信設定] (
-             [企業CD]
-            ,[店舗CD]
-            ,[送信先ｱﾄﾞﾚｽ]
-            ,[送信先ｱﾄﾞﾚｽ2]
-            ,[送信先ｱﾄﾞﾚｽ3]
-            ,[ﾕｰｻﾞID]
-            ,[更新日付]
-        ) VALUES
-SQLPARTS;
-        //SQL構築(VALUES部)
-        $sqlValueList = [];
+        // INSERT用オブジェクトの生成 (パラメータ化クエリのバインド数上限2,100個に対応) 
+        $insertListSplitedArr = [];
         for ($i = 0; $i < $listCount; $i++) {
-            $sqlValueList[] = <<<SQLPARTS
-            (
-             :kigyoCode_{$i}
-            ,:tenpoCode_{$i}
-            ,:sendAddress1_{$i}
-            ,:sendAddress2_{$i}
-            ,:sendAddress3_{$i}
-            ,:userId_{$i}
-            ,:updateDate_{$i}
-            )
+            $insertListSplitedArr[] = array(
+                "kigyoCode"  => $data["hidSendMailKigyo_{$i}"]
+            , "tenpoCode"    => $data["hidSendMailTenpo_{$i}"]
+            , "sendAddress1" => $data["sendMailAddress1_{$i}"]
+            , "sendAddress2" => $data["sendMailAddress2_{$i}"]
+            , "sendAddress3" => $data["sendMailAddress3_{$i}"]
+            );
+        }
+        // ( 最大パラメータ数2,100 / 7パラメータ(/1行) = 300行未満になるように配列を分割する )
+        $insertListSplitedArr = array_chunk($insertListSplitedArr, 299);
+
+        $insertCount = 0;
+        foreach ($insertListSplitedArr as $insertList) {
+            //SQL構築(INSERT部)
+            $sql =
+                /** @lang text */
+                <<<SQLPARTS
+            INSERT INTO [M_環境設定_勤怠_ﾒｰﾙ送信設定] (
+                [企業CD]
+                ,[店舗CD]
+                ,[送信先ｱﾄﾞﾚｽ]
+                ,[送信先ｱﾄﾞﾚｽ2]
+                ,[送信先ｱﾄﾞﾚｽ3]
+                ,[ﾕｰｻﾞID]
+                ,[更新日付]
+            ) VALUES
 SQLPARTS;
+            //SQL構築(VALUES部)
+            $sqlValueList = [];
+            foreach ($insertList as $i => $insertObj) {
+                $sqlValueList[] = <<<SQLPARTS
+                (
+                :kigyoCode_{$i}
+                ,:tenpoCode_{$i}
+                ,:sendAddress1_{$i}
+                ,:sendAddress2_{$i}
+                ,:sendAddress3_{$i}
+                ,:userId_{$i}
+                ,:updateDate_{$i}
+                )
+SQLPARTS;
+            }
+            $sql .= implode(',', $sqlValueList);
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            foreach ($insertList as $i => $insertObj) {
+                $stmt->bindIntValue("kigyoCode_{$i}", $insertObj["kigyoCode"]);
+                $stmt->bindIntValue("tenpoCode_{$i}", $insertObj["tenpoCode"]);
+                $stmt->bindStrValue("sendAddress1_{$i}", $insertObj["sendAddress1"]);
+                $stmt->bindStrValue("sendAddress2_{$i}", $insertObj["sendAddress2"]);
+                $stmt->bindStrValue("sendAddress3_{$i}", $insertObj["sendAddress3"]);
+                $stmt->bindStrValue("userId_{$i}", $userId);
+                $stmt->bindStrValue("updateDate_{$i}", $updateDate);
+            }
+            //INSERT実行
+            $insertCount += $stmt->executeSql();
         }
-        $sql .= implode(',', $sqlValueList);
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        for ($i = 0; $i < $listCount; $i++) {
-            $stmt->bindIntValue("kigyoCode_{$i}", $data["hidSendMailKigyo_{$i}"]);
-            $stmt->bindIntValue("tenpoCode_{$i}", $data["hidSendMailTenpo_{$i}"]);
-            $stmt->bindStrValue("sendAddress1_{$i}", $data["sendMailAddress1_{$i}"]);
-            $stmt->bindStrValue("sendAddress2_{$i}", $data["sendMailAddress2_{$i}"]);
-            $stmt->bindStrValue("sendAddress3_{$i}", $data["sendMailAddress3_{$i}"]);
-            $stmt->bindStrValue("userId_{$i}", $userId);
-            $stmt->bindStrValue("updateDate_{$i}", $updateDate);
-        }
-        //INSERT実行
-        return $stmt->executeSql();
+
+        return $insertCount;
     }
 
     /**

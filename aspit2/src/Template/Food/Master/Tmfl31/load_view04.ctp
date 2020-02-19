@@ -117,6 +117,7 @@ use App\View\AspitFoodView;
         </div>
 
     </div>
+    <input type="hidden" id="kigyoCode" name="kigyoCode" value="<?= h($formData["kigyoCode"]) ?>">
     <input type="hidden" id="patternCode" name="patternCode" value="<?= h($formData["patternCode"]) ?>">
     <input type="hidden" id="changeWorkType" name="changeWorkType" value="<?= h($formData["changeWorkType"]) ?>">
     <input type="hidden" id="yearStartDate" name="yearStartDate" value="<?= h($formData["yearStartDate"]) ?>">
