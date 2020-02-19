@@ -180,8 +180,18 @@ use App\View\AspitFoodView;
                         <td>
                         </td>
                         <td class="criteria-cell-label" colspan="7">
-                            ・2週間ごとの累計残業時間　＝　当週～前週の累計残業時間が対象
+                            ・2週間ごとの累計残業時間　＝　1週前～当週の累計残業時間が対象
                         </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center">1週前</td>
+                        <td class="table-cell-center">月<br>9/24</td>
+                        <td class="table-cell-center">火<br>9/25</td>
+                        <td class="table-cell-center">水<br>9/26</td>
+                        <td class="table-cell-center">木<br>9/27</td>
+                        <td class="table-cell-center">金<br>9/28</td>
+                        <td class="table-cell-center">土<br>9/29</td>
+                        <td class="table-cell-center">日<br>9/30</td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label table-cell-center">当週</td>
@@ -192,16 +202,6 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">金<br>10/5</td>
                         <td class="table-cell-center">土<br>10/6</td>
                         <td class="table-cell-center">日<br>10/7</td>
-                    </tr>
-                    <tr>
-                        <td class="criteria-cell-label table-cell-center">前週</td>
-                        <td class="table-cell-center">月<br>9/24</td>
-                        <td class="table-cell-center">火<br>9/25</td>
-                        <td class="table-cell-center">水<br>9/26</td>
-                        <td class="table-cell-center">木<br>9/27</td>
-                        <td class="table-cell-center">金<br>9/28</td>
-                        <td class="table-cell-center">土<br>9/29</td>
-                        <td class="table-cell-center">日<br>9/30</td>
                     </tr>
                 </table>
             </div>
@@ -211,38 +211,8 @@ use App\View\AspitFoodView;
                         <td>
                         </td>
                         <td class="criteria-cell-label" colspan="7">
-                            ・4週間ごとの累計残業時間　＝　当週～3週前の累計残業時間が対象
+                            ・4週間ごとの累計残業時間　＝　3週前～当週の累計残業時間が対象
                         </td>
-                    </tr>
-                    <tr>
-                        <td class="criteria-cell-label table-cell-center">当週</td>
-                        <td class="table-cell-center">月<br>10/1</td>
-                        <td class="table-cell-center">火<br>10/2</td>
-                        <td class="table-cell-center">水<br>10/3</td>
-                        <td class="table-cell-center">木<br>10/4</td>
-                        <td class="table-cell-center">金<br>10/5</td>
-                        <td class="table-cell-center">土<br>10/6</td>
-                        <td class="table-cell-center">日<br>10/7</td>
-                    </tr>
-                    <tr>
-                        <td class="criteria-cell-label table-cell-center">前週</td>
-                        <td class="table-cell-center">月<br>9/24</td>
-                        <td class="table-cell-center">火<br>9/25</td>
-                        <td class="table-cell-center">水<br>9/26</td>
-                        <td class="table-cell-center">木<br>9/27</td>
-                        <td class="table-cell-center">金<br>9/28</td>
-                        <td class="table-cell-center">土<br>9/29</td>
-                        <td class="table-cell-center">日<br>9/30</td>
-                    </tr>
-                    <tr>
-                        <td class="criteria-cell-label table-cell-center">前々週</td>
-                        <td class="table-cell-center">月<br>9/17</td>
-                        <td class="table-cell-center">火<br>9/18</td>
-                        <td class="table-cell-center">水<br>9/19</td>
-                        <td class="table-cell-center">木<br>9/20</td>
-                        <td class="table-cell-center">金<br>9/21</td>
-                        <td class="table-cell-center">土<br>9/22</td>
-                        <td class="table-cell-center">日<br>9/23</td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label table-cell-center">3週前</td>
@@ -253,6 +223,36 @@ use App\View\AspitFoodView;
                         <td class="table-cell-center">金<br>9/14</td>
                         <td class="table-cell-center">土<br>9/15</td>
                         <td class="table-cell-center">日<br>9/16</td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center">2週前</td>
+                        <td class="table-cell-center">月<br>9/17</td>
+                        <td class="table-cell-center">火<br>9/18</td>
+                        <td class="table-cell-center">水<br>9/19</td>
+                        <td class="table-cell-center">木<br>9/20</td>
+                        <td class="table-cell-center">金<br>9/21</td>
+                        <td class="table-cell-center">土<br>9/22</td>
+                        <td class="table-cell-center">日<br>9/23</td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center">1週前</td>
+                        <td class="table-cell-center">月<br>9/24</td>
+                        <td class="table-cell-center">火<br>9/25</td>
+                        <td class="table-cell-center">水<br>9/26</td>
+                        <td class="table-cell-center">木<br>9/27</td>
+                        <td class="table-cell-center">金<br>9/28</td>
+                        <td class="table-cell-center">土<br>9/29</td>
+                        <td class="table-cell-center">日<br>9/30</td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label table-cell-center">当週</td>
+                        <td class="table-cell-center">月<br>10/1</td>
+                        <td class="table-cell-center">火<br>10/2</td>
+                        <td class="table-cell-center">水<br>10/3</td>
+                        <td class="table-cell-center">木<br>10/4</td>
+                        <td class="table-cell-center">金<br>10/5</td>
+                        <td class="table-cell-center">土<br>10/6</td>
+                        <td class="table-cell-center">日<br>10/7</td>
                     </tr>
                 </table>
             </div>
