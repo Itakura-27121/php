@@ -1361,25 +1361,26 @@ SQL;
     //region TBP250バッチ起動処理で利用するメソッド
 
     /**
-     * [L_警告者一覧_履歴ログ].[処理ステータス]取得処理。
+     * [L_警告者一覧_履歴ログ]取得処理。
      *
      * @param string $shoriId 処理ID
-     * @return string 処理ステータス
+     * @return array レコード1件
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコードなし時
      */
-    public function selectWarningListLog_shoriStatus(string $shoriId): string
+    public function selectWarningListLogByShoriId(string $shoriId): array
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT [処理ステータス]
+ ,[ファイル名称]
 FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
 WHERE [処理ID] = :shoriId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
-        return $stmt->selectFirstData();
+        return $stmt->selectfirstrow();
     }
     //endregion
 
@@ -1764,54 +1765,6 @@ SQL;
             $resultList[$item['処理ID']][] = $item;
         }
         return $resultList;
-    }
-
-    //endregion
-
-    //region outputReportでの利用を想定したメソッド
-
-    /**
-     * [L_警告者一覧_履歴ログ].[ファイル名称] 取得処理。
-     *
-     * @param string $createDateTime 作成日時
-     * @param string $fcMode         FCモード
-     * @return string [L_警告者一覧_履歴ログ].[ファイル名称]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectFileName_WarningListLog(string $createDateTime, string $fcMode): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [ファイル名称]
-FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
-WHERE [作成日時] = :createDateTime
-AND [ProgramId] = :programId
-AND [実行ユーザID] = :userId
-AND [FcMode] = :fcMode
-AND [ComType] = :comType
-AND [WkComCD] = :wkComCode
-AND [WkBrcCD] = :wkBrcCode
-AND [実行区分] = :executeKubun
-ORDER BY [作成日時] DESC
-SQL;
-        //プリペアドステートメント
-        $aspitSession = $this->getAspitSession();
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('programId', $this->programId);
-        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
-        $stmt->bindIntValue('fcMode', $fcMode);
-        $stmt->bindIntValue('comType', $aspitSession->logonUserType());
-        $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
-        $stmt->bindIntValue('executeKubun', Tbr250Controller::EXECUTE_KUBUN_ALL);
-
-        try {
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $ex) {
-            return "";
-        }
     }
 
     //endregion

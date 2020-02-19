@@ -412,7 +412,6 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         //・変数初期化処理
         $dao = new Tbr250Dao($this);
-        $fcMode = $this->getFCMode();
         $result = [
             'resultCode'     => CODE_SUCCESSFUL,
             'resultMessage'  => '',
@@ -431,12 +430,12 @@ class Tbr250Controller extends BaseAspitKintaiController
             switch ($batchStatus['resultCode']) {
                 case CODE_SUCCESSFUL:
                     //バッチ処理終了
-                    $shoriStatus = $dao->selectWarningListLog_shoriStatus($requestData['shoriId']);
-                    switch ($shoriStatus) {
+                    $records = $dao->selectWarningListLogByShoriId($requestData['shoriId']);
+                    switch ($records['処理ステータス']) {
                         case LStatusCode::SUCCESSFUL:
                             //正常終了
                             $result['resultCode'] = CODE_SUCCESSFUL;
-                            $result['fileName'] = $dao->selectFileName_WarningListLog($requestData['createDateTime'], $fcMode);
+                            $result['fileName'] = $records['ファイル名称'];
                             break;
                         case LStatusCode::NO_DATA:
                             //抽出データ無し
