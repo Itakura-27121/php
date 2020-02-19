@@ -392,7 +392,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->kickExeTbp250：Exe起動処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $e->getMessage();
+            $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
 
         //返却形式をJSON指定
@@ -587,7 +587,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->kickExeTbp280：Exe起動処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $e->getMessage();
+            $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
 
         //返却形式をJSON指定
