@@ -359,6 +359,8 @@ class Tbr250Controller extends BaseAspitKintaiController
                 //・リクエストパラメータチェック
                 if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
                     if ($requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['displayEmployeeCode'])) {
+                        //[TMP_店舗別勤怠基本]作成処理
+                        $dao->createTmpKintaiMasterByWorkCriteriaTenpo($createDateTime);
                         if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
                             //選択店舗内で社員・PAで締日が異なるデータが存在した場合
                             $this->viewBuilder()->setTemplate('error');
@@ -390,6 +392,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->kickExeTbp250：Exe起動処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $e->getMessage();
         }
 
         //返却形式をJSON指定
@@ -521,6 +524,8 @@ class Tbr250Controller extends BaseAspitKintaiController
             //・リクエストパラメータチェック
             if ($requestData['searchCriteria'] === self::SEARCH_CRITERIA_GETSUDO) {
                 if ($requestData['employeeKubun'] === self::EMPLOYEE_KUBUN_ALL && empty($requestData['displayEmployeeCode'])) {
+                    //[TMP_店舗別勤怠基本]作成処理
+                    $dao->createTmpKintaiMasterByWorkCriteriaTenpo($createDateTime);
                     if ($dao->selectExistDifferentShimeDayAndGetsudoFlag($createDateTime)) {
                         //選択店舗内で社員・PAで締日が異なるデータが存在した場合
                         $this->viewBuilder()->setTemplate('error');
@@ -582,6 +587,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->kickExeTbp280：Exe起動処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $e->getMessage();
         }
 
         //返却形式をJSON指定
@@ -841,7 +847,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         $dao = new Tbr250Dao($this);
 
         try {
-            if (empty($requestData['shoriId'])){
+            if (empty($requestData['shoriId'])) {
                 $fileName = $requestData['fileName'];
                 if ($requestData['isFileServer']) {
                     $filePath = AspitPath::getPathOfFileServerPdf() . DS . $fileName;

@@ -1199,6 +1199,44 @@ SQL;
     //endregion
 
     //region リクエストパラメータチェック用処理
+
+    /**
+     * [W_抽出条件_選択店舗]から[TMP_店舗別勤怠基本]のレコードを作成する処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function createTmpKintaiMasterByWorkCriteriaTenpo(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [選択企業CD]
+ ,[選択店舗CD]
+FROM [W_抽出条件_選択店舗] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        //２次元配列取得
+        $list = $stmt->selectArrayData();
+
+        //企業CDをキーとした３次元配列にする
+        $kigyoList = [];
+        foreach ($list as $item) {
+            $kigyoList[$item['選択企業CD']][] = $item['選択店舗CD'];
+        }
+
+        //[TMP_店舗別勤怠基本]のレコードを作成
+        foreach ($kigyoList as $kigyoCode => $tenpoList) {
+            $dao = new KintaiMasterDao($this->info);
+            $dao->selectTmpKintaiMaster(strval($kigyoCode) , $tenpoList);
+        }
+    }
+
     /**
      * 社員・PAの締日比較用SQL取得処理。
      *
