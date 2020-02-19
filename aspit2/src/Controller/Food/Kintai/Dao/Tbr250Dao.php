@@ -445,12 +445,23 @@ WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
 SQL;
         if ($pageNumber > 0) {
+            //ページ番号指定時（前ページボタン、次ページボタン、検索処理後）
             $sql .= ' AND [画面表示用_ページ番号] = :pageNumber';
         }
         if ($pageKey > 0) {
+            //改ページキー指定時（店舗セレクタ、従業員セレクタでページ遷移）
             $sql .= ' AND [改ページキー] = :pageKey';
+            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+                //明細フォームの店舗セレクタでページ遷移時
+                $sql .= ' AND [表示用社員CD] = (SELECT TOP 1 [表示用社員CD] FROM [SVB_警告者一覧_勤怠実績] ';
+                $sql .= ' WHERE [作成日時] = :createDateTime_2 ';
+                $sql .= ' AND [AspitID] = :aspitId_2 ';
+                $sql .= ' AND [改ページキー] = :pageKey_2 ';
+                $sql .= ' ORDER BY [画面表示用_ページ番号], [従業員区分], [表示用社員CD], [年月日], [警告CD]) ';
+            }
         }
         if ($displayEmployeeCode > 0) {
+            //従業員セレクタでページ遷移時
             $sql .= ' AND [表示用社員CD] = :displayEmployeeCode';
         }
         if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
@@ -470,6 +481,11 @@ SQL;
         }
         if ($pageKey > 0) {
             $stmt->bindIntValue('pageKey', $pageKey);
+            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+                $stmt->bindStrValue('createDateTime_2', $createDateTime);
+                $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+                $stmt->bindIntValue('pageKey_2', $pageKey);
+            }
         }
         if ($displayEmployeeCode > 0) {
             $stmt->bindIntValue('displayEmployeeCode', $displayEmployeeCode);
@@ -1186,6 +1202,44 @@ SQL;
     //endregion
 
     //region リクエストパラメータチェック用処理
+
+    /**
+     * [W_抽出条件_選択店舗]から[TMP_店舗別勤怠基本]のレコードを作成する処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function createTmpKintaiMasterByWorkCriteriaTenpo(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [選択企業CD]
+ ,[選択店舗CD]
+FROM [W_抽出条件_選択店舗] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+        //２次元配列取得
+        $list = $stmt->selectArrayData();
+
+        //企業CDをキーとした３次元配列にする
+        $kigyoList = [];
+        foreach ($list as $item) {
+            $kigyoList[$item['選択企業CD']][] = $item['選択店舗CD'];
+        }
+
+        //[TMP_店舗別勤怠基本]のレコードを作成
+        foreach ($kigyoList as $kigyoCode => $tenpoList) {
+            $dao = new KintaiMasterDao($this->info);
+            $dao->selectTmpKintaiMaster(strval($kigyoCode) , $tenpoList);
+        }
+    }
+
     /**
      * 社員・PAの締日比較用SQL取得処理。
      *
@@ -1404,17 +1458,13 @@ SELECT
  FROM [SVB_警告者一覧_勤怠実績]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- ORDER BY
- [企業CD]
-,[表示用社員CD]
-,[年月日]
 SQL;
         if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
             //表示順：従業員順
-            $sql .= ' ORDER BY [画面表示用_ページ番号], [従業員区分], [表示用社員CD], [年月日], [警告CD]';
+            $sql .= ' ORDER BY [企業CD], [店舗CD], [従業員区分], [表示用社員CD], [年月日], [警告CD]';
         } else {
             //表示順：対象期間順
-            $sql .= ' ORDER BY [画面表示用_ページ番号], [年月日], [従業員区分], [表示用社員CD], [警告CD]';
+            $sql .= ' ORDER BY [企業CD], [店舗CD], [年月日], [従業員区分], [従業員CD], [警告CD]';
         }
 
         //プリペアドステートメント

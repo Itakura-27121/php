@@ -70,7 +70,18 @@
  * 勤怠集計表(従業員別)遷移用フォームの要素定義
  *
  * @typedef {Object} pageMoveToTbr040Form
- *///DateObj
+ */
+
+/**
+ * ファイルダウンロードフォームの要素定義
+ *
+ * @typedef {Object} downloadFileForm
+ * @property {Object} fileName
+ * @property {Object} shoriId
+ * @property {string} fileFormat
+ */
+
+//DateObj
 var targetDate;
 var targetDateFrom;
 var targetDateTo;
@@ -469,12 +480,11 @@ function asInitialize(vResetFlg) {
     asChangeSearchCriteria();
     $("#employeeName").empty();
     $("#outputCriteriaTable select.selectWarningList").val([0]).change();
-
+    asOnClick_displayAll();
 
     if (!vResetFlg) {
-        //コマンドボタンと条件表示トグルボタンの表示制御
+        //コマンドボタンの表示制御
         $("#commandPreview,#commandRecalculate,#commandLoadHistoryLayer,#commandConfigurePdf").removeClass("display-none");
-        $("#outputCriteriaTable .toggle-triangle-icon-on").removeClass("display-none");
     }
 
     useInitValue = (!vResetFlg || !IS_RETURN_TO_THIS); //セレクトボックスの初期値使用フラグ設定
@@ -883,7 +893,7 @@ function as_kickExeTbp250(vData) {
 
             //出力履歴表示
             if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW && json.resultCode === CODE_SUCCESSFUL) {
-                as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
+                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
             }
 
             // 待ち合わせ（初回は5秒）
@@ -1067,7 +1077,7 @@ function asOnClick_loadHistoryLayer() {
     isModified_meisaiForm = false;
 
     //レイヤ表示
-    as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
+    as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
 }
 
 /**
@@ -1205,7 +1215,7 @@ function as_outputReport(vFileName) {
  */
 function asDownloadFile(vFileName) {
     $(downloadFileForm.fileName).prop("value", vFileName);
-    downloadFileForm.isFileServer.value = 1;
+    downloadFileForm.fileFormat = "pdf";
     downloadFileForm.submit();
 }
 
@@ -1247,6 +1257,9 @@ function asOnClick_recalculate() {
     aspit.scrollTop();
 
     //入力内容を検証する
+    if (!afValidate_SearchCriteria()) {
+        return;
+    }
     if (!afValidate_recalculate()) {
         return;
     }
@@ -1583,12 +1596,10 @@ function as_kickExeDownload(vData) {
         , data: vData
         , success: function (json) { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                //履歴レイヤを表示
-                as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
-                // 待ち合わせ（初回は10秒）
+                // 待ち合わせ（初回は5秒）
                 setTimeout(function () {
                     as_waitDownload(json);
-                }, 10000);
+                }, 5000);
             } else {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 //処理待ち画像非表示化
@@ -1627,19 +1638,23 @@ function as_waitDownload(jsonOfWaiting) {
         , url: URL_WAIT_DOWNLOAD
         , data: xData
         , success: function (json) { // 正常系処理
-            if ($("#layerLevel1Container").css("display") === "block") {
-                if (json.status < 100) {
-                    if (json.status > 0) {
-                        $("#shoriStatusDownload_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
-                    }
-                    //毎秒更新チェック
-                    setTimeout(function () {
-                        as_waitDownload(jsonOfWaiting);
-                    }, 1000);
-                } else {
-                    //履歴レイヤを再表示
-                    as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
-                }
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    //ファイルダウンロード
+                    asDownloadFileByShoriId(json.shoriId);
+                    break;
+                case CODE_PROCESSING:
+                    //待ち合わせ続行
+                    window.setTimeout(function () {
+                        as_waitDownload(jsonOfPdf);
+                    }, 5000);
+                    break;
+                default:
+                    //エラー
+                    asShowMainMessage(json.resultMessage);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
             }
         }
         , error: function () { // Ajaxエラー時処理
@@ -1649,6 +1664,18 @@ function as_waitDownload(jsonOfWaiting) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * ダウンロードファイルを取得する。
+ *
+ * @param {number} vShoriId 処理ID
+ */
+function asDownloadFileByShoriId(vShoriId) {
+    $(downloadFileForm.shoriId).prop("value", vShoriId);
+    downloadFileForm.fileFormat = "csv";
+
+    downloadFileForm.submit();
 }
 
 //endregion
@@ -1754,6 +1781,7 @@ function afValidate_SearchCriteria() {
             xStart.add(1, "months").add(-1, "days");
             if (xStart.isBefore(xEnd)) {
                 alert("設定可能な日付の範囲を超えています。");
+                aspit.setFocus($("#targetDateFrom_Y"));
                 return false;
             }
             break;
@@ -1852,7 +1880,8 @@ function asSetHiddenSelectedWarning() {
         }
         if (selectedValues.slice(-1)[0] === "-1") {
             //「未選択」のみ選択時
-            continue;
+            $hidSelectWarning.val("絞り込み有 (" + $(".span-category-name")[index].innerText + ") 他");
+            break;
         }
         //選択された警告内容をhiddenに書き込み
         $hidSelectWarning.val("絞り込み有 (" + $warningSelector.find("option:selected:last").text() + ") 他");

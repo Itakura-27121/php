@@ -247,7 +247,7 @@ $list = function ($outputWarningList) {
                 <tr>
                     <td class="criteria-cell-label cell-header-warning-list">
                         <div>
-                            <?= $item['left']['categoryName'] ?>
+                            <span class="span-category-name"><?= $item['left']['categoryName'] ?></span>
                             <span id="selectedCountOfCategory<?= $item['left']['categoryCode'] ?>"></span>
                         </div>
                     </td>
@@ -255,7 +255,7 @@ $list = function ($outputWarningList) {
                         <div class="flexbox-space-between" data-category-code="<?= $item['left']['categoryCode'] ?>">
                             <div>
                                 <?php if ($item['right']): ?>
-                                    <?= $item['right']['categoryName'] ?>
+                                    <span class="span-category-name"><?= $item['right']['categoryName'] ?></span>
                                     <span id="selectedCountOfCategory<?= $item['right']['categoryCode'] ?>"></span>
                                 <?php endif; ?>
                             </div>
@@ -326,7 +326,7 @@ $list = function ($outputWarningList) {
 <?php /*▼▼▼ ダウンロードフォーム ▼▼▼*/ ?>
 <?= $this->Form->create(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <input type="hidden" name="fileName" id="fileName">
-<input type="hidden" name="isFileServer" id="isFileServer">
+<input type="hidden" name="shoriId" id="shoriId">
 <?= $this->Form->end(); /*ダウンロードフォームの終了*/ ?>
 
 <?php /*▼▼▼ 画面遷移用フォーム ▼▼▼*/ ?>
