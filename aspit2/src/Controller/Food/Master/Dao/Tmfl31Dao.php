@@ -142,7 +142,7 @@ sql;
     {
 
         // 基本設定取得
-        $kigyoChangeWorkMaster = $this->selectMKigyoChangeWork();
+        $kigyoChangeWorkMaster = $this->selectMKigyoChangeWork($requestData["kigyoCode"]);
 
         // 警告詳細選択遷移ﾌﾗｸﾞ
         $readOnlyFlg = false;
@@ -172,11 +172,12 @@ sql;
      * [M_企業変形]を取得
      * ※データがない場合は初期値を設定して返却
      *
+     * @param string $kigyoCode   企業CD
      * @return array
      * @throws \App\Common\Exception\AspitDatabaseArgumentException
      * @throws \App\Common\Exception\AspitDatabaseException
      */
-    private function selectMKigyoChangeWork()
+    private function selectMKigyoChangeWork(string $kigyoCode)
     {
         $sql = <<<sql
 SELECT
@@ -190,7 +191,7 @@ sql;
 
         try {
             $stmt = $this->prepare($sql);
-            $stmt->bindIntValue("kigyoCode", $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue("kigyoCode", $kigyoCode);
 
             $ret = $stmt->selectFirstRow();
 
