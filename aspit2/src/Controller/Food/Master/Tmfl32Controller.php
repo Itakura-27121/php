@@ -86,7 +86,6 @@ class Tmfl32Controller extends BaseAspitMasterController
         $this->addJsUrlParameter('URL_LOAD_VIEW05', 'tmfl31', 'loadView05');
         $this->addJsStringParameter('FC_MODE', $this->getFCMode());
         $this->addJsBoolParameter('IS_POPUP', $this->isPopupRequest());
-        $this->addJsBoolParameter('IS_FROM_TMFL31', false);
 
         //・画面固有View変数の初期化
         $this->set(compact('searchFormData'));

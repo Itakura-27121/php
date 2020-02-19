@@ -18,7 +18,6 @@
 /*global WORK_TIME_SETTING_YEAR: false */
 /*global FC_MODE: false */
 /*global IS_POPUP: false */
-/*global IS_FROM_TMFL31: false */
 
 /**
  * 「警告詳細設定」画面用JavaScriptファイル
@@ -47,7 +46,7 @@ if (IS_POPUP) {
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  * !!! このファイルは以下の画面で読み込まれる !!!
  *     ・TMFL31
- *     ・TMFL32 (FC店舗設定の警告詳細パターン名リンク押下時にTMFL31/loadView03.ctpを通して)
+ *     ・TMFL32 (FC店舗設定の警告詳細パターン名リンク押下時に必要なため)
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
  * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
@@ -63,91 +62,85 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        if (IS_FROM_TMFL31) {
-            switch (this.id) {
-                case "commandShowLayer":
-                    //新規登録（コマンドリスト）
-                    asOnClickRegisterNewData();
-                    break;
-                case "commandWarning":
-                    //警告設定（コマンドリスト）
-                    onClickCommandWarning();
-                    break;
-                case "commandWarningSetting":
-                    //警告詳細設定（コマンドリスト）
-                    onClickCommandWarningSetting();
-                    break;
-                case "commandWarningSelect":
-                    //警告詳細選択（コマンドリスト）
-                    onClickCommandWarningSelect();
-                    break;
-                case "actionToggleCriteria":
-                    //検索条件の開閉（タイトルコンテンツ）
-                    if (aspit.isSmartphone()) {
-                        asToggleSearchBlock(false);
-                    } else {
-                        asToggleSearchBlock();
-                    }
-                    break;
-                case "actionResetCriteria":
-                    //入力リセット（抽出条件コンテンツ）
-                    if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                        asInitialize(true);
-                    }
-                    break;
-                case "actionSearch":
-                    //検索（要求部その他）
-                    asOnClickSearchExecute();
-                    break;
-                case "meisai_first":
-                case "meisaiUnder_first":
-                    //ページネーション処理（明細部）
-                    asStartMeisaiPagination(this, "first");
-                    break;
-                case "meisai_prev":
-                case "meisaiUnder_prev":
-                    //ページネーション処理（明細部）
-                    asStartMeisaiPagination(this, "prev");
-                    break;
-                case "meisai_next":
-                case "meisaiUnder_next":
-                    //ページネーション処理（明細部）
-                    asStartMeisaiPagination(this, "next");
-                    break;
-                case "meisai_last":
-                case "meisaiUnder_last":
-                    //ページネーション処理（明細部）
-                    asStartMeisaiPagination(this, "last");
-                    break;
-                case "actionResetInputView03":
-                    // 入力リセット（警告詳細設定）
-                    isModified_view03 = false;
-                    patternForm.reset();
-                    asToggleInsertPatternViewSetting();
-                    break;
-                case "actionSave":
-                    // 更新処理
-                    asOnClickUpdateData();
-                    break;
-                case "actionDelete":
-                    // 削除処理
-                    if (confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
-                        asOnClickDeleteData();
-                    }
-                    break;
-                case "actionTempSaveDelete":
-                    // 労働時間設定レイヤ：一時削除
-                    asOnClickTempSaveUpdate("9");
-                    break;
-                case "actionTempSaveUpdate":
-                    // 労働時間設定レイヤ：一時保存
-                    asOnClickTempSaveUpdate("1");
-                    break;
-            }
-        }
-
-        // TMFL31・TMFL32共通部分
         switch (this.id) {
+            case "commandShowLayer":
+                //新規登録（コマンドリスト）
+                asOnClickRegisterNewData();
+                break;
+            case "commandWarning":
+                //警告設定（コマンドリスト）
+                onClickCommandWarning();
+                break;
+            case "commandWarningSetting":
+                //警告詳細設定（コマンドリスト）
+                onClickCommandWarningSetting();
+                break;
+            case "commandWarningSelect":
+                //警告詳細選択（コマンドリスト）
+                onClickCommandWarningSelect();
+                break;
+            case "actionToggleCriteria":
+                //検索条件の開閉（タイトルコンテンツ）
+                if (aspit.isSmartphone()) {
+                    asToggleSearchBlock(false);
+                } else {
+                    asToggleSearchBlock();
+                }
+                break;
+            case "actionResetCriteria":
+                //入力リセット（抽出条件コンテンツ）
+                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                    asInitialize(true);
+                }
+                break;
+            case "actionSearch":
+                //検索（要求部その他）
+                asOnClickSearchExecute();
+                break;
+            case "meisai_first":
+            case "meisaiUnder_first":
+                //ページネーション処理（明細部）
+                asStartMeisaiPagination(this, "first");
+                break;
+            case "meisai_prev":
+            case "meisaiUnder_prev":
+                //ページネーション処理（明細部）
+                asStartMeisaiPagination(this, "prev");
+                break;
+            case "meisai_next":
+            case "meisaiUnder_next":
+                //ページネーション処理（明細部）
+                asStartMeisaiPagination(this, "next");
+                break;
+            case "meisai_last":
+            case "meisaiUnder_last":
+                //ページネーション処理（明細部）
+                asStartMeisaiPagination(this, "last");
+                break;
+            case "actionResetInputView03":
+                // 入力リセット（警告詳細設定）
+                isModified_view03 = false;
+                patternForm.reset();
+                asToggleInsertPatternViewSetting();
+                break;
+            case "actionSave":
+                // 更新処理
+                asOnClickUpdateData();
+                break;
+            case "actionDelete":
+                // 削除処理
+                if (confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+                    asOnClickDeleteData();
+                }
+                break;
+            case "actionTempSaveDelete":
+                // 労働時間設定レイヤ：一時削除
+                asOnClickTempSaveUpdate("9");
+                break;
+            case "actionTempSaveUpdate":
+                // 労働時間設定レイヤ：一時保存
+                asOnClickTempSaveUpdate("1");
+                break;
             case "view04SearchFormButton":
                 // 労働時間設定検索処理
                 var tmpFlg = true;
@@ -182,81 +175,78 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
-    if (IS_FROM_TMFL31) {
-        /*--------------------
-         * 検索フォームイベント割り当て
-         */
-        //検索フォーム：コード・指定方法
-        $(document).on("change", "#searchForm input[name=patternCodeMethod]", asChangePatternCodeMethod);
+    /*--------------------
+     * 検索フォームイベント割り当て
+     */
+    //検索フォーム：コード・指定方法
+    $(document).on("change", "#searchForm input[name=patternCodeMethod]", asChangePatternCodeMethod);
 
-        /*--------------------
-         * 明細部イベント割り当て
-         */
-        //明細部：ページ指定・表示件数変更<select>の変更イベント
-        $(document).on("change", "#meisai_page, #meisai_limit", function () {
-            $("#meisaiUnder_page").val($("#meisai_page").val());
-            $("#meisaiUnder_limit").val($("#meisai_limit").val());
-            /*遷移開始*/
-            asStartMeisaiPagination(this, this.name);
-        });
-        //明細部：ページ指定・表示件数変更<select>の変更イベント(明細下部)
-        $(document).on("change", "#meisaiUnder_page, #meisaiUnder_limit", function () {
-            /*明細下部から明細上部へセレクトボックスの値を同期*/
-            $("#meisai_page").val($("#meisaiUnder_page").val());
-            $("#meisai_limit").val($("#meisaiUnder_limit").val());
-            /*遷移開始*/
-            asStartMeisaiPagination(this, this.name);
-        });
-        //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-        $(document).on("focus", "#meisai_page, #meisai_limit", function () {
-            this.prevValue = this.value;
-        });
-        //明細部フォーム：パターン名称押下時
-        $(document).on("click", ".pattern-name", function () {
-            asOnClickPatternName($(this));
-        });
-        // 警告詳細設定レイヤ：入力内容変更時
-        $(document).on("change", "#view03LayerContainer input", function () {
-            isModified_view03 = true;
-        });
+    /*--------------------
+     * 明細部イベント割り当て
+     */
+    //明細部：ページ指定・表示件数変更<select>の変更イベント
+    $(document).on("change", "#meisai_page, #meisai_limit", function () {
+        $("#meisaiUnder_page").val($("#meisai_page").val());
+        $("#meisaiUnder_limit").val($("#meisai_limit").val());
+        /*遷移開始*/
+        asStartMeisaiPagination(this, this.name);
+    });
+    //明細部：ページ指定・表示件数変更<select>の変更イベント(明細下部)
+    $(document).on("change", "#meisaiUnder_page, #meisaiUnder_limit", function () {
+        /*明細下部から明細上部へセレクトボックスの値を同期*/
+        $("#meisai_page").val($("#meisaiUnder_page").val());
+        $("#meisai_limit").val($("#meisaiUnder_limit").val());
+        /*遷移開始*/
+        asStartMeisaiPagination(this, this.name);
+    });
+    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
+    $(document).on("focus", "#meisai_page, #meisai_limit", function () {
+        this.prevValue = this.value;
+    });
+    //明細部フォーム：パターン名称押下時
+    $(document).on("click", ".pattern-name", function () {
+        asOnClickPatternName($(this));
+    });
+    // 警告詳細設定レイヤ：入力内容変更時
+    $(document).on("change", "#view03LayerContainer input", function () {
+        isModified_view03 = true;
+    });
 
-        /*--------------------
-         * 警告詳細設定レイヤイベント割り当て
-         */
-        $(document).on("change", "input[name='registerType']", function () {
-            asToggleInsertPatternViewSetting();
-        });
+    /*--------------------
+     * 警告詳細設定レイヤイベント割り当て
+     */
+    $(document).on("change", "input[name='registerType']", function () {
+        asToggleInsertPatternViewSetting();
+    });
 
-        /*--------------------
-         * 労働時間設定検索部イベント割り当て
-         */
-        //検索部：登録方法の変更イベント
-        //登録方法ラジオボタンで"通常登録"を選択している場合は、"複写元"行を表示する
-        $(document).on("click", "input[name='workTimeRegisterType']", function () {
-            if ($("input[name=workTimeRegisterType]:checked").val() === "0") {
-                $(".tr_copyBase").hide();
-            } else {
-                $(".tr_copyBase").show();
-            }
-        });
-
-        // 労働時間設：変更時
-        $(document).on("change", "#view04Meisai input", function () {
-            isModified_view04 = true;
-        });
-        // 一般労働時間設：変更時
-        $(document).on("blur", "#view04NormalTable input", function () {
-            asCalcView04InputSummary();
-        });
-        // 留学生労働時間設：変更時
-        $(document).on("blur", "#view04InternationalTable input", function () {
-            asCalcView04InputSummary();
-        });
-    }
-
+    /*--------------------
+     * 労働時間設定検索部イベント割り当て
+     */
+    //検索部：登録方法の変更イベント
+    //登録方法ラジオボタンで"通常登録"を選択している場合は、"複写元"行を表示する
+    $(document).on("click", "input[name='workTimeRegisterType']", function () {
+        if ($("input[name=workTimeRegisterType]:checked").val() === "0") {
+            $(".tr_copyBase").hide();
+        } else {
+            $(".tr_copyBase").show();
+        }
+    });
     //労働時間設定検索部：設定条件の変更イベント (TMFL31/TMFL32 共通)
     $(document).on("change", "input[name='workTimeSettingType']", function () {
         asChangeWorkTimeSettingType();
+    });
+
+    // 労働時間設：変更時
+    $(document).on("change", "#view04Meisai input", function () {
+        isModified_view04 = true;
+    });
+    // 一般労働時間設：変更時
+    $(document).on("blur", "#view04NormalTable input", function () {
+        asCalcView04InputSummary();
+    });
+    // 留学生労働時間設：変更時
+    $(document).on("blur", "#view04InternationalTable input", function () {
+        asCalcView04InputSummary();
     });
 
     return true;

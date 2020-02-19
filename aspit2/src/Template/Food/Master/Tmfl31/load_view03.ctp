@@ -10,16 +10,6 @@ use App\View\AspitFoodView;
  * @var mixed[]       $meisaiFormData
  */
 ?>
-<?php if ($meisaiFormData["moveFromPatternSelectFlg"] === "1") { ?>
-    <?php // JS・CSS追加読み込み ?>
-    <?php echo $this->Html->css("Food/Master/Tmfl31.css"); ?>
-    <?php echo $this->Html->script("Food/Master/Tmfl31.js"); ?>
-    <?php // JS初期処理実施 ?>
-    <script>
-        afOnloadOnce();
-    </script>
-<?php } ?>
-
 <div id="view03LayerContainer">
     <div class="flexbox-space-between">
         <div class="title-main">警告詳細設定</div>

@@ -163,3 +163,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'movePageForm', 'type' => 'post']); ?>
 <input type="hidden" name="fcmode" value="<?= h($fcmode) ?>">
 <?= $this->AspitFood->formEnd(); ?>
+
+<?php /* FC店舗設定の警告詳細パターン名リンク押下時に必要なためTmfl31のjsとcssを読み込む */ ?>
+<?php echo $this->Html->css($this->createCssPath("Food/Master/Tmfl31.css", $this->get('revision'))); ?>
+<?php echo $this->Html->script($this->createJsPath("Food/Master/Tmfl31.js", $this->get('revision'))); ?>

@@ -101,7 +101,6 @@ class Tmfl31Controller extends BaseAspitMasterController
         $this->addJsStringParameter('WORK_TIME_SETTING_YEAR', '1');
         $this->addJsStringParameter('FC_MODE', $this->getFCMode());
         $this->addJsBoolParameter('IS_POPUP', $this->isPopupRequest());
-        $this->addJsBoolParameter('IS_FROM_TMFL31', true);
 
         //・画面固有View変数の初期化
         $this->set(compact('searchFormData'));
