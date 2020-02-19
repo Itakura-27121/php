@@ -254,10 +254,7 @@ function asInitialize(vResetFlg) {
         $("#commandShowLayer").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    dfd_gyotaiPkey();
-    dfd_kigyoPkey();
-
-    aspit.closeLoadingWait();
+    jQuery.when(dfd_kigyoPkey(),dfd_gyotaiPkey()).always(aspit.closeLoadingWait);
 }
 
 /**
