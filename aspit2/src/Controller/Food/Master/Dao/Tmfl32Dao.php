@@ -355,9 +355,8 @@ sql;
         if ($criteria["fcMode"] !== FcMode::FC_SEE) {
             $sql .= "         AND ISNULL(M_企業変形詳細ﾊﾟﾀｰﾝ選択.変形詳細ﾊﾟﾀｰﾝCD,0) = M_企業変形詳細ﾊﾟﾀｰﾝ.変形詳細ﾊﾟﾀｰﾝCD ";
             $sql .= "         LEFT JOIN M_企業変形詳細ﾊﾟﾀｰﾝ FC企業設定 WITH(NOLOCK) ";
-            $sql .= "         ON ";
-            $sql .= "             FCｵｰﾅｰ企業CD = TBL_企業.企業CD ";
-            $sql .= "         AND M_企業変形詳細ﾊﾟﾀｰﾝ.変形詳細ﾊﾟﾀｰﾝCD = 0 ";
+            $sql .= "          ON FC企業設定.企業CD = TBL_企業.FCｵｰﾅｰ企業CD ";
+            $sql .= "         AND FC企業設定.変形詳細ﾊﾟﾀｰﾝCD = 0 ";
         } else {
             $sql .= "         AND ISNULL(M_企業変形詳細ﾊﾟﾀｰﾝ選択.変形詳細ﾊﾟﾀｰﾝCD,ISNULL(業態設定.変形詳細ﾊﾟﾀｰﾝCD,0)) = M_企業変形詳細ﾊﾟﾀｰﾝ.変形詳細ﾊﾟﾀｰﾝCD ";
             $sql .= "         LEFT JOIN M_企業変形詳細ﾊﾟﾀｰﾝ AS FC業態設定 WITH(NOLOCK) ";
