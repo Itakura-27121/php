@@ -1223,7 +1223,7 @@ function asSetHiddenByInput($vObject) {
         }
         $xLabelUriageYosan.text(xUriageYosan);
         var $xOldUriage = $xRow.find("input[name=oldUriage]");
-        $xLabelYosanGrowRate.text(hasuShoriWithComma((divideSafeZero(xUriageYosan, $xOldUriage.val()) - 1) * 100, 1, true));
+        $xLabelYosanGrowRate.text(hasuShoriWithComma((divideSafeZero(xUriageYosan, $xOldUriage.val(), 1) - 1) * 100, 1, true));
         //hidden値反映
         $xRow.find("input[name=customerCountGrowRate]").val($xRow.find("input[name=yosanCustomerCountGrowRate]").val());
         $xRow.find("input[name=customerCount]").val($xYosanCustomerCount.val());
@@ -1260,19 +1260,16 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
     switch (vTargetTableId) {
         case "monthYosanDirectInputDataTable":
             //・月度情報 → 詳細情報への反映
-            //伸び率、加減値の反映
+            //月度テーブルの客数伸び率、予算伸び率を詳細テーブルへ反映（客単価は伸び率をもとに求めた客数、予算から算出する）
             var xCustomerCountGrowRate = $xTargetTable.find("input[name=customerCountGrowRate]").val();
             var xYosanGrowRate = $xTargetTable.find("input[name=yosanGrowRate]").val();
             $xTargetTable.find("tbody.simulator-detail-table tr").each(function () {
                 if ($(this).find("span[data-cell-name=yosanCustomerCountGrowRate]").length > 0) {
-                    //取得値と実績データから残りの項目値の計算（※客数 = 0 のとき、客単価加減値 = 0 とする。）
+                    //取得値と実績データから残りの項目値の計算
                     xIndex = $(this).data("index");
                     var xResultCustomerCount = hasuShoriWithComma(((100 + parseFloat(xCustomerCountGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldCustomerCount]").val()), 0, false);
-                    var xCustomerTankaSubtract = xResultCustomerCount - 0 === 0 ? 0 : $xTargetTable.find("input[name=customerTankaSubtract]").val();
                     $(this).find("span[data-cell-name=yosanCustomerCountGrowRate]").text(xCustomerCountGrowRate);
                     $("#monthYosanDirectInput_customerCountGrowRate_" + xIndex).val(xCustomerCountGrowRate);
-                    $(this).find("span[data-cell-name=yosanCustomerTankaSubtract]").text(xCustomerTankaSubtract);
-                    $("#monthYosanDirectInput_customerTankaSubtract_" + xIndex).val(xCustomerTankaSubtract);
                     $(this).find("span[data-cell-name=yosanYosanGrowRate]").text(xYosanGrowRate);
                     $("#monthYosanDirectInput_yosanGrowRate_" + xIndex).val(xYosanGrowRate);
                     $(this).find("span[data-cell-name=yosanCustomerCount]").text(xResultCustomerCount);
@@ -1280,12 +1277,15 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
                     xTemp = hasuShoriWithComma(divideSafeZero(xResultCustomerCount, $(this).find("input[name=oldSeatCount]").val()), 2, true);
                     $(this).find("span[data-cell-name=yosanRotationRate]").text(xTemp);
                     $("#monthYosanDirectInput_rotationRate_" + xIndex).val(xTemp);
-                    xTemp = hasuShoriWithComma(parseIntRemoveComma($(this).find("input[name=oldCustomerTanka]").val()) + parseIntRemoveComma(xCustomerTankaSubtract), 0, false);
-                    $(this).find("span[data-cell-name=yosanCustomerTanka]").text(xTemp);
-                    $("#monthYosanDirectInput_customerTanka_" + xIndex).val(xTemp);
                     var xYosanUriageYosan = hasuShoriWithComma(((100 + parseFloat(xYosanGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldUriage]").val()), 0, false);
                     $(this).find("span[data-cell-name=yosanUriageYosan]").text(xYosanUriageYosan);
                     $("#monthYosanDirectInput_uriageYosan_" + xIndex).val(xYosanUriageYosan);
+                    xTemp = hasuShoriWithComma(divideSafeZero(xYosanUriageYosan, xResultCustomerCount), 0, false);
+                    $(this).find("span[data-cell-name=yosanCustomerTanka]").text(xTemp);
+                    $("#monthYosanDirectInput_customerTanka_" + xIndex).val(xTemp);
+                    xTemp = hasuShoriWithComma(parseIntRemoveComma(xTemp) - parseIntRemoveComma($(this).find("input[name=oldCustomerTanka]").val()), 0, false);
+                    $(this).find("span[data-cell-name=yosanCustomerTankaSubtract]").text(xTemp);
+                    $("#monthYosanDirectInput_customerTankaSubtract_" + xIndex).val(xTemp);
                     //構成比
                     var xWorkYosanUriageYosan = parseIntRemoveComma(xYosanUriageYosan) * parseIntRemoveComma($(this).find("input[name=dateCount]").val());
                     xTemp = hasuShoriWithComma(divideSafeZero(xWorkYosanUriageYosan, $("#monthYosanDirectInput_uriageYosan").val()) * 100, 1, true);
