@@ -78,6 +78,7 @@
  * @typedef {Object} downloadFileForm
  * @property {Object} fileName
  * @property {Object} shoriId
+ * @property {string} fileFormat
  */
 
 //DateObj
@@ -1214,7 +1215,7 @@ function as_outputReport(vFileName) {
  */
 function asDownloadFile(vFileName) {
     $(downloadFileForm.fileName).prop("value", vFileName);
-    $(downloadFimeForm.shoriId).prop("value", "");
+    downloadFileForm.fileFormat = "pdf";
     downloadFileForm.submit();
 }
 
@@ -1672,6 +1673,8 @@ function as_waitDownload(jsonOfWaiting) {
  */
 function asDownloadFileByShoriId(vShoriId) {
     $(downloadFileForm.shoriId).prop("value", vShoriId);
+    downloadFileForm.fileFormat = "csv";
+
     downloadFileForm.submit();
 }
 

@@ -845,12 +845,15 @@ class Tbr250Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tbr250Dao($this);
+        $fileName = '';
+        $filePath = '';
 
         try {
-            if (empty($requestData['shoriId'])) {
+            //履歴画面からのダウンロードはpdf、ダウンロードボタン押下時はcsv
+            if ($requestData['fileFormat'] === 'pdf') {
                 $fileName = $requestData['fileName'];
                 $filePath = AspitPath::getPathOfPdf() . DS . $fileName;
-            } else {
+            } elseif ($requestData['fileFormat'] === 'csv') {
                 //・処理IDをもとにファイル名・保存先ファイルパスを取得
                 list($fileName, $filePath) = $dao->selectDownloadFileInfo($requestData['shoriId'], $this->getProgramId());
             }
