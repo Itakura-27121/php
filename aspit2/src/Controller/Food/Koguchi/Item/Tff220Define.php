@@ -99,7 +99,8 @@ class Tff220Define
     {
         $value = is_null($value) ? '' : $value;
         if (is_numeric($value)) {
-            return number_format((float)$value, $decimals);
+            //小数以下の桁数表示がある場合、～～率なのでカンマ区切りは不要
+            return number_format((float)$value, $decimals, '.', $decimals === 0 ? ',' : '');
         } else {
             return $value;
         }
