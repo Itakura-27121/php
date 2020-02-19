@@ -1780,7 +1780,7 @@ function afValidate_SearchCriteria() {
             var xEnd = moment(aspit.getDateByPrefix("targetDateTo"));
             xStart.add(1, "months").add(-1, "days");
             if (xStart.isBefore(xEnd)) {
-                alert("設定可能な日付の範囲を超えています。");
+                alert("対象期間には1ヶ月以内で入力してください。");
                 aspit.setFocus($("#targetDateFrom_Y"));
                 return false;
             }
