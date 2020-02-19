@@ -599,16 +599,13 @@ function asOnClick_recalculateForDate(vSuffix) {
     //表示値の更新
     $("#date_detailLabel,#date_detailLabelFixed").text(isDayOfWeek ? "曜日別に割り振り" : "平日・週末別に割り振り");
     $xTargetRow.each(function () {
-        $(this).find("input.validate-target:visible:first").each(function () {
-            //伸び率をもとにテキストボックス内の値を書き換える。
-            asCalculateCustomerCountByGrowRate($(this));
-            asCalculateUriageYosan($(this));
-            var $xRow = $(this).parents("tr");
-            $xRow.find("input[name=customerCount]").val($xRow.find("input[name=yosanCustomerCount]").val());
-            $xRow.find("input[name=rotationRate]").val($xRow.find("input[name=yosanRotationRate]").val());
-            $xRow.find("input[name=uriageYosan]").val($xRow.find("input[name=yosanUriageYosan]").val());
-            asCalculateYosan($(this));
-        });
+        //入力値を過去実績で上書きして、各行再計算を行う
+        var $xCustomerCount = $(this).find("input[name=yosanCustomerCount]");
+        var $xUriageYosan = $(this).find("input[name=yosanUriageYosan]");
+        $xCustomerCount.val($(this).find("input[name=oldCustomerCount]").val());
+        $xUriageYosan.val($(this).find("input[name=oldUriage]").val());
+        asCalculateYosan($xCustomerCount);
+        asCalculateYosan($xUriageYosan);
     });
     //入力した予算情報を詳細情報テーブルに反映
     asCalculateGetsudoDetailTableData("dateDataTable");
