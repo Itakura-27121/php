@@ -1257,6 +1257,9 @@ function asOnClick_recalculate() {
     aspit.scrollTop();
 
     //入力内容を検証する
+    if (!afValidate_SearchCriteria()) {
+        return;
+    }
     if (!afValidate_recalculate()) {
         return;
     }
