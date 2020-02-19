@@ -445,12 +445,13 @@ WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
 SQL;
         if ($pageNumber > 0) {
+            //ページ番号指定時（前ページボタン、次ページボタン、検索処理後）
             $sql .= ' AND [画面表示用_ページ番号] = :pageNumber';
         }
         if ($pageKey > 0) {
+            //改ページキー指定時（店舗セレクタ、従業員セレクタでページ遷移）
             $sql .= ' AND [改ページキー] = :pageKey';
             if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
-                //明細フォームの店舗セレクタでページ遷移時
                 $sql .= ' AND [表示用社員CD] = (SELECT TOP 1 [表示用社員CD] FROM [SVB_警告者一覧_勤怠実績] ';
                 $sql .= ' WHERE [作成日時] = :createDateTime_2 ';
                 $sql .= ' AND [AspitID] = :aspitId_2 ';
@@ -459,6 +460,7 @@ SQL;
             }
         }
         if ($displayEmployeeCode > 0) {
+            //従業員セレクタでページ遷移時
             $sql .= ' AND [表示用社員CD] = :displayEmployeeCode';
         }
         if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
