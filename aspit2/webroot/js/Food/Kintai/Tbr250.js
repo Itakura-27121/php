@@ -77,7 +77,6 @@
  *
  * @typedef {Object} downloadFileForm
  * @property {Object} fileName
- * @property {Object} isFileServer
  * @property {Object} shoriId
  */
 
@@ -1215,7 +1214,7 @@ function as_outputReport(vFileName) {
  */
 function asDownloadFile(vFileName) {
     $(downloadFileForm.fileName).prop("value", vFileName);
-    downloadFileForm.isFileServer.value = 1;
+    $(downloadFimeForm.shoriId).prop("value", "");
     downloadFileForm.submit();
 }
 

@@ -849,11 +849,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         try {
             if (empty($requestData['shoriId'])) {
                 $fileName = $requestData['fileName'];
-                if ($requestData['isFileServer']) {
-                    $filePath = AspitPath::getPathOfFileServerPdf() . DS . $fileName;
-                } else {
-                    $filePath = AspitPath::getPathOfPdf() . DS . $fileName;
-                }
+                $filePath = AspitPath::getPathOfPdf() . DS . $fileName;
             } else {
                 //・処理IDをもとにファイル名・保存先ファイルパスを取得
                 list($fileName, $filePath) = $dao->selectDownloadFileInfo($requestData['shoriId'], $this->getProgramId());
