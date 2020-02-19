@@ -1779,6 +1779,7 @@ function afValidate_SearchCriteria() {
             xStart.add(1, "months").add(-1, "days");
             if (xStart.isBefore(xEnd)) {
                 alert("設定可能な日付の範囲を超えています。");
+                aspit.setFocus($("#targetDateFrom_Y"));
                 return false;
             }
             break;
