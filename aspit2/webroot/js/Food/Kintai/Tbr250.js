@@ -1843,6 +1843,7 @@ function asValidate_WarningList() {
         }
     }
     if (unselectedAllFlg) {
+        aspit.setFocus($("#" + $idList[0]));
         return false;
     }
 
