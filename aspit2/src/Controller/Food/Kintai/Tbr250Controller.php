@@ -216,7 +216,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
 
             //表示する警告内容リスト取得
-            $outputWarningList = $dao->selectOutputWarningList_forIndex($this->getFCMode());
+            $outputWarningList = $dao->selectOutputWarningList_forIndex($this->getFCMode(), $this->getTenpoKubun(), $this->getBaseDate());
             //警告カテゴリCDのリストを取得
             $warningCategoryCodeList = array_keys($outputWarningList);            //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_GET_CATEGORY_WARNING_LIST', 'tbr250', 'getCategoryWarningList');
@@ -277,7 +277,7 @@ class Tbr250Controller extends BaseAspitKintaiController
 
         try {
             //警告カテゴリリスト取得
-            $categoryWarningList = $dao->selectCategoryWarningList($requestData['kigyoCode'], $requestData['tenpoCode']);
+            $categoryWarningList = $dao->selectCategoryWarningList($this->getFCMode(), $this->getTenpoKubun(), $this->getBaseDate(), $requestData['kigyoCode'], $requestData['tenpoCode']);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tbr250Controller->getCategoryWarningList：警告カテゴリリスト取得', $e);
