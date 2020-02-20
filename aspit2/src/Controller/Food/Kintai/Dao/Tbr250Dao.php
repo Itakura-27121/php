@@ -258,6 +258,7 @@ SELECT DISTINCT
  FROM [M_店舗] WITH(NOLOCK)
  LEFT JOIN [M_企業修正] AS FC判定用企業修正 WITH(NOLOCK)
  ON FC判定用企業修正.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+ AND FC判定用企業修正.[ＦＣ店舗設定] = 1
  WHERE EXISTS
 (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗
  WHERE 抽出店舗.[企業CD] = [M_店舗].[企業CD]
