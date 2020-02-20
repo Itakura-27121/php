@@ -82,8 +82,8 @@ div.table-title {
 
 #detailArea_loadMeisai_head,
 #detailArea_loadMeisai_body {
-    width: 1200px;
-    min-width: 1200px;
+    width: 1280px;
+    min-width: 1280px;
 }
 
 #detailArea_loadMeisai_body table.detail-table {
@@ -111,7 +111,7 @@ table.detail-table thead tr td.simulator-header div {
 /* ヘッダ固定 */
 #dateDataTableHeaderContainer {
     position: fixed;
-    width: 1200px;
+    width: 1280px;
     height: 200px;
     left: 15px;
     top: 90px;
@@ -232,6 +232,8 @@ table.detail-table colgroup col.yosan-rotation-rate {
     width: 80px;
 }
 
+table.detail-table colgroup col.old-uriage,
+table.detail-table colgroup col.old-yosan,
 table.detail-table colgroup col.yosan-customer-count-grow-rate-right,
 table.detail-table colgroup col.yosan-customer-tanka-subtract-right,
 table.detail-table colgroup col.yosan-personal-cost-rate,
@@ -241,8 +243,6 @@ table.detail-table colgroup col.yosan-personal-cost-rate,
 }
 
 table.detail-table colgroup col.day-of-week,
-table.detail-table colgroup col.old-uriage,
-table.detail-table colgroup col.old-yosan,
 table.detail-table colgroup col.old-rotation-rate,
 table.detail-table colgroup col.input-customer-tanka,
 table.detail-table colgroup col.old-complete-rate,
