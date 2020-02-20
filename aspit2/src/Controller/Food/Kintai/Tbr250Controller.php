@@ -10,6 +10,7 @@ namespace App\Controller\Food\Kintai;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Utility\AspitPath;
@@ -843,19 +844,22 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr250Controller->downloadFile：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['fileFormat' => '', 'fileName' => '', 'shoriId' => ''];
         $dao = new Tbr250Dao($this);
-        $fileName = '';
-        $filePath = '';
 
         try {
             //履歴画面からのダウンロードはpdf、ダウンロードボタン押下時はcsv
-            if ($requestData['fileFormat'] === 'pdf') {
-                $fileName = $requestData['fileName'];
-                $filePath = AspitPath::getPathOfPdf() . DS . $fileName;
-            } elseif ($requestData['fileFormat'] === 'csv') {
-                //・処理IDをもとにファイル名・保存先ファイルパスを取得
-                list($fileName, $filePath) = $dao->selectDownloadFileInfo($requestData['shoriId'], $this->getProgramId());
+            switch ($requestData['fileFormat']) {
+                case 'pdf':
+                    $fileName = $requestData['fileName'];
+                    $filePath = AspitPath::getPathOfFileServerPdf() . DS . $fileName;
+                    break;
+                case 'csv':
+                    //・処理IDをもとにファイル名・保存先ファイルパスを取得
+                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($requestData['shoriId'], $this->getProgramId());
+                    break;
+                default:
+                    throw new AspitArgumentException($requestData['fileFormat']);
             }
 
             $file = new File($filePath);
