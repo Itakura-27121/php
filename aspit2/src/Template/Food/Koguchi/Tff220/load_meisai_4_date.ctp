@@ -599,11 +599,11 @@ use App\View\AspitFoodView;
                              'data-int-digit' => '5',
                              'data-dec-digit' => '0',
                              'data-not-minus' => '1']); ?>
-                        <?= $this->AspitFood->hidden('customerCount',
-                            ['id' => "date_customerCount_$index", 'value' => h(Tff220Define::formatNumber($row['予算']['客数']))]); ?>
                     <?php else: ?>
-                        <span data-cell-name="labelCustomerCount"><?= h(Tff220Define::formatNumber($row['予算']['客数'])) ?></span>%
+                        <span data-cell-name="labelCustomerCount"><?= h(Tff220Define::formatNumber($row['予算']['客数'])) ?></span>
+                        <?= $this->AspitFood->hidden('yosanCustomerCount', ['value' => h(Tff220Define::formatNumber($row['予算']['客数']))]); ?>
                     <?php endif; ?>
+                    <?= $this->AspitFood->hidden('customerCount', ['id' => "date_customerCount_$index", 'value' => h(Tff220Define::formatNumber($row['予算']['客数']))]); ?>
                 </td>
                 <td class="table-cell-right">
                     <span data-cell-name="labelRotationRate"><?= h(Tff220Define::formatNumber($row['予算']['回転率'], 2)) ?></span>
@@ -637,11 +637,11 @@ use App\View\AspitFoodView;
                              'data-int-digit' => '9',
                              'data-dec-digit' => '0',
                              'data-not-minus' => '1']); ?>
-                        <?= $this->AspitFood->hidden('uriageYosan',
-                            ['id' => "date_uriageYosan_$index", 'value' => h(Tff220Define::formatNumber($row['予算']['売上予算']))]); ?>
                     <?php else: ?>
-                        <span data-cell-name="labelUriageYosan"><?= h(Tff220Define::formatNumber($row['予算']['売上予算'])) ?></span>%
+                        <span data-cell-name="labelUriageYosan"><?= h(Tff220Define::formatNumber($row['予算']['売上予算'])) ?></span>
+                        <?= $this->AspitFood->hidden('yosanUriageYosan', ['value' => h(Tff220Define::formatNumber($row['予算']['売上予算']))]); ?>
                     <?php endif; ?>
+                    <?= $this->AspitFood->hidden('uriageYosan', ['id' => "date_uriageYosan_$index", 'value' => h(Tff220Define::formatNumber($row['予算']['売上予算']))]); ?>
                 </td>
                 <td class="table-cell-right">
                     <span data-cell-name="yosanRatio"><?= h(Tff220Define::formatNumber($row['予算']['構成比'], 1)) ?></span>%
