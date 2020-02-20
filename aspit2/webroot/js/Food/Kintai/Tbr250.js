@@ -1620,8 +1620,15 @@ function as_waitDownload(jsonOfWaiting) {
         , success: function (json) { // 正常系処理
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
-                    //ファイルダウンロード
-                    asDownloadFile("csv", "", json.shoriId);
+                    if (json.status === 100) {
+                        //ファイルダウンロード
+                        asDownloadFile("csv", "", json.shoriId);
+                    } else {
+                        //エラー
+                        asShowMainMessage(getAspitMessage(CODE_DOWNLOAD_FAILED));
+                        //処理待ち画像非表示化
+                        aspit.closeLoadingWait();
+                    }
                     break;
                 case CODE_PROCESSING:
                     //待ち合わせ続行
