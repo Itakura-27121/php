@@ -28,6 +28,7 @@
 //DateObj
 //編集フラグ
 var isModified_meisaiForm;
+var isModified_view04;
 //セレクトボックス用のDeferredインタフェース
 var dfd_gyotaiPkey;
 var dfd_kigyoPkey;
@@ -120,6 +121,32 @@ function afOnloadOnce() { // jshint ignore:line
             case "patternSelectTitleLabel":
                 //レイヤ表示（警告詳細パターン選択説明レイヤ）
                 asOnClickShowLayer();
+                break;
+            case "view04SearchFormButton":
+                // 労働時間設定検索処理
+                var tmpFlg = true;
+                if ($("#view04SearchArea").is(":visible")) {
+                    tmpFlg = false;
+                }
+                asToggleView04SearchForm(tmpFlg);
+                break;
+            case "actionOpenLayer04":
+                // 労働時間設定レイヤ表示処理
+                asOnClickWorkTimeSetting();
+                break;
+            case "actionClearSearchView04":
+                // 労働時間設定レイヤ内検索条件クリア
+                workTimeSearchForm.reset();
+                $("#selectSettingYear").prop("disabled", true);
+                break;
+            case "actionSearchView04":
+                // 労働時間設定レイヤ内検索処理
+                asOnClickView04SearchExecute();
+                break;
+            case "actionInputResetView04":
+                // 労働時間設定レイヤ内入力リセット処理
+                isModified_view04 = false;
+                workTimeSettingForm.reset();
                 break;
         }
         window.setTimeout(function () {
@@ -222,7 +249,10 @@ function afOnloadOnce() { // jshint ignore:line
         // 変形詳細ﾊﾟﾀｰﾝ画面（読み取り専用）を表示する）
         asOpenView03Layer(aspit.getFormData(readOnlyForm, null, null));
     });
-
+    //労働時間設定検索部：設定条件の変更イベント (TMFL31/TMFL32 共通)
+    $(document).on("change", "input[name='workTimeSettingType']", function () {
+        asChangeWorkTimeSettingType();
+    });
 
     return true;
 }
@@ -254,10 +284,7 @@ function asInitialize(vResetFlg) {
         $("#commandShowLayer").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    dfd_gyotaiPkey();
-    dfd_kigyoPkey();
-
-    aspit.closeLoadingWait();
+    jQuery.when(dfd_kigyoPkey(), dfd_gyotaiPkey()).always(aspit.closeLoadingWait);
 }
 
 /**

@@ -266,12 +266,13 @@ sql;
         $sql .= "             ,TBL_企業.業態CD ";
         $sql .= "             ,TBL_企業.店舗CD ";
         $sql .= "             ,表示名称 ";
-        $sql .= "             ,ISNULL(設定企業CD,TBL_企業.企業CD) AS 設定企業CD ";
         if ($criteria["fcMode"] !== FcMode::FC_SEE) {
+            $sql .= "             ,ISNULL(M_企業変形詳細ﾊﾟﾀｰﾝ選択.設定企業CD,ISNULL(FC企業設定.企業CD,TBL_企業.企業CD)) AS 設定企業CD ";
             $sql .= "             ,ISNULL(M_企業変形詳細ﾊﾟﾀｰﾝ選択.変形詳細ﾊﾟﾀｰﾝCD, ISNULL(FC企業設定.変形詳細ﾊﾟﾀｰﾝCD,-1)) AS 変形詳細ﾊﾟﾀｰﾝCD ";
             $sql .= "             ,FC店舗設定 AS FC設定ﾌﾗｸﾞ ";
             $sql .= "             ,CASE WHEN FC店舗設定 = 1 THEN ISNULL(M_企業変形詳細ﾊﾟﾀｰﾝ.変形詳細ﾊﾟﾀｰﾝ名称,ISNULL(FC企業設定.変形詳細ﾊﾟﾀｰﾝ名称,'')) ELSE '' END AS FC変形詳細ﾊﾟﾀｰﾝ名称 ";
         } else {
+            $sql .= "             ,ISNULL(設定企業CD,TBL_企業.企業CD) AS 設定企業CD ";
             $sql .= "             ,ISNULL(M_企業変形詳細ﾊﾟﾀｰﾝ選択.変形詳細ﾊﾟﾀｰﾝCD,-1) AS 変形詳細ﾊﾟﾀｰﾝCD ";
             $sql .= "             ,FC店舗設定 AS FC設定ﾌﾗｸﾞ ";
             $sql .= "             ,CASE WHEN FC店舗設定 = 0 THEN ISNULL(M_企業変形詳細ﾊﾟﾀｰﾝ.変形詳細ﾊﾟﾀｰﾝ名称,'') ELSE '' END AS FC変形詳細ﾊﾟﾀｰﾝ名称 ";
@@ -355,9 +356,8 @@ sql;
         if ($criteria["fcMode"] !== FcMode::FC_SEE) {
             $sql .= "         AND ISNULL(M_企業変形詳細ﾊﾟﾀｰﾝ選択.変形詳細ﾊﾟﾀｰﾝCD,0) = M_企業変形詳細ﾊﾟﾀｰﾝ.変形詳細ﾊﾟﾀｰﾝCD ";
             $sql .= "         LEFT JOIN M_企業変形詳細ﾊﾟﾀｰﾝ FC企業設定 WITH(NOLOCK) ";
-            $sql .= "         ON ";
-            $sql .= "             FCｵｰﾅｰ企業CD = TBL_企業.企業CD ";
-            $sql .= "         AND M_企業変形詳細ﾊﾟﾀｰﾝ.変形詳細ﾊﾟﾀｰﾝCD = 0 ";
+            $sql .= "          ON FC企業設定.企業CD = TBL_企業.FCｵｰﾅｰ企業CD ";
+            $sql .= "         AND FC企業設定.変形詳細ﾊﾟﾀｰﾝCD = 0 ";
         } else {
             $sql .= "         AND ISNULL(M_企業変形詳細ﾊﾟﾀｰﾝ選択.変形詳細ﾊﾟﾀｰﾝCD,ISNULL(業態設定.変形詳細ﾊﾟﾀｰﾝCD,0)) = M_企業変形詳細ﾊﾟﾀｰﾝ.変形詳細ﾊﾟﾀｰﾝCD ";
             $sql .= "         LEFT JOIN M_企業変形詳細ﾊﾟﾀｰﾝ AS FC業態設定 WITH(NOLOCK) ";

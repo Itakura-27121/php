@@ -18,7 +18,6 @@
 /*global WORK_TIME_SETTING_YEAR: false */
 /*global FC_MODE: false */
 /*global IS_POPUP: false */
-/*global IS_FROM_TMFL31: false */
 
 /**
  * 「警告詳細設定」画面用JavaScriptファイル
@@ -45,57 +44,14 @@ if (IS_POPUP) {
  *
  * ボタン以外の画面個別処理紐づけなどの実装用。
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
- *
+ * !!! このファイルは以下の画面で読み込まれる !!!
+ *     ・TMFL31
+ *     ・TMFL32 (FC店舗設定の警告詳細パターン名リンク押下時に必要なため)
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
  * @version Rev 20.1.24  No.19_017  警告機能追加(s-939、s-1006) by 川浪
  */
 function afOnloadOnce() { // jshint ignore:line
-
-    if (!IS_FROM_TMFL31) {
-        /*--------------------
-         * 警告詳細選択画面以外から呼び出された場合のイベント設定
-         * ※一部イベントしか処理しない
-        */
-        $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
-            $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-            switch (this.id) {
-                case "view04SearchFormButton":
-                    // 労働時間設定検索処理
-                    var tmpFlg = true;
-                    if ($("#view04SearchArea").is(":visible")) {
-                        tmpFlg = false;
-                    }
-                    asToggleView04SearchForm(tmpFlg);
-                    break;
-                case "actionOpenLayer04":
-                    // 労働時間設定レイヤ表示処理
-                    asOnClickWorkTimeSetting();
-                    break;
-                case "actionClearSearchView04":
-                    // 労働時間設定レイヤ内検索条件クリア
-                    workTimeSearchForm.reset();
-                    $("#selectSettingYear").prop("disabled", true);
-                    break;
-                case "actionSearchView04":
-                    // 労働時間設定レイヤ内検索処理
-                    asOnClickView04SearchExecute();
-                    break;
-                case "actionInputResetView04":
-                    // 労働時間設定レイヤ内入力リセット処理
-                    isModified_view04 = false;
-                    workTimeSettingForm.reset();
-                    break;
-            }
-            window.setTimeout(function () {
-                //100ミリ秒後にdisabledを解除
-                $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
-            }, 100);
-        });
-
-        // 上記イベント以外の設定を行わないためここで終了
-        return false;
-    }
 
     if (!$("#criteriaTable").length) {
         return false;
@@ -177,6 +133,14 @@ function afOnloadOnce() { // jshint ignore:line
                     asOnClickDeleteData();
                 }
                 break;
+            case "actionTempSaveDelete":
+                // 労働時間設定レイヤ：一時削除
+                asOnClickTempSaveUpdate("9");
+                break;
+            case "actionTempSaveUpdate":
+                // 労働時間設定レイヤ：一時保存
+                asOnClickTempSaveUpdate("1");
+                break;
             case "view04SearchFormButton":
                 // 労働時間設定検索処理
                 var tmpFlg = true;
@@ -203,22 +167,13 @@ function afOnloadOnce() { // jshint ignore:line
                 isModified_view04 = false;
                 workTimeSettingForm.reset();
                 break;
-            case "actionTempSaveDelete":
-                // 労働時間設定レイヤ：一時削除
-                asOnClickTempSaveUpdate("9");
-                break;
-            case "actionTempSaveUpdate":
-                // 労働時間設定レイヤ：一時保存
-                asOnClickTempSaveUpdate("1");
-                break;
-
         }
+
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
     });
-
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -276,14 +231,11 @@ function afOnloadOnce() { // jshint ignore:line
             $(".tr_copyBase").show();
         }
     });
-    //検索部：設定条件の変更イベント
+    //労働時間設定検索部：設定条件の変更イベント (TMFL31/TMFL32 共通)
     $(document).on("change", "input[name='workTimeSettingType']", function () {
-        if ($("input[name=workTimeSettingType]:checked").val() === "0") {
-            $("#selectSettingYear").prop("disabled", true);
-        } else {
-            $("#selectSettingYear").prop("disabled", false);
-        }
+        asChangeWorkTimeSettingType();
     });
+
     // 労働時間設：変更時
     $(document).on("change", "#view04Meisai input", function () {
         isModified_view04 = true;
@@ -1265,6 +1217,18 @@ function asShowView04Message(vMessage) {
 function asHideView04Message() {
     $("#view04messageText").empty();
     $("#view04messageContainer").addClass("display-none");
+}
+
+/**
+ * 労働時間設定レイヤ「設定条件」ラジオボタン変更時イベント
+ *
+ */
+function asChangeWorkTimeSettingType() {
+    if ($("input[name=workTimeSettingType]:checked").val() === "0") {
+        $("#selectSettingYear").prop("disabled", true);
+    } else {
+        $("#selectSettingYear").prop("disabled", false);
+    }
 }
 
 /**
