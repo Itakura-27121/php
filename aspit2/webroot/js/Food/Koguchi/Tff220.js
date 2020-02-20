@@ -516,12 +516,7 @@ function asOnClick_recalculateByDayForMonthYosanDirectInput(vIsInitialize) {
     if (!vIsInitialize) {
         $("#recalculateKubun").val("2");
         $("#monthYosanDirectInput_detailLabel").text("月予算を日割で再計算");
-        $xTargetTable.find("tbody tr").each(function () {
-            $(this).find("input.validate-target:visible").each(function () {
-                asCalculateYosan($(this));
-            });
-        });
-        //入力した予算情報を詳細情報テーブルに反映
+        //詳細情報テーブルの再計算
         asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable", true);
     }
 }
@@ -557,12 +552,7 @@ function asOnClick_recalculateByDayOfWeekForMonthYosanDirectInput() {
     //表示値の更新
     $("#recalculateKubun").val("1");
     $("#monthYosanDirectInput_detailLabel").text("月予算を曜日別平均割で再計算");
-    $xTargetTable.find("tbody tr").each(function () {
-        $(this).find("input.validate-target:visible").each(function () {
-            asCalculateYosan($(this));
-        });
-    });
-    //入力した予算情報を詳細情報テーブルに反映
+    //詳細情報テーブルの再計算
     asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable", true);
 }
 
