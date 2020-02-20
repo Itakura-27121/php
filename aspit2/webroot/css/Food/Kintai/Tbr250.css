@@ -159,6 +159,12 @@ table td.cell-center {
     width: 700px;
 }
 
+/*明細表示テーブルの明細行の奇数行のセル*/
+table.detail-table tbody tr td.cell-sub-header {
+    color: #333333;
+    background-color: #99ff99;
+}
+
 /*期間メッセージ用*/
 #periodMessage {
     margin-top: 10px;

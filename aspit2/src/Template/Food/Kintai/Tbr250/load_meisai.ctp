@@ -168,7 +168,7 @@ switch ($requestData['employeeKubun']) {
             <?php else: ?>
                 <?php foreach ($pageDataByTargetPeriod as $targetPeriodItem): ?>
                     <tr>
-                        <td class="cell-left" colspan="4"><?= $targetPeriodItem[0]['年月日'] ?></td>
+                        <td class="cell-left cell-sub-header" colspan="4"><?= $targetPeriodItem[0]['年月日'] ?></td>
                     </tr>
                     <?php foreach ($targetPeriodItem as $dataItem): ?>
                         <tr>
