@@ -115,7 +115,6 @@ $list = function ($outputWarningList) {
 <?= $this->AspitFood->hidden('hidSelectedKigyoName', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('hidSelectedTenpoName', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('hidSelectedWarning', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('hidExecuteKubun', ['val' => '']); ?>
 
 <div class="criteria-none-tab-area">
     <div id="actionResetCriteria" class="reset-criteria-button text-button">
@@ -300,6 +299,7 @@ $list = function ($outputWarningList) {
     </div>
 </div>
 <?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
+<?= $this->AspitFood->hidden('isTenpo', ['val' => intval($isTenpo)]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

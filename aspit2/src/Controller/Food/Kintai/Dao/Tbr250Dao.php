@@ -509,7 +509,7 @@ SQL;
         if ($pageKey > 0) {
             //改ページキー指定時（店舗セレクタ、従業員セレクタでページ遷移）
             $sql .= ' AND [改ページキー] = :pageKey';
-            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE AND $displayEmployeeCode === '0') {
                 //明細フォームの店舗セレクタでページ遷移時
                 $sql .= ' AND [表示用社員CD] = (SELECT TOP 1 [表示用社員CD] FROM [SVB_警告者一覧_勤怠実績] ';
                 $sql .= ' WHERE [作成日時] = :createDateTime_2 ';
@@ -539,7 +539,7 @@ SQL;
         }
         if ($pageKey > 0) {
             $stmt->bindIntValue('pageKey', $pageKey);
-            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE AND $displayEmployeeCode === '0') {
                 $stmt->bindStrValue('createDateTime_2', $createDateTime);
                 $stmt->bindStrValue('aspitId_2', $this->getAspitID());
                 $stmt->bindIntValue('pageKey_2', $pageKey);
@@ -617,12 +617,13 @@ SQL;
      * @param array  $criteria       検索条件
      * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
      */
     public function insertLogAndWork(string $createDateTime, string $fcMode, array $criteria): string
     {
         $this->logger->debug('Tbr250Dao->insertLogAndWork：[ログテーブル・ワークテーブルを登録して処理IDを取得');
         $shoriId = $this->insertWarningListLog($createDateTime, $fcMode, $criteria);
-        switch ($criteria['hidExecuteKubun']) {
+        switch ($criteria['executeKubun']) {
             case Tbr250Controller::EXECUTE_KUBUN_SEARCH:
                 $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
                 $this->insertWorkCriteriaWarning($createDateTime, $criteria);
@@ -694,7 +695,7 @@ SQL;
         $kigyoCode = 0;
         $tenpoCode = 0;
         $shainCode = 0;
-        if ($criteria['hidExecuteKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
+        if ($criteria['executeKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
             if ($fcMode === FcMode::NORMAL || $fcMode === FcMode::SVR) {
                 $kigyoCode = $aspitSession->workComCode();
             } else {
@@ -720,7 +721,7 @@ SQL;
         $stmt->bindIntValue('wkComType', $aspitSession->workUserType());
         $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
         $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
-        $stmt->bindIntValue('executeKubun', $criteria['hidExecuteKubun']);
+        $stmt->bindIntValue('executeKubun', $criteria['executeKubun']);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
@@ -1066,6 +1067,7 @@ SQL;
      * @param string $shoriId  処理ID
      * @param array  $criteria 検索条件
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     private function insertWarningListLogConditionByCriteria(string $shoriId, array $criteria)
     {
@@ -1125,19 +1127,62 @@ SQL;
             'value' => $criteriaValue,
         ];
 
-        if (!empty($criteria['hidSelectedKigyoName'])) {
+        if ($criteria['executeKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
+            //選択データ出力の場合、表示中の企業名,店舗名,表示用社員CDを取得する
+//SQL構築
+            $sql = <<<SQL
+SELECT TOP 1 
+ SVB_警告者一覧.[店舗名称] AS 店舗名称
+,SVB_警告者一覧.[表示用社員CD] AS 表示用社員CD
+,企業マスタ.[企業略称] AS 企業名称
+FROM [SVB_警告者一覧_勤怠実績] AS SVB_警告者一覧 WITH(NOLOCK)
+LEFT JOIN [M_企業] AS 企業マスタ WITH(NOLOCK) ON SVB_警告者一覧.企業CD = 企業マスタ.企業CD
+WHERE [作成日時] = :createDateTime
+AND [AspitID] = :aspitId
+AND [画面表示用_ページ番号] = :pageNumber
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('pageNumber', $criteria['pageNumber']);
+            $pageInfo = $stmt->selectfirstrow();
+
+            $kigyoName = $pageInfo['企業名称'];
+            $tenpoName = $pageInfo['店舗名称'];
+            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+                $displayEmployeeCode = $pageInfo['表示用社員CD'];
+            } else {
+                //対象期間順の場合は検索条件フォームから取得する
+                if (empty($criteria['displayEmployeeCode'])) {
+                    $displayEmployeeCode = '指定なし';
+                } else {
+                    $displayEmployeeCode = $criteria['displayEmployeeCode'];
+                }
+            }
+        } else {
+            $kigyoName = $criteria['hidSelectedKigyoName'];
+            $tenpoName = $criteria['hidSelectedTenpoName'];
+            if (empty($criteria['displayEmployeeCode'])) {
+                $displayEmployeeCode = '指定なし';
+            } else {
+                $displayEmployeeCode = $criteria['displayEmployeeCode'];
+            }
+        }
+
+        if ($criteria['fcmode'] === FcMode::FC_SEE || $criteria['fcmode'] === FcMode::FC_SER) {
             $criteriaList[] = [
                 'order' => 4,
                 'name'  => '企業名',
-                'value' => $criteria['hidSelectedKigyoName'],
+                'value' => $kigyoName,
             ];
         }
 
-        if (!empty($criteria['hidSelectedTenpoName'])) {
+        if (!$criteria['isTenpo']) {
             $criteriaList[] = [
                 'order' => 5,
                 'name'  => '店舗名',
-                'value' => $criteria['hidSelectedTenpoName'],
+                'value' => $tenpoName,
             ];
         }
 
@@ -1159,13 +1204,11 @@ SQL;
             'value' => $criteriaValue,
         ];
 
-        if (!empty($criteria['displayEmployeeCode'])) {
-            $criteriaList[] = [
-                'order' => 7,
-                'name'  => '従業員',
-                'value' => $criteria['displayEmployeeCode'],
-            ];
-        }
+        $criteriaList[] = [
+            'order' => 7,
+            'name'  => '従業員',
+            'value' => $displayEmployeeCode,
+        ];
 
         $criteriaValue = '';
         switch ($criteria['displayOrder']) {
@@ -1419,25 +1462,26 @@ SQL;
     //region TBP250バッチ起動処理で利用するメソッド
 
     /**
-     * [L_警告者一覧_履歴ログ].[処理ステータス]取得処理。
+     * [L_警告者一覧_履歴ログ]取得処理。
      *
      * @param string $shoriId 処理ID
-     * @return string 処理ステータス
+     * @return array レコード1件
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコードなし時
      */
-    public function selectWarningListLog_shoriStatus(string $shoriId): string
+    public function selectWarningListLogByShoriId(string $shoriId): array
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
 SELECT [処理ステータス]
+ ,[ファイル名称]
 FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
 WHERE [処理ID] = :shoriId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
-        return $stmt->selectFirstData();
+        return $stmt->selectfirstrow();
     }
     //endregion
 
@@ -1822,54 +1866,6 @@ SQL;
             $resultList[$item['処理ID']][] = $item;
         }
         return $resultList;
-    }
-
-    //endregion
-
-    //region outputReportでの利用を想定したメソッド
-
-    /**
-     * [L_警告者一覧_履歴ログ].[ファイル名称] 取得処理。
-     *
-     * @param string $createDateTime 作成日時
-     * @param string $fcMode         FCモード
-     * @return string [L_警告者一覧_履歴ログ].[ファイル名称]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectFileName_WarningListLog(string $createDateTime, string $fcMode): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [ファイル名称]
-FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
-WHERE [作成日時] = :createDateTime
-AND [ProgramId] = :programId
-AND [実行ユーザID] = :userId
-AND [FcMode] = :fcMode
-AND [ComType] = :comType
-AND [WkComCD] = :wkComCode
-AND [WkBrcCD] = :wkBrcCode
-AND [実行区分] = :executeKubun
-ORDER BY [作成日時] DESC
-SQL;
-        //プリペアドステートメント
-        $aspitSession = $this->getAspitSession();
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('programId', $this->programId);
-        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
-        $stmt->bindIntValue('fcMode', $fcMode);
-        $stmt->bindIntValue('comType', $aspitSession->logonUserType());
-        $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
-        $stmt->bindIntValue('executeKubun', Tbr250Controller::EXECUTE_KUBUN_ALL);
-
-        try {
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $ex) {
-            return "";
-        }
     }
 
     //endregion

@@ -66,7 +66,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($outputLog as $key1 => $row1): ?>
+                <?php foreach ($outputLog as $row1): ?>
                     <?php
                     $statusColorClass = $getStatusColorClass($row1["処理ステータス"]);
                     $statusName = LStatusCode::getDisplayName($row1['処理ステータス'], 5);
@@ -76,13 +76,13 @@ $getStatusColorClass = function (?string $shoriStatus) {
                             <?php if ($row1['処理ステータス'] === '100'): ?>
                                 <?php if ($this->isEdge()): ?>
                                     <div class="preview-download-button text-button command-pdf" data-file-name="<?= $row1['ファイル名称'] ?>">
-                                        <?= $this->AspitFood->pdfIcon(['id' => 'execKubun_' . $key1, 'class' => 'execKubun']) ?>
+                                        <?= $this->AspitFood->pdfIcon(['id' => 'execKubun_' . $row1['処理ID'], 'class' => 'execKubun']) ?>
                                         　帳票ＤＬ
                                         <?= $this->AspitFood->hidden('isEdge', ['val' => 'true']); ?>
                                     </div>
                                 <?php else: ?>
                                     <div class="preview-download-button text-button command-pdf" data-file-name="<?= $row1['ファイル名称'] ?>">
-                                        <?= $this->AspitFood->pdfIcon(['id' => 'execKubun_' . $key1, 'class' => 'execKubun']) ?>
+                                        <?= $this->AspitFood->pdfIcon(['id' => 'execKubun_' . $row1['処理ID'], 'class' => 'execKubun']) ?>
                                         　帳票表示
                                         <?= $this->AspitFood->hidden('isEdge', ['val' => 'false']); ?>
                                     </div>
@@ -96,13 +96,13 @@ $getStatusColorClass = function (?string $shoriStatus) {
                             <span><?= h($row1['実行ユーザID']) ?></span>
                         </td>
                         <td class="<?= $statusColorClass ?>">
-                            <span><?= h($row1['処理ステータス名称']) ?></span>
+                            <span id="shoriStatus_<?= $row1['処理ID'] ?>"><?= h($row1['処理ステータス名称']) ?></span>
                         </td>
                         <td>
-                            <span id="<?= $key1 ?>" class="link-text">検索設定参照</span>
+                            <span id="<?= $row1['処理ID'] ?>" class="link-text">検索設定参照</span>
                         </td>
                     </tr>
-                    <tr id="searchCondition_<?= $key1 ?>" class="display-none">
+                    <tr id="searchCondition_<?= $row1['処理ID'] ?>" class="display-none">
                         <td colspan="5">
                             <table class="detail-table search-condition-table">
                                 <?php foreach ($outputLogCondition[$row1['処理ID']] as $criteria): ?>
