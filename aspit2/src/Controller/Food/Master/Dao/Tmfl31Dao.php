@@ -172,7 +172,7 @@ sql;
      * [M_企業変形]を取得
      * ※データがない場合は初期値を設定して返却
      *
-     * @param string $kigyoCode   企業CD
+     * @param string $kigyoCode 企業CD
      * @return array
      * @throws \App\Common\Exception\AspitDatabaseArgumentException
      * @throws \App\Common\Exception\AspitDatabaseException
@@ -488,6 +488,63 @@ sql;
     }
 
     /**
+     * 労働時間設定データを取得 (TMFL32[警告パターン選択]からの表示時)
+     *
+     * @param array $requestData
+     * @param int   $isInternational 留学生ﾌﾗｸﾞ
+     * @return array
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws \App\Common\Exception\AspitDatabaseException
+     */
+    public function selectWorkTimeSettingDataList(array $requestData, int $isInternational)
+    {
+        $sql = <<<sql
+SELECT
+	 シフト_社員労働時間
+	,シフト_PA労働時間
+	,勤怠_社員労働時間
+	,勤怠_PA労働時間
+	,労基限度_社員労働時間
+	,労基限度_PA労働時間 
+	,月
+FROM M_企業年変形月労働時間 WITH(NOLOCK)
+WHERE
+	企業CD = :kigyoCode
+AND 変形詳細ﾊﾟﾀｰﾝCD = :patternCode
+AND 年度 = :year
+AND 留学生ﾌﾗｸﾞ = :internationalFlg
+ORDER BY
+	留学生ﾌﾗｸﾞ
+,CASE WHEN 月 < :startMonth THEN 月+12 ELSE 月 END
+sql;
+        // 設定条件(基本設定 or 年度設定)
+        if ($requestData["workTimeSettingType"] === "0") {
+            $year = 0;
+        } else {
+            $year = $requestData["selectSettingYear"];
+        }
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue("kigyoCode", $requestData["kigyoCode"]);
+        $stmt->bindIntValue("patternCode", $requestData["patternCode"]);
+        $stmt->bindIntValue("year", $year);
+        $stmt->bindIntValue("internationalFlg", $isInternational);
+        $stmt->bindIntValue("startMonth", substr($requestData["yearStartDate"], 0, 2));
+
+        $list = $stmt->selectArrayData();
+        if (count($list) <= 0) {
+            return [];
+        } else {
+            $result = [];
+            foreach ($list as $key => $value) {
+                $result[$value["月"]] = $value;
+            }
+
+            return $result;
+        }
+    }
+
+    /**
      * 一時保存データがない場合のワークデータ作成
      *
      * @param array  $requestData      送信データ配列
@@ -554,7 +611,7 @@ sql;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue("aspitId", $this->getAspitID());
         $stmt->bindStrValue("createDateTime", $requestData["createDateTime"]);
-        $stmt->bindIntValue("kigyoCode",  $requestData["kigyoCode"]);
+        $stmt->bindIntValue("kigyoCode", $requestData["kigyoCode"]);
         $stmt->bindIntValue("year", $copyYear);
         $stmt->bindIntValue("patternCode", $requestData["patternCode"]);
         $stmt->bindIntValue("internationalFlg", $internationalFlg);

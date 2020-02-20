@@ -1028,14 +1028,13 @@ function asSearchView04Meisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#view04resultContainer").show();
+            // 各時間の合計を計算
+            asCalcView04InputSummary();
             break;
         default: //CODE_DB_ERROR
             asShowView04Message(getAspitMessage(CODE_DB_ERROR));
             break;
     }
-
-    // 各時間の合計を計算
-    asCalcView04InputSummary();
 }
 
 /**
@@ -1072,45 +1071,49 @@ function asSearchView04Meisai_complete(responseText, textStatus, jqXHR) {
  */
 function asCalcView04InputSummary() {
     // 一般
-    for (var i = 0; i < 6; i++) {
-        var $inputNormalValue_sum = $("#inputNormalValue_sum_" + i);
-        $inputNormalValue_sum.text("0");
-    }
-    $("#view04NormalTable input").each(function () {
-        var key = $(this).prop("name").substr(-1, 1);
-        var $inputNormalValue_sum = $("#inputNormalValue_sum_" + key);
+    if ($("#view04NormalTable input").length > 0) {
+        for (var i = 0; i < 6; i++) {
+            var $inputNormalValue_sum = $("#inputNormalValue_sum_" + i);
+            $inputNormalValue_sum.text("0");
+        }
+        $("#view04NormalTable input").each(function () {
+            var key = $(this).prop("name").substr(-1, 1);
+            var $inputNormalValue_sum = $("#inputNormalValue_sum_" + key);
 
-        // 不正値の場合は対応する集計エリアを空文字にする
-        if (!aspit.isValidNumericCode($(this).val()) || !aspit.notEmpty(aspit.trim($(this).val()))) {
-            $inputNormalValue_sum.text("");
-            return true;  //.eachループ継続
-        }
-        // 対象の集計エリアで不正値が１つも無い場合にのみ加算処理を行う
-        if (aspit.notEmpty($inputNormalValue_sum.text())) {
-            var val = $(this).val() - 0;
-            $inputNormalValue_sum.text($inputNormalValue_sum.text() - 0 + val);
-        }
-    });
+            // 不正値の場合は対応する集計エリアを空文字にする
+            if (!aspit.isValidNumericCode($(this).val()) || !aspit.notEmpty(aspit.trim($(this).val()))) {
+                $inputNormalValue_sum.text("");
+                return true;  //.eachループ継続
+            }
+            // 対象の集計エリアで不正値が１つも無い場合にのみ加算処理を行う
+            if (aspit.notEmpty($inputNormalValue_sum.text())) {
+                var val = $(this).val() - 0;
+                $inputNormalValue_sum.text($inputNormalValue_sum.text() - 0 + val);
+            }
+        });
+    }
 
     // 留学生
-    $("#inputInternationalValue_sum_0").text("0");
-    $("#inputInternationalValue_sum_2").text("0");
-    $("#inputInternationalValue_sum_4").text("0");
-    $("#view04InternationalTable input").each(function () {
-        var key = $(this).prop("name").substr(-1, 1);
-        var $inputInternationalValue_sum = $("#inputInternationalValue_sum_" + key);
+    if ($("#view04InternationalTable input").length > 0) {
+        $("#inputInternationalValue_sum_0").text("0");
+        $("#inputInternationalValue_sum_2").text("0");
+        $("#inputInternationalValue_sum_4").text("0");
+        $("#view04InternationalTable input").each(function () {
+            var key = $(this).prop("name").substr(-1, 1);
+            var $inputInternationalValue_sum = $("#inputInternationalValue_sum_" + key);
 
-        // 不正値の場合は対応する集計エリアを空文字にする
-        if (!aspit.isValidNumericCode($(this).val()) || !aspit.notEmpty(aspit.trim($(this).val()))) {
-            $inputInternationalValue_sum.text("");
-            return true;  //.eachループ継続
-        }
-        // 対象の集計エリアで不正値が１つも無い場合にのみ加算処理を行う
-        if (aspit.notEmpty($inputInternationalValue_sum.text())) {
-            var val = $(this).val() - 0;
-            $inputInternationalValue_sum.text($inputInternationalValue_sum.text() - 0 + val);
-        }
-    });
+            // 不正値の場合は対応する集計エリアを空文字にする
+            if (!aspit.isValidNumericCode($(this).val()) || !aspit.notEmpty(aspit.trim($(this).val()))) {
+                $inputInternationalValue_sum.text("");
+                return true;  //.eachループ継続
+            }
+            // 対象の集計エリアで不正値が１つも無い場合にのみ加算処理を行う
+            if (aspit.notEmpty($inputInternationalValue_sum.text())) {
+                var val = $(this).val() - 0;
+                $inputInternationalValue_sum.text($inputInternationalValue_sum.text() - 0 + val);
+            }
+        });
+    }
 
 }
 

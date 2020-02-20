@@ -78,8 +78,6 @@ use App\View\AspitFoodView;
                                 <input type="hidden" name="inputNormalValue_<?= h($i) ?>_0"
                                        id="inputNormalValue_<?= h($i) ?>_0"
                                        value="<?= h($normalTempSaveDataList[$month]['シフト_社員労働時間']) ?>">
-                            <?php } else { ?>
-                                0
                             <?php } // end if ?>
                         <?php } else { ?>
                             <?php if (count($normalTempSaveDataList) > 0) { ?>
@@ -102,8 +100,6 @@ use App\View\AspitFoodView;
                                 <input type="hidden" name="inputNormalValue_<?= h($i) ?>_1"
                                        id="inputNormalValue_<?= h($i) ?>_1"
                                        value="<?= h($normalTempSaveDataList[$month]['シフト_PA労働時間']) ?>">
-                            <?php } else { ?>
-                                0
                             <?php } // end if ?>
                         <?php } else { ?>
                             <?php if (count($normalTempSaveDataList) > 0) { ?>
@@ -125,8 +121,6 @@ use App\View\AspitFoodView;
                                 <input type="hidden" name="inputNormalValue_<?= h($i) ?>_2"
                                        id="inputNormalValue_<?= h($i) ?>_2"
                                        value="<?= h($normalTempSaveDataList[$month]['勤怠_社員労働時間']) ?>">
-                            <?php } else { ?>
-                                0
                             <?php } // end if ?>
                         <?php } else { ?>
                             <?php if (count($normalTempSaveDataList) > 0) { ?>
@@ -148,8 +142,6 @@ use App\View\AspitFoodView;
                                 <input type="hidden" name="inputNormalValue_<?= h($i) ?>_3"
                                        id="inputNormalValue_<?= h($i) ?>_3"
                                        value="<?= h($normalTempSaveDataList[$month]['勤怠_PA労働時間']) ?>">
-                            <?php } else { ?>
-                                0
                             <?php } // end if ?>
                         <?php } else { ?>
                             <?php if (count($normalTempSaveDataList) > 0) { ?>
@@ -171,8 +163,6 @@ use App\View\AspitFoodView;
                                 <input type="hidden" name="inputNormalValue_<?= h($i) ?>_4"
                                        id="inputNormalValue_<?= h($i) ?>_4"
                                        value="<?= h($normalTempSaveDataList[$month]['労基限度_社員労働時間']) ?>">
-                            <?php } else { ?>
-                                0
                             <?php } // end if ?>
                         <?php } else { ?>
                             <?php if (count($normalTempSaveDataList) > 0) { ?>
@@ -194,8 +184,6 @@ use App\View\AspitFoodView;
                                 <input type="hidden" name="inputNormalValue_<?= h($i) ?>_5"
                                        id="inputNormalValue_<?= h($i) ?>_5"
                                        value="<?= h($normalTempSaveDataList[$month]['労基限度_PA労働時間']) ?>">
-                            <?php } else { ?>
-                                0
                             <?php } // end if ?>
                         <?php } else { ?>
                             <?php if (count($normalTempSaveDataList) > 0) { ?>
@@ -255,8 +243,6 @@ use App\View\AspitFoodView;
                                 <input type="hidden" name="inputInternationalValue_<?= h($i) ?>_0"
                                        id="inputInternationalValue_<?= h($i) ?>_0"
                                        value="<?= h($internationalTempSaveDataList[$month]['シフト_社員労働時間']) ?>">
-                            <?php } else { ?>
-                                0
                             <?php } // end if ?>
                         <?php } else { ?>
                             <?php if (count($internationalTempSaveDataList) > 0) { ?>
@@ -278,8 +264,6 @@ use App\View\AspitFoodView;
                                 <input type="hidden" name="inputInternationalValue_<?= h($i) ?>_2"
                                        id="inputInternationalValue_<?= h($i) ?>_2"
                                        value="<?= h($internationalTempSaveDataList[$month]['勤怠_社員労働時間']) ?>">
-                            <?php } else { ?>
-                                0
                             <?php } // end if ?>
                         <?php } else { ?>
                             <?php if (count($internationalTempSaveDataList) > 0) { ?>
@@ -301,8 +285,6 @@ use App\View\AspitFoodView;
                                 <input type="hidden" name="inputInternationalValue_<?= h($i) ?>_4"
                                        id="inputInternationalValue_<?= h($i) ?>_4"
                                        value="<?= h($internationalTempSaveDataList[$month]['労基限度_社員労働時間']) ?>">
-                            <?php } else { ?>
-                                0
                             <?php } // end if ?>
                         <?php } else { ?>
                             <?php if (count($internationalTempSaveDataList) > 0) { ?>
@@ -335,9 +317,9 @@ use App\View\AspitFoodView;
                 ※月・年間の労働時間の上限は、月／労働時間の設定内容が優先されます。
             </td>
             <td>
-                <?php if ($meisaiFormData["moveFromPatternSelectFlg"] !== "1" && 
-                          $meisaiFormData["workTimeRegisterType"] === "0" && 
-                          !(count($normalTempSaveDataList) === 0 && count($internationalTempSaveDataList) === 0)) { ?>
+                <?php if ($meisaiFormData["moveFromPatternSelectFlg"] !== "1" &&
+                    $meisaiFormData["workTimeRegisterType"] === "0" &&
+                    !(count($normalTempSaveDataList) === 0 && count($internationalTempSaveDataList) === 0)) { ?>
                     <div id="actionTempSaveDelete" class="request-action-button text-button">
                         一時削除
                     </div>

@@ -271,23 +271,31 @@ class Tmfl31Controller extends BaseAspitMasterController
         try {
             // 一般の一時保存データを取得
             if ($meisaiFormData["settingTypeNormal"] === "1") {
-                $normalTempSaveDataList = $dao->selectTempSaveDataList($meisaiFormData, 0);
-                if (count($normalTempSaveDataList) <= 0) {
-                    // 一時保存データがない場合はワーク作成
-                    $dao->insertDefaultTempSaveData($meisaiFormData, "0");
-                    // 再度取得
+                if ($meisaiFormData["moveFromPatternSelectFlg"] === "1") {
+                    $normalTempSaveDataList = $dao->selectWorkTimeSettingDataList($meisaiFormData, 0);
+                } else {
                     $normalTempSaveDataList = $dao->selectTempSaveDataList($meisaiFormData, 0);
+                    if (count($normalTempSaveDataList) <= 0) {
+                        // 一時保存データがない場合はワーク作成
+                        $dao->insertDefaultTempSaveData($meisaiFormData, "0");
+                        // 再度取得
+                        $normalTempSaveDataList = $dao->selectTempSaveDataList($meisaiFormData, 0);
+                    }
                 }
             }
 
             // 留学生の一時保存データを取得
             if ($meisaiFormData["settingTypeInternational"] === "1") {
-                $internationalTempSaveDataList = $dao->selectTempSaveDataList($meisaiFormData, 1);
-                if (count($internationalTempSaveDataList) <= 0) {
-                    // 一時保存データがない場合はワーク作成
-                    $dao->insertDefaultTempSaveData($meisaiFormData, "1");
-                    // 再度取得
+                if ($meisaiFormData["moveFromPatternSelectFlg"] === "1") {
+                    $internationalTempSaveDataList = $dao->selectWorkTimeSettingDataList($meisaiFormData, 1);
+                } else {
                     $internationalTempSaveDataList = $dao->selectTempSaveDataList($meisaiFormData, 1);
+                    if (count($internationalTempSaveDataList) <= 0) {
+                        // 一時保存データがない場合はワーク作成
+                        $dao->insertDefaultTempSaveData($meisaiFormData, "1");
+                        // 再度取得
+                        $internationalTempSaveDataList = $dao->selectTempSaveDataList($meisaiFormData, 1);
+                    }
                 }
             }
 
