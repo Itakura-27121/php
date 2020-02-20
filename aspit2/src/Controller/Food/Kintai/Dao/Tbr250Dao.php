@@ -559,6 +559,7 @@ SQL;
      * @param array  $criteria       検索条件
      * @return string 処理ID
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException データなし時
      */
     public function insertLogAndWork(string $createDateTime, string $fcMode, array $criteria): string
     {
@@ -1008,6 +1009,7 @@ SQL;
      * @param string $shoriId  処理ID
      * @param array  $criteria 検索条件
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     private function insertWarningListLogConditionByCriteria(string $shoriId, array $criteria)
     {
@@ -1067,19 +1069,62 @@ SQL;
             'value' => $criteriaValue,
         ];
 
-        if (!empty($criteria['hidSelectedKigyoName'])) {
+        if ($criteria['hidExecuteKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
+            //選択データ出力の場合、表示中の企業名,店舗名,表示用社員CDを取得する
+//SQL構築
+            $sql = <<<SQL
+SELECT TOP 1 
+ SVB_警告者一覧.[店舗名称] AS 店舗名称
+,SVB_警告者一覧.[表示用社員CD] AS 表示用社員CD
+,企業マスタ.[企業略称] AS 企業名称
+FROM [SVB_警告者一覧_勤怠実績] AS SVB_警告者一覧 WITH(NOLOCK)
+LEFT JOIN [M_企業] AS 企業マスタ WITH(NOLOCK) ON SVB_警告者一覧.企業CD = 企業マスタ.企業CD
+WHERE [作成日時] = :createDateTime
+AND [AspitID] = :aspitId
+AND [画面表示用_ページ番号] = :pageNumber
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('pageNumber', $criteria['pageNumber']);
+            $pageInfo = $stmt->selectfirstrow();
+
+            $kigyoName = $pageInfo['企業名称'];
+            $tenpoName = $pageInfo['店舗名称'];
+            if($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE){
+                $displayEmployeeCode = $pageInfo['表示用社員CD'];
+            } else {
+                //対象期間順の場合は検索条件フォームから取得する
+                if (empty($criteria['displayEmployeeCode'])) {
+                    $displayEmployeeCode = '指定なし';
+                } else {
+                    $displayEmployeeCode = $criteria['displayEmployeeCode'];
+                }
+            }
+        } else {
+            $kigyoName = $criteria['hidSelectedKigyoName'];
+            $tenpoName = $criteria['hidSelectedTenpoName'];
+            if (empty($criteria['displayEmployeeCode'])) {
+                $displayEmployeeCode = '指定なし';
+            } else {
+                $displayEmployeeCode = $criteria['displayEmployeeCode'];
+            }
+        }
+
+        if ($criteria['fcmode'] === FcMode::FC_SEE || $criteria['fcmode'] === FcMode::FC_SER) {
             $criteriaList[] = [
                 'order' => 4,
                 'name'  => '企業名',
-                'value' => $criteria['hidSelectedKigyoName'],
+                'value' => $kigyoName,
             ];
         }
 
-        if (!empty($criteria['hidSelectedTenpoName'])) {
+        if(!$criteria['isTenpo']){
             $criteriaList[] = [
                 'order' => 5,
                 'name'  => '店舗名',
-                'value' => $criteria['hidSelectedTenpoName'],
+                'value' => $tenpoName,
             ];
         }
 
@@ -1101,13 +1146,11 @@ SQL;
             'value' => $criteriaValue,
         ];
 
-        if (!empty($criteria['displayEmployeeCode'])) {
-            $criteriaList[] = [
-                'order' => 7,
-                'name'  => '従業員',
-                'value' => $criteria['displayEmployeeCode'],
-            ];
-        }
+        $criteriaList[] = [
+            'order' => 7,
+            'name'  => '従業員',
+            'value' => $displayEmployeeCode,
+        ];
 
         $criteriaValue = '';
         switch ($criteria['displayOrder']) {
@@ -1236,7 +1279,7 @@ SQL;
         //[TMP_店舗別勤怠基本]のレコードを作成
         foreach ($kigyoList as $kigyoCode => $tenpoList) {
             $dao = new KintaiMasterDao($this->info);
-            $dao->selectTmpKintaiMaster(strval($kigyoCode) , $tenpoList);
+            $dao->selectTmpKintaiMaster(strval($kigyoCode), $tenpoList);
         }
     }
 

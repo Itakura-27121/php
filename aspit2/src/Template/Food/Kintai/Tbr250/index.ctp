@@ -300,6 +300,7 @@ $list = function ($outputWarningList) {
     </div>
 </div>
 <?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
+<?= $this->AspitFood->hidden('isTenpo', ['val' => intval($isTenpo)]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
