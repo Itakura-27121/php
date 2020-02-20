@@ -15,6 +15,9 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global WARNING_CATEGORY_CODE_LIST_CSV: false */
+/*global FC_MODE: false */
+/*global BASE_DATE: false */
+/*global TENPO_KUBUN: false */
 
 /*global IS_RETURN_TO_THIS: false */
 /*global INITIALIZE_SEARCH_FLAG: false */
@@ -327,6 +330,9 @@ function afOnloadOnce() { // jshint ignore:line
             tenpoCode = tenpoPkey.substring(8) - 0;
         }
         var xMergeData = [
+            {"name": "fcmode", "value": FC_MODE},
+            {"name": "baseDate", "value": BASE_DATE},
+            {"name": "tenpoKubun", "value": TENPO_KUBUN},
             {"name": "kigyoCode", "value": kigyoCode},
             {"name": "tenpoCode", "value": tenpoCode}
         ];
