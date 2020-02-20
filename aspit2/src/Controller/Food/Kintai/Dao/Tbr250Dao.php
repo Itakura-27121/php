@@ -657,39 +657,44 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [L_警告者一覧_履歴ログ]
-([作成日時],
- [AspitID],
- [ProgramId],
- [実行ユーザID],
- [FcMode],
- [ComType],
- [WkComType],
- [WkComCD],
- [WkBrcCD],
- [処理ステータス],
- [ファイル名称],
- [実行区分],
- [検索企業CD],
- [検索店舗CD],
- [検索表示用社員CD]
+([作成日時]
+,[AspitID]
+,[ProgramId]
+,[実行ユーザID]
+,[FcMode]
+,[ComType]
+,[WkComType]
+,[WkComCD]
+,[WkBrcCD]
+,[実行区分]
+,[出力形式_ページ番号]
+,[出力形式_日付]
+,[出力形式_時刻]
+,[検索企業CD]
+,[検索店舗CD]
+,[検索表示用社員CD]
 )
-VALUES
-(:createDateTime,
- :aspitId,
- :programId,
- :userId,
- :fcMode,
- :comType,
- :wkComType,
- :wkComCode,
- :wkBrcCode,
- 0,
- '',
- :executeKubun,
- :kigyoCode,
- :tenpoCode,
- :shainCode
-)
+SELECT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,[ProgramId]
+,[ﾕｰｻﾞID] AS [実行ユーザID]
+,:fcMode AS [FcMode]
+,:comType AS [ComType]
+,:wkComType AS [WkComType]
+,[企業CD] AS [WkComCD]
+,:wkBrcCode AS [WkBrcCD]
+,:executeKubun AS [実行区分]
+,[出力形式_ページ番号]
+,[出力形式_日付]
+,[出力形式_時刻]
+,:kigyoCode AS [検索企業CD]
+,:tenpoCode AS [検索店舗CD]
+,:shainCode AS [検索表示用社員CD]
+ FROM [M_ユーザ別画面別帳票表示設定] WITH(NOLOCK)
+ WHERE [企業CD] = :wkComCode
+ AND [ﾕｰｻﾞID] = :userId
+ AND [ProgramID] = :programId
 SQL;
         $aspitSession = $this->getAspitSession();
         $kigyoCode = 0;
