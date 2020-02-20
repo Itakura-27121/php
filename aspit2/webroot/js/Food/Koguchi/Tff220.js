@@ -575,24 +575,28 @@ function asOnClick_recalculateForDate(vSuffix) {
     xCodeList.forEach(function (code) {
         var xRowSelector = "." + (isDayOfWeek ? "day-of-week-" : "weekday-and-holiday-") + code;
         var xTemp;
-        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldUriage" + vSuffix + "]").val(), 0, false);
-        $(xRowSelector).find("span[data-cell-name=oldUriage]").text(xTemp);
-        $(xRowSelector).find("input[name=oldUriage]").val(xTemp);
-        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldYosan" + vSuffix + "]").val(), 0, false);
-        $(xRowSelector).find("span[data-cell-name=oldYosan]").text(xTemp);
-        $(xRowSelector).find("input[name=oldYosan]").val(xTemp);
-        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldCustomerCount" + vSuffix + "]").val(), 0, false);
-        $(xRowSelector).find("span[data-cell-name=oldCustomerCount]").text(xTemp);
-        $(xRowSelector).find("input[name=oldCustomerCount]").val(xTemp);
-        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldRotationRate" + vSuffix + "]").val(), 2, true);
-        $(xRowSelector).find("span[data-cell-name=oldRotationRate]").text(xTemp);
-        $(xRowSelector).find("input[name=oldRotationRate]").val(xTemp);
-        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldCustomerTanka" + vSuffix + "]").val(), 0, false);
-        $(xRowSelector).find("span[data-cell-name=oldCustomerTanka]").text(xTemp);
-        $(xRowSelector).find("input[name=oldCustomerTanka]").val(xTemp);
-        xTemp = hasuShoriWithComma($(xRowSelector + ":first").find("input[name=oldCompleteRate" + vSuffix + "]").val(), 2, true);
-        $(xRowSelector).find("span[data-cell-name=oldCompleteRate]").text(xTemp);
-        $(xRowSelector).find("input[name=oldCompleteRate]").val(xTemp);
+        var $xFirstRow = $(xRowSelector + ":first");
+        var $xRow = $(xRowSelector);
+        if ($xFirstRow.length > 0) {
+            xTemp = hasuShoriWithComma($xFirstRow.find("input[name=oldUriage" + vSuffix + "]").val(), 0, false);
+            $xRow.find("span[data-cell-name=oldUriage]").text(xTemp);
+            $xRow.find("input[name=oldUriage]").val(xTemp);
+            xTemp = hasuShoriWithComma($xFirstRow.find("input[name=oldYosan" + vSuffix + "]").val(), 0, false);
+            $xRow.find("span[data-cell-name=oldYosan]").text(xTemp);
+            $xRow.find("input[name=oldYosan]").val(xTemp);
+            xTemp = hasuShoriWithComma($xFirstRow.find("input[name=oldCustomerCount" + vSuffix + "]").val(), 0, false);
+            $xRow.find("span[data-cell-name=oldCustomerCount]").text(xTemp);
+            $xRow.find("input[name=oldCustomerCount]").val(xTemp);
+            xTemp = hasuShoriWithComma($xFirstRow.find("input[name=oldRotationRate" + vSuffix + "]").val(), 2, true);
+            $xRow.find("span[data-cell-name=oldRotationRate]").text(xTemp);
+            $xRow.find("input[name=oldRotationRate]").val(xTemp);
+            xTemp = hasuShoriWithComma($xFirstRow.find("input[name=oldCustomerTanka" + vSuffix + "]").val(), 0, false);
+            $xRow.find("span[data-cell-name=oldCustomerTanka]").text(xTemp);
+            $xRow.find("input[name=oldCustomerTanka]").val(xTemp);
+            xTemp = hasuShoriWithComma($xFirstRow.find("input[name=oldCompleteRate" + vSuffix + "]").val(), 2, true);
+            $xRow.find("span[data-cell-name=oldCompleteRate]").text(xTemp);
+            $xRow.find("input[name=oldCompleteRate]").val(xTemp);
+        }
     });
     //日別割り振り区分の更新
     $("#divideKubun").val(isDayOfWeek ? "1" : "2");
@@ -1126,7 +1130,7 @@ function asCalculateYosan($vObject) {
         case "averageTime":
             //人件費概算入力表
             asCalculatePersonalCost($vObject);                  //1日あたりの金額、概算金額の小計、合計
-            break;
+            return;
     }
     //ラベル表示の予算項目を再計算し、表示中の値をhidden値に反映
     asSetHiddenByInput($vObject);
