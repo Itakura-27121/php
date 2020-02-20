@@ -451,7 +451,7 @@ SQL;
         if ($pageKey > 0) {
             //改ページキー指定時（店舗セレクタ、従業員セレクタでページ遷移）
             $sql .= ' AND [改ページキー] = :pageKey';
-            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE AND $displayEmployeeCode === '0') {
                 //明細フォームの店舗セレクタでページ遷移時
                 $sql .= ' AND [表示用社員CD] = (SELECT TOP 1 [表示用社員CD] FROM [SVB_警告者一覧_勤怠実績] ';
                 $sql .= ' WHERE [作成日時] = :createDateTime_2 ';
@@ -481,7 +481,7 @@ SQL;
         }
         if ($pageKey > 0) {
             $stmt->bindIntValue('pageKey', $pageKey);
-            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
+            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE AND $displayEmployeeCode === '0') {
                 $stmt->bindStrValue('createDateTime_2', $createDateTime);
                 $stmt->bindStrValue('aspitId_2', $this->getAspitID());
                 $stmt->bindIntValue('pageKey_2', $pageKey);
@@ -1092,7 +1092,7 @@ SQL;
 
             $kigyoName = $pageInfo['企業名称'];
             $tenpoName = $pageInfo['店舗名称'];
-            if($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE){
+            if ($criteria['displayOrder'] === Tbr250Controller::DISPLAY_ORDER_EMPLOYEE) {
                 $displayEmployeeCode = $pageInfo['表示用社員CD'];
             } else {
                 //対象期間順の場合は検索条件フォームから取得する
@@ -1120,7 +1120,7 @@ SQL;
             ];
         }
 
-        if(!$criteria['isTenpo']){
+        if (!$criteria['isTenpo']) {
             $criteriaList[] = [
                 'order' => 5,
                 'name'  => '店舗名',
