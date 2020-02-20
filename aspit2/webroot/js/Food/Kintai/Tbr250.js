@@ -79,9 +79,9 @@
  * ファイルダウンロードフォームの要素定義
  *
  * @typedef {Object} downloadFileForm
+ * @property {Object} fileFormat
  * @property {Object} fileName
  * @property {Object} shoriId
- * @property {string} fileFormat
  */
 
 //DateObj
@@ -227,7 +227,7 @@ function afOnloadOnce() { // jshint ignore:line
             default:
                 if ($(this).hasClass("command-pdf")) {
                     //PDFダウンロード・表示（履歴レイヤ）
-                    asOnClick_commandPdf(this);
+                    as_outputReport($(this).data("fileName"));
                 }
                 break;
         }
@@ -500,6 +500,11 @@ function asInitialize(vResetFlg) {
         //セレクトボックス初期化処理
         dfd_kigyo()
             .then(dfd_tenpo)
+            .then(function(){
+                if (vResetFlg) {
+                    $("#tenpo").change();
+                }
+            })
             .then(function () {
                 //セレクトボックス初期化成功時
                 if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
@@ -581,6 +586,9 @@ function as_getCategoryWarningList(vData) {
                         }
                         $warningList.children("option:first").prop("selected", true);
                         $warningList.change();
+                    }
+                    if (aspit.isEdge()) {
+                        aspit.scrollTop();
                     }
                     break;
                 case CODE_SQL_TIMEOUT:
@@ -1196,15 +1204,15 @@ function asOnClick_outputReport(vExecuteKubun) {
 /**
  * 帳票出力処理
  *
- * @param {string} vFileName
+ * @param {string} vFileName 帳票PDFファイル名
  */
 function as_outputReport(vFileName) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    if ($("#isEdge").val() === "true") {
+    if (aspit.isEdge()) {
         //PDFダウンロード
-        asDownloadFile(vFileName);
+        asDownloadFile("pdf", vFileName, 0);
     } else {
         //PDF表示
         asPreviewPdf(vFileName);
@@ -1214,32 +1222,6 @@ function as_outputReport(vFileName) {
     aspit.closeLoadingWait();
 }
 
-/**
- * ダウンロードファイルを取得する。
- *
- * @param {string} vFileName 対象ファイルのパス
- */
-function asDownloadFile(vFileName) {
-    $(downloadFileForm.fileName).prop("value", vFileName);
-    downloadFileForm.fileFormat = "pdf";
-    downloadFileForm.submit();
-}
-
-/**
- * PDFアイコン押下時処理。
- *
- * @param {object} vObj 押下した要素
- */
-function asOnClick_commandPdf(vObj) {
-    var fileName = $(vObj).data("fileName");
-    if ($("#isEdge").val() === "true") {
-        //PDFダウンロード
-        asDownloadFile(fileName);
-    } else {
-        //PDF表示
-        asPreviewPdf(fileName);
-    }
-}
 
 /**
  * PDFファイルを表示する。
@@ -1646,8 +1628,15 @@ function as_waitDownload(jsonOfWaiting) {
         , success: function (json) { // 正常系処理
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
-                    //ファイルダウンロード
-                    asDownloadFileByShoriId(json.shoriId);
+                    if (json.status === 100) {
+                        //ファイルダウンロード
+                        asDownloadFile("csv", "", json.shoriId);
+                    } else {
+                        //エラー
+                        asShowMainMessage(getAspitMessage(CODE_DOWNLOAD_FAILED));
+                        //処理待ち画像非表示化
+                        aspit.closeLoadingWait();
+                    }
                     break;
                 case CODE_PROCESSING:
                     //待ち合わせ続行
@@ -1670,18 +1659,6 @@ function as_waitDownload(jsonOfWaiting) {
             aspit.closeLoadingWait();
         }
     });
-}
-
-/**
- * ダウンロードファイルを取得する。
- *
- * @param {number} vShoriId 処理ID
- */
-function asDownloadFileByShoriId(vShoriId) {
-    $(downloadFileForm.shoriId).prop("value", vShoriId);
-    downloadFileForm.fileFormat = "csv";
-
-    downloadFileForm.submit();
 }
 
 //endregion
@@ -1955,6 +1932,31 @@ function afValidateMeisai_loadMeisai() {
 
     //チェックOK
     return true;
+}
+
+
+/**
+ * ダウンロードファイルを取得する。
+ *
+ * @param {string} vFileFormat "pdf" or "csv"
+ * @param {string} vFileName   対象ファイル名（PDFダウンロード用）
+ * @param {number} vShoriId    処理ID（CSVダウンロード用）
+ */
+function asDownloadFile(vFileFormat, vFileName, vShoriId) {
+    switch (vFileFormat) {
+        case "pdf":
+            downloadFileForm.fileFormat.value = "pdf";
+            downloadFileForm.fileName.value = vFileName;
+            downloadFileForm.shoriId.value = "";
+            downloadFileForm.submit();
+            break;
+        case "csv":
+            downloadFileForm.fileFormat.value = "csv";
+            downloadFileForm.fileName.value = "";
+            downloadFileForm.shoriId.value = vShoriId;
+            downloadFileForm.submit();
+            break;
+    }
 }
 
 //endregion
