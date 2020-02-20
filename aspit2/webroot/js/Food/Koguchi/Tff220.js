@@ -28,6 +28,8 @@ var dfd_tenpoPkey;
 //データ入力中のセッション切れ防止のためのリクエストを送信する周期（単位：分）
 var requestCycleTime = 20;
 var shouldSendDummyRequest = false;
+//直前のblurイベントが発火した「シミュレータ名 + 要素名」を保持（月度テーブル→詳細テーブル再計算処理時利用）
+var currentBlurObjectName = "";
 
 //region 共通定義の上書き関数
 
@@ -141,6 +143,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //フォーカス移動時イベント
     $(document).on("blur", "table.detail-table input.validate-target", function () {
+        currentBlurObjectName = $(this).parents("table").prop("id").replace("DataTable", "") + "_" + $(this).prop("name");
         asOnBlur_meisaiInputData($(this));
     });
     //三角形開閉ボタン
@@ -513,13 +516,8 @@ function asOnClick_recalculateByDayForMonthYosanDirectInput(vIsInitialize) {
     if (!vIsInitialize) {
         $("#recalculateKubun").val("2");
         $("#monthYosanDirectInput_detailLabel").text("月予算を日割で再計算");
-        $xTargetTable.find("tbody tr").each(function () {
-            $(this).find("input.validate-target:visible").each(function () {
-                asCalculateYosan($(this));
-            });
-        });
-        //入力した予算情報を詳細情報テーブルに反映
-        asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable");
+        //詳細情報テーブルの再計算
+        asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable", true);
     }
 }
 
@@ -554,13 +552,8 @@ function asOnClick_recalculateByDayOfWeekForMonthYosanDirectInput() {
     //表示値の更新
     $("#recalculateKubun").val("1");
     $("#monthYosanDirectInput_detailLabel").text("月予算を曜日別平均割で再計算");
-    $xTargetTable.find("tbody tr").each(function () {
-        $(this).find("input.validate-target:visible").each(function () {
-            asCalculateYosan($(this));
-        });
-    });
-    //入力した予算情報を詳細情報テーブルに反映
-    asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable");
+    //詳細情報テーブルの再計算
+    asCalculateGetsudoDetailTableData("monthYosanDirectInputDataTable", true);
 }
 
 /**
@@ -612,7 +605,7 @@ function asOnClick_recalculateForDate(vSuffix) {
         asCalculateYosan($xUriageYosan);
     });
     //入力した予算情報を詳細情報テーブルに反映
-    asCalculateGetsudoDetailTableData("dateDataTable");
+    asCalculateGetsudoDetailTableData("dateDataTable", false);
     //黄色背景表示制御
     asCheckDifferent("dateDataTable", false);
 }
@@ -725,7 +718,7 @@ function asOnBlur_meisaiInputData($vThisObject) {
     //項目計算処理
     asCalculateYosan($vThisObject);
     //入力した予算情報を詳細(月度)情報テーブルに反映
-    asCalculateGetsudoDetailTableData($vThisObject.parents("table").prop("id"));
+    asCalculateGetsudoDetailTableData($vThisObject.parents("table").prop("id"), false);
 }
 
 /**
@@ -843,7 +836,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                             });
                         });
                         //入力した予算情報を詳細(月度)情報テーブルに反映
-                        asCalculateGetsudoDetailTableData(tableId);
+                        asCalculateGetsudoDetailTableData(tableId, true);
                     } else {
                         //シミュレータ結果が存在する場合、表示値はそのままで計算値との比較を行い、差があれば黄色背景表示とする。
                         asCheckDifferent(tableId, true);
@@ -1250,9 +1243,10 @@ function asSetHiddenByInput($vObject) {
  * 詳細(月度)情報テーブル → 月度(詳細)情報テーブルへのデータ反映処理。
  *
  * @param vTargetTableId {string} 処理対象テーブルID
+ * @param vForceCalculateFlag {boolean} 月度テーブル→詳細テーブルのデータ反映による再計算を強制的に全て行いたい場合（初期化時など）はTrue
  * ※構成比、人件費率の計算・セットもここで行う。
  */
-function asCalculateGetsudoDetailTableData(vTargetTableId) {
+function asCalculateGetsudoDetailTableData(vTargetTableId, vForceCalculateFlag) {
     var xIndex;
     var $xTargetTable = $("#" + vTargetTableId);
     var xSimulatorName = vTargetTableId.replace("DataTable", "");
@@ -1263,37 +1257,59 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
     switch (vTargetTableId) {
         case "monthYosanDirectInputDataTable":
             //・月度情報 → 詳細情報への反映
+            //  ※再計算する詳細情報の項目は、入力した項目とラベル表示中の項目のみ。（残り１項目は値が変化しないため。）
             //月度テーブルの客数伸び率、予算伸び率を詳細テーブルへ反映（客単価は伸び率をもとに求めた客数、予算から算出する）
             var xCustomerCountGrowRate = hasuShoriWithComma($xTargetTable.find("input[name=customerCountGrowRate]").val(), 1, true);
             var xYosanGrowRate = hasuShoriWithComma($xTargetTable.find("input[name=yosanGrowRate]").val(), 1, true);
+            var xInputType = $("input[name=monthYosanDirectInput_inputType]").filter(":checked").val();
             $xTargetTable.find("tbody.simulator-detail-table tr").each(function () {
                 if ($(this).find("span[data-cell-name=yosanCustomerCountGrowRate]").length > 0) {
-                    //取得値と実績データから残りの項目値の計算
                     xIndex = $(this).data("index");
-                    var xResultCustomerCount = hasuShoriWithComma(((100 + parseFloat(xCustomerCountGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldCustomerCount]").val()), 0, false);
-                    $(this).find("span[data-cell-name=yosanCustomerCountGrowRate]").text(xCustomerCountGrowRate);
-                    $("#monthYosanDirectInput_customerCountGrowRate_" + xIndex).val(xCustomerCountGrowRate);
-                    $(this).find("span[data-cell-name=yosanYosanGrowRate]").text(xYosanGrowRate);
-                    $("#monthYosanDirectInput_yosanGrowRate_" + xIndex).val(xYosanGrowRate);
-                    $(this).find("span[data-cell-name=yosanCustomerCount]").text(xResultCustomerCount);
-                    $("#monthYosanDirectInput_customerCount_" + xIndex).val(xResultCustomerCount);
-                    xTemp = hasuShoriWithComma(divideSafeZero(xResultCustomerCount, $(this).find("input[name=oldSeatCount]").val()), 2, true);
-                    $(this).find("span[data-cell-name=yosanRotationRate]").text(xTemp);
-                    $("#monthYosanDirectInput_rotationRate_" + xIndex).val(xTemp);
-                    var xYosanUriageYosan = hasuShoriWithComma(((100 + parseFloat(xYosanGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldUriage]").val()), 0, false);
-                    $(this).find("span[data-cell-name=yosanUriageYosan]").text(xYosanUriageYosan);
-                    $("#monthYosanDirectInput_uriageYosan_" + xIndex).val(xYosanUriageYosan);
-                    xTemp = hasuShoriWithComma(divideSafeZero(xYosanUriageYosan, xResultCustomerCount), 0, false);
-                    $(this).find("span[data-cell-name=yosanCustomerTanka]").text(xTemp);
-                    $("#monthYosanDirectInput_customerTanka_" + xIndex).val(xTemp);
-                    xTemp = hasuShoriWithComma(parseIntRemoveComma(xTemp) - parseIntRemoveComma($(this).find("input[name=oldCustomerTanka]").val()), 0, false);
-                    $(this).find("span[data-cell-name=yosanCustomerTankaSubtract]").text(xTemp);
-                    $("#monthYosanDirectInput_customerTankaSubtract_" + xIndex).val(xTemp);
-                    //構成比
-                    var xWorkYosanUriageYosan = parseIntRemoveComma(xYosanUriageYosan) * parseIntRemoveComma($(this).find("input[name=dateCount]").val());
-                    xTemp = hasuShoriWithComma(divideSafeZero(xWorkYosanUriageYosan, $("#monthYosanDirectInput_uriageYosan").val()) * 100, 1, true);
-                    $(this).find("span[data-cell-name=yosanRatio]").text(xTemp);
-                    $("#monthYosanDirectInput_ratio_" + xIndex).val(xTemp);
+                    var $xCustomerCount = $("#monthYosanDirectInput_customerCount_" + xIndex);
+                    var $xUriageYosan = $("#monthYosanDirectInput_uriageYosan_" + xIndex);
+                    var xYosanCustomerCount = parseIntRemoveComma($xCustomerCount.val());
+                    var xYosanUriageYosan = parseIntRemoveComma($xUriageYosan.val());
+                    //人件費概算入力表のblurイベントによる起動時、人件費率以外の再計算は不要。
+                    if (currentBlurObjectName.indexOf("personalCostTable") === -1 || vForceCalculateFlag) {
+                        //取得値と実績データから残りの項目値の計算
+                        if (currentBlurObjectName === "monthYosanDirectInput_yosanCustomerCount" || vForceCalculateFlag ||
+                            currentBlurObjectName === "monthYosanDirectInput_yosanCustomerCountGrowRate" || xInputType === "2") {
+                            //客数の再計算（客数入力時、または入力項目が「客単価と金額」の場合）
+                            xYosanCustomerCount = hasuShoriWithComma(((100 + parseFloat(xCustomerCountGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldCustomerCount]").val()), 0, false);
+                            $(this).find("span[data-cell-name=yosanCustomerCountGrowRate]").text(xCustomerCountGrowRate);
+                            $("#monthYosanDirectInput_customerCountGrowRate_" + xIndex).val(xCustomerCountGrowRate);
+                            $(this).find("span[data-cell-name=yosanCustomerCount]").text(xYosanCustomerCount);
+                            $xCustomerCount.val(xYosanCustomerCount);
+                            xTemp = hasuShoriWithComma(divideSafeZero(xYosanCustomerCount, $(this).find("input[name=oldSeatCount]").val()), 2, true);
+                            $(this).find("span[data-cell-name=yosanRotationRate]").text(xTemp);
+                            $("#monthYosanDirectInput_rotationRate_" + xIndex).val(xTemp);
+                        }
+                        if (currentBlurObjectName === "monthYosanDirectInput_yosanUriageYosan" || vForceCalculateFlag ||
+                            currentBlurObjectName === "monthYosanDirectInput_yosanYosanGrowRate" || xInputType === "3") {
+                            //金額の再計算（金額入力時、または入力項目が「客数と客単価」の場合）
+                            xYosanUriageYosan = hasuShoriWithComma(((100 + parseFloat(xYosanGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldUriage]").val()), 0, false);
+                            $(this).find("span[data-cell-name=yosanUriageYosan]").text(xYosanUriageYosan);
+                            $xUriageYosan.val(xYosanUriageYosan);
+                            $(this).find("span[data-cell-name=yosanYosanGrowRate]").text(xYosanGrowRate);
+                            $("#monthYosanDirectInput_yosanGrowRate_" + xIndex).val(xYosanGrowRate);
+                        }
+                        if (currentBlurObjectName === "monthYosanDirectInput_yosanCustomerTanka" || vForceCalculateFlag ||
+                            currentBlurObjectName === "monthYosanDirectInput_yosanCustomerTankaSubtract" || xInputType === "1") {
+                            //客単価の再計算（客単価入力時、または入力項目が「客数と金額」の場合）
+                            xTemp = hasuShoriWithComma(divideSafeZero(xYosanUriageYosan, xYosanCustomerCount), 0, false);
+                            $(this).find("span[data-cell-name=yosanCustomerTanka]").text(xTemp);
+                            $("#monthYosanDirectInput_customerTanka_" + xIndex).val(xTemp);
+                            xTemp = hasuShoriWithComma(parseIntRemoveComma(xTemp) - parseIntRemoveComma($(this).find("input[name=oldCustomerTanka]").val()), 0, false);
+                            $(this).find("span[data-cell-name=yosanCustomerTankaSubtract]").text(xTemp);
+                            $("#monthYosanDirectInput_customerTankaSubtract_" + xIndex).val(xTemp);
+                        }
+
+                        //構成比
+                        var xWorkYosanUriageYosan = parseIntRemoveComma(xYosanUriageYosan) * parseIntRemoveComma($(this).find("input[name=dateCount]").val());
+                        xTemp = hasuShoriWithComma(divideSafeZero(xWorkYosanUriageYosan, $("#monthYosanDirectInput_uriageYosan").val()) * 100, 1, true);
+                        $(this).find("span[data-cell-name=yosanRatio]").text(xTemp);
+                        $("#monthYosanDirectInput_ratio_" + xIndex).val(xTemp);
+                    }
                     //人件費率
                     if (xVisiblePersonalCostTable) {
                         if (xPersonalCostInputType === "1") {
@@ -1409,7 +1425,7 @@ function asCalculateGetsudoDetailTableData(vTargetTableId) {
         default:
             //人件費概算入力表が入力された場合、他のテーブルの情報を更新する。
             ["monthYosanDirectInputDataTable", "dayOfWeekDataTable", "weekdayAndHolidayDataTable", "dateDataTable"].forEach(function (value) {
-                asCalculateGetsudoDetailTableData(value);
+                asCalculateGetsudoDetailTableData(value, false);
             });
     }
     //差異表示制御（黄色背景 or 通常背景）
