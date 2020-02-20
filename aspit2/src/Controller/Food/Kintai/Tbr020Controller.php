@@ -224,20 +224,28 @@ class Tbr020Controller extends BaseAspitKintaiController
         //------画面遷移用検索条件取得処理------
         //他画面からの条件($requestData)優先
         $jsInitValues = [
-            'searchCondition' => '',
-            'targetDateFrom'  => '',
-            'targetDateTo'    => '',
-            'targetYm'        => '',
-            'kigyoCode'       => '',
-            'tenpoPkey'       => '',
-            'bushoPkey'       => '',
-            'kanriKubun'      => '',
-            'kanriKubun1'     => '',
-            'kanriKubun2'     => '',
-            'kanriKubun3'     => '',
-            'employeeKubun'   => '',
-            'employeeCode'    => '',
-            'moveFrom'        => '',
+            'searchCondition'         => '',
+            'targetDateFrom'          => '',
+            'targetDateTo'            => '',
+            'targetYm'                => '',
+            'kigyoCode'               => '',
+            'tenpoPkey'               => '',
+            'bushoPkey'               => '',
+            'kanriKubunCondition'     => '0',
+            'kanriKubun'              => '',
+            'kanriKubun1'             => '',
+            'kanriKubun2'             => '',
+            'kanriKubun3'             => '',
+            'displayAffiliation'      => '1',
+            'employeeKubun'           => '',
+            'employeeCode'            => '',
+            'dakokuDifference'        => '1',
+            'dakokuDifferenceDisplay' => '0',
+            'includeAutoCreation'     => '1',
+            'meisaiDakokuDisplay'     => '0',
+            'dakokuDateDisplay'       => '0',
+            'zeroDisplay'             => '1',
+            'moveFrom'                => '',
         ];
 
         if ($requestData['isReturnToThis']) {
@@ -246,8 +254,8 @@ class Tbr020Controller extends BaseAspitKintaiController
             $jsInitValues['targetDateFrom'] = $searchFormData['targetDateFrom'];
             $jsInitValues['targetDateTo'] = $searchFormData['targetDateTo'];
             $jsInitValues['targetYm'] = $searchFormData['targetYm'];
-            if (array_key_exists('kigyoCode', $requestData)) {
-                $jsInitValues['kigyoCode'] = $requestData['kigyoCode'];
+            if (array_key_exists('kigyoCode', $searchFormData)) {
+                $jsInitValues['kigyoCode'] = $searchFormData['kigyoCode'];
             }
             if (is_array($searchFormData['tenpoPkey'])) {
                 $jsInitValues['tenpoPkey'] = implode(',', $searchFormData['tenpoPkey']);
@@ -255,6 +263,7 @@ class Tbr020Controller extends BaseAspitKintaiController
             if (is_array($searchFormData['bushoPkey'])) {
                 $jsInitValues['bushoPkey'] = implode(',', $searchFormData['bushoPkey']);
             }
+            $jsInitValues['kanriKubunCondition'] = $searchFormData['kanriKubunCondition'];
             if (is_array($searchFormData['kanriKubun'])) {
                 $jsInitValues['kanriKubun'] = implode(',', $searchFormData['kanriKubun']);
             }
@@ -263,8 +272,15 @@ class Tbr020Controller extends BaseAspitKintaiController
             $jsInitValues['kanriKubun3'] = $searchFormData['kanriKubun3'];
             $jsInitValues['employeeKubun'] = $searchFormData['employeeKubun'];
             $jsInitValues['employeeCode'] = $searchFormData['employeeCode'];
+            $jsInitValues['displayAffiliation'] = $searchFormData['displayAffiliation'];
+            $jsInitValues['dakokuDifference'] = $searchFormData['dakokuDifference'];
+            $jsInitValues['dakokuDifferenceDisplay'] = $searchFormData['dakokuDifferenceDisplay'];
+            $jsInitValues['includeAutoCreation'] = $searchFormData['includeAutoCreation'];
+            $jsInitValues['meisaiDakokuDisplay'] = $searchFormData['meisaiDakokuDisplay'];
+            $jsInitValues['dakokuDateDisplay'] = $searchFormData['dakokuDateDisplay'];
+            $jsInitValues['zeroDisplay'] = $searchFormData['zeroDisplay'];
 
-        }elseif($requestData['backUrl'] || $requestData['moveFrom']){
+        } elseif ($requestData['backUrl'] || $requestData['moveFrom']) {
             // 他画面からの遷移
             //検索条件
             if (array_key_exists('dateMethod', $requestData)) {
@@ -335,6 +351,7 @@ class Tbr020Controller extends BaseAspitKintaiController
         $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
         $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $initializeSearchFlag);
+        $this->addJsBoolParameter('IS_RETURN_TO_THIS', ($requestData['isReturnToThis'] === '1'));
         $this->addJsStringParameter('INIT_VALUE_SEARCH_CONDITION', $jsInitValues['searchCondition']);
         $this->addJsStringParameter('INIT_VALUE_TARGET_DATE_FROM', $jsInitValues['targetDateFrom']);
         $this->addJsStringParameter('INIT_VALUE_TARGET_DATE_TO', $jsInitValues['targetDateTo']);
@@ -342,12 +359,21 @@ class Tbr020Controller extends BaseAspitKintaiController
         $this->addJsStringParameter('INIT_VALUE_KIGYO_CODE', $jsInitValues['kigyoCode']);
         $this->addJsStringParameter('INIT_VALUE_TENPO_PKEY', $jsInitValues['tenpoPkey']);
         $this->addJsStringParameter('INIT_VALUE_BUSHO_PKEY', $jsInitValues['bushoPkey']);
+        $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN_CONDITION', $jsInitValues['kanriKubunCondition']);
         $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN', $jsInitValues['kanriKubun']);
         $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN1', $jsInitValues['kanriKubun1']);
         $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN2', $jsInitValues['kanriKubun2']);
         $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN3', $jsInitValues['kanriKubun3']);
+        $this->addJsStringParameter('INIT_VALUE_DISPLAY_AFFILIATION', $jsInitValues['displayAffiliation']);
         $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_KUBUN', $jsInitValues['employeeKubun']);
         $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_CODE', $jsInitValues['employeeCode']);
+        $this->addJsStringParameter('INIT_VALUE_DAKOKU_DIFFERENCE', $jsInitValues['dakokuDifference']);
+        $this->addJsStringParameter('INIT_VALUE_DAKOKU_DIFFERENCE_DISPLAY', $jsInitValues['dakokuDifferenceDisplay']);
+        $this->addJsStringParameter('INIT_VALUE_INCLUDE_AUTO_CREATION', $jsInitValues['includeAutoCreation']);
+        $this->addJsStringParameter('INIT_VALUE_MEISAI_DAKOKU_DISPLAY', $jsInitValues['meisaiDakokuDisplay']);
+        $this->addJsStringParameter('INIT_VALUE_DAKOKU_DATA_DISPLAY', $jsInitValues['dakokuDateDisplay']);
+        $this->addJsStringParameter('INIT_VALUE_ZERO_DISPLAY', $jsInitValues['zeroDisplay']);
+
         $this->addJsStringParameter('MOVE_FROM', $jsInitValues['moveFrom']);
 
         //・画面固有View変数の初期化

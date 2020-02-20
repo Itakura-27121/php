@@ -1366,7 +1366,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('kigyo', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('tenpo', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('employeeKubun', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('employeeCode', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('displayEmployeeCode', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <input type="hidden" id="resultCode" value="<?= h($resultCode) ?>"/>
