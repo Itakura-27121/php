@@ -498,7 +498,7 @@ function asInitialize(vResetFlg) {
         //セレクトボックス初期化処理
         dfd_kigyo()
             .then(dfd_tenpo)
-            .then(function(){
+            .then(function () {
                 if (vResetFlg) {
                     $("#tenpo").change();
                 }
@@ -1851,6 +1851,8 @@ function asSetHiddenSelectedKigyoTenpo() {
  * 警告絞り込みの有無を取得してhiddenにセットする。
  */
 function asSetHiddenSelectedWarning() {
+    var unselectedCategory = false;
+    var categoryName = "";
     var $hidSelectWarning = $("#hidSelectedWarning");
     $hidSelectWarning.val("全て");
     var $idList = $("#outputCriteriaTable select.selectWarningList").map(function () {
@@ -1861,16 +1863,23 @@ function asSetHiddenSelectedWarning() {
         var selectedValues = $warningSelector.val();
         if (selectedValues.indexOf("0") >= 0) {
             //「全て」選択時
+            if (!categoryName) {
+                categoryName = $(".span-category-name")[index].innerText;
+            }
             continue;
         }
         if (selectedValues.slice(-1)[0] === "-1") {
             //「未選択」のみ選択時
-            $hidSelectWarning.val("絞り込み有 (" + $(".span-category-name")[index].innerText + ") 他");
-            break;
+            unselectedCategory = true;
+            continue;
         }
         //選択された警告内容をhiddenに書き込み
         $hidSelectWarning.val("絞り込み有 (" + $warningSelector.find("option:selected:last").text() + ") 他");
-        break;
+        return;
+    }
+    if (unselectedCategory) {
+        //選択された警告が無く、未選択の警告カテゴリがある場合
+        $hidSelectWarning.val("絞り込み有 (" + categoryName + ") 他");
     }
 }
 
