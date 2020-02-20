@@ -309,16 +309,17 @@ class Tbr250Controller extends BaseAspitKintaiController
         $createDateTime = '';
         $shoriId = '';
         $batchId = '';
+        $executeKubun = $requestData['executeKubun'];
 
         //アクセスログ出力
-        if ($requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_SEARCH) {
+        if ($executeKubun === self::EXECUTE_KUBUN_SEARCH) {
             $this->logger->access('警告者一覧');
-        } elseif ($requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_PREVIEW) {
+        } elseif ($executeKubun === self::EXECUTE_KUBUN_PREVIEW) {
             $this->logger->access('警告者一覧(帳票)');
         }
 
         //検索、プレビュー時は作成日時を更新
-        switch ($requestData['hidExecuteKubun']) {
+        switch ($executeKubun) {
             case self::EXECUTE_KUBUN_SEARCH:
             case self::EXECUTE_KUBUN_PREVIEW:
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
@@ -352,7 +353,7 @@ class Tbr250Controller extends BaseAspitKintaiController
             }
         }
         try {
-            if ($requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_SEARCH || $requestData['hidExecuteKubun'] === self::EXECUTE_KUBUN_PREVIEW) {
+            if ($executeKubun === self::EXECUTE_KUBUN_SEARCH || $executeKubun === self::EXECUTE_KUBUN_PREVIEW) {
                 //・締日チェックのため[W_抽出条件_選択店舗]は先に登録する
                 $this->logger->debug('Tbr250Controller->kickExeTbp250：[W_抽出条件_選択店舗]登録');
                 $dao->insertWorkCriteriaTenpo($createDateTime, $this->getFCMode(), $this->getBaseDate(), $requestData);
@@ -398,7 +399,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime'));
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime', 'executeKubun'));
     }
 
     /**
@@ -417,11 +418,14 @@ class Tbr250Controller extends BaseAspitKintaiController
             'resultMessage'  => '',
             'createDateTime' => '',
             'fileName'       => '',
+            'executeKubun'   => '',
+            'status'         => '0',
         ];
 
         //JSから渡されたデータを取得
         $requestData = $this->request->getData();
         $result['createDateTime'] = $requestData['createDateTime'];
+        $result['executeKubun'] = $requestData['executeKubun'];
 
         //ステータス確認
         $batchStatus = $this->selectBatchStatus($requestData['batchId']);
@@ -431,6 +435,7 @@ class Tbr250Controller extends BaseAspitKintaiController
                 case CODE_SUCCESSFUL:
                     //バッチ処理終了
                     $records = $dao->selectWarningListLogByShoriId($requestData['shoriId']);
+                    $result['status'] = $records['処理ステータス'];
                     switch ($records['処理ステータス']) {
                         case LStatusCode::SUCCESSFUL:
                             //正常終了
@@ -450,6 +455,8 @@ class Tbr250Controller extends BaseAspitKintaiController
                     break;
                 case CODE_PROCESSING:
                     //バッチ処理中
+                    $records = $dao->selectWarningListLogByShoriId($requestData['shoriId']);
+                    $result['status'] = $records['処理ステータス'];
                     $result['resultCode'] = CODE_PROCESSING;
                     break;
                 default:

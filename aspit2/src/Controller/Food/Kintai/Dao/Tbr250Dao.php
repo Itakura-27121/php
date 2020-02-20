@@ -565,7 +565,7 @@ SQL;
     {
         $this->logger->debug('Tbr250Dao->insertLogAndWork：[ログテーブル・ワークテーブルを登録して処理IDを取得');
         $shoriId = $this->insertWarningListLog($createDateTime, $fcMode, $criteria);
-        switch ($criteria['hidExecuteKubun']) {
+        switch ($criteria['executeKubun']) {
             case Tbr250Controller::EXECUTE_KUBUN_SEARCH:
                 $this->insertWorkCriteria($createDateTime, $fcMode, $criteria);
                 $this->insertWorkCriteriaWarning($createDateTime, $criteria);
@@ -637,7 +637,7 @@ SQL;
         $kigyoCode = 0;
         $tenpoCode = 0;
         $shainCode = 0;
-        if ($criteria['hidExecuteKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
+        if ($criteria['executeKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
             if ($fcMode === FcMode::NORMAL || $fcMode === FcMode::SVR) {
                 $kigyoCode = $aspitSession->workComCode();
             } else {
@@ -663,7 +663,7 @@ SQL;
         $stmt->bindIntValue('wkComType', $aspitSession->workUserType());
         $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
         $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
-        $stmt->bindIntValue('executeKubun', $criteria['hidExecuteKubun']);
+        $stmt->bindIntValue('executeKubun', $criteria['executeKubun']);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
@@ -1069,7 +1069,7 @@ SQL;
             'value' => $criteriaValue,
         ];
 
-        if ($criteria['hidExecuteKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
+        if ($criteria['executeKubun'] === Tbr250Controller::EXECUTE_KUBUN_SELECTED) {
             //選択データ出力の場合、表示中の企業名,店舗名,表示用社員CDを取得する
 //SQL構築
             $sql = <<<SQL

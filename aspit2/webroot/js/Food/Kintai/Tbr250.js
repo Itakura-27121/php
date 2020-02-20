@@ -48,7 +48,6 @@
  * @property {Object} displayOrder
  * @property {Object} overtimeWriteMethod
  * @property {Object} createDateTime
- * @property {object} hidExecuteKubun
  * @property {Object} fcmode
  */
 
@@ -57,7 +56,6 @@
  *
  * @typedef {Object} meisaiForm
  * @property {Object} pageNumber
- * @property {object} hidExecuteKubun
  */
 
 /**
@@ -778,17 +776,18 @@ function asOnClick_loadMeisai() {
     //従業員名の表示クリア
     $("#employeeName").empty();
 
-    //実行区分を保持
-    searchForm.hidExecuteKubun.value = EXECUTE_KUBUN_SEARCH;
-
     //検索条件入力部非表示化
     aspit.toggleSearchBlock(false);
     //明細Div・メッセージを非表示化
     $("#resultContainer").hide();
     asHideMainMessage();
 
+    var xMergeData = [
+        {"name": "executeKubun", "value": EXECUTE_KUBUN_SEARCH}
+    ];
+
     //Exe起動処理要求
-    as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
+    as_kickExeTbp250(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 /**
@@ -887,12 +886,12 @@ function as_kickExeTbp250(vData) {
         , data: vData
         , success: function (json) { // 正常系処理
             //バッチ起動時点の作成日時を保持
-            if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_SEARCH || searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW) {
+            if (json.executeKubun === EXECUTE_KUBUN_SEARCH || json.executeKubun === EXECUTE_KUBUN_PREVIEW) {
                 $("#createDateTime").val(json.createDateTime);
             }
 
             //出力履歴表示
-            if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW && json.resultCode === CODE_SUCCESSFUL) {
+            if (json.executeKubun === EXECUTE_KUBUN_PREVIEW && json.resultCode === CODE_SUCCESSFUL) {
                 as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
             }
 
@@ -922,6 +921,7 @@ function as_kickExeTbp250(vData) {
  * @property {string} batchId
  * @property {string} shoriId
  * @property {string} createDateTime
+ * @property {number} executeKubun
  */
 function as_waitTbp250(jsonOfPdf) {
     if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
@@ -933,7 +933,8 @@ function as_waitTbp250(jsonOfPdf) {
             {"name": "fcmode", "value": searchForm.fcmode.value},
             {"name": "paging_pageNumber", "value": 1},
             {"name": "paging_pageKey", "value": 0},
-            {"name": "paging_displayEmployeeCode", "value": 0}
+            {"name": "paging_displayEmployeeCode", "value": 0},
+            {"name": "executeKubun", "value": jsonOfPdf.executeKubun}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
@@ -941,47 +942,44 @@ function as_waitTbp250(jsonOfPdf) {
             , url: URL_WAIT_TBP_250
             , data: xData
             , success: function (json) { // 正常系処理
-                switch (json.resultCode) {
-                    case CODE_SUCCESSFUL:
-                        if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW && $("#layerLevel1Container").css("display") === "none") {
-                            return;
-                        }
-                        switch (searchForm.hidExecuteKubun.value) {
-                            case EXECUTE_KUBUN_SEARCH:
-                                //明細読み込み
-                                as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
-                                break;
-                            case EXECUTE_KUBUN_PREVIEW:
-                                //出力履歴再読み込み
-                                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
-                                break;
-                            case EXECUTE_KUBUN_ALL:
-                            case EXECUTE_KUBUN_SELECTED:
-                                //帳票出力
-                                as_outputReport(json.fileName);
-                                break;
-                        }
-                        break;
-                    case CODE_PROCESSING:
-                        if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW) {
+                if (json.executeKubun === EXECUTE_KUBUN_PREVIEW) {
+                    if ($("#layerLevel1Container").css("display") === "block") {
+                        if (json.status < 100) {
+                            if (json.status > 0) {
+                                $("#shoriStatus_" + jsonOfPdf.shoriId).text("処理中(" + json.status + "/3)");
+                            }
+                            //毎秒更新チェック
+                            window.setTimeout(function () {
+                                as_waitTbp250(jsonOfPdf);
+                            }, 1000);
+                        } else {
                             //出力履歴再読み込み
                             as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
                         }
+                    }
+                } else {
+                    if (json.status < 100) {
                         //待ち合わせ続行
                         window.setTimeout(function () {
                             as_waitTbp250(jsonOfPdf);
-                        }, 5000);
-                        break;
-                    default:
-                        //エラー
-                        asShowMainMessage(aspit.lfToBr(json.resultMessage));
-                        if (searchForm.hidExecuteKubun.value === EXECUTE_KUBUN_PREVIEW) {
-                            //出力履歴再読み込み
-                            as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                        }, 1000);
+                    } else {
+                        if (json.resultCode === CODE_SUCCESSFUL) {
+                            if (json.executeKubun === EXECUTE_KUBUN_SEARCH) {
+                                //明細読み込み
+                                as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
+                            } else {
+                                //帳票出力
+                                as_outputReport(json.fileName);
+                            }
+                        } else {
+                            //エラー
+                            asShowMainMessage(aspit.lfToBr(json.resultMessage));
+                            //処理待ち画像非表示化
+                            aspit.closeLoadingWait();
                         }
-                        //処理待ち画像非表示化
-                        aspit.closeLoadingWait();
-                        break;
+                    }
+
                 }
             }
             , error: function () { // Ajaxエラー時処理
@@ -1043,17 +1041,18 @@ function asOnClick_preview() {
     //従業員名の表示クリア
     $("#employeeName").empty();
 
-    //実行区分を保持
-    searchForm.hidExecuteKubun.value = EXECUTE_KUBUN_PREVIEW;
-
     //検索条件入力部非表示化
     aspit.toggleSearchBlock(false);
     //明細Div・メッセージを非表示化
     $("#resultContainer").hide();
     asHideMainMessage();
 
+    var xMergeData = [
+        {"name": "executeKubun", "value": EXECUTE_KUBUN_PREVIEW}
+    ];
+
     //Exe起動処理要求
-    as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
+    as_kickExeTbp250(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 //endregion
@@ -1179,12 +1178,12 @@ function asOnClick_outputReport(vExecuteKubun) {
     //警告絞り込みの有無を取得
     asSetHiddenSelectedWarning();
 
-    //実行区分を保持
-    searchForm.hidExecuteKubun.value = vExecuteKubun;
-    meisaiForm.hidExecuteKubun.value = vExecuteKubun;
+    var xMergeData = [
+        {"name": "executeKubun", "value": vExecuteKubun}
+    ];
 
     //Exe起動処理要求
-    as_kickExeTbp250(aspit.getFormData(meisaiForm, null, null));
+    as_kickExeTbp250(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**
@@ -1279,11 +1278,12 @@ function asOnClick_recalculate() {
     //従業員名の表示クリア
     $("#employeeName").empty();
 
-    //実行区分を保持
-    searchForm.hidExecuteKubun.value = EXECUTE_KUBUN_SEARCH;
+    var xMergeData = [
+        {"name": "executeKubun", "value": EXECUTE_KUBUN_SEARCH}
+    ];
 
     //Exe起動処理要求
-    as_kickExeTbp280(aspit.getFormData(searchForm, null, null));
+    as_kickExeTbp280(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 /**
@@ -1505,7 +1505,8 @@ function as_waitTbp290(jsonOfPdf) {
     if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
         var xMergeData = [
-            {"name": "batchId", "value": jsonOfPdf.batchId}
+            {"name": "batchId", "value": jsonOfPdf.batchId},
+            {"name": "executeKubun", "value": EXECUTE_KUBUN_SEARCH}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
@@ -1516,7 +1517,7 @@ function as_waitTbp290(jsonOfPdf) {
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
                         //明細読み込み
-                        as_kickExeTbp250(aspit.getFormData(searchForm, null, null));
+                        as_kickExeTbp250(aspit.getFormData(searchForm, xMergeData, null));
                         break;
                     case CODE_PROCESSING:
                         //待ち合わせ続行
