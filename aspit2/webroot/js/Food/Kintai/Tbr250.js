@@ -500,6 +500,11 @@ function asInitialize(vResetFlg) {
         //セレクトボックス初期化処理
         dfd_kigyo()
             .then(dfd_tenpo)
+            .then(function(){
+                if (vResetFlg) {
+                    $("#tenpo").change();
+                }
+            })
             .then(function () {
                 //セレクトボックス初期化成功時
                 if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
@@ -581,6 +586,9 @@ function as_getCategoryWarningList(vData) {
                         }
                         $warningList.children("option:first").prop("selected", true);
                         $warningList.change();
+                    }
+                    if (aspit.isEdge()) {
+                        aspit.scrollTop();
                     }
                     break;
                 case CODE_SQL_TIMEOUT:
