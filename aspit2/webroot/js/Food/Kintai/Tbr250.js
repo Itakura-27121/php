@@ -903,16 +903,20 @@ function as_kickExeTbp250(vData) {
             if (json.executeKubun === EXECUTE_KUBUN_SEARCH || json.executeKubun === EXECUTE_KUBUN_PREVIEW) {
                 $("#createDateTime").val(json.createDateTime);
             }
-
-            //出力履歴表示
-            if (json.executeKubun === EXECUTE_KUBUN_PREVIEW && json.resultCode === CODE_SUCCESSFUL) {
-                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+            if (json.executeKubun === EXECUTE_KUBUN_PREVIEW) {
+                if (json.resultCode === CODE_SUCCESSFUL) {
+                    var xFuncSuccess = function () {
+                        as_waitTbp250(json);
+                    };
+                    //履歴レイヤ表示
+                    as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false, xFuncSuccess);
+                }
+            } else {
+                //待ち合わせ（プレビュー以外）
+                setTimeout(function () {
+                    as_waitTbp250(json);
+                }, 5000);
             }
-
-            // 待ち合わせ（初回は10秒）
-            setTimeout(function () {
-                as_waitTbp250(json);
-            }, 10000);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1096,8 +1100,9 @@ function asOnClick_loadHistoryLayer() {
  *
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param {bool}   isProcessing 処理中フラグ
+ * @param {function} vFuncSuccess  成功時実行処理
  */
-function as_loadHistoryLayer(vData, isProcessing) {
+function as_loadHistoryLayer(vData, isProcessing, vFuncSuccess) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -1112,6 +1117,9 @@ function as_loadHistoryLayer(vData, isProcessing) {
         , success: function () {
             var resultCode = $("#resultCode_loadHistoryLayer").val() - 0;
             initialize_loadHistoryLayer(resultCode, isProcessing);
+            if (vFuncSuccess) {
+                vFuncSuccess();
+            }
         }
         , error: function () {
             //Ajaxエラー
