@@ -66,7 +66,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->textarea("simulatorRemarks", 5,
                         ['id' => 'simulatorRemarks', 'value' => $monthYosanData['過去実績平均']['備考']]) ?>
                 <?php else: ?>
-                    <?= $monthYosanData['過去実績平均']['備考'] ?>
+                    <?= lfToBr($monthYosanData['過去実績平均']['備考']) ?>
                 <?php endif; ?>
             </div>
         </div>
