@@ -9,7 +9,7 @@
 /*region index用 */
 
 #mainAreaContainer {
-    max-width: 980px;
+    min-width: 920px;
 }
 
 #criteriaTable {
@@ -109,7 +109,7 @@
 
 /*明細ヘッダの従業員セレクト*/
 #meisaiEmployeeList {
-    width: 250px;
+    width: 180px;
 }
 
 /*データ出力ボタン*/
