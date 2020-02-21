@@ -651,6 +651,7 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('sortList', ['val' => h($meisaiFormData['sortList'])]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <?php /*勤怠一覧表への遷移の為のフォーム*/ ?>
+    <?php $meisaiFormData += ['tenpo' => []]; ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTBR020Form', 'type' => 'post', 'url' => $meisaiFormData['pageMoveToTBR020Url']]); ?>
     <?= $this->AspitFood->hidden('moveFrom', ['val' => 'pageMoveTBR040']); ?>
     <?= $this->AspitFood->hidden('criteriaJson', ['val' => json_encode($meisaiFormData)]); ?>
@@ -659,7 +660,7 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('targetDateFrom', ['val' => $meisaiFormData['targetDateFrom']]); ?>
     <?= $this->AspitFood->hidden('targetDateTo', ['val' => $meisaiFormData['targetDateTo']]); ?>
     <?= $this->AspitFood->hidden('kigyo', ['val' => $meisaiFormData['kigyo']]); ?>
-    <?= $this->AspitFood->hidden('tenpo', ['val' => implode(',', $meisaiFormData['tenpo'])]); ?>
+    <?= $this->AspitFood->hidden('tenpo', ['val' => $meisaiFormData['tenpo'] ? implode(',', $meisaiFormData['tenpo']):'']); ?>
     <?= $this->AspitFood->hidden('busho', ['val' => implode(',', $meisaiFormData['busho'])]); ?>
     <?= $this->AspitFood->hidden('kanriKubunConditions', ['val' => $meisaiFormData['kanriKubunConditions']]); ?>
     <?= $this->AspitFood->hidden('kanriKubun', ['val' => implode(',', $meisaiFormData['kanriKubun'])]); ?>

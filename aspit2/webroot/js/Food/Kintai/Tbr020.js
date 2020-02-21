@@ -816,7 +816,7 @@ function asCreateBushoList() {
                 defaultBushoCode = "0";
             }
             return {
-                "kigyoCode": kigyoCode,
+                "kigyoCode": 0,
                 "tenpoPKey": $hidTenpoPkey.val(),
                 "defaultValue": defaultBushoCode
             };
