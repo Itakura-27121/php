@@ -138,16 +138,16 @@ class Tbr020Controller extends BaseAspitKintaiController
         //フォームデータ作成
         $getsudo = $this->getGetsudoDateByDate('today', $kintaiMaster_tenpo->getByColName('締日'));
         $searchFormData = [
-            'pageLimit'         => self::PAGE_LIMIT_DEFAULT,
-            'targetDate'        => date_create('now')->format('Y/m/d'),
-            'targetYm'          => $this->getGetsudo('today', $kintaiMaster_tenpo->getByColName('締日'), $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ')),
-            'getsudoFrom'       => $getsudo['from'],
-            'tenpoPkey'         => '',
-            'kigyoCodeForSvr'   => $this->getWorkComCode(),
-            'returnToTbr040Url' => '/food/kintai/tbr040',
-            'criteriaJson'      => '',
-            'backUrl'           => '',
-            'moveFrom'          => '',
+            'pageLimit'             => self::PAGE_LIMIT_DEFAULT,
+            'initializeTargetDate'  => date_create('now')->format('Y/m/d'),
+            'initializeTargetYm'    => $this->getGetsudo('today', $kintaiMaster_tenpo->getByColName('締日'), $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ')),
+            'initializeGetsudoFrom' => $getsudo['from'],
+            'tenpoPkey'             => '',
+            'kigyoCodeForSvr'       => $this->getWorkComCode(),
+            'returnToTbr040Url'     => '/food/kintai/tbr040',
+            'criteriaJson'          => '',
+            'backUrl'               => '',
+            'moveFrom'              => '',
         ];
 
         //勤怠集計表の戻るためのURL

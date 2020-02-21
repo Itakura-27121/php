@@ -240,6 +240,8 @@ class Tbr040Controller extends BaseAspitKintaiController
             'hidTenpo'                => '0',
             'hidBusho'                => '0',
             'hidKanriKubun'           => '0',
+            'backUrl'                 => '',
+            'criteriaJson'            => '',
         ];
         //締日、月度ﾌﾗｸﾞを取得する
         $KintaiMasterDao = new KintaiMasterDao($this);
@@ -253,8 +255,8 @@ class Tbr040Controller extends BaseAspitKintaiController
         $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
         $getsudoFlag = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
 
-        $searchFormData['targetGetsudo'] = $this->getGetsudo($now, $shimeDay, $getsudoFlag);
-        $searchFormData['targetDateFrom'] = $this->getGetsudoDate($searchFormData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
+        $searchFormData['initializeTargetGetsudo'] = $this->getGetsudo($now, $shimeDay, $getsudoFlag);
+        $searchFormData['initializeTargetDateFrom'] = $this->getGetsudoDate($searchFormData['initializeTargetGetsudo'], $shimeDay, $getsudoFlag)['from'];
 
         $searchFormData['targetPeriodAttributes'] = [];
         if ($this->getAspitSession()->logonUserType() === UserType::ASPIT) {
@@ -313,15 +315,31 @@ class Tbr040Controller extends BaseAspitKintaiController
         //------画面遷移用検索条件取得処理------
         //他画面からの条件($requestData)優先
         $jsInitValues = [
-            'dateMethod'     => '0',
-            'targetGetsudo'  => $searchFormData['targetDateFrom'],
-            'targetDateFrom' => $searchFormData['targetDateFrom'],
-            'dayList'        => '31',
-            'kigyo'          => '0',
-            'tenpo'          => '0',
-            'busho'          => '0',
-            'employeeKubun'  => '2',
-            'kanriKubun'     => '0',
+            'dateMethod'              => '0',
+            'targetGetsudo'           => $searchFormData['initializeTargetGetsudo'],
+            'targetDateFrom'          => $searchFormData['initializeTargetDateFrom'],
+            'dayList'                 => '31',
+            'kigyo'                   => '0',
+            'tenpo'                   => '0',
+            'busho'                   => '0',
+            'kanriKubunConditions'    => '0',
+            'kanriKubun'              => '0',
+            'kanriKubun1'             => '0',
+            'kanriKubun2'             => '0',
+            'kanriKubun3'             => '0',
+            'shainKubun'              => '2',
+            'personalCostWarning'     => '1',
+            'personalCostKingakuFrom' => '',
+            'personalCostKingakuTo'   => '',
+            'displayTargetData'       => '1',
+            'ouen'                    => '0',
+            'trafficCost'             => '0',
+            'countKingaku'            => '0',
+            'sortList'                => '0',
+            'pdfFormatList'           => '0',
+            'itemList1'               => '0',
+            'itemList2'               => '0',
+            'itemList3'               => '0',
         ];
 
         if ($requestData['isReturnToThis']) {
@@ -341,11 +359,28 @@ class Tbr040Controller extends BaseAspitKintaiController
                 $searchFormData['hidBusho'] = implode(',', $searchFormData['busho']);
                 $jsInitValues['busho'] = implode(',', $searchFormData['busho']);
             }
-            $jsInitValues['employeeKubun'] = $searchFormData['employeeKubun'];
+            $jsInitValues['kanriKubunConditions'] = $searchFormData['kanriKubunConditions'];
             if (is_array($searchFormData['kanriKubun'])) {
                 $searchFormData['hidKanriKubun'] = implode(',', $searchFormData['kanriKubun']);
                 $jsInitValues['kanriKubun'] = implode(',', $searchFormData['kanriKubun']);
             }
+            $jsInitValues['kanriKubun1'] = $searchFormData['kanriKubun1'];
+            $jsInitValues['kanriKubun2'] = $searchFormData['kanriKubun2'];
+            $jsInitValues['kanriKubun3'] = $searchFormData['kanriKubun3'];
+            $jsInitValues['shainKubun'] = $searchFormData['shainKubun'];
+            $jsInitValues['personalCostWarning'] = $searchFormData['personalCostWarning'];
+            $jsInitValues['personalCostKingakuFrom'] = $searchFormData['personalCostKingakuFrom'];
+            $jsInitValues['personalCostKingakuTo'] = $searchFormData['personalCostKingakuTo'];
+            $jsInitValues['displayTargetData'] = $searchFormData['displayTargetData'];
+            $jsInitValues['ouen'] = $searchFormData['ouen'];
+            $jsInitValues['trafficCost'] = $searchFormData['trafficCost'];
+            $jsInitValues['countKingaku'] = $searchFormData['countKingaku'];
+            $jsInitValues['sortList'] = $searchFormData['sortList'];
+            $jsInitValues['pdfFormatList'] = $searchFormData['pdfFormatList'];
+            $jsInitValues['itemList1'] = $searchFormData['itemList1'];
+            $jsInitValues['itemList2'] = $searchFormData['itemList2'];
+            $jsInitValues['itemList3'] = $searchFormData['itemList3'];
+
         } else if ($requestData['backUrl']) {
             // 他画面からの遷移－＞初期表示時に検索する
             //検索条件
@@ -354,19 +389,19 @@ class Tbr040Controller extends BaseAspitKintaiController
             }
             //対象期間(月度)
             if (array_key_exists('targetGetsudo', $requestData)) {
-                if($requestData['targetGetsudo'] !== ''){
+                if ($requestData['targetGetsudo'] !== '') {
                     $jsInitValues['targetGetsudo'] = $requestData['targetGetsudo'];
                 }
             }
             //対象期間(日付From)
             if (array_key_exists('targetDateFrom', $requestData)) {
-                if($requestData['targetDateFrom'] !== ''){
+                if ($requestData['targetDateFrom'] !== '') {
                     $jsInitValues['targetDateFrom'] = $requestData['targetDateFrom'];
                 }
             }
             //対象期間(日付範囲)
             if (array_key_exists('dayList', $requestData)) {
-                if($requestData['dayList'] !== ''){
+                if ($requestData['dayList'] !== '') {
                     $jsInitValues['dayList'] = $requestData['dayList'];
                 }
             }
@@ -379,8 +414,8 @@ class Tbr040Controller extends BaseAspitKintaiController
                 $jsInitValues['tenpo'] = $requestData['tenpo'];
             }
             //従業員区分
-            if (array_key_exists('employeeKubun', $requestData)) {
-                $jsInitValues['employeeKubun'] = $requestData['employeeKubun'];
+            if (array_key_exists('shainKubun', $requestData)) {
+                $jsInitValues['shainKubun'] = $requestData['shainKubun'];
             }
         }
 
@@ -420,8 +455,25 @@ class Tbr040Controller extends BaseAspitKintaiController
         $this->addJsStringParameter('INIT_VALUE_KIGYO_CODE', $jsInitValues['kigyo']);
         $this->addJsStringParameter('INIT_VALUE_TENPO_PKEY', $jsInitValues['tenpo']);
         $this->addJsStringParameter('INIT_VALUE_BUSHO_PKEY', $jsInitValues['busho']);
-        $this->addJsStringParameter('INIT_VALUE_EMPLOYEE_KUBUN', $jsInitValues['employeeKubun']);
+        $this->addJsStringParameter('INIT_VALUE_KANRI_CONDITIONS', $jsInitValues['kanriKubunConditions']);
         $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN', $jsInitValues['kanriKubun']);
+        $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN1', $jsInitValues['kanriKubun1']);
+        $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN2', $jsInitValues['kanriKubun2']);
+        $this->addJsStringParameter('INIT_VALUE_KANRI_KUBUN3', $jsInitValues['kanriKubun3']);
+        $this->addJsStringParameter('INIT_VALUE_SHAIN_KUBUN', $jsInitValues['shainKubun']);
+        $this->addJsStringParameter('INIT_VALUE_PERSONAL_COST_WARNING', $jsInitValues['personalCostWarning']);
+        $this->addJsStringParameter('INIT_VALUE_PERSONAL_COST_KINGAKU_FROM', $jsInitValues['personalCostKingakuFrom']);
+        $this->addJsStringParameter('INIT_VALUE_PERSONAL_COST_KINGAKU_TO', $jsInitValues['personalCostKingakuTo']);
+        $this->addJsStringParameter('INIT_VALUE_DISPLAY_TARGET_DATA', $jsInitValues['displayTargetData']);
+        $this->addJsStringParameter('INIT_VALUE_OUEN', $jsInitValues['ouen']);
+        $this->addJsStringParameter('INIT_VALUE_TRAFFIC_COST', $jsInitValues['trafficCost']);
+        $this->addJsStringParameter('INIT_VALUE_COUNT_KINGAKU', $jsInitValues['countKingaku']);
+        $this->addJsStringParameter('INIT_VALUE_SORT_LIST', $jsInitValues['sortList']);
+
+        $this->addJsStringParameter('INIT_VALUE_PDF_FORMAT_LIST', $jsInitValues['pdfFormatList']);
+        $this->addJsStringParameter('INIT_VALUE_ITEM_LIST1', $jsInitValues['itemList1']);
+        $this->addJsStringParameter('INIT_VALUE_ITEM_LIST2', $jsInitValues['itemList2']);
+        $this->addJsStringParameter('INIT_VALUE_ITEM_LIST3', $jsInitValues['itemList3']);
 
         //・画面固有View変数の初期化
         $this->set(compact('searchFormData'));

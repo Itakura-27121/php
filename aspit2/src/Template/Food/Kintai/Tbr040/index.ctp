@@ -86,7 +86,7 @@ use App\View\AspitFoodView;
                     <label>検索条件</label>
                 </td>
                 <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->radio('dateMethod', ['0' => '月度指定', '1' => '日付範囲指定'], ['val' => $searchFormData['dateMethod']]); ?>
+                    <?= $this->AspitFood->radio('dateMethod', ['0' => '月度指定', '1' => '日付範囲指定'], ['val' => '0']); ?>
                 </td>
             </tr>
             <tr>
@@ -95,13 +95,13 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <div class="display-none" id="targetGetsudo">
-                        <?= $this->AspitFood->nengetsu('targetGetsudo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetGetsudo'], ['getsudo' => true] + $searchFormData['targetPeriodAttributes']); ?>
+                        <?= $this->AspitFood->nengetsu('targetGetsudo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['initializeTargetGetsudo'], ['getsudo' => true] + $searchFormData['targetPeriodAttributes']); ?>
                         <?= $this->AspitFood->hidden('targetGetsudo_D', ['val' => '1']); ?>
                     </div>
                     <div class="display-none" id="targetDate">
-                        <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateFrom'], $searchFormData['targetPeriodAttributes']); ?>
+                        <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['initializeTargetDateFrom'], $searchFormData['targetPeriodAttributes']); ?>
                         から
-                        <?= $this->AspitFood->select('dayList', $searchFormData['dayListDefault'], ['class' => 'numeric-2', 'val' => $searchFormData['dayList']]); ?>
+                        <?= $this->AspitFood->select('dayList', $searchFormData['dayListDefault'], ['class' => 'numeric-2', 'val' => '31']); ?>
                         日間
                         [<span id="lblTargetDateTo"></span>]
                         <?= $this->AspitFood->hidden('targetDateTo', ['val' => '']); ?>
@@ -118,7 +118,7 @@ use App\View\AspitFoodView;
                         <?php endif; ?>
                     </td>
                     <td colspan="3">
-                        <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                        <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full', 'multiple' => false, 'val' => '0']) ?>
                         <?= $this->AspitFood->hidden('hidKigyo', ['val' => h($searchFormData['kigyo'])]); ?>
                     </td>
                 </tr>
@@ -130,7 +130,7 @@ use App\View\AspitFoodView;
                         <?php $this->addSearchLayerList('tenpo'); ?>
                     </td>
                     <td class="cell-criteria-field" colspan="3">
-                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']) ?>
+                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5', 'val' => '0']) ?>
                         <?= $this->AspitFood->hidden('hidTenpo', ['val' => h($searchFormData['hidTenpo'])]); ?>
                     </td>
                 </tr>
@@ -140,14 +140,14 @@ use App\View\AspitFoodView;
                     <label>部署名</label>
                 </td>
                 <td rowspan="2">
-                    <?= $this->AspitFood->select('busho', [], ['class' => 'width-full', 'multiple' => true, 'size' => '8']) ?>
+                    <?= $this->AspitFood->select('busho', [], ['class' => 'width-full', 'multiple' => true, 'size' => '8', 'val' => '0']) ?>
                     <?= $this->AspitFood->hidden('hidBusho', ['val' => h($searchFormData['hidBusho'])]); ?>
                 </td>
                 <td class="criteria-cell-label" nowrap>
                     <label>管理区分条件</label>
                 </td>
                 <td class="cell-criteria-field">
-                    <?= $this->AspitFood->radio('kanriKubunConditions', ['0' => 'OR', '1' => 'AND'], ['val' => $searchFormData['kanriKubunConditions']]); ?>
+                    <?= $this->AspitFood->radio('kanriKubunConditions', ['0' => 'OR', '1' => 'AND'], ['val' => '0']); ?>
                 </td>
             </tr>
             <tr>
@@ -156,13 +156,13 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <div id="kanriKubunConditionsOr" class="display-none kanri-kubun">
-                        <?= $this->AspitFood->select('kanriKubun', [], ['class' => 'width-full', 'multiple' => true, 'size' => '6']) ?>
+                        <?= $this->AspitFood->select('kanriKubun', [], ['class' => 'width-full', 'multiple' => true, 'size' => '6', 'val' => '0']) ?>
                         <?= $this->AspitFood->hidden('hidKanriKubun', ['val' => h($searchFormData['hidKanriKubun'])]); ?>
                     </div>
                     <div id="kanriKubunConditionsAnd" class="display-none kanri-kubun">
-                        <?= $this->AspitFood->select('kanriKubun1', [], ['class' => 'width-full kanri-kubun-and']) ?>
-                        <?= $this->AspitFood->select('kanriKubun2', [], ['class' => 'width-full kanri-kubun-and']) ?>
-                        <?= $this->AspitFood->select('kanriKubun3', [], ['class' => 'width-full kanri-kubun-and']) ?>
+                        <?= $this->AspitFood->select('kanriKubun1', [], ['class' => 'width-full kanri-kubun-and', 'val' => '0']) ?>
+                        <?= $this->AspitFood->select('kanriKubun2', [], ['class' => 'width-full kanri-kubun-and', 'val' => '0']) ?>
+                        <?= $this->AspitFood->select('kanriKubun3', [], ['class' => 'width-full kanri-kubun-and', 'val' => '0']) ?>
                         <?= $this->AspitFood->hidden('hidKanriKubun1', ['val' => h($searchFormData['kanriKubun1'])]); ?>
                         <?= $this->AspitFood->hidden('hidKanriKubun2', ['val' => h($searchFormData['kanriKubun2'])]); ?>
                         <?= $this->AspitFood->hidden('hidKanriKubun3', ['val' => h($searchFormData['kanriKubun3'])]); ?>
@@ -172,7 +172,7 @@ use App\View\AspitFoodView;
             <tr>
                 <td class="criteria-cell-label"><label>従業員区分</label></td>
                 <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->radio('shainKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => $searchFormData['shainKubun']]); ?>
+                    <?= $this->AspitFood->radio('shainKubun', ['0' => '社員', '1' => 'ＰＡ', '2' => '全員'], ['val' => '2']); ?>
                 </td>
             </tr>
             <tr>
@@ -180,15 +180,15 @@ use App\View\AspitFoodView;
                     <label>人件費警告</label>
                 </td>
                 <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->radio('personalCostWarning', ['0' => '警告設定がある従業員のみ表示', '1' => '全員'], ['val' => $searchFormData['personalCostWarning']]); ?>
+                    <?= $this->AspitFood->radio('personalCostWarning', ['0' => '警告設定がある従業員のみ表示', '1' => '全員'], ['val' => '1']); ?>
                 </td>
             </tr>
             <tr>
                 <td class="cell-criteria-field" colspan="3">
                     人件費累計金額が
-                    <?= $this->AspitFood->text('personalCostKingakuFrom', 4, ['class' => 'numeric-4', 'val' => $searchFormData['personalCostKingakuFrom']]) ?>
+                    <?= $this->AspitFood->text('personalCostKingakuFrom', 4, ['class' => 'numeric-4', 'val' => '']) ?>
                     ～
-                    <?= $this->AspitFood->text('personalCostKingakuTo', 4, ['class' => 'numeric-4', 'val' => $searchFormData['personalCostKingakuTo']]) ?>
+                    <?= $this->AspitFood->text('personalCostKingakuTo', 4, ['class' => 'numeric-4', 'val' => '']) ?>
                     万円の従業員を表示
                 </td>
             </tr>
@@ -202,7 +202,7 @@ use App\View\AspitFoodView;
             <tr>
                 <td class="criteria-cell-label" nowrap><label>表示対象データ</label></td>
                 <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->radio('displayTargetData', ['0' => '現在の所属の店舗で集約して表示', '1' => '入力実績の店舗で表示'], ['val' => $searchFormData['displayTargetData']]); ?>
+                    <?= $this->AspitFood->radio('displayTargetData', ['0' => '現在の所属の店舗で集約して表示', '1' => '入力実績の店舗で表示'], ['val' => '1']); ?>
                 </td>
             </tr>
             <tr>
@@ -213,7 +213,7 @@ use App\View\AspitFoodView;
                     </label>
                 </td>
                 <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->radio('ouen', ['0' => '応援表示無し', '1' => '応援表示有(所属店舗のみの勤務日数を表示)', '2' => '応援表示有(応援を含む勤務日数を表示)'], ['val' => $searchFormData['ouen']]); ?>
+                    <?= $this->AspitFood->radio('ouen', ['0' => '応援表示無し', '1' => '応援表示有(所属店舗のみの勤務日数を表示)', '2' => '応援表示有(応援を含む勤務日数を表示)'], ['val' => '0']); ?>
                 </td>
             </tr>
             <tr>
@@ -221,19 +221,19 @@ use App\View\AspitFoodView;
                     <label>交通費</label>
                 </td>
                 <td class="cell-criteria-field">
-                    <?= $this->AspitFood->radio('trafficCost', ['0' => '人件費に含む', '1' => '人件費に含まない'], ['val' => $searchFormData['trafficCost']]); ?>
+                    <?= $this->AspitFood->radio('trafficCost', ['0' => '人件費に含む', '1' => '人件費に含まない'], ['val' => '0']); ?>
                 </td>
                 <td class="criteria-cell-label" nowrap>
                     <label>カウント金額</label>
                 </td>
                 <td class="cell-criteria-field">
-                    <?= $this->AspitFood->radio('countKingaku', ['0' => '人件費に含む', '1' => '人件費に含まない'], ['val' => $searchFormData['countKingaku']]); ?>
+                    <?= $this->AspitFood->radio('countKingaku', ['0' => '人件費に含む', '1' => '人件費に含まない'], ['val' => '0']); ?>
                 </td>
             </tr>
             <tr>
                 <td class="criteria-cell-label"><label>ソート(改頁)順</label></td>
                 <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->select('sortList', $searchFormData['sortListDefault'], ['class' => 'width-full', 'val' => $searchFormData['sortList']]); ?>
+                    <?= $this->AspitFood->select('sortList', $searchFormData['sortListDefault'], ['class' => 'width-full', 'val' => '0']); ?>
                 </td>
             </tr>
             <tr>
@@ -244,15 +244,15 @@ use App\View\AspitFoodView;
                     </label>
                 </td>
                 <td class="cell-criteria-field" colspan="3" nowrap>
-                    <?= $this->AspitFood->select('pdfFormatList', $searchFormData['pdfFormatListDefault'], ['class' => 'pdf-format-list', 'val' => $searchFormData['pdfFormatList']]); ?>
+                    <?= $this->AspitFood->select('pdfFormatList', $searchFormData['pdfFormatListDefault'], ['class' => 'pdf-format-list', 'val' => '0']); ?>
                     <?php if (!$isTenpo && $fcmode !== FcMode::SVR): ?>
                         <span id="pdfFormatPattern" class="link-text">帳票出力パターン設定</span>
                     <?php endif; ?>
                     <div style="height: 30px;">
                         <div id="itemList" style="margin-top: 5px">
-                            <?= $this->AspitFood->select('itemList1', $searchFormData['itemList'], ['class' => 'item-list', 'val' => $searchFormData['itemList1']]); ?>
-                            <?= $this->AspitFood->select('itemList2', $searchFormData['itemList'], ['class' => 'item-list', 'val' => $searchFormData['itemList2']]); ?>
-                            <?= $this->AspitFood->select('itemList3', $searchFormData['itemList'], ['class' => 'item-list', 'val' => $searchFormData['itemList3']]); ?>
+                            <?= $this->AspitFood->select('itemList1', $searchFormData['itemList'], ['class' => 'item-list', 'val' => '0']); ?>
+                            <?= $this->AspitFood->select('itemList2', $searchFormData['itemList'], ['class' => 'item-list', 'val' => '0']); ?>
+                            <?= $this->AspitFood->select('itemList3', $searchFormData['itemList'], ['class' => 'item-list', 'val' => '0']); ?>
                         </div>
                     </div>
                 </td>
@@ -272,7 +272,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('retryCount', ['val' => '0']); ?>
 <?= $this->AspitFood->hidden('newPageKey', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('createDateTime', ['val' => h($searchFormData['createDateTime'])]); ?>
-<?= $this->AspitFood->hidden('hidGetsudo', ['val' => h($searchFormData['targetGetsudo'])]); ?>
+<?= $this->AspitFood->hidden('hidGetsudo', ['val' => h($searchFormData['initializeTargetGetsudo'])]); ?>
 <?= $this->AspitFood->hidden('hidShoriId', ['val' => h($searchFormData['hidShoriId'])]); ?>
 <?= $this->AspitFood->hidden('pageMoveToTBR020Url', ['val' => $searchFormData['pageMoveToTBR020Url']]); ?>
 <?php foreach ($searchFormData['patternDetailList'] as $key => $value): ?>

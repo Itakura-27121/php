@@ -80,11 +80,11 @@ use App\View\AspitFoodView;
     <input type="hidden" name="fcmode" id="fcmode" value="<?= h($fcmode) ?>"/>
     <input type="hidden" name="isPopup" id="isPopup" value="<?= h($isPopup) ?>"/>
     <input type="hidden" name="hidDefaultTargetDate" id="hidDefaultTargetDate"
-           value="<?= h($searchFormData['targetDate']) ?>"/>
+           value="<?= h($searchFormData['initializeTargetDate']) ?>"/>
     <input type="hidden" name="hidDefaultTargetYm" id="hidDefaultTargetYm"
-           value="<?= h($searchFormData['targetYm']) ?>"/>
+           value="<?= h($searchFormData['initializeTargetYm']) ?>"/>
     <input type="hidden" name="hidDefaultGetsudoFrom" id="hidDefaultGetsudoFrom"
-           value="<?= h($searchFormData['getsudoFrom']) ?>"/>
+           value="<?= h($searchFormData['initializeGetsudoFrom']) ?>"/>
     <?php if (!is_array($searchFormData['tenpoPkey'])): ?>
         <input type="hidden" name="hidTenpoPkey" id="hidTenpoPkey"
                value="<?= h($searchFormData['tenpoPkey']) ?>"/>
@@ -129,16 +129,16 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="3">
                 <span id="targetDateFromArea">
-                    <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, h($searchFormData['targetDate']), ['prependBlank' => false, 'unlimitedYear' => false, 'withoutWeek' => false, 'disabled' => false]); ?>
+                    <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, h($searchFormData['initializeTargetDate']), ['prependBlank' => false, 'unlimitedYear' => false, 'withoutWeek' => false, 'disabled' => false]); ?>
                 </span>
                     <span id="targetDateMiddleArea">
                     ～
                 </span>
                     <span id="targetDateToArea">
-                    <?= $this->AspitFood->nengappi('targetDateTo', $minYear, $maxYear, h($searchFormData['targetDate']), ['prependBlank' => false, 'unlimitedYear' => false, 'withoutWeek' => false, 'disabled' => false]); ?>
+                    <?= $this->AspitFood->nengappi('targetDateTo', $minYear, $maxYear, h($searchFormData['initializeTargetDate']), ['prependBlank' => false, 'unlimitedYear' => false, 'withoutWeek' => false, 'disabled' => false]); ?>
                 </span>
                     <span id="targetYmArea">
-                    <?= $this->AspitFood->nengetsu('targetYm', $minYear, $maxYear, h($searchFormData['targetYm']), ['getsudo' => true]); ?>
+                    <?= $this->AspitFood->nengetsu('targetYm', $minYear, $maxYear, h($searchFormData['initializeTargetYm']), ['getsudo' => true]); ?>
                 </span>
                 </td>
             </tr>

@@ -670,7 +670,6 @@ function asInitialize(vResetFlg) {
 
     //表示制御
     asToggleSearchBlock(true);
-    asChangeSearchCondition();
     asChangeKanriKubunCondition();
     asChangeDakokuDifferenceDisplay();
     asChangeMeisaiDakokuDisplay();
