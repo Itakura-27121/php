@@ -173,7 +173,7 @@ class Tmfl31Controller extends BaseAspitMasterController
                 'createDateTime'           => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME),
                 'selectedPatternCode'      => '0',
                 'selectedPatternName'      => '',
-                'kigyoCode'                => '0',
+                'kigyoCode'                => $this->getAspitSession()->workComCode(),
                 'execMode'                 => Tmfl31Dao::EXEC_MODE_INSERT,
                 'moveFromPatternSelectFlg' => '0'
             ];
