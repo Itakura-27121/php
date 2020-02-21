@@ -125,9 +125,15 @@ function afOnloadOnce() { // jshint ignore:line
         asAllChkWarningCategoryDisableControl(false);
     });
 
-    // 警告チェックボックス変更時
+    // TODO : warningCategoryCheckではなくwarning-select-checkboxへ変更
+    // 警告選択チェックボックス変更時
     $(document).on("change", ".warningCategoryCheck", function () {
         asAllChkWarningCategoryDisableControl(false);
+    });
+
+    // 警告選択(詳細)チェックボックス変更時
+    $(document).on("change", ".warning-detail-checkbox", function () {
+        asSetLabel_CategorySettingExistsLabel(this);
     });
 
     //明細部フォーム：編集フラグの有効可
@@ -259,7 +265,7 @@ function asRadioAtLeastEitherOneOfYes() {
 function asAllChkWarningCategoryDisableControl(vIsInit) {
 
     var $warningCheckBox = $(".warningCategoryCheck");
-    var $mailCheckBox = $(".warning-checkbox-mail");
+    var $mailCheckBox = $(".warning-mail-checkbox");
     // 警告チェック使用可否によってチェックボックスの状態を変更
     if (!asRadioAtLeastEitherOneOfYes()) {
         // 警告チェック使用不可の場合についての活性/チェック制御は以下の通り
@@ -277,13 +283,41 @@ function asAllChkWarningCategoryDisableControl(vIsInit) {
         // ・警告チェックボックスは活性
         // ・警告メールチェックボックスは上記チェックボックスがONで活性、OFFなら非活性
         $warningCheckBox.each(function () {
-            $mailCheckBox = $(this).parent().parent().find(".warning-checkbox-mail");
+            $mailCheckBox = $(this).parent().parent().find(".warning-mail-checkbox");
             if ($(this).is(":checked")) {
                 $mailCheckBox.prop("disabled", false);
             } else {
                 $mailCheckBox.prop("disabled", true);
             }
         });
+    }
+
+    // カテゴリ開閉エリアに関して、"設定有"・"設定無"のラベルセットを行う
+    $(".warning-select-checkbox.warning-detail-checkbox").each(function () {
+        asSetLabel_CategorySettingExistsLabel(this);
+    });
+}
+
+
+/**
+ * カテゴリ単位設定有無ラベル更新処理
+ * @param vObj 押下されたチェックボックス
+ *
+ */
+function asSetLabel_CategorySettingExistsLabel(vObj) {
+    var categoryCode = $(vObj).parent().find(".warning-checkbox-category-code").val();
+
+    // 警告チェック選択のチェックボックスがカテゴリ単位で1つ以上ON（かつ活性）になっていたらカテゴリ単位を「設定有」とする
+    if ($(".toggle-row-" + categoryCode + " .warning-select-checkbox.warning-detail-checkbox").filter(":checked:not(:disabled)").length > 0) {
+        $("#spanWarningSettingsExistsLabel_" + categoryCode).text("設定有");
+    } else {
+        $("#spanWarningSettingsExistsLabel_" + categoryCode).text("設定無");
+    }
+    // 警告メール選択のチェックボックスがカテゴリ単位で1つ以上ON（かつ活性）になっていたらカテゴリ単位を「設定有」とする
+    if ($(".toggle-row-" + categoryCode + " .warning-mail-checkbox.warning-detail-checkbox").filter(":checked:not(:disabled)").length > 0) {
+        $("#spanWarningMailSettingsExistsFlg_" + categoryCode).text("設定有");
+    } else {
+        $("#spanWarningMailSettingsExistsFlg_" + categoryCode).text("設定無");
     }
 }
 
