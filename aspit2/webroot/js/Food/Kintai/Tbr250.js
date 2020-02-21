@@ -841,7 +841,9 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Div・コマンドボタンを表示
             $("#resultContainer").show();
-            $("#commandDownload").removeClass("display-none");
+            if (!aspit.isTablet()){
+                $("#commandDownload").removeClass("display-none");
+            }
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -878,7 +880,9 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
     //コマンドボタンの表示制御
-    $("#commandDownload").removeClass("display-none");
+    if (!aspit.isTablet()){
+        $("#commandDownload").removeClass("display-none");
+    }
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
