@@ -1071,12 +1071,13 @@ function asSearchView04Meisai_complete(responseText, textStatus, jqXHR) {
  */
 function asCalcView04InputSummary() {
     // 一般
-    if ($("#view04NormalTable input").length > 0) {
+    var $targetInputList = $("#view04NormalTable input");
+    if ($targetInputList.length > 0) {
         for (var i = 0; i < 6; i++) {
             var $inputNormalValue_sum = $("#inputNormalValue_sum_" + i);
             $inputNormalValue_sum.text("0");
         }
-        $("#view04NormalTable input").each(function () {
+        $targetInputList.each(function () {
             var key = $(this).prop("name").substr(-1, 1);
             var $inputNormalValue_sum = $("#inputNormalValue_sum_" + key);
 
@@ -1094,11 +1095,12 @@ function asCalcView04InputSummary() {
     }
 
     // 留学生
-    if ($("#view04InternationalTable input").length > 0) {
+    $targetInputList = $("#view04InternationalTable input");
+    if ($targetInputList.length > 0) {
         $("#inputInternationalValue_sum_0").text("0");
         $("#inputInternationalValue_sum_2").text("0");
         $("#inputInternationalValue_sum_4").text("0");
-        $("#view04InternationalTable input").each(function () {
+        $targetInputList.each(function () {
             var key = $(this).prop("name").substr(-1, 1);
             var $inputInternationalValue_sum = $("#inputInternationalValue_sum_" + key);
 

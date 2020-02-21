@@ -1017,7 +1017,6 @@ sql;
                 $stmt->bindIntValue("inputValueOverTime_{$i}_{$j}", $data["inputValueOverTime_{$i}_{$j}"]);
             }
         }
-        //TODO:昇順及び空白の下位
 
         //１ヶ月の残業時間警告設定日1～4の空白値を上詰めにする。
         $formattedArray = [];

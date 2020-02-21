@@ -605,9 +605,9 @@ sql;
         $stmt->executeSql();
 
         // INSERT用オブジェクトの生成 (パラメータ化クエリのバインド数上限2,100個に対応) 
-        $insertListSplitedArr = [];
+        $insertListSplitArr = [];
         for ($i = 0; $i < $listCount; $i++) {
-            $insertListSplitedArr[] = array(
+            $insertListSplitArr[] = array(
                 "kigyoCode"  => $data["hidSendMailKigyo_{$i}"]
             , "tenpoCode"    => $data["hidSendMailTenpo_{$i}"]
             , "sendAddress1" => $data["sendMailAddress1_{$i}"]
@@ -616,10 +616,10 @@ sql;
             );
         }
         // ( 最大パラメータ数2,100 / 7パラメータ(/1行) = 300行未満になるように配列を分割する )
-        $insertListSplitedArr = array_chunk($insertListSplitedArr, 299);
+        $insertListSplitArr = array_chunk($insertListSplitArr, 299);
 
         $insertCount = 0;
-        foreach ($insertListSplitedArr as $insertList) {
+        foreach ($insertListSplitArr as $insertList) {
             //SQL構築(INSERT部)
             $sql =
                 /** @lang text */
