@@ -172,7 +172,7 @@ switch ($requestData['employeeKubun']) {
                     </tr>
                     <?php foreach ($targetPeriodItem as $dataItem): ?>
                         <tr>
-                            <td class="cell-left"><?= $dataItem['氏名'] ?></td>
+                            <td class="cell-left"><?= $dataItem['表示用社員CD'].' '. $dataItem['氏名'] ?></td>
                             <td class="cell-left"><?= $dataItem['警告内容'] ?></td>
                             <td class="cell-center"><?= $dataItem['警告内容_設定時間'] ?></td>
                             <td class="cell-center"><?= $dataItem['警告内容_超過時間'] ?></td>
