@@ -375,16 +375,8 @@ SELECT
   , MNT_警告マスタ.警告CD AS 警告識別CD
   , 警告フラグ
   , 警告メール送信フラグ
-  , CASE 
-    WHEN  企業カテゴリ単位設定有無テーブル.警告設定有フラグ = 1 
-      THEN '設定有'
-    ELSE '設定無' 
-    END AS 警告設定有無ラベル
-  , CASE 
-    WHEN 企業カテゴリ単位設定有無テーブル.警告メール送信設定有フラグ = 1 
-      THEN '設定有' 
-    ELSE '設定無' 
-    END AS 警告メール送信設定有無ラベル
+  , 企業カテゴリ単位設定有無テーブル.警告設定有フラグ
+  , 企業カテゴリ単位設定有無テーブル.警告メール送信設定有フラグ
 	,MNT_警告カテゴリマスタ.表示順	 
 FROM
   MNT_警告カテゴリマスタ WITH(NOLOCK) 
@@ -613,9 +605,9 @@ sql;
         $stmt->executeSql();
 
         // INSERT用オブジェクトの生成 (パラメータ化クエリのバインド数上限2,100個に対応) 
-        $insertListSplitedArr = [];
+        $insertListSplitArr = [];
         for ($i = 0; $i < $listCount; $i++) {
-            $insertListSplitedArr[] = array(
+            $insertListSplitArr[] = array(
                 "kigyoCode"  => $data["hidSendMailKigyo_{$i}"]
             , "tenpoCode"    => $data["hidSendMailTenpo_{$i}"]
             , "sendAddress1" => $data["sendMailAddress1_{$i}"]
@@ -624,10 +616,10 @@ sql;
             );
         }
         // ( 最大パラメータ数2,100 / 7パラメータ(/1行) = 300行未満になるように配列を分割する )
-        $insertListSplitedArr = array_chunk($insertListSplitedArr, 299);
+        $insertListSplitArr = array_chunk($insertListSplitArr, 299);
 
         $insertCount = 0;
-        foreach ($insertListSplitedArr as $insertList) {
+        foreach ($insertListSplitArr as $insertList) {
             //SQL構築(INSERT部)
             $sql =
                 /** @lang text */

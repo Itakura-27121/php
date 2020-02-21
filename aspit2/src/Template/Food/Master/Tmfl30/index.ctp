@@ -190,18 +190,6 @@ function rangeZeroPad(int $start, int $end, int $digit)
                 $warningCategoryCount = count($warningCategory);
                 ?>
                 <?php for ($i = 0; $i < $warningCategoryCount; $i++): ?>
-                    <?php
-                    // カテゴリタイトルのRowSpanを指定(カテゴリ詳細ﾌﾗｸﾞによって変動)
-                    // + 勤怠実績チェック・シフトチェック・基本チェック・個別時間チェックが、全て しない の場合に非活性になるクラスに設定するかどうかを判定
-                    if ($warningCategory[$i]["識別区分"] === "0") {
-                        $titleRowSpanSub = 5;
-                        $warningCategoryClassName = "";
-
-                    } else {
-                        $titleRowSpanSub = 1;
-                        $warningCategoryClassName = "WarningCategory";
-                    }
-                    ?>
                     <tr>
                         <?php // 法令タイトル ?>
                         <?php if ($i === 0 && $warningCategoryCount > 0) { ?>
@@ -224,7 +212,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <td class="cell-plain table-cell-center warning-check-cell third-col">
                             <input type="hidden" name="warningCategory_<?= h($i) ?>"
                                    value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategoryCheck'];
+                            <?php $option = ['class' => 'warning-select-checkbox'];
                             if ((int)$warningCategory[$i]['警告フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
@@ -236,7 +224,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <td class="cell-plain table-cell-center warning-check-cell">
                             <input type="hidden" name="warningCategory_<?= h($i) ?>_mail"
                                    value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . "warning-checkbox-mail"];
+                            <?php $option = ['class' => "warning-mail-checkbox"];
                             if ((int)$warningCategory[$i]['警告メール送信フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
@@ -265,8 +253,16 @@ function rangeZeroPad(int $start, int $end, int $digit)
                             </div>
                         </td>
                         <td class="cell-plain table-cell-center mail-check-text1-<?= $warningDetails[$i]['カテゴリCD'] ?>">
-                            <?= h($warningDetails[$i]["警告設定有無ラベル"]) ?></td>
-                        <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD'] ?>"><?= h($warningDetails[$i]["警告メール送信設定有無ラベル"]) ?></td>
+                            <span id="spanWarningSettingsExistsLabel_<?= $warningDetails[$i]['カテゴリCD'] ?>">
+                                <?= h($warningDetails[$i]["警告設定有フラグ"] == "1" ? "設定有" : "設定無"); ?>
+                            </span>
+                        </td>
+                        <td class="cell-plain table-cell-center mail-check-text2-<?= $warningDetails[$i]['カテゴリCD'] ?>">
+                            <span id="spanWarningMailSettingsExistsFlg_<?= $warningDetails[$i]['カテゴリCD'] ?>">
+                                <?= h($warningDetails[$i]["警告メール送信設定有フラグ"] == "1" ? "設定有" : "設定無"); ?>
+                            </span>
+                            <span id="spanWarningMailSettingsExistsFlg_<?= $warningDetails[$i]['カテゴリCD'] ?>"></span>
+                        </td>
                         </tr>
                         <tr class="toggle-row-<?= h($warningDetails[$i]['カテゴリCD']) ?> display-none">
                             <td class="detail-toggle-down criteria-cell-label" colspan="2"></td>
@@ -287,24 +283,28 @@ function rangeZeroPad(int $start, int $end, int $digit)
                         <?php // チェックボックス(項目詳細カテゴリ) ?>
                         <td class="cell-plain table-cell-center mail-check1">
                             <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>" value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . ' warningCategoryCheck'];
+                            <?php $option = ['class' => 'warning-select-checkbox warning-detail-checkbox'];
                             if ((int)$warningDetails[$i]['警告フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
                             ?>
                             <?= $this->AspitFood->checkbox('warningCategory_' . ($i + $warningCategoryCount), $option); ?>
+                            <input type="hidden" class="warning-checkbox-category-code"
+                                   value="<?= $warningDetails[$i]['カテゴリCD'] ?>"/>
                         </td>
 
                         <?php // チェックボックス(警告メール) ?>
                         <td class="cell-plain table-cell-center mail-check2">
                             <input type="hidden" name="warningCategory_<?= h($i + $warningCategoryCount) ?>_mail"
                                    value="0">
-                            <?php $option = ['class' => $warningCategoryClassName . ' warning-checkbox-mail'];
+                            <?php $option = ['class' => 'warning-mail-checkbox warning-detail-checkbox'];
                             if ((int)$warningDetails[$i]['警告メール送信フラグ'] > 0) {
                                 $option += ['checked' => 'true'];
                             }
                             ?>
                             <?= $this->AspitFood->checkbox('warningCategory_' . ($i + $warningCategoryCount) . '_mail', $option); ?>
+                            <input type="hidden" class="warning-checkbox-category-code"
+                                   value="<?= $warningDetails[$i]['カテゴリCD'] ?>"/>
                         </td>
                     </tr>
                 <?php endfor; ?>
@@ -320,7 +320,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                     <td class="criteria-cell-label first-col">人件費の金額</td>
                     <td class="cell-plain">
                         <input type="hidden" name="personalCostWarning_trafficCost" value="0">
-                        <?php $option = ['class' => $warningCategoryClassName, 'id' => 'personalCostWarning_trafficCost'];
+                        <?php $option = ['id' => 'personalCostWarning_trafficCost'];
                         if ((int)$warningData['人件費警告金額_交通費'] > 0) {
                             $option += ['checked' => true];
                         }
@@ -330,7 +330,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                             交通費を人件費に含む
                         </label>
                         <input type="hidden" name="personalCostWarning_count" value="0">
-                        <?php $option = ['class' => $warningCategoryClassName, 'id' => 'personalCostWarning_count'];
+                        <?php $option = ['id' => 'personalCostWarning_count'];
                         if ((int)$warningData['人件費警告金額_ｶｳﾝﾄ金額'] > 0) {
                             $option += ['checked' => true];
                         }
