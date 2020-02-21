@@ -1095,7 +1095,7 @@ SQL;
         }
         $criteriaList[] = [
             'order' => 1,
-            'name'  => '抽出条件',
+            'name'  => '検索条件',
             'value' => $criteriaValue,
         ];
 
