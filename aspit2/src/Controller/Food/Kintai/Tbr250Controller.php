@@ -19,7 +19,6 @@ use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbr250Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
 use Exception;
 
@@ -862,13 +861,14 @@ class Tbr250Controller extends BaseAspitKintaiController
                 case 'csv':
                     //・処理IDをもとにファイル名・保存先ファイルパスを取得
                     list($fileName, $filePath) = $dao->selectDownloadFileInfo($requestData['shoriId'], $this->getProgramId());
+                    $fileName .= '.csv';
                     break;
                 default:
                     throw new AspitArgumentException($requestData['fileFormat']);
             }
 
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $this->response->withFile($filePath, ['download' => true, 'name' => $fileName.'csv']);
+            return $this->response->withFile($filePath, ['download' => true, 'name' => $fileName]);
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：', $e);
             $this->viewBuilder()->setTemplate('error');
