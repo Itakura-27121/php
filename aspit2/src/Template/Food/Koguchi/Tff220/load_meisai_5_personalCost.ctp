@@ -72,6 +72,7 @@ use App\View\AspitFoodView;
                              'data-not-minus' => '1']); ?>
                     <?php else: ?>
                         <span><?= h(Tff220Define::formatNumber($row['人数'])) ?></span>
+                        <?= $this->AspitFood->hidden('personalCount', ['id' => "personalCost_personalCount_$index", 'value' => h(Tff220Define::formatNumber($row['人数']))]); ?>
                     <?php endif; ?>
                     人
                 </td>
@@ -87,6 +88,7 @@ use App\View\AspitFoodView;
                              'data-not-minus' => '1']); ?>
                     <?php else: ?>
                         <span><?= h(Tff220Define::formatNumber($row['平均時給'])) ?></span>
+                        <?= $this->AspitFood->hidden('costByHour', ['id' => "personalCost_costByHour_$index", 'value' => h(Tff220Define::formatNumber($row['平均時給']))]); ?>
                     <?php endif; ?>
                     円
                 </td>
@@ -107,6 +109,7 @@ use App\View\AspitFoodView;
                              'data-not-minus' => '1']); ?>
                     <?php else: ?>
                         <span><?= h($row['平均時間']) ?></span>
+                        <?= $this->AspitFood->hidden('averageTime', ['id' => "personalCost_averageTime_$index", 'value' => h($row['平均時間'])]); ?>
                     <?php endif; ?>
                     時間
                 </td>
