@@ -794,6 +794,7 @@ function asOnClick_loadMeisai() {
     aspit.toggleSearchBlock(false);
     //明細Div・メッセージを非表示化
     $("#resultContainer").hide();
+    $("#commandDownload").addClass("display-none");
     asHideMainMessage();
 
     var xMergeData = [
@@ -814,6 +815,7 @@ function as_loadMeisai(vData) {
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
+    $("#commandDownload").addClass("display-none");
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
@@ -1036,9 +1038,6 @@ function asOnClick_preview() {
     }
     isModified_meisaiForm = false;
 
-    //コマンドボタンの表示制御
-    $("#commandDownload").addClass("display-none");
-
     //選択企業、選択店舗の名称を取得
     asSetHiddenSelectedKigyoTenpo();
 
@@ -1061,6 +1060,7 @@ function asOnClick_preview() {
     aspit.toggleSearchBlock(false);
     //明細Div・メッセージを非表示化
     $("#resultContainer").hide();
+    $("#commandDownload").addClass("display-none");
     asHideMainMessage();
 
     var xMergeData = [
@@ -1360,6 +1360,7 @@ function as_kickExeTbp280(vData) {
     aspit.toggleSearchBlock(false);
     //明細Div・メッセージを非表示化
     $("#resultContainer").hide();
+    $("#commandDownload").addClass("display-none");
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
