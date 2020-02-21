@@ -1965,6 +1965,8 @@ function asDownloadFile(vFileFormat, vFileName, vShoriId) {
             downloadFileForm.submit();
             break;
     }
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion
