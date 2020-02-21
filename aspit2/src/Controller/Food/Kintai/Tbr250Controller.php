@@ -443,7 +443,8 @@ class Tbr250Controller extends BaseAspitKintaiController
         try {
             switch ($batchStatus['resultCode']) {
                 case CODE_SUCCESSFUL:
-                    //バッチ処理終了
+                case CODE_PROCESSING:
+                    //正常系処理
                     $records = $dao->selectWarningListLogByShoriId($requestData['shoriId']);
                     $result['status'] = $records['処理ステータス'];
                     switch ($records['処理ステータス']) {
@@ -462,12 +463,6 @@ class Tbr250Controller extends BaseAspitKintaiController
                             $result['resultMessage'] = $this->getMessage(CODE_DB_ERROR);
                             break;
                     }
-                    break;
-                case CODE_PROCESSING:
-                    //バッチ処理中
-                    $records = $dao->selectWarningListLogByShoriId($requestData['shoriId']);
-                    $result['status'] = $records['処理ステータス'];
-                    $result['resultCode'] = CODE_PROCESSING;
                     break;
                 default:
                     $result['resultCode'] = CODE_DB_ERROR;
