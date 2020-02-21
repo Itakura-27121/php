@@ -1599,6 +1599,8 @@ SQL;
     public function insertCsvDownloadLogTables(string $shoriId, array $criteria, string $programId)
     {
         $headerItem = '企業コード,企業名称,従業員コード,氏名,年月日,警告カテゴリ,警告内容,設定時間,超過時間,店舗コード,店舗名称,従業員区分,従業員区分名称';
+        /** @noinspection SpellCheckingInspection 仕様で決まっているファイル名 */
+        $fileName = 'keikokusyaitiran';
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [L_CSVダウンロード管理F]
@@ -1622,7 +1624,7 @@ INSERT INTO [L_CSVダウンロード管理F]
 ,0
 ,''
 ,:headerItem
-,''
+,'{$fileName}'
 ,''
 ,:createDateTime
 )

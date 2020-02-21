@@ -1633,30 +1633,21 @@ function as_waitDownload(jsonOfWaiting) {
         , url: URL_WAIT_DOWNLOAD
         , data: xData
         , success: function (json) { // 正常系処理
-            switch (json.resultCode) {
-                case CODE_SUCCESSFUL:
-                    if (json.status === 100) {
-                        //ファイルダウンロード
-                        asDownloadFile("csv", "", json.shoriId);
-                    } else {
-                        //エラー
-                        asShowMainMessage(getAspitMessage(CODE_DOWNLOAD_FAILED));
-                        //処理待ち画像非表示化
-                        aspit.closeLoadingWait();
-                    }
-                    break;
-                case CODE_PROCESSING:
-                    //待ち合わせ続行
-                    window.setTimeout(function () {
-                        as_waitDownload(jsonOfPdf);
-                    }, 5000);
-                    break;
-                default:
+            if (json.status < 100) {
+                //待ち合わせ続行
+                window.setTimeout(function () {
+                    as_waitDownload(jsonOfPdf);
+                }, 1000);
+            } else {
+                if (json.resultCode === CODE_SUCCESSFUL) {
+                    //ファイルダウンロード
+                    asDownloadFile("csv", "", json.shoriId);
+                } else {
                     //エラー
-                    asShowMainMessage(json.resultMessage);
+                    asShowMainMessage(getAspitMessage(CODE_DOWNLOAD_FAILED));
                     //処理待ち画像非表示化
                     aspit.closeLoadingWait();
-                    break;
+                }
             }
         }
         , error: function () { // Ajaxエラー時処理
