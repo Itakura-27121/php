@@ -483,7 +483,7 @@ function asInitialize(vResetFlg) {
     targetDateTo.setWeekName();
     asChangeSearchCriteria();
     $("#employeeName").empty();
-    $("#outputCriteriaTable select.selectWarningList").val([0]).change();
+    asOnClick_selectAll();
     asOnClick_displayAll();
 
     if (!vResetFlg) {
@@ -582,11 +582,15 @@ function as_getCategoryWarningList(vData) {
                                 $("<option>").attr("value", xKey).text(warningList[xKey]).appendTo($warningList);
                             }
                         }
+                        //Edgeの場合何故か余計なスクロールをするので回避策
+                        if (aspit.isEdge()) {
+                            $warningList.hide();
+                        }
                         $warningList.children("option:first").prop("selected", true);
                         $warningList.change();
-                    }
-                    if (aspit.isEdge()) {
-                        aspit.scrollTop();
+                        if (aspit.isEdge()) {
+                            $warningList.show();
+                        }
                     }
                     break;
                 case CODE_SQL_TIMEOUT:
@@ -657,16 +661,34 @@ function asChangeSearchCriteria() {
 
 /**
  * 「未選択」選択ボタン押下時処理。
+ *
+ * Edgeの場合何故か余計なスクロールをするので回避策を入れている。
  */
 function asOnClick_selectUnselected() {
-    $("#outputCriteriaTable select.selectWarningList").val([-1]).change();
+    var $selectWarningList = $("#outputCriteriaTable select.selectWarningList");
+    if (aspit.isEdge()) {
+        $selectWarningList.hide();
+        $selectWarningList.val([-1]).each(asChangeSelectWarningList);
+        $selectWarningList.show();
+    } else {
+        $selectWarningList.val([-1]).each(asChangeSelectWarningList);
+    }
 }
 
 /**
  * 「全て」選択ボタン押下時処理。
+ *
+ * Edgeの場合何故か余計なスクロールをするので回避策を入れている。
  */
 function asOnClick_selectAll() {
-    $("#outputCriteriaTable select.selectWarningList").val([0]).change();
+    var $selectWarningList = $("#outputCriteriaTable select.selectWarningList");
+    if (aspit.isEdge()) {
+        $selectWarningList.hide();
+        $selectWarningList.val([0]).each(asChangeSelectWarningList);
+        $selectWarningList.show();
+    } else {
+        $selectWarningList.val([0]).each(asChangeSelectWarningList);
+    }
 }
 
 /**
