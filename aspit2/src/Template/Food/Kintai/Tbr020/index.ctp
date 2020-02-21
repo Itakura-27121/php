@@ -80,11 +80,11 @@ use App\View\AspitFoodView;
     <input type="hidden" name="fcmode" id="fcmode" value="<?= h($fcmode) ?>"/>
     <input type="hidden" name="isPopup" id="isPopup" value="<?= h($isPopup) ?>"/>
     <input type="hidden" name="hidDefaultTargetDate" id="hidDefaultTargetDate"
-           value="<?= h($searchFormData['targetDate']) ?>"/>
+           value="<?= h($searchFormData['initializeTargetDate']) ?>"/>
     <input type="hidden" name="hidDefaultTargetYm" id="hidDefaultTargetYm"
-           value="<?= h($searchFormData['targetYm']) ?>"/>
+           value="<?= h($searchFormData['initializeTargetYm']) ?>"/>
     <input type="hidden" name="hidDefaultGetsudoFrom" id="hidDefaultGetsudoFrom"
-           value="<?= h($searchFormData['getsudoFrom']) ?>"/>
+           value="<?= h($searchFormData['initializeGetsudoFrom']) ?>"/>
     <?php if (!is_array($searchFormData['tenpoPkey'])): ?>
         <input type="hidden" name="hidTenpoPkey" id="hidTenpoPkey"
                value="<?= h($searchFormData['tenpoPkey']) ?>"/>
@@ -129,16 +129,16 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="3">
                 <span id="targetDateFromArea">
-                    <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, h($searchFormData['targetDate']), ['prependBlank' => false, 'unlimitedYear' => false, 'withoutWeek' => false, 'disabled' => false]); ?>
+                    <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, h($searchFormData['initializeTargetDate']), ['prependBlank' => false, 'unlimitedYear' => false, 'withoutWeek' => false, 'disabled' => false]); ?>
                 </span>
                     <span id="targetDateMiddleArea">
                     ～
                 </span>
                     <span id="targetDateToArea">
-                    <?= $this->AspitFood->nengappi('targetDateTo', $minYear, $maxYear, h($searchFormData['targetDate']), ['prependBlank' => false, 'unlimitedYear' => false, 'withoutWeek' => false, 'disabled' => false]); ?>
+                    <?= $this->AspitFood->nengappi('targetDateTo', $minYear, $maxYear, h($searchFormData['initializeTargetDate']), ['prependBlank' => false, 'unlimitedYear' => false, 'withoutWeek' => false, 'disabled' => false]); ?>
                 </span>
                     <span id="targetYmArea">
-                    <?= $this->AspitFood->nengetsu('targetYm', $minYear, $maxYear, h($searchFormData['targetYm']), ['getsudo' => true]); ?>
+                    <?= $this->AspitFood->nengetsu('targetYm', $minYear, $maxYear, h($searchFormData['initializeTargetYm']), ['getsudo' => true]); ?>
                 </span>
                 </td>
             </tr>
@@ -178,11 +178,7 @@ use App\View\AspitFoodView;
                     <label>管理区分条件</label>
                 </td>
                 <td>
-                    <?php if (array_key_exists('kanriKubunCondition', $searchFormData)): ?>
-                        <?= $this->AspitFood->radio('kanriKubunCondition', ['0' => 'OR', '1' => 'AND'], ['val' => $searchFormData['kanriKubunCondition']]) ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->radio('kanriKubunCondition', ['0' => 'OR', '1' => 'AND'], ['val' => '0']) ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->radio('kanriKubunCondition', ['0' => 'OR', '1' => 'AND'], ['val' => '0']) ?>
                 </td>
             </tr>
             <tr class="kanriKubunArea">
@@ -214,28 +210,16 @@ use App\View\AspitFoodView;
                 <td>
                 <span id="outputUnitArea">
                     <label for="bushoUnit">
-                    <?php if (array_key_exists('bushoUnit', $searchFormData)): ?>
-                        <?= $this->AspitFood->checkbox('bushoUnit', ['id' => 'bushoUnit', 'checked' => $searchFormData['bushoUnit']]) ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->checkbox('bushoUnit', ['id' => 'bushoUnit', 'checked' => '0']) ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->checkbox('bushoUnit', ['id' => 'bushoUnit', 'checked' => '0']) ?>
                         部署
                     </label>
                     <label for="kanriKubunUnit">
-                    <?php if (array_key_exists('kanriKubunUnit', $searchFormData)): ?>
-                        <?= $this->AspitFood->checkbox('kanriKubunUnit', ['id' => 'kanriKubunUnit', 'checked' => $searchFormData['kanriKubunUnit']]) ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->checkbox('kanriKubunUnit', ['id' => 'kanriKubunUnit', 'checked' => '0']) ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->checkbox('kanriKubunUnit', ['id' => 'kanriKubunUnit', 'checked' => '0']) ?>
                         管理区分
                     </label>
                 </span>
                     <span id="displayAffiliationArea">
-                    <?php if (array_key_exists('displayAffiliation', $searchFormData)): ?>
-                        <?= $this->AspitFood->radio('displayAffiliation', ['0' => '現所属', '1' => '入力実績'], ['val' => $searchFormData['displayAffiliation']]) ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->radio('displayAffiliation', ['0' => '現所属', '1' => '入力実績'], ['val' => '1']) ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->radio('displayAffiliation', ['0' => '現所属', '1' => '入力実績'], ['val' => '1']) ?>
                 </span>
                 </td>
             </tr>
@@ -254,11 +238,7 @@ use App\View\AspitFoodView;
                     <label>絞込条件</label>
                 </td>
                 <td colspan="3">
-                    <?php if (array_key_exists('dakokuDifference', $searchFormData)): ?>
-                        <?= $this->AspitFood->radio('dakokuDifference', ['0' => '打刻差異/自動生成/打刻なしのみ', '1' => '全て'], ['val' => $searchFormData['dakokuDifference']]) ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->radio('dakokuDifference', ['0' => '打刻差異/自動生成/打刻なしのみ', '1' => '全て'], ['val' => '1']) ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->radio('dakokuDifference', ['0' => '打刻差異/自動生成/打刻なしのみ', '1' => '全て'], ['val' => '1']) ?>
                 </td>
             </tr>
         </table>
@@ -276,22 +256,10 @@ use App\View\AspitFoodView;
                     </label>
                 </td>
                 <td colspan="3">
-                    <?php if (array_key_exists('dakokuDifferenceDisplay', $searchFormData)): ?>
-                        <?= $this->AspitFood->radio('dakokuDifferenceDisplay', ['0' => 'しない', '1' => 'する'], ['val' => $searchFormData['dakokuDifferenceDisplay']]) ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->radio('dakokuDifferenceDisplay', ['0' => 'しない', '1' => 'する'], ['val' => '0']) ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->radio('dakokuDifferenceDisplay', ['0' => 'しない', '1' => 'する'], ['val' => '0']) ?>
                     （
                     <label for="includeAutoCreation">
-                        <?php if (array_key_exists('includeAutoCreation', $searchFormData)): ?>
-                            <?= $this->AspitFood->checkbox('includeAutoCreation', ['id' => 'includeAutoCreation', 'checked' => $searchFormData['includeAutoCreation']]) ?>
-                        <?php else: ?>
-                            <?php if (array_key_exists('dakokuDifferenceDisplay', $searchFormData)): ?>
-                                <?= $this->AspitFood->checkbox('includeAutoCreation', ['id' => 'includeAutoCreation', 'checked' => '0']) ?>
-                            <?php else: ?>
-                                <?= $this->AspitFood->checkbox('includeAutoCreation', ['id' => 'includeAutoCreation', 'checked' => '1']) ?>
-                            <?php endif; ?>
-                        <?php endif; ?>
+                        <?= $this->AspitFood->checkbox('includeAutoCreation', ['id' => 'includeAutoCreation', 'checked' => '1']) ?>
                         自動生成データ/打刻なしデータを含む
                     </label>
                     ）
@@ -305,11 +273,7 @@ use App\View\AspitFoodView;
                     </label>
                 </td>
                 <td>
-                    <?php if (array_key_exists('meisaiDakokuDisplay', $searchFormData)): ?>
-                        <?= $this->AspitFood->radio('meisaiDakokuDisplay', ['0' => 'しない', '1' => 'する'], ['val' => $searchFormData['meisaiDakokuDisplay']]) ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->radio('meisaiDakokuDisplay', ['0' => 'しない', '1' => 'する'], ['val' => '0']) ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->radio('meisaiDakokuDisplay', ['0' => 'しない', '1' => 'する'], ['val' => '0']) ?>
                 </td>
                 <td class="criteria-cell-label">
                     <label class="description">
@@ -318,11 +282,7 @@ use App\View\AspitFoodView;
                     </label>
                 </td>
                 <td>
-                    <?php if (array_key_exists('dakokuDateDisplay', $searchFormData)): ?>
-                        <?= $this->AspitFood->radio('dakokuDateDisplay', ['0' => 'しない', '1' => 'する'], ['val' => $searchFormData['dakokuDateDisplay']]) ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->radio('dakokuDateDisplay', ['0' => 'しない', '1' => 'する'], ['val' => '0']) ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->radio('dakokuDateDisplay', ['0' => 'しない', '1' => 'する'], ['val' => '0']) ?>
                 </td>
             </tr>
             <tr>
@@ -333,11 +293,7 @@ use App\View\AspitFoodView;
                     </label>
                 </td>
                 <td colspan="3">
-                    <?php if (array_key_exists('zeroDisplay', $searchFormData)): ?>
-                        <?= $this->AspitFood->radio('zeroDisplay', ['0' => 'しない', '1' => 'する'], ['val' => $searchFormData['zeroDisplay']]) ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->radio('zeroDisplay', ['0' => 'しない', '1' => 'する'], ['val' => '1']) ?>
-                    <?php endif; ?>
+                    <?= $this->AspitFood->radio('zeroDisplay', ['0' => 'しない', '1' => 'する'], ['val' => '1']) ?>
                 </td>
             </tr>
         </table>

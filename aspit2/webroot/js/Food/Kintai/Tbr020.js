@@ -17,21 +17,30 @@
 /*global URL_UPDATE_CHECK_VIEW03: false */
 /*global URL_INSERT_REPORT: false */
 /*global INITIALIZE_SEARCH_FLAG: false */
+/*global IS_RETURN_TO_THIS: false */
 /*global MOVE_FROM: false */
 
 /*global INIT_VALUE_SEARCH_CONDITION: false */
+/*global INIT_VALUE_TARGET_YM: false */
+/*global INIT_VALUE_TARGET_DATE_FROM: false */
+/*global INIT_VALUE_TARGET_DATE_TO: false */
 /*global INIT_VALUE_KIGYO_CODE: false */
 /*global INIT_VALUE_TENPO_PKEY: false */
 /*global INIT_VALUE_BUSHO_PKEY: false */
+/*global INIT_VALUE_KANRI_KUBUN_CONDITION: false */
 /*global INIT_VALUE_KANRI_KUBUN: false */
 /*global INIT_VALUE_KANRI_KUBUN1: false */
 /*global INIT_VALUE_KANRI_KUBUN2: false */
 /*global INIT_VALUE_KANRI_KUBUN3: false */
-/*global INIT_VALUE_TARGET_YM: false */
-/*global INIT_VALUE_TARGET_DATE_FROM: false */
-/*global INIT_VALUE_TARGET_DATE_TO: false */
+/*global INIT_VALUE_DISPLAY_AFFILIATION: false */
 /*global INIT_VALUE_EMPLOYEE_KUBUN: false */
 /*global INIT_VALUE_EMPLOYEE_CODE: false */
+/*global INIT_VALUE_DAKOKU_DIFFERENCE: false */
+/*global INIT_VALUE_DAKOKU_DIFFERENCE_DISPLAY: false */
+/*global INIT_VALUE_INCLUDE_AUTO_CREATION: false */
+/*global INIT_VALUE_MEISAI_DAKOKU_DISPLAY: false */
+/*global INIT_VALUE_DAKOKU_DATA_DISPLAY: false */
+/*global INIT_VALUE_ZERO_DISPLAY: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -44,6 +53,8 @@
  * @property {Object} dakokuDifferenceDisplay
  * @property {Object} meisaiDakokuDisplay
  * @property {Object} dakokuDateDisplay
+ * @property {Object} displayAffiliation
+ * @property {Object} includeAutoCreation
  * @property {Object} zeroDisplay
  * @property {Object} shoriId
  * @property {Object} view03Close
@@ -142,6 +153,12 @@ var dfd_kanriKubun;
 var dfd_kanriKubun1;
 var dfd_kanriKubun2;
 var dfd_kanriKubun3;
+
+var defaultKigyoCode = "0"; //企業CD選択値格納用(初期値とリセット時で中身変更)
+var defaultTenpoCode = "0"; //店舗CD選択値格納用(初期値とリセット時で中身変更)
+var defaultBushoCode = "0"; //部署CD選択値格納用(初期値とリセット時で中身変更)
+var defaultKanriCode = ["0", "0", "0", "0"]; //管理区分選択値格納用(初期値とリセット時で中身変更)
+var useInitValue = true; //True：選択値として遷移時の値を使用 False：選択値として"0"を使用
 
 //定数
 //出力タイプ
@@ -301,79 +318,97 @@ function afOnloadOnce() { // jshint ignore:line
      */
 
     //Deferredの初期値を設定
-    var xKigyoCode = "0";
-    var xTenpoPkey = "0";
-    var xKanriKubun = "0";
-    var xKanriKubun1 = "0";
-    var xKanriKubun2 = "0";
-    var xKanriKubun3 = "0";
-    if (INITIALIZE_SEARCH_FLAG) {
-        //他画面から(遷移/戻り)時
-        if ($(searchForm.fcmode).val() === "1") {
-            xKigyoCode = INIT_VALUE_KIGYO_CODE;
-        }
-        if (!$(searchForm.isTenpo).val()) {
-            xTenpoPkey = INIT_VALUE_TENPO_PKEY.split(",");
-        }
-        xKanriKubun = INIT_VALUE_KANRI_KUBUN.split(",");
-        xKanriKubun1 = INIT_VALUE_KANRI_KUBUN1;
-        xKanriKubun2 = INIT_VALUE_KANRI_KUBUN2;
-        xKanriKubun3 = INIT_VALUE_KANRI_KUBUN3;
-    }
-
     var $kigyoCode = $("#kigyoCode");
     var $tenpoPkey = $("#tenpoPkey");
     var $bushoPkey = $("#bushoPkey");
     //店舗セレクト用
     var tenpoCriteriaFactory = function () {
-        if (!$kigyoCode.is("select")) {
-            return {"kigyoCode": 0};
-        } else {
-            return {"kigyoCode": $kigyoCode.val()};
+        var kigyoCode = 0;
+        if ($kigyoCode.is("select")) {
+            kigyoCode = $kigyoCode.val();
         }
+        if (useInitValue) {
+            defaultTenpoCode = INIT_VALUE_TENPO_PKEY.split(",");
+        } else {
+            defaultTenpoCode = "0";
+        }
+        return {
+            "kigyoCode": kigyoCode,
+            "defaultValue": defaultTenpoCode
+        };
     };
-    dfd_tenpoPkey = aspit.createSelectboxDeferred("tenpo", "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory, xTenpoPkey, false, [{
+    dfd_tenpoPkey = aspit.createSelectboxDeferred("tenpo", "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての店舗"
     }]);
     //部署セレクトDeferred作成
     asCreateBushoList();
     //管理区分セレクト用
-    var kanriKubunCriteriaFactory = function () {
-        if ($kigyoCode.is("select")) {
+    var kanriKubunCriteriaFactoryAll = function(vMode){
+        return function(){
+            var kigyoCode = 0;
+            if ($kigyoCode.is("select")) {
+                kigyoCode = $kigyoCode.val();
+            }
+            if (useInitValue) {
+                switch(vMode){
+                    case 0:
+                        defaultKanriCode[vMode] = INIT_VALUE_KANRI_KUBUN.split(",");
+                        break;
+                    case 1:
+                        defaultKanriCode[vMode] = INIT_VALUE_KANRI_KUBUN1;
+                        break;
+                    case 2:
+                        defaultKanriCode[vMode] = INIT_VALUE_KANRI_KUBUN2;
+                        break;
+                    case 3:
+                        defaultKanriCode[vMode] = INIT_VALUE_KANRI_KUBUN3;
+                        break;
+                }
+            }else{
+                defaultKanriCode[vMode] = "0";
+            }
+
             return {
-                "kigyoCode": $kigyoCode.val(),
-                "pkey": 1
+                "kigyoCode": kigyoCode,
+                "pkey": 1,
+                "defaultValue": defaultKanriCode[vMode]
             };
-        } else {
-            return {
-                "kigyoCode": 0,
-                "pkey": 1
-            };
-        }
+        };
     };
-    dfd_kanriKubun = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun", "pkey", "name", kanriKubunCriteriaFactory, xKanriKubun, false, [{
+    var kanriKubunCriteriaFactory0 = kanriKubunCriteriaFactoryAll(0);
+    var kanriKubunCriteriaFactory1 = kanriKubunCriteriaFactoryAll(1);
+    var kanriKubunCriteriaFactory2 = kanriKubunCriteriaFactoryAll(2);
+    var kanriKubunCriteriaFactory3 = kanriKubunCriteriaFactoryAll(3);
+    dfd_kanriKubun = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun", "pkey", "name", kanriKubunCriteriaFactory0, "0", false, [{
         value: "0",
         text: "全ての管理区分"
     }]);
-    dfd_kanriKubun1 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun1", "pkey", "name", kanriKubunCriteriaFactory, xKanriKubun1, false, [{
+    dfd_kanriKubun1 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun1", "pkey", "name", kanriKubunCriteriaFactory1, "0", false, [{
         value: "0",
         text: "全ての管理区分"
     }]);
-    dfd_kanriKubun2 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun2", "pkey", "name", kanriKubunCriteriaFactory, xKanriKubun2, false, [{
+    dfd_kanriKubun2 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun2", "pkey", "name", kanriKubunCriteriaFactory2, "0", false, [{
         value: "0",
         text: "全ての管理区分"
     }]);
-    dfd_kanriKubun3 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun3", "pkey", "name", kanriKubunCriteriaFactory, xKanriKubun3, false, [{
+    dfd_kanriKubun3 = aspit.createSelectboxDeferred("kanriKubun", "#kanriKubun3", "pkey", "name", kanriKubunCriteriaFactory3, "0", false, [{
         value: "0",
         text: "全ての管理区分"
     }]);
     //企業セレクト用
     if ($kigyoCode.length) {
         var kigyoCriteriaFactory = function () {
-            return {};
+            if (useInitValue) {
+                defaultKigyoCode = INIT_VALUE_KIGYO_CODE;
+            } else {
+                defaultKigyoCode = "0";
+            }
+            return {
+                "defaultValue": defaultKigyoCode
+            };
         };
-        dfd_kigyoCode = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "code", "name", kigyoCriteriaFactory, xKigyoCode, false, [{
+        dfd_kigyoCode = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "code", "name", kigyoCriteriaFactory, "0", false, [{
             value: "0",
             text: "全ての企業"
         }]);
@@ -544,17 +579,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.dakokuDateDisplay).val([aspit.loadCookie("dakokuDateDisplay", "0")]);
     $(searchForm.zeroDisplay).val([aspit.loadCookie("zeroDisplay", "1")]);
 
-    //表示制御
-    asToggleSearchBlock(true);
-    asChangeSearchCondition();
-    asChangeKanriKubunCondition();
-    asChangeDakokuDifferenceDisplay();
-    asChangeMeisaiDakokuDisplay();
-    dateTargetDateFrom.setWeekName();
-    dateTargetDateTo.setWeekName();
-    $("#employeeName").empty();
-
-    if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
+    if (INITIALIZE_SEARCH_FLAG && (!vResetFlg || !IS_RETURN_TO_THIS)) {
         var $targetDateFrom_Y = $("#targetDateFrom_Y");
         var $targetDateFrom_M = $("#targetDateFrom_M");
         var $targetDateFrom_D = $("#targetDateFrom_D");
@@ -619,15 +644,40 @@ function asInitialize(vResetFlg) {
                         dateTargetDateTo.setWeekName();
                         break;
                 }
+                //管理区分ラジオボタン
+                $(searchForm.kanriKubunCondition).val([INIT_VALUE_KANRI_KUBUN_CONDITION]);
                 //従業員区分
                 $(searchForm.employeeKubun).val([INIT_VALUE_EMPLOYEE_KUBUN]);
+                //表示所属
+                $(searchForm.displayAffiliation).val([INIT_VALUE_DISPLAY_AFFILIATION]);
                 //従業員コード
                 $(searchForm.employeeCode).val(INIT_VALUE_EMPLOYEE_CODE);
+                //絞込条件
+                $(searchForm.dakokuDifference).val([INIT_VALUE_DAKOKU_DIFFERENCE]);
+                //打刻差異表示
+                $(searchForm.dakokuDifferenceDisplay).val([INIT_VALUE_DAKOKU_DIFFERENCE_DISPLAY]);
+                $(searchForm.includeAutoCreation).prop("checked", (INIT_VALUE_INCLUDE_AUTO_CREATION === "1"));
+                //打刻実績表示
+                $(searchForm.meisaiDakokuDisplay).val([INIT_VALUE_MEISAI_DAKOKU_DISPLAY]);
+                //打刻時刻年月日表示
+                $(searchForm.dakokuDateDisplay).val([INIT_VALUE_DAKOKU_DATA_DISPLAY]);
+                //実績「０」表示
+                $(searchForm.zeroDisplay).val([INIT_VALUE_ZERO_DISPLAY]);
 
                 break;
         }
     }
 
+    //表示制御
+    asToggleSearchBlock(true);
+    asChangeKanriKubunCondition();
+    asChangeDakokuDifferenceDisplay();
+    asChangeMeisaiDakokuDisplay();
+    dateTargetDateFrom.setWeekName();
+    dateTargetDateTo.setWeekName();
+    $("#employeeName").empty();
+
+    useInitValue = (!vResetFlg || !IS_RETURN_TO_THIS); //セレクトボックスの初期値使用フラグ設定
     //セレクトボックス全部クリア
     $("#kigyoCode, #tenpoPkey, #kanriKubun, #kanriKubun1, #kanriKubun2, #kanriKubun3").empty();
     //セレクトボックス初期化処理
@@ -734,40 +784,44 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  */
 function asCreateBushoList() {
     //Deferredの初期値を設定
-    var xBushoPkey = "0";
-    if (INITIALIZE_SEARCH_FLAG) {
-        xBushoPkey = INIT_VALUE_BUSHO_PKEY.split(",");
-    }
-
     var $kigyoCode = $("#kigyoCode");
     var $tenpoPkey = $("#tenpoPkey");
     var $hidTenpoPkey = $("#hidTenpoPkey");
     if (!$(searchForm.isTenpo).val()) {
         var bushoCriteriaFactory = function () {
+            var kigyoCode = 0;
             if ($kigyoCode.is("select")) {
-                return {
-                    "kigyoCode": $kigyoCode.val(),
-                    "tenpoPKey": $tenpoPkey.val().toString()
-                };
-            } else {
-                return {
-                    "kigyoCode": 0,
-                    "tenpoPKey": $tenpoPkey.val().toString()
-                };
+                kigyoCode = $kigyoCode.val();
             }
+            if (useInitValue) {
+                defaultBushoCode = INIT_VALUE_BUSHO_PKEY.split(",");
+            } else {
+                defaultBushoCode = "0";
+            }
+            return {
+                "kigyoCode": kigyoCode,
+                "tenpoPKey": $tenpoPkey.val().toString(),
+                "defaultValue": defaultBushoCode
+            };
         };
-        dfd_bushoPkey = aspit.createSelectboxDeferred("busho", "#bushoPkey", "pkey", "name", bushoCriteriaFactory, xBushoPkey, false, [{
+        dfd_bushoPkey = aspit.createSelectboxDeferred("busho", "#bushoPkey", "pkey", "name", bushoCriteriaFactory, "0", false, [{
             value: "0",
             text: "全ての部署"
         }]);
     } else {
         var bushoCriteriaFactoryIsTenpo = function () {
+            if (useInitValue) {
+                defaultBushoCode = INIT_VALUE_BUSHO_PKEY.split(",");
+            } else {
+                defaultBushoCode = "0";
+            }
             return {
-                "kigyoCode": 0,
-                "tenpoPKey": $hidTenpoPkey.val()
+                "kigyoCode": kigyoCode,
+                "tenpoPKey": $hidTenpoPkey.val(),
+                "defaultValue": defaultBushoCode
             };
         };
-        dfd_bushoPkey = aspit.createSelectboxDeferred("busho", "#bushoPkey", "pkey", "name", bushoCriteriaFactoryIsTenpo, xBushoPkey, false, [{
+        dfd_bushoPkey = aspit.createSelectboxDeferred("busho", "#bushoPkey", "pkey", "name", bushoCriteriaFactoryIsTenpo, "0", false, [{
             value: "0",
             text: "全ての部署"
         }]);
@@ -2109,7 +2163,7 @@ function asSetSearchCriteria() {
     $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.hidEmployeeCode).val());
     //従業員区分 (警告者一覧とは値の持ち方が異なるので、変換)
     var xEmployeeKubun = "3";
-    switch($(meisaiForm.searchEmployeeKubun).val()){
+    switch ($(meisaiForm.searchEmployeeKubun).val()) {
         case "0":
             //社員
             xEmployeeKubun = "1";
