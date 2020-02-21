@@ -23,19 +23,9 @@
     width: 150px;
 }
 
-/*抽出条件列*/
-#criteriaTable tr td:nth-child(2), #criteriaTable tr td:nth-child(4) {
-    width: 300px;
-}
-
 /*表示条件ラベル列*/
 #outputCriteriaTable .cell-header-output-criteria {
     width: 150px;
-}
-
-/*警告表示条件リストのヘッダ*/
-.cell-header-warning-list {
-    width: 300px;
 }
 
 /*警告表示条件 選択ボタン・表示ボタン*/
