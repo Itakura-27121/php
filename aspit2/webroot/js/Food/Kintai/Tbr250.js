@@ -909,10 +909,10 @@ function as_kickExeTbp250(vData) {
                 as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
             }
 
-            // 待ち合わせ（初回は5秒）
+            // 待ち合わせ（初回は10秒）
             setTimeout(function () {
                 as_waitTbp250(json);
-            }, 5000);
+            }, 10000);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -959,9 +959,7 @@ function as_waitTbp250(jsonOfPdf) {
                 if (json.executeKubun === EXECUTE_KUBUN_PREVIEW) {
                     if ($("#layerLevel1Container").css("display") === "block") {
                         if (json.status < 100) {
-                            if (json.status > 0) {
-                                $("#shoriStatus_" + jsonOfPdf.shoriId).text("処理中(" + json.status + "/3)");
-                            }
+                            $("#shoriStatus_" + jsonOfPdf.shoriId).text("処理中(" + json.status + "/3)");
                             //毎秒更新チェック
                             window.setTimeout(function () {
                                 as_waitTbp250(jsonOfPdf);
