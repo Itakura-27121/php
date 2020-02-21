@@ -1571,7 +1571,7 @@ SQL;
             $sql .= ' ORDER BY [企業CD], [店舗CD], [従業員区分], [表示用社員CD], [年月日], [警告CD]';
         } else {
             //表示順：対象期間順
-            $sql .= ' ORDER BY [企業CD], [店舗CD], [年月日], [従業員区分], [従業員CD], [警告CD]';
+            $sql .= ' ORDER BY [企業CD], [店舗CD], [年月日], [従業員区分], [表示用社員CD], [警告CD]';
         }
 
         //プリペアドステートメント
@@ -1614,7 +1614,7 @@ INSERT INTO [L_CSVダウンロード管理F]
 ,:kigyoCode
 ,:programId
 ,:execUserId
-,2
+,3
 ,0
 ,''
 ,:headerItem

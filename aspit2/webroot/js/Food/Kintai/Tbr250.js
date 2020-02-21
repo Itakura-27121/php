@@ -498,7 +498,7 @@ function asInitialize(vResetFlg) {
         //セレクトボックス初期化処理
         dfd_kigyo()
             .then(dfd_tenpo)
-            .then(function(){
+            .then(function () {
                 if (vResetFlg) {
                     $("#tenpo").change();
                 }
@@ -903,16 +903,20 @@ function as_kickExeTbp250(vData) {
             if (json.executeKubun === EXECUTE_KUBUN_SEARCH || json.executeKubun === EXECUTE_KUBUN_PREVIEW) {
                 $("#createDateTime").val(json.createDateTime);
             }
-
-            //出力履歴表示
-            if (json.executeKubun === EXECUTE_KUBUN_PREVIEW && json.resultCode === CODE_SUCCESSFUL) {
-                as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+            if (json.executeKubun === EXECUTE_KUBUN_PREVIEW) {
+                if (json.resultCode === CODE_SUCCESSFUL) {
+                    var xFuncSuccess = function () {
+                        as_waitTbp250(json);
+                    };
+                    //履歴レイヤ表示
+                    as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false, xFuncSuccess);
+                }
+            } else {
+                //待ち合わせ（プレビュー以外）
+                setTimeout(function () {
+                    as_waitTbp250(json);
+                }, 5000);
             }
-
-            // 待ち合わせ（初回は5秒）
-            setTimeout(function () {
-                as_waitTbp250(json);
-            }, 5000);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -959,9 +963,7 @@ function as_waitTbp250(jsonOfPdf) {
                 if (json.executeKubun === EXECUTE_KUBUN_PREVIEW) {
                     if ($("#layerLevel1Container").css("display") === "block") {
                         if (json.status < 100) {
-                            if (json.status > 0) {
-                                $("#shoriStatus_" + jsonOfPdf.shoriId).text("処理中(" + json.status + "/3)");
-                            }
+                            $("#shoriStatus_" + jsonOfPdf.shoriId).text("処理中(" + json.status + "/3)");
                             //毎秒更新チェック
                             window.setTimeout(function () {
                                 as_waitTbp250(jsonOfPdf);
@@ -1098,8 +1100,9 @@ function asOnClick_loadHistoryLayer() {
  *
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param {bool}   isProcessing 処理中フラグ
+ * @param {function} vFuncSuccess  成功時実行処理
  */
-function as_loadHistoryLayer(vData, isProcessing) {
+function as_loadHistoryLayer(vData, isProcessing, vFuncSuccess) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -1114,6 +1117,9 @@ function as_loadHistoryLayer(vData, isProcessing) {
         , success: function () {
             var resultCode = $("#resultCode_loadHistoryLayer").val() - 0;
             initialize_loadHistoryLayer(resultCode, isProcessing);
+            if (vFuncSuccess) {
+                vFuncSuccess();
+            }
         }
         , error: function () {
             //Ajaxエラー
@@ -1851,6 +1857,8 @@ function asSetHiddenSelectedKigyoTenpo() {
  * 警告絞り込みの有無を取得してhiddenにセットする。
  */
 function asSetHiddenSelectedWarning() {
+    var unselectedCategory = false;
+    var categoryName = "";
     var $hidSelectWarning = $("#hidSelectedWarning");
     $hidSelectWarning.val("全て");
     var $idList = $("#outputCriteriaTable select.selectWarningList").map(function () {
@@ -1861,16 +1869,23 @@ function asSetHiddenSelectedWarning() {
         var selectedValues = $warningSelector.val();
         if (selectedValues.indexOf("0") >= 0) {
             //「全て」選択時
+            if (!categoryName) {
+                categoryName = $(".span-category-name")[index].innerText;
+            }
             continue;
         }
         if (selectedValues.slice(-1)[0] === "-1") {
             //「未選択」のみ選択時
-            $hidSelectWarning.val("絞り込み有 (" + $(".span-category-name")[index].innerText + ") 他");
-            break;
+            unselectedCategory = true;
+            continue;
         }
         //選択された警告内容をhiddenに書き込み
         $hidSelectWarning.val("絞り込み有 (" + $warningSelector.find("option:selected:last").text() + ") 他");
-        break;
+        return;
+    }
+    if (unselectedCategory) {
+        //選択された警告が無く、未選択の警告カテゴリがある場合
+        $hidSelectWarning.val("絞り込み有 (" + categoryName + ") 他");
     }
 }
 

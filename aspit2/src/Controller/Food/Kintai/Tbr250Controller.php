@@ -120,7 +120,7 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function index()
     {
-        $this->logger->operation('検索条件画面初期表示');
+        $this->logger->operation('初期表示');
         $this->logger->debug('Tbr250Controller->index：検索条件画面初期表示');
 
         try {
@@ -269,7 +269,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function getCategoryWarningList()
     {
-        $this->logger->operation('警告カテゴリリスト取得');
         $this->logger->debug('Tbr250Controller->getCategoryWarningList：警告カテゴリリスト取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -300,7 +299,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function kickExeTbp250()
     {
-        $this->logger->operation('TBP250バッチ起動');
         $this->logger->debug('Tbr250Controller->kickExeTbp250：TBP250バッチ起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -312,11 +310,22 @@ class Tbr250Controller extends BaseAspitKintaiController
         $batchId = '';
         $executeKubun = $requestData['executeKubun'];
 
-        //アクセスログ出力
-        if ($executeKubun === self::EXECUTE_KUBUN_SEARCH) {
-            $this->logger->access('警告者一覧');
-        } elseif ($executeKubun === self::EXECUTE_KUBUN_PREVIEW) {
-            $this->logger->access('警告者一覧(帳票)');
+        //オペレーションログ・アクセスログ出力
+        switch ($executeKubun) {
+            case self::EXECUTE_KUBUN_SEARCH:
+                $this->logger->operation('検索実行');
+                $this->logger->access('警告者一覧');
+                break;
+            case self::EXECUTE_KUBUN_PREVIEW:
+                $this->logger->operation('プレビュー');
+                $this->logger->access('警告者一覧(帳票)');
+                break;
+            case self::EXECUTE_KUBUN_ALL:
+                $this->logger->operation('全データ出力');
+                break;
+            case self::EXECUTE_KUBUN_SELECTED:
+                $this->logger->operation('選択データ出力');
+                break;
         }
 
         //検索、プレビュー時は作成日時を更新
@@ -488,7 +497,7 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function kickExeTbp280()
     {
-        $this->logger->operation('TBP280バッチ起動');
+        $this->logger->operation('警告再計算実行');
         $this->logger->debug('Tbr250Controller->kickExeTbp280：TBP280バッチ起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -610,7 +619,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function waitTbp280()
     {
-        $this->logger->operation('待ち合わせ処理');
         $this->logger->debug('Tbr250Controller->waitTbp280：待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -655,7 +663,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function kickExeTbp290()
     {
-        $this->logger->operation('TBP290バッチ起動');
         $this->logger->debug('Tbr250Controller->kickExeTbp290：TBP290バッチ起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -699,7 +706,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function waitTbp290()
     {
-        $this->logger->operation('待ち合わせ処理');
         $this->logger->debug('Tbr250Controller->waitTbp290：待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -744,7 +750,7 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function kickExeDownload()
     {
-        $this->logger->operation('ダウンロード開始処理');
+        $this->logger->operation('ダウンロード出力');
         $this->logger->debug('Tbr250Controller->kickExeDownload：ダウンロード開始処理' . var_export($this->request->getData(), TRUE));
         $this->logger->access('警告者一覧（csv）');
 
@@ -792,7 +798,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function waitDownload()
     {
-        $this->logger->operation('ダウンロード待ち合わせ処理');
         $this->logger->debug('Tbr250Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -846,7 +851,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function downloadFile()
     {
-        $this->logger->operation('指定ファイルのダウンロード');
         $this->logger->debug('Tbr250Controller->downloadFile：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -902,7 +906,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function loadMeisai()
     {
-        $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tbr250Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -996,7 +999,6 @@ class Tbr250Controller extends BaseAspitKintaiController
      */
     public function loadHistoryLayer()
     {
-        $this->logger->operation('履歴レイヤHTML読み込み処理');
         $this->logger->debug('Tbr250Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
