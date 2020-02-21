@@ -129,10 +129,10 @@ use App\View\AspitFoodView;
             <td class="table-margin-cell" colspan="4"></td>
             <td class="total-label">合計</td>
             <td class="cost-by-date table-cell-right">
-                ￥<span id="totalCostByDay"><?= h($totalCostByDay) ?></span>
+                ￥<span id="totalCostByDay"><?= h(Tff220Define::formatNumber($totalCostByDay)) ?></span>
             </td>
             <td class="calculate-cost table-cell-right">
-                ￥<span id="totalKingaku"><?= h($totalKingaku) ?></span>
+                ￥<span id="totalKingaku"><?= h(Tff220Define::formatNumber($totalKingaku)) ?></span>
             </td>
         </tr>
         </tbody>
