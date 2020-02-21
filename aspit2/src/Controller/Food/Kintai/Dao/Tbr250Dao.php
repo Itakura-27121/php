@@ -1804,7 +1804,7 @@ AND [ComType] = :comType
 AND [WkComCD] = :wkComCode
 AND [WkBrcCD] = :wkBrcCode
 AND [実行区分] IN (:executeKubun_1, :executeKubun_2, :executeKubun_3)
-ORDER BY [作成日時] DESC
+ORDER BY [処理ID] DESC
 SQL;
         //プリペアドステートメント
         $aspitSession = $this->getAspitSession();
