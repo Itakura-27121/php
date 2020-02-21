@@ -134,12 +134,14 @@ switch ($requestData['employeeKubun']) {
                 <?php endif; ?>
             </div>
         </div>
-        <div>
-            <div class="flexbox-space-between">
-                <div id="Tbr020" class="text-button command-button transition-button">勤怠一覧表</div>
-                <div id="Tbr040" class="text-button command-button transition-button">勤怠集計表</div>
+        <?php if ($requestData['displayKubun'] !== Tbr250Controller::DISPLAY_KUBUN_SHIFT): ?>
+            <div>
+                <div class="flexbox-space-between">
+                    <div id="Tbr020" class="text-button command-button transition-button">勤怠一覧表</div>
+                    <div id="Tbr040" class="text-button command-button transition-button">勤怠集計表</div>
+                </div>
             </div>
-        </div>
+        <?php endif; ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -172,7 +174,7 @@ switch ($requestData['employeeKubun']) {
                     </tr>
                     <?php foreach ($targetPeriodItem as $dataItem): ?>
                         <tr>
-                            <td class="cell-left"><?= $dataItem['氏名'] ?></td>
+                            <td class="cell-left"><?= $dataItem['表示用社員CD'] . ' ' . $dataItem['氏名'] ?></td>
                             <td class="cell-left"><?= $dataItem['警告内容'] ?></td>
                             <td class="cell-center"><?= $dataItem['警告内容_設定時間'] ?></td>
                             <td class="cell-center"><?= $dataItem['警告内容_超過時間'] ?></td>
