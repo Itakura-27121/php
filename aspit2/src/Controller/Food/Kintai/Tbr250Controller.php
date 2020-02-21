@@ -867,16 +867,8 @@ class Tbr250Controller extends BaseAspitKintaiController
                     throw new AspitArgumentException($requestData['fileFormat']);
             }
 
-            $file = new File($filePath);
-            if (!$file->exists()) {
-                $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            }
-
-            //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
+            return $this->response->withFile($filePath, ['download' => true, 'name' => $fileName.'csv']);
         } catch (AspitException $e) {
             $this->logger->error('Tbr250Controller->downloadFile：ダウンロード失敗：', $e);
             $this->viewBuilder()->setTemplate('error');
