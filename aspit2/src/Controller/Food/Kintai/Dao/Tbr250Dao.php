@@ -677,24 +677,26 @@ INSERT INTO [L_警告者一覧_履歴ログ]
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,[ProgramId]
-,[ﾕｰｻﾞID] AS [実行ユーザID]
+,ISNULL([ProgramId], :programId) AS [ProgramId]
+,ISNULL(帳票設定.[ﾕｰｻﾞID], :userId) AS [実行ユーザID]
 ,:fcMode AS [FcMode]
 ,:comType AS [ComType]
 ,:wkComType AS [WkComType]
-,[企業CD] AS [WkComCD]
+,[M_企業].[企業CD] AS [WkComCD]
 ,:wkBrcCode AS [WkBrcCD]
 ,:executeKubun AS [実行区分]
-,[出力形式_ページ番号]
-,[出力形式_日付]
-,[出力形式_時刻]
+,ISNULL([出力形式_ページ番号], 2)
+,ISNULL([出力形式_日付], 3)
+,ISNULL([出力形式_時刻], 1)
 ,:kigyoCode AS [検索企業CD]
 ,:tenpoCode AS [検索店舗CD]
 ,:shainCode AS [検索表示用社員CD]
- FROM [M_ユーザ別画面別帳票表示設定] WITH(NOLOCK)
- WHERE [企業CD] = :wkComCode
- AND [ﾕｰｻﾞID] = :userId
- AND [ProgramID] = :programId
+ FROM [M_企業] WITH(NOLOCK)
+  LEFT JOIN [M_ユーザ別画面別帳票表示設定] AS 帳票設定 WITH(NOLOCK)
+   ON 帳票設定.[企業CD] = [M_企業].[企業CD]
+    AND 帳票設定.[ﾕｰｻﾞID] = :userId_2
+    AND 帳票設定.[ProgramID] = :programId_2
+ WHERE [M_企業].[企業CD] = :wkComCode
 SQL;
         $aspitSession = $this->getAspitSession();
         $kigyoCode = 0;
@@ -724,12 +726,14 @@ SQL;
         $stmt->bindIntValue('fcMode', $fcMode);
         $stmt->bindIntValue('comType', $aspitSession->logonUserType());
         $stmt->bindIntValue('wkComType', $aspitSession->workUserType());
-        $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
         $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
         $stmt->bindIntValue('executeKubun', $criteria['executeKubun']);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
+        $stmt->bindStrValue('userId_2', $aspitSession->logonUserId());
+        $stmt->bindStrValue('programId_2', $this->programId);
+        $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
         //INSERT実行
         $rowCount = $stmt->executeSql();
         if ($rowCount > 0) {
