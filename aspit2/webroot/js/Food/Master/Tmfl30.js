@@ -118,16 +118,15 @@ function afOnloadOnce() { // jshint ignore:line
     // 警告チェックボックス使用制御
     $(document).on("change", ".warningCheckYesNo", function () {
         if (asRadioAtLeastEitherOneOfYes()) {
-            $(".warningCategoryCheck").prop("disabled", false);
+            $(".warning-select-checkbox").prop("disabled", false);
         } else {
-            $(".warningCategoryCheck").prop("disabled", true);
+            $(".warning-select-checkbox").prop("disabled", true);
         }
         asAllChkWarningCategoryDisableControl(false);
     });
 
-    // TODO : warningCategoryCheckではなくwarning-select-checkboxへ変更
     // 警告選択チェックボックス変更時
-    $(document).on("change", ".warningCategoryCheck", function () {
+    $(document).on("change", ".warning-select-checkbox", function () {
         asAllChkWarningCategoryDisableControl(false);
     });
 
@@ -182,9 +181,9 @@ function asInitialize(vResetFlg) {
 
         // チェックボックスの活性状態の判断
         if (asRadioAtLeastEitherOneOfYes()) {
-            $(".warningCategoryCheck").prop("disabled", false);
+            $(".warning-select-checkbox").prop("disabled", false);
         } else {
-            $(".warningCategoryCheck").prop("disabled", true);
+            $(".warning-select-checkbox").prop("disabled", true);
         }
     }
     // 警告使用開始日 初期化
@@ -264,7 +263,7 @@ function asRadioAtLeastEitherOneOfYes() {
  */
 function asAllChkWarningCategoryDisableControl(vIsInit) {
 
-    var $warningCheckBox = $(".warningCategoryCheck");
+    var $warningCheckBox = $(".warning-select-checkbox");
     var $mailCheckBox = $(".warning-mail-checkbox");
     // 警告チェック使用可否によってチェックボックスの状態を変更
     if (!asRadioAtLeastEitherOneOfYes()) {
@@ -367,8 +366,8 @@ function afValidateUpdate() {
     var $categoryMail;
     if (asRadioAtLeastEitherOneOfYes()) {
         var categoryCheckCount = 0;
-        var $warningCategoryCheck = $(".warningCategoryCheck");
-        $warningCategoryCheck.each(function () {
+        var $warningSelectCheck = $(".warning-select-checkbox");
+        $warningSelectCheck.each(function () {
             if ($(this).is(":checked")) {
                 categoryCheckCount++;
             }
