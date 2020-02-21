@@ -245,7 +245,7 @@ $includeFormName = function (string $name) {
 <?= $this->AspitFood->hidden('dayList', ['val' => $requestData['toTbr040SearchTargetDateSpan']]); ?>
 <?= $this->AspitFood->hidden('kigyo', ['val' => isset($requestData['kigyo']) ? $requestData['kigyo'] : '0']); ?>
 <?= $this->AspitFood->hidden('tenpo', ['val' => isset($requestData['tenpo']) ? $requestData['tenpo'] : '0']); ?>
-<?= $this->AspitFood->hidden('employeeKubun', ['val' => bcsub($requestData['employeeKubun'], '1', 0)]); //勤怠集計表が[0, 1, 2] 警告者一覧が[1, 2, 3]のため ?>
+<?= $this->AspitFood->hidden('shainKubun', ['val' => bcsub($requestData['employeeKubun'], '1', 0)]); //勤怠集計表が[0, 1, 2] 警告者一覧が[1, 2, 3]のため ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
