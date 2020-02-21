@@ -82,8 +82,8 @@ div.table-title {
 
 #detailArea_loadMeisai_head,
 #detailArea_loadMeisai_body {
-    width: 1280px;
-    min-width: 1280px;
+    width: 1340px;
+    min-width: 1340px;
 }
 
 #detailArea_loadMeisai_body table.detail-table {
@@ -91,8 +91,8 @@ div.table-title {
 }
 
 #detailArea_personalCost {
-    width: 600px;
-    min-width: 600px;
+    width: 640px;
+    min-width: 640px;
 }
 
 table.detail-table thead tr td.simulator-header {
@@ -212,7 +212,8 @@ table.detail-table tr td span.label-target-getsudo-range {
 }
 
 
-table.detail-table colgroup col.yosan-uriage {
+table.detail-table colgroup col.yosan-uriage,
+table.detail-table colgroup col.yosan-personal-cost-rate {
     width: 120px;
 }
 
@@ -236,7 +237,6 @@ table.detail-table colgroup col.old-uriage,
 table.detail-table colgroup col.old-yosan,
 table.detail-table colgroup col.yosan-customer-count-grow-rate-right,
 table.detail-table colgroup col.yosan-customer-tanka-subtract-right,
-table.detail-table colgroup col.yosan-personal-cost-rate,
 #personalCostTable tr td.person-count,
 #personalCostTable tr td.cost-by-hour {
     width: 72px;
