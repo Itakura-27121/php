@@ -712,7 +712,7 @@ function asOnClick_usingSimulatorButton($vThisObject) {
  */
 function asOnBlur_meisaiInputData($vThisObject) {
     //入力チェック
-    if (!validateMeisaiInputData($vThisObject)) {
+    if (!validateMeisaiInputData($vThisObject, true)) {
         return false;
     }
     //項目計算処理
@@ -724,14 +724,11 @@ function asOnBlur_meisaiInputData($vThisObject) {
 /**
  * 明細フォーム入力データを検証・フォーマットする。
  *
- * @param $vObject 検証対象jQueryオブジェクト
+ * @param $vObject {Object} 検証対象jQueryオブジェクト
+ * @param vFocusFlag {boolean} チェックＮＧ時、フォーカス移動が必要ならTrue
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function validateMeisaiInputData($vObject) {
-    //非表示の要素はチェック不要
-    if ($vObject.is(":hidden")) {
-        return true;
-    }
+function validateMeisaiInputData($vObject, vFocusFlag) {
     if ($vObject.prop("id") === "simulatorRemarks") {
         //備考（全角500文字以内）
         if (!aspit.validateMaxLength($vObject, "備考", 1000)) {
@@ -745,11 +742,11 @@ function validateMeisaiInputData($vObject) {
         var xMinValue = $vObject.data("notMinus") - 0 === 1 ? 0 : undefined;
         var xNoComma = xDecDigit - 0 > 0;
         //備考以外は入力必須
-        if (!aspit.validateNotEmpty($vObject, xItemName)) {
+        if (!validateNotEmpty($vObject, xItemName, vFocusFlag)) {
             return false;
         }
         //桁数チェック
-        if (!aspit.validateNumeric($vObject, xItemName, xIntDigit, xDecDigit, xMinValue)) {
+        if (!validateNumeric($vObject, xItemName, xIntDigit, xDecDigit, xMinValue, vFocusFlag)) {
             return false;
         }
         //数値フォーマット（～～率のみ小数表示があるのでカンマ不要）
@@ -757,6 +754,88 @@ function validateMeisaiInputData($vObject) {
     }
 
     //チェックOK
+    return true;
+}
+
+/**
+ * 指定されたテキスト要素の入力有無判定を行う。
+ * ※フォーカス移動が必要無い場合もあるので、共通の実装をもとに入力チェック個別実装
+ *
+ * @param {object} $vTarget 判定対象のテキスト要素。
+ * @param {string} vName    判定対象の名称。
+ * @param {boolean} vFocusFlag チェックＮＧ時、フォーカス移動が必要ならTrue
+ * @returns {boolean} 妥当な場合true
+ */
+function validateNotEmpty($vTarget, vName, vFocusFlag) {
+    var value = aspit.convertByRule($vTarget.val());
+    $vTarget.val(value);
+    if (!aspit.notEmpty(value)) {
+        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, vName));
+        if (vFocusFlag) {
+            aspit.setFocus($vTarget);
+        }
+        return false;
+    }
+    //OK
+    return true;
+}
+
+/**
+ * 指定されたテキスト要素の数値判定+桁数判定を行う。
+ * ※フォーカス移動が必要無い場合もあるので、共通の実装をもとに入力チェック個別実装
+ *
+ * @param {object} $vTarget    判定対象のテキスト要素。
+ * @param {string} vName       判定対象の名称。
+ * @param {number} vIntDigit   整数部桁数。
+ * @param {number} vDecDigit   小数部桁数。
+ * @param {number} vMinValue   最小値。
+ * @param {boolean} vFocusFlag チェックＮＧ時、フォーカス移動が必要ならTrue
+ * @returns {boolean} 妥当な場合true
+ */
+function validateNumeric($vTarget, vName, vIntDigit, vDecDigit, vMinValue, vFocusFlag) {
+    var value = $vTarget.val();
+    var xSetFocus = function () {
+        if (vFocusFlag) {
+            aspit.setFocus($vTarget);
+        }
+    };
+    if (value === "") {
+        return true;
+    }
+    if (!aspit.isValidNumeric(value)) {
+        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, vName));
+        xSetFocus();
+        return false;
+    }
+    var numericData = aspit.getNumericData(value);
+    $vTarget.val(numericData["value"]);
+    if (typeof vIntDigit === "number" && isFinite(vIntDigit)) {
+        if (numericData["intDigit"] > vIntDigit) {
+            //整数部桁数オーバー
+            alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_DIGIT, vName, vIntDigit));
+            xSetFocus();
+            return false;
+        }
+    }
+    vDecDigit = (typeof vDecDigit === "number" && isFinite(vDecDigit)) ? vDecDigit : 0;
+    if (numericData["decDigit"] > vDecDigit) {
+        //小数部桁数オーバー
+        if (vDecDigit === 0) {
+            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_DECIMAL, vName));
+        } else {
+            alert(getAspitMessage(CODE_VALIDATE_OUT_OF_DEC_DIGIT, vName, vDecDigit));
+        }
+        xSetFocus();
+        return false;
+    }
+    if (typeof vMinValue === "number" && isFinite(vMinValue)) {
+        if (value - 0 < vMinValue) {
+            alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, vName, vMinValue));
+            xSetFocus();
+            return false;
+        }
+    }
+    //OK
     return true;
 }
 
@@ -1717,8 +1796,10 @@ function as_updateYosan(vData) {
 function afValidate_update() {
     var xValidate = true;
     //入力値チェック
-    $("table.detail-table input.validate-target:visible").each(function () {
-        if (!validateMeisaiInputData($(this))) {
+    $("table.detail-table input.validate-target").each(function () {
+        //各入力値（ラベル表示値含む）について入力チェックを実施（ＮＧ時フォーカスは対象行の一番左のテキストボックス）
+        if (!validateMeisaiInputData($(this), false)) {
+            aspit.setFocus($(this).parents("tr").find("input.validate-target:visible").first());
             xValidate = false;
             return false;
         }
