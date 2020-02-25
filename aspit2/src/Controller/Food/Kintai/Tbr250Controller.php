@@ -1008,6 +1008,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $this->logger->error('Tbr250Controller->loadHistoryLayer：データ取得失敗；' . strval($e));
+            $outputLog = '';
         }
 
         //・画面固有View変数の初期化
