@@ -1133,6 +1133,7 @@ function as_loadHistoryLayer(vData, isProcessing, vFuncSuccess) {
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
+    asHideHistoryLayerMessage();
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -1178,6 +1179,7 @@ function initialize_loadHistoryLayer(resultCode, isProcessing) {
 
             //レイヤを初期化して表示
             var $progressMessage = $("#periodMessage");
+            asHideHistoryLayerMessage();
             if (isProcessing) {
                 $progressMessage.html(aspit.lfToBr("この画面を閉じても処理は継続されます。\n" +
                     "条件によっては処理に時間がかかりますので、「閉じる」を押してしばらくしてから履歴画面から状況をご確認ください。"));
