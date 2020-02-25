@@ -1311,9 +1311,6 @@ function asOnClick_recalculate() {
     if (!afValidate_recalculate()) {
         return;
     }
-    if (!confirm("警告再計算処理を実行します。よろしいですか？")) {
-        return;
-    }
 
     //選択企業、選択店舗の名称を取得
     asSetHiddenSelectedKigyoTenpo();
@@ -1384,19 +1381,11 @@ function afValidate_recalculate() {
             alert("処理開始日が２か月より過去となる場合は店舗を選択してください。");
             return false;
         } else {
-            if (!confirm("店舗が選択無しの場合、警告再計算処理に時間がかかる事がありますがよろしいですか？")) {
-                return false;
-            }
+            return confirm("店舗が選択無しの場合、警告再計算処理に時間がかかる事がありますがよろしいですか？");
         }
     }
 
-    //警告表示条件チェック
-    if (!asValidate_WarningList()) {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "警告表示条件"));
-        return false;
-    }
-
-    return true;
+    return confirm("警告再計算処理を実行します。よろしいですか？");
 }
 
 //endregion
