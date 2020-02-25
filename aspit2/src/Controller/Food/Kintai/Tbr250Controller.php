@@ -13,6 +13,7 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -1008,6 +1009,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $this->logger->error('Tbr250Controller->loadHistoryLayer：データ取得失敗；' . strval($e));
+            $outputLog = '';
         }
 
         //・画面固有View変数の初期化
