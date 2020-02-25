@@ -638,8 +638,13 @@ function asInitialize(vResetFlg) {
                 })
                 .always(function () {
                     if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-                        //初期検索処理
-                        as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                        if (IS_RETURN_TO_THIS) {
+                            //ワーク取得のみ
+                            as_loadMeisai(aspit.getFormData(searchForm, null, null));
+                        } else {
+                            //ワーク作成から
+                            asOnClick_loadMeisai();
+                        }
                     } else {
                         aspit.closeLoadingWait();
                     }

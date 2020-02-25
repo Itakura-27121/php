@@ -816,7 +816,7 @@ function asCreateBushoList() {
                 defaultBushoCode = "0";
             }
             return {
-                "kigyoCode": kigyoCode,
+                "kigyoCode": 0,
                 "tenpoPKey": $hidTenpoPkey.val(),
                 "defaultValue": defaultBushoCode
             };
@@ -840,6 +840,7 @@ function asOnClickSearchExecute() {
 
     //入力検索条件を検証する
     if (!afValidateSearchForm()) {
+        aspit.closeLoadingWait(); //画面遷移かつエラー時にwait画面が消えない対策用
         return;
     }
 
