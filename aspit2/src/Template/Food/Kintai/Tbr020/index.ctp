@@ -26,6 +26,7 @@ use App\View\AspitFoodView;
  * @var string        $kanriKubun
  * @version  18.5.9   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  19.1.8   No.17_089 勤怠大改修PJ_3次 打刻差異(抽出条件)追加 by 岩武
+ * @version  Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
  */
 ?>
 
