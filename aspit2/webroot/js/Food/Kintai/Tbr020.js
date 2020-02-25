@@ -669,6 +669,7 @@ function asInitialize(vResetFlg) {
     }
 
     //表示制御
+    asChangeSearchCondition();
     asToggleSearchBlock(true);
     asChangeKanriKubunCondition();
     asChangeDakokuDifferenceDisplay();
