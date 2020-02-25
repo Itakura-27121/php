@@ -20,6 +20,7 @@ use App\View\AspitFoodView;
  * @var array         $meisaiDataListTotal
  * @var array         $meisaiOuenDataListTotal
  * @var string        $newPageKey
+ * @version Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
  */
 ?>
 
