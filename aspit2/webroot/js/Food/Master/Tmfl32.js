@@ -119,10 +119,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartMeisaiPagination(this, "last");
                 break;
-            case "patternSelectTitleLabel":
-                //レイヤ表示（警告詳細パターン選択説明レイヤ）
-                asOnClickShowLayer();
-                break;
             case "view04SearchFormButton":
                 // 労働時間設定検索処理
                 var tmpFlg = true;
@@ -530,18 +526,6 @@ function asToggleSearchBlock(vFlg) {
 }
 
 /**
- * 警告詳細パターン選択ヘッダ押下時処理。
- *
- * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
- */
-function asOnClickShowLayer() {
-    asHideMainMessage();
-
-    //警告詳細パターン選択説明レイヤ表示
-    asOpenView06Layer(aspit.getFormData(null, null, null));
-}
-
-/**
  * 更新ボタン押下時処理。
  *
  * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
@@ -596,40 +580,6 @@ function asUpdateSelectedPatternData(vData) {
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-/**
- * 警告詳細パターン選択説明レイヤ表示処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
- */
-function asOpenView06Layer(vData) {
-    var xLayerLevel = 1;
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
-    $("#layerLevel1Container").empty();
-    //Ajax呼び出し
-    aspit.load({
-        selector: "#layerLevel1Container"
-        , name: "asOpenView06Layer"
-        , url: URL_LOAD_VIEW06
-        , data: vData
-        , success: function () {
-            //レイヤを初期化して表示
-            aspit.openLayer(xLayerLevel);
-        }
-        , error: function () {
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

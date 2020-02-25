@@ -162,6 +162,28 @@ use App\View\AspitFoodView;
     <div id="resultContainer">
     </div>
 
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+    <div class="layer-description" id="description_warningDetailPatternSelect">
+        <div class="flexbox-space-between">
+            <div class="title-main">「警告詳細パターン選択」の説明</div>
+            <div>
+                <div class="layer-closer-description layer-close-button text-button">
+                    閉じる
+                </div>
+            </div>
+        </div>
+        <div class="description-text">
+            警告詳細パターンを指定します。<br/>
+            警告詳細設定にて登録したパターンが表示されます。<br/>
+            <br/>
+            FC店舗では、FCジー企業にて「管理対象店舗の設定をこの基本マスタに準拠する」<br/>
+            が設定されている場合、リンクが表示されます。<br/>
+            リンククリックにて詳細内容を確認することができます。<br/>
+            設定情報がない場合は、空表示されます。<br/>
+        </div>
+    </div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
+
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'movePageForm', 'type' => 'post']); ?>
     <input type="hidden" name="fcmode" value="<?= h($fcmode) ?>">
 <?= $this->AspitFood->formEnd(); ?>
