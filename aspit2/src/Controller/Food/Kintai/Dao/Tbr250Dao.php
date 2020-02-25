@@ -376,13 +376,13 @@ SELECT DISTINCT
 ,[MNT_警告マスタ].[警告CD]
 ,CASE [MNT_警告マスタ].[警告CD]
  WHEN 52
- THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定1日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定1日数]) + N'日目' END + N'の時間外労働設定時間超過（' + CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD]) + N'・設定1）'
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定1日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定1日数]) + N'日目' END + N'の時間外労働設定時間超過（設定1）'
  WHEN 53
- THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数]) + N'日目' END + N'の時間外労働設定時間超過（' + CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD]) + N'・設定2）'
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定2日数]) + N'日目' END + N'の時間外労働設定時間超過（設定2）'
  WHEN 54
- THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数]) + N'日目' END + N'の時間外労働設定時間超過（' + CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD]) + N'・設定3）'
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定3日数]) + N'日目' END + N'の時間外労働設定時間超過（設定3）'
  WHEN 55
- THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数]) + N'日目' END + N'の時間外労働設定時間超過（' + CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[変形詳細ﾊﾟﾀｰﾝCD]) + N'・設定4）'
+ THEN N'1日目～' + CASE WHEN [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数] = 99 THEN N'月度末' ELSE CONVERT(varchar, [M_企業変形詳細ﾊﾟﾀｰﾝ].[勤怠_１か月残業時間_設定4日数]) + N'日目' END + N'の時間外労働設定時間超過（設定4）'
  END AS 警告内容
  FROM [M_店舗] WITH(NOLOCK)
  LEFT JOIN [M_企業変形詳細ﾊﾟﾀｰﾝ選択] AS パターン選択_店舗 WITH(NOLOCK)
