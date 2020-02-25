@@ -92,12 +92,6 @@ class Tff200Controller extends BaseAspitKoguchiController
                     return;
                 }
             }
-            //-->損益基本マスタの存在チェック
-            if (!$dao->selectExistIncomeBase($criteria['kigyoCode'])) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '損益基本'));
-                return;
-            }
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_UPLOAD', 'tff200', 'loadUpload');
