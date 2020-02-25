@@ -508,7 +508,7 @@ function asInitialize(vResetFlg) {
                 if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
                     if (IS_RETURN_TO_THIS) {
                         //戻る
-                        //TODO:勤怠一覧表などが再検索なので、とりあえず + meisaiFormがないとページ遷移の関数が呼べない
+                        //勤怠一覧表などが再検索なので、とりあえず + meisaiFormがないとページ遷移の関数が呼べない
                         asOnClick_loadMeisai();
                     } else {
                         //初期検索処理

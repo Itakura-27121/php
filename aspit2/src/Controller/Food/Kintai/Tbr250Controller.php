@@ -235,7 +235,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
-            $this->addJsStringParameter('MOVE_FROM', $jsInitValues['moveFrom']); //TODO:要らないかも
             $this->addJsBoolParameter('IS_RETURN_TO_THIS', ($jsInitValues['isReturnToThis'] === '1'));
             $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $jsInitValues['initializeSearchFlag']);
             $this->addJsStringParameter('INIT_VALUE_SEARCH_CRITERIA', $jsInitValues['searchCriteria']);
