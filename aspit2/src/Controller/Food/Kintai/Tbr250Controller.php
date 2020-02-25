@@ -76,16 +76,16 @@ class Tbr250Controller extends BaseAspitKintaiController
     const OVERTIME_WRITE_METHOD_10 = '1';
 
     //実行区分
-    /** @ver string 検索 */
+    /** @var string 検索 */
     const EXECUTE_KUBUN_SEARCH = '1';
-    /** @ver string プレビュー */
+    /** @var string プレビュー */
     const EXECUTE_KUBUN_PREVIEW = '2';
-    /** @ver string 全データ出力 */
+    /** @var string 全データ出力 */
     const EXECUTE_KUBUN_ALL = '3';
-    /** @ver string 選択データ出力 */
+    /** @var string 選択データ出力 */
     const EXECUTE_KUBUN_SELECTED = '4';
 
-    /** @ver int 選択店舗内に勤怠締め設定が異なるデータを含むエラー */
+    /** @var int 選択店舗内に勤怠締め設定が異なるデータを含むエラー */
     const CODE_TBR250_ERROR_DIFFERENT_SETTINGS = 11;
     //endregion
 
@@ -1008,6 +1008,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $this->logger->error('Tbr250Controller->loadHistoryLayer：データ取得失敗；' . strval($e));
+            $outputLog = '';
         }
 
         //・画面固有View変数の初期化
