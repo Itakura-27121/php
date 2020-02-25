@@ -296,7 +296,7 @@ SQL;
     }
 
     /**
-     * 警告情報リスト（１か月の時間外労働時間警告を除く）の取得処理
+     * 警告情報リスト（１か月の時間外労働時間警告(カテゴリCD=15)を除く）の取得処理
      *
      * @param string $kintaiFCOwnerKigyoCode 勤怠FCオーナー企業CD
      * @return array 警告情報リスト
@@ -354,7 +354,7 @@ SQL;
     }
 
     /**
-     * １か月の時間外労働時間警告の警告情報リストの取得処理
+     * １か月の時間外労働時間警告(カテゴリCD=15)の警告情報リストの取得処理
      *
      * @param string $kintaiFCOwnerKigyoCode 勤怠FCオーナー企業CD
      * @param string $fcMode                 FCモード
