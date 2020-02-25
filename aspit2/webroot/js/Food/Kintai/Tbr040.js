@@ -615,13 +615,8 @@ function asInitialize(vResetFlg) {
                     if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
                         //初期検索処理
                         if (IS_RETURN_TO_THIS) {
-                            if (IS_RETURN_TO_THIS) {
-                                //ワーク取得のみ
-                                as_loadMeisai(aspit.getFormData(searchForm, null, null));
-                            } else {
-                                //ワーク作成から
-                                asOnClick_loadMeisai();
-                            }
+                            //ワーク取得のみ
+                            as_loadMeisai(aspit.getFormData(searchForm, null, null));
                         } else {
                             //ワーク作成から
                             asOnClick_loadMeisai();

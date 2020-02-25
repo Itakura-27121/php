@@ -55,7 +55,9 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="item-name">店舗名：</td>
-                    <td class="item"><span><?= h($kintaiTotalDataList[0]['店舗CD']) . ' ' . h($kintaiTotalDataList[0]['店舗名称']) ?></span></td>
+                    <td class="item">
+                        <span><?= h($kintaiTotalDataList[0]['店舗CD']) . ' ' . h($kintaiTotalDataList[0]['店舗名称']) ?></span>
+                    </td>
                     <td class="item-name">交通費：</td>
                     <td class="item"><span><?= h($searchData['交通費表示']) ?></span></td>
                     <?= $this->AspitFood->hidden('hidTenpoName', ['val' => h($kintaiTotalDataList[0]['店舗名称'])]); ?>
@@ -79,8 +81,8 @@ use App\View\AspitFoodView;
                 <?php if ($meisaiFormData['sortList'] >= Tbr040Dao::SORT_TENPO_BUSHO_KANRI_SHAIN_KUBUN): ?>
                     <tr>
                         <td>区分名：</td>
-                        <td><?= h($kintaiTotalDataList[0]['管理区分']) . ' ' ?><?= (h($kintaiTotalDataList[0]['管理区分名称']) === '')? '未設定' : h($kintaiTotalDataList[0]['管理区分名称']) ?></td>
-                        <?= $this->AspitFood->hidden('hidKanriKubunName', ['val' => (h($kintaiTotalDataList[0]['管理区分名称']) === '')? '未設定' : h($kintaiTotalDataList[0]['管理区分名称'])]); ?>
+                        <td><?= h($kintaiTotalDataList[0]['管理区分']) . ' ' ?><?= (h($kintaiTotalDataList[0]['管理区分名称']) === '') ? '未設定' : h($kintaiTotalDataList[0]['管理区分名称']) ?></td>
+                        <?= $this->AspitFood->hidden('hidKanriKubunName', ['val' => (h($kintaiTotalDataList[0]['管理区分名称']) === '') ? '未設定' : h($kintaiTotalDataList[0]['管理区分名称'])]); ?>
                         <?php if ($searchData['人件費累計金額'] !== '指定なし'): ?>
                             <td>人件費累計金額：</td>
                             <td><?= h($searchData['人件費累計金額']) ?></span></td>
@@ -126,12 +128,14 @@ use App\View\AspitFoodView;
                     </div>
                     <div>
                         <?php if ($meisaiFormData['showPagePrev']): ?>
-                            <div id="pagePrev" class="pagination-button text-button"><span class="pagination-symbol-prev"></span></div>
+                            <div id="pagePrev" class="pagination-button text-button"><span
+                                        class="pagination-symbol-prev"></span></div>
                         <?php endif; ?>
                     </div>
                     <div>
                         <?php if ($meisaiFormData['showPageNext']): ?>
-                            <div id="pageNext" class="pagination-button text-button"><span class="pagination-symbol-next"></span></div>
+                            <div id="pageNext" class="pagination-button text-button"><span
+                                        class="pagination-symbol-next"></span></div>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -163,7 +167,7 @@ use App\View\AspitFoodView;
                             <thead>
                             <tr>
                                 <td nowrap>
-                                    <?= h($kintaiTotalDataList[0]['単価時間帯'. $i .'名称']) ?>
+                                    <?= h($kintaiTotalDataList[0]['単価時間帯' . $i . '名称']) ?>
                                 </td>
                                 <td class="noDisplayButton-area" nowrap>
                                     <div id="tanka<?= h($i) ?>" class="text-button noDisplayButton hide-item">
@@ -287,7 +291,7 @@ use App\View\AspitFoodView;
                             <thead>
                             <tr>
                                 <td nowrap>
-                                    <?= h($kintaiTotalDataList[0]['ｶｳﾝﾄ'. $i .'名称']) ?>
+                                    <?= h($kintaiTotalDataList[0]['ｶｳﾝﾄ' . $i . '名称']) ?>
                                 </td>
                                 <td class="noDisplayButton-area" nowrap>
                                     <div id="count<?= h($i) ?>" class="text-button noDisplayButton hide-item">
@@ -433,14 +437,15 @@ use App\View\AspitFoodView;
                         <?php if ($beforeShainCode !== h($row['社員CD']) || $beforeShainKubun !== h($row['社員区分'])): ?>
                             <?php $beforeShainCode = h($row['社員CD']); ?>
                             <?php $beforeShainKubun = h($row['社員区分']); ?>
-                            <td class="shain-code" rowspan=<?= h($row['rowSpan_社員']) ?>><span><?= h($row['表示用社員CD']) ?></span></td>
+                            <td class="shain-code" rowspan=<?= h($row['rowSpan_社員']) ?>>
+                                <span><?= h($row['表示用社員CD']) ?></span></td>
                             <td class="shain-name" nowrap rowspan=<?= h($row['rowSpan_社員']) ?>>
                                 <div class="open-kintai-result-list link-text">
                                     <?= h($row['氏名']) ?>
                                     <?php /* 勤怠一覧表用 */ ?>
                                     <?= $this->AspitFood->hidden('kigyoCode', ['val' => h($row['企業CD']), 'class' => 'kintai-result-list-info']); ?>
                                     <?php if ($meisaiFormData['fcMode'] === FcMode::FC_SEE || $meisaiFormData['fcMode'] === FcMode::FC_SER): ?>
-                                        <?= $this->AspitFood->hidden('kigyoName', ['val' => (h($row['企業名称R']) === '')? '自企業' : h(explode(':', $row['企業名称R'])[1]), 'class' => 'kintai-result-list-info']); ?>
+                                        <?= $this->AspitFood->hidden('kigyoName', ['val' => (h($row['企業名称R']) === '') ? '自企業' : h(explode(':', $row['企業名称R'])[1]), 'class' => 'kintai-result-list-info']); ?>
                                     <?php endif; ?>
                                     <?= $this->AspitFood->hidden('tenpoCode', ['val' => h($row['店舗CD']), 'class' => 'kintai-result-list-info']); ?>
                                     <?= $this->AspitFood->hidden('tenpoName', ['val' => h($row['店舗名称']), 'class' => 'kintai-result-list-info']); ?>
@@ -454,7 +459,8 @@ use App\View\AspitFoodView;
                                     <?= $this->AspitFood->hidden('fcMode', ['val' => h($meisaiFormData['fcMode']), 'class' => 'kintai-result-list-info']); ?>
                                 </div>
                             </td>
-                            <td class="shain-kubun" rowspan=<?= h($row['rowSpan_社員']) ?>><span><?= h($row['社員区分名']) ?></span></td>
+                            <td class="shain-kubun" rowspan=<?= h($row['rowSpan_社員']) ?>>
+                                <span><?= h($row['社員区分名']) ?></span></td>
                         <?php endif; ?>
                         <?php if (h($row['適用区分']) === Tbr040Controller::APPLY_KUBUN_BASE || h($row['適用区分']) === Tbr040Controller::APPLY_KUBUN_OUEN): ?>
                             <?php if (h($row['適用区分']) === Tbr040Controller::APPLY_KUBUN_BASE): ?>
@@ -464,67 +470,83 @@ use App\View\AspitFoodView;
                                 <?php /*適用区分：応援*/ ?>
                                 <?php $rowSpan = '1'; ?>
                             <?php endif; ?>
-                            <td class="work-time" rowspan=<?= h($rowSpan) ?>><span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['実労働時間応援']) : h($row['実労働時間']) ?></span></td>
+                            <td class="work-time" rowspan=<?= h($rowSpan) ?>>
+                                <span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['実労働時間応援']) : h($row['実労働時間']) ?></span>
+                            </td>
                         <?php endif; ?>
                         <td class="apply-kubun"><span><?= h($row['適用区分名']) ?></span></td>
                         <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
-                            <td class="show-item tanka<?= h($i) ?> tanka"><span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['単価'. $i .'時間応援']) : h($row['単価'. $i .'時間']) ?></span></td>
-                            <td class="show-item tanka<?= h($i) ?> tanka"><span><?= h($row['単価'. $i]) ?></span></td>
+                            <td class="show-item tanka<?= h($i) ?> tanka">
+                                <span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['単価' . $i . '時間応援']) : h($row['単価' . $i . '時間']) ?></span>
+                            </td>
+                            <td class="show-item tanka<?= h($i) ?> tanka"><span><?= h($row['単価' . $i]) ?></span></td>
                         <?php endfor; ?>
                         <td class="show-item earlyShift shift"><span><?= h($row['早出時間']) ?></span></td>
                         <td class="show-item overtime shift"><span><?= h($row['残業時間']) ?></span></td>
                         <td class="show-item nightShift shift"><span><?= h($row['深夜時間']) ?></span></td>
                         <td class="show-item nightShiftOvertime shift"><span><?= h($row['深夜残業時間']) ?></span></td>
                         <td class="show-item lateEarly shift"><span><?= h($row['遅刻早退時間']) ?></span></td>
-                        <td class="show-item dayCount day-count"><span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['出勤日数応援']) : h($row['出勤日数']) ?></span></td>
+                        <td class="show-item dayCount day-count">
+                            <span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['出勤日数応援']) : h($row['出勤日数']) ?></span>
+                        </td>
                         <td class="show-item dayCount day-count"><span><?= h($row['有休日数']) ?></span></td>
                         <td class="show-item dayCount day-count"><span><?= h($row['欠勤日数']) ?></span></td>
                         <?php if (h($row['適用区分']) === Tbr040Controller::APPLY_KUBUN_BASE || h($row['適用区分']) === Tbr040Controller::APPLY_KUBUN_OUEN): ?>
                             <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['カウント使用数']; $i++): ?>
-                                <td class="show-item count<?= h($i) ?> count" rowspan=<?= h($rowSpan) ?>><span><?= h($row['ｶｳﾝﾄ'. $i .'回数']) ?></span></td>
-                                <td class="show-item count<?= h($i) ?> count" rowspan=<?= h($rowSpan) ?>><span><?= h($row['ｶｳﾝﾄ'. $i .'金額']) ?></span></td>
+                                <td class="show-item count<?= h($i) ?> count" rowspan=<?= h($rowSpan) ?>>
+                                    <span><?= h($row['ｶｳﾝﾄ' . $i . '回数']) ?></span></td>
+                                <td class="show-item count<?= h($i) ?> count" rowspan=<?= h($rowSpan) ?>>
+                                    <span><?= h($row['ｶｳﾝﾄ' . $i . '金額']) ?></span></td>
                             <?php endfor; ?>
                             <?php if ((int)$kintaiTotalDataList[0]['カウント使用数'] > 0): ?>
-                                <td class="show-item countKingakuTotal count-kingaku-total" rowspan=<?= h($rowSpan) ?>><span><?= h($row['ｶｳﾝﾄ金額合計']) ?></span></td>
+                                <td class="show-item countKingakuTotal count-kingaku-total" rowspan=<?= h($rowSpan) ?>>
+                                    <span><?= h($row['ｶｳﾝﾄ金額合計']) ?></span></td>
                             <?php endif; ?>
-                            <td class="show-item trafficCost traffic-cost" rowspan=<?= h($rowSpan) ?>><span><?= h($row['交通費']) ?></span></td>
-                            <td class="show-item personalCost personal-cost" rowspan=<?= h($rowSpan) ?>><span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['人件費応援']) : h($row['人件費']) ?></span></td>
-                            <td class="show-item personalCostTotal personal-cost-total" rowspan=<?= h($rowSpan) ?>><span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['人件費累計応援']) : h($row['人件費累計']) ?></span></td>
-                            <td class="show-item tenpoName tenpo-name" nowrap rowspan=<?= h($rowSpan) ?>><span><?= h($row['所属店舗名称']) ?></span></td>
-                            <td class="show-item warning" rowspan=<?= h($rowSpan) ?>><span><?= ($row['警告設定区分'] === '1') ? '*' : '' ?></span></td>
+                            <td class="show-item trafficCost traffic-cost" rowspan=<?= h($rowSpan) ?>>
+                                <span><?= h($row['交通費']) ?></span></td>
+                            <td class="show-item personalCost personal-cost" rowspan=<?= h($rowSpan) ?>>
+                                <span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['人件費応援']) : h($row['人件費']) ?></span>
+                            </td>
+                            <td class="show-item personalCostTotal personal-cost-total" rowspan=<?= h($rowSpan) ?>>
+                                <span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['人件費累計応援']) : h($row['人件費累計']) ?></span>
+                            </td>
+                            <td class="show-item tenpoName tenpo-name" nowrap rowspan=<?= h($rowSpan) ?>>
+                                <span><?= h($row['所属店舗名称']) ?></span></td>
+                            <td class="show-item warning" rowspan=<?= h($rowSpan) ?>>
+                                <span><?= ($row['警告設定区分'] === '1') ? '*' : '' ?></span></td>
                         <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
                 <?php if ($meisaiFormData['ouen'] > '0'): ?>
-                <tr>
-                    <td class="total total-label" colspan="3">小計</td>
-                    <td class="total"><?= h($meisaiDataListTotal['実労働時間']) ?></td>
-                    <td class="total"></td>
-                    <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
-                        <td class="total show-item tanka<?= h($i) ?>"><?= h($meisaiDataListTotal['単価'. $i .'時間']) ?></td>
-                        <td class="total show-item tanka<?= h($i) ?>"></td>
-                    <?php endfor; ?>
-                    <td class="total show-item earlyShift"><?= h($meisaiDataListTotal['早出時間']) ?></td>
-                    <td class="total show-item overtime"><?= h($meisaiDataListTotal['残業時間']) ?></td>
-                    <td class="total show-item nightShift"><?= h($meisaiDataListTotal['深夜時間']) ?></td>
-                    <td class="total show-item nightShiftOvertime"><?= h($meisaiDataListTotal['深夜残業時間']) ?></td>
-                    <td class="total show-item lateEarly"><?= h($meisaiDataListTotal['遅刻早退時間']) ?></td>
-                    <td class="total show-item dayCount"><?= h($meisaiDataListTotal['出勤日数']) ?></td>
-                    <td class="total show-item dayCount"><?= h($meisaiDataListTotal['有休日数']) ?></td>
-                    <td class="total show-item dayCount"><?= h($meisaiDataListTotal['欠勤日数']) ?></td>
-                    <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['カウント使用数']; $i++): ?>
-                        <td class="total show-item count<?= h($i) ?>"><?= h($meisaiDataListTotal['ｶｳﾝﾄ'. $i .'回数_集計用']) ?></td>
-                        <td class="total show-item count<?= h($i) ?>"><?= h($meisaiDataListTotal['ｶｳﾝﾄ'. $i .'金額_集計用']) ?></td>
-                    <?php endfor; ?>
-                    <?php if ((int)$kintaiTotalDataList[0]['カウント使用数'] > 0): ?>
-                        <td class="total show-item countKingakuTotal"><?= h($meisaiDataListTotal['ｶｳﾝﾄ金額合計_集計用']) ?></td>
-                    <?php endif; ?>
-                    <td class="total show-item trafficCost"><?= h($meisaiDataListTotal['交通費_集計用']) ?></td>
-                    <td class="total show-item personalCost"><?= h($meisaiDataListTotal['人件費']) ?></td>
-                    <td class="total show-item personalCostTotal"><?= h($meisaiDataListTotal['人件費累計']) ?></td>
-                    <td class="total show-item tenpoName"></td>
-                    <td class="total show-item warning"></td>
-                </tr>
+                    <tr>
+                        <td class="total total-label" colspan="3">小計</td>
+                        <td class="total"><?= h($meisaiDataListTotal['実労働時間']) ?></td>
+                        <td class="total"></td>
+                        <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
+                            <td class="total show-item tanka<?= h($i) ?>"><?= h($meisaiDataListTotal['単価' . $i . '時間']) ?></td>
+                            <td class="total show-item tanka<?= h($i) ?>"></td>
+                        <?php endfor; ?>
+                        <td class="total show-item earlyShift"><?= h($meisaiDataListTotal['早出時間']) ?></td>
+                        <td class="total show-item overtime"><?= h($meisaiDataListTotal['残業時間']) ?></td>
+                        <td class="total show-item nightShift"><?= h($meisaiDataListTotal['深夜時間']) ?></td>
+                        <td class="total show-item nightShiftOvertime"><?= h($meisaiDataListTotal['深夜残業時間']) ?></td>
+                        <td class="total show-item lateEarly"><?= h($meisaiDataListTotal['遅刻早退時間']) ?></td>
+                        <td class="total show-item dayCount"><?= h($meisaiDataListTotal['出勤日数']) ?></td>
+                        <td class="total show-item dayCount"><?= h($meisaiDataListTotal['有休日数']) ?></td>
+                        <td class="total show-item dayCount"><?= h($meisaiDataListTotal['欠勤日数']) ?></td>
+                        <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['カウント使用数']; $i++): ?>
+                            <td class="total show-item count<?= h($i) ?>"><?= h($meisaiDataListTotal['ｶｳﾝﾄ' . $i . '回数_集計用']) ?></td>
+                            <td class="total show-item count<?= h($i) ?>"><?= h($meisaiDataListTotal['ｶｳﾝﾄ' . $i . '金額_集計用']) ?></td>
+                        <?php endfor; ?>
+                        <?php if ((int)$kintaiTotalDataList[0]['カウント使用数'] > 0): ?>
+                            <td class="total show-item countKingakuTotal"><?= h($meisaiDataListTotal['ｶｳﾝﾄ金額合計_集計用']) ?></td>
+                        <?php endif; ?>
+                        <td class="total show-item trafficCost"><?= h($meisaiDataListTotal['交通費_集計用']) ?></td>
+                        <td class="total show-item personalCost"><?= h($meisaiDataListTotal['人件費']) ?></td>
+                        <td class="total show-item personalCostTotal"><?= h($meisaiDataListTotal['人件費累計']) ?></td>
+                        <td class="total show-item tenpoName"></td>
+                        <td class="total show-item warning"></td>
+                    </tr>
                 <?php endif; ?>
             <?php endif; ?>
             <?php if ($meisaiFormData['ouen'] > '0' && count($meisaiOuenDataList) > 0): ?>
@@ -536,7 +558,7 @@ use App\View\AspitFoodView;
                                 <?= h($row['氏名']) ?>
                                 <?php /* 勤怠一覧表用 */ ?>
                                 <?= $this->AspitFood->hidden('kigyoCode', ['val' => h($row['企業CD']), 'class' => 'kintai-result-list-info']); ?>
-                                <?= $this->AspitFood->hidden('kigyoName', ['val' => (h($row['企業名称R']) === '')? '自企業' : h(explode(':', $row['企業名称R'])[1]), 'class' => 'kintai-result-list-info']); ?>
+                                <?= $this->AspitFood->hidden('kigyoName', ['val' => (h($row['企業名称R']) === '') ? '自企業' : h(explode(':', $row['企業名称R'])[1]), 'class' => 'kintai-result-list-info']); ?>
                                 <?= $this->AspitFood->hidden('tenpoCode', ['val' => h($row['店舗CD']), 'class' => 'kintai-result-list-info']); ?>
                                 <?= $this->AspitFood->hidden('tenpoName', ['val' => h($row['店舗名称']), 'class' => 'kintai-result-list-info']); ?>
                                 <?= $this->AspitFood->hidden('shainCode', ['val' => h($row['社員CD']), 'class' => 'kintai-result-list-info']); ?>
@@ -556,29 +578,47 @@ use App\View\AspitFoodView;
                         <td class="record-cell-dakoku-time work-time"><span><?= h($row['実労働時間応援']) ?></span></td>
                         <td class="record-cell-dakoku-time apply-kubun"><span><?= h($row['適用区分名']) ?></span></td>
                         <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
-                            <td class="record-cell-dakoku-time show-item tanka<?= h($i) ?> tanka"><span><?= h($row['単価'. $i .'時間応援']) ?></span></td>
-                            <td class="record-cell-dakoku-time show-item tanka<?= h($i) ?> tanka"><span><?= h($row['単価'. $i]) ?></span></td>
+                            <td class="record-cell-dakoku-time show-item tanka<?= h($i) ?> tanka">
+                                <span><?= h($row['単価' . $i . '時間応援']) ?></span></td>
+                            <td class="record-cell-dakoku-time show-item tanka<?= h($i) ?> tanka">
+                                <span><?= h($row['単価' . $i]) ?></span></td>
                         <?php endfor; ?>
-                        <td class="record-cell-dakoku-time show-item earlyShift shift"><span><?= h($row['早出時間']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item overtime shift"><span><?= h($row['残業時間']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item nightShift shift"><span><?= h($row['深夜時間']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item nightShiftOvertime shift"><span><?= h($row['深夜残業時間']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item lateEarly shift"><span><?= h($row['遅刻早退時間']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item dayCount day-count"><span><?= h($row['出勤日数応援']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item dayCount day-count"><span><?= h($row['有休日数']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item dayCount day-count"><span><?= h($row['欠勤日数']) ?></span></td>
+                        <td class="record-cell-dakoku-time show-item earlyShift shift">
+                            <span><?= h($row['早出時間']) ?></span></td>
+                        <td class="record-cell-dakoku-time show-item overtime shift"><span><?= h($row['残業時間']) ?></span>
+                        </td>
+                        <td class="record-cell-dakoku-time show-item nightShift shift">
+                            <span><?= h($row['深夜時間']) ?></span></td>
+                        <td class="record-cell-dakoku-time show-item nightShiftOvertime shift">
+                            <span><?= h($row['深夜残業時間']) ?></span></td>
+                        <td class="record-cell-dakoku-time show-item lateEarly shift">
+                            <span><?= h($row['遅刻早退時間']) ?></span></td>
+                        <td class="record-cell-dakoku-time show-item dayCount day-count">
+                            <span><?= h($row['出勤日数応援']) ?></span></td>
+                        <td class="record-cell-dakoku-time show-item dayCount day-count">
+                            <span><?= h($row['有休日数']) ?></span></td>
+                        <td class="record-cell-dakoku-time show-item dayCount day-count">
+                            <span><?= h($row['欠勤日数']) ?></span></td>
                         <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['カウント使用数']; $i++): ?>
-                            <td class="record-cell-dakoku-time show-item count<?= h($i) ?> count"><span><?= h($row['ｶｳﾝﾄ'. $i .'回数']) ?></span></td>
-                            <td class="record-cell-dakoku-time show-item count<?= h($i) ?> count"><span><?= h($row['ｶｳﾝﾄ'. $i .'金額']) ?></span></td>
+                            <td class="record-cell-dakoku-time show-item count<?= h($i) ?> count">
+                                <span><?= h($row['ｶｳﾝﾄ' . $i . '回数']) ?></span></td>
+                            <td class="record-cell-dakoku-time show-item count<?= h($i) ?> count">
+                                <span><?= h($row['ｶｳﾝﾄ' . $i . '金額']) ?></span></td>
                         <?php endfor; ?>
                         <?php if ((int)$kintaiTotalDataList[0]['カウント使用数'] > 0): ?>
-                            <td class="record-cell-dakoku-time show-item countKingakuTotal count-kingaku-total"><span><?= h($row['ｶｳﾝﾄ金額合計']) ?></span></td>
+                            <td class="record-cell-dakoku-time show-item countKingakuTotal count-kingaku-total">
+                                <span><?= h($row['ｶｳﾝﾄ金額合計']) ?></span></td>
                         <?php endif; ?>
-                        <td class="record-cell-dakoku-time show-item trafficCost traffic-cost"><span><?= h($row['交通費']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item personalCost personal-cost"><span><?= h($row['人件費応援']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item personalCostTotal personal-cost-total"><span><?= h($row['人件費累計応援']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item tenpoName tenpo-name" nowrap><span><?= h($row['所属店舗名称']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item warning"><span><?= ($row['警告設定区分'] === '1') ? '*' : '' ?></span></td>
+                        <td class="record-cell-dakoku-time show-item trafficCost traffic-cost">
+                            <span><?= h($row['交通費']) ?></span></td>
+                        <td class="record-cell-dakoku-time show-item personalCost personal-cost">
+                            <span><?= h($row['人件費応援']) ?></span></td>
+                        <td class="record-cell-dakoku-time show-item personalCostTotal personal-cost-total">
+                            <span><?= h($row['人件費累計応援']) ?></span></td>
+                        <td class="record-cell-dakoku-time show-item tenpoName tenpo-name" nowrap>
+                            <span><?= h($row['所属店舗名称']) ?></span></td>
+                        <td class="record-cell-dakoku-time show-item warning">
+                            <span><?= ($row['警告設定区分'] === '1') ? '*' : '' ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 <tr>
@@ -586,7 +626,7 @@ use App\View\AspitFoodView;
                     <td class="total"><?= h($meisaiOuenDataListTotal['実労働時間応援']) ?></td>
                     <td class="total"></td>
                     <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
-                        <td class="total show-item tanka<?= h($i) ?>"><?= h($meisaiOuenDataListTotal['単価'. $i .'時間応援']) ?></td>
+                        <td class="total show-item tanka<?= h($i) ?>"><?= h($meisaiOuenDataListTotal['単価' . $i . '時間応援']) ?></td>
                         <td class="total show-item tanka<?= h($i) ?>"></td>
                     <?php endfor; ?>
                     <td class="total show-item earlyShift"><?= h($meisaiOuenDataListTotal['早出時間']) ?></td>
@@ -598,8 +638,8 @@ use App\View\AspitFoodView;
                     <td class="total show-item dayCount"><?= h($meisaiOuenDataListTotal['有休日数']) ?></td>
                     <td class="total show-item dayCount"><?= h($meisaiOuenDataListTotal['欠勤日数']) ?></td>
                     <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['カウント使用数']; $i++): ?>
-                        <td class="total show-item count<?= h($i) ?>"><?= h($meisaiOuenDataListTotal['ｶｳﾝﾄ'. $i .'回数']) ?></td>
-                        <td class="total show-item count<?= h($i) ?>"><?= h($meisaiOuenDataListTotal['ｶｳﾝﾄ'. $i .'金額']) ?></td>
+                        <td class="total show-item count<?= h($i) ?>"><?= h($meisaiOuenDataListTotal['ｶｳﾝﾄ' . $i . '回数']) ?></td>
+                        <td class="total show-item count<?= h($i) ?>"><?= h($meisaiOuenDataListTotal['ｶｳﾝﾄ' . $i . '金額']) ?></td>
                     <?php endfor; ?>
                     <?php if ((int)$kintaiTotalDataList[0]['カウント使用数'] > 0): ?>
                         <td class="total show-item countKingakuTotal"><?= h($meisaiOuenDataListTotal['ｶｳﾝﾄ金額合計']) ?></td>
@@ -616,7 +656,7 @@ use App\View\AspitFoodView;
                 <td class="total"><?= h($kintaiTotalDataTotal['実労働時間']) ?></td>
                 <td class="total"></td>
                 <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
-                    <td class="total show-item tanka<?= h($i) ?>"><?= h($kintaiTotalDataTotal['単価'. $i .'時間']) ?></td>
+                    <td class="total show-item tanka<?= h($i) ?>"><?= h($kintaiTotalDataTotal['単価' . $i . '時間']) ?></td>
                     <td class="total show-item tanka<?= h($i) ?>"></td>
                 <?php endfor; ?>
                 <td class="total show-item earlyShift"><?= h($kintaiTotalDataTotal['早出時間']) ?></td>
@@ -628,8 +668,8 @@ use App\View\AspitFoodView;
                 <td class="total show-item dayCount"><?= h($kintaiTotalDataTotal['有休日数']) ?></td>
                 <td class="total show-item dayCount"><?= h($kintaiTotalDataTotal['欠勤日数']) ?></td>
                 <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['カウント使用数']; $i++): ?>
-                    <td class="total show-item count<?= h($i) ?>"><?= h($kintaiTotalDataTotal['ｶｳﾝﾄ'. $i .'回数_集計用']) ?></td>
-                    <td class="total show-item count<?= h($i) ?>"><?= h($kintaiTotalDataTotal['ｶｳﾝﾄ'. $i .'金額_集計用']) ?></td>
+                    <td class="total show-item count<?= h($i) ?>"><?= h($kintaiTotalDataTotal['ｶｳﾝﾄ' . $i . '回数_集計用']) ?></td>
+                    <td class="total show-item count<?= h($i) ?>"><?= h($kintaiTotalDataTotal['ｶｳﾝﾄ' . $i . '金額_集計用']) ?></td>
                 <?php endfor; ?>
                 <?php if ((int)$kintaiTotalDataList[0]['カウント使用数'] > 0): ?>
                     <td class="total show-item countKingakuTotal"><?= h($kintaiTotalDataTotal['ｶｳﾝﾄ金額合計_集計用']) ?></td>
@@ -651,7 +691,10 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('sortList', ['val' => h($meisaiFormData['sortList'])]); ?>
     <?= $this->AspitFood->formEnd(); ?>
     <?php /*勤怠一覧表への遷移の為のフォーム*/ ?>
-    <?php $meisaiFormData += ['tenpo' => []]; ?>
+    <?php
+    //店舗ユーザー用に初期値設定
+    $meisaiFormData += ['tenpo' => []];
+    ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'pageMoveToTBR020Form', 'type' => 'post', 'url' => $meisaiFormData['pageMoveToTBR020Url']]); ?>
     <?= $this->AspitFood->hidden('moveFrom', ['val' => 'pageMoveTBR040']); ?>
     <?= $this->AspitFood->hidden('criteriaJson', ['val' => json_encode($meisaiFormData)]); ?>
@@ -660,7 +703,7 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('targetDateFrom', ['val' => $meisaiFormData['targetDateFrom']]); ?>
     <?= $this->AspitFood->hidden('targetDateTo', ['val' => $meisaiFormData['targetDateTo']]); ?>
     <?= $this->AspitFood->hidden('kigyo', ['val' => $meisaiFormData['kigyo']]); ?>
-    <?= $this->AspitFood->hidden('tenpo', ['val' => $meisaiFormData['tenpo'] ? implode(',', $meisaiFormData['tenpo']):'']); ?>
+    <?= $this->AspitFood->hidden('tenpo', ['val' => implode(',', $meisaiFormData['tenpo'])]); ?>
     <?= $this->AspitFood->hidden('busho', ['val' => implode(',', $meisaiFormData['busho'])]); ?>
     <?= $this->AspitFood->hidden('kanriKubunConditions', ['val' => $meisaiFormData['kanriKubunConditions']]); ?>
     <?= $this->AspitFood->hidden('kanriKubun', ['val' => implode(',', $meisaiFormData['kanriKubun'])]); ?>
