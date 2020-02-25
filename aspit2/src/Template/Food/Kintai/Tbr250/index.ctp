@@ -131,7 +131,7 @@ $list = function ($outputWarningList) {
                 <td class="criteria-cell-label">
                     検索条件
                 </td>
-                <td class="cell-criteria-field" colspan="3">
+                <td class="cell-criteria-field" colspan="4">
                     <?= $this->AspitFood->radio('searchCriteria', ['1' => '対象日付指定', '2' => '対象月度指定', '3' => '範囲指定'], ['val' => '1']); ?>
                 </td>
             </tr>
@@ -139,7 +139,7 @@ $list = function ($outputWarningList) {
                 <td class="criteria-cell-label">
                     表示区分
                 </td>
-                <td class="cell-criteria-field" colspan="3">
+                <td class="cell-criteria-field" colspan="4">
                     <div id="displayKubun">
                         <?= $this->AspitFood->radio('displayKubun', ['1' => 'シフト', '2' => '勤怠', '3' => 'エラー'], ['val' => '1']); ?>
                     </div>
@@ -149,7 +149,7 @@ $list = function ($outputWarningList) {
                 <td class="criteria-cell-label">
                     対象期間
                 </td>
-                <td class="cell-criteria-field" colspan="3">
+                <td class="cell-criteria-field" colspan="4">
                     <div id="targetDate" class="">
                         <?= $this->AspitFood->nengappi('targetDate', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDate'], ['prependBlank' => false, 'withoutWeek' => false, 'unlimitedYear' => $isAspit]); ?>
                     </div>
@@ -173,7 +173,7 @@ $list = function ($outputWarningList) {
                             企業名(E)
                         <?php endif; ?>
                     </td>
-                    <td class="cell-criteria-field" colspan="3">
+                    <td class="cell-criteria-field" colspan="4">
                         <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full', 'multiple' => false]) ?>
                     </td>
                 </tr>
@@ -184,14 +184,14 @@ $list = function ($outputWarningList) {
                         店舗名<?= $this->AspitFood->loupeIcon(); ?>
                         <?php $this->addSearchLayerList('tenpo'); ?>
                     </td>
-                    <td class="cell-criteria-field" colspan="3">
+                    <td class="cell-criteria-field" colspan="4">
                         <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]) ?>
                     </td>
                 </tr>
             <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label">従業員区分</td>
-                <td class="cell-criteria-field">
+                <td class="cell-criteria-field" colspan="2">
                     <?= $this->AspitFood->radio('employeeKubun', ['1' => '社員', '2' => 'PA', '3' => '全員'], ['val' => '3']); ?>
                 </td>
                 <td class="criteria-cell-label-search" id="employeeSearch">
