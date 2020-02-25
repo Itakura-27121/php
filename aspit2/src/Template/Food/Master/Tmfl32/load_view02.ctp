@@ -13,17 +13,19 @@ use App\View\AspitFoodView;
  * @var string        $selectedKigyoName
  * @var array         $selectList
  * @var string        $kigyoCode
+ *
+ * @version Rev 20.1.24 No.19_017 警告機能追加(s-939、s-1006) by 藤本
  */
 ?>
 
 <?php if ($pagingData->total > 0): ?>
-    <?php if ($meisaiFormData["fcMode"] === "1") { ?>        
+    <?php if ($meisaiFormData["fcMode"] === "1") { ?>
         <table class="kigyo-title-table">
-        <tr>
-            <td class="criteria-cell-label">
-                <?= h($selectedKigyoName) ?>
-            </td>
-        </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    <?= h($selectedKigyoName) ?>
+                </td>
+            </tr>
         </table>
     <?php } // end if ?>
 
