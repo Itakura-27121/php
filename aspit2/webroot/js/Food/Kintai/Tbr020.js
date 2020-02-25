@@ -839,6 +839,7 @@ function asOnClickSearchExecute() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
+    aspit.closeLoadingWait(); //画面遷移かつエラー時にwait画面が消えない対策用
     if (!afValidateSearchForm()) {
         return;
     }
