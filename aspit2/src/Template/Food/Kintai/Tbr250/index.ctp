@@ -194,7 +194,7 @@ $list = function ($outputWarningList) {
                 <td class="cell-criteria-field">
                     <?= $this->AspitFood->radio('employeeKubun', ['1' => '社員', '2' => 'PA', '3' => '全員'], ['val' => '3']); ?>
                 </td>
-                <td class="criteria-cell-label-search" id="employeeSearch" style="width: 150px;">
+                <td class="criteria-cell-label-search" id="employeeSearch">
                     従業員<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('employee'); ?>
                 </td>

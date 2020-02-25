@@ -508,7 +508,7 @@ function asInitialize(vResetFlg) {
                 if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
                     if (IS_RETURN_TO_THIS) {
                         //戻る
-                        //TODO:勤怠一覧表などが再検索なので、とりあえず + meisaiFormがないとページ遷移の関数が呼べない
+                        //勤怠一覧表などが再検索なので、とりあえず + meisaiFormがないとページ遷移の関数が呼べない
                         asOnClick_loadMeisai();
                     } else {
                         //初期検索処理
@@ -863,7 +863,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Div・コマンドボタンを表示
             $("#resultContainer").show();
-            if (!aspit.isTablet()){
+            if (!aspit.isTablet()) {
                 $("#commandDownload").removeClass("display-none");
             }
             break;
@@ -902,7 +902,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
     //コマンドボタンの表示制御
-    if (!aspit.isTablet()){
+    if (!aspit.isTablet()) {
         $("#commandDownload").removeClass("display-none");
     }
     //処理待ち画像非表示化
@@ -1133,6 +1133,7 @@ function as_loadHistoryLayer(vData, isProcessing, vFuncSuccess) {
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
+    asHideHistoryLayerMessage();
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -1177,7 +1178,8 @@ function initialize_loadHistoryLayer(resultCode, isProcessing) {
             var xExistsProcessing = $("#existsProcessing_loadHistoryLayer").val();
 
             //レイヤを初期化して表示
-            var $progressMessage = $("#progressMessage_loadHistoryLayer");
+            var $progressMessage = $("#periodMessage");
+            asHideHistoryLayerMessage();
             if (isProcessing) {
                 $progressMessage.html(aspit.lfToBr("この画面を閉じても処理は継続されます。\n" +
                     "条件によっては処理に時間がかかりますので、「閉じる」を押してしばらくしてから履歴画面から状況をご確認ください。"));
@@ -1198,10 +1200,37 @@ function initialize_loadHistoryLayer(resultCode, isProcessing) {
                 }, 60000);
             }
             break;
-        default:
-            //レイヤを初期化して表示
+        case CODE_NO_RECORD_OUTPUT_HISTORY:
             aspit.openLayer(xLayerLevel);
+            asShowHistoryLayerMessage(getAspitMessage(CODE_NO_RECORD_OUTPUT_HISTORY));
+            break;
+        case CODE_SQL_TIMEOUT:
+            aspit.openLayer(xLayerLevel);
+            asShowHistoryLayerMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            break;
+        default: //CODE_DB_ERROR
+            aspit.openLayer(xLayerLevel);
+            asShowHistoryLayerMessage(getAspitMessage(CODE_DB_ERROR));
+            break;
     }
+}
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param {string} vMessage 指定メッセージ
+ */
+function asShowHistoryLayerMessage(vMessage) {
+    $("#messageText_loadHistoryLayer").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadHistoryLayer").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ */
+function asHideHistoryLayerMessage() {
+    $("#messageText_loadHistoryLayer").empty();
+    $("#messageContainer_loadHistoryLayer").addClass("display-none");
 }
 
 //endregion

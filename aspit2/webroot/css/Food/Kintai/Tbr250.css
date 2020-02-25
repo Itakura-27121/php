@@ -66,24 +66,14 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
-    width: 850px;
+#resultContainer {
+    width: 920px;
 }
 
 /*明細ヘッダ*/
 #searchInfo {
     padding-left: 10px;
     margin-bottom: 10px;
-}
-
-/*明細ヘッダ(本部ログイン)*/
-.searchInfo-honbu {
-    min-width: 800px;
-}
-
-/*明細ヘッダ(店舗ログイン)*/
-.searchInfo-tenpo {
-    min-width: 800px;
 }
 
 /*明細ヘッダTable*/
