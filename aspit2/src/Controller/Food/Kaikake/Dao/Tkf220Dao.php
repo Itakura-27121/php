@@ -184,7 +184,7 @@ SELECT
   ,ROW_NUMBER() OVER (ORDER BY [M_企業仕入先].[企業CD]) AS [行番号]
   ,CASE WHEN :shimeNengetsu_03 < LEFT(:newTaxRateStartDate_03, 7)
   THEN ISNULL(調整外税消費税, 0)
-  ELSE ISNULL(ISNULL(調整外税消費税, 0) + ISNULL(調整内税消費税, 0), 0)
+  ELSE ISNULL(調整外税消費税, 0) + ISNULL(調整内税消費税, 0)
   END
 FROM [M_企業仕入先] WITH(NOLOCK)
   INNER JOIN [M_企業]
