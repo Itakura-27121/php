@@ -494,11 +494,11 @@ function asInitialize(vResetFlg) {
     //クッキー値の適用(※戻るボタン(勤怠一覧表)により遷移時以外のみ)
     var xDataMethod = aspit.loadCookie("dateMethod", 0);
     var xShainKubun = aspit.loadCookie("shainKubun", 2);
-    var xPersonalCostWarning = aspit.loadCookie("personalCostWarning", 2);
-    var xDisplayTargetData = aspit.loadCookie("displayTargetData", 2);
+    var xPersonalCostWarning = aspit.loadCookie("personalCostWarning", 1);
+    var xDisplayTargetData = aspit.loadCookie("displayTargetData", 1);
     var xOuen = aspit.loadCookie("ouen", 2);
     var xTrafficCost = aspit.loadCookie("trafficCostDisplay", 2);
-    var xCountKingaku = aspit.loadCookie("countKingaku", 2);
+    var xCountKingaku = aspit.loadCookie("countKingaku", 0);
 
     if (INITIALIZE_SEARCH_FLAG && (!vResetFlg || !IS_RETURN_TO_THIS)) {
         //初期値の取得（画面遷移時）
