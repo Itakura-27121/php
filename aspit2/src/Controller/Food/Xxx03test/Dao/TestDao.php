@@ -13,7 +13,6 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
-use App\Common\Utility\NumberUtility;
 
 /**
  * テスト画面用のDAOクラス。
@@ -66,11 +65,11 @@ class TestDao extends BaseAspitFoodDao
         $count = $requestData['count'];
         for ($idx = 0; $idx < $count; $idx++) {
             $record = [
-                'code' => $requestData['code_' . $idx],
-                'name' => $requestData['name_' . $idx],
-                'kubun' => $requestData['kubun_' . $idx],
-                'amount' => $requestData['amount_' . $idx],
-                'rate' => $requestData['rate_' . $idx],
+                'code'     => $requestData['code_' . $idx],
+                'name'     => $requestData['name_' . $idx],
+                'kubun'    => $requestData['kubun_' . $idx],
+                'amount'   => $requestData['amount_' . $idx],
+                'rate'     => $requestData['rate_' . $idx],
                 'fileName' => $requestData['fileName_' . $idx],
             ];
             $recordList[] = $record;
