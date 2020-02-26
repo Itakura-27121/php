@@ -148,12 +148,12 @@ SELECT
  ,:shiiresakiCode_01
  ,[M_企業仕入先].[企業CD]
  ,[M_企業].[企業略称]
- ,CASE WHEN :shimeNengetsu_01 < :newTaxRateStartDate_01
+ ,CASE WHEN :shimeNengetsu_01 < LEFT(:newTaxRateStartDate_01, 7)
        THEN ISNULL([S_買掛仮締F].[当月仕入高], 0)
        ELSE ISNULL([S_買掛仮締F].[当月仕入高], 0) - 
             ISNULL([S_買掛仮締F].[当月仕入消費税高_内税消費税金額], 0)
        END AS [買掛税抜金額]
- ,CASE WHEN :shimeNengetsu_02 < :newTaxRateStartDate_02
+ ,CASE WHEN :shimeNengetsu_02 < LEFT(:newTaxRateStartDate_02, 7)
        THEN ISNULL([S_買掛仮締F].[当月仕入消費税高], 0) - 
             ISNULL([WK].[調整外税消費税], 0)
        ELSE ISNULL([S_買掛仮締F].[当月仕入消費税高], 0) - 
@@ -182,9 +182,9 @@ SELECT
        ELSE 0
       END AS [選択ﾌﾗｸﾞ]
   ,ROW_NUMBER() OVER (ORDER BY [M_企業仕入先].[企業CD]) AS [行番号]
-  ,CASE WHEN :shimeNengetsu_03 < :newTaxRateStartDate_03
-  THEN 調整外税消費税
-  ELSE (調整外税消費税 + 調整内税消費税)
+  ,CASE WHEN :shimeNengetsu_03 < LEFT(:newTaxRateStartDate_03, 7)
+  THEN ISNULL(調整外税消費税, 0)
+  ELSE ISNULL(ISNULL(調整外税消費税, 0) + ISNULL(調整内税消費税, 0), 0)
   END
 FROM [M_企業仕入先] WITH(NOLOCK)
   INNER JOIN [M_企業]
