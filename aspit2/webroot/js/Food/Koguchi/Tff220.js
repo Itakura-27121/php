@@ -1442,8 +1442,8 @@ function asCalculateGetsudoDetailTableData(vTargetTableId, vForceCalculateFlag, 
                             break;
                         case "dateDataTable":
                             //日別テーブルの場合、人件費入力の種類によらず常に人件費率を表示可能
-                            var xKingakuByDay = divideSafeZero(aspit.trim($("#totalKingaku").text()), $("#yosanCalculateDateCount").val());
-                            xTemp = hasuShoriWithComma(divideSafeZero(xKingakuByDay, xTempUriageYosan) * 100, 1, true);
+                            var xDataName = xPersonalCostInputType === "1" ? "dayOfWeek" : "weekdayAndHoliday";
+                            xTemp = hasuShoriWithComma(divideSafeZero($("#personalCost_costByDay_" + $(this).data(xDataName)).val(), xTempUriageYosan) * 100, 1, true);
                             $(this).find("input[name=personalCostRate]").val(xTemp);
                             $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(xTemp + "%");
                             break;

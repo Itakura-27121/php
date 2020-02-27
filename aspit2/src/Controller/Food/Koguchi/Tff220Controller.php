@@ -30,7 +30,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.1.7';
+    const REVISION = '20.2.27';
     //endregion
 
     /** @var string FCMode。 */
@@ -170,7 +170,6 @@ class Tff220Controller extends BaseAspitKoguchiController
         $this->logger->debug('Tff220Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $searchDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
         $resultCode = CODE_SUCCESSFUL;
         $requestData = $this->request->getData();
         $requestData += [
@@ -195,6 +194,9 @@ class Tff220Controller extends BaseAspitKoguchiController
 
             //・前回検索から端数処理方法が変更されているかどうかの取得
             $isDifferentHasuShoriCriteria = $dao->selectIsDifferentHasuShoriCriteria($requestData);
+
+            //・予算が申請済みかどうか
+            $isConfirmedGetsudoYosan = $dao->selectExistsGetsudoUriageYosanF($requestData);
 
             //・詳細テーブル用のデータ取得処理（シミュレータ別）
             //月予算直接入力
@@ -230,7 +232,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData',
-            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'isDifferentHasuShoriCriteria'));
+            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'isDifferentHasuShoriCriteria', 'isConfirmedGetsudoYosan'));
     }
 
     /**

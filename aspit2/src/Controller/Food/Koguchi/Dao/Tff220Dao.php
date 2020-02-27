@@ -239,6 +239,32 @@ SQL;
     }
 
     /**
+     * [A_月別売上予算F] の存在チェック処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool データが存在する場合True
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistsGetsudoUriageYosanF(array $requestData): bool
+    {
+        $sql = <<<SQL
+SELECT *
+  FROM [A_月別売上予算F] WITH(NOLOCK)
+ WHERE [企業CD]   = :kigyoCode
+   AND [店舗CD]   = :tenpoCode
+   AND [売上年月] = :yosanCalculateYM
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
+
+        //SQL実行
+        return $stmt->selectExistData();
+    }
+
+    /**
      * 月テーブル用のデータ取得処理。
      *
      * @param array  $requestData        画面からのリクエストデータ

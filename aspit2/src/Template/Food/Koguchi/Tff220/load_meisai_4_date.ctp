@@ -533,15 +533,16 @@ use App\View\AspitFoodView;
             $index++;
             ?>
             <tr data-index="<?= h($index) ?>"
+                data-day-of-week="<?= h($row['曜日区分']) ?>" data-weekday-and-holiday="<?= h($row['平日週末区分']) ?>"
                 class="day-of-week-<?= h($row['曜日区分']) ?> weekday-and-holiday-<?= h($row['平日週末区分']) ?>">
                 <td class="table-cell-center">
                     <span><?= h($row['売上年月日']) ?></span>
                     <?= $this->AspitFood->hidden('rowKubun', ['id' => "date_rowKubun_$index", 'value' => $row['年月日'] . $row['曜日区分']]) ?>
                 </td>
                 <td class="table-cell-center">
-                                <span class="<?= h($dayOfWeekClass) ?>">
-                                    <?= h(DateTimeUtility::WEEKDAYS_SHORT[$row['曜日区分'] - 1]) ?>
-                                </span>
+                    <span class="<?= h($dayOfWeekClass) ?>">
+                        <?= h(DateTimeUtility::WEEKDAYS_SHORT[$row['曜日区分'] - 1]) ?>
+                    </span>
                 </td>
                 <td class="table-cell-right">
                     <span data-cell-name="oldUriage"><?= h(Tff220Define::formatNumber($row['過去実績平均'][$divideKubun]['売上'])) ?></span>
