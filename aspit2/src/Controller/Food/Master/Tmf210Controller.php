@@ -55,6 +55,7 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
  * @category Controller
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成（原案） by 吉村
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
+ * @version  Rev 20.2.28  No.102  【保守】業者食材マスタにて、業者食材CDの更新チェックを数値比較で行っている部分を修正（help-5296） by 末永
  */
 class Tmf210Controller extends BaseAspitMasterController
 {
@@ -802,7 +803,7 @@ class Tmf210Controller extends BaseAspitMasterController
         }
 
         //食材コード重複チェック
-        if ($shokuzaiData->getValue('shiiresakiShokuzaiCode') <> $gyoshaShokuzaiByShokuzaiId['業者食材CD']) {
+        if ($shokuzaiData->getValue('shiiresakiShokuzaiCode') !== $gyoshaShokuzaiByShokuzaiId['業者食材CD']) {
 
             //業者食材ｺｰﾄﾞの重複チェック
             if ($dao->selectExistGyoshaShokuzai($this->getWorkComCode(), $shokuzaiData->getValue('shiiresakiShokuzaiCode'), $shokuzaiData->getValue('kigyoCode'))) {
