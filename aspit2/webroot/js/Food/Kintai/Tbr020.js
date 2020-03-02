@@ -580,6 +580,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.zeroDisplay).val([aspit.loadCookie("zeroDisplay", "1")]);
 
     if (INITIALIZE_SEARCH_FLAG && (!vResetFlg || !IS_RETURN_TO_THIS)) {
+        //遷移時の初期表示時または遷移時のリセット時
         var $targetDateFrom_Y = $("#targetDateFrom_Y");
         var $targetDateFrom_M = $("#targetDateFrom_M");
         var $targetDateFrom_D = $("#targetDateFrom_D");
@@ -666,10 +667,12 @@ function asInitialize(vResetFlg) {
 
                 break;
         }
+    }else{
+        //通常初期表示時
+        asChangeSearchCondition(); //値がデフォルト値で再セットされてしまうため、遷移時などでは不要
     }
 
     //表示制御
-    asChangeSearchCondition();
     asToggleSearchBlock(true);
     asChangeKanriKubunCondition();
     asChangeDakokuDifferenceDisplay();
