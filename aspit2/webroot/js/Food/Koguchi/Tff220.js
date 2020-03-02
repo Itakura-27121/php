@@ -244,8 +244,11 @@ function afConfirmForPageClosing() { // jshint ignore:line
         if (isUpdated && $("#requestFromTff160").val() === "1") {
             //ポップアップ表示 かつ 更新完了の場合、閉じるボタン押下で親ウィンドウの売上予算に値を反映
             var xUsingUriageYosan = $("#usingUriageYosan").val();
+            var xUsingCustomerCount = $("#usingCustomerCount").val();
             window.opener.$("#uriageBudget").val(aspit.numberFormat(xUsingUriageYosan), 0, false).trigger("blur").prop("disabled", true);
             window.opener.$("#hiddenUriageBudget").val(xUsingUriageYosan);
+            window.opener.$("#uriageCustomer").val(aspit.numberFormat(xUsingCustomerCount), 0, false).trigger("blur").prop("disabled", true);
+            window.opener.$("#hiddenUriageCustomer").val(xUsingCustomerCount);
         }
     }
     return true;
@@ -1775,9 +1778,11 @@ function as_updateYosan(vData) {
              * @property {number} resultCode
              * @property {string} resultMessage
              * @property {number} usingUriageYosan
+             * @property {number} usingCustomerCount
              */
             isUpdated = true;
             $("#usingUriageYosan").val(json.usingUriageYosan);
+            $("#usingCustomerCount").val(json.usingCustomerCount);
             asShowMainMessage(json.resultMessage);
         }
         , error: function () { // Ajaxエラー時処理
