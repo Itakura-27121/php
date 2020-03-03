@@ -30,7 +30,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.2.27';
+    const REVISION = '20.3.2';
     //endregion
 
     /** @var string FCMode。 */
@@ -269,6 +269,7 @@ class Tff220Controller extends BaseAspitKoguchiController
         ];
         $dao = new Tff220Dao($this);
         $usingUriageYosan = '0';
+        $usingCustomerCount = '0';
         $resultCode = CODE_SUCCESSFUL;
         $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], $requestData['isConfirm'], $requestData['requestFromTff160'] === '1');
 
@@ -283,6 +284,7 @@ class Tff220Controller extends BaseAspitKoguchiController
             if ($requestData['usingSimulatorName'] === $simulatorName) {
                 $requestData['usingSimulatorId'] = $simulatorId;
                 $usingUriageYosan = $requestData["{$simulatorName}_getsudo_uriageYosan"];
+                $usingCustomerCount = $requestData["{$simulatorName}_getsudo_customerCount"];
                 break;
             }
         }
@@ -319,7 +321,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('resultCode', 'resultMessage', 'usingUriageYosan'));
+        $this->set(compact('resultCode', 'resultMessage', 'usingUriageYosan', 'usingCustomerCount'));
     }
 
     /**

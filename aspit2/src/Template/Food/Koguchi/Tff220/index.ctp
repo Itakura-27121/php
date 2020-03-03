@@ -249,6 +249,7 @@ use App\View\AspitFoodView;
     </div>
 
 <?= $this->AspitFood->hidden('usingUriageYosan', ['id' => 'usingUriageYosan']); ?>
+<?= $this->AspitFood->hidden('usingCustomerCount', ['id' => 'usingCustomerCount']); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTff150Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tff150', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
