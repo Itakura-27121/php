@@ -961,7 +961,7 @@ function asControl_activity() {
                 }
             } else {
                 //承認済
-                $("#commandOpenWindowTff220").addClass("display-none");
+                $("#commandOpenWindowTff220").removeClass("display-none");
                 if (userType === USER_TYPE_HONBU) {
                     //本部ログイン
                     $("#commandShoninCancel").removeClass("display-none");
@@ -981,7 +981,7 @@ function asControl_activity() {
             //承認済み
             $("#detailArea_loadMeisai .text-box").prop("disabled", true);
             $buttonArea.addClass("display-none");
-            $("#commandOpenWindowTff220").addClass("display-none");
+            $("#commandOpenWindowTff220").removeClass("display-none");
         } else {
             $("#commandRequest,#commandOpenWindowTff220").removeClass("display-none");
         }
