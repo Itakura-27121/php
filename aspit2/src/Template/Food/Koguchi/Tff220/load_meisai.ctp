@@ -24,6 +24,8 @@ use App\View\AspitFoodView;
  * @var string        $calculateDateCount
  * @var array         $personalCostData
  * @var string        $isDifferentHasuShoriCriteria
+ * @var bool          $isConfirmedGetsudoYosan
+ * @var bool          $isUseInputYosan
  * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */
 ?>
@@ -34,10 +36,17 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('weekdayAndHoliday_exists', ['id' => 'weekdayAndHoliday_exists', 'value' => $existsWeekdayAndHolidayData]); ?>
     <?= $this->AspitFood->hidden('date_exists', ['id' => 'date_exists', 'value' => $existsDateData]); ?>
 
-    <div id="detailArea_loadMeisai_head" class="flexbox-flex-end">
-        <div id="buttonOpenWindowTar200" class="text-button meisai-command-button">予算実績表(曜日別)</div>
-        <div id="buttonOpenWindowTar210" class="text-button meisai-command-button">予算実績表(月別)</div>
-        <div id="buttonOpenWindowTar150" class="text-button meisai-command-button">客層別売上</div>
+    <div id="detailArea_loadMeisai_head" class="flexbox-space-between">
+        <div class="font-important">
+            <?php if (!$isConfirmedGetsudoYosan): ?>
+                当月度の予算は未申請です
+            <?php endif; ?>
+        </div>
+        <div>
+            <div id="buttonOpenWindowTar200" class="text-button meisai-command-button">予算実績表(曜日別)</div>
+            <div id="buttonOpenWindowTar210" class="text-button meisai-command-button">予算実績表(月別)</div>
+            <div id="buttonOpenWindowTar150" class="text-button meisai-command-button">客層別売上</div>
+        </div>
     </div>
 
     <div class="flexbox-flex-start">
@@ -79,6 +88,7 @@ use App\View\AspitFoodView;
     </div>
 
     <?= $this->AspitFood->hidden('isDifferentHasuShoriCriteria', ['id' => 'isDifferentHasuShoriCriteria', 'value' => $isDifferentHasuShoriCriteria]) ?>
+    <?= $this->AspitFood->hidden('isUseInputYosan', ['id' => 'isUseInputYosan', 'value' => $isUseInputYosan ? '1' : '0']) ?>
 
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <?php /* 渡す必要のある入力値はhidden値にセットされるので、入力値以外に必要なもののみ渡すこと。 */ ?>

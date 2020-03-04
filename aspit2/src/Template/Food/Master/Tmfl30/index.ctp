@@ -26,6 +26,8 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var string        $resultMessage
  * @var string        $useWarningFlg
+ *
+ * @version Rev 20.1.24 No.19_017 警告機能追加(s-939、s-1006) by 藤本
  */
 
 /**

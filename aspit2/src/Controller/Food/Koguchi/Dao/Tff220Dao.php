@@ -239,6 +239,58 @@ SQL;
     }
 
     /**
+     * [A_月別売上予算F] の存在チェック処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool データが存在する場合True
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistsGetsudoUriageYosanF(array $requestData): bool
+    {
+        $sql = <<<SQL
+SELECT *
+  FROM [A_月別売上予算F] WITH(NOLOCK)
+ WHERE [企業CD]   = :kigyoCode
+   AND [店舗CD]   = :tenpoCode
+   AND [売上年月] = :yosanCalculateYM
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)substr($requestData['tenpoPkey'], 0, 8));
+        $stmt->bindIntValue('tenpoCode', (int)substr($requestData['tenpoPkey'], 8, 4));
+        $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
+
+        //SQL実行
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 経費売上予算入力(Tff150)使用ユーザかどうかの判定処理。
+     *
+     * @return bool 使用ユーザであればTrue
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectIsUseInputYosan(): bool
+    {
+        $sql = <<<SQL
+SELECT *
+  FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+ INNER JOIN [M_ﾒﾆｭｰ定義] WITH(NOLOCK)
+    ON [M_ﾒﾆｭｰ定義].[ﾒﾆｭｰID] = [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]
+   AND [M_ﾒﾆｭｰ定義].[GPID]   = :logonUserType
+ WHERE [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID]  = :logonUserId
+   AND [M_ﾒﾆｭｰ定義].[LinkURL] LIKE '%tff150%'
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('logonUserType', $this->getAspitSession()->workUserType());
+        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+
+        //SQL実行
+        return $stmt->selectExistData();
+    }
+
+    /**
      * 月テーブル用のデータ取得処理。
      *
      * @param array  $requestData        画面からのリクエストデータ

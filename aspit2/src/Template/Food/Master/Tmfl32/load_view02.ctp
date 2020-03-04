@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -13,17 +14,19 @@ use App\View\AspitFoodView;
  * @var string        $selectedKigyoName
  * @var array         $selectList
  * @var string        $kigyoCode
+ *
+ * @version Rev 20.1.24 No.19_017 警告機能追加(s-939、s-1006) by 藤本
  */
 ?>
 
 <?php if ($pagingData->total > 0): ?>
-    <?php if ($meisaiFormData["fcMode"] === "1") { ?>        
+    <?php if ($meisaiFormData["fcMode"] === "1") { ?>
         <table class="kigyo-title-table">
-        <tr>
-            <td class="criteria-cell-label">
-                <?= h($selectedKigyoName) ?>
-            </td>
-        </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    <?= h($selectedKigyoName) ?>
+                </td>
+            </tr>
         </table>
     <?php } // end if ?>
 
@@ -38,8 +41,11 @@ use App\View\AspitFoodView;
                 <td>店舗コード</td>
                 <td>店舗名</td>
                 <td>
-                    <?php if ($meisaiFormData["fcMode"] === "1") { ?>
-                        <span class="text-button" id="patternSelectTitleLabel">警告詳細パターン選択</span>
+                    <?php if ($meisaiFormData["fcMode"] === FcMode::NORMAL) { ?>
+                        <span class="description">
+                            警告詳細パターン選択
+                            <input type="hidden" class="id" value="description_warningDetailPatternSelect">
+                        </span>
                     <?php } else { ?>
                         警告詳細パターン選択
                     <?php } // end if ?>

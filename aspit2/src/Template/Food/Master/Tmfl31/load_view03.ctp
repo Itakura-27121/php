@@ -8,6 +8,8 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var mixed[]       $patternData
  * @var mixed[]       $meisaiFormData
+ *
+ * @version Rev 20.1.24 No.19_017 警告機能追加(s-939、s-1006) by 藤本
  */
 ?>
 <div id="view03LayerContainer">

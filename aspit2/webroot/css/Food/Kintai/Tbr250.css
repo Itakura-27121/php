@@ -18,14 +18,18 @@
     width: calc(100% - 5px);
 }
 
+.criteria-table {
+    table-layout: fixed;
+}
+
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
-    width: 150px;
+    width: 120px;
 }
 
 /*表示条件ラベル列*/
 #outputCriteriaTable .cell-header-output-criteria {
-    width: 150px;
+    width: 120px;
 }
 
 /*警告表示条件 選択ボタン・表示ボタン*/

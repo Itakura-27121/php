@@ -8,6 +8,7 @@ namespace App\Controller\Food\Koguchi;
 
 //インポート
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Utility\DateTimeUtility;
@@ -30,7 +31,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.1.7';
+    const REVISION = '20.3.2';
     //endregion
 
     /** @var string FCMode。 */
@@ -170,7 +171,6 @@ class Tff220Controller extends BaseAspitKoguchiController
         $this->logger->debug('Tff220Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $searchDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
         $resultCode = CODE_SUCCESSFUL;
         $requestData = $this->request->getData();
         $requestData += [
@@ -195,6 +195,16 @@ class Tff220Controller extends BaseAspitKoguchiController
 
             //・前回検索から端数処理方法が変更されているかどうかの取得
             $isDifferentHasuShoriCriteria = $dao->selectIsDifferentHasuShoriCriteria($requestData);
+
+            //・予算が申請済みかどうか
+            $isConfirmedGetsudoYosan = $dao->selectExistsGetsudoUriageYosanF($requestData);
+
+            //・経費売上予算入力使用ユーザかどうか（Tff150からの遷移時、管理者ログオン時は判断不要）
+            if ($this->getAspitSession()->logonUserType() !== UserType::ASPIT && $requestData['requestFromTff160'] !== '1') {
+                $isUseInputYosan = $dao->selectIsUseInputYosan();
+            } else {
+                $isUseInputYosan = false;
+            }
 
             //・詳細テーブル用のデータ取得処理（シミュレータ別）
             //月予算直接入力
@@ -229,8 +239,8 @@ class Tff220Controller extends BaseAspitKoguchiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData',
-            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'isDifferentHasuShoriCriteria'));
+        $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData', 'isUseInputYosan',
+            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'isDifferentHasuShoriCriteria', 'isConfirmedGetsudoYosan'));
     }
 
     /**
@@ -267,6 +277,7 @@ class Tff220Controller extends BaseAspitKoguchiController
         ];
         $dao = new Tff220Dao($this);
         $usingUriageYosan = '0';
+        $usingCustomerCount = '0';
         $resultCode = CODE_SUCCESSFUL;
         $resultMessage = $this->getResultMessage($requestData['usingSimulatorName'], $requestData['isConfirm'], $requestData['requestFromTff160'] === '1');
 
@@ -281,6 +292,7 @@ class Tff220Controller extends BaseAspitKoguchiController
             if ($requestData['usingSimulatorName'] === $simulatorName) {
                 $requestData['usingSimulatorId'] = $simulatorId;
                 $usingUriageYosan = $requestData["{$simulatorName}_getsudo_uriageYosan"];
+                $usingCustomerCount = $requestData["{$simulatorName}_getsudo_customerCount"];
                 break;
             }
         }
@@ -317,7 +329,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('resultCode', 'resultMessage', 'usingUriageYosan'));
+        $this->set(compact('resultCode', 'resultMessage', 'usingUriageYosan', 'usingCustomerCount'));
     }
 
     /**

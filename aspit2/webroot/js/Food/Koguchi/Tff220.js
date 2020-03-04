@@ -244,8 +244,11 @@ function afConfirmForPageClosing() { // jshint ignore:line
         if (isUpdated && $("#requestFromTff160").val() === "1") {
             //ポップアップ表示 かつ 更新完了の場合、閉じるボタン押下で親ウィンドウの売上予算に値を反映
             var xUsingUriageYosan = $("#usingUriageYosan").val();
+            var xUsingCustomerCount = $("#usingCustomerCount").val();
             window.opener.$("#uriageBudget").val(aspit.numberFormat(xUsingUriageYosan), 0, false).trigger("blur").prop("disabled", true);
             window.opener.$("#hiddenUriageBudget").val(xUsingUriageYosan);
+            window.opener.$("#uriageCustomer").val(aspit.numberFormat(xUsingCustomerCount), 0, false).trigger("blur").prop("disabled", true);
+            window.opener.$("#hiddenUriageCustomer").val(xUsingCustomerCount);
         }
     }
     return true;
@@ -884,7 +887,12 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                 $xToggleByShoninStatus.addClass("display-none");
             } else {
                 //未承認
-                $xToggleByShoninStatus.removeClass("display-none");
+                if ($("#isUseInputYosan").val() === "1") {
+                    //経費売上予算入力使用ユーザの場合、予算確定コマンドボタンは非表示のまま
+                    $("#commandUpdateSimulatorData").removeClass("display-none");
+                } else {
+                    $xToggleByShoninStatus.removeClass("display-none");
+                }
             }
             //三角形開閉ボタンの表示制御
             $("table.detail-table .toggle-triangle-icon-on").removeClass("display-none");
@@ -1442,8 +1450,8 @@ function asCalculateGetsudoDetailTableData(vTargetTableId, vForceCalculateFlag, 
                             break;
                         case "dateDataTable":
                             //日別テーブルの場合、人件費入力の種類によらず常に人件費率を表示可能
-                            var xKingakuByDay = divideSafeZero(aspit.trim($("#totalKingaku").text()), $("#yosanCalculateDateCount").val());
-                            xTemp = hasuShoriWithComma(divideSafeZero(xKingakuByDay, xTempUriageYosan) * 100, 1, true);
+                            var xDataName = xPersonalCostInputType === "1" ? "dayOfWeek" : "weekdayAndHoliday";
+                            xTemp = hasuShoriWithComma(divideSafeZero($("#personalCost_costByDay_" + $(this).data(xDataName)).val(), xTempUriageYosan) * 100, 1, true);
                             $(this).find("input[name=personalCostRate]").val(xTemp);
                             $(this).find("span[data-cell-name=yosanPersonalCostRate]").text(xTemp + "%");
                             break;
@@ -1775,9 +1783,11 @@ function as_updateYosan(vData) {
              * @property {number} resultCode
              * @property {string} resultMessage
              * @property {number} usingUriageYosan
+             * @property {number} usingCustomerCount
              */
             isUpdated = true;
             $("#usingUriageYosan").val(json.usingUriageYosan);
+            $("#usingCustomerCount").val(json.usingCustomerCount);
             asShowMainMessage(json.resultMessage);
         }
         , error: function () { // Ajaxエラー時処理

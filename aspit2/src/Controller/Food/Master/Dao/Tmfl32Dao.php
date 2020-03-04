@@ -22,6 +22,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.6.15  No.17_001 勤怠大改修PJ_1次 新規作成 by 益田
+ * @version  Rev 20.1.24  No.19_017 警告機能追加(s-939、s-1006) by 藤本
  */
 class Tmfl32Dao extends BaseAspitFoodDao
 {
@@ -476,7 +477,7 @@ sql;
                 $gyotaiCode = $data['hidGyotaiCode_' . $key];
                 $tenpoCode = $data['hidTenpoCode_' . $key];
 
-                if($selectPatternCode === "") {
+                if ($selectPatternCode === "") {
                     $selectPatternCode = -1;
                 }
 
