@@ -1798,27 +1798,30 @@ SELECT
 FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
 WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 120), '-', '/')
 AND [ProgramId] = :programId
-AND [実行ユーザID] = :userId
 AND [FcMode] = :fcMode
-AND [ComType] = :comType
 AND [WkComCD] = :wkComCode
 AND [WkBrcCD] = :wkBrcCode
 AND [実行区分] IN (:executeKubun_1, :executeKubun_2, :executeKubun_3)
-ORDER BY [処理ID] DESC
 SQL;
-        //プリペアドステートメント
         $aspitSession = $this->getAspitSession();
+        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
+            $sql .= ' AND [ComType] = :comType ';
+        }
+        $sql .= ' ORDER BY [処理ID] DESC ';
+
+        //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('keepDays', Tbr250Controller::DOWNLOAD_HISTORY_KEEP_DAYS);
         $stmt->bindStrValue('programId', $this->programId);
-        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindIntValue('fcMode', $fcMode);
-        $stmt->bindIntValue('comType', $aspitSession->logonUserType());
         $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
         $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
         $stmt->bindIntValue('executeKubun_1', Tbr250Controller::EXECUTE_KUBUN_PREVIEW);
         $stmt->bindIntValue('executeKubun_2', Tbr250Controller::EXECUTE_KUBUN_ALL);
         $stmt->bindIntValue('executeKubun_3', Tbr250Controller::EXECUTE_KUBUN_SELECTED);
+        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
+            $stmt->bindIntValue('comType', $aspitSession->logonUserType());
+        }
         return $stmt->selectArrayData();
     }
 
@@ -1845,7 +1848,6 @@ AND EXISTS (
     FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
     WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 120), '-', '/')
     AND [ProgramId] = :programId_2
-    AND [実行ユーザID] = :userId
     AND [FcMode] = :fcMode
     AND [ComType] = :comType
     AND [WkComCD] = :wkComCode
@@ -1853,20 +1855,26 @@ AND EXISTS (
     AND [実行区分] IN (:executeKubun_1, :executeKubun_2, :executeKubun_3)
 )
 SQL;
-        //プリペアドステートメント
         $aspitSession = $this->getAspitSession();
+        if ($aspitSession->logonUserType() === UserType::ASPIT) {
+            //$sqlに加える形だと構文チェックに引っかかるのでreplaceを使用
+            $sql = str_replace('    AND [ComType] = :comType', '', $sql);
+        }
+
+        //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('keepDays', Tbr250Controller::DOWNLOAD_HISTORY_KEEP_DAYS);
         $stmt->bindStrValue('programId_1', $this->programId);
         $stmt->bindStrValue('programId_2', $this->programId);
-        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindIntValue('fcMode', $fcMode);
-        $stmt->bindIntValue('comType', $aspitSession->logonUserType());
         $stmt->bindIntValue('wkComCode', $aspitSession->workComCode());
         $stmt->bindIntValue('wkBrcCode', $aspitSession->workBrcCode());
         $stmt->bindIntValue('executeKubun_1', Tbr250Controller::EXECUTE_KUBUN_PREVIEW);
         $stmt->bindIntValue('executeKubun_2', Tbr250Controller::EXECUTE_KUBUN_ALL);
         $stmt->bindIntValue('executeKubun_3', Tbr250Controller::EXECUTE_KUBUN_SELECTED);
+        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
+            $stmt->bindIntValue('comType', $aspitSession->logonUserType());
+        }
 
         //２次元配列取得
         $list = $stmt->selectArrayData();
