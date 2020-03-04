@@ -25,6 +25,7 @@ use App\View\AspitFoodView;
  * @var array         $personalCostData
  * @var string        $isDifferentHasuShoriCriteria
  * @var bool          $isConfirmedGetsudoYosan
+ * @var bool          $isUseInputYosan
  * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */
 ?>
@@ -87,6 +88,7 @@ use App\View\AspitFoodView;
     </div>
 
     <?= $this->AspitFood->hidden('isDifferentHasuShoriCriteria', ['id' => 'isDifferentHasuShoriCriteria', 'value' => $isDifferentHasuShoriCriteria]) ?>
+    <?= $this->AspitFood->hidden('isUseInputYosan', ['id' => 'isUseInputYosan', 'value' => $isUseInputYosan ? '1' : '0']) ?>
 
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <?php /* 渡す必要のある入力値はhidden値にセットされるので、入力値以外に必要なもののみ渡すこと。 */ ?>

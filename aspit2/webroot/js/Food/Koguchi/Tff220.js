@@ -887,7 +887,12 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                 $xToggleByShoninStatus.addClass("display-none");
             } else {
                 //未承認
-                $xToggleByShoninStatus.removeClass("display-none");
+                if ($("#isUseInputYosan").val() === "1") {
+                    //経費売上予算入力使用ユーザの場合、予算確定コマンドボタンは非表示のまま
+                    $("#commandUpdateSimulatorData").removeClass("display-none");
+                } else {
+                    $xToggleByShoninStatus.removeClass("display-none");
+                }
             }
             //三角形開閉ボタンの表示制御
             $("table.detail-table .toggle-triangle-icon-on").removeClass("display-none");

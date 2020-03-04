@@ -8,6 +8,7 @@ namespace App\Controller\Food\Koguchi;
 
 //インポート
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Utility\DateTimeUtility;
@@ -198,6 +199,13 @@ class Tff220Controller extends BaseAspitKoguchiController
             //・予算が申請済みかどうか
             $isConfirmedGetsudoYosan = $dao->selectExistsGetsudoUriageYosanF($requestData);
 
+            //・経費売上予算入力使用ユーザかどうか（Tff150からの遷移時、管理者ログオン時は判断不要）
+            if ($this->getAspitSession()->logonUserType() !== UserType::ASPIT && $requestData['requestFromTff160'] !== '1') {
+                $isUseInputYosan = $dao->selectIsUseInputYosan($requestData);
+            } else {
+                $isUseInputYosan = false;
+            }
+
             //・詳細テーブル用のデータ取得処理（シミュレータ別）
             //月予算直接入力
             $temp = $dao->selectMonthYosanDirectInputData($requestData);
@@ -231,7 +239,7 @@ class Tff220Controller extends BaseAspitKoguchiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData',
+        $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData', 'isUseInputYosan',
             'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'isDifferentHasuShoriCriteria', 'isConfirmedGetsudoYosan'));
     }
 
