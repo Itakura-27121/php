@@ -201,7 +201,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
             //・経費売上予算入力使用ユーザかどうか（Tff150からの遷移時、管理者ログオン時は判断不要）
             if ($this->getAspitSession()->logonUserType() !== UserType::ASPIT && $requestData['requestFromTff160'] !== '1') {
-                $isUseInputYosan = $dao->selectIsUseInputYosan($requestData);
+                $isUseInputYosan = $dao->selectIsUseInputYosan();
             } else {
                 $isUseInputYosan = false;
             }

@@ -267,23 +267,23 @@ SQL;
     /**
      * 経費売上予算入力(Tff150)使用ユーザかどうかの判定処理。
      *
-     * @param array $requestData 画面からのリクエストデータ
      * @return bool 使用ユーザであればTrue
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectIsUseInputYosan(array $requestData): bool
+    public function selectIsUseInputYosan(): bool
     {
         $sql = <<<SQL
 SELECT *
   FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
  INNER JOIN [M_ﾒﾆｭｰ定義] WITH(NOLOCK)
     ON [M_ﾒﾆｭｰ定義].[ﾒﾆｭｰID] = [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]
-   AND [M_ﾒﾆｭｰ定義].[GPID] IN (3, 4, 5)
- WHERE [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID]     = :logonUserId
+   AND [M_ﾒﾆｭｰ定義].[GPID]   = :logonUserType
+ WHERE [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID]  = :logonUserId
    AND [M_ﾒﾆｭｰ定義].[LinkURL] LIKE '%tff150%'
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('logonUserType', $this->getAspitSession()->workUserType());
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
 
         //SQL実行
