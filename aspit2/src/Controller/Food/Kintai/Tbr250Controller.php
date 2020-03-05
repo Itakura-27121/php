@@ -236,7 +236,6 @@ class Tbr250Controller extends BaseAspitKintaiController
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
-            $this->addJsBoolParameter('IS_POPUP', $this->isPopup());
             $this->addJsBoolParameter('IS_RETURN_TO_THIS', ($jsInitValues['isReturnToThis'] === '1'));
             $this->addJsBoolParameter('INITIALIZE_SEARCH_FLAG', $jsInitValues['initializeSearchFlag']);
             $this->addJsStringParameter('INIT_VALUE_SEARCH_CRITERIA', $jsInitValues['searchCriteria']);
@@ -900,7 +899,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData();
         $fcMode = $this->getFCMode();
         $isTenpo = $this->isTenpo();
-        $isPopup = $requestData['popup'] === 'true' ? true : false;
+        $isPopup = $this->isPopupRequest();
         $dao = new Tbr250Dao($this);
 
         try {

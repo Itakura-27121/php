@@ -19,7 +19,6 @@
 /*global BASE_DATE: false */
 /*global TENPO_KUBUN: false */
 
-/*global IS_POPUP: false */
 /*global IS_RETURN_TO_THIS: false */
 /*global INITIALIZE_SEARCH_FLAG: false */
 /*global INIT_VALUE_SEARCH_CRITERIA: false */
@@ -840,7 +839,6 @@ function as_loadMeisai(vData) {
     $("#resultContainer").empty().hide();
     $("#commandDownload").addClass("display-none");
     asHideMainMessage();
-    vData.push({"name": "popup", "value": IS_POPUP}); //ポップアップ情報追加
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
