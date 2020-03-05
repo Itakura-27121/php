@@ -1262,7 +1262,7 @@ function asSetHiddenByInput($vObject) {
         $xYosanCustomerTanka = $xRow.find("input[name=yosanCustomerTanka]");
         $xYosanUriageYosan = $xRow.find("input[name=yosanUriageYosan]");
         //客単価と金額から、客数のラベル表示値を更新 → 過去実績の客数から客数伸び率、席数から回転率を求める
-        var xCustomerCount = aspit.calculateHasuByDigit(divideSafeZero($xYosanUriageYosan.val(), $xYosanCustomerTanka.val()), 0, HASU_SHORI_METHOD_ROUND);
+        var xCustomerCount = hasuShoriWithComma(divideSafeZero($xYosanUriageYosan.val(), $xYosanCustomerTanka.val()), 0, false);
         var $xOldCustomerCount = $xRow.find("input[name=oldCustomerCount]");
         $xLabelCustomerCount.text(xCustomerCount);
         $xLabelCustomerCountGrowRate.text(hasuShoriWithComma((divideSafeZero(xCustomerCount, $xOldCustomerCount.val(), 1) - 1) * 100, 1, true));
