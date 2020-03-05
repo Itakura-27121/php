@@ -1000,6 +1000,7 @@ function asControl_activity() {
     //シミュレータ使用実績があれば、売上入力できないようにする。
     if ($("#usedSimulator").val() === "1") {
         $("#uriageBudget").prop("disabled", true);
+        $("#uriageCustomer").prop("disabled", true);
     }
 }
 
