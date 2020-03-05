@@ -899,7 +899,7 @@ class Tbr250Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData();
         $fcMode = $this->getFCMode();
         $isTenpo = $this->isTenpo();
-        $isPopup = $this->isPopup();
+        $isPopup = $this->isPopupRequest();
         $dao = new Tbr250Dao($this);
 
         try {
