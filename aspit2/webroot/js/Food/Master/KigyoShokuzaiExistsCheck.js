@@ -499,7 +499,10 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
                         break;
                     case "4":
                         //範囲指定
-                        $shokuzaiCodeTo.prop("disabled", false);
+                        if ($searchMethod.filter(":checked").val() !== "3") {
+                            //企業食材名称検索以外の場合
+                            $shokuzaiCodeTo.prop("disabled", false);
+                        }
                         $shokuzaiCodeFrom.show();
                         $shokuzaiCodeMulti.hide();
                         break;
