@@ -516,7 +516,8 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
             //検索方法ラジオボタン
             $searchMethod.on("change", function () {
                 var xDisabledRegisteredVisibleFlag = false;
-                var xDisabledFromTo = false;
+                var xDisabledFrom = false;
+                var xDisabledTo = false;
                 var xDisabledShokuzaiCodeMethod = 0;    //0:活性、1:前方一致と範囲指定のみ活性、2:非活性
                 var xDisabledShokuzaiCodeType = false;
                 var xDisabledNameTextBox = false;
@@ -527,6 +528,10 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
                         xDisabledRegisteredVisibleFlag = true;
                         xDisabledNameTextBox = true;
                         xDisabledFromOnlyFlag = true;
+                        if ($shokuzaiCodeMethod.filter(":checked").val() === "3") {
+                            //前方一致選択中、Toは非活性
+                            xDisabledTo = true;
+                        }
                         break;
                     case "1":
                         //最終コード検索
@@ -534,6 +539,10 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
                         xDisabledShokuzaiCodeMethod = 1;
                         xDisabledNameTextBox = true;
                         xDisabledFromOnlyFlag = true;
+                        if ($shokuzaiCodeMethod.filter(":checked").val() === "3") {
+                            //前方一致選択中、Toは非活性
+                            xDisabledTo = true;
+                        }
                         break;
                     case "2":
                         //空きコード検索
@@ -544,7 +553,8 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
                     case "3":
                         //企業食材名称検索
                         xDisabledRegisteredVisibleFlag = true;
-                        xDisabledFromTo = true;
+                        xDisabledFrom = true;
+                        xDisabledTo = true;
                         xDisabledShokuzaiCodeMethod = 2;
                         xDisabledShokuzaiCodeType = true;
                         xDisabledFromOnlyFlag = true;
@@ -583,9 +593,9 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
                     $kikaku.val("");
                 }
                 $registeredVisibleFlag.prop("disabled", xDisabledRegisteredVisibleFlag);
-                $shokuzaiCodeFrom.prop("disabled", xDisabledFromTo);
-                $shokuzaiCodeTo.prop("disabled", xDisabledFromTo);
-                $shokuzaiCodeMulti.prop("disabled", xDisabledFromTo);
+                $shokuzaiCodeFrom.prop("disabled", xDisabledFrom);
+                $shokuzaiCodeTo.prop("disabled", xDisabledTo);
+                $shokuzaiCodeMulti.prop("disabled", xDisabledFrom);
                 $shokuzaiCodeType.prop("disabled", xDisabledShokuzaiCodeType);
                 $shokuzaiName.prop("disabled", xDisabledNameTextBox);
                 $kikaku.prop("disabled", xDisabledNameTextBox);
