@@ -272,19 +272,23 @@ SQL;
      */
     public function selectIsUseInputYosan(): bool
     {
+        $aspitSession = $this->getAspitSession();
+
         $sql = <<<SQL
 SELECT *
   FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
  INNER JOIN [M_ﾒﾆｭｰ定義] WITH(NOLOCK)
     ON [M_ﾒﾆｭｰ定義].[ﾒﾆｭｰID] = [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]
    AND [M_ﾒﾆｭｰ定義].[GPID]   = :logonUserType
- WHERE [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID]  = :logonUserId
+ WHERE [M_ﾒﾆｭｰ管理].[企業CD]  = :logonKigyoCode
+   AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID]  = :logonUserId
    AND [M_ﾒﾆｭｰ定義].[LinkURL] LIKE '%tff150%'
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('logonUserType', $this->getAspitSession()->workUserType());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindIntValue('logonUserType', $aspitSession->workUserType());
+        $stmt->bindIntValue('logonKigyoCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
 
         //SQL実行
         return $stmt->selectExistData();
