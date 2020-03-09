@@ -2809,7 +2809,7 @@ sql;
                     break;
                 case DakokuKubun::STORE_OUT:
                     // 出店打刻の場合 ⇒ 処理を行わない(入店打刻とペアで処理を行う)
-                    $result = KintaiCommonResultCode::FINISH;
+                    $result = $this->registerDakokuStoreOut();
                     break;
                 case DakokuKubun::REST_START:
                     $result = $this->registerDakokuRest($this->_dakokuData->getDakokuTimeWithoutSec(), "", $this->_dakokuData->getRoundTime(), "");
@@ -3193,6 +3193,8 @@ sql;
                 // 既にカウント打刻のある応援実績Fの更新
                 $this->updateIrregularCountBOuenData();
 
+                //TODO:障害5 応援かどうか確認せずに[B_応援実績F]の登録をしているので、[B_勤怠実績F]と合わせて二倍になってそう？
+                //TODO:ASPはそもそもいきなり入店はエラーなので、ここに来ない？　入力チェックを戻していいかどうか？
                 // [B_応援実績F]データ登録
                 $this->registerBOuenStartData($this->_dakokuData->getDakokuTenpoCode()
                     , $this->_dakokuData->getChangeBushoCode()
@@ -3283,7 +3285,8 @@ sql;
                     }
 
                     // 出店打刻店舗が所属店舗と異なる場合 ⇒ 応援終了の登録を行う(出店打刻時間で登録)
-                    if ($data["入力店舗CD"] !== $this->_dakokuData->getTenpoCode()) {
+                    if ($data["入力店舗CD"] !== $this->_dakokuData->getTenpoCode() ||
+                        $data["入力部署CD"] !== $this->_dakokuData->getBushoCode()) {
                         $storeOutDakokuTime = substr($beforeOutData["打刻日時"], 0, 16);
                         $storeOutTime = $beforeOutData["まるめ時刻"];
                     }
@@ -3351,6 +3354,19 @@ sql;
             }
         }
 
+        return KintaiCommonResultCode::FINISH;
+    }
+
+    /**
+     * 退店打刻処理
+     *
+     * @return string
+     */
+    private function registerDakokuStoreOut()
+    {
+        //TODO:障害4：カウントを更新したいが、ここで[B_応援実績F]を作成していいのかどうか
+        //TODO;１．本来できないので、入店時の処理が変わるのでは。
+        //TODO;２．次が退店じゃない場合？(エラーになりそうだからそれほど影響ないかもしれないが、部署移動、カウントが気になる)
         return KintaiCommonResultCode::FINISH;
     }
 
