@@ -3196,11 +3196,13 @@ sql;
                 //TODO:障害5 応援かどうか確認せずに[B_応援実績F]の登録をしているので、[B_勤怠実績F]と合わせて二倍になってそう？
                 //TODO:ASPはそもそもいきなり入店はエラーなので、ここに来ない？　入力チェックを戻していいかどうか？
                 // [B_応援実績F]データ登録
-                $this->registerBOuenStartData($this->_dakokuData->getDakokuTenpoCode()
-                    , $this->_dakokuData->getChangeBushoCode()
-                    , substr($this->_dakokuData->getDakokuTime(), 0, 16)
-                    , $this->_dakokuData->getRoundTime()
-                    , true);
+                if ($this->_dakokuData->getDakokuTenpoCode() !== $this->_dakokuData->getTenpoCode()) { //TODO:店舗が違う場合のみ登録に修正
+                    $this->registerBOuenStartData($this->_dakokuData->getDakokuTenpoCode()
+                        , $this->_dakokuData->getChangeBushoCode()
+                        , substr($this->_dakokuData->getDakokuTime(), 0, 16)
+                        , $this->_dakokuData->getRoundTime()
+                        , true);
+                }
             } catch (AspitDatabaseException $e) {
                 $this->logger->error('TimeRecorderDao->registerDakokuStoreIn：DBエラー。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】' . 'エラー内容：' . $e->getMessage());
                 return KintaiCommonResultCode::ERROR_DATABASE;
