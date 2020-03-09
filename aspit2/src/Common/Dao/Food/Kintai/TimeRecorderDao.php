@@ -3370,7 +3370,11 @@ sql;
         //TODO:１．本来できないので、入店時の処理が変わるのでは。
         //TODO:２．次が入店じゃない場合？(エラーになりそうだからそれほど影響ないかもしれないが、部署移動、カウントが気になる)
         //TODO:３．[B_応援実績F]がない場合、開始時間はどうするのか。
-        return $this->registerDakokuCount(); //TODO:とりあえずカウントと同じ処理を実行
+        If ($this->_dakokuData->getCount1() !== '0' || $this->_dakokuData->getCount2() !== '0' || $this->_dakokuData->getCount3() !== '0') {
+            return $this->registerDakokuCount(); //TODO:とりあえずカウントと同じ処理を実行
+        }else{
+            return KintaiCommonResultCode::FINISH;
+        }
     }
 
     /**
