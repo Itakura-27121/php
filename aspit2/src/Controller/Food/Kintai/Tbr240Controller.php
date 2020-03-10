@@ -30,11 +30,12 @@ use App\Controller\Food\Kintai\Dao\Tbr240Dao;
  * @category Controller
  * @version  Rev 18.11.21 No.17_088 勤怠大改修PJ_2次 新規作成 by 益田
  * @version  Rev 19.10.21 No.19_015 サーバーOSバージョンアップ(2019) (従業員アイコンが一部条件時に動作しない不具合修正/勤怠一覧先月今月ボタン押下エラー対応) by 藤本
+ * @version  Rev 20.3.10  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 class Tbr240Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '19.10.21';
+    const REVISION = '20.3.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 結果コード：検索データ過多 */

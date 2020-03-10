@@ -26,6 +26,7 @@
  *
  * @version Rev 18.11.21 No.17_088 勤怠大改修PJ_2次 新規作成 by 益田
  * @version  Rev 19.10.21 No.19_015 サーバーOSバージョンアップ(2019) (従業員アイコンが一部条件時に動作しない不具合修正) by 藤本
+ * @version  Rev 20.3.10  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 
 //DateObj
@@ -62,11 +63,7 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -549,15 +546,7 @@ function asDisplaySettingAfterSearchMeisai_complete() {
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-    if (aspit.isSmartphone()) {
-        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-        if (vFlg) {
-            aspit.scrollTop();
-        }
-    } else {
-        aspit.toggleSearchBlock(vFlg);
-    }
+    aspit.toggleSearchBlock(vFlg);
 }
 
 /**
