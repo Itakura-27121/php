@@ -2809,7 +2809,7 @@ sql;
                     break;
                 case DakokuKubun::STORE_OUT:
                     // 出店打刻の場合 ⇒ 処理を行わない(入店打刻とペアで処理を行う)
-                    $result = KintaiCommonResultCode::FINISH;
+                    $result = $this->registerDakokuStoreOut();
                     break;
                 case DakokuKubun::REST_START:
                     $result = $this->registerDakokuRest($this->_dakokuData->getDakokuTimeWithoutSec(), "", $this->_dakokuData->getRoundTime(), "");
@@ -3193,12 +3193,16 @@ sql;
                 // 既にカウント打刻のある応援実績Fの更新
                 $this->updateIrregularCountBOuenData();
 
+                //TODO:障害5 応援かどうか確認せずに[B_応援実績F]の登録をしているので、[B_勤怠実績F]と合わせて二倍になってそう？
+                //TODO:ASPはそもそもいきなり入店はエラーなので、ここに来ない？　入力チェックを戻していいかどうか？
                 // [B_応援実績F]データ登録
-                $this->registerBOuenStartData($this->_dakokuData->getDakokuTenpoCode()
-                    , $this->_dakokuData->getChangeBushoCode()
-                    , substr($this->_dakokuData->getDakokuTime(), 0, 16)
-                    , $this->_dakokuData->getRoundTime()
-                    , true);
+                if ($this->_dakokuData->getDakokuTenpoCode() !== $this->_dakokuData->getTenpoCode()) { //TODO:店舗が違う場合のみ登録に修正
+                    $this->registerBOuenStartData($this->_dakokuData->getDakokuTenpoCode()
+                        , $this->_dakokuData->getChangeBushoCode()
+                        , substr($this->_dakokuData->getDakokuTime(), 0, 16)
+                        , $this->_dakokuData->getRoundTime()
+                        , true);
+                }
             } catch (AspitDatabaseException $e) {
                 $this->logger->error('TimeRecorderDao->registerDakokuStoreIn：DBエラー。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】' . 'エラー内容：' . $e->getMessage());
                 return KintaiCommonResultCode::ERROR_DATABASE;
@@ -3283,7 +3287,8 @@ sql;
                     }
 
                     // 出店打刻店舗が所属店舗と異なる場合 ⇒ 応援終了の登録を行う(出店打刻時間で登録)
-                    if ($data["入力店舗CD"] !== $this->_dakokuData->getTenpoCode()) {
+                    if ($data["入力店舗CD"] !== $this->_dakokuData->getTenpoCode() ||
+                        $data["入力部署CD"] !== $this->_dakokuData->getBushoCode()) {
                         $storeOutDakokuTime = substr($beforeOutData["打刻日時"], 0, 16);
                         $storeOutTime = $beforeOutData["まるめ時刻"];
                     }
@@ -3352,6 +3357,24 @@ sql;
         }
 
         return KintaiCommonResultCode::FINISH;
+    }
+
+    /**
+     * 退店打刻処理
+     *
+     * @return string
+     */
+    private function registerDakokuStoreOut()
+    {
+        //TODO:障害4：カウントを更新したいが、ここで[B_応援実績F]を作成していいのかどうか
+        //TODO:１．本来できないので、入店時の処理が変わるのでは。
+        //TODO:２．次が入店じゃない場合？(エラーになりそうだからそれほど影響ないかもしれないが、部署移動、カウントが気になる)
+        //TODO:３．[B_応援実績F]がない場合、開始時間はどうするのか。
+        If ($this->_dakokuData->getCount1() !== '0' || $this->_dakokuData->getCount2() !== '0' || $this->_dakokuData->getCount3() !== '0') {
+            return $this->registerDakokuCount(); //TODO:とりあえずカウントと同じ処理を実行
+        }else{
+            return KintaiCommonResultCode::FINISH;
+        }
     }
 
     /**
@@ -3670,7 +3693,7 @@ sql;
                     // 新応援F登録済み
                     $isOuenInserted = true;
                 } catch (AspitDatabaseException $e) {
-                    $this->logger->error('TimeRecorderDao->registerDakokuRest：DBエラー。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】' . 'エラー内容：' . $e->getMessage());
+                    $this->logger->error('TimeRecorderDao->registerDakokuCount：DBエラー。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】' . 'エラー内容：' . $e->getMessage());
                     return KintaiCommonResultCode::ERROR_DATABASE;
                 }
             }
@@ -3720,7 +3743,7 @@ sql;
                     }
 
                 } catch (AspitDatabaseException $e) {
-                    $this->logger->error('TimeRecorderDao->registerDakokuRest：DBエラー。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】' . 'エラー内容：' . $e->getMessage());
+                    $this->logger->error('TimeRecorderDao->registerDakokuCount：DBエラー。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】' . 'エラー内容：' . $e->getMessage());
                     return KintaiCommonResultCode::ERROR_DATABASE;
                 }
             }
@@ -3962,6 +3985,7 @@ sql;
                 $stmt->bindStrValue('EndTime', $this->_dakokuData->getRoundTime());
                 break;
             Case DakokuKubun::STORE_IN :
+            Case DakokuKubun::STORE_OUT :
             Case DakokuKubun::COUNT1 :
             Case DakokuKubun::COUNT2 :
             Case DakokuKubun::COUNT3 :
