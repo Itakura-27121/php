@@ -36,12 +36,13 @@ use Cake\Http\Response;
  * @version  Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成(ロジック未実装) by 白水
  * @version  Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成(ロジック) by 村井
  * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version  Rev 20.3.10  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 class Tsf040Controller extends BaseAspitShiireController
 {
     //region 定数
     /** 画面Revision */
-    const REVISION = '20.1.20';
+    const REVISION = '20.3.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果表示件数上限値 */
