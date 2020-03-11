@@ -937,7 +937,7 @@ function as_kickExeTbp250(vData) {
                         as_waitTbp250(json);
                     };
                     //履歴レイヤ表示
-                    as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false, xFuncSuccess);
+                    as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), true, xFuncSuccess);
                 }
             } else {
                 //待ち合わせ（プレビュー以外）
@@ -998,7 +998,7 @@ function as_waitTbp250(jsonOfPdf) {
                             }, 1000);
                         } else {
                             //出力履歴再読み込み
-                            as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), false);
+                            as_loadHistoryLayer(aspit.getFormData(searchForm, null, null), true);
                         }
                     }
                 } else {
@@ -1125,10 +1125,10 @@ function asOnClick_loadHistoryLayer() {
  * 履歴レイヤ表示処理。
  *
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param {bool}   isProcessing 処理中フラグ
+ * @param {bool}   isPreview    プレビューで呼び出しか否か
  * @param {function} vFuncSuccess  成功時実行処理
  */
-function as_loadHistoryLayer(vData, isProcessing, vFuncSuccess) {
+function as_loadHistoryLayer(vData, isPreview, vFuncSuccess) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -1143,7 +1143,7 @@ function as_loadHistoryLayer(vData, isProcessing, vFuncSuccess) {
         , data: vData
         , success: function () {
             var resultCode = $("#resultCode_loadHistoryLayer").val() - 0;
-            initialize_loadHistoryLayer(resultCode, isProcessing);
+            initialize_loadHistoryLayer(resultCode, isPreview);
             if (vFuncSuccess) {
                 vFuncSuccess();
             }
@@ -1166,9 +1166,9 @@ var openTimestamp_loadHistoryLayer;
  * 履歴レイヤの初期化処理。
  *
  * @param {numeric} resultCode   結果コード
- * @param {bool}    isProcessing 処理中フラグ
+ * @param {bool}    isPreview    プレビューで呼び出しか否か
  */
-function initialize_loadHistoryLayer(resultCode, isProcessing) {
+function initialize_loadHistoryLayer(resultCode, isPreview) {
     var xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
@@ -1178,14 +1178,10 @@ function initialize_loadHistoryLayer(resultCode, isProcessing) {
             var xExistsProcessing = $("#existsProcessing_loadHistoryLayer").val();
 
             //レイヤを初期化して表示
-            var $progressMessage = $("#periodMessage");
             asHideHistoryLayerMessage();
-            if (isProcessing) {
-                $progressMessage.html(aspit.lfToBr("この画面を閉じても処理は継続されます。\n" +
-                    "条件によっては処理に時間がかかりますので、「閉じる」を押してしばらくしてから履歴画面から状況をご確認ください。"));
-                $progressMessage.removeClass("display-none");
-            } else {
-                $progressMessage.empty().addClass("display-none");
+            $("#periodMessage").removeClass("display-none");
+            if (isPreview) {
+                $("#downloadMessage").removeClass("display-none");
             }
             aspit.openLayer(xLayerLevel);
 
@@ -1195,7 +1191,7 @@ function initialize_loadHistoryLayer(resultCode, isProcessing) {
                     // 出力履歴レイヤを表示し続けているとき
                     if ($("#layerLevel1Container").css("display") === "block" && openTimestamp_loadHistoryLayer === $("#openTimestamp_loadHistoryLayer").val()) {
                         var progress = !$("#progressMessage_loadHistoryLayer").hasClass("display-none");
-                        as_loadHistoryLayer(aspit.getFormData(null, null, null), progress);
+                        as_loadHistoryLayer(aspit.getFormData(null, null, null), isPreview, progress);
                     }
                 }, 60000);
             }
