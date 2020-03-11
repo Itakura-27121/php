@@ -447,6 +447,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                                value="<?= h($mailDataList[0]['企業CD']) ?>">
                         <input type="hidden" id="hidSendMailTenpo_0" name="hidSendMailTenpo_0"
                                value="<?= h($mailDataList[0]['店舗CD']) ?>">
+                        <input type="hidden" name="hidSendMailDataCount" value="<?= h(count($mailDataList)) ?>">
                     </td>
                 </tr>
                 <?php //▽SVRメール送信先ココから▽ ?>
@@ -490,7 +491,6 @@ function rangeZeroPad(int $start, int $end, int $digit)
                                 <?= $this->AspitFood->toggleTriangleIcons('ToggleRowButton_tenpo') ?>
                             </div>
                             <input type="hidden" class="row-suffix" value="tenpo">
-                            <input type="hidden" name="hidSendMailDataCount" value="<?= h(count($mailDataList)) ?>">
                         </td>
                     </tr>
                     <?php $tmpKigyoName = ""; ?>
