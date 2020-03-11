@@ -254,8 +254,10 @@ $list = function ($outputWarningList) {
                         <div class="flexbox-space-between" data-category-code="<?= $item['left']['categoryCode'] ?>">
                             <div>
                                 <?php if ($item['right']): ?>
-                                    <span class="span-category-name"><?= $item['right']['categoryName'] ?></span>
-                                    <span id="selectedCountOfCategory<?= $item['right']['categoryCode'] ?>"></span>
+                                    <span class="span-category-name"
+                                          style="vertical-align:Middle;"><?= $item['right']['categoryName'] ?></span>
+                                    <span id="selectedCountOfCategory<?= $item['right']['categoryCode'] ?>"
+                                          style="vertical-align:Middle;"></span>
                                 <?php endif; ?>
                             </div>
                             <?= $this->AspitFood->toggleTriangleIcons('toggleDisplayCategory' . $item['left']['categoryCode']) ?>
