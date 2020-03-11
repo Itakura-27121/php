@@ -1381,7 +1381,7 @@ function afValidate_recalculate() {
             alert("処理開始日が２か月より過去となる場合は店舗を選択してください。");
             return false;
         } else {
-            return confirm("店舗が選択無しの場合、警告再計算処理に時間がかかる事がありますがよろしいですか？");
+            return confirm("店舗が「全ての店舗」の場合、警告再計算処理に時間がかかる事がありますがよろしいですか？");
         }
     }
 
