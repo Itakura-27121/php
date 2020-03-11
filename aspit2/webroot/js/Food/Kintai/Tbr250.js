@@ -1806,7 +1806,7 @@ function afValidate_SearchCriteria() {
             var xEnd = moment(aspit.getDateByPrefix("targetDateTo"));
             xStart.add(1, "months").add(-1, "days");
             if (xStart.isBefore(xEnd)) {
-                alert("対象期間は1か月以内で入力してください。");
+                alert(getAspitMessage(CODE_VALIDATE_RANGE_DATE, "対象期間", "１か月"));
                 aspit.setFocus($("#targetDateFrom_Y"));
                 return false;
             }
