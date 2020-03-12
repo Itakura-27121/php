@@ -2,8 +2,6 @@
     /**
      * {ActionName}。
      *
-     * TODO: まだダウンロードファイルを作成するサンプルEXEは用意出来ていません。
-     *
      * URL:/ASPIT_BASE/food/{category}/{programId}/{methodName} で呼ばれる。
      */
     public function {methodName}()
