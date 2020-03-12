@@ -13,7 +13,7 @@ use App\View\AspitFoodView;
  * @var string        $program_css
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @version {History}
+ * @version  {History}
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>

@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
  * @var array         $openTimestamp
  * @var int           $keepDays
  * @var int           $limitCount
- * @version {History}
+ * @version  {History}
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 //TODO: ※履歴レイヤが複数存在するパターンは想定されていません。
