@@ -15,6 +15,7 @@ Option Explicit
 '*  更新履歴    : Rev 18.6.27  新規作成 by 吉村
 '*              : Rev 19.3.7   大幅機能追加 by 吉村
 '*              : Rev 19.3.19  PHP実装概要Rev1_2で画面形式列を追加 by 吉村
+'*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
 '************************************************************************
 
 '・モジュール
@@ -125,10 +126,11 @@ End Sub
 '*  備考        :
 '*  更新履歴    : Rev 18.6.27  新規作成 by 吉村
 '*              : Rev 19.3.7   vActionNameを追加および、メソッドの種類を多数追加 by 吉村
+'*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
 '************************************************************************
 Public Sub AddMethod(ByVal vMethodName As String, ByVal vActionName As String)
     Select Case GetMethodType(vMethodName)
-    Case "index", "loadUploadLayer", "loadHistoryLayer", "loadLayer", "load", "uploadForm", "uploadFile", "upload"
+    Case "index", "loadUploadLayer", "loadUpload", "loadHistoryLayer", "loadLayer", "load", "uploadForm", "uploadFile", "upload"
         meMethodNameCollection.Add vMethodName
         meCtpMethodNameCollection.Add vMethodName
         meJsMethodNameCollection.Add vMethodName
@@ -317,6 +319,7 @@ End Function
 '*              :
 '*  更新履歴    : Rev 18.6.27  新規作成 by 吉村
 '*              : Rev 19.3.7   メソッドの種類を多数追加 by 吉村
+'*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
 '************************************************************************
 Public Function GetMethodType(ByVal vMethodName As String)
     Dim xMethodType As String
@@ -325,8 +328,14 @@ Public Function GetMethodType(ByVal vMethodName As String)
         
     ElseIf InStr(vMethodName, "load") = 1 Then
         'load系
-        If InStr(vMethodName, "loadUploadLayer") = 1 Then
-            xMethodType = "loadUploadLayer"
+        If InStr(vMethodName, "loadUpload") = 1 Then
+            'loadUpload系
+            If InStr(vMethodName, "loadUploadLayer") = 1 Then
+                xMethodType = "loadUploadLayer"
+            Else
+                xMethodType = "loadUpload"
+            End If
+            
         ElseIf InStr(vMethodName, "loadHistoryLayer") = 1 Then
             xMethodType = "loadHistoryLayer"
         ElseIf InStr(vMethodName, "loadLayer") = 1 Then

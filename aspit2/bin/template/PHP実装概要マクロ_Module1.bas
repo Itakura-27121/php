@@ -6,6 +6,7 @@ Option Explicit
 '*  更新履歴    : Rev 18.6.27  新規作成 by 吉村
 '*              : Rev 19.3.19  PHP実装概要Rev1_2で画面形式列を追加 by 吉村
 '*              : Rev 19.5.23  PHP実装概要Rev1_2_1で無限スクロール一部対応など by 吉村
+'*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
 '************************************************************************
 
 '○シート名
@@ -227,6 +228,7 @@ End Sub
 '*  更新履歴    : Rev 18.6.27  新規作成 by 吉村
 '*              : Rev 19.3.13  "{ActionName}"の置換を追加 by 吉村
 '*              : Rev 19.3.19  画面形式列の追加に対応 by 吉村
+'*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
 '************************************************************************
 Private Sub CreateControllerFile(ByVal vDataInfo As DataInfo)
     Dim xSourceFile As String
@@ -247,7 +249,7 @@ Private Sub CreateControllerFile(ByVal vDataInfo As DataInfo)
     xBufferOfJsUrl = ""
     For Each xMethodName In vDataInfo.MethodNameCollection
         Select Case vDataInfo.GetMethodType(xMethodName)
-        Case "load", "loadLayer", "loadHistoryLayer", "loadUploadLayer", "update", "insert", "delete", "preview", "kickExe", "kickExeDownload", "wait", "waitPreview", "waitDownload", "waitUpload", "get", "uploadForm"
+        Case "load", "loadLayer", "loadHistoryLayer", "loadUpload", "loadUploadLayer", "update", "insert", "delete", "preview", "kickExe", "kickExeDownload", "wait", "waitPreview", "waitDownload", "waitUpload", "get", "uploadForm"
             xBufferOfJsUrl = xBufferOfJsUrl & "            $this->addJsUrlParameter('URL_" & ConvertToSnakeCase(xMethodName, True) & "', '{programId}', '" & xMethodName & "');" & vbLf
         Case Else
         End Select
@@ -667,6 +669,7 @@ End Sub
 '*              : Rev 19.3.14  事前調査を前提とした処理を追加 by 吉村
 '*              : Rev 19.3.19  画面形式列の追加に対応 by 吉村
 '*              : Rev 19.5.23  無限スクロール対応など by 吉村
+'*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
 '************************************************************************
 Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
     Dim xMethodType As String
@@ -690,6 +693,7 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
     Dim xLoadConfirmMethodName As String
     Dim xLoadLayerMethodName As String
     Dim xLoadHistoryLayerMethodName As String
+    Dim xLoadUploadMethodName As String
     Dim xLoadUploadLayerMethodName As String
     Dim xUpdateMethodName As String
     Dim xInsertMethodName As String
@@ -711,6 +715,7 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
     xLoadConfirmMethodName = ""
     xLoadLayerMethodName = ""
     xLoadHistoryLayerMethodName = ""
+    xLoadUploadMethodName = ""
     xLoadUploadLayerMethodName = ""
     xUpdateMethodName = ""
     xInsertMethodName = ""
@@ -747,6 +752,11 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
         If xLoadHistoryLayerMethodName = "" Then
             If vDataInfo.GetMethodType(xMethodName) = "loadHistoryLayer" Then
                 xLoadHistoryLayerMethodName = xMethodName
+            End If
+        End If
+        If xLoadUploadMethodName = "" Then
+            If vDataInfo.GetMethodType(xMethodName) = "loadUpload" Then
+                xLoadUploadMethodName = xMethodName
             End If
         End If
         If xLoadUploadLayerMethodName = "" Then
@@ -949,7 +959,7 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
     xBufferOfDummyButtonsBinding = ""
     For Each xMethodName In vDataInfo.JsMethodNameCollection
         Select Case vDataInfo.GetMethodType(xMethodName)
-        Case "load", "loadLayer", "loadHistoryLayer", "loadUploadLayer", "update", "insert", "delete", "preview", "kickExe", "kickExeDownload", "wait", "waitPreview", "waitDownload", "waitUpload", "get", "uploadForm"
+        Case "load", "loadLayer", "loadHistoryLayer", "loadUpload", "loadUploadLayer", "update", "insert", "delete", "preview", "kickExe", "kickExeDownload", "wait", "waitPreview", "waitDownload", "waitUpload", "get", "uploadForm"
             xBufferOfGlobalUrl = xBufferOfGlobalUrl & "/*global URL_" & ConvertToSnakeCase(xMethodName, True) & ": false */" & vbLf
         Case "download"
             xBufferOfGlobalUrl = xBufferOfGlobalUrl & "/*global " & xMethodName & "Form: false */" & vbLf
@@ -1061,6 +1071,8 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
         Case "waitDownload"
             xBufferOfTemp = Replace(xBufferOfTemp, "{methodSuffix}", Mid(xMethodName, 13))
         
+        Case "loadUpload"
+            xBufferOfTemp = Replace(xBufferOfTemp, "{methodSuffix}", Mid(xMethodName, 11))
         Case "loadUploadLayer"
             xBufferOfTemp = Replace(xBufferOfTemp, "{methodSuffix}", Mid(xMethodName, 16))
         Case "waitUpload"
@@ -1122,7 +1134,7 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
             xBufferOfTemp = Replace(xBufferOfTemp, "{validateLoadFunction}", xValidateLoadFunction_kickExeDownload)
             xBufferOfTemp = Replace(xBufferOfTemp, "{loadHistoryLayerMethodFunction}", xLoadHistoryLayerMethodFunction_kickExeDownload)
         End If
-        If vDataInfo.GetMethodType(xMethodName) = "loadUploadLayer" Then
+        If vDataInfo.GetMethodType(xMethodName) = "loadUploadLayer" Or vDataInfo.GetMethodType(xMethodName) = "loadUpload" Then
             xBufferOfTemp = Replace(xBufferOfTemp, "{uploadFormMethodFunction}", xUploadFormMethodFunction)
             If xLoadHistoryLayerMethodName > "" Then
                 xBufferOfTemp = Replace(xBufferOfTemp, "TODO: 履歴レイヤを表示", "履歴レイヤを表示")
