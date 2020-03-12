@@ -12,7 +12,6 @@
 
         //・変数初期化処理
         //TODO: $this->request からの入力受け取りや {ProgramId}Dao からデータ取得など
-        //TODO: 帳票待ち合わせ処理ならば、$this->selectBatchStatusAndCheckPdf($this->request->getData('batchId'), $this->request->getData('fileName'));
         $result = [
             'resultCode'    => CODE_SUCCESSFUL,
             'resultMessage' => '',
