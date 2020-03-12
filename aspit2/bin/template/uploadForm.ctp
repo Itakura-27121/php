@@ -11,7 +11,7 @@ use App\View\AspitFoodView;
  * @var string        $aspit_food_css
  * @var string        $category_css
  * @var string        $program_css
- * @version {History}
+ * @version  {History}
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 //TODO: ※アップロード<iframe>が複数存在するパターンは想定されていません。

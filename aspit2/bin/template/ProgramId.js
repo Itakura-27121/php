@@ -9,7 +9,7 @@
 /**
  * 「{ProgramName}」画面用JavaScriptファイル
  *
- * @version {History}
+ * @version  {History}
  */
 
 /**
