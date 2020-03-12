@@ -358,6 +358,7 @@ sql;
             $sql .= "         AND ISNULL(M_企業変形詳細ﾊﾟﾀｰﾝ選択.変形詳細ﾊﾟﾀｰﾝCD,0) = M_企業変形詳細ﾊﾟﾀｰﾝ.変形詳細ﾊﾟﾀｰﾝCD ";
             $sql .= "         LEFT JOIN M_企業変形詳細ﾊﾟﾀｰﾝ FC企業設定 WITH(NOLOCK) ";
             $sql .= "          ON FC企業設定.企業CD = TBL_企業.FCｵｰﾅｰ企業CD ";
+            $sql .= "         AND TBL_企業.FC店舗設定 = 1 ";
             $sql .= "         AND FC企業設定.変形詳細ﾊﾟﾀｰﾝCD = 0 ";
         } else {
             $sql .= "         AND ISNULL(M_企業変形詳細ﾊﾟﾀｰﾝ選択.変形詳細ﾊﾟﾀｰﾝCD,ISNULL(業態設定.変形詳細ﾊﾟﾀｰﾝCD,0)) = M_企業変形詳細ﾊﾟﾀｰﾝ.変形詳細ﾊﾟﾀｰﾝCD ";
