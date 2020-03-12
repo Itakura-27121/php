@@ -6,6 +6,7 @@
  */
 function asOnClick_{methodName}() {
     asHideMainMessage();
+    //TODO：aspit.scrollTop() と afValidate_{methodName}() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
