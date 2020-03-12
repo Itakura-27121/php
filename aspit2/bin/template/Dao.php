@@ -34,10 +34,9 @@ use DateTimeImmutable;
  * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
  *
  * TODO: ソースコードのルールについて
- * TODO: ・チェックイン前にインポートの整理（Ctrl + Alt + O）とコードフォーマット（Ctrl + Alt + L）を行ってください。
- * TODO: ※テンプレートのコントローラーのインポートはちょっと多めなので、通常はインポートの整理をやらないと警告が出ると思います。
- * TODO: ・DAOクラスのSQL発行関数は原則「select」「selectExist」「insert」「update」「delete」「merge」「execute」のいずれかで命名してください。
- * TODO: ※SQLを発行しない関数は除きます。
+ * TODO: ・以下のURLを確認しておくこと
+ * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP 
+ * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
  *
  * @category DataAccessObject
  * @version  {History}
@@ -146,7 +145,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- REPLACE(CONVERT(VARCHAR, GETDATE(), 121), '-', '/') AS currentDateTime
+ FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -283,7 +282,7 @@ SELECT
 ,[ﾕｰｻﾞID]
 ,[更新日付]
  FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE 1 = 1
+ WHERE [プロトタイプCD] > 0
 SQL;
         //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
         $parameterInfoList = new ParameterInfoList();
@@ -823,9 +822,7 @@ SQL;
         $stmt->bindStrValue('sessionId', substr($this->getAspitID(), 0, 20));
         $stmt->bindStrValue('createDateTime', $createDateTime);
         //INSERT実行
-        $rowCount = $stmt->executeSql();
-        $stmt = NULL;
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
