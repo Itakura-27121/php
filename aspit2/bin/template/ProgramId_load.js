@@ -191,8 +191,8 @@ function as_{methodName}(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを立てる
-    appendable_{methodName} = true;
+    //スマートフォン用の明細追加可否フラグを初期化
+    appendable_{methodName} = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -217,6 +217,8 @@ function as_{methodName}_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
+            //スマートフォン用の明細追加可否フラグを立てる
+            appendable_{methodName} = true;
 {ShowCommandButtuns_Load}
             break;
         case CODE_NO_RECORD:
@@ -269,13 +271,13 @@ function asScroll_{methodName}() {
     if (aspit.isSmartphone()) {
         var $window = $(window);
         if (appendable_{methodName}) {
-            if ($(document).height() - $window.height() === $window.scrollTop()) {
+            if ($(document).height() - $window.height() <= $window.scrollTop()) {
                 //画面下端への到達時
                 var randomTimeout = Math.random() * 10 + 1;
                 setTimeout(function () {
                     if (appendable_{methodName}) {
-                        appendable_{methodName} = false;
                         if ($(scrollForm).length) {
+                            appendable_{methodName} = false;
                             //明細データの追加処理呼び出し
                             as_{methodName}_forAppend(aspit.getFormData(scrollForm, null, "next"));
                         }

@@ -55,8 +55,6 @@ function as_{methodName}(vData, open, isProcessing) {
     });
 }
 
-// 履歴レイヤを開いた時刻
-var openTimestamp_{methodName};
 
 /**
  * 履歴レイヤの初期化処理。
@@ -71,8 +69,6 @@ function initialize_{methodName}(resultCode, open, isProcessing) {
     switch (resultCode) {
         case CODE_SUCCESSFUL:
         case CODE_PROCESSING:
-            //グローバル変数に格納
-            openTimestamp_{methodName} = $("#openTimestamp_{methodName}").val();
             var xExistsProcessing = $("#existsProcessing_{methodName}").val();
 
             //レイヤを初期化して表示
@@ -90,14 +86,17 @@ function initialize_{methodName}(resultCode, open, isProcessing) {
 
             // 処理中データが存在する場合１分毎に再表示
             if (xExistsProcessing) {
-                setTimeout(function () {
-                    // 出力履歴レイヤを表示し続けているとき
-                    if ($("#layerLevel1Container").css("display") === "block" && openTimestamp_{methodName} === $("#openTimestamp_{methodName}").val()) {
-                        var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
-                        var progress = !$("#progressMessage_{methodName}").hasClass("display-none");
-                        as_{methodName}(aspit.getFormData(null, null, null), open, progress);
-                    }
-                }, 60000);
+                var openTimestamp = $("#openTimestamp_{methodName}").val();
+                setTimeout((function (vTimeStamp) {
+                    return function () {
+                        // 出力履歴レイヤを表示し続けているとき（TimeStampが履歴レイヤ初期化時から更新されていない時）
+                        if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_{methodName}").val()) {
+                            var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
+                            var progress = !$("#progressMessage_{methodName}").hasClass("display-none");
+                            as_{methodName}(aspit.getFormData(null, null, null), open, progress);
+                        }
+                    };
+                })(openTimestamp), 60000);
             }
             break;
         default:
