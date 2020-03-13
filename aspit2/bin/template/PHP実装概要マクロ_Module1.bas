@@ -7,6 +7,7 @@ Option Explicit
 '*              : Rev 19.3.19  PHP実装概要Rev1_2で画面形式列を追加 by 吉村
 '*              : Rev 19.5.23  PHP実装概要Rev1_2_1で無限スクロール一部対応など by 吉村
 '*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
+'*              : Rev 20.3.13  入力必須項目「製造者」追加対応 川村
 '************************************************************************
 
 '○シート名
@@ -21,6 +22,8 @@ Const CELL_ASPIT2_FOLDER = "C11"
 Const CELL_ANKEN = "C12"
 '・Revision
 Const CELL_REVISION = "C13"
+'・製造者
+Const CELL_MAKER = "C14"
 
 '○列番号
 '・ID＆END（Ａ列）
@@ -44,12 +47,14 @@ Const COL_METHOD_NAME = 13
 
 '・テンプレートフォルダ
 Private apTemplateFolder As String
-'・TFSのaspit2フォル
+'・GitのPHPフォルダ配下のaspit2フォルダ
 Private apAspit2Folder As String
 '・案件
 Private apAnken As String
 '・Revision
 Private apRevision As String
+'・製造者
+Private apMaker As String
 
 'CTPファイルの出力先タイプ
 Private Enum CtpType
@@ -64,6 +69,7 @@ End Enum
 '*  引数        : 無し
 '*  備考        :
 '*  更新履歴    : Rev 18.6.27  新規作成 by 吉村
+'*              : Rev 20.3.13  入力必須項目「製造者」追加対応 川村
 '************************************************************************
 Sub コード自動生成()
     '・「PHP実装概要」シート
@@ -95,11 +101,12 @@ On Error GoTo ErrorLogic
     
     Set xSheet = ThisWorkbook.Worksheets(SHEET_NAME)
     
-    '基本４項目の取得
+    '基本５項目の取得
     apTemplateFolder = xSheet.Range(CELL_TEMPLATE_FOLDER)
     apAspit2Folder = xSheet.Range(CELL_ASPIT2_FOLDER)
     apAnken = xSheet.Range(CELL_ANKEN)
     apRevision = xSheet.Range(CELL_REVISION)
+    apMaker = xSheet.Range(CELL_MAKER)
     
     '表から、コード自動生成の為の情報を収集・ココカラ
     Set xDataInfoCollection = New Collection
@@ -1309,6 +1316,7 @@ End Function
 '*  備考        :
 '*  更新履歴    : Rev 18.6.27  新規作成 by 吉村
 '*              : Rev 19.3.13  "{ProgramName}"の置換を追加 by 吉村
+'*              : Rev 20.3.13  入力必須項目「製造者」追加対応 川村
 '************************************************************************
 Private Function 置換用キーワードの文字列置換(ByVal vBuffer As String, ByVal vDataInfo As DataInfo)
     Dim xBuffer As String
@@ -1323,7 +1331,7 @@ Private Function 置換用キーワードの文字列置換(ByVal vBuffer As String, ByVal vDa
     xBuffer = Replace(xBuffer, "{programId}", vDataInfo.ProgramId)
     xBuffer = Replace(xBuffer, "{ProgramName}", vDataInfo.ProgramName)
     xBuffer = Replace(xBuffer, "{Revision}", apRevision)
-    xBuffer = Replace(xBuffer, "{History}", "Rev " & Left(apRevision & "        ", 8) & " " & apAnken & " 新規作成 by ＸＸ")
+    xBuffer = Replace(xBuffer, "{History}", "Rev " & Left(apRevision & "        ", 8) & " " & apAnken & " 新規作成 by " & apMaker)
     xBuffer = Replace(xBuffer, "{RequireSmartphone}", vDataInfo.RequireSmartphone)
     xBuffer = Replace(xBuffer, "{RequireTablet}", vDataInfo.RequireTablet)
     If vDataInfo.RequireSmartphone Then
@@ -1450,3 +1458,4 @@ End Function
 '*  備考        : （何かあれば）
 '*  更新履歴    : Rev YY.M.D   （修正内容） by （修正者名）
 '************************************************************************
+
