@@ -192,7 +192,7 @@ function as_{methodName}(vData) {
     $("#resultContainer").empty().hide();
     asHideMainMessage();
     //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisai = false;
+    appendable_{methodName} = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
