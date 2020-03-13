@@ -3049,10 +3049,6 @@ sql;
                 $this->updateBKintaiData($kintaiDakokuData["勤務種別"] === WorkKubunType::REST || $kintaiDakokuData["勤務種別"] === WorkKubunType::HOLIDAY, $earlyDelayTime);
             }
 
-            // 既にカウント打刻のある応援実績Fの更新
-            //TODO;消せそう？
-            //$this->updateIrregularCountBOuenData();
-
             if ($this->_dakokuData->getTenpoCode() !== $this->_dakokuData->getDakokuTenpoCode()) {
                 $bushoCode = $this->_dakokuData->getBushoCode();
                 if ($this->_dakokuData->getChangeBushoCode() !== $this->_dakokuData->getBushoCode()) {
@@ -4410,19 +4406,14 @@ sql;
      */
     private function updateIrregularCountBOuenData(array $updateData = [])
     {
-        $countSql = '';
-        if ($updateData) {
-            //更新用データがある場合(入店時かつ入店前にカウントを行った場合など)、カウントを更新する
-            $countSql = $countSql.' , ｶｳﾝﾄ1 = ｶｳﾝﾄ1 + :count1 ';
-            $countSql = $countSql.' , ｶｳﾝﾄ2 = ｶｳﾝﾄ2 + :count2 ';
-            $countSql = $countSql.' , ｶｳﾝﾄ3 = ｶｳﾝﾄ3 + :count3 ';
-        }
 
         $sql = <<<sql
 UPDATE B_応援実績F
    SET 応援開始時間 = :roundTime
       ,打刻応援開始時間 = :dakokuTime
-{$countSql}
+      , ｶｳﾝﾄ1 = ｶｳﾝﾄ1 + :count1
+      , ｶｳﾝﾄ2 = ｶｳﾝﾄ2 + :count2
+      , ｶｳﾝﾄ3 = ｶｳﾝﾄ3 + :count3
  WHERE 企業CD   = :kigyoCode
    AND 社員CD   = :employeeCode
    AND 年月日   = :nengappi
@@ -4435,16 +4426,12 @@ sql;
         $stmt->bindStrValue('nengappi', $this->_dakokuData->getNengappi());
         $stmt->bindStrValue('dakokuTenpoCode', $this->_dakokuData->getDakokuTenpoCode());
 
-        if ($updateData) {
-            $stmt->bindStrValue('roundTime', $updateData['storeInTime']);
-            $stmt->bindStrValue('dakokuTime', $updateData['dakokuStoreInTime']);
-            $stmt->bindStrValue('count1', $updateData['count1']);
-            $stmt->bindStrValue('count2', $updateData['count2']);
-            $stmt->bindStrValue('count3', $updateData['count3']);
-        } else {
-            $stmt->bindStrValue('roundTime', $this->_dakokuData->getRoundTime());
-            $stmt->bindStrValue('dakokuTime', $this->_dakokuData->getDakokuTimeWithoutSec());
-        }
+
+        $stmt->bindStrValue('roundTime', $updateData['storeInTime']);
+        $stmt->bindStrValue('dakokuTime', $updateData['dakokuStoreInTime']);
+        $stmt->bindStrValue('count1', $updateData['count1']);
+        $stmt->bindStrValue('count2', $updateData['count2']);
+        $stmt->bindStrValue('count3', $updateData['count3']);
         $stmt->executeSql();
     }
 
