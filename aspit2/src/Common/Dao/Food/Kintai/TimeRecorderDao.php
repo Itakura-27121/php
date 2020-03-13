@@ -3050,7 +3050,8 @@ sql;
             }
 
             // 既にカウント打刻のある応援実績Fの更新
-            $this->updateIrregularCountBOuenData();
+            //TODO;消せそう？
+            //$this->updateIrregularCountBOuenData();
 
             if ($this->_dakokuData->getTenpoCode() !== $this->_dakokuData->getDakokuTenpoCode()) {
                 $bushoCode = $this->_dakokuData->getBushoCode();
@@ -3205,6 +3206,12 @@ sql;
             }
 
             // 勤怠データの登録・更新処理
+
+            // 変数初期化
+            $storeInTime = "";  // (hh:ii)
+            $storeInDakokuTime = "";    // (yyyy/MM/dd HH:ii)
+            $storeOutTime = ""; // (hh:ii)
+            $storeOutDakokuTime = "";   // (yyyy/MM/dd HH:ii)
             try {
                 // [B_勤怠実績F]データ取得
                 $kintaiDakokuData = $this->selectKintaiData($this->_dakokuData->getKigyoCode(), $this->_dakokuData->getEmployeeCode(), $this->_dakokuData->getNengappi());
@@ -3219,19 +3226,17 @@ sql;
                     }
                 }
 
-                // 既にカウント打刻のある応援実績Fの更新
-                $this->updateIrregularCountBOuenData();
+                // 既にカウント打刻のある応援実績Fの存在確認
+                // 存在した場合、時間をセットし、後々更新するようにする
+                if ($this->selectExistsIrregularCountBOuenData()) {
+                    $storeInTime = $this->_dakokuData->getRoundTime();
+                    $storeInDakokuTime = $this->_dakokuData->getDakokuTimeWithoutSec();
+                }
 
             } catch (AspitDatabaseException $e) {
                 $this->logger->error('TimeRecorderDao->registerDakokuStoreIn：DBエラー。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】' . 'エラー内容：' . $e->getMessage());
                 return KintaiCommonResultCode::ERROR_DATABASE;
             }
-
-            // 変数初期化
-            $storeInTime = "";  // (hh:ii)
-            $storeInDakokuTime = "";    // (yyyy/MM/dd HH:ii)
-            $storeOutTime = ""; // (hh:ii)
-            $storeOutDakokuTime = "";   // (yyyy/MM/dd HH:ii)
 
             // 勤怠応援区分の設定値別に処理
             switch ($this->_employeeInfo->getKintaiOuenKubun()) {
@@ -3347,7 +3352,7 @@ sql;
         //TODO:３．[B_応援実績F]がない場合、開始時間はどうするのか。
         If ($this->_dakokuData->getCount1() !== '0' || $this->_dakokuData->getCount2() !== '0' || $this->_dakokuData->getCount3() !== '0') {
             return $this->registerDakokuCount(); //TODO:とりあえずカウントと同じ処理を実行
-        }else{
+        } else {
             return KintaiCommonResultCode::FINISH;
         }
     }
@@ -4066,14 +4071,15 @@ sql;
     {
         $sql = <<<sql
 SELECT TOP 1
-       店舗CD
+       応援開始時間
   FROM B_応援実績F WITH (ROWLOCK, UPDLOCK)
  WHERE 企業CD = :kigyoCode
    AND 店舗CD = :tenpoCode
    AND 部署CD = :bushoCode
    AND 社員CD = :employeeCode
    AND 年月日 = :nengappi
-   AND 応援開始時間 = :ouenStartTime
+   AND 応援開始時間 IN (:ouenStartTime, '99:99')
+ ORDER BY 応援開始時間
 sql;
         if (!$lockFlg) {
             $sql = str_replace("WITH (ROWLOCK, UPDLOCK)", "", $sql);
@@ -4086,25 +4092,38 @@ sql;
         $stmt->bindStrValue('employeeCode', $this->_dakokuData->getEmployeeCode());
         $stmt->bindStrValue('nengappi', $this->_dakokuData->getNengappi());
         $stmt->bindStrValue('ouenStartTime', $startTime);
+        try {
+            $data = $stmt->selectFirstData();
 
-        //SQL実行
-        if ($stmt->selectExistData()) {
-            // 重複データあり
-            $this->logger->error('TimeRecorderDao->registerBOuenStartData：同一応援データが既に存在する。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】');
-            return;
+            //SQL実行
+            if ($data !== '99:99') {
+                // 重複データあり
+                $this->logger->error('TimeRecorderDao->registerBOuenStartData：同一応援データが既に存在する。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】');
+                return;
+            } else {
+                //'99:99'の応援データへの更新をかける
+                $updateData = [
+                    'dakokuStoreInTime' => $dakokuStartTime,
+                    'storeInTime'       => $startTime,
+                    'count1'            => $this->_dakokuData->getCount1(),
+                    'count2'            => $this->_dakokuData->getCount2(),
+                    'count3'            => $this->_dakokuData->getCount3(),
+                ];
+                $this->updateIrregularCountBOuenData($updateData);
+            }
+        } catch (AspitNoRecordException $e) {
+            // [B_応援実績F]登録処理
+            $this->insertBOuenData($ouenTenpoCode
+                , $ouenBushoCode
+                , $dakokuStartTime
+                , $startTime
+                , ""
+                , ""
+                , $this->_dakokuData->getCount1()
+                , $this->_dakokuData->getCount2()
+                , $this->_dakokuData->getCount3()
+            );
         }
-
-        // [B_応援実績F]登録処理
-        $this->insertBOuenData($ouenTenpoCode
-            , $ouenBushoCode
-            , $dakokuStartTime
-            , $startTime
-            , ""
-            , ""
-            , $this->_dakokuData->getCount1()
-            , $this->_dakokuData->getCount2()
-            , $this->_dakokuData->getCount3()
-        );
 
     }
 
@@ -4358,17 +4377,15 @@ sql;
     }
 
     /**
-     * 出勤・入店前にカウント打刻によって作られた応援実績Fを更新する
+     * 入店前にカウント打刻によって作られた応援実績Fの存在確認
      * ※出勤・入店前の応援先のカウントデータ：応援開始時刻が'99:99'で登録される
      *
      * @throws AspitDatabaseException
      */
-    private function updateIrregularCountBOuenData()
+    private function selectExistsIrregularCountBOuenData()
     {
         $sql = <<<sql
-UPDATE B_応援実績F
-   SET 応援開始時間 = :roundTime
-      ,打刻応援開始時間 = :dakokuTime
+SELECT * FROM B_応援実績F WITH(NOLOCK)
  WHERE 企業CD   = :kigyoCode
    AND 社員CD   = :employeeCode
    AND 年月日   = :nengappi
@@ -4379,10 +4396,55 @@ sql;
         $stmt->bindStrValue('kigyoCode', $this->_dakokuData->getKigyoCode());
         $stmt->bindStrValue('employeeCode', $this->_dakokuData->getEmployeeCode());
         $stmt->bindStrValue('nengappi', $this->_dakokuData->getNengappi());
-        $stmt->bindStrValue('roundTime', $this->_dakokuData->getRoundTime());
-        $stmt->bindStrValue('dakokuTime', $this->_dakokuData->getDakokuTimeWithoutSec());
         $stmt->bindStrValue('dakokuTenpoCode', $this->_dakokuData->getDakokuTenpoCode());
 
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 出勤前にカウント打刻によって作られた応援実績Fを更新する
+     * ※出勤・入店前の応援先のカウントデータ：応援開始時刻が'99:99'で登録される
+     *
+     * @param array $updateData 更新用データ
+     * @throws AspitDatabaseException
+     */
+    private function updateIrregularCountBOuenData(array $updateData = [])
+    {
+        $countSql = '';
+        if ($updateData) {
+            //更新用データがある場合(入店時かつ入店前にカウントを行った場合など)、カウントを更新する
+            $countSql = $countSql.' , ｶｳﾝﾄ1 = ｶｳﾝﾄ1 + :count1 ';
+            $countSql = $countSql.' , ｶｳﾝﾄ2 = ｶｳﾝﾄ2 + :count2 ';
+            $countSql = $countSql.' , ｶｳﾝﾄ3 = ｶｳﾝﾄ3 + :count3 ';
+        }
+
+        $sql = <<<sql
+UPDATE B_応援実績F
+   SET 応援開始時間 = :roundTime
+      ,打刻応援開始時間 = :dakokuTime
+{$countSql}
+ WHERE 企業CD   = :kigyoCode
+   AND 社員CD   = :employeeCode
+   AND 年月日   = :nengappi
+   AND 店舗CD   = :dakokuTenpoCode
+   AND 応援開始時間 = '99:99'
+sql;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->_dakokuData->getKigyoCode());
+        $stmt->bindStrValue('employeeCode', $this->_dakokuData->getEmployeeCode());
+        $stmt->bindStrValue('nengappi', $this->_dakokuData->getNengappi());
+        $stmt->bindStrValue('dakokuTenpoCode', $this->_dakokuData->getDakokuTenpoCode());
+
+        if ($updateData) {
+            $stmt->bindStrValue('roundTime', $updateData['storeInTime']);
+            $stmt->bindStrValue('dakokuTime', $updateData['dakokuStoreInTime']);
+            $stmt->bindStrValue('count1', $updateData['count1']);
+            $stmt->bindStrValue('count2', $updateData['count2']);
+            $stmt->bindStrValue('count3', $updateData['count3']);
+        } else {
+            $stmt->bindStrValue('roundTime', $this->_dakokuData->getRoundTime());
+            $stmt->bindStrValue('dakokuTime', $this->_dakokuData->getDakokuTimeWithoutSec());
+        }
         $stmt->executeSql();
     }
 
