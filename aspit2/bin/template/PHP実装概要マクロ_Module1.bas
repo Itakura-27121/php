@@ -23,7 +23,7 @@ Const CELL_ANKEN = "C12"
 '・Revision
 Const CELL_REVISION = "C13"
 '・製造者
-Const CELL_MAKER = "C14"
+Const CELL_CODER = "C14"
 
 '○列番号
 '・ID＆END（Ａ列）
@@ -54,7 +54,7 @@ Private apAnken As String
 '・Revision
 Private apRevision As String
 '・製造者
-Private apMaker As String
+Private apCoder As String
 
 'CTPファイルの出力先タイプ
 Private Enum CtpType
@@ -106,7 +106,7 @@ On Error GoTo ErrorLogic
     apAspit2Folder = xSheet.Range(CELL_ASPIT2_FOLDER)
     apAnken = xSheet.Range(CELL_ANKEN)
     apRevision = xSheet.Range(CELL_REVISION)
-    apMaker = xSheet.Range(CELL_MAKER)
+    apCoder = xSheet.Range(CELL_CODER)
     
     '表から、コード自動生成の為の情報を収集・ココカラ
     Set xDataInfoCollection = New Collection
@@ -1331,7 +1331,7 @@ Private Function 置換用キーワードの文字列置換(ByVal vBuffer As String, ByVal vDa
     xBuffer = Replace(xBuffer, "{programId}", vDataInfo.ProgramId)
     xBuffer = Replace(xBuffer, "{ProgramName}", vDataInfo.ProgramName)
     xBuffer = Replace(xBuffer, "{Revision}", apRevision)
-    xBuffer = Replace(xBuffer, "{History}", "Rev " & Left(apRevision & "        ", 8) & " " & apAnken & " 新規作成 by " & apMaker)
+    xBuffer = Replace(xBuffer, "{History}", "Rev " & Left(apRevision & "        ", 8) & " " & apAnken & " 新規作成 by " & apCoder)
     xBuffer = Replace(xBuffer, "{RequireSmartphone}", vDataInfo.RequireSmartphone)
     xBuffer = Replace(xBuffer, "{RequireTablet}", vDataInfo.RequireTablet)
     If vDataInfo.RequireSmartphone Then
@@ -1458,4 +1458,3 @@ End Function
 '*  備考        : （何かあれば）
 '*  更新履歴    : Rev YY.M.D   （修正内容） by （修正者名）
 '************************************************************************
-
