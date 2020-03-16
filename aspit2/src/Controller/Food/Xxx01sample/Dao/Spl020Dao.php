@@ -23,6 +23,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -972,6 +973,21 @@ SQL;
     {
         $dao = new LPreviewLogDao($this->info);
         return $dao->deletePreviewLogAndCriteria($shoriId);
+    }
+
+    /**
+     * [M_ユーザ別画面別帳票表示設定]のレコード取得処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @return array [出力形式(ページ番号), 出力形式(出力日付), 出力形式(出力時間)]
+     * @throws AspitDatabaseException
+     */
+    public function selectConfigurePdfData(): array
+    {
+        $ConfigurePdfDao = new ConfigurePdfDao($this->info);
+        $result = $ConfigurePdfDao->selectData($this->getAspitSession()->workComCode(), $this->getAspitSession()->logonUserId(), $this->programId);
+        return [$result['formatPage'], $result['formatDate'], $result['formatTime']];
     }
     //endregion
 

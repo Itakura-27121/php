@@ -528,8 +528,11 @@ class Spl020Controller extends BaseAspitXxx01sampleController
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
 
-            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe モード 処理ID バッチSQLID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $batchSqlId . ' 2 3 1';
+            //帳票出力形式の設定値取得
+            list($formatPage, $formatDate, $formatTime) = $dao->selectConfigurePdfData();
+
+            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 帳票出力モード 処理ID バッチSQLID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $batchSqlId . ' ' . $formatPage . ' ' . $formatDate . ' ' . $formatTime;
             $this->logger->debug('Spl020Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -562,7 +565,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
     public function waitPreview()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('帳票生成待ち合わせ');
+        $this->logger->operation('帳票生成待ち合わせ処理');
         $this->logger->debug('Spl020Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -837,8 +840,8 @@ class Spl020Controller extends BaseAspitXxx01sampleController
     public function waitUpload()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('待ち合わせ処理');
-        $this->logger->debug('Spl020Controller->waitUpload：待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('アップロード待ち合わせ処理');
+        $this->logger->debug('Spl020Controller->waitUpload：アップロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
