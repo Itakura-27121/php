@@ -193,7 +193,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#tabArea_loadHistoryLayer .criteria-tab-item-off", function () {
         asOnClick_loadHistoryLayer_tab(this);
     });
-    $(document).on("click", "#downloadTable_loadHistoryLayer .show-detail", function () {
+    $(document).on("click", "#downloadTable_loadHistoryLayer .show-detail, #previewTable_loadHistoryLayer .show-detail", function () {
         asOnClick_loadHistoryLayer_detailLink(this);
     });
     $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
@@ -1616,9 +1616,6 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
     });
 }
 
-// 履歴レイヤを開いた時刻
-var openTimestamp_loadHistoryLayer;
-
 /**
  * 履歴レイヤの初期化処理。
  *
@@ -1633,7 +1630,6 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
         case CODE_SUCCESSFUL:
         case CODE_PROCESSING:
             //グローバル変数に格納
-            openTimestamp_loadHistoryLayer = $("#openTimestamp_loadHistoryLayer").val();
             var xExistsProcessing = $("#existsProcessing_loadHistoryLayer").val();
 
             //レイヤを初期化して表示
@@ -1651,14 +1647,17 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
 
             // 処理中データが存在する場合１分毎に再表示
             if (xExistsProcessing) {
-                setTimeout(function () {
-                    // 出力履歴レイヤを表示し続けているとき
-                    if ($("#layerLevel1Container").css("display") === "block" && openTimestamp_loadHistoryLayer === $("#openTimestamp_loadHistoryLayer").val()) {
-                        var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
-                        var progress = !$("#progressMessage_loadHistoryLayer").hasClass("display-none");
-                        as_loadHistoryLayer(aspit.getFormData(null, null, null), open, progress);
-                    }
-                }, 60000);
+                var openTimestamp = $("#openTimestamp_loadHistoryLayer").val();
+                setTimeout((function (vTimeStamp) {
+                    return function () {
+                        // 出力履歴レイヤを表示し続けているとき（TimeStampが履歴レイヤ初期化時から更新されていない時）
+                        if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadHistoryLayer").val()) {
+                            var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tab-type");
+                            var progress = !$("#progressMessage_loadHistoryLayer").hasClass("display-none");
+                            as_loadHistoryLayer(aspit.getFormData(null, null, null), open, progress);
+                        }
+                    };
+                })(openTimestamp), 60000);
             }
             break;
         default:

@@ -218,7 +218,7 @@
     width: 100px;
 }
 
-/* プレビューテーブル */
+/* 帳票テーブル */
 #previewTable_loadHistoryLayer > tbody > tr > td {
     text-align: center;
 }
@@ -315,11 +315,15 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 }
 
 /* ステータスカラー */
-#downloadTable_loadHistoryLayer td.status-processing, #uploadTable_loadHistoryLayer td.status-processing {
+#downloadTable_loadHistoryLayer td.status-processing,
+#uploadTable_loadHistoryLayer td.status-processing,
+#previewTable_loadHistoryLayer td.status-processing {
     color: blue;
 }
 
-#downloadTable_loadHistoryLayer td.status-processing-error, #uploadTable_loadHistoryLayer td.status-processing-error {
+#downloadTable_loadHistoryLayer td.status-processing-error,
+#uploadTable_loadHistoryLayer td.status-processing-error,
+#previewTable_loadHistoryLayer td.status-processing-error {
     color: red;
 }
 

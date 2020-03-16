@@ -528,8 +528,8 @@ class Spl020Controller extends BaseAspitXxx01sampleController
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
 
-            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 処理ID バッチSQLID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe ' . $shoriId . ' ' . $batchSqlId . ' ' . '2 3 1';
+            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe モード 処理ID バッチSQLID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $batchSqlId . ' 2 3 1';
             $this->logger->debug('Spl020Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -960,7 +960,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList','previewLogList', 'previewCriteriaList','existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
     }
 
     /**
