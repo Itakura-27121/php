@@ -173,7 +173,7 @@
     margin-top: 8px;
 }
 
-#criteriaTabContent_download, #criteriaTabContent_upload {
+#criteriaTabContent_download, #criteriaTabContent_upload, #criteriaTabContent_preview {
     min-height: 50px;
 }
 
@@ -215,6 +215,42 @@
 }
 
 #downloadTable_loadHistoryLayer > tbody td.table-cell-detail-information {
+    width: 100px;
+}
+
+/* プレビューテーブル */
+#previewTable_loadHistoryLayer > tbody > tr > td {
+    text-align: center;
+}
+
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+1) > td,
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+2) > td {
+    background-color: white;
+}
+
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+3) > td,
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-file-name {
+    word-break: break-all;
+    text-align: left;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-create-time {
+    width: 130px;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
+    width: 100px;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-process-status {
+    width: 170px;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-detail-information {
     width: 100px;
 }
 

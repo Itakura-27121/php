@@ -917,6 +917,14 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             $this->logger->debug('Spl020Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
             $uploadLogList = $dao->selectUploadHistory($limitCount);
 
+            //・プレビューログテーブルのレコード取得
+            $this->logger->debug('Spl020Controller->loadHistoryLayer：プレビューログテーブルのレコード取得');
+            $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
+            if ($previewLogList) {
+                $this->logger->debug('Spl020Controller->loadHistoryLayer：プレビュー検索条件テーブルのレコード取得');
+                $previewCriteriaList = $dao->selectPreviewCriteria($this->getFCMode(), $previewKeepDays);
+            }
+
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
             foreach ($downloadLogList as $downloadLog) {
@@ -933,6 +941,14 @@ class Spl020Controller extends BaseAspitXxx01sampleController
                     }
                 }
             }
+            if (!$existsProcessing) {
+                foreach ($previewLogList as $previewLog) {
+                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
+                        $existsProcessing = true;
+                        break;
+                    }
+                }
+            }
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
@@ -944,7 +960,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList','previewLogList', 'previewCriteriaList','existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
     }
 
     /**

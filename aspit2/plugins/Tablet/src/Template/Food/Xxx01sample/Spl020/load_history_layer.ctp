@@ -14,6 +14,8 @@ use App\View\AspitFoodView;
  * @var array         $downloadLogList
  * @var array         $downloadCriteriaList
  * @var array         $uploadLogList
+ * @var array         $previewLogList
+ * @var array         $previewCriteriaList
  * @var bool          $existsProcessing
  * @var array         $openTimestamp
  * @var int           $downloadKeepDays
@@ -67,7 +69,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                 アップロード
             </div>
             <div id="criteriaTab_preview" class="criteria-tab-item criteria-tab-item-off" data-tab-type="preview">
-                プレビュー
+                帳票
             </div>
             <div class="criteria-tab-after"></div>
         </div>
@@ -237,76 +239,62 @@ $getStatusColorClass = function (?string $shoriStatus) {
             <?php
             //★プレビュー履歴の領域・ココカラ
             ?>
-            <div class="criteria-tab-content display-none" id="criteriaTabContent_preview">
+            <div class="criteria-tab-content" id="criteriaTabContent_preview">
                 <div class="table-caption">直近<?= number_format($previewKeepDays); ?>日分を表示</div>
-                <?php // TODO：領域一時確保 start ?>
-                <?php /* ?>
-                <?php if ($uploadLogList): ?>
+                <?php if ($previewLogList): ?>
                     <table id="previewTable_loadHistoryLayer" class="detail-table">
                         <thead>
                         <tr>
-                            <td class="table-cell-file-name">ULファイル名</td>
+                            <td class="table-cell-file-name">プレビュー</td>
                             <td class="table-cell-create-time">実行日時</td>
                             <td class="table-cell-execute-user-id">実行ユーザID</td>
                             <td class="table-cell-process-status">処理ステータス</td>
-                            <td class="table-cell-target-count">対象件数</td>
-                            <td class="table-cell-processed-count">処理件数</td>
-                            <td class="table-cell-error-count">エラー件数</td>
-                            <td class="table-cell-target-detail">エラー情報</td>
+                            <td class="table-cell-detail-information">詳細情報</td>
                         </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($uploadLogList as $uploadLog): ?>
+                        <?php foreach ($previewLogList as $previewLog): ?>
                             <?php
-                            $statusColorClass = $getStatusColorClass($uploadLog["処理ｽﾃｰﾀｽ"]);
-                            $statusName = LStatusCode::getDisplayName($uploadLog['処理ｽﾃｰﾀｽ'], 5);
+                            $statusColorClass = $getStatusColorClass($previewLog["処理ｽﾃｰﾀｽ"]);
+                            $statusName = LStatusCode::getDisplayName($previewLog['処理ｽﾃｰﾀｽ'], 5);
                             ?>
                             <tr>
                                 <td class="table-cell-file-name">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?php if ($uploadLog['バックアップファイルパス']): ?>
-                                            <span class="link-text download-file"><?= h($uploadLog['ファイル名']) ?></span>
-                                            <input type="hidden" class="sourceType" value="upload"/>
-                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
-                                        <?php else: ?>
-                                            <?= h($uploadLog['ファイル名']) ?>
-                                        <?php endif; ?>
+                                    <?php if ($previewLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
+                                        <span class="link-text preview-file"><?= h($previewLog['ﾌｧｲﾙ名']) ?></span>
+                                        <input type="hidden" class="sourceType" value="preview"/>
+                                        <input type="hidden" class="shoriId" value="<?= h($previewLog["処理ID"]) ?>"/>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-create-time">
-                                    <?= h(substr($uploadLog['実行日時'], 0, 19)) ?>
+                                    <?= h(substr($previewLog['作成日時'], 0, 19)) ?>
                                 </td>
                                 <td class="table-cell-execute-user-id">
-                                    <?= h($uploadLog['実行ユーザID']) ?>
+                                    <?= h($previewLog['実行ﾕｰｻﾞID']) ?>
                                 </td>
                                 <td class="table-cell-process-status <?= h($statusColorClass) ?>">
-                                    <div id="shoriStatusPreview_<?= h($uploadLog['処理ID']) ?>">
+                                    <div id="shoriStatusPreview_<?= h($previewLog['処理ID']) ?>">
                                         <?= h($statusName) ?>
                                     </div>
                                 </td>
-                                <td class="table-cell-target-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?= number_format($uploadLog['対象件数']) ?>
-                                    <?php endif; ?>
+                                <td class="table-cell-detail-information">
+                                    <span class="show-detail link-text">検索設定参照</span>
                                 </td>
-                                <td class="table-cell-processed-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?= number_format($uploadLog['処理件数']) ?>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="table-cell-error-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?= number_format($uploadLog['エラー件数']) ?>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="table-cell-error-detail">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] > LStatusCode::SUCCESSFUL): ?>
-                                        <?php if ($uploadLog['エラーファイルパス']): ?>
-                                            <span class="link-text download-file"><?= $this->AspitFood->fileIcon(); ?></span>
-                                            <input type="hidden" class="sourceType" value="uploadError"/>
-                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
-                                        <?php endif; ?>
-                                    <?php endif; ?>
+                            </tr>
+                            <tr class="detail-row display-none">
+                                <td colspan="5">
+                                    <table class="detail-table search-condition-table">
+                                        <?php foreach ($previewCriteriaList[$previewLog['処理ID']] as $previewCriteria): ?>
+                                            <tr>
+                                                <td>
+                                                    <span><?= h($previewCriteria['検索条件名']) ?></span>
+                                                </td>
+                                                <td>
+                                                    <span><?= lfToBr(h($previewCriteria['検索条件値'])) ?></span>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </table>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -317,8 +305,6 @@ $getStatusColorClass = function (?string $shoriStatus) {
                         <div class="notice-message">出力履歴はありません。</div>
                     </div>
                 <?php endif; ?>
-                <?php */ ?>
-                <?php // TODO：領域一時確保 end ?>
             </div>
             <?php
             //★プレビュー履歴の領域・ココマデ

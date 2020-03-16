@@ -1369,6 +1369,38 @@ SQL;
     }
 
     /**
+     * [L_プレビューログF] の取得処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param string $fcmode   FCMode
+     * @param int    $keepDays 表示日数
+     * @return array [L_プレビューログF]の２次元配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPreviewLog(string $fcmode, int $keepDays): array
+    {
+        $dao = new LPreviewLogDao($this->info);
+        return $dao->selectListOfPreviewLog($fcmode, $this->programId, $keepDays);
+    }
+
+    /**
+     * [L_プレビュー検索条件F] の取得処理（プレビュー実行履歴の検索条件の取得）。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param string $fcmode   FCMode
+     * @param int    $keepDays 表示日数
+     * @return array ３次元配列（ [ 処理ID =>[L_プレビュー検索条件F]の２次元配列 ] という構造）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPreviewCriteria(string $fcmode, int $keepDays): array
+    {
+        $dao = new LPreviewLogDao($this->info);
+        return $dao->selectListOfPreviewCriteria($fcmode, $this->programId, $keepDays);
+    }
+
+    /**
      * [L_ダウンロードログF] の取得処理（ダウンロードファイルパスの取得）。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
