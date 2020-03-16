@@ -1679,26 +1679,41 @@ function asOnClick_loadHistoryLayer_tab(obj) {
 /**
  * 履歴レイヤのタブ切り替え処理。
  *
- * @param {string} open "download" or "upload"
+ * @param {string} open "download" or "upload" or "preview"
  */
 function asSwitch_loadHistoryLayer_tab(open) {
     var $criteriaTab_download = $("#criteriaTab_download");
     var $criteriaTab_upload = $("#criteriaTab_upload");
+    var $criteriaTab_preview = $("#criteriaTab_preview");
     var $criteriaTabContent_download = $("#criteriaTabContent_download");
     var $criteriaTabContent_upload = $("#criteriaTabContent_upload");
+    var $criteriaTabContent_preview = $("#criteriaTabContent_preview");
     switch (open) {
         case "download":
             //ダウンロード
             $criteriaTab_download.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $criteriaTabContent_download.removeClass("display-none");
             $criteriaTabContent_upload.addClass("display-none");
+            $criteriaTabContent_preview.addClass("display-none");
             break;
         case "upload":
             //アップロード
             $criteriaTab_upload.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $criteriaTabContent_upload.removeClass("display-none");
+            $criteriaTabContent_download.addClass("display-none");
+            $criteriaTabContent_preview.addClass("display-none");
+            break;
+        case "preview":
+            //プレビュー
+            $criteriaTab_preview.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTabContent_preview.removeClass("display-none");
+            $criteriaTabContent_upload.addClass("display-none");
             $criteriaTabContent_download.addClass("display-none");
             break;
     }

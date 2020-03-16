@@ -4,7 +4,7 @@ use App\Common\Enum\Food\LStatusCode;
 use App\View\AspitFoodView;
 
 /**
- * 「サンプル画面(明細あり)」の履歴レイヤのCTPファイル。
+ * 「サンプル画面(明細あり)」の履歴レイヤのCTPファイル（タブレット用）。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -16,8 +16,9 @@ use App\View\AspitFoodView;
  * @var array         $uploadLogList
  * @var bool          $existsProcessing
  * @var array         $openTimestamp
- * @var int           $keepDays
+ * @var int           $downloadKeepDays
  * @var int           $limitCount
+ * @var int           $previewKeepDays
  * @version Rev YY.M.D   No.YY_nnn ＸＸＸＸＸ 新規作成 by ＸＸ
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -65,6 +66,9 @@ $getStatusColorClass = function (?string $shoriStatus) {
             <div id="criteriaTab_upload" class="criteria-tab-item criteria-tab-item-off" data-tab-type="upload">
                 アップロード
             </div>
+            <div id="criteriaTab_preview" class="criteria-tab-item criteria-tab-item-off" data-tab-type="preview">
+                プレビュー
+            </div>
             <div class="criteria-tab-after"></div>
         </div>
 
@@ -73,7 +77,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
             //★ダウンロード履歴の領域・ココカラ
             ?>
             <div class="criteria-tab-content" id="criteriaTabContent_download">
-                <div class="table-caption">直近<?= number_format($keepDays); ?>日分を表示</div>
+                <div class="table-caption">直近<?= number_format($downloadKeepDays); ?>日分を表示</div>
                 <?php if ($downloadLogList): ?>
                     <table id="downloadTable_loadHistoryLayer" class="detail-table">
                         <thead>
@@ -209,7 +213,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 <td class="table-cell-error-detail">
                                     <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['エラーファイルパス']): ?>
-                                            <span class="link-text download-file"><?= $this->AspitFood->fileIcon(); ?></span>
+                                            <span
+                                                class="link-text download-file"><?= $this->AspitFood->fileIcon(); ?></span>
                                             <input type="hidden" class="sourceType" value="uploadError"/>
                                             <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
                                         <?php endif; ?>
@@ -227,6 +232,96 @@ $getStatusColorClass = function (?string $shoriStatus) {
             </div>
             <?php
             //★アップロード履歴の領域・ココマデ
+            ?>
+
+            <?php
+            //★プレビュー履歴の領域・ココカラ
+            ?>
+            <div class="criteria-tab-content display-none" id="criteriaTabContent_preview">
+                <div class="table-caption">直近<?= number_format($previewKeepDays); ?>日分を表示</div>
+                <?php // TODO：領域一時確保 start ?>
+                <?php /* ?>
+                <?php if ($uploadLogList): ?>
+                    <table id="previewTable_loadHistoryLayer" class="detail-table">
+                        <thead>
+                        <tr>
+                            <td class="table-cell-file-name">ULファイル名</td>
+                            <td class="table-cell-create-time">実行日時</td>
+                            <td class="table-cell-execute-user-id">実行ユーザID</td>
+                            <td class="table-cell-process-status">処理ステータス</td>
+                            <td class="table-cell-target-count">対象件数</td>
+                            <td class="table-cell-processed-count">処理件数</td>
+                            <td class="table-cell-error-count">エラー件数</td>
+                            <td class="table-cell-target-detail">エラー情報</td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($uploadLogList as $uploadLog): ?>
+                            <?php
+                            $statusColorClass = $getStatusColorClass($uploadLog["処理ｽﾃｰﾀｽ"]);
+                            $statusName = LStatusCode::getDisplayName($uploadLog['処理ｽﾃｰﾀｽ'], 5);
+                            ?>
+                            <tr>
+                                <td class="table-cell-file-name">
+                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                        <?php if ($uploadLog['バックアップファイルパス']): ?>
+                                            <span class="link-text download-file"><?= h($uploadLog['ファイル名']) ?></span>
+                                            <input type="hidden" class="sourceType" value="upload"/>
+                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
+                                        <?php else: ?>
+                                            <?= h($uploadLog['ファイル名']) ?>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="table-cell-create-time">
+                                    <?= h(substr($uploadLog['実行日時'], 0, 19)) ?>
+                                </td>
+                                <td class="table-cell-execute-user-id">
+                                    <?= h($uploadLog['実行ユーザID']) ?>
+                                </td>
+                                <td class="table-cell-process-status <?= h($statusColorClass) ?>">
+                                    <div id="shoriStatusPreview_<?= h($uploadLog['処理ID']) ?>">
+                                        <?= h($statusName) ?>
+                                    </div>
+                                </td>
+                                <td class="table-cell-target-count">
+                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                        <?= number_format($uploadLog['対象件数']) ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="table-cell-processed-count">
+                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                        <?= number_format($uploadLog['処理件数']) ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="table-cell-error-count">
+                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                        <?= number_format($uploadLog['エラー件数']) ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="table-cell-error-detail">
+                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] > LStatusCode::SUCCESSFUL): ?>
+                                        <?php if ($uploadLog['エラーファイルパス']): ?>
+                                            <span class="link-text download-file"><?= $this->AspitFood->fileIcon(); ?></span>
+                                            <input type="hidden" class="sourceType" value="uploadError"/>
+                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php else: ?>
+                    <div>
+                        <div class="notice-message">出力履歴はありません。</div>
+                    </div>
+                <?php endif; ?>
+                <?php */ ?>
+                <?php // TODO：領域一時確保 end ?>
+            </div>
+            <?php
+            //★プレビュー履歴の領域・ココマデ
             ?>
         </div>
     <?php endif; ?>

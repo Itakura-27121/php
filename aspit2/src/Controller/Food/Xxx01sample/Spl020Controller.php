@@ -75,6 +75,8 @@ class Spl020Controller extends BaseAspitXxx01sampleController
     const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
     /** アップロード履歴表示件数　直近100件 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 100;
+    /** プレビュー履歴表示日数　直近7日 */
+    const PREVIEW_HISTORY_KEEP_DAYS = 7;
     //endregion
 
     /** @var string FCMode。 */
@@ -807,18 +809,19 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Spl020Dao($this);
-        $keepDays = Spl020Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
-        $limitCount = Spl020Controller::UPLOAD_HISTORY_LIMIT_COUNT;
+        $downloadKeepDays = Spl020Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
+        $limitCount = Spl020Controller::UPLOAD_HISTORY_LIMIT_COUNT;;
+        $previewKeepDays = Spl020Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable('now')->getTimestamp();
         $existsProcessing = false;
 
         try {
             //・ダウンロードログテーブルのレコード取得
             $this->logger->debug('Spl020Controller->loadHistoryLayer：ダウンロードログテーブルのレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $keepDays);
+            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $downloadKeepDays);
             if ($downloadLogList) {
                 $this->logger->debug('Spl020Controller->loadHistoryLayer：ダウンロード検索条件テーブルのレコード取得');
-                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $keepDays);
+                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $downloadKeepDays);
             }
 
             //・アップロードログテーブルのレコード取得
@@ -852,7 +855,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'keepDays', 'limitCount'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
     }
 
     /**
