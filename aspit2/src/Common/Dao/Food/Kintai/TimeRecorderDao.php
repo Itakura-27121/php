@@ -2857,6 +2857,7 @@ sql;
                         // 自打刻データ以外で未処理の打刻はエラー打刻とする
                         $count += $this->updateTimeRecorderStatusAll("1");
 
+                        //TODO:修正フラグを立てる処理消しましたよってコメント残す　その時↓の処理消す
                         /*
                          * ASP版では修正ﾌﾗｸﾞを立てる記述があるが、既存不具合(？)でその処理を通らず、
                          * 結果的に修正ﾌﾗｸﾞが立たない動作をしている。
@@ -2872,6 +2873,7 @@ sql;
                         //上記以外の場合 ⇒ 自打刻データは処理結果に応じて更新
                         $count = $this->updateTimeRecorderStatus($updateStatus);
 
+                        //TODO:修正フラグを立てる処理消しましたよってコメント残す　その時↓の処理消す
                         /*
                          * ASP版では修正ﾌﾗｸﾞを立てる記述があるが、既存不具合(？)でその処理を通らず、
                          * 結果的に修正ﾌﾗｸﾞが立たない動作をしている。
@@ -3178,7 +3180,7 @@ sql;
 
         if (count($data) === 0) {
             // 事前打刻なしの場合：エラー
-            $this->logger->error('TimeRecorderDao->registerDakokuStoreIn：ペア出店打刻がないため入店打刻不可。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】');
+            $this->logger->error('TimeRecorderDao->registerDakokuStoreIn：事前の打刻がないため、入店打刻不可。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】');
             return KintaiCommonResultCode::ERROR_CAN_NOT_MERGE;
         } else {
             // 打刻データあり
@@ -3784,6 +3786,8 @@ sql;
             return KintaiCommonResultCode::ERROR_DATABASE;
         }
 
+        //最初に部署移動不可、その後に部署移動を入れても不可
+        //TODO:正常打刻がないと全部エラーはいいのかどうか。。。
         if (count($data) === 0) {
             // 事前打刻なしの場合：エラー
             $this->logger->error('TimeRecorderDao->registerDakokuBusho：事前の打刻がないため、部署移動打刻不可。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】');
@@ -4374,7 +4378,7 @@ sql;
 
     /**
      * 入店前にカウント打刻によって作られた応援実績Fの存在確認
-     * ※出勤・入店前の応援先のカウントデータ：応援開始時刻が'99:99'で登録される
+     * ※出勤前・退店時・入店前の応援先のカウントデータ：応援開始時刻が'99:99'で登録される
      *
      * @throws AspitDatabaseException
      */
@@ -4399,7 +4403,7 @@ sql;
 
     /**
      * 出勤前にカウント打刻によって作られた応援実績Fを更新する
-     * ※出勤・入店前の応援先のカウントデータ：応援開始時刻が'99:99'で登録される
+     * ※出勤前・退店時・入店前の応援先のカウントデータ：応援開始時刻が'99:99'で登録される
      *
      * @param array $updateData 更新用データ
      * @throws AspitDatabaseException
@@ -5057,6 +5061,7 @@ sql;
      */
     private function registerBKintaiRetouchFlg()
     {
+        //TODO:関数削除予定
 
         // B_勤怠実績Fの存在確認
         $sql = <<<sql
