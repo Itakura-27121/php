@@ -9,6 +9,7 @@
 /*global URL_LOAD_LAYER_INSERT: false */
 /*global URL_INSERT_RECORD: false */
 /*global URL_PREVIEW: false */
+/*global URL_KICK_EXE_PREVIEW: false */
 /*global URL_WAIT_PREVIEW: false */
 /*global URL_KICK_EXE_DOWNLOAD: false */
 /*global URL_WAIT_DOWNLOAD: false */
@@ -1070,20 +1071,22 @@ function asOnClick_preview() {
     aspit.openLoadingWait();
     //検索条件入力部非表示化
     aspit.toggleSearchBlock(false);
-    var xData = aspit.getFormData(null, null, null);
+    var xData = aspit.getFormData(searchForm, null, null);
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "asOnClick_preview"
-        , url: URL_PREVIEW
+        , url: URL_KICK_EXE_PREVIEW
         , data: xData
         , success: function (jsonOfPdf) { // 正常系処理
             if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
+                //履歴レイヤを表示
+                as_loadHistoryLayer(aspit.getFormData(null, null, null), "preview", true);
                 // 2秒後に待ち合わせ処理呼び出し
                 setTimeout(function () {
                     as_waitPreview(jsonOfPdf);
                 }, 2000);
             } else {
-                asShowMainMessage(jsonOfPdf.resultMessage);
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }
@@ -1107,19 +1110,18 @@ function asOnClick_preview() {
  * ※注：このサンプルは要改修の状態です。
  * ※このサンプルはpreviewが定義されていない場合、呼び出されません。
  *
- * @param {Object} jsonOfPdf
- * @typedef {Object} jsonOfPdf
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
- * @property {string} resultMessage
+ * @property {string} shoriId
  * @property {string} batchId
- * @property {string} fileName
  */
-function as_waitPreview(jsonOfPdf) {
+function as_waitPreview(jsonOfWaiting) {
     //待ち合わせ
     var xMergeData = [
-        {"name": "batchId", "value": jsonOfPdf.batchId}
+        {"name": "shoriId", "value": jsonOfWaiting.shoriId}
         ,
-        {"name": "fileName", "value": jsonOfPdf.fileName}
+        {"name": "batchId", "value": jsonOfWaiting.batchId}
     ];
     var xData = aspit.getFormData(null, xMergeData, null);
     aspit.ajaxJSON({
@@ -1127,23 +1129,21 @@ function as_waitPreview(jsonOfPdf) {
         , url: URL_WAIT_PREVIEW
         , data: xData
         , success: function (json) { // 正常系処理
-            switch (json.resultCode) {
-                case CODE_SUCCESSFUL:
-                    aspit.showPdf(jsonOfPdf.fileName, "納品明細書");
-                    aspit.closeLoadingWait();
-                    break;
-                case CODE_PROCESSING:
-                    //待ち合わせ続行
-                    window.setTimeout(function () {
-                        as_waitPreview(jsonOfPdf);
-                    }, 5000);
-                    break;
-                default:
-                    //エラー
-                    asShowMainMessage(json.resultMessage);
-                    //処理待ち画像非表示化
-                    aspit.closeLoadingWait();
-                    break;
+            if ($("#layerLevel1Container").css("display") === "block") {
+                if (json.status < 100) {
+                    //TODO: 必要ならば処理ステータス表示の更新
+                    if (json.status > 0) {
+                        $("#shoriStatusPreview_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
+                    }
+                    //毎秒更新チェック
+                    setTimeout(function () {
+                        as_waitPreview(jsonOfWaiting);
+                    }, 1000);
+                } else {
+                    //履歴レイヤを再表示
+                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tab-type");
+                    as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
+                }
             }
         }
         , error: function () { // Ajaxエラー時処理
@@ -1268,7 +1268,7 @@ function as_waitDownload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを再表示
-                    var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
+                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tab-type");
                     as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
                 }
             }
@@ -1544,7 +1544,7 @@ function as_waitUpload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを再表示
-                    var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
+                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tab-type");
                     as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
                 }
             }

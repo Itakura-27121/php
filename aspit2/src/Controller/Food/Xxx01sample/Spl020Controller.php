@@ -158,6 +158,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             $this->addJsUrlParameter('URL_LOAD_LAYER_INSERT', 'spl020', 'loadLayerInsert');
             $this->addJsUrlParameter('URL_INSERT_RECORD', 'spl020', 'insertRecord');
             $this->addJsUrlParameter('URL_PREVIEW', 'spl020', 'preview');
+            $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'spl020', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'spl020', 'waitPreview');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'spl020', 'kickExeDownload');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'spl020', 'waitDownload');
@@ -489,16 +490,79 @@ class Spl020Controller extends BaseAspitXxx01sampleController
     }
 
     /**
+     * サンプル帳票生成処理。
+     *
+     * URL:/ASPIT_BASE/food/xxx01sample/spl020/kickExePreview で呼ばれる。
+     */
+    public function kickExePreview()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('サンプル帳票生成処理');
+        $this->logger->debug('Spl020Controller->kickExePreview：サンプル帳票生成処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData();
+        $requestData += [
+            'protoName' => '',
+        ];
+        $dao = new Spl020Dao($this);
+        $shoriId = '';
+        $batchId = '';
+
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //・設定リストの取得
+            $settingList = $dao->selectSettingList();
+
+            //・トランザクション処理
+            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData, $settingList) {
+                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+
+                //・ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
+                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
+                //・プレビューログテーブルに保存
+                $shoriId = $dao->insertPreviewLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+
+                return [$batchSqlId, $shoriId];
+            }, $dao->getConnectionNo());
+
+            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 処理ID バッチSQLID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe ' . $shoriId . ' ' . $batchSqlId . ' ' . '2 3 1';
+            $this->logger->debug('Spl020Controller->kickExePreview：バッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            $batchId = $result['batchId'];
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+            if ($resultCode !== CODE_SUCCESSFUL) {
+                //・バッチエラー時、ログから削除
+                $dao->deletePreviewLogTables($shoriId);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Spl020Controller->kickExePreview：サンプル帳票生成処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'batchId', 'shoriId'));
+    }
+
+    /**
      * 帳票生成待ち合わせ処理。
      *
-     * TODO: 帳票生成待ち合わせでは、'batchId' と 'fileName' が必須です。
+     * TODO: 帳票生成待ち合わせでは、'batchId' と 'shoriId' が必須です。
      *
      * URL:/ASPIT_BASE/food/xxx01sample/spl020/waitPreview で呼ばれる。
      */
     public function waitPreview()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('待ち合わせ処理');
+        $this->logger->operation('帳票生成待ち合わせ');
         $this->logger->debug('Spl020Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -506,18 +570,43 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'batchId'  => '',
-            'fileName' => '',
+            'batchId' => '',
+            'shoriId' => '',
         ];
         $batchId = $requestData['batchId'];
-        $fileName = $requestData['fileName'];
+        $shoriId = $requestData['shoriId'];
+        $dao = new Spl020Dao($this);
 
-        //・バッチ処理の問い合わせ結果取得および、帳票ファイルの存在チェック
-        $result = $this->selectBatchStatusAndCheckPdf($batchId, $fileName);
+        //・バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+
+        try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //・処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectPreviewStatus($shoriId);
+                    break;
+                default:
+                    //・バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //・プレビューログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
+                    break;
+            }
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Spl020Controller->waitPreview：帳票生成待ち合わせ処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set($result);
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
 
     /**
