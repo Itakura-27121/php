@@ -199,6 +199,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
         downloadFile(this);
     });
+    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
+        previewFile(this);
+    });
     $("#dummy_gotoSpl021").click(function () {
         asOnClick_gotoSpl021();
     });
@@ -1747,6 +1750,21 @@ function downloadFile(vObj) {
     downloadFileForm.sourceType.value = $targetTd.find(".sourceType").val();
     downloadFileForm.shoriId.value = $targetTd.find(".shoriId").val();
     downloadFileForm.submit();
+}
+
+//endregion
+
+//region previewFile用の関数（指定ファイルのプレビュー）
+/**
+ * previewFileの処理。
+ *
+ * 帳票のダウンロード or ポップアップ表示処理。
+ *
+ * @param {object} vObj クリックされた対象のspanオブジェクト
+ */
+function previewFile(vObj) {
+    var xShoriId = $(vObj).parent().find(".shoriId").val();
+    aspit.showPdfByPreviewLog(xShoriId, "帳票サンプル");
 }
 
 //endregion

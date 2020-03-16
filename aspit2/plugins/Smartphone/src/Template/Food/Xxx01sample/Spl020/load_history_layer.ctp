@@ -268,7 +268,6 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 <td class="table-cell-file-name">
                                     <?php if ($previewLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
                                         <span class="link-text preview-file"><?= h($previewLog['ﾌｧｲﾙ名']) ?></span>
-                                        <input type="hidden" class="sourceType" value="preview"/>
                                         <input type="hidden" class="shoriId" value="<?= h($previewLog["処理ID"]) ?>"/>
                                     <?php endif; ?>
                                 </td>
