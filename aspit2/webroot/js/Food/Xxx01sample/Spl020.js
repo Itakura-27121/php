@@ -1093,20 +1093,19 @@ function afValidate_kickExePreview() {
 /**
  * プレビュー用Exe起動処理。
  *
- * ※waitが定義されていない場合、帳票の内容は確認できません。
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_kickExePreview() {
+function as_kickExePreview(vData) {
     asHideMainMessage();
     //処理待ち画像表示
     aspit.openLoadingWait();
     //検索条件入力部非表示化
     aspit.toggleSearchBlock(false);
-    var xData = aspit.getFormData(searchForm, null, null);
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_kickExePreview"
         , url: URL_KICK_EXE_PREVIEW
-        , data: xData
+        , data: vData
         , success: function (jsonOfPdf) { // 正常系処理
             if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
                 //履歴レイヤを表示
