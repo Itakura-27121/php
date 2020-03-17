@@ -1760,7 +1760,7 @@ function downloadFile(vObj) {
  *
  * 帳票のダウンロード or ポップアップ表示処理。
  *
- * @param {object} vObj クリックされた対象のspanオブジェクト
+ * @param {object} vObj クリックされた対象のdivオブジェクト
  */
 function previewFile(vObj) {
     var xShoriId = $(vObj).parent().find(".shoriId").val();

@@ -254,6 +254,18 @@
     width: 100px;
 }
 
+.preview-download-button {
+    width: 100px;
+    margin: 0 auto;
+    border: 1px solid #cacaca;
+    padding: 1px;
+    border-radius: 1px;
+    color: black;
+    background-color: #ffffff;
+    font-size: 9pt;
+    font-weight: bold;
+}
+
 /* 検索設定のテーブル */
 table.search-condition-table {
     width: 450px;

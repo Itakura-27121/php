@@ -261,7 +261,10 @@ $getStatusColorClass = function (?string $shoriStatus) {
                             <tr>
                                 <td class="table-cell-file-name">
                                     <?php if ($previewLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
-                                        <span class="link-text preview-file"><?= h($previewLog['ﾌｧｲﾙ名']) ?></span>
+                                        <div class="preview-download-button text-button preview-file">
+                                            <?= $this->AspitFood->pdfIcon() ?>
+                                            　<?= h($this->isEdge() ? '帳票ＤＬ' : '帳票表示') ?>
+                                        </div>
                                         <input type="hidden" class="shoriId" value="<?= h($previewLog["処理ID"]) ?>"/>
                                     <?php endif; ?>
                                 </td>
