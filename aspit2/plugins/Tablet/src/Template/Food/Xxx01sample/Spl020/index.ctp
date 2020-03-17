@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
 <li id="commandLoadLayerInsert" class="text-button command-button display-none">レイヤ<br>表示</li>
-<li id="commandPreview" class="text-button command-button display-none">プレビュー</li>
+<li id="commandKickExePreview" class="text-button command-button display-none">プレビュー</li>
 <li id="commandGotoSpl021" class="text-button command-button display-none">画面遷移</li>
 <li id="commandOpenWindowSpl022" class="text-button command-button display-none">ポップ<br>アップ</li>
 
@@ -156,7 +156,7 @@ use App\View\AspitFoodView;
     <input type="button" id="dummy_getDatabaseTime" value="getDatabaseTime">
     <input type="button" id="dummy_loadMeisai" value="loadMeisai">
     <input type="button" id="dummy_loadLayerInsert" value="loadLayerInsert">
-    <input type="button" id="dummy_preview" value="preview">
+    <input type="button" id="dummy_kickExePreview" value="kickExePreview">
     <input type="button" id="dummy_kickExeDownload" value="kickExeDownload">
     <input type="button" id="dummy_loadUploadLayer" value="loadUploadLayer">
     <input type="button" id="dummy_loadHistoryLayer" value="loadHistoryLayer">

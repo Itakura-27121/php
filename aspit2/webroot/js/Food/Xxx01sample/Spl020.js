@@ -8,7 +8,6 @@
 /*global URL_UPDATE_RECORDS: false */
 /*global URL_LOAD_LAYER_INSERT: false */
 /*global URL_INSERT_RECORD: false */
-/*global URL_PREVIEW: false */
 /*global URL_KICK_EXE_PREVIEW: false */
 /*global URL_WAIT_PREVIEW: false */
 /*global URL_KICK_EXE_DOWNLOAD: false */
@@ -72,9 +71,9 @@ function afOnloadOnce() { // jshint ignore:line
                 //レイヤ表示（コマンドリスト）
                 asOnClick_loadLayerInsert();
                 break;
-            case "commandPreview":
+            case "commandKickExePreview":
                 //プレビュー（コマンドリスト）
-                asOnClick_preview();
+                asOnClick_kickExePreview();
                 break;
             case "commandGotoSpl021":
                 //画面遷移（コマンドリスト）
@@ -178,8 +177,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#actionInsert_loadLayerInsert", function () {
         asOnClick_insertRecord();
     });
-    $("#dummy_preview").click(function () {
-        asOnClick_preview();
+    $("#dummy_kickExePreview").click(function () {
+        asOnClick_kickExePreview();
     });
     $("#dummy_kickExeDownload").click(function () {
         asOnClick_kickExeDownload();
@@ -281,7 +280,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadLayerInsert,#commandPreview,#commandGotoSpl021,#commandOpenWindowSpl022,#commandKickExeDownload,#commandLoadUploadLayer,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
+        $("#commandLoadLayerInsert,#commandKickExePreview,#commandGotoSpl021,#commandOpenWindowSpl022,#commandKickExeDownload,#commandLoadUploadLayer,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     aspit.closeLoadingWait();
@@ -1061,14 +1060,42 @@ function as_insertRecord(vData) {
 
 //endregion
 
-//region preview用の関数（サンプル帳票生成処理）
+//region kickExePreview用の関数（サンプル帳票生成処理）
 
 /**
- * previewボタン押下時処理。
+ * kickExePreviewボタン押下時処理。
+ */
+function asOnClick_kickExePreview() {
+    //入力内容を検証する
+    if (!afValidate_kickExePreview()) {
+        return;
+    }
+
+    //TODO: 必要な場合は検索条件の名称を<input type="hidden">に埋め込むと良い
+
+    //プレビュー用Exe起動処理要求
+    as_kickExePreview(aspit.getFormData(searchForm, null, null));
+}
+
+/**
+ * プレビュー用の条件を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_kickExePreview() {
+    if (!afValidate_loadMeisai()) {
+        return false;
+    }
+    //チェックOK
+    return true;
+}
+
+/**
+ * プレビュー用Exe起動処理。
  *
  * ※waitが定義されていない場合、帳票の内容は確認できません。
  */
-function asOnClick_preview() {
+function as_kickExePreview() {
     asHideMainMessage();
     //処理待ち画像表示
     aspit.openLoadingWait();
@@ -1077,7 +1104,7 @@ function asOnClick_preview() {
     var xData = aspit.getFormData(searchForm, null, null);
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "asOnClick_preview"
+        name: "as_kickExePreview"
         , url: URL_KICK_EXE_PREVIEW
         , data: xData
         , success: function (jsonOfPdf) { // 正常系処理
@@ -1110,8 +1137,7 @@ function asOnClick_preview() {
 /**
  * waitPreviewの処理。
  *
- * ※注：このサンプルは要改修の状態です。
- * ※このサンプルはpreviewが定義されていない場合、呼び出されません。
+ * ※このサンプルはkickExePreviewが定義されていない場合、呼び出されません。
  *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
@@ -1507,13 +1533,12 @@ function afValidate_uploadForm($iFrameContents) {
 
 //endregion
 
-
 //region waitUpload用の関数（アップロード待ち合わせ処理）
 
 /**
  * waitUploadの処理。
  *
- * ※このサンプルはpreviewが定義されていない場合、呼び出されません。
+ * ※このサンプルはuploadが定義されていない場合、呼び出されません。
  *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
