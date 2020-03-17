@@ -157,7 +157,6 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'spl020', 'updateRecords');
             $this->addJsUrlParameter('URL_LOAD_LAYER_INSERT', 'spl020', 'loadLayerInsert');
             $this->addJsUrlParameter('URL_INSERT_RECORD', 'spl020', 'insertRecord');
-            $this->addJsUrlParameter('URL_PREVIEW', 'spl020', 'preview');
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'spl020', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'spl020', 'waitPreview');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'spl020', 'kickExeDownload');
