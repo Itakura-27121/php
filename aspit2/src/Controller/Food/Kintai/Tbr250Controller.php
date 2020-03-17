@@ -291,7 +291,7 @@ class Tbr250Controller extends BaseAspitKintaiController
     //region TBP250バッチ起動
 
     /**
-     * TBP250バッチ起動。
+     * TBP250バッチ起動（警告者一覧バッチ）。
      *
      * URL:/ASPIT_BASE/food/kintai/tbr250/kickExeTbp250 で呼ばれる。
      */
@@ -300,7 +300,24 @@ class Tbr250Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbr250Controller->kickExeTbp250：TBP250バッチ起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() +
+            [
+                'hidSelectedWarningCsv1'  => '-1',
+                'hidSelectedWarningCsv2'  => '-1',
+                'hidSelectedWarningCsv3'  => '-1',
+                'hidSelectedWarningCsv4'  => '-1',
+                'hidSelectedWarningCsv5'  => '-1',
+                'hidSelectedWarningCsv6'  => '-1',
+                'hidSelectedWarningCsv7'  => '-1',
+                'hidSelectedWarningCsv8'  => '-1',
+                'hidSelectedWarningCsv9'  => '-1',
+                'hidSelectedWarningCsv10' => '-1',
+                'hidSelectedWarningCsv11' => '-1',
+                'hidSelectedWarningCsv12' => '-1',
+                'hidSelectedWarningCsv13' => '-1',
+                'hidSelectedWarningCsv14' => '-1',
+                'hidSelectedWarningCsv15' => '-1',
+            ];
         $dao = new Tbr250Dao($this);
         $aspitSession = $this->getAspitSession();
         $createDateTime = '';
@@ -411,7 +428,7 @@ class Tbr250Controller extends BaseAspitKintaiController
     }
 
     /**
-     * 待ち合わせ処理。
+     * TBP250バッチ待ち合わせ処理（警告者一覧バッチ）。
      *
      * URL:/ASPIT_BASE/food/kintai/tbr250/waitTbp250 で呼ばれる。
      */
@@ -484,7 +501,7 @@ class Tbr250Controller extends BaseAspitKintaiController
     //region TBP280起動
 
     /**
-     * TBP280バッチ起動。
+     * TBP280バッチ起動（労働時間集計バッチ）。
      *
      * URL:/ASPIT_BASE/food/kintai/tbr250/kickExeTbp280 で呼ばれる。
      */
@@ -606,7 +623,7 @@ class Tbr250Controller extends BaseAspitKintaiController
     }
 
     /**
-     * 待ち合わせ処理。
+     * TBP280バッチ待ち合わせ処理（労働時間集計バッチ）。
      *
      * URL:/ASPIT_BASE/food/kintai/tbr250/waitTbp280 で呼ばれる。
      */
@@ -650,7 +667,7 @@ class Tbr250Controller extends BaseAspitKintaiController
     //region TBP290起動
 
     /**
-     * TBP290バッチ起動。
+     * TBP290バッチ起動（労働時間警告バッチ）。
      *
      * URL:/ASPIT_BASE/food/kintai/tbr250/kickExeTbp290 で呼ばれる。
      */
@@ -693,7 +710,7 @@ class Tbr250Controller extends BaseAspitKintaiController
     }
 
     /**
-     * 待ち合わせ処理。
+     * TBP290バッチ待ち合わせ処理（労働時間警告バッチ）。
      *
      * URL:/ASPIT_BASE/food/kintai/tbr250/waitTbp290 で呼ばれる。
      */

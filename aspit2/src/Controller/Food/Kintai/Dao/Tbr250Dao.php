@@ -189,7 +189,7 @@ SQL;
     public function selectCategoryWarningList(string $fcMode, string $tenpoKubun, string $baseDate, string $kigyoCode = '0', string $tenpoCode = '0'): array
     {
         //カテゴリリストを取得して、カテゴリ警告リストを構築
-        $list = $this->selectCategoryList();
+        $list = $this->selectCategoryList($fcMode, $tenpoKubun, $baseDate);
         $categoryWarningList = array_reduce($list, function ($carry, $categoryData) {
             $carry[$categoryData['categoryCode']] = $categoryData + ['warningList' => []];
             return $carry;
@@ -218,22 +218,102 @@ SQL;
     /**
      * 警告カテゴリリストの取得処理
      *
+     * @param string $fcMode     FCモード
+     * @param string $tenpoKubun 店舗区分
+     * @param string $baseDate   閉店基点日
      * @return array 警告カテゴリリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectCategoryList(): array
+    private function selectCategoryList(string $fcMode, string $tenpoKubun, string $baseDate): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
+ categoryCode
+,categoryName
+ FROM
+(SELECT
  [カテゴリCD] AS categoryCode
-,[カテゴリ名称] + CASE WHEN [法令フラグ] = 1 THEN N'【法令】' ELSE '' END AS categoryName
+,[カテゴリ名称] + N'【法令】' AS categoryName
+,[表示順]
  FROM [MNT_警告カテゴリマスタ] WITH(NOLOCK)
+ WHERE [MNT_警告カテゴリマスタ].[法令フラグ] = 1
+   AND EXISTS
+(SELECT * FROM [M_警告チェック設定] WITH(NOLOCK)
+  WHERE EXISTS
+(SELECT * FROM [M_店舗] WITH(NOLOCK)
+   LEFT JOIN [M_企業修正] AS FC判定用企業修正 WITH(NOLOCK)
+     ON FC判定用企業修正.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+    AND FC判定用企業修正.[ＦＣ店舗設定] = 1
+  WHERE EXISTS
+(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗_1
+  WHERE 抽出店舗_1.[企業CD] = [M_店舗].[企業CD]
+    AND 抽出店舗_1.[店舗CD] = [M_店舗].[店舗CD]
+)
+    AND [M_警告チェック設定].[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+)
+    AND [M_警告チェック設定].[識別区分] = 0
+    AND [M_警告チェック設定].[警告識別CD] = [MNT_警告カテゴリマスタ].[カテゴリCD]
+    AND [M_警告チェック設定].[警告フラグ] = 1
+)
+
+UNION
+
+SELECT
+ [カテゴリCD] AS categoryCode
+,[カテゴリ名称] AS categoryName
+,[表示順]
+ FROM [MNT_警告カテゴリマスタ] WITH(NOLOCK)
+ WHERE [MNT_警告カテゴリマスタ].[法令フラグ] = 0
+   AND EXISTS
+(SELECT * FROM [M_警告チェック設定] WITH(NOLOCK)
+  WHERE EXISTS
+(SELECT * FROM [M_店舗] WITH(NOLOCK)
+   LEFT JOIN [M_企業修正] AS FC判定用企業修正 WITH(NOLOCK)
+     ON FC判定用企業修正.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+    AND FC判定用企業修正.[ＦＣ店舗設定] = 1
+  WHERE EXISTS
+(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗_2
+  WHERE 抽出店舗_2.[企業CD] = [M_店舗].[企業CD]
+    AND 抽出店舗_2.[店舗CD] = [M_店舗].[店舗CD]
+)
+    AND [M_警告チェック設定].[企業CD] = ISNULL(FC判定用企業修正.[企業CD], [M_店舗].[企業CD])
+)
+    AND [M_警告チェック設定].[識別区分] = 1
+    AND EXISTS
+(SELECT * FROM [MNT_警告マスタ] WITH(NOLOCK)
+  WHERE [MNT_警告マスタ].[カテゴリCD] = [MNT_警告カテゴリマスタ].[カテゴリCD]
+    AND [M_警告チェック設定].[警告識別CD] = [MNT_警告マスタ].[警告CD]
+)
+    AND [M_警告チェック設定].[警告フラグ] = 1
+)
+) AS TMP
  ORDER BY
  [表示順]
 SQL;
+        $aspitSession = $this->getAspitSession();
+        $search_1 = "(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗_1";
+        $search_2 = "(SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗_2";
+        if ($aspitSession->workUserType() === UserType::TENPO) {
+            $replace_1 = '(SELECT :kigyoCode_1 AS 企業CD, :tenpoCode_1 AS 店舗CD) AS 抽出店舗_1';
+            $replace_2 = '(SELECT :kigyoCode_2 AS 企業CD, :tenpoCode_2 AS 店舗CD) AS 抽出店舗_2';
+        } else {
+            $replace_1 = '(' . $this->getSelectedTenpoSubQuery_kigyo($fcMode, $tenpoKubun, $baseDate, 'prefix_1') . ') AS 抽出店舗_1';
+            $replace_2 = '(' . $this->getSelectedTenpoSubQuery_kigyo($fcMode, $tenpoKubun, $baseDate, 'prefix_2') . ') AS 抽出店舗_2';
+        }
+        $sql = str_replace($search_1, $replace_1, $sql);
+        $sql = str_replace($search_2, $replace_2, $sql);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        if ($aspitSession->workUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyoCode_2', $aspitSession->workComCode());
+            $stmt->bindIntValue('tenpoCode_1', $aspitSession->workBrcCode());
+            $stmt->bindIntValue('tenpoCode_2', $aspitSession->workBrcCode());
+        } else {
+            $this->bindSelectedTenpoValue($stmt, $fcMode, $tenpoKubun, $baseDate, 'prefix_1');
+            $this->bindSelectedTenpoValue($stmt, $fcMode, $tenpoKubun, $baseDate, 'prefix_2');
+        }
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -1140,7 +1220,7 @@ SQL;
             //選択データ出力の場合、表示中の企業名,店舗名,表示用社員CDを取得する
 //SQL構築
             $sql = <<<SQL
-SELECT TOP 1 
+SELECT TOP 1
  SVB_警告者一覧.[店舗名称] AS 店舗名称
 ,SVB_警告者一覧.[表示用社員CD] AS 表示用社員CD
 ,企業マスタ.[企業略称] AS 企業名称

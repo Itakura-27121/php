@@ -914,7 +914,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 //region TBP250バッチ起動
 
 /**
- * Exe起動処理。
+ * TBP250バッチ起動（警告者一覧バッチ）。
  *
  * @param {object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -956,12 +956,10 @@ function as_kickExeTbp250(vData) {
 }
 
 /**
- * waitTbp250の処理。
+ * TBP250バッチ待ち合わせ処理（警告者一覧バッチ）。
  *
- * ※バッチ起動待ち合わせ。
- *
- * @param {Object} jsonOfPdf
- * @typedef {Object} jsonOfPdf
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
  * @property {string} resultMessage
  * @property {string} batchId
@@ -969,32 +967,32 @@ function as_kickExeTbp250(vData) {
  * @property {string} createDateTime
  * @property {number} executeKubun
  */
-function as_waitTbp250(jsonOfPdf) {
-    if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
+function as_waitTbp250(jsonOfWaiting) {
+    if (jsonOfWaiting.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
         var xMergeData = [
-            {"name": "batchId", "value": jsonOfPdf.batchId},
-            {"name": "shoriId", "value": jsonOfPdf.shoriId},
+            {"name": "batchId", "value": jsonOfWaiting.batchId},
+            {"name": "shoriId", "value": jsonOfWaiting.shoriId},
             {"name": "createDateTime", "value": searchForm.createDateTime.value},
             {"name": "fcmode", "value": searchForm.fcmode.value},
             {"name": "paging_pageNumber", "value": 1},
             {"name": "paging_pageKey", "value": 0},
             {"name": "paging_displayEmployeeCode", "value": 0},
-            {"name": "executeKubun", "value": jsonOfPdf.executeKubun}
+            {"name": "executeKubun", "value": jsonOfWaiting.executeKubun}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
-            name: "asWaitPdf"
+            name: "as_waitTbp250"
             , url: URL_WAIT_TBP_250
             , data: xData
             , success: function (json) { // 正常系処理
                 if (json.executeKubun === EXECUTE_KUBUN_PREVIEW) {
                     if ($("#layerLevel1Container").css("display") === "block") {
                         if (json.status < 100) {
-                            $("#shoriStatus_" + jsonOfPdf.shoriId).text("処理中(" + json.status + "/3)");
+                            $("#shoriStatus_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/3)");
                             //毎秒更新チェック
                             window.setTimeout(function () {
-                                as_waitTbp250(jsonOfPdf);
+                                as_waitTbp250(jsonOfWaiting);
                             }, 1000);
                         } else {
                             //出力履歴再読み込み
@@ -1005,7 +1003,7 @@ function as_waitTbp250(jsonOfPdf) {
                     if (json.status < 100) {
                         //待ち合わせ続行
                         window.setTimeout(function () {
-                            as_waitTbp250(jsonOfPdf);
+                            as_waitTbp250(jsonOfWaiting);
                         }, 1000);
                     } else {
                         if (json.resultCode === CODE_SUCCESSFUL) {
@@ -1035,7 +1033,7 @@ function as_waitTbp250(jsonOfPdf) {
         });
     } else {
         //エラー
-        asShowMainMessage(aspit.lfToBr(jsonOfPdf.resultMessage));
+        asShowMainMessage(aspit.lfToBr(jsonOfWaiting.resultMessage));
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }
@@ -1394,7 +1392,9 @@ function afValidate_recalculate() {
 //region TBP280バッチ起動
 
 /**
- * 登録実行処理。
+ * TBP280バッチ起動（労働時間集計バッチ）。
+ *
+ * ※再計算処理１。
  *
  * @param {object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1428,11 +1428,11 @@ function as_kickExeTbp280(vData) {
 }
 
 /**
- * waitTbp280の処理。
+ * TBP280バッチ待ち合わせ処理（労働時間集計バッチ）。
  *
- * ※再計算バッチ待ち合わせ。
+ * ※再計算処理待ち合わせ１。
  *
- * @param {Object} jsonOfPdf
+ * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfPdf
  * @property {number} resultCode
  * @property {string} resultMessage
@@ -1443,20 +1443,20 @@ function as_kickExeTbp280(vData) {
  * @property {string} tenpoCode
  * @property {string} shainCode
  */
-function as_waitTbp280(jsonOfPdf) {
-    if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
+function as_waitTbp280(jsonOfWaiting) {
+    if (jsonOfWaiting.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
         var xMergeData = [
-            {"name": "batchId", "value": jsonOfPdf.batchId},
-            {"name": "executeControlKubun", "value": jsonOfPdf.executeControlKubun},
-            {"name": "warningStartDate", "value": jsonOfPdf.summaryPeriodFrom},
-            {"name": "kigyoCode", "value": jsonOfPdf.kigyoCode},
-            {"name": "tenpoCode", "value": jsonOfPdf.tenpoCode},
-            {"name": "shainCode", "value": jsonOfPdf.shainCode}
+            {"name": "batchId", "value": jsonOfWaiting.batchId},
+            {"name": "executeControlKubun", "value": jsonOfWaiting.executeControlKubun},
+            {"name": "warningStartDate", "value": jsonOfWaiting.summaryPeriodFrom},
+            {"name": "kigyoCode", "value": jsonOfWaiting.kigyoCode},
+            {"name": "tenpoCode", "value": jsonOfWaiting.tenpoCode},
+            {"name": "shainCode", "value": jsonOfWaiting.shainCode}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
-            name: "asWaitPdf"
+            name: "as_waitTbp280"
             , url: URL_WAIT_TBP_280
             , data: xData
             , success: function (json) { // 正常系処理
@@ -1468,7 +1468,7 @@ function as_waitTbp280(jsonOfPdf) {
                     case CODE_PROCESSING:
                         //待ち合わせ続行
                         window.setTimeout(function () {
-                            as_waitTbp280(jsonOfPdf);
+                            as_waitTbp280(jsonOfWaiting);
                         }, 5000);
                         break;
                     default:
@@ -1488,7 +1488,7 @@ function as_waitTbp280(jsonOfPdf) {
         });
     } else {
         //エラー
-        asShowMainMessage(jsonOfPdf.resultMessage);
+        asShowMainMessage(jsonOfWaiting.resultMessage);
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }
@@ -1499,7 +1499,9 @@ function as_waitTbp280(jsonOfPdf) {
 //region TBP290バッチ起動
 
 /**
- * 登録実行処理。
+ * TBP290バッチ起動（労働時間警告バッチ）。
+ *
+ * ※再計算処理２。
  *
  * @param {object} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1531,26 +1533,26 @@ function as_kickExeTbp290(vData) {
 }
 
 /**
- * waitTbp290の処理。
+ * TBP290バッチ待ち合わせ処理（労働時間警告バッチ）。
  *
- * 帳票待ち合わせ処理。
+ * ※再計算処理待ち合わせ２。
  *
- * @param {Object} jsonOfPdf
- * @typedef {Object} jsonOfPdf
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
  * @property {string} resultMessage
  * @property {string} batchId
  */
-function as_waitTbp290(jsonOfPdf) {
-    if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
+function as_waitTbp290(jsonOfWaiting) {
+    if (jsonOfWaiting.resultCode === CODE_SUCCESSFUL) {
         //待ち合わせ
         var xMergeData = [
-            {"name": "batchId", "value": jsonOfPdf.batchId},
+            {"name": "batchId", "value": jsonOfWaiting.batchId},
             {"name": "executeKubun", "value": EXECUTE_KUBUN_SEARCH}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         aspit.ajaxJSON({
-            name: "asWaitPdf"
+            name: "as_waitTbp290"
             , url: URL_WAIT_TBP_290
             , data: xData
             , success: function (json) { // 正常系処理
@@ -1562,7 +1564,7 @@ function as_waitTbp290(jsonOfPdf) {
                     case CODE_PROCESSING:
                         //待ち合わせ続行
                         window.setTimeout(function () {
-                            as_waitTbp290(jsonOfPdf);
+                            as_waitTbp290(jsonOfWaiting);
                         }, 5000);
                         break;
                     default:
@@ -1582,7 +1584,7 @@ function as_waitTbp290(jsonOfPdf) {
         });
     } else {
         //エラー
-        asShowMainMessage(jsonOfPdf.resultMessage);
+        asShowMainMessage(jsonOfWaiting.resultMessage);
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
     }
