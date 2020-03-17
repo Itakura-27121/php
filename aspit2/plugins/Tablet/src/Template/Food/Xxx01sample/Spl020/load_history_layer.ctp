@@ -100,9 +100,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                             <tr>
                                 <td class="table-cell-file-name">
                                     <?php if ($downloadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
-                                        <span class="link-text download-file"><?= h($downloadLog['ﾌｧｲﾙ名']) ?></span>
-                                        <input type="hidden" class="sourceType" value="download"/>
-                                        <input type="hidden" class="shoriId" value="<?= h($downloadLog["処理ID"]) ?>"/>
+                                        <span class="link-text download-file" data-source-type="download"
+                                              data-shori-id="<?= h($downloadLog["処理ID"]) ?>"><?= h($downloadLog['ﾌｧｲﾙ名']) ?></span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-create-time">
@@ -178,9 +177,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 <td class="table-cell-file-name">
                                     <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['バックアップファイルパス']): ?>
-                                            <span class="link-text download-file"><?= h($uploadLog['ファイル名']) ?></span>
-                                            <input type="hidden" class="sourceType" value="upload"/>
-                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
+                                            <span class="link-text download-file" data-source-type="upload"
+                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['ファイル名']) ?></span>
                                         <?php else: ?>
                                             <?= h($uploadLog['ファイル名']) ?>
                                         <?php endif; ?>
@@ -215,10 +213,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 <td class="table-cell-error-detail">
                                     <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['エラーファイルパス']): ?>
-                                            <span
-                                                class="link-text download-file"><?= $this->AspitFood->fileIcon(); ?></span>
-                                            <input type="hidden" class="sourceType" value="uploadError"/>
-                                            <input type="hidden" class="shoriId" value="<?= h($uploadLog["処理ID"]) ?>"/>
+                                            <span class="link-text download-file" data-source-type="uploadError"
+                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>
@@ -261,11 +257,11 @@ $getStatusColorClass = function (?string $shoriStatus) {
                             <tr>
                                 <td class="table-cell-file-name">
                                     <?php if ($previewLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
-                                        <div class="preview-download-button text-button preview-file">
+                                        <div class="preview-download-button text-button preview-file"
+                                             data-shori-id="<?= h($previewLog["処理ID"]) ?>">
                                             <?= $this->AspitFood->pdfIcon() ?>
                                             　<?= h($this->isEdge() ? '帳票ＤＬ' : '帳票表示') ?>
                                         </div>
-                                        <input type="hidden" class="shoriId" value="<?= h($previewLog["処理ID"]) ?>"/>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-create-time">

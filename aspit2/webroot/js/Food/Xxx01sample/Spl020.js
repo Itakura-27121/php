@@ -1169,7 +1169,7 @@ function as_waitPreview(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを再表示
-                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tab-type");
+                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
                     as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
                 }
             }
@@ -1296,7 +1296,7 @@ function as_waitDownload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを再表示
-                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tab-type");
+                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
                     as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
                 }
             }
@@ -1571,7 +1571,7 @@ function as_waitUpload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを再表示
-                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tab-type");
+                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
                     as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
                 }
             }
@@ -1679,7 +1679,7 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
                     return function () {
                         // 出力履歴レイヤを表示し続けているとき（TimeStampが履歴レイヤ初期化時から更新されていない時）
                         if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadHistoryLayer").val()) {
-                            var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tab-type");
+                            var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
                             var progress = !$("#progressMessage_loadHistoryLayer").hasClass("display-none");
                             as_loadHistoryLayer(aspit.getFormData(null, null, null), open, progress);
                         }
@@ -1699,7 +1699,7 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
  * @param {object} obj 押下されたタブのオブジェクト
  */
 function asOnClick_loadHistoryLayer_tab(obj) {
-    asSwitch_loadHistoryLayer_tab($(obj).data("tab-type"));
+    asSwitch_loadHistoryLayer_tab($(obj).data("tabType"));
 }
 
 /**
@@ -1770,9 +1770,9 @@ function asOnClick_loadHistoryLayer_detailLink(obj) {
  * @param {object} vObj クリックされた対象のspanオブジェクト
  */
 function downloadFile(vObj) {
-    var $targetTd = $(vObj).parent();
-    downloadFileForm.sourceType.value = $targetTd.find(".sourceType").val();
-    downloadFileForm.shoriId.value = $targetTd.find(".shoriId").val();
+    var $this = $(vObj);
+    downloadFileForm.sourceType.value = $this.data("sourceType");
+    downloadFileForm.shoriId.value = $this.data("shoriId");
     downloadFileForm.submit();
 }
 
@@ -1787,7 +1787,7 @@ function downloadFile(vObj) {
  * @param {object} vObj クリックされた対象のdivオブジェクト
  */
 function previewFile(vObj) {
-    var xShoriId = $(vObj).parent().find(".shoriId").val();
+    var xShoriId = $(vObj).data("shoriId");
     aspit.showPdfByPreviewLog(xShoriId, "帳票サンプル");
 }
 
