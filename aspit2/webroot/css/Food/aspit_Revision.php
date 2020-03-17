@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 (function () {
     $revisionList = [
-        'Food/aspit_Food.css'              => '19.12.9',
+        'Food/aspit_Food.css'              => '20.3.17',
         'Food/aspit_Food_tablet.css'       => '20.1.20',
         'Food/aspit_Food_Smartphone.css'   => '20.1.24',
         'Food/Hacchu.css'                  => '19.6.24',

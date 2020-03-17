@@ -776,8 +776,7 @@ div.number-text-current {
     line-height: 25px;
     margin: 3px;
     border-radius: 3px;
-    padding: 0 auto 2px;
-
+    padding: 0;
     font-size: 22px;
     font-weight: bold;
     text-align: center;
@@ -1096,17 +1095,19 @@ select.nengappi-day {
 
 /*region ボタン関連部品 **************************************************/
 /*
-  .image-button           : 画像ボタン。カーソルを変更。
-  .text-button            : テキストボタン。テキストを文字を上下中央、カーソルを変更し、押下可能ボタンのように見せる。
-  .command-button         : コマンドボタン用。text-button併用が前提。幅・高さを調整、フォントサイズを設定。
-  .command-important      : 重要なコマンドボタン用：ボーダー・赤、テキスト・白、背景・赤
-  .layer-close-button     : レイヤを閉じるボタン用。text-button併用が前提。
-  .toggle-criteria-button : 検索条件開閉ボタン用。text-button併用が前提。
-  .reset-criteria-button  : 抽出条件部の入力リセットボタン用。text-button併用が前提。
-  .request-action-button  : リクエスト領域のボタン用。text-button併用が前提。
-  .pagination-button      : ページネーションのボタン用。text-button併用が前提。
-  .toggle-checkbox-button : 全選択・全選択解除のボタン用。text-button併用が前提。
-  .file-select-button     : ファイル選択ボタン用。text-button併用が前提。
+  .image-button            : 画像ボタン。カーソルを変更。
+  .text-button             : テキストボタン。テキストを文字を上下中央、カーソルを変更し、押下可能ボタンのように見せる。
+  .command-button          : コマンドボタン用。text-button併用が前提。幅・高さを調整、フォントサイズを設定。
+  .command-important       : 重要なコマンドボタン用：ボーダー・赤、テキスト・白、背景・赤
+  .layer-close-button      : レイヤを閉じるボタン用。text-button併用が前提。
+  .toggle-criteria-button  : 検索条件開閉ボタン用。text-button併用が前提。
+  .reset-criteria-button   : 抽出条件部の入力リセットボタン用。text-button併用が前提。
+  .request-action-button   : リクエスト領域のボタン用。text-button併用が前提。
+  .pagination-button       : ページネーションのボタン用。text-button併用が前提。
+  .toggle-checkbox-button  : 全選択・全選択解除のボタン用。text-button併用が前提。
+  .file-select-button      : ファイル選択ボタン用。text-button併用が前提。
+　.preview-download-button : 帳票表示ボタン用。text-button併用が前提。
+　.normal-button           : 通常ボタンの標準・個別に上書きを想定。
 */
 .image-button {
     cursor: pointer;
@@ -1236,6 +1237,29 @@ select.nengappi-day {
     font-size: 9pt;
     color: #696969;
     display: inline-block;
+}
+
+.preview-download-button {
+    width: 100px;
+    margin: 0 auto;
+    border: 1px solid #cacaca;
+    padding: 1px;
+    border-radius: 1px;
+    color: black;
+    background-color: #ffffff;
+    font-size: 9pt;
+    font-weight: bold;
+}
+
+.normal-button {
+    margin: 0 auto;
+    border: 1px solid #cacaca;
+    padding: 3px;
+    border-radius: 3px;
+    color: black;
+    background-color: #ffffff;
+    font-size: 10pt;
+    font-weight: bold;
 }
 
 /*endregion*/

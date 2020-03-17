@@ -75,6 +75,7 @@
  *              : Rev 19.12.9  No.19_017 警告機能追加(s-939、s-1006) Kintai.cssに「td.cell-group-header-level-1」を追加 by 吉村
  *              : Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） aspit_Food_tablet.cssに「body{-webkit-text-size-adjust: none;}」追加 by 川村
  *              : Rev 20.1.24  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） aspit_Food_smartphone.cssに「input.numeric-1～13[type='text']」「select.numeric-1～10」追加 by 川村
+ *              : Rev 20.3.17  サンプルプログラム改善 「.preview-download-button」「.normal-button」を追加、「#inputNumber_actionClose」のエラー除去 by 川村
  *              :
  *              :
  *              :
