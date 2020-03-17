@@ -285,7 +285,7 @@ SELECT
 ,[ﾕｰｻﾞID]
 ,[更新日付]
  FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE [プロトタイプCD] > 1
+ WHERE [プロトタイプCD] > 0
 SQL;
         //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
         $parameterInfoList = new ParameterInfoList();
@@ -809,8 +809,8 @@ SQL;
      */
     public function selectConfigurePdfData(): array
     {
-        $ConfigurePdfDao = new ConfigurePdfDao($this->info);
-        $result = $ConfigurePdfDao->selectData($this->getAspitSession()->workComCode(), $this->getAspitSession()->logonUserId(), $this->programId);
+        $dao = new ConfigurePdfDao($this->info);
+        $result = $dao->selectData($this->getAspitSession()->workComCode(), $this->getAspitSession()->logonUserId(), $this->programId);
         return [$result['formatPage'], $result['formatDate'], $result['formatTime']];
     }
     //endregion
