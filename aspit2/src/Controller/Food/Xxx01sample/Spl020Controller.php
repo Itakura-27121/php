@@ -902,7 +902,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Spl020Dao($this);
         $downloadKeepDays = Spl020Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
-        $limitCount = Spl020Controller::UPLOAD_HISTORY_LIMIT_COUNT;;
+        $limitCount = Spl020Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $previewKeepDays = Spl020Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable('now')->getTimestamp();
         $existsProcessing = false;
@@ -1015,9 +1015,8 @@ class Spl020Controller extends BaseAspitXxx01sampleController
 
             //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
             //TODO: 詳しくは、https://book.cakephp.org/3.0/ja/controllers/request-response.html#cake-response-file を参照
-            $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $response;
+            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
         } catch (AspitException $e) {
             $this->logger->error('Spl020Controller->downloadFile：ダウンロード失敗：', $e);
             $this->viewBuilder()->setTemplate('error');
