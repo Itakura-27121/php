@@ -1537,7 +1537,7 @@ function afValidate_uploadForm($iFrameContents) {
 /**
  * waitUploadの処理。
  *
- * ※このサンプルはuploadが定義されていない場合、呼び出されません。
+ * ※このサンプルはloadUploadまたは、loadUploadLayerが定義されていない場合、呼び出されません。
  *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
