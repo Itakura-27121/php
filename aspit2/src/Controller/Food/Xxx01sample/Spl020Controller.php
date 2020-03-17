@@ -75,6 +75,8 @@ class Spl020Controller extends BaseAspitXxx01sampleController
     const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
     /** アップロード履歴表示件数　直近100件 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 100;
+    /** プレビュー履歴表示日数　直近7日 */
+    const PREVIEW_HISTORY_KEEP_DAYS = 7;
     //endregion
 
     /** @var string FCMode。 */
@@ -155,7 +157,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'spl020', 'updateRecords');
             $this->addJsUrlParameter('URL_LOAD_LAYER_INSERT', 'spl020', 'loadLayerInsert');
             $this->addJsUrlParameter('URL_INSERT_RECORD', 'spl020', 'insertRecord');
-            $this->addJsUrlParameter('URL_PREVIEW', 'spl020', 'preview');
+            $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'spl020', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'spl020', 'waitPreview');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'spl020', 'kickExeDownload');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'spl020', 'waitDownload');
@@ -445,58 +447,80 @@ class Spl020Controller extends BaseAspitXxx01sampleController
     /**
      * サンプル帳票生成処理。
      *
-     * TODO: このサンプルでは、共通関数requestPdf() により帳票生成をバッチ処理にリクエストします。
-     *
-     * URL:/ASPIT_BASE/food/xxx01sample/spl020/preview で呼ばれる。
+     * URL:/ASPIT_BASE/food/xxx01sample/spl020/kickExePreview で呼ばれる。
      */
-    public function preview()
+    public function kickExePreview()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('サンプル帳票生成処理');
-        $this->logger->debug('Spl020Controller->preview：サンプル帳票生成処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Spl020Controller->kickExePreview：サンプル帳票生成処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData();
+        $requestData += [
+            'protoName' => '',
+        ];
         $dao = new Spl020Dao($this);
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $shoriId = '';
+        $batchId = '';
 
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータを登録
-            $dao->insertWorkForPdf($createDateTime);
-            //・ワーク抽出ＳＱＬ構築と存在チェック
-            $pdfSql = $dao->selectExistWorkAndGetPdfSql($createDateTime);
-        } catch (AspitException $e) {
-            $this->logger->error('Spl020Controller->preview：サンプル帳票生成処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-            $batchId = '';
-            $fileName = '';
+            //・設定リストの取得
+            $settingList = $dao->selectSettingList();
 
-            //・JSON形式で結果返却
-            $this->response->type('json');
-            $this->set(compact('resultCode', 'resultMessage', 'batchId', 'fileName'));
-            return;
+            //・トランザクション処理
+            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData, $settingList) {
+                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+
+                //・ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
+                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
+                //・プレビューログテーブルに保存
+                $shoriId = $dao->insertPreviewLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+
+                return [$batchSqlId, $shoriId];
+            }, $dao->getConnectionNo());
+
+            //帳票出力形式の設定値取得
+            list($formatPage, $formatDate, $formatTime) = $dao->selectConfigurePdfData();
+
+            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 帳票出力モード 処理ID バッチSQLID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $batchSqlId . ' ' . $formatPage . ' ' . $formatDate . ' ' . $formatTime;
+            $this->logger->debug('Spl020Controller->kickExePreview：バッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            $batchId = $result['batchId'];
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+            if ($resultCode !== CODE_SUCCESSFUL) {
+                //・バッチエラー時、ログから削除
+                $dao->deletePreviewLogTables($shoriId);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Spl020Controller->kickExePreview：サンプル帳票生成処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
-        //・帳票出力要求の送信－＞待ち合わせ用の処理IDの取得
-        $result = $this->requestPdf('sample_2.xml', $pdfSql);
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set($result);
+        $this->set(compact('resultCode', 'batchId', 'shoriId'));
     }
 
     /**
      * 帳票生成待ち合わせ処理。
      *
-     * TODO: 帳票生成待ち合わせでは、'batchId' と 'fileName' が必須です。
+     * TODO: 帳票生成待ち合わせでは、'batchId' と 'shoriId' が必須です。
      *
      * URL:/ASPIT_BASE/food/xxx01sample/spl020/waitPreview で呼ばれる。
      */
     public function waitPreview()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('待ち合わせ処理');
+        $this->logger->operation('帳票生成待ち合わせ処理');
         $this->logger->debug('Spl020Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -504,18 +528,43 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'batchId'  => '',
-            'fileName' => '',
+            'batchId' => '',
+            'shoriId' => '',
         ];
         $batchId = $requestData['batchId'];
-        $fileName = $requestData['fileName'];
+        $shoriId = $requestData['shoriId'];
+        $dao = new Spl020Dao($this);
 
-        //・バッチ処理の問い合わせ結果取得および、帳票ファイルの存在チェック
-        $result = $this->selectBatchStatusAndCheckPdf($batchId, $fileName);
+        //・バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+
+        try {
+            switch ($resultCode) {
+                case CODE_SUCCESSFUL:
+                case CODE_PROCESSING:
+                    //・処理IDをもとに処理ステータスを取得
+                    $status = $dao->selectPreviewStatus($shoriId);
+                    break;
+                default:
+                    //・バッチ起動時に異常終了
+                    $status = LStatusCode::NG;
+                    //・プレビューログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
+                    break;
+            }
+
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Spl020Controller->waitPreview：帳票生成待ち合わせ処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            $status = LStatusCode::NG;
+        }
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set($result);
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
 
     /**
@@ -746,8 +795,8 @@ class Spl020Controller extends BaseAspitXxx01sampleController
     public function waitUpload()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('待ち合わせ処理');
-        $this->logger->debug('Spl020Controller->waitUpload：待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('アップロード待ち合わせ処理');
+        $this->logger->debug('Spl020Controller->waitUpload：アップロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -807,23 +856,32 @@ class Spl020Controller extends BaseAspitXxx01sampleController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Spl020Dao($this);
-        $keepDays = Spl020Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
+        $downloadKeepDays = Spl020Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
         $limitCount = Spl020Controller::UPLOAD_HISTORY_LIMIT_COUNT;
+        $previewKeepDays = Spl020Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable('now')->getTimestamp();
         $existsProcessing = false;
 
         try {
             //・ダウンロードログテーブルのレコード取得
             $this->logger->debug('Spl020Controller->loadHistoryLayer：ダウンロードログテーブルのレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $keepDays);
+            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $downloadKeepDays);
             if ($downloadLogList) {
                 $this->logger->debug('Spl020Controller->loadHistoryLayer：ダウンロード検索条件テーブルのレコード取得');
-                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $keepDays);
+                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $downloadKeepDays);
             }
 
             //・アップロードログテーブルのレコード取得
             $this->logger->debug('Spl020Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
             $uploadLogList = $dao->selectUploadHistory($limitCount);
+
+            //・プレビューログテーブルのレコード取得
+            $this->logger->debug('Spl020Controller->loadHistoryLayer：プレビューログテーブルのレコード取得');
+            $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
+            if ($previewLogList) {
+                $this->logger->debug('Spl020Controller->loadHistoryLayer：プレビュー検索条件テーブルのレコード取得');
+                $previewCriteriaList = $dao->selectPreviewCriteria($this->getFCMode(), $previewKeepDays);
+            }
 
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
@@ -841,6 +899,14 @@ class Spl020Controller extends BaseAspitXxx01sampleController
                     }
                 }
             }
+            if (!$existsProcessing) {
+                foreach ($previewLogList as $previewLog) {
+                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
+                        $existsProcessing = true;
+                        break;
+                    }
+                }
+            }
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
@@ -852,7 +918,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'keepDays', 'limitCount'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
     }
 
     /**
@@ -904,9 +970,8 @@ class Spl020Controller extends BaseAspitXxx01sampleController
 
             //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
             //TODO: 詳しくは、https://book.cakephp.org/3.0/ja/controllers/request-response.html#cake-response-file を参照
-            $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $response;
+            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
         } catch (AspitException $e) {
             $this->logger->error('Spl020Controller->downloadFile：ダウンロード失敗：', $e);
             $this->viewBuilder()->setTemplate('error');
