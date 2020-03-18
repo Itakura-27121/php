@@ -1218,12 +1218,18 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
             End If
         End If
         If vDataInfo.GetMethodType(xMethodName) = "waitUpload" Or vDataInfo.GetMethodType(xMethodName) = "waitDownload" Or vDataInfo.GetMethodType(xMethodName) = "waitPreview" Then
+            Dim xLoadHistoryLayerMethodFunction_wait
+            xLoadHistoryLayerMethodFunction_wait = ""
             If xLoadHistoryLayerMethodName > "" Then
-                xBufferOfTemp = Replace(xBufferOfTemp, "TODO: 履歴レイヤを再表示", "履歴レイヤを再表示")
-                xBufferOfTemp = Replace(xBufferOfTemp, "{loadHistoryLayerMethodFunction}", "as_" & xLoadHistoryLayerMethodName & "(aspit.getFormData(null, null, null), open, false);")
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //履歴レイヤを表示" & vbLf
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    var open = $(""#tabArea_" & xLoadHistoryLayerMethodName & " div.criteria-tab-item-on"").data(""tabType"");" & vbLf
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    as_" & xLoadHistoryLayerMethodName & "(aspit.getFormData(null, null, null), open, false);"
             Else
-                xBufferOfTemp = Replace(xBufferOfTemp, "{loadHistoryLayerMethodFunction}", "//as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);")
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //TODO: 履歴レイヤを表示" & vbLf
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //var open = $(""#tabArea_loadHistoryLayer div.criteria-tab-item-on"").data(""tabType"");" & vbLf
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);"
             End If
+            xBufferOfTemp = Replace(xBufferOfTemp, "{loadHistoryLayerMethodFunction}", xLoadHistoryLayerMethodFunction_wait)
         End If
         If vDataInfo.GetMethodType(xMethodName) = "load" Then
             Dim xHideCommandButtuns_Load

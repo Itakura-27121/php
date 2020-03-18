@@ -91,7 +91,7 @@ function initialize_{methodName}(resultCode, open, isProcessing) {
                     return function () {
                         // 出力履歴レイヤを表示し続けているとき（TimeStampが履歴レイヤ初期化時から更新されていない時）
                         if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_{methodName}").val()) {
-                            var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
+                            var open = $("#tabArea_{methodName} div.criteria-tab-item-on").data("tabType");
                             var progress = !$("#progressMessage_{methodName}").hasClass("display-none");
                             as_{methodName}(aspit.getFormData(null, null, null), open, progress);
                         }
@@ -111,32 +111,47 @@ function initialize_{methodName}(resultCode, open, isProcessing) {
  * @param {object} obj 押下されたタブのオブジェクト
  */
 function asOnClick_{methodName}_tab(obj) {
-    asSwitch_{methodName}_tab($(obj).data("tab-type"));
+    asSwitch_{methodName}_tab($(obj).data("tabType"));
 }
 
 /**
  * 履歴レイヤのタブ切り替え処理。
  *
- * @param {string} open "download" or "upload"
+ * @param {string} open "download" or "upload" or "preview"
  */
 function asSwitch_{methodName}_tab(open) {
     var $criteriaTab_download = $("#criteriaTab_download");
     var $criteriaTab_upload = $("#criteriaTab_upload");
+    var $criteriaTab_preview = $("#criteriaTab_preview");
     var $criteriaTabContent_download = $("#criteriaTabContent_download");
     var $criteriaTabContent_upload = $("#criteriaTabContent_upload");
+    var $criteriaTabContent_preview = $("#criteriaTabContent_preview");
     switch (open) {
         case "download":
             //ダウンロード
             $criteriaTab_download.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $criteriaTabContent_download.removeClass("display-none");
             $criteriaTabContent_upload.addClass("display-none");
+            $criteriaTabContent_preview.addClass("display-none");
             break;
         case "upload":
             //アップロード
             $criteriaTab_upload.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
             $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
             $criteriaTabContent_upload.removeClass("display-none");
+            $criteriaTabContent_download.addClass("display-none");
+            $criteriaTabContent_preview.addClass("display-none");
+            break;
+        case "preview":
+            //帳票
+            $criteriaTab_preview.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
+            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
+            $criteriaTabContent_preview.removeClass("display-none");
+            $criteriaTabContent_upload.addClass("display-none");
             $criteriaTabContent_download.addClass("display-none");
             break;
     }
@@ -147,7 +162,7 @@ function asSwitch_{methodName}_tab(open) {
  *
  * @param {object} obj 押下された"検索設定参照"の<span>オブジェクト
  */
-function asOnClick_loadHistoryLayer_detailLink(obj) {
+function asOnClick_{methodName}_detailLink(obj) {
     var $targetRow = $(obj).parents("tr").next();
     if ($targetRow.hasClass("display-none")) {
         $targetRow.removeClass("display-none");

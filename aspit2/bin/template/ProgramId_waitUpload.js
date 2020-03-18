@@ -37,9 +37,7 @@ function as_{methodName}(jsonOfWaiting) {
                         as_{methodName}(jsonOfWaiting);
                     }, 1000);
                 } else {
-                    //TODO: 履歴レイヤを再表示
-                    var open = ($("#criteriaTabContent_download").hasClass("display-none")) ? "upload" : "download";
-                    {loadHistoryLayerMethodFunction}
+{loadHistoryLayerMethodFunction}
                 }
             }
         }
