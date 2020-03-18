@@ -644,11 +644,11 @@ class Tbr020Controller extends BaseAspitKintaiController
                         foreach ($employeeByTenpoInfo as $key1 => $row1) {
                             foreach ($employeeInfo as $key2 => $row2) {
                                 //社員CDにページ番号を付与する
-                                if ($row1['社員CD'] === $row2['社員CD']) {
+                                if ($row1['社員CD'] === $row2['社員CD'] && $row1['店舗CD1'] === $row2['店舗CD1']) {
                                     $employeeList[sprintf('%09d', $row1['社員CD']) . $key2] = $row1['氏名'];
                                 }
                                 //従業員セレクトの選択従業員を取得
-                                if ($meisaiData[0]['社員CD'] === $row2['社員CD']) {
+                                if ($meisaiData[0]['社員CD'] === $row2['社員CD'] && $meisaiData[0]['店舗CD1'] === $row2['店舗CD1']) {
                                     $selectedEmployeeCode = sprintf('%09d', $row2['社員CD']) . $key2;
                                     $employeeCodeForGetsudo = sprintf('%09d', $row2['社員CD']);
                                 }
