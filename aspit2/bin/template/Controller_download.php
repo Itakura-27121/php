@@ -48,9 +48,8 @@
 
             //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
             //TODO: 詳しくは、https://book.cakephp.org/3.0/ja/controllers/request-response.html#cake-response-file を参照
-            $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $response;
+            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
         } catch (AspitException $e) {
             $this->logger->error('{ProgramId}Controller->{methodName}：ダウンロード失敗：', $e);
             $this->viewBuilder()->setTemplate('error');
