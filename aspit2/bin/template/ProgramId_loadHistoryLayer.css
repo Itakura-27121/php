@@ -14,7 +14,7 @@
     margin-top: 8px;
 }
 
-#criteriaTabContent_download, #criteriaTabContent_upload {
+#criteriaTabContent_download, #criteriaTabContent_upload, #criteriaTabContent_preview {
     min-height: 50px;
 }
 
@@ -56,6 +56,42 @@
 }
 
 #downloadTable_{methodName} > tbody td.table-cell-detail-information {
+    width: 100px;
+}
+
+/* 帳票テーブル */
+#previewTable_{methodName} > tbody > tr > td {
+    text-align: center;
+}
+
+#previewTable_{methodName} > tbody > tr:nth-child(4n+1) > td,
+#previewTable_{methodName} > tbody > tr:nth-child(4n+2) > td {
+    background-color: white;
+}
+
+#previewTable_{methodName} > tbody > tr:nth-child(4n+3) > td,
+#previewTable_{methodName} > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
+}
+
+#previewTable_{methodName} > tbody td.table-cell-file-name {
+    word-break: break-all;
+    text-align: left;
+}
+
+#previewTable_{methodName} > tbody td.table-cell-create-time {
+    width: 130px;
+}
+
+#previewTable_{methodName} > tbody td.table-cell-execute-user-id {
+    width: 100px;
+}
+
+#previewTable_{methodName} > tbody td.table-cell-process-status {
+    width: 170px;
+}
+
+#previewTable_{methodName} > tbody td.table-cell-detail-information {
     width: 100px;
 }
 
@@ -120,11 +156,15 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 }
 
 /* ステータスカラー */
-#downloadTable_{methodName} td.status-processing, #uploadTable_{methodName} td.status-processing {
+#downloadTable_{methodName} td.status-processing,
+#uploadTable_{methodName} td.status-processing,
+#previewTable_{methodName} td.status-processing {
     color: blue;
 }
 
-#downloadTable_{methodName} td.status-processing-error, #uploadTable_{methodName} td.status-processing-error {
+#downloadTable_{methodName} td.status-processing-error,
+#uploadTable_{methodName} td.status-processing-error,
+#previewTable_{methodName} td.status-processing-error {
     color: red;
 }
 

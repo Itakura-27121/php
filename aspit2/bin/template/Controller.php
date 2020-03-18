@@ -73,6 +73,9 @@ class {ProgramId}Controller extends BaseAspit{Category}Controller
     //TODO: 不要な場合は削除してください
     /** アップロード履歴表示件数　直近100件 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 100;
+    //TODO: 不要な場合は削除してください
+    /** 帳票履歴表示日数　直近7日 */
+    const PREVIEW_HISTORY_KEEP_DAYS = 7;
     //endregion
 
     /** @var string FCMode。 */

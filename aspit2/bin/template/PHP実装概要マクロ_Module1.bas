@@ -8,6 +8,7 @@ Option Explicit
 '*              : Rev 19.5.23  PHP実装概要Rev1_2_1で無限スクロール一部対応など by 吉村
 '*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
 '*              : Rev 20.3.13  入力必須項目「製造者」追加対応 川村
+'*              : Rev 20.3.18  処理区分「kickExePreviewXxx」「previewFileXxx」追加対応 by 川村
 '************************************************************************
 
 '○シート名
@@ -236,6 +237,7 @@ End Sub
 '*              : Rev 19.3.13  "{ActionName}"の置換を追加 by 吉村
 '*              : Rev 19.3.19  画面形式列の追加に対応 by 吉村
 '*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
+'*              : Rev 20.3.18  処理区分「kickExePreviewXxx」「previewFileXxx」追加対応 by 川村
 '************************************************************************
 Private Sub CreateControllerFile(ByVal vDataInfo As DataInfo)
     Dim xSourceFile As String
@@ -256,7 +258,7 @@ Private Sub CreateControllerFile(ByVal vDataInfo As DataInfo)
     xBufferOfJsUrl = ""
     For Each xMethodName In vDataInfo.MethodNameCollection
         Select Case vDataInfo.GetMethodType(xMethodName)
-        Case "load", "loadLayer", "loadHistoryLayer", "loadUpload", "loadUploadLayer", "update", "insert", "delete", "preview", "kickExe", "kickExeDownload", "wait", "waitPreview", "waitDownload", "waitUpload", "get", "uploadForm"
+        Case "load", "loadLayer", "loadHistoryLayer", "loadUpload", "loadUploadLayer", "update", "insert", "delete", "preview", "kickExe", "kickExePreview", "kickExeDownload", "wait", "waitPreview", "waitDownload", "waitUpload", "get", "uploadForm"
             xBufferOfJsUrl = xBufferOfJsUrl & "            $this->addJsUrlParameter('URL_" & ConvertToSnakeCase(xMethodName, True) & "', '{programId}', '" & xMethodName & "');" & vbLf
         Case Else
         End Select
@@ -350,6 +352,7 @@ End Sub
 '*              : Rev 19.3.14  "{ActionName}"の置換を追加 by 吉村
 '*              : Rev 19.3.19  画面形式列の追加に対応 by 吉村
 '*              : Rev 19.5.23  無限スクロール対応など by 吉村
+'*              : Rev 20.3.18  処理区分「kickExePreviewXxx」「previewFileXxx」追加対応 by 川村
 '************************************************************************
 Private Sub CreateCtpFile(ByVal vDataInfo As DataInfo, ByVal vMethodName As String, ByVal vCtpType As CtpType)
     Dim xMethodType As String
@@ -406,6 +409,7 @@ Private Sub CreateCtpFile(ByVal vDataInfo As DataInfo, ByVal vMethodName As Stri
         Dim xUpdateMethodName As String
         Dim xPreviewMethodName As String
         Dim xKickExeMethodName As String
+        Dim xKickExePreviewMethodName As String
         Dim xKickExeDownloadMethodName As String
         Dim xGotoMethodName As String
         Dim xOpenWindowMethodName As String
@@ -416,6 +420,7 @@ Private Sub CreateCtpFile(ByVal vDataInfo As DataInfo, ByVal vMethodName As Stri
         xUpdateMethodName = ""
         xPreviewMethodName = ""
         xKickExeMethodName = ""
+        xKickExePreviewMethodName = ""
         xKickExeDownloadMethodName = ""
         xGotoMethodName = ""
         xOpenWindowMethodName = ""
@@ -456,6 +461,11 @@ Private Sub CreateCtpFile(ByVal vDataInfo As DataInfo, ByVal vMethodName As Stri
                     xKickExeMethodName = xTmpMethodName
                 End If
             End If
+            If xKickExePreviewMethodName = "" Then
+                If xTmpMethodType = "kickExePreview" Then
+                    xKickExePreviewMethodName = xTmpMethodName
+                End If
+            End If
             If xKickExeDownloadMethodName = "" Then
                 If xTmpMethodType = "kickExeDownload" Then
                     xKickExeDownloadMethodName = xTmpMethodName
@@ -477,6 +487,9 @@ Private Sub CreateCtpFile(ByVal vDataInfo As DataInfo, ByVal vMethodName As Stri
         End If
         If xPreviewMethodName > "" Then
             xBufferOfCommandListLeft = xBufferOfCommandListLeft & "<li id=""command" & Capitalize(xPreviewMethodName) & """ class=""text-button command-button display-none"">プレビュー</li>" & vbLf
+        End If
+        If xKickExePreviewMethodName > "" Then
+            xBufferOfCommandListLeft = xBufferOfCommandListLeft & "<li id=""command" & Capitalize(xKickExePreviewMethodName) & """ class=""text-button command-button display-none"">プレビュー<br>EXE起動</li>" & vbLf
         End If
         If xKickExeMethodName > "" Then
             xBufferOfCommandListLeft = xBufferOfCommandListLeft & "<li id=""command" & Capitalize(xKickExeMethodName) & """ class=""text-button command-button display-none"">EXE起動</li>" & vbLf
@@ -507,7 +520,7 @@ Private Sub CreateCtpFile(ByVal vDataInfo As DataInfo, ByVal vMethodName As Stri
         For Each xTmpMethodName In vDataInfo.JsMethodNameCollection
             xTmpMethodType = vDataInfo.GetMethodType(xTmpMethodName)
             Select Case xTmpMethodType
-            Case "load", "loadLayer", "loadHistoryLayer", "loadUploadLayer", "preview", "kickExe", "kickExeDownload", "get", "goto", "openWindow"
+            Case "load", "loadLayer", "loadHistoryLayer", "loadUploadLayer", "preview", "kickExe", "kickExePreview", "kickExeDownload", "get", "goto", "openWindow"
                 xBufferOfDummyButtons = xBufferOfDummyButtons & "    <input type=""button"" id=""dummy_" & xTmpMethodName & """ value=""" & xTmpMethodName & """>" & vbLf
             End Select
             If xTmpMethodType = "goto" Then
@@ -677,6 +690,7 @@ End Sub
 '*              : Rev 19.3.19  画面形式列の追加に対応 by 吉村
 '*              : Rev 19.5.23  無限スクロール対応など by 吉村
 '*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
+'*              : Rev 20.3.18  処理区分「kickExePreviewXxx」「previewFileXxx」追加対応 by 川村
 '************************************************************************
 Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
     Dim xMethodType As String
@@ -706,11 +720,13 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
     Dim xInsertMethodName As String
     Dim xPreviewMethodName As String
     Dim xKickExeMethodName As String
+    Dim xKickExePreviewMethodName As String
     Dim xKickExeDownloadMethodName As String
     Dim xWaitMethodName As String
     Dim xWaitPreviewMethodName As String
     Dim xWaitDownloadMethodName As String
     Dim xWaitUploadMethodName As String
+    Dim xPreviewFileMethodName As String
     Dim xDownloadMethodName As String
     Dim xUploadMethodName As String
     Dim xUploadFormMethodName As String
@@ -728,11 +744,13 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
     xInsertMethodName = ""
     xPreviewMethodName = ""
     xKickExeMethodName = ""
+    xKickExePreviewMethodName = ""
     xKickExeDownloadMethodName = ""
     xWaitMethodName = ""
     xWaitPreviewMethodName = ""
     xWaitDownloadMethodName = ""
     xWaitUploadMethodName = ""
+    xPreviewFileMethodName = ""
     xDownloadMethodName = ""
     xUploadMethodName = ""
     xUploadFormMethodName = ""
@@ -791,6 +809,11 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
                 xKickExeMethodName = xMethodName
             End If
         End If
+        If xKickExePreviewMethodName = "" Then
+            If vDataInfo.GetMethodType(xMethodName) = "kickExePreview" Then
+                xKickExePreviewMethodName = xMethodName
+            End If
+        End If
         If xKickExeDownloadMethodName = "" Then
             If vDataInfo.GetMethodType(xMethodName) = "kickExeDownload" Then
                 xKickExeDownloadMethodName = xMethodName
@@ -814,6 +837,11 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
         If xWaitUploadMethodName = "" Then
             If vDataInfo.GetMethodType(xMethodName) = "waitUpload" Then
                 xWaitUploadMethodName = xMethodName
+            End If
+        End If
+        If xPreviewFileMethodName = "" Then
+            If vDataInfo.GetMethodType(xMethodName) = "previewFile" Then
+                xPreviewFileMethodName = xMethodName
             End If
         End If
         If xDownloadMethodName = "" Then
@@ -866,6 +894,12 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
     Else
         xInsertMethodFunction = "asOnClick_" & xInsertMethodName & "();"
     End If
+    Dim xPreviewFileMethodFunction As String
+    If xPreviewFileMethodName = "" Then
+        xPreviewFileMethodFunction = "alert(""帳票出力は未実装です"");"
+    Else
+        xPreviewFileMethodFunction = xPreviewFileMethodName & "(this);"
+    End If
     Dim xDownloadMethodFunction As String
     If xDownloadMethodName = "" Then
         xDownloadMethodFunction = "alert(""ダウンロードは未実装です"");"
@@ -900,6 +934,13 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
         xBufferOfButtonsBinding = xBufferOfButtonsBinding & "                asOnClick_" & xPreviewMethodName & "();" & vbLf
         xBufferOfButtonsBinding = xBufferOfButtonsBinding & "                break;" & vbLf
         xBufferOfInitialCommandButtons = xBufferOfInitialCommandButtons & "#command" & Capitalize(xPreviewMethodName) & ","
+    End If
+    If xKickExePreviewMethodName > "" Then
+        xBufferOfButtonsBinding = xBufferOfButtonsBinding & "            case ""command" & Capitalize(xKickExePreviewMethodName) & """:" & vbLf
+        xBufferOfButtonsBinding = xBufferOfButtonsBinding & "                //プレビューEXE起動（コマンドリスト）" & vbLf
+        xBufferOfButtonsBinding = xBufferOfButtonsBinding & "                asOnClick_" & xKickExePreviewMethodName & "();" & vbLf
+        xBufferOfButtonsBinding = xBufferOfButtonsBinding & "                break;" & vbLf
+        xBufferOfInitialCommandButtons = xBufferOfInitialCommandButtons & "#command" & Capitalize(xKickExePreviewMethodName) & ","
     End If
     If xKickExeMethodName > "" Then
         xBufferOfButtonsBinding = xBufferOfButtonsBinding & "            case ""command" & Capitalize(xKickExeMethodName) & """:" & vbLf
@@ -966,7 +1007,7 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
     xBufferOfDummyButtonsBinding = ""
     For Each xMethodName In vDataInfo.JsMethodNameCollection
         Select Case vDataInfo.GetMethodType(xMethodName)
-        Case "load", "loadLayer", "loadHistoryLayer", "loadUpload", "loadUploadLayer", "update", "insert", "delete", "preview", "kickExe", "kickExeDownload", "wait", "waitPreview", "waitDownload", "waitUpload", "get", "uploadForm"
+        Case "load", "loadLayer", "loadHistoryLayer", "loadUpload", "loadUploadLayer", "update", "insert", "delete", "preview", "kickExe", "kickExePreview", "kickExeDownload", "wait", "waitPreview", "waitDownload", "waitUpload", "get", "uploadForm"
             xBufferOfGlobalUrl = xBufferOfGlobalUrl & "/*global URL_" & ConvertToSnakeCase(xMethodName, True) & ": false */" & vbLf
         Case "download"
             xBufferOfGlobalUrl = xBufferOfGlobalUrl & "/*global " & xMethodName & "Form: false */" & vbLf
@@ -1011,7 +1052,7 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
         End If
         
         Select Case vDataInfo.GetMethodType(xMethodName)
-        Case "load", "loadLayer", "loadHistoryLayer", "loadUploadLayer", "preview", "kickExe", "kickExeDownload", "get", "goto", "openWindow"
+        Case "load", "loadLayer", "loadHistoryLayer", "loadUploadLayer", "preview", "kickExe", "kickExePreview", "kickExeDownload", "get", "goto", "openWindow"
             xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "    $(""#dummy_" & xMethodName & """).click(function () {" & vbLf
             xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "        asOnClick_" & xMethodName & "();" & vbLf
             xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "    });" & vbLf
@@ -1025,11 +1066,14 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
             xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "    $(document).on(""click"", ""#tabArea_" & xMethodName & " .criteria-tab-item-off"", function () {" & vbLf
             xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "        asOnClick_" & xMethodName & "_tab(this);" & vbLf
             xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "    });" & vbLf
-            xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "    $(document).on(""click"", ""#downloadTable_" & xMethodName & " .show-detail"", function () {" & vbLf
+            xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "    $(document).on(""click"", ""#downloadTable_" & xMethodName & " .show-detail, #previewTable_" & xMethodName & " .show-detail"", function () {" & vbLf
             xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "        asOnClick_" & xMethodName & "_detailLink(this);" & vbLf
             xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "    });" & vbLf
             xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "    $(document).on(""click"", ""#detailArea_" & xMethodName & " .download-file"", function () {" & vbLf
             xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "        " & xDownloadMethodFunction & vbLf
+            xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "    });" & vbLf
+            xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "    $(document).on(""click"", ""#detailArea_" & xMethodName & " .preview-file"", function () {" & vbLf
+            xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "        " & xPreviewFileMethodFunction & vbLf
             xBufferOfDummyButtonsBinding = xBufferOfDummyButtonsBinding & "    });" & vbLf
         End If
         If vDataInfo.GetMethodType(xMethodName) = "uploadForm" Then
@@ -1070,6 +1114,8 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
         Select Case vDataInfo.GetMethodType(xMethodName)
         Case "preview"
             xBufferOfTemp = Replace(xBufferOfTemp, "{methodSuffix}", Mid(xMethodName, 8))
+        Case "kickExePreview"
+            xBufferOfTemp = Replace(xBufferOfTemp, "{methodSuffix}", Mid(xMethodName, 15))
         Case "waitPreview"
             xBufferOfTemp = Replace(xBufferOfTemp, "{methodSuffix}", Mid(xMethodName, 12))
         
@@ -1120,6 +1166,27 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
             xValidateLayerFunction = xValidateLayerFunction & "    //チェックOK"
             xBufferOfTemp = Replace(xBufferOfTemp, "{validateLayerForm}", xValidateLayerFunction)
         End If
+        If vDataInfo.GetMethodType(xMethodName) = "kickExePreview" Then
+            Dim xValidateLoadFunction_kickExePreview
+            Dim xLoadHistoryLayerMethodFunction_kickExePreview
+            xValidateLoadFunction_kickExePreview = ""
+            xLoadHistoryLayerMethodFunction_kickExePreview = ""
+            If xLoadMethodName > "" Then
+                xValidateLoadFunction_kickExePreview = xValidateLoadFunction_kickExePreview & "    if (!afValidate_" & xLoadMethodName & "()) {" & vbLf
+                xValidateLoadFunction_kickExePreview = xValidateLoadFunction_kickExePreview & "        return false;" & vbLf
+                xValidateLoadFunction_kickExePreview = xValidateLoadFunction_kickExePreview & "    }" & vbLf
+            End If
+            xValidateLoadFunction_kickExePreview = xValidateLoadFunction_kickExePreview & "    //チェックOK"
+            If xLoadHistoryLayerMethodName > "" Then
+                xLoadHistoryLayerMethodFunction_kickExePreview = xLoadHistoryLayerMethodFunction_kickExePreview & "                //履歴レイヤを表示" & vbLf
+                xLoadHistoryLayerMethodFunction_kickExePreview = xLoadHistoryLayerMethodFunction_kickExePreview & "                as_" & xLoadHistoryLayerMethodName & "(aspit.getFormData(null, null, null), ""preview"", true);"
+            Else
+                xLoadHistoryLayerMethodFunction_kickExePreview = xLoadHistoryLayerMethodFunction_kickExePreview & "                //TODO: 履歴レイヤを表示" & vbLf
+                xLoadHistoryLayerMethodFunction_kickExePreview = xLoadHistoryLayerMethodFunction_kickExePreview & "                //as_loadHistoryLayer(aspit.getFormData(null, null, null), ""preview"", true);"
+            End If
+            xBufferOfTemp = Replace(xBufferOfTemp, "{validateLoadFunction}", xValidateLoadFunction_kickExePreview)
+            xBufferOfTemp = Replace(xBufferOfTemp, "{loadHistoryLayerMethodFunction}", xLoadHistoryLayerMethodFunction_kickExePreview)
+        End If
         If vDataInfo.GetMethodType(xMethodName) = "kickExeDownload" Then
             Dim xValidateLoadFunction_kickExeDownload
             Dim xLoadHistoryLayerMethodFunction_kickExeDownload
@@ -1150,13 +1217,19 @@ Private Sub CreateJSFile(ByVal vDataInfo As DataInfo)
                 xBufferOfTemp = Replace(xBufferOfTemp, "{loadHistoryLayerMethodFunction}", "//as_loadHistoryLayer(aspit.getFormData(null, null, null), ""upload"", true);")
             End If
         End If
-        If vDataInfo.GetMethodType(xMethodName) = "waitUpload" Or vDataInfo.GetMethodType(xMethodName) = "waitDownload" Then
+        If vDataInfo.GetMethodType(xMethodName) = "waitUpload" Or vDataInfo.GetMethodType(xMethodName) = "waitDownload" Or vDataInfo.GetMethodType(xMethodName) = "waitPreview" Then
+            Dim xLoadHistoryLayerMethodFunction_wait
+            xLoadHistoryLayerMethodFunction_wait = ""
             If xLoadHistoryLayerMethodName > "" Then
-                xBufferOfTemp = Replace(xBufferOfTemp, "TODO: 履歴レイヤを再表示", "履歴レイヤを再表示")
-                xBufferOfTemp = Replace(xBufferOfTemp, "{loadHistoryLayerMethodFunction}", "as_" & xLoadHistoryLayerMethodName & "(aspit.getFormData(null, null, null), open, false);")
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //履歴レイヤを表示" & vbLf
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    var open = $(""#tabArea_" & xLoadHistoryLayerMethodName & " div.criteria-tab-item-on"").data(""tabType"");" & vbLf
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    as_" & xLoadHistoryLayerMethodName & "(aspit.getFormData(null, null, null), open, false);"
             Else
-                xBufferOfTemp = Replace(xBufferOfTemp, "{loadHistoryLayerMethodFunction}", "//as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);")
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //TODO: 履歴レイヤを表示" & vbLf
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //var open = $(""#tabArea_loadHistoryLayer div.criteria-tab-item-on"").data(""tabType"");" & vbLf
+                xLoadHistoryLayerMethodFunction_wait = xLoadHistoryLayerMethodFunction_wait & "                    //as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);"
             End If
+            xBufferOfTemp = Replace(xBufferOfTemp, "{loadHistoryLayerMethodFunction}", xLoadHistoryLayerMethodFunction_wait)
         End If
         If vDataInfo.GetMethodType(xMethodName) = "load" Then
             Dim xHideCommandButtuns_Load

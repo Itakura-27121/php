@@ -8,9 +8,9 @@
  * @param {object} vObj クリックされた対象のspanオブジェクト
  */
 function {methodName}(vObj) {
-    var $targetTd = $(vObj).parent();
-    {methodName}Form.sourceType.value = $targetTd.find(".sourceType").val();
-    {methodName}Form.shoriId.value = $targetTd.find(".shoriId").val();
+    var $this = $(vObj);
+    {methodName}Form.sourceType.value = $this.data("sourceType");
+    {methodName}Form.shoriId.value = $this.data("shoriId");
     {methodName}Form.submit();
 }
 
