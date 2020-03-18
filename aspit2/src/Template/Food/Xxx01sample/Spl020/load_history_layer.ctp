@@ -260,7 +260,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                         <div class="preview-download-button text-button preview-file"
                                              data-shori-id="<?= h($previewLog["処理ID"]) ?>">
                                             <?= $this->AspitFood->pdfIcon() ?>
-                                            　<?= h($this->isEdge() ? '帳票ＤＬ' : '帳票表示') ?>
+                                            <?= h($this->isEdge() ? '帳票ＤＬ' : '帳票表示') ?>
                                         </div>
                                     <?php endif; ?>
                                 </td>
