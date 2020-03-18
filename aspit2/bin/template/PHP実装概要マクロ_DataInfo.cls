@@ -128,6 +128,7 @@ End Sub
 '*  更新履歴    : Rev 18.6.27  新規作成 by 吉村
 '*              : Rev 19.3.7   vActionNameを追加および、メソッドの種類を多数追加 by 吉村
 '*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
+'*              : Rev 20.3.18  処理区分「previewFileXxx」追加対応 by 川村
 '************************************************************************
 Public Sub AddMethod(ByVal vMethodName As String, ByVal vActionName As String)
     Select Case GetMethodType(vMethodName)
@@ -135,7 +136,7 @@ Public Sub AddMethod(ByVal vMethodName As String, ByVal vActionName As String)
         meMethodNameCollection.Add vMethodName
         meCtpMethodNameCollection.Add vMethodName
         meJsMethodNameCollection.Add vMethodName
-    Case "goto", "openWindow"
+    Case "goto", "openWindow", "previewFile"
         meJsMethodNameCollection.Add vMethodName
     Case Else
         meMethodNameCollection.Add vMethodName
