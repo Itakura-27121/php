@@ -2165,7 +2165,7 @@ function asSetSearchCriteria() {
     }
     //従業員CD
     //検索条件で指定した従業員CDを遷移
-    $(pageMoveToTbr250Form.employeeCode).val($(meisaiForm.hidEmployeeCode).val());
+    $(pageMoveToTbr250Form.displayEmployeeCode).val($(meisaiForm.hidEmployeeCode).val());
     //従業員区分 (警告者一覧とは値の持ち方が異なるので、変換)
     var xEmployeeKubun = "3";
     switch ($(meisaiForm.searchEmployeeKubun).val()) {
