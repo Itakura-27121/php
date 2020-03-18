@@ -16,6 +16,7 @@ Option Explicit
 '*              : Rev 19.3.7   大幅機能追加 by 吉村
 '*              : Rev 19.3.19  PHP実装概要Rev1_2で画面形式列を追加 by 吉村
 '*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
+'*              : Rev 20.3.18  処理区分「kickExePreviewXxx」「previewFileXxx」追加対応 by 川村
 '************************************************************************
 
 '・モジュール
@@ -294,7 +295,7 @@ End Function
 '*  機能概要    : メソッドの種類を取得する
 '*  引数        : ByVal vMethodName : メソッド名
 '*  戻り値      : メソッドの種類
-'*  備考        : メソッドの種類一覧はRev 19.3.19現在以下の通り
+'*  備考        : メソッドの種類一覧はRev 20.3.18現在以下の通り
 '*              : ・初期表示（index）
 '*              : ・情報取得（getXxx）
 '*              : ・HTML読込（loadXxx）
@@ -303,9 +304,11 @@ End Function
 '*              : ・登録処理（insertXxx）
 '*              : ・削除処理（deleteXxx）
 '*              : ・帳票生成（previewXxx）
+'*              : ・帳票生成用Exe起動（kickExePreviewXxx）
 '*              : ・帳票生成待ち合わせ（waitPreviewXxx）
 '*              : ・ダウンロード用Exe起動（kickExeDownloadXxx）
 '*              : ・ダウンロード待ち合わせ（waitDownloadXxx）
+'*              : ・アップロードHTML読込（loadUploadXxx）
 '*              : ・アップロードレイヤHTML読込（loadUploadLayer）
 '*              : ・アップロードフォームHTML（uploadFormXxx）
 '*              : ・ファイルアップロード処理（uploadFileXxx）
@@ -313,6 +316,7 @@ End Function
 '*              : ・Exe起動（kickExeXxx）
 '*              : ・待ち合わせ（waitXxx）
 '*              : ・履歴レイヤHTML読込（loadHistoryLayerXxx）
+'*              : ・帳票出力（previewFileXxx）
 '*              : ・ファイルダウンロード（downloadFileXxx）
 '*              : ・画面遷移（JS処理・gotoXxx）
 '*              : ・ポップアップ（JS処理・openWindowXxx）
@@ -320,6 +324,7 @@ End Function
 '*  更新履歴    : Rev 18.6.27  新規作成 by 吉村
 '*              : Rev 19.3.7   メソッドの種類を多数追加 by 吉村
 '*              : Rev 19.10.21 処理区分「loadUploadXxx」追加対応 by 川村
+'*              : Rev 20.3.18  処理区分「kickExePreviewXxx」「previewFileXxx」追加対応 by 川村
 '************************************************************************
 Public Function GetMethodType(ByVal vMethodName As String)
     Dim xMethodType As String
@@ -354,11 +359,18 @@ Public Function GetMethodType(ByVal vMethodName As String)
         xMethodType = "delete"
         
     ElseIf InStr(vMethodName, "preview") = 1 Then
-        xMethodType = "preview"
+        'preview系
+        If InStr(vMethodName, "previewFile") = 1 Then
+            xMethodType = "previewFile"
+        Else
+            xMethodType = "preview"
+        End If
         
     ElseIf InStr(vMethodName, "kickExe") = 1 Then
         'kickExe系
-        If InStr(vMethodName, "kickExeDownload") = 1 Then
+        If InStr(vMethodName, "kickExePreview") = 1 Then
+            xMethodType = "kickExePreview"
+        ElseIf InStr(vMethodName, "kickExeDownload") = 1 Then
             xMethodType = "kickExeDownload"
         Else
             xMethodType = "kickExe"
