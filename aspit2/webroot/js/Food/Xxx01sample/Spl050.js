@@ -176,6 +176,11 @@ function afOnloadOnce() { // jshint ignore:line
         this.prevValue = this.value;
     });
 
+    //明細部：コードリンク
+    $(document).on("click", "#detailArea_loadMeisai span.link-text", function () {
+        asOnClick_openWindowSpl051($(this).data("code"));
+    });
+
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", function () {
         isModified_meisaiForm = true;
@@ -995,13 +1000,16 @@ var windowSpl051;
 
 /**
  * openWindowSpl051ボタン押下時処理。
+ *
+ * @param {string} vCode 指定コード
  */
-function asOnClick_openWindowSpl051() {
+function asOnClick_openWindowSpl051(vCode) {
     if (windowSpl051 != null && !windowSpl051.closed) {
         windowSpl051.close();
     }
     windowSpl051 = aspit.openWindow("", "windowSpl051", 1100, 600);
 
+    openWindowSpl051Form.code.value = (!!vCode ? vCode : "0");
     openWindowSpl051Form.submit();
 }
 

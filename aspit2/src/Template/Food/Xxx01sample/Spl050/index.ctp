@@ -209,6 +209,7 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowSpl051Form', 'type' => 'post', 'target' => 'windowSpl051', 'url' => $this->Url->build(['controller' => 'Spl051', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
+<input type="hidden" name="code" value="0">
 <?= $this->AspitFood->formEnd(); ?>
 
 

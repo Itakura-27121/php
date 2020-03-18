@@ -40,7 +40,7 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
+                        <span class="link-text" data-code="<?= h($row['プロトタイプCD']) ?>"><?= h($row['プロトタイプCD']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
                         <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
                     </td>

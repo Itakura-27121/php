@@ -121,18 +121,15 @@ class Spl051Controller extends BaseAspitXxx01sampleController
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
+            $requestData = $this->request->getData() + [
+                    'code' => '0'
+                ];
             $dao = new Spl051Dao($this);
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            if (!$requestData['code']) {
+                $this->logger->error('Spl051Controller->index：ポップアップ画面初期表示エラー');
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '明細画面よりコードを指定してください。');
             }
 
             //・設定リストの取得
