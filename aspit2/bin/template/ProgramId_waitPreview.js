@@ -4,22 +4,20 @@
 /**
  * {methodName}の処理。
  *
- * ※注：このサンプルは要改修の状態です。
- * ※このサンプルはpreview{methodSuffix}が定義されていない場合、呼び出されません。
+ * ※このサンプルはkickExePreview{methodSuffix}が定義されていない場合、呼び出されません。
  *
- * @param {Object} jsonOfPdf
- * @typedef {Object} jsonOfPdf
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
- * @property {string} resultMessage
+ * @property {string} shoriId
  * @property {string} batchId
- * @property {string} fileName
  */
-function as_{methodName}(jsonOfPdf) {
+function as_{methodName}(jsonOfWaiting) {
     //待ち合わせ
     var xMergeData = [
-        {"name": "batchId", "value": jsonOfPdf.batchId}
+        {"name": "shoriId", "value": jsonOfWaiting.shoriId}
         ,
-        {"name": "fileName", "value": jsonOfPdf.fileName}
+        {"name": "batchId", "value": jsonOfWaiting.batchId}
     ];
     var xData = aspit.getFormData(null, xMergeData, null);
     aspit.ajaxJSON({
@@ -27,23 +25,19 @@ function as_{methodName}(jsonOfPdf) {
         , url: URL_{METHOD_NAME}
         , data: xData
         , success: function (json) { // 正常系処理
-            switch (json.resultCode) {
-                case CODE_SUCCESSFUL:
-                    aspit.showPdf(jsonOfPdf.fileName, "納品明細書");
-                    aspit.closeLoadingWait();
-                    break;
-                case CODE_PROCESSING:
-                    //待ち合わせ続行
-                    window.setTimeout(function () {
-                        as_{methodName}(jsonOfPdf);
-                    }, 5000);
-                    break;
-                default:
-                    //エラー
-                    asShowMainMessage(json.resultMessage);
-                    //処理待ち画像非表示化
-                    aspit.closeLoadingWait();
-                    break;
+            if ($("#layerLevel1Container").css("display") === "block") {
+                if (json.status < 100) {
+                    //TODO: 必要ならば処理ステータス表示の更新
+                    if (json.status > 0) {
+                        $("#shoriStatusPreview_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
+                    }
+                    //毎秒更新チェック
+                    setTimeout(function () {
+                        as_{methodName}(jsonOfWaiting);
+                    }, 1000);
+                } else {
+{loadHistoryLayerMethodFunction}
+                }
             }
         }
         , error: function () { // Ajaxエラー時処理
