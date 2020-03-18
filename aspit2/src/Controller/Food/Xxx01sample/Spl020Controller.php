@@ -788,7 +788,7 @@ class Spl020Controller extends BaseAspitXxx01sampleController
     /**
      * アップロード待ち合わせ処理。
      *
-     * TODO: ダウンロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
+     * TODO: アップロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
      *
      * URL:/ASPIT_BASE/food/xxx01sample/spl020/waitUpload で呼ばれる。
      */
