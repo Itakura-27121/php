@@ -10,6 +10,7 @@ namespace App\Controller\Food\{Category}\Dao;
 use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
+use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
@@ -22,6 +23,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -258,7 +260,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用] 
+INSERT INTO [WZ_PHPプロトタイプ用]
 ([作成日時]
 ,[AspitID]
 ,[プロトタイプCD]
@@ -269,7 +271,7 @@ INSERT INTO [WZ_PHPプロトタイプ用]
 ,[プロトタイプファイル名]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
-) 
+)
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
@@ -585,7 +587,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING 
+MERGE INTO [Z_プロトタイプ用] USING
 (SELECT
  [プロトタイプCD]
 ,[プロトタイプ名称]
@@ -611,7 +613,7 @@ MERGE INTO [Z_プロトタイプ用] USING
 ,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
 ,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
  WHEN NOT MATCHED THEN
- INSERT 
+ INSERT
 ([プロトタイプCD]
 ,[プロトタイプ名称]
 ,[プロトタイプ区分]
@@ -621,7 +623,7 @@ MERGE INTO [Z_プロトタイプ用] USING
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
- VALUES 
+ VALUES
 (TMP.[プロトタイプCD]
 ,TMP.[プロトタイプ名称]
 ,TMP.[プロトタイプ区分]
@@ -659,7 +661,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用] 
+INSERT INTO [Z_プロトタイプ用]
 ([プロトタイプCD]
 ,[プロトタイプ名称]
 ,[プロトタイプ区分]
@@ -669,7 +671,7 @@ INSERT INTO [Z_プロトタイプ用]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
- VALUES 
+ VALUES
 (:prototypeCode
 ,:prototypeName
 ,:prototypeKubun
@@ -867,6 +869,156 @@ SQL;
         } else {
             throw new AspitNoRecordException();
         }
+    }
+    //endregion
+    
+    //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
+    /**
+     * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $settingList    設定リスト
+     * @param string $programId      プログラムID
+     * @return string [L_プレビューログF].[処理ID]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertPreviewLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
+    {
+        $criteriaList = [];
+        $criteria = '';
+
+        //・コード
+        switch ($requestData['protoCodeMethod']) {
+            case CodeMethod::VALUE:
+                if ($this->notEmpty($requestData['protoCodeFrom'])) {
+                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
+                } else {
+                    $criteria = '指定無し';
+                }
+                break;
+            case CodeMethod::MULTIPLE:
+                $protoCodeList = [];
+                if ($this->notEmpty($requestData['protoCodeList'])) {
+                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
+                }
+                if ($protoCodeList) {
+                    $count = count($protoCodeList);
+                    $criteria = $protoCodeList[0];
+                    if ($count > 1) {
+                        $criteria .= ' 他' . ($count - 1) . '件';
+                    }
+                } else {
+                    $criteria = '指定無し';
+                }
+                break;
+            case CodeMethod::FORWARD_MATCH:
+                if ($this->notEmpty($requestData['protoCodeFrom'])) {
+                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
+                } else {
+                    $criteria = '指定無し';
+                }
+                break;
+            case CodeMethod::RANGE:
+                if ($this->notEmpty($requestData['protoCodeFrom'])) {
+                    $criteria = $requestData['protoCodeFrom'];
+                    $criteria .= ' ～ ';
+                    if ($this->notEmpty($requestData['protoCodeTo'])) {
+                        $criteria .= $requestData['protoCodeTo'];
+                    }
+                } else {
+                    if ($this->notEmpty($requestData['protoCodeTo'])) {
+                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
+                    } else {
+                        $criteria = '指定無し';
+                    }
+                }
+                break;
+        }
+        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
+
+        if ($settingList['名称検索可否']) {
+            if ($this->notEmpty($requestData['protoName'])) {
+                $criteria = $requestData['protoName'];
+            } else {
+                $criteria = '指定無し';
+            }
+            $criteriaList[] = ['name' => '名称', 'value' => $criteria];
+        }
+
+
+        $dao = new LPreviewLogDao($this->info);
+        $shoriId = $dao->insertPreviewLog($createDateTime, $programId, '');
+        $dao->insertPreviewCriteria($shoriId, $createDateTime, $criteriaList);
+        return $shoriId;
+    }
+
+    /**
+     * [L_プレビューログF]と[L_プレビュー検索条件F] の削除処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * プレビュー用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
+     *
+     * @param string $shoriId [L_プレビューログF].[処理ID]
+     * @return int 削除行数
+     */
+    public function deletePreviewLogTables(string $shoriId): int
+    {
+        $dao = new LPreviewLogDao($this->info);
+        return $dao->deletePreviewLogAndCriteria($shoriId);
+    }
+
+    /**
+     * [M_ユーザ別画面別帳票表示設定]のレコード取得処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @return array [出力形式(ページ番号), 出力形式(出力日付), 出力形式(出力時間)]
+     * @throws AspitDatabaseException
+     */
+    public function selectConfigurePdfData(): array
+    {
+        $dao = new ConfigurePdfDao($this->info);
+        $result = $dao->selectData($this->getAspitSession()->workComCode(), $this->getAspitSession()->logonUserId(), $this->programId);
+        return [$result['formatPage'], $result['formatDate'], $result['formatTime']];
+    }
+    //endregion
+
+    //region waitPreviewメソッドでの利用を想定したサンプルメソッド
+    /**
+     * [L_プレビューログF].[処理ｽﾃｰﾀｽ] の取得処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param string $shoriId 処理ID
+     * @return string [L_プレビューログF].[処理ｽﾃｰﾀｽ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPreviewStatus(string $shoriId): string
+    {
+        $dao = new LPreviewLogDao($this->info);
+        return $dao->selectPreviewStatus($shoriId);
+    }
+
+    /**
+     * [L_プレビューログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * プレビュー用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
+     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
+     *
+     * @param string $shoriId [L_プレビューログF].[処理ID]
+     * @return int 更新行数
+     */
+    public function updatePreviewLogStatus_ProcessingToFailed(string $shoriId): int
+    {
+        $dao = new LPreviewLogDao($this->info);
+        return $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
     }
     //endregion
 
@@ -1227,6 +1379,38 @@ SQL;
         }
         //複数項目取得
         return $stmt->selectArrayData();
+    }
+
+    /**
+     * [L_プレビューログF] の取得処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param string $fcmode   FCMode
+     * @param int    $keepDays 表示日数
+     * @return array [L_プレビューログF]の２次元配列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPreviewLog(string $fcmode, int $keepDays): array
+    {
+        $dao = new LPreviewLogDao($this->info);
+        return $dao->selectListOfPreviewLog($fcmode, $this->programId, $keepDays);
+    }
+
+    /**
+     * [L_プレビュー検索条件F] の取得処理（プレビュー実行履歴の検索条件の取得）。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param string $fcmode   FCMode
+     * @param int    $keepDays 表示日数
+     * @return array ３次元配列（ [ 処理ID =>[L_プレビュー検索条件F]の２次元配列 ] という構造）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPreviewCriteria(string $fcmode, int $keepDays): array
+    {
+        $dao = new LPreviewLogDao($this->info);
+        return $dao->selectListOfPreviewCriteria($fcmode, $this->programId, $keepDays);
     }
 
     /**
