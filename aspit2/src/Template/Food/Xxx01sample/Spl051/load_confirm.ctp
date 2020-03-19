@@ -1,6 +1,6 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -10,55 +10,52 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $requestData
  * @version  Rev YY.M.D   No.nnn ＸＸＸＸＸ 新規作成 by ＸＸ
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 <table id="criteriaTable" class="criteria-table">
     <tr>
-        <td class="criteria-cell-label">
-            <span class="description">
-                名称検索可否
-                <input type="hidden" class="id" value="description_enableSearchName">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
-        </td>
+        <td class="criteria-cell-label">コード</td>
         <td>
-            <div class="flexbox-flex-start">
-                <?= h(EnableFilter::getText($requestData['enableSearchName'])) ?>
-                <?= $this->AspitFood->hidden('enableSearchName', ['val' => $requestData['enableSearchName']]); ?>
-            </div>
+            <?= h($requestData['code']); ?>
+            <?= $this->AspitFood->hidden('code', ['value' => $requestData['code']]); ?>
         </td>
     </tr>
     <tr>
-        <td class="criteria-cell-label">
-            <span class="description">
-                数量最小値
-                <input type="hidden" class="id" value="description_minAmount">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
-        </td>
+        <td class="criteria-cell-label">名称</td>
         <td>
-            <div class="flexbox-flex-start">
-                <?= h(number_format($requestData['minAmount'])) ?>
-                <?= $this->AspitFood->hidden('minAmount', ['val' => $requestData['minAmount']]); ?>
-            </div>
+            <?= h($requestData['name']); ?>
+            <?= $this->AspitFood->hidden('name', ['value' => $requestData['name']]); ?>
         </td>
     </tr>
     <tr>
-        <td class="criteria-cell-label">
-            <span class="description">
-                数量最大値
-                <input type="hidden" class="id" value="description_maxAmount">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
-        </td>
+        <td class="criteria-cell-label">区分</td>
         <td>
-            <div class="flexbox-flex-start">
-                <?= h(number_format($requestData['maxAmount'])) ?>
-                <?= $this->AspitFood->hidden('maxAmount', ['val' => $requestData['maxAmount']]); ?>
-            </div>
+            <?= h(ExistsFilter::getList()[$requestData['kubun']]); ?>
+            <?= $this->AspitFood->hidden('kubun', ['value' => $requestData['kubun']]); ?>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">数量</td>
+        <td>
+            <?= h($requestData['amount']); ?>
+            <?= $this->AspitFood->hidden('amount', ['value' => $requestData['amount']]); ?>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">倍率</td>
+        <td>
+            <?= h(number_format($requestData['rate'], 3)); ?>
+            <?= $this->AspitFood->hidden('rate', ['value' => $requestData['rate']]); ?>
+        </td>
+    </tr>
+    <tr>
+        <td class="criteria-cell-label">ファイル名</td>
+        <td>
+            <?= h($requestData['fileName']); ?>
+            <?= $this->AspitFood->hidden('fileName', ['value' => $requestData['fileName']]); ?>
         </td>
     </tr>
 </table>

@@ -126,6 +126,50 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
+
+    /**
+     * [Z_プロトタイプ用]のレコード取得処理。
+     *
+     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param string $code コード
+     * @return array 設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectRecord(string $code): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [Z_プロトタイプ用].[プロトタイプCD]
+,[Z_プロトタイプ用].[プロトタイプ名称]
+,[Z_プロトタイプ用].[プロトタイプ区分]
+,[Z_プロトタイプ用].[プロトタイプ数量]
+,[Z_プロトタイプ用].[プロトタイプ倍率]
+,[Z_プロトタイプ用].[プロトタイプファイル名]
+  FROM [Z_プロトタイプ用] WITH(NOLOCK)
+ WHERE [Z_プロトタイプ用].[プロトタイプCD] = :code
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('code', $code);
+
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //デフォルト値を返す
+            return [
+                'プロトタイプCD'    => '',
+                'プロトタイプ名称'    => '',
+                'プロトタイプ区分'    => '',
+                'プロトタイプ数量'    => '',
+                'プロトタイプ倍率'    => '',
+                'プロトタイプファイル名' => ''
+            ];
+        }
+    }
     //endregion
 
     //region ワークテーブルの操作関連のサンプルメソッド群
@@ -505,7 +549,7 @@ SQL;
     //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
-     * [Z_プロトタイプ設定]のレコード更新処理。
+     * [Z_プロトタイプ用]のレコード更新処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
@@ -518,22 +562,27 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [Z_プロトタイプ設定] SET
- [名称検索可否] = :enableSearchName
-,[数量最小値] = :minAmount
-,[数量最大値] = :maxAmount
+UPDATE [Z_プロトタイプ用] SET
+ [プロトタイプ名称] = :name
+,[プロトタイプ区分] = :kubun
+,[プロトタイプ数量] = :amount
+,[プロトタイプ倍率] = :rate
+,[プロトタイプファイル名] = :fileName
 ,[ﾕｰｻﾞID] = :logonUserId
 ,[更新日付] = :updateDateTime
- WHERE [ID] = 1
+ WHERE [プロトタイプCD] = :code
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindBoolValue('enableSearchName', $requestData['enableSearchName'] === EnableFilter::ENABLE);
-        $stmt->bindIntValue('minAmount', $requestData['minAmount']);
-        $stmt->bindIntValue('maxAmount', $requestData['maxAmount']);
+        $stmt->bindStrValue('name', $requestData['name']);
+        $stmt->bindIntValue('kubun', $requestData['kubun']);
+        $stmt->bindIntValue('amount', $requestData['amount']);
+        $stmt->bindDecValue('rate', $requestData['rate']);
+        $stmt->bindStrValue('fileName', $requestData['fileName']);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('code', $requestData['code']);
         //更新処理
         return $stmt->executeSql();
     }

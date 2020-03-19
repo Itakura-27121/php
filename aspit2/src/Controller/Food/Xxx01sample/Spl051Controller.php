@@ -126,10 +126,11 @@ class Spl051Controller extends BaseAspitXxx01sampleController
                 ];
             $dao = new Spl051Dao($this);
 
+            //・引継値チェック
             if (!$requestData['code']) {
-                $this->logger->error('Spl051Controller->index：ポップアップ画面初期表示エラー');
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '明細画面よりコードを指定してください。');
+                return;
             }
 
             //・設定リストの取得
@@ -141,12 +142,15 @@ class Spl051Controller extends BaseAspitXxx01sampleController
             $this->addJsUrlParameter('URL_LOAD_DATA', 'spl051', 'loadData');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'spl051', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'spl051', 'updateRecord');
-
+            $this->addJsNumberParameter('code', $requestData['code']);
+            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
+            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
             $this->set(compact('settingList'));
-        } catch (AspitException $e) {
+        } catch
+        (AspitException $e) {
             $this->logger->error('Spl051Controller->index：ポップアップ画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
@@ -166,12 +170,19 @@ class Spl051Controller extends BaseAspitXxx01sampleController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + [
+                'code' => '0'
+            ];
         $dao = new Spl051Dao($this);
+        $code = $requestData['code'];
 
         try {
             //・設定リストの取得
             $settingList = $dao->selectSettingList();
-            if ($settingList) {
+
+            //・レコード取得
+            $resultRecord = $dao->selectRecord($requestData['code']);
+            if ($resultRecord['プロトタイプCD']) {
                 $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_NO_RECORD;
@@ -183,7 +194,7 @@ class Spl051Controller extends BaseAspitXxx01sampleController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'settingList', 'resultRecord', 'code'));
     }
 
     /**

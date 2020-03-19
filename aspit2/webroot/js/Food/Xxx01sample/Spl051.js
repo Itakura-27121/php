@@ -3,6 +3,9 @@
 /*global URL_LOAD_DATA: false */
 /*global URL_LOAD_CONFIRM: false */
 /*global URL_UPDATE_RECORD: false */
+/*global code: false */
+/*global minAmount: false */
+/*global maxAmount: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -17,9 +20,12 @@
  * データフォームの要素定義
  *
  * @typedef {Object} dataForm
- * @property {Object} enableSearchName
- * @property {Object} minAmount
- * @property {Object} maxAmount
+ * @property {Object} code
+ * @property {Object} name
+ * @property {Object} kubun
+ * @property {Object} amount
+ * @property {Object} rate
+ * @property {Object} fileName
  */
 
 //DateObj
@@ -123,7 +129,11 @@ function asInitialize(vResetFlg) {
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandLoadConfirm,#commandDummy").removeClass("display-none");
+
+        //TODO:「load_data.ctp」の読み込み
+        asOnClick_loadData();
     }
+
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
@@ -153,7 +163,9 @@ function asInitialize(vResetFlg) {
     //TODO:         });
     //TODO: 例３）セレクトボックスが無い場合
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    aspit.closeLoadingWait();
+    if (vResetFlg) {
+        aspit.closeLoadingWait();
+    }
 }
 
 /**
@@ -233,7 +245,8 @@ function asOnClick_loadData() {
     isModified_dataForm = false;
 
     //検索実行
-    as_loadData(aspit.getFormData(null, null, null));
+    var xMergeData = [{"name": "code", "value": code}];
+    as_loadData(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -255,7 +268,7 @@ function as_loadData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandLoadConfirm, #commandUpdateRecord").addClass("display-none");
+    $("#commandLoadConfirm, #commandUpdateRecord, #dummy_loadConfirm").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     //Ajax呼び出し
@@ -287,10 +300,10 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadData").val() - 0) {
         case CODE_SUCCESSFUL:
             //コマンドボタンを表示
-            $("#commandLoadConfirm").removeClass("display-none");
+            $("#commandLoadConfirm, #dummy_loadConfirm").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            asShowMainMessage(getAspitMessage(CODE_UPDATE_NO_RECORD));
             break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
@@ -320,7 +333,8 @@ function asOnClick_loadConfirm() {
     }
 
     //検索実行
-    as_loadConfirm(aspit.getFormData(dataForm, null, null));
+    var xMergeData = [{"name": "code", "value": code}];
+    as_loadConfirm(aspit.getFormData(dataForm, xMergeData, null));
 }
 
 /**
@@ -329,26 +343,37 @@ function asOnClick_loadConfirm() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadConfirm() {
-    //数量最小値：数値チェック(整数8桁)
-    var $minAmount = $(dataForm.minAmount);
-    if (!aspit.validateNotEmpty($minAmount, "数量最小値")) {
+    var $obj;
+    //名称：最大長チェック(最大30桁)
+    $obj = $("#name");
+    if (!aspit.validateMaxLength($obj, "名称", 30)) {
         return false;
     }
-    if (!aspit.validateNumeric($minAmount, "数量最小値", 8)) {
+
+    //数量：数値チェック(整数8桁・最小値・最大値)
+    $obj = $("#amount");
+    if (!aspit.validateNotEmpty($obj, "数量")) {
         return false;
     }
-    //数量最大値：数値チェック(整数8桁)
-    var $maxAmount = $(dataForm.maxAmount);
-    if (!aspit.validateNotEmpty($maxAmount, "数量最大値")) {
+    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
         return false;
     }
-    if (!aspit.validateNumeric($maxAmount, "数量最大値", 8)) {
+
+    //倍率：数値チェック(整数4桁,小数3桁)
+    $obj = $("#rate");
+    if (!aspit.validateNotEmpty($obj, "倍率")) {
         return false;
     }
-    //数量最小値＆数量最大値：大小チェック
-    if (!aspit.validateCompareNumeric($minAmount, $maxAmount, "数量最小値と数量最大値")) {
+    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
         return false;
     }
+
+    //ファイル名：最大長チェック(最大100桁)
+    $obj = $("#fileName");
+    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
+        return false;
+    }
+
     //チェックOK
     return true;
 }
@@ -469,13 +494,13 @@ function as_updateRecord(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-            as_loadData(aspit.getFormData(null, null, null));
+            //再読み込み
+            var xMergeData = [{"name": "code", "value": code}];
+            as_loadData(aspit.getFormData(null, xMergeData, null));
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
