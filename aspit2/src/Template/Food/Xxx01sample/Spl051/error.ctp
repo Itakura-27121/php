@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「ポップアップ画面（明細無し）」のエラー画面のCTPファイル。
+ * 「ポップアップ画面（更新）」のエラー画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

@@ -19,7 +19,7 @@ use Cake\Http\Response;
 
 
 /**
- * 「ポップアップ画面（明細無し）」画面の業務画面コントローラー。
+ * 「ポップアップ画面（更新）」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/xxx01sample/spl051/ と対応。
  *
@@ -61,15 +61,6 @@ class Spl051Controller extends BaseAspitXxx01sampleController
     const REVISION = 'YY.M.D';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
     //endregion
 
     /** @var string FCMode。 */
@@ -150,8 +141,7 @@ class Spl051Controller extends BaseAspitXxx01sampleController
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
             $this->set(compact('settingList'));
-        } catch
-        (AspitException $e) {
+        } catch (AspitException $e) {
             $this->logger->error('Spl051Controller->index：ポップアップ画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));

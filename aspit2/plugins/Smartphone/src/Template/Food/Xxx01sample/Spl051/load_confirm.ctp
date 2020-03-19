@@ -4,7 +4,7 @@ use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
- * 「ポップアップ画面（明細無し）」の確認画面表示のCTPファイル。
+ * 「ポップアップ画面（更新）」の確認画面表示のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

@@ -11,14 +11,12 @@ use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
-use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 
 /**
- * 「ポップアップ画面（明細無し）」画面のDAOクラス。
+ * 「ポップアップ画面（更新）」画面のDAOクラス。
  *
  * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
  * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
@@ -45,22 +43,6 @@ class Spl051Dao extends BaseAspitFoodDao
     }
 
     //region index等での利用を想定したサンプルメソッド群
-
-    /**
-     * 店舗リストの存在チェック処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistTenpoList(array $criteria)
-    {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
-        $dao = new SelectboxTenpoDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
 
     /**
      * 設定リストの取得処理。

@@ -12,7 +12,7 @@
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
- * 「ポップアップ画面（明細無し）」画面用JavaScriptファイル
+ * 「ポップアップ画面（更新）」画面用JavaScriptファイル
  *
  * @version  Rev YY.M.D   No.nnn ＸＸＸＸＸ 新規作成 by ＸＸ
  */
@@ -65,7 +65,7 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_updateRecord();
                 break;
             case "commandDeleteRecord":
-                //更新（コマンドリスト）
+                //削除（コマンドリスト）
                 asOnClick_deleteRecord();
                 break;
 

@@ -69,14 +69,6 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_updateRecords();
                 break;
 
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
                 asToggleSearchBlock(true);
@@ -140,9 +132,6 @@ function afOnloadOnce() { // jshint ignore:line
     $("#dummy_loadLayerInsert").click(function () {
         asOnClick_loadLayerInsert();
     });
-    $(document).on("click", "#actionInsert_loadLayerInsert", function () {
-        asOnClick_insertRecord();
-    });
     $("#dummy_openWindowSpl051").click(function () {
         asOnClick_openWindowSpl051();
     });
@@ -184,6 +173,13 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", function () {
         isModified_meisaiForm = true;
+    });
+
+    /*--------------------
+     * レイヤ部イベント割り当て
+     */
+    $(document).on("click", "#actionInsert_loadLayerInsert", function () {
+        asOnClick_insertRecord();
     });
 
     /*--------------------
