@@ -590,11 +590,12 @@ function as_deleteRecord(vData) {
  */
 function as_loadMeisaiForSpl050() {
     if (parent.opener) {
-        if (!aspit.isSmartphone()) {
+        if (aspit.isSmartphone()) {
+            //スマートフォンは、無限スクロールのため通常の検索実行とする。
+            parent.opener.asOnClick_loadMeisai();
+        } else {
             parent.opener.meisaiForm.createDateTime.value = "";
             parent.opener.asStartPagination_loadMeisai(parent.opener.meisaiForm.page, "page");
-        } else {
-            parent.opener.asOnClick_loadMeisai();
         }
     }
 }
