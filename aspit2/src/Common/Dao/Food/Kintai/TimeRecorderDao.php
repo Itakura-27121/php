@@ -23,7 +23,7 @@ use App\Common\Utility\DateTimeUtility;
  * 勤怠機能共通用のDAOクラス。
  *
  * 主にASPのfood\tb\common\vbs_kintai_data_update_time.aspなどからI/Fを変更して移植。
- *
+ * // TODO
  * ・申請データ処理
  *
  * @category DataAccessObject
@@ -2842,7 +2842,7 @@ sql;
                         // 入店打刻の場合 ⇒ ペアとなる出店打刻も一緒に処理フラグ更新を行う
                         $count = $this->updateTimeRecorderStatusAll($updateStatus);
 
-                        // メモ：B_勤怠実績Fの修正ﾌﾗｸﾞを立てる処理削除
+                        // B_勤怠実績Fの修正ﾌﾗｸﾞを立てる処理削除
                         //入店エラー打刻があったとしても、打刻差異ではないものとする
 
                         break;
@@ -2857,14 +2857,14 @@ sql;
                         // 自打刻データ以外で未処理の打刻はエラー打刻とする
                         $count += $this->updateTimeRecorderStatusAll("1");
 
-                        //修正ﾌﾗｸﾞを1にする処理削除
+                        // B_勤怠実績Fの修正ﾌﾗｸﾞを立てる処理削除(ASPから動いていなかったもよう)
                         break;
 
                     default :
                         //上記以外の場合 ⇒ 自打刻データは処理結果に応じて更新
                         $count = $this->updateTimeRecorderStatus($updateStatus);
 
-                        //修正ﾌﾗｸﾞを1にする処理削除
+                        // B_勤怠実績Fの修正ﾌﾗｸﾞを立てる処理削除(ASPから動いていなかったもよう)
                         break;
                 }
             } catch (AspitDatabaseException $e) {
