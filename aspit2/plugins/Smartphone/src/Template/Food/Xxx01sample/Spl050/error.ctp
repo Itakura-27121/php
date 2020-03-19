@@ -25,10 +25,7 @@ use App\View\AspitFoodView;
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
-<?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
-
-<?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
-<!--コマンドリスト（右側）-->
+<!--コマンドリスト（左側）-->
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
@@ -38,6 +35,12 @@ use App\View\AspitFoodView;
         <li id="commandBackToTop" class="text-button command-button">ＴＯＰ<br>に戻る</li>
     <?php endif; ?>
 <?php endif; ?>
+
+<?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
+
+<?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
+<!--コマンドリスト（右側）-->
+
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>

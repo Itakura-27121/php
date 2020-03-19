@@ -25,7 +25,8 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label" colspan="2">
             <div class="flexbox-space-between">
                 <div>
-                    <span class="link-text" data-code="<?= h($row['プロトタイプCD']); ?>">コード：<?= h($row['プロトタイプCD']); ?></span>
+                    <span class="link-text"
+                          data-code="<?= h($row['プロトタイプCD']); ?>">コード：<?= h($row['プロトタイプCD']); ?></span>
                 </div>
                 <div>
                     <span>
@@ -53,8 +54,9 @@ use App\View\AspitFoodView;
         </td>
     </tr>
     <tr>
-        <td class="criteria-cell-label description">数量<input type="hidden" class="id"
-                                                             value="description_amount"></td>
+        <td class="criteria-cell-label description">数量
+            <input type="hidden" class="id" value="description_amount">
+        </td>
         <td class="cell-plain">
             <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
         </td>
