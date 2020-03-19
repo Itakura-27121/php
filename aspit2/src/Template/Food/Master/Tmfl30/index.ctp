@@ -404,7 +404,7 @@ function rangeZeroPad(int $start, int $end, int $digit)
                 <tr>
                     <td class="criteria-cell-label">送信タイミング</td>
                     <td class="cell-plain td-radio-status">
-                        <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>
+                        <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎日', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>
                         <span class="mar-10"></span>１
                         <?= $this->AspitFood->numberselect("warningMailDay1", range(1, 31), ['class' => 'warningMailDay', 'val' => $warningData['警告メール送信設定日1']]) ?>
                         <span class="mar-10">日</span>２
