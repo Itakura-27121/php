@@ -34,6 +34,7 @@ use App\View\AspitFoodView;
 <!--コマンドリスト（右側）-->
 <li id="commandLoadConfirm" class="text-button command-button command-important display-none">確認</li>
 <li id="commandUpdateRecord" class="text-button command-button command-important display-none">更新</li>
+<li id="commandDeleteRecord" class="text-button command-button command-important display-none">削除</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>

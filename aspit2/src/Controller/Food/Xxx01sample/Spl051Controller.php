@@ -117,7 +117,7 @@ class Spl051Controller extends BaseAspitXxx01sampleController
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(99999, 1);
             //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = 'ポップアップ画面（明細無し）';
+            $this->mainTitle = 'ポップアップ画面（更新）';
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -142,6 +142,7 @@ class Spl051Controller extends BaseAspitXxx01sampleController
             $this->addJsUrlParameter('URL_LOAD_DATA', 'spl051', 'loadData');
             $this->addJsUrlParameter('URL_LOAD_CONFIRM', 'spl051', 'loadConfirm');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'spl051', 'updateRecord');
+            $this->addJsUrlParameter('URL_DELETE_RECORD', 'spl051', 'deleteRecord');
             $this->addJsNumberParameter('code', $requestData['code']);
             $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
@@ -258,6 +259,52 @@ class Spl051Controller extends BaseAspitXxx01sampleController
             }
         } catch (AspitException $e) {
             $this->logger->error('Spl051Controller->updateRecord：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * 削除処理。
+     *
+     * URL:/ASPIT_BASE/food/xxx01sample/spl051/deleteRecord で呼ばれる。
+     */
+    public function deleteRecord()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('削除処理');
+        $this->logger->debug('Spl051Controller->deleteRecord：削除処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $dao = new Spl051Dao($this);
+
+        //・更新処理
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //・トランザクションテーブルの削除
+            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
+            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+                return $dao->deleteRecord($requestData);
+            }, $dao->getConnectionNo());
+
+            if ($rowCount > 0) {
+                $this->logger->debug('Spl051Controller->deleteRecord：削除処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Spl051Controller->deleteRecord：削除処理データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Spl051Controller->deleteRecord：削除処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }

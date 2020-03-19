@@ -3,6 +3,7 @@
 /*global URL_LOAD_DATA: false */
 /*global URL_LOAD_CONFIRM: false */
 /*global URL_UPDATE_RECORD: false */
+/*global URL_DELETE_RECORD: false */
 /*global code: false */
 /*global minAmount: false */
 /*global maxAmount: false */
@@ -62,6 +63,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandUpdateRecord":
                 //更新（コマンドリスト）
                 asOnClick_updateRecord();
+                break;
+            case "commandDeleteRecord":
+                //更新（コマンドリスト）
+                asOnClick_deleteRecord();
                 break;
 
             case "actionResetCriteria":
@@ -128,7 +133,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadConfirm,#commandDummy").removeClass("display-none");
+        $("#commandLoadConfirm, #commandDummy").removeClass("display-none");
 
         //TODO:「load_data.ctp」の読み込み
         asOnClick_loadData();
@@ -177,7 +182,7 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "ポップアップ画面（明細無し）"))) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "ポップアップ画面（更新）"))) {
             return false;
         }
     }
@@ -268,7 +273,7 @@ function as_loadData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandLoadConfirm, #commandUpdateRecord, #dummy_loadConfirm").addClass("display-none");
+    $("#commandLoadConfirm, #commandUpdateRecord, #commandDeleteRecord, #dummy_loadConfirm").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     //Ajax呼び出し
@@ -300,7 +305,7 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadData").val() - 0) {
         case CODE_SUCCESSFUL:
             //コマンドボタンを表示
-            $("#commandLoadConfirm, #dummy_loadConfirm").removeClass("display-none");
+            $("#commandLoadConfirm, #commandDeleteRecord, #dummy_loadConfirm").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_UPDATE_NO_RECORD));
@@ -387,7 +392,7 @@ function as_loadConfirm(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandLoadConfirm, #commandUpdateRecord").addClass("display-none");
+    $("#commandLoadConfirm, #commandUpdateRecord, #commandDeleteRecord").addClass("display-none");
     //データエリアをクリア・メッセージを非表示
     $("#dataArea").empty();
     asHideMainMessage();
@@ -501,6 +506,64 @@ function as_updateRecord(vData) {
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
+//region deleteRecord用の関数（削除処理）
+
+/**
+ * deleteRecordボタン押下時処理。
+ */
+function asOnClick_deleteRecord() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
+    isModified_dataForm = false;
+
+    //更新実行
+    var xMergeData = [{"name": "code", "value": code}];
+    as_deleteRecord(aspit.getFormData(null, xMergeData, null));
+}
+
+/**
+ * 削除実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_deleteRecord(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandLoadConfirm, #commandDeleteRecord, #dummy_loadConfirm").addClass("display-none");
+    //データエリアをクリア
+    $("#dataArea").empty();
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_deleteRecord"
+        , url: URL_DELETE_RECORD
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

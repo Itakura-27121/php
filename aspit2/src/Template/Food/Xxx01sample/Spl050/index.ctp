@@ -191,7 +191,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
+        最小値と最大値は設定値に従います。設定画面より設定してください。<br>
         <?= date_create('now')->format(DateTimeUtility::DATE_TIME); ?>時点では、
         最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
     </div>
