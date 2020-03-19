@@ -1,0 +1,92 @@
+@charset "utf-8";
+/**
+ * 「サンプル画面(明細あり)」スマートフォン向け画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev YY.M.D   No.YY_nnn ＸＸＸＸＸ 新規作成 by ＸＸ
+ */
+
+/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
+
+
+/*region index用 */
+
+#criteriaTable {
+    width: 100%;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    min-width: 60px;
+}
+
+/*途中改行抑止*/
+#protoCodeMethodArea label {
+    display: inline-block;
+    max-width: 200px;
+}
+
+/*検索ボタン*/
+#requestAdditionFlexContainer {
+    margin: 0 0 20px auto;
+}
+
+.request-action-button {
+    width: 80px;
+    height: 20px;
+    padding: 3px;
+}
+
+/*endregion*/
+
+
+/*region loadMeisai用 */
+
+#buttonAreaContainer_loadMeisai {
+    height: 40px;
+}
+
+/*ボタンエリア*/
+#buttonArea_loadMeisai {
+    width: auto;
+    padding: 5px;
+    margin-bottom: 5px;
+}
+
+#buttonArea_loadMeisai.bottom-fixed {
+    position: fixed;
+    bottom: 10px;
+    z-index: 10;
+    background-color: white;
+    opacity: 0.9;
+}
+
+#buttonArea_loadMeisai div.text-button {
+    display: inline-block;
+    width: 120px;
+    margin: 2px;
+    padding: 4px;
+    border-radius: 2px;
+}
+
+/*明細テーブル*/
+table.denpyo-meisai-table {
+    width: 100%;
+}
+
+table.denpyo-meisai-table tr td {
+    height: 22px;
+}
+
+/*明細部処理待ち画像*/
+#loadingWait_loadMeisai {
+    margin-bottom: 80px;
+}
+
+/*endregion*/
+
+/*region loadLayerInsert用 */
+#layerContainer_loadLayerInsert {
+    width: auto;
+}
+
+/*endregion*/

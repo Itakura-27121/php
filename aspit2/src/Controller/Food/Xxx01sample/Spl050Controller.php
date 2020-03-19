@@ -411,9 +411,9 @@ class Spl050Controller extends BaseAspitXxx01sampleController
     public function beforeRender(Event $event)
     {
         //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
+        if ($this->isSmartphone()) {
+            $this->viewTheme = 'Smartphone';
+        }
         //if ($this->isTablet()) {
         //    $this->viewTheme = 'Tablet';
         //}
