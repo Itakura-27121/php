@@ -4182,10 +4182,14 @@ sql;
         try {
             $ret = $stmt->selectFirstRow();
             if ($ret["店舗CD"] === $ouenTenpoCode &&
-                $ret["応援終了時間"] === "" && $ret["打刻応援終了時間"] === "" &&
-                DateTimeUtility::compareTime($ret["開始時間"], $ret["応援開始時間"], $endTime) <= 0) {
-                // 店舗CDが一致 AND 終了時間が未入力 AND 終了時間が未打刻 AND 開始時間が終了時間より前⇒ 終了セット対象の応援Fと判断
-                $targetStartTime = $ret["応援開始時間"];
+                $ret["応援終了時間"] === "" && $ret["打刻応援終了時間"] === ""){
+                if($ret["応援開始時間"] === '99:99'){
+                    //99:99はdate型にできないため、先に処理
+                    $targetStartTime = $ret["応援開始時間"];
+                }elseif(DateTimeUtility::compareTime($ret["開始時間"], $ret["応援開始時間"], $endTime) <= 0){
+                    // 店舗CDが一致 AND 終了時間が未入力 AND 終了時間が未打刻 AND 開始時間が終了時間より前⇒ 終了セット対象の応援Fと判断
+                    $targetStartTime = $ret["応援開始時間"];
+                }
             }
         } catch (AspitNoRecordException $e) {
             // 最新応援Fなし ⇒ 終了セット対象の応援Fなし
