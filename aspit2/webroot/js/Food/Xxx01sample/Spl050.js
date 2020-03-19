@@ -194,6 +194,13 @@ function afOnloadOnce() { // jshint ignore:line
         });
     }
 
+    //SPL050の画面を閉じるときにSPL051の画面も閉じる
+    $(window).on("unload", function () {
+        if (windowSpl051) {
+            windowSpl051.close();
+        }
+    });
+
     return true;
 }
 
