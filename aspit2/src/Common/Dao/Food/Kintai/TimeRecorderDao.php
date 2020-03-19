@@ -2842,7 +2842,7 @@ sql;
                         // 入店打刻の場合 ⇒ ペアとなる出店打刻も一緒に処理フラグ更新を行う
                         $count = $this->updateTimeRecorderStatusAll($updateStatus);
 
-                        // メモ：B_勤怠実績Fの修正ﾌﾗｸﾞを立てる処理削除
+                        // B_勤怠実績Fの修正ﾌﾗｸﾞを立てる処理削除
                         //入店エラー打刻があったとしても、打刻差異ではないものとする
 
                         break;
@@ -2857,32 +2857,14 @@ sql;
                         // 自打刻データ以外で未処理の打刻はエラー打刻とする
                         $count += $this->updateTimeRecorderStatusAll("1");
 
-                        //TODO:修正フラグを立てる処理消しましたよってコメント残す　その時↓の処理消す
-                        /*
-                         * ASP版では修正ﾌﾗｸﾞを立てる記述があるが、既存不具合(？)でその処理を通らず、
-                         * 結果的に修正ﾌﾗｸﾞが立たない動作をしている。
-                         * ASP版の動作に合わせるため、以下の処理はコメントアウトする
-                        // B_勤怠実績Fの修正ﾌﾗｸﾞを立てる
-                        if ($updateStatus === "1" && $count > 0) {
-                            $this->registerBKintaiRetouchFlg();
-                        }
-                        */
+                        // B_勤怠実績Fの修正ﾌﾗｸﾞを立てる処理削除(ASPから動いていなかったもよう)
                         break;
 
                     default :
                         //上記以外の場合 ⇒ 自打刻データは処理結果に応じて更新
                         $count = $this->updateTimeRecorderStatus($updateStatus);
 
-                        //TODO:修正フラグを立てる処理消しましたよってコメント残す　その時↓の処理消す
-                        /*
-                         * ASP版では修正ﾌﾗｸﾞを立てる記述があるが、既存不具合(？)でその処理を通らず、
-                         * 結果的に修正ﾌﾗｸﾞが立たない動作をしている。
-                         * ASP版の動作に合わせるため、以下の処理はコメントアウトする
-                        // B_勤怠実績Fの修正ﾌﾗｸﾞを立てる
-                        if ($updateStatus === "1" && $count > 0) {
-                            $this->registerBKintaiRetouchFlg();
-                        }
-                        */
+                        // B_勤怠実績Fの修正ﾌﾗｸﾞを立てる処理削除(ASPから動いていなかったもよう)
                         break;
                 }
             } catch (AspitDatabaseException $e) {
@@ -3344,12 +3326,10 @@ sql;
      */
     private function registerDakokuStoreOut()
     {
-        //TODO:障害4：カウントを更新したいが、ここで[B_応援実績F]を作成していいのかどうか
-        //TODO:１．本来できないので、入店時の処理が変わるのでは。
-        //TODO:２．次が入店じゃない場合？(エラーになりそうだからそれほど影響ないかもしれないが、部署移動、カウントが気になる)
-        //TODO:３．[B_応援実績F]がない場合、開始時間はどうするのか。
+        //退店時かつカウント打刻と同時の場合、カウント処理のみ行う
+        //カウント打刻がない場合、何もしない
         If ($this->_dakokuData->getCount1() !== '0' || $this->_dakokuData->getCount2() !== '0' || $this->_dakokuData->getCount3() !== '0') {
-            return $this->registerDakokuCount(); //TODO:とりあえずカウントと同じ処理を実行
+            return $this->registerDakokuCount();
         } else {
             return KintaiCommonResultCode::FINISH;
         }
@@ -3787,7 +3767,6 @@ sql;
         }
 
         //最初に部署移動不可、その後に部署移動を入れても不可
-        //TODO:正常打刻がないと全部エラーはいいのかどうか。。。
         if (count($data) === 0) {
             // 事前打刻なしの場合：エラー
             $this->logger->error('TimeRecorderDao->registerDakokuBusho：事前の打刻がないため、部署移動打刻不可。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】');
@@ -5056,99 +5035,6 @@ sql;
         $stmt->bindStrValue('nengappi', $this->_dakokuData->getNengappi());
 
         return $stmt->executeSql();
-    }
-
-    /**
-     * B_勤怠実績Fの修正ﾌﾗｸﾞを立てる
-     *
-     * @throws AspitDatabaseException
-     */
-    private function registerBKintaiRetouchFlg()
-    {
-        //TODO:関数削除予定
-
-        // B_勤怠実績Fの存在確認
-        $sql = <<<sql
-SELECT 企業CD
-  FROM B_勤怠実績F
- WHERE 企業CD   = :kigyoCode
-   AND 社員CD   = :employeeCode
-   AND 年月日   = :nengappi
-sql;
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $this->_dakokuData->getKigyoCode());
-        $stmt->bindStrValue('employeeCode', $this->_dakokuData->getEmployeeCode());
-        $stmt->bindStrValue('nengappi', $this->_dakokuData->getNengappi());
-
-        if ($stmt->selectExistData()) {
-
-            // データが存在する場合は修正ﾌﾗｸﾞを更新
-            $sql = <<<sql
-UPDATE B_勤怠実績F
-   SET 修正ﾌﾗｸﾞ  = 1
-     , ﾕｰｻﾞID   = :userId
-     , 更新日付  = :updateDate
- WHERE 企業CD   = :kigyoCode
-   AND 社員CD   = :employeeCode
-   AND 年月日   = :nengappi
-sql;
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('userId', $this->_dakokuData->getUserId());
-            $stmt->bindStrValue('updateDate', $this->_dakokuData->getDakokuTime());
-            $stmt->bindStrValue('kigyoCode', $this->_dakokuData->getKigyoCode());
-            $stmt->bindStrValue('employeeCode', $this->_dakokuData->getEmployeeCode());
-            $stmt->bindStrValue('nengappi', $this->_dakokuData->getNengappi());
-            $stmt->executeSql();
-        } else {
-            $sql = <<<sql
-INSERT INTO B_勤怠実績F
-     ( 企業CD
-     , 社員CD
-     , 年月日
-     , 店舗CD
-     , 部署CD
-     , 勤務区分
-     , 入力店舗CD
-     , 修正ﾌﾗｸﾞ
-     , 打刻なしﾌﾗｸﾞ
-     , 確認ﾌﾗｸﾞ
-     , 表示用社員CD 
-     , 社員区分 
-     , 氏名 
-     , ﾕｰｻﾞID
-     , 更新日付
-) VALUES 
-     ( :kigyoCode
-     , :employeeCode
-     , :nengappi
-     , :tenpoCode1
-     , :bushoCode
-     , 0
-     , :tenpoCode2
-     , 1
-     , 0
-     , 0
-     , :displayEmployeeCode
-     , :employeeKubun
-     , :employeeName
-     , :userId
-     , :updateDate
-)
-sql;
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('kigyoCode', $this->_dakokuData->getKigyoCode());
-            $stmt->bindStrValue('employeeCode', $this->_dakokuData->getEmployeeCode());
-            $stmt->bindStrValue('nengappi', $this->_dakokuData->getNengappi());
-            $stmt->bindStrValue('tenpoCode1', $this->_employeeInfo->getTenpoCode());
-            $stmt->bindStrValue('tenpoCode2', $this->_employeeInfo->getTenpoCode());
-            $stmt->bindStrValue('bushoCode', $this->_employeeInfo->getBushoCode());
-            $stmt->bindStrValue('displayEmployeeCode', $this->_employeeInfo->getShainCodeForDisplay());
-            $stmt->bindStrValue('employeeKubun', $this->_employeeInfo->getShainKubun());
-            $stmt->bindStrValue('employeeName', $this->_employeeInfo->getShainName());
-            $stmt->bindStrValue('userId', $this->_dakokuData->getUserId());
-            $stmt->bindStrValue('updateDate', $this->_dakokuData->getDakokuTime());
-            $stmt->executeSql();
-        }
     }
 
     /**
