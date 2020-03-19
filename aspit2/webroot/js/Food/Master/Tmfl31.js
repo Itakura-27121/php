@@ -691,18 +691,18 @@ function afValidateUpdateDate() {
         var $targetSelectValueOver = $("#selectValueOverTimeSet_" + i);
         var $targetInputValueOver = $("#inputValueOverTimeSet_" + i);
         // 正の整数チェック ("○○時間"テキストボックス)
-        if (!aspit.validateNumericCode1($targetInputValueOver, "１ヶ月の残業時間警告", 3)) {
+        if (!aspit.validateNumericCode1($targetInputValueOver, "1か月の残業時間警告", 3)) {
             return false;
         }
         // 必須チェック ("○○時間"テキストボックス)
         if ($targetSelectValueOver.val() !== "0") {
-            if (!aspit.validateNotEmpty($targetInputValueOver, "１ヶ月の残業時間警告")) {
+            if (!aspit.validateNotEmpty($targetInputValueOver, "1か月の残業時間警告")) {
                 return false;
             }
         }
         // 必須チェック ("○○日まで"セレクトボックス)
         if ($targetInputValueOver.val() !== "") {
-            if (!aspit.validateNumericCode1($targetSelectValueOver, "１ヶ月の残業時間警告", 2)) {
+            if (!aspit.validateNumericCode1($targetSelectValueOver, "1か月の残業時間警告", 2)) {
                 return false;
             }
         }

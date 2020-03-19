@@ -404,14 +404,14 @@ function rangeZeroPad(int $start, int $end, int $digit)
                 <tr>
                     <td class="criteria-cell-label">送信タイミング</td>
                     <td class="cell-plain td-radio-status">
-                        <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎回', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>
-                        <span class="mar-10"></span>１
+                        <?= $this->AspitFood->radio('warningMailTiming', ['0' => '毎日', '1' => '定期'], ['val' => $warningData['警告メール送信タイミング']]); ?>
+                        <span class="mar-10"></span>1
                         <?= $this->AspitFood->numberselect("warningMailDay1", range(1, 31), ['class' => 'warningMailDay', 'val' => $warningData['警告メール送信設定日1']]) ?>
-                        <span class="mar-10">日</span>２
+                        <span class="mar-10">日</span>2
                         <?= $this->AspitFood->select("warningMailDay2", [0 => ''] + range(0, 31), ['class' => 'warningMailDay', 'val' => $warningData['警告メール送信設定日2']]) ?>
-                        <span class="mar-10">日</span>３
+                        <span class="mar-10">日</span>3
                         <?= $this->AspitFood->select("warningMailDay3", [0 => ''] + range(0, 31), ['class' => 'warningMailDay', 'val' => $warningData['警告メール送信設定日3']]) ?>
-                        <span class="mar-10">日</span>４
+                        <span class="mar-10">日</span>4
                         <?= $this->AspitFood->select("warningMailDay4", [0 => ''] + range(0, 31), ['class' => 'warningMailDay', 'val' => $warningData['警告メール送信設定日4']]) ?>
                         <span class="mar-10">日</span>
                     </td>
