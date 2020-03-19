@@ -259,16 +259,16 @@ use App\View\AspitFoodView;
                 </table>
             </div>
             <div class="description-indent-block">
-                ・１ヶ月の累計残業時間　＝　当月度の累計残業時間が対象<br/>
-                ・２ヶ月の累計残業時間　＝　当月度～前月度の累計残業時間が対象<br/>
-                ・３ヶ月の累計残業時間　＝　当月度～前々月度の累計残業時間が対象<br/>
-                ・１年間の累計残業時間　＝　当年度の累計残業時間が対象
+                ・1か月の累計残業時間　＝　当月度の累計残業時間が対象<br/>
+                ・2か月の累計残業時間　＝　当月度～前月度の累計残業時間が対象<br/>
+                ・3か月の累計残業時間　＝　当月度～前々月度の累計残業時間が対象<br/>
+                ・1年間の累計残業時間　＝　当年度の累計残業時間が対象
             </div>
         </div>
     </div>
     <div class="layer-description" id="warningOvertimeOneMonth">
         <div class="flexbox-space-between">
-            <div class="title-main">「１ヶ月の残業時間警告」の説明</div>
+            <div class="title-main">「1か月の残業時間警告」の説明</div>
             <div>
                 <div class="layer-closer-description layer-close-button text-button">
                     閉じる
