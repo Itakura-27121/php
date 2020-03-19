@@ -34,6 +34,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.9.26  【保守対応】勤怠打刻エラー対応 by 力久
  * @version  Rev 19.11.7  【保守対応】新部署CD対応およびXML読み込みエラー対応 by 吉村み
  * @version  Rev 20.1.23  【保守対応】出勤打刻をせずに退勤を打刻しようとするとエラーメッセージが表示される不具合を修正（help-5139） by 末永
+ * @version  Rev 20.3.19  No.58  【保守】タイムレコーダー2018打刻チェック追加およびタイムレコーダー気になる所再テスト(help-4545) by 力久
  */
 class TimeRecorderDao extends KintaiDao
 {
