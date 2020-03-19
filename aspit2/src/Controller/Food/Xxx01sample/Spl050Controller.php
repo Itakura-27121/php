@@ -181,6 +181,8 @@ class Spl050Controller extends BaseAspitXxx01sampleController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'page'           => '1',
+            'limit'          => '',
             'protoName'      => '',
         ];
         $dao = new Spl050Dao($this);
@@ -196,9 +198,10 @@ class Spl050Controller extends BaseAspitXxx01sampleController
                 $this->logger->debug('Spl050Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
+                //初回は１ページ目を表示
+                //TODO: Spl051からの更新処理の場合、ページを維持する
+                $pagingData->limit = $requestData['limit'] ? (int)$requestData['limit'] : (int)$requestData['pageLimit'];
+                $pagingData->page = (int)$requestData['page'];
             } else {
                 //・ワークデータ更新
                 $this->logger->debug('Spl050Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
@@ -215,6 +218,14 @@ class Spl050Controller extends BaseAspitXxx01sampleController
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
+
+                //TODO: 表示対象が無い場合、１ページ目に移動し再取得（Spl051の更新処理時）
+                if (count($pagingData->data) === 0) {
+                    $pagingData->page = 1;
+                    $this->logger->debug('Spl050Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを再取得');
+                    $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+                }
+
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {

@@ -499,9 +499,13 @@ function as_updateRecord(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+
             //再読み込み
             var xMergeData = [{"name": "code", "value": code}];
             as_loadData(aspit.getFormData(null, xMergeData, null));
+
+            //明細再表示
+            as_loadMeisaiForSpl050();
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -558,6 +562,9 @@ function as_deleteRecord(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
+
+            //明細再表示
+            as_loadMeisaiForSpl050();
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -570,4 +577,25 @@ function as_deleteRecord(vData) {
     });
 }
 
+//endregion
+
+//region loadMeisaiForSpl050用の関数（サンプル明細画面の再表示）
+/**
+ * 明細再表示処理。
+ *
+ * //TODO: ・親画面（parent.opener）のページネーション処理を呼び出す。
+ * //TODO: 　親画面のJsファイルに「asStartPagination_loadMeisai()」が定義されていること。
+ * //TODO: ・作成日時を初期化し、最新のDB情報でワークを作成させる。
+ * //TODO; ・ページ切替でのページネーション処理とし、明細表示時にページを維持させる。
+ */
+function as_loadMeisaiForSpl050() {
+    if (parent.opener) {
+        if (!aspit.isSmartphone()) {
+            parent.opener.meisaiForm.createDateTime.value = "";
+            parent.opener.asStartPagination_loadMeisai(parent.opener.meisaiForm.page, "page");
+        } else {
+            parent.opener.asOnClick_loadMeisai();
+        }
+    }
+}
 //endregion
