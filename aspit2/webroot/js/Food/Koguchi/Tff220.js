@@ -142,8 +142,10 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //フォーカス移動時イベント
-    $(document).on("blur", "table.detail-table input.validate-target", function () {
-        currentBlurObjectName = $(this).parents("table").prop("id").replace("DataTable", "") + "_" + $(this).prop("name");
+    $(document).on("blur", "table.detail-table input.validate-target,#simulatorRemarks", function () {
+        if ($(this).prop("id") !== "simulatorRemarks") {
+            currentBlurObjectName = $(this).parents("table").prop("id").replace("DataTable", "") + "_" + $(this).prop("name");
+        }
         asOnBlur_meisaiInputData($(this));
     });
     //三角形開閉ボタン
@@ -733,8 +735,8 @@ function asOnBlur_meisaiInputData($vThisObject) {
  */
 function validateMeisaiInputData($vObject, vFocusFlag) {
     if ($vObject.prop("id") === "simulatorRemarks") {
-        //備考（全角500文字以内）
-        if (!aspit.validateMaxLength($vObject, "備考", 1000)) {
+        //備考（全角250文字以内）
+        if (!aspit.validateMaxLength($vObject, "備考", 500)) {
             return false;
         }
     } else {

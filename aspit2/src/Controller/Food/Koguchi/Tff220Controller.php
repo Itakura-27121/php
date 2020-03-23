@@ -31,7 +31,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.3.2';
+    const REVISION = '20.3.23';
     //endregion
 
     /** @var string FCMode。 */
@@ -365,7 +365,7 @@ class Tff220Controller extends BaseAspitKoguchiController
             //一時保存（Tff160からポップアップの場合もこっち）
             if ($isRequestFromTff160) {
                 $resultMessage .= "で予算が反映されました。\n";
-                $resultMessage .= '予算を確定する場合は、経費売上予算入力画面で申請してください。';
+                $resultMessage .= '予算を申請する場合は、経費売上予算入力画面より行ってください';
             } else {
                 $resultMessage .= "で予算が一時保存されました。\n";
                 $resultMessage .= '予算を確定する場合は、本画面で確定してください。';
