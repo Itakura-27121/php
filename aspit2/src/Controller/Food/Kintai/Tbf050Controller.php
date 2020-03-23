@@ -43,11 +43,12 @@ use Exception;
  * @version  Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  Rev 18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  * @version  Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
+ * @version  Rev 20.3.23  【保守対応】No.120 勤怠の確認処理をしているが勤怠入力ができてしまう(help-5398) by 吉村み
  */
 class Tbf050Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '18.2.15';
+    const REVISION = '20.3.23';
     /** 表示件数初期値。 */
     const SEARCHED_RECORD_LIMIT_OVER = 1000;
 

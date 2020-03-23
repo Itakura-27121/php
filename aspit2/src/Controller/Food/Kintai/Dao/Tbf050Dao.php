@@ -24,6 +24,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
  * @version  Rev 19.10.1  【保守対応】強制更新時に応援データが削除される不具合対応(help-4624) by 岩武
  * @version  Rev 19.12.26 【保守対応】有休失効前に遡って有休を消化したい(help-4965) by 岩武
+ * @version  Rev 20.3.23  【保守対応】No.120 勤怠の確認処理をしているが勤怠入力ができてしまう(help-5398) by 吉村み
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -2468,7 +2469,7 @@ SQL;
         $sql .= '  WHERE B_勤怠実績確認F.企業CD = :kigyoCode_5) AS 店舗確認済';
         $sql .= ' ON 店舗確認済.企業CD = WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD';
         $sql .= ' AND 店舗確認済.店舗CD = WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD';
-        $sql .= ' AND (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.社員区分 = 0 THEN 店舗確認済.確認用年月日 ELSE 店舗確認済.確認用年月日PA END) > WB_勤怠実績ﾃﾞｰﾀ更新F.年月日';
+        $sql .= ' AND (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.社員区分 = 0 THEN 店舗確認済.確認用年月日 ELSE 店舗確認済.確認用年月日PA END) >= WB_勤怠実績ﾃﾞｰﾀ更新F.年月日';
         $sql .= ' AND (CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.社員区分 = 0 THEN 店舗確認済.確認日時 ELSE 店舗確認済.確認日時PA END) IS NOT NULL';
         $sql .= ' LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)';
         $sql .= ' ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = TMP_店舗別勤怠基本.企業CD';
