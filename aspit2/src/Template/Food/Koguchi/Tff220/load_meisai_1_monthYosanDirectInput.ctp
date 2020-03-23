@@ -173,6 +173,7 @@ use App\View\AspitFoodView;
             <td class="table-cell-right">
                 <span><?= h(Tff220Define::formatNumber($oldRow['売上'])) ?></span>
                 <?= $this->AspitFood->hidden('oldUriage', ['value' => $oldRow['売上']]) ?>
+                <?= $this->AspitFood->hidden('oldTotalUriage', ['value' => $oldRow['総売上']]) ?>
             </td>
             <td class="table-cell-right">
                 <span><?= h(Tff220Define::formatNumber($oldRow['予算'])) ?></span>
@@ -434,6 +435,7 @@ use App\View\AspitFoodView;
                     <span data-cell-name="oldUriage"><?= h(Tff220Define::formatNumber($row['過去実績平均']['売上'])) ?></span>
                     <?= $this->AspitFood->hidden('oldUriage', ['value' => $row['過去実績平均']['売上']]) ?>
                     <?= $this->AspitFood->hidden('workUriage', ['value' => $row['過去実績平均']['売上']]) ?>
+                    <?= $this->AspitFood->hidden('oldTotalUriage', ['value' => $row['過去実績平均']['総売上']]) ?>
                 </td>
                 <td class="table-cell-right">
                     <span data-cell-name="oldYosan"><?= h(Tff220Define::formatNumber($row['過去実績平均']['予算'])) ?></span>

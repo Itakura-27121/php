@@ -142,8 +142,10 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //フォーカス移動時イベント
-    $(document).on("blur", "table.detail-table input.validate-target", function () {
-        currentBlurObjectName = $(this).parents("table").prop("id").replace("DataTable", "") + "_" + $(this).prop("name");
+    $(document).on("blur", "table.detail-table input.validate-target,#simulatorRemarks", function () {
+        if ($(this).prop("id") !== "simulatorRemarks") {
+            currentBlurObjectName = $(this).parents("table").prop("id").replace("DataTable", "") + "_" + $(this).prop("name");
+        }
         asOnBlur_meisaiInputData($(this));
     });
     //三角形開閉ボタン
@@ -1343,7 +1345,6 @@ function asCalculateGetsudoDetailTableData(vTargetTableId, vForceCalculateFlag, 
             //  ※再計算する詳細情報の項目は、入力した項目とラベル表示中の項目のみ。（残り１項目は値が変化しないため。）
             //月度テーブルの客数伸び率、予算伸び率を詳細テーブルへ反映（客単価は伸び率をもとに求めた客数、予算から算出する）
             var xCustomerCountGrowRate = hasuShoriWithComma($xTargetTable.find("input[name=customerCountGrowRate]").val(), 1, true);
-            var xYosanGrowRate = hasuShoriWithComma($xTargetTable.find("input[name=yosanGrowRate]").val(), 1, true);
             var xInputType = $("input[name=monthYosanDirectInput_inputType]").filter(":checked").val();
             $xTargetTable.find("tbody.simulator-detail-table tr").each(function () {
                 if ($(this).find("span[data-cell-name=yosanCustomerCountGrowRate]").length > 0) {
@@ -1371,9 +1372,11 @@ function asCalculateGetsudoDetailTableData(vTargetTableId, vForceCalculateFlag, 
                         if (currentBlurObjectName === "monthYosanDirectInput_yosanUriageYosan" || vForceCalculateFlag ||
                             currentBlurObjectName === "monthYosanDirectInput_yosanYosanGrowRate" || xInputType === "3") {
                             //金額の再計算（金額入力時、または入力項目が「客数と客単価」の場合）
-                            xYosanUriageYosan = hasuShoriWithComma(((100 + parseFloat(xYosanGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldUriage]").val()), 0, false);
+                            var xRate = divideSafeZero($(this).find("input[name=oldTotalUriage]").val(), $(this).parents("table").find("tbody:not(.simulator-detail-table)").find("input[name=oldTotalUriage]").val());
+                            xYosanUriageYosan = hasuShoriWithComma(divideSafeZero($("#monthYosanDirectInput_yosanUriageYosan").val(), parseIntRemoveComma($("#monthYosanDirectInput_dateCount_" + xIndex).val())) * xRate, 0, false);
                             $(this).find("span[data-cell-name=yosanUriageYosan]").text(xYosanUriageYosan);
                             $xUriageYosan.val(xYosanUriageYosan);
+                            var xYosanGrowRate = hasuShoriWithComma((divideSafeZero(xYosanUriageYosan, $(this).find("input[name=oldUriage]").val(), 1) - 1) * 100, 1, true);
                             $(this).find("span[data-cell-name=yosanYosanGrowRate]").text(xYosanGrowRate);
                             $("#monthYosanDirectInput_yosanGrowRate_" + xIndex).val(xYosanGrowRate);
                         }
