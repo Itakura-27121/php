@@ -34,6 +34,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.9.26  【保守対応】勤怠打刻エラー対応 by 力久
  * @version  Rev 19.11.7  【保守対応】新部署CD対応およびXML読み込みエラー対応 by 吉村み
  * @version  Rev 20.1.23  【保守対応】出勤打刻をせずに退勤を打刻しようとするとエラーメッセージが表示される不具合を修正（help-5139） by 末永
+ * @version  Rev 20.3.19  No.58  【保守】タイムレコーダー2018打刻チェック追加およびタイムレコーダー気になる所再テスト(help-4545) by 力久
  */
 class TimeRecorderDao extends KintaiDao
 {
@@ -1506,7 +1507,7 @@ SQL;
     public function validateDakokuData(array $requestData)
     {
         // ロガー設定
-        $logger = $this->logger->getActionLogObjectForTimeRecorder(
+        $this->logger->getActionLogObjectForTimeRecorder(
             $requestData["hidKigyoCode"]
             , $requestData["hidTenpoCode"]
             , $requestData["isLocal"]
@@ -2840,7 +2841,7 @@ sql;
                 switch ($this->_dakokuData->getDakokuKubun()) {
                     case DakokuKubun::STORE_IN:
                         // 入店打刻の場合 ⇒ ペアとなる出店打刻も一緒に処理フラグ更新を行う
-                        $count = $this->updateTimeRecorderStatusAll($updateStatus);
+                        $this->updateTimeRecorderStatusAll($updateStatus);
 
                         // B_勤怠実績Fの修正ﾌﾗｸﾞを立てる処理削除
                         //入店エラー打刻があったとしても、打刻差異ではないものとする
@@ -2852,17 +2853,17 @@ sql;
                     case DakokuKubun::OUT:
                         // 退勤打刻の場合 ⇒ 未処理の打刻データを残さないようにする
                         // 自打刻データを処理結果に応じて更新
-                        $count = $this->updateTimeRecorderStatus($updateStatus);
+                        $this->updateTimeRecorderStatus($updateStatus);
 
                         // 自打刻データ以外で未処理の打刻はエラー打刻とする
-                        $count += $this->updateTimeRecorderStatusAll("1");
+                        $this->updateTimeRecorderStatusAll("1");
 
                         // B_勤怠実績Fの修正ﾌﾗｸﾞを立てる処理削除(ASPから動いていなかったもよう)
                         break;
 
                     default :
                         //上記以外の場合 ⇒ 自打刻データは処理結果に応じて更新
-                        $count = $this->updateTimeRecorderStatus($updateStatus);
+                        $this->updateTimeRecorderStatus($updateStatus);
 
                         // B_勤怠実績Fの修正ﾌﾗｸﾞを立てる処理削除(ASPから動いていなかったもよう)
                         break;
@@ -4847,7 +4848,9 @@ sql;
      * [B_応援実績F]直近の応援・部署移動データの更新
      * [B_応援実績F]の最新レコードを更新
      *
-     * @param array $oldDakokuData 直近打刻情報
+     * @param array  $oldDakokuData 直近打刻情報
+     * @param string $storeOutDakokuTime
+     * @param string $storeOutTime
      * @throws AspitDatabaseException
      */
     private function updateOldBushoOuenData(array $oldDakokuData, string $storeOutDakokuTime = "", string $storeOutTime = "")
