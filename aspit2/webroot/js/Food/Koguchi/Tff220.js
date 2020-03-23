@@ -735,8 +735,8 @@ function asOnBlur_meisaiInputData($vThisObject) {
  */
 function validateMeisaiInputData($vObject, vFocusFlag) {
     if ($vObject.prop("id") === "simulatorRemarks") {
-        //備考（全角250文字以内）
-        if (!aspit.validateMaxLength($vObject, "備考", 500)) {
+        //備考（全角500文字以内）
+        if (!aspit.validateMaxLength($vObject, "備考", 1000)) {
             return false;
         }
     } else {
