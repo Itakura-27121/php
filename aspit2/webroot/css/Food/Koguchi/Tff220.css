@@ -68,7 +68,7 @@
 
 /* 採用中テーブル名表示 */
 table.detail-table thead tr td div.using-simulator {
-    color: green;
+    color: deeppink;
 }
 
 table.detail-table thead tr td div span.using-label {
@@ -289,6 +289,7 @@ table.detail-table tr td span.label-saturday {
     content: "";
     border: solid 100px transparent;
     border-top: solid 24px #ff9967;
+    border-bottom-style: none;
     top: 24px;
     left: -50px;
 }
