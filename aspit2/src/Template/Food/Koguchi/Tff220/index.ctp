@@ -252,6 +252,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('usingCustomerCount', ['id' => 'usingCustomerCount']); ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTff150Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tff150', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['value' => $fcmode]) ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTar200Form', 'type' => 'post', 'target' => 'windowTar200', 'url' => AspitPath::getBaseUrlOfAsp() . '/food/ta/tar200/default.asp']); ?>
     <input type="hidden" name="popup" value="1">
