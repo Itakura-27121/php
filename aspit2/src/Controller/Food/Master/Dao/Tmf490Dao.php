@@ -36,6 +36,7 @@ use App\Controller\Food\Master\Tmf490Controller;
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 神宮
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version  Rev 19.6.6   （help-4134）の関連：一般ユーザで管理者ユーザのアップロード関連ファイルをＤＬ可能だった問題に対応 by 吉村
+ * @version  Rev 20.3.26  No.124 仕入先食材マスタ検索実行時内部エラー対応(help-5421) by 川村
  */
 class Tmf490Dao extends BaseAspitFoodDao
 {
@@ -90,8 +91,8 @@ class Tmf490Dao extends BaseAspitFoodDao
             //SQL構築（企業指定あり時）
             $sql = <<<SQL
 SELECT
- CASE WHEN EXISTS 
- (SELECT * FROM [M_業者食材一覧表示項目設定] WITH(NOLOCK) 
+ CASE WHEN EXISTS
+ (SELECT * FROM [M_業者食材一覧表示項目設定] WITH(NOLOCK)
    WHERE [業者CD] = [M_仕入先].[仕入先CD]
      AND [項目ID] > 0
      AND [表示対象区分] = :displayTargetKubun
@@ -158,8 +159,8 @@ SQL;
             //SQL構築（企業指定ナシ時）
             $sql = <<<SQL
 SELECT
- CASE WHEN EXISTS 
- (SELECT * FROM [M_業者食材一覧表示項目設定] WITH(NOLOCK) 
+ CASE WHEN EXISTS
+ (SELECT * FROM [M_業者食材一覧表示項目設定] WITH(NOLOCK)
    WHERE [業者CD] = [M_仕入先].[仕入先CD]
      AND [項目ID] > 0
      AND [表示対象区分] = :displayTargetKubun
@@ -439,7 +440,7 @@ SQL;
     private function deleteWorkTable(string $createDateTime)
     {
         $sql = <<<SQL
-DELETE 
+DELETE
 FROM
 [dbo].[WM_業者食材一覧]
 WHERE [dbo].[WM_業者食材一覧].[作成日時] = :createDateTime
@@ -587,7 +588,7 @@ INSERT INTO [WM_業者食材一覧]
     ,[食材承認ﾙｰﾄ名称]
     ,[添付ﾌｧｲﾙID1]
     ,[添付ﾌｧｲﾙ名称1]
-    ,[添付ﾌｧｲﾙID2]        
+    ,[添付ﾌｧｲﾙID2]
     ,[添付ﾌｧｲﾙ名称2]
     ,[添付ﾌｧｲﾙID3]
     ,[添付ﾌｧｲﾙ名称3]
@@ -657,7 +658,7 @@ SQLPARTS;
         //---------------------------
 
         $sql .= <<<SQLPARTS
-    SELECT DISTINCT 
+    SELECT DISTINCT
      :createDateTime_1 AS 作成日時
     ,:aspitId AS AspitID
     ,[M_業者企業食材].[削除予定日付]
@@ -693,42 +694,42 @@ SQLPARTS;
     ,[M_業者企業食材].[企業CD]
     ,[M_企業].[企業略称]
     ,[M_業者企業食材].[企業食材CD]
-    ,CASE WHEN 企業食材.[企業CD] IS NULL 
-     THEN [M_業者企業食材].[企業食材名称] 
-     ELSE (CASE WHEN [M_企業仕入先].[業者委任フラグ] = 0 
-                  OR ([M_企業仕入先].[業者委任フラグ] = 1 AND ([企業反映日付] >= ISNULL([修正日付],[登録日付]))) 
-           THEN 企業食材.[企業食材名称] 
-           ELSE [M_業者企業食材].[企業食材名称] 
-           END 
+    ,CASE WHEN 企業食材.[企業CD] IS NULL
+     THEN [M_業者企業食材].[企業食材名称]
+     ELSE (CASE WHEN [M_企業仕入先].[業者委任フラグ] = 0
+                  OR ([M_企業仕入先].[業者委任フラグ] = 1 AND ([企業反映日付] >= ISNULL([修正日付],[登録日付])))
+           THEN 企業食材.[企業食材名称]
+           ELSE [M_業者企業食材].[企業食材名称]
+           END
           )
      END AS 企業食材名称
-    ,CASE WHEN 企業食材.[企業CD] IS NULL 
-     THEN [M_業者企業食材].[企業食材カナ名称] 
-     ELSE (CASE WHEN [M_企業仕入先].[業者委任フラグ] = 0 
-                  OR ([M_企業仕入先].[業者委任フラグ] = 1 AND ([企業反映日付] >= ISNULL([修正日付],[登録日付]))) 
-           THEN 企業食材.[企業食材カナ名称] 
-           ELSE [M_業者企業食材].[企業食材カナ名称] 
-           END 
+    ,CASE WHEN 企業食材.[企業CD] IS NULL
+     THEN [M_業者企業食材].[企業食材カナ名称]
+     ELSE (CASE WHEN [M_企業仕入先].[業者委任フラグ] = 0
+                  OR ([M_企業仕入先].[業者委任フラグ] = 1 AND ([企業反映日付] >= ISNULL([修正日付],[登録日付])))
+           THEN 企業食材.[企業食材カナ名称]
+           ELSE [M_業者企業食材].[企業食材カナ名称]
+           END
           )
      END AS 企業食材カナ名称
     ,企業食材.[大分類CD]
     ,企業食材.[中分類CD]
-    ,CASE WHEN 企業食材.[企業CD] IS NULL 
-     THEN [M_大分類].[大分類名称] 
-     ELSE (CASE WHEN [M_企業仕入先].[業者委任フラグ] = 0 
-                  OR ([M_企業仕入先].[業者委任フラグ] = 1 AND ([企業反映日付] >= ISNULL([修正日付],[登録日付]))) 
-           THEN 企業食材.[大分類名称] 
-           ELSE [M_大分類].[大分類名称] 
-           END 
+    ,CASE WHEN 企業食材.[企業CD] IS NULL
+     THEN [M_大分類].[大分類名称]
+     ELSE (CASE WHEN [M_企業仕入先].[業者委任フラグ] = 0
+                  OR ([M_企業仕入先].[業者委任フラグ] = 1 AND ([企業反映日付] >= ISNULL([修正日付],[登録日付])))
+           THEN 企業食材.[大分類名称]
+           ELSE [M_大分類].[大分類名称]
+           END
           )
      END AS 大分類名称
-    ,CASE WHEN 企業食材.[企業CD] IS NULL 
-     THEN [M_中分類].[中分類名称] 
-     ELSE (CASE WHEN [M_企業仕入先].[業者委任フラグ] = 0 
-                  OR ([M_企業仕入先].[業者委任フラグ] = 1 AND ([企業反映日付] >= ISNULL([修正日付],[登録日付]))) 
-           THEN 企業食材.[中分類名称] 
-           ELSE [M_中分類].[中分類名称] 
-           END 
+    ,CASE WHEN 企業食材.[企業CD] IS NULL
+     THEN [M_中分類].[中分類名称]
+     ELSE (CASE WHEN [M_企業仕入先].[業者委任フラグ] = 0
+                  OR ([M_企業仕入先].[業者委任フラグ] = 1 AND ([企業反映日付] >= ISNULL([修正日付],[登録日付])))
+           THEN 企業食材.[中分類名称]
+           ELSE [M_中分類].[中分類名称]
+           END
           )
      END AS 中分類名称
     ,CASE WHEN [M_業者企業食材].[取扱開始日] IS NULL OR [M_業者企業食材].[取扱開始日] = '' THEN '0000/00/00' ELSE [M_業者企業食材].[取扱開始日] END AS 取扱開始日
@@ -826,8 +827,8 @@ SQLPARTS;
     ,業者企業食材_２価.[業者店舗旧売価] AS 仕入先店舗旧売価2
     ,業者企業食材_２価.[業者店舗旧単価適用区分] AS 仕入先店舗旧単価適用区分2
     ,CASE WHEN [M_業者企業食材].[業者新単価開始日] IS NULL OR [M_業者企業食材].[業者新単価開始日] = '' THEN '9999/99/99' ELSE [M_業者企業食材].[業者新単価開始日] END AS 仕入先新単価開始日2
-    ,業者企業食材_２価.[業者本部新売価] AS 仕入先本部新売価2 
-    ,業者企業食材_２価.[業者店舗新売価] AS 仕入先店舗新売価2 
+    ,業者企業食材_２価.[業者本部新売価] AS 仕入先本部新売価2
+    ,業者企業食材_２価.[業者店舗新売価] AS 仕入先店舗新売価2
     ,業者企業食材_２価.[業者店舗新単価適用区分] AS 仕入先店舗新単価適用区分2
     ,業者企業食材_２価.[本部旧売価] AS 本部旧売価2
     ,業者企業食材_２価.[店舗旧売価] AS 店舗旧売価2
@@ -891,8 +892,8 @@ SQLPARTS;
     ,業者企業食材_３価.[本部新売価] AS 本部新売価3
     ,業者企業食材_３価.[店舗新売価] AS 店舗新売価3
     ,業者企業食材_３価.[店舗新単価適用区分] AS 店舗新単価適用区分3
-    ,業者企業食材_３価.[業者発注入数] AS 仕入先発注入数3 
-    ,業者企業食材_３価.[業者発注単位] AS 仕入先発注単位3 
+    ,業者企業食材_３価.[業者発注入数] AS 仕入先発注入数3
+    ,業者企業食材_３価.[業者発注単位] AS 仕入先発注単位3
     ,発注単位_３価.[単位名称] AS 仕入先発注単位名称3
     ,業者企業食材_３価.[業者備考] AS 仕入先備考3
     ,業者企業食材_３価.[発注入数] AS 発注入数3
@@ -979,26 +980,26 @@ SQLPARTS;
         }
         //・食材FLG・大分類FLG・中分類FLG
         $sql .= <<<SQLPARTS
-    ,CASE WHEN [M_企業仕入先].[業者委任ﾌﾗｸﾞ] = 1 AND [企業更新ﾌﾗｸﾞ] = 1 
-     THEN CASE WHEN [M_業者企業食材].[企業食材名称] = 企業食材.[企業食材名称] 
+    ,CASE WHEN [M_企業仕入先].[業者委任ﾌﾗｸﾞ] = 1 AND [企業更新ﾌﾗｸﾞ] = 1
+     THEN CASE WHEN [M_業者企業食材].[企業食材名称] = 企業食材.[企業食材名称]
           THEN ''
-          ELSE 'different' 
+          ELSE 'different'
           END
-     ELSE '' 
+     ELSE ''
      END 食材FLG
-    ,CASE WHEN [M_企業仕入先].[業者委任ﾌﾗｸﾞ] = 1 AND [企業更新ﾌﾗｸﾞ] = 1 
-     THEN CASE WHEN [M_大分類].[大分類名称] = 企業食材.[大分類名称] 
+    ,CASE WHEN [M_企業仕入先].[業者委任ﾌﾗｸﾞ] = 1 AND [企業更新ﾌﾗｸﾞ] = 1
+     THEN CASE WHEN [M_大分類].[大分類名称] = 企業食材.[大分類名称]
           THEN ''
-          ELSE 'different' 
+          ELSE 'different'
           END
-     ELSE '' 
+     ELSE ''
      END AS 大分類FLG
-    ,CASE WHEN [M_企業仕入先].[業者委任ﾌﾗｸﾞ] = 1 AND [企業更新ﾌﾗｸﾞ] = 1 
-     THEN CASE WHEN [M_中分類].[中分類名称] = 企業食材.[中分類名称] 
-          THEN '' 
-          ELSE 'different' 
+    ,CASE WHEN [M_企業仕入先].[業者委任ﾌﾗｸﾞ] = 1 AND [企業更新ﾌﾗｸﾞ] = 1
+     THEN CASE WHEN [M_中分類].[中分類名称] = 企業食材.[中分類名称]
+          THEN ''
+          ELSE 'different'
           END
-     ELSE '' 
+     ELSE ''
      END AS 中分類FLG
 SQLPARTS;
 
@@ -1047,11 +1048,11 @@ SQLPARTS;
     (SELECT
         [M_企業食材].*
        ,[M_大分類].[大分類名称]
-       ,[M_中分類].[中分類名称] 
+       ,[M_中分類].[中分類名称]
       FROM [M_企業食材] WITH(NOLOCK)
       LEFT JOIN [M_大分類] WITH(NOLOCK)
         ON [M_大分類].[企業CD] = [M_企業食材].[企業CD]
-       AND [M_大分類].[大分類CD] = [M_企業食材].[大分類CD] 
+       AND [M_大分類].[大分類CD] = [M_企業食材].[大分類CD]
       LEFT JOIN [M_中分類] WITH(NOLOCK)
         ON [M_中分類].[企業CD] = [M_企業食材].[企業CD]
        AND [M_中分類].[大分類CD] = [M_企業食材].[大分類CD]
@@ -1071,22 +1072,22 @@ SQLPARTS;
     LEFT JOIN [M_単位]
       AS 発注単位_２価 WITH(NOLOCK)
       ON 発注単位_２価.[単位CD] = 業者企業食材_２価.[業者発注単位]
-     AND 業者企業食材_２価.[食材ID枝番] = 2  
+     AND 業者企業食材_２価.[食材ID枝番] = 2
     LEFT JOIN [M_単位]
       AS 企業発注単位_２価 WITH(NOLOCK)
       ON 企業発注単位_２価.[単位CD] = 業者企業食材_２価.[発注単位]
      AND 業者企業食材_２価.[食材ID枝番] = 2
-    
+
     LEFT JOIN [M_業者企業食材_単価]
       AS 業者企業食材_３価 WITH(NOLOCK)
       ON 業者企業食材_３価.[食材ID] = [M_業者企業食材].[食材ID]
      AND 業者企業食材_３価.[食材ID枝番] = 3
     LEFT JOIN [M_単位]
-      AS 発注単位_３価 WITH(NOLOCK) 
+      AS 発注単位_３価 WITH(NOLOCK)
       ON 発注単位_３価.[単位CD] = 業者企業食材_３価.[業者発注単位]
      AND 業者企業食材_３価.[食材ID枝番] = 3
     LEFT JOIN [M_単位]
-      AS 企業発注単位_３価 WITH(NOLOCK) 
+      AS 企業発注単位_３価 WITH(NOLOCK)
       ON 企業発注単位_３価.[単位CD] = 業者企業食材_３価.[発注単位]
      AND 業者企業食材_３価.[食材ID枝番] = 3
 
@@ -1103,18 +1104,19 @@ SQLPARTS;
      AND [M_仕入先配送パターン].[配送パターンCD] = [M_業者企業食材].[配送パターンCD]
 
     LEFT JOIN
-    (SELECT *
+    (SELECT [食材ID], MAX([ステータス]) AS ステータス
        FROM [M_業者企業食材_承認履歴] WITH(NOLOCK)
       WHERE NOT EXISTS
         (SELECT *
            FROM [M_業者企業食材_承認履歴] AS TMP
           WHERE TMP.[食材ID] = [M_業者企業食材_承認履歴].[食材ID]
             AND TMP.[更新日時] > [M_業者企業食材_承認履歴].[更新日時]
-        ) 
-    ) AS 承認履歴 
+        )
+      GROUP BY [食材ID], [更新日時]
+    ) AS 承認履歴
       ON 承認履歴.[食材ID] = [M_業者企業食材].[食材ID]
 
-    LEFT JOIN 
+    LEFT JOIN
     (SELECT
          [食材ID]
         ,coalesce([1],null) AS 追加配送ﾊﾟﾀｰﾝCD1
@@ -1151,7 +1153,7 @@ SQLPARTS;
             AND A.[配送ﾊﾟﾀｰﾝCD] = B.[配送ﾊﾟﾀｰﾝCD]
         ) AS p
         PIVOT ( MIN([配送ﾊﾟﾀｰﾝ名称]) FOR num IN ([1],[2],[3],[4]) ) Base
-    ) AS TBL_追加配送ﾊﾟﾀｰﾝ名称  
+    ) AS TBL_追加配送ﾊﾟﾀｰﾝ名称
       ON TBL_追加配送ﾊﾟﾀｰﾝ名称.[食材ID] = M_業者企業食材.[食材ID]
 
 SQLPARTS;
@@ -1389,8 +1391,8 @@ SQLPARTS;
         if ($criteria['isTankaZeroShokuzai'] === '1') {
             //単価０円分の食材の表示 がチェックの場合
             $sql .= ' AND (
-                                [M_業者企業食材].[業者本部旧売価] = 0  
-                                OR 
+                                [M_業者企業食材].[業者本部旧売価] = 0
+                                OR
                                 ([M_業者企業食材].[業者本部新売価] = 0 AND [M_業者企業食材].[業者新単価開始日] <> \'9999/99/99\')
                           )';
         }
@@ -1687,7 +1689,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT 
+SELECT
  TBL項目名
  FROM MNT_業者食材一覧表示項目_PHP WITH(NOLOCK)
  WHERE TBL項目名 = :key
@@ -1811,8 +1813,8 @@ SQL;
 
     /**
      * 明細画面表示用のデータ取得
-     * @param  string     $createDateTime 更新日時
-     * @param  PagingItem $pagingData     ページネーション用
+     * @param string     $createDateTime 更新日時
+     * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 明細表示するデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -2043,7 +2045,7 @@ SELECT TOP 1
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitId
    AND [削除チェック] = 1
-   AND NOT EXISTS 
+   AND NOT EXISTS
 (SELECT * FROM [M_業者企業食材]
  WHERE [M_業者企業食材].[食材ID] = [WM_業者食材一覧].[食材ID]
 )
@@ -2068,7 +2070,7 @@ SELECT TOP 1 * FROM [WM_業者食材一覧] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitId
    AND [削除チェック] = 1
-   AND EXISTS 
+   AND EXISTS
 (SELECT * FROM [M_業者企業食材]
  WHERE [M_業者企業食材].[食材ID] = [WM_業者食材一覧].[食材ID]
    AND [M_業者企業食材].[最終更新日付] > [WM_業者食材一覧].[作成日時]
@@ -2599,7 +2601,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_業者食材 ( 
+INSERT INTO L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_業者食材 (
     実行日時
   , 実行ﾕｰｻﾞID
   , 仕入先CD
@@ -2607,16 +2609,16 @@ INSERT INTO L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_業者食材 (
   , 処理対象ﾌｧｲﾙ名
   , ComType
   , 処理対象ﾌｧｲﾙﾊﾟｽ
-) 
-VALUES ( 
+)
+VALUES (
     :dateTime
   , :userId
   , :kigyoCode
   , 0
-  , CONVERT(varchar(200), :targetFileName) 
+  , CONVERT(varchar(200), :targetFileName)
   , :comType
   , :targetFilePath
-) 
+)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
