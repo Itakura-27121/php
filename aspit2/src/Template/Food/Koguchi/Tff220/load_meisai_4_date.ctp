@@ -232,6 +232,63 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
             </tr>
+            <tr>
+                <td rowspan="2">日付</td>
+                <td rowspan="2">曜日</td>
+                <td colspan="7" class="table-cell-light-color">
+                    <span>過去実績平均</span>
+                    <span class="label-target-getsudo-range">
+                    (
+                    <?= h(date_create_immutable($requestData['targetGetsudoFromYM'] . '/01')->format('Y年m月度')) ?>
+                        <?php if ($requestData['targetGetsudoFromYM'] !== $requestData['targetGetsudoToYM']): ?>
+                            ～
+                            <?= h(date_create_immutable($requestData['targetGetsudoToYM'] . '/01')->format('Y年m月度')) ?>
+                        <?php endif; ?>
+                    )
+                </span>
+                </td>
+                <td colspan="9">
+                    <div class="flexbox-center">予算</div>
+                </td>
+            </tr>
+            <tr>
+                <td class="table-cell-light-color">売上</td>
+                <td class="table-cell-light-color">予算</td>
+                <td class="table-cell-light-color">客数</td>
+                <td class="table-cell-light-color">席数</td>
+                <td class="table-cell-light-color">回転率</td>
+                <td class="table-cell-light-color">客単価</td>
+                <td class="table-cell-light-color">達成率</td>
+                <td colspan="2">
+                    <label class="description">
+                        客数伸び率
+                        <input type="hidden" class="id"
+                               value="description_customerCountGrowRate_RotationRate">
+                    </label>
+                </td>
+                <td>
+                    <label class="description">
+                        回転率
+                        <input type="hidden" class="id"
+                               value="description_customerCountGrowRate_RotationRate">
+                    </label>
+                </td>
+                <td colspan="2">
+                    <label class="description">
+                        客単価加減値
+                        <input type="hidden" class="id" value="description_customerTankaSubtract">
+                    </label>
+                </td>
+                <td>
+                    <label class="description">
+                        予算伸び率
+                        <input type="hidden" class="id" value="description_yosanGrowRate">
+                    </label>
+                </td>
+                <td>売上予算</td>
+                <td>構成比</td>
+                <td>人件費率</td>
+            </tr>
             </thead>
         </table>
     </div>
