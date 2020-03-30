@@ -268,7 +268,7 @@ use App\View\AspitFoodView;
     </div>
     <div class="layer-description" id="warningOvertimeOneMonth">
         <div class="flexbox-space-between">
-            <div class="title-main">「1か月の残業時間警告」の説明</div>
+            <div class="title-main">「1か月の時間外労働時間警告」の説明</div>
             <div>
                 <div class="layer-closer-description layer-close-button text-button">
                     閉じる
