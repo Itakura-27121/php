@@ -446,7 +446,7 @@ use App\View\AspitFoodView;
             <table id="criteriaOverTimeSetView03" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label table-cell-center" colspan="4">1か月の残業時間警告
+                    <td class="criteria-cell-label table-cell-center" colspan="4">1か月の時間外労働時間警告
                         <span class="description"><?= $this->AspitFood->questionIcon(['type' => 'white']) ?>
                             <input type="hidden" class="id" value="warningOvertimeOneMonth">
                     </td>
