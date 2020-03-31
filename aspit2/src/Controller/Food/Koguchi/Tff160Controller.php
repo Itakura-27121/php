@@ -32,7 +32,7 @@ use App\Controller\Food\Koguchi\Dao\Tff160Dao;
 class Tff160Controller extends BaseAspitKoguchiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.3.4';
+    const REVISION = '20.3.31';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
