@@ -22,6 +22,7 @@ use App\View\AspitFoodView;
  * @var string        $hidPopup
  * @version Rev 19.1.17  No.18_057  Be BLOOM様開発案件 新規作成 by 松尾み
  * @version Rev 19.1.30  No.18_057  Be BLOOM様開発案件 by 川村
+ * @version Rev 20.1.6   No.19_016  BeBloom カンファレ２次 by 松尾
  */
 ?>
 
