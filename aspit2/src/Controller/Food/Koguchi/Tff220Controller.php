@@ -31,7 +31,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.3.24';
+    const REVISION = '20.4.2';
     //endregion
 
     /** @var string FCMode。 */

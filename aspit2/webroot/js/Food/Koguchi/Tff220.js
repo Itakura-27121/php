@@ -737,6 +737,7 @@ function validateMeisaiInputData($vObject, vFocusFlag) {
     if ($vObject.prop("id") === "simulatorRemarks") {
         //備考（全角500文字以内）
         if (!aspit.validateMaxLength($vObject, "備考", 1000)) {
+            $vObject.val("");
             return false;
         }
     } else {
@@ -748,10 +749,12 @@ function validateMeisaiInputData($vObject, vFocusFlag) {
         var xNoComma = xDecDigit - 0 > 0;
         //備考以外は入力必須
         if (!validateNotEmpty($vObject, xItemName, vFocusFlag)) {
+            $vObject.val("0");
             return false;
         }
         //桁数チェック
         if (!validateNumeric($vObject, xItemName, xIntDigit, xDecDigit, xMinValue, vFocusFlag)) {
+            $vObject.val("0");
             return false;
         }
         //数値フォーマット（～～率のみ小数表示があるのでカンマ不要）
