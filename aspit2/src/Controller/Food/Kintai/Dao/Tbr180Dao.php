@@ -20,6 +20,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.8.16  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
+ * @version  Rev 20.4.3   No.127  【保守】出力履歴取得時の抽出SQL不備について(help-5353派生) by 力久
  */
 class Tbr180Dao extends BaseKintaiDao
 {
@@ -138,26 +139,30 @@ SQL;
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
-SELECT
- 処理ID
-,検索条件名
-,検索条件値
-FROM L_出力履歴ログ_検索条件F WITH(NOLOCK)
+ SELECT 履歴ログ_条件.処理ID
+       , 履歴ログ_条件.検索条件名
+       , 履歴ログ_条件.検索条件値
+   FROM L_出力履歴ログ_検索条件F AS 履歴ログ_条件 WITH(NOLOCK)
+  WHERE EXISTS (SELECT * 
+                  FROM L_ﾀｲﾑｶｰﾄﾞ_履歴ログ AS 履歴ログ_基本 WITH(NOLOCK)
+                 WHERE 履歴ログ_基本.処理ID    = 履歴ログ_条件.処理ID
+                   AND 履歴ログ_基本.作成日時 >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), '-', '/')
+                   AND 履歴ログ_基本.起動元    = :fcMode_1
+                   AND 履歴ログ_基本.WkComCD   = :wkComCd_1
+                   AND 履歴ログ_基本.WkBrcCD   = :wkBrcCd_1
+                   AND 履歴ログ_基本.ComType   = :comType_1
+                   AND 履歴ログ_基本.実行区分 <> 1
+               )
+    AND 履歴ログ_条件.ProgramId = :programId_1
+ ORDER BY 履歴ログ_条件.作成日時 DESC
+         , 履歴ログ_条件.表示順
 SQL;
-        $sql .= ' WHERE EXISTS';
-        $sql .= ' (SELECT * FROM L_ﾀｲﾑｶｰﾄﾞ_履歴ログ WITH(NOLOCK)';
-        $sql .= '  WHERE 処理ID = L_ﾀｲﾑｶｰﾄﾞ_履歴ログ.処理ID';
-        $sql .= '  AND 作成日時 >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -3, GETDATE()), 120), \'-\', \'/\')';
-        $sql .= '  AND 起動元 = :fcMode_1';
-        $sql .= '  AND WkComCD = :wkComCd_1';
-        $sql .= '  AND WkBrcCD = :wkBrcCd_1';
-        $sql .= '  AND 実行区分 <> 1';
-        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $sql .= ' AND ComType = :comType_1';
+
+        //管理者ログオンの場合、全ログオンでの情報を取得する
+        if ($aspitSession->logonUserType() === UserType::ASPIT) {
+            $search = 'AND 履歴ログ_基本.ComType   = :comType_1';
+            $sql = str_replace($search, '', $sql);
         }
-        $sql .= ' )';
-        $sql .= ' AND ProgramId = :programId_1';
-        $sql .= ' ORDER BY 作成日時 DESC, 表示順';
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
