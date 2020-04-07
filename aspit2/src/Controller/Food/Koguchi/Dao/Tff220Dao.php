@@ -100,27 +100,6 @@ SQL;
     }
 
     /**
-     * 損益基本マスタの存在チェック処理。
-     *
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistMasterData(): bool
-    {
-        $sql = <<<SQL
-SELECT *
-  FROM [M_損益基本] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        //存在チェック
-        return $stmt->selectExistData();
-    }
-
-    /**
      * 企業店舗ごとに保存された検索条件の取得処理。
      *
      * @param array $requestData 画面からのリクエストデータ
