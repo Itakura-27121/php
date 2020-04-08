@@ -9,24 +9,31 @@ namespace App\Controller\Food\Kintai\Dao;
 //インポート
 use App\Common\Dao\AspitStatement;
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
+use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
+use App\Controller\Food\Api\Dao\SelectboxBushoDao;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
+use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 /**
  * 「応援入力」画面のDAOクラス。
  *
  * @category DataAccessObject
  * @version  Rev 18.2.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村み
+ * @version  Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） メソッドの実装箇所移動 by 吉村
  */
 class Tbf010Dao extends BaseKintaiDao
 {
+    //region 定数
     //検索条件：エラーデータのみ表示
     /** @var string エラーデータのみ表示：未選択 */
     const SHOW_ERROR_DATA_ONLY_UNCHECKED = '0';
@@ -64,6 +71,7 @@ class Tbf010Dao extends BaseKintaiDao
     const DISPLAY_ORDER_DATE = '1';
     /** @var string 表示：従業員順 */
     const DISPLAY_ORDER_EMPLOYEE = '2';
+    //endregion
 
     /**
      * コンストラクタ。
@@ -74,6 +82,123 @@ class Tbf010Dao extends BaseKintaiDao
     {
         parent::__construct($info);
     }
+
+    //region index()での利用メソッド
+    /**
+     * 企業リストの存在チェック。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKigyoList(array $criteria)
+    {
+        $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 店舗リストの存在チェック。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistTenpoList(array $criteria)
+    {
+        $dao = new SelectboxTenpoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 部署リストの存在チェック。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistBushoList(array $criteria)
+    {
+        $dao = new SelectboxBushoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * ログオンユーザで表示対象の全ての店舗において、『部署管理単位が企業単位で管理か否か』の取得処理。
+     *
+     * この関数で求めたいのは店舗セレクトの変更時に部署セレクトを連動すべきか否か。
+     * そのため、企業セレクトを持たないSVRの場合は例外的に常時false。
+     *
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'fcmode'     => 'FCMode',
+     *                        'tenpoKubun' => '抽出店舗区分',
+     *                        'baseDate'   => '閉店基点日(yyyy/MM/dd)',
+     *                        ]
+     * @return bool （SVR以外で）全ての店舗で部署管理単位が企業単位で管理の場合にTrue
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectIsOnlyKigyoBusho(array $criteria): bool
+    {
+        //条件のデフォルト値をマージ
+        $criteria += [
+            'fcmode'     => FcMode::NORMAL,
+            'tenpoKubun' => TenpoKubun::ALL,
+            'baseDate'   => '',
+        ];
+
+        //利用可否確認
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::HONBU:
+            case UserType::TENPO:
+            case UserType::SVR:
+                //OK（Rev 18.3.28に実装）
+                break;
+            default:
+                //他（管理者・仕入先・メーカー）はサポート無し
+                throw new AspitUnexpectedException();
+        }
+
+        if ($criteria['fcmode'] === FcMode::SVR) {
+            //SVRの場合は常時false
+            return false;
+        }
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
+ LEFT JOIN [TMP_店舗別勤怠基本] WITH (NOLOCK)
+   ON [TMP_店舗別勤怠基本].[企業CD] = 抽出店舗.企業CD
+  AND [TMP_店舗別勤怠基本].[店舗CD] = 抽出店舗.店舗CD
+ WHERE [TMP_店舗別勤怠基本].[部署管理単位] = 1
+SQL;
+        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, \'\' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗';
+        $replace = '(' . $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
+        $sql = str_replace($search, $replace, $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+
+        //存在チェック
+        return !$stmt->selectExistData();
+    }
+
+    /**
+     * [TMP_店舗別勤怠基本]のリスト取得。
+     *
+     * @param string $kigyoCode     企業CD
+     * @param array  $tenpoCodeList 店舗CDのリスト
+     * @return KintaiMaster[] [店舗CD => KintaiMaster]形式の[TMP_店舗別勤怠基本]のリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTmpKintaiMaster(string $kigyoCode, array $tenpoCodeList)
+    {
+        $dao = new KintaiMasterDao($this->info);
+        return $dao->selectTmpKintaiMaster($kigyoCode, $tenpoCodeList);
+    }
+    //endregion
+
 
     /**
      * [B_勤怠実績締F].[締年月度(PA)]を取得する
@@ -100,7 +225,7 @@ WHERE
     (B_勤怠実績締F.企業CD = :kigyoCode_1 AND B_勤怠実績締F.店舗CD = :tenpoCode_1)
     OR (
       EXISTS (
-        SELECT * 
+        SELECT *
         FROM M_店舗 WITH(NOLOCK)
         LEFT JOIN M_企業修正 AS ＦＣ設定 WITH(NOLOCK)
           ON ＦＣ設定.企業CD = M_店舗.FCｵｰﾅｰ企業CD
@@ -109,7 +234,7 @@ WHERE
         AND M_店舗.企業CD = :kigyoCode_2
         AND M_店舗.店舗CD = :tenpoCode_2
       )
-    )  
+    )
   )
 PARTS;
         if ($shainKubun === self::SHAIN_KUBUN_SHAIN) {
@@ -184,25 +309,25 @@ FROM [Z_年月日] AS Z_年月日 WITH(NOLOCK)
 SQL;
 
         $sql .= <<<PARTS_1
- WHERE EXISTS ( 
+ WHERE EXISTS (
     SELECT
-      * 
-    FROM B_勤怠実績F WITH(NOLOCK) 
+      *
+    FROM B_勤怠実績F WITH(NOLOCK)
       INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
-        ON M_社員.企業CD = B_勤怠実績F.企業CD 
-        AND M_社員.社員CD = B_勤怠実績F.社員CD 
-      INNER JOIN [M_店舗] AS M_店舗 WITH(NOLOCK) 
-        ON M_店舗.企業CD = B_勤怠実績F.企業CD 
-        AND M_店舗.店舗CD = B_勤怠実績F.店舗CD 
+        ON M_社員.企業CD = B_勤怠実績F.企業CD
+        AND M_社員.社員CD = B_勤怠実績F.社員CD
+      INNER JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
+        ON M_店舗.企業CD = B_勤怠実績F.企業CD
+        AND M_店舗.店舗CD = B_勤怠実績F.店舗CD
       LEFT JOIN [M_企業修正] AS FC判定用企業修正 WITH(NOLOCK)
-        ON FC判定用企業修正.企業CD = M_店舗.FCｵｰﾅｰ企業CD 
-        AND FC判定用企業修正.ＦＣ店舗設定 = 1 
-      LEFT JOIN [M_勤怠基本] AS M_勤怠基本 WITH(NOLOCK) 
-        ON M_勤怠基本.企業CD = ISNULL(FC判定用企業修正.企業CD, B_勤怠実績F.企業CD) 
+        ON FC判定用企業修正.企業CD = M_店舗.FCｵｰﾅｰ企業CD
+        AND FC判定用企業修正.ＦＣ店舗設定 = 1
+      LEFT JOIN [M_勤怠基本] AS M_勤怠基本 WITH(NOLOCK)
+        ON M_勤怠基本.企業CD = ISNULL(FC判定用企業修正.企業CD, B_勤怠実績F.企業CD)
     WHERE
-      B_勤怠実績F.年月日 = Z_年月日.年月日 
+      B_勤怠実績F.年月日 = Z_年月日.年月日
       AND B_勤怠実績F.企業CD = :kigyoCode_1
-      AND ISNULL(B_勤怠実績F.出勤時間, '') <> '' 
+      AND ISNULL(B_勤怠実績F.出勤時間, '') <> ''
       AND ISNULL(B_勤怠実績F.退勤時間, '') <> ''
 PARTS_1;
         if ($criteria['employee'] === self::SHAIN_KUBUN_SHAIN) {
@@ -284,25 +409,25 @@ PARTS_3;
         $sql = <<<SQL
 SELECT
   M_店舗.店舗CD
-  , M_店舗.店舗名称 
-FROM M_店舗 WITH(NOLOCK) 
+  , M_店舗.店舗名称
+FROM M_店舗 WITH(NOLOCK)
 WHERE
   M_店舗.企業CD = :kigyoCode_1
 SQL;
         $sql .= <<<PARTS
- AND EXISTS ( 
+ AND EXISTS (
    SELECT
-     * 
+     *
    FROM B_勤怠実績F WITH(NOLOCK)
-   LEFT JOIN B_応援実績F WITH(NOLOCK)  
+   LEFT JOIN B_応援実績F WITH(NOLOCK)
    ON B_応援実績F.企業CD = B_勤怠実績F.企業CD
    AND B_応援実績F.年月日 = B_勤怠実績F.年月日
    WHERE
-     B_勤怠実績F.企業CD = M_店舗.企業CD 
-     AND B_勤怠実績F.店舗CD = M_店舗.店舗CD 
-     AND ISNULL(B_勤怠実績F.出勤時間, '') <> '' 
-     AND ISNULL(B_勤怠実績F.退勤時間, '') <> '' 
-     AND B_勤怠実績F.年月日 = :nengappi   
+     B_勤怠実績F.企業CD = M_店舗.企業CD
+     AND B_勤怠実績F.店舗CD = M_店舗.店舗CD
+     AND ISNULL(B_勤怠実績F.出勤時間, '') <> ''
+     AND ISNULL(B_勤怠実績F.退勤時間, '') <> ''
+     AND B_勤怠実績F.年月日 = :nengappi
 PARTS;
 
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
@@ -352,8 +477,8 @@ PARTS;
         $sql = <<<SQL
 SELECT
   M_社員.社員CD
-  , M_社員.氏名 
-FROM M_社員 WITH(NOLOCK) 
+  , M_社員.氏名
+FROM M_社員 WITH(NOLOCK)
 WHERE
   M_社員.企業CD = :kigyoCode_1
 SQL;
@@ -368,18 +493,18 @@ SQL;
             $sql .= ' AND M_社員.社員区分 <> 0';
         }
         $sql .= <<<PARTS_1
- AND EXISTS ( 
+ AND EXISTS (
    SELECT
-     * 
+     *
    FROM B_勤怠実績F WITH(NOLOCK)
-   LEFT JOIN B_応援実績F WITH(NOLOCK)  
+   LEFT JOIN B_応援実績F WITH(NOLOCK)
    ON B_応援実績F.企業CD = B_勤怠実績F.企業CD
    AND B_応援実績F.年月日 = B_勤怠実績F.年月日
 PARTS_1;
 
         if ($fcMode === FcMode::FC_SEE) {
             $sql .= <<<PARTS_2
- INNER JOIN M_店舗 WITH(NOLOCK)  
+ INNER JOIN M_店舗 WITH(NOLOCK)
  ON M_店舗.企業CD = B_勤怠実績F.企業CD
  AND M_店舗.店舗CD = B_勤怠実績F.店舗CD
  AND M_店舗.FCｵｰﾅｰ企業CD = :kigyoCode_2
@@ -388,11 +513,11 @@ PARTS_2;
 
         $sql .= <<<PARTS_3
  WHERE
-   B_勤怠実績F.企業CD = M_社員.企業CD 
-   AND B_勤怠実績F.社員CD = M_社員.社員CD 
+   B_勤怠実績F.企業CD = M_社員.企業CD
+   AND B_勤怠実績F.社員CD = M_社員.社員CD
    AND B_勤怠実績F.店舗CD = :tenpoCode_1
-   AND ISNULL(B_勤怠実績F.出勤時間, '') <> '' 
-   AND ISNULL(B_勤怠実績F.退勤時間, '') <> '' 
+   AND ISNULL(B_勤怠実績F.出勤時間, '') <> ''
+   AND ISNULL(B_勤怠実績F.退勤時間, '') <> ''
    AND B_勤怠実績F.年月日 = :nengappi_1
 PARTS_3;
 
@@ -536,30 +661,30 @@ SELECT
   , M_勤怠ｺﾝﾄﾛｰﾙ.PA識別ﾌﾗｸﾞ
   , M_勤怠ｺﾝﾄﾛｰﾙ.区分
   , M_勤怠ｺﾝﾄﾛｰﾙ.日数
-  , M_勤怠ｺﾝﾄﾛｰﾙ.日付 
+  , M_勤怠ｺﾝﾄﾛｰﾙ.日付
 FROM [M_勤怠ｺﾝﾄﾛｰﾙ] AS M_勤怠ｺﾝﾄﾛｰﾙ WITH(NOLOCK)
 WHERE
   M_勤怠ｺﾝﾄﾛｰﾙ.PA識別ﾌﾗｸﾞ = :employeeKubun
-  AND ( 
-    ( 
-      EXISTS ( 
+  AND (
+    (
+      EXISTS (
         SELECT
-          * 
+          *
         FROM [M_店舗] AS M_店舗 WITH(NOLOCK)
           LEFT JOIN [M_企業修正] AS ＦＣ設定 WITH(NOLOCK)
-            ON ＦＣ設定.企業CD = M_店舗.FCｵｰﾅｰ企業CD 
+            ON ＦＣ設定.企業CD = M_店舗.FCｵｰﾅｰ企業CD
         WHERE
           M_勤怠ｺﾝﾄﾛｰﾙ.企業CD = CASE WHEN ＦＣ設定.ＦＣ店舗設定 = 1 THEN M_店舗.FCｵｰﾅｰ企業CD ELSE M_店舗.企業CD END
           AND M_店舗.企業CD = :kigyoCode_1
           AND M_店舗.店舗CD = :tenpoCode_1
-      ) 
+      )
       AND M_勤怠ｺﾝﾄﾛｰﾙ.店舗CD = 0
-    ) 
-    OR ( 
+    )
+    OR (
       M_勤怠ｺﾝﾄﾛｰﾙ.企業CD = :kigyoCode_2
       AND M_勤怠ｺﾝﾄﾛｰﾙ.店舗CD = :tenpoCode_2
     )
-  ) 
+  )
 ORDER BY
   M_勤怠ｺﾝﾄﾛｰﾙ.店舗CD DESC
 SQL;
@@ -614,28 +739,28 @@ FROM B_勤怠実績F WITH(NOLOCK)
   ON M_社員.企業CD = B_勤怠実績F.企業CD
   AND M_社員.社員CD = B_勤怠実績F.社員CD
   LEFT JOIN [M_店舗] AS 応援元店舗 WITH(NOLOCK)
-  ON 応援元店舗.企業CD = B_勤怠実績F.企業CD 
-  AND 応援元店舗.店舗CD = B_勤怠実績F.店舗CD 
+  ON 応援元店舗.企業CD = B_勤怠実績F.企業CD
+  AND 応援元店舗.店舗CD = B_勤怠実績F.店舗CD
   LEFT JOIN [M_部署] AS M_部署 WITH(NOLOCK)
-  ON M_部署.企業CD = B_勤怠実績F.企業CD 
-  AND M_部署.部署CD = B_勤怠実績F.部署CD 
+  ON M_部署.企業CD = B_勤怠実績F.企業CD
+  AND M_部署.部署CD = B_勤怠実績F.部署CD
   LEFT JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)
-    ON B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD 
-    AND B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD 
+    ON B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD
+    AND B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD
   LEFT JOIN M_管理区分 AS M_管理区分1 WITH(NOLOCK)
-    ON M_社員.企業CD = M_管理区分1.企業CD 
-    AND M_社員.管理区分 = M_管理区分1.管理区分CD 
+    ON M_社員.企業CD = M_管理区分1.企業CD
+    AND M_社員.管理区分 = M_管理区分1.管理区分CD
   LEFT JOIN M_管理区分 AS M_管理区分2 WITH(NOLOCK)
-    ON M_社員.企業CD = M_管理区分2.企業CD 
-    AND M_社員.管理区分2 = M_管理区分2.管理区分CD 
+    ON M_社員.企業CD = M_管理区分2.企業CD
+    AND M_社員.管理区分2 = M_管理区分2.管理区分CD
   LEFT JOIN M_管理区分 AS M_管理区分3 WITH(NOLOCK)
-    ON M_社員.企業CD = M_管理区分3.企業CD 
-    AND M_社員.管理区分3 = M_管理区分3.管理区分CD 
+    ON M_社員.企業CD = M_管理区分3.企業CD
+    AND M_社員.管理区分3 = M_管理区分3.管理区分CD
 WHERE
   B_勤怠実績F.企業CD = :kigyoCode
   AND B_勤怠実績F.社員CD = :shainCode
   AND B_勤怠実績F.年月日 = :nengappi
-  AND ISNULL(B_勤怠実績F.出勤時間, '') <> '' 
+  AND ISNULL(B_勤怠実績F.出勤時間, '') <> ''
   AND ISNULL(B_勤怠実績F.退勤時間, '') <> ''
 SQL;
 
@@ -710,11 +835,11 @@ SELECT
   , M_店舗.店舗CD AS 応援先店舗コード
   , M_部署.部署CD AS 応援先部署コード
   , ISNULL(M_店舗.店舗名称, '') AS 応援先店舗名
-  , ISNULL(M_部署.部署名称, '') AS 応援先部署名   
+  , ISNULL(M_部署.部署名称, '') AS 応援先部署名
   , CASE WHEN B_応援実績F.応援開始時間 = '99:99' THEN '' ELSE B_応援実績F.応援開始時間 END AS 応援開始時間
   , CASE WHEN B_応援実績F.応援終了時間 = '99:99' THEN '' ELSE B_応援実績F.応援終了時間 END AS 応援終了時間
   , ISNULL(B_応援実績F.実労働時間, 0) AS 応援時間
-  , M_社員.交通費 AS 社員交通費 
+  , M_社員.交通費 AS 社員交通費
   , B_応援実績F.応援交通費 AS 応援交通費
   , B_応援実績F.交通費支払元
   , B_応援実績F.ｶｳﾝﾄ1
@@ -732,7 +857,7 @@ SELECT
     ELSE 'record-cell-error-data'
     END AS 表示用明細行クラス名
   , CASE WHEN EXISTS (SELECT * FROM M_祝祭日 AS M_祝祭日 WITH(NOLOCK) WHERE M_祝祭日.年月日 = B_応援実績F.年月日) THEN 'holiday'
-    ELSE CASE WHEN DatePart(WEEKDAY, CAST(B_応援実績F.年月日 AS DATETIME)) = 7 THEN 'saturday' 
+    ELSE CASE WHEN DatePart(WEEKDAY, CAST(B_応援実績F.年月日 AS DATETIME)) = 7 THEN 'saturday'
          WHEN DatePart(WEEKDAY, CAST(B_応援実績F.年月日 AS DATETIME)) = 1 THEN 'sunday'
          ELSE '' END
     END AS 表示用曜日クラス名
@@ -741,26 +866,26 @@ SELECT
 FROM B_応援実績F WITH(NOLOCK)
   INNER JOIN B_勤怠実績F WITH(NOLOCK)
     ON B_勤怠実績F.企業CD = B_応援実績F.企業CD
-    AND B_勤怠実績F.社員CD = B_応援実績F.社員CD 
+    AND B_勤怠実績F.社員CD = B_応援実績F.社員CD
     AND B_勤怠実績F.年月日 = B_応援実績F.年月日
   INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
-    ON M_社員.企業CD = B_応援実績F.企業CD 
-    AND M_社員.社員CD = B_応援実績F.社員CD 
+    ON M_社員.企業CD = B_応援実績F.企業CD
+    AND M_社員.社員CD = B_応援実績F.社員CD
   INNER JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
-    ON M_店舗.企業CD = B_応援実績F.企業CD 
-    AND M_店舗.店舗CD = B_応援実績F.店舗CD 
+    ON M_店舗.企業CD = B_応援実績F.企業CD
+    AND M_店舗.店舗CD = B_応援実績F.店舗CD
   LEFT JOIN [M_部署] AS M_部署 WITH(NOLOCK)
-    ON M_部署.企業CD = B_応援実績F.企業CD 
-    AND M_部署.部署CD = B_応援実績F.部署CD 
+    ON M_部署.企業CD = B_応援実績F.企業CD
+    AND M_部署.部署CD = B_応援実績F.部署CD
   LEFT JOIN [M_店舗] AS 応援元店舗 WITH(NOLOCK)
-    ON 応援元店舗.企業CD = B_勤怠実績F.企業CD 
-    AND 応援元店舗.店舗CD = B_勤怠実績F.店舗CD 
+    ON 応援元店舗.企業CD = B_勤怠実績F.企業CD
+    AND 応援元店舗.店舗CD = B_勤怠実績F.店舗CD
   LEFT JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)
-    ON B_応援実績F.企業CD = TMP_店舗別勤怠基本.企業CD 
-    AND B_応援実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD 
+    ON B_応援実績F.企業CD = TMP_店舗別勤怠基本.企業CD
+    AND B_応援実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD
   LEFT JOIN [M_店舗部署設定] AS M_店舗部署設定 WITH(NOLOCK)
-    ON B_応援実績F.企業CD = M_店舗部署設定.企業CD 
-    AND B_応援実績F.店舗CD = M_店舗部署設定.店舗CD 
+    ON B_応援実績F.企業CD = M_店舗部署設定.企業CD
+    AND B_応援実績F.店舗CD = M_店舗部署設定.店舗CD
     AND B_応援実績F.部署CD = M_店舗部署設定.部署CD
   LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH(NOLOCK)
     ON B_応援実績F.企業CD = M_従業員別応援先店舗.企業CD
@@ -1091,7 +1216,7 @@ INSERT INTO WB_勤怠実績ﾃﾞｰﾀ更新F (
 , ﾏｽﾀ3単価
 , ﾏｽﾀ4単価
 , ﾕｰｻﾞID
-) 
+)
 SELECT
 :createDateTime
 , :aspitID
@@ -1155,13 +1280,13 @@ SELECT
       CASE WHEN M_社員.社員区分 = 0
       THEN B_勤怠実績締F_企業.締年月度
       ELSE B_勤怠実績締F_企業.締年月度PA END IS NULL
-  THEN 0 
+  THEN 0
   ELSE 1 END AS 勤怠締企業
 , CASE WHEN
       CASE WHEN M_社員.社員区分 = 0
       THEN B_勤怠実績締F_店舗.締年月度
       ELSE B_勤怠実績締F_店舗.締年月度PA END IS NULL
-  THEN 0 
+  THEN 0
   ELSE 1 END AS 勤怠締店舗
 , CASE WHEN B_勤怠実績F.年月日 <= M_勤怠ｺﾝﾄﾛｰﾙ_企業.日付 THEN 0 ELSE 1 END AS 勤怠ｺﾝﾄﾛｰﾙ企業
 , CASE WHEN B_勤怠実績F.年月日 <= M_勤怠ｺﾝﾄﾛｰﾙ_店舗.日付 THEN 0 ELSE 1 END AS 勤怠ｺﾝﾄﾛｰﾙ店舗
@@ -1170,7 +1295,7 @@ SELECT
       CASE WHEN M_社員.社員区分 = 0
       THEN B_勤怠実績確認F.確認日時
       ELSE B_勤怠実績確認F.確認日時PA END IS NULL
-  THEN 1 
+  THEN 1
   ELSE 0 END AS 店舗確認済
 , B_勤怠実績F.修正ﾌﾗｸﾞ AS 打刻差異
 , TMP_店舗別勤怠基本.出勤時間まるめ分 AS 出勤時間まるめ
@@ -1190,10 +1315,10 @@ SELECT
     0
   ELSE
     CASE WHEN B_勤怠実績F.交通費変更ﾌﾗｸﾞ = 1 THEN
-      1 
-    ELSE 
+      1
+    ELSE
       CASE WHEN B_勤怠実績F.交通費 = :trafficCost_2 THEN 0 ELSE 1 END
-    END 
+    END
   END AS 交通費変更フラグ
 , 0 AS 応援交通費変更フラグ
 , 0 AS 交通費支払元変更フラグ
@@ -1221,10 +1346,10 @@ SELECT
 , :userId
 FROM B_勤怠実績F WITH(NOLOCK)
   INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
-    ON M_社員.企業CD = B_勤怠実績F.企業CD 
-    AND M_社員.社員CD = B_勤怠実績F.社員CD 
+    ON M_社員.企業CD = B_勤怠実績F.企業CD
+    AND M_社員.社員CD = B_勤怠実績F.社員CD
   INNER JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
-    ON M_店舗.企業CD = B_勤怠実績F.企業CD 
+    ON M_店舗.企業CD = B_勤怠実績F.企業CD
     AND M_店舗.店舗CD = B_勤怠実績F.店舗CD
   LEFT JOIN [M_企業修正] AS M_企業修正 WITH(NOLOCK)
     ON M_企業修正.企業CD = B_勤怠実績F.企業CD
@@ -1394,7 +1519,7 @@ INSERT INTO WB_勤怠実績ﾃﾞｰﾀ更新F (
 , ﾏｽﾀ3単価
 , ﾏｽﾀ4単価
 , ﾕｰｻﾞID
-) 
+)
 SELECT
 :createDateTime
 , :aspitID
@@ -1443,13 +1568,13 @@ SELECT
       CASE WHEN M_社員.社員区分 = 0
       THEN B_勤怠実績締F_企業.締年月度
       ELSE B_勤怠実績締F_企業.締年月度PA END IS NULL
-  THEN 0 
+  THEN 0
   ELSE 1 END AS 勤怠締企業
 , CASE WHEN
       CASE WHEN M_社員.社員区分 = 0
       THEN B_勤怠実績締F_店舗.締年月度
       ELSE B_勤怠実績締F_店舗.締年月度PA END IS NULL
-  THEN 0 
+  THEN 0
   ELSE 1 END AS 勤怠締店舗
 , CASE WHEN B_勤怠実績F.年月日 <= M_勤怠ｺﾝﾄﾛｰﾙ_企業.日付 THEN 0 ELSE 1 END AS 勤怠ｺﾝﾄﾛｰﾙ企業
 , CASE WHEN B_勤怠実績F.年月日 <= M_勤怠ｺﾝﾄﾛｰﾙ_店舗.日付 THEN 0 ELSE 1 END AS 勤怠ｺﾝﾄﾛｰﾙ店舗
@@ -1458,7 +1583,7 @@ SELECT
       CASE WHEN M_社員.社員区分 = 0
       THEN B_勤怠実績確認F.確認日時
       ELSE B_勤怠実績確認F.確認日時PA END IS NULL
-  THEN 1 
+  THEN 1
   ELSE 0 END AS 店舗確認済
 , B_勤怠実績F.修正ﾌﾗｸﾞ AS 打刻差異
 , TMP_店舗別勤怠基本.出勤時間まるめ分 AS 出勤時間まるめ
@@ -1495,10 +1620,10 @@ SELECT
 , :userId
 FROM B_勤怠実績F WITH(NOLOCK)
   INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
-    ON M_社員.企業CD = B_勤怠実績F.企業CD 
-    AND M_社員.社員CD = B_勤怠実績F.社員CD 
+    ON M_社員.企業CD = B_勤怠実績F.企業CD
+    AND M_社員.社員CD = B_勤怠実績F.社員CD
   INNER JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
-    ON M_店舗.企業CD = B_勤怠実績F.企業CD 
+    ON M_店舗.企業CD = B_勤怠実績F.企業CD
     AND M_店舗.店舗CD = B_勤怠実績F.店舗CD
   LEFT JOIN [M_企業修正] AS M_企業修正 WITH(NOLOCK)
     ON M_企業修正.企業CD = B_勤怠実績F.企業CD

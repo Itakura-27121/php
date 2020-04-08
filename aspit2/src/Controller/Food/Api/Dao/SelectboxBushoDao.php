@@ -30,6 +30,7 @@ use App\Common\Item\PagingItem;
  * @category DataAccessObject
  * @version  Rev 18.3.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村
  * @version  Rev 19.2.14  No.17_088 勤怠大改修PJ_2次（s-682） by 吉村み
+ * @version  Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） selectIsOnlyKigyoBushoの除去 by 吉村
  */
 class SelectboxBushoDao extends BaseSelectboxDao
 {
@@ -131,67 +132,6 @@ class SelectboxBushoDao extends BaseSelectboxDao
     }
 
     /**
-     * ログオンユーザで表示対象の全ての店舗において、『部署管理単位が企業単位で管理か否か』の取得処理。
-     *
-     * この関数で求めたいのは店舗セレクトの変更時に部署セレクトを連動すべきか否か。
-     * そのため、企業セレクトを持たないSVRの場合は例外的に常時false。
-     *
-     * @param array $criteria 検索条件
-     *                        [
-     *                        'fcmode'     => 'FCMode',
-     *                        'tenpoKubun' => '抽出店舗区分',
-     *                        'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                        ]
-     * @return bool （SVR以外で）全ての店舗で部署管理単位が企業単位で管理の場合にTrue
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectIsOnlyKigyoBusho(array $criteria): bool
-    {
-        //条件のデフォルト値をマージ
-        $criteria += [
-            'fcmode'     => FcMode::NORMAL,
-            'tenpoKubun' => TenpoKubun::ALL,
-            'baseDate'   => '',
-        ];
-
-        //利用可否確認
-        switch ($this->getAspitSession()->workUserType()) {
-            case UserType::HONBU:
-            case UserType::TENPO:
-            case UserType::SVR:
-                //OK（Rev 18.3.28に実装）
-                break;
-            default:
-                //他（管理者・仕入先・メーカー）はサポート無し
-                throw new AspitUnexpectedException();
-        }
-
-        if ($criteria['fcmode'] === FcMode::SVR) {
-            //SVRの場合は常時false
-            return false;
-        }
-
-        //SQL構築
-        $sql = <<<SQL
-SELECT TOP 1 * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
- LEFT JOIN [TMP_店舗別勤怠基本] WITH (NOLOCK)
-   ON [TMP_店舗別勤怠基本].[企業CD] = 抽出店舗.企業CD
-  AND [TMP_店舗別勤怠基本].[店舗CD] = 抽出店舗.店舗CD
- WHERE [TMP_店舗別勤怠基本].[部署管理単位] = 1
-SQL;
-        $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, \'\' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗';
-        $replace = '(' . $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
-        $sql = str_replace($search, $replace, $sql);
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
-
-        //存在チェック
-        return !$stmt->selectExistData();
-    }
-
-    /**
      * プリペアドステートメントの作成処理。
      *
      * @param array $criteria  検索条件
@@ -266,7 +206,7 @@ SELECT
  ELSE 0
  END) AS 部署表示順
  FROM [M_部署] WITH(NOLOCK)
- INNER JOIN 
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_部署].[企業CD]
  LEFT JOIN [TMP_店舗別勤怠基本] WITH (NOLOCK)
