@@ -737,7 +737,9 @@ function validateMeisaiInputData($vObject, vFocusFlag) {
     if ($vObject.prop("id") === "simulatorRemarks") {
         //備考（全角500文字以内）
         if (!aspit.validateMaxLength($vObject, "備考", 1000)) {
-            $vObject.val("");
+            if (vFocusFlag) {
+                $vObject.val("");
+            }
             return false;
         }
     } else {
@@ -749,12 +751,16 @@ function validateMeisaiInputData($vObject, vFocusFlag) {
         var xNoComma = xDecDigit - 0 > 0;
         //備考以外は入力必須
         if (!validateNotEmpty($vObject, xItemName, vFocusFlag)) {
-            $vObject.val("0");
+            if (vFocusFlag) {
+                $vObject.val("0");
+            }
             return false;
         }
         //桁数チェック
         if (!validateNumeric($vObject, xItemName, xIntDigit, xDecDigit, xMinValue, vFocusFlag)) {
-            $vObject.val("0");
+            if (vFocusFlag) {
+                $vObject.val("0");
+            }
             return false;
         }
         //数値フォーマット（～～率のみ小数表示があるのでカンマ不要）
@@ -1380,12 +1386,11 @@ function asCalculateGetsudoDetailTableData(vTargetTableId, vForceCalculateFlag, 
                                 //曜日別平均割
                                 var xRate = divideSafeZero($(this).find("input[name=oldTotalUriage]").val(), $(this).parents("table").find("tbody:not(.simulator-detail-table)").find("input[name=oldTotalUriage]").val());
                                 xYosanUriageYosan = hasuShoriWithComma(divideSafeZero($("#monthYosanDirectInput_yosanUriageYosan").val(), parseIntRemoveComma($("#monthYosanDirectInput_dateCount_" + xIndex).val())) * xRate, 0, false);
-                                xYosanGrowRate = hasuShoriWithComma((divideSafeZero(xYosanUriageYosan, $(this).find("input[name=oldUriage]").val(), 1) - 1) * 100, 1, true);
                             } else {
                                 //日割
-                                xYosanGrowRate = hasuShoriWithComma($xTargetTable.find("input[name=yosanGrowRate]").val(), 1, true);
-                                xYosanUriageYosan = hasuShoriWithComma(((100 + parseFloat(xYosanGrowRate)) / 100) * parseIntRemoveComma($(this).find("input[name=oldUriage]").val()), 0, false);
+                                xYosanUriageYosan = hasuShoriWithComma(divideSafeZero($("#monthYosanDirectInput_yosanUriageYosan").val(), $("#yosanCalculateDateCount").val()), 0, false);
                             }
+                            xYosanGrowRate = hasuShoriWithComma((divideSafeZero(xYosanUriageYosan, $(this).find("input[name=oldUriage]").val(), 1) - 1) * 100, 1, true);
                             $(this).find("span[data-cell-name=yosanUriageYosan]").text(xYosanUriageYosan);
                             $xUriageYosan.val(xYosanUriageYosan);
                             $(this).find("span[data-cell-name=yosanYosanGrowRate]").text(xYosanGrowRate);
