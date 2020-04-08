@@ -30,7 +30,7 @@ use App\Common\Item\PagingItem;
  * @category DataAccessObject
  * @version  Rev 18.3.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村
  * @version  Rev 19.2.14  No.17_088 勤怠大改修PJ_2次（s-682） by 吉村み
- * @version  Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） selectIsOnlyKigyoBushoの除去 by 吉村
+ * @version  Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） selectIsOnlyKigyoBushoの除去・「ignoreWorkTenpo」オプションの追加 by 吉村
  */
 class SelectboxBushoDao extends BaseSelectboxDao
 {
@@ -49,12 +49,13 @@ class SelectboxBushoDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件
      *                        [
-     *                        'fcmode'     => 'FCMode',
-     *                        'tenpoKubun' => '抽出店舗区分',
-     *                        'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'  => '企業CD',
-     *                        'tenpoCode'  => '店舗CD（※単一指定・tenpoPKeyより優先）',
-     *                        'tenpoPKey'  => '企業CD8桁+店舗CD4桁（※カンマ区切りで複数指定可）',
+     *                        'fcmode'          => 'FCMode',
+     *                        'tenpoKubun'      => '抽出店舗区分',
+     *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
+     *                        'kigyoCode'       => '企業CD',
+     *                        'tenpoCode'       => '店舗CD（※単一指定・tenpoPKeyより優先）',
+     *                        'tenpoPKey'       => '企業CD8桁+店舗CD4桁（※カンマ区切りで複数指定可）',
+     *                        'ignoreWorkTenpo' => '1:店舗ユーザでも作業店舗を無視する（※応援先指定用）',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -73,12 +74,13 @@ class SelectboxBushoDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件
      *                        [
-     *                        'fcmode'     => 'FCMode',
-     *                        'tenpoKubun' => '抽出店舗区分',
-     *                        'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                        'kigyoCode'  => '企業CD',
-     *                        'tenpoCode'  => '店舗CD（※単一指定・tenpoPKeyより優先）',
-     *                        'tenpoPKey'  => '企業CD8桁+店舗CD4桁（※カンマ区切りで複数指定可）',
+     *                        'fcmode'          => 'FCMode',
+     *                        'tenpoKubun'      => '抽出店舗区分',
+     *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
+     *                        'kigyoCode'       => '企業CD',
+     *                        'tenpoCode'       => '店舗CD（※単一指定・tenpoPKeyより優先）',
+     *                        'tenpoPKey'       => '企業CD8桁+店舗CD4桁（※カンマ区切りで複数指定可）',
+     *                        'ignoreWorkTenpo' => '1:店舗ユーザでも作業店舗を無視する（※応援先指定用）',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -111,15 +113,16 @@ class SelectboxBushoDao extends BaseSelectboxDao
      *
      * @param array      $criteria   検索条件
      *                               [
-     *                               'fcmode'     => 'FCMode',
-     *                               'tenpoKubun' => '抽出店舗区分',
-     *                               'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                               'kigyoCode'  => '企業CD',
-     *                               'tenpoCode'  => '店舗CD（※単一指定・tenpoPKeyより優先）',
-     *                               'tenpoPKey'  => '企業CD8桁+店舗CD4桁（※カンマ区切りで複数指定可）',
-     *                               'codeFrom'   => '部署CD(From)',
-     *                               'codeTo'     => '部署CD(To)',
-     *                               'name'       => '部署名称',
+     *                               'fcmode'          => 'FCMode',
+     *                               'tenpoKubun'      => '抽出店舗区分',
+     *                               'baseDate'        => '閉店基点日(yyyy/MM/dd)',
+     *                               'kigyoCode'       => '企業CD',
+     *                               'tenpoCode'       => '店舗CD（※単一指定・tenpoPKeyより優先）',
+     *                               'tenpoPKey'       => '企業CD8桁+店舗CD4桁（※カンマ区切りで複数指定可）',
+     *                               'ignoreWorkTenpo' => '1:店舗ユーザでも作業店舗を無視する（※応援先指定用）',
+     *                               'codeFrom'        => '部署CD(From)',
+     *                               'codeTo'          => '部署CD(To)',
+     *                               'name'            => '部署名称',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -136,15 +139,16 @@ class SelectboxBushoDao extends BaseSelectboxDao
      *
      * @param array $criteria  検索条件
      *                         [
-     *                         'fcmode'     => 'FCMode',
-     *                         'tenpoKubun' => '抽出店舗区分',
-     *                         'baseDate'   => '閉店基点日(yyyy/MM/dd)',
-     *                         'kigyoCode'  => '企業CD',
-     *                         'tenpoCode'  => '店舗CD（※単一指定・tenpoPKeyより優先）',
-     *                         'tenpoPKey'  => '企業CD8桁+店舗CD4桁（※カンマ区切りで複数指定可）',
-     *                         'codeFrom'   => '部署CD(From)',
-     *                         'codeTo'     => '部署CD(To)',
-     *                         'name'       => '部署名称',
+     *                         'fcmode'          => 'FCMode',
+     *                         'tenpoKubun'      => '抽出店舗区分',
+     *                         'baseDate'        => '閉店基点日(yyyy/MM/dd)',
+     *                         'kigyoCode'       => '企業CD',
+     *                         'tenpoCode'       => '店舗CD（※単一指定・tenpoPKeyより優先）',
+     *                         'tenpoPKey'       => '企業CD8桁+店舗CD4桁（※カンマ区切りで複数指定可）',
+     *                         'ignoreWorkTenpo' => '1:店舗ユーザでも作業店舗を無視する（※応援先指定用）',
+     *                         'codeFrom'        => '部署CD(From)',
+     *                         'codeTo'          => '部署CD(To)',
+     *                         'name'            => '部署名称',
      *                         ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -154,15 +158,16 @@ class SelectboxBushoDao extends BaseSelectboxDao
     {
         //条件のデフォルト値をマージ
         $criteria += [
-            'fcmode'     => FcMode::NORMAL,
-            'tenpoKubun' => TenpoKubun::ALL,
-            'baseDate'   => '',
-            'kigyoCode'  => '',
-            'tenpoCode'  => '',
-            'tenpoPKey'  => '',
-            'codeFrom'   => '0',
-            'codeTo'     => '9999',
-            'name'       => '',
+            'fcmode'          => FcMode::NORMAL,
+            'tenpoKubun'      => TenpoKubun::ALL,
+            'baseDate'        => '',
+            'kigyoCode'       => '',
+            'tenpoCode'       => '',
+            'tenpoPKey'       => '',
+            'ignoreWorkTenpo' => '',
+            'codeFrom'        => '0',
+            'codeTo'          => '9999',
+            'name'            => '',
         ];
 
         //利用可否確認
@@ -178,9 +183,12 @@ class SelectboxBushoDao extends BaseSelectboxDao
         }
 
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
-            //店舗ログオンの場合、ログオン企業CDとログオン店舗CDをセット
+            //店舗ユーザの場合、作業ユーザ企業CDと作業ユーザ店舗CDをセット
             $criteria['kigyoCode'] = $this->getAspitSession()->workComCode();
-            $criteria['tenpoCode'] = $this->getAspitSession()->workBrcCode();
+            if (!($criteria['ignoreWorkTenpo'])) {
+                //ただし、ignoreWorkTenpo指定がある場合は店舗を設定しない
+                $criteria['tenpoCode'] = $this->getAspitSession()->workBrcCode();
+            }
         }
 
         $tenpoPKeyList = explode(',', $criteria['tenpoPKey']);
