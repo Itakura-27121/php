@@ -115,12 +115,6 @@ class Tbf010Controller extends BaseAspitKintaiController
             $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '部署'));
             return;
         }
-        //全ての店舗で部署管理単位が企業単位で管理か否かを求める
-        $isOnlyKigyoBusho = $dao->selectIsOnlyKigyoBusho($criteria);
-        if (!$isOnlyKigyoBusho) {
-            //全ての店舗で部署管理単位が店舗単位の場合、「応援先部署不明エラーデータ」ラジオボタンを表示する
-            $searchFormData['showErrorDataRadio'] = TRUE;
-        }
         //[M_勤怠基本]の存在チェック
         $existKintaiMaster = $dao->selectExistKintaiMaster($this->getWorkComCode());
         if (!$existKintaiMaster) {
@@ -135,6 +129,12 @@ class Tbf010Controller extends BaseAspitKintaiController
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $e->getMessage());
             return;
+        }
+        //全ての店舗で部署管理単位が企業単位で管理か否かを求める
+        $isOnlyKigyoBusho = $dao->selectIsOnlyKigyoBusho($criteria);
+        if (!$isOnlyKigyoBusho) {
+            //全ての店舗で部署管理単位が店舗単位の場合、「応援先部署不明エラーデータ」ラジオボタンを表示する
+            $searchFormData['showErrorDataRadio'] = TRUE;
         }
 
         //WEB修正区分を取得する
