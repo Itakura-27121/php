@@ -32,6 +32,7 @@ use App\Controller\Food\Kintai\Tbr250Controller;
  *
  * @category DataAccessObject
  * @version  Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
+ * @version  Rev 20.4.3   No.127  【保守】出力履歴取得時の抽出SQL不備について(help-5353派生) by 力久
  */
 class Tbr250Dao extends BaseKintaiDao
 {
@@ -1916,29 +1917,28 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
- [処理ID]
-,[表示順]
-,[検索条件名]
-,[検索条件値]
-FROM [L_出力履歴ログ_検索条件F] WITH(NOLOCK)
-WHERE [ProgramId] = :programId_1
-AND EXISTS (
-    SELECT *
-    FROM [L_警告者一覧_履歴ログ] WITH(NOLOCK)
-    WHERE [作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 120), '-', '/')
-    AND [ProgramId] = :programId_2
-    AND [FcMode] = :fcMode
-    AND [ComType] = :comType
-    AND [WkComCD] = :wkComCode
-    AND [WkBrcCD] = :wkBrcCode
-    AND [実行区分] IN (:executeKubun_1, :executeKubun_2, :executeKubun_3)
-)
+SELECT 履歴ログ_条件.[処理ID]
+      , 履歴ログ_条件.[表示順]
+      , 履歴ログ_条件.[検索条件名]
+      , 履歴ログ_条件.[検索条件値]
+  FROM [L_出力履歴ログ_検索条件F] AS 履歴ログ_条件 WITH(NOLOCK)
+ WHERE 履歴ログ_条件.[ProgramId] = :programId_1
+   AND EXISTS (SELECT *
+                 FROM [L_警告者一覧_履歴ログ] AS 履歴ログ_基本 WITH(NOLOCK)
+                WHERE 履歴ログ_基本.処理ID      = 履歴ログ_条件.処理ID
+                  AND 履歴ログ_基本.[作成日時] >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 120), '-', '/')
+                  AND 履歴ログ_基本.[ProgramId] = :programId_2
+                  AND 履歴ログ_基本.[FcMode]    = :fcMode
+                  AND 履歴ログ_基本.[WkComCD]   = :wkComCode
+                  AND 履歴ログ_基本.[WkBrcCD]   = :wkBrcCode
+                  AND 履歴ログ_基本.[ComType]   = :comType
+                  AND 履歴ログ_基本.[実行区分] IN (:executeKubun_1, :executeKubun_2, :executeKubun_3)
+              )
 SQL;
         $aspitSession = $this->getAspitSession();
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
             //$sqlに加える形だと構文チェックに引っかかるのでreplaceを使用
-            $sql = str_replace('    AND [ComType] = :comType', '', $sql);
+            $sql = str_replace('AND 履歴ログ_基本.[ComType]   = :comType', '', $sql);
         }
 
         //プリペアドステートメント
