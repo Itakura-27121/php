@@ -121,6 +121,7 @@ var WORK_TYPE_LEGAL_HOLIDAY = "02111"; //公休
  * @version Rev 18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  * @version Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
  * @version Rev 19.12.3  help-4965 有休失効前に遡って有休を消化したい  by 岩武
+ * @version Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） 部署セレクトに「ignoreWorkTenpo」オプションの追加 by 吉村
  */
 
 //DateObj
@@ -143,7 +144,6 @@ var dfd_bushoPkey;
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
@@ -819,7 +819,6 @@ function afOnloadOnce() { // jshint ignore:line
  * ★共通定義の画面上書き★
  *
  * @param vResetFlg リセット時のみtrue
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asInitialize(vResetFlg) {
     //処理待ち画像表示
@@ -987,7 +986,6 @@ function asInitialize(vResetFlg) {
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
@@ -1006,7 +1004,6 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * @param vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     if (isModified_insertForm && isSoftwareKeyboard === false) {
@@ -1040,7 +1037,6 @@ function asShowCriticalErrorMessage(vCode) {
  * 検索実行ボタン押下時処理。
  *
  * @param vKbn 0:検索実行、1:日付 or 従業員リンク押下
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickSearchExecute(vKbn) {
     asHideMainMessage();
@@ -1106,8 +1102,6 @@ function asOnClickSearchExecute(vKbn) {
  * 入力検索条件を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
- * @version Rev 18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  */
 function afValidateSearchForm() {
     var searchCondition = $(searchForm.searchCondition).filter(":checked").val();
@@ -1208,8 +1202,6 @@ function afValidateSearchForm() {
  *
  * @param vKbn 0:更新、1:強制更新、2:ページ遷移
  * @returns {boolean} true:チェックOK、false:チェックNG
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
- * @version Rev 19.12.3  help-4965 有休失効前に遡って有休を消化したい  by 岩武
  */
 function afValidateMeisaiForm(vKbn) {
     var xMeisaiCount = $("#hidMeisaiCount").val();
@@ -1438,7 +1430,6 @@ function afValidateMeisaiForm(vKbn) {
  * 勤怠詳細レイヤフォーム入力データを検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afValidateInsertForm() {
     var $insertTable_2 = $("#insertTable_2");
@@ -1703,7 +1694,6 @@ function afValidateInsertForm() {
  * @param vTime2From 開始時間2
  * @param vTime2To 終了時間2
  * @returns {boolean} true:重複している、false:重複していない
- * @version Rev 18.4.9  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afDuplicateOuenTime(vTime1From, vTime1To, vTime2From, vTime2To) {
     var duplicateFlag = false;
@@ -1746,7 +1736,6 @@ function afDuplicateOuenTime(vTime1From, vTime1To, vTime2From, vTime2To) {
  * 検索実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asSearchMeisai(vData) {
     //処理待ち画像表示
@@ -1773,7 +1762,6 @@ function asSearchMeisai(vData) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asSearchMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode").val() - 0) {
@@ -1854,7 +1842,6 @@ function asSearchMeisai_success(responseText, textStatus, jqXHR) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asSearchMeisai_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
@@ -1867,7 +1854,6 @@ function asSearchMeisai_error(responseText, textStatus, jqXHR) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
@@ -1879,7 +1865,6 @@ function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * (コマンド画面)店舗確認ボタン押下時処理。
  *
- * @version Rev 18.4.13  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickCheckTenpo() {
     asHideMainMessage();
@@ -1894,7 +1879,6 @@ function asOnClickCheckTenpo() {
  * (明細出力)確認ボタン押下時処理。
  *
  * @param vIdx 明細行インデックス
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickCheckKintaiDetail(vIdx) {
     asHideMainMessage();
@@ -1909,7 +1893,6 @@ function asOnClickCheckKintaiDetail(vIdx) {
  * (勤怠詳細レイヤ)クリアボタン押下時処理。
  *
  * @param vObject
- * @version Rev 18.4.4  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickClear(vObject) {
     //入力行をクリアする場合は編集フラグをON
@@ -1929,7 +1912,6 @@ function asOnClickClear(vObject) {
 /**
  * (勤怠詳細レイヤ)応援先追加ボタン押下時処理。
  *
- * @version Rev 18.4.6  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickRowInsert() {
     //レイヤの明細の行数を取得する
@@ -1959,7 +1941,6 @@ function asOnClickRowInsert() {
  *
  * @param $tr 対象レコード
  * @param vIdx インデックス
- * @version Rev 18.4.6  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asRename($tr, vIdx) {
     $tr.find(".ouen-saki-tenpo").attr({"name": "ouenSakiTenpo_" + vIdx, "id": "ouenSakiTenpo_" + vIdx});
@@ -1992,7 +1973,6 @@ function asRename($tr, vIdx) {
  * 応援交通費支払元ラジオボタンの表示制御。
  *
  * @param vIdx インデックス
- * @version Rev 18.4.6  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asDisplayControlOuenTrafficCostPayment(vIdx) {
     //応援先店舗CDを取得する
@@ -2018,7 +1998,6 @@ function asDisplayControlOuenTrafficCostPayment(vIdx) {
 /**
  * 部署セレクト(検索フォーム)作成処理。
  *
- * @version Rev 18.5.8  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asCreateBushoListForSearch() {
     //Deferredの初期値を設定
@@ -2058,7 +2037,6 @@ function asCreateBushoListForSearch() {
  * 部署セレクト(勤怠詳細)作成処理。
  *
  * @param vIdx インデックス
- * @version Rev 18.4.6  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asCreateBushoList(vIdx) {
     //処理待ち画像表示
@@ -2068,7 +2046,8 @@ function asCreateBushoList(vIdx) {
     var bushoCriteriaFactory = function () {
         return {
             "kigyoCode": $("#hidKigyoCode").val(),
-            "tenpoCode": $("#ouenSakiTenpo_" + vIdx).val()
+            "tenpoCode": $("#ouenSakiTenpo_" + vIdx).val(),
+            "ignoreWorkTenpo": 1
         };
     };
     var bushoCode = $("#ouenSakiBushoDefault_" + vIdx).val();
@@ -2076,18 +2055,16 @@ function asCreateBushoList(vIdx) {
         value: "0",
         text: ""
     }]);
-    dfd_busho();
-    $ouenSakiTenpo.on("change", function () {
-        dfd_busho();
-    });
 
     if ($("#device").val() === "tablet") {
         //タブレットの場合のみ、数値入力レイヤ作成
         asCreateInputNumberLayer(vIdx, "1");
     }
 
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
+    dfd_busho().always(function () {
+        //部署セレクト初期化の１秒後に処理待ち画像非表示化（※暫定対応。本来はasGetOuenTrafficCostをDeferred化して、両方の完了後に処理待ち画像を非表示化する必要がある）
+        window.setTimeout(aspit.closeLoadingWait, 1000);
+    });
 }
 
 /**
@@ -2095,7 +2072,6 @@ function asCreateBushoList(vIdx) {
  *
  * @param vIdx インデックス
  * @param vKbn 1:応援タブ(詳細画面)、2:遅刻早退・調整人件費タブ(詳細画面)、3:明細画面
- * @version Rev 18.6.6   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asCreateInputNumberLayer(vIdx, vKbn) {
     if (vKbn === "1") {
@@ -2201,7 +2177,6 @@ function asCreateInputNumberLayer(vIdx, vKbn) {
  * 応援交通費の取得処理。
  *
  * @param vIdx インデックス
- * @version Rev 18.4.13  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asGetOuenTrafficCost(vIdx) {
     //処理待ち画像表示
@@ -2282,7 +2257,6 @@ function asGetOuenTrafficCost(vIdx) {
  * (店舗確認レイヤ)確認ボタン押下時処理。
  *
  * @param vIdx
- * @version Rev 18.4.16  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickTenpoCheck(vIdx) {
     //入力データを検証する
@@ -2301,7 +2275,6 @@ function asOnClickTenpoCheck(vIdx) {
  * (店舗確認レイヤ)社員確認ボタン押下時処理。
  *
  * @param vIdx
- * @version Rev 18.4.16  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickShainCheck(vIdx) {
     //入力データを検証する
@@ -2320,7 +2293,6 @@ function asOnClickShainCheck(vIdx) {
  * (店舗確認レイヤ)PA確認ボタン押下時処理。
  *
  * @param vIdx
- * @version Rev 18.4.16  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickPaCheck(vIdx) {
     //入力データを検証する
@@ -2340,7 +2312,6 @@ function asOnClickPaCheck(vIdx) {
  *
  * @param vIdx
  * @returns {boolean} true:チェックOK、false:チェックNG
- * @version Rev 18.4.16  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afValidateTenpoCheckForm(vIdx) {
     var targetYear = $("#getsudoYear_" + vIdx).val();
@@ -2368,7 +2339,6 @@ function afValidateTenpoCheckForm(vIdx) {
  * エラーデータチェック。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.4.17  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asGetKintaiErrorData(vData) {
     //処理待ち画像表示
@@ -2420,7 +2390,6 @@ function asGetKintaiErrorData(vData) {
  * 登録実行処理(店舗確認レイヤ)。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.4.16  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 
 function asInsertDataView04(vData) {
@@ -2457,7 +2426,6 @@ function asInsertDataView04(vData) {
  * 更新・強制更新ボタン押下時処理。
  *
  * @param vKbn 0:更新、1:強制更新
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickUpdateData(vKbn) {
     var $commandUpdate = $("#commandUpdate");
@@ -2487,7 +2455,6 @@ function asOnClickUpdateData(vKbn) {
 /**
  * シフト反映ボタン押下時処理。
  *
- * @version Rev 18.2.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickReflectShift() {
     asHideMainMessage();
@@ -2511,7 +2478,6 @@ function asOnClickReflectShift() {
 /**
  * シフト上書反映ボタン押下時処理。
  *
- * @version Rev 18.2.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickOverwriteShift() {
     asHideMainMessage();
@@ -2537,7 +2503,6 @@ function asOnClickOverwriteShift() {
  *
  * @param vSearch 検索処理で呼ばれる場合はTrue
  * @param vShift シフト反映処理で呼ばれる場合はTrue
- * @version Rev 18.2.23  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickRecalculation(vSearch, vShift) {
     var $headerTimeDisplayMethod = $("#hidHeaderTimeDisplayMethod");
@@ -2622,7 +2587,6 @@ function asOnClickRecalculation(vSearch, vShift) {
  * 応援入人数と応援出人数を取得。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.4.18  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asGetOuenCount(vData) {
     //処理待ち画像表示
@@ -2661,7 +2625,6 @@ function asGetOuenCount(vData) {
  * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asUpdateData(vData) {
     //処理待ち画像表示
@@ -2711,7 +2674,6 @@ function asUpdateData(vData) {
  * 勤怠共通バッチとの非同期通信。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.19  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asLoadCommonFunctionKintaiBatch(vData) {
     var xMergeData = [
@@ -2787,7 +2749,6 @@ function asLoadCommonFunctionKintaiBatch(vData) {
  * asLoadCommonFunctionKintaiBatchの成功時処理。
  *
  * @param jsonOfWait
- * @version Rev 18.7.19  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asLoadCommonFunctionKintaiBatch_Success(jsonOfWait) {
     //メッセージ表示
@@ -2803,7 +2764,6 @@ function asLoadCommonFunctionKintaiBatch_Success(jsonOfWait) {
 /**
  * asLoadCommonFunctionKintaiBatchの失敗時処理。
  *
- * @version Rev 18.7.19  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asLoadCommonFunctionKintaiBatch_Failed() {
     //メッセージ表示
@@ -2821,7 +2781,6 @@ function asLoadCommonFunctionKintaiBatch_Failed() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vKbn 0:シフト反映、1:シフト上書反映
- * @version Rev 18.4.26  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asGetShiftData(vData, vKbn) {
     //処理待ち画像表示
@@ -2920,7 +2879,6 @@ function asGetShiftData(vData, vKbn) {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vIdx 明細行インデックス
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOpenView03Layer(vData, vIdx) {
     var xLayerLevel = 1;
@@ -2954,7 +2912,6 @@ function asOpenView03Layer(vData, vIdx) {
 /**
  * 勤怠詳細レイヤ初期化処理。
  *
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asInitialize_View03() {
     //フォームコンポーネントの初期化
@@ -2985,7 +2942,6 @@ function asInitialize_View03() {
  * 店舗確認レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.4.13  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOpenView04Layer(vData) {
     var xLayerLevel = 1;
@@ -3018,7 +2974,6 @@ function asOpenView04Layer(vData) {
 /**
  * 店舗確認レイヤ初期化処理。
  *
- * @version Rev 18.4.13  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asInitialize_View04() {
     //フォームコンポーネントの初期化
@@ -3045,7 +3000,6 @@ function asInitialize_View04() {
 /**
  * (勤怠詳細レイヤ＿遅刻早退タブ)遅刻早退再計算ボタン押下時処理。
  *
- * @version Rev 18.4.5  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickLateEarlyRecalculation() {
     if ($("#hidWorkStartTime").val() === "" || $("#hidWorkEndTime").val() === "") {
@@ -3060,7 +3014,6 @@ function asOnClickLateEarlyRecalculation() {
  * 遅刻早退時間取得処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.4.11  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 
 function asGetLateEarlyHour(vData) {
@@ -3102,7 +3055,6 @@ function asGetLateEarlyHour(vData) {
 /**
  * (勤怠詳細レイヤ＿調整人件費タブ)勤怠一覧出力ボタン押下時処理。
  *
- * @version Rev 18.4.5  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickOutputKintaiReport() {
     asHideView03Message();
@@ -3138,7 +3090,6 @@ function asOnClickOutputKintaiReport() {
  * 登録実行処理(勤怠一覧出力)。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.23  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asInsertDataReport(vData) {
     //処理待ち画像表示
@@ -3188,7 +3139,6 @@ function asInsertDataReport(vData) {
  * 処理ステータス更新チェック処理(勤怠一覧出力)。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.24  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asUpdateCheckReport(vData) {
     //Ajax呼び出し
@@ -3252,7 +3202,6 @@ function asUpdateCheckReport(vData) {
  * ダウンロードファイルを取得する。
  *
  * @param vFileName 対象ファイルのパス
- * @version Rev 18.8.24  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asDownloadFile(vFileName) {
     $(downloadFileForm.fileName).prop("value", vFileName);
@@ -3264,7 +3213,6 @@ function asDownloadFile(vFileName) {
  * PDFファイルを表示する。
  *
  * @param vFileName 対象ファイルのパス
- * @version Rev 18.8.24  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asPreviewPdf(vFileName) {
     aspit.showFileServerPdf(vFileName, "勤怠一覧表");
@@ -3273,7 +3221,6 @@ function asPreviewPdf(vFileName) {
 /**
  * (勤怠詳細レイヤ)一時保存ボタン押下時処理。
  *
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickTemporarilySave() {
     var $hidOuenTimeWork = $("#hidOuenTimeWork");
@@ -3333,7 +3280,6 @@ function asOnClickTemporarilySave() {
  * 登録実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 
 function asInsertData(vData) {
@@ -3396,7 +3342,6 @@ function asInsertData(vData) {
  * タブ切替処理。
  *
  * @param {object} vObj 押下されたタブのオブジェクト
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickTab(vObj) {
     var $view03Meisai = $("#view03Meisai");
@@ -3419,7 +3364,6 @@ function asOnClickTab(vObj) {
 /**
  * 検索条件の変更時処理。
  *
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asChangeSearchCondition() {
     var $kintaiDataArea = $("#kintaiDataArea");
@@ -3505,7 +3449,6 @@ function asChangeSearchCondition() {
 /**
  * 対象期間にデフォルト値を設定する。
  *
- * @version Rev 18.2.16  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asSetDefaultDate() {
     var $defaultDate = new Date(searchForm.defaultDate.value);
@@ -3526,7 +3469,6 @@ function asSetDefaultDate() {
 /**
  * 検索条件 - 修正データの変更時処理。
  *
- * @version Rev 18.11.14  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 岩武
  */
 function asChangeUpdateData() {
     var $dakokuDifference = $("#dakokuDifference");
@@ -3545,7 +3487,6 @@ function asChangeUpdateData() {
  * 明細部フォーム：確認チェック・変更時処理。
  *
  * @param vIdx
- * @version Rev 18.4.23  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asChangeConfirmFlag(vIdx) {
     if ($("#confirmFlag_" + vIdx).filter(":checked").val() === "1") {
@@ -3559,7 +3500,6 @@ function asChangeConfirmFlag(vIdx) {
  * 勤怠詳細レイヤフォーム：応援交通費支払・変更時処理。
  *
  * @param vIdx
- * @version Rev 18.4.26  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asChangeOuenTrafficCostPayment(vIdx) {
     if ($("input[name=ouenTrafficCostPayment_" + vIdx + "]").filter(":checked").val() === "1") {
@@ -3573,7 +3513,6 @@ function asChangeOuenTrafficCostPayment(vIdx) {
  * 単価時間、労働時間の計算処理。
  *
  * @param vIdx
- * @version Rev 18.5.25  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asCalculateWorkTime(vIdx) {
     if ($("#hidInputControl_" + vIdx).val() === "0") {
@@ -3592,7 +3531,6 @@ function asCalculateWorkTime(vIdx) {
  * 入力項目妥当性ﾁｪｯｸ。
  *
  * @param vIdx
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afRestChk(vIdx) {
     var $workStartTime = $("#workStartTime_" + vIdx);
@@ -3762,7 +3700,6 @@ function afRestChk(vIdx) {
  * @param vOutTime_To
  * @param vInTime_Fr
  * @param vInTime_To
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afInTime(vOutTime_Fr, vOutTime_To, vInTime_Fr, vInTime_To) {
     var HH;
@@ -3806,7 +3743,6 @@ function afInTime(vOutTime_Fr, vOutTime_To, vInTime_Fr, vInTime_To) {
  * @param vOutTime_To
  * @param vInTime_Fr
  * @param vInTime_To
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afInTime2(vStartTime_Fr, vEndTime_To, vOutTime_Fr, vOutTime_To, vInTime_Fr, vInTime_To) {
     var HH;
@@ -3868,7 +3804,6 @@ function afInTime2(vStartTime_Fr, vEndTime_To, vOutTime_Fr, vOutTime_To, vInTime
  * 初期値ｾｯﾄ。
  *
  * @param vIdx
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afDefaultSet(vIdx) {
 
@@ -3896,7 +3831,6 @@ function afDefaultSet(vIdx) {
  * 単価時間帯毎の時間計算。
  *
  * @param vIdx
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afSetTankaTimes(vIdx) {
     var xLoop_Idx;
@@ -4148,7 +4082,6 @@ function afSetTankaTimes(vIdx) {
  *
  * @param vTime_Fr
  * @param vTime_To
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afGetTimes(vTime_Fr, vTime_To) {
     var xTimes;
@@ -4184,7 +4117,6 @@ function afGetTimes(vTime_Fr, vTime_To) {
  * 単価時間、実労働時間をｾｯﾄ。
  *
  * @param vIdx
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afSetDisplay(vIdx) {
     var $tanka1 = $("#tanka1_" + vIdx);
@@ -4376,7 +4308,6 @@ function afSetDisplay(vIdx) {
  * 60進数⇒10進数変換。
  *
  * @param vValue
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afCngDecimalData(vValue) {
     var xInteger = vValue.substring(0, vValue.indexOf(":"));
@@ -4400,7 +4331,6 @@ function afCngDecimalData(vValue) {
  * @param vValue
  * @param vDigit
  * @param v0Display
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afFmtData(vValue, vDigit, v0Display) {
     if (vValue - 0 === 0 && v0Display === 0) {
@@ -4415,7 +4345,6 @@ function afFmtData(vValue, vDigit, v0Display) {
  *
  * @param vValue
  * @param v0Display
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afFmt60Data(vValue, v0Display) {
     var xWork = 0;
@@ -4453,7 +4382,6 @@ function afFmt60Data(vValue, v0Display) {
  *
  * @param vNumber
  * @param vPoint
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afFmtPoint(vNumber, vPoint) {
 
@@ -4499,7 +4427,6 @@ function afFmtPoint(vNumber, vPoint) {
  * 勤務区分の自動ｾｯﾄ処理。
  *
  * @param vIdx
- * @version Rev 18.5.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afKbnSet(vIdx) {
     var $workStartTime = $("#workStartTime_" + vIdx);
@@ -4531,7 +4458,6 @@ function afKbnSet(vIdx) {
  * 背景色をｾｯﾄ。
  *
  * @param vIdx
- * @version Rev 18.6.2  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asSetBGColor(vIdx) {
     var $cell = $("#tr_" + vIdx + " td");
@@ -4922,7 +4848,6 @@ function asSetBGColor(vIdx) {
  * 「打刻差異」のセル背景色設定処理。
  *
  * @param vIdx
- * @version Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
  */
 function asSetBGColorForDifferentFromDakoku(vIdx) {
     var $hidWorkStartTimeDakokuDifference = $("#hidWorkStartTimeDakokuDifference_" + vIdx);
@@ -4989,7 +4914,6 @@ function asSetBGColorForDifferentFromDakoku(vIdx) {
  * 「打刻なし入力」のセル背景色設定処理。
  *
  * @param vIdx
- * @version Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
  */
 function asSetBGColorForDakokuNothingInput(vIdx) {
     var $workStartTime = $("#workStartTime_" + vIdx);
@@ -5066,7 +4990,6 @@ function asSetBGColorForDakokuNothingInput(vIdx) {
  * @param vDate        入力日付
  * @param vShimeDay    締日（1～28:指定日、99:月末日）
  * @param vGetsudoFlag 月度フラグ（0:開始月 1:終了月）
- * @version Rev 18.6.26  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function getGetsudo(vDate, vShimeDay, vGetsudoFlag) {
     var xDate = new Date(vDate);
@@ -5098,7 +5021,6 @@ function getGetsudo(vDate, vShimeDay, vGetsudoFlag) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asShowMainMessage(vMessage) {
     $("#messageText").html(aspit.lfToBr(vMessage));
@@ -5108,7 +5030,6 @@ function asShowMainMessage(vMessage) {
 /**
  * メッセージ表示ブロックを非表示にする。
  *
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asHideMainMessage() {
     $("#messageText").empty();
@@ -5119,7 +5040,6 @@ function asHideMainMessage() {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asShowView03Message(vMessage) {
     $("#view03MessageText").html(aspit.lfToBr(vMessage));
@@ -5129,7 +5049,6 @@ function asShowView03Message(vMessage) {
 /**
  * メッセージ表示ブロックを非表示にする。
  *
- * @version Rev 18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asHideView03Message() {
     $("#view03MessageText").empty();
@@ -5140,7 +5059,6 @@ function asHideView03Message() {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.4.16  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asShowView04Message(vMessage) {
     $("#view04MessageText").html(aspit.lfToBr(vMessage));
@@ -5150,7 +5068,6 @@ function asShowView04Message(vMessage) {
 /**
  * メッセージ表示ブロックを非表示にする。
  *
- * @version Rev 18.4.16  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asHideView04Message() {
     $("#view04MessageText").empty();
@@ -5160,7 +5077,6 @@ function asHideView04Message() {
 /**
  * 店舗名の変更時処理。
  *
- * @version Rev 18.11.15  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 岩武
  */
 function asChangeHeaderTenpoCode() {
     var $headerTenpoCode = $("#headerTenpoCode");
@@ -5203,7 +5119,6 @@ function asChangeHeaderTenpoCode() {
 /**
  * 部署名の変更時処理。
  *
- * @version Rev 18.11.15  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 岩武
  */
 function asChangeHeaderBushoCode() {
     var $headerTenpoCode = $("#headerTenpoCode");
@@ -5240,7 +5155,6 @@ function asChangeHeaderBushoCode() {
 /**
  * 従業員の変更時処理。
  *
- * @version Rev 18.11.15  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 岩武
  */
 function asChangeHeaderEmployeeCode() {
     var $headerTenpoCode = $("#headerTenpoCode");
@@ -5277,7 +5191,6 @@ function asChangeHeaderEmployeeCode() {
 /**
  * 前のページボタン押下時処理。
  *
- * @version Rev 18.11.15  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 岩武
  */
 function asOnClickPagePrev() {
     //入力検索条件を検証する
@@ -5302,7 +5215,6 @@ function asOnClickPagePrev() {
 /**
  * 次のページボタン押下時処理。
  *
- * @version Rev 18.11.15  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 岩武
  */
 function asOnClickPageNext() {
     //入力検索条件を検証する

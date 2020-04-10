@@ -23,8 +23,6 @@ use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Item\Food\Master\ShainMaster;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\Api\Dao\SelectboxBushoDao;
-use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
@@ -37,11 +35,12 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
  *
  * @category Controller
  * @version  Rev 18.2.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村み
+ * @version  Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） メソッドの実装箇所移動 by 吉村
  */
 class Tbf010Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '18.2.5_2';
+    const REVISION = '20.4.8';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */
@@ -92,40 +91,31 @@ class Tbf010Controller extends BaseAspitKintaiController
             'kigyoCode'          => '',
             'showErrorDataOnly'  => FALSE,
         ];
+        $dao = new Tbf010Dao($this);
 
         //必須マスタ存在チェック
         $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
         if ($this->getFCMode() === FcMode::FC_SEE) {
             //企業リストの存在チェック
-            $selectboxKigyoDao = new SelectboxKigyoDao($this);
-            if (!$selectboxKigyoDao->selectExistList($criteria)) {
+            if (!$dao->selectExistKigyoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
                 return;
             }
         }
         //店舗リストの存在チェック
-        $selectboxTenpoDao = new SelectboxTenpoDao($this);
-        if (!$selectboxTenpoDao->selectExistList($criteria)) {
+        if (!$dao->selectExistTenpoList($criteria)) {
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
             return;
         }
         //部署リストの存在チェック
-        $selectboxBushoDao = new SelectboxBushoDao($this);
-        if (!$selectboxBushoDao->selectExistList($criteria)) {
+        if (!$dao->selectExistBushoList($criteria)) {
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '部署'));
             return;
         }
-        //全ての店舗で部署管理単位が企業単位で管理か否かを求める
-        $isOnlyKigyoBusho = $selectboxBushoDao->selectIsOnlyKigyoBusho($criteria);
-        if (!$isOnlyKigyoBusho) {
-            //全ての店舗で部署管理単位が店舗単位の場合、「応援先部署不明エラーデータ」ラジオボタンを表示する
-            $searchFormData['showErrorDataRadio'] = TRUE;
-        }
         //[M_勤怠基本]の存在チェック
-        $dao = new Tbf010Dao($this);
         $existKintaiMaster = $dao->selectExistKintaiMaster($this->getWorkComCode());
         if (!$existKintaiMaster) {
             $this->viewBuilder()->setTemplate('error');
@@ -133,13 +123,18 @@ class Tbf010Controller extends BaseAspitKintaiController
             return;
         }
         try {
-            $KintaiMasterDao = new KintaiMasterDao($this);
-            $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
+            $tmpKintaiMaster = $dao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
             $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $this->getWorkBrcCode());
         } catch (AspitException $e) {
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $e->getMessage());
             return;
+        }
+        //全ての店舗で部署管理単位が企業単位で管理か否かを求める
+        $isOnlyKigyoBusho = $dao->selectIsOnlyKigyoBusho($criteria);
+        if (!$isOnlyKigyoBusho) {
+            //全ての店舗で部署管理単位が店舗単位の場合、「応援先部署不明エラーデータ」ラジオボタンを表示する
+            $searchFormData['showErrorDataRadio'] = TRUE;
         }
 
         //WEB修正区分を取得する
