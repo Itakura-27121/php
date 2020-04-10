@@ -30,6 +30,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @category DataAccessObject
  * @version  Rev 18.2.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村み
  * @version  Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） メソッドの実装箇所移動 by 吉村
+ * @version  Rev 20.4.10  No.113 店舗ログオン時応援先店舗に紐付く部署が表示されるようにする改修 店舗ログオンかつ入力店舗が応援先の場合、エラーになる不具合解消 by 力久
  */
 class Tbf010Dao extends BaseKintaiDao
 {
@@ -459,6 +460,70 @@ PARTS;
     }
 
     /**
+     * 応援元店舗リストを取得する(応援設定初期表示時)
+     *
+     * @param string $kigyoCode  選択企業CD
+     * @param string $nengappi   年月日
+     * @param string $fcMode     FCﾓｰﾄﾞ
+     * @param string $inputTenpo 入力店舗
+     * @return array 従業員リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     */
+    public function selectOuenMotoTenpoList_ForLoad(string $kigyoCode, string $nengappi, string $fcMode, string $inputTenpo): array
+    {
+        $sql = <<<SQL
+SELECT 店舗.企業CD
+      , 店舗.店舗CD
+      , 店舗.店舗名称 
+  FROM M_店舗 AS 店舗 WITH(NOLOCK) 
+ WHERE 1 = 1
+   AND 店舗.企業CD       = :kigyoCode
+   AND 店舗.FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode
+   AND 店舗.店舗CD       = :tenpoCode
+   AND EXISTS (SELECT * 
+                  FROM B_勤怠実績F AS 勤怠 WITH(NOLOCK)
+                 WHERE 勤怠.企業CD = 店舗.企業CD 
+                   AND 勤怠.店舗CD = 店舗.店舗CD 
+                   AND 勤怠.年月日 = :nengappi
+                   AND ISNULL(勤怠.出勤時間, '') <> '' 
+                   AND ISNULL(勤怠.退勤時間, '') <> '' 
+               )
+ORDER BY 店舗.企業CD, 店舗.店舗CD
+SQL;
+
+        $search2 = 'AND 店舗.店舗CD       = :tenpoCode';
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            //店舗ログオンかつ入力店舗：応援先の場合、応援元店舗は所属店舗のみ
+            if ($inputTenpo === self::INPUT_TENPO_OUEN_MOTO) {
+                //入力店舗：応援先
+                $search2 = '';
+            }
+        }
+        $sql = str_replace($search2, '', $sql);
+
+        //ジーログオン時、ログオン企業をFCｵｰﾅｰ企業CDとする店舗を対象とする
+        if ($fcMode !== FcMode::FC_SEE) {
+            $search = "AND 店舗.FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode";
+            $sql = str_replace($search, '', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('nengappi', $nengappi);
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
+            if ($inputTenpo === self::INPUT_TENPO_OUEN_MOTO) {
+                $stmt->bindIntValue('tenpoCode', $this->getAspitSession()->workBrcCode());
+            }
+        }
+        if ($fcMode === FcMode::FC_SEE) {
+            $stmt->bindIntValue('fcOwnerKigyoCode', $this->getAspitSession()->workComCode());
+        }
+        return $stmt->selectArrayData();
+    }
+
+    /**
      * 従業員リストを取得する
      *
      * @param string $kigyoCode         企業CD
@@ -543,6 +608,56 @@ PARTS_3;
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             $stmt->bindIntValue('tenpoCode_2', $this->getAspitSession()->workBrcCode());
         }
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 従業員リストを取得する(応援設定初期表示時)
+     *
+     * @param string $nengappi          年月日
+     * @param string $employeeKubun     社員区分
+     * @param string $fcMode            FCﾓｰﾄﾞ
+     * @param string $kintaiModifyKubun 勤怠修正区分
+     * @param string $inputTenpo        入力店舗
+     * @param array $initializeOuenMotoTenpoInfo 応援元店舗情報
+     * @return array 従業員リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     */
+    public function selectEmployeeList_ForLoad(string $nengappi, string $employeeKubun, string $fcMode, string $kintaiModifyKubun, string $inputTenpo, array $initializeOuenMotoTenpoInfo): array
+    {
+        $sql = <<<SQL
+SELECT 社員.社員CD
+      , 社員.氏名 
+  FROM M_社員 AS 社員 WITH (NOLOCK) 
+ WHERE 社員.企業CD = :kigyoCode 
+   AND 社員.店舗CD = :tenpoCode 
+   AND EXISTS (SELECT * 
+                 FROM B_勤怠実績F AS 勤怠 WITH (NOLOCK) 
+                WHERE 勤怠.企業CD = 社員.企業CD 
+                  AND 勤怠.社員CD = 社員.社員CD 
+                  AND 勤怠.年月日 = :nengappi 
+                  AND ISNULL(勤怠.出勤時間, '') <> '' 
+                  AND ISNULL(勤怠.退勤時間, '') <> ''
+              )
+SQL;
+        if ($employeeKubun === self::SHAIN_KUBUN_SHAIN) {
+            //従業員：社員
+            $sql .= ' AND 社員.社員区分 = 0';
+        } elseif ($employeeKubun === self::SHAIN_KUBUN_PA) {
+            //従業員：PA
+            $sql .= ' AND 社員.社員区分 <> 0';
+        }
+        if ($this->getAspitSession()->workUserType() === UserType::TENPO && $kintaiModifyKubun === KintaiMaster::KINTAI_MODIFY_KUBUN_UNMODIFIABLE) {
+            $sql .= ' AND 社員.社員区分 <> 0';
+        }
+        $sql .= ' ORDER BY 社員.社員CD';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $initializeOuenMotoTenpoInfo['企業CD']);
+        $stmt->bindIntValue('tenpoCode', $initializeOuenMotoTenpoInfo['店舗CD']);
+        $stmt->bindStrValue('nengappi', $nengappi);
         return $stmt->selectKeyValueData();
     }
 
