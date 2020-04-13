@@ -494,11 +494,12 @@ SQL;
 
         $search2 = 'AND 店舗.店舗CD       = :tenpoCode';
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
-            //店舗ログオンかつ入力店舗：応援先の場合、応援元店舗は所属店舗のみ
+            //店舗ログオンかつ入力店舗：応援元の場合、応援元店舗は所属店舗のみのため、リプレイスを行わない
             if ($inputTenpo === self::INPUT_TENPO_OUEN_MOTO) {
-                //入力店舗：応援先
+                //入力店舗：応援元
                 $search2 = '';
             }
+            //それ以外の場合、店舗CDの絞り込みを削除する
         }
         $sql = str_replace($search2, '', $sql);
 
