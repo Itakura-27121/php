@@ -190,9 +190,6 @@ class Tff220Controller extends BaseAspitKoguchiController
             //・前回検索から端数処理方法が変更されているかどうかの取得
             $isDifferentHasuShoriCriteria = $dao->selectIsDifferentHasuShoriCriteria($requestData);
 
-            //・予算が申請済みかどうか
-            $isConfirmedGetsudoYosan = $dao->selectExistsGetsudoUriageYosanF($requestData);
-
             //・経費売上予算入力使用ユーザかどうか（Tff150からの遷移時、管理者ログオン時は判断不要）
             if ($this->getAspitSession()->logonUserType() !== UserType::ASPIT && $requestData['requestFromTff160'] !== '1') {
                 $isUseInputYosan = $dao->selectIsUseInputYosan();
@@ -227,6 +224,16 @@ class Tff220Controller extends BaseAspitKoguchiController
 
             //・予算承認ステータスの取得
             $yosanShoninStatus = $dao->selectYosanShoninStatus($requestData);
+
+            //・予算が申請済みかどうかによる表示メッセージの取得
+            if ($dao->selectExistsGetsudoUriageYosanF($requestData)) {
+                $confirmedInformation = "当月度は予算更新済みです";
+            } else {
+                $confirmedInformation = "当月度の予算は未申請です";
+                if ($existsMonthYosanDirectInputData || $existsDayOfWeekData || $existsWeekdayAndHolidayData || $existsDateData) {
+                    $confirmedInformation .= "\n一時保存されたデータを表示しています";
+                }
+            }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tff220Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -234,7 +241,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData', 'isUseInputYosan',
-            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'isDifferentHasuShoriCriteria', 'isConfirmedGetsudoYosan'));
+            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'isDifferentHasuShoriCriteria', 'confirmedInformation'));
     }
 
     /**
