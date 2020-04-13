@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
  * @var string        $calculateDateCount
  * @var array         $personalCostData
  * @var string        $isDifferentHasuShoriCriteria
- * @var bool          $isConfirmedGetsudoYosan
+ * @var string        $confirmedInformation
  * @var bool          $isUseInputYosan
  * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */
@@ -38,9 +38,7 @@ use App\View\AspitFoodView;
 
     <div id="detailArea_loadMeisai_head" class="flexbox-space-between">
         <div class="font-important">
-            <?php if (!$isConfirmedGetsudoYosan): ?>
-                当月度の予算は未申請です
-            <?php endif; ?>
+            <?= lfToBr($confirmedInformation) ?>
         </div>
         <div>
             <div id="buttonOpenWindowTar200" class="text-button meisai-command-button">予算実績表(曜日別)</div>

@@ -38,7 +38,7 @@ use App\View\AspitFoodView;
     <!--コマンドリスト（右側）-->
 <?php if ($searchFormData['requestFromTff160'] !== '1'): ?>
     <li id="commandUpdateSimulatorData" class="text-button command-button command-important display-none">一時保存</li>
-    <li id="commandUpdateYosan" class="text-button command-button command-important display-none">予算確定</li>
+    <li id="commandUpdateYosan" class="text-button command-button command-important display-none">更新</li>
     <li id="commandGotoTff150" class="text-button command-button display-none">経費売上<br>予算入力</li>
 <?php else: ?>
     <li id="commandUpdateYosan" class="text-button command-button command-important display-none">予算確定</li>
