@@ -36,11 +36,12 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
  * @category Controller
  * @version  Rev 18.2.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村み
  * @version  Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） メソッドの実装箇所移動 by 吉村
+ * @version  Rev 20.4.10  No.113 店舗ログオン時応援先店舗に紐付く部署が表示されるようにする改修 店舗ログオンかつ入力店舗が応援先の場合、エラーになる不具合解消 by 力久
  */
 class Tbf010Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.4.8';
+    const REVISION = '20.4.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */
@@ -397,6 +398,7 @@ class Tbf010Controller extends BaseAspitKintaiController
 
         //[TMP_店舗別勤怠基本]のリスト取得
         $KintaiMasterDao = new KintaiMasterDao($this);
+        //TODO:ジーログオンでも自企業CDでよいのかどうか
         $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
         $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $this->getWorkBrcCode());
 
@@ -423,36 +425,42 @@ class Tbf010Controller extends BaseAspitKintaiController
             $requestData['targetGetsudoPrev'] = date_create($requestData['targetNengetsu'] . '/01')->modify('-1 month')->format('Y/m');
             $requestData['targetGetsudoNext'] = date_create($requestData['targetNengetsu'] . '/01')->modify('+1 month')->format('Y/m');
             try {
-                //対象日リストを取得する
+                //検索条件から対象となる年月日リストを取得する
                 $targetDateList = $dao->selectTargetDateList($requestData);
                 if (!$targetDateList) {
                     $resultMessage = '指定された期間は勤怠データがありません。';
                 } else {
-                    //直近の対象日を取得する
+                    //レイヤ初期表示時に最初に表示する直近の対象日を取得する
                     $tmp = array_keys($targetDateList);
                     $recentlyTargetDate = end($tmp);
                     try {
+                        //TODO:ジーログオンでも自企業CDでよいのかどうか
                         //[M_勤怠基本].[勤怠修正区分]を取得する
                         $kintaiModifyKubun = $dao->selectKintaiModifyKubun($this->getWorkComCode(), $this->getWorkBrcCode());
                     } catch (AspitNoRecordException $e) {
                         $kintaiModifyKubun = KintaiMaster::KINTAI_MODIFY_KUBUN_MODIFIABLE;
                     }
-                    //応援元店舗リストを取得する
-                    $ouenMotoTenpoList = $dao->selectOuenMotoTenpoList($requestData['kigyoCode'], $recentlyTargetDate, $requestData['fcMode'], $requestData['inputTenpo']);
-                    $tmp = array_keys($ouenMotoTenpoList);
-                    $ouenMotoTenpoCode = reset($tmp);
-                    //従業員リストを取得する
-                    $employeeList = $dao->selectEmployeeList($requestData['kigyoCode'], $recentlyTargetDate, $requestData['employee'], $requestData['fcMode'], $kintaiModifyKubun, $requestData['inputTenpo'], (string)$ouenMotoTenpoCode);
-                    //応援可能な従業員の存在チェックを行う
-                    if (count($employeeList) === 0) {
-                        $resultMessage = '応援可能な従業員が存在しません。';
-                    } else {
-                        //先頭の従業員を取得する
-                        $tmp = array_keys($employeeList);
-                        $topEmployee = reset($tmp);
+                    //レイヤ初期表示時の年月日から応援元店舗リストを取得する
+                    $tmpOuenMotoTenpoList = $dao->selectOuenMotoTenpoList_ForLoad($requestData['kigyoCode'], $recentlyTargetDate, $requestData['fcMode'], $requestData['inputTenpo']);
+                    if ($tmpOuenMotoTenpoList) {
+                        //セレクトボックス用に応援元店舗を編集
+                        $ouenMotoTenpoList = array_combine(array_column($tmpOuenMotoTenpoList, '店舗CD'), array_column($tmpOuenMotoTenpoList, '店舗名称'));
+                        //レイヤ初期表示時に最初に表示する応援元店舗情報を取得する
+                        $initializeOuenMotoTenpoInfo = $tmpOuenMotoTenpoList[0];
+                        //従業員リストを取得する
+                        $employeeList = $dao->selectEmployeeList_ForLoad($recentlyTargetDate, $requestData['employee'], $requestData['fcMode'], $kintaiModifyKubun, $requestData['inputTenpo'], $initializeOuenMotoTenpoInfo);//応援可能な従業員の存在チェックを行う
+                        if (count($employeeList) === 0) {
+                            $resultMessage = '応援可能な従業員が存在しません。';
+                        } else {
+                            //先頭の従業員を取得する
+                            $tmp = array_keys($employeeList);
+                            $topEmployee = reset($tmp);
 
-                        $requestData['nengappi'] = $recentlyTargetDate;
-                        $requestData['shainCode'] = (string)$topEmployee;
+                            $requestData['nengappi'] = $recentlyTargetDate;
+                            $requestData['shainCode'] = (string)$topEmployee;
+                        }
+                    } else {
+                        $resultMessage = '応援可能な店舗が存在しません。';
                     }
                 }
             } catch (AspitException $e) {
@@ -714,7 +722,9 @@ class Tbf010Controller extends BaseAspitKintaiController
                     $kintaiModifyKubun = KintaiMaster::KINTAI_MODIFY_KUBUN_MODIFIABLE;
                 }
                 //従業員リストを取得する
-                $employeeRows = $dao->selectEmployeeList($requestData['kigyoCode'], $requestData['targetDate'], $requestData['employeeKubun'], $requestData['fcMode'], $kintaiModifyKubun, $requestData['inputTenpo'], (string)$ouenMotoTenpoCode);
+                $selectTenpoInfo = ['企業CD' => $requestData['kigyoCode'],
+                                    '店舗CD' => $ouenMotoTenpoCode];
+                $employeeRows = $dao->selectEmployeeList_ForLoad($requestData['targetDate'], $requestData['employeeKubun'], $requestData['fcMode'], $kintaiModifyKubun, $requestData['inputTenpo'], $selectTenpoInfo);
                 $employeeRows_keys = array_keys($employeeRows);
                 //先頭の従業員を取得する
                 $topEmployee = reset($employeeRows_keys);
