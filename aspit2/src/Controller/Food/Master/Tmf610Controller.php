@@ -36,11 +36,12 @@ use Exception;
  * @category Controller
  * @version  Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version  Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
+ * @version  Rev 20.4.13  【保守】No.137 従業員ダウンロードで項目名しか出力されない件について by 松尾
  */
 class Tmf610Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '18.4.9';
+    const REVISION = '20.4.13';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** プログラムID */
@@ -699,6 +700,14 @@ class Tmf610Controller extends BaseAspitMasterController
             //CSVダウンロードに必要なワークおよびログテーブルを登録
             $this->logger->debug('Tmf610Controller->insertDownload：CSVダウンロードに必要なワークおよびログテーブルを登録');
             $shoriId = $this->transaction(function () use ($dao, $searchFormData) {
+
+                //SQL用に文字列を配列にする
+                if (!is_array($searchFormData['busho'])) {
+                    $searchFormData['busho'] = explode(',', $searchFormData['busho']);
+                }
+                if (!is_array($searchFormData['kanriKubun'])) {
+                    $searchFormData['kanriKubun'] = explode(',', $searchFormData['kanriKubun']);
+                }
 
                 $employeeSql = $dao->createSqlTargetEmployeeInfo($searchFormData);
                 $dao->insertTargetEmployee($searchFormData, $employeeSql);
