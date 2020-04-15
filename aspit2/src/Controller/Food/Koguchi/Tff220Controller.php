@@ -31,7 +31,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.4.8';
+    const REVISION = '20.4.15';
     //endregion
 
     /** @var string FCMode。 */
@@ -227,8 +227,10 @@ class Tff220Controller extends BaseAspitKoguchiController
 
             //・予算が申請済みかどうかによる表示メッセージの取得
             if ($dao->selectExistsGetsudoUriageYosanF($requestData)) {
+                $isConfirmed = true;
                 $confirmedInformation = "当月度は予算更新済みです";
             } else {
+                $isConfirmed = false;
                 $confirmedInformation = "当月度の予算は未申請です";
                 if ($existsMonthYosanDirectInputData || $existsDayOfWeekData || $existsWeekdayAndHolidayData || $existsDateData) {
                     $confirmedInformation .= "\n一時保存されたデータを表示しています";
@@ -241,7 +243,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData', 'isUseInputYosan',
-            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'isDifferentHasuShoriCriteria', 'confirmedInformation'));
+            'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'isDifferentHasuShoriCriteria', 'isConfirmed', 'confirmedInformation'));
     }
 
     /**

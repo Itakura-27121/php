@@ -905,6 +905,10 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                     $xToggleByShoninStatus.removeClass("display-none");
                 }
             }
+            if ($("#isConfirmed").val() === "1") {
+                //予算確定済みの場合、一時保存ボタンは非表示
+                $("#commandUpdateSimulatorData").addClass("display-none");
+            }
             //三角形開閉ボタンの表示制御
             $("table.detail-table .toggle-triangle-icon-on").removeClass("display-none");
             //入力項目の表示制御
