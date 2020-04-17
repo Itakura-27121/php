@@ -736,9 +736,36 @@ function asOnBlur_meisaiInputData($vThisObject) {
 function validateMeisaiInputData($vObject, vFocusFlag) {
     if ($vObject.prop("id") === "simulatorRemarks") {
         //備考（全角500文字以内）
-        if (!aspit.validateMaxLength($vObject, "備考", 1000)) {
+        if (!validateMaxLength($vObject, "備考", 1000, vFocusFlag)) {
             if (vFocusFlag) {
-                $vObject.val("");
+                /**
+                 * 半分に分割しながら再帰的に文字列を連結させて制限ギリギリのバイト数の文字列を生成
+                 * @param vString1 半分にする文字列
+                 * @param vString2 半分にした文字列を連結される文字列
+                 */
+                var cutMaxLength = function (vString1, vString2) {
+                    var xString = vString1.substr(0, Math.ceil(vString1.length / 2));
+                    if (xString.length <= 1) {
+                        //再帰処理おわり
+                        if (aspit.getStringCount(vString2 + xString) > 1000) {
+                            //NG⇒最後の文字は連結不可
+                            return vString2;
+                        } else {
+                            //OK⇒最後の文字を連結可能
+                            return vString2 + xString;
+                        }
+                    } else {
+                        //再帰処理
+                        if (aspit.getStringCount(vString2 + xString) > 1000) {
+                            //NG⇒さらに半分にして試す
+                            return cutMaxLength(xString, vString2);
+                        } else {
+                            //OK⇒もう半分を半分にして追加して試す
+                            return cutMaxLength(vString1.substr(xString.length, vString1.length - xString.length), vString2 + xString);
+                        }
+                    }
+                };
+                $vObject.val(cutMaxLength($vObject.val(), ""));
             }
             return false;
         }
@@ -768,6 +795,33 @@ function validateMeisaiInputData($vObject, vFocusFlag) {
     }
 
     //チェックOK
+    return true;
+}
+
+/**
+ * 指定されたテキスト要素の最大長チェックを行う。
+ * ※警告メッセージを個別のものとするため、共通の実装をもとに入力チェック個別実装
+ *
+ * aspit.validateMaxLength($target, name, maxLength[, rule])
+ *
+ * @param {object} $vTarget   判定対象のテキスト要素。
+ * @param {string} vName      判定対象の名称。
+ * @param {number} vMaxLength 最大長（※全角文字を2文字で数える）。
+ * @param {boolean} vFocusFlag チェックＮＧ時、フォーカス移動が必要ならTrue
+ * @returns {boolean} 妥当な場合true
+ */
+function validateMaxLength($vTarget, vName, vMaxLength, vFocusFlag) {
+    var value = aspit.convertByRule($vTarget.val());
+    $vTarget.val(value);
+    if (value === "") {
+        return true;
+    }
+    if (!aspit.isValidMaxLength(value, vMaxLength)) {
+        alert("備考に500文字以上入力されているため、501文字目以降は切り取られて更新されます。");
+        aspit.setFocus($vTarget);
+        return false;
+    }
+    //OK
     return true;
 }
 
