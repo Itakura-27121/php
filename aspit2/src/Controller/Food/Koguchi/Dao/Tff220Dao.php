@@ -218,16 +218,16 @@ SQL;
     }
 
     /**
-     * [A_月別売上予算F] の存在チェック処理。
+     * [A_月別売上予算F].[金額] を取得する。
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @return bool データが存在する場合True
+     * @return string 売上予算金額
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsGetsudoUriageYosanF(array $requestData): bool
+    public function selectKingakuGetsudoUriageYosanF(array $requestData): string
     {
         $sql = <<<SQL
-SELECT *
+SELECT [金額]
   FROM [A_月別売上予算F] WITH(NOLOCK)
  WHERE [企業CD]   = :kigyoCode
    AND [店舗CD]   = :tenpoCode
@@ -240,7 +240,11 @@ SQL;
         $stmt->bindStrValue('yosanCalculateYM', $requestData['yosanCalculateYM']);
 
         //SQL実行
-        return $stmt->selectExistData();
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '';
+        }
     }
 
     /**
@@ -746,7 +750,9 @@ SQL;
             //抽出結果を規定値でセットされた予算に上書きして返却。
             $yosanData = $this->selectWeekdayAndHolidayYosanData($requestData);
             $return['シミュレータデータ'] = array_reduce($yosanData, function (array $carry, array $row) {
-                $carry[$row['平日週末区分']]['予算'] = $row;
+                if (array_key_exists($row['平日週末区分'], $carry)) {
+                    $carry[$row['平日週末区分']]['予算'] = $row;
+                }
                 return $carry;
             }, $weekdayAndHolidayData);
             $return['シミュレータ結果有無'] = count($yosanData) > 0 ? '1' : '0';
