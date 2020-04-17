@@ -174,7 +174,7 @@ function asOnClick_actionSwitchUser() {
         , data: aspit.getFormData(null, xMergeData, null)
         , success: function (json) {
             /**
-             * @typedef {Object} json
+             * @typedef {object} json
              * @property {boolean} result
              * @property {string} resultMessage
              */

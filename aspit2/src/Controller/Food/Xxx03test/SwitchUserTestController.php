@@ -114,8 +114,8 @@ class SwitchUserTestController extends BaseAspitTestController
      */
     public function getResultBySwitchUser()
     {
-        $this->logger->operation('セッション情報変更処理');
-        $this->logger->debug('switchUserTest->getResultBySwitchUser：セッション情報変更処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ユーザ切り替え処理の結果取得処理');
+        $this->logger->debug('switchUserTest->getResultBySwitchUser：ユーザ切り替え処理の結果取得処理' . var_export($this->request->getData(), TRUE));
 
         $request = $this->request->getData() + [
                 'userId'        => '',
