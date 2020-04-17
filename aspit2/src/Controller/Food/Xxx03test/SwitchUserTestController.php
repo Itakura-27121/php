@@ -125,15 +125,15 @@ class SwitchUserTestController extends BaseAspitTestController
 
         if ($this->getAspitSession()->adminUserId() && $request['logonUserType'] === UserType::ASPIT) {
             $result = false;
+            $resultMessage = 'ユーザ切り替え処理実行：不可 -> ユーザログオン中の管理者への切り替えはできません。';
         } else {
             //ユーザ切り替え処理（セッション情報の変更）
             $result = $this->AspitAuth->switchUser($this, $request['kigyoCode'], $request['userId']);
-        }
-
-        if ($result) {
-            $resultMessage = 'ユーザ切り替え処理成功：TOP画面へ遷移します。';
-        } else {
-            $resultMessage = 'ユーザ切り替え処理で失敗しました。';
+            if ($result) {
+                $resultMessage = 'ユーザ切り替え処理実行：成功 -> TOP画面へ遷移します。';
+            } else {
+                $resultMessage = 'ユーザ切り替え処理実行：失敗 -> 切り替え処理が出来ない入力値です。';
+            }
         }
 
         //・JSON形式で結果返却

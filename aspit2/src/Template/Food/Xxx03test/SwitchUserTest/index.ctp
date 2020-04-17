@@ -33,7 +33,7 @@ $aspitSession = $this->getAspitSession();
 <?php $this->start('criteriaContents'); /*▼▼▼ 条件コンテンツの開始 ▼▼▼*/ ?>
 <div class="criteria-none-tab">
     <h2>切り替え先ユーザ情報入力</h2>
-    <table id="" class="criteria-table" style="width: auto">
+    <table id="" class="criteria-table" style="width: auto; margin-bottom: 10px">
         <tbody>
         <tr>
             <td class="criteria-cell-label">
