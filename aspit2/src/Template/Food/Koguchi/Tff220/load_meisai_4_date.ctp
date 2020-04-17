@@ -67,14 +67,14 @@ use App\View\AspitFoodView;
                                     </div>
                                 </div>
                                 <div class="flexbox-flex-end">
+                                    <div id="dateUsingFixed"
+                                         class="using-button text-button meisai-button base-color">
+                                        確定時に当予算を採用する
+                                    </div>
                                     <div id="dataDeleteFixed"
                                          data-simulator-name="date" data-simulator-id="4"
                                          class="delete-button text-button meisai-button base-color">
                                         当シミュレートデータを削除
-                                    </div>
-                                    <div id="dateUsingFixed"
-                                         class="using-button text-button meisai-button base-color">
-                                        確定時に当予算を採用する
                                     </div>
                                 </div>
                             </div>
@@ -334,14 +334,14 @@ use App\View\AspitFoodView;
                                 </div>
                             </div>
                             <div class="flexbox-flex-end">
+                                <div id="dateUsing"
+                                     class="using-button text-button meisai-button base-color">
+                                    確定時に当予算を採用する
+                                </div>
                                 <div id="dateDelete"
                                      data-simulator-name="date" data-simulator-id="4"
                                      class="delete-button text-button meisai-button base-color">
                                     当シミュレートデータを削除
-                                </div>
-                                <div id="dateUsing"
-                                     class="using-button text-button meisai-button base-color">
-                                    確定時に当予算を採用する
                                 </div>
                             </div>
                         </div>

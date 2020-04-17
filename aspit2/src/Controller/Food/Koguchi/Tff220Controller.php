@@ -31,7 +31,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.4.15';
+    const REVISION = '20.4.17';
     //endregion
 
     /** @var string FCMode。 */
@@ -226,9 +226,19 @@ class Tff220Controller extends BaseAspitKoguchiController
             $yosanShoninStatus = $dao->selectYosanShoninStatus($requestData);
 
             //・予算が申請済みかどうかによる表示メッセージの取得
-            if ($dao->selectExistsGetsudoUriageYosanF($requestData)) {
+            $tempConfirmedYosan = $dao->selectKingakuGetsudoUriageYosanF($requestData);
+            if ($tempConfirmedYosan !== '') {
                 $isConfirmed = true;
                 $confirmedInformation = "当月度は予算更新済みです";
+                $tempYosan = '';
+                foreach ($monthYosanData['予算'] as $data) {
+                    if ($data['採用フラグ'] === '1') {
+                        $tempYosan = $data['売上予算'];
+                    }
+                }
+                if ($tempConfirmedYosan !== $tempYosan) {
+                    $confirmedInformation .= "\n予算確定後に一時保存されたデータを表示しています";
+                }
             } else {
                 $isConfirmed = false;
                 $confirmedInformation = "当月度の予算は未申請です";

@@ -56,14 +56,14 @@ use App\View\AspitFoodView;
                                 <span class="using-label <?= Tff220Define::isUsingSimulator('dayOfWeek', $monthYosanData) ? '' : 'display-none' ?>">採用中</span>
                             </div>
                             <div class="flexbox-flex-end">
+                                <div id="dayOfWeekUsing"
+                                     class="using-button text-button meisai-button base-color">
+                                    確定時に当予算を採用する
+                                </div>
                                 <div id="dayOfWeekDelete"
                                      data-simulator-name="dayOfWeek" data-simulator-id="2"
                                      class="delete-button text-button meisai-button base-color">
                                     当シミュレートデータを削除
-                                </div>
-                                <div id="dayOfWeekUsing"
-                                     class="using-button text-button meisai-button base-color">
-                                    確定時に当予算を採用する
                                 </div>
                             </div>
                         </div>
