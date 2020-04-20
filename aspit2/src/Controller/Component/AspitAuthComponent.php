@@ -40,6 +40,7 @@ use Exception;
  * @version  Rev 18.10.16 No.17_088 勤怠大改修PJ_2次（s-682） 制限ログオン処理用の restrictedLogon() を追加。 by 吉村
  * @version  Rev 18.10.16 No.17_088 勤怠大改修PJ_2次（s-682） 画面使用権限チェック用のvalidateTenpoPassAuthorized()、authorizeTenpoPass()の追加。2018.10.16時点ではチェック処理を無効化してある by 吉村
  * @version  Rev 18.11.28 No.17_088 勤怠大改修PJ_2次（s-682） 画面使用権限チェックvalidateTenpoPassAuthorized()の実装 by 吉村
+ * @version  Rev 20.4.16  No.31 【インテック様案件】ユーザスイッチング機能の開発支援(s-972) ユーザ切り替え処理switchUser()の実装 by 川村
  */
 class AspitAuthComponent extends Component
 {
@@ -1482,6 +1483,81 @@ class AspitAuthComponent extends Component
         } catch (AspitException $e) {
             $logger->error('AspitAuthComponent->userLogoff：ユーザログオフ処理失敗：' . strval($e));
             return self::USER_LOGON_CODE_DATABASE_ERROR;
+        }
+    }
+    //endregion
+
+    //region メソッド（ユーザ切り替え処理関連）
+    /**
+     * ユーザ切り替え処理。
+     *
+     * $kigyoCode,$userIdより、以下を設定。
+     * ・ASPIT_USER_ID  ：ユーザID
+     * ・ASPIT_USER_NAME：ユーザ名
+     * ・ASPIT_USER_TYPE：利用者区分
+     * ・ASPIT_COM_CODE ：企業CD
+     * ・ASPIT_COM_NAME ：企業名称
+     * ・ASPIT_BRC_CODE ：店舗CD
+     * ・ASPIT_BRC_NAME ：店舗名称
+     * ・WORK_USER_TYPE：作業ユーザ利用者区分
+     * ・WORK_COM_CODE ：作業ユーザ企業CD
+     * ・WORK_COM_NAME ：作業ユーザ企業名称
+     * ・WORK_BRC_CODE ：作業ユーザ店舗CD
+     * ・WORK_BRC_NAME ：作業ユーザ店舗名称
+     *
+     * @param BaseAspitController $controller コントローラー。
+     * @param string              $kigyoCode  企業CD（画面項目名：企業コード）
+     * @param string              $userId     ユーザID（画面項目名：会員様コード）
+     * @return bool 処理結果（True:切り替え成功  False:切り替え失敗）
+     */
+    public function switchUser(BaseAspitController $controller, string $kigyoCode, string $userId): bool
+    {
+        $logger = $controller->getLogger();
+        try {
+            //企業CD：数値チェック
+            if (!is_numeric($kigyoCode)) {
+                return false;
+            }
+            //ユーザID：英数チェック
+            if (!ctype_alnum($userId)) {
+                return false;
+            }
+            //・ユーザ情報取得
+            $dao = new AspitAuthDao($controller);
+            try {
+                $userInfo = $dao->selectUserInfoByUserIdAndKigyoCode($userId, $kigyoCode);
+            } catch (AspitNoRecordException $e) {
+                //ユーザ情報取得処理に失敗
+                return false;
+            }
+
+            //・セッションの値を更新
+            $aspitSession = new AspitSession($controller->request->session());
+            $aspitSession->setLogonUserId($userInfo['ユーザID']);
+            $aspitSession->setLogonUserName($userInfo['ユーザ名']);
+            $aspitSession->setLogonUserType($userInfo['利用者区分']);
+            $aspitSession->setLogonComCode($userInfo['企業CD']);
+            $aspitSession->setLogonComName($userInfo['企業名称']);
+            $aspitSession->setLogonBrcCode($userInfo['店舗CD']);
+            $aspitSession->setLogonBrcName($userInfo['店舗名称']);
+            $aspitSession->setWorkUserType($userInfo['利用者区分']);
+            $aspitSession->setWorkComCode($userInfo['企業CD']);
+            $aspitSession->setWorkComName($userInfo['企業名称']);
+            $aspitSession->setWorkBrcCode($userInfo['店舗CD']);
+            $aspitSession->setWorkBrcName($userInfo['店舗名称']);
+
+            //・[Z_ログオン情報]を更新
+            $dao->updateSessionValuesLogonTable();
+
+            //・ドメインクッキーとSessionのLogonSessionUpdateTime更新
+            $sessionUpdate = date_create('now')->format('YmdHis');
+            $aspitSession->setSessionUpdate($sessionUpdate);
+            $controller->Cookie->write(self::COOKIE_SESSION_UPDATE, $sessionUpdate);
+            //・ユーザ切り替え成功
+            return true;
+        } catch (AspitException $e) {
+            $logger->error('AspitAuthComponent->switchUser：ユーザ切り替え処理失敗：' . strval($e));
+            return false;
         }
     }
     //endregion
