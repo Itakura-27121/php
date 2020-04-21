@@ -1321,14 +1321,17 @@ function asRename($tr, vIdx) {
  * @param vObject
  */
 function asOnClickClear(vObject) {
-    //応援先部署リストは空白のみ
-    var $ouenSakiBusho = vObject.find(".ouen-saki-busho").find("select");
-    $ouenSakiBusho.empty();
-    $("<option>").attr("value", "0").text("").appendTo($ouenSakiBusho);
-    vObject.find("select").val(0);
     vObject.find("input[type='text']").val("");
-    vObject.find("input[type='radio']").val(["0"]).prop("disabled", true);
+    vObject.find("input[type='radio']").val(["0"]);
     vObject.find("input[type='hidden']").val("");
+    var $ouenSakiTenpo = vObject.find(".ouen-saki-tenpo").find("select");
+    var $ouenSakiBusho = vObject.find(".ouen-saki-busho").find("select");
+    if ($ouenSakiTenpo.length) {
+        $ouenSakiBusho.empty().append($("<option>").attr("value", "0").text(""));
+        $ouenSakiTenpo.find("option:first").prop("selected", true).change();
+    } else {
+        $ouenSakiBusho.find("option:first").prop("selected", true).change();
+    }
 }
 
 /**
