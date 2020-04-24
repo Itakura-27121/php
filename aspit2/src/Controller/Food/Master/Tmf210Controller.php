@@ -851,7 +851,6 @@ class Tmf210Controller extends BaseAspitMasterController
             if (!empty($errorDeliveryPatternList)) {
                 if ($dao->selectExistsDeliveryPatternChangeControl($shokuzaiData->getValue('kigyoCode'), $this->getWorkComCode())) {
                     //配送パターン変更制御設定あり（更新可能）
-                    $validateError = false;
                     $errorMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n" .
                         "配送パターンを変更すると、外食企業様の発注入力画面で該当データの表示・修正ができなくなります。\n" .
                         "（発注締前のデータは、変更前の配送パターン情報で締められます）\n" .
@@ -862,8 +861,8 @@ class Tmf210Controller extends BaseAspitMasterController
                     $errorMessage = "発注締前のデータが存在するため、配送パターンは変更できません。\n" .
                         "「入力内容の修正」で前の画面に戻り、配送パターンを現在の設定値に戻してください。\n" .
                         "＜対象の配送パターン＞ \n";
+                    return compact('validateError', 'errorMessage');
                 }
-                return compact('validateError', 'errorMessage');
             }
         }
         // ○価削除チェック
