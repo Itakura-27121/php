@@ -28,6 +28,7 @@ use App\Controller\Food\Master\Item\Tmf210ShokuzaiData;
  *
  * @category DataAccessObject
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
+ * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  */
 class Tmf210Dao extends BaseAspitFoodDao
 {
@@ -1157,6 +1158,30 @@ SQL;
             $stmt->bindIntValue("deliveryPatternCode_$index", (int)$code);
         }
         return $stmt->selectArrayData();
+    }
+
+    /**
+     * 配送パターン変更制御設定の有無
+     *
+     * @param string $kigyoCode      企業コード
+     * @param string $shiiresakiCode 仕入先コード
+     * @return bool                  設定が存在するときTrue
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectExistsDeliveryPatternChangeControl(string $kigyoCode, string $shiiresakiCode): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [MNT_食材マスタ配送パターン変更制御]
+ WHERE [企業CD]   = :kigyoCode
+   AND [仕入先CD] = :shiiresakiCode
+SQL;
+
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+        return $stmt->selectExistData();
     }
 
     /**
