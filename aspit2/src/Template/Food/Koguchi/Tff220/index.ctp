@@ -27,6 +27,7 @@ use App\View\AspitFoodView;
  * @var string        $minYear
  * @var string        $maxYear
  * @var string        $defaultYM
+ * @var bool          $isUseInputYosan
  * @version Rev 20.1.7   No.19_016 売上予算シミュレーションの開発 新規作成 by 松尾
  */
 ?>
@@ -250,6 +251,8 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->hidden('usingUriageYosan', ['id' => 'usingUriageYosan']); ?>
 <?= $this->AspitFood->hidden('usingCustomerCount', ['id' => 'usingCustomerCount']); ?>
+<?= $this->AspitFood->hidden('isUseInputYosan', ['id' => 'isUseInputYosan', 'value' => $isUseInputYosan ? '1' : '0']) ?>
+<?= $this->AspitFood->hidden('isAspit', ['id' => 'isAspit', 'value' => $isAspit ? '1' : '0']) ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTff150Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tff150', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('fcmode', ['value' => $fcmode]) ?>

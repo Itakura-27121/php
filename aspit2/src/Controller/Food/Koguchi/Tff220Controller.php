@@ -8,7 +8,6 @@ namespace App\Controller\Food\Koguchi;
 
 //インポート
 use App\Common\Enum\Food\TenpoKubun;
-use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Utility\DateTimeUtility;
@@ -31,7 +30,7 @@ class Tff220Controller extends BaseAspitKoguchiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.4.17';
+    const REVISION = '20.4.27';
     //endregion
 
     /** @var string FCMode。 */
@@ -99,6 +98,13 @@ class Tff220Controller extends BaseAspitKoguchiController
                 }
             }
 
+            //・経費売上予算入力使用ユーザかどうか（Tff150(Tff160)からの遷移時は判断不要）
+            if ($searchFormData['requestFromTff160'] !== '1') {
+                $isUseInputYosan = $dao->selectIsUseInputYosan();
+            } else {
+                $isUseInputYosan = false;
+            }
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_GET_SEARCH_CRITERIA', 'tff220', 'getSearchCriteria');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tff220', 'loadMeisai');
@@ -107,7 +113,7 @@ class Tff220Controller extends BaseAspitKoguchiController
             $this->addJsUrlParameter('URL_UPDATE_YOSAN', 'tff220', 'updateYosan');
 
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'defaultYM'));
+            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'defaultYM', 'isUseInputYosan'));
         } catch (AspitException $e) {
             $this->logger->error('Tff220Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -190,13 +196,6 @@ class Tff220Controller extends BaseAspitKoguchiController
             //・前回検索から端数処理方法が変更されているかどうかの取得
             $isDifferentHasuShoriCriteria = $dao->selectIsDifferentHasuShoriCriteria($requestData);
 
-            //・経費売上予算入力使用ユーザかどうか（Tff150からの遷移時、管理者ログオン時は判断不要）
-            if ($this->getAspitSession()->logonUserType() !== UserType::ASPIT && $requestData['requestFromTff160'] !== '1') {
-                $isUseInputYosan = $dao->selectIsUseInputYosan();
-            } else {
-                $isUseInputYosan = false;
-            }
-
             //・詳細テーブル用のデータ取得処理（シミュレータ別）
             //月予算直接入力
             $temp = $dao->selectMonthYosanDirectInputData($requestData);
@@ -252,7 +251,7 @@ class Tff220Controller extends BaseAspitKoguchiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData', 'isUseInputYosan',
+        $this->set(compact('resultCode', 'requestData', 'yosanShoninStatus', 'existsMonthYosanDirectInputData', 'existsDayOfWeekData', 'existsWeekdayAndHolidayData', 'existsDateData',
             'monthYosanData', 'monthYosanDirectInputData', 'dayOfWeekData', 'weekdayAndHolidayData', 'dateData', 'calculateDateCount', 'personalCostData', 'isDifferentHasuShoriCriteria', 'isConfirmed', 'confirmedInformation'));
     }
 

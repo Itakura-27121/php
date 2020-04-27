@@ -214,7 +214,9 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandGotoTff150,#commandOpenWindowTar200,#commandDummy").removeClass("display-none");
+        var xSelector = "#commandOpenWindowTar200";
+        xSelector += ($("#isUseInputYosan").val() === "1" || $("#isAspit").val() === "1") ? ",#commandGotoTff150" : "";
+        $(xSelector).removeClass("display-none");
     }
 
     //セレクトボックス初期化処理（処理待ち画像の非表示化は店舗チェンジイベントに任せる。）
@@ -952,8 +954,8 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                 $xToggleByShoninStatus.addClass("display-none");
             } else {
                 //未承認
-                if ($("#isUseInputYosan").val() === "1") {
-                    //経費売上予算入力使用ユーザの場合、予算確定コマンドボタンは非表示のまま
+                if ($("#isUseInputYosan").val() === "1" && $("#isAspit").val() !== "1") {
+                    //経費売上予算入力使用ユーザ かつ 管理者ユーザでない場合、予算確定コマンドボタンは非表示のまま
                     $("#commandUpdateSimulatorData").removeClass("display-none");
                 } else {
                     $xToggleByShoninStatus.removeClass("display-none");
