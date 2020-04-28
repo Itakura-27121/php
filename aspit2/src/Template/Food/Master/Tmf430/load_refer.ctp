@@ -41,8 +41,10 @@ use App\View\AspitFoodView;
  * @var string             $firstShoninAuthority
  * @var string             $finalShoninAuthority
  * @var bool               $deliveryBumonTabVisibleFlag
+ * @var bool               $isDeliveryPatternChangeControl
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
+ * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  */
 ?>
 <?php if ($resultCode !== CODE_SUCCESSFUL || $resultMessage !== ''): ?>
@@ -165,6 +167,7 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('addDeliveryDisplayFlag', ['value' => $addDeliveryDisplayFlag]) ?>
     <?= $this->AspitFood->hidden('firstShoninAuthority', ['value' => $firstShoninAuthority]) ?>
     <?= $this->AspitFood->hidden('finalShoninAuthority', ['value' => $finalShoninAuthority]) ?>
+    <?= $this->AspitFood->hidden('isDeliveryPatternChangeControl', ['value' => $isDeliveryPatternChangeControl ? '1' : '0']) ?>
     <?php foreach ($errorDeliveryPatternList as $key => $item): ?>
         <?= $this->AspitFood->hidden("errorTenpoCode_$key", ['name' => 'errorTenpoCode', 'value' => $item['tenpoCode']]) ?>
         <?= $this->AspitFood->hidden("errorNouhinDate_$key", ['name' => 'errorNouhinDate', 'value' => $item['nouhinDate']]) ?>

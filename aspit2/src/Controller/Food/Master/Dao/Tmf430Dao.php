@@ -25,6 +25,7 @@ use App\Controller\Food\Master\Item\Tmf430DataMode as DataMode;
  * 「企業食材マスタ」画面のDAOクラス。
  * @category DataAccessObject
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
+ * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  */
 class Tmf430Dao extends BaseAspitFoodDao
 {
@@ -1637,14 +1638,15 @@ SQL;
      * @param array    $errorDeliveryPatternList     配送パターン変更時の発注締前データあり配送パターンのリスト（参照渡し）
      * @param array    $multiGyoshaKigyoShokuzaiData 複数業者CD、業者食材CD登録データ（参照渡し）
      * @param bool     $isAutoNumberRange            範囲にしたがって自動付番するか（承認処理時のみ必要。規定値False）
-     * @return DataMode 変更後のデータモード
+     * @return array   {dataMode:変更後のDataMode、isDeliveryPatternChangeControl:配送パターン制御設定有り かつ 発注締前の配送パターン変更データ存在時True}
      * @throws AspitDatabaseException DBエラー時
      * @throws AspitException         入力チェックNG時（エラーコードからjs側でメッセージを決定するのでメッセージは空）
      * @see BaseAspitFoodController
      */
     public function validateInputData(array $requestData, array $shokuzaiData, DataMode $dataMode, array &$errorDeliveryPatternList,
-                                      array &$multiGyoshaKigyoShokuzaiData, bool $isAutoNumberRange = false): DataMode
+                                      array &$multiGyoshaKigyoShokuzaiData, bool $isAutoNumberRange = false): array
     {
+        $isDeliveryPatternChangeControl = false;
         if ($requestData['hidShokuzaiId'] !== '0') {
             //M_業者企業食材の存在チェック
             if (!$this->selectExistsGyoshaShokuzaiData($requestData['hidShokuzaiId'])) {
@@ -1839,11 +1841,17 @@ SQL;
                     }
                 }
                 //（食材更新時）７．発注締前の配送パターンの存在チェック
-                $errorDeliveryPatternList = $this->selectExistsNotHacchuShimeDeliveryPattern($shokuzaiData);
+                $existsHonbuDeliveryPattern = false;
+                $errorDeliveryPatternList = $this->selectExistsNotHacchuShimeDeliveryPattern($shokuzaiData, $existsHonbuDeliveryPattern);
                 if ($errorDeliveryPatternList) {
-                    //設定から外した配送パターンに、発注締前の配送パターンのデータが存在
-                    throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
-                    break;
+                    if (!$existsHonbuDeliveryPattern && $this->selectExistsDeliveryPatternChangeControl($this->getAspitSession()->workComCode(), $shokuzaiData['企業食材']['shiiresakiCode'])) {
+                        //対象に本部配送パターンが含まれない かつ 設定から外した配送パターンに、発注締前の配送パターンのデータが存在（更新可能）
+                        $isDeliveryPatternChangeControl = true;
+                    } else {
+                        //設定から外した配送パターンに、発注締前の配送パターンのデータが存在（更新不可）
+                        throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
+                        break;
+                    }
                 }
                 break;
             case ShoriMode::UPDATE_HANSEIHIN:
@@ -1933,7 +1941,31 @@ SQL;
                     break;
                 }
         }
-        return $dataMode;
+        return compact('dataMode', 'isDeliveryPatternChangeControl');
+    }
+
+    /**
+     * 配送パターン変更制御設定の有無
+     *
+     * @param string $kigyoCode      企業コード
+     * @param string $shiiresakiCode 仕入先コード
+     * @return bool                  設定が存在するときTrue
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectExistsDeliveryPatternChangeControl(string $kigyoCode, string $shiiresakiCode): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [MNT_食材マスタ配送パターン変更制御]
+ WHERE [企業CD]   = :kigyoCode
+   AND [仕入先CD] = :shiiresakiCode
+SQL;
+
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+        return $stmt->selectExistData();
     }
 
     /**
@@ -2006,11 +2038,12 @@ SQL;
     /**
      * 設定から外した配送ﾊﾟﾀｰﾝに、発注締前の配送ﾊﾟﾀｰﾝが存在するかチェックする
      *
-     * @param array $shokuzaiData 食材データ
+     * @param array $shokuzaiData               食材データ
+     * @param bool  $existsHonbuDeliveryPattern (OUT) 未締の仕入先配送パターンが存在する場合Trueとする
      * @return array エラーとすべき配送パターンデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsNotHacchuShimeDeliveryPattern(array $shokuzaiData): array
+    public function selectExistsNotHacchuShimeDeliveryPattern(array $shokuzaiData, bool &$existsHonbuDeliveryPattern = false): array
     {
         //戻り値の規定値
         $return = [];
@@ -2133,6 +2166,7 @@ SQL;
             }
             foreach ($stmt->selectArrayData() as $item) {
                 array_push($return, $item);
+                $existsHonbuDeliveryPattern = true;
             }
         }
 

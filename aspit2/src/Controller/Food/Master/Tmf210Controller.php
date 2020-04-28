@@ -56,6 +56,7 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成（原案） by 吉村
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version  Rev 20.2.28  No.102  【保守】業者食材マスタにて、業者食材CDの更新チェックを数値比較で行っている部分を修正（help-5296） by 末永
+ * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  */
 class Tmf210Controller extends BaseAspitMasterController
 {
@@ -455,8 +456,8 @@ class Tmf210Controller extends BaseAspitMasterController
 
             if ($shoriPhase->isConfirm()) {
                 $requestData += [
-                    'daibunruiCode' => '',
-                    'chubunruiCode' => '',
+                    'daibunruiCode'       => '',
+                    'chubunruiCode'       => '',
                     'deliveryPatternCode' => '',
                 ];
                 if (!$this->notEmpty($requestData['daibunruiCode'])) {
@@ -501,7 +502,7 @@ class Tmf210Controller extends BaseAspitMasterController
                         $temp = $this->validateDataForUpdate($shokuzai, $shokuzaiRuleMaster, $shiiresakiMaster, $otherMaster, false, $errorDeliveryPatternList);
                         $validateError = $temp['validateError'];
                         $resultMessage = $temp['errorMessage'];
-                        if (!$validateError) {
+                        if (!$validateError && $resultMessage === '') {
                             $resultMessage = $resultMessage . "以下の内容で申請いたします。\n" .
                                 "入力内容をご確認ください。\n" .
                                 "問題が無ければ「申請」ボタンを押してください。\n" .
@@ -848,10 +849,20 @@ class Tmf210Controller extends BaseAspitMasterController
             $errorDeliveryPatternList = $dao->selectValidateRemovedDeliveryPatternNoUsed($shokuzaiData->getValue('kigyoCode'), $this->getWorkComCode(),
                 $shokuzaiData->getValue('kigyoShokuzaiCode'), $deleteTargetDeliveryPatternCode);
             if (!empty($errorDeliveryPatternList)) {
-                $errorMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n" .
-                    "変更を登録する場合は、配送パターンの変更を行ってください。\n" .
-                    "＜対象の配送パターン＞ \n";
-                return compact('validateError', 'errorMessage');
+                if ($dao->selectExistsDeliveryPatternChangeControl($shokuzaiData->getValue('kigyoCode'), $this->getWorkComCode())) {
+                    //配送パターン変更制御設定あり（更新可能）
+                    $errorMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n" .
+                        "配送パターンを変更すると、外食企業様の発注入力画面で該当データの表示・修正ができなくなります。\n" .
+                        "（発注締前のデータは、変更前の配送パターン情報で締められます）\n" .
+                        "以下対象の配送パターン表および入力内容をご確認いただき、問題無ければ「申請」ボタンを押してください。\n" .
+                        "修正を行う場合は、「入力内容の修正」ボタンを押してください。\n";
+                } else {
+                    //配送パターン変更制御設定なし（更新不可）
+                    $errorMessage = "発注締前のデータが存在するため、配送パターンは変更できません。\n" .
+                        "「入力内容の修正」で前の画面に戻り、配送パターンを現在の設定値に戻してください。\n" .
+                        "＜対象の配送パターン＞ \n";
+                    return compact('validateError', 'errorMessage');
+                }
             }
         }
         // ○価削除チェック
@@ -954,7 +965,7 @@ class Tmf210Controller extends BaseAspitMasterController
                                 //自動承認あり AND 自動付番設定ありの場合は自動付番した企業食材CDでデータを登録する
                                 $shokuzai->setValue('kigyoShokuzaiCode', $shokuzai->getValue('kigyoShokuzaiCodeForValidate'));
                             }
-                        }else{
+                        } else {
                             //JSON返却用の配列に変換
                             $errorDeliveryPatternList = json_encode($errorDeliveryPatternList);
                         }
