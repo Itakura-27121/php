@@ -57,6 +57,7 @@
  * 「企業食材マスタ」画面用JavaScriptファイル
  *
  * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
+ * @version Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  */
 
 //DateObj
@@ -108,7 +109,6 @@ var tmf910Window;
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function afOnloadOnce() { // jshint ignore:line
     if (PARAMETER_SHORTNESS_FLAG) {
@@ -773,24 +773,24 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#inputForm input, #inputForm select, #inputForm textarea", function () {
         isModified_meisaiForm = true;
         if ([
-                "kigyoShokuzaiName",
-                "kigyoShokuzaiKana",
-                "daibunruiCode",
-                "chubunruiCode"
-            ].indexOf($(this).prop("id")) !== -1) {
+            "kigyoShokuzaiName",
+            "kigyoShokuzaiKana",
+            "daibunruiCode",
+            "chubunruiCode"
+        ].indexOf($(this).prop("id")) !== -1) {
             if ((tradeSetting["hacchuKubun"] - 0) > 2) {
                 //企業項目は仕入先発注区分 > 2 の場合のみ業者企業食材の更新が必要になる
                 isModified_meisaiForm_forGyosha = true;
             }
         } else if ([
-                "shiireKubun",
-                "expensesKubun",
-                "tanabanCode",
-                "brandKubun",
-                "jishaKanriItem",
-                "lossKanriTargetKubun",
-                "kowakeTargetFlag"
-            ].indexOf($(this).prop("name")) === -1 && !$("#criteriaTabContent_base").hasClass("display-none")) {
+            "shiireKubun",
+            "expensesKubun",
+            "tanabanCode",
+            "brandKubun",
+            "jishaKanriItem",
+            "lossKanriTargetKubun",
+            "kowakeTargetFlag"
+        ].indexOf($(this).prop("name")) === -1 && !$("#criteriaTabContent_base").hasClass("display-none")) {
             //企業側にしか持っていない項目以外の変更で業者企業食材の更新フラグをたてる
             isModified_meisaiForm_forGyosha = true;
         }
@@ -1011,7 +1011,6 @@ function afOnloadOnce() { // jshint ignore:line
  * ★共通定義の画面上書き★
  *
  * @param vResetType base, recipe, delivery のいずれか（初期表示時はundefined）
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asInitialize(vResetType) {
     if (vResetType) {
@@ -1368,7 +1367,6 @@ function asInitializeItem() {
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
@@ -1384,7 +1382,6 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * @param vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     $("#layerLevel" + vLayerLevel + "Container").empty();
@@ -1684,7 +1681,7 @@ function asToggleProcessStep() {
  */
 function asShowHeaderMessage(vErrorCode) {
     asHideAutoNumberErrorMessage();
-    if (vErrorCode === "0") {
+    if (vErrorCode === "0" && $("#isDeliveryPatternChangeControl").val() === "0") {
         //正常時
         asShowHeaderMessage_Success();
     } else {
@@ -1852,6 +1849,11 @@ function asShowHeaderMessage_Error(vErrorCode) {
     var xMessage = "";
     var xKigyoShokuzaiCode = $("#kigyoShokuzaiCode").val();
     var $commandPrev = $("#commandPrev");
+    var isDeliveryPatternChangeControl = $("#isDeliveryPatternChangeControl").val();
+    //配送パターン変更制御フラグが立っている場合、未締配送パターンのエラー表示
+    if (isDeliveryPatternChangeControl === "1" && vErrorCode === "0") {
+        vErrorCode = CODE_TMF430_ERROR_DELIVERY_PATTERN;
+    }
     switch (vErrorCode - 0) {
         case CODE_TMF430_ERROR_DELETED:
             //更新時の割込み削除
@@ -1903,9 +1905,20 @@ function asShowHeaderMessage_Error(vErrorCode) {
             break;
         case CODE_TMF430_ERROR_DELIVERY_PATTERN:
             //配送パターン変更時の発注締前データあり
-            xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
-            xMessage += "対象データを０訂正してから、配送パターンの変更を行ってください。\n";
-            xMessage += "＜対象の配送パターン＞";
+            if (isDeliveryPatternChangeControl === "1") {
+                //更新可能
+                xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
+                xMessage += "配送パターンを変更すると、発注入力画面で街頭データの表示・修正ができなくなります。\n";
+                xMessage += "（発注締前のデータは、変更前の配送パターン情報で締められます）\n";
+                xMessage += "配送パターン変更前の発注データを削除したい場合、対象データを０訂正してから配送パターンの変更を行ってください。\n";
+                xMessage += "配送パターン変更前の発注データを残しておきたい場合は、入力内容に誤りがないか確認のうえ「更新」ボタンを押してください。\n";
+                xMessage += "＜対象の配送パターン＞";
+            } else {
+                //更新不可能
+                xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
+                xMessage += "対象データを０訂正してから、配送パターンの変更を行ってください。\n";
+                xMessage += "＜対象の配送パターン＞";
+            }
             //エラー対象配送パターンリストの生成・表示
             $("[name=errorTenpoCode]").each(function () {
                 var xOriginalRow = $("#dummyDeliveryPattern");
@@ -1962,8 +1975,12 @@ function asToggleDisplayCommandButton(vErrorCode) {
             //閉じるボタン以外は非表示なので特に処理不要
         }
     } else {
-        //エラー時（戻るボタンと閉じるボタンのみ表示）
-        $("#commandPrev").removeClass("display-none");
+        //エラー時
+        if (vErrorCode - 0 === CODE_TMF430_ERROR_DELIVERY_PATTERN) {
+            $("#commandRevision").removeClass("display-none");
+        } else {
+            $("#commandPrev").removeClass("display-none");
+        }
     }
 }
 
@@ -2443,7 +2460,7 @@ function asToggleDisplayByMasterSetting() {
             }
         }
         if (xAuthority && ((tradeSetting["hacchuKubun"] - 0) > 2 ||
-                (registerRule["kigyoKikakuTrustKubun"] === "2" || (registerRule["kigyoCode"] === "0" && kikakuTrustFlag === "1")))) {
+            (registerRule["kigyoKikakuTrustKubun"] === "2" || (registerRule["kigyoCode"] === "0" && kikakuTrustFlag === "1")))) {
             //権限がある かつ (仕入先発注区分がFAX or 未参加 または 規格委任する) 場合、規格入力表示
             $(".authority-input-kikaku").removeClass("display-none");
             $(".authority-label-kikaku").addClass("display-none");
@@ -2520,7 +2537,7 @@ function asUpdateOtherTabInformation() {
     //参照フェーズの場合は処理不要
     if ($("#shoriPhase").val() !== "0") {
         if (["10", "11"].indexOf(xShoriMode) !== -1 || (xShoriMode === "1" && $("#hidDataMode").val() === "1" &&
-                ($("#isTmpGyoshaKigyoShokuzai").val() === "0" || (registerRule !== undefined && registerRule["autoNumberKubun"] !== "2")))) {
+            ($("#isTmpGyoshaKigyoShokuzai").val() === "0" || (registerRule !== undefined && registerRule["autoNumberKubun"] !== "2")))) {
             if (registerRule && (registerRule["autoNumberKubun"] === "2" || registerRule["autoNumberKubun"] === "3") && $autoKigyoShokuzaiCode.length > 0) {
                 //自動付番された企業食材CD
                 $("#shokuzaiCode_deliveryView, #shokuzaiCode_recipeView").html(aspit.trim($autoKigyoShokuzaiCode.text()));
@@ -3314,7 +3331,6 @@ function asValidateInput(vObj, vEventType) {
  * 店舗単価適用区分のチェック処理
  *
  * @return boolean チェック成否
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asValidateTenpoTankaKubun() {
     if ($(".validate-alert").length === 0) {
@@ -3346,7 +3362,6 @@ function asValidateTenpoTankaKubun() {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asShowMainMessage(vMessage) {
     $("#messageText").html(aspit.lfToBr(vMessage));
@@ -3356,18 +3371,16 @@ function asShowMainMessage(vMessage) {
 /**
  * メッセージ表示ブロックを非表示にする。
  *
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asHideMainMessage() {
     $("#messageText").empty();
-    $("#messageContainer").addClass("display-none");
+    $("#messageContainer,#errorDeliveryPatternTableContainer").addClass("display-none");
 }
 
 /**
  * 自動付番エラーメッセージの表示処理。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asShowAutoNumberErrorMessage(vMessage) {
     $("#autoNumberErrorMessageText").html(aspit.lfToBr(vMessage));
@@ -3377,7 +3390,6 @@ function asShowAutoNumberErrorMessage(vMessage) {
 /**
  * 自動付番エラーメッセージの非表示化処理。
  *
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asHideAutoNumberErrorMessage() {
     $("#autoNumberErrorMessageText").empty();
@@ -3389,7 +3401,6 @@ function asHideAutoNumberErrorMessage() {
  *
  * @param vMessage    完了メッセージ
  * @param vShokuzaiId 食材ID
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asChangeConfirmToComplete(vMessage, vShokuzaiId) {
     var xFunction = function () {
@@ -3497,7 +3508,6 @@ function asToggleDisplayActionButton() {
  * 登録ボタンの押下時イベント
  *
  * @param {object} vObj 押下コマンドボタン
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asOnClick_insertKigyoShokuzai(vObj) {
     //一番上にスクロールさせる
@@ -3525,7 +3535,6 @@ function asOnClick_insertKigyoShokuzai(vObj) {
  * 登録実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function as_insertKigyoShokuzai(vData) {
     //処理待ち画像表示
@@ -3593,7 +3602,6 @@ function as_insertKigyoShokuzai(vData) {
 /**
  * 更新ボタン押下時処理。
  *
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asOnClick_updateKigyoShokuzai() {
     //一番上にスクロールさせる
@@ -3615,7 +3623,6 @@ function asOnClick_updateKigyoShokuzai() {
  * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function as_updateKigyoShokuzai(vData) {
     //処理待ち画像表示
@@ -3668,7 +3675,6 @@ function as_updateKigyoShokuzai(vData) {
  * deleteKigyoShokuzaiボタン押下時処理。
  *
  * @param vCancelFlag 削除予定解除の場合 true
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asOnClick_deleteKigyoShokuzai(vCancelFlag) {
     //一番上にスクロールさせる
@@ -3686,7 +3692,6 @@ function asOnClick_deleteKigyoShokuzai(vCancelFlag) {
  * 削除実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function as_deleteKigyoShokuzai(vData) {
     //処理待ち画像表示
@@ -3725,7 +3730,6 @@ function as_deleteKigyoShokuzai(vData) {
 /**
  * 承認系の実行ボタン押下時処理。
  *
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asOnClick_shokuzaiShonin() {
     //一番上にスクロールさせる
@@ -3752,7 +3756,6 @@ function asOnClick_shokuzaiShonin() {
  * 承認実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function as_shokuzaiShonin(vData) {
     //処理待ち画像表示
@@ -3804,7 +3807,6 @@ function as_shokuzaiShonin(vData) {
  * loadLayerTankaSettingLayerボタン押下時処理。
  *
  * @param vObj クリックされたボタン要素
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asOnClick_loadLayerTankaSettingLayer(vObj) {
     var xMergeData = [{"name": "buttonType", "value": vObj.prop("id")}];
@@ -3816,7 +3818,6 @@ function asOnClick_loadLayerTankaSettingLayer(vObj) {
  * 単価設定レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function as_loadLayerTankaSettingLayer(vData) {
     //処理待ち画像表示
@@ -3958,7 +3959,6 @@ function asSetNewTankaByTankaSettingLayer() {
 /**
  * 単価情報の入力値からラベル表示に反映する
  *
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asSetTankaLabelByInputData() {
     var settingFlag2 = $("#settingFlag2").val();
@@ -4064,7 +4064,6 @@ function asValidateInput_TankaLayer() {
  * loadLayerAddDeliveryPatternボタン押下時処理。
  *
  * @param vType deliveryPattern, honbuDeliveryPattern のいずれか
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function asOnClick_loadLayerAddDeliveryPattern(vType) {
     //レイヤ表示
@@ -4096,7 +4095,6 @@ function asOnClick_loadLayerAddDeliveryPattern(vType) {
  * 追加配送パターンレイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  */
 function as_loadLayerAddDeliveryPattern(vData) {
     var xLayerLevel = 1;
