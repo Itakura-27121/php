@@ -1261,11 +1261,11 @@ class Tmf430Controller extends BaseAspitMasterController
             $tmf430Dao = new Tmf430Dao($this);
             $shokuzaiRuleMasterDao = new ShokuzaiRuleMasterDao($this);
             $registerRule = $shokuzaiRuleMasterDao->selectShokuzaiRuleMaster($this->getAspitSession()->workComCode(), $requestData['shiiresakiCode']);
+            $dataMode = new DataMode($requestData['hidDataMode']);
             try {
                 //入力チェック処理
                 $errorDeliveryPatternList = [];
                 $multiGyoshaKigyoShokuzaiData = [];
-                $dataMode = new DataMode($requestData['hidDataMode']);
                 $temp = $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, $registerRule->isAutoNumberRange());
                 $dataMode = $temp['dataMode'];
             } catch (AspitException $e) {
