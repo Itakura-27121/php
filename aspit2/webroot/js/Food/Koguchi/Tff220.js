@@ -819,7 +819,7 @@ function validateMaxLength($vTarget, vName, vMaxLength, vFocusFlag) {
         return true;
     }
     if (!aspit.isValidMaxLength(value, vMaxLength)) {
-        alert("備考に500文字以上入力されているため、501文字目以降は切り取られて更新されます。");
+        alert("備考に500文字以上入力されているため、501文字以降は消去されます。");
         aspit.setFocus($vTarget);
         return false;
     }
