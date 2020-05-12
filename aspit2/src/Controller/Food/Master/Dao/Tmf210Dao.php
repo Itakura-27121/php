@@ -330,12 +330,16 @@ FROM M_業者企業食材_単価
       THEN M_食材店舗単価.新食材ID枝番 
       ELSE M_食材店舗単価.旧食材ID枝番 
       END
-  INNER JOIN ($selectedTenpoSubQuery_shiiresaki) AS WK_店舗
+  INNER JOIN (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS WK_店舗
      ON WK_店舗.企業CD = M_食材店舗単価.企業CD
     AND WK_店舗.店舗CD = M_食材店舗単価.店舗CD
 WHERE M_業者企業食材_単価.食材ID = :shokuzaiId
    AND M_業者企業食材_単価.食材ID枝番 = :branchNumber
 SQL;
+        //置換
+        $search = "INNER JOIN (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS WK_店舗";
+        $replace = "INNER JOIN ($selectedTenpoSubQuery_shiiresaki) AS WK_店舗";
+        $sql = str_replace($search, $replace, $sql);
         //SQL実行
         $currentDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
 
@@ -382,12 +386,16 @@ FROM M_業者企業食材_単価
   INNER JOIN M_店舗
      ON M_店舗.企業CD = M_食材地区単価.企業CD
     AND M_店舗.地区CD = M_食材地区単価.地区CD
-  INNER JOIN ($selectedTenpoSubQuery_shiiresaki) AS WK_店舗
+  INNER JOIN (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS WK_店舗
      ON WK_店舗.企業CD = M_店舗.企業CD
     AND WK_店舗.店舗CD = M_店舗.店舗CD
 WHERE M_業者企業食材_単価.食材ID = :shokuzaiId
    AND M_業者企業食材_単価.食材ID枝番 = :branchNumber
 SQL;
+        //置換
+        $search = "INNER JOIN (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS WK_店舗";
+        $replace = "INNER JOIN ($selectedTenpoSubQuery_shiiresaki) AS WK_店舗";
+        $sql = str_replace($search, $replace, $sql);
         //SQL実行
         $currentDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
 
@@ -2003,7 +2011,6 @@ SQL;
 
     /**
      * 登録済みの企業食材CDの最大値を取得（自動付番用）
-     * // TODO 削除する予定
      * @param string             $kigyoCode 企業コード
      * @param ShokuzaiRuleMaster $shokuzaiRuleMaster
      * @return int 登録済企業食材CD最大値
@@ -2189,14 +2196,13 @@ SQL;
      *
      * @param Tmf210ShokuzaiData $shokuzaiData     食材データ
      * @param array              $shiiresakiMaster 仕入先マスタデータ取得処理。
-     * @param array              $otherMaster      その他マスタ情報
      * @param bool               $shoninAlertFlag
      * @return int 更新件数
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
      * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    public function transactionForInsert(Tmf210ShokuzaiData &$shokuzaiData, array $shiiresakiMaster, array $otherMaster, bool $shoninAlertFlag): int
+    public function transactionForInsert(Tmf210ShokuzaiData &$shokuzaiData, array $shiiresakiMaster, bool $shoninAlertFlag): int
     {
         $updateInfo = [
             'logonUserId'      => $this->getAspitSession()->logonUserId(),

@@ -39,8 +39,6 @@ var SHOKUZAI_MASTER_SHORI_MODE_UPDATE_SHOKUZAI = "2";
 var SHOKUZAI_MASTER_SHORI_MODE_UPDATE_WITH_SOFT_MERIT = "4";
 var SHOKUZAI_MASTER_SHORI_MODE_INSERT = "10";
 var SHOKUZAI_MASTER_SHORI_MODE_INSERT_WITH_FDB = "11";
-var SHOKUZAI_MASTER_SHORI_MODE_INSERT_WITH_SOFT_MERIT = "12";
-var SHOKUZAI_MASTER_SHORI_MODE_CONFIRM = "20";
 var SHOKUZAI_MASTER_SHORI_MODE_COMPLETE = "30";
 
 //処理フェーズ
@@ -55,7 +53,6 @@ var INPUT_TYPE_REQUIRED = "2";  //入力必須
 var INPUT_TYPE_OPTIONAL = "3";  //入力任意
 
 //変更タイプ（Step表示の制御などで利用）
-var DIFFERENCE_TYPE_NEED_APPROVAL = "1";        //承認が必要な項目の変更
 var DIFFERENCE_TYPE_NOT_NEED_APPROVAL = "2";    //承認が不要な項目の変更
 var DIFFERENCE_TYPE_NONE = "9";                 //変更項目なし
 
@@ -1702,7 +1699,7 @@ function asChangeShokuchiKubun() {
         case "1":
             // 諸口
             if (!afCheckTankaNInput(0) || (afCheckTankaNInput(0) &&
-                    confirm("「諸口」を選択の場合、複数の単価を設定することはできません。表示を削除しますがよろしいですか？"))) {
+                confirm("「諸口」を選択の場合、複数の単価を設定することはできません。表示を削除しますがよろしいですか？"))) {
                 $soubahinKubun.val("0").trigger("change");
                 $soubahinKubun.prop("disabled", true);
 
@@ -2831,22 +2828,20 @@ function asUpdateShokuzai_success(json) {
             //配送ﾊﾟﾀｰﾝエラーの場合はエラーとなる配送ﾊﾟﾀｰﾝ情報の表示
             var $rowOriginal = $("#errorDeliveryPatternBaseTable").find("tr");
             var errorDeliveryPatternList = JSON.parse(json.errorDeliveryPatternList);
-            for (var key in errorDeliveryPatternList) {
+            errorDeliveryPatternList.forEach(function () {
                 var $row = $rowOriginal.clone();
-                $row.find("td").eq(0).text(errorDeliveryPatternList[key]["tenpoCode"]);
-                $row.find("td").eq(1).text(errorDeliveryPatternList[key]["nouhinDate"]);
-                $row.find("td").eq(2).text(errorDeliveryPatternList[key]["deliveryPatternCode"]);
-                $row.find("td").eq(3).text(errorDeliveryPatternList[key]["deliveryPatternName"]);
+                $row.find("td").eq(0).text(this["tenpoCode"]);
+                $row.find("td").eq(1).text(this["nouhinDate"]);
+                $row.find("td").eq(2).text(this["deliveryPatternCode"]);
+                $row.find("td").eq(3).text(this["deliveryPatternName"]);
                 $("#errorDeliveryPatternTable").append($row);
-            }
+            });
             $("#errorDeliveryPatternList").removeClass("display-none");
             $("#resultContainer").show();
         }
-
         //エラーおよび削除時は食材情報部再読み込みしないので、そのまま表示完了
         aspit.closeLoadingWait();
     }
-
 }
 
 /**

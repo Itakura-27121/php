@@ -61,7 +61,7 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
 class Tmf210Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '19.4.18';
+    const REVISION = '20.5.8';
 
     /** 備考の文字数の最大値 */
     const NOTE_MAX_LENGTH = '77';
@@ -1029,12 +1029,12 @@ class Tmf210Controller extends BaseAspitMasterController
                         $shoninAlertFlag = $shokuzai->isShoninAlert($otherMaster['食材自動承認区分'], $shokuzai->getValue('differenceType'), $requestData['commandId']);
                         //トランザクション処理
                         if ($shokuzai->isUpdateMode()) {
-                            $rowCount = $this->transaction(function () use ($dao, $shokuzai, $shiiresakiMaster, $otherMaster, $shoninAlertFlag) {
+                            $this->transaction(function () use ($dao, $shokuzai, $shiiresakiMaster, $otherMaster, $shoninAlertFlag) {
                                 return $dao->transactionForUpdate($shokuzai, $shiiresakiMaster, $otherMaster, $shoninAlertFlag);
                             }, $dao->getConnectionNo());
                         } else {
-                            $rowCount = $this->transaction(function () use ($dao, $shokuzai, $shiiresakiMaster, $otherMaster, $shoninAlertFlag) {
-                                return $dao->transactionForInsert($shokuzai, $shiiresakiMaster, $otherMaster, $shoninAlertFlag);
+                            $this->transaction(function () use ($dao, $shokuzai, $shiiresakiMaster, $otherMaster, $shoninAlertFlag) {
+                                return $dao->transactionForInsert($shokuzai, $shiiresakiMaster, $shoninAlertFlag);
                             }, $dao->getConnectionNo());
                         }
                     }
@@ -1045,7 +1045,7 @@ class Tmf210Controller extends BaseAspitMasterController
                     //更新前のデータチェック処理
                     $resultMessage = $this->validateDataForDelete($shokuzai);
                     if ($resultMessage === '') {
-                        $rowCount = $this->transaction(function () use ($dao, $shokuzai) {
+                        $this->transaction(function () use ($dao, $shokuzai) {
                             return $dao->transactionForDelete($shokuzai);
                         }, $dao->getConnectionNo());
                     } else {
@@ -1059,14 +1059,14 @@ class Tmf210Controller extends BaseAspitMasterController
                     $validateError = $temp['validateError'];
                     $resultMessage = $temp['errorMessage'];
                     if (!$validateError) {
-                        $rowCount = $this->transaction(function () use ($dao, $shokuzai) {
+                        $this->transaction(function () use ($dao, $shokuzai) {
                             return $dao->transactionForCancelDelete($shokuzai);
                         }, $dao->getConnectionNo());
                     }
                     break;
                 case 'commandUpdateKigyoInfo':
                     //企業情報上書き更新
-                    $rowCount = $this->transaction(function () use ($dao, $shokuzai) {
+                    $this->transaction(function () use ($dao, $shokuzai) {
                         return $dao->transactionForUpdateKigyo($shokuzai);
                     }, $dao->getConnectionNo());
                     break;
@@ -1113,14 +1113,14 @@ class Tmf210Controller extends BaseAspitMasterController
                 }
                 $resultCode = CODE_SUCCESSFUL;
             }
+            $shokuzaiId = $shokuzai->getShokuzaiId();
+            $kigyoShokuzaiCode = $shokuzai->getValue('kigyoShokuzaiCode');
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
             $this->logger->error('Tmf210Controller->updateShiiresakiShokuzai：更新失敗', $e);
         }
 
-        $shokuzaiId = $shokuzai->getShokuzaiId();
-        $kigyoShokuzaiCode = $shokuzai->getValue('kigyoShokuzaiCode');
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
