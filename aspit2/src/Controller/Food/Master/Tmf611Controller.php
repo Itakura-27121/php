@@ -37,11 +37,12 @@ use Cake\Http\Response;
  * @version  Rev 19.2.1   No.17_089 勤怠大改修PJ_3次（s-682） 有休対応 by 吉村み
  * @version  Rev 19.5.22  No.17_089 勤怠大改修PJ_3次（s-682） アップロード時の登録不可対応 by 力久
  * @version  Rev 19.11.6  N#04792 従業員の新規登録ができない by 力久
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '18.4.18';
+    const REVISION = '20.5.12';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 

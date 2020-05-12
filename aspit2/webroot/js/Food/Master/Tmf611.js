@@ -67,6 +67,7 @@
  *
  * @version Rev 18.4.18  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version Rev 19.2.1   No.17_089 勤怠大改修PJ_3次（s-682） 有休対応 by 吉村み
+ * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 
 //DateObj
@@ -4115,30 +4116,32 @@ function asjCheckInput(xKey) {
         case "criteriaTabContent_otherwise":
             //＜研修・警告タブ＞
             var $traineeKubunChecked = $("input[name=traineeKubun]:checked");
-            if ($("#trainingBaseInfoExist").val() === "1" && $traineeKubunChecked.val() === "0") {
-                //研修完了日：日付妥当性チェック
-                if (!aspit.validateDateByPrefix("trainingCompletionDate", "研修完了日", false, false)) {
-                    return false;
+            if ($("#trainingBaseInfoExist").val() === "1") {
+                if ($traineeKubunChecked.val() === "0") {
+                    //研修完了日：日付妥当性チェック
+                    if (!aspit.validateDateByPrefix("trainingCompletionDate", "研修完了日", false, false)) {
+                        return false;
+                    }
+                    //研修完了日：大小比較チェック
+                    if (!aspit.validateCompareDateByPrefix("hireDate", "trainingCompletionDate", "入社年月日と研修完了日")) {
+                        return false;
+                    }
                 }
-                //研修完了日：大小比較チェック
-                if (!aspit.validateCompareDateByPrefix("hireDate", "trainingCompletionDate", "入社年月日と研修完了日")) {
-                    return false;
-                }
-            }
-            //研修期間テキスト入力チェック（研修者であるを選択、かつ、個人設定を選択の場合）
-            if ($traineeKubunChecked.val() === "1") {
-                if ($("input[name=trainingPeriodSettings]:checked").val() === "1") {
-                    var $trainingPeriod = $("#trainingPeriod");
-                    if ($("#trainingPeriodSettings").is(":disabled") && $("#hidTraineeInfoModifiedBtnClickedFlag").val() === "0" && $trainingPeriod.val() === "") {
-                        alert("研修期間の設定が正しくありません。確認してください。");
-                        aspit.setFocus($trainingPeriod);
-                        return false;
-                    } else if (!aspit.validateNotEmpty($trainingPeriod, "研修期間")) {
-                        //研修期間入力なし
-                        return false;
-                    } else if (!aspit.validateNumericCode1($trainingPeriod, "研修期間", 3)) {
-                        //1以上を入力
-                        return false;
+                //研修期間テキスト入力チェック（研修者であるを選択、かつ、個人設定を選択の場合）
+                if ($traineeKubunChecked.val() === "1") {
+                    if ($("input[name=trainingPeriodSettings]:checked").val() === "1") {
+                        var $trainingPeriod = $("#trainingPeriod");
+                        if ($("#trainingPeriodSettings").is(":disabled") && $("#hidTraineeInfoModifiedBtnClickedFlag").val() === "0" && $trainingPeriod.val() === "") {
+                            alert("研修期間の設定が正しくありません。確認してください。");
+                            aspit.setFocus($trainingPeriod);
+                            return false;
+                        } else if (!aspit.validateNotEmpty($trainingPeriod, "研修期間")) {
+                            //研修期間入力なし
+                            return false;
+                        } else if (!aspit.validateNumericCode1($trainingPeriod, "研修期間", 3)) {
+                            //1以上を入力
+                            return false;
+                        }
                     }
                 }
             }
@@ -4525,16 +4528,16 @@ function asFuncRestTimeSeriesChk(xId) {
 
             //日付またぎの調整
             if (x_HourMinute_WorkStart_F > PrvTime_F) {
-                PrvTime_F = PrvTime_F + 2400 - 0;
+                PrvTime_F = PrvTime_F + 2400;
             }
             if (x_HourMinute_WorkStart_F > PrvTime_T) {
-                PrvTime_T = PrvTime_T + 2400 - 0;
+                PrvTime_T = PrvTime_T + 2400;
             }
             if (x_HourMinute_WorkStart_F > NxtTime_F) {
-                NxtTime_F = NxtTime_F + 2400 - 0;
+                NxtTime_F = NxtTime_F + 2400;
             }
             if (x_HourMinute_WorkStart_F > NxtTime_T) {
-                NxtTime_T = NxtTime_T + 2400 - 0;
+                NxtTime_T = NxtTime_T + 2400;
             }
 
             if (PrvTime_F > NxtTime_F && PrvTime_F > NxtTime_T) {
