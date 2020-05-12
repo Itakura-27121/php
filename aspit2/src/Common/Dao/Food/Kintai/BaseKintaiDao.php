@@ -33,6 +33,7 @@ use App\Common\Utility\Food\NendoTrait;
  * @version  Rev 18.2.13  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 力久
  * @version  Rev 19.11.6  保守対応・ShainSettingのメンバ最小化に合わせてselectShainInfo()を最小化 by 吉村
  * @version  Rev 20.2.10  保守対応・No.97 静脈認証で従業員が出てこない（help-5210） by 吉村
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 abstract class BaseKintaiDao extends BaseAspitFoodDao
 {
@@ -1246,8 +1247,8 @@ PARTS;
             $stmt->bindIntValue('kigyoCode_7', $kigyoCode);
             $stmt->bindIntValue('kigyoCode_8', $kigyoCode);
             $stmt->bindIntValue('kigyoCode_9', $kigyoCode);
-            $stmt->bindIntValue('tenpoCode_3', $selectTenpoCode);
-            $stmt->bindIntValue('tenpoCode_4', $selectTenpoCode);
+            $stmt->bindIntValue('tenpoCode_3', $selectNewTenpoCode);
+            $stmt->bindIntValue('tenpoCode_4', $selectNewTenpoCode);
             $stmt->bindIntValue('tenpoCode_5', $selectTenpoCode);
             $stmt->bindIntValue('tenpoCode_6', $selectTenpoCode);
         }
