@@ -29,6 +29,7 @@ use App\Controller\Food\Master\Item\Tmf210ShokuzaiData;
  * @category DataAccessObject
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
+ * @version  Rev 20.4.27  No.126  FTP連携時の仕入先食材コード上書き対応（s-1046）transactionForUpdate()に関数コメント追加 by 川村
  */
 class Tmf210Dao extends BaseAspitFoodDao
 {
@@ -2258,6 +2259,9 @@ SQL;
 
     /**
      * データベーストランザクション処理：更新時
+     *
+     * ※現在、業者食材コード変更時に以下のテーブル更新を行っていない。
+     *   ・M_食材在庫情報_卸
      *
      * @param Tmf210ShokuzaiData $shokuzaiData     食材データ
      * @param array              $shiiresakiMaster 仕入先マスタデータ取得処理。
