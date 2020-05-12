@@ -28,6 +28,7 @@ use App\Controller\Food\Master\Tmf610Controller;
  * @category DataAccessObject
  * @version  Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version  Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 class Tmf610Dao extends BaseKintaiDao
 {
@@ -357,7 +358,7 @@ SQL;
 
         if ($criteria['fcMode'] === FcMode::FC_SEE) {
             $sql .= ' WHERE M_店舗.FCｵｰﾅｰ企業CD = :kigyoCode_1';
-            if ($criteria['kigyo'] !== '0') {
+            if ($criteria['tenpoPkey'] !== self::ALL_TENPO_ALL && $criteria['tenpoPkey'] !== self::ALL_TENPO_SHAIN) {
                 $sql .= ' AND 従業員.企業CD = :kigyoCode_2';
             }
         } else {
@@ -625,8 +626,8 @@ SQL;
         }
         if ($criteria['fcMode'] === FcMode::FC_SEE) {
             $stmtTemp->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
-            if ($criteria['kigyo'] !== '0') {
-                $stmtTemp->bindIntValue('kigyoCode_2', $criteria['kigyo']);
+            if ($criteria['tenpoPkey'] !== self::ALL_TENPO_ALL && $criteria['tenpoPkey'] !== self::ALL_TENPO_SHAIN) {
+                $stmtTemp->bindIntValue('kigyoCode_2', (int)substr($criteria['tenpoPkey'], 0, 8));
             }
         } else {
             $stmtTemp->bindIntValue('kigyoCode', $criteria['kigyo']);

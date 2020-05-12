@@ -27,6 +27,7 @@ use App\Controller\Food\Master\Tmf611Controller;
  * @category DataAccessObject
  * @version  Rev 18.4.18  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version  Rev 19.5.22  No.17_089 勤怠大改修PJ_3次（s-682） アップロード時の登録不可対応 by 力久
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 class Tmf611Dao extends Tmf610Dao
 {
@@ -1463,7 +1464,6 @@ SQL;
      *
      * @param string $kigyoCode 企業CD
      * @return string [M_企業別_社員情報].[MAX社員CD]
-     * @throws AspitNoRecordException データ無し時
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectKintaiMasterMaxShainCode(string $kigyoCode): string
@@ -3364,10 +3364,10 @@ SQL;
         if ($targetNendoFlag) { //年度の場合
             //対象年度取得
             $targetNendo = $targetNenGetsudo;
-            $targetYear = $targetNenGetsudo;
             //年度の開始月度を取得
             $nendoStartGetsudo = $this->getNendoGetsudoByNendoForKintai($targetNendo, $personalCostTotalStartDate, $nendoFlag)['from'];
             $idxGetsudo = intval(substr($nendoStartGetsudo, -2));
+            $targetYear = substr($nendoStartGetsudo, 0, 4);
             //旧店舗使用ﾌﾗｸﾞ初期化
             $oldTenpoFlag = '1';
             //初期化
