@@ -567,7 +567,7 @@ class Tmf611Controller extends BaseAspitMasterController
             if ($shimeGetsudo === '') {
                 $lastYearData['非活性判定クラス名'] = '';
             } else {
-                if ($lastYearData['年月'] <= $shimeGetsudo) {
+                if (substr($lastYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
                     $lastYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $lastYearData['非活性判定クラス名'] = '';
@@ -578,7 +578,7 @@ class Tmf611Controller extends BaseAspitMasterController
             if ($shimeGetsudo === '') {
                 $thisYearData['非活性判定クラス名'] = '';
             } else {
-                if ($thisYearData['年月'] <= $shimeGetsudo) {
+                if (substr($thisYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
                     $thisYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $thisYearData['非活性判定クラス名'] = '';
@@ -589,7 +589,7 @@ class Tmf611Controller extends BaseAspitMasterController
             if ($shimeGetsudo === '') {
                 $nextYearData['非活性判定クラス名'] = '';
             } else {
-                if ($nextYearData['年月'] <= $shimeGetsudo) {
+                if (substr($nextYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
                     $nextYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $nextYearData['非活性判定クラス名'] = '';
@@ -1262,7 +1262,7 @@ class Tmf611Controller extends BaseAspitMasterController
             if ($shimeGetsudo === '') {
                 $lastYearData['非活性判定クラス名'] = '';
             } else {
-                if ($lastYearData['年月'] <= $shimeGetsudo) {
+                if (substr($lastYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
                     $lastYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $lastYearData['非活性判定クラス名'] = '';
@@ -1273,7 +1273,7 @@ class Tmf611Controller extends BaseAspitMasterController
             if ($shimeGetsudo === '') {
                 $thisYearData['非活性判定クラス名'] = '';
             } else {
-                if ($thisYearData['年月'] <= $shimeGetsudo) {
+                if (substr($thisYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
                     $thisYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $thisYearData['非活性判定クラス名'] = '';
@@ -1284,7 +1284,7 @@ class Tmf611Controller extends BaseAspitMasterController
             if ($shimeGetsudo === '') {
                 $nextYearData['非活性判定クラス名'] = '';
             } else {
-                if ($nextYearData['年月'] <= $shimeGetsudo) {
+                if (substr($nextYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
                     $nextYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $nextYearData['非活性判定クラス名'] = '';
