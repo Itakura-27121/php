@@ -1533,6 +1533,8 @@ class AspitAuthComponent extends Component
 
             //・セッションの値を更新
             $aspitSession = new AspitSession($controller->request->session());
+            $preUserId = $aspitSession->logonUserId();
+            $preKigyoCode =$aspitSession->logonComCode();
             $aspitSession->setLogonUserId($userInfo['ユーザID']);
             $aspitSession->setLogonUserName($userInfo['ユーザ名']);
             $aspitSession->setLogonUserType($userInfo['利用者区分']);
@@ -1554,6 +1556,7 @@ class AspitAuthComponent extends Component
             $aspitSession->setSessionUpdate($sessionUpdate);
             $controller->Cookie->write(self::COOKIE_SESSION_UPDATE, $sessionUpdate);
             //・ユーザ切り替え成功
+            $logger->info("【ユーザ切替】{$aspitSession->aspitId()} ({$preKigyoCode},{$preUserId})=>({$aspitSession->logonComCode()},{$aspitSession->logonUserId()})");
             return true;
         } catch (AspitException $e) {
             $logger->error('AspitAuthComponent->switchUser：ユーザ切り替え処理失敗：' . strval($e));
