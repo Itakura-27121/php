@@ -17,6 +17,8 @@ use App\View\AspitFoodView;
  * @var mixed[]       $ouenSakiTenpoList
  * @var string        $resultMessage
  * @var bool          $isEditable
+ *
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 ?>
 <div id="view03LayerContainer">
@@ -45,7 +47,8 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label table-cell-center"><label>対象日</label></td>
                     <td class="criteria-cell-label table-cell-center"><label>出勤</label></td>
                     <td class="criteria-cell-label table-cell-center"><label>退勤</label></td>
-                    <td class="criteria-cell-label table-cell-center traffic-cost <?= h($kintaiData['表示用自店交通費クラス名']); ?>"><label>自店交通費</label></td>
+                    <td class="criteria-cell-label table-cell-center traffic-cost <?= h($kintaiData['表示用自店交通費クラス名']); ?>">
+                        <label>自店交通費</label></td>
                     <td style="border: none"></td>
                 </tr>
                 <tr>
@@ -90,7 +93,7 @@ use App\View\AspitFoodView;
                     <td><span id="shainCode"><?= h($kintaiData['表示用社員コード']); ?></span></td>
                     <?php if ($isNewInsert): ?>
                         <td id="employeeList">
-                            <?= $this->AspitFood->select('employee', $employeeList, ['val' => $requestData['shainCode'], 'id' => 'employee', 'class' => 'width-full']) ?>
+                            <?= $this->AspitFood->select('employee', $employeeList, ['val' => $requestData['shainCode'], 'id' => 'employee', 'class' => 'width-full ouenRewriteInfo']) ?>
                         </td>
                     <?php else: ?>
                         <td><?= h($kintaiData['氏名']); ?></td>
