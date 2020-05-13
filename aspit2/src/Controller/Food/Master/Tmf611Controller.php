@@ -519,19 +519,19 @@ class Tmf611Controller extends BaseAspitMasterController
             $kintaiShimeResult = $dao->selectKintaiShimeResult($shainData['企業CD'], $shainData['店舗CD']);
             if ($shainData['社員区分'] === ShainMaster::SHAIN_KUBUN_SHAIN) {
                 if ($kintaiShimeResult['結果CD'] === '0') {
-                    $shimeGetsudo = $kintaiShimeResult['締年月度'];
+                    $shimeStartYMD = $kintaiShimeResult['締年月度開始日'];
                 } else {
-                    $shimeGetsudo = '';
+                    $shimeStartYMD = '';
                 }
             } else {
                 if ($kintaiShimeResult['結果CD_PA'] === '0') {
-                    $shimeGetsudo = $kintaiShimeResult['締年月度PA'];
+                    $shimeStartYMD = $kintaiShimeResult['締年月度開始日PA'];
                 } else {
-                    $shimeGetsudo = '';
+                    $shimeStartYMD = '';
                 }
             }
         } catch (AspitNoRecordException $e) {
-            $shimeGetsudo = '';
+            $shimeStartYMD = '';
         }
         //[M_企業].[年度ﾌﾗｸﾞ]を取得する
         $nendoFlag = $dao->selectKigyoNendoFlag($shainData['企業CD']);
@@ -564,10 +564,10 @@ class Tmf611Controller extends BaseAspitMasterController
         }
         //締済みの場合、非活性
         foreach ($fixedTime_lastYear as &$lastYearData) {
-            if ($shimeGetsudo === '') {
+            if ($shimeStartYMD === '') {
                 $lastYearData['非活性判定クラス名'] = '';
             } else {
-                if (substr($lastYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
+                if ($lastYearData['開始年月日'] <= $shimeStartYMD) {
                     $lastYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $lastYearData['非活性判定クラス名'] = '';
@@ -575,10 +575,10 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
         foreach ($fixedTime_thisYear as &$thisYearData) {
-            if ($shimeGetsudo === '') {
+            if ($shimeStartYMD === '') {
                 $thisYearData['非活性判定クラス名'] = '';
             } else {
-                if (substr($thisYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
+                if ($thisYearData['開始年月日'] <= $shimeStartYMD) {
                     $thisYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $thisYearData['非活性判定クラス名'] = '';
@@ -586,10 +586,10 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
         foreach ($fixedTime_nextYear as &$nextYearData) {
-            if ($shimeGetsudo === '') {
+            if ($shimeStartYMD === '') {
                 $nextYearData['非活性判定クラス名'] = '';
             } else {
-                if (substr($nextYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
+                if ($nextYearData['開始年月日'] <= $shimeStartYMD) {
                     $nextYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $nextYearData['非活性判定クラス名'] = '';
@@ -1228,19 +1228,19 @@ class Tmf611Controller extends BaseAspitMasterController
             $kintaiShimeResult = $dao->selectKintaiShimeResult($requestData['kigyo'], $requestData['tenpo']);
             if ($requestData['employeeKubun'] === ShainMaster::SHAIN_KUBUN_SHAIN) {
                 if ($kintaiShimeResult['結果CD'] === '0') {
-                    $shimeGetsudo = $kintaiShimeResult['締年月度'];
+                    $shimeStartYMS = $kintaiShimeResult['締年月度開始日'];
                 } else {
-                    $shimeGetsudo = '';
+                    $shimeStartYMS = '';
                 }
             } else {
                 if ($kintaiShimeResult['結果CD_PA'] === '0') {
-                    $shimeGetsudo = $kintaiShimeResult['締年月度PA'];
+                    $shimeStartYMS = $kintaiShimeResult['締年月度開始日PA'];
                 } else {
-                    $shimeGetsudo = '';
+                    $shimeStartYMS = '';
                 }
             }
         } catch (AspitNoRecordException $e) {
-            $shimeGetsudo = '';
+            $shimeStartYMS = '';
         }
         //[M_企業].[年度ﾌﾗｸﾞ]を取得する
         $nendoFlag = $dao->selectKigyoNendoFlag($requestData['kigyo']);
@@ -1259,10 +1259,10 @@ class Tmf611Controller extends BaseAspitMasterController
         }
         //締済みの場合、非活性
         foreach ($fixedTime_lastYear as &$lastYearData) {
-            if ($shimeGetsudo === '') {
+            if ($shimeStartYMS === '') {
                 $lastYearData['非活性判定クラス名'] = '';
             } else {
-                if (substr($lastYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
+                if ($lastYearData['開始年月日'] <= $shimeStartYMS) {
                     $lastYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $lastYearData['非活性判定クラス名'] = '';
@@ -1270,10 +1270,10 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
         foreach ($fixedTime_thisYear as &$thisYearData) {
-            if ($shimeGetsudo === '') {
+            if ($shimeStartYMS === '') {
                 $thisYearData['非活性判定クラス名'] = '';
             } else {
-                if (substr($thisYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
+                if ($thisYearData['開始年月日'] <= $shimeStartYMS) {
                     $thisYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $thisYearData['非活性判定クラス名'] = '';
@@ -1281,10 +1281,10 @@ class Tmf611Controller extends BaseAspitMasterController
             }
         }
         foreach ($fixedTime_nextYear as &$nextYearData) {
-            if ($shimeGetsudo === '') {
+            if ($shimeStartYMS === '') {
                 $nextYearData['非活性判定クラス名'] = '';
             } else {
-                if (substr($nextYearData['開始年月日'], 0, 7) <= $shimeGetsudo) {
+                if ($nextYearData['開始年月日'] <= $shimeStartYMS) {
                     $nextYearData['非活性判定クラス名'] = 'disabled-true';
                 } else {
                     $nextYearData['非活性判定クラス名'] = '';
