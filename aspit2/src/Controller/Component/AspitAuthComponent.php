@@ -10,9 +10,12 @@ namespace App\Controller\Component;
 use App\Common\Dao\AspitAuthDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\UserType;
-use App\Common\Exception\{
-    AspitDatabaseException, AspitException, AspitNoRecordException, SessionTimeoutException, UnauthorizedAccessException, UnusableDeviceException
-};
+use App\Common\Exception\{AspitDatabaseException,
+    AspitException,
+    AspitNoRecordException,
+    SessionTimeoutException,
+    UnauthorizedAccessException,
+    UnusableDeviceException};
 use App\Common\Item\AspitSession;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\BookmarkEncoder;
@@ -1531,10 +1534,12 @@ class AspitAuthComponent extends Component
                 return false;
             }
 
-            //・セッションの値を更新
             $aspitSession = new AspitSession($controller->request->session());
+            //・現在のセッション情報を保持
             $preUserId = $aspitSession->logonUserId();
-            $preKigyoCode =$aspitSession->logonComCode();
+            $preKigyoCode = $aspitSession->logonComCode();
+
+            //・セッションの値を更新
             $aspitSession->setLogonUserId($userInfo['ユーザID']);
             $aspitSession->setLogonUserName($userInfo['ユーザ名']);
             $aspitSession->setLogonUserType($userInfo['利用者区分']);
