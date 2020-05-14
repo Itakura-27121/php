@@ -426,14 +426,15 @@ SELECT
   , B_勤怠実績締F.結果CD_PA
   , 締年月度
   , 締年月度PA
-  , LEFT(dbo.fn_GetGetsudoHanni2(締年月度, 決算日, 月度ﾌﾗｸﾞ), 10)   AS 締年月度開始日
-  , LEFT(dbo.fn_GetGetsudoHanni2(締年月度PA, 決算日, 月度ﾌﾗｸﾞ), 10) AS 締年月度開始日PA
+  , LEFT(dbo.fn_GetGetsudoHanni2(締年月度, 締日, 月度ﾌﾗｸﾞ), 10)   AS 締年月度開始日
+  , LEFT(dbo.fn_GetGetsudoHanni2(締年月度PA, 締日PA, 月度ﾌﾗｸﾞPA), 10) AS 締年月度開始日PA
 FROM B_勤怠実績締F WITH (NOLOCK) 
-INNER JOIN M_企業 WITH(NOLOCK)
-ON M_企業.企業CD = B_勤怠実績締F.企業CD
+INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
+ON TMP_店舗別勤怠基本.企業CD  = B_勤怠実績締F.企業CD
+AND TMP_店舗別勤怠基本.店舗CD = B_勤怠実績締F.店舗CD
 WHERE
   B_勤怠実績締F.企業CD = :kigyoCode
-  AND 店舗CD = :tenpoCode
+AND B_勤怠実績締F.店舗CD = :tenpoCode
 SQL;
 
         //プリペアドステートメント
