@@ -1853,7 +1853,7 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
     var $commandPrev = $("#commandPrev");
     var isDeliveryPatternChangeControl = $("#isDeliveryPatternChangeControl").val();
     //配送パターン変更制御フラグが立っている場合、未締配送パターンのエラー表示
-    if (isDeliveryPatternChangeControl === "1" && vErrorCode === "0") {
+    if (isDeliveryPatternChangeControl === "1" && vErrorCode - 0 === 0) {
         vErrorCode = CODE_TMF430_ERROR_DELIVERY_PATTERN;
     }
     switch (vErrorCode - 0) {
@@ -1907,7 +1907,7 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
             break;
         case CODE_TMF430_ERROR_DELIVERY_PATTERN:
             //配送パターン変更時の発注締前データあり
-            var xCommandButtonName = $("#commandShonin").length > 0 ? "承認" : "更新";
+            var xCommandButtonName = $("#commandShonin:visible").length > 0 ? "承認" : "更新";
             if (isDeliveryPatternChangeControl === "1") {
                 //更新可能
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
@@ -3654,7 +3654,9 @@ function as_updateKigyoShokuzai(vData) {
         , url: URL_UPDATE_KIGYO_SHOKUZAI
         , data: vData
         , success: function (json) { // 正常系処理
-            if (json.shokuzaiId !== "-1") {
+            //配送パターン変更制御が有効で配送パターンの変更エラーがあった場合、警告を無視して更新したときのみ更新される
+            var $isDeliveryPatternChangeControl = $("#isDeliveryPatternChangeControl");
+            if (json.shokuzaiId !== "-1" && !json.isDeliveryPatternChangeControl || (json.isDeliveryPatternChangeControl && $isDeliveryPatternChangeControl.val() === "1")) {
                 var xMessage = "";
                 switch (json.resultCode) {
                     case CODE_SUCCESSFUL:
@@ -3670,7 +3672,12 @@ function as_updateKigyoShokuzai(vData) {
                 asChangeConfirmToComplete(xMessage, json.shokuzaiId);
             } else {
                 //エラーにより処理中止
+                $isDeliveryPatternChangeControl.val(json.isDeliveryPatternChangeControl ? "1" : "0");
                 asShowHeaderMessage(json.resultCode, json.errorDeliveryPatternList);
+                if (json.isDeliveryPatternChangeControl && json.resultCode === 0) {
+                    //配送パターン変更制御が有効の場合、更新ボタンを表示
+                    $("#commandUpdate, #commandRevision").removeClass("display-none");
+                }
                 aspit.closeLoadingWait();
             }
         }
@@ -3787,7 +3794,9 @@ function as_shokuzaiShonin(vData) {
         , url: URL_UPDATE_SHOKUZAI_SHONIN
         , data: vData
         , success: function (json) { // 正常系処理
-            if (json.shokuzaiId !== "-1") {
+            //配送パターン変更制御が有効で配送パターンの変更エラーがあった場合、警告を無視して承認したときのみ承認される
+            var $isDeliveryPatternChangeControl = $("#isDeliveryPatternChangeControl");
+            if (json.shokuzaiId !== "-1" && (!json.isDeliveryPatternChangeControl || (json.isDeliveryPatternChangeControl && $isDeliveryPatternChangeControl.val() === "1"))) {
                 $("#shoriPhase").val("3");    //完了フェーズに移行
                 asChangeConfirmToComplete(json.resultMessage, json.shokuzaiId);
             } else {
@@ -3801,7 +3810,12 @@ function as_shokuzaiShonin(vData) {
                     asShowAutoNumberErrorMessage("自動付番した企業食材コード「" + registeredKigyoShokuzaiCode + "」が他のユーザにより先に登録されました。\n再度自動付番しています。");
                 } else {
                     //エラー表示
+                    $isDeliveryPatternChangeControl.val(json.isDeliveryPatternChangeControl ? "1" : "0");
                     asShowHeaderMessage(json.resultCode, json.errorDeliveryPatternList);
+                    if (json.isDeliveryPatternChangeControl && json.resultCode === 0) {
+                        //配送パターン変更制御が有効の場合、承認ボタンを表示
+                        $("#commandShonin, #commandRevision").removeClass("display-none");
+                    }
                 }
                 aspit.closeLoadingWait();
             }

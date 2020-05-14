@@ -1038,12 +1038,14 @@ class Tmf430Controller extends BaseAspitMasterController
             ];
         $shokuzaiId = $requestData['hidShokuzaiId'];
         $shokuzaiData = [];
+        $resultCode = CODE_SUCCESSFUL;
         //更新対象有り
         try {
             //・引継値から食材データを取得、未入力値は正規化
             $this->setShokuzaiDataFromRequest($requestData, $shokuzaiData);
             $this->normalizeShokuzaiData($shokuzaiData, $requestData, true);
             $tmf430Dao = new Tmf430Dao($this);
+            $isDeliveryPatternChangeControl = false;
 
             try {
                 //入力チェック処理
@@ -1057,7 +1059,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 $resultCode = $e->getCode();
             }
 
-            if ($shokuzaiId !== '-1') {
+            if ($shokuzaiId !== '-1' && (!$isDeliveryPatternChangeControl || ($isDeliveryPatternChangeControl && $requestData['isDeliveryPatternChangeControl'] === '1'))) {
                 //・更新処理
                 if ($requestData['modifiedFlag'] === '1') {
                     $this->transaction(function () use ($tmf430Dao, $requestData, $shokuzaiData, $shokuzaiId) {
@@ -1253,6 +1255,7 @@ class Tmf430Controller extends BaseAspitMasterController
             '追加配送パターンリスト'   => [],
             '本部追加配送パターンリスト' => [],
         ];
+        $resultCode = CODE_SUCCESSFUL;
         $shokuzaiId = $requestData['hidShokuzaiId'];
         try {
             //・引継値から食材データを取得、未入力値は正規化
@@ -1262,6 +1265,7 @@ class Tmf430Controller extends BaseAspitMasterController
             $shokuzaiRuleMasterDao = new ShokuzaiRuleMasterDao($this);
             $registerRule = $shokuzaiRuleMasterDao->selectShokuzaiRuleMaster($this->getAspitSession()->workComCode(), $requestData['shiiresakiCode']);
             $dataMode = new DataMode($requestData['hidDataMode']);
+            $isDeliveryPatternChangeControl = false;
             try {
                 //入力チェック処理
                 $errorDeliveryPatternList = [];
@@ -1278,7 +1282,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 $resultCode = $e->getCode();
             }
 
-            if ($shokuzaiId !== '-1') {
+            if ($shokuzaiId !== '-1' && (!$isDeliveryPatternChangeControl || ($isDeliveryPatternChangeControl && $requestData['isDeliveryPatternChangeControl'] === '1'))) {
                 //・承認処理
                 $this->transaction(function () use ($tmf430Dao, $shokuzaiData, $requestData, $shokuzaiId, $dataMode) {
                     $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
