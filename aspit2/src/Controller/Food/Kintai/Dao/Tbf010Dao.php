@@ -512,7 +512,7 @@ SQL;
 
         //ジーログオン時、ログオン企業をFCｵｰﾅｰ企業CDとする店舗を対象とする
         if ($fcMode !== FcMode::FC_SEE) {
-            $search = "AND 店舗.FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode";
+            $search = 'AND 店舗.FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode';
             $sql = str_replace($search, '', $sql);
         }
 
