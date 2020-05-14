@@ -1136,7 +1136,7 @@ class Tmf430Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'shokuzaiId', 'isDeliveryPatternChangeControl'));
+        $this->set(compact('resultCode', 'shokuzaiId', 'errorDeliveryPatternList', 'isDeliveryPatternChangeControl'));
     }
 
     /**
@@ -1409,7 +1409,7 @@ class Tmf430Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'shokuzaiId', 'autoKigyoShokuzaiCode', 'isDeliveryPatternChangeControl'));
+        $this->set(compact('resultCode', 'resultMessage', 'shokuzaiId', 'autoKigyoShokuzaiCode', 'errorDeliveryPatternList', 'isDeliveryPatternChangeControl'));
     }
 
     /**

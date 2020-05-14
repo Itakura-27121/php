@@ -1678,8 +1678,9 @@ function asToggleProcessStep() {
  * asLoadShokuzaiの成功時、コマンドボタンの表示制御
  *
  * @param vErrorCode エラーコード
+ * @param vErrorDeliveryPatternList エラー配送パターンリスト（更新/承認時のみ。リストをJSON形式で受け取っているため）
  */
-function asShowHeaderMessage(vErrorCode) {
+function asShowHeaderMessage(vErrorCode, vErrorDeliveryPatternList) {
     asHideAutoNumberErrorMessage();
     if (vErrorCode === "0" && $("#isDeliveryPatternChangeControl").val() === "0") {
         //正常時
@@ -1687,7 +1688,7 @@ function asShowHeaderMessage(vErrorCode) {
     } else {
         //エラー時
         $(".command-button:not(#commandWindowClose)").addClass("display-none");
-        asShowHeaderMessage_Error(vErrorCode);
+        asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList);
     }
 }
 
@@ -1844,8 +1845,9 @@ function asShowHeaderMessage_Success() {
  * asLoadShokuzaiの成功時、メッセージ部の表示制御（エラーメッセージ）
  *
  * @param vErrorCode エラーコード
+ * @param vErrorDeliveryPatternList エラー配送パターンリスト（更新/承認時のみ。リストをJSON形式で受け取っているため）
  */
-function asShowHeaderMessage_Error(vErrorCode) {
+function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
     var xMessage = "";
     var xKigyoShokuzaiCode = $("#kigyoShokuzaiCode").val();
     var $commandPrev = $("#commandPrev");
@@ -1921,16 +1923,32 @@ function asShowHeaderMessage_Error(vErrorCode) {
                 xMessage += "＜対象の配送パターン＞";
             }
             //エラー対象配送パターンリストの生成・表示
-            $("[name=errorTenpoCode]").each(function () {
-                var xOriginalRow = $("#dummyDeliveryPattern");
-                var xId = $(this).prop("id").replace("errorTenpoCode_", "");
-                var xRow = xOriginalRow.clone();
-                xRow.find("td").eq(0).text($(this).val());
-                xRow.find("td").eq(1).text($("#errorNouhinDate_" + xId).val());
-                xRow.find("td").eq(2).text($("#errorDeliveryPatternCode_" + xId).val());
-                xRow.find("td").eq(3).text($("#errorDeliveryPatternName_" + xId).val());
-                $("#errorDeliveryPatternTable").append(xRow.removeClass("display-none").prop("id", ""));
-            });
+            var xOriginalRow;
+            var xRow;
+            if (vErrorDeliveryPatternList) {
+                //更新・承認の確定時はJSON形式で取得したデータをもとに生成する
+                vErrorDeliveryPatternList.forEach(function (deliveryPattern) {
+                    xOriginalRow = $("#dummyDeliveryPattern");
+                    xRow = xOriginalRow.clone();
+                    xRow.find("td").eq(0).text(deliveryPattern["tenpoCode"]);
+                    xRow.find("td").eq(1).text(deliveryPattern["nouhinDate"]);
+                    xRow.find("td").eq(2).text(deliveryPattern["deliveryPatternCode"]);
+                    xRow.find("td").eq(3).text(deliveryPattern["deliveryPatternName"]);
+                    $("#errorDeliveryPatternTable").append(xRow.removeClass("display-none").prop("id", ""));
+                });
+            } else {
+                //確認画面表示時はHTML要素から情報を取得できる
+                $("[name=errorTenpoCode]").each(function () {
+                    xOriginalRow = $("#dummyDeliveryPattern");
+                    xRow = xOriginalRow.clone();
+                    var xId = $(this).prop("id").replace("errorTenpoCode_", "");
+                    xRow.find("td").eq(0).text($(this).val());
+                    xRow.find("td").eq(1).text($("#errorNouhinDate_" + xId).val());
+                    xRow.find("td").eq(2).text($("#errorDeliveryPatternCode_" + xId).val());
+                    xRow.find("td").eq(3).text($("#errorDeliveryPatternName_" + xId).val());
+                    $("#errorDeliveryPatternTable").append(xRow.removeClass("display-none").prop("id", ""));
+                });
+            }
             $("#errorDeliveryPatternTableContainer").removeClass("display-none");
             break;
         case CODE_TMF430_ERROR_FIRST_APPROVED:
@@ -3652,7 +3670,7 @@ function as_updateKigyoShokuzai(vData) {
                 asChangeConfirmToComplete(xMessage, json.shokuzaiId);
             } else {
                 //エラーにより処理中止
-                asShowHeaderMessage(json.resultCode);
+                asShowHeaderMessage(json.resultCode, json.errorDeliveryPatternList);
                 aspit.closeLoadingWait();
             }
         }
@@ -3783,7 +3801,7 @@ function as_shokuzaiShonin(vData) {
                     asShowAutoNumberErrorMessage("自動付番した企業食材コード「" + registeredKigyoShokuzaiCode + "」が他のユーザにより先に登録されました。\n再度自動付番しています。");
                 } else {
                     //エラー表示
-                    asShowHeaderMessage(json.resultCode);
+                    asShowHeaderMessage(json.resultCode, json.errorDeliveryPatternList);
                 }
                 aspit.closeLoadingWait();
             }
