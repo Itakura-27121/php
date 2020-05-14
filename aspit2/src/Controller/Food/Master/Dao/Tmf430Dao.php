@@ -1647,6 +1647,7 @@ SQL;
                                       array &$multiGyoshaKigyoShokuzaiData, bool $isAutoNumberRange = false): array
     {
         $isDeliveryPatternChangeControl = false;
+        $existsHonbuDeliveryPattern = false;
         if ($requestData['hidShokuzaiId'] !== '0') {
             //M_業者企業食材の存在チェック
             if (!$this->selectExistsGyoshaShokuzaiData($requestData['hidShokuzaiId'])) {
@@ -1759,11 +1760,16 @@ SQL;
                     }
                 }
                 //（承認時）６．発注締前の配送パターンの存在チェック
-                $errorDeliveryPatternList = $this->selectExistsNotHacchuShimeDeliveryPattern($shokuzaiData);
+                $errorDeliveryPatternList = $this->selectExistsNotHacchuShimeDeliveryPattern($shokuzaiData, $existsHonbuDeliveryPattern);
                 if ($errorDeliveryPatternList) {
-                    //設定から外した配送パターンに、発注締前の配送パターンのデータが存在
-                    throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
-                    break;
+                    if (!$existsHonbuDeliveryPattern && $this->selectExistsDeliveryPatternChangeControl($this->getAspitSession()->workComCode(), $shokuzaiData['企業食材']['shiiresakiCode'])) {
+                        //対象に本部配送パターンが含まれない かつ 設定から外した配送パターンに、発注締前の配送パターンのデータが存在（承認可能）
+                        $isDeliveryPatternChangeControl = true;
+                    } else {
+                        //設定から外した配送パターンに、発注締前の配送パターンのデータが存在（承認不可）
+                        throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
+                        break;
+                    }
                 }
                 if (in_array($requestData['executeButtonId'], ['commandConfirmShonin', 'commandConfirmFinalShonin'])) {
                     //（承認時）７．複数業者CD、業者食材CD登録チェック
@@ -1841,7 +1847,6 @@ SQL;
                     }
                 }
                 //（食材更新時）７．発注締前の配送パターンの存在チェック
-                $existsHonbuDeliveryPattern = false;
                 $errorDeliveryPatternList = $this->selectExistsNotHacchuShimeDeliveryPattern($shokuzaiData, $existsHonbuDeliveryPattern);
                 if ($errorDeliveryPatternList) {
                     if (!$existsHonbuDeliveryPattern && $this->selectExistsDeliveryPatternChangeControl($this->getAspitSession()->workComCode(), $shokuzaiData['企業食材']['shiiresakiCode'])) {

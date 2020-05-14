@@ -99,7 +99,7 @@ define('CODE_TMF430_ERROR_NEW_SHONIN_HISTORY', 25);         //承認履歴の更
 class Tmf430Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '20.4.24';
+    const REVISION = '20.5.14';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -1268,6 +1268,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 $multiGyoshaKigyoShokuzaiData = [];
                 $temp = $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, $registerRule->isAutoNumberRange());
                 $dataMode = $temp['dataMode'];
+                $isDeliveryPatternChangeControl = $temp['isDeliveryPatternChangeControl'];
             } catch (AspitException $e) {
                 //エラー
                 $shokuzaiId = '-1';
@@ -1408,7 +1409,7 @@ class Tmf430Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'shokuzaiId', 'autoKigyoShokuzaiCode'));
+        $this->set(compact('resultCode', 'resultMessage', 'shokuzaiId', 'autoKigyoShokuzaiCode', 'isDeliveryPatternChangeControl'));
     }
 
     /**
