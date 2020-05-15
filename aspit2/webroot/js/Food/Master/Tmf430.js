@@ -35,6 +35,7 @@
 /*global CODE_TMF430_ERROR_REMANDED: false */
 /*global CODE_TMF430_ERROR_FIRST_APPROVED: false */
 /*global CODE_TMF430_ERROR_NEW_SHONIN_HISTORY: false */
+/*global CODE_TMF430_WARNING_DELIVERY_PATTERN: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -1682,7 +1683,7 @@ function asToggleProcessStep() {
  */
 function asShowHeaderMessage(vErrorCode, vErrorDeliveryPatternList) {
     asHideAutoNumberErrorMessage();
-    if (vErrorCode === "0" && $("#isDeliveryPatternChangeControl").val() === "0") {
+    if (vErrorCode === "0") {
         //正常時
         asShowHeaderMessage_Success();
     } else {
@@ -1851,11 +1852,6 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
     var xMessage = "";
     var xKigyoShokuzaiCode = $("#kigyoShokuzaiCode").val();
     var $commandPrev = $("#commandPrev");
-    var isDeliveryPatternChangeControl = $("#isDeliveryPatternChangeControl").val();
-    //配送パターン変更制御フラグが立っている場合、未締配送パターンのエラー表示
-    if (isDeliveryPatternChangeControl === "1" && vErrorCode - 0 === 0) {
-        vErrorCode = CODE_TMF430_ERROR_DELIVERY_PATTERN;
-    }
     switch (vErrorCode - 0) {
         case CODE_TMF430_ERROR_DELETED:
             //更新時の割込み削除
@@ -1906,16 +1902,27 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
             xMessage += "食材の表示に戻る場合は「戻る」ボタンを押してください。";
             break;
         case CODE_TMF430_ERROR_DELIVERY_PATTERN:
+        case CODE_TMF430_WARNING_DELIVERY_PATTERN:
             //配送パターン変更時の発注締前データあり
-            if (isDeliveryPatternChangeControl === "1") {
-                var xCommandButtonName = $("#hidShoriMode").val() === "1" ? "承認" : "更新";
+            if (vErrorCode - 0 === CODE_TMF430_WARNING_DELIVERY_PATTERN) {
                 //更新可能
+                var xCommandButtonName = "";
+                var xCommandButtonId = "";
+                if ($("#hidShoriMode").val() === "1") {
+                    xCommandButtonName = "承認";
+                    xCommandButtonId = "#commandShonin";
+                } else {
+                    xCommandButtonName = "更新";
+                    xCommandButtonId = "#commandUpdate";
+                }
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
                 xMessage += "配送パターンを変更すると、発注入力画面で街頭データの表示・修正ができなくなります。\n";
                 xMessage += "（発注締前のデータは、変更前の配送パターン情報で締められます）\n";
                 xMessage += "配送パターン変更前の発注データを削除したい場合、対象データを０訂正してから配送パターンの変更を行ってください。\n";
                 xMessage += "配送パターン変更前の発注データを残しておきたい場合は、入力内容に誤りがないか確認のうえ「" + xCommandButtonName + "」ボタンを押してください。\n";
                 xMessage += "＜対象の配送パターン＞";
+                $("#isDeliveryPatternChangeControl").val("1");
+                $(xCommandButtonId + ", #commandRevision").removeClass("display-none");
             } else {
                 //更新不可能
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
@@ -1995,8 +2002,11 @@ function asToggleDisplayCommandButton(vErrorCode) {
         }
     } else {
         //エラー時
-        if (vErrorCode - 0 === CODE_TMF430_ERROR_DELIVERY_PATTERN) {
+        if (vErrorCode - 0 === CODE_TMF430_ERROR_DELIVERY_PATTERN || vErrorCode - 0 === CODE_TMF430_WARNING_DELIVERY_PATTERN) {
             $("#commandRevision").removeClass("display-none");
+            if (vErrorCode - 0 === CODE_TMF430_WARNING_DELIVERY_PATTERN) {
+                $("#command" + ($("#hidShoriMode").val() === "1" ? "Shonin" : "Update")).removeClass("display-none");
+            }
         } else {
             $("#commandPrev").removeClass("display-none");
         }
@@ -3670,12 +3680,7 @@ function as_updateKigyoShokuzai(vData) {
                 asChangeConfirmToComplete(xMessage, json.shokuzaiId);
             } else {
                 //エラーにより処理中止
-                $("#isDeliveryPatternChangeControl").val(json.isDeliveryPatternChangeControl ? "1" : "0");
                 asShowHeaderMessage(json.resultCode, json.errorDeliveryPatternList);
-                if (json.isDeliveryPatternChangeControl && json.resultCode === 0) {
-                    //配送パターン変更制御が有効の場合、更新ボタンを表示
-                    $("#commandUpdate, #commandRevision").removeClass("display-none");
-                }
                 aspit.closeLoadingWait();
             }
         }
@@ -3806,12 +3811,7 @@ function as_shokuzaiShonin(vData) {
                     asShowAutoNumberErrorMessage("自動付番した企業食材コード「" + registeredKigyoShokuzaiCode + "」が他のユーザにより先に登録されました。\n再度自動付番しています。");
                 } else {
                     //エラー表示
-                    $("#isDeliveryPatternChangeControl").val(json.isDeliveryPatternChangeControl ? "1" : "0");
                     asShowHeaderMessage(json.resultCode, json.errorDeliveryPatternList);
-                    if (json.isDeliveryPatternChangeControl && json.resultCode === 0) {
-                        //配送パターン変更制御が有効の場合、承認ボタンを表示
-                        $("#commandShonin, #commandRevision").removeClass("display-none");
-                    }
                 }
                 aspit.closeLoadingWait();
             }

@@ -1638,15 +1638,14 @@ SQL;
      * @param array    $errorDeliveryPatternList     配送パターン変更時の発注締前データあり配送パターンのリスト（参照渡し）
      * @param array    $multiGyoshaKigyoShokuzaiData 複数業者CD、業者食材CD登録データ（参照渡し）
      * @param bool     $isAutoNumberRange            範囲にしたがって自動付番するか（承認処理時のみ必要。規定値False）
-     * @return array   {dataMode:変更後のDataMode、isDeliveryPatternChangeControl:配送パターン制御設定有り かつ 発注締前の配送パターン変更データ存在時True}
+     * @return DataMode $dataMode 変更後のDataMode
      * @throws AspitDatabaseException DBエラー時
      * @throws AspitException         入力チェックNG時（エラーコードからjs側でメッセージを決定するのでメッセージは空）
      * @see BaseAspitFoodController
      */
     public function validateInputData(array $requestData, array $shokuzaiData, DataMode $dataMode, array &$errorDeliveryPatternList,
-                                      array &$multiGyoshaKigyoShokuzaiData, bool $isAutoNumberRange = false): array
+                                      array &$multiGyoshaKigyoShokuzaiData, bool $isAutoNumberRange = false): DataMode
     {
-        $isDeliveryPatternChangeControl = false;
         if ($requestData['hidShokuzaiId'] !== '0') {
             //M_業者企業食材の存在チェック
             if (!$this->selectExistsGyoshaShokuzaiData($requestData['hidShokuzaiId'])) {
@@ -1756,7 +1755,10 @@ SQL;
                 if ($errorDeliveryPatternList) {
                     if (!$existsHonbuDeliveryPattern && $this->selectExistsDeliveryPatternChangeControl($this->getAspitSession()->workComCode(), $shokuzaiData['企業食材']['shiiresakiCode'])) {
                         //対象に本部配送パターンが含まれない かつ 設定から外した配送パターンに、発注締前の配送パターンのデータが存在（承認可能）
-                        $isDeliveryPatternChangeControl = true;
+                        // ⇒ このエラーによる警告画面から遷移してきている場合は正常扱いとする。そうでない場合、警告画面を表示する。
+                        if ($requestData['isDeliveryPatternChangeControl'] !== "1") {
+                            throw new AspitException('', CODE_TMF430_WARNING_DELIVERY_PATTERN);
+                        }
                     } else {
                         //設定から外した配送パターンに、発注締前の配送パターンのデータが存在（承認不可）
                         throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
@@ -1836,7 +1838,10 @@ SQL;
                 if ($errorDeliveryPatternList) {
                     if (!$existsHonbuDeliveryPattern && $this->selectExistsDeliveryPatternChangeControl($this->getAspitSession()->workComCode(), $shokuzaiData['企業食材']['shiiresakiCode'])) {
                         //対象に本部配送パターンが含まれない かつ 設定から外した配送パターンに、発注締前の配送パターンのデータが存在（更新可能）
-                        $isDeliveryPatternChangeControl = true;
+                        // ⇒ このエラーによる警告画面から遷移してきている場合は正常扱いとする。そうでない場合、警告画面を表示する。
+                        if ($requestData['isDeliveryPatternChangeControl'] !== "1") {
+                            throw new AspitException('', CODE_TMF430_WARNING_DELIVERY_PATTERN);
+                        }
                     } else {
                         //設定から外した配送パターンに、発注締前の配送パターンのデータが存在（更新不可）
                         throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
@@ -1921,7 +1926,7 @@ SQL;
                     throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
                 }
         }
-        return compact('dataMode', 'isDeliveryPatternChangeControl');
+        return $dataMode;
     }
 
     /**
