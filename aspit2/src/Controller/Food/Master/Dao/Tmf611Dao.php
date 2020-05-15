@@ -432,9 +432,8 @@ FROM B_勤怠実績締F WITH (NOLOCK)
 INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
 ON TMP_店舗別勤怠基本.企業CD  = B_勤怠実績締F.企業CD
 AND TMP_店舗別勤怠基本.店舗CD = B_勤怠実績締F.店舗CD
-WHERE
-  B_勤怠実績締F.企業CD = :kigyoCode
-AND B_勤怠実績締F.店舗CD = :tenpoCode
+WHERE B_勤怠実績締F.企業CD = :kigyoCode
+AND   B_勤怠実績締F.店舗CD IN (0, :tenpoCode)
 SQL;
 
         //プリペアドステートメント
