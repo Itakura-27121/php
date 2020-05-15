@@ -31,6 +31,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @version  Rev 18.2.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村み
  * @version  Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） メソッドの実装箇所移動 by 吉村
  * @version  Rev 20.4.10  No.113 店舗ログオン時応援先店舗に紐付く部署が表示されるようにする改修 店舗ログオンかつ入力店舗が応援先の場合、エラーになる不具合解消 by 力久
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 class Tbf010Dao extends BaseKintaiDao
 {
@@ -345,6 +346,9 @@ PARTS_1;
                 $sql .= ' AND B_勤怠実績F.店舗CD = :tenpoCode';
             }
         }
+        if ($criteria['fcMode'] === FcMode::FC_SEE) {
+            $sql .= " AND M_店舗.FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode";
+        }
         //従業員によりテーブルの項目を分岐
         if ($criteria['employee'] === self::SHAIN_KUBUN_PA) {
             //従業員：PA
@@ -378,6 +382,9 @@ PARTS_3;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $criteria['kigyoCode']);
+        if ($criteria['fcMode'] === FcMode::FC_SEE) {
+            $stmt->bindIntValue('fcOwnerKigyoCode', $this->getAspitSession()->workComCode());
+        }
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             //店舗ログオン時
             if ($criteria['inputTenpo'] === self::INPUT_TENPO_OUEN_MOTO) {
@@ -505,7 +512,7 @@ SQL;
 
         //ジーログオン時、ログオン企業をFCｵｰﾅｰ企業CDとする店舗を対象とする
         if ($fcMode !== FcMode::FC_SEE) {
-            $search = "AND 店舗.FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode";
+            $search = 'AND 店舗.FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode';
             $sql = str_replace($search, '', $sql);
         }
 
@@ -615,12 +622,12 @@ PARTS_3;
     /**
      * 従業員リストを取得する(応援設定初期表示時)
      *
-     * @param string $nengappi          年月日
-     * @param string $employeeKubun     社員区分
-     * @param string $fcMode            FCﾓｰﾄﾞ
-     * @param string $kintaiModifyKubun 勤怠修正区分
-     * @param string $inputTenpo        入力店舗
-     * @param array $initializeOuenMotoTenpoInfo 応援元店舗情報
+     * @param string $nengappi                    年月日
+     * @param string $employeeKubun               社員区分
+     * @param string $fcMode                      FCﾓｰﾄﾞ
+     * @param string $kintaiModifyKubun           勤怠修正区分
+     * @param string $inputTenpo                  入力店舗
+     * @param array  $initializeOuenMotoTenpoInfo 応援元店舗情報
      * @return array 従業員リスト
      * @throws AspitDatabaseException DBエラー発生時
      * @throws \App\Common\Exception\AspitDatabaseArgumentException

@@ -426,16 +426,21 @@ SELECT
   , B_勤怠実績締F.結果CD_PA
   , 締年月度
   , 締年月度PA
+  , LEFT(dbo.fn_GetGetsudoHanni2(締年月度, 締日, 月度ﾌﾗｸﾞ), 10)   AS 締年月度開始日
+  , LEFT(dbo.fn_GetGetsudoHanni2(締年月度PA, 締日PA, 月度ﾌﾗｸﾞPA), 10) AS 締年月度開始日PA
 FROM B_勤怠実績締F WITH (NOLOCK) 
-WHERE
-  企業CD = :kigyoCode
-  AND 店舗CD = :tenpoCode
+INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
+ON TMP_店舗別勤怠基本.企業CD  = B_勤怠実績締F.企業CD
+AND TMP_店舗別勤怠基本.店舗CD = :tenpoCode_1
+WHERE B_勤怠実績締F.企業CD = :kigyoCode
+AND   B_勤怠実績締F.店舗CD IN (0, :tenpoCode_2)
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
         return $stmt->selectFirstRow();
     }
 
