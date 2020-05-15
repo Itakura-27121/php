@@ -1059,7 +1059,15 @@ class Tmf430Controller extends BaseAspitMasterController
                 $resultCode = $e->getCode();
             }
 
-            if ($shokuzaiId !== '-1' && (!$isDeliveryPatternChangeControl || ($isDeliveryPatternChangeControl && $requestData['isDeliveryPatternChangeControl'] === '1'))) {
+            if ($isDeliveryPatternChangeControl) {
+                //配送パターン変更制御が有効のため、未締データの配送パターン変更エラーをスルーしたとき
+                // ⇒ 警告表示がまだなら更新処理をスキップして警告表示する（確認画面表示中に未締データが発生したケース）
+                if ($requestData['isDeliveryPatternChangeControl'] !== "1") {
+                    $shokuzaiId = '-1';
+                }
+            }
+
+            if ($shokuzaiId !== '-1') {
                 //・更新処理
                 if ($requestData['modifiedFlag'] === '1') {
                     $this->transaction(function () use ($tmf430Dao, $requestData, $shokuzaiData, $shokuzaiId) {
@@ -1282,7 +1290,15 @@ class Tmf430Controller extends BaseAspitMasterController
                 $resultCode = $e->getCode();
             }
 
-            if ($shokuzaiId !== '-1' && (!$isDeliveryPatternChangeControl || ($isDeliveryPatternChangeControl && $requestData['isDeliveryPatternChangeControl'] === '1'))) {
+            if ($isDeliveryPatternChangeControl) {
+                //配送パターン変更制御が有効のため、未締データの配送パターン変更エラーをスルーしたとき
+                // ⇒ 警告表示がまだなら承認処理をスキップして警告表示する（確認画面表示中に未締データが発生したケース）
+                if ($requestData['isDeliveryPatternChangeControl'] !== "1") {
+                    $shokuzaiId = '-1';
+                }
+            }
+
+            if ($shokuzaiId !== '-1') {
                 //・承認処理
                 $this->transaction(function () use ($tmf430Dao, $shokuzaiData, $requestData, $shokuzaiId, $dataMode) {
                     $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
