@@ -1907,8 +1907,8 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
             break;
         case CODE_TMF430_ERROR_DELIVERY_PATTERN:
             //配送パターン変更時の発注締前データあり
-            var xCommandButtonName = $("#commandShonin:visible").length > 0 ? "承認" : "更新";
             if (isDeliveryPatternChangeControl === "1") {
+                var xCommandButtonName = $("#hidShoriMode").val() === "1" ? "承認" : "更新";
                 //更新可能
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
                 xMessage += "配送パターンを変更すると、発注入力画面で街頭データの表示・修正ができなくなります。\n";
