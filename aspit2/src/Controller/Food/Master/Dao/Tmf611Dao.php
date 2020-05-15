@@ -431,15 +431,16 @@ SELECT
 FROM B_勤怠実績締F WITH (NOLOCK) 
 INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
 ON TMP_店舗別勤怠基本.企業CD  = B_勤怠実績締F.企業CD
-AND TMP_店舗別勤怠基本.店舗CD = B_勤怠実績締F.店舗CD
+AND TMP_店舗別勤怠基本.店舗CD = :tenpoCode_1
 WHERE B_勤怠実績締F.企業CD = :kigyoCode
-AND   B_勤怠実績締F.店舗CD IN (0, :tenpoCode)
+AND   B_勤怠実績締F.店舗CD IN (0, :tenpoCode_2)
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
         return $stmt->selectFirstRow();
     }
 
