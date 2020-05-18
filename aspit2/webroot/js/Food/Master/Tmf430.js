@@ -1907,13 +1907,12 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
             if (vErrorCode - 0 === CODE_TMF430_WARNING_DELIVERY_PATTERN) {
                 //更新可能
                 var xCommandButtonName = "";
-                var xCommandButtonId = "";
                 if ($("#hidShoriMode").val() === "1") {
                     xCommandButtonName = "承認";
-                    xCommandButtonId = "#commandShonin";
+                    $("#commandShonin").removeClass("display-none");
                 } else {
                     xCommandButtonName = "更新";
-                    xCommandButtonId = "#commandUpdate";
+                    $("#commandUpdate").removeClass("display-none");
                 }
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
                 xMessage += "配送パターンを変更すると、発注入力画面で街頭データの表示・修正ができなくなります。\n";
@@ -1922,7 +1921,7 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
                 xMessage += "配送パターン変更前の発注データを残しておきたい場合は、入力内容に誤りがないか確認のうえ「" + xCommandButtonName + "」ボタンを押してください。\n";
                 xMessage += "＜対象の配送パターン＞";
                 $("#isDeliveryPatternChangeControl").val("1");
-                $(xCommandButtonId + ", #commandRevision").removeClass("display-none");
+                $("#commandRevision").removeClass("display-none");
             } else {
                 //更新不可能
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
@@ -2002,13 +2001,15 @@ function asToggleDisplayCommandButton(vErrorCode) {
         }
     } else {
         //エラー時
-        if (vErrorCode - 0 === CODE_TMF430_ERROR_DELIVERY_PATTERN || vErrorCode - 0 === CODE_TMF430_WARNING_DELIVERY_PATTERN) {
-            $("#commandRevision").removeClass("display-none");
-            if (vErrorCode - 0 === CODE_TMF430_WARNING_DELIVERY_PATTERN) {
-                $("#command" + ($("#hidShoriMode").val() === "1" ? "Shonin" : "Update")).removeClass("display-none");
-            }
-        } else {
-            $("#commandPrev").removeClass("display-none");
+        switch (vErrorCode - 0) {
+            case CODE_TMF430_ERROR_DELIVERY_PATTERN:
+                $("#commandRevision").removeClass("display-none");
+                break;
+            case CODE_TMF430_WARNING_DELIVERY_PATTERN:
+                $("#commandRevision,#command" + ($("#hidShoriMode").val() === "1" ? "Shonin" : "Update")).removeClass("display-none");
+                break;
+            default:
+                $("#commandPrev").removeClass("display-none");
         }
     }
 }
