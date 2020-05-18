@@ -2737,7 +2737,7 @@ function asLoadShiftPattern() {
         $("#kigyoCode_getList").val($("#argument_kigyoCode").val());
     }
     $("#tenpoCode").val($("#tenpo").val().slice(-4));
-    $("#newTenpoCode").val($("#newTenpo").val());
+    $("#newTenpoCode").val($("#newTenpo").val().slice(-4));
     var $formShiftPattern = $("#formShiftPatternGetList");
     var data = aspit.getFormData($formShiftPattern, null, null);
 
