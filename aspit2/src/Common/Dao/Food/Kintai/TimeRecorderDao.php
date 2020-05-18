@@ -2481,7 +2481,7 @@ SQL;
      *
      * ※交通費の計算について
      * マスタ値を参照した計算については以下にも同様の実装あり。修正時は対応漏れに注意。
-     * ・(タイムレコーダー) TimeRecorderDao.php calcPersonalCostFromTimeRecorder()
+     * ・(勤怠入力)         Tbf050Dao.php insertWorkForKintaiResultUpdateFor○○()
      * ・(勤怠共通バッチ)   Kintai2Lib\ItemClasses\ItemShainSetting.vb GetTrafficCostCalculate()
      * 1.応援実績あり（他店応援あり）かつ交通費加算区分＝0(自店交通費を加算しない)  ->  自店交通費は0となる
      * 2.1以外、かつ、交通費変更あり（実績入力・変更済み）  ->  自店交通費は勤怠実績Fの登録値となる
