@@ -69,10 +69,11 @@ define('CODE_TMF430_ERROR_SET_PRICE', 18);                  //設定有りエラ
 define('CODE_TMF430_ERROR_SET_N_PRICE', 19);                //N価設定有りエラー
 define('CODE_TMF430_ERROR_REJECTED', 20);                   //却下済みエラー
 define('CODE_TMF430_ERROR_USED', 21);                       //使用実績有りエラー
-define('CODE_TMF430_ERROR_DELIVERY_PATTERN', 22);           //設定から外した配送パターンに発注締前の配送パターンが存在
+define('CODE_TMF430_ERROR_DELIVERY_PATTERN', 22);           //設定から外した配送パターンに発注締前の配送パターンが存在（更新不可）
 define('CODE_TMF430_ERROR_REMANDED', 23);                   //差し戻し済みエラー
 define('CODE_TMF430_ERROR_FIRST_APPROVED', 24);             //一次承認済みエラー
 define('CODE_TMF430_ERROR_NEW_SHONIN_HISTORY', 25);         //承認履歴の更新日付チェックエラー
+define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外した配送パターンに発注締前の配送パターンが存在（更新可能）
 
 /**
  * 「企業食材マスタ」画面の業務画面コントローラー。
@@ -99,7 +100,7 @@ define('CODE_TMF430_ERROR_NEW_SHONIN_HISTORY', 25);         //承認履歴の更
 class Tmf430Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '20.4.24';
+    const REVISION = '20.5.14';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -347,6 +348,7 @@ class Tmf430Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('CODE_TMF430_ERROR_REMANDED', CODE_TMF430_ERROR_REMANDED);
             $this->addJsNumberParameter('CODE_TMF430_ERROR_FIRST_APPROVED', CODE_TMF430_ERROR_FIRST_APPROVED);
             $this->addJsNumberParameter('CODE_TMF430_ERROR_NEW_SHONIN_HISTORY', CODE_TMF430_ERROR_NEW_SHONIN_HISTORY);
+            $this->addJsNumberParameter('CODE_TMF430_WARNING_DELIVERY_PATTERN', CODE_TMF430_WARNING_DELIVERY_PATTERN);
 
             //ASP画面の遷移先URL
             $tmfa20Url = AspitPath::getBaseUrlOfAsp() . '/food/tm_order/tmfa20/default.asp';
@@ -861,9 +863,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 case ShoriPhase::CONFIRM_PHASE:
                     try {
                         //入力チェック処理
-                        $temp = ($tmf430Dao->validateInputData($requestData, $shokuzaiData, $dataMode, $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData));
-                        $dataMode = $temp['dataMode'];
-                        $isDeliveryPatternChangeControl = $temp['isDeliveryPatternChangeControl'];
+                        $dataMode = ($tmf430Dao->validateInputData($requestData, $shokuzaiData, $dataMode, $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData));
                     } catch (AspitException $e) {
                         $validateResultCode = $e->getCode();
                     }
@@ -907,7 +907,7 @@ class Tmf430Controller extends BaseAspitMasterController
             'chubunruiExistsFlag', 'deliveryPatternExistsFlag', 'kubunData', 'deliveryBumonList', 'honbuDeliveryPatternList', 'shoninRouteData',
             'registerRule', 'tradeSetting', 'kigyoShiiresaki', 'kikakuTrustFlag', 'addDeliveryDisplayFlag', 'resultCode', 'resultMessage',
             'errorDeliveryPatternList', 'multiGyoshaKigyoShokuzaiData', 'rejectedReasonTemplateList', 'autoKigyoShokuzaiCode', 'errorMessage',
-            'firstShoninAuthority', 'finalShoninAuthority', 'deliveryBumonTabVisibleFlag', 'isDeliveryPatternChangeControl'));
+            'firstShoninAuthority', 'finalShoninAuthority', 'deliveryBumonTabVisibleFlag'));
     }
 
     /**
@@ -1038,6 +1038,7 @@ class Tmf430Controller extends BaseAspitMasterController
             ];
         $shokuzaiId = $requestData['hidShokuzaiId'];
         $shokuzaiData = [];
+        $resultCode = CODE_SUCCESSFUL;
         //更新対象有り
         try {
             //・引継値から食材データを取得、未入力値は正規化
@@ -1049,8 +1050,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 //入力チェック処理
                 $errorDeliveryPatternList = [];
                 $multiGyoshaKigyoShokuzaiData = [];
-                $temp = $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData);
-                $isDeliveryPatternChangeControl = $temp['isDeliveryPatternChangeControl'];
+                $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData);
             } catch (AspitException $e) {
                 //処理中止
                 $shokuzaiId = '-1';
@@ -1136,7 +1136,7 @@ class Tmf430Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'shokuzaiId', 'isDeliveryPatternChangeControl'));
+        $this->set(compact('resultCode', 'shokuzaiId', 'errorDeliveryPatternList'));
     }
 
     /**
@@ -1253,6 +1253,7 @@ class Tmf430Controller extends BaseAspitMasterController
             '追加配送パターンリスト'   => [],
             '本部追加配送パターンリスト' => [],
         ];
+        $resultCode = CODE_SUCCESSFUL;
         $shokuzaiId = $requestData['hidShokuzaiId'];
         try {
             //・引継値から食材データを取得、未入力値は正規化
@@ -1266,8 +1267,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 //入力チェック処理
                 $errorDeliveryPatternList = [];
                 $multiGyoshaKigyoShokuzaiData = [];
-                $temp = $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, $registerRule->isAutoNumberRange());
-                $dataMode = $temp['dataMode'];
+                $dataMode = $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, $registerRule->isAutoNumberRange());
             } catch (AspitException $e) {
                 //エラー
                 $shokuzaiId = '-1';
@@ -1408,7 +1408,7 @@ class Tmf430Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'shokuzaiId', 'autoKigyoShokuzaiCode'));
+        $this->set(compact('resultCode', 'resultMessage', 'shokuzaiId', 'autoKigyoShokuzaiCode', 'errorDeliveryPatternList'));
     }
 
     /**

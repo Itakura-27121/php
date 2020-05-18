@@ -41,7 +41,6 @@ use App\View\AspitFoodView;
  * @var string             $firstShoninAuthority
  * @var string             $finalShoninAuthority
  * @var bool               $deliveryBumonTabVisibleFlag
- * @var bool               $isDeliveryPatternChangeControl
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
@@ -175,7 +174,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
 <?= $this->AspitFood->hidden('errorMessage', ['value' => $errorMessage]) ?>
 <?= $this->AspitFood->hidden('firstShoninAuthority', ['value' => $firstShoninAuthority]) ?>
 <?= $this->AspitFood->hidden('finalShoninAuthority', ['value' => $finalShoninAuthority]) ?>
-<?= $this->AspitFood->hidden('isDeliveryPatternChangeControl', ['value' => $isDeliveryPatternChangeControl ? '1' : '0']) ?>
+<?= $this->AspitFood->hidden('isDeliveryPatternChangeControl', ['value' => '0']) ?>
 <?php if ($requestData['hidShoriMode'] === ShoriMode::INSERT_WITH_FDB): ?>
     <?= $this->AspitFood->hidden('makerCode', ['value' => $requestData['makerCode']]) ?>
     <?= $this->AspitFood->hidden('makerPrivateCode', ['value' => $requestData['makerPrivateCode']]) ?>

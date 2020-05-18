@@ -1638,15 +1638,14 @@ SQL;
      * @param array    $errorDeliveryPatternList     配送パターン変更時の発注締前データあり配送パターンのリスト（参照渡し）
      * @param array    $multiGyoshaKigyoShokuzaiData 複数業者CD、業者食材CD登録データ（参照渡し）
      * @param bool     $isAutoNumberRange            範囲にしたがって自動付番するか（承認処理時のみ必要。規定値False）
-     * @return array   {dataMode:変更後のDataMode、isDeliveryPatternChangeControl:配送パターン制御設定有り かつ 発注締前の配送パターン変更データ存在時True}
+     * @return DataMode $dataMode 変更後のDataMode
      * @throws AspitDatabaseException DBエラー時
      * @throws AspitException         入力チェックNG時（エラーコードからjs側でメッセージを決定するのでメッセージは空）
      * @see BaseAspitFoodController
      */
     public function validateInputData(array $requestData, array $shokuzaiData, DataMode $dataMode, array &$errorDeliveryPatternList,
-                                      array &$multiGyoshaKigyoShokuzaiData, bool $isAutoNumberRange = false): array
+                                      array &$multiGyoshaKigyoShokuzaiData, bool $isAutoNumberRange = false): DataMode
     {
-        $isDeliveryPatternChangeControl = false;
         if ($requestData['hidShokuzaiId'] !== '0') {
             //M_業者企業食材の存在チェック
             if (!$this->selectExistsGyoshaShokuzaiData($requestData['hidShokuzaiId'])) {
@@ -1679,7 +1678,6 @@ SQL;
                     case ShoninStatus::REJECTED_UPDATE:
                         //却下済みエラー
                         throw new AspitException('', CODE_TMF430_ERROR_REJECTED);
-                        break;
                     case ShoninStatus::UNAPPROVED_INSERT:
                     case ShoninStatus::UNAPPROVED_UPDATE:
                         //エラー無し
@@ -1708,11 +1706,9 @@ SQL;
                     case '1':
                         //承認済みエラー
                         throw new AspitException('', CODE_TMF430_ERROR_APPROVED);
-                        break;
                     case '':
                         //仕入先食材削除エラー
                         throw new AspitException('', CODE_TMF430_ERROR_DELETED_SHIIRE_SHOKUZAI);
-                        break;
                 }
                 //（承認時）３．承認履歴の更新日付チェック
                 if ($this->selectExistsNewShoninHistory($requestData['hidShokuzaiId'], $requestData['updateDateTime'])) {
@@ -1727,11 +1723,9 @@ SQL;
                         case '0':
                             //相場品使用不可エラー
                             throw new AspitException('', CODE_TMF430_ERROR_DISABLED_SOUBAHIN);
-                            break;
                         case '':
                             //仕入先削除エラー
                             throw new AspitException('', CODE_TMF430_ERROR_DELETED_SHIIRESAKI);
-                            break;
                     }
                 }
                 //（承認時）４．業者企業食材の存在チェック
@@ -1740,7 +1734,6 @@ SQL;
                     if ($this->selectExistsGyoshaKigyoShokuzai($shokuzaiData, $requestData['hidShokuzaiId'])) {
                         //重複エラー
                         throw new AspitException('', CODE_TMF430_ERROR_REGISTERED_SHIIRE_SHOKUZAI);
-                        break;
                     }
                 }
                 //（承認時）５．N価設定チェック
@@ -1748,22 +1741,28 @@ SQL;
                     if ($this->selectExistsNPriceData($requestData['hidShokuzaiId'], '2')) {
                         //設定有り
                         throw new AspitException('', CODE_TMF430_ERROR_SET_N_PRICE);
-                        break;
                     }
                 }
                 if ($requestData['defaultSettingFlag3'] === '1' && $requestData['settingFlag3'] === '0') {
                     if ($this->selectExistsNPriceData($requestData['hidShokuzaiId'], '3')) {
                         //設定有り
                         throw new AspitException('', CODE_TMF430_ERROR_SET_N_PRICE);
-                        break;
                     }
                 }
                 //（承認時）６．発注締前の配送パターンの存在チェック
-                $errorDeliveryPatternList = $this->selectExistsNotHacchuShimeDeliveryPattern($shokuzaiData);
+                $existsHonbuDeliveryPattern = false;
+                $errorDeliveryPatternList = $this->selectExistsNotHacchuShimeDeliveryPattern($shokuzaiData, $existsHonbuDeliveryPattern);
                 if ($errorDeliveryPatternList) {
-                    //設定から外した配送パターンに、発注締前の配送パターンのデータが存在
-                    throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
-                    break;
+                    if (!$existsHonbuDeliveryPattern && $this->selectExistsDeliveryPatternChangeControl($this->getAspitSession()->workComCode(), $shokuzaiData['企業食材']['shiiresakiCode'])) {
+                        //対象に本部配送パターンが含まれない かつ 設定から外した配送パターンに、発注締前の配送パターンのデータが存在（承認可能）
+                        // ⇒ このエラーによる警告画面から遷移してきている場合は正常扱いとする。そうでない場合、警告画面を表示する。
+                        if ($requestData['isDeliveryPatternChangeControl'] !== "1") {
+                            throw new AspitException('', CODE_TMF430_WARNING_DELIVERY_PATTERN);
+                        }
+                    } else {
+                        //設定から外した配送パターンに、発注締前の配送パターンのデータが存在（承認不可）
+                        throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
+                    }
                 }
                 if (in_array($requestData['executeButtonId'], ['commandConfirmShonin', 'commandConfirmFinalShonin'])) {
                     //（承認時）７．複数業者CD、業者食材CD登録チェック
@@ -1793,11 +1792,9 @@ SQL;
                         case '0':
                             //相場品使用不可エラー
                             throw new AspitException('', CODE_TMF430_ERROR_DISABLED_SOUBAHIN);
-                            break;
                         case '':
                             //仕入先割込み削除エラー
                             throw new AspitException('', CODE_TMF430_ERROR_DELETED_SHIIRESAKI);
-                            break;
                     }
                 }
                 //（食材更新時）３．業者企業食材の存在チェック
@@ -1806,7 +1803,6 @@ SQL;
                     if ($this->selectExistsGyoshaKigyoShokuzai($shokuzaiData, $requestData['hidShokuzaiId'])) {
                         //重複エラー
                         throw new AspitException('', CODE_TMF430_ERROR_REGISTERED_SHIIRE_SHOKUZAI);
-                        break;
                     }
                 }
                 //（食材更新時）４．食材地区単価、食材店舗単価設定チェック
@@ -1815,13 +1811,11 @@ SQL;
                     if ($this->selectExistsShokuzaiTanka($shokuzaiData)) {
                         //設定有り
                         throw new AspitException('', CODE_TMF430_ERROR_SET_PRICE);
-                        break;
                     }
                     //（食材更新時）５．企業食材の使用実績存在チェック
                     if ($this->selectExistsKigyoShokuzaiUsingData($shokuzaiData)) {
                         //使用実績有り
                         throw new AspitException('', CODE_TMF430_ERROR_USED);
-                        break;
                     }
                 } else {
                     //（食材更新時）６．N価設定チェック（削除時は４でチェック済みなので、削除以外の場合のみ）
@@ -1829,14 +1823,12 @@ SQL;
                         if ($this->selectExistsNPriceData($requestData['hidShokuzaiId'], '2')) {
                             //設定有り
                             throw new AspitException('', CODE_TMF430_ERROR_SET_N_PRICE);
-                            break;
                         }
                     }
                     if ($requestData['defaultSettingFlag3'] === '1' && $requestData['settingFlag3'] === '0') {
                         if ($this->selectExistsNPriceData($requestData['hidShokuzaiId'], '3')) {
                             //設定有り
                             throw new AspitException('', CODE_TMF430_ERROR_SET_N_PRICE);
-                            break;
                         }
                     }
                 }
@@ -1846,11 +1838,13 @@ SQL;
                 if ($errorDeliveryPatternList) {
                     if (!$existsHonbuDeliveryPattern && $this->selectExistsDeliveryPatternChangeControl($this->getAspitSession()->workComCode(), $shokuzaiData['企業食材']['shiiresakiCode'])) {
                         //対象に本部配送パターンが含まれない かつ 設定から外した配送パターンに、発注締前の配送パターンのデータが存在（更新可能）
-                        $isDeliveryPatternChangeControl = true;
+                        // ⇒ このエラーによる警告画面から遷移してきている場合は正常扱いとする。そうでない場合、警告画面を表示する。
+                        if ($requestData['isDeliveryPatternChangeControl'] !== "1") {
+                            throw new AspitException('', CODE_TMF430_WARNING_DELIVERY_PATTERN);
+                        }
                     } else {
                         //設定から外した配送パターンに、発注締前の配送パターンのデータが存在（更新不可）
                         throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
-                        break;
                     }
                 }
                 break;
@@ -1865,7 +1859,6 @@ SQL;
                     if ($this->selectExistsKigyoShokuzaiUsingData($shokuzaiData)) {
                         //使用実績有り
                         throw new AspitException('', CODE_TMF430_ERROR_USED);
-                        break;
                     }
                 }
                 //（半製品更新時）３．発注締前の配送パターンの存在チェック
@@ -1873,7 +1866,6 @@ SQL;
                 if ($errorDeliveryPatternList) {
                     //設定から外した配送パターンに、発注締前の配送パターンのデータが存在
                     throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
-                    break;
                 }
                 break;
             case
@@ -1895,18 +1887,15 @@ SQL;
                             case '0':
                                 //相場品使用不可エラー
                                 throw new AspitException('', CODE_TMF430_ERROR_DISABLED_SOUBAHIN);
-                                break;
                             case '':
                                 //仕入先割込み削除エラー
                                 throw new AspitException('', CODE_TMF430_ERROR_DELETED_SHIIRESAKI);
-                                break;
                         }
                     }
                     //（新規登録時）３．業者企業食材の存在チェック
                     if ($this->selectExistsGyoshaKigyoShokuzai($shokuzaiData, $requestData['hidShokuzaiId'])) {
                         //重複エラー
                         throw new AspitException('', CODE_TMF430_ERROR_REGISTERED_SHIIRE_SHOKUZAI);
-                        break;
                     }
                 }
                 break;
@@ -1920,28 +1909,24 @@ SQL;
                         case '0':
                             //相場品使用不可エラー
                             throw new AspitException('', CODE_TMF430_ERROR_DISABLED_SOUBAHIN);
-                            break;
                         case '':
                             //仕入先割込み削除エラー
                             throw new AspitException('', CODE_TMF430_ERROR_DELETED_SHIIRESAKI);
-                            break;
                     }
                 }
                 //（仕入先企業食材時）２．業者企業食材の存在チェック
                 if ($this->selectExistsGyoshaKigyoShokuzai($shokuzaiData, $requestData['hidShokuzaiId'])) {
                     //重複エラー
                     throw new AspitException('', CODE_TMF430_ERROR_REGISTERED_SHIIRE_SHOKUZAI);
-                    break;
                 }
                 //（仕入先企業食材時）３．発注締前の配送パターンの存在チェック
                 $errorDeliveryPatternList = $this->selectExistsNotHacchuShimeDeliveryPattern($shokuzaiData);
                 if ($errorDeliveryPatternList) {
                     //設定から外した配送パターンに、発注締前の配送パターンのデータが存在
                     throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
-                    break;
                 }
         }
-        return compact('dataMode', 'isDeliveryPatternChangeControl');
+        return $dataMode;
     }
 
     /**
