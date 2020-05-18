@@ -35,6 +35,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $changeWorkPatternList
  * @version Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version Rev 19.2.1   No.17_089 勤怠大改修PJ_3次（s-682） 有休対応 by 吉村み
+ * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 ?>
 
@@ -45,8 +46,8 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 <?php /*TODO: ３次のみ有効*/ ?>
 <?php if (true): ?>
-<?php /* 新規登録と複写登録は非表示*/ ?>
-<li id="paidHolidayKanri" class="text-button command-button display-none">有休管理</li>
+    <?php /* 新規登録と複写登録は非表示*/ ?>
+    <li id="paidHolidayKanri" class="text-button command-button display-none">有休管理</li>
 <?php endif; ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -700,7 +701,7 @@ use App\View\AspitFoodView;
                     <span id="trainingCompletionDateArea_edit">
                         <?= $this->AspitFood->nengappi('trainingCompletionDate', 1900, 2999, $shainData['研修完了日'], ['prependBlank' => true, 'unlimitedYear' => true]); ?>
                     </span>
-                    <span id="trainingCompletionDateArea_noEdit">
+                <span id="trainingCompletionDateArea_noEdit">
                         <label><?= (h($shainData['研修完了日']) !== '') ? date_create_immutable(h($shainData['研修完了日']))->format(DateTimeUtility::DATE_JP) : '' ?></label>
                     </span>
             </td>
@@ -713,7 +714,7 @@ use App\View\AspitFoodView;
                     <span id="rdoTrainingPeriodSettings_edit">
                         <?= $this->AspitFood->radio('trainingPeriodSettings', ['0' => '勤怠基本マスタに準拠', '1' => '個人設定'], ['val' => h($shainData['研修期間設定区分'])]); ?>
                     </span>
-                    <span id="rdoTrainingPeriodSettings_noEdit">
+                <span id="rdoTrainingPeriodSettings_noEdit">
                         <label><?= (h($shainData['研修期間設定区分']) === '0') ? '勤怠基本マスタに準拠' : '個人設定' ?></label>
                     </span>
             </td>
@@ -799,19 +800,19 @@ use App\View\AspitFoodView;
         </tr>
         <?php /*TODO: ３次のみ有効*/ ?>
         <?php if (true): ?>
-        <tr>
-            <td class="criteria-cell-label" colspan="4">
-                <label>変形労働情報</label>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label item-name">
-                <label>変形労働パターン</label>
-            </td>
-            <td colspan="3">
-                <?= $this->AspitFood->select('changeWorkPattern', $changeWorkPatternList, ['class' => 'width-full', 'val' => $shainData['変形労働ﾊﾟﾀｰﾝCD']]) ?>
-            </td>
-        </tr>
+            <tr>
+                <td class="criteria-cell-label" colspan="4">
+                    <label>変形労働情報</label>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label item-name">
+                    <label>変形労働パターン</label>
+                </td>
+                <td colspan="3">
+                    <?= $this->AspitFood->select('changeWorkPattern', $changeWorkPatternList, ['class' => 'width-full', 'val' => $shainData['変形労働ﾊﾟﾀｰﾝCD']]) ?>
+                </td>
+            </tr>
         <?php else: ?>
             <?= $this->AspitFood->hidden('changeWorkPattern', ['val' => '0']); ?>
         <?php endif; ?>
@@ -835,7 +836,7 @@ use App\View\AspitFoodView;
             </td>
             <td colspan="3">
                 年間の累計人件費に対してのチェック金額
-                <?= $this->AspitFood->text('warningPersonalCost', 4, ['class' => 'numeric-4', 'val' => $shainData['人件費警告金額_万円']]); ?>
+                <?= $this->AspitFood->text('warningPersonalCost', 4, ['class' => 'numeric-4', 'val' => $shainData['人件費警告金額_万円'] === '0' ? '' : $shainData['人件費警告金額_万円']]); ?>
                 万円 ※0円の場合は未設定となります
             </td>
         </tr>
@@ -1431,11 +1432,11 @@ use App\View\AspitFoodView;
         社員・パート・アルバイトから選択が可能です。
         <div class="description-space"></div>
         <div class="description-notice-message">
-        ※従業員区分を運用途中で変更するとデータの不整合が発生する場合があります。
-        <br>
-        　 従業員区分を変更する場合は、変更後に＜勤怠入力＞で対象従業員の強制更新を
-        <br>
-        　 実施して人件費の再計算を行ってください。
+            ※従業員区分を運用途中で変更するとデータの不整合が発生する場合があります。
+            <br>
+            　 従業員区分を変更する場合は、変更後に＜勤怠入力＞で対象従業員の強制更新を
+            <br>
+            　 実施して人件費の再計算を行ってください。
         </div>
     </div>
 </div>
@@ -1453,11 +1454,11 @@ use App\View\AspitFoodView;
         給与の区分を選択します。
         <div class="description-space"></div>
         <div class="description-notice-message">
-        ※給与区分を運用途中で変更するとデータの不整合が発生する場合があります。
-        <br>
-        　 給与区分を変更する場合は、変更後に＜勤怠入力＞で対象従業員の強制更新を
-        <br>
-        　 実施して人件費の再計算を行ってください。
+            ※給与区分を運用途中で変更するとデータの不整合が発生する場合があります。
+            <br>
+            　 給与区分を変更する場合は、変更後に＜勤怠入力＞で対象従業員の強制更新を
+            <br>
+            　 実施して人件費の再計算を行ってください。
         </div>
     </div>
 </div>
