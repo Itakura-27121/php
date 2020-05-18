@@ -25,7 +25,6 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 19.10.1  【保守対応】強制更新時に応援データが削除される不具合対応(help-4624) by 岩武
  * @version  Rev 19.12.26 【保守対応】有休失効前に遡って有休を消化したい(help-4965) by 岩武
  * @version  Rev 20.3.23  【保守対応】No.120 勤怠の確認処理をしているが勤怠入力ができてしまう(help-5398) by 吉村み
- * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -328,7 +327,9 @@ SQL;
 
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]作成処理(検索条件：年月日)。
-     * ※交通費の計算について：タイムレコーダー、勤怠共通バッチにも実装あり。修正時は対応漏れに注意。
+     * ※交通費の計算について：以下にも同様の実装あり。修正時は対応漏れに注意。
+     *   ・(タイムレコーダー) TimeRecorderDao.php calcPersonalCostFromTimeRecorder()
+     *   ・(勤怠共通バッチ)   Kintai2Lib\ItemClasses\ItemShainSetting.vb GetTrafficCostCalculate()
      *
      * @param array        $criteria         検索条件
      *                                       [
@@ -1212,7 +1213,9 @@ SQL;
 
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]作成処理(検索条件：従業員)。
-     * ※交通費の計算について：タイムレコーダー、勤怠共通バッチにも実装あり。修正時は対応漏れに注意。
+     * ※交通費の計算について：以下にも同様の実装あり。修正時は対応漏れに注意。
+     *   ・(タイムレコーダー) TimeRecorderDao.php calcPersonalCostFromTimeRecorder()
+     *   ・(勤怠共通バッチ)   Kintai2Lib\ItemClasses\ItemShainSetting.vb GetTrafficCostCalculate()
      *
      * @param array  $criteria                 検索条件
      *                                         [
@@ -1833,7 +1836,9 @@ SQL;
 
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]作成処理(検索条件：エラーデータ等)。
-     * ※交通費の計算について：タイムレコーダー、勤怠共通バッチにも実装あり。修正時は対応漏れに注意。
+     * ※交通費の計算について：以下にも同様の実装あり。修正時は対応漏れに注意。
+     *   ・(タイムレコーダー) TimeRecorderDao.php calcPersonalCostFromTimeRecorder()
+     *   ・(勤怠共通バッチ)   Kintai2Lib\ItemClasses\ItemShainSetting.vb GetTrafficCostCalculate()
      *
      * @param array        $criteria             検索条件
      *                                           [
@@ -3724,7 +3729,9 @@ SQL;
 
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]登録処理(対象は応援データ)。
-     * ※交通費の計算について：タイムレコーダー、勤怠共通バッチにも実装あり。修正時は対応漏れに注意。
+     * ※交通費の計算について：以下にも同様の実装あり。修正時は対応漏れに注意。
+     *   ・(タイムレコーダー) TimeRecorderDao.php calcPersonalCostFromTimeRecorder()
+     *   ・(勤怠共通バッチ)   Kintai2Lib\ItemClasses\ItemShainSetting.vb GetTrafficCostCalculate()
      *
      * @param array $ouenData   応援データ
      *                          [
