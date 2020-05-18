@@ -2737,7 +2737,7 @@ function asLoadShiftPattern() {
         $("#kigyoCode_getList").val($("#argument_kigyoCode").val());
     }
     $("#tenpoCode").val($("#tenpo").val().slice(-4));
-    $("#newTenpoCode").val($("#newTenpo").val());
+    $("#newTenpoCode").val($("#newTenpo").val().slice(-4));
     var $formShiftPattern = $("#formShiftPatternGetList");
     var data = aspit.getFormData($formShiftPattern, null, null);
 
@@ -3031,6 +3031,16 @@ function asTenpoLblDisplayInit() {
  *
  */
 function asChangeSalaryKubun() {
+    //未入力項目の初期化
+    var salaryObjectId = "#salaryOfMonth,#newSalaryOfMonth,#changeTankaExcludedMoney";  //月給
+    salaryObjectId += ",#salaryOfDay,#newSalaryOfDay";  //日給
+    salaryObjectId += ",#baseTanka,#tanka1,#tanka2,#tanka3,#tanka4,#newBaseTanka,#newTanka1,#newTanka2,#newTanka3,#newTanka4";  //時給
+    var $salaryObject = $(salaryObjectId);
+    $salaryObject.each(function () {
+        if ($(this).val() === "") {
+            $(this).val("0");
+        }
+    });
     var $salaryOfHour = $(".salary-of-hour");
     var $salaryOfDay = $(".salary-of-day");
     var $salaryOfMonth = $(".salary-of-month");
@@ -3061,6 +3071,15 @@ function asChangeSalaryKubun() {
  *
  */
 function asChangeTrafficCostKubun() {
+    //未入力項目の初期化
+    var trafficCostObjectId = "#trafficCost,#newTrafficCost";  //交通費
+    trafficCostObjectId += ",#myCarDistance";  //マイカー通勤
+    var $trafficCostObject = $(trafficCostObjectId);
+    $trafficCostObject.each(function () {
+        if ($(this).val() === "") {
+            $(this).val("0");
+        }
+    });
     var $myCar = $(".my-car");
     var $trafficCost = $(".traffic-cost");
     var $trafficCostSupplyKubun = jQuery("#trafficCostSupplyKubun");

@@ -2464,7 +2464,7 @@ SQL;
         //労働時間警告管理設定CD
         $stmt->bindIntValue('workWarningKanriSettings', $data['workWarningKanriSettings']);
         //人件費警告金額_万円
-        $stmt->bindIntValue('warningPersonalCost', $data['warningPersonalCost']);
+        $stmt->bindIntValue('warningPersonalCost', $data['warningPersonalCost'] === '' ? '0' : $data['warningPersonalCost']);
         //パスポート有効期間開始
         $stmt->bindStrValue('passportDateFrom', $data['passportDateFrom']);
         //パスポート有効期間終了
