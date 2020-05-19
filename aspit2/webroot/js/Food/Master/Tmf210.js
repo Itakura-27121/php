@@ -21,6 +21,7 @@
  *
  * @version Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成（原案） by 吉村
  * @version Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
+ * @version Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  */
 
 /**
@@ -2827,16 +2828,16 @@ function asUpdateShokuzai_success(json) {
         if (json.errorDeliveryPatternList.length > 0) {
             //配送ﾊﾟﾀｰﾝエラーの場合はエラーとなる配送ﾊﾟﾀｰﾝ情報の表示
             var $rowOriginal = $("#errorDeliveryPatternBaseTable").find("tr");
-            var errorDeliveryPatternList = JSON.parse(json.errorDeliveryPatternList);
-            errorDeliveryPatternList.forEach(function () {
+            json.errorDeliveryPatternList.forEach(function (deliveryPattern) {
                 var $row = $rowOriginal.clone();
-                $row.find("td").eq(0).text(this["tenpoCode"]);
-                $row.find("td").eq(1).text(this["nouhinDate"]);
-                $row.find("td").eq(2).text(this["deliveryPatternCode"]);
-                $row.find("td").eq(3).text(this["deliveryPatternName"]);
+                $row.find("td").eq(0).text(deliveryPattern["tenpoCode"]);
+                $row.find("td").eq(1).text(deliveryPattern["nouhinDate"]);
+                $row.find("td").eq(2).text(deliveryPattern["deliveryPatternCode"]);
+                $row.find("td").eq(3).text(deliveryPattern["deliveryPatternName"]);
                 $("#errorDeliveryPatternTable").append($row);
             });
             $("#errorDeliveryPatternList").removeClass("display-none");
+            $("#commandCorrect").removeClass("display-none");
             $("#resultContainer").show();
         }
         //エラーおよび削除時は食材情報部再読み込みしないので、そのまま表示完了

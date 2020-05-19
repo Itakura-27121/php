@@ -61,7 +61,7 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
 class Tmf210Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '20.5.8';
+    const REVISION = '20.5.19';
 
     /** 備考の文字数の最大値 */
     const NOTE_MAX_LENGTH = '77';
@@ -965,9 +965,6 @@ class Tmf210Controller extends BaseAspitMasterController
                                 //自動承認あり AND 自動付番設定ありの場合は自動付番した企業食材CDでデータを登録する
                                 $shokuzai->setValue('kigyoShokuzaiCode', $shokuzai->getValue('kigyoShokuzaiCodeForValidate'));
                             }
-                        } else {
-                            //JSON返却用の配列に変換
-                            $errorDeliveryPatternList = json_encode($errorDeliveryPatternList);
                         }
                     } else {
                         //登録
