@@ -1037,7 +1037,7 @@ function asInitialize(vResetFlg) {
             .then(function () {
                 dfd_chiku();
                 dfd_gyotai();
-                dfd_tenpo()
+                return dfd_tenpo()
                     .then(dfd_newTenpo)
                     .then(function () {
                         return jQuery.when(dfd_busho().then(dfd_newBusho).then(function () {
@@ -1395,16 +1395,17 @@ function asSearchMeisai_error(responseText, textStatus, jqXHR) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
+    //検索条件入力部非表示化(応援設定タブ)
+    asToggleSearchBlock_ouenSakiSettings(false);
     var $initializeFlag = $("#initializeFlag");
     if ($initializeFlag.val() === "1") {
         //初回検索の場合、明細部を非表示
         $initializeFlag.val("0");
         $("#resultContainer").hide();
+    } else {
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
     }
-    //検索条件入力部非表示化(応援設定タブ)
-    asToggleSearchBlock_ouenSakiSettings(false);
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
 }
 
 /**
@@ -1956,9 +1957,10 @@ function asAjax_KintaiBaseHidden(messageFlag) {
             //研修者情報を確認してください、メッセージ
             if (messageFlag === 1) {
                 asTabInfoConfirmAlert();
+            } else {
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             }
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -2653,12 +2655,6 @@ function asAjax_WorkWarningSettingsSelect() {
             //労働時間警告管理設定セレクトの書き換え処理
             asRewriteWorkWarningKanriSettingsList(jsonData);
         }
-        , error: function () { // Ajaxエラー時処理
-        }
-        , complete: function () { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
     });
 }
 
@@ -2751,10 +2747,6 @@ function asLoadShiftPattern() {
         }
         , error: function () { // Ajaxエラー時処理
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }

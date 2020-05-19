@@ -399,13 +399,13 @@ class Tmf610Controller extends BaseAspitMasterController
             $meisaiFormData['kigyo'] = $this->getWorkComCode();
         }
         //店舗CDを取得する
+        $meisaiFormData['tenpoPkey'] = $meisaiFormData['tenpo'];
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             //店舗ログオンの場合、ログオン店舗CDをセット
             $meisaiFormData['tenpo'] = $this->getWorkBrcCode();
         } else {
             if ($meisaiFormData['tenpo'] !== Tmf610Dao::ALL_TENPO_ALL && $meisaiFormData['tenpo'] !== Tmf610Dao::ALL_TENPO_SHAIN) {
                 //店舗が選択されていれば、セット
-                $meisaiFormData['tenpoPkey'] = $meisaiFormData['tenpo'];
                 $meisaiFormData['tenpo'] = substr($meisaiFormData['tenpo'], -4);
             }
         }
