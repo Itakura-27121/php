@@ -728,21 +728,23 @@ class Tmf210Controller extends BaseAspitMasterController
     /**
      * データチェック処理：更新時
      *
-     * @param Tmf210ShokuzaiData $shokuzaiData             食材データ
-     * @param ShokuzaiRuleMaster $shokuzaiRuleMaster       登録ルールマスタ
-     * @param array              $shiiresakiMaster         仕入先マスタデータ取得処理。
-     * @param array              $otherMaster              その他マスタ情報
-     * @param bool               $cancelDeleteFlag         削除予定解除時はtrueを渡す
-     * @param array              $errorDeliveryPatternList エラーとなる配送パターン（参照渡し）
+     * @param Tmf210ShokuzaiData $shokuzaiData                   食材データ
+     * @param ShokuzaiRuleMaster $shokuzaiRuleMaster             登録ルールマスタ
+     * @param array              $shiiresakiMaster               仕入先マスタデータ取得処理。
+     * @param array              $otherMaster                    その他マスタ情報
+     * @param bool               $cancelDeleteFlag               削除予定解除時はtrueを渡す
+     * @param array              $errorDeliveryPatternList       エラーとなる配送パターン（参照渡し）
+     * @param array              $isDeliveryPatternChangeControl 配送パターン変更制御が有効 かつ 発注未締データの配送パターン変更ありのときTrue（参照渡し）
      * @return array                                  [
-     *                                                     'validateError' => {bool} true：登録NG false：登録可
-     *                                                     'errorMessage'  => {string} エラーメッセージ
-     *                                                     ]
+     *                                                           'validateError' => {bool} true：登録NG false：登録可
+     *                                                           'errorMessage'  => {string} エラーメッセージ
+     *                                                           ]
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
      * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
-    private function validateDataForUpdate(Tmf210ShokuzaiData $shokuzaiData, ShokuzaiRuleMaster $shokuzaiRuleMaster, array $shiiresakiMaster, array $otherMaster, bool $cancelDeleteFlag, array &$errorDeliveryPatternList): array
+    private function validateDataForUpdate(Tmf210ShokuzaiData $shokuzaiData, ShokuzaiRuleMaster $shokuzaiRuleMaster, array $shiiresakiMaster, array $otherMaster, bool $cancelDeleteFlag,
+                                           array &$errorDeliveryPatternList, bool &$isDeliveryPatternChangeControl = false): array
     {
         $dao = new Tmf210Dao($this);
         $shokuzaiId = (int)$shokuzaiData->getShokuzaiId();
@@ -856,6 +858,7 @@ class Tmf210Controller extends BaseAspitMasterController
                         "（発注締前のデータは、変更前の配送パターン情報で締められます）\n" .
                         "以下対象の配送パターン表および入力内容をご確認いただき、問題無ければ「申請」ボタンを押してください。\n" .
                         "修正を行う場合は、「入力内容の修正」ボタンを押してください。\n";
+                    $isDeliveryPatternChangeControl = true;
                 } else {
                     //配送パターン変更制御設定なし（更新不可）
                     $errorMessage = "発注締前のデータが存在するため、配送パターンは変更できません。\n" .
@@ -925,8 +928,7 @@ class Tmf210Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $dao = new Tmf210Dao($this);
-        $requestData = $this->request->getData();
-        $validateError = false;
+        $requestData = $this->request->getData() + ['isDeliveryPatternChangeControl' => '0'];
         $errorDeliveryPatternList = [];
 
         try {
@@ -952,14 +954,25 @@ class Tmf210Controller extends BaseAspitMasterController
                 return;
             }
 
+            $validateError = false;
+            $resultMessage = '';
+            $isDeliveryPatternChangeControl = false;
             switch ($requestData['commandId']) {
                 case 'commandRequest':
                     if ($shokuzai->isUpdateMode()) {
                         //更新
                         //更新前のデータチェック処理
-                        $temp = $this->validateDataForUpdate($shokuzai, $shokuzaiRuleMaster, $shiiresakiMaster, $otherMaster, false, $errorDeliveryPatternList);
-                        $validateError = $temp['validateError'];
-                        $resultMessage = $temp['errorMessage'];
+                        $temp = $this->validateDataForUpdate($shokuzai, $shokuzaiRuleMaster, $shiiresakiMaster, $otherMaster, false, $errorDeliveryPatternList, $isDeliveryPatternChangeControl);
+                        if ($requestData['isDeliveryPatternChangeControl'] === '1' && $isDeliveryPatternChangeControl) {
+                            //警告画面から申請を押下した場合、エラー配送パターンの存在は無視して正常扱いとする
+                            $resultMessage = $temp['errorMessage'];
+                            $validateError = $temp['validateError'];
+                            $isDeliveryPatternChangeControl = false;
+                        } else {
+                            //配送パターン変更制御が有効な場合でも、エラー配送パターンが存在すればエラー扱いとする
+                            $resultMessage = $temp['errorMessage'];
+                            $validateError = $temp['validateError'] || $isDeliveryPatternChangeControl;
+                        }
                         if (!$validateError) {
                             if ($shokuzai->isUnapprovedInsert() && $shokuzai->isAutoShonin($otherMaster['食材自動承認区分']) && $shokuzaiRuleMaster->isAutoNumber()) {
                                 //自動承認あり AND 自動付番設定ありの場合は自動付番した企業食材CDでデータを登録する
@@ -1121,7 +1134,7 @@ class Tmf210Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'validateError', 'errorDeliveryPatternList', 'shokuzaiId', 'kigyoShokuzaiCode'));
+        $this->set(compact('resultCode', 'resultMessage', 'validateError', 'errorDeliveryPatternList', 'shokuzaiId', 'kigyoShokuzaiCode', 'isDeliveryPatternChangeControl'));
 
     }
 
