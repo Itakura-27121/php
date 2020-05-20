@@ -21,6 +21,7 @@
  *
  * @version Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成（原案） by 吉村
  * @version Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
+ * @version Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  */
 
 /**
@@ -110,6 +111,7 @@ function afOnloadOnce() { // jshint ignore:line
         var workComCode = $("#workComCode").val();
         var kigyoCode = $("#kigyoCode").val();
         var shiiresakiShokuzaiCode = $("#shiiresakiShokuzaiCode").val();
+        var xMergeData = [];
         switch (this.id) {
             case "commandCheckHistory":
                 //食材変更履歴表示（コマンドリスト）
@@ -190,7 +192,11 @@ function afOnloadOnce() { // jshint ignore:line
                 //申請（コマンドリスト）
                 //押下コマンドを指定して食材更新呼び出し
                 $commandId.val("commandRequest");
-                asUpdateShokuzai(aspit.getFormData(inputForm, null, null));
+                xMergeData = [{
+                    "name": "isDeliveryPatternChangeControl",
+                    "value": $("#isDeliveryPatternChangeControl").val()
+                }];
+                asUpdateShokuzai(aspit.getFormData(inputForm, xMergeData, null));
                 break;
             case "commandDelete":
                 // 削除
@@ -222,7 +228,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //追加配送パターン追加ボタン押下時処理（入力フォーム内）
                 var deliveryPatternCode = $("#deliveryPatternCode").val();
                 var optionalDeliveryPatternCodeList = $("#optionalDeliveryPatternCodeList").val();
-                var xMergeData = [
+                xMergeData = [
                     {"name": "kigyoCode", "value": kigyoCode},
                     {"name": "deliveryPatternCode", "value": deliveryPatternCode},
                     {"name": "optionalDeliveryPatternCodeList", "value": optionalDeliveryPatternCodeList}
@@ -1143,7 +1149,7 @@ function asLoadShokuzai_success(responseText, textStatus, jqXHR) {
                         case "commandNext":
                         case "commandConfirmInput":
                             $("#commandCorrect").removeClass("display-none");
-                            if (!validateError) {
+                            if (!validateError || $("#isDeliveryPatternChangeControl").val() === "1") {
                                 //「次へ」「入力内容の確認」押下時⇒「入力内容の修正」「申請」を表示
                                 $("#commandRequest").removeClass("display-none");
                             }
@@ -2778,21 +2784,27 @@ function asUpdateShokuzai_success(json) {
         otherMaster = JSON.parse($otherMaster.val());
     }
 
-    //■完了フェーズ
-    $shoriPhase.val(SHORI_PHASE_COMPLETE);
+    if (json.isDeliveryPatternChangeControl) {
+        //配送パターン変更制御が有効 かつ エラー配送パターンが存在する場合、申請ボタンを表示
+        $("#commandRequest").removeClass("display-none");
+        $("#isDeliveryPatternChangeControl").val("1");
+    } else {
+        //■完了フェーズ
+        $shoriPhase.val(SHORI_PHASE_COMPLETE);
 
-    //「内容を修正するボタン」を非表示
-    var $actionEditData = $("#actionEditData");
-    $actionEditData.addClass("display-none");
+        //「内容を修正するボタン」を非表示
+        var $actionEditData = $("#actionEditData");
+        $actionEditData.addClass("display-none");
 
-    //Step表示制御
-    asSetStepContainer($shoriPhase.val());
+        //Step表示制御
+        asSetStepContainer($shoriPhase.val());
+    }
 
     //処理メッセージを取得
     var xMessage = json.resultMessage;
     asShowMainMessage(xMessage);
 
-    if (json.resultCode === CODE_SUCCESSFUL && $commandId.val() !== "commandDelete") {
+    if (json.resultCode === CODE_SUCCESSFUL && $commandId.val() !== "commandDelete" && !json.isDeliveryPatternChangeControl) {
         //登録内容確認への引継値をセット
         $("#tmf210ShokuzaiId").val(json.shokuzaiId);
         $("#tmf210ShoriMode").val(SHOKUZAI_MASTER_SHORI_MODE_UPDATE_SHOKUZAI);
@@ -2827,16 +2839,16 @@ function asUpdateShokuzai_success(json) {
         if (json.errorDeliveryPatternList.length > 0) {
             //配送ﾊﾟﾀｰﾝエラーの場合はエラーとなる配送ﾊﾟﾀｰﾝ情報の表示
             var $rowOriginal = $("#errorDeliveryPatternBaseTable").find("tr");
-            var errorDeliveryPatternList = JSON.parse(json.errorDeliveryPatternList);
-            errorDeliveryPatternList.forEach(function () {
+            json.errorDeliveryPatternList.forEach(function (deliveryPattern) {
                 var $row = $rowOriginal.clone();
-                $row.find("td").eq(0).text(this["tenpoCode"]);
-                $row.find("td").eq(1).text(this["nouhinDate"]);
-                $row.find("td").eq(2).text(this["deliveryPatternCode"]);
-                $row.find("td").eq(3).text(this["deliveryPatternName"]);
+                $row.find("td").eq(0).text(deliveryPattern["tenpoCode"]);
+                $row.find("td").eq(1).text(deliveryPattern["nouhinDate"]);
+                $row.find("td").eq(2).text(deliveryPattern["deliveryPatternCode"]);
+                $row.find("td").eq(3).text(deliveryPattern["deliveryPatternName"]);
                 $("#errorDeliveryPatternTable").append($row);
             });
             $("#errorDeliveryPatternList").removeClass("display-none");
+            $("#commandCorrect").removeClass("display-none");
             $("#resultContainer").show();
         }
         //エラーおよび削除時は食材情報部再読み込みしないので、そのまま表示完了
