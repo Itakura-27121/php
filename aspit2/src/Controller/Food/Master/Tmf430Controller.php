@@ -717,9 +717,15 @@ class Tmf430Controller extends BaseAspitMasterController
                 }
 
                 //比較用の「初期表示時点の値」を保持
-                $shokuzaiData['企業食材']['oldHonbuDeliveryPatternCode'] = $shokuzaiData['企業食材']['honbuDeliveryPatternCode'];
-                $shokuzaiData['業者企業食材']['oldDeliveryPatternCode'] = $shokuzaiData['業者企業食材']['deliveryPatternCode'];
+                if ($firstShoninFlag) {
+                    //一次承認済み、または差し戻し済みの場合は元々の値を保持する（本部配送ﾊﾟﾀｰﾝは一次承認時は触れないので考慮不要）
+                    $deliveryPatternCode = $tmf430Dao->selectDeliveryPatternByBeforeShonin($requestData['hidShokuzaiId']);
+                    $shokuzaiData['業者企業食材']['oldDeliveryPatternCode'] = $deliveryPatternCode;
+                } else {
+                    $shokuzaiData['業者企業食材']['oldDeliveryPatternCode'] = $shokuzaiData['業者企業食材']['deliveryPatternCode'];
+                }
                 $shokuzaiData['old追加配送ﾊﾟﾀｰﾝCDﾘｽﾄ'] = $shokuzaiData['追加配送ﾊﾟﾀｰﾝCDﾘｽﾄ'];
+                $shokuzaiData['企業食材']['oldHonbuDeliveryPatternCode'] = $shokuzaiData['企業食材']['honbuDeliveryPatternCode'];
                 $shokuzaiData['old本部追加配送ﾊﾟﾀｰﾝCDﾘｽﾄ'] = $shokuzaiData['本部追加配送ﾊﾟﾀｰﾝCDﾘｽﾄ'];
             }
             //添付ファイル名を取得する

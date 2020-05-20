@@ -750,6 +750,32 @@ SQL;
     }
 
     /**
+     * 仕入先側からの申請時点での配送ﾊﾟﾀｰﾝCDを取得する
+     *
+     * @param string $shokuzaiId 食材ID
+     * @return string
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDeliveryPatternByBeforeShonin(string $shokuzaiId): string
+    {
+        //SQL構築（配送ﾊﾟﾀｰﾝ）
+        $sql = <<<SQL
+SELECT [M_業者企業食材].[配送ﾊﾟﾀｰﾝCD] AS deliveryPatternCode
+  FROM [M_業者企業食材] WITH(NOLOCK)
+ WHERE [M_業者企業食材].[食材ID] = :shokuzaiId
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '0';
+        }
+    }
+
+
+    /**
      * 業者食材データの取得処理（企業食材無しの場合）
      *
      * @param string   $shokuzaiId      食材ID
