@@ -27,6 +27,7 @@ use App\View\AspitFoodView;
  * @var bool               $validateError
  * @var array              $errorDeliveryPatternList
  * @var array              $otherMaster
+ * @var bool               $isDeliveryPatternChangeControl
  *
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成（原案） by 吉村
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
@@ -1138,4 +1139,4 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
 <?= $this->AspitFood->hidden('resultCode', ['value' => $resultCode]) ?>
 <?= $this->AspitFood->hidden('resultMessage', ['value' => $resultMessage]) ?>
 <?= $this->AspitFood->hidden('validateError', ['value' => $validateError]) ?>
-<?= $this->AspitFood->hidden('isDeliveryPatternChangeControl', ['id' => 'isDeliveryPatternChangeControl', 'value' => empty($errorDeliveryPatternList) ? '0' : '1']) ?>
+<?= $this->AspitFood->hidden('isDeliveryPatternChangeControl', ['id' => 'isDeliveryPatternChangeControl', 'value' => $isDeliveryPatternChangeControl ? '1' : '0']) ?>

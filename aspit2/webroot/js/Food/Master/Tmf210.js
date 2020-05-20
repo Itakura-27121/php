@@ -1149,7 +1149,7 @@ function asLoadShokuzai_success(responseText, textStatus, jqXHR) {
                         case "commandNext":
                         case "commandConfirmInput":
                             $("#commandCorrect").removeClass("display-none");
-                            if (!validateError) {
+                            if (!validateError || $("#isDeliveryPatternChangeControl").val() === "1") {
                                 //「次へ」「入力内容の確認」押下時⇒「入力内容の修正」「申請」を表示
                                 $("#commandRequest").removeClass("display-none");
                             }
