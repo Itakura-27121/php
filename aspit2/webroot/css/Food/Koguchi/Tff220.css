@@ -76,11 +76,6 @@ table.detail-table thead tr td div span.using-label {
 }
 
 /* テーブル関連 */
-table.detail-table thead tr td.table-cell-light-color {
-    color: white;
-    background-color: #ffcab2;
-}
-
 div.table-title {
     font-size: 20pt;
     font-weight: bold;

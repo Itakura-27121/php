@@ -86,7 +86,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="getsudo" rowspan="2" colspan="2">月度</td>
-            <td colspan="7" class="table-cell-light-color">
+            <td colspan="7">
                 <span>過去実績平均</span>
                 <span class="label-target-getsudo-range">
                     (
@@ -109,13 +109,13 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <tr>
-            <td class="table-cell-light-color">売上</td>
-            <td class="table-cell-light-color">予算</td>
-            <td class="table-cell-light-color">客数</td>
-            <td class="table-cell-light-color">席数</td>
-            <td class="table-cell-light-color">回転率</td>
-            <td class="table-cell-light-color">客単価</td>
-            <td class="table-cell-light-color">達成率</td>
+            <td>売上</td>
+            <td>予算</td>
+            <td>客数</td>
+            <td>席数</td>
+            <td>回転率</td>
+            <td>客単価</td>
+            <td>達成率</td>
             <td colspan="2">
                 <label class="description">
                     客数伸び率
@@ -246,7 +246,7 @@ use App\View\AspitFoodView;
         <tr>
             <td rowspan="2">曜日</td>
             <td rowspan="2">日数</td>
-            <td colspan="7" class="table-cell-light-color">
+            <td colspan="7">
                 <span>過去実績平均</span>
                 <span class="label-target-getsudo-range">
                     (
@@ -263,13 +263,13 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <tr>
-            <td class="table-cell-light-color">売上</td>
-            <td class="table-cell-light-color">予算</td>
-            <td class="table-cell-light-color">客数</td>
-            <td class="table-cell-light-color">席数</td>
-            <td class="table-cell-light-color">回転率</td>
-            <td class="table-cell-light-color">客単価</td>
-            <td class="table-cell-light-color">達成率</td>
+            <td>売上</td>
+            <td>予算</td>
+            <td>客数</td>
+            <td>席数</td>
+            <td>回転率</td>
+            <td>客単価</td>
+            <td>達成率</td>
             <td colspan="2">
                 <label class="description">
                     客数伸び率
