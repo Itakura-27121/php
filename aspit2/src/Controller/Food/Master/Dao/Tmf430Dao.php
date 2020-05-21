@@ -1407,12 +1407,13 @@ SQL;
     /**
      * 仕入先追加配送パターンの取得
      *
-     * @param string $shokuzaiId 食材ID
+     * @param string $shokuzaiId      食材ID
+     * @param bool   $firstShoninFlag 承認モード かつ (承認ｽﾃｰﾀｽが 一次承認済 または 差し戻し ) のとき TRUE
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectShiiresakiAddedDeliveryPatternList(string $shokuzaiId): array
+    function selectShiiresakiAddedDeliveryPatternList(string $shokuzaiId, bool $firstShoninFlag): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1425,6 +1426,11 @@ SELECT [M_仕入先追加配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
    AND [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先追加配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
  WHERE [M_仕入先追加配送ﾊﾟﾀｰﾝ].[食材ID] = :shokuzaiId
 SQL;
+        if ($firstShoninFlag) {
+            $search = '[M_仕入先追加配送ﾊﾟﾀｰﾝ]';
+            $replace = '[TMP_M_仕入先追加配送ﾊﾟﾀｰﾝ_1次承認]';
+            $sql = str_replace($search, $replace, $sql);
+        }
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
@@ -3167,6 +3173,67 @@ SQL;
         $stmt->bindIntValue('nPriceIndex', $nPriceIndex);
 
         return $stmt->executeSql();
+    }
+
+    /**
+     * 仕入先追加配送ﾊﾟﾀｰﾝ_1次承認の登録
+     *
+     * @param string $shokuzaiId     食材ID
+     * @param array  $shokuzaiData   食材データ
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertFirstAddDeliveryPattern(string $shokuzaiId, array $shokuzaiData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE dbo.[TMP_M_仕入先追加配送ﾊﾟﾀｰﾝ_1次承認]
+ WHERE dbo.[TMP_M_仕入先追加配送ﾊﾟﾀｰﾝ_1次承認].[食材ID] = :shokuzaiId
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+
+        $stmt->executeSql();
+
+        $result = 0;
+        foreach ($shokuzaiData['追加配送ﾊﾟﾀｰﾝCDﾘｽﾄ'] as $code) {
+            //SQL構築
+            $sql = <<<SQL
+INSERT INTO [TMP_M_仕入先追加配送ﾊﾟﾀｰﾝ_1次承認]
+      ([食材ID]
+      ,[配送ﾊﾟﾀｰﾝCD]
+      ,[仕入先CD]
+      ,[業者食材CD]
+      ,[企業CD]
+      ,[企業食材CD]
+      ,[ﾕｰｻﾞID]
+      ,[更新日付]
+      )
+VALUES(:shokuzaiId
+      ,:deliveryPatternCode
+      ,:shiiresakiCode
+      ,:gyoshaShokuzaiCode
+      ,:kigyoCode
+      ,:kigyoShokuzaiCode
+      ,:userId
+      ,:updateDateTime
+)
+SQL;
+            //SQL実行
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
+            $stmt->bindIntValue('deliveryPatternCode', $code);
+            $stmt->bindIntValue('shiiresakiCode', $shokuzaiData['企業食材']['shiiresakiCode']);
+            $stmt->bindStrValue('gyoshaShokuzaiCode', $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']);
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
+            $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            $result += $stmt->executeSql();
+        }
+        return $result;
     }
 
     /**

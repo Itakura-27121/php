@@ -702,7 +702,7 @@ class Tmf430Controller extends BaseAspitMasterController
                     //承認、更新（食材）の場合、FDB関連データの取得
                     $shokuzaiData['FDB関連'] = $tmf430Dao->selectFDBData($requestData['hidShiiresakiCd'], $requestData['hidGyoshaShokuzaiCd']);
                     //承認、更新（食材）の場合、仕入先・追加配送パターンの取得
-                    $tempDeliveryPatternList = $tmf430Dao->selectShiiresakiAddedDeliveryPatternList($requestData['hidShokuzaiId']);
+                    $tempDeliveryPatternList = $tmf430Dao->selectShiiresakiAddedDeliveryPatternList($requestData['hidShokuzaiId'],$firstShoninFlag);
                     $shokuzaiData['追加配送ﾊﾟﾀｰﾝ名称ﾘｽﾄ'] = array_column($tempDeliveryPatternList, '配送ﾊﾟﾀｰﾝ名称');
                     $shokuzaiData['追加配送ﾊﾟﾀｰﾝCDﾘｽﾄ'] = array_column($tempDeliveryPatternList, '配送ﾊﾟﾀｰﾝCD');
                 }
@@ -1345,6 +1345,8 @@ class Tmf430Controller extends BaseAspitMasterController
                         $tmf430Dao->updateGyoshaKigyoShokuzai_2nd($updateDateTime, $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
 
                         //追加配送パターンの削除登録
+                        $tmf430Dao->deleteAddDeliveryPattern($shokuzaiId);
+                        $tmf430Dao->insertAddDeliveryPattern($shokuzaiId, $shokuzaiData, $updateDateTime);
                         $tmf430Dao->deleteAddHonbuDeliveryPattern($shokuzaiData);
                         $tmf430Dao->insertAddHonbuDeliveryPattern($shokuzaiData, $updateDateTime);
                     } else {
@@ -1365,6 +1367,8 @@ class Tmf430Controller extends BaseAspitMasterController
                                 if ($requestData['settingFlag3'] === '1') {
                                     $tmf430Dao->insertFirstGyoshaKigyoShokuzaiTanka($shokuzaiData, $shokuzaiId, '3');
                                 }
+                                //TMP_M_仕入先追加配送ﾊﾟﾀｰﾝ_1次承認
+                                $tmf430Dao->insertFirstAddDeliveryPattern($shokuzaiId, $shokuzaiData, $updateDateTime);
                                 //M_業者企業食材の最終更新情報を更新
                                 $tmf430Dao->updateGyoshaKigyoShokuzai_finalOnly($updateDateTime, $shokuzaiId, $this->getFinalUpdateStatus($requestData['executeButtonId']));
                                 //ストアド『PM_業者企業食材_承認履歴_登録更新』の実行
