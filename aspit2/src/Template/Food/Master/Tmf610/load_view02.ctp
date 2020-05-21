@@ -130,6 +130,7 @@ use App\View\AspitFoodView;
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <input type="hidden" name="kigyo" value="<?= h($meisaiFormData['kigyo']) ?>"/>
     <input type="hidden" name="tenpo" value="<?= h($meisaiFormData['tenpo']) ?>"/>
+    <input type="hidden" name="tenpoPkey" value="<?= h($meisaiFormData['tenpoPkey']) ?>"/>
     <input type="hidden" name="busho" value="<?= $meisaiFormData['busho'] ?>"/>
     <input type="hidden" name="kanriKubunConditions" value="<?= h($meisaiFormData['kanriKubunConditions']) ?>"/>
     <input type="hidden" name="kanriKubun" value="<?= $meisaiFormData['kanriKubun'] ?>"/>
