@@ -3042,9 +3042,9 @@ SQL;
             $paidHolidayAddCount = (string)((float)$updateData['paidHolidayAddCountPrev'] + 1);
             $paidHolidayAddDayCount = $updateData['paidHolidayAddDayCount'];
             //前期からの繰越日数 + 「付与年月日」以降既に入力済みの[B_日別有休消化F].[消化日]合計
-            $paidHolidayTransferDayCount = (string)((float)$updateData['paidHolidayTransferDayCount']);
+            $paidHolidayTransferDayCount = (string)((float)$updateData['paidHolidayTransferDayCount'] + (float)$updateData['useDayCount']);
             //今期付与日数 + 前期からの繰越日数
-            $haveDayCount = (string)((float)$updateData['paidHolidayAddDayCount'] + (float)$updateData['paidHolidayTransferDayCount'] - (float)$updateData['useDayCount']);
+            $haveDayCount = (string)((float)$updateData['paidHolidayAddDayCount'] + (float)$updateData['paidHolidayTransferDayCount']);
         }
         $stmt->bindIntValue('kigyoCode', $updateData['kigyoCode']);
         $stmt->bindIntValue('shainCode', $updateData['shainCode']);
