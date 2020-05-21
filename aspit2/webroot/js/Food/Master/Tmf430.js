@@ -1907,12 +1907,21 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
             if (vErrorCode - 0 === CODE_TMF430_WARNING_DELIVERY_PATTERN) {
                 //更新可能
                 var xCommandButtonName = "";
+                var xExecuteButtonId = $("#executeButtonId").val();
                 if ($("#hidShoriMode").val() === "1") {
-                    xCommandButtonName = "承認";
-                    $("#commandShonin").removeClass("display-none");
+                    switch (xExecuteButtonId) {
+                        case "commandShonin":
+                            xCommandButtonName = "承認";
+                            break;
+                        case "commandFirstShonin":
+                            xCommandButtonName = "一次承認";
+                            break;
+                        case "commandFinalShonin":
+                            xCommandButtonName = "最終承認";
+                            break;
+                    }
                 } else {
                     xCommandButtonName = "更新";
-                    $("#commandUpdate").removeClass("display-none");
                 }
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
                 xMessage += "配送パターンを変更すると、発注入力画面で街頭データの表示・修正ができなくなります。\n";
@@ -1922,6 +1931,7 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
                 xMessage += "＜対象の配送パターン＞";
                 $("#isDeliveryPatternChangeControl").val("1");
                 $("#commandRevision").removeClass("display-none");
+                $("#" + xExecuteButtonId).removeClass("display-none");
             } else {
                 //更新不可能
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
@@ -1984,7 +1994,7 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
 function asToggleDisplayCommandButton(vErrorCode) {
     //閉じるボタン以外は一旦非表示化
     $(".command-button:not(#commandWindowClose)").addClass("display-none");
-    if (vErrorCode - 0 === CODE_SUCCESSFUL) {
+    if (vErrorCode - 0 === CODE_SUCCESSFUL || vErrorCode - 0 === CODE_TMF430_WARNING_DELIVERY_PATTERN) {
         //正常時
         switch ($("#shoriPhase").val()) {
             case "0":   //参照
@@ -2001,15 +2011,10 @@ function asToggleDisplayCommandButton(vErrorCode) {
         }
     } else {
         //エラー時
-        switch (vErrorCode - 0) {
-            case CODE_TMF430_ERROR_DELIVERY_PATTERN:
-                $("#commandRevision").removeClass("display-none");
-                break;
-            case CODE_TMF430_WARNING_DELIVERY_PATTERN:
-                $("#commandRevision,#command" + ($("#hidShoriMode").val() === "1" ? "Shonin" : "Update")).removeClass("display-none");
-                break;
-            default:
-                $("#commandPrev").removeClass("display-none");
+        if (vErrorCode - 0 === CODE_TMF430_ERROR_DELIVERY_PATTERN) {
+            $("#commandRevision").removeClass("display-none");
+        } else {
+            $("#commandPrev").removeClass("display-none");
         }
     }
 }
