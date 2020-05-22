@@ -1,0 +1,293 @@
+<?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
+
+namespace App\Controller\Food\Master;
+
+//インポート
+use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
+use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\BaseAspitFoodController;
+use App\Controller\Food\BaseAspitMasterController;
+use App\Controller\Food\Master\Dao\Tmfd50Dao;
+use Cake\Event\Event;
+use Cake\Http\Response;
+
+
+/**
+ * 「FC管理マスタ」画面の業務画面コントローラー。
+ *
+ * URL:/ASPIT_BASE/food/master/tmfd50/ と対応。
+ *
+ * @category Controller
+ * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
+ */
+class Tmfd50Controller extends BaseAspitMasterController
+{
+    //region 定数
+    /** 画面Revision。 */
+    const REVISION = '20.5.21';
+    /** 表示件数初期値。 */
+    const PAGE_LIMIT_DEFAULT = 10;
+    //endregion
+
+    /** @var string FCMode。 */
+    private $fcMode = NULL;
+    /** @var string 閉店基点日。 */
+    private $baseDate = NULL;
+
+    /**
+     * 共通で呼び出される初期処理。
+     */
+    public function initialize()
+    {
+        //Aspit業務基盤コントローラーの初期処理を呼ぶ
+        parent::initialize();
+        //画面Revisionの設定
+        $this->revision = self::REVISION;
+
+        $this->AspitAuth->disableSmartphone();
+    }
+
+
+    /**
+     * 検索条件画面初期表示。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfd50/index で呼ばれる。
+     */
+    public function index()
+    {
+        $this->logger->operation('検索条件画面初期表示');
+        $this->logger->debug('Tmfd50Controller->index：検索条件画面初期表示');
+
+        try {
+            //・業務基盤コントローラーの初期表示用処理を呼ぶ
+            //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
+            parent::initializeForIndexPage(13074, 0);
+
+            //・変数初期化処理
+            $searchFormData = [
+                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
+            ];
+
+            //・画面JavaScriptの変数初期化用配列への追加
+            $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfd50', 'loadMeisai');
+            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmfd50', 'loadMeisaiForAppend');
+            $this->addJsUrlParameter('URL_UPDATE_FC_KANRI_MASTER', 'tmfd50', 'updateFcKanriMaster');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_FC_KANRI_MASTER', 'tmfd50', 'loadLayerFcKanriMaster');
+
+            //・画面固有View変数の初期化
+            $this->set(compact('searchFormData'));
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfd50Controller->index：検索条件画面初期表示エラー', $e);
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', $this->getMessage($e->getCode()));
+        }
+    }
+
+    /**
+     * 明細画面HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfd50/loadMeisai で呼ばれる。
+     */
+    public function loadMeisai()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('明細画面HTML読み込み処理');
+        $this->logger->debug('Tmfd50Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $requestData = $this->request->getData();
+        $requestData += [
+            'createDateTime' => '',
+            'protoName'      => '',
+        ];
+        $dao = new Tmfd50Dao($this);
+        $pagingData = new PagingItem();
+        $createDateTime = $requestData['createDateTime'];
+
+        try {
+            if ($createDateTime === '') {
+                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $requestData['createDateTime'] = $createDateTime;
+
+                //・ワークデータを登録
+                $this->logger->debug('Tmfd50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData);
+
+                //・初回は１ページ目を表示
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
+            } else {
+                //・ワークデータ更新
+                $this->logger->debug('Tmfd50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+                //・指定ページへのページネーション
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
+            }
+
+            //・ワークデータのレコードを取得
+            $this->logger->debug('Tmfd50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            if ($pagingData->total === 0) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmfd50Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・画面固有View変数の初期化
+        //TODO: CTPファイルの処理に渡す値を指定
+        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+    }
+
+    /**
+     * 更新処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfd50/updateFcKanriMaster で呼ばれる。
+     */
+    public function updateFcKanriMaster()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('更新処理');
+        $this->logger->debug('Tmfd50Controller->updateFcKanriMaster：更新処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $dao = new Tmfd50Dao($this);
+        $createDateTime = $requestData['createDateTime'];
+
+        //・更新処理
+        //TODO: 業務要件に応じて実装してください。
+        try {
+            //・ワークデータ更新
+            $this->logger->debug('Tmfd50Controller->updateFcKanriMaster：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $dao->updateWorkByRequestData($createDateTime, $requestData);
+
+            //・トランザクションテーブルの更新
+            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
+            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                return $dao->updateRecords($createDateTime, $updateDateTime);
+            }, $dao->getConnectionNo());
+
+            if ($rowCount > 0) {
+                $this->logger->debug('Tmfd50Controller->updateFcKanriMaster：更新処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } else {
+                $this->logger->debug('Tmfd50Controller->updateFcKanriMaster：更新対象データ無し');
+                $resultCode = CODE_UPDATE_NO_RECORD;
+                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfd50Controller->updateFcKanriMaster：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * FC管理マスタメンテレイヤHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfd50/loadLayerFcKanriMaster で呼ばれる。
+     */
+    public function loadLayerFcKanriMaster()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('FC管理マスタメンテレイヤHTML読み込み処理');
+        $this->logger->debug('Tmfd50Controller->loadLayerFcKanriMaster：FC管理マスタメンテレイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $dao = new Tmfd50Dao($this);
+        $settingList = [];
+
+        try {
+            //TODO: 画面表示に必要な情報の取得
+            $settingList = $dao->selectSettingList();
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmfd50Controller->loadLayerFcKanriMaster：FC管理マスタメンテレイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・画面固有View変数の初期化
+        //TODO: CTPファイルの処理に渡す値を指定
+        $this->set(compact('resultCode', 'settingList'));
+    }
+
+
+    /**
+     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
+     *
+     * @param Event $event The beforeRender event.
+     * @return Response|null
+     */
+    public function beforeRender(Event $event)
+    {
+        return parent::beforeRender($event);
+    }
+
+    //region 画面の仕様に合わせて実装が必要な３メソッド
+
+    /**
+     * FCModeの返却。
+     *
+     * @return string FCMode。
+     * @see BaseAspitFoodController
+     */
+    public function getFCMode(): string
+    {
+        if ($this->fcMode === NULL) {
+            $this->fcMode = $this->getFCModeByRequest();
+        }
+        return $this->fcMode;
+    }
+
+    /**
+     * 抽出店舗区分の返却。
+     *
+     * @return string 抽出店舗区分。
+     * @see BaseAspitFoodController
+     */
+    public function getTenpoKubun(): string
+    {
+        return TenpoKubun::ALL;
+    }
+
+    /**
+     * 閉店基点日の返却。
+     *
+     * @return string 閉店基点日。
+     * @see BaseAspitFoodController
+     */
+    public function getBaseDate(): string
+    {
+        if ($this->baseDate === NULL) {
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+        }
+        return $this->baseDate;
+    }
+
+    //endregion
+}
