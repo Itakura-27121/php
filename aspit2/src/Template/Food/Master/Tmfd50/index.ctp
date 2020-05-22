@@ -91,9 +91,9 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div id="fcSeeKigyoCodeArea">
-                    <?= $this->AspitFood->text('fcSeeKigyoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
+                    <?= $this->AspitFood->text('fcSeeKigyoCodeFrom', 8, ['class' => 'numeric-8']); ?>
                     ～
-                    <?= $this->AspitFood->text('fcSeeKigyoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
+                    <?= $this->AspitFood->text('fcSeeKigyoCodeTo', 8, ['class' => 'numeric-8']); ?>
                 </div>
             </td>
         </tr>
@@ -103,7 +103,7 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field">
                 ＊
-                <?= $this->AspitFood->text('fcSeeKigyoName', 80); ?>
+                <?= $this->AspitFood->text('fcSeeKigyoName', 50); ?>
                 ＊
             </td>
         </tr>

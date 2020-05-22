@@ -25,21 +25,21 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="fc-see-kigyo-code">FCｼﾞｰ企業ｺｰﾄﾞ</td>
-                <td class="fc-see-kigyo-name">FCｼﾞｰ企業名称</td>
-                <td class="setting">設定</td>
+                <td class="td-code">FCｼﾞｰ企業ｺｰﾄﾞ</td>
+                <td class="td-name">FCｼﾞｰ企業名称</td>
+                <td class="td-setting">設定</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="fc-see-kigyo-code">
+                    <td class="td-code">
                         <span class="link-text">ＮＮＮ</span>
                     </td>
-                    <td class="fc-see-kigyo-name">
+                    <td class="td-name">
                         <span class="link-text">ＮＮＮ</span>
                     </td>
-                    <td class="setting">
+                    <td class="td-setting">
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -59,12 +59,6 @@ use App\View\AspitFoodView;
         $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
         if (in_array($name, $nameList)) {
             return true;
-        }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
         }
         return false;
     };
