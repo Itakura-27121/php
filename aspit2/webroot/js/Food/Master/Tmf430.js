@@ -1907,7 +1907,7 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
             if (vErrorCode - 0 === CODE_TMF430_WARNING_DELIVERY_PATTERN) {
                 //更新可能
                 var xCommandButtonName = "";
-                var xExecuteButtonId = $("#executeButtonId").val();
+                var xExecuteButtonId = $("#executeButtonId").val().replace("Confirm", "");
                 if ($("#hidShoriMode").val() === "1") {
                     switch (xExecuteButtonId) {
                         case "commandShonin":
@@ -1924,7 +1924,7 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
                     xCommandButtonName = "更新";
                 }
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
-                xMessage += "配送パターンを変更すると、発注入力画面で街頭データの表示・修正ができなくなります。\n";
+                xMessage += "配送パターンを変更すると、発注入力画面で該当データの表示・修正ができなくなります。\n";
                 xMessage += "（発注締前のデータは、変更前の配送パターン情報で締められます）\n";
                 xMessage += "配送パターン変更前の発注データを削除したい場合、対象データを０訂正してから配送パターンの変更を行ってください。\n";
                 xMessage += "配送パターン変更前の発注データを残しておきたい場合は、入力内容に誤りがないか確認のうえ「" + xCommandButtonName + "」ボタンを押してください。\n";
