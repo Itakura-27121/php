@@ -6,7 +6,6 @@
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_FC_KANRI_MASTER: false */
 /*global URL_LOAD_LAYER_FC_KANRI_MASTER: false */
-/*global layerForm_loadLayerFcKanriMaster: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -293,7 +292,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -740,7 +739,7 @@ function asOnClick_updateFcKanriMaster() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateFcKanriMaster() {
-    if (!afValidateMeisai_loadMeisai()) {
+    if (!afValidate_loadLayerFcKanriMaster()) {
         return false;
     }
     //チェックOK

@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -57,7 +58,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
+                        <input type="hidden" class="id" value="description_protoCode">
                     </td>
                     <td>
                         <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerFcKanriMaster', 'class' => 'numeric-8', 'val' => '0']); ?>
@@ -87,3 +88,45 @@ use App\View\AspitFoodView;
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerFcKanriMaster" value="<?= h($resultCode) ?>"/>
+
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+<?php
+/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
+ * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
+ * 画面固有の場合は直接HTMLを書いてください。
+ * 複数のプログラムで共通の場合はエレメントを使用します。
+ * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
+ * エレメント取り込みの場合は省略することもできます。
+ * 省略した場合は、最初の押下時にAjaxで読み込みます。
+ */
+?>
+<?= $this->element('description_protoCode') ?>
+    <div class="layer-description" id="description_protoName">
+        <div class="flexbox-space-between">
+            <div class="title-main">「名称(サンプル用)」の説明</div>
+            <div>
+                <div class="layer-closer-description layer-close-button text-button">
+                    閉じる
+                </div>
+            </div>
+        </div>
+        <div class="description-text">
+            LIKE検索用の名称を指定します
+        </div>
+    </div>
+    <div class="layer-description" id="description_amount">
+        <div class="flexbox-space-between">
+            <div class="title-main">「数量」の説明</div>
+            <div>
+                <div class="layer-closer-description layer-close-button text-button">
+                    閉じる
+                </div>
+            </div>
+        </div>
+        <div class="description-text">
+            最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
+            <?= date_create('now')->format(DateTimeUtility::DATE_TIME); ?>時点では、
+            最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
+        </div>
+    </div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
