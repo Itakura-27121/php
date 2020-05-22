@@ -399,7 +399,9 @@ class Tmf610Controller extends BaseAspitMasterController
             $meisaiFormData['kigyo'] = $this->getWorkComCode();
         }
         //店舗CDを取得する
-        $meisaiFormData['tenpoPkey'] = $meisaiFormData['tenpo'];
+        if (!key_exists('tenpoPkey', $meisaiFormData)) {
+            $meisaiFormData['tenpoPkey'] = $meisaiFormData['tenpo'];
+        }
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             //店舗ログオンの場合、ログオン店舗CDをセット
             $meisaiFormData['tenpo'] = $this->getWorkBrcCode();

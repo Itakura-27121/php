@@ -2753,7 +2753,7 @@ SQL;
             //[B_期間別有休残F]登録処理
             $this->logger->debug('Tmf611Dao->insertPaidHolidayByPeriod：[B_期間別有休残F]登録処理');
             $this->insertPaidHolidayByPeriod($updateData);
-            $updateData['useDayCount'] = (string)((float)$updateData['paidHolidayAddDayCount'] + (float)$updateData['paidHolidayTransferDayCount'] - (float)$updateData['paidHolidayHaveDayCount']);
+            $updateData['useDayCount'] = bcsub(bcadd($updateData['paidHolidayAddDayCount'], $updateData['paidHolidayTransferDayCount'], 1), $updateData['paidHolidayHaveDayCount'], 1);
             if ($updateData['useDayCount'] !== '0') {
                 //消化日が0以外の場合
                 $updateData['createDateTime'] = $updateData['paidHolidayStartDate'];
@@ -2809,7 +2809,7 @@ SQL;
                         $this->updateUsePaidHolidayByDay($updateData);
                     } else {
                         //有休残日数 - 現在有休残日数
-                        $updateData['useDayCount'] = (string)((float)$updateData['paidHolidayHaveDayCount'] - (float)$updateData['paidHolidayHaveDayCountNow']);
+                        $updateData['useDayCount'] = bcsub($updateData['paidHolidayHaveDayCount'], $updateData['paidHolidayHaveDayCountNow'], 1);
                         if ($updateData['useDayCount'] !== '0') {
                             //消化日が0以外の場合
                             $updateData['addKubun'] = Tmf611Controller::ADD_KUBUN_MODIFY;
@@ -3033,18 +3033,17 @@ SQL;
             //付与年月日
             $paidHolidayStartDate = $updateData['paidHolidayAddDate'];
             //付与前残日数 - 前期付与日数(※マイナスの場合、0)
-            $loseDayCount = (float)$updateData['paidHolidayHaveDayCountBeforeAdd'] - (float)$updateData['paidHolidayAddDayCountPrev'];
-            if ($loseDayCount < 0) {
-                $loseDayCount = 0;
+            $loseDayCount = bcsub($updateData['paidHolidayHaveDayCountBeforeAdd'], $updateData['paidHolidayAddDayCountPrev'], 1);
+            if ((float)$loseDayCount < 0) {
+                $loseDayCount = '0';
             }
-            $loseDayCount = (string)$loseDayCount;
             //前回の有休付与回数 + 1
-            $paidHolidayAddCount = (string)((float)$updateData['paidHolidayAddCountPrev'] + 1);
+            $paidHolidayAddCount = bcadd($updateData['paidHolidayAddCountPrev'], '1', 1);
             $paidHolidayAddDayCount = $updateData['paidHolidayAddDayCount'];
             //前期からの繰越日数 + 「付与年月日」以降既に入力済みの[B_日別有休消化F].[消化日]合計
-            $paidHolidayTransferDayCount = (string)((float)$updateData['paidHolidayTransferDayCount']);
+            $paidHolidayTransferDayCount = bcadd($updateData['paidHolidayTransferDayCount'], $updateData['useDayCount'], 1);
             //今期付与日数 + 前期からの繰越日数
-            $haveDayCount = (string)((float)$updateData['paidHolidayAddDayCount'] + (float)$updateData['paidHolidayTransferDayCount'] - (float)$updateData['useDayCount']);
+            $haveDayCount = bcadd($updateData['paidHolidayAddDayCount'], $updateData['paidHolidayTransferDayCount'], 1);
         }
         $stmt->bindIntValue('kigyoCode', $updateData['kigyoCode']);
         $stmt->bindIntValue('shainCode', $updateData['shainCode']);
@@ -3177,7 +3176,7 @@ SQL;
         $stmt->bindIntValue('shainCode', $updateData['shainCode']);
         $stmt->bindStrValue('nengappi', date_create_immutable($updateData['createDateTime'])->format(DateTimeUtility::DATE));
         //有休残日数 - 現在有休残日数
-        $stmt->bindDecValue('useDayCount', (string)((float)$updateData['paidHolidayHaveDayCount'] - (float)$updateData['paidHolidayHaveDayCountNow']));
+        $stmt->bindDecValue('useDayCount', bcsub($updateData['paidHolidayHaveDayCount'], $updateData['paidHolidayHaveDayCountNow'], 1));
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('createDateTime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
         //UPDATE実行
@@ -3419,7 +3418,7 @@ SQL;
 
                 //次の月度が1月度の場合、次の年度へ
                 if ($idxGetsudo === 1) {
-                    $targetYear = bcadd($targetYear, '1');
+                    $targetYear = bcadd($targetYear, '1', 0);
                 }
             }
 
