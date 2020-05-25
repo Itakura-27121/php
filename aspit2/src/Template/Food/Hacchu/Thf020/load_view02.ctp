@@ -1,4 +1,11 @@
 <?php
+/**
+ * Aspit
+ *
+ * @noinspection SpellCheckingInspection 発注入力ではASP互換の名前を使っているためスペルチェックしない
+ */
+declare(strict_types=1);
+
 //インポート
 use App\Common\Enum\Food\Hacchu\DailyShowItemID;
 use App\Common\Item\PagingItem;
@@ -379,6 +386,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                     <?php if (!($meisaiFormData['hidZenBumonFlag'] === '1' && in_array($cell['項目ID'], [DailyShowItemID::HACCHU_AMOUNT, DailyShowItemID::TOTAL_HACCHU_AMOUNT]))): ?>
                         <?php if ($cell['項目ID'] === DailyShowItemID::OB_CONFIG): //【Rev 18.5.15 : OB設定は対応しない（常に非表示）】 ?>
                         <?php elseif ($cell['項目ID'] === DailyShowItemID::SHOKUZAI_NAME): ?>
+                            <!--suppress HtmlDeprecatedAttribute --><?php /* bgcolorは削除しても大丈夫と確認出来たら消す */ ?>
                             <td class="<?= h($cell['className']) ?> shokuzai-cell"
                                 <?php if ($row['食材表示指定色']): ?>
                                     style="background:linear-gradient(to bottom,<?= h($row['食材表示指定色']) ?>,<?= h($row['食材表示指定色']) ?>);" bgcolor="<?= h($row['食材表示指定色']) ?>"
@@ -522,6 +530,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                     $addRowID = $row['行番号'] . '_01';
                                     ?>
                                     <td class="hacchu-amount-data-bumon-<?= h($bumonKey + 1) ?> cell-criteria-field <?= 'short-width' . $classFooterPcOrTablet ?>">
+                                        <!--suppress HtmlUnknownAttribute --><?php /* divタグにname属性は無いのでＮＧだが、改修は保留。改修可能ならば「data-name」のようにする */ ?>
                                         <div class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake  <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
                                              id="bumonCellArea_<?= h($rowID) ?>"
                                              name="bumon_<?= h($addRowID) ?>">
@@ -547,6 +556,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                             $rowID = $row['行番号'] . '_' . ($bumonKey + 1) . '_' . str_pad($addRow['小分け行番号'], 2, '0', STR_PAD_LEFT);
                                             $addRowID = $row['行番号'] . '_' . str_pad($addRow['小分け行番号'], 2, '0', STR_PAD_LEFT);
                                             ?>
+                                            <!--suppress HtmlUnknownAttribute --><?php /* divタグにname属性は無いのでＮＧだが、改修は保留。改修可能ならば「data-name」のようにする */ ?>
                                             <div class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
                                                  id="bumonCellArea_<?= h($rowID) ?>"
                                                  name="bumon_<?= h($addRowID) ?>">
@@ -787,6 +797,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
         </div>
         <div id="additionalRowTemplate_Bumon" class="<?= h($classHiddenTemplate) ?>">
             <?php if ($meisaiFormData['hidZenBumonFlag'] === '1'): /* 全部門の場合のみ */ ?>
+                <!--suppress HtmlUnknownAttribute --><?php /* divタグにname属性は無いのでＮＧだが、改修は保留。改修可能ならば「data-name」のようにする */ ?>
                 <div id="bumonCellArea_---replaceID---" name="---hacchuAmountCellBumonName---"
                      class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake">
                     <hr/>

@@ -1,6 +1,8 @@
 <?php
 /**
  * Aspit
+ *
+ * @noinspection SpellCheckingInspection 発注入力ではASP互換の名前を使っているためスペルチェックしない
  */
 declare(strict_types=1);
 
@@ -102,7 +104,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT [MNT_発注表示項目].[項目ID]
-      ,ISNULL([MNT_特別ﾗﾍﾞﾙ置換].[置換ﾗﾍﾞﾙ], [MNT_発注表示項目].[表示項目名]) AS 表示項目名
+      ,ISNULL(CONVERT(varchar(50),[MNT_特別ﾗﾍﾞﾙ置換].[置換ﾗﾍﾞﾙ]), [MNT_発注表示項目].[表示項目名]) AS 表示項目名
       ,[MNT_発注表示項目].[項目説明divID]
       ,[MNT_発注表示項目].[TBL項目名]
       ,[MNT_発注表示項目].[発注支援区分]  --検索実行後、発注支援機能を使用しているかどうかで絞り込むため
@@ -129,7 +131,7 @@ SQL;
             //データが無い場合は標準表示項目データを取得
             $sql = <<<SQL
 SELECT [MNT_発注表示項目].[項目ID]
-      ,ISNULL([MNT_特別ﾗﾍﾞﾙ置換].[置換ﾗﾍﾞﾙ], [MNT_発注表示項目].[表示項目名]) AS 表示項目名
+      ,ISNULL(CONVERT(varchar(50),[MNT_特別ﾗﾍﾞﾙ置換].[置換ﾗﾍﾞﾙ]), [MNT_発注表示項目].[表示項目名]) AS 表示項目名
       ,[MNT_発注表示項目].[項目説明divID]
       ,[MNT_発注表示項目].[TBL項目名]
       ,0 AS [発注支援区分]
@@ -677,7 +679,7 @@ SELECT [M_摘要名称].[摘要CD]
    AND [M_摘要名称].[仕入先CD] = :shiiresakiCode
  UNION ALL
 SELECT 0
-      ,'選択無し'
+      ,N'選択無し'
       ,''
  ORDER BY [摘要CD]
 SQL;
@@ -1901,7 +1903,7 @@ SELECT DISTINCT
     ON [WK_行].企業CD = [WK_列].企業CD
    AND [WK_行].店舗CD = [WK_列].店舗CD
  WHERE NOT EXISTS (
-SELECT TOP 1 *
+SELECT *
   FROM [WH_発注入力更新2018_実績]
  WHERE [WH_発注入力更新2018_実績].[AspitID] = :aspitID_3
    AND [WH_発注入力更新2018_実績].[作成日時] = :createDateTime_3
@@ -3374,7 +3376,7 @@ SELECT DISTINCT
       ,CASE WHEN :zenBumonFlag_1 = 1 THEN 0 ELSE [検索時発注量] END AS [検索時発注量]
       ,CASE WHEN :zenBumonFlag_2 = 1 THEN 0 ELSE [発注量] END AS [発注量]
       ,CASE WHEN :zenBumonFlag_3 = 1 THEN 0 ELSE ISNULL([更新ﾌﾗｸﾞ], 0) END AS [更新ﾌﾗｸﾞ]
-      ,CASE WHEN :zenBumonFlag_4 = 1 THEN '' ELSE CASE WHEN ISNULL([更新ﾌﾗｸﾞ], 0) = 0 THEN '' ELSE '＊' END END AS [＊マーク]
+      ,CASE WHEN :zenBumonFlag_4 = 1 THEN '' ELSE CASE WHEN ISNULL([更新ﾌﾗｸﾞ], 0) = 0 THEN '' ELSE N'＊' END END AS [＊マーク]
       ,[検索後追加行ﾌﾗｸﾞ]
   FROM [WH_発注入力更新2018_小分け追加行] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime

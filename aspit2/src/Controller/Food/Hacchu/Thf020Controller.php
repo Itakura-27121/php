@@ -1,6 +1,8 @@
 <?php
 /**
  * Aspit
+ *
+ * @noinspection SpellCheckingInspection 発注入力ではASP互換の名前を使っているためスペルチェックしない
  */
 declare(strict_types=1);
 
@@ -232,7 +234,7 @@ class Thf020Controller extends BaseAspitHacchuController
 
             //発注想定日が引継ぎ値で渡っていなければ取得する
             if ($searchFormData['hidHatchuSoteibi'] === '') {
-                $searchFormData['hidHatchuSoteibi'] = $thf020dao->selectHacchuSouteiDate();;
+                $searchFormData['hidHatchuSoteibi'] = $thf020dao->selectHacchuSouteiDate();
             }
             //指定納品日があれば指定納品日を基準日にセット（無ければ発注想定日をセット）
             if ($searchFormData['hidNohimbi'] !== '') {
@@ -395,7 +397,7 @@ class Thf020Controller extends BaseAspitHacchuController
             $this->addJsBoolParameter('KEEP_DISPLAY_CRITERIA_DAIBUNRUI', ($searchFormData["hidKensakuHyojiKubun_Daibunrui"] === "1"));
             $this->addJsBoolParameter('KEEP_DISPLAY_CRITERIA_CHUBUNRUI', ($searchFormData["hidKensakuHyojiKubun_Chubunrui"] === "1"));
             $this->addJsBoolParameter('KEEP_DISPLAY_CRITERIA_SHOKUZAI_CODE', ($searchFormData["hidKensakuHyojiKubun_ShokuzaiCD"] === "1"));
-            $this->addJsBoolParameter('KEEP_DISPLAY_CRITERIA_SHOKUZAI_NAME', ($searchFormData["hidKensakuHyojiKubun_ShokuzaiMeisho"] === "1"));;
+            $this->addJsBoolParameter('KEEP_DISPLAY_CRITERIA_SHOKUZAI_NAME', ($searchFormData["hidKensakuHyojiKubun_ShokuzaiMeisho"] === "1"));
             $this->addJsBoolParameter('KEEP_DISPLAY_CRITERIA_HACCHU_POINT', ($searchFormData['useHacchuSupportFlag'] === '1'));
             $this->addJsBoolParameter('ERROR_CODE_PARAMETER_SHORTNESS', ($parameterShortnessFlag === '1'));
             $this->addJsBoolParameter('IS_EDGE', $this->isEdge());
@@ -1345,14 +1347,13 @@ class Thf020Controller extends BaseAspitHacchuController
      */
     private function createErrorInformationData(array $updateTarget, string $shimeTime): array
     {
-        $errorInformationData = [
+        return [
             '仕入先名'   => $updateTarget['仕入先名'],
             '配送パターン' => $updateTarget['配送ﾊﾟﾀｰﾝ名称'],
             '納品日'    => $updateTarget['納品日'],
             '締時間'    => $shimeTime,
             '対象件数'   => $updateTarget['件数'],
         ];
-        return $errorInformationData;
     }
 
     /**
