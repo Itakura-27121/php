@@ -80,6 +80,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmfd50', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_FC_KANRI_MASTER', 'tmfd50', 'updateFcKanriMaster');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FC_KANRI_MASTER', 'tmfd50', 'loadLayerFcKanriMaster');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_CHOICE_SHIIRESAKI', 'tmfd50', 'loadLayerChoiceShiiresaki');
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData'));
@@ -236,6 +237,36 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->set(compact('resultCode', 'settingList'));
     }
 
+    /**
+     * 課金対象仕入先選択レイヤHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfd50/loadLayerChoiceShiiresaki で呼ばれる。
+     */
+    public function loadLayerChoiceShiiresaki()
+    {
+        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+        $this->logger->operation('課金対象仕入先選択レイヤHTML読み込み処理');
+        $this->logger->debug('Tmfd50Controller->loadLayerChoiceShiiresaki：課金対象仕入先選択レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $dao = new Tmfd50Dao($this);
+        $settingList = [];
+
+        try {
+            //TODO: 画面表示に必要な情報の取得
+            $settingList = $dao->selectSettingList();
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmfd50Controller->loadLayerChoiceShiiresaki：課金対象仕入先選択レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・画面固有View変数の初期化
+        //TODO: CTPファイルの処理に渡す値を指定
+        $this->set(compact('resultCode', 'settingList'));
+    }
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。

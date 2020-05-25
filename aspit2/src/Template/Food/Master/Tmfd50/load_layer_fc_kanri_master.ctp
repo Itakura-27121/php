@@ -97,8 +97,7 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <?= $this->AspitFood->text('seikyuMotoInfo1', 50, ['id' => 'seikyuMotoInfo1_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
                         <label>
-                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox1',
-                                ['checked' => '0']); ?>
+                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox1', ['checked' => '0']); ?>
                             請求元情報１を太字にしたい場合はチェックを入れてください。
                         </label>
                     </td>
@@ -110,8 +109,7 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <?= $this->AspitFood->text('seikyuMotoInfo2', 50, ['id' => 'seikyuMotoInfo2_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
                         <label>
-                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox2',
-                                ['checked' => '0']); ?>
+                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox2', ['checked' => '0']); ?>
                             請求元情報２を太字にしたい場合はチェックを入れてください。
                         </label>
                     </td>
@@ -123,8 +121,7 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <?= $this->AspitFood->text('seikyuMotoInfo3', 50, ['id' => 'seikyuMotoInfo3_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
                         <label>
-                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox3',
-                                ['checked' => '0']); ?>
+                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox3', ['checked' => '0']); ?>
                             請求元情報３を太字にしたい場合はチェックを入れてください。
                         </label>
                     </td>
@@ -202,9 +199,9 @@ $colspan = 6;
                     </td>
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
-                            <?= $this->AspitFood->select('tradeSakiBankTenpoSelect', [], ['id' => 'tradeSakiBankTenpoSelect_loadLayerFcKanriMaster']); ?>
-                            <?= $this->AspitFood->text('tradeSakiBankTenpoText', 4, ['id' => 'tradeSakiBankTenpoText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
-                            <div id="actionSearchBankTenpo" class="normal-button text-button">
+                            <?= $this->AspitFood->select('tradeSakiBankBranchSelect', [], ['id' => 'tradeSakiBankBranchSelect_loadLayerFcKanriMaster']); ?>
+                            <?= $this->AspitFood->text('tradeSakiBankBranchText', 4, ['id' => 'tradeSakiBankBranchText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
+                            <div id="actionSearchBankBranch" class="normal-button text-button">
                                 検索
                             </div>
                         </div>
