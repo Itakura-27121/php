@@ -44,29 +44,31 @@ $classHacchuAmountText = $this->isTablet() ? 'display-none text-box' : 'numeric-
 $addButtonText = $this->isTablet() ? '追<br>加' : '追加';
 $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
 ?>
-    <div class="display-none initial-exist-work-area">
-        <?php /* 新たに読み込まれた要素 */ ?>
-        <div class="initial-exist-load">
-            <?php foreach ($pagingData->data as $row): ?>
-                <?= $this->AspitFood->hidden('initialExist_' . $row['行番号'] . '-1', ['value' => 'initialExist_' . $row['行番号'] . '-1']) ?>
-                <?php foreach ($row['追加行リスト'] as $addRow): ?>
-                    <?= $this->AspitFood->hidden('initialExist_' . $row['行番号'] . '-' . $addRow['小分け行番号'], ['value' => 'initialExist']) ?>
-                <?php endforeach; ?>
+<?php /*▼▼▼ 操作用非表示領域の開始 ▼▼▼*/ ?>
+<div class="display-none initial-exist-work-area">
+    <?php /* 新たに読み込まれた要素 */ ?>
+    <div class="initial-exist-load">
+        <?php foreach ($pagingData->data as $row): ?>
+            <?= $this->AspitFood->hidden('initialExist_' . $row['行番号'] . '-1', ['value' => 'initialExist_' . $row['行番号'] . '-1']) ?>
+            <?php foreach ($row['追加行リスト'] as $addRow): ?>
+                <?= $this->AspitFood->hidden('initialExist_' . $row['行番号'] . '-' . $addRow['小分け行番号'], ['value' => 'initialExist']) ?>
             <?php endforeach; ?>
-        </div>
-        <?php /* 追加された小分け追加行 */ ?>
-        <div class="initial-exist-insert">
-            <?php foreach ($targetDataList['INSERT対象データリスト'] as $row): ?>
-                <?= $this->AspitFood->hidden('initialExist_' . $row['行番号'] . '-' . $row['小分け行番号'], ['value' => 'initialExist']) ?>
-            <?php endforeach; ?>
-        </div>
-        <?php /* 削除された小分け追加行 */ ?>
-        <div class="initial-exist-delete">
-            <?php foreach ($targetDataList['DELETE対象データリスト'] as $row): ?>
-                <?= $this->AspitFood->hidden('initialExistDelete_' . $row['行番号'] . '-' . $row['小分け行番号'], ['value' => 'initialExist_' . $row['行番号'] . '-' . $row['小分け行番号']]) ?>
-            <?php endforeach; ?>
-        </div>
+        <?php endforeach; ?>
     </div>
+    <?php /* 追加された小分け追加行 */ ?>
+    <div class="initial-exist-insert">
+        <?php foreach ($targetDataList['INSERT対象データリスト'] as $row): ?>
+            <?= $this->AspitFood->hidden('initialExist_' . $row['行番号'] . '-' . $row['小分け行番号'], ['value' => 'initialExist']) ?>
+        <?php endforeach; ?>
+    </div>
+    <?php /* 削除された小分け追加行 */ ?>
+    <div class="initial-exist-delete">
+        <?php foreach ($targetDataList['DELETE対象データリスト'] as $row): ?>
+            <?= $this->AspitFood->hidden('initialExistDelete_' . $row['行番号'] . '-' . $row['小分け行番号'], ['value' => 'initialExist_' . $row['行番号'] . '-' . $row['小分け行番号']]) ?>
+        <?php endforeach; ?>
+    </div>
+</div>
+<?php /*▲▲▲ 操作用非表示領域の終了 ▲▲▲*/ ?>
 
 <?php if ($meisaiFormData['meisaiOnlyFlag'] !== '1'): ?>
     <?= $this->AspitFood->hidden('existsInputData', ['value' => $existsInputData]) ?>
