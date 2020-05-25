@@ -419,7 +419,7 @@ class Thf020Controller extends BaseAspitHacchuController
      * @throws AspitDatabaseException DBエラー時
      * @throws AspitException         表示項目無し時
      */
-    public function setSessionCacheByMHacchuControl(Thf020Dao $thf020dao, bool $indexFlag = FALSE)
+    private function setSessionCacheByMHacchuControl(Thf020Dao $thf020dao, bool $indexFlag = FALSE)
     {
         // index()からの呼び出し（初期表示処理）または セッションキャッシュが空の場合 → 設定値の再取得を行う
         if ($indexFlag || !$this->loadSessionCache("")) {
@@ -441,7 +441,7 @@ class Thf020Controller extends BaseAspitHacchuController
      * @param string $urlHacchuStatusList    : 発注状況一覧への遷移先URL
      * @param bool   $parameterShortnessFlag : パラメータ不足エラー時true
      */
-    public function goToError(string $resultMessage, array $formData, string $urlHacchuStatusList, bool $parameterShortnessFlag)
+    private function goToError(string $resultMessage, array $formData, string $urlHacchuStatusList, bool $parameterShortnessFlag)
     {
         $this->viewBuilder()->setTemplate('error');
         $this->addJsBoolParameter('ERROR_CODE_PARAMETER_SHORTNESS', ($parameterShortnessFlag));
@@ -1041,7 +1041,7 @@ class Thf020Controller extends BaseAspitHacchuController
     /**
      * 現在のDB日時（yyyy/MM/dd HH:mm:ss）の取得処理。
      *
-     * URL:/ASPIT_BASE/food/hacchu/thf460/getDatabaseTime で呼ばれる。
+     * URL:/ASPIT_BASE/food/hacchu/thf020/getDatabaseTime で呼ばれる。
      *
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -1058,7 +1058,7 @@ class Thf020Controller extends BaseAspitHacchuController
     /**
      * 他画面へのページ遷移時アクションログ出力
      *
-     * URL:/ASPIT_BASE/food/hacchu/thf460/insertActionLog で呼ばれる。
+     * URL:/ASPIT_BASE/food/hacchu/thf020/insertActionLog で呼ばれる。
      */
     public function insertActionLog()
     {
@@ -1833,7 +1833,7 @@ class Thf020Controller extends BaseAspitHacchuController
      * @param array  $formData
      * @return array : アクションログで出力するパラメータ配列
      */
-    public function getParameterForActionLog(string $timing, array $formData): array
+    private function getParameterForActionLog(string $timing, array $formData): array
     {
         $paramList = [];
         switch ($timing) {
