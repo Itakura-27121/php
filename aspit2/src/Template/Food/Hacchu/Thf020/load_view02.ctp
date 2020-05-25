@@ -74,9 +74,12 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
     <?= $this->AspitFood->hidden('existsInputData', ['value' => $existsInputData]) ?>
     <?= $this->AspitFood->hidden('parameterShortnessFlag', ['value' => $parameterShortnessFlag]) ?>
     <?= $this->AspitFood->hidden('view02ResultMessage', ['value' => $resultMessage]) ?>
-    <?php if ($this->isTablet()): ?>
-        <div id="idView02DivTablet">
-    <?php endif; ?>
+    <?php
+    if ($this->isTablet()):
+        //タブレット時に限り、div#idView02DivTablet開始
+        echo '<div id="idView02DivTablet">';
+    endif;
+    ?>
 <?php endif; ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -135,17 +138,20 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
         <?php endif; ?>
         <div id="hacchuInformationArea" class="flexbox-flex-start">
             <div id="hacchuTotalKingakuArea" class="base-color-text font-bold">
-                    <span class="total-amount <?= h($meisaiFormData['displayContentHacchuShimeIncompleteDisplayFlag'] ? '' : 'display-none') ?>">
+                    <span
+                        class="total-amount <?= h($meisaiFormData['displayContentHacchuShimeIncompleteDisplayFlag'] ? '' : 'display-none') ?>">
                             発注未締合計金額：<span
-                                id="hacchuTotalShimeIncomplete"><?= h(number_format((float)$meisaiFormData['displayContentHacchuShimeIncomplete'])) ?></span>円
+                            id="hacchuTotalShimeIncomplete"><?= h(number_format((float)$meisaiFormData['displayContentHacchuShimeIncomplete'])) ?></span>円
                         </span>
-                <span class="total-amount <?= h($meisaiFormData['displayContentHacchuShimeCompleteDisplayFlag'] ? '' : 'display-none') ?>">
+                <span
+                    class="total-amount <?= h($meisaiFormData['displayContentHacchuShimeCompleteDisplayFlag'] ? '' : 'display-none') ?>">
                             発注締済合計金額：<span
-                            id="hacchuTotalShimeComplete"><?= h(number_format((float)$meisaiFormData['displayContentHacchuShimeComplete'])) ?></span>円
+                        id="hacchuTotalShimeComplete"><?= h(number_format((float)$meisaiFormData['displayContentHacchuShimeComplete'])) ?></span>円
                         </span>
-                <span class="total-amount <?= $meisaiFormData['displayContentTotalKingakuDisplayFlag'] ? '' : 'display-none' ?>">
+                <span
+                    class="total-amount <?= $meisaiFormData['displayContentTotalKingakuDisplayFlag'] ? '' : 'display-none' ?>">
                             発注未締/締済合計金額：<span
-                            id="hacchuTotalKingaku"><?= h(number_format((float)$meisaiFormData['displayContentTotalKingaku'])) ?></span>円
+                        id="hacchuTotalKingaku"><?= h(number_format((float)$meisaiFormData['displayContentTotalKingaku'])) ?></span>円
                         </span>
                 <?= $this->AspitFood->hidden('displayContentTotalKingaku', ['value' => $meisaiFormData['displayContentTotalKingaku']]) ?>
                 <?= $this->AspitFood->hidden('displayContentHacchuShimeComplete', ['value' => $meisaiFormData['displayContentHacchuShimeComplete']]) ?>
@@ -479,7 +485,8 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                          class="hacchu-amount-cell id-include-kowake <?= h($classUseDateValidateDisplayNone) ?>">
                                         <div class="flexbox-space-between <?= h($classTabletRowHeight) ?>">
                                             <?php if ($addRowInputUseKubun !== '0'): ?>
-                                                <div class="add-button    command-button text-button <?= h($classVisibleAddButton) ?>">
+                                                <div
+                                                    class="add-button command-button text-button <?= h($classVisibleAddButton) ?>">
                                                     <?= $addButtonText ?>
                                                 </div>
                                             <?php else: ?>
@@ -511,14 +518,16 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                             <hr>
                                             <div class="flexbox-space-between <?= h($classTabletRowHeight) ?>">
                                                 <?php if ($addRowInputUseKubun !== '0'): ?>
-                                                    <div class="<?= h($classAddButton) ?> <?= h($classVisibleAddButton) ?>">
+                                                    <div
+                                                        class="<?= h($classAddButton) ?> <?= h($classVisibleAddButton) ?>">
                                                         <?= $addButtonText ?>
                                                     </div>
                                                 <?php endif; ?>
                                                 <div id="totalHacchuAmount_<?= h($rowID) ?>"
                                                      class="flexbox-flex-end total-hacchu-amount <?= h($classTotalHacchuAmountWidthNotButton) ?>"><?= $zenBumonHacchuAmountDataList[$rowID]['合計発注量'] ?></div>
                                                 <?php if ($addRowInputUseKubun !== '0'): ?>
-                                                    <div class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
+                                                    <div
+                                                        class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
                                                         <?= $deleteButtonText ?>
                                                     </div>
                                                 <?php endif; ?>
@@ -533,9 +542,10 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                     ?>
                                     <td class="hacchu-amount-data-bumon-<?= h($bumonKey + 1) ?> cell-criteria-field <?= 'short-width' . $classFooterPcOrTablet ?>">
                                         <!--suppress HtmlUnknownAttribute --><?php /* divタグにname属性は無いのでＮＧだが、改修は保留。改修可能ならば「data-name」のようにする */ ?>
-                                        <div class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake  <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
-                                             id="bumonCellArea_<?= h($rowID) ?>"
-                                             name="bumon_<?= h($addRowID) ?>">
+                                        <div
+                                            class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake  <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
+                                            id="bumonCellArea_<?= h($rowID) ?>"
+                                            name="bumon_<?= h($addRowID) ?>">
                                             <?php foreach ($zenBumonHacchuAmountDataList[$addRowID] as $bumonCode => $bumonAmountData): ?>
                                                 <?php if ($bumonCode == $bumonData['部門CD']): ?>
                                                     <div class="flexbox-center">
@@ -559,9 +569,10 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                             $addRowID = $row['行番号'] . '_' . str_pad($addRow['小分け行番号'], 2, '0', STR_PAD_LEFT);
                                             ?>
                                             <!--suppress HtmlUnknownAttribute --><?php /* divタグにname属性は無いのでＮＧだが、改修は保留。改修可能ならば「data-name」のようにする */ ?>
-                                            <div class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
-                                                 id="bumonCellArea_<?= h($rowID) ?>"
-                                                 name="bumon_<?= h($addRowID) ?>">
+                                            <div
+                                                class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
+                                                id="bumonCellArea_<?= h($rowID) ?>"
+                                                name="bumon_<?= h($addRowID) ?>">
                                                 <hr>
                                                 <?php foreach ($zenBumonHacchuAmountDataList[$addRowID] as $bumonCode => $bumonAmountData): ?>
                                                     <?php if ($bumonCode == $bumonData['部門CD']): ?>
@@ -672,12 +683,14 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                     $classVisibleAddButtonAddRow = count($row['追加行リスト']) === $addDataKey + 1 && $addDataKey < 8 && $row['小分け入力ﾌﾗｸﾞ'] === '1' && $row[DailyShowItemID::SHIIRESAKI_CODE] !== '0' ? '' : 'visibility-hidden';
                                     $classVisibleDeleteButton = $addRow['検索後追加行ﾌﾗｸﾞ'] === '1' && $row['小分け入力ﾌﾗｸﾞ'] === '1' ? '' : 'visibility-hidden';
                                     ?>
-                                    <div id="kowakeRowArea_<?= h($row['行番号'] . '_' . str_pad($addRow['小分け行番号'], 2, '0', STR_PAD_LEFT)) ?>"
-                                         class="hacchu-amount-cell id-include-kowake <?= h($classUseDateValidateDisplayNone) ?>">
+                                    <div
+                                        id="kowakeRowArea_<?= h($row['行番号'] . '_' . str_pad($addRow['小分け行番号'], 2, '0', STR_PAD_LEFT)) ?>"
+                                        class="hacchu-amount-cell id-include-kowake <?= h($classUseDateValidateDisplayNone) ?>">
                                         <hr>
                                         <div class="flexbox-space-between">
                                             <?php if ($addRowInputUseKubun !== '0'): ?>
-                                                <div class="<?= h($classAddButton) ?> <?= h($classVisibleAddButtonAddRow) ?>">
+                                                <div
+                                                    class="<?= h($classAddButton) ?> <?= h($classVisibleAddButtonAddRow) ?>">
                                                     <?= $addButtonText ?>
                                                 </div>
                                             <?php endif; ?>
@@ -698,7 +711,8 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                                 <?= $this->AspitFood->hidden('updateFlag_' . $rowID, ['value' => '0', 'class' => 'update-flag id-include-kowake name-include-kowake']) ?>
                                             </div>
                                             <?php if ($addRowInputUseKubun !== '0'): ?>
-                                                <div class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
+                                                <div
+                                                    class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
                                                     <?= $deleteButtonText ?>
                                                 </div>
                                             <?php endif; ?>
@@ -725,7 +739,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                     $cellID = '';
                             } ?>
                             <td <?= h($cellID !== '' ? 'id=' . $cellID : '') ?>
-                                    class="cell-criteria-field <?= h($cell['className']) ?>">
+                                class="cell-criteria-field <?= h($cell['className']) ?>">
                                 <?= h($row[$cell['項目ID']]) ?>
                             </td>
                         <?php endif; ?>
@@ -851,6 +865,11 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
     <?php endif; ?>
     <input type="hidden" id="resultCode" value="<?= h($resultCode) ?>"/>
 <?php endif; ?>
-<?php if ($meisaiFormData['meisaiOnlyFlag'] !== '1' && $this->isTablet()): ?>
-    </div>
+<?php if ($meisaiFormData['meisaiOnlyFlag'] !== '1'): ?>
+    <?php
+    if ($this->isTablet()):
+        echo '</div>';
+        //タブレット時に限り、div#idView02DivTablet終了
+    endif;
+    ?>
 <?php endif; ?>
