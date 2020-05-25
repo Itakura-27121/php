@@ -169,12 +169,12 @@ $colspan = 6;
                         <?= $this->AspitFood->select('paymentDaySelect', $shimeDayOptions, ['id' => 'paymentDaySelect_loadLayerFcKanriMaster', 'val' => '99']); ?>
                         <?php
                         $paymentDayOptions = [
-                            ExistsFilter::EXISTS     => '土日祝祭日前',
-                            '2'                      => '土日祝祭日明け',
-                            ExistsFilter::NOT_EXISTS => '土日祝祭日考慮しない',
+                            '1' => '土日祝祭日前',
+                            '2' => '土日祝祭日明け',
+                            '0' => '土日祝祭日考慮しない',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('paymentDayRadio', $paymentDayOptions, ['val' => ExistsFilter::NOT_EXISTS]); ?>
+                        <?= $this->AspitFood->radio('paymentDayRadio', $paymentDayOptions, ['val' => '0']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -259,11 +259,11 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $outputTypeOptions = [
-                            ExistsFilter::EXISTS => '一括出力',
-                            '2'                  => '仕入分とその他を分割して出力',
+                            '1' => '一括出力',
+                            '2' => '仕入分とその他を分割して出力',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('outputType', $outputTypeOptions, ['val' => ExistsFilter::EXISTS]); ?>
+                        <?= $this->AspitFood->radio('outputType', $outputTypeOptions, ['val' => '1']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -271,11 +271,11 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $taxCalculateMethodOptions = [
-                            ExistsFilter::EXISTS => '税抜金額の積み上げ',
-                            '2'                  => '税込金額の積み上げ',
+                            '1' => '税抜金額の積み上げ',
+                            '2' => '税込金額の積み上げ',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('taxCalculateMethod', $taxCalculateMethodOptions, ['val' => ExistsFilter::EXISTS]); ?>
+                        <?= $this->AspitFood->radio('taxCalculateMethod', $taxCalculateMethodOptions, ['val' => '1']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -283,12 +283,12 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $hasuShoriOptions = [
-                            ExistsFilter::NOT_EXISTS => '切捨',
-                            ExistsFilter::EXISTS     => '四捨五入',
-                            '2'                      => '切上',
+                            '0' => '切捨',
+                            '1' => '四捨五入',
+                            '2' => '切上',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('hasuShori', $hasuShoriOptions, ['val' => ExistsFilter::EXISTS]); ?>
+                        <?= $this->AspitFood->radio('hasuShori', $hasuShoriOptions, ['val' => '1']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -296,11 +296,11 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $taxCalculateUnitOptions = [
-                            ExistsFilter::EXISTS => '請求単位',
-                            '2'                  => '伝票単位',
+                            '1' => '請求単位',
+                            '2' => '伝票単位',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('taxCalculateUnit', $taxCalculateUnitOptions, ['val' => ExistsFilter::EXISTS]); ?>
+                        <?= $this->AspitFood->radio('taxCalculateUnit', $taxCalculateUnitOptions, ['val' => '1']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -308,18 +308,18 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $hasuDigitOptions = [
-                            ExistsFilter::EXISTS => '1円',
-                            '2'                  => '10円',
-                            '3'                  => '100円',
+                            '1' => '1円',
+                            '2' => '10円',
+                            '3' => '100円',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('sumHasuDigit', $hasuDigitOptions, ['val' => ExistsFilter::EXISTS]); ?>
+                        <?= $this->AspitFood->radio('sumHasuDigit', $hasuDigitOptions, ['val' => '1']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">仕入分合計端数処理</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->radio('sumHasuShori', $hasuShoriOptions, ['val' => ExistsFilter::EXISTS]); ?>
+                        <?= $this->AspitFood->radio('sumHasuShori', $hasuShoriOptions, ['val' => '1']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -327,7 +327,7 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
                             <div>
-                                <?= $this->AspitFood->text('royaltyRate', 6, ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'numeric-6']); ?>
+                                <?= $this->AspitFood->text('royaltyRate', 6, ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'numeric-6', 'val' => '0']); ?>
                                 ％
                             </div>
                             <span>※０％が設定されている場合はロイヤリティの計算は行われません</span>
@@ -355,9 +355,9 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $royaltyGetsudoOptions = [
-                            ExistsFilter::NOT_EXISTS => '当月',
-                            ExistsFilter::EXISTS     => '前月',
-                            '2'                      => '前々月',
+                            '0' => '当月',
+                            '1' => '前月',
+                            '2' => '前々月',
                         ];
                         ?>
                         <?= $this->AspitFood->select('royaltyGetsudo', $royaltyGetsudoOptions, ['id' => 'royaltyGetsudo_loadLayerFcKanriMaster', 'val' => '0']); ?>
@@ -368,23 +368,23 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <?php
                         $royaltyUriageOptions = [
-                            ExistsFilter::NOT_EXISTS => '総売上',
-                            ExistsFilter::EXISTS     => '純売上',
+                            '0' => '総売上',
+                            '1' => '純売上',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('royaltyUriage', $royaltyUriageOptions, ['val' => ExistsFilter::NOT_EXISTS]); ?>
+                        <?= $this->AspitFood->radio('royaltyUriage', $royaltyUriageOptions, ['val' => '0']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ端数桁</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->radio('royaltyHasuDigit', $hasuDigitOptions, ['val' => ExistsFilter::EXISTS]); ?>
+                        <?= $this->AspitFood->radio('royaltyHasuDigit', $hasuDigitOptions, ['val' => '1']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ端数処理</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->radio('royaltyHasuShori', $hasuShoriOptions, ['val' => ExistsFilter::EXISTS]); ?>
+                        <?= $this->AspitFood->radio('royaltyHasuShori', $hasuShoriOptions, ['val' => '1']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -398,19 +398,19 @@ $colspan = 6;
                 </tr>
                 <?php
                 $seikyuKubunOptions = [
-                    ExistsFilter::NOT_EXISTS => '固定',
-                    ExistsFilter::EXISTS     => '変動',
+                    '0' => '固定',
+                    '1' => '変動',
                 ];
                 $occurUnitOptions = [
-                    ExistsFilter::NOT_EXISTS => '店舗/日',
-                    ExistsFilter::EXISTS     => '日',
-                    '2'                      => '店舗/月',
-                    '3'                      => '月',
+                    '0' => '店舗/日',
+                    '1' => '日',
+                    '2' => '店舗/月',
+                    '3' => '月',
                 ];
                 $meisaiKubunOptions = [
-                    ExistsFilter::NOT_EXISTS => '',
-                    ExistsFilter::EXISTS     => '値引',
-                    '2'                      => '調整',
+                    '0' => '',
+                    '1' => '値引',
+                    '2' => '調整',
                 ];
                 ?>
                 <?php for ($idx = 1; $idx <= 10; $idx++): ?>
@@ -423,13 +423,13 @@ $colspan = 6;
                             <?= $this->AspitFood->text('kingaku_' . $idx, 13, ['id' => 'kingaku_loadLayerFcKanriMaster_' . $idx, 'class' => 'numeric-13']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('seikyuKubun_' . $idx, $seikyuKubunOptions, ['id' => 'seikyuKubun_loadLayerFcKanriMaster_' . $idx, 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                            <?= $this->AspitFood->select('seikyuKubun_' . $idx, $seikyuKubunOptions, ['id' => 'seikyuKubun_loadLayerFcKanriMaster_' . $idx, 'val' => '0']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('occurUnit_' . $idx, $occurUnitOptions, ['id' => 'occurUnit_loadLayerFcKanriMaster_' . $idx, 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                            <?= $this->AspitFood->select('occurUnit_' . $idx, $occurUnitOptions, ['id' => 'occurUnit_loadLayerFcKanriMaster_' . $idx, 'val' => '0']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('meisaiKubun_' . $idx, $meisaiKubunOptions, ['id' => 'meisaiKubun_loadLayerFcKanriMaster_' . $idx, 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                            <?= $this->AspitFood->select('meisaiKubun_' . $idx, $meisaiKubunOptions, ['id' => 'meisaiKubun_loadLayerFcKanriMaster_' . $idx, 'val' => '0']); ?>
                         </td>
                         <td>
                             <?= $this->AspitFood->select('taxRateKubun_' . $idx, TaxRateKubun::getList(), ['id' => 'taxRateKubun_loadLayerFcKanriMaster_' . $idx, 'val' => TaxRateKubun::REDUCED]); ?>
