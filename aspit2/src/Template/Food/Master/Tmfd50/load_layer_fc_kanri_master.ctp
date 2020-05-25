@@ -1,5 +1,7 @@
 <?php
 //インポート
+use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\Master\TaxRateKubun;
 use App\View\AspitFoodView;
 
 /**
@@ -47,37 +49,43 @@ $colspan = 6;
                 <tr>
                     <td class="criteria-cell-label">請求書名称</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuName', 30, ['id' => 'seikyuName_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('seikyuName', 50, ['id' => 'seikyuName_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先郵便番号</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('seikyuSakiPostalCode', 8, ['id' => 'seikyuSakiPostalCode_loadLayerFcKanriMaster', 'class' => 'alphabet']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先住所１</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('seikyuSakiAddress1', 50, ['id' => 'seikyuSakiAddress1_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先住所２</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('seikyuSakiAddress2', 50, ['id' => 'seikyuSakiAddress2_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先担当者</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('seikyuSakiStaff', 50, ['id' => 'seikyuSakiStaff_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先電話番号</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('seikyuSakiTel', 13, ['id' => 'seikyuSakiTel_loadLayerFcKanriMaster', 'class' => 'alphabet']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先ＦＡＸ番号</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('seikyuSakiFax', 13, ['id' => 'seikyuSakiFax_loadLayerFcKanriMaster', 'class' => 'alphabet']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -85,6 +93,7 @@ $colspan = 6;
                         <input type="hidden" class="id" value="description_seikyuMotoInfo">
                     </td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('seikyuSakiInfo1', 50, ['id' => 'seikyuSakiInfo1_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -92,6 +101,7 @@ $colspan = 6;
                         <input type="hidden" class="id" value="description_seikyuMotoInfo">
                     </td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('seikyuSakiInfo2', 50, ['id' => 'seikyuSakiInfo2_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -99,21 +109,50 @@ $colspan = 6;
                         <input type="hidden" class="id" value="description_seikyuMotoInfo">
                     </td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('seikyuSakiInfo3', 50, ['id' => 'seikyuSakiInfo3_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">締日</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?php
+                        $shimeDayOptions = [];
+                        for ($day = 1; $day <= 27; $day++) {
+                            $shimeDayOptions[$day] = $day;
+                        }
+                        $shimeDayOptions[99] = '月末';
+                        ?>
+                        <?= $this->AspitFood->select('shimeDay', $shimeDayOptions, ['id' => 'shimeDay_loadLayerFcKanriMaster', 'val' => '99']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求サイト</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?php
+                        $seikyuSiteOptions = [];
+                        for ($month = 0; $month <= 9; $month++) {
+                            switch ($month) {
+                                case 0:
+                                    $seikyuSiteOptions[$month] = '当月';
+                                    break;
+                                case 1:
+                                    $seikyuSiteOptions[$month] = '翌月';
+                                    break;
+                                case 2:
+                                    $seikyuSiteOptions[$month] = '翌々月';
+                                    break;
+                                default:
+                                    $seikyuSiteOptions[$month] = $month . 'ヵ月後';
+                            }
+                        }
+                        ?>
+                        <?= $this->AspitFood->select('seikyuSite', $seikyuSiteOptions, ['id' => 'seikyuSite_loadLayerFcKanriMaster', 'val' => '0']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">支払期日</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->select('paymentDay', $shimeDayOptions, ['id' => 'paymentDay_loadLayerFcKanriMaster', 'val' => '99']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -122,6 +161,8 @@ $colspan = 6;
                         ＊
                     </td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->select('tradeSakiBankSelect', [], ['id' => 'tradeSakiBankSelect_loadLayerFcKanriMaster']); ?>
+                        <?= $this->AspitFood->text('tradeSakiBankText', 4, ['id' => 'tradeSakiBankText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -130,6 +171,8 @@ $colspan = 6;
                         ＊
                     </td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->select('tradeSakiBankTenpoSelect', [], ['id' => 'tradeSakiBankTenpoSelect_loadLayerFcKanriMaster']); ?>
+                        <?= $this->AspitFood->text('tradeSakiBankTenpoText', 4, ['id' => 'tradeSakiBankTenpoText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -138,6 +181,21 @@ $colspan = 6;
                         ＊
                     </td>
                     <td colspan="<?= $colspan; ?>">
+                        <div class="flexbox-flex-start">
+                            <div>
+                                <?php
+                                $depositTypeOptions = [
+                                    ExistsFilter::ALL        => '選択なし',
+                                    ExistsFilter::NOT_EXISTS => '普通',
+                                    ExistsFilter::EXISTS     => '当座',
+                                ];
+                                ?>
+                                預金種別： <?= $this->AspitFood->select('depositType', $depositTypeOptions, ['id' => 'depositType_loadLayerFcKanriMaster', 'val' => ExistsFilter::ALL]); ?>
+                            </div>
+                            <div>
+                                口座番号： <?= $this->AspitFood->text('accountNumber', 7, ['id' => 'accountNumber_loadLayerFcKanriMaster', 'class' => 'numeric-7']); ?>
+                            </div>
+                        </div>
                     </td>
                 </tr>
                 <tr>
@@ -183,21 +241,32 @@ $colspan = 6;
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ掛率</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('royaltyRate', 6, ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'numeric-6']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ上限金額</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('royaltyMaxKingaku', 13, ['id' => 'royaltyMaxKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ下限金額</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= $this->AspitFood->text('royaltyMinKingaku', 13, ['id' => 'royaltyMinKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ対象月度</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?php
+                        $royaltyGetsudoOptions = [
+                            ExistsFilter::NOT_EXISTS => '当月',
+                            ExistsFilter::EXISTS     => '前月',
+                            '2'                      => '前々月',
+                        ];
+                        ?>
+                        <?= $this->AspitFood->select('royaltyGetsudo', $royaltyGetsudoOptions, ['id' => 'royaltyGetsudo_loadLayerFcKanriMaster', 'val' => '0']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -224,15 +293,44 @@ $colspan = 6;
                     <td class="criteria-cell-label">明細区分</td>
                     <td class="criteria-cell-label">税率区分</td>
                 </tr>
+                <?php
+                $seikyuKubunOptions = [
+                    ExistsFilter::NOT_EXISTS => '固定',
+                    ExistsFilter::EXISTS     => '変動',
+                ];
+                $occurUnitOptions = [
+                    ExistsFilter::NOT_EXISTS => '店舗/日',
+                    ExistsFilter::EXISTS     => '日',
+                    '2'                      => '店舗/月',
+                    '3'                      => '月',
+                ];
+                $meisaiKubunOptions = [
+                    ExistsFilter::NOT_EXISTS => '',
+                    ExistsFilter::EXISTS     => '値引',
+                    '2'                      => '調整',
+                ];
+                ?>
                 <?php for ($idx = 1; $idx <= 10; $idx++): ?>
                     <tr>
-                        <td class="criteria-cell-label"><?= '請求金額' . $idx; ?></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
+                        <td class="criteria-cell-label"><?= h('請求金額' . $idx); ?></td>
+                        <td>
+                            <?= $this->AspitFood->text('columnName_' . $idx, 50, ['id' => 'columnName_loadLayerFcKanriMaster_' . $idx, 'class' => 'width-full']); ?>
+                        </td>
+                        <td>
+                            <?= $this->AspitFood->text('kingaku_' . $idx, 13, ['id' => 'kingaku_loadLayerFcKanriMaster_' . $idx, 'class' => 'numeric-13']); ?>
+                        </td>
+                        <td>
+                            <?= $this->AspitFood->select('seikyuKubun_' . $idx, $seikyuKubunOptions, ['id' => 'seikyuKubun_loadLayerFcKanriMaster_' . $idx, 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                        </td>
+                        <td>
+                            <?= $this->AspitFood->select('occurUnit_' . $idx, $occurUnitOptions, ['id' => 'occurUnit_loadLayerFcKanriMaster_' . $idx, 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                        </td>
+                        <td>
+                            <?= $this->AspitFood->select('meisaiKubun_' . $idx, $meisaiKubunOptions, ['id' => 'meisaiKubun_loadLayerFcKanriMaster_' . $idx, 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                        </td>
+                        <td>
+                            <?= $this->AspitFood->select('taxRateKubun_' . $idx, TaxRateKubun::getList(), ['id' => 'taxRateKubun_loadLayerFcKanriMaster_' . $idx, 'val' => TaxRateKubun::REDUCED]); ?>
+                        </td>
                     </tr>
                 <?php endfor; ?>
                 </tbody>
