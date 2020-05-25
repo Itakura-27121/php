@@ -5,6 +5,8 @@ use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
 /**
+ * 「発注入力」の初期表示のCTPファイル。
+ *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・BaseAspitFoodControllerで設定したView変数
@@ -28,6 +30,7 @@ use App\View\AspitFoodView;
  * @var string        $urlHacchuStatusList
  * @var int           $parameterShortnessFlag
  * @var string        $searchRecordLimit
+ * @version Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  * @version Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  */
 ?>
@@ -77,7 +80,7 @@ use App\View\AspitFoodView;
                     </tr>
                     <tr>
                         <td class="table-cell-center"><span
-                                    id="nowDateDisplayArea"><?= date_create($nowDateTime)->format('H:i') ?></span>
+                                id="nowDateDisplayArea"><?= date_create($nowDateTime)->format('H:i') ?></span>
                         </td>
                     </tr>
                 </table>
@@ -405,8 +408,7 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_ShokuzaiCD', ['value' => $searchFormData['hidKensakuHyojiKubun_ShokuzaiCD']]);            //検索部食材コード表示区分                  ?>
         <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_ShokuzaiMeisho', ['value' => $searchFormData['hidKensakuHyojiKubun_ShokuzaiMeisho']]);    //検索部食材名称表示区分                  ?>
         <?= $this->AspitFood->hidden('hidWorkCreateDateTime_THF100', ['value' => $searchFormData['hidWorkCreateDateTime_THF100']]);                  //ワーク作成日時(THF100)                  ?>
-        <?= $this->AspitFood->hidden('hidBackInfo', ['value' => $searchFormData['hidBackInfo']]);                                                    //発注状況一覧からの遷移用                  ?>
-    </form>
+        <?= $this->AspitFood->hidden('hidBackInfo', ['value' => $searchFormData['hidBackInfo']]);                                                    //発注状況一覧からの遷移用                  ?>    </form>
 
     <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
     <div class="layer-description" id="description_OBConfig">

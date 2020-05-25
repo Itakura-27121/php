@@ -5,6 +5,8 @@ use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
+ * 「発注入力」の明細表示のCTPファイル。
+ *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
@@ -22,6 +24,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $targetDataList
  * @var int           $addRowInputUseKubun
  * @var bool          $existsInputData
+ * @version Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 
 //変数のセット

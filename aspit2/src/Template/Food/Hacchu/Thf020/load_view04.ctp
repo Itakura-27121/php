@@ -3,6 +3,8 @@
 use App\View\AspitFoodView;
 
 /**
+ * 「発注入力」の使用日選択レイヤのCTPファイル。
+ *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
@@ -13,6 +15,7 @@ use App\View\AspitFoodView;
  * @var DateTime      $settingDate
  * @var string        $useDateUseKubun
  * @var string        $resultMessage
+ * @version Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 ?>
 <div id="view04LayerContainer">
@@ -38,7 +41,7 @@ use App\View\AspitFoodView;
     </div>
     <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'useDateForm', 'type' => 'post']); ?>
-    
+
     <?= $this->AspitFood->hidden('shoriMode', ['value' => $meisaiFormData['shoriMode'], 'id' => 'idView04ShoriMode']) ?>
     <?= $this->AspitFood->hidden('createDateTime', ['value' => $meisaiFormData['createDateTime'], 'id' => 'idView04CreateDateTime']) ?>
     <?= $this->AspitFood->hidden('tenpoCode', ['value' => $meisaiFormData['tenpoCode'], 'id' => 'idView04TenpoCode']) ?>
@@ -143,7 +146,7 @@ link-text
             </div>
         </div>
     <?php endif; ?>
-    
+
     <?= $this->AspitFood->formEnd(); ?>
     <div id="messageContainerUseDateSelectLayer" class="display-none">
         <div class="flexbox-center">

@@ -3,6 +3,8 @@
 use App\View\AspitFoodView;
 
 /**
+ * 「発注入力」の明細更新後画面のCTPファイル。
+ *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
@@ -12,10 +14,11 @@ use App\View\AspitFoodView;
  * @var string        $resultMessage
  * @var mixed[]       $errorList
  * @var int           $recordTotal
+ * @version Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 ?>
 <div id="view05Container">
-    
+
     <?= $this->AspitFood->hidden('parameterShortnessFlag', ['value' => $parameterShortnessFlag, 'id' => 'idView05ParameterShortnessFlag']) ?>
     <?= $this->AspitFood->hidden('resultCode', ['value' => $resultCode]) ?>
 
@@ -31,7 +34,7 @@ use App\View\AspitFoodView;
             <?= lfToBr(h($resultMessage)) ?>
         <?php endif; ?>
     </div>
-    
+
     <?php foreach ($errorList as $errorInformationDataList): ?>
         <?php if ($errorInformationDataList['list']): ?>
             <div class="error-information-table-area">

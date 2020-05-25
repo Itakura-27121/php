@@ -42,6 +42,12 @@
 /*global IS_EDGE: false */
 
 /**
+ * 「発注入力」画面用JavaScriptファイル
+ *
+ * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ */
+
+/**
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
@@ -65,12 +71,6 @@
  *
  * @typedef {Object} hacchuNecessaryForm
  * @typedef {Object} frmTransitionTHF10P
- */
-
-/**
- * 「発注入力」画面用JavaScriptファイル
- *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 
 //DateObj
@@ -444,8 +444,8 @@ function afOnloadOnce() { // jshint ignore:line
             if (afExistsUnreflectedInput()) {
                 var xPrevValue = this.prevValue;
                 if (!confirm("入力途中のデータが存在する場合、「更新」を押下してから部門を変更してください。\n" +
-                        "このまま部門を切り替えると入力中のデータがクリアされます。\n" +
-                        "部門を変更しますか？")) {
+                    "このまま部門を切り替えると入力中のデータがクリアされます。\n" +
+                    "部門を変更しますか？")) {
                     this.value = xPrevValue;
                     return;
                 }
