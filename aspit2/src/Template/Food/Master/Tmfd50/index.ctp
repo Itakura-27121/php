@@ -1,6 +1,6 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
@@ -75,34 +75,7 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-
     <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-            </td>
-            <td>
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
-            </td>
-        </tr>
-
         <tr>
             <td class="criteria-cell-label">
                 表示件数
@@ -112,8 +85,44 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                FCｼﾞｰ企業ｺｰﾄﾞ
+            </td>
+            <td>
+                <div id="fcSeeKigyoCodeArea">
+                    <?= $this->AspitFood->text('fcSeeKigyoCodeFrom', 8, ['class' => 'numeric-8']); ?>
+                    ～
+                    <?= $this->AspitFood->text('fcSeeKigyoCodeTo', 8, ['class' => 'numeric-8']); ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                FCｼﾞｰ企業名称
+            </td>
+            <td class="cell-criteria-field">
+                ＊
+                <?= $this->AspitFood->text('fcSeeKigyoName', 50); ?>
+                ＊
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                設定
+            </td>
+            <td class="cell-criteria-field">
+                <?php
+                $settingOptions = [
+                    ExistsFilter::ALL        => '全て',
+                    ExistsFilter::EXISTS     => '設定有りのみ',
+                    ExistsFilter::NOT_EXISTS => '設定無しのみ',
+                ];
+                ?>
+                <?= $this->AspitFood->radio('setting', $settingOptions, ['val' => ExistsFilter::ALL]); ?>
+            </td>
+        </tr>
     </table>
-
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
@@ -127,7 +136,28 @@ use App\View\AspitFoodView;
     <div id="requestAdditionFlexRight"></div>
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
-
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+<div class="layer-description" id="description_seikyuMotoInfo">
+    <div class="flexbox-space-between">
+        <div class="title-main">項目説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <div class="description-seikyuMotoInfo-text1">
+            請求書には、請求元情報として、所在地１・所在地２・企業名称を表示します。<br/>
+            請求書に、上記以外を表示させたい場合に請求元情報１・請求元情報２・請求元情報３を入力してください。
+        </div>
+        <div class="description-seikyuMotoInfo-text2">
+            ※　請求元情報１・請求元情報２・請求元情報３のいづれかが入力されている場合、<br/>
+            請求書には、請求元情報１・請求元情報２・請求元情報３が優先されて表示されます。
+        </div>
+    </div>
+</div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">
     <div class="flexbox-center">
@@ -136,6 +166,4 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
-
-
 

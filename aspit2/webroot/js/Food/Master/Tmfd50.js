@@ -6,6 +6,7 @@
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_FC_KANRI_MASTER: false */
 /*global URL_LOAD_LAYER_FC_KANRI_MASTER: false */
+/*global URL_LOAD_LAYER_CHOICE_SHIIRESAKI: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -62,7 +63,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //更新（コマンドリスト）
                 asOnClick_updateFcKanriMaster();
                 break;
-
+            case "actionOpenLayerChoiceShiiresaki":
+                //レイヤ表示（コマンドリスト）
+                asOnClick_actionOpenLayerChoiceShiiresaki();
+                break;
             case "commandDummy":
                 //ダミー（コマンドリスト）
                 alert("コマンド部のダミーです");
@@ -880,6 +884,45 @@ function as_loadLayerFcKanriMaster(vData) {
         selector: "#layerLevel1Container"
         , name: "as_loadLayerFcKanriMaster"
         , url: URL_LOAD_LAYER_FC_KANRI_MASTER
+        , data: vData
+        , success: function () {
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel);
+        }
+        , error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 設定変更ボタン押下時処理。
+ */
+function asOnClick_actionOpenLayerChoiceShiiresaki() {
+    //仕入先選択レイヤ表示
+    as_actionOpenLayerChoiceShiiresaki(aspit.getFormData(null, null, null));
+}
+
+/**
+ * 仕入先選択レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_actionOpenLayerChoiceShiiresaki(vData) {
+    var xLayerLevel = 2;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    $("#layerLevel2Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel2Container"
+        , name: "as_actionOpenLayerChoiceShiiresaki"
+        , url: URL_LOAD_LAYER_CHOICE_SHIIRESAKI
         , data: vData
         , success: function () {
             //レイヤを初期化して表示
