@@ -675,7 +675,8 @@ function afOnloadOnce() { // jshint ignore:line
 
     //発注量Enterキー打鍵イベント
     $(document).on("keydown", ".text-box", function (e) {
-        if (e.keyCode === 13) {
+        // noinspection JSDeprecatedSymbols
+        if (e.key === "Enter" || e.keyCode === 13) {
             //オブジェクトの現在位置を取得
             var xCurrentPosition = afGetCurrentPosition($(this));
 
@@ -755,7 +756,8 @@ function afOnloadOnce() { // jshint ignore:line
                     nextPageButonUnder.trigger("focus");
                     //次へボタンのEnterキー打鍵イベントでクリックイベントが発火するように設定
                     nextPageButonUnder.on("keydown", function (e) {
-                        if (e.keyCode === 13) {
+                        // noinspection JSDeprecatedSymbols
+                        if (e.key === "Enter" || e.keyCode === 13) {
                             $(this).trigger("click");
                         }
                     });

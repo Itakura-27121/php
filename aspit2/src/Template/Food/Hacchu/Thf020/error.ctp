@@ -1,4 +1,11 @@
 <?php
+/**
+ * Aspit
+ *
+ * @noinspection SpellCheckingInspection 発注入力ではASP互換の名前を使っているためスペルチェックしない
+ */
+declare(strict_types=1);
+
 //インポート
 use App\View\AspitFoodView;
 

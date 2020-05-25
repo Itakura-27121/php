@@ -1,4 +1,11 @@
 <?php
+/**
+ * Aspit
+ *
+ * @noinspection SpellCheckingInspection 発注入力ではASP互換の名前を使っているためスペルチェックしない
+ */
+declare(strict_types=1);
+
 //インポート
 use App\View\AspitFoodView;
 
@@ -79,6 +86,7 @@ use App\View\AspitFoodView;
     </table>
     <?php if ($resultMessage === ''): ?>
         <div id="useDateSelectTableArea">
+            <!--suppress HtmlDeprecatedAttribute --><?php /* alignは削除しても大丈夫と確認出来たら消す */ ?>
             <table id="useDateSelectBottomTable" class="flexbox-center" align="center">
                 <tr>
                     <td>日</td>
