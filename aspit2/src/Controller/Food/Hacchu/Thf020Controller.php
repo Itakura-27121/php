@@ -44,12 +44,13 @@ use App\Controller\Food\Hacchu\Item\Thf020ItemForLogger;
  * URL:/ASPIT_BASE/food/hacchu/thf020/ と対応。
  *
  * @category Controller
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * @version  Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
  */
 class Thf020Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '19.4.15';
+    const REVISION = '20.5.25';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -548,6 +549,7 @@ class Thf020Controller extends BaseAspitHacchuController
             $this->setSessionCacheByMHacchuControl($thf020Dao);
 
             $addRowInputUseKubun = $this->loadSessionCache('小分け入力利用区分');
+            $useFavorite = $this->loadSessionCache('発注入力お気に入り機能使用有無') && !$this->isAspit();
             //jsonFlag が true の場合（更新処理前のワーク更新など、再表示が不要な場合）JSON形式で結果を返却
             if ($meisaiFormData['jsonFlag'] === 'true') {
                 $this->response->type('json');
@@ -740,7 +742,7 @@ class Thf020Controller extends BaseAspitHacchuController
              *-------------------------------------------------*/
             //[WH_発注入力_入力更新]ワークデータのレコードを取得
             $this->logger->debug('Thf020Controller->loadView02：[WH_発注入力更新2018]ワークデータのレコードを取得');
-            $pagingData = $thf020Dao->selectWorkPagingItem($meisaiFormData, $createDateTime, $pagingData);
+            $pagingData = $thf020Dao->selectWorkPagingItem($meisaiFormData, $createDateTime, $pagingData, $useFavorite);
             //未更新データの有無を取得
             $existsInputData = $thf020Dao->selectExistsInputData($createDateTime) === true ? '1' : '0';
             $searchResultCount = 0;
@@ -829,8 +831,22 @@ class Thf020Controller extends BaseAspitHacchuController
             case 'false':
                 //$safeOfFoodDisplayFlag = $this->loadSessionCache('食の安心情報ｻｰﾋﾞｽ使用区分');
                 $safeOfFoodDisplayFlag = false; //【Rev 18.5.15 : 対応しない（常に非表示）】
-                $this->set(compact('pagingData', 'meisaiFormData', 'resultCode', 'resultMessage', 'zenBumonHacchuAmountDataList', 'targetDataList', 'existsInputData',
-                    'safeOfFoodDisplayFlag', 'createDateTime', 'colLabelDataList', 'zenBumonDataList', 'parameterShortnessFlag', 'searchResultCount', 'addRowInputUseKubun'));
+                $this->set(compact('pagingData',
+                        'meisaiFormData',
+                        'resultCode',
+                        'resultMessage',
+                        'zenBumonHacchuAmountDataList',
+                        'targetDataList',
+                        'existsInputData',
+                        'safeOfFoodDisplayFlag',
+                        'createDateTime',
+                        'colLabelDataList',
+                        'zenBumonDataList',
+                        'parameterShortnessFlag',
+                        'searchResultCount',
+                        'addRowInputUseKubun',
+                        'useFavorite')
+                );
         }
     }
 

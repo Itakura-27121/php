@@ -31,7 +31,7 @@ use App\View\AspitFoodView;
  * @var string        $parameterShortnessFlag
  * @var int           $searchResultCount
  * @var int           $addRowInputUseKubun
- * @var int           $useFavorite
+ * @var bool          $useFavorite
  * @version Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  * @version Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
  */
@@ -172,7 +172,14 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                 <?= $this->AspitFood->hidden("recordTotal", ["value" => count($pagingData->data)]) ?>
             </div>
         <?php endif; ?>
-        <div class="flexbox-space-start flexbox-space-between pagination-area">
+        <div class="flexbox-space-between pagination-area">
+            <?php if ($useFavorite): ?>
+                <div class="flexbox-flex-start">
+                    <div id="meisai_faborite_all" class="toggle-checkbox-button text-button">全表示</div>
+                    <div id="meisai_faborite_on" class="toggle-checkbox-button text-button">お気に入りのみ表示</div>
+                    <div id="meisai_faborite_off" class="toggle-checkbox-button text-button">お気に入り以外表示</div>
+                </div>
+            <?php endif; ?>
             <?php if ($meisaiFormData['pagingType'] !== '2'): ?>
                 <?= $this->AspitPaginator->create($pagingData, 'meisai_'); ?>
             <?php else: ?>
@@ -211,6 +218,11 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
             <table id="detailHeader" class="detail-table <?= h('detail-table' . $classFooterPcOrTablet) ?>">
                 <thead>
                 <tr>
+                    <?php if ($useFavorite): ?>
+                        <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
+                            お気に入り
+                        </td>
+                    <?php endif; ?>
                     <?php foreach ($colLabelDataList['メイン項目'] as $key => $item): ?>
                         <?php /* ↓全部門のとき、無視する項目IDをここに書く（固定表示で設定に関係なく出力されるため） */ ?>
                         <?php if (!($meisaiFormData['hidZenBumonFlag'] === '1' && in_array($item['項目ID'], [DailyShowItemID::HACCHU_AMOUNT, DailyShowItemID::TOTAL_HACCHU_AMOUNT]))): ?>
@@ -323,6 +335,11 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                 <?= $this->AspitFood->hidden('validateFlag_' . $row['行番号'], ['value' => '0']) ?>
                 <?= $this->AspitFood->hidden('hacchuTanka_' . $row['行番号'], ['value' => $row[DailyShowItemID::HACCHU_TANKA], 'id' => 'idView02HacchuTanka_' . $row['行番号']]) ?>
 
+                <?php if ($useFavorite): ?>
+                    <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
+                        <?= $this->AspitFood->checkbox('favorite_' . $row['行番号'], ['class' => 'favorite', 'checked' => $row['お気に入り']]) ?>
+                    </td>
+                <?php endif; ?>
                 <?php foreach ($colLabelDataList['メイン項目'] as $labelKey => $cell): ?>
                     <?php /* ↓全部門のとき、無視する項目IDをここに書く（固定表示で設定に関係なく出力されるため） */ ?>
                     <?php if (!($meisaiFormData['hidZenBumonFlag'] === '1' && in_array($cell['項目ID'], [DailyShowItemID::HACCHU_AMOUNT, DailyShowItemID::TOTAL_HACCHU_AMOUNT]))): ?>

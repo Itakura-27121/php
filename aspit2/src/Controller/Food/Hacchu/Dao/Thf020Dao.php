@@ -27,7 +27,8 @@ use App\Common\Utility\NumberUtility;
  * 「発注入力」画面のDAOクラス。
  *
  * @category DataAccessObject
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * @version  Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
  */
 class Thf020Dao extends HacchuDao
 {
@@ -73,6 +74,8 @@ SELECT
       ,[M_発注ｺﾝﾄﾛｰﾙ].[合計金額表示内容_未締]
       ,[M_発注ｺﾝﾄﾛｰﾙ].[ｵｰﾀﾞｰﾌﾞｯｸ設定有無]
       ,[M_発注ｺﾝﾄﾛｰﾙ].[発注入力ﾃﾞｰﾀの締時機]
+      ,[M_発注ｺﾝﾄﾛｰﾙ].[発注入力お気に入り機能使用有無]
+      ,[M_発注ｺﾝﾄﾛｰﾙ].[発注入力初期表示区分]
       ,[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分]
    FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
   INNER JOIN [M_企業修正]
@@ -2903,11 +2906,12 @@ SQL;
      * @param array      $formData
      * @param string     $createDateTime
      * @param PagingItem $pagingData ページネーション用
+     * @param bool       $useFavorite 発注入力お気に入り機能使用有無
      * @return PagingItem
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectWorkPagingItem(array $formData, string $createDateTime, PagingItem $pagingData): PagingItem
+    function selectWorkPagingItem(array $formData, string $createDateTime, PagingItem $pagingData, bool $useFavorite): PagingItem
     {
         //SQL構築（明細表示制御のため、項目ID 1 ～ 33 の項目には項目IDを別名として持たせる）
         if ($formData['hidZenBumonFlag'] === '1') {
@@ -3032,6 +3036,21 @@ SELECT DISTINCT
       ,[WORK].[小分け入力ﾌﾗｸﾞ]
 PARTS;
         }
+        if ($useFavorite) {
+            //お気に入りを表示する場合
+            $sql .= <<<PARTS
+      ,CASE WHEN EXISTS
+       (SELECT * FROM [M_発注入力_お気に入り食材]
+        WHERE [M_発注入力_お気に入り食材].[企業CD] = [WORK].[企業CD]
+          AND [M_発注入力_お気に入り食材].[ﾕｰｻﾞID] = :logonUserId
+          AND [M_発注入力_お気に入り食材].[企業食材CD] = [WORK].[企業食材CD]
+       )
+       THEN 1
+       ELSE 0
+       END AS お気に入り
+PARTS;
+        }
+
         //FROM句
         $sqlFrom = '';
         if ($formData['isRegistered'] !== '1') {
@@ -3135,11 +3154,13 @@ PARTS;
         }
         $sql .= 'ORDER BY [WORK].[行番号] ';
 
+        $aspitSession = $this->getAspitSession();
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        $stmt->bindStrValue('aspitID', $aspitSession->aspitId());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('logonUserId', $aspitSession->logonUserId());
         $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
         if ($formData['hidZenBumonFlag'] === '0') {
             $stmt->bindIntValue('bumonCode', $formData['bumonCode']);
