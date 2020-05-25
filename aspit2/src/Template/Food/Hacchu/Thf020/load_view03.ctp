@@ -3,6 +3,8 @@
 use App\View\AspitFoodView;
 
 /**
+ * 「発注入力」の食材レイヤ - 摘要表示のCTPファイル。
+ *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
@@ -12,6 +14,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $workSummaryData
  * @var int           $resultCode
  * @var string        $resultMessage
+ * @version Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 ?>
 <div id="view03LayerContainer">

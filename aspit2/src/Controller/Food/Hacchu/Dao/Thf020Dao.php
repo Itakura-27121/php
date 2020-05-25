@@ -1124,8 +1124,8 @@ SQL;
     /**
      * 配送パターンをチェックし、配送可能な配送パターンリストを生成する
      *
-     * @param  array $formData
-     * @param  array $deliveryPatternList 配送パターンリスト
+     * @param array $formData
+     * @param array $deliveryPatternList 配送パターンリスト
      * @return array $deliveryPatternList_OK 配送可能な配送パターンリスト
      * @throws AspitDatabaseException  DBエラー時
      */
@@ -1651,7 +1651,7 @@ SELECT [WH_発注入力更新2018].[作成日時]
       ,[WH_発注入力更新2018].[仕入先CD]
       ,[WH_発注入力更新2018].[配送部門CD]
       ,[WH_発注入力更新2018].[配送ﾊﾟﾀｰﾝCD]
-      ,[WH_発注入力更新2018].[科目CD] 
+      ,[WH_発注入力更新2018].[科目CD]
       ,CASE WHEN [発注締ﾌﾗｸﾞ] = 0 AND [WK_発注入力].[ID] <> 0 THEN [WK_発注入力].[ID] ELSE -1 END AS [発注ID]
       ,[WK_発注入力].[発注未締数量] AS [検索時発注量]
 PARTS;
@@ -1875,24 +1875,24 @@ SELECT [WK_行].[作成日時]
 SELECT DISTINCT
        [作成日時],
        [AspitID],
-       [企業CD], 
-       [店舗CD], 
-       [納品日], 
+       [企業CD],
+       [店舗CD],
+       [納品日],
        [指定科目CD],
-       [使用日], 
-       [科目CD], 
-       [企業食材CD], 
-       [仕入先CD], 
-       [配送部門CD], 
+       [使用日],
+       [科目CD],
+       [企業食材CD],
+       [仕入先CD],
+       [配送部門CD],
        [配送ﾊﾟﾀｰﾝCD]
   FROM [WH_発注入力更新2018_実績]
  WHERE [WH_発注入力更新2018_実績].[AspitID] = :aspitID_1
    AND [WH_発注入力更新2018_実績].[作成日時] = :createDateTime_1
        ) [WK_行]
 LEFT JOIN (
-SELECT DISTINCT 
-       [企業CD], 
-       [店舗CD], 
+SELECT DISTINCT
+       [企業CD],
+       [店舗CD],
        [部門CD]
   FROM [WH_発注入力更新2018]
  WHERE [WH_発注入力更新2018].[AspitID] = :aspitID_2
@@ -1905,16 +1905,16 @@ SELECT TOP 1 *
   FROM [WH_発注入力更新2018_実績]
  WHERE [WH_発注入力更新2018_実績].[AspitID] = :aspitID_3
    AND [WH_発注入力更新2018_実績].[作成日時] = :createDateTime_3
-   AND [WK_行].[企業CD] = [WH_発注入力更新2018_実績].[企業CD] 
-   AND [WK_行].[店舗CD] = [WH_発注入力更新2018_実績].[店舗CD] 
-   AND [WK_列].[部門CD] = [WH_発注入力更新2018_実績].[部門CD] 
-   AND [WK_行].[納品日] = [WH_発注入力更新2018_実績].[納品日] 
+   AND [WK_行].[企業CD] = [WH_発注入力更新2018_実績].[企業CD]
+   AND [WK_行].[店舗CD] = [WH_発注入力更新2018_実績].[店舗CD]
+   AND [WK_列].[部門CD] = [WH_発注入力更新2018_実績].[部門CD]
+   AND [WK_行].[納品日] = [WH_発注入力更新2018_実績].[納品日]
    AND [WK_行].[科目CD] = [WH_発注入力更新2018_実績].[科目CD]
-   AND [WK_行].[企業食材CD] = [WH_発注入力更新2018_実績].[企業食材CD] 
-   AND [WK_行].[仕入先CD] = [WH_発注入力更新2018_実績].[仕入先CD] 
-   AND [WK_行].[配送部門CD] = [WH_発注入力更新2018_実績].[配送部門CD] 
-   AND [WK_行].[配送ﾊﾟﾀｰﾝCD] = [WH_発注入力更新2018_実績].[配送ﾊﾟﾀｰﾝCD] 
-   AND [WK_行].[使用日] =  [WH_発注入力更新2018_実績].[使用日] 
+   AND [WK_行].[企業食材CD] = [WH_発注入力更新2018_実績].[企業食材CD]
+   AND [WK_行].[仕入先CD] = [WH_発注入力更新2018_実績].[仕入先CD]
+   AND [WK_行].[配送部門CD] = [WH_発注入力更新2018_実績].[配送部門CD]
+   AND [WK_行].[配送ﾊﾟﾀｰﾝCD] = [WH_発注入力更新2018_実績].[配送ﾊﾟﾀｰﾝCD]
+   AND [WK_行].[使用日] =  [WH_発注入力更新2018_実績].[使用日]
        )
 SQL;
             $stmt = $this->prepare($sql);
@@ -2129,7 +2129,7 @@ PARTS;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WH_発注入力更新2018_実績] 
+UPDATE [WH_発注入力更新2018_実績]
    SET [WH_発注入力更新2018_実績].[小分け行数] = ISNULL([WK_発注入力].[小分け行数], 1)
   FROM (
         SELECT    MAX([WH_発注入力更新2018_小分け追加行].[小分け行番号]) AS [小分け行数]
@@ -2570,7 +2570,7 @@ UPDATE [WH_発注入力更新2018_実績]
                    ,[発注日] AS [前回発注日]
                    ,SUM([発注数量]) AS [前回発注数量]
                FROM [H_発注F] WITH(NOLOCK)
-              GROUP BY 
+              GROUP BY
                     [企業CD]
                    ,[店舗CD]
                    ,[部門CD]
@@ -2736,7 +2736,7 @@ SQL;
         $sql = 'UPDATE [WH_発注入力更新2018] ';
         $sql .= <<<PARTS
    SET
-       [WH_発注入力更新2018].[自動計算分] = CASE WHEN [WK_自動計算].[発注点] >= [WK_自動計算].[棚卸数] 
+       [WH_発注入力更新2018].[自動計算分] = CASE WHEN [WK_自動計算].[発注点] >= [WK_自動計算].[棚卸数]
                                             THEN CASE WHEN [WK_自動計算].[発注支援計算方法] = 3 OR [WK_自動計算].[発注支援計算方法] = 6
                                                  THEN [WK_自動計算].[適正在庫数] - [WK_自動計算].[棚卸数]
                                                  WHEN [WK_自動計算].[発注支援計算方法] = 4
@@ -2834,7 +2834,7 @@ PARTS;
         $sql = <<<SQL
 UPDATE [WH_発注入力更新2018_実績]
    SET [WH_発注入力更新2018_実績].[発注量] = CASE WHEN [WH_発注入力更新2018].[発注点] >= [WH_発注入力更新2018].[在庫数]
-                                        THEN CASE WHEN ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0) = 0 THEN NULL 
+                                        THEN CASE WHEN ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0) = 0 THEN NULL
                                              ELSE ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0) END
                                         ELSE NULL END
       ,[WH_発注入力更新2018_実績].[金額] = CASE WHEN [WH_発注入力更新2018].[発注点] >= [WH_発注入力更新2018].[在庫数]
@@ -2846,7 +2846,7 @@ UPDATE [WH_発注入力更新2018_実績]
    AND [WH_発注入力更新2018].[企業CD] = :kigyoCode
    AND [WH_発注入力更新2018].[店舗CD] = :tenpoCode
    AND [WH_発注入力更新2018].[部門CD] = :bumonCode
-   AND [WH_発注入力更新2018].[在庫数] IS NOT NULL 
+   AND [WH_発注入力更新2018].[在庫数] IS NOT NULL
    AND [WH_発注入力更新2018].[発注方法] <> ''
    AND [WH_発注入力更新2018].[作成日時] = [WH_発注入力更新2018_実績].[作成日時]
    AND [WH_発注入力更新2018].[AspitID] = [WH_発注入力更新2018_実績].[AspitID]
@@ -3654,7 +3654,7 @@ UPDATE [WH_発注入力更新2018_実績]
    SET 発注量 = CASE WHEN :hacchuAmountStr = '' AND [検索時発注量] IS NULL THEN NULL ELSE CONVERT(NUMERIC(8,1), :hacchuAmountDec_1) END
       ,金額 = ROUND(:rowTotalHacchuAmount * [発注単価] + 0.49, 0)
       ,更新ﾌﾗｸﾞ = CASE ISNULL([検索時発注量], 0) WHEN :hacchuAmountDec_2
-                  THEN CASE WHEN [検索時使用日] <> [使用日] AND [発注ID] <> -1 THEN 1 ELSE 0 END 
+                  THEN CASE WHEN [検索時使用日] <> [使用日] AND [発注ID] <> -1 THEN 1 ELSE 0 END
                   ELSE 1 END
       ,小分け行数 = :addRowCount
   FROM [WH_発注入力更新2018_実績]
@@ -3713,7 +3713,7 @@ SQL;
 UPDATE [WH_発注入力更新2018_小分け追加行]
    SET 発注量 = CASE WHEN :hacchuAmountStr = '' THEN NULL ELSE CONVERT(NUMERIC(8,1), :hacchuAmountDec_1) END
       ,更新ﾌﾗｸﾞ = CASE ISNULL([検索時発注量], 0) WHEN :hacchuAmountDec_2
-                  THEN CASE WHEN [検索時使用日] <> [使用日] AND [発注ID] <> -1 THEN 1 ELSE 0 END 
+                  THEN CASE WHEN [検索時使用日] <> [使用日] AND [発注ID] <> -1 THEN 1 ELSE 0 END
                   ELSE 1 END
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitID
@@ -4115,7 +4115,7 @@ INSERT INTO [WH_発注入力更新2018_実績]
        ,[発注締済量]
        ,[金額]
        ,[締済金額]
-       ) 
+       )
 SELECT [WH_発注入力更新2018_実績].[作成日時]
       ,[WH_発注入力更新2018_実績].[AspitID]
       ,[WH_発注入力更新2018_実績].[企業CD]

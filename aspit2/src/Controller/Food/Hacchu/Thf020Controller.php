@@ -412,8 +412,8 @@ class Thf020Controller extends BaseAspitHacchuController
     /**
      * [M_発注ｺﾝﾄﾛｰﾙ]から設定値を取得し、セッションキャッシュにセットする
      *
-     * @param  Thf020Dao $thf020dao
-     * @param  bool      $indexFlag index()からの呼び出しの場合 TRUE
+     * @param Thf020Dao $thf020dao
+     * @param bool      $indexFlag index()からの呼び出しの場合 TRUE
      * @throws AspitDatabaseException DBエラー時
      * @throws AspitException         表示項目無し時
      */
