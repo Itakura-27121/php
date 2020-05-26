@@ -110,7 +110,7 @@ SELECT [MNT_発注表示項目].[項目ID]
       ,ISNULL(CONVERT(varchar(50),[MNT_特別ﾗﾍﾞﾙ置換].[置換ﾗﾍﾞﾙ]), [MNT_発注表示項目].[表示項目名]) AS 表示項目名
       ,[MNT_発注表示項目].[項目説明divID]
       ,[MNT_発注表示項目].[TBL項目名]
-      ,[MNT_発注表示項目].[発注支援区分]  --検索実行後、発注支援機能を使用しているかどうかで絞り込むため
+      ,[MNT_発注表示項目].[発注支援区分]
   FROM [MNT_発注表示項目] WITH(NOLOCK)
  INNER JOIN [M_企業別発注表示項目設定] WITH(NOLOCK)
     ON [M_企業別発注表示項目設定].[項目ID] = [MNT_発注表示項目].[項目ID]
@@ -2634,7 +2634,6 @@ UPDATE [WH_発注入力更新2018_実績]
       ,[WH_発注入力更新2018_実績].[摘要CD] = ISNULL([WK_摘要].[摘要CD], 0)
       ,[WH_発注入力更新2018_実績].[摘要文言] = ISNULL([WK_摘要].[摘要文言], '')
   FROM [WH_発注入力更新2018_実績] WITH(NOLOCK)
-  --【摘要区分】
   LEFT JOIN (
        SELECT [企業CD]
              ,[仕入先CD]
@@ -2643,7 +2642,6 @@ UPDATE [WH_発注入力更新2018_実績]
   ) AS [WK_摘要管理]
     ON [WK_摘要管理].[企業CD] = [WH_発注入力更新2018_実績].[企業CD]
    AND [WK_摘要管理].[仕入先CD] = [WH_発注入力更新2018_実績].[仕入先CD]
-  --【摘要】
   LEFT JOIN (
        SELECT DISTINCT
               [H_発注F].[企業CD]
@@ -2914,44 +2912,77 @@ SQL;
     function selectWorkPagingItem(array $formData, string $createDateTime, PagingItem $pagingData, bool $useFavorite): PagingItem
     {
         //SQL構築（明細表示制御のため、項目ID 1 ～ 33 の項目には項目IDを別名として持たせる）
+        //・ 1：OB設定
+        //・ 2：摘要
+        //・ 3：食材コード
+        //・ 4：食材名【規格】
+        //・ 5：納品日
+        //・ 6：配送パターンCD
+        //・ 7：配送パターン
+        //・ 8：発注量
+        //・ 9：発注締済量
+        //・10：合計発注量
+        //・11：発注単位CD
+        //・12：発注単位
+        //・13：入数
+        //・14：単価
+        //・15：発注単価
+        //・16：金額
+        //・17：前週実績
+        //・18：前回発注日
+        //・19：前回実績
+        //・20：仕入先CD
+        //・21：仕入先名
+        //・22：大分類CD
+        //・23：大分類名
+        //・24：中分類CD
+        //・25：中分類名
+        //・26：単位CD
+        //・27：単位
+        //・28：自動計算分(発注単位)
+        //・29：棚卸数
+        //・30：発注方法
+        //・31：発注点
+        //・32：適正在庫
+        //・33：定量数(発注単位)
         if ($formData['hidZenBumonFlag'] === '1') {
             //全部門の場合
             $sql = <<<PARTS
 SELECT DISTINCT
        CASE WHEN MAX([WORK].[摘要CD]) <> 0 OR MAX([WORK].[摘要文言]) <> ''
-       THEN '有' ELSE '' END AS [2] --摘要
+       THEN '有' ELSE '' END AS [2]
       ,[WORK].[企業食材CD] AS [3]
       ,[WORK].[食材名] + CASE ISNULL([WORK].[規格], '')
-                         WHEN '' THEN '' ELSE '【' + [WORK].[規格] + '】' END AS [4] --食材名【規格】
+                         WHEN '' THEN '' ELSE '【' + [WORK].[規格] + '】' END AS [4]
       ,[WORK].[納品日] AS [5]
       ,[WORK].[配送ﾊﾟﾀｰﾝCD] AS [6]
       ,[WORK].[配送ﾊﾟﾀｰﾝ名称] AS [7]
       ,0 AS [8]
       ,SUM(ISNULL([WORK].[発注締済量], 0)) AS [9]
-      ,SUM(ISNULL([WORK].[発注量], 0)) AS [10] --合計発注量
-      ,'' AS [26] --発注単位CD
+      ,SUM(ISNULL([WORK].[発注量], 0)) AS [10]
+      ,'' AS [26]
       ,[WORK].[発注単位] AS [12]
       ,[WORK].[入数] AS [13]
       ,[WORK].[単価] AS [14]
       ,[WORK].[発注単価] AS [15]
-      ,SUM([WORK].[金額]) + SUM(ISNULL([WORK].[締済金額], 0)) AS [16] --金額
+      ,SUM([WORK].[金額]) + SUM(ISNULL([WORK].[締済金額], 0)) AS [16]
       ,[WORK].[前週実績] AS [17]
-      ,MAX([WORK].[前回発注日]) AS [18] --前回発注日
-      ,SUM([WORK].[前回実績]) AS [19] --前回実績
+      ,MAX([WORK].[前回発注日]) AS [18]
+      ,SUM([WORK].[前回実績]) AS [19]
       ,[WORK].[仕入先CD] AS [20]
       ,[WORK].[仕入先名] AS [21]
       ,[WORK].[大分類CD] AS [22]
       ,[WORK].[大分類名] AS [23]
       ,[WORK].[中分類CD] AS [24]
       ,[WORK].[中分類名] AS [25]
-      ,'' AS [26] --単位CD
+      ,'' AS [26]
       ,[WORK].[単価単位] AS [27]
       ,[WORK].[自動計算分] AS [28]
       ,[WORK].[在庫数] AS [29]
       ,[WORK].[発注方法] AS [30]
       ,[WORK].[発注点] AS [31]
       ,[WORK].[適正在庫] AS [32]
-      ,[WORK].[定量数] AS [33] --明細表示用に項目IDを別名とするのはここまで
+      ,[WORK].[定量数] AS [33]
       ,[WORK].[業者食材CD]
       ,[WORK].[食材ｶﾅ名]
       ,'' AS [発注ID]
@@ -2979,23 +3010,23 @@ PARTS;
             $sql = <<<PARTS
 SELECT DISTINCT
        CASE WHEN [WORK].[摘要CD] <> 0 OR [WORK].[摘要文言] <> ''
-       THEN '有' ELSE '' END AS [2] --摘要
+       THEN '有' ELSE '' END AS [2]
       ,[WORK].[企業食材CD] AS [3]
       ,[WORK].[食材名] + CASE ISNULL([WORK].[規格], '')
-                         WHEN '' THEN '' ELSE '【' + [WORK].[規格] + '】' END AS [4] --食材名【規格】
+                         WHEN '' THEN '' ELSE '【' + [WORK].[規格] + '】' END AS [4]
       ,[WORK].[納品日] AS [5]
       ,[WORK].[配送ﾊﾟﾀｰﾝCD] AS [6]
       ,[WORK].[配送ﾊﾟﾀｰﾝ名称] AS [7]
       ,[WORK].[発注量] AS [8]
       ,ISNULL([WORK].[発注締済量], 0) AS [9]
       ,CASE WHEN [WORK].[発注量] IS NULL AND ISNULL([WORK].[発注締済量], 0) = 0 THEN NULL
-       ELSE ISNULL([WORK].[発注量], 0) + ISNULL([WORK].[発注締済量], 0) END AS [10] --合計発注量
-      ,'' AS [11] --発注単位CD
+       ELSE ISNULL([WORK].[発注量], 0) + ISNULL([WORK].[発注締済量], 0) END AS [10]
+      ,'' AS [11]
       ,[WORK].[発注単位] AS [12]
       ,[WORK].[入数] AS [13]
       ,[WORK].[単価] AS [14]
       ,[WORK].[発注単価] AS [15]
-      ,[WORK].[金額] + ISNULL([WORK].[締済金額], 0) AS [16] --金額
+      ,[WORK].[金額] + ISNULL([WORK].[締済金額], 0) AS [16]
       ,[WORK].[前週実績] AS [17]
       ,[WORK].[前回発注日] AS [18]
       ,[WORK].[前回実績] AS [19]
@@ -3005,14 +3036,14 @@ SELECT DISTINCT
       ,[WORK].[大分類名] AS [23]
       ,[WORK].[中分類CD] AS [24]
       ,[WORK].[中分類名] AS [25]
-      ,'' AS [26] --単位CD
+      ,'' AS [26]
       ,[WORK].[単価単位] AS [27]
       ,[WORK].[自動計算分] AS [28]
       ,[WORK].[在庫数] AS [29]
       ,[WORK].[発注方法] AS [30]
       ,[WORK].[発注点] AS [31]
       ,[WORK].[適正在庫] AS [32]
-      ,[WORK].[定量数] AS [33] --明細表示用に項目IDを別名とするのはここまで
+      ,[WORK].[定量数] AS [33]
       ,[WORK].[業者食材CD]
       ,[WORK].[食材ｶﾅ名]
       ,[WORK].[発注ID]
