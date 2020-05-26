@@ -84,7 +84,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
     ?>
 <?php endif; ?>
 
-<?php if ($pagingData->total > 0): ?>
+<?php if ($pagingData->total > 0 || $meisaiFormData['favorite'] !== 'all'): ?>
     <?php if ($meisaiFormData['meisaiOnlyFlag'] !== '1'): //・スワイプによる読み込みは明細部分のみ返却→notVisibleDetailAreaに読み込む  ?>
 
         <?php /* 数値妥当性判定用のダミーテキストボックス（チェックしたい値をセットして使う） */ ?>
@@ -140,21 +140,24 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
         <?php endif; ?>
         <div id="hacchuInformationArea" class="flexbox-flex-start">
             <div id="hacchuTotalKingakuArea" class="base-color-text font-bold">
-                    <span
-                        class="total-amount <?= h($meisaiFormData['displayContentHacchuShimeIncompleteDisplayFlag'] ? '' : 'display-none') ?>">
-                            発注未締合計金額：<span
-                            id="hacchuTotalShimeIncomplete"><?= h(number_format((float)$meisaiFormData['displayContentHacchuShimeIncomplete'])) ?></span>円
-                        </span>
-                <span
-                    class="total-amount <?= h($meisaiFormData['displayContentHacchuShimeCompleteDisplayFlag'] ? '' : 'display-none') ?>">
-                            発注締済合計金額：<span
-                        id="hacchuTotalShimeComplete"><?= h(number_format((float)$meisaiFormData['displayContentHacchuShimeComplete'])) ?></span>円
-                        </span>
-                <span
-                    class="total-amount <?= $meisaiFormData['displayContentTotalKingakuDisplayFlag'] ? '' : 'display-none' ?>">
-                            発注未締/締済合計金額：<span
-                        id="hacchuTotalKingaku"><?= h(number_format((float)$meisaiFormData['displayContentTotalKingaku'])) ?></span>円
-                        </span>
+                <?php
+                $classIncomplete = 'total-amount ' . ($meisaiFormData['displayContentHacchuShimeIncompleteDisplayFlag'] ? '' : 'display-none');
+                $classComplete = 'total-amount ' . ($meisaiFormData['displayContentHacchuShimeCompleteDisplayFlag'] ? '' : 'display-none');
+                $classTotal = 'total-amount ' . ($meisaiFormData['displayContentTotalKingakuDisplayFlag'] ? '' : 'display-none');
+                $kingakuIncomplete = number_format((float)$meisaiFormData['displayContentHacchuShimeIncomplete']);
+                $kingakuComplete = number_format((float)$meisaiFormData['displayContentHacchuShimeComplete']);
+                $kingakuTotal = number_format((float)$meisaiFormData['displayContentTotalKingaku']);
+                ?>
+                <span class="<?= $classIncomplete ?>">
+                    発注未締合計金額：<span id="hacchuTotalShimeIncomplete"><?= h($kingakuIncomplete) ?></span>円
+                </span>
+                <span class="<?= $classComplete ?>">
+                    発注締済合計金額：<span id="hacchuTotalShimeComplete"><?= h($kingakuComplete) ?></span>円
+                </span>
+                <span class="<?= $classTotal ?>">
+                    発注未締/締済合計金額：<span id="hacchuTotalKingaku"><?= h($kingakuTotal) ?></span>円
+                </span>
+
                 <?= $this->AspitFood->hidden('displayContentTotalKingaku', ['value' => $meisaiFormData['displayContentTotalKingaku']]) ?>
                 <?= $this->AspitFood->hidden('displayContentHacchuShimeComplete', ['value' => $meisaiFormData['displayContentHacchuShimeComplete']]) ?>
                 <?= $this->AspitFood->hidden('displayContentHacchuShimeIncomplete', ['value' => $meisaiFormData['displayContentHacchuShimeIncomplete']]) ?>
@@ -175,13 +178,18 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
         <div class="flexbox-space-between pagination-area">
             <?php if ($useFavorite): ?>
                 <div class="flexbox-flex-start">
-                    <div id="meisai_faborite_all" class="toggle-checkbox-button text-button">全表示</div>
-                    <div id="meisai_faborite_on" class="toggle-checkbox-button text-button">お気に入りのみ表示</div>
-                    <div id="meisai_faborite_off" class="toggle-checkbox-button text-button">お気に入り以外表示</div>
+                    <div id="meisai_favorite_all" class="toggle-checkbox-button text-button">全表示</div>
+                    <div id="meisai_favorite_on" class="toggle-checkbox-button text-button">お気に入りのみ表示</div>
+                    <div id="meisai_favorite_off" class="toggle-checkbox-button text-button">お気に入り以外表示</div>
                 </div>
             <?php endif; ?>
             <?php if ($meisaiFormData['pagingType'] !== '2'): ?>
-                <?= $this->AspitPaginator->create($pagingData, 'meisai_'); ?>
+                <?php if ($pagingData->total > 0): ?>
+                    <?= $this->AspitPaginator->create($pagingData, 'meisai_'); ?>
+                <?php else: ?>
+                    <input type="hidden" name="page" value="1">
+                    <input type="hidden" name="limit" value="<?= h($meisaiFormData['limit']) ?>">
+                <?php endif; ?>
             <?php else: ?>
                 <?= $this->AspitFood->hidden('page', ['value' => $pagingData->page]) ?>
                 <?= $this->AspitFood->hidden('nextPage', ['value' => (int)$pagingData->page + 1]) ?>
@@ -337,7 +345,8 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
 
                 <?php if ($useFavorite): ?>
                     <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
-                        <?= $this->AspitFood->checkbox('favorite_' . $row['行番号'], ['class' => 'favorite', 'checked' => $row['お気に入り']]) ?>
+                        <input type="checkbox" class="favorite" value="1"
+                               data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
                     </td>
                 <?php endif; ?>
                 <?php foreach ($colLabelDataList['メイン項目'] as $labelKey => $cell): ?>

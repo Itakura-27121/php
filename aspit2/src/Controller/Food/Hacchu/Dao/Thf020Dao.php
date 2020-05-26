@@ -2903,7 +2903,7 @@ SQL;
      *
      * @param array      $formData
      * @param string     $createDateTime
-     * @param PagingItem $pagingData ページネーション用
+     * @param PagingItem $pagingData  ページネーション用
      * @param bool       $useFavorite 発注入力お気に入り機能使用有無
      * @return PagingItem
      * @throws AspitDatabaseException DBエラー発生時
@@ -3073,7 +3073,7 @@ PARTS;
       ,CASE WHEN EXISTS
        (SELECT * FROM [M_発注入力_お気に入り食材]
         WHERE [M_発注入力_お気に入り食材].[企業CD] = [WORK].[企業CD]
-          AND [M_発注入力_お気に入り食材].[ﾕｰｻﾞID] = :logonUserId
+          AND [M_発注入力_お気に入り食材].[ﾕｰｻﾞID] = :logonUserId_1
           AND [M_発注入力_お気に入り食材].[企業食材CD] = [WORK].[企業食材CD]
        )
        THEN 1
@@ -3138,11 +3138,29 @@ PARTS;
         }
         //この時点では小分け行１行目のみ取得
         $sqlFrom .= '  AND [WORK].[小分け行番号] = 1 ';
+        if ($formData['favorite'] === 'on' || $formData['favorite'] === 'off') {
+            switch ($formData['favorite']) {
+                case 'on':
+                    $sqlFrom .= ' AND EXISTS ';
+                    break;
+                case 'off':
+                    $sqlFrom .= ' AND NOT EXISTS ';
+                    break;
+            }
+            $sqlFrom .= <<<PARTS
+(SELECT * FROM [M_発注入力_お気に入り食材]
+  WHERE [M_発注入力_お気に入り食材].[企業CD] = [WORK].[企業CD]
+    AND [M_発注入力_お気に入り食材].[ﾕｰｻﾞID] = :logonUserId_2
+    AND [M_発注入力_お気に入り食材].[企業食材CD] = [WORK].[企業食材CD]
+)
+PARTS;
+        }
         $sql .= $sqlFrom;
 
         if ($formData['hidZenBumonFlag'] === '1') {
             $sql .= 'GROUP BY ';
-            $sql .= '      [WORK].[食材名] + CASE ISNULL([WORK].[規格], \'\') WHEN \'\' THEN \'\' ELSE \'【\' + [WORK].[規格] + \'】\' END ';
+            $sql .= '      [WORK].[企業CD] ';
+            $sql .= '     ,[WORK].[食材名] + CASE ISNULL([WORK].[規格], \'\') WHEN \'\' THEN \'\' ELSE \'【\' + [WORK].[規格] + \'】\' END ';
             $sql .= '     ,[WORK].[納品日] ';
             $sql .= '     ,[WORK].[配送ﾊﾟﾀｰﾝ名称] ';
             $sql .= '     ,[WORK].[発注単位] ';
@@ -3192,7 +3210,11 @@ PARTS;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         if ($useFavorite) {
-            $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+            $stmt->bindStrValue('logonUserId_1', $aspitSession->logonUserId());
+        }
+
+        if ($formData['favorite'] === 'on' || $formData['favorite'] === 'off') {
+            $stmt->bindStrValue('logonUserId_2', $aspitSession->logonUserId());
         }
         $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
         if ($formData['hidZenBumonFlag'] === '0') {
@@ -4348,5 +4370,29 @@ SQL;
         }
         //SQL実行
         return $stmt->selectArrayData();
+    }
+
+    /**
+     * お気に入り更新処理。
+     *
+     * @param string $shokuzaiCode 食材CD
+     * @param bool   $checked      true:お気に入りにする、false：お気に入り解除
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateFavorite(string $shokuzaiCode, bool $checked)
+    {
+        $aspitSession = $this->getAspitSession();
+        if ($checked) {
+            $sql = 'INSERT INTO [M_発注入力_お気に入り食材] ([企業CD],[ﾕｰｻﾞID],[企業食材CD]) VALUES (:kigyoCode, :userId, :shokuzaiCode)';
+        } else {
+            $sql = 'DELETE FROM [M_発注入力_お気に入り食材] WHERE [企業CD] = :kigyoCode AND [ﾕｰｻﾞID] = :userId AND [企業食材CD] = :shokuzaiCode';
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('shokuzaiCode', $shokuzaiCode);
+        //SQL実行
+        $stmt->executeSql();
     }
 }

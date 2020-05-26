@@ -374,6 +374,7 @@ class Thf020Controller extends BaseAspitHacchuController
             $this->addJsUrlParameter('URL_UPDATE', 'thf020', 'update');
             $this->addJsUrlParameter('URL_GET_TANAOROSHI_DATE', 'thf020', 'getTanaoroshiDate');
             $this->addJsUrlParameter('URL_INSERT_ACTION_LOG', 'thf020', 'insertActionLog');
+            $this->addJsUrlParameter('URL_UPDATE_FAVORITE', 'thf020', 'updateFavorite');
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsNumberParameter('TENPO_CODE', $searchFormData["hidTenpoCD"]);
@@ -502,39 +503,41 @@ class Thf020Controller extends BaseAspitHacchuController
         //・変数初期化処理
         $meisaiFormData = $this->request->getData()
             + [
-                'hidZenBumonFlag'            => '0',
-                'hidHatchuSoteibi'           => '',
-                'limit'                      => '0',
-                'searchRecordLimit'          => '0',
-                'preLimit'                   => '0',
-                'hacchuAmountPattern'        => '0',
-                'overwriteCheckbox'          => '0',
-                'hyojijunMeisho'             => '',
-                'tenpoCode'                  => '0',
-                'pageLimit'                  => '10',
-                'bumonCode'                  => '0',
-                'hacchuBunrui'               => '0',
-                'shiiresakiAndDeliveryBumon' => '0',
-                'shiiresakiCode'             => '0',
-                'deliveryBumonCode'          => '0',
-                'deliveryPatternCode'        => '0',
-                'daiBunruiCode'              => '0',
-                'chuBunruiCode'              => '0',
-                'shokuzaiCodeFrom'           => '',
-                'shokuzaiCodeTo'             => '',
-                'shokuzaiCodeList'           => '',
-                'shokuzaiCodeMethod'         => CodeMethod::VALUE,
-                'shokuzaiName'               => '',
-                'displayOrder'               => '0',
-                'tanaoroshiNotInputCheck'    => '0',
-                'isUseDateAdd'               => '0',
-                'isRegistered'               => '0',
-                'createDateTime'             => '',
-                'tanaoroshiDate'             => '2018/01/01',
-                'meisaiOnlyFlag'             => '0',
-                'jsonFlag'                   => 'false',
-                'scrollLoadFlag'             => 'false',
-                'reloadFlag'                 => 'false',
+                'hidZenBumonFlag'                   => '0',
+                'hidHatchuSoteibi'                  => '',
+                'limit'                             => '0',
+                'searchRecordLimit'                 => '0',
+                'preLimit'                          => '0',
+                'hacchuAmountPattern'               => '0',
+                'overwriteCheckbox'                 => '0',
+                'hyojijunMeisho'                    => '',
+                'tenpoCode'                         => '0',
+                'pageLimit'                         => '10',
+                'bumonCode'                         => '0',
+                'hacchuBunrui'                      => '0',
+                'shiiresakiAndDeliveryBumon'        => '0',
+                'shiiresakiCode'                    => '0',
+                'deliveryBumonCode'                 => '0',
+                'deliveryPatternCode'               => '0',
+                'daiBunruiCode'                     => '0',
+                'chuBunruiCode'                     => '0',
+                'shokuzaiCodeFrom'                  => '',
+                'shokuzaiCodeTo'                    => '',
+                'shokuzaiCodeList'                  => '',
+                'shokuzaiCodeMethod'                => CodeMethod::VALUE,
+                'shokuzaiName'                      => '',
+                'displayOrder'                      => '0',
+                'tanaoroshiNotInputCheck'           => '0',
+                'isUseDateAdd'                      => '0',
+                'isRegistered'                      => '0',
+                'createDateTime'                    => '',
+                'tanaoroshiDate'                    => '2018/01/01',
+                'meisaiOnlyFlag'                    => '0',
+                'jsonFlag'                          => 'false',
+                'scrollLoadFlag'                    => 'false',
+                'reloadFlag'                        => 'false',
+                'hacchuBunruiOrderBookControlKubun' => '0',
+                'favorite'                          => 'all',
             ];
         $targetDataList = [
             'INSERT対象データリスト' => [],
@@ -746,7 +749,7 @@ class Thf020Controller extends BaseAspitHacchuController
             //未更新データの有無を取得
             $existsInputData = $thf020Dao->selectExistsInputData($createDateTime) === true ? '1' : '0';
             $searchResultCount = 0;
-            if ($pagingData->total === 0) {
+            if ($pagingData->total === 0 && $meisaiFormData['favorite'] === 'all') {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 //追加行の取得
@@ -775,7 +778,10 @@ class Thf020Controller extends BaseAspitHacchuController
 
                     if ($meisaiFormData['hidZenBumonFlag'] === '1') {
                         //全部門発注量を取得
-                        $zenBumonHacchuAmountDataList = $thf020Dao->selectZenBumonHacchuAmountDataList($meisaiFormData, $createDateTime, $tempPagingData);
+                        $zenBumonHacchuAmountDataList = [];
+                        if ($tempPagingData) {
+                            $zenBumonHacchuAmountDataList = $thf020Dao->selectZenBumonHacchuAmountDataList($meisaiFormData, $createDateTime, $tempPagingData);
+                        }
                         //全部門発注量、検索時発注量のフォーマット
                         foreach ($zenBumonHacchuAmountDataList as $addRowID => $addRowData) {
                             foreach ($addRowData as $bumonKey => $bumonData) {
@@ -1238,6 +1244,39 @@ class Thf020Controller extends BaseAspitHacchuController
             return;
         }
     }
+
+    /**
+     * お気に入り更新処理。
+     *
+     * URL:/ASPIT_BASE/food/hacchu/thf020/updateFavorite で呼ばれる。
+     */
+    public function updateFavorite()
+    {
+        $this->logger->debug('Thf020Controller->updateFavorite：お気に入り更新処理：' . str_replace("\n", ' ', var_export($this->request->getData(), TRUE)));
+
+        //・変数初期化処理
+        $shokuzaiCode = $this->request->getData('shokuzaiCode', '');
+        $checked = $this->request->getData('checked', '0') === '1';
+        $dao = new Thf020Dao($this);
+
+        //・更新処理
+        try {
+            //・ワークデータ更新
+            $this->logger->debug('Thf020Controller->updateFavorite：[M_発注入力_お気に入り食材]更新');
+            $dao->updateFavorite($shokuzaiCode, $checked);
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Thf020Controller->updateFavorite：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
 
     /**
      * 発注締時間の抽出条件の作成処理。
