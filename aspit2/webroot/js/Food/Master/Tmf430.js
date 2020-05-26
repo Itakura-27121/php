@@ -1701,6 +1701,7 @@ function asShowHeaderMessage_Success() {
     var shoriMode = $("#hidShoriMode").val();
     var shoninStatus = $("#shoninStatus").val();
     var xMessage = "";
+    var isMultiShokuzaiCaution = false;
 
     switch ($("#shoriPhase").val()) {
         case "0":   //参照
@@ -1753,10 +1754,8 @@ function asShowHeaderMessage_Success() {
             }
             break;
         case "2":   //確認
-            if ($("#multi_shiiresakiCode").length > 0) {
-                //複数業者CD、業者食材CDの存在を警告
-                xMessage = "企業食材コードは既に登録済みです。";
-            } else {
+            isMultiShokuzaiCaution = $("#multi_shiiresakiCode").length > 0;
+            if (!isMultiShokuzaiCaution) {
                 var executeButtonId = $("#executeButtonId").val();
                 switch (shoriMode) {
                     case "1":
@@ -1835,7 +1834,7 @@ function asShowHeaderMessage_Success() {
                 break;
             }
     }
-    if (xMessage !== "") {
+    if (xMessage !== "" || isMultiShokuzaiCaution) {
         asShowMainMessage(xMessage);
     } else {
         asHideMainMessage();
@@ -1937,6 +1936,7 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
                 xMessage += "対象データを０訂正してから、配送パターンの変更を行ってください。\n";
                 xMessage += "＜対象の配送パターン＞";
+                $("#multiGyoshaKigyoShokuzaiCautionArea").addClass("display-none");
             }
             //エラー対象配送パターンリストの生成・表示
             var xOriginalRow;
