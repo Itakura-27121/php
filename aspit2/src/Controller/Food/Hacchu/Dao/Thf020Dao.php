@@ -1,6 +1,8 @@
 <?php
 /**
  * Aspit
+ *
+ * @noinspection SpellCheckingInspection 発注入力ではASP互換の名前を使っているためスペルチェックしない
  */
 declare(strict_types=1);
 
@@ -25,7 +27,8 @@ use App\Common\Utility\NumberUtility;
  * 「発注入力」画面のDAOクラス。
  *
  * @category DataAccessObject
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * @version  Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
  */
 class Thf020Dao extends HacchuDao
 {
@@ -71,6 +74,8 @@ SELECT
       ,[M_発注ｺﾝﾄﾛｰﾙ].[合計金額表示内容_未締]
       ,[M_発注ｺﾝﾄﾛｰﾙ].[ｵｰﾀﾞｰﾌﾞｯｸ設定有無]
       ,[M_発注ｺﾝﾄﾛｰﾙ].[発注入力ﾃﾞｰﾀの締時機]
+      ,[M_発注ｺﾝﾄﾛｰﾙ].[発注入力お気に入り機能使用有無]
+      ,[M_発注ｺﾝﾄﾛｰﾙ].[発注入力初期表示区分]
       ,[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分]
    FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
   INNER JOIN [M_企業修正]
@@ -102,10 +107,10 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT [MNT_発注表示項目].[項目ID]
-      ,ISNULL([MNT_特別ﾗﾍﾞﾙ置換].[置換ﾗﾍﾞﾙ], [MNT_発注表示項目].[表示項目名]) AS 表示項目名
+      ,ISNULL(CONVERT(varchar(50),[MNT_特別ﾗﾍﾞﾙ置換].[置換ﾗﾍﾞﾙ]), [MNT_発注表示項目].[表示項目名]) AS 表示項目名
       ,[MNT_発注表示項目].[項目説明divID]
       ,[MNT_発注表示項目].[TBL項目名]
-      ,[MNT_発注表示項目].[発注支援区分]  --検索実行後、発注支援機能を使用しているかどうかで絞り込むため
+      ,[MNT_発注表示項目].[発注支援区分]
   FROM [MNT_発注表示項目] WITH(NOLOCK)
  INNER JOIN [M_企業別発注表示項目設定] WITH(NOLOCK)
     ON [M_企業別発注表示項目設定].[項目ID] = [MNT_発注表示項目].[項目ID]
@@ -129,7 +134,7 @@ SQL;
             //データが無い場合は標準表示項目データを取得
             $sql = <<<SQL
 SELECT [MNT_発注表示項目].[項目ID]
-      ,ISNULL([MNT_特別ﾗﾍﾞﾙ置換].[置換ﾗﾍﾞﾙ], [MNT_発注表示項目].[表示項目名]) AS 表示項目名
+      ,ISNULL(CONVERT(varchar(50),[MNT_特別ﾗﾍﾞﾙ置換].[置換ﾗﾍﾞﾙ]), [MNT_発注表示項目].[表示項目名]) AS 表示項目名
       ,[MNT_発注表示項目].[項目説明divID]
       ,[MNT_発注表示項目].[TBL項目名]
       ,0 AS [発注支援区分]
@@ -677,7 +682,7 @@ SELECT [M_摘要名称].[摘要CD]
    AND [M_摘要名称].[仕入先CD] = :shiiresakiCode
  UNION ALL
 SELECT 0
-      ,'選択無し'
+      ,N'選択無し'
       ,''
  ORDER BY [摘要CD]
 SQL;
@@ -1124,8 +1129,8 @@ SQL;
     /**
      * 配送パターンをチェックし、配送可能な配送パターンリストを生成する
      *
-     * @param  array $formData
-     * @param  array $deliveryPatternList 配送パターンリスト
+     * @param array $formData
+     * @param array $deliveryPatternList 配送パターンリスト
      * @return array $deliveryPatternList_OK 配送可能な配送パターンリスト
      * @throws AspitDatabaseException  DBエラー時
      */
@@ -1651,7 +1656,7 @@ SELECT [WH_発注入力更新2018].[作成日時]
       ,[WH_発注入力更新2018].[仕入先CD]
       ,[WH_発注入力更新2018].[配送部門CD]
       ,[WH_発注入力更新2018].[配送ﾊﾟﾀｰﾝCD]
-      ,[WH_発注入力更新2018].[科目CD] 
+      ,[WH_発注入力更新2018].[科目CD]
       ,CASE WHEN [発注締ﾌﾗｸﾞ] = 0 AND [WK_発注入力].[ID] <> 0 THEN [WK_発注入力].[ID] ELSE -1 END AS [発注ID]
       ,[WK_発注入力].[発注未締数量] AS [検索時発注量]
 PARTS;
@@ -1875,24 +1880,24 @@ SELECT [WK_行].[作成日時]
 SELECT DISTINCT
        [作成日時],
        [AspitID],
-       [企業CD], 
-       [店舗CD], 
-       [納品日], 
+       [企業CD],
+       [店舗CD],
+       [納品日],
        [指定科目CD],
-       [使用日], 
-       [科目CD], 
-       [企業食材CD], 
-       [仕入先CD], 
-       [配送部門CD], 
+       [使用日],
+       [科目CD],
+       [企業食材CD],
+       [仕入先CD],
+       [配送部門CD],
        [配送ﾊﾟﾀｰﾝCD]
   FROM [WH_発注入力更新2018_実績]
  WHERE [WH_発注入力更新2018_実績].[AspitID] = :aspitID_1
    AND [WH_発注入力更新2018_実績].[作成日時] = :createDateTime_1
        ) [WK_行]
 LEFT JOIN (
-SELECT DISTINCT 
-       [企業CD], 
-       [店舗CD], 
+SELECT DISTINCT
+       [企業CD],
+       [店舗CD],
        [部門CD]
   FROM [WH_発注入力更新2018]
  WHERE [WH_発注入力更新2018].[AspitID] = :aspitID_2
@@ -1901,20 +1906,20 @@ SELECT DISTINCT
     ON [WK_行].企業CD = [WK_列].企業CD
    AND [WK_行].店舗CD = [WK_列].店舗CD
  WHERE NOT EXISTS (
-SELECT TOP 1 *
+SELECT *
   FROM [WH_発注入力更新2018_実績]
  WHERE [WH_発注入力更新2018_実績].[AspitID] = :aspitID_3
    AND [WH_発注入力更新2018_実績].[作成日時] = :createDateTime_3
-   AND [WK_行].[企業CD] = [WH_発注入力更新2018_実績].[企業CD] 
-   AND [WK_行].[店舗CD] = [WH_発注入力更新2018_実績].[店舗CD] 
-   AND [WK_列].[部門CD] = [WH_発注入力更新2018_実績].[部門CD] 
-   AND [WK_行].[納品日] = [WH_発注入力更新2018_実績].[納品日] 
+   AND [WK_行].[企業CD] = [WH_発注入力更新2018_実績].[企業CD]
+   AND [WK_行].[店舗CD] = [WH_発注入力更新2018_実績].[店舗CD]
+   AND [WK_列].[部門CD] = [WH_発注入力更新2018_実績].[部門CD]
+   AND [WK_行].[納品日] = [WH_発注入力更新2018_実績].[納品日]
    AND [WK_行].[科目CD] = [WH_発注入力更新2018_実績].[科目CD]
-   AND [WK_行].[企業食材CD] = [WH_発注入力更新2018_実績].[企業食材CD] 
-   AND [WK_行].[仕入先CD] = [WH_発注入力更新2018_実績].[仕入先CD] 
-   AND [WK_行].[配送部門CD] = [WH_発注入力更新2018_実績].[配送部門CD] 
-   AND [WK_行].[配送ﾊﾟﾀｰﾝCD] = [WH_発注入力更新2018_実績].[配送ﾊﾟﾀｰﾝCD] 
-   AND [WK_行].[使用日] =  [WH_発注入力更新2018_実績].[使用日] 
+   AND [WK_行].[企業食材CD] = [WH_発注入力更新2018_実績].[企業食材CD]
+   AND [WK_行].[仕入先CD] = [WH_発注入力更新2018_実績].[仕入先CD]
+   AND [WK_行].[配送部門CD] = [WH_発注入力更新2018_実績].[配送部門CD]
+   AND [WK_行].[配送ﾊﾟﾀｰﾝCD] = [WH_発注入力更新2018_実績].[配送ﾊﾟﾀｰﾝCD]
+   AND [WK_行].[使用日] =  [WH_発注入力更新2018_実績].[使用日]
        )
 SQL;
             $stmt = $this->prepare($sql);
@@ -2129,7 +2134,7 @@ PARTS;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WH_発注入力更新2018_実績] 
+UPDATE [WH_発注入力更新2018_実績]
    SET [WH_発注入力更新2018_実績].[小分け行数] = ISNULL([WK_発注入力].[小分け行数], 1)
   FROM (
         SELECT    MAX([WH_発注入力更新2018_小分け追加行].[小分け行番号]) AS [小分け行数]
@@ -2570,7 +2575,7 @@ UPDATE [WH_発注入力更新2018_実績]
                    ,[発注日] AS [前回発注日]
                    ,SUM([発注数量]) AS [前回発注数量]
                FROM [H_発注F] WITH(NOLOCK)
-              GROUP BY 
+              GROUP BY
                     [企業CD]
                    ,[店舗CD]
                    ,[部門CD]
@@ -2629,7 +2634,6 @@ UPDATE [WH_発注入力更新2018_実績]
       ,[WH_発注入力更新2018_実績].[摘要CD] = ISNULL([WK_摘要].[摘要CD], 0)
       ,[WH_発注入力更新2018_実績].[摘要文言] = ISNULL([WK_摘要].[摘要文言], '')
   FROM [WH_発注入力更新2018_実績] WITH(NOLOCK)
-  --【摘要区分】
   LEFT JOIN (
        SELECT [企業CD]
              ,[仕入先CD]
@@ -2638,7 +2642,6 @@ UPDATE [WH_発注入力更新2018_実績]
   ) AS [WK_摘要管理]
     ON [WK_摘要管理].[企業CD] = [WH_発注入力更新2018_実績].[企業CD]
    AND [WK_摘要管理].[仕入先CD] = [WH_発注入力更新2018_実績].[仕入先CD]
-  --【摘要】
   LEFT JOIN (
        SELECT DISTINCT
               [H_発注F].[企業CD]
@@ -2736,7 +2739,7 @@ SQL;
         $sql = 'UPDATE [WH_発注入力更新2018] ';
         $sql .= <<<PARTS
    SET
-       [WH_発注入力更新2018].[自動計算分] = CASE WHEN [WK_自動計算].[発注点] >= [WK_自動計算].[棚卸数] 
+       [WH_発注入力更新2018].[自動計算分] = CASE WHEN [WK_自動計算].[発注点] >= [WK_自動計算].[棚卸数]
                                             THEN CASE WHEN [WK_自動計算].[発注支援計算方法] = 3 OR [WK_自動計算].[発注支援計算方法] = 6
                                                  THEN [WK_自動計算].[適正在庫数] - [WK_自動計算].[棚卸数]
                                                  WHEN [WK_自動計算].[発注支援計算方法] = 4
@@ -2834,7 +2837,7 @@ PARTS;
         $sql = <<<SQL
 UPDATE [WH_発注入力更新2018_実績]
    SET [WH_発注入力更新2018_実績].[発注量] = CASE WHEN [WH_発注入力更新2018].[発注点] >= [WH_発注入力更新2018].[在庫数]
-                                        THEN CASE WHEN ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0) = 0 THEN NULL 
+                                        THEN CASE WHEN ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0) = 0 THEN NULL
                                              ELSE ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0) END
                                         ELSE NULL END
       ,[WH_発注入力更新2018_実績].[金額] = CASE WHEN [WH_発注入力更新2018].[発注点] >= [WH_発注入力更新2018].[在庫数]
@@ -2846,7 +2849,7 @@ UPDATE [WH_発注入力更新2018_実績]
    AND [WH_発注入力更新2018].[企業CD] = :kigyoCode
    AND [WH_発注入力更新2018].[店舗CD] = :tenpoCode
    AND [WH_発注入力更新2018].[部門CD] = :bumonCode
-   AND [WH_発注入力更新2018].[在庫数] IS NOT NULL 
+   AND [WH_発注入力更新2018].[在庫数] IS NOT NULL
    AND [WH_発注入力更新2018].[発注方法] <> ''
    AND [WH_発注入力更新2018].[作成日時] = [WH_発注入力更新2018_実績].[作成日時]
    AND [WH_発注入力更新2018].[AspitID] = [WH_発注入力更新2018_実績].[AspitID]
@@ -2901,51 +2904,85 @@ SQL;
      * @param array      $formData
      * @param string     $createDateTime
      * @param PagingItem $pagingData ページネーション用
+     * @param bool       $useFavorite 発注入力お気に入り機能使用有無
      * @return PagingItem
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectWorkPagingItem(array $formData, string $createDateTime, PagingItem $pagingData): PagingItem
+    function selectWorkPagingItem(array $formData, string $createDateTime, PagingItem $pagingData, bool $useFavorite): PagingItem
     {
         //SQL構築（明細表示制御のため、項目ID 1 ～ 33 の項目には項目IDを別名として持たせる）
+        //・ 1：OB設定
+        //・ 2：摘要
+        //・ 3：食材コード
+        //・ 4：食材名【規格】
+        //・ 5：納品日
+        //・ 6：配送パターンCD
+        //・ 7：配送パターン
+        //・ 8：発注量
+        //・ 9：発注締済量
+        //・10：合計発注量
+        //・11：発注単位CD
+        //・12：発注単位
+        //・13：入数
+        //・14：単価
+        //・15：発注単価
+        //・16：金額
+        //・17：前週実績
+        //・18：前回発注日
+        //・19：前回実績
+        //・20：仕入先CD
+        //・21：仕入先名
+        //・22：大分類CD
+        //・23：大分類名
+        //・24：中分類CD
+        //・25：中分類名
+        //・26：単位CD
+        //・27：単位
+        //・28：自動計算分(発注単位)
+        //・29：棚卸数
+        //・30：発注方法
+        //・31：発注点
+        //・32：適正在庫
+        //・33：定量数(発注単位)
         if ($formData['hidZenBumonFlag'] === '1') {
             //全部門の場合
             $sql = <<<PARTS
 SELECT DISTINCT
        CASE WHEN MAX([WORK].[摘要CD]) <> 0 OR MAX([WORK].[摘要文言]) <> ''
-       THEN '有' ELSE '' END AS [2] --摘要
+       THEN '有' ELSE '' END AS [2]
       ,[WORK].[企業食材CD] AS [3]
       ,[WORK].[食材名] + CASE ISNULL([WORK].[規格], '')
-                         WHEN '' THEN '' ELSE '【' + [WORK].[規格] + '】' END AS [4] --食材名【規格】
+                         WHEN '' THEN '' ELSE '【' + [WORK].[規格] + '】' END AS [4]
       ,[WORK].[納品日] AS [5]
       ,[WORK].[配送ﾊﾟﾀｰﾝCD] AS [6]
       ,[WORK].[配送ﾊﾟﾀｰﾝ名称] AS [7]
       ,0 AS [8]
       ,SUM(ISNULL([WORK].[発注締済量], 0)) AS [9]
-      ,SUM(ISNULL([WORK].[発注量], 0)) AS [10] --合計発注量
-      ,'' AS [26] --発注単位CD
+      ,SUM(ISNULL([WORK].[発注量], 0)) AS [10]
+      ,'' AS [26]
       ,[WORK].[発注単位] AS [12]
       ,[WORK].[入数] AS [13]
       ,[WORK].[単価] AS [14]
       ,[WORK].[発注単価] AS [15]
-      ,SUM([WORK].[金額]) + SUM(ISNULL([WORK].[締済金額], 0)) AS [16] --金額
+      ,SUM([WORK].[金額]) + SUM(ISNULL([WORK].[締済金額], 0)) AS [16]
       ,[WORK].[前週実績] AS [17]
-      ,MAX([WORK].[前回発注日]) AS [18] --前回発注日
-      ,SUM([WORK].[前回実績]) AS [19] --前回実績
+      ,MAX([WORK].[前回発注日]) AS [18]
+      ,SUM([WORK].[前回実績]) AS [19]
       ,[WORK].[仕入先CD] AS [20]
       ,[WORK].[仕入先名] AS [21]
       ,[WORK].[大分類CD] AS [22]
       ,[WORK].[大分類名] AS [23]
       ,[WORK].[中分類CD] AS [24]
       ,[WORK].[中分類名] AS [25]
-      ,'' AS [26] --単位CD
+      ,'' AS [26]
       ,[WORK].[単価単位] AS [27]
       ,[WORK].[自動計算分] AS [28]
       ,[WORK].[在庫数] AS [29]
       ,[WORK].[発注方法] AS [30]
       ,[WORK].[発注点] AS [31]
       ,[WORK].[適正在庫] AS [32]
-      ,[WORK].[定量数] AS [33] --明細表示用に項目IDを別名とするのはここまで
+      ,[WORK].[定量数] AS [33]
       ,[WORK].[業者食材CD]
       ,[WORK].[食材ｶﾅ名]
       ,'' AS [発注ID]
@@ -2973,23 +3010,23 @@ PARTS;
             $sql = <<<PARTS
 SELECT DISTINCT
        CASE WHEN [WORK].[摘要CD] <> 0 OR [WORK].[摘要文言] <> ''
-       THEN '有' ELSE '' END AS [2] --摘要
+       THEN '有' ELSE '' END AS [2]
       ,[WORK].[企業食材CD] AS [3]
       ,[WORK].[食材名] + CASE ISNULL([WORK].[規格], '')
-                         WHEN '' THEN '' ELSE '【' + [WORK].[規格] + '】' END AS [4] --食材名【規格】
+                         WHEN '' THEN '' ELSE '【' + [WORK].[規格] + '】' END AS [4]
       ,[WORK].[納品日] AS [5]
       ,[WORK].[配送ﾊﾟﾀｰﾝCD] AS [6]
       ,[WORK].[配送ﾊﾟﾀｰﾝ名称] AS [7]
       ,[WORK].[発注量] AS [8]
       ,ISNULL([WORK].[発注締済量], 0) AS [9]
       ,CASE WHEN [WORK].[発注量] IS NULL AND ISNULL([WORK].[発注締済量], 0) = 0 THEN NULL
-       ELSE ISNULL([WORK].[発注量], 0) + ISNULL([WORK].[発注締済量], 0) END AS [10] --合計発注量
-      ,'' AS [11] --発注単位CD
+       ELSE ISNULL([WORK].[発注量], 0) + ISNULL([WORK].[発注締済量], 0) END AS [10]
+      ,'' AS [11]
       ,[WORK].[発注単位] AS [12]
       ,[WORK].[入数] AS [13]
       ,[WORK].[単価] AS [14]
       ,[WORK].[発注単価] AS [15]
-      ,[WORK].[金額] + ISNULL([WORK].[締済金額], 0) AS [16] --金額
+      ,[WORK].[金額] + ISNULL([WORK].[締済金額], 0) AS [16]
       ,[WORK].[前週実績] AS [17]
       ,[WORK].[前回発注日] AS [18]
       ,[WORK].[前回実績] AS [19]
@@ -2999,14 +3036,14 @@ SELECT DISTINCT
       ,[WORK].[大分類名] AS [23]
       ,[WORK].[中分類CD] AS [24]
       ,[WORK].[中分類名] AS [25]
-      ,'' AS [26] --単位CD
+      ,'' AS [26]
       ,[WORK].[単価単位] AS [27]
       ,[WORK].[自動計算分] AS [28]
       ,[WORK].[在庫数] AS [29]
       ,[WORK].[発注方法] AS [30]
       ,[WORK].[発注点] AS [31]
       ,[WORK].[適正在庫] AS [32]
-      ,[WORK].[定量数] AS [33] --明細表示用に項目IDを別名とするのはここまで
+      ,[WORK].[定量数] AS [33]
       ,[WORK].[業者食材CD]
       ,[WORK].[食材ｶﾅ名]
       ,[WORK].[発注ID]
@@ -3030,6 +3067,21 @@ SELECT DISTINCT
       ,[WORK].[小分け入力ﾌﾗｸﾞ]
 PARTS;
         }
+        if ($useFavorite) {
+            //お気に入りを表示する場合
+            $sql .= <<<PARTS
+      ,CASE WHEN EXISTS
+       (SELECT * FROM [M_発注入力_お気に入り食材]
+        WHERE [M_発注入力_お気に入り食材].[企業CD] = [WORK].[企業CD]
+          AND [M_発注入力_お気に入り食材].[ﾕｰｻﾞID] = :logonUserId
+          AND [M_発注入力_お気に入り食材].[企業食材CD] = [WORK].[企業食材CD]
+       )
+       THEN 1
+       ELSE 0
+       END AS お気に入り
+PARTS;
+        }
+
         //FROM句
         $sqlFrom = '';
         if ($formData['isRegistered'] !== '1') {
@@ -3133,11 +3185,13 @@ PARTS;
         }
         $sql .= 'ORDER BY [WORK].[行番号] ';
 
+        $aspitSession = $this->getAspitSession();
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        $stmt->bindStrValue('aspitID', $aspitSession->aspitId());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('logonUserId', $aspitSession->logonUserId());
         $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
         if ($formData['hidZenBumonFlag'] === '0') {
             $stmt->bindIntValue('bumonCode', $formData['bumonCode']);
@@ -3374,7 +3428,7 @@ SELECT DISTINCT
       ,CASE WHEN :zenBumonFlag_1 = 1 THEN 0 ELSE [検索時発注量] END AS [検索時発注量]
       ,CASE WHEN :zenBumonFlag_2 = 1 THEN 0 ELSE [発注量] END AS [発注量]
       ,CASE WHEN :zenBumonFlag_3 = 1 THEN 0 ELSE ISNULL([更新ﾌﾗｸﾞ], 0) END AS [更新ﾌﾗｸﾞ]
-      ,CASE WHEN :zenBumonFlag_4 = 1 THEN '' ELSE CASE WHEN ISNULL([更新ﾌﾗｸﾞ], 0) = 0 THEN '' ELSE '＊' END END AS [＊マーク]
+      ,CASE WHEN :zenBumonFlag_4 = 1 THEN '' ELSE CASE WHEN ISNULL([更新ﾌﾗｸﾞ], 0) = 0 THEN '' ELSE N'＊' END END AS [＊マーク]
       ,[検索後追加行ﾌﾗｸﾞ]
   FROM [WH_発注入力更新2018_小分け追加行] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
@@ -3654,7 +3708,7 @@ UPDATE [WH_発注入力更新2018_実績]
    SET 発注量 = CASE WHEN :hacchuAmountStr = '' AND [検索時発注量] IS NULL THEN NULL ELSE CONVERT(NUMERIC(8,1), :hacchuAmountDec_1) END
       ,金額 = ROUND(:rowTotalHacchuAmount * [発注単価] + 0.49, 0)
       ,更新ﾌﾗｸﾞ = CASE ISNULL([検索時発注量], 0) WHEN :hacchuAmountDec_2
-                  THEN CASE WHEN [検索時使用日] <> [使用日] AND [発注ID] <> -1 THEN 1 ELSE 0 END 
+                  THEN CASE WHEN [検索時使用日] <> [使用日] AND [発注ID] <> -1 THEN 1 ELSE 0 END
                   ELSE 1 END
       ,小分け行数 = :addRowCount
   FROM [WH_発注入力更新2018_実績]
@@ -3713,7 +3767,7 @@ SQL;
 UPDATE [WH_発注入力更新2018_小分け追加行]
    SET 発注量 = CASE WHEN :hacchuAmountStr = '' THEN NULL ELSE CONVERT(NUMERIC(8,1), :hacchuAmountDec_1) END
       ,更新ﾌﾗｸﾞ = CASE ISNULL([検索時発注量], 0) WHEN :hacchuAmountDec_2
-                  THEN CASE WHEN [検索時使用日] <> [使用日] AND [発注ID] <> -1 THEN 1 ELSE 0 END 
+                  THEN CASE WHEN [検索時使用日] <> [使用日] AND [発注ID] <> -1 THEN 1 ELSE 0 END
                   ELSE 1 END
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitID
@@ -4115,7 +4169,7 @@ INSERT INTO [WH_発注入力更新2018_実績]
        ,[発注締済量]
        ,[金額]
        ,[締済金額]
-       ) 
+       )
 SELECT [WH_発注入力更新2018_実績].[作成日時]
       ,[WH_発注入力更新2018_実績].[AspitID]
       ,[WH_発注入力更新2018_実績].[企業CD]

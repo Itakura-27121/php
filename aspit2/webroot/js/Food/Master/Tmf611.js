@@ -739,7 +739,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#newTenpo", function () {
         //店舗・新店舗変更時の確認メッセージ表示（"以下内容を確認してください"）
         asTabInfoConfirmAlert();
-        asLoadShiftPattern();
+        asLoadShiftPattern(true);
         //応援設定タブ押下時、応援設定再取得
         $("#selectOuenSakiSettings").val("1");
     });
@@ -2716,8 +2716,9 @@ function asOnchangeTenpo_GetKintaiBaseInfo() {
 /**
  * シフトパターンリスト作成。
  *
+ * @param {boolean} vNeedCloseLoadingWait 処理待ち画像非表示化が必要ならTrue（不要のときは未指定 or False）
  */
-function asLoadShiftPattern() {
+function asLoadShiftPattern(vNeedCloseLoadingWait) {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
@@ -2747,6 +2748,11 @@ function asLoadShiftPattern() {
         }
         , error: function () { // Ajaxエラー時処理
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () {
+            if (vNeedCloseLoadingWait) {
+                aspit.closeLoadingWait();
+            }
         }
     });
 }
@@ -2849,7 +2855,7 @@ function asjCheckTenpoStart() {
         $("#newBusho").prop("disabled", false);
     }
     if ($("#initializeFlag").val() === "0") {
-        asLoadShiftPattern();
+        asLoadShiftPattern(true);
     }
 }
 

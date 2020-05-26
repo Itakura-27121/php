@@ -8,9 +8,7 @@ namespace App\Controller\Food\Hacchu\Item;
 
 use App\Common\Item\AspitSession;
 use App\Common\Logger\AspitLogger;
-use App\Controller\{
-    BaseAspitController, Food\Hacchu\Thf020Controller
-};
+use App\Controller\{BaseAspitController, Food\Hacchu\Thf020Controller};
 use PDO;
 
 /**

@@ -42,6 +42,13 @@
 /*global IS_EDGE: false */
 
 /**
+ * 「発注入力」画面用JavaScriptファイル
+ *
+ * @version  Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
+ */
+
+/**
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
@@ -67,12 +74,6 @@
  * @typedef {Object} frmTransitionTHF10P
  */
 
-/**
- * 「発注入力」画面用JavaScriptファイル
- *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-
 //DateObj
 var useDateYMD;
 //編集フラグ
@@ -90,6 +91,7 @@ var scroll_interval;
 var scroll_timer;
 
 //----- 共通定義の上書き
+//region 共通定義の上書き関数
 /**
  * 画面個別の画面ロード時処理。１回だけ読み込まれる。
  *
@@ -97,7 +99,6 @@ var scroll_timer;
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
@@ -444,8 +445,8 @@ function afOnloadOnce() { // jshint ignore:line
             if (afExistsUnreflectedInput()) {
                 var xPrevValue = this.prevValue;
                 if (!confirm("入力途中のデータが存在する場合、「更新」を押下してから部門を変更してください。\n" +
-                        "このまま部門を切り替えると入力中のデータがクリアされます。\n" +
-                        "部門を変更しますか？")) {
+                    "このまま部門を切り替えると入力中のデータがクリアされます。\n" +
+                    "部門を変更しますか？")) {
                     this.value = xPrevValue;
                     return;
                 }
@@ -675,7 +676,8 @@ function afOnloadOnce() { // jshint ignore:line
 
     //発注量Enterキー打鍵イベント
     $(document).on("keydown", ".text-box", function (e) {
-        if (e.keyCode === 13) {
+        // noinspection JSDeprecatedSymbols
+        if (e.key === "Enter" || e.keyCode === 13) {
             //オブジェクトの現在位置を取得
             var xCurrentPosition = afGetCurrentPosition($(this));
 
@@ -755,7 +757,8 @@ function afOnloadOnce() { // jshint ignore:line
                     nextPageButonUnder.trigger("focus");
                     //次へボタンのEnterキー打鍵イベントでクリックイベントが発火するように設定
                     nextPageButonUnder.on("keydown", function (e) {
-                        if (e.keyCode === 13) {
+                        // noinspection JSDeprecatedSymbols
+                        if (e.key === "Enter" || e.keyCode === 13) {
                             $(this).trigger("click");
                         }
                     });
@@ -875,7 +878,6 @@ function afOnloadOnce() { // jshint ignore:line
  * ★共通定義の画面上書き★
  *
  * @param vResetFlg リセット時のみtrue
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asInitialize(vResetFlg) {
     if (vResetFlg) {
@@ -1047,7 +1049,6 @@ function asInitialize(vResetFlg) {
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (afExistsUnreflectedInput()) {
@@ -1066,7 +1067,6 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * @param vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     if (isModified_meisaiForm_shokuzaiLayer) {
@@ -1078,53 +1078,15 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     return true;
 }
 
+//endregion
+
 //----- 以下、画面固有関数
 
-/**
- * 致命的エラーの表示処理。
- *
- * @param vCode エラーコード。
- */
-function asShowCriticalErrorMessage(vCode) {
-    //各種ボタンを無効化してメッセージを表示する
-    $("#commandSearchExecute_Registered, #commandInsertNewData, #actionToggleCriteria, #criteriaArea, #requestAdditionContainer").addClass("display-none");
-    asShowMainMessage(getAspitMessage(vCode));
-    aspit.closeLoadingWait();
-}
-
-/**
- * 画面遷移アクションログ出力
- *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function asTransition(vSenimoto) {
-    var xMergeData = [
-        {"name": "senisaki", "value": vSenimoto},
-        {"name": "isModified", "value": isModified_meisaiForm ? "true" : "false"}
-    ];
-    aspit.ajaxJSON({
-        name: "asTransition",
-        url: URL_INSERT_ACTION_LOG,
-        data: aspit.getFormData(null, xMergeData, null),
-        success: function () {
-        }
-    });
-}
-
-/**
- * 明細フォームの未更新データ有無確認
- *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function afExistsUnreflectedInput() {
-    //true：未更新データあり or false：未更新データ無し
-    return isModified_meisaiForm;
-}
+//region index用の関数（検索条件画面）
 
 /**
  * 検索条件「使用日」変更時処理
  *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asChangeUseDate() {
     //発注日の曜日セット処理
@@ -1132,9 +1094,93 @@ function asChangeUseDate() {
 }
 
 /**
+ * コード・指定方法の変更時処理。
+ *
+ */
+function asChangeShokuzaiCodeMethod() {
+    var $shokuzaiCodeRangeArea = $("#shokuzaiCodeRangeArea");
+    var $shokuzaiCodeListArea = $("#shokuzaiCodeListArea");
+    switch ($(searchForm.shokuzaiCodeMethod).filter(":checked").val()) {
+        case "1":
+        case "3":
+            //値指定 or 前方一致
+            $(searchForm.shokuzaiCodeFrom).prop("disabled", false);
+            $(searchForm.shokuzaiCodeTo).prop("disabled", true);
+            $(searchForm.shokuzaiCodeList).prop("disabled", true);
+            $shokuzaiCodeListArea.addClass("display-none");
+            $shokuzaiCodeRangeArea.removeClass("display-none");
+            break;
+        case "2":
+            //複数指定
+            $(searchForm.shokuzaiCodeFrom).prop("disabled", true);
+            $(searchForm.shokuzaiCodeTo).prop("disabled", true);
+            $(searchForm.shokuzaiCodeList).prop("disabled", false);
+            $shokuzaiCodeRangeArea.addClass("display-none");
+            $shokuzaiCodeListArea.removeClass("display-none");
+            break;
+        case "4":
+            //範囲指定
+            $(searchForm.shokuzaiCodeFrom).prop("disabled", false);
+            $(searchForm.shokuzaiCodeTo).prop("disabled", false);
+            $(searchForm.shokuzaiCodeList).prop("disabled", true);
+            $shokuzaiCodeListArea.addClass("display-none");
+            $shokuzaiCodeRangeArea.removeClass("display-none");
+            break;
+    }
+}
+
+/**
+ * 使用日区分の変更イベント
+ *
+ */
+function asChangeEventForUseDateKubun() {
+    var kubun = $("[name=useDateKubun]:checked").val();
+    var useDateKubun_All = $("#idUseDateKubun_All");
+    var useDateKubun_Date = $("#idUseDateKubun_Date");
+    var useDateKubun_Sub = $("#idUseDateKubun_Sub");
+    switch (kubun) {
+        case "1":
+            useDateKubun_All.removeClass("display-none");
+            useDateKubun_Date.addClass("display-none");
+            useDateKubun_Sub.addClass("display-none");
+            break;
+        case "2":
+            useDateKubun_All.addClass("display-none");
+            useDateKubun_Date.removeClass("display-none");
+            useDateKubun_Sub.addClass("display-none");
+            break;
+        case "3":
+            useDateKubun_All.addClass("display-none");
+            useDateKubun_Date.addClass("display-none");
+            useDateKubun_Sub.removeClass("display-none");
+    }
+}
+
+/**
+ * 検索完了時の検索条件部 全項目表示ボタン押下時処理
+ *
+ */
+function asDisplayAllCriteria() {
+    //検索条件の表示絞り込み制御用クラスを削除する
+    var $criteriaTable = $("#criteriaTable");
+    $criteriaTable.removeClass("alwaysDisplayRowPartExistMode");
+    $criteriaTable.find("tr").removeClass("alwaysDisplayRow");
+    //全項目表示ボタン自体を非表示にする
+    $("#actionDisplayAllCriteria").addClass("display-none");
+}
+
+/**
+ * 明細フォームの未更新データ有無確認
+ *
+ */
+function afExistsUnreflectedInput() {
+    //true：未更新データあり or false：未更新データ無し
+    return isModified_meisaiForm;
+}
+
+/**
  * 発注分類セレクトボックスの「指定なし」項目表示制御
  *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asHacchuBunruiSelectBoxContentsCheck() {
     var hacchuBunruiSelectBox = $("#hacchuBunrui");
@@ -1144,38 +1190,10 @@ function asHacchuBunruiSelectBoxContentsCheck() {
 }
 
 /**
- * 初期表示におけるパラメータ不足時の後処理
- *
- * @param vMessageBackToMenu  :メニューへ遷移時用メッセージ
- * @param vMessageWindowClose :ウィンドウ閉じる用メッセージ
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function asOnErrorParameterShortness(vMessageBackToMenu, vMessageWindowClose) {
-    if (aspit.isPc()) {
-        if ($("#backToMenuPathExistsFlag").val() === "1") {
-            alert(vMessageBackToMenu);
-            //メニューへ遷移
-            formBackToMenu.submit();
-        } else {
-            alert(vMessageWindowClose);
-            //ウィンドウ閉じる
-            window.close();
-        }
-    } else {
-        alert(vMessageBackToMenu);
-        var form = document.createElement("form");
-        form.action = $("#backToMenuPath").val();
-        form.method = "post";
-        form.submit();
-    }
-}
-
-/**
  * 棚卸日取得処理
  *
  * @param vLoadingWaitFlag :部門セレクト変更イベントの場合のみtrue（他のケースでは外の処理で表示制御を行う）
  *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asGetTanaoroshiDate(vLoadingWaitFlag) {
     if (vLoadingWaitFlag) {
@@ -1220,10 +1238,66 @@ function asGetTanaoroshiDate(vLoadingWaitFlag) {
 }
 
 /**
+ * 初期表示におけるパラメータ不足時の後処理
+ *
+ * @param vMessageBackToMenu  :メニューへ遷移時用メッセージ
+ * @param vMessageWindowClose :ウィンドウ閉じる用メッセージ
+ */
+function asOnErrorParameterShortness(vMessageBackToMenu, vMessageWindowClose) {
+    if (aspit.isPc()) {
+        if ($("#backToMenuPathExistsFlag").val() === "1") {
+            alert(vMessageBackToMenu);
+            //メニューへ遷移
+            formBackToMenu.submit();
+        } else {
+            alert(vMessageWindowClose);
+            //ウィンドウ閉じる
+            window.close();
+        }
+    } else {
+        alert(vMessageBackToMenu);
+        var form = document.createElement("form");
+        form.action = $("#backToMenuPath").val();
+        form.method = "post";
+        form.submit();
+    }
+}
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage(vMessage) {
+    $("#messageText").html(aspit.lfToBr(vMessage));
+    $("#messageContainer").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ *
+ */
+function asHideMainMessage() {
+    $("#messageText").empty();
+    $("#messageContainer").addClass("display-none");
+}
+
+/**
+ * 致命的エラーの表示処理。
+ *
+ * @param vCode エラーコード。
+ */
+function asShowCriticalErrorMessage(vCode) {
+    //各種ボタンを無効化してメッセージを表示する
+    $("#commandSearchExecute_Registered, #commandInsertNewData, #actionToggleCriteria, #criteriaArea, #requestAdditionContainer").addClass("display-none");
+    asShowMainMessage(getAspitMessage(vCode));
+    aspit.closeLoadingWait();
+}
+
+/**
  * 検索実行ボタン押下時処理。
  *
  * @param vIsRegistered 1:発注入力済み検索、0:通常
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asOnClickSearchExecute(vIsRegistered) {
     //一番上にスクロールさせる
@@ -1292,176 +1366,9 @@ function asOnClickSearchExecute(vIsRegistered) {
 }
 
 /**
- * 登録ボタン押下時処理。（食材レイヤ）
- *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function asOnClickUpdateShokuzaiLayer() {
-    // 入力チェック
-    if (!afValidateShokuzaiForm()) {
-        return;
-    }
-    //登録してよろしいですか？
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
-        return;
-    }
-    // ajaxWait画像を表示
-    aspit.openLoadingWait();
-    isModified_meisaiForm_shokuzaiLayer = false;
-
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "asOnClickUpdateShokuzaiLayer",
-        url: URL_UPDATE_VIEW03,
-        data: aspit.getFormData(shokuzaiForm, null, null),
-        /**
-         * @typedef {Object} json
-         * @property {string} summaryUpdateFlag
-         */
-        success: function (json) {
-            $("#criteriaAreaShokuzaiLayer").addClass("display-none");
-            switch (json.resultCode) {
-                case CODE_SUCCESSFUL:
-                    //編集フラグを立てる
-                    isModified_meisaiForm = true;
-                    //摘要項目内容の更新
-                    var summaryTarget = $(".summary-cell").eq(parseInt($("#meisaiRowNumber").val()));
-                    if (json.summaryUpdateFlag === "1") {
-                        summaryTarget.text("有");
-                    } else {
-                        summaryTarget.text("");
-                    }
-                    asShowMainMessageShokuzaiLayer(getAspitMessage(CODE_INSERT_SUCCESSFUL));
-                    break;
-                case CODE_SQL_TIMEOUT:
-                    asShowMainMessageShokuzaiLayer(getAspitMessage(CODE_SQL_TIMEOUT));
-                    break;
-                default: //CODE_DB_ERROR
-                    asShowMainMessageShokuzaiLayer(getAspitMessage(CODE_DB_ERROR));
-            }
-        },
-        error: function () {
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        },
-        complete: function () {
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-/**
- * 入力検索条件を検証する。（食材レイヤ）
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function afValidateShokuzaiForm() {
-    var xValidate = true;
-
-    $(".summaryMessageInputText").each(function () {
-        //クォートの除去
-        $(this).val(aspit.removeQuote($(this).val()));
-        //半角カンマチェック
-        if ($(this).val().indexOf(",") !== -1) {
-            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "摘要文言"));
-            $(this).trigger("focus");
-            xValidate = false;
-            return false;
-        }
-        //文字数チェック（全角30文字以内）
-        if (!aspit.validateMaxLength($(this), "摘要文言", 60)) {
-            xValidate = false;
-            return false;
-        }
-    });
-    //チェックOK
-    return xValidate;
-}
-
-/**
- * 明細部のページネーション開始処理。
- *
- * @param vObj           押下ボタン<img> or 選択変更<select>
- * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function asStartMeisaiPagination(vObj, vPaginatorName) {
-    var xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisaiForm(false)) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            /* 明細上部もしくは下部のセレクトボックスの内容も同期する */
-            if (vObj.id.indexOf("meisaiUnder_") >= 0) {
-                /* 下部-->上部 */
-                $("#meisai_" + vPaginatorName).val(xPrevValue);
-            } else {
-                /* 上部-->下部 */
-                $("#meisaiUnder_" + vPaginatorName).val(xPrevValue);
-            }
-            vObj.trigger("blur");
-        }
-        return;
-    }
-    //表示中の明細行数を取得
-    var xMergeData = [
-        {"name": "meisaiRowCount", "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length},
-        {"name": "preLimit", "value": $("#preLimit").val()}
-    ];
-    aspit.openLoadingWait();
-    //ページ遷移処理
-    asSearchMeisai(aspit.getFormData(meisaiForm, xMergeData, vPaginatorName), false);
-}
-
-/**
- * 入力中の明細データをワークに反映する（現在ページに遷移し直す）
- *
- * @param vCallBack     ワークの更新処理後に実行するコールバック関数
- * @param vData         明細フォームデータ
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function asUpdateWorkByMeisaiInput(vCallBack, vData) {
-    aspit.openLoadingWait();
-    //初期化フラグをtrueにする（明細初期表示で合計金額が加算されないように）
-    $("#initializeFlag").val("true");
-
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "asUpdateWorkByMeisaiInput"
-        , url: URL_LOAD_VIEW02
-        , data: vData
-        /**
-         * @typedef {Object} json
-         * @property {string} searchResultCount
-         */
-        , success: function (json) {
-            if (json.resultCode === CODE_SUCCESSFUL) {
-                //データ件数を更新してコールバック処理
-                $("#idView02SearchResultCount").val(json.searchResultCount);
-                vCallBack();
-            } else {
-                //明細Div・コマンドボタンを非表示、エラーメッセージ表示
-                $("#resultContainer").empty().addClass("display-none");
-                $("#commandUpdate").addClass("display-none");
-                asShowMainMessage(json.resultMessage);
-                isModified_meisaiForm = false;
-                //レイヤを全て閉じる
-                aspit.closeLayer(1);
-                aspit.closeLayer(2);
-                aspit.closeLayer(3);
-                aspit.closeLoadingWait();
-            }
-        }
-        , error: asPreSearchMeisai_error
-    });
-}
-
-/**
  * 入力検索条件を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function afValidateSearchForm() {
     if ($("[name=useDateKubun]:checked").val() === "2") {
@@ -1579,126 +1486,15 @@ function afValidateSearchForm() {
     return true;
 }
 
-/**
- * 明細フォーム入力データを検証する。
- *
- * @param {boolean} vUpdateFlg  :: true:更新ボタン押下時、false:ページ遷移時
- * @returns {boolean} true:チェックOK、false:チェックNG
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function afValidateMeisaiForm(vUpdateFlg) {
-    var validateValueTextBox = $("#validateValueTextBox");
-    var hacchuAmountLimit = "0";
-    var floatValue = 0;
+//endregion
 
-    var maxRowNumber = parseInt($("#maxRowNumber").val());
-    var minRowNumber = parseInt($("#minRowNumber").val());
-    var xKey_row_bumon_kowake = "";
-    var xKey_row_kowake = "";
-
-    var thisTextbox = null;
-    var checkDigitType_Bumon = null;
-    var checkDigitType_AddRow = null;
-    var validateFlag = null;
-
-    /*／‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[ 明細行ごとのループ ]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾＼*/
-    for (var rowNo = minRowNumber; rowNo <= maxRowNumber; rowNo++) {
-        //入力チェックが必要な要素か？
-        validateFlag = $("#validateFlag_" + rowNo);
-        if (validateFlag.val() !== "0") {
-            var kowakeRowCount = $("#rowCount_" + rowNo).val();
-            /*／‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[ 小分け行ごとのループ ]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾＼*/
-            for (var kowakeNo = 1; kowakeNo <= kowakeRowCount; kowakeNo++) {
-                xKey_row_kowake = rowNo + "_" + ("0" + kowakeNo).slice(-2);
-                /*／‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[ 部門ごとのループ ]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾＼*/
-                for (var bumonId = 1; bumonId <= BUMON_COUNT; bumonId++) {
-                    xKey_row_bumon_kowake = rowNo + "_" + bumonId + "_" + ("0" + kowakeNo).slice(-2);
-                    //部門、小分け行ごとのDiv要素
-                    thisTextbox = $("#hacchuAmount_" + xKey_row_bumon_kowake);
-
-                    //小数発注ﾌﾗｸﾞ、発注量制限数の取得（ダミー項目は値が取れないので無視）
-                    checkDigitType_Bumon = $("#checkDigitType_Bumon_" + rowNo).val();
-                    checkDigitType_AddRow = $("#checkDigitType_AddRow_" + rowNo).val();
-                    hacchuAmountLimit = Number($("#hacchuAmountLimit_" + rowNo).val());
-
-                    //部門指定の場合、小数発注ﾌﾗｸﾞは項目単位と部門集計単位とで厳しい方（小さい方）を利用する
-                    if (!IS_ZEN_BUMON) {
-                        checkDigitType_AddRow = "" + Math.min(checkDigitType_AddRow, checkDigitType_Bumon);
-                    }
-
-                    floatValue = Number(thisTextbox.val());
-                    if (thisTextbox.val() !== "") {
-                        //半角スペースの除去
-                        $(thisTextbox).val(aspit.trim(thisTextbox.val()));
-                        //判定用テキストボックスに値をセットして妥当性チェック
-                        validateValueTextBox.val(thisTextbox.val());
-                        if (!aspit.validateNumeric(validateValueTextBox, "発注量", 7, checkDigitType_AddRow === "1" ? 1 : 0, 0)) {
-                            asCheckNGEvent(xKey_row_bumon_kowake);
-                            return false;
-                        }
-                        //金額チェック
-                        validateValueTextBox.val(Math.ceil(parseFloat(thisTextbox.val()) * parseInt($("#idView02HacchuTanka_" + rowNo).val())));
-                        if (!aspit.validateNumeric(validateValueTextBox, "金額", 7, 0)) {
-                            asCheckNGEvent(xKey_row_bumon_kowake);
-                            return false;
-                        }
-                        //発注量制限数チェック
-                        if (hacchuAmountLimit !== 0) {
-                            //発注量制限数 <> 0 の場合、「入力数 <= WH_発注入力更新2014．発注量制限数」であること
-                            if (floatValue > hacchuAmountLimit) {
-                                alert("発注数量は " + hacchuAmountLimit + " 以内で入力してください");
-                                asCheckNGEvent(xKey_row_bumon_kowake);
-                                return false;
-                            }
-                        }
-                    }
-                }
-                /*＼_______________[ 部門ごとのループ ]_______________／*/
-                //全部門の場合、小分け行ブレイクごとに部門集計チェック
-                if (IS_ZEN_BUMON) {
-                    //部門集計チェック（判定用テキストボックスに値をセットして妥当性チェック）
-                    validateValueTextBox.val(aspit.removeComma(aspit.trim($("#totalHacchuAmount_" + xKey_row_kowake).text())));
-                    if (!aspit.validateNumeric(validateValueTextBox, "部門集計", 7, checkDigitType_Bumon === "1" ? 1 : 0)) {
-                        //NGだった場合は入力チェック用のフラグを立ててフォーカス移動
-                        asCheckNGEvent(rowNo + "_1_" + ("0" + kowakeNo).slice(-2));
-                        return false;
-                    }
-                }
-            }
-            /*＼_______________[ 小分け行ごとのループ ]_______________／*/
-        }
-        //入力チェック完了
-        validateFlag.val("0");
-    }
-    /*＼_______________[ 明細行ごとのループ ]_______________／*/
-
-    //チェックOK)
-    return true;
-}
-
-/**
- * 入力チェックNGのときのイベント発火処理
- *
- * @param vKey 明細行番号_部門ID_小分け行番号
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function asCheckNGEvent(vKey) {
-    if (aspit.isTablet()) {
-        //タブレットの場合はテキストボックスではなくDiv要素
-        var hacchuAmount = $("#hacchuAmount_" + vKey + "_Div");
-        jQuery(window).scrollTop(hacchuAmount.offset().top - ($(window).height() / 2));
-        hacchuAmount.trigger("click");
-    } else {
-        $("#hacchuAmount_" + vKey).trigger("focus");
-    }
-}
+//region loadView02用の関数（明細表示画面）
 
 /**
  * 検索実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vFirstSearchFlg 検索初回の場合 true , それ以外 false
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asSearchMeisai(vData, vFirstSearchFlg) {
     //処理待ち画像表示
@@ -1726,7 +1522,6 @@ function asSearchMeisai(vData, vFirstSearchFlg) {
  * asSearchMeisaiの成功時処理。
  *
  * @param vFirstSearchFlg 検索初回の場合 true , それ以外 false
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asSearchMeisai_success(vFirstSearchFlg) {
     return function () {
@@ -1877,10 +1672,294 @@ function asSearchMeisai_success(vFirstSearchFlg) {
 }
 
 /**
+ * 検索完了時の検索条件部 常時表示項目の制御
+ *
+ */
+function asControlCriteriaDisplay() {
+    //ひとつでも常時表示項目フラグがTrueであれば、検索条件の表示絞り込み制御を行う
+    if (KEEP_DISPLAY_CRITERIA_HACCHU_BUNRUI ||
+        KEEP_DISPLAY_CRITERIA_SHIIRESAKI ||
+        KEEP_DISPLAY_CRITERIA_DELIVERY_PATTERN ||
+        KEEP_DISPLAY_CRITERIA_DAIBUNRUI ||
+        KEEP_DISPLAY_CRITERIA_CHUBUNRUI ||
+        KEEP_DISPLAY_CRITERIA_SHOKUZAI_CODE ||
+        KEEP_DISPLAY_CRITERIA_SHOKUZAI_NAME ||
+        KEEP_DISPLAY_CRITERIA_HACCHU_POINT) {
+        $("#criteriaTable").addClass("alwaysDisplayRowPartExistMode");
+        $("#actionDisplayAllCriteria").removeClass("display-none");
+        aspit.toggleSearchBlock(true);
+        //発注日・使用日・部門名は常に表示する
+        $("#criteriaRowHacchuDate").addClass("alwaysDisplayRow");
+        $("#criteriaRowBumon").addClass("alwaysDisplayRow");
+        $("#criteriaRowUseDate").addClass("alwaysDisplayRow");
+    } else {
+        aspit.toggleSearchBlock(false);
+    }
+
+    if (KEEP_DISPLAY_CRITERIA_HACCHU_BUNRUI) {
+        $("#criteriaRowHacchuBunrui").addClass("alwaysDisplayRow");
+    }
+    if (KEEP_DISPLAY_CRITERIA_SHIIRESAKI) {
+        $("#criteriaRowShiiresaki").addClass("alwaysDisplayRow");
+    }
+    if (KEEP_DISPLAY_CRITERIA_DELIVERY_PATTERN) {
+        $("#criteriaRowDeliveryPattern").addClass("alwaysDisplayRow");
+    }
+    if (KEEP_DISPLAY_CRITERIA_DAIBUNRUI) {
+        $("#criteriaRowShokuzaiDaibunrui").addClass("alwaysDisplayRow");
+    }
+    if (KEEP_DISPLAY_CRITERIA_CHUBUNRUI) {
+        $("#criteriaRowShokuzaiChubunrui").addClass("alwaysDisplayRow");
+    }
+    if (KEEP_DISPLAY_CRITERIA_SHOKUZAI_CODE) {
+        $("#criteriaRowShokuzaiCode").addClass("alwaysDisplayRow");
+    }
+    if (KEEP_DISPLAY_CRITERIA_SHOKUZAI_NAME) {
+        $("#criteriaRowShokuzaiName").addClass("alwaysDisplayRow");
+    }
+    if (KEEP_DISPLAY_CRITERIA_HACCHU_POINT) {
+        $("#criteriaRowHacchuPoint").addClass("alwaysDisplayRow");
+    }
+}
+
+/**
+ * asSearchMeisaiのエラー時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function asSearchMeisai_error(responseText, textStatus, jqXHR) {
+    isModified_meisaiForm = false;
+    //検索条件入力部非表示化
+    aspit.toggleSearchBlock(false);
+    //Ajaxエラー
+    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+}
+
+/**
+ * asSearchMeisaiの完了時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
+}
+
+/**
+ * 明細部のページネーション開始処理。
+ *
+ * @param vObj           押下ボタン<img> or 選択変更<select>
+ * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
+ */
+function asStartMeisaiPagination(vObj, vPaginatorName) {
+    var xPrevValue = vObj.prevValue;
+    //入力明細データを検証する
+    if (!afValidateMeisaiForm(false)) {
+        if (vObj.tagName.toLowerCase() === "select") {
+            vObj.value = xPrevValue;
+            /* 明細上部もしくは下部のセレクトボックスの内容も同期する */
+            if (vObj.id.indexOf("meisaiUnder_") >= 0) {
+                /* 下部-->上部 */
+                $("#meisai_" + vPaginatorName).val(xPrevValue);
+            } else {
+                /* 上部-->下部 */
+                $("#meisaiUnder_" + vPaginatorName).val(xPrevValue);
+            }
+            vObj.trigger("blur");
+        }
+        return;
+    }
+    //表示中の明細行数を取得
+    var xMergeData = [
+        {"name": "meisaiRowCount", "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length},
+        {"name": "preLimit", "value": $("#preLimit").val()}
+    ];
+    aspit.openLoadingWait();
+    //ページ遷移処理
+    asSearchMeisai(aspit.getFormData(meisaiForm, xMergeData, vPaginatorName), false);
+}
+
+/**
+ * 入力中の明細データをワークに反映する（現在ページに遷移し直す）
+ *
+ * @param vCallBack     ワークの更新処理後に実行するコールバック関数
+ * @param vData         明細フォームデータ
+ */
+function asUpdateWorkByMeisaiInput(vCallBack, vData) {
+    aspit.openLoadingWait();
+    //初期化フラグをtrueにする（明細初期表示で合計金額が加算されないように）
+    $("#initializeFlag").val("true");
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asUpdateWorkByMeisaiInput"
+        , url: URL_LOAD_VIEW02
+        , data: vData
+        /**
+         * @typedef {Object} json
+         * @property {string} searchResultCount
+         */
+        , success: function (json) {
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //データ件数を更新してコールバック処理
+                $("#idView02SearchResultCount").val(json.searchResultCount);
+                vCallBack();
+            } else {
+                //明細Div・コマンドボタンを非表示、エラーメッセージ表示
+                $("#resultContainer").empty().addClass("display-none");
+                $("#commandUpdate").addClass("display-none");
+                asShowMainMessage(json.resultMessage);
+                isModified_meisaiForm = false;
+                //レイヤを全て閉じる
+                aspit.closeLayer(1);
+                aspit.closeLayer(2);
+                aspit.closeLayer(3);
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: asPreSearchMeisai_error
+    });
+}
+
+/**
+ * asSearchMeisaiのエラー時処理（更新処理の前処理のとき）。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function asPreSearchMeisai_error(responseText, textStatus, jqXHR) {
+    isModified_meisaiForm = false;
+    //検索条件入力部非表示化
+    aspit.toggleSearchBlock(false);
+    aspit.closeLoadingWait();
+    aspit.closeLayer(1);
+    aspit.closeLayer(2);
+    aspit.closeLayer(3);
+    //Ajaxエラー
+    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+}
+
+/**
+ * 明細フォーム入力データを検証する。
+ *
+ * @param {boolean} vUpdateFlg  :: true:更新ボタン押下時、false:ページ遷移時
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidateMeisaiForm(vUpdateFlg) {
+    var validateValueTextBox = $("#validateValueTextBox");
+    var hacchuAmountLimit = "0";
+    var floatValue = 0;
+
+    var maxRowNumber = parseInt($("#maxRowNumber").val());
+    var minRowNumber = parseInt($("#minRowNumber").val());
+    var xKey_row_bumon_kowake = "";
+    var xKey_row_kowake = "";
+
+    var thisTextbox = null;
+    var checkDigitType_Bumon = null;
+    var checkDigitType_AddRow = null;
+    var validateFlag = null;
+
+    /*／‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[ 明細行ごとのループ ]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾＼*/
+    for (var rowNo = minRowNumber; rowNo <= maxRowNumber; rowNo++) {
+        //入力チェックが必要な要素か？
+        validateFlag = $("#validateFlag_" + rowNo);
+        if (validateFlag.val() !== "0") {
+            var kowakeRowCount = $("#rowCount_" + rowNo).val();
+            /*／‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[ 小分け行ごとのループ ]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾＼*/
+            for (var kowakeNo = 1; kowakeNo <= kowakeRowCount; kowakeNo++) {
+                xKey_row_kowake = rowNo + "_" + ("0" + kowakeNo).slice(-2);
+                /*／‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[ 部門ごとのループ ]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾＼*/
+                for (var bumonId = 1; bumonId <= BUMON_COUNT; bumonId++) {
+                    xKey_row_bumon_kowake = rowNo + "_" + bumonId + "_" + ("0" + kowakeNo).slice(-2);
+                    //部門、小分け行ごとのDiv要素
+                    thisTextbox = $("#hacchuAmount_" + xKey_row_bumon_kowake);
+
+                    //小数発注ﾌﾗｸﾞ、発注量制限数の取得（ダミー項目は値が取れないので無視）
+                    checkDigitType_Bumon = $("#checkDigitType_Bumon_" + rowNo).val();
+                    checkDigitType_AddRow = $("#checkDigitType_AddRow_" + rowNo).val();
+                    hacchuAmountLimit = Number($("#hacchuAmountLimit_" + rowNo).val());
+
+                    //部門指定の場合、小数発注ﾌﾗｸﾞは項目単位と部門集計単位とで厳しい方（小さい方）を利用する
+                    if (!IS_ZEN_BUMON) {
+                        checkDigitType_AddRow = "" + Math.min(checkDigitType_AddRow, checkDigitType_Bumon);
+                    }
+
+                    floatValue = Number(thisTextbox.val());
+                    if (thisTextbox.val() !== "") {
+                        //半角スペースの除去
+                        $(thisTextbox).val(aspit.trim(thisTextbox.val()));
+                        //判定用テキストボックスに値をセットして妥当性チェック
+                        validateValueTextBox.val(thisTextbox.val());
+                        if (!aspit.validateNumeric(validateValueTextBox, "発注量", 7, checkDigitType_AddRow === "1" ? 1 : 0, 0)) {
+                            asCheckNGEvent(xKey_row_bumon_kowake);
+                            return false;
+                        }
+                        //金額チェック
+                        validateValueTextBox.val(Math.ceil(parseFloat(thisTextbox.val()) * parseInt($("#idView02HacchuTanka_" + rowNo).val())));
+                        if (!aspit.validateNumeric(validateValueTextBox, "金額", 7, 0)) {
+                            asCheckNGEvent(xKey_row_bumon_kowake);
+                            return false;
+                        }
+                        //発注量制限数チェック
+                        if (hacchuAmountLimit !== 0) {
+                            //発注量制限数 <> 0 の場合、「入力数 <= WH_発注入力更新2014．発注量制限数」であること
+                            if (floatValue > hacchuAmountLimit) {
+                                alert("発注数量は " + hacchuAmountLimit + " 以内で入力してください");
+                                asCheckNGEvent(xKey_row_bumon_kowake);
+                                return false;
+                            }
+                        }
+                    }
+                }
+                /*＼_______________[ 部門ごとのループ ]_______________／*/
+                //全部門の場合、小分け行ブレイクごとに部門集計チェック
+                if (IS_ZEN_BUMON) {
+                    //部門集計チェック（判定用テキストボックスに値をセットして妥当性チェック）
+                    validateValueTextBox.val(aspit.removeComma(aspit.trim($("#totalHacchuAmount_" + xKey_row_kowake).text())));
+                    if (!aspit.validateNumeric(validateValueTextBox, "部門集計", 7, checkDigitType_Bumon === "1" ? 1 : 0)) {
+                        //NGだった場合は入力チェック用のフラグを立ててフォーカス移動
+                        asCheckNGEvent(rowNo + "_1_" + ("0" + kowakeNo).slice(-2));
+                        return false;
+                    }
+                }
+            }
+            /*＼_______________[ 小分け行ごとのループ ]_______________／*/
+        }
+        //入力チェック完了
+        validateFlag.val("0");
+    }
+    /*＼_______________[ 明細行ごとのループ ]_______________／*/
+
+    //チェックOK)
+    return true;
+}
+
+/**
+ * 入力チェックNGのときのイベント発火処理
+ *
+ * @param vKey 明細行番号_部門ID_小分け行番号
+ */
+function asCheckNGEvent(vKey) {
+    if (aspit.isTablet()) {
+        //タブレットの場合はテキストボックスではなくDiv要素
+        var hacchuAmount = $("#hacchuAmount_" + vKey + "_Div");
+        jQuery(window).scrollTop(hacchuAmount.offset().top - ($(window).height() / 2));
+        hacchuAmount.trigger("click");
+    } else {
+        $("#hacchuAmount_" + vKey).trigger("focus");
+    }
+}
+
+/**
  * 小分け行追加/削除ボタンの押下時処理
  *
  * @param targetObject クリックされたオブジェクト
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function onClickHacchuAmountButton(targetObject) {
     //現在の位置情報を取得
@@ -2023,125 +2102,64 @@ function onClickHacchuAmountButton(targetObject) {
 }
 
 /**
- * asSearchMeisaiのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * 明細行エリアを取得
  */
-function asSearchMeisai_error(responseText, textStatus, jqXHR) {
-    isModified_meisaiForm = false;
-    //検索条件入力部非表示化
-    aspit.toggleSearchBlock(false);
-    //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+function afGetArea_MeisaiRow(vRowNo) {
+    return $("#meisaiRow_" + vRowNo);
 }
 
 /**
- * asSearchMeisaiのエラー時処理（更新処理の前処理のとき）。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * 同一行、同一小分けエリアを取得（全部門入力専用・とびとび）
  */
-function asPreSearchMeisai_error(responseText, textStatus, jqXHR) {
-    isModified_meisaiForm = false;
-    //検索条件入力部非表示化
-    aspit.toggleSearchBlock(false);
-    aspit.closeLoadingWait();
-    aspit.closeLayer(1);
-    aspit.closeLayer(2);
-    aspit.closeLayer(3);
-    //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+function afGetArea_SameRowSameKowake(vRowNo, vKowakeNo) {
+    return $("div[name=bumon_" + vRowNo + "_" + ("0" + vKowakeNo).slice(-2) + "]");
 }
 
 /**
- * asSearchMeisaiの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * 『発注量』エリアを取得（全小分け）
+ *   ・内部に小分け行追加、削除ボタンあり
+ *   ・全部門入力の場合は『合計発注量』（テキストボックスは無し、数量表示のみ）
  */
-function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
+function afGetAreaHacchuAmount_PerRow(vRowNo) {
+    return $("#idTdHacchuAmount_" + vRowNo);
 }
 
 /**
- * 検索完了時の検索条件部 常時表示項目の制御
- *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * 『発注量』エリアを取得（小分け毎）
+ *   ・内部に小分け行追加、削除ボタンあり
+ *   ・全部門入力の場合は『合計発注量』（テキストボックスは無し、数量表示のみ）
  */
-function asControlCriteriaDisplay() {
-    //ひとつでも常時表示項目フラグがTrueであれば、検索条件の表示絞り込み制御を行う
-    if (KEEP_DISPLAY_CRITERIA_HACCHU_BUNRUI ||
-        KEEP_DISPLAY_CRITERIA_SHIIRESAKI ||
-        KEEP_DISPLAY_CRITERIA_DELIVERY_PATTERN ||
-        KEEP_DISPLAY_CRITERIA_DAIBUNRUI ||
-        KEEP_DISPLAY_CRITERIA_CHUBUNRUI ||
-        KEEP_DISPLAY_CRITERIA_SHOKUZAI_CODE ||
-        KEEP_DISPLAY_CRITERIA_SHOKUZAI_NAME ||
-        KEEP_DISPLAY_CRITERIA_HACCHU_POINT) {
-        $("#criteriaTable").addClass("alwaysDisplayRowPartExistMode");
-        $("#actionDisplayAllCriteria").removeClass("display-none");
-        aspit.toggleSearchBlock(true);
-        //発注日・使用日・部門名は常に表示する
-        $("#criteriaRowHacchuDate").addClass("alwaysDisplayRow");
-        $("#criteriaRowBumon").addClass("alwaysDisplayRow");
-        $("#criteriaRowUseDate").addClass("alwaysDisplayRow");
+function afGetAreaHacchuAmount_PerRow_PerKowake(vRowNo, vKowakeNo) {
+    return $("#kowakeRowArea_" + vRowNo + "_" + ("0" + vKowakeNo).slice(-2));
+}
+
+/**
+ * 削除ボタン押下時、追加ボタンの表示制御対象となる追加ボタン要素を取得
+ *   ・押下した削除ボタンが最後の小分け行要素だった場合、その一つ上の追加ボタン要素
+ *   ・上記以外の場合、小分け行が10件表示されていて追加ボタンが非表示の場合のみ、最終行の追加ボタン要素
+ */
+function afGetShowAddButton(vCurrentPosition, vArea_HacchuAmount) {
+    //最後の小分け行要素
+    var lastDiv = vArea_HacchuAmount.find(".hacchu-amount-cell").last();
+    if ("kowakeRowArea_" + vCurrentPosition.rowNo_kowakeNo === lastDiv.prop("id")) {
+        //最後の小分け行要素だった場合
+        return lastDiv.prev().find(".add-button");
     } else {
-        aspit.toggleSearchBlock(false);
+        if (lastDiv.prop("id").slice(-2) === "10") {
+            return lastDiv.find(".add-button");
+        }
     }
-
-    if (KEEP_DISPLAY_CRITERIA_HACCHU_BUNRUI) {
-        $("#criteriaRowHacchuBunrui").addClass("alwaysDisplayRow");
-    }
-    if (KEEP_DISPLAY_CRITERIA_SHIIRESAKI) {
-        $("#criteriaRowShiiresaki").addClass("alwaysDisplayRow");
-    }
-    if (KEEP_DISPLAY_CRITERIA_DELIVERY_PATTERN) {
-        $("#criteriaRowDeliveryPattern").addClass("alwaysDisplayRow");
-    }
-    if (KEEP_DISPLAY_CRITERIA_DAIBUNRUI) {
-        $("#criteriaRowShokuzaiDaibunrui").addClass("alwaysDisplayRow");
-    }
-    if (KEEP_DISPLAY_CRITERIA_CHUBUNRUI) {
-        $("#criteriaRowShokuzaiChubunrui").addClass("alwaysDisplayRow");
-    }
-    if (KEEP_DISPLAY_CRITERIA_SHOKUZAI_CODE) {
-        $("#criteriaRowShokuzaiCode").addClass("alwaysDisplayRow");
-    }
-    if (KEEP_DISPLAY_CRITERIA_SHOKUZAI_NAME) {
-        $("#criteriaRowShokuzaiName").addClass("alwaysDisplayRow");
-    }
-    if (KEEP_DISPLAY_CRITERIA_HACCHU_POINT) {
-        $("#criteriaRowHacchuPoint").addClass("alwaysDisplayRow");
-    }
+    return null;
 }
 
-/**
- * 検索完了時の検索条件部 全項目表示ボタン押下時処理
- *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function asDisplayAllCriteria() {
-    //検索条件の表示絞り込み制御用クラスを削除する
-    var $criteriaTable = $("#criteriaTable");
-    $criteriaTable.removeClass("alwaysDisplayRowPartExistMode");
-    $criteriaTable.find("tr").removeClass("alwaysDisplayRow");
-    //全項目表示ボタン自体を非表示にする
-    $("#actionDisplayAllCriteria").addClass("display-none");
-}
+//endregion
+
+//region loadView03用の関数（食材レイヤ）
 
 /**
  * 食材レイヤ表示処理。
  *
  * @param vData
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asShokuzaiLayer(vData) {
     //処理待ち画像表示
@@ -2174,10 +2192,110 @@ function asShokuzaiLayer(vData) {
 }
 
 /**
+ * 登録ボタン押下時処理。（食材レイヤ）
+ *
+ */
+function asOnClickUpdateShokuzaiLayer() {
+    // 入力チェック
+    if (!afValidateShokuzaiForm()) {
+        return;
+    }
+    //登録してよろしいですか？
+    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+        return;
+    }
+    // ajaxWait画像を表示
+    aspit.openLoadingWait();
+    isModified_meisaiForm_shokuzaiLayer = false;
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asOnClickUpdateShokuzaiLayer",
+        url: URL_UPDATE_VIEW03,
+        data: aspit.getFormData(shokuzaiForm, null, null),
+        /**
+         * @typedef {Object} json
+         * @property {string} summaryUpdateFlag
+         */
+        success: function (json) {
+            $("#criteriaAreaShokuzaiLayer").addClass("display-none");
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    //編集フラグを立てる
+                    isModified_meisaiForm = true;
+                    //摘要項目内容の更新
+                    var summaryTarget = $(".summary-cell").eq(parseInt($("#meisaiRowNumber").val()));
+                    if (json.summaryUpdateFlag === "1") {
+                        summaryTarget.text("有");
+                    } else {
+                        summaryTarget.text("");
+                    }
+                    asShowMainMessageShokuzaiLayer(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    asShowMainMessageShokuzaiLayer(getAspitMessage(CODE_SQL_TIMEOUT));
+                    break;
+                default: //CODE_DB_ERROR
+                    asShowMainMessageShokuzaiLayer(getAspitMessage(CODE_DB_ERROR));
+            }
+        },
+        error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        },
+        complete: function () {
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 入力検索条件を検証する。（食材レイヤ）
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidateShokuzaiForm() {
+    var xValidate = true;
+
+    $(".summaryMessageInputText").each(function () {
+        //クォートの除去
+        $(this).val(aspit.removeQuote($(this).val()));
+        //半角カンマチェック
+        if ($(this).val().indexOf(",") !== -1) {
+            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_COMMA, "摘要文言"));
+            $(this).trigger("focus");
+            xValidate = false;
+            return false;
+        }
+        //文字数チェック（全角30文字以内）
+        if (!aspit.validateMaxLength($(this), "摘要文言", 60)) {
+            xValidate = false;
+            return false;
+        }
+    });
+    //チェックOK
+    return xValidate;
+}
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。（食材レイヤ）
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessageShokuzaiLayer(vMessage) {
+    $("#messageTextShokuzaiLayer").html(aspit.lfToBr(vMessage));
+    $("#messageContainerShokuzaiLayer").removeClass("display-none");
+}
+
+//endregion
+
+
+//region loadView04用の関数（使用日選択レイヤ）
+
+/**
  * 使用日選択レイヤ表示処理。
  *
  * @param vData
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asSelectUseDateLayer(vData) {
     //処理待ち画像表示
@@ -2223,7 +2341,6 @@ function asSelectUseDateLayer(vData) {
  *
  * @param vMergeData
  * @param vLayerLevel
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asUpdateUseDateLayer(vMergeData, vLayerLevel) {
     //登録してよろしいですか？
@@ -2288,46 +2405,22 @@ function asUpdateUseDateLayer(vMergeData, vLayerLevel) {
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * メッセージ表示ブロックに指定メッセージを表示する。（使用日選択レイヤ）
  *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * @param vMessage 指定メッセージ
  */
-function asChangeShokuzaiCodeMethod() {
-    var $shokuzaiCodeRangeArea = $("#shokuzaiCodeRangeArea");
-    var $shokuzaiCodeListArea = $("#shokuzaiCodeListArea");
-    switch ($(searchForm.shokuzaiCodeMethod).filter(":checked").val()) {
-        case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.shokuzaiCodeFrom).prop("disabled", false);
-            $(searchForm.shokuzaiCodeTo).prop("disabled", true);
-            $(searchForm.shokuzaiCodeList).prop("disabled", true);
-            $shokuzaiCodeListArea.addClass("display-none");
-            $shokuzaiCodeRangeArea.removeClass("display-none");
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.shokuzaiCodeFrom).prop("disabled", true);
-            $(searchForm.shokuzaiCodeTo).prop("disabled", true);
-            $(searchForm.shokuzaiCodeList).prop("disabled", false);
-            $shokuzaiCodeRangeArea.addClass("display-none");
-            $shokuzaiCodeListArea.removeClass("display-none");
-            break;
-        case "4":
-            //範囲指定
-            $(searchForm.shokuzaiCodeFrom).prop("disabled", false);
-            $(searchForm.shokuzaiCodeTo).prop("disabled", false);
-            $(searchForm.shokuzaiCodeList).prop("disabled", true);
-            $shokuzaiCodeListArea.addClass("display-none");
-            $shokuzaiCodeRangeArea.removeClass("display-none");
-            break;
-    }
+function asShowMainMessageUseDateSelectLayer(vMessage) {
+    $("#messageTextUseDateSelectLayer").html(aspit.lfToBr(vMessage));
+    $("#messageContainerUseDateSelectLayer").removeClass("display-none");
 }
 
+//endregion
+
+
+//region update用の関数（明細更新処理）
 /**
  * 更新ボタン押下時処理。
  *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asOnClickUpdateData() {
     //入力明細データを検証する
@@ -2370,7 +2463,6 @@ function asOnClickUpdateData() {
  * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
 function asUpdateData(vData) {
     //処理待ち画像表示
@@ -2406,76 +2498,33 @@ function asUpdateData(vData) {
     });
 }
 
-/**
- * メッセージ表示ブロックに指定メッセージを表示する。
- *
- * @param vMessage 指定メッセージ
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function asShowMainMessage(vMessage) {
-    $("#messageText").html(aspit.lfToBr(vMessage));
-    $("#messageContainer").removeClass("display-none");
-}
+//endregion
+
+
+//region 画面遷移時用の関数
 
 /**
- * メッセージ表示ブロックを非表示にする。
+ * 画面遷移アクションログ出力
  *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  */
-function asHideMainMessage() {
-    $("#messageText").empty();
-    $("#messageContainer").addClass("display-none");
+function asTransition(vSenimoto) {
+    var xMergeData = [
+        {"name": "senisaki", "value": vSenimoto},
+        {"name": "isModified", "value": isModified_meisaiForm ? "true" : "false"}
+    ];
+    aspit.ajaxJSON({
+        name: "asTransition",
+        url: URL_INSERT_ACTION_LOG,
+        data: aspit.getFormData(null, xMergeData, null),
+        success: function () {
+        }
+    });
 }
 
-/**
- * メッセージ表示ブロックに指定メッセージを表示する。（食材レイヤ）
- *
- * @param vMessage 指定メッセージ
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function asShowMainMessageShokuzaiLayer(vMessage) {
-    $("#messageTextShokuzaiLayer").html(aspit.lfToBr(vMessage));
-    $("#messageContainerShokuzaiLayer").removeClass("display-none");
-}
+//endregion
 
-/**
- * メッセージ表示ブロックに指定メッセージを表示する。（使用日選択レイヤ）
- *
- * @param vMessage 指定メッセージ
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function asShowMainMessageUseDateSelectLayer(vMessage) {
-    $("#messageTextUseDateSelectLayer").html(aspit.lfToBr(vMessage));
-    $("#messageContainerUseDateSelectLayer").removeClass("display-none");
-}
 
-/**
- * 使用日区分の変更イベント
- *
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
- */
-function asChangeEventForUseDateKubun() {
-    var kubun = $("[name=useDateKubun]:checked").val();
-    var useDateKubun_All = $("#idUseDateKubun_All");
-    var useDateKubun_Date = $("#idUseDateKubun_Date");
-    var useDateKubun_Sub = $("#idUseDateKubun_Sub");
-    switch (kubun) {
-        case "1":
-            useDateKubun_All.removeClass("display-none");
-            useDateKubun_Date.addClass("display-none");
-            useDateKubun_Sub.addClass("display-none");
-            break;
-        case "2":
-            useDateKubun_All.addClass("display-none");
-            useDateKubun_Date.removeClass("display-none");
-            useDateKubun_Sub.addClass("display-none");
-            break;
-        case "3":
-            useDateKubun_All.addClass("display-none");
-            useDateKubun_Date.addClass("display-none");
-            useDateKubun_Sub.removeClass("display-none");
-    }
-}
+//region 複数画面で共通に利用
 
 /**
  * オブジェクトの現在位置情報を取得
@@ -2522,53 +2571,4 @@ function afGetCurrentPosition(obj) {
     return currentPosition;
 }
 
-/**
- * 明細行エリアを取得
- */
-function afGetArea_MeisaiRow(vRowNo) {
-    return $("#meisaiRow_" + vRowNo);
-}
-
-/**
- * 同一行、同一小分けエリアを取得（全部門入力専用・とびとび）
- */
-function afGetArea_SameRowSameKowake(vRowNo, vKowakeNo) {
-    return $("div[name=bumon_" + vRowNo + "_" + ("0" + vKowakeNo).slice(-2) + "]");
-}
-
-/**
- * 『発注量』エリアを取得（全小分け）
- *   ・内部に小分け行追加、削除ボタンあり
- *   ・全部門入力の場合は『合計発注量』（テキストボックスは無し、数量表示のみ）
- */
-function afGetAreaHacchuAmount_PerRow(vRowNo) {
-    return $("#idTdHacchuAmount_" + vRowNo);
-}
-
-/**
- * 『発注量』エリアを取得（小分け毎）
- *   ・内部に小分け行追加、削除ボタンあり
- *   ・全部門入力の場合は『合計発注量』（テキストボックスは無し、数量表示のみ）
- */
-function afGetAreaHacchuAmount_PerRow_PerKowake(vRowNo, vKowakeNo) {
-    return $("#kowakeRowArea_" + vRowNo + "_" + ("0" + vKowakeNo).slice(-2));
-}
-
-/**
- * 削除ボタン押下時、追加ボタンの表示制御対象となる追加ボタン要素を取得
- *   ・押下した削除ボタンが最後の小分け行要素だった場合、その一つ上の追加ボタン要素
- *   ・上記以外の場合、小分け行が10件表示されていて追加ボタンが非表示の場合のみ、最終行の追加ボタン要素
- */
-function afGetShowAddButton(vCurrentPosition, vArea_HacchuAmount) {
-    //最後の小分け行要素
-    var lastDiv = vArea_HacchuAmount.find(".hacchu-amount-cell").last();
-    if ("kowakeRowArea_" + vCurrentPosition.rowNo_kowakeNo === lastDiv.prop("id")) {
-        //最後の小分け行要素だった場合
-        return lastDiv.prev().find(".add-button");
-    } else {
-        if (lastDiv.prop("id").slice(-2) === "10") {
-            return lastDiv.find(".add-button");
-        }
-    }
-    return null;
-}
+//endregion
