@@ -749,7 +749,7 @@ class Thf020Controller extends BaseAspitHacchuController
             //未更新データの有無を取得
             $existsInputData = $thf020Dao->selectExistsInputData($createDateTime) === true ? '1' : '0';
             $searchResultCount = 0;
-            if ($pagingData->total === 0) {
+            if ($pagingData->total === 0 && $meisaiFormData['favorite'] === 'all') {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 //追加行の取得

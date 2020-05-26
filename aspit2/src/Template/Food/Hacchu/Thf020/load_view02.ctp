@@ -84,7 +84,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
     ?>
 <?php endif; ?>
 
-<?php if ($pagingData->total > 0): ?>
+<?php if ($pagingData->total > 0 || $meisaiFormData['favorite'] !== 'all'): ?>
     <?php if ($meisaiFormData['meisaiOnlyFlag'] !== '1'): //・スワイプによる読み込みは明細部分のみ返却→notVisibleDetailAreaに読み込む  ?>
 
         <?php /* 数値妥当性判定用のダミーテキストボックス（チェックしたい値をセットして使う） */ ?>
@@ -181,7 +181,12 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                 </div>
             <?php endif; ?>
             <?php if ($meisaiFormData['pagingType'] !== '2'): ?>
-                <?= $this->AspitPaginator->create($pagingData, 'meisai_'); ?>
+                <?php if ($pagingData->total > 0): ?>
+                    <?= $this->AspitPaginator->create($pagingData, 'meisai_'); ?>
+                <?php else: ?>
+                    <input type="hidden" name="page" value="1">
+                    <input type="hidden" name="limit" value="<?= h($meisaiFormData['limit']) ?>">
+                <?php endif; ?>
             <?php else: ?>
                 <?= $this->AspitFood->hidden('page', ['value' => $pagingData->page]) ?>
                 <?= $this->AspitFood->hidden('nextPage', ['value' => (int)$pagingData->page + 1]) ?>
@@ -337,7 +342,8 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
 
                 <?php if ($useFavorite): ?>
                     <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
-                        <input type="checkbox" class="favorite" value="1" data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
+                        <input type="checkbox" class="favorite" value="1"
+                               data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
                     </td>
                 <?php endif; ?>
                 <?php foreach ($colLabelDataList['メイン項目'] as $labelKey => $cell): ?>
