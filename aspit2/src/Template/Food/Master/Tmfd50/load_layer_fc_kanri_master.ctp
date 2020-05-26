@@ -184,7 +184,7 @@ $colspan = 6;
                     </td>
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
-                            <?= $this->AspitFood->select('tradeSakiBankSelect', [], ['id' => 'tradeSakiBankSelect_loadLayerFcKanriMaster']); ?>
+                            <?= $this->AspitFood->select('bank', [], ['class' => 'width-full', 'multiple' => false]); ?>
                             <?= $this->AspitFood->text('tradeSakiBankText', 4, ['id' => 'tradeSakiBankText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
                             <div id="actionSearchBank" class="normal-button text-button">
                                 検索
@@ -199,7 +199,7 @@ $colspan = 6;
                     </td>
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
-                            <?= $this->AspitFood->select('tradeSakiBankBranchSelect', [], ['id' => 'tradeSakiBankBranchSelect_loadLayerFcKanriMaster']); ?>
+                            <?= $this->AspitFood->select('bankBranch', [], ['class' => 'width-full', 'multiple' => false]); ?>
                             <?= $this->AspitFood->text('tradeSakiBankBranchText', 4, ['id' => 'tradeSakiBankBranchText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
                             <div id="actionSearchBankBranch" class="normal-button text-button">
                                 検索

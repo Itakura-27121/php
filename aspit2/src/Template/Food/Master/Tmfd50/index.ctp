@@ -166,4 +166,3 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
-

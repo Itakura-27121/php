@@ -1,15 +1,11 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_FC_KANRI_MASTER: false */
 /*global URL_LOAD_LAYER_FC_KANRI_MASTER: false */
 /*global URL_LOAD_LAYER_CHOICE_SHIIRESAKI: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
  * 「FC管理マスタ」画面用JavaScriptファイル
@@ -32,6 +28,8 @@
 //編集フラグ
 var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+var dfd_bank;
+var dfd_bankBranch;
 
 //region 共通定義の上書き関数
 
@@ -45,7 +43,6 @@ var isModified_meisaiForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -55,25 +52,12 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
+            /*--------------------
+             * index用アクション呼び出し
+             */
             case "commandLoadLayerFcKanriMaster":
                 //レイヤ表示（コマンドリスト）
                 asOnClick_loadLayerFcKanriMaster();
-                break;
-            case "commandUpdateFcKanriMaster":
-                //更新（コマンドリスト）
-                asOnClick_updateFcKanriMaster();
-                break;
-            case "actionOpenLayerChoiceShiiresaki":
-                //レイヤ表示（コマンドリスト）
-                asOnClick_actionOpenLayerChoiceShiiresaki();
-                break;
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -122,6 +106,28 @@ function afOnloadOnce() { // jshint ignore:line
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
 
+            /*--------------------
+             * loadLayerFcKanriMaster用アクション呼び出し
+             */
+            case "commandUpdateFcKanriMaster":
+                //更新（コマンドリスト）
+                asOnClick_updateFcKanriMaster();
+                break;
+            case "actionResetCriteria_loadLayerFcKanriMaster":
+                //入力リセット（抽出条件コンテンツ）
+                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                    asInitialize_loadLayerFcKanriMaster(true);
+                }
+                break;
+            case "actionOpenLayerChoiceShiiresaki":
+                //仕入先選択レイヤ表示（コマンドリスト）
+                asOnClick_actionOpenLayerChoiceShiiresaki();
+                break;
+
+            /*--------------------
+             * loadLayerChoiceShiiresaki用アクション呼び出し
+             */
+
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -129,29 +135,6 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_loadLayerFcKanriMaster").click(function () {
-        asOnClick_loadLayerFcKanriMaster();
-    });
-    $(document).on("click", "#actionInsert_loadLayerFcKanriMaster", function () {
-        alert("ダミーです");
-    });
-
-
-    /*--------------------
-     * DateObj取得
-     */
-    /*--------------------
-     * セレクトボックスDeferredインタフェース作成
-     */
-    /*--------------------
-     * 検索レイヤ表示用
-     */
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -171,22 +154,23 @@ function afOnloadOnce() { // jshint ignore:line
         this.prevValue = this.value;
     });
 
+    /*--------------------
+    * ＦＣ管理マスタ設定レイヤイベント割り当て
+    */
+    //ＦＣ管理マスタ設定レイヤ：銀行<select>の変更イベント
+    $(document).on("change", "#bank", function () {
+        aspit.openLoadingWait();
+        dfd_bankBranch()
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    });
+
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", function () {
         isModified_meisaiForm = true;
     });
-
-    /*--------------------
-     * スクロールイベント割り当て
-     *
-     * ※スマートフォンの場合のみ有効
-     */
-    if (aspit.isSmartphone()) {
-        $(document).scroll(function () {
-            asScroll_loadMeisai();
-
-        });
-    }
 
     return true;
 }
@@ -216,35 +200,7 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandLoadLayerFcKanriMaster,#commandDummy").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
+
     aspit.closeLoadingWait();
 }
 
@@ -362,7 +318,6 @@ function asHideMainMessage() {
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -574,8 +529,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             //コマンドボタンを表示
             $("#commandUpdateFcKanriMaster").removeClass("display-none");
             break;
@@ -617,100 +570,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-var appendable_loadMeisai = false;
-
-/**
- * loadMeisai用のスクロール時処理
- */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        var $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                var randomTimeout = Math.random() * 10 + 1;
-                setTimeout(function () {
-                    if (appendable_loadMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_forAppend(vData) {
-    var $loadingWait = $("#loadingWait_loadMeisai");
-    var $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: function (responseHtml) {
-            var $temp = $("<div>").append(responseHtml);
-            var resultCode = $temp.find(".resultCode").val() - 0;
-            var page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: function () {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    var message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
-//endregion
-
 //endregion
 
 //region updateFcKanriMaster用の関数（更新処理）
@@ -720,7 +579,6 @@ function as_loadMeisai_forAppend_error(code) {
  */
 function asOnClick_updateFcKanriMaster() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateFcKanriMaster() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -800,14 +658,6 @@ function asOnClick_loadLayerFcKanriMaster() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
     //レイヤ表示
     as_loadLayerFcKanriMaster(aspit.getFormData(null, null, null));
 }
@@ -868,14 +718,9 @@ function afValidate_loadLayerFcKanriMaster() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerFcKanriMaster(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     var xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -888,16 +733,74 @@ function as_loadLayerFcKanriMaster(vData) {
         , success: function () {
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
+            //初期化処理
+            asInitialize_loadLayerFcKanriMaster();
         }
         , error: function () {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * 表示初期処理。
+ *
+ * TODO:仮実装　後々整備します。
+ *
+ * @param vResetFlg リセット時のみtrue
+ */
+function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
+    if (vResetFlg) {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        //フォームコンポーネントの初期化
+        searchForm.reset();
+    }
+    //クッキー値の適用
+
+    //表示制御
+
+    if (!vResetFlg) {
+        //コマンドボタンの表示制御
+        $("#commandLoadLayerFcKanriMaster,#commandDummy").removeClass("display-none");
+
+        /*--------------------
+         * セレクトボックスDeferredインタフェース作成
+         */
+        //銀行セレクト用
+        var $bank = $("#bank");
+        var bankCriteriaFactory = function () {
+            return {};
+        };
+        dfd_bank = aspit.createSelectboxDeferred("bank", "#bank", "code", "name", bankCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "選択なし"
+        }]);
+
+        //銀行支店セレクト用
+        var bankBranchCriteriaFactory = function () {
+            return {
+                "bankCode": $bank.val(),
+                "fixOnly": ($bank.val() === "0")
+            };
+        };
+        dfd_bankBranch = aspit.createSelectboxDeferred("bankBranch", "#bankBranch", "code", "name", bankBranchCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "選択なし"
+        }]);
+
+    }
+
+    //セレクトボックス初期化処理
+    dfd_bank()
+        .then(dfd_bankBranch)
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
 }
 
 /**
@@ -909,7 +812,7 @@ function asOnClick_actionOpenLayerChoiceShiiresaki() {
 }
 
 /**
- * 仕入先選択レイヤ表示処理。
+ * 課金対象仕入先選択レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
