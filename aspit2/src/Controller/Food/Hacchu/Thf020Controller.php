@@ -1672,9 +1672,30 @@ class Thf020Controller extends BaseAspitHacchuController
             'サブ項目'  => [],
         ];
         //タブレットのとき、▲ボタン押下で表示するサブ項目をセット（PCのときは空）
+        $subColumnList = [
+            DailyShowItemID::SUMMARY,               //2:摘要
+            DailyShowItemID::SHOKUZAI_CODE,         //3:食材コード
+            DailyShowItemID::TOTAL_HACCHU_AMOUNT,   //10:合計発注量
+            DailyShowItemID::IRISU,                 //13:入数
+            DailyShowItemID::HACCHU_TANKA,          //15:発注単価
+            DailyShowItemID::KINGAKU,               //16:金額
+            DailyShowItemID::PREVIOUS_WEEK_AMOUNT,  //17:前週実績
+            DailyShowItemID::PREVIOUS_HACCHU_DATE,  //18:前回発注日
+            DailyShowItemID::PREVIOUS_AMOUNT,       //19:前回実績
+            DailyShowItemID::SHIIRESAKI_NAME,       //21:仕入先名
+            DailyShowItemID::DAIBUNRUI_NAME,        //23:大分類名
+            DailyShowItemID::CHUBUNRUI_NAME,        //25:中分類名
+            DailyShowItemID::UNIT,                  //27:単位
+            DailyShowItemID::AUTO_CALCULATE_AMOUNT, //28:自動計算分（発注単位）
+            DailyShowItemID::TANAOROSHI_NUMBER,     //29:棚卸数
+            DailyShowItemID::HACCHU_METHOD,         //30:発注方法
+            DailyShowItemID::HACCHU_POINT,          //31:発注点
+            DailyShowItemID::ZAIKO,                 //32:適正在庫
+            DailyShowItemID::CONST_AMOUNT,          //33:定量数（発注単位）
+        ];
         foreach ($colLabelDataList as $item) {
             if ($this->isTablet() &&
-                in_array($item['項目ID'], [2, 3, 10, 13, 15, 16, 17, 18, 19, 21, 23, 25, 27, 28, 29, 30, 31, 32, 33])) {
+                in_array($item['項目ID'], $subColumnList)) {
                 //摘要はサブ項目に「摘要入力」として固定表示のため、除外
                 if ($item['項目ID'] !== DailyShowItemID::SUMMARY) {
                     array_push($result['サブ項目'], $item);
