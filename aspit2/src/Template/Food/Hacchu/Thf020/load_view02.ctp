@@ -140,21 +140,24 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
         <?php endif; ?>
         <div id="hacchuInformationArea" class="flexbox-flex-start">
             <div id="hacchuTotalKingakuArea" class="base-color-text font-bold">
-                    <span
-                        class="total-amount <?= h($meisaiFormData['displayContentHacchuShimeIncompleteDisplayFlag'] ? '' : 'display-none') ?>">
-                            発注未締合計金額：<span
-                            id="hacchuTotalShimeIncomplete"><?= h(number_format((float)$meisaiFormData['displayContentHacchuShimeIncomplete'])) ?></span>円
-                        </span>
-                <span
-                    class="total-amount <?= h($meisaiFormData['displayContentHacchuShimeCompleteDisplayFlag'] ? '' : 'display-none') ?>">
-                            発注締済合計金額：<span
-                        id="hacchuTotalShimeComplete"><?= h(number_format((float)$meisaiFormData['displayContentHacchuShimeComplete'])) ?></span>円
-                        </span>
-                <span
-                    class="total-amount <?= $meisaiFormData['displayContentTotalKingakuDisplayFlag'] ? '' : 'display-none' ?>">
-                            発注未締/締済合計金額：<span
-                        id="hacchuTotalKingaku"><?= h(number_format((float)$meisaiFormData['displayContentTotalKingaku'])) ?></span>円
-                        </span>
+                <?php
+                $classIncomplete = 'total-amount ' . ($meisaiFormData['displayContentHacchuShimeIncompleteDisplayFlag'] ? '' : 'display-none');
+                $classComplete = 'total-amount ' . ($meisaiFormData['displayContentHacchuShimeCompleteDisplayFlag'] ? '' : 'display-none');
+                $classTotal = 'total-amount ' . ($meisaiFormData['displayContentTotalKingakuDisplayFlag'] ? '' : 'display-none');
+                $kingakuIncomplete = number_format((float)$meisaiFormData['displayContentHacchuShimeIncomplete']);
+                $kingakuComplete = number_format((float)$meisaiFormData['displayContentHacchuShimeComplete']);
+                $kingakuTotal = number_format((float)$meisaiFormData['displayContentTotalKingaku']);
+                ?>
+                <span class="<?= $classIncomplete ?>">
+                    発注未締合計金額：<span id="hacchuTotalShimeIncomplete"><?= h($kingakuIncomplete) ?></span>円
+                </span>
+                <span class="<?= $classComplete ?>">
+                    発注締済合計金額：<span id="hacchuTotalShimeComplete"><?= h($kingakuComplete) ?></span>円
+                </span>
+                <span class="<?= $classTotal ?>">
+                    発注未締/締済合計金額：<span id="hacchuTotalKingaku"><?= h($kingakuTotal) ?></span>円
+                </span>
+
                 <?= $this->AspitFood->hidden('displayContentTotalKingaku', ['value' => $meisaiFormData['displayContentTotalKingaku']]) ?>
                 <?= $this->AspitFood->hidden('displayContentHacchuShimeComplete', ['value' => $meisaiFormData['displayContentHacchuShimeComplete']]) ?>
                 <?= $this->AspitFood->hidden('displayContentHacchuShimeIncomplete', ['value' => $meisaiFormData['displayContentHacchuShimeIncomplete']]) ?>
