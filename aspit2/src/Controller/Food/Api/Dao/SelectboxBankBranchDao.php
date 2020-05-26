@@ -20,7 +20,7 @@ use App\Common\Item\PagingItem;
  * 「銀行支店」セレクトボックス・検索レイヤ用のDAOクラス。
  *
  * このクラスの修正時は以下ファイルも更新すること！！
- * ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\kamoku.md
+ * ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\bankBranch.md
  *
  * @category DataAccessObject
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
