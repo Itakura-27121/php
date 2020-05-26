@@ -280,10 +280,16 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                 ?>
                                 <?php if ($this->isTablet()): /* タブレット時のみ発注単位と単価を表示 */ ?>
                                     <td class="table-cell-center very-very-short-width-tablet">
-                                        発注単位
+                                        <label class="description">
+                                            発注単位
+                                            <input type="hidden" class="id" value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::HACCHU_UNIT)) ?>">
+                                        </label>
                                     </td>
                                     <td class="table-cell-right short-width-tablet">
-                                        単価
+                                        <label class="description">
+                                            単価
+                                            <input type="hidden" class="id" value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::TANKA)) ?>">
+                                        </label>
                                     </td>
                                 <?php endif; ?>
                                 <td class="cell-criteria-field <?= $classHacchuAmountCellWidth ?>">
