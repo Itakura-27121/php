@@ -25,8 +25,8 @@
  */
 
 //DateObj
-//編集フラグ
-var isModified_meisaiForm;
+//ＦＣ管理マスタ設定レイヤ編集フラグ
+var isModified_layerForm;
 //セレクトボックス用のDeferredインタフェース
 var dfd_bank;
 var dfd_bankBranch;
@@ -166,9 +166,9 @@ function afOnloadOnce() { // jshint ignore:line
             .always(aspit.closeLoadingWait);
     });
 
-    //明細部フォーム：編集フラグの有効可
+    //ＦＣ管理マスタ設定レイヤ：編集フラグの有効可
     $(document).on("change", "#layerForm_loadLayerFcKanriMaster input", function () {
-        isModified_meisaiForm = true;
+        isModified_layerForm = true;
     });
 
     return true;
@@ -227,7 +227,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    if (isModified_meisaiForm) {
+    if (isModified_layerForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "FC管理マスタ設定"))) {
             return false;
         }
@@ -457,7 +457,7 @@ function asOnClick_updateFcKanriMaster() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layerForm = false;
 
     //更新実行
     as_updateFcKanriMaster(aspit.getFormData(meisaiForm, null, null));
@@ -636,7 +636,7 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
         //フォームコンポーネントの初期化
         layerForm_loadLayerFcKanriMaster.reset();
     }
-    isModified_meisaiForm = false;
+    isModified_layerForm = false;
 
     //クッキー値の適用
 
