@@ -218,12 +218,20 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + [
+                'fcSeeKigyoCode' => '0'
+            ];
         $dao = new Tmfd50Dao($this);
-        $settingList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //課金対象仕入先の取得
+            $list = $dao->selectShiiresakiList($requestData['fcSeeKigyoCode']);
+
+            //値を持ち替え
+            $shiiresakiList = [];
+            foreach ($list as $key => $row) {
+                $shiiresakiList[$row['仕入先CD']] = $row['仕入先名称'];
+            }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -233,7 +241,7 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'shiiresakiList'));
     }
 
     /**
@@ -248,13 +256,21 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfd50Controller->loadLayerChoiceShiiresaki：課金対象仕入先選択レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + [
+                'fcSeeKigyoCode'  => '0',
+                'fcSeeKigyoName'  => '',
+                'currentSelected' => '',
+            ];
         $dao = new Tmfd50Dao($this);
-        $settingList = [];
+        $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
+        $fcSeeKigyoName = $requestData['fcSeeKigyoName'];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //課金対象仕入先の取得
+            $shiiresakiList = $dao->selectShiiresakiList($fcSeeKigyoCode);
+
+            //選択済み仕入先を配列化
+            $currentSelected = explode(',', $requestData['currentSelected']);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -263,8 +279,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'fcSeeKigyoName', 'shiiresakiList', 'currentSelected'));
     }
 
     /**

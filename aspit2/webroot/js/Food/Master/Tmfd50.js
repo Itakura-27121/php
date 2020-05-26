@@ -772,26 +772,29 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
          */
         //銀行セレクト用
         var $bank = $("#bank");
-        var bankCriteriaFactory = function () {
-            return {};
-        };
-        dfd_bank = aspit.createSelectboxDeferred("bank", "#bank", "code", "name", bankCriteriaFactory, "0", false, [{
-            value: "0",
-            text: "選択なし"
-        }]);
-
-        //銀行支店セレクト用
-        var bankBranchCriteriaFactory = function () {
-            return {
-                "bankCode": $bank.val(),
-                "fixOnly": ($bank.val() === "0")
+        if ($bank.length) {
+            var bankCriteriaFactory = function () {
+                return {};
             };
-        };
-        dfd_bankBranch = aspit.createSelectboxDeferred("bankBranch", "#bankBranch", "code", "name", bankBranchCriteriaFactory, "0", false, [{
-            value: "0",
-            text: "選択なし"
-        }]);
-
+            dfd_bank = aspit.createSelectboxDeferred("bank", "#bank", "code", "name", bankCriteriaFactory, "0", false, [{
+                value: "0",
+                text: "選択なし"
+            }]);
+        }
+        //銀行支店セレクト用
+        var $bankBranch = $("#bankBranch");
+        if ($bankBranch.length) {
+            var bankBranchCriteriaFactory = function () {
+                return {
+                    "bankCode": $bank.val(),
+                    "fixOnly": ($bank.val() === "0")
+                };
+            };
+            dfd_bankBranch = aspit.createSelectboxDeferred("bankBranch", "#bankBranch", "code", "name", bankBranchCriteriaFactory, "0", false, [{
+                value: "0",
+                text: "選択なし"
+            }]);
+        }
     }
 
     //セレクトボックス初期化処理

@@ -9,7 +9,10 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var string        $fcSeeKigyoName
+ * @var array         $shiiresakiList
+ * @var array         $currentSelected
+ *
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  */
 ?>
@@ -43,31 +46,18 @@ use App\View\AspitFoodView;
                     <td colspan="3" class="criteria-cell-label"> FCｼﾞｰ企業</td>
                 </tr>
                 <tr>
-                    <td colspan="3"></td>
+                    <td colspan="3"><?= h($fcSeeKigyoName); ?></td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label"></td>
                     <td class="criteria-cell-label">仕入先CD</td>
                     <td class="criteria-cell-label">仕入先名</td>
                 </tr>
-                <?php //TODO:仮値仮値仮値仮値仮値仮値仮値
-                $dummy = [
-                    [
-                        '仕入先CD' => '1',
-                        '仕入先名'  => '仕入先１'
-                    ],
-                    [
-                        '仕入先CD' => '2',
-                        '仕入先名'  => '仕入先２'
-                    ],
-                ];
-                $checkedDummy = ['2'];
-                ?>
-                <?php foreach ($dummy as $key => $row): ?>
+                <?php foreach ($shiiresakiList as $key => $row): ?>
                     <tr>
-                        <td><?= $this->AspitFood->checkbox('checkShiiresaki_' . $key, ['checked' => in_array($row['仕入先CD'], $checkedDummy)]); ?></td>
+                        <td><?= $this->AspitFood->checkbox('checkShiiresaki_' . $key, ['checked' => in_array($row['仕入先CD'], $currentSelected)]); ?></td>
                         <td><?= h($row['仕入先CD']); ?></td>
-                        <td><?= h($row['仕入先名']); ?></td>
+                        <td><?= h($row['仕入先名称']); ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

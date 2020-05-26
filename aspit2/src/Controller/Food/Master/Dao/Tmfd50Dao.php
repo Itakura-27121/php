@@ -61,6 +61,82 @@ class Tmfd50Dao extends BaseAspitFoodDao
     }
 
     /**
+     * 課金対象仕入先リストの取得処理。
+     *
+     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
+     * @return array 課金対象仕入先リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShiiresakiList(string $fcSeeKigyoCode): array
+    {
+        $sql = <<<SQL
+SELECT DISTINCT
+ 店舗仕入先選択.[仕入先CD]
+,[M_仕入先].[仕入先名称]
+ FROM (
+   SELECT
+    [M_店舗仕入先選択].[企業CD]
+   ,[M_店舗仕入先選択].[店舗CD]
+   ,[M_店舗仕入先選択].[仕入先CD]
+   ,FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD]
+    FROM [M_店舗仕入先選択] WITH(NOLOCK)
+    INNER JOIN (
+      SELECT
+       [M_店舗].[企業CD]
+      ,[M_店舗].[FCｵｰﾅｰ企業CD]
+      ,[M_店舗].[店舗CD]
+       FROM [M_店舗] WITH(NOLOCK)
+       LEFT JOIN [M_企業] WITH(NOLOCK)
+         ON [M_店舗].[FCｵｰﾅｰ企業CD] = [M_企業].[企業CD]
+       WHERE [M_店舗].[企業CD] = :workComCode_1
+         AND [M_店舗].[FCｵｰﾅｰ企業CD] <> 0
+    ) AS FCｼﾞｰ企業
+      ON [M_店舗仕入先選択].[企業CD] = FCｼﾞｰ企業.[企業CD]
+      AND [M_店舗仕入先選択].[店舗CD] = FCｼﾞｰ企業.[店舗CD]
+      AND FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode_1
+   UNION
+   SELECT
+    FCｼﾞｰ企業.[企業CD]
+   ,[M_店舗仕入先選択].[店舗CD]
+   ,[M_店舗仕入先選択].[仕入先CD]
+   ,FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD]
+    FROM [M_店舗仕入先選択] WITH(NOLOCK)
+    INNER JOIN (
+      SELECT
+       [M_店舗].[FCｻﾞｰ企業CD] AS 企業CD
+      ,[M_店舗].[企業CD] AS FCｵｰﾅｰ企業CD
+      ,[M_店舗].[店舗CD]
+       FROM [M_店舗] WITH(NOLOCK)
+       LEFT JOIN [M_企業] WITH(NOLOCK)
+         ON [M_店舗].[企業CD] = [M_企業].[企業CD]
+       WHERE [M_店舗].[FCｻﾞｰ企業CD] = :workComCode_2
+    ) AS FCｼﾞｰ企業
+      ON [M_店舗仕入先選択].[企業CD] = FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD]
+      AND [M_店舗仕入先選択].[店舗CD] = FCｼﾞｰ企業.[店舗CD]
+      AND FCｼﾞｰ企業.[FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode_2
+ ) AS 店舗仕入先選択
+ LEFT JOIN [M_仕入先] WITH(NOLOCK)
+   ON 店舗仕入先選択.[仕入先CD] = [M_仕入先].[仕入先CD]
+ LEFT JOIN [M_FC課金対象外仕入先] WITH(NOLOCK)
+   ON 店舗仕入先選択.[企業CD] = [M_FC課金対象外仕入先].[企業CD]
+   AND 店舗仕入先選択.[仕入先CD] = [M_FC課金対象外仕入先].[仕入先CD]
+   AND 店舗仕入先選択.[FCｵｰﾅｰ企業CD] = [M_FC課金対象外仕入先].[FCｵｰﾅｰ企業CD]
+WHERE M_FC課金対象外仕入先.[企業CD] IS NULL
+SQL;
+
+        $workComCode = $this->getAspitSession()->workComCode();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode_1', $workComCode);
+        $stmt->bindIntValue('workComCode_2', $workComCode);
+        $stmt->bindIntValue('fcSeeKigyoCode_1', $fcSeeKigyoCode);
+        $stmt->bindIntValue('fcSeeKigyoCode_2', $fcSeeKigyoCode);
+
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
      * 設定リストの取得処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること

@@ -11,7 +11,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $shiiresakiList
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  */
 $colspan = 6;
@@ -239,7 +239,7 @@ $colspan = 6;
                         </div>
                     </td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->select('shiiresaki', [], ['id' => 'shiiresaki_loadLayerFcKanriMaster', 'size' => '4', 'multiple' => 'true']); ?>
+                        <?= $this->AspitFood->select('shiiresaki', $shiiresakiList, ['id' => 'shiiresaki_loadLayerFcKanriMaster', 'size' => '4', 'multiple' => 'true']); ?>
                     </td>
                 </tr>
                 <tr>
