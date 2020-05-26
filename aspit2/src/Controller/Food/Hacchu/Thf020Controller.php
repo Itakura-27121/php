@@ -374,6 +374,7 @@ class Thf020Controller extends BaseAspitHacchuController
             $this->addJsUrlParameter('URL_UPDATE', 'thf020', 'update');
             $this->addJsUrlParameter('URL_GET_TANAOROSHI_DATE', 'thf020', 'getTanaoroshiDate');
             $this->addJsUrlParameter('URL_INSERT_ACTION_LOG', 'thf020', 'insertActionLog');
+            $this->addJsUrlParameter('URL_UPDATE_FAVORITE', 'thf020', 'updateFavorite');
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsNumberParameter('TENPO_CODE', $searchFormData["hidTenpoCD"]);
@@ -1240,6 +1241,39 @@ class Thf020Controller extends BaseAspitHacchuController
             return;
         }
     }
+
+    /**
+     * お気に入り更新処理。
+     *
+     * URL:/ASPIT_BASE/food/hacchu/thf020/updateFavorite で呼ばれる。
+     */
+    public function updateFavorite()
+    {
+        $this->logger->debug('Thf020Controller->updateFavorite：お気に入り更新処理：' . str_replace("\n", ' ', var_export($this->request->getData(), TRUE)));
+
+        //・変数初期化処理
+        $shokuzaiCode = $this->request->getData('shokuzaiCode', '');
+        $checked = $this->request->getData('checked', '0') === '1';
+        $dao = new Thf020Dao($this);
+
+        //・更新処理
+        try {
+            //・ワークデータ更新
+            $this->logger->debug('Thf020Controller->updateFavorite：[M_発注入力_お気に入り食材]更新');
+            $dao->updateFavorite($shokuzaiCode, $checked);
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Thf020Controller->updateFavorite：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
 
     /**
      * 発注締時間の抽出条件の作成処理。

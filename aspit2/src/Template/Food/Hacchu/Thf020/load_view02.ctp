@@ -337,7 +337,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
 
                 <?php if ($useFavorite): ?>
                     <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
-                        <?= $this->AspitFood->checkbox('favorite_' . $row['行番号'], ['class' => 'favorite', 'checked' => $row['お気に入り']]) ?>
+                        <input type="checkbox" class="favorite" value="1" data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
                     </td>
                 <?php endif; ?>
                 <?php foreach ($colLabelDataList['メイン項目'] as $labelKey => $cell): ?>

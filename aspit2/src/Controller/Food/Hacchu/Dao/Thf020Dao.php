@@ -2903,7 +2903,7 @@ SQL;
      *
      * @param array      $formData
      * @param string     $createDateTime
-     * @param PagingItem $pagingData ページネーション用
+     * @param PagingItem $pagingData  ページネーション用
      * @param bool       $useFavorite 発注入力お気に入り機能使用有無
      * @return PagingItem
      * @throws AspitDatabaseException DBエラー発生時
@@ -4369,5 +4369,29 @@ SQL;
         }
         //SQL実行
         return $stmt->selectArrayData();
+    }
+
+    /**
+     * お気に入り更新処理。
+     *
+     * @param string $shokuzaiCode 食材CD
+     * @param bool   $checked      true:お気に入りにする、false：お気に入り解除
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateFavorite(string $shokuzaiCode, bool $checked)
+    {
+        $aspitSession = $this->getAspitSession();
+        if ($checked) {
+            $sql = 'INSERT INTO [M_発注入力_お気に入り食材] ([企業CD],[ﾕｰｻﾞID],[企業食材CD]) VALUES (:kigyoCode, :userId, :shokuzaiCode)';
+        } else {
+            $sql = 'DELETE FROM [M_発注入力_お気に入り食材] WHERE [企業CD] = :kigyoCode AND [ﾕｰｻﾞID] = :userId AND [企業食材CD] = :shokuzaiCode';
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('userId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('shokuzaiCode', $shokuzaiCode);
+        //SQL実行
+        $stmt->executeSql();
     }
 }
