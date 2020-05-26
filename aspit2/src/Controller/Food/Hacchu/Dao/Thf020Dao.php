@@ -3191,7 +3191,9 @@ PARTS;
         $stmt->bindStrValue('aspitID', $aspitSession->aspitId());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        if ($useFavorite) {
+            $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        }
         $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
         if ($formData['hidZenBumonFlag'] === '0') {
             $stmt->bindIntValue('bumonCode', $formData['bumonCode']);
