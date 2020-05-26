@@ -12,7 +12,8 @@ use App\Common\Enum\BaseEnumTrait;
  * [MNT_発注表示項目].[週間発注入力] = 0 の項目IDを定数化したクラス。
  *
  * @category Enum
- * @version  Rev 18.5.15   No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * @version  Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
+ * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
  */
 class DailyShowItemID
 {
@@ -127,6 +128,86 @@ class DailyShowItemID
             self::ZAIKO                        => '適正在庫',
             self::CONST_AMOUNT                 => '定量数（発注単位）',
         ];
+    }
+
+    /**
+     * 項目IDからDescriptionValueを取得する。
+     *
+     * @param string $itemId 項目ID
+     * @return string DescriptionValue
+     */
+    public static function getDescriptionValue(string $itemId): string
+    {
+        $descriptionValue = '';
+        switch ($itemId) {
+            case DailyShowItemID::SUMMARY              :
+                $descriptionValue = 'description_summary';
+                break;
+            case DailyShowItemID::SHOKUZAI_CODE        :
+                $descriptionValue = 'description_shokuzaiCode';
+                break;
+            case DailyShowItemID::HACCHU_AMOUNT        :
+                $descriptionValue = 'description_hacchuAmount';
+                break;
+            case DailyShowItemID::TOTAL_HACCHU_AMOUNT  :
+                $descriptionValue = 'description_totalHacchuAmount';
+                break;
+            case DailyShowItemID::HACCHU_UNIT          :
+                $descriptionValue = 'description_hacchuUnit';
+                break;
+            case DailyShowItemID::IRISU                :
+                $descriptionValue = 'description_irisu';
+                break;
+            case DailyShowItemID::TANKA                :
+                $descriptionValue = 'description_tanka';
+                break;
+            case DailyShowItemID::HACCHU_TANKA         :
+                $descriptionValue = 'description_hacchuTanka';
+                break;
+            case DailyShowItemID::KINGAKU              :
+                $descriptionValue = 'description_kingaku';
+                break;
+            case DailyShowItemID::PREVIOUS_WEEK_AMOUNT :
+                $descriptionValue = 'description_previousWeekAmount';
+                break;
+            case DailyShowItemID::PREVIOUS_HACCHU_DATE :
+                $descriptionValue = 'description_previousHacchuDate';
+                break;
+            case DailyShowItemID::PREVIOUS_AMOUNT      :
+                $descriptionValue = 'description_previousAmount';
+                break;
+            case DailyShowItemID::SHIIRESAKI_NAME      :
+                $descriptionValue = 'description_shiiresakiName';
+                break;
+            case DailyShowItemID::DAIBUNRUI_NAME       :
+                $descriptionValue = 'description_daibunruiName';
+                break;
+            case DailyShowItemID::CHUBUNRUI_NAME       :
+                $descriptionValue = 'description_chubunruiName';
+                break;
+            case DailyShowItemID::UNIT                 :
+                $descriptionValue = 'description_unit';
+                break;
+            case DailyShowItemID::AUTO_CALCULATE_AMOUNT:
+                $descriptionValue = 'description_autoCalculateAmount';
+                break;
+            case DailyShowItemID::TANAOROSHI_NUMBER    :
+                $descriptionValue = 'description_tanaoroshiNumber';
+                break;
+            case DailyShowItemID::HACCHU_METHOD        :
+                $descriptionValue = 'description_hacchuMethod';
+                break;
+            case DailyShowItemID::HACCHU_POINT         :
+                $descriptionValue = 'description_hacchuPoint';
+                break;
+            case DailyShowItemID::ZAIKO                :
+                $descriptionValue = 'description_zaiko';
+                break;
+            case DailyShowItemID::CONST_AMOUNT         :
+                $descriptionValue = 'description_constAmount';
+                break;
+        }
+        return $descriptionValue;
     }
 
     //getValueList()とgetTextList()とgetReverseList()を追加
