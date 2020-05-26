@@ -1798,6 +1798,7 @@ SQL;
                         }
                     } else {
                         //設定から外した配送パターンに、発注締前の配送パターンのデータが存在（承認不可）
+                        $multiGyoshaKigyoShokuzaiData = []; //承認不可のため、複数業者CD、業者食材登録の警告表示は不要なので無効化する
                         throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
                     }
                 }

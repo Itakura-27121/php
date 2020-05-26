@@ -1754,7 +1754,7 @@ function asShowHeaderMessage_Success() {
             }
             break;
         case "2":   //確認
-            isMultiShokuzaiCaution = $("#multi_shiiresakiCode").length > 0;
+            isMultiShokuzaiCaution = ($("#multi_shiiresakiCode").length > 0);
             if (!isMultiShokuzaiCaution) {
                 var executeButtonId = $("#executeButtonId").val();
                 switch (shoriMode) {
@@ -1906,17 +1906,23 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
             if (vErrorCode - 0 === CODE_TMF430_WARNING_DELIVERY_PATTERN) {
                 //更新可能
                 var xCommandButtonName = "";
-                var xExecuteButtonId = $("#executeButtonId").val().replace("Confirm", "");
+                var xExecuteButtonId = "";
                 if ($("#hidShoriMode").val() === "1") {
-                    switch (xExecuteButtonId) {
+                    switch ($("#executeButtonId").val()) {
                         case "commandShonin":
+                        case "commandConfirmShonin":
                             xCommandButtonName = "承認";
+                            xExecuteButtonId = "#commandShonin";
                             break;
                         case "commandFirstShonin":
+                        case "commandConfirmFirstShonin":
                             xCommandButtonName = "一次承認";
+                            xExecuteButtonId = "#commandFirstShonin";
                             break;
                         case "commandFinalShonin":
+                        case "commandConfirmFinalShonin":
                             xCommandButtonName = "最終承認";
+                            xExecuteButtonId = "#commandFinalShonin";
                             break;
                     }
                 } else {
@@ -1930,13 +1936,12 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
                 xMessage += "＜対象の配送パターン＞";
                 $("#isDeliveryPatternChangeControl").val("1");
                 $("#commandRevision").removeClass("display-none");
-                $("#" + xExecuteButtonId).removeClass("display-none");
+                $(xExecuteButtonId).removeClass("display-none");
             } else {
                 //更新不可能
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
                 xMessage += "対象データを０訂正してから、配送パターンの変更を行ってください。\n";
                 xMessage += "＜対象の配送パターン＞";
-                $("#multiGyoshaKigyoShokuzaiCautionArea").addClass("display-none");
             }
             //エラー対象配送パターンリストの生成・表示
             var xOriginalRow;
@@ -2172,12 +2177,24 @@ function asToggleDisplayCommandButton_Confirm() {
             $("#commandCancelDelete").removeClass("display-none");
             break;
         case "commandConfirmShonin":
+            //「承認」（確認）ボタンで遷移 →『承認』（確定）
+            $("#commandShonin").removeClass("display-none");
+            break;
         case "commandConfirmFirstShonin":
+            //「一次承認」（確認）ボタンで遷移 →『一次承認』（確定）
+            $("#commandFirstShonin").removeClass("display-none");
+            break;
         case "commandConfirmFinalShonin":
+            //「最終承認」（確認）ボタンで遷移 →『最終承認』（確定）
+            $("#commandFinalShonin").removeClass("display-none");
+            break;
         case "commandConfirmRemand":
+            //「差し戻し」（確認）ボタンで遷移 →『差し戻し』（確定）
+            $("#commandRemand").removeClass("display-none");
+            break;
         case "commandConfirmReject":
-            //承認関連のボタンで遷移 →「Confirm」を取り除いた実行ボタンとしての各ボタン
-            $("#" + executeButtonId.replace("Confirm", "")).removeClass("display-none");
+            //「却下」（確認）ボタンで遷移 →『却下』（確定）
+            $("#commandReject").removeClass("display-none");
             break;
     }
 }
