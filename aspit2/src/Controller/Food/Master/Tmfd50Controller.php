@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -97,17 +98,17 @@ class Tmfd50Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmfd50Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        //・変数初期化処理。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'     => '',
+            'fcSeeKigyoCodeFrom' => 0,
+            'fcSeeKigyoCodeTo'   => 99999999,
+            'fcSeeKigyoName'     => '',
+            'setting'            => ExistsFilter::ALL,
         ];
         $dao = new Tmfd50Dao($this);
         $pagingData = new PagingItem();
@@ -119,24 +120,20 @@ class Tmfd50Controller extends BaseAspitMasterController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Tmfd50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Tmfd50Controller->loadMeisai：[W_FC管理]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmfd50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfd50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Tmfd50Controller->loadMeisai：[W_FC管理]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -149,7 +146,6 @@ class Tmfd50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
