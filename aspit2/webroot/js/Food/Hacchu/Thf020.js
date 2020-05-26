@@ -228,6 +228,18 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartMeisaiPagination(this, "last");
                 break;
+            case "meisai_favorite_all":
+                //お気に入り使用時：全表示（明細部）
+                asSwitchFavorite_Meisai("all");
+                break;
+            case "meisai_favorite_on":
+                //お気に入り使用時：お気に入りのみ表示（明細部）
+                asSwitchFavorite_Meisai("on");
+                break;
+            case "meisai_favorite_off":
+                //お気に入り使用時：お気に入り以外表示（明細部）
+                asSwitchFavorite_Meisai("off");
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -1781,6 +1793,27 @@ function asStartMeisaiPagination(vObj, vPaginatorName) {
     aspit.openLoadingWait();
     //ページ遷移処理
     asSearchMeisai(aspit.getFormData(meisaiForm, xMergeData, vPaginatorName), false);
+}
+
+/**
+ * お気に入り表示の切り替え時処理。
+ *
+ * @param {string} vSwitch "on" or "off" or "all"
+ */
+function asSwitchFavorite_Meisai(vSwitch) {
+    //入力明細データを検証する
+    if (!afValidateMeisaiForm(false)) {
+        return;
+    }
+    //表示中の明細行数を取得
+    var xMergeData = [
+        {"name": "meisaiRowCount", "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length},
+        {"name": "preLimit", "value": $("#preLimit").val()},
+        {"name": "favorite", "value": vSwitch}
+    ];
+    aspit.openLoadingWait();
+    //ページ遷移処理
+    asSearchMeisai(aspit.getFormData(meisaiForm, xMergeData, "first"), false);
 }
 
 /**

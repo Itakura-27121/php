@@ -3073,7 +3073,7 @@ PARTS;
       ,CASE WHEN EXISTS
        (SELECT * FROM [M_発注入力_お気に入り食材]
         WHERE [M_発注入力_お気に入り食材].[企業CD] = [WORK].[企業CD]
-          AND [M_発注入力_お気に入り食材].[ﾕｰｻﾞID] = :logonUserId
+          AND [M_発注入力_お気に入り食材].[ﾕｰｻﾞID] = :logonUserId_1
           AND [M_発注入力_お気に入り食材].[企業食材CD] = [WORK].[企業食材CD]
        )
        THEN 1
@@ -3138,6 +3138,23 @@ PARTS;
         }
         //この時点では小分け行１行目のみ取得
         $sqlFrom .= '  AND [WORK].[小分け行番号] = 1 ';
+        if ($formData['favorite'] === 'on' || $formData['favorite'] === 'off') {
+            switch ($formData['favorite']) {
+                case 'on':
+                    $sqlFrom .= ' AND EXISTS ';
+                    break;
+                case 'off':
+                    $sqlFrom .= ' AND NOT EXISTS ';
+                    break;
+            }
+            $sqlFrom .= <<<PARTS
+(SELECT * FROM [M_発注入力_お気に入り食材]
+  WHERE [M_発注入力_お気に入り食材].[企業CD] = [WORK].[企業CD]
+    AND [M_発注入力_お気に入り食材].[ﾕｰｻﾞID] = :logonUserId_2
+    AND [M_発注入力_お気に入り食材].[企業食材CD] = [WORK].[企業食材CD]
+)
+PARTS;
+        }
         $sql .= $sqlFrom;
 
         if ($formData['hidZenBumonFlag'] === '1') {
@@ -3192,7 +3209,11 @@ PARTS;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         if ($useFavorite) {
-            $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+            $stmt->bindStrValue('logonUserId_1', $aspitSession->logonUserId());
+        }
+
+        if ($formData['favorite'] === 'on' || $formData['favorite'] === 'off') {
+            $stmt->bindStrValue('logonUserId_2', $aspitSession->logonUserId());
         }
         $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
         if ($formData['hidZenBumonFlag'] === '0') {
