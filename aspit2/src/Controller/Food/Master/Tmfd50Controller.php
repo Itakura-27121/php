@@ -169,10 +169,6 @@ class Tmfd50Controller extends BaseAspitMasterController
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmfd50Controller->updateFcKanriMaster：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
@@ -208,20 +204,21 @@ class Tmfd50Controller extends BaseAspitMasterController
      */
     public function loadLayerFcKanriMaster()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('FC管理マスタメンテレイヤHTML読み込み処理');
         $this->logger->debug('Tmfd50Controller->loadLayerFcKanriMaster：FC管理マスタメンテレイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData() + [
-                'fcSeeKigyoCode' => '0'
+                'fcSeeKigyoCode' => '0',
+                'fcSeeKigyoName' => '',
             ];
         $dao = new Tmfd50Dao($this);
+        $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
+        $fcSeeKigyoName = $requestData['fcSeeKigyoName'];
 
         try {
             //課金対象仕入先の取得
-            $list = $dao->selectShiiresakiList($requestData['fcSeeKigyoCode']);
+            $list = $dao->selectShiiresakiList($fcSeeKigyoCode);
 
             //値を持ち替え
             $shiiresakiList = [];
@@ -236,8 +233,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'shiiresakiList'));
+        $this->set(compact('resultCode', 'shiiresakiList', 'fcSeeKigyoName'));
     }
 
     /**

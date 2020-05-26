@@ -34,10 +34,18 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="td-code">
-                        <span class="link-text"><?= h($row['FCｼﾞｰ企業CD']); ?></span>
+                        <span class="link-text"
+                              data-kigyo-code="<?= $row['FCｼﾞｰ企業CD'] ?>"
+                              data-kigyo-name="<?= $row['FCｼﾞｰ企業名称'] ?>">
+                            <?= h($row['FCｼﾞｰ企業CD']); ?>
+                        </span>
                     </td>
                     <td class="td-name">
-                        <span class="link-text"><?= h($row['FCｼﾞｰ企業名称']); ?></span>
+                        <span class="link-text"
+                              data-kigyo-code="<?= $row['FCｼﾞｰ企業CD'] ?>"
+                              data-kigyo-name="<?= $row['FCｼﾞｰ企業名称'] ?>">
+                            <?= h($row['FCｼﾞｰ企業名称']); ?>
+                        </span>
                     </td>
                     <td class="td-setting"><?= h($row['設定']); ?></td>
                 </tr>

@@ -344,7 +344,7 @@ SQL;
         return $stmt->selectArrayData();
     }
     //endregion
-    
+
     //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
