@@ -778,7 +778,10 @@ class Thf020Controller extends BaseAspitHacchuController
 
                     if ($meisaiFormData['hidZenBumonFlag'] === '1') {
                         //全部門発注量を取得
-                        $zenBumonHacchuAmountDataList = $thf020Dao->selectZenBumonHacchuAmountDataList($meisaiFormData, $createDateTime, $tempPagingData);
+                        $zenBumonHacchuAmountDataList = [];
+                        if ($tempPagingData) {
+                            $zenBumonHacchuAmountDataList = $thf020Dao->selectZenBumonHacchuAmountDataList($meisaiFormData, $createDateTime, $tempPagingData);
+                        }
                         //全部門発注量、検索時発注量のフォーマット
                         foreach ($zenBumonHacchuAmountDataList as $addRowID => $addRowData) {
                             foreach ($addRowData as $bumonKey => $bumonData) {

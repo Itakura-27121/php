@@ -3159,7 +3159,8 @@ PARTS;
 
         if ($formData['hidZenBumonFlag'] === '1') {
             $sql .= 'GROUP BY ';
-            $sql .= '      [WORK].[食材名] + CASE ISNULL([WORK].[規格], \'\') WHEN \'\' THEN \'\' ELSE \'【\' + [WORK].[規格] + \'】\' END ';
+            $sql .= '      [WORK].[企業CD] ';
+            $sql .= '     ,[WORK].[食材名] + CASE ISNULL([WORK].[規格], \'\') WHEN \'\' THEN \'\' ELSE \'【\' + [WORK].[規格] + \'】\' END ';
             $sql .= '     ,[WORK].[納品日] ';
             $sql .= '     ,[WORK].[配送ﾊﾟﾀｰﾝ名称] ';
             $sql .= '     ,[WORK].[発注単位] ';
