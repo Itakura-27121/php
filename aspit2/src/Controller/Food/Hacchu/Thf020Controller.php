@@ -1674,7 +1674,7 @@ class Thf020Controller extends BaseAspitHacchuController
         //タブレットのとき、▲ボタン押下で表示するサブ項目をセット（PCのときは空）
         foreach ($colLabelDataList as $item) {
             if ($this->isTablet() &&
-                in_array($item['項目ID'], [2, 3, 10, 13, 14, 15, 16, 17, 18, 19, 21, 23, 25, 27, 28, 29, 30, 31, 32, 33])) {
+                in_array($item['項目ID'], [2, 3, 10, 13, 15, 16, 17, 18, 19, 21, 23, 25, 27, 28, 29, 30, 31, 32, 33])) {
                 //摘要はサブ項目に「摘要入力」として固定表示のため、除外
                 if ($item['項目ID'] !== DailyShowItemID::SUMMARY) {
                     array_push($result['サブ項目'], $item);

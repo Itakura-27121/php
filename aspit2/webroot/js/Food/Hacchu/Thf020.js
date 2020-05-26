@@ -1793,7 +1793,8 @@ function asStartMeisaiPagination(vObj, vPaginatorName) {
     //表示中の明細行数を取得
     var xMergeData = [
         {"name": "meisaiRowCount", "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length},
-        {"name": "preLimit", "value": $("#preLimit").val()}
+        {"name": "preLimit", "value": $("#preLimit").val()},
+        {"name": "favorite", "value": $("#favorite").val()}
     ];
     aspit.openLoadingWait();
     //ページ遷移処理
