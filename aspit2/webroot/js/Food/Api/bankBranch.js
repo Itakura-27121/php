@@ -3,7 +3,7 @@
 /*global searchBankBranch_meisaiForm: false */
 
 /**
- * 銀行検索レイヤ用JavaScript関数ファイル
+ * 銀行支店検索レイヤ用JavaScript関数ファイル
  *
  * このファイルの修正時は以下の３ファイルを更新すること！！
  * ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\bankBranch.md
