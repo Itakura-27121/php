@@ -4390,7 +4390,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('userId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindStrValue('shokuzaiCode', $shokuzaiCode);
         //SQL実行
         $stmt->executeSql();
