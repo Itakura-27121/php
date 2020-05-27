@@ -12,6 +12,9 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var string        $fcSeeKigyoName
+ * @var array         $fcKanriList
+ * @var array         $seikyuSettingList
+ * @var array         $notTargetShiiresakiList
  * @var array         $shiiresakiList
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  */
@@ -51,44 +54,44 @@ $colspan = 6;
                 <tr>
                     <td class="criteria-cell-label">請求書名称</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuName', 50, ['id' => 'seikyuName_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('seikyuName', 50, ['id' => 'seikyuName_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求書名称']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先郵便番号</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuSakiPostalCode', 8, ['id' => 'seikyuSakiPostalCode_loadLayerFcKanriMaster', 'class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->text('seikyuSakiPostalCode', 8, ['id' => 'seikyuSakiPostalCode_loadLayerFcKanriMaster', 'class' => 'alphabet', 'val' => $fcKanriList['請求先郵便番号']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先住所１</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuSakiAddress1', 50, ['id' => 'seikyuSakiAddress1_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('seikyuSakiAddress1', 50, ['id' => 'seikyuSakiAddress1_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求先住所１']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先住所２</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuSakiAddress2', 50, ['id' => 'seikyuSakiAddress2_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('seikyuSakiAddress2', 50, ['id' => 'seikyuSakiAddress2_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求先住所２']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先担当者</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuSakiStaff', 50, ['id' => 'seikyuSakiStaff_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('seikyuSakiStaff', 50, ['id' => 'seikyuSakiStaff_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求先担当者']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先電話番号</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuSakiTel', 13, ['id' => 'seikyuSakiTel_loadLayerFcKanriMaster', 'class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->text('seikyuSakiTel', 13, ['id' => 'seikyuSakiTel_loadLayerFcKanriMaster', 'class' => 'alphabet', 'val' => $fcKanriList['請求先電話番号']]); ?>
                         （例）999-999-9999
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先ＦＡＸ番号</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuSakiFax', 13, ['id' => 'seikyuSakiFax_loadLayerFcKanriMaster', 'class' => 'alphabet']); ?>
+                        <?= $this->AspitFood->text('seikyuSakiFax', 13, ['id' => 'seikyuSakiFax_loadLayerFcKanriMaster', 'class' => 'alphabet', 'val' => $fcKanriList['請求先FAX番号']]); ?>
                         （例）999-999-9999
                     </td>
                 </tr>
@@ -97,9 +100,9 @@ $colspan = 6;
                         <input type="hidden" class="id" value="description_seikyuMotoInfo">
                     </td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuMotoInfo1', 50, ['id' => 'seikyuMotoInfo1_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('seikyuMotoInfo1', 50, ['id' => 'seikyuMotoInfo1_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求元情報１']]); ?>
                         <label>
-                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox1', ['checked' => '0']); ?>
+                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox1', ['checked' => $fcKanriList['項目太字ﾌﾗｸﾞ1']]); ?>
                             請求元情報１を太字にしたい場合はチェックを入れてください。
                         </label>
                     </td>
@@ -109,9 +112,9 @@ $colspan = 6;
                         <input type="hidden" class="id" value="description_seikyuMotoInfo">
                     </td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuMotoInfo2', 50, ['id' => 'seikyuMotoInfo2_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('seikyuMotoInfo2', 50, ['id' => 'seikyuMotoInfo2_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求元情報２']]); ?>
                         <label>
-                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox2', ['checked' => '0']); ?>
+                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox2', ['checked' => $fcKanriList['項目太字ﾌﾗｸﾞ2']]); ?>
                             請求元情報２を太字にしたい場合はチェックを入れてください。
                         </label>
                     </td>
@@ -121,9 +124,9 @@ $colspan = 6;
                         <input type="hidden" class="id" value="description_seikyuMotoInfo">
                     </td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuMotoInfo3', 50, ['id' => 'seikyuMotoInfo3_loadLayerFcKanriMaster', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('seikyuMotoInfo3', 50, ['id' => 'seikyuMotoInfo3_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求元情報３']]); ?>
                         <label>
-                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox3', ['checked' => '0']); ?>
+                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox3', ['checked' => $fcKanriList['項目太字ﾌﾗｸﾞ3']]); ?>
                             請求元情報３を太字にしたい場合はチェックを入れてください。
                         </label>
                     </td>
@@ -138,7 +141,7 @@ $colspan = 6;
                         }
                         $shimeDayOptions[99] = '月末';
                         ?>
-                        <?= $this->AspitFood->select('shimeDay', $shimeDayOptions, ['id' => 'shimeDay_loadLayerFcKanriMaster', 'val' => '99']); ?>
+                        <?= $this->AspitFood->select('shimeDay', $shimeDayOptions, ['id' => 'shimeDay_loadLayerFcKanriMaster', 'val' => $fcKanriList['締日']]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -162,13 +165,13 @@ $colspan = 6;
                             }
                         }
                         ?>
-                        <?= $this->AspitFood->select('seikyuSite', $seikyuSiteOptions, ['id' => 'seikyuSite_loadLayerFcKanriMaster', 'val' => '0']); ?>
+                        <?= $this->AspitFood->select('seikyuSite', $seikyuSiteOptions, ['id' => 'seikyuSite_loadLayerFcKanriMaster', 'val' => $fcKanriList['請求ｻｲﾄ']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">支払期日</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->select('paymentDaySelect', $shimeDayOptions, ['id' => 'paymentDaySelect_loadLayerFcKanriMaster', 'val' => '99']); ?>
+                        <?= $this->AspitFood->select('paymentDaySelect', $shimeDayOptions, ['id' => 'paymentDaySelect_loadLayerFcKanriMaster', 'val' => $fcKanriList['入金予定日']]); ?>
                         <?php
                         $paymentDayOptions = [
                             '1' => '土日祝祭日前',
@@ -176,7 +179,7 @@ $colspan = 6;
                             '0' => '土日祝祭日考慮しない',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('paymentDayRadio', $paymentDayOptions, ['val' => '0']); ?>
+                        <?= $this->AspitFood->radio('paymentDayRadio', $paymentDayOptions, ['val' => $fcKanriList['支払区分']]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -224,10 +227,10 @@ $colspan = 6;
                                     ExistsFilter::EXISTS     => '当座',
                                 ];
                                 ?>
-                                預金種別： <?= $this->AspitFood->select('depositType', $depositTypeOptions, ['id' => 'depositType_loadLayerFcKanriMaster', 'val' => ExistsFilter::ALL]); ?>
+                                預金種別： <?= $this->AspitFood->select('depositType', $depositTypeOptions, ['id' => 'depositType_loadLayerFcKanriMaster', 'val' => $fcKanriList['預金種別']]); ?>
                             </div>
                             <div>
-                                口座番号： <?= $this->AspitFood->text('accountNumber', 7, ['id' => 'accountNumber_loadLayerFcKanriMaster', 'class' => 'numeric-7']); ?>
+                                口座番号： <?= $this->AspitFood->text('accountNumber', 7, ['id' => 'accountNumber_loadLayerFcKanriMaster', 'class' => 'numeric-7', 'val' => $fcKanriList['口座番号']]); ?>
                             </div>
                         </div>
                         <span>※振込先情報（*）の設定がない場合、企業マスタの銀行情報を請求書に出力します</span>
@@ -253,7 +256,7 @@ $colspan = 6;
                             ExistsFilter::NOT_EXISTS => '無',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('balanceKanri', $balanceKanriOptions, ['val' => ExistsFilter::EXISTS]); ?>
+                        <?= $this->AspitFood->radio('balanceKanri', $balanceKanriOptions, ['val' => $fcKanriList['残高管理区分']]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -265,7 +268,7 @@ $colspan = 6;
                             '2' => '仕入分とその他を分割して出力',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('outputType', $outputTypeOptions, ['val' => '1']); ?>
+                        <?= $this->AspitFood->radio('outputType', $outputTypeOptions, ['val' => $fcKanriList['請求書出力方法']]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -277,7 +280,7 @@ $colspan = 6;
                             '2' => '税込金額の積み上げ',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('taxCalculateMethod', $taxCalculateMethodOptions, ['val' => '1']); ?>
+                        <?= $this->AspitFood->radio('taxCalculateMethod', $taxCalculateMethodOptions, ['val' => $fcKanriList['請求消費税計算方法']]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -290,7 +293,7 @@ $colspan = 6;
                             '2' => '切上',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('hasuShori', $hasuShoriOptions, ['val' => '1']); ?>
+                        <?= $this->AspitFood->radio('hasuShori', $hasuShoriOptions, ['val' => $fcKanriList['請求消費税端数処理']]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -302,7 +305,7 @@ $colspan = 6;
                             '2' => '伝票単位',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('taxCalculateUnit', $taxCalculateUnitOptions, ['val' => '1']); ?>
+                        <?= $this->AspitFood->radio('taxCalculateUnit', $taxCalculateUnitOptions, ['val' => $fcKanriList['仕入分消費税計算単位']]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -315,13 +318,13 @@ $colspan = 6;
                             '3' => '100円',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('sumHasuDigit', $hasuDigitOptions, ['val' => '1']); ?>
+                        <?= $this->AspitFood->radio('sumHasuDigit', $hasuDigitOptions, ['val' => $fcKanriList['仕入分合計端数桁']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">仕入分合計端数処理</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->radio('sumHasuShori', $hasuShoriOptions, ['val' => '1']); ?>
+                        <?= $this->AspitFood->radio('sumHasuShori', $hasuShoriOptions, ['val' => $fcKanriList['仕入分合計端数処理']]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -329,7 +332,7 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
                             <div>
-                                <?= $this->AspitFood->text('royaltyRate', 6, ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'numeric-6', 'val' => '0']); ?>
+                                <?= $this->AspitFood->text('royaltyRate', 6, ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'numeric-6', 'val' => $fcKanriList['ﾛｲﾔﾘﾃｨ掛率']]); ?>
                                 ％
                             </div>
                             <span>※０％が設定されている場合はロイヤリティの計算は行われません</span>
@@ -339,7 +342,7 @@ $colspan = 6;
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ上限金額</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('royaltyMaxKingaku', 13, ['id' => 'royaltyMaxKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13']); ?>
+                        <?= $this->AspitFood->text('royaltyMaxKingaku', 13, ['id' => 'royaltyMaxKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13', 'val' => $fcKanriList['ﾛｲﾔﾘﾃｨ上限金額']]); ?>
                         円
                         <span id="royaltyMaxKingakuLabel"></span>
                     </td>
@@ -347,7 +350,7 @@ $colspan = 6;
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ下限金額</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('royaltyMinKingaku', 13, ['id' => 'royaltyMinKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13']); ?>
+                        <?= $this->AspitFood->text('royaltyMinKingaku', 13, ['id' => 'royaltyMinKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13', 'val' => $fcKanriList['ﾛｲﾔﾘﾃｨ下限金額']]); ?>
                         円
                         <span id="royaltyMinKingakuLabel"></span>
                     </td>
@@ -362,7 +365,7 @@ $colspan = 6;
                             '2' => '前々月',
                         ];
                         ?>
-                        <?= $this->AspitFood->select('royaltyGetsudo', $royaltyGetsudoOptions, ['id' => 'royaltyGetsudo_loadLayerFcKanriMaster', 'val' => '0']); ?>
+                        <?= $this->AspitFood->select('royaltyGetsudo', $royaltyGetsudoOptions, ['id' => 'royaltyGetsudo_loadLayerFcKanriMaster', 'val' => $fcKanriList['ﾛｲﾔﾘﾃｨ対象月度']]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -374,19 +377,19 @@ $colspan = 6;
                             '1' => '純売上',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('royaltyUriage', $royaltyUriageOptions, ['val' => '0']); ?>
+                        <?= $this->AspitFood->radio('royaltyUriage', $royaltyUriageOptions, ['val' => $fcKanriList['ﾛｲﾔﾘﾃｨ対象売上']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ端数桁</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->radio('royaltyHasuDigit', $hasuDigitOptions, ['val' => '1']); ?>
+                        <?= $this->AspitFood->radio('royaltyHasuDigit', $hasuDigitOptions, ['val' => $fcKanriList['ﾛｲﾔﾘﾃｨ端数桁数']]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ端数処理</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->radio('royaltyHasuShori', $hasuShoriOptions, ['val' => '1']); ?>
+                        <?= $this->AspitFood->radio('royaltyHasuShori', $hasuShoriOptions, ['val' => $fcKanriList['ﾛｲﾔﾘﾃｨ端数処理区分']]); ?>
                     </td>
                 </tr>
                 <tr>
