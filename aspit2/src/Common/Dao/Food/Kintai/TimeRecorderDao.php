@@ -5413,7 +5413,7 @@ sql;
                 $workTimeDiff = 24 - $workTimeDiff;
             }
 
-            $tmpDiff = $this->_employeeInfo->getFixedTime() - $workTimeDiff;
+            $tmpDiff = $this->selectFixedTime($this->_dakokuData->getKigyoCode(), $this->_dakokuData->getEmployeeCode()) - $workTimeDiff;
             if ($tmpDiff <= 0) {
                 $diff = "0";
             } else {
@@ -5465,6 +5465,83 @@ sql;
         }
 
         return $diff;
+    }
+
+    /**
+     * 所定時間の取得（変形労働設定 ＞ 所定時間設定 ＞ 社員設定 の優先順）
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @return string
+     * @throws AspitDatabaseException
+     */
+    private function selectFixedTime(string $kigyoCode, string $shainCode): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT CASE WHEN [M_社員].[社員区分] = 0
+            THEN CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間],   0) > 0 THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間]
+                      WHEN ISNULL(M_所定時間設定_店舗.[日所定時間], 0) > 0 THEN M_所定時間設定_店舗.[日所定時間]
+                      WHEN ISNULL(M_所定時間設定_業態.[日所定時間], 0) > 0 THEN M_所定時間設定_業態.[日所定時間]
+                      WHEN ISNULL(M_所定時間設定_企業.[日所定時間], 0) > 0 THEN M_所定時間設定_企業.[日所定時間]
+                      ELSE [M_社員].[所定時間]
+                 END
+            ELSE CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間PA],   0) > 0 THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間PA]
+                      WHEN ISNULL(M_所定時間設定_店舗.[日所定時間PA], 0) > 0 THEN M_所定時間設定_店舗.[日所定時間PA]
+                      WHEN ISNULL(M_所定時間設定_業態.[日所定時間PA], 0) > 0 THEN M_所定時間設定_業態.[日所定時間PA]
+                      WHEN ISNULL(M_所定時間設定_企業.[日所定時間PA], 0) > 0 THEN M_所定時間設定_企業.[日所定時間PA]
+                      ELSE [M_社員].[所定時間]
+                 END
+       END
+  FROM [M_社員] WITH(NOLOCK)
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+    ON [M_店舗].[企業CD] = [M_社員].[企業CD]
+   AND [M_店舗].[店舗CD] = [M_社員].[店舗CD]
+  LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_企業
+    ON M_変形労働ﾊﾟﾀｰﾝ選択_企業.企業CD = [M_店舗].[企業CD]
+   AND M_変形労働ﾊﾟﾀｰﾝ選択_企業.業態CD = 0
+   AND M_変形労働ﾊﾟﾀｰﾝ選択_企業.店舗CD = 0
+  LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_業態
+    ON M_変形労働ﾊﾟﾀｰﾝ選択_業態.企業CD = [M_店舗].[企業CD]
+   AND M_変形労働ﾊﾟﾀｰﾝ選択_業態.業態CD = [M_店舗].[業態CD]
+   AND M_変形労働ﾊﾟﾀｰﾝ選択_業態.店舗CD = 0
+  LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_店舗
+    ON M_変形労働ﾊﾟﾀｰﾝ選択_店舗.企業CD = [M_店舗].[企業CD]
+   AND M_変形労働ﾊﾟﾀｰﾝ選択_店舗.業態CD = 0
+   AND M_変形労働ﾊﾟﾀｰﾝ選択_店舗.店舗CD = [M_店舗].[店舗CD]
+  LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ]
+    ON [M_変形労働ﾊﾟﾀｰﾝ].[企業CD] = [M_店舗].[企業CD]
+   AND [M_変形労働ﾊﾟﾀｰﾝ].[変形労働ﾊﾟﾀｰﾝCD] = CASE WHEN ISNULL([M_社員].[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN [M_社員].[変形労働ﾊﾟﾀｰﾝCD]
+                                                  WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_店舗.[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_店舗.[変形労働ﾊﾟﾀｰﾝCD]
+                                                  WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_業態.[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_業態.[変形労働ﾊﾟﾀｰﾝCD]
+                                                  WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_企業.[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_企業.[変形労働ﾊﾟﾀｰﾝCD]
+                                             END
+  LEFT JOIN [M_所定時間設定] AS M_所定時間設定_企業
+    ON M_所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
+   AND M_所定時間設定_企業.[業態CD] = 0
+   AND M_所定時間設定_企業.[店舗CD] = 0
+  LEFT JOIN [M_所定時間設定] AS M_所定時間設定_業態
+    ON M_所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
+   AND M_所定時間設定_企業.[業態CD] = [M_店舗].[業態CD]
+   AND M_所定時間設定_企業.[店舗CD] = 0
+  LEFT JOIN [M_所定時間設定] AS M_所定時間設定_店舗
+    ON M_所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
+   AND M_所定時間設定_企業.[業態CD] = 0
+   AND M_所定時間設定_企業.[店舗CD] = [M_店舗].[店舗CD]
+ WHERE [M_社員].[企業CD] = :kigyoCode
+   AND [M_社員].[社員CD] = :shainCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+
+        //SQL実行
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '0';
+        }
     }
 
     /**
