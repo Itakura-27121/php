@@ -5479,7 +5479,10 @@ sql;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT CASE WHEN [M_社員].[社員区分] = 0
+SELECT CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学生], 0) > 0
+             AND [M_変形労働基本設定].[留学生管理区分] IN ([M_社員].[管理区分], [M_社員].[管理区分2], [M_社員].[管理区分3])
+            THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学生]
+            WHEN [M_社員].[社員区分] = 0
             THEN CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間],   0) > 0 THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間]
                       WHEN ISNULL(M_所定時間設定_店舗.[日所定時間], 0) > 0 THEN M_所定時間設定_店舗.[日所定時間]
                       WHEN ISNULL(M_所定時間設定_業態.[日所定時間], 0) > 0 THEN M_所定時間設定_業態.[日所定時間]
@@ -5494,6 +5497,8 @@ SELECT CASE WHEN [M_社員].[社員区分] = 0
                  END
        END
   FROM [M_社員] WITH(NOLOCK)
+ INNER JOIN [M_変形労働基本設定] WITH(NOLOCK)
+    ON [M_変形労働基本設定].[企業CD] = [M_社員].[企業CD]
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = [M_社員].[企業CD]
    AND [M_店舗].[店舗CD] = [M_社員].[店舗CD]

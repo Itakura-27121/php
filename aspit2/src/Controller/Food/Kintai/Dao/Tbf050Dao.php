@@ -25,6 +25,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 19.10.1  【保守対応】強制更新時に応援データが削除される不具合対応(help-4624) by 岩武
  * @version  Rev 19.12.26 【保守対応】有休失効前に遡って有休を消化したい(help-4965) by 岩武
  * @version  Rev 20.3.23  【保守対応】No.120 勤怠の確認処理をしているが勤怠入力ができてしまう(help-5398) by 吉村み
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -4132,8 +4133,12 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- M_変形労働ﾊﾟﾀｰﾝ.日労働時間
-,M_変形労働ﾊﾟﾀｰﾝ.日労働時間PA
+ CASE WHEN M_変形労働基本設定.留学生管理区分 IN (M_社員.管理区分, M_社員.管理区分2, M_社員.管理区分3)
+      THEN M_変形労働ﾊﾟﾀｰﾝ.日労働時間留学生
+      WHEN M_社員.社員区分 = 0
+      THEN M_変形労働ﾊﾟﾀｰﾝ.日労働時間
+      ELSE M_変形労働ﾊﾟﾀｰﾝ.日労働時間PA
+ END AS 日労働時間
 ,:workStartTime AS 出勤時間
 ,:workEndTime AS 退勤時間
 FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
@@ -4143,6 +4148,8 @@ AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = M_社員.社員CD
 INNER JOIN M_店舗 WITH(NOLOCK)
 ON M_社員.企業CD = M_店舗.企業CD
 AND M_社員.店舗CD = M_店舗.店舗CD
+INNER JOIN M_変形労働基本設定 WITH(NOLOCK)
+ON M_社員.企業CD = M_変形労働基本設定.企業CD
 LEFT JOIN M_変形労働ﾊﾟﾀｰﾝ選択 AS M_変形労働ﾊﾟﾀｰﾝ選択_企業 WITH(NOLOCK)
 ON M_社員.企業CD = M_変形労働ﾊﾟﾀｰﾝ選択_企業.企業CD
 AND M_変形労働ﾊﾟﾀｰﾝ選択_企業.業態CD = 0
