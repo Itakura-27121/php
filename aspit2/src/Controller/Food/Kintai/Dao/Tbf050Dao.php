@@ -4150,10 +4150,6 @@ ON M_社員.企業CD = M_店舗.企業CD
 AND M_社員.店舗CD = M_店舗.店舗CD
 INNER JOIN M_変形労働基本設定 WITH(NOLOCK)
 ON M_社員.企業CD = M_変形労働基本設定.企業CD
-LEFT JOIN M_変形労働ﾊﾟﾀｰﾝ選択 AS M_変形労働ﾊﾟﾀｰﾝ選択_企業 WITH(NOLOCK)
-ON M_社員.企業CD = M_変形労働ﾊﾟﾀｰﾝ選択_企業.企業CD
-AND M_変形労働ﾊﾟﾀｰﾝ選択_企業.業態CD = 0
-AND M_変形労働ﾊﾟﾀｰﾝ選択_企業.店舗CD = 0
 LEFT JOIN M_変形労働ﾊﾟﾀｰﾝ選択 AS M_変形労働ﾊﾟﾀｰﾝ選択_業態 WITH(NOLOCK)
 ON M_社員.企業CD = M_変形労働ﾊﾟﾀｰﾝ選択_業態.企業CD
 AND M_変形労働ﾊﾟﾀｰﾝ選択_業態.業態CD = M_店舗.業態CD
@@ -4168,7 +4164,7 @@ AND M_変形労働ﾊﾟﾀｰﾝ.変形労働ﾊﾟﾀｰﾝCD =
  CASE WHEN ISNULL(M_社員.変形労働ﾊﾟﾀｰﾝCD, 0) > 0 THEN M_社員.変形労働ﾊﾟﾀｰﾝCD
       WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_店舗.変形労働ﾊﾟﾀｰﾝCD, 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_店舗.変形労働ﾊﾟﾀｰﾝCD
       WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_業態.変形労働ﾊﾟﾀｰﾝCD, 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_業態.変形労働ﾊﾟﾀｰﾝCD
-      WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_企業.変形労働ﾊﾟﾀｰﾝCD, 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_企業.変形労働ﾊﾟﾀｰﾝCD
+      ELSE 0
  END
 WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId
