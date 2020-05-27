@@ -221,9 +221,9 @@ class Tmfd50Controller extends BaseAspitMasterController
             //M_FC管理2020 > M_FC管理 の取得
             $fcKanriList = $dao->selectFCKanriData($fcSeeKigyoCode);
             //M_FC個別請求設定2020 > M_FC個別請求設定 の取得
-            $seikyuSettingList = $dao->selectFCSeikyuSettingData($fcSeeKigyoCode);
+            $fcSeikyuSettingList = $dao->selectFCSeikyuSettingData($fcSeeKigyoCode);
             //M_FC課金対象外仕入先2020 > M_FC課金対象外仕入先 の取得
-            $notTargetShiiresakiList = $dao->selectFCNotTargetShiiresakiData($fcSeeKigyoCode);
+            $fcNotTargetShiiresakiList = $dao->selectFCNotTargetShiiresakiData($fcSeeKigyoCode);
 
             //課金対象仕入先の取得
             $list = $dao->selectShiiresakiList($fcSeeKigyoCode);
@@ -239,7 +239,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'fcSeeKigyoName', 'fcKanriList', 'seikyuSettingList', 'notTargetShiiresakiList', 'shiiresakiList'));
+        $this->set(compact('resultCode', 'fcSeeKigyoName', 'fcKanriList', 'fcSeikyuSettingList', 'fcNotTargetShiiresakiList', 'shiiresakiList'));
     }
 
     /**

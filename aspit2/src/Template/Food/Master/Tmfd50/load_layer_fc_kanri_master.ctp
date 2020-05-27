@@ -13,8 +13,8 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var string        $fcSeeKigyoName
  * @var array         $fcKanriList
- * @var array         $seikyuSettingList
- * @var array         $notTargetShiiresakiList
+ * @var array         $fcSeikyuSettingList
+ * @var array         $fcNotTargetShiiresakiList
  * @var array         $shiiresakiList
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  */
@@ -418,29 +418,30 @@ $colspan = 6;
                     '2' => '調整',
                 ];
                 ?>
-                <?php for ($idx = 1; $idx <= 10; $idx++): ?>
+                <?php foreach ($fcSeikyuSettingList as $key => $row): ?>
+                    <?php $idx = $key + 1; ?>
                     <tr>
                         <td class="criteria-cell-label"><?= h('請求金額' . $idx); ?></td>
                         <td>
-                            <?= $this->AspitFood->text('columnName_' . $idx, 50, ['id' => 'columnName_loadLayerFcKanriMaster_' . $idx, 'class' => 'width-full']); ?>
+                            <?= $this->AspitFood->text('columnName_' . $idx, 50, ['id' => 'columnName_loadLayerFcKanriMaster_' . $idx, 'class' => 'width-full', 'val' => $row['請求内容']]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->text('kingaku_' . $idx, 13, ['id' => 'kingaku_loadLayerFcKanriMaster_' . $idx, 'class' => 'numeric-13']); ?>
+                            <?= $this->AspitFood->text('kingaku_' . $idx, 13, ['id' => 'kingaku_loadLayerFcKanriMaster_' . $idx, 'class' => 'numeric-13', 'val' => $row['請求金額']]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('seikyuKubun_' . $idx, $seikyuKubunOptions, ['id' => 'seikyuKubun_loadLayerFcKanriMaster_' . $idx, 'val' => '0']); ?>
+                            <?= $this->AspitFood->select('seikyuKubun_' . $idx, $seikyuKubunOptions, ['id' => 'seikyuKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['請求区分']]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('occurUnit_' . $idx, $occurUnitOptions, ['id' => 'occurUnit_loadLayerFcKanriMaster_' . $idx, 'val' => '0']); ?>
+                            <?= $this->AspitFood->select('occurUnit_' . $idx, $occurUnitOptions, ['id' => 'occurUnit_loadLayerFcKanriMaster_' . $idx, 'val' => $row['発生区分']]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('meisaiKubun_' . $idx, $meisaiKubunOptions, ['id' => 'meisaiKubun_loadLayerFcKanriMaster_' . $idx, 'val' => '0']); ?>
+                            <?= $this->AspitFood->select('meisaiKubun_' . $idx, $meisaiKubunOptions, ['id' => 'meisaiKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['明細区分']]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('taxRateKubun_' . $idx, TaxRateKubun::getList(), ['id' => 'taxRateKubun_loadLayerFcKanriMaster_' . $idx, 'val' => TaxRateKubun::REDUCED]); ?>
+                            <?= $this->AspitFood->select('taxRateKubun_' . $idx, TaxRateKubun::getList(), ['id' => 'taxRateKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['税率区分']]); ?>
                         </td>
                     </tr>
-                <?php endfor; ?>
+                <?php endforeach; ?>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">

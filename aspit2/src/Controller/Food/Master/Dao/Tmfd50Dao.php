@@ -11,6 +11,7 @@ use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\Master\TaxRateKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
@@ -343,7 +344,7 @@ SQL;
      * @return array [M_FC管理2020]の取得データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFCKanri2020(string $fcSeeKigyoCode): array
+    private function selectFCKanri2020(string $fcSeeKigyoCode): array
     {
         $sql = <<<SQL
 SELECT
@@ -384,9 +385,9 @@ SELECT
 ,[ﾛｲﾔﾘﾃｨ対象売上]
 ,[ﾛｲﾔﾘﾃｨ端数桁数]
 ,[ﾛｲﾔﾘﾃｨ端数処理区分]
-FROM [M_FC管理2020] WITH(NOLOCK)
-WHERE [企業CD] = :workComCode
-AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
+ FROM [M_FC管理2020] WITH(NOLOCK)
+ WHERE [企業CD] = :workComCode
+ AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -408,7 +409,7 @@ SQL;
      * @return array [M_FC管理]の取得データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFCKanri(string $fcSeeKigyoCode): array
+    private function selectFCKanri(string $fcSeeKigyoCode): array
     {
         $sql = <<<SQL
 SELECT
@@ -443,9 +444,9 @@ SELECT
 ,[ﾛｲﾔﾘﾃｨ対象売上]
 ,[ﾛｲﾔﾘﾃｨ端数桁数]
 ,[ﾛｲﾔﾘﾃｨ端数処理区分]
-FROM [M_FC管理] WITH(NOLOCK)
-WHERE [企業CD] = :workComCode
-AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
+ FROM [M_FC管理] WITH(NOLOCK)
+ WHERE [企業CD] = :workComCode
+ AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -471,7 +472,96 @@ SQL;
      */
     public function selectFCSeikyuSettingData(string $fcSeeKigyoCode): array
     {
-        return [];
+        $default = [];
+        for ($idx = 0; $idx < 10; $idx++) {
+            $default[$idx] = [
+                '請求内容' => '',
+                '請求金額' => '',
+                '請求区分' => '0',
+                '発生区分' => '0',
+                '明細区分' => '0',
+                '税率区分' => TaxRateKubun::REDUCED,
+            ];
+        }
+
+        $result = $this->selectFCSeikyuSetting2020($fcSeeKigyoCode);
+        if ($result) {
+            //PHP画面での登録データを返却
+            return $result + $default;
+        }
+
+        $result = $this->selectFCSeikyuSetting($fcSeeKigyoCode);
+        if ($result) {
+            //ASP画面での登録データを返却
+            return $result + $default;
+        }
+
+        //初期値を返却
+        return $default;
+    }
+
+    /**
+     * [M_FC個別請求設定2020]の取得処理。
+     *
+     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
+     * @return array [M_FC個別請求設定2020]の取得データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFCSeikyuSetting2020(string $fcSeeKigyoCode): array
+    {
+        $sql = <<<SQL
+SELECT
+ [企業CD]
+,[FCｵｰﾅｰ企業CD]
+,[行番号]
+,[請求内容]
+,[請求金額]
+,[請求区分]
+,[発生区分]
+,[明細区分]
+,[税率区分]
+ FROM [M_FC個別請求設定2020] WITH(NOLOCK)
+ WHERE [企業CD] = :workComCode
+ AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcSeeKigyoCode', $fcSeeKigyoCode);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * [M_FC個別請求設定]の取得処理。
+     *
+     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
+     * @return array [M_FC個別請求設定]の取得データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFCSeikyuSetting(string $fcSeeKigyoCode): array
+    {
+        $sql = <<<SQL
+SELECT
+ [企業CD]
+,[FCｵｰﾅｰ企業CD]
+,[行番号]
+,[請求内容]
+,[請求金額]
+,[請求区分]
+,[発生区分]
+,[明細区分]
+,[税率区分]
+ FROM [M_FC個別請求設定] WITH(NOLOCK)
+ WHERE [企業CD] = :workComCode
+ AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcSeeKigyoCode', $fcSeeKigyoCode);
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
 
     /**
