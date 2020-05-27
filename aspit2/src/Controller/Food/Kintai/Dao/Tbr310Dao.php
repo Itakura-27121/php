@@ -748,13 +748,14 @@ SQL;
     /**
      * [SVB_研修者実績一覧]の更新処理。
      *
-     * @param string $createDateTime 作成日時
-     * @param string $tenpoCode      店舗CD
-     * @param array  $traineeList    研修者リスト
+     * @param string $createDateTime  作成日時
+     * @param string $selectKigyoCode 選択企業CD(通常ログオン時、自企業CD)
+     * @param string $tenpoCode       店舗CD
+     * @param array  $traineeList     研修者リスト
      * @return int 行数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateTraineeListFirstRow(string $createDateTime, string $tenpoCode, array $traineeList): int
+    public function updateTraineeListFirstRow(string $createDateTime, string $selectKigyoCode, string $tenpoCode, array $traineeList): int
     {
         $aspitSession = $this->getAspitSession();
 
@@ -797,7 +798,7 @@ SQL;
             $stmt->bindStrValue('selectTrainingEndDate', $row['selectTrainingEndDate']);
             $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
             $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindIntValue('kigyo', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyo', $selectKigyoCode);
             if (!$tenpoCode === '0') {
                 //店舗CD
                 foreach ($tenpoCodeList as $item => $data) {
