@@ -35,6 +35,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.11.7  【保守対応】新部署CD対応およびXML読み込みエラー対応 by 吉村み
  * @version  Rev 20.1.23  【保守対応】出勤打刻をせずに退勤を打刻しようとするとエラーメッセージが表示される不具合を修正（help-5139） by 末永
  * @version  Rev 20.3.19  No.58  【保守】タイムレコーダー2018打刻チェック追加およびタイムレコーダー気になる所再テスト(help-4545) by 力久
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 class TimeRecorderDao extends KintaiDao
 {
@@ -775,40 +776,6 @@ SQL;
             $existRestEndFlg = false;
         }
 
-        // ボタン制御
-        $returnData["buttonIn"] = "";
-        $returnData["buttonOut"] = "";
-        $returnData["buttonStoreIn"] = "";
-        $returnData["buttonStoreOut"] = "";
-        $returnData["buttonRestStart"] = "";
-        $returnData["buttonRestEnd"] = "";
-        $returnData["buttonRestMinute"] = "";
-        $returnData["buttonBusho"] = "";
-        if ($employeeData["出勤ﾌﾗｸﾞ"] === "1" || $employeeData["退勤ﾌﾗｸﾞ"] === "1" || $existRestEndFlg) {
-            $returnData["buttonIn"] = "disabled-button";
-        }
-        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1") {
-            $returnData["buttonOut"] = "disabled-button";
-        }
-        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1" || !$enableRestStartFlg || !$enableRestEndFlg) {
-            $returnData["buttonStoreIn"] = "disabled-button";
-        }
-        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1") {
-            $returnData["buttonStoreOut"] = "disabled-button";
-        }
-        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1" || !$enableRestStartFlg || $employeeData["休憩ﾎﾞﾀﾝ表示区分"] === "2") {
-            $returnData["buttonRestStart"] = "disabled-button";
-        }
-        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1" || !$enableRestEndFlg || $employeeData["休憩ﾎﾞﾀﾝ表示区分"] === "2") {
-            $returnData["buttonRestEnd"] = "disabled-button";
-        }
-        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1" || !$enableRestStartFlg) {
-            $returnData["buttonRestMinute"] = "disabled-button";
-        }
-        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1") {
-            $returnData["buttonBusho"] = "disabled-button";
-        }
-
         // 打刻状況に応じてボタン色の情報を追加
         // 色を変えるボタンのみ"not-recommend"を追加する
         $returnData["buttonInColor"] = "not-recommend";
@@ -855,6 +822,48 @@ SQL;
         } else {
             //その日の打刻がまだ無い：「出勤以外」の色変え
             $returnData["buttonInColor"] = "";
+        }
+
+        // ボタン制御
+        $returnData["buttonIn"] = "";
+        $returnData["buttonOut"] = "";
+        $returnData["buttonStoreIn"] = "";
+        $returnData["buttonStoreOut"] = "";
+        $returnData["buttonRestStart"] = "";
+        $returnData["buttonRestEnd"] = "";
+        $returnData["buttonRestMinute"] = "";
+        $returnData["buttonBusho"] = "";
+        if ($employeeData["出勤ﾌﾗｸﾞ"] === "1" || $employeeData["退勤ﾌﾗｸﾞ"] === "1" || $existRestEndFlg) {
+            $returnData["buttonIn"] = "disabled-button";
+            $returnData["buttonInColor"] = "";
+        }
+        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1") {
+            $returnData["buttonOut"] = "disabled-button";
+            $returnData["buttonOutColor"] = "";
+        }
+        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1" || !$enableRestStartFlg || !$enableRestEndFlg) {
+            $returnData["buttonStoreIn"] = "disabled-button";
+            $returnData["buttonStoreInColor"] = "";
+        }
+        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1") {
+            $returnData["buttonStoreOut"] = "disabled-button";
+            $returnData["buttonStoreOutColor"] = "";
+        }
+        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1" || !$enableRestStartFlg || $employeeData["休憩ﾎﾞﾀﾝ表示区分"] === "2") {
+            $returnData["buttonRestStart"] = "disabled-button";
+            $returnData["buttonRestStartColor"] = "";
+        }
+        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1" || !$enableRestEndFlg || $employeeData["休憩ﾎﾞﾀﾝ表示区分"] === "2") {
+            $returnData["buttonRestEnd"] = "disabled-button";
+            $returnData["buttonRestEndColor"] = "";
+        }
+        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1" || !$enableRestStartFlg) {
+            $returnData["buttonRestMinute"] = "disabled-button";
+            $returnData["buttonRestMinuteColor"] = "";
+        }
+        if ($employeeData["退勤ﾌﾗｸﾞ"] === "1") {
+            $returnData["buttonBusho"] = "disabled-button";
+            $returnData["buttonBushoColor"] = "";
         }
 
         //SQL実行
@@ -4165,11 +4174,11 @@ sql;
         try {
             $ret = $stmt->selectFirstRow();
             if ($ret["店舗CD"] === $ouenTenpoCode &&
-                $ret["応援終了時間"] === "" && $ret["打刻応援終了時間"] === ""){
-                if($ret["応援開始時間"] === '99:99'){
+                $ret["応援終了時間"] === "" && $ret["打刻応援終了時間"] === "") {
+                if ($ret["応援開始時間"] === '99:99') {
                     //99:99はdate型にできないため、先に処理
                     $targetStartTime = $ret["応援開始時間"];
-                }elseif(DateTimeUtility::compareTime($ret["開始時間"], $ret["応援開始時間"], $endTime) <= 0){
+                } elseif (DateTimeUtility::compareTime($ret["開始時間"], $ret["応援開始時間"], $endTime) <= 0) {
                     // 店舗CDが一致 AND 終了時間が未入力 AND 終了時間が未打刻 AND 開始時間が終了時間より前⇒ 終了セット対象の応援Fと判断
                     $targetStartTime = $ret["応援開始時間"];
                 }
