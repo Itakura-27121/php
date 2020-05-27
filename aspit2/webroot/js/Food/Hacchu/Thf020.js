@@ -569,7 +569,7 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_meisaiForm_shokuzaiLayer = true;
     });
     //明細部：お気に入りチェックボックス変更時イベント
-    $(document).on("change", "#detailTable .favorite", function() {
+    $(document).on("change", "#detailTable .favorite", function () {
         updateFavorite($(this).data("shokuzai"), $(this).prop("checked") ? 1 : 0);
     });
 
@@ -1619,10 +1619,12 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                             if (scrollBottom > $(document).height() - scrollEventPosition &&
                                 !notVisibleDetailArea.html().match(/loading/)) {
                                 notVisibleDetailArea.html("loading");
-                                var xMergeData = [{
-                                    "name": "meisaiRowCount",
-                                    "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length
-                                }];
+                                var meisaiRowCount = $("#detailTable").find("tbody").find("tr.detail-table-row").length;
+                                var xMergeData = [
+                                    {"name": "meisaiRowCount", "value": meisaiRowCount},
+                                    {"name": "favorite", "value": $("#favorite").val()}
+                                ];
+
                                 //Ajax呼び出し
                                 aspit.load({
                                     selector: "#idNotVisibleDetailTableArea"
@@ -1820,7 +1822,10 @@ function asSwitchFavorite_Meisai(vSwitch) {
         xMergeData.push({"name": "scrollLoadFlag", "value": "true"});
         xMergeData.push({"name": "meisaiRowCount", "value": $("#limit").val()});
     } else {
-        xMergeData.push({"name": "meisaiRowCount", "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length});
+        xMergeData.push({
+            "name": "meisaiRowCount",
+            "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length
+        });
     }
     aspit.openLoadingWait();
     //ページ遷移処理
@@ -2008,8 +2013,8 @@ function asCheckNGEvent(vKey) {
  */
 function updateFavorite(shokuzaiCode, checked) {
     var xMergeData = [];
-    xMergeData.push({"name":"shokuzaiCode", "value":shokuzaiCode});
-    xMergeData.push({"name":"checked", "value":checked});
+    xMergeData.push({"name": "shokuzaiCode", "value": shokuzaiCode});
+    xMergeData.push({"name": "checked", "value": checked});
     //バックグラウンドでAjax更新する
     aspit.ajaxJSON({
         name: "updateFavorite"
