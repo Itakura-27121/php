@@ -115,15 +115,17 @@ function afOnloadOnce() { // jshint ignore:line
             /*--------------------
              * loadLayerChoiceShiiresaki用アクション呼び出し
              */
+            case "actionSelect_loadLayerChoiceShiiresaki":
+                //設定
+                asOnClick_settingButton();
+                break;
             case "loadLayerChoiceShiiresaki_toggleOn":
                 //ページ内全選択
                 $(layerForm_loadLayerChoiceShiiresaki).find("input.check").prop("checked", true);
-                asOnChange_checkedShiiresaki();
                 break;
             case "loadLayerChoiceShiiresaki_toggleOff":
                 //ページ内全選択解除
                 $(layerForm_loadLayerChoiceShiiresaki).find("input.check").prop("checked", false);
-                asOnChange_checkedShiiresaki();
                 break;
         }
         window.setTimeout(function () {
@@ -182,15 +184,6 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_layerForm = true;
     });
 
-    /*--------------------
-     * 課金対象仕入先選択レイヤイベント割り当て
-     */
-    //課金対象仕入先選択レイヤ：チェックボックスの変更イベント
-    $(document).on("change", "#layerForm_loadLayerChoiceShiiresaki input.check", asOnChange_checkedShiiresaki);
-
-    //課金対象仕入先選択レイヤ：設定ボタンの押下イベント
-    $(document).on(aspit.isTablet() ? "touchend" : "click", "#actionSelect_loadLayerChoiceShiiresaki", asOnClick_settingButton);
-
     return true;
 }
 
@@ -248,11 +241,10 @@ function afConfirmForPageClosing() { // jshint ignore:line
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     if (vLayerLevel !== 1) {
-        //マスタ設定レイヤ以外はそのまま閉じる
+        //レイヤが閉じられる前に選択仕入先情報を格納する
+        asSet_checkedShiiresaki();
         return true;
-    }
-
-    if (isModified_layerForm) {
+    } else if (isModified_layerForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "FC管理マスタ設定"))) {
             return false;
         }
@@ -764,17 +756,17 @@ function as_updateFcKanriMaster(vData) {
 
 //region loadLayerChoiceShiiresaki用の関数
 //選択中仕入先情報
-var shiiresakiCodeList = [];
+var checkedList = [];
 
 /**
- * チェックボックス変更時処理
+ * 選択仕入先情報の格納処理
  *
  */
-function asOnChange_checkedShiiresaki() {
-    shiiresakiCodeList = [];
+function asSet_checkedShiiresaki() {
+    checkedList = [];
     $("#layerForm_loadLayerChoiceShiiresaki input.check").each(function () {
         if (this.checked) {
-            shiiresakiCodeList.push($(this).data("shiiresakiCode"));
+            checkedList.push($(this).data("shiiresakiCode"));
         }
     });
 }
@@ -789,11 +781,11 @@ function asOnClick_settingButton() {
         var $this = $(this);
         var xValue = +$this.val();
         if (this.selected) {
-            if (jQuery.inArray(xValue, shiiresakiCodeList) < 0) {
+            if (jQuery.inArray(xValue, checkedList) < 0) {
                 $this.prop("selected", false);
             }
         } else {
-            if (jQuery.inArray(xValue, shiiresakiCodeList) > -1) {
+            if (jQuery.inArray(xValue, checkedList) > -1) {
                 $this.prop("selected", true);
             }
         }
