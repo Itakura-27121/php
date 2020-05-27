@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -77,7 +78,6 @@ class Tmfd50Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfd50', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmfd50', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_FC_KANRI_MASTER', 'tmfd50', 'updateFcKanriMaster');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FC_KANRI_MASTER', 'tmfd50', 'loadLayerFcKanriMaster');
             $this->addJsUrlParameter('URL_LOAD_LAYER_CHOICE_SHIIRESAKI', 'tmfd50', 'loadLayerChoiceShiiresaki');
@@ -98,17 +98,17 @@ class Tmfd50Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmfd50Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        //・変数初期化処理。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'     => '',
+            'fcSeeKigyoCodeFrom' => 0,
+            'fcSeeKigyoCodeTo'   => 99999999,
+            'fcSeeKigyoName'     => '',
+            'setting'            => ExistsFilter::ALL,
         ];
         $dao = new Tmfd50Dao($this);
         $pagingData = new PagingItem();
@@ -120,24 +120,20 @@ class Tmfd50Controller extends BaseAspitMasterController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Tmfd50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Tmfd50Controller->loadMeisai：[W_FC管理]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmfd50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfd50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Tmfd50Controller->loadMeisai：[W_FC管理]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -150,7 +146,6 @@ class Tmfd50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
@@ -174,10 +169,6 @@ class Tmfd50Controller extends BaseAspitMasterController
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmfd50Controller->updateFcKanriMaster：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
@@ -213,18 +204,27 @@ class Tmfd50Controller extends BaseAspitMasterController
      */
     public function loadLayerFcKanriMaster()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('FC管理マスタメンテレイヤHTML読み込み処理');
         $this->logger->debug('Tmfd50Controller->loadLayerFcKanriMaster：FC管理マスタメンテレイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + [
+                'fcSeeKigyoCode' => '0',
+                'fcSeeKigyoName' => '',
+            ];
         $dao = new Tmfd50Dao($this);
-        $settingList = [];
+        $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
+        $fcSeeKigyoName = $requestData['fcSeeKigyoName'];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //課金対象仕入先の取得
+            $list = $dao->selectShiiresakiList($fcSeeKigyoCode);
+
+            //値を持ち替え
+            $shiiresakiList = [];
+            foreach ($list as $key => $row) {
+                $shiiresakiList[$row['仕入先CD']] = $row['仕入先名称'];
+            }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -233,8 +233,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'shiiresakiList', 'fcSeeKigyoName'));
     }
 
     /**
@@ -249,13 +248,21 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfd50Controller->loadLayerChoiceShiiresaki：課金対象仕入先選択レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + [
+                'fcSeeKigyoCode'  => '0',
+                'fcSeeKigyoName'  => '',
+                'currentSelected' => '',
+            ];
         $dao = new Tmfd50Dao($this);
-        $settingList = [];
+        $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
+        $fcSeeKigyoName = $requestData['fcSeeKigyoName'];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //課金対象仕入先の取得
+            $shiiresakiList = $dao->selectShiiresakiList($fcSeeKigyoCode);
+
+            //選択済み仕入先を配列化
+            $currentSelected = explode(',', $requestData['currentSelected']);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -264,8 +271,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'fcSeeKigyoName', 'shiiresakiList', 'currentSelected'));
     }
 
     /**

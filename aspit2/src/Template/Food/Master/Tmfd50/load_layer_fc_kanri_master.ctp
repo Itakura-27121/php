@@ -11,7 +11,8 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var string        $fcSeeKigyoName
+ * @var array         $shiiresakiList
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  */
 $colspan = 6;
@@ -44,6 +45,7 @@ $colspan = 6;
                 <tr>
                     <td class="criteria-cell-label">FCｼﾞｰ企業</td>
                     <td colspan="<?= $colspan; ?>">
+                        <?= h($fcSeeKigyoName); ?>
                     </td>
                 </tr>
                 <tr>
@@ -184,7 +186,7 @@ $colspan = 6;
                     </td>
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
-                            <?= $this->AspitFood->select('tradeSakiBankSelect', [], ['id' => 'tradeSakiBankSelect_loadLayerFcKanriMaster']); ?>
+                            <?= $this->AspitFood->select('bank', [], ['class' => 'width-full', 'multiple' => false]); ?>
                             <?= $this->AspitFood->text('tradeSakiBankText', 4, ['id' => 'tradeSakiBankText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
                             <div id="actionSearchBank" class="normal-button text-button">
                                 検索
@@ -199,7 +201,7 @@ $colspan = 6;
                     </td>
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
-                            <?= $this->AspitFood->select('tradeSakiBankBranchSelect', [], ['id' => 'tradeSakiBankBranchSelect_loadLayerFcKanriMaster']); ?>
+                            <?= $this->AspitFood->select('bankBranch', [], ['class' => 'width-full', 'multiple' => false]); ?>
                             <?= $this->AspitFood->text('tradeSakiBankBranchText', 4, ['id' => 'tradeSakiBankBranchText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
                             <div id="actionSearchBankBranch" class="normal-button text-button">
                                 検索
@@ -239,7 +241,7 @@ $colspan = 6;
                         </div>
                     </td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->select('shiiresaki', [], ['id' => 'shiiresaki_loadLayerFcKanriMaster', 'size' => '4', 'multiple' => 'true']); ?>
+                        <?= $this->AspitFood->select('shiiresaki', $shiiresakiList, ['id' => 'shiiresaki_loadLayerFcKanriMaster', 'class' => 'width-full', 'size' => '4', 'multiple' => 'true']); ?>
                     </td>
                 </tr>
                 <tr>
