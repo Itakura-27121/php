@@ -201,18 +201,25 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?php $this->addModuleJsUrl('URL_SHOKUZAI_FILE_UPLOAD_LOAD_LAYER', 'Master', 'ShokuzaiFileUpload', 'loadLayer'); ?>
 
 <div id="messageContainer" class="display-none">
+    <div id="multiGyoshaKigyoShokuzaiCautionArea" class="display-none">
+        <div id="multiGyoshaKigyoShokuzaiCautionMessage" class="flexbox-center">
+            <span class="notice-message">
+                企業食材コードは既に登録済みです。
+            </span>
+        </div>
+        <div class="flexbox-center">
+            <div>
+                <div id="multiGyoshaKigyoShokuzaiCaution"></div>
+                <div>
+                    このまま承認処理を行う場合は<span class="text-red">「承認」</span>ボタンを、
+                    企業食材コードを変更する場合は<span class="text-red">「入力内容の修正」</span>ボタンを押下してください。
+                </div>
+                <div>※このまま承認を行った場合、食材仕入先設定が必要となります。</div>
+            </div>
+        </div>
+    </div>
     <div class="flexbox-center">
         <span id="messageText" class="notice-message"></span>
-    </div>
-    <div id="multiGyoshaKigyoShokuzaiCautionArea" class="flexbox-center display-none">
-        <div>
-            <div id="multiGyoshaKigyoShokuzaiCaution"></div>
-            <div>
-                このまま承認処理を行う場合は<span class="text-red">「承認」</span>ボタンを、
-                企業食材コードを変更する場合は<span class="text-red">「入力内容の修正」</span>ボタンを押下してください。
-            </div>
-            <div>※このまま承認を行った場合、食材仕入先設定が必要となります。</div>
-        </div>
     </div>
 </div>
 <div id="autoNumberErrorMessageContainer" class="display-none">

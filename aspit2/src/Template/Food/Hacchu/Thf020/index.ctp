@@ -189,8 +189,6 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->radio('pagingType', ['1' => 'ページめくり', '2' => 'スクロール読込'], ['value' => '1']) ?>
                 </td>
             </tr>
-        <?php else: ?>
-            <?= $this->AspitFood->hidden('pagingType', ['value' => '1']) ?>
         <?php endif; ?>
         <?php if ($searchFormData['hidNohimbi'] !== ''): ?>
             <tr>
@@ -220,8 +218,6 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
             </tr>
-        <?php else: ?>
-            <?= $this->AspitFood->hidden('useDateKubun', ['value' => '0']) ?>
         <?php endif; ?>
         <?php if ($searchFormData['bumonExistFlag']): ?>
             <tr id="criteriaRowBumon">
@@ -237,8 +233,6 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                 </td>
             </tr>
-        <?php else: ?>
-            <?= $this->AspitFood->hidden('bumonCode', ["value" => "0"]) ?>
         <?php endif; ?>
         <tr id="criteriaRowHacchuBunrui">
             <td class="criteria-cell-label">
@@ -250,8 +244,8 @@ use App\View\AspitFoodView;
         </tr>
         <tr <?php if ($searchFormData['hidKensakuHyojiKubun_Shiiresaki'] === '1'): ?>id="criteriaRowShiiresaki"<?php endif; ?>>
             <?php if ($searchFormData['hidSenimoto'] === 'THF100_Circle'): ?>
-                <?= $this->AspitFood->hidden('isShiiresakiSelectbox', ['value' => 'false', 'id' => 'isShiiresakiSelectbox']) ?>
                 <td class="criteria-cell-label">
+                    <?= $this->AspitFood->hidden('isShiiresakiSelectbox', ['value' => 'false', 'id' => 'isShiiresakiSelectbox']) ?>
                     <label>仕入先名</label>
                 </td>
                 <td>
@@ -259,8 +253,8 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('shiiresakiAndDeliveryBumon', ['value' => $searchFormData['hidHaisoKubun'] . str_pad($searchFormData['hidShiiresakiCD'], 8, '0', STR_PAD_LEFT)]) ?>
                 </td>
             <?php else: ?>
-                <?= $this->AspitFood->hidden('isShiiresakiSelectbox', ['value' => 'true', 'id' => 'isShiiresakiSelectbox']) ?>
                 <td class="criteria-cell-label-search" id="idShiiresakiSearch">
+                    <?= $this->AspitFood->hidden('isShiiresakiSelectbox', ['value' => 'true', 'id' => 'isShiiresakiSelectbox']) ?>
                     <label>仕入先名<?= $this->AspitFood->loupeIcon(); ?></label>
                     <?php $this->addSearchLayerList('shiiresakiAndDeliveryBumon'); ?>
                 </td>
@@ -272,8 +266,8 @@ use App\View\AspitFoodView;
         </tr>
         <tr <?php if ($searchFormData['hidKensakuHyojiKubun_HaisoPattern']): ?>id="criteriaRowDeliveryPattern"<?php endif; ?>>
             <?php if ($searchFormData['hidSenimoto'] === 'THF100_Circle'): ?>
-                <?= $this->AspitFood->hidden('isHaisoPatternSelectbox', ['value' => 'false', 'id' => 'isHaisoPatternSelectbox']) ?>
                 <td class="criteria-cell-label">
+                    <?= $this->AspitFood->hidden('isHaisoPatternSelectbox', ['value' => 'false', 'id' => 'isHaisoPatternSelectbox']) ?>
                     <label>配送パターン</label>
                 </td>
                 <td>
@@ -281,8 +275,8 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('deliveryPatternCode', ['value' => $searchFormData['hidHaisoPatternCD']]) ?>
                 </td>
             <?php else: ?>
-                <?= $this->AspitFood->hidden('isHaisoPatternSelectbox', ['value' => 'true', 'id' => 'isHaisoPatternSelectbox']) ?>
                 <td class="criteria-cell-label">
+                    <?= $this->AspitFood->hidden('isHaisoPatternSelectbox', ['value' => 'true', 'id' => 'isHaisoPatternSelectbox']) ?>
                     <label for="deliveryPatternCode">配送パターン</label>
                 </td>
                 <td>
@@ -360,6 +354,15 @@ use App\View\AspitFoodView;
         <?php endif; ?>
 
     </table>
+    <?php if (!$this->isTablet()): ?>
+        <?= $this->AspitFood->hidden('pagingType', ['value' => '1']) ?>
+    <?php endif; ?>
+    <?php if ($useDateUseKubun === '0'): ?>
+        <?= $this->AspitFood->hidden('useDateKubun', ['value' => '0']) ?>
+    <?php endif; ?>
+    <?php if (!$searchFormData['bumonExistFlag']): ?>
+        <?= $this->AspitFood->hidden('bumonCode', ["value" => "0"]) ?>
+    <?php endif; ?>
     <?= $this->AspitFood->hidden("tenpoCode", ["value" => $searchFormData['hidTenpoCD']]); ?>
     <?= $this->Form->end(); ?>
     <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>

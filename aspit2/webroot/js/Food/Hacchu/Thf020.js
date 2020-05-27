@@ -17,6 +17,7 @@
 /*global URL_UPDATE: false */
 /*global URL_GET_TANAOROSHI_DATE: false */
 /*global URL_INSERT_ACTION_LOG: false */
+/*global URL_UPDATE_FAVORITE: false */
 /*global TENPO_CODE: false */
 /*global HACCHU_BUNRUI_CONTENT_NO_SELECT: false */
 /*global HACCHU_BUNRUI_CONTENT_REGISTERED: false */
@@ -227,6 +228,18 @@ function afOnloadOnce() { // jshint ignore:line
             case "meisaiUnder_last":
                 //ページネーション処理（明細部）
                 asStartMeisaiPagination(this, "last");
+                break;
+            case "meisai_favorite_all":
+                //お気に入り使用時：全表示（明細部）
+                asSwitchFavorite_Meisai("all");
+                break;
+            case "meisai_favorite_on":
+                //お気に入り使用時：お気に入りのみ表示（明細部）
+                asSwitchFavorite_Meisai("on");
+                break;
+            case "meisai_favorite_off":
+                //お気に入り使用時：お気に入り以外表示（明細部）
+                asSwitchFavorite_Meisai("off");
                 break;
         }
         window.setTimeout(function () {
@@ -554,6 +567,10 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可（食材レイヤ）
     $(document).on("change", "#shokuzaiForm input", function () {
         isModified_meisaiForm_shokuzaiLayer = true;
+    });
+    //明細部：お気に入りチェックボックス変更時イベント
+    $(document).on("change", "#detailTable .favorite", function () {
+        updateFavorite($(this).data("shokuzai"), $(this).prop("checked") ? 1 : 0);
     });
 
     //発注量変更イベント
@@ -1602,10 +1619,12 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                             if (scrollBottom > $(document).height() - scrollEventPosition &&
                                 !notVisibleDetailArea.html().match(/loading/)) {
                                 notVisibleDetailArea.html("loading");
-                                var xMergeData = [{
-                                    "name": "meisaiRowCount",
-                                    "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length
-                                }];
+                                var meisaiRowCount = $("#detailTable").find("tbody").find("tr.detail-table-row").length;
+                                var xMergeData = [
+                                    {"name": "meisaiRowCount", "value": meisaiRowCount},
+                                    {"name": "favorite", "value": $("#favorite").val()}
+                                ];
+
                                 //Ajax呼び出し
                                 aspit.load({
                                     selector: "#idNotVisibleDetailTableArea"
@@ -1776,11 +1795,41 @@ function asStartMeisaiPagination(vObj, vPaginatorName) {
     //表示中の明細行数を取得
     var xMergeData = [
         {"name": "meisaiRowCount", "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length},
-        {"name": "preLimit", "value": $("#preLimit").val()}
+        {"name": "preLimit", "value": $("#preLimit").val()},
+        {"name": "favorite", "value": $("#favorite").val()}
     ];
     aspit.openLoadingWait();
     //ページ遷移処理
     asSearchMeisai(aspit.getFormData(meisaiForm, xMergeData, vPaginatorName), false);
+}
+
+/**
+ * お気に入り表示の切り替え時処理。
+ *
+ * @param {string} vSwitch "on" or "off" or "all"
+ */
+function asSwitchFavorite_Meisai(vSwitch) {
+    //入力明細データを検証する
+    if (!afValidateMeisaiForm(false)) {
+        return;
+    }
+    //表示中の明細行数を取得
+    var xMergeData = [
+        {"name": "preLimit", "value": $("#preLimit").val()},
+        {"name": "favorite", "value": vSwitch}
+    ];
+    if (aspit.isTablet() && $("#pagingType").val() === "2") {
+        xMergeData.push({"name": "scrollLoadFlag", "value": "true"});
+        xMergeData.push({"name": "meisaiRowCount", "value": $("#limit").val()});
+    } else {
+        xMergeData.push({
+            "name": "meisaiRowCount",
+            "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length
+        });
+    }
+    aspit.openLoadingWait();
+    //ページ遷移処理
+    asSearchMeisai(aspit.getFormData(meisaiForm, xMergeData, "first"), false);
 }
 
 /**
@@ -1954,6 +2003,28 @@ function asCheckNGEvent(vKey) {
     } else {
         $("#hacchuAmount_" + vKey).trigger("focus");
     }
+}
+
+/**
+ * お気に入り更新処理。
+ *
+ * @param {string} shokuzaiCode 食材CD
+ * @param {number} checked      チェック状態
+ */
+function updateFavorite(shokuzaiCode, checked) {
+    var xMergeData = [];
+    xMergeData.push({"name": "shokuzaiCode", "value": shokuzaiCode});
+    xMergeData.push({"name": "checked", "value": checked});
+    //バックグラウンドでAjax更新する
+    aspit.ajaxJSON({
+        name: "updateFavorite"
+        , url: URL_UPDATE_FAVORITE
+        , data: aspit.getFormData(null, xMergeData, null)
+        , success: function () {
+        }
+        , error: function () {
+        }
+    });
 }
 
 /**

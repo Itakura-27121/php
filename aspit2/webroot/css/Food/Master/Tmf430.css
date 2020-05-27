@@ -96,6 +96,10 @@
     margin-bottom: 20px;
 }
 
+#multiGyoshaKigyoShokuzaiCautionMessage {
+    margin-bottom: 20px;
+}
+
 /* 完了メッセージ */
 #completeMessageText {
     font-size: 12pt;
