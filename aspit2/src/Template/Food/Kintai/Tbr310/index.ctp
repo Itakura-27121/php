@@ -136,9 +136,11 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('workUserType', ['val' => $this->getAspitSession()->workUserType()]); ?>
 <?= $this->AspitFood->hidden('now', ['val' => h($searchFormData['now'])]); ?>
 <?= $this->AspitFood->hidden('shoriMode', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('kigyoName', ['val' => h($searchFormData['kigyoName'])]); ?>
-<?= $this->AspitFood->hidden('tenpoName', ['val' => h($searchFormData['tenpoName'])]); ?>
-<?= $this->AspitFood->hidden('employeeName', ['val' => h($searchFormData['employeeName'])]); ?>
+
+<?php /* 検索実行時値名称格納用hidden値 */ ?>
+<?= $this->AspitFood->hidden('kigyoName', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('tenpoName', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('employeeName', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
