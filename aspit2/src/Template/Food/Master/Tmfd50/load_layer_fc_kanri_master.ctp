@@ -14,8 +14,8 @@ use App\View\AspitFoodView;
  * @var string        $fcSeeKigyoName
  * @var array         $fcKanriList
  * @var array         $fcSeikyuSettingList
- * @var array         $fcNotTargetShiiresakiList
- * @var array         $shiiresakiList
+ * @var array         $shiiresakiOptions
+ * @var array         $selectedOptions
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  */
 $colspan = 6;
@@ -244,7 +244,13 @@ $colspan = 6;
                         </div>
                     </td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->select('shiiresaki', $shiiresakiList, ['id' => 'shiiresaki_loadLayerFcKanriMaster', 'class' => 'width-full', 'tabIndex' => '-1', 'size' => '4', 'multiple' => 'true']); ?>
+                        <?= $this->AspitFood->select('shiiresaki', $shiiresakiOptions, [
+                            'id'       => 'shiiresaki_loadLayerFcKanriMaster',
+                            'class'    => 'width-full',
+                            'tabIndex' => '-1',
+                            'size'     => '4',
+                            'multiple' => 'true',
+                            'value'    => $selectedOptions]); ?>
                     </td>
                 </tr>
                 <tr>

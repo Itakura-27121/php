@@ -321,13 +321,14 @@ SQL;
             'ﾛｲﾔﾘﾃｨ端数桁数'   => '1',
             'ﾛｲﾔﾘﾃｨ端数処理区分' => '1',
         ];
-        $result = $this->selectFCKanri2020($fcSeeKigyoCode);
+
+        $result = $this->selectFCKanri($fcSeeKigyoCode, true);
         if ($result) {
             //PHP画面での登録データを返却
             return $result + $default;
         }
 
-        $result = $this->selectFCKanri($fcSeeKigyoCode);
+        $result = $this->selectFCKanri($fcSeeKigyoCode, false);
         if ($result) {
             //ASP画面での登録データを返却
             return $result + $default;
@@ -338,13 +339,14 @@ SQL;
     }
 
     /**
-     * [M_FC管理2020]の取得処理。
+     * [M_FC管理2020]、[M_FC管理]の取得処理。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @return array [M_FC管理2020]の取得データ
+     * @param bool   $is2020         [M_FC管理2020]を参照する場合true
+     * @return array FC管理リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFCKanri2020(string $fcSeeKigyoCode): array
+    private function selectFCKanri(string $fcSeeKigyoCode, bool $is2020): array
     {
         $sql = <<<SQL
 SELECT
@@ -372,12 +374,7 @@ SELECT
 ,[振込先銀行支店CD]
 ,[預金種別]
 ,[口座番号]
-,[請求書出力方法]
-,[請求消費税計算方法]
-,[請求消費税端数処理]
-,[仕入分消費税計算単位]
-,[仕入分合計端数桁]
-,[仕入分合計端数処理]
+,[請求書出力方法],[請求消費税計算方法],[請求消費税端数処理],[仕入分消費税計算単位],[仕入分合計端数桁],[仕入分合計端数処理]
 ,[ﾛｲﾔﾘﾃｨ掛率]
 ,[ﾛｲﾔﾘﾃｨ上限金額]
 ,[ﾛｲﾔﾘﾃｨ下限金額]
@@ -389,65 +386,12 @@ SELECT
  WHERE [企業CD] = :workComCode
  AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('fcSeeKigyoCode', $fcSeeKigyoCode);
-        try {
-            //１行を[項目名 => 値]形式の１次元配列で読み込む
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            //空配列を返却
-            return [];
+        if (!$is2020) {
+            //旧テーブルを参照
+            $sql = str_replace(',[請求書出力方法],[請求消費税計算方法],[請求消費税端数処理],[仕入分消費税計算単位],[仕入分合計端数桁],[仕入分合計端数処理]', '', $sql);
+            $sql = str_replace('M_FC管理2020', 'M_FC管理', $sql);
         }
-    }
 
-    /**
-     * [M_FC管理]の取得処理。
-     *
-     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @return array [M_FC管理]の取得データ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectFCKanri(string $fcSeeKigyoCode): array
-    {
-        $sql = <<<SQL
-SELECT
- [企業CD]
-,[FCｵｰﾅｰ企業CD]
-,[請求書名称]
-,[請求先郵便番号]
-,[請求先住所１]
-,[請求先住所２]
-,[担当者] AS 請求先担当者
-,[請求先電話番号]
-,[請求先FAX番号]
-,[項目１] AS 請求元情報１
-,[項目２] AS 請求元情報２
-,[項目３] AS 請求元情報３
-,[項目太字ﾌﾗｸﾞ1]
-,[項目太字ﾌﾗｸﾞ2]
-,[項目太字ﾌﾗｸﾞ3]
-,[残高管理区分]
-,[締日]
-,[請求ｻｲﾄ]
-,[入金予定日]
-,[支払区分]
-,[振込先銀行CD]
-,[振込先銀行支店CD]
-,[預金種別]
-,[口座番号]
-,[ﾛｲﾔﾘﾃｨ掛率]
-,[ﾛｲﾔﾘﾃｨ上限金額]
-,[ﾛｲﾔﾘﾃｨ下限金額]
-,[ﾛｲﾔﾘﾃｨ対象月度]
-,[ﾛｲﾔﾘﾃｨ対象売上]
-,[ﾛｲﾔﾘﾃｨ端数桁数]
-,[ﾛｲﾔﾘﾃｨ端数処理区分]
- FROM [M_FC管理] WITH(NOLOCK)
- WHERE [企業CD] = :workComCode
- AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
-SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
@@ -467,7 +411,7 @@ SQL;
      * [M_FC個別請求設定2020]が無ければ、[M_FC個別請求設定]を取得。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @return array 課金対象仕入先リスト
+     * @return array FC個別請求設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectFCSeikyuSettingData(string $fcSeeKigyoCode): array
@@ -484,13 +428,13 @@ SQL;
             ];
         }
 
-        $result = $this->selectFCSeikyuSetting2020($fcSeeKigyoCode);
+        $result = $this->selectFCSeikyuSetting($fcSeeKigyoCode, true);
         if ($result) {
             //PHP画面での登録データを返却
             return $result + $default;
         }
 
-        $result = $this->selectFCSeikyuSetting($fcSeeKigyoCode);
+        $result = $this->selectFCSeikyuSetting($fcSeeKigyoCode, false);
         if ($result) {
             //ASP画面での登録データを返却
             return $result + $default;
@@ -501,20 +445,18 @@ SQL;
     }
 
     /**
-     * [M_FC個別請求設定2020]の取得処理。
+     * [M_FC個別請求設定2020]、[M_FC個別請求設定]の取得処理。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @return array [M_FC個別請求設定2020]の取得データ
+     * @param bool   $is2020         [M_FC個別請求設定2020]を参照する場合true
+     * @return array FC個別請求設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectFCSeikyuSetting2020(string $fcSeeKigyoCode): array
+    private function selectFCSeikyuSetting(string $fcSeeKigyoCode, bool $is2020): array
     {
         $sql = <<<SQL
 SELECT
- [企業CD]
-,[FCｵｰﾅｰ企業CD]
-,[行番号]
-,[請求内容]
+ [請求内容]
 ,[請求金額]
 ,[請求区分]
 ,[発生区分]
@@ -523,39 +465,13 @@ SELECT
  FROM [M_FC個別請求設定2020] WITH(NOLOCK)
  WHERE [企業CD] = :workComCode
  AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
+ ORDER BY [行番号]
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('fcSeeKigyoCode', $fcSeeKigyoCode);
-        //複数項目取得
-        return $stmt->selectArrayData();
-    }
+        if (!$is2020) {
+            //旧テーブルを参照
+            $sql = str_replace('M_FC個別請求設定2020', 'M_FC個別請求設定', $sql);
+        }
 
-    /**
-     * [M_FC個別請求設定]の取得処理。
-     *
-     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @return array [M_FC個別請求設定]の取得データ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectFCSeikyuSetting(string $fcSeeKigyoCode): array
-    {
-        $sql = <<<SQL
-SELECT
- [企業CD]
-,[FCｵｰﾅｰ企業CD]
-,[行番号]
-,[請求内容]
-,[請求金額]
-,[請求区分]
-,[発生区分]
-,[明細区分]
-,[税率区分]
- FROM [M_FC個別請求設定] WITH(NOLOCK)
- WHERE [企業CD] = :workComCode
- AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
-SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
@@ -570,12 +486,55 @@ SQL;
      * [M_FC課金対象外仕入先2020]が無ければ、[M_FC課金対象外仕入先]を取得。
      *
      * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
-     * @return array 課金対象仕入先リスト
+     * @return array FC課金対象外仕入先リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectFCNotTargetShiiresakiData(string $fcSeeKigyoCode): array
     {
+        $result = $this->selectFCNotTargetShiiresaki($fcSeeKigyoCode, true);
+        if ($result) {
+            //PHP画面での登録データを返却
+            return $result;
+        }
+
+        $result = $this->selectFCNotTargetShiiresaki($fcSeeKigyoCode, false);
+        if ($result) {
+            //ASP画面での登録データを返却
+            return $result;
+        }
+
+        //初期値を返却
         return [];
+    }
+
+    /**
+     * [M_FC課金対象外仕入先2020]、[M_FC課金対象外仕入先]の取得処理。
+     *
+     * @param string $fcSeeKigyoCode 選択FCｼﾞｰ企業CD
+     * @param bool   $is2020         [M_FC課金対象外仕入先2020]を参照する場合true
+     * @return array FC課金対象外仕入先リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectFCNotTargetShiiresaki(string $fcSeeKigyoCode, bool $is2020): array
+    {
+        $sql = <<<SQL
+SELECT
+ [仕入先CD]
+ FROM [M_FC課金対象外仕入先2020] WITH(NOLOCK)
+ WHERE [企業CD] = :workComCode
+ AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
+SQL;
+        if (!$is2020) {
+            //旧テーブルを参照
+            $sql = str_replace('M_FC課金対象外仕入先2020', 'M_FC課金対象外仕入先', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcSeeKigyoCode', $fcSeeKigyoCode);
+        //１項目の全行取得
+        return $stmt->selectFirstCol();
     }
 
     /**
@@ -639,7 +598,7 @@ SELECT DISTINCT
    ON 店舗仕入先選択.[企業CD] = [M_FC課金対象外仕入先].[企業CD]
    AND 店舗仕入先選択.[仕入先CD] = [M_FC課金対象外仕入先].[仕入先CD]
    AND 店舗仕入先選択.[FCｵｰﾅｰ企業CD] = [M_FC課金対象外仕入先].[FCｵｰﾅｰ企業CD]
-WHERE M_FC課金対象外仕入先.[企業CD] IS NULL
+WHERE [M_FC課金対象外仕入先].[企業CD] IS NULL
 SQL;
         $workComCode = $this->getAspitSession()->workComCode();
         //プリペアドステートメント

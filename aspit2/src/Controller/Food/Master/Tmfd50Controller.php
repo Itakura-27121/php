@@ -222,15 +222,18 @@ class Tmfd50Controller extends BaseAspitMasterController
             $fcKanriList = $dao->selectFCKanriData($fcSeeKigyoCode);
             //M_FC個別請求設定2020 > M_FC個別請求設定 の取得
             $fcSeikyuSettingList = $dao->selectFCSeikyuSettingData($fcSeeKigyoCode);
+
             //M_FC課金対象外仕入先2020 > M_FC課金対象外仕入先 の取得
             $fcNotTargetShiiresakiList = $dao->selectFCNotTargetShiiresakiData($fcSeeKigyoCode);
-
             //課金対象仕入先の取得
             $list = $dao->selectShiiresakiList($fcSeeKigyoCode);
-            $shiiresakiList = [];
+            //仕入先セレクト用
+            $shiiresakiOptions = [];
             foreach ($list as $key => $row) {
-                $shiiresakiList[$row['仕入先CD']] = $row['仕入先名称'];
+                $shiiresakiOptions[$row['仕入先CD']] = $row['仕入先名称'];
             }
+            //初期選択仕入先リスト
+            $selectedOptions = array_diff(array_keys($shiiresakiOptions), $fcNotTargetShiiresakiList);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -239,7 +242,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'fcSeeKigyoName', 'fcKanriList', 'fcSeikyuSettingList', 'fcNotTargetShiiresakiList', 'shiiresakiList'));
+        $this->set(compact('resultCode', 'fcSeeKigyoName', 'fcKanriList', 'fcSeikyuSettingList', 'shiiresakiOptions', 'selectedOptions'));
     }
 
     /**
