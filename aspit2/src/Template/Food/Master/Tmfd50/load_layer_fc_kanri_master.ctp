@@ -241,7 +241,7 @@ $colspan = 6;
                         </div>
                     </td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->select('shiiresaki', $shiiresakiList, ['id' => 'shiiresaki_loadLayerFcKanriMaster', 'class' => 'width-full', 'size' => '4', 'multiple' => 'true']); ?>
+                        <?= $this->AspitFood->select('shiiresaki', $shiiresakiList, ['id' => 'shiiresaki_loadLayerFcKanriMaster', 'class' => 'width-full', 'tabIndex' => '-1', 'size' => '4', 'multiple' => 'true']); ?>
                     </td>
                 </tr>
                 <tr>
