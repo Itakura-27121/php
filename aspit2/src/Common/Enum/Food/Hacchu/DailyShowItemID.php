@@ -146,8 +146,20 @@ class DailyShowItemID
             case DailyShowItemID::SHOKUZAI_CODE        :
                 $descriptionValue = 'description_shokuzaiCode';
                 break;
+            case DailyShowItemID::SHOKUZAI_NAME        :
+                $descriptionValue = 'description_shokuzaiName';
+                break;
+            case DailyShowItemID::NOUHIN_DATE          :
+                $descriptionValue = 'description_nouhinDate';
+                break;
+            case DailyShowItemID::HAISOU_PATTERN          :
+                $descriptionValue = 'description_haisouPattern';
+                break;
             case DailyShowItemID::HACCHU_AMOUNT        :
                 $descriptionValue = 'description_hacchuAmount';
+                break;
+            case DailyShowItemID::HACCHU_SHIME_FINISHED_AMOUNT:
+                $descriptionValue = 'description_hacchuShimeFinishedAmount';
                 break;
             case DailyShowItemID::TOTAL_HACCHU_AMOUNT  :
                 $descriptionValue = 'description_totalHacchuAmount';
@@ -210,6 +222,48 @@ class DailyShowItemID
         return $descriptionValue;
     }
 
+    /**
+     * 出力用の項目名を取得する。
+     *
+     * @param string $itemId     項目ID
+     * @param string $columnName 項目名
+     * @param bool   $isTablet   タブレットの場合true
+     * @return string 出力用の項目名
+     */
+    public static function getColumnName(string $itemId, string $columnName, bool $isTablet): string
+    {
+        switch ($itemId) {
+            case DailyShowItemID::HACCHU_SHIME_FINISHED_AMOUNT:
+                return $isTablet ? "発注\n締済量" : '発注締済量';
+            case DailyShowItemID::HAISOU_PATTERN:
+                return $isTablet ? "配送\nパターン" : '配送パターン';
+            default:
+                return $columnName;
+        }
+    }
+
+    /**
+     * 明細表のセルIDを取得する。
+     *
+     * @param string $itemId    項目ID
+     * @param string $rowNumber 行番号
+     * @return string セルID
+     */
+    public static function getCellId(string $itemId, string $rowNumber)
+    {
+        switch ($itemId) {
+            case DailyShowItemID::KINGAKU:
+                return 'totalHacchuKingaku_' . $rowNumber;
+            case DailyShowItemID::TOTAL_HACCHU_AMOUNT:
+                return 'totalHacchuAmount_' . $rowNumber . '_01';
+            case DailyShowItemID::HACCHU_SHIME_FINISHED_AMOUNT:
+                return 'idHacchuShimezumiAmount_' . $rowNumber;
+            default:
+                return '';
+        }
+    }
+
     //getValueList()とgetTextList()とgetReverseList()を追加
+
     use BaseEnumTrait;
 }
