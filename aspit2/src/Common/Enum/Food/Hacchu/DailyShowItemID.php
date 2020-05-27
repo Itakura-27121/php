@@ -245,11 +245,11 @@ class DailyShowItemID
     /**
      * 明細表のセルIDを取得する。
      *
-     * @param string $itemId    項目ID
-     * @param string $rowNumber 行番号
+     * @param null|string $itemId    項目ID
+     * @param null|string $rowNumber 行番号
      * @return string セルID
      */
-    public static function getCellId(string $itemId, string $rowNumber)
+    public static function getCellId(?string $itemId, ?string $rowNumber)
     {
         switch ($itemId) {
             case DailyShowItemID::KINGAKU:

@@ -1817,6 +1817,9 @@ function asSwitchFavorite_Meisai(vSwitch) {
         {"name": "preLimit", "value": $("#preLimit").val()},
         {"name": "favorite", "value": vSwitch}
     ];
+    if (aspit.isTablet() && $("#pagingType").val() === "2") {
+        xMergeData.push({"name": "scrollLoadFlag", "value": "true"});
+    }
     aspit.openLoadingWait();
     //ページ遷移処理
     asSearchMeisai(aspit.getFormData(meisaiForm, xMergeData, "first"), false);
