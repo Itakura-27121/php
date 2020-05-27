@@ -1813,12 +1813,14 @@ function asSwitchFavorite_Meisai(vSwitch) {
     }
     //表示中の明細行数を取得
     var xMergeData = [
-        {"name": "meisaiRowCount", "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length},
         {"name": "preLimit", "value": $("#preLimit").val()},
         {"name": "favorite", "value": vSwitch}
     ];
     if (aspit.isTablet() && $("#pagingType").val() === "2") {
         xMergeData.push({"name": "scrollLoadFlag", "value": "true"});
+        xMergeData.push({"name": "meisaiRowCount", "value": $("#limit").val()});
+    } else {
+        xMergeData.push({"name": "meisaiRowCount", "value": $("#detailTable").find("tbody").find("tr.detail-table-row").length});
     }
     aspit.openLoadingWait();
     //ページ遷移処理
