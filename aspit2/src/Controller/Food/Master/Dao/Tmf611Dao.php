@@ -2947,7 +2947,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
-  ISNULL(SUM(CASE WHEN 付与区分 = 3 THEN -1 * 消化日 ELSE 消化日 END), 0) 消化日
+  ISNULL(SUM(CASE WHEN 付与区分 IN (1, 3) THEN -1 * 消化日 ELSE 消化日 END), 0) 消化日
 FROM B_日別有休消化F WITH(NOLOCK)
 WHERE
   企業CD = :kigyoCode
