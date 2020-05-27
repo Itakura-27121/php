@@ -79,18 +79,26 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
 <?= $this->AspitFood->hidden('now', ['val' => h($meisaiFormData['now'])]); ?>
-<?= $this->AspitFood->hidden('fcMode', ['val' => h($meisaiFormData['fcMode'])]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => h($meisaiFormData['fcmode'])]); ?>
 <?= $this->AspitFood->hidden('employeeCode', ['val' => h($meisaiFormData['employeeCode'])]); ?>
 <?= $this->AspitFood->hidden('shoriMode', ['val' => h($meisaiFormData['shoriMode'])]); ?>
 <?= $this->AspitFood->hidden('trainingEndDateFrom', ['val' => h($meisaiFormData['trainingEndDateFrom'])]); ?>
+<?= $this->AspitFood->hidden('trainingEndDateFrom_Y', ['val' => h($meisaiFormData['trainingEndDateFrom_Y'])]); ?>
+<?= $this->AspitFood->hidden('trainingEndDateFrom_M', ['val' => h($meisaiFormData['trainingEndDateFrom_M'])]); ?>
+<?= $this->AspitFood->hidden('trainingEndDateFrom_D', ['val' => h($meisaiFormData['trainingEndDateFrom_D'])]); ?>
 <?= $this->AspitFood->hidden('trainingEndDateTo', ['val' => h($meisaiFormData['trainingEndDateTo'])]); ?>
+<?= $this->AspitFood->hidden('trainingEndDateTo_Y', ['val' => h($meisaiFormData['trainingEndDateTo_Y'])]); ?>
+<?= $this->AspitFood->hidden('trainingEndDateTo_M', ['val' => h($meisaiFormData['trainingEndDateTo_M'])]); ?>
+<?= $this->AspitFood->hidden('trainingEndDateTo_D', ['val' => h($meisaiFormData['trainingEndDateTo_D'])]); ?>
 <?= $this->AspitFood->hidden('kigyo', ['val' => h($meisaiFormData['kigyo'])]); ?>
-<?= $this->AspitFood->hidden('limit', ['val' => h($meisaiFormData['limit'])]); ?>
-<?= $this->AspitFood->hidden('page', ['val' => h($meisaiFormData['page'])]); ?>
+<?= $this->AspitFood->hidden('tenpo', ['val' => h($meisaiFormData['tenpo'])]); ?>
 <?= $this->AspitFood->hidden('kigyoName', ['val' => h($meisaiFormData['kigyoName'])]); ?>
 <?= $this->AspitFood->hidden('tenpoName', ['val' => h($meisaiFormData['tenpoName'])]); ?>
 <?= $this->AspitFood->hidden('employeeName', ['val' => h($meisaiFormData['employeeName'])]); ?>
 <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 <?= $this->AspitFood->hidden('createDateTime', ['val' => h($meisaiFormData['createDateTime'])]); ?>
+<?= $this->AspitFood->hidden('limit', ['val' => h($meisaiFormData['limit'])]); ?>
+<?= $this->AspitFood->hidden('page', ['val' => h($meisaiFormData['page'])]); ?>
+
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->hidden('resultCode', ['val' => h($resultCode)]); ?>
