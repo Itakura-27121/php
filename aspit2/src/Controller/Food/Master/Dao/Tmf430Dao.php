@@ -1781,7 +1781,12 @@ SQL;
                         throw new AspitException('', CODE_TMF430_ERROR_SET_N_PRICE);
                     }
                 }
-                //（承認時）６．発注締前の配送パターンの存在チェック
+                if (in_array($requestData['executeButtonId'], ['commandConfirmShonin', 'commandConfirmFinalShonin'])) {
+                    //（承認時）６．複数業者CD、業者食材CD登録チェック
+                    $multiGyoshaKigyoShokuzaiData = $this->selectExistsMultiGyoshaKigyoShokuzaiCode($shokuzaiData,
+                        $dataMode->getCurrentDataMode() === DataMode::INSERT_EXISTS || $dataMode->getCurrentDataMode() === DataMode::UPDATE);
+                }
+                //（承認時）７．発注締前の配送パターンの存在チェック
                 $existsHonbuDeliveryPattern = false;
                 $errorDeliveryPatternList = $this->selectExistsNotHacchuShimeDeliveryPattern($shokuzaiData, $existsHonbuDeliveryPattern);
                 if ($errorDeliveryPatternList) {
@@ -1793,13 +1798,9 @@ SQL;
                         }
                     } else {
                         //設定から外した配送パターンに、発注締前の配送パターンのデータが存在（承認不可）
+                        $multiGyoshaKigyoShokuzaiData = []; //承認不可のため、複数業者CD、業者食材登録の警告表示は不要なので無効化する
                         throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
                     }
-                }
-                if (in_array($requestData['executeButtonId'], ['commandConfirmShonin', 'commandConfirmFinalShonin'])) {
-                    //（承認時）７．複数業者CD、業者食材CD登録チェック
-                    $multiGyoshaKigyoShokuzaiData = $this->selectExistsMultiGyoshaKigyoShokuzaiCode($shokuzaiData,
-                        $dataMode->getCurrentDataMode() === DataMode::INSERT_EXISTS || $dataMode->getCurrentDataMode() === DataMode::UPDATE);
                 }
                 break;
             case ShoriMode::UPDATE_SHOKUZAI:
