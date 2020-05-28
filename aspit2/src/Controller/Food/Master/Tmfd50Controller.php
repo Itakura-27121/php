@@ -164,6 +164,16 @@ class Tmfd50Controller extends BaseAspitMasterController
                 'seikyuMotoInfoCheckbox1' => '0',
                 'seikyuMotoInfoCheckbox2' => '0',
                 'seikyuMotoInfoCheckbox3' => '0',
+                'paymentDayRadio'         => '0',
+                'outputType'              => '1',
+                'taxCalculateMethod'      => '1',
+                'hasuShori'               => '1',
+                'taxCalculateUnit'        => '1',
+                'sumHasuDigit'            => '1',
+                'sumHasuShori'            => '1',
+                'royaltyUriage'           => '0',
+                'royaltyHasuDigit'        => '1',
+                'royaltyHasuShori'        => '1',
             ];
         $dao = new Tmfd50Dao($this);
 

@@ -163,6 +163,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * ＦＣ管理マスタ設定レイヤイベント割り当て
      */
+    //ＦＣ管理マスタ設定レイヤ：残高管理
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=balanceKanri]", asOnChange_balanceKanri);
+    //ＦＣ管理マスタ設定レイヤ：請求消費税計算方法
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=taxCalculateMethod]", asOnChange_taxCalculateMethod);
+
     //ＦＣ管理マスタ設定レイヤ：銀行<select>の変更イベント
     $(document).on("change", "#bank", function () {
         aspit.openLoadingWait();
@@ -208,11 +213,11 @@ function asInitialize(vResetFlg) {
     asToggleSearchBlock(true);
 
     if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandLoadLayerFcKanriMaster,#commandDummy").removeClass("display-none");
+        //検索実行 - 明細表示後に処理待ち画像が非表示になる
+        as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    } else {
+        aspit.closeLoadingWait();
     }
-
-    aspit.closeLoadingWait();
 }
 
 /**
@@ -533,6 +538,8 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
     //クッキー値の適用
 
     //表示制御
+    asOnChange_balanceKanri();
+    asOnChange_taxCalculateMethod();
 
     if (!vResetFlg) {
         /*--------------------
@@ -573,6 +580,59 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
         .always(aspit.closeLoadingWait);
+}
+
+/**
+ * 残高管理変更時処理。
+ *
+ * ・請求書出力方法の表示制御
+ *     無 -> どちらも選択可。
+ *     有 -> 仕入分とその他を分割して出力を非活性。
+ *           一括出力を選択。
+ */
+function asOnChange_balanceKanri() {
+    var $outputType = $("#layerForm_loadLayerFcKanriMaster input[name='outputType']");
+    switch ($(layerForm_loadLayerFcKanriMaster.balanceKanri).filter(":checked").val()) {
+        case "0":
+            //無
+            $outputType.eq(1).prop("disabled", false);
+            break;
+        case "1":
+            //有
+            $outputType.eq(1).prop("disabled", true);
+            $outputType.eq(0).prop("checked", true);
+            break;
+
+    }
+}
+
+/**
+ * 請求消費税計算方法変更時処理。
+ *
+ * ・文言「税抜」「税抜」の表示切り替え
+ *     ロイヤリティ上限金額
+ *     ロイヤリティ下限金額
+ *     個別請求->金額
+ */
+function asOnChange_taxCalculateMethod() {
+    var $royaltyMaxKingakuLabel = $("#royaltyMaxKingakuLabel");
+    var $royaltyMinKingakuLabel = $("#royaltyMinKingakuLabel");
+    var $kingakuLabel = $("#kingakuLabel");
+    switch ($(layerForm_loadLayerFcKanriMaster.taxCalculateMethod).filter(":checked").val()) {
+        case "1":
+            //税抜金額の積み上げ
+            $royaltyMaxKingakuLabel.text("(税抜)");
+            $royaltyMinKingakuLabel.text("(税抜)");
+            $kingakuLabel.text("税抜");
+            break;
+        case "2":
+            //税込金額の積み上げ
+            $royaltyMaxKingakuLabel.text("(税込)");
+            $royaltyMinKingakuLabel.text("(税込)");
+            $kingakuLabel.text("税込");
+            break;
+
+    }
 }
 
 /**
