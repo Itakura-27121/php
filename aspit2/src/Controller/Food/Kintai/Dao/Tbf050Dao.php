@@ -4148,7 +4148,7 @@ AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = M_社員.社員CD
 INNER JOIN M_店舗 WITH(NOLOCK)
 ON M_社員.企業CD = M_店舗.企業CD
 AND M_社員.店舗CD = M_店舗.店舗CD
-INNER JOIN M_変形労働基本設定 WITH(NOLOCK)
+LEFT JOIN M_変形労働基本設定 WITH(NOLOCK)
 ON M_社員.企業CD = M_変形労働基本設定.企業CD
 LEFT JOIN M_変形労働ﾊﾟﾀｰﾝ選択 AS M_変形労働ﾊﾟﾀｰﾝ選択_業態 WITH(NOLOCK)
 ON M_社員.企業CD = M_変形労働ﾊﾟﾀｰﾝ選択_業態.企業CD
@@ -4166,6 +4166,8 @@ AND M_変形労働ﾊﾟﾀｰﾝ.変形労働ﾊﾟﾀｰﾝCD =
       WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_業態.変形労働ﾊﾟﾀｰﾝCD, 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_業態.変形労働ﾊﾟﾀｰﾝCD
       ELSE 0
  END
+AND M_変形労働基本設定.変形労働種別 <> 1
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 BETWEEN M_変形労働基本設定.月変形適用開始日 AND M_変形労働基本設定.月変形適用終了日
 WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0

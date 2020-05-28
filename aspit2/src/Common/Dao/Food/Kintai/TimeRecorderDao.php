@@ -5413,7 +5413,7 @@ sql;
                 $workTimeDiff = 24 - $workTimeDiff;
             }
 
-            $tmpDiff = $this->selectFixedTime($this->_dakokuData->getKigyoCode(), $this->_dakokuData->getEmployeeCode()) - $workTimeDiff;
+            $tmpDiff = $this->selectFixedTime($this->_dakokuData->getKigyoCode(), $this->_dakokuData->getEmployeeCode(), $this->_dakokuData->getNengappi()) - $workTimeDiff;
             if ($tmpDiff <= 0) {
                 $diff = "0";
             } else {
@@ -5472,10 +5472,11 @@ sql;
      *
      * @param string $kigyoCode 企業CD
      * @param string $shainCode 社員CD
+     * @param string $nengappi  年月日
      * @return string
      * @throws AspitDatabaseException
      */
-    private function selectFixedTime(string $kigyoCode, string $shainCode): string
+    private function selectFixedTime(string $kigyoCode, string $shainCode, string $nengappi): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -5497,11 +5498,11 @@ SELECT CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学�
                  END
        END
   FROM [M_社員] WITH(NOLOCK)
- INNER JOIN [M_変形労働基本設定] WITH(NOLOCK)
-    ON [M_変形労働基本設定].[企業CD] = [M_社員].[企業CD]
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = [M_社員].[企業CD]
    AND [M_店舗].[店舗CD] = [M_社員].[店舗CD]
+  LEFT JOIN [M_変形労働基本設定] WITH(NOLOCK)
+    ON [M_変形労働基本設定].[企業CD] = [M_社員].[企業CD]
   LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_業態
     ON M_変形労働ﾊﾟﾀｰﾝ選択_業態.企業CD = [M_店舗].[企業CD]
    AND M_変形労働ﾊﾟﾀｰﾝ選択_業態.業態CD = [M_店舗].[業態CD]
@@ -5517,6 +5518,9 @@ SELECT CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学�
                                                   WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_業態.[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_業態.[変形労働ﾊﾟﾀｰﾝCD]
                                                   ELSE 0
                                              END
+   AND [M_変形労働基本設定].[変形労働種別] <> 1
+   AND [M_変形労働基本設定].[月変形適用開始日] <= :nengappi_1
+   AND [M_変形労働基本設定].[月変形適用終了日] >= :nengappi_2
   LEFT JOIN [M_所定時間設定] AS M_所定時間設定_企業
     ON M_所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
    AND M_所定時間設定_企業.[業態CD] = 0
@@ -5536,6 +5540,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
+        $stmt->bindStrValue('nengappi_1', $nengappi);
+        $stmt->bindStrValue('nengappi_2', $nengappi);
 
         //SQL実行
         try {
