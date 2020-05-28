@@ -9,7 +9,6 @@ namespace App\Controller\Food\Master\Dao;
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
-use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -629,40 +628,6 @@ SQL;
     //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
-     * [Z_プロトタイプ設定]のレコード更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ設定].[更新日付]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateRecord(array $requestData, string $updateDateTime)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [Z_プロトタイプ設定] SET
- [名称検索可否] = :enableSearchName
-,[数量最小値] = :minAmount
-,[数量最大値] = :maxAmount
-,[ﾕｰｻﾞID] = :logonUserId
-,[更新日付] = :updateDateTime
- WHERE [ID] = 1
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindBoolValue('enableSearchName', $requestData['enableSearchName'] === EnableFilter::ENABLE);
-        $stmt->bindIntValue('minAmount', $requestData['minAmount']);
-        $stmt->bindIntValue('maxAmount', $requestData['maxAmount']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
-    }
-
-    /**
      * [M_FC管理2020]のレコード更新・登録処理。
      *
      * @param array  $requestData    リクエストデータ
@@ -935,7 +900,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertFCSeikyuSetting(array $requestData, string $updateDateTime)
+    private function insertFCSeikyuSetting(array $requestData, string $updateDateTime)
     {
         $userId = $this->getAspitSession()->logonUserId();
         $workComCode = $this->getAspitSession()->workComCode();
@@ -993,6 +958,99 @@ SQL;
             $parameterInfoList->addStrValue("updateDateTime_{$suffix}", $updateDateTime);
         }
         $sql = str_replace("(:workComCode,:fcOwnerKigyoCode,:rowNumber,:columnName,:kingaku,:seikyuKubun,:occurUnit,:meisaiKubun,:taxRateKubun,:userId,:updateDateTime)", implode(',', $valuesList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //更新系SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_FC課金対象外仕入先2020]のレコード更新処理。
+     *
+     * DELETE - INSERTを実行。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [M_FC課金対象外仕入先2020].[更新日付]
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateFCNotTargetShiiresaki(array $requestData, string $updateDateTime)
+    {
+        //削除
+        $this->deleteFCNotTargetShiiresaki($requestData);
+        //登録
+        return $this->insertFCNotTargetShiiresaki($requestData, $updateDateTime);
+    }
+
+    /**
+     * [M_FC課金対象外仕入先2020]削除処理
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteFCNotTargetShiiresaki(array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[M_FC課金対象外仕入先2020]
+ WHERE [dbo].[M_FC課金対象外仕入先2020].[企業CD] = :workComCode
+ AND [dbo].[M_FC課金対象外仕入先2020].[FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcOwnerKigyoCode', $requestData['fcOwnerKigyoCode']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_FC課金対象外仕入先2020]のレコード登録処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [M_FC課金対象外仕入先2020].[更新日付]
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertFCNotTargetShiiresaki(array $requestData, string $updateDateTime)
+    {
+        if (!$this->notEmpty($requestData['currentNotSelected'])) {
+            //対象仕入先無しの場合、登録しない
+            return 0;
+        }
+
+        $userId = $this->getAspitSession()->logonUserId();
+        $workComCode = $this->getAspitSession()->workComCode();
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_FC課金対象外仕入先2020]
+([企業CD]
+,[FCｵｰﾅｰ企業CD]
+,[仕入先CD]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+ VALUES
+(:workComCode,:fcOwnerKigyoCode,:shiiresakiCode,:userId,:updateDateTime)
+SQL;
+        //分解
+        $currentNotSelected = explode(',', $requestData['currentNotSelected']);
+
+        $parameterInfoList = new ParameterInfoList();
+        $valuesList = [];
+        foreach ($currentNotSelected as $key => $code) {
+            $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
+            $valuesList[] = "(:workComCode_{$suffix},:fcOwnerKigyoCode_{$suffix},:shiiresakiCode_{$suffix},:userId_{$suffix},:updateDateTime_{$suffix})";
+            $parameterInfoList->addIntValue("workComCode_{$suffix}", $workComCode);
+            $parameterInfoList->addIntValue("fcOwnerKigyoCode_{$suffix}", $requestData['fcOwnerKigyoCode']);
+            $parameterInfoList->addIntValue("shiiresakiCode_{$suffix}", $code);
+            $parameterInfoList->addStrValue("userId_{$suffix}", $userId);
+            $parameterInfoList->addStrValue("updateDateTime_{$suffix}", $updateDateTime);
+        }
+        $sql = str_replace("(:workComCode,:fcOwnerKigyoCode,:shiiresakiCode,:userId,:updateDateTime)", implode(',', $valuesList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

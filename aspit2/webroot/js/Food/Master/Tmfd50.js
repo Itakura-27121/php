@@ -648,8 +648,24 @@ function asOnClick_updateFcKanriMaster() {
     }
     isModified_layerForm = false;
 
+    var xGetCurrentNotSelected = function () {
+        var $select = $("#shiiresaki_loadLayerFcKanriMaster");
+        var xSelected = $select.val();
+        var xNotSelected = [];
+        $select.find("option").each(function () {
+            if ($.inArray(this.value, xSelected) < 0) {
+                xNotSelected.push(this.value);
+            }
+        });
+        if (xNotSelected) {
+            return xNotSelected.join(",");
+        } else {
+            return "";
+        }
+    };
     var xMergeData = [
-        {"name": "fcOwnerKigyoCode", "value": fcSeeKigyoCode}
+        {"name": "fcOwnerKigyoCode", "value": fcSeeKigyoCode},
+        {"name": "currentNotSelected", "value": xGetCurrentNotSelected}
     ];
     //更新実行
     as_updateFcKanriMaster(aspit.getFormData(layerForm_loadLayerFcKanriMaster, xMergeData, null));
@@ -760,7 +776,7 @@ function as_updateFcKanriMaster(vData) {
 //endregion
 
 //region loadLayerChoiceShiiresaki用の関数
-//選択中仕入先情報
+//選択／未選択仕入先情報
 var checkedList = [];
 
 /**
