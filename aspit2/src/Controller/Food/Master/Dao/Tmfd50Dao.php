@@ -649,73 +649,225 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]による[Z_プロトタイプ用]のレコード更新・削除処理。
+     * [M_FC管理2020]のレコード更新・登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: ※MERGE文のサンプルとしてINSERTも書いておく。
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
+     * @param array  $requestData    リクエストデータ
+     * @param string $updateDateTime [M_FC管理2020].[更新日付]
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
+    public function updateFCKanri(array $requestData, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING
+MERGE INTO [M_FC管理2020] USING
 (SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[削除フラグ]
-,:logonUserId AS ﾕｰｻﾞID
+ :workComCode AS 企業CD
+,:fcOwnerKigyoCode AS FCｵｰﾅｰ企業CD
+,:seikyuName AS 請求書名称
+,:seikyuSakiPostalCode AS 請求先郵便番号
+,:seikyuSakiAddress1 AS 請求先住所１
+,:seikyuSakiAddress2 AS 請求先住所２
+,:seikyuSakiStaff AS 担当者
+,:seikyuSakiTel AS 請求先電話番号
+,:seikyuSakiFax AS 請求先FAX番号
+,:seikyuMotoInfo1 AS 項目１
+,:seikyuMotoInfo2 AS 項目２
+,:seikyuMotoInfo3 AS 項目３
+,:seikyuMotoInfoCheckbox1 AS 項目太字ﾌﾗｸﾞ1
+,:seikyuMotoInfoCheckbox2 AS 項目太字ﾌﾗｸﾞ2
+,:seikyuMotoInfoCheckbox3 AS 項目太字ﾌﾗｸﾞ3
+,:balanceKanri AS 残高管理区分
+,:shimeDay AS 締日
+,:seikyuSite AS 請求ｻｲﾄ
+,:paymentDaySelect AS 入金予定日
+,:paymentDayRadio AS 支払区分
+,:bank AS 振込先銀行CD
+,:bankBranch AS 振込先銀行支店CD
+,:depositType AS 預金種別
+,:accountNumber AS 口座番号
+,:outputType AS 請求書出力方法
+,:taxCalculateMethod AS 請求消費税計算方法
+,:hasuShori AS 請求消費税端数処理
+,:taxCalculateUnit AS 仕入分消費税計算単位
+,:sumHasuDigit AS 仕入分合計端数桁
+,:sumHasuShori AS 仕入分合計端数処理
+,:royaltyRate AS ﾛｲﾔﾘﾃｨ掛率
+,:royaltyMaxKingaku AS ﾛｲﾔﾘﾃｨ上限金額
+,:royaltyMinKingaku AS ﾛｲﾔﾘﾃｨ下限金額
+,:royaltyGetsudo AS ﾛｲﾔﾘﾃｨ対象月度
+,:royaltyUriage AS ﾛｲﾔﾘﾃｨ対象売上
+,:royaltyHasuDigit AS ﾛｲﾔﾘﾃｨ端数桁数
+,:royaltyHasuShori AS ﾛｲﾔﾘﾃｨ端数処理区分
+,:userId AS ﾕｰｻﾞID
 ,:updateDateTime AS 更新日付
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
 ) AS TMP
- ON TMP.[プロトタイプCD] = [Z_プロトタイプ用].[プロトタイプCD]
- WHEN MATCHED AND [削除フラグ] = 1 THEN
- DELETE
- WHEN MATCHED AND [削除フラグ] = 0 THEN
+ ON TMP.[企業CD] = [M_FC管理2020].[企業CD]
+ AND TMP.[FCｵｰﾅｰ企業CD] = [M_FC管理2020].[FCｵｰﾅｰ企業CD]
+ WHEN MATCHED THEN
  UPDATE SET
- [プロトタイプ名称] = TMP.[プロトタイプ名称]
-,[プロトタイプ区分] = TMP.[プロトタイプ区分]
-,[プロトタイプ数量] = TMP.[プロトタイプ数量]
-,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
-,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
+ [請求書名称] = TMP.[請求書名称]
+,[請求先郵便番号] = TMP.[請求先郵便番号]
+,[請求先住所１] = TMP.[請求先住所１]
+,[請求先住所２] = TMP.[請求先住所２]
+,[担当者] = TMP.[担当者]
+,[請求先電話番号] = TMP.[請求先電話番号]
+,[請求先FAX番号] = TMP.[請求先FAX番号]
+,[項目１] = TMP.[項目１]
+,[項目２] = TMP.[項目２]
+,[項目３] = TMP.[項目３]
+,[項目太字ﾌﾗｸﾞ1] = TMP.[項目太字ﾌﾗｸﾞ1]
+,[項目太字ﾌﾗｸﾞ2] = TMP.[項目太字ﾌﾗｸﾞ2]
+,[項目太字ﾌﾗｸﾞ3] = TMP.[項目太字ﾌﾗｸﾞ3]
+,[残高管理区分] = TMP.[残高管理区分]
+,[締日] = TMP.[締日]
+,[請求ｻｲﾄ] = TMP.[請求ｻｲﾄ]
+,[入金予定日] = TMP.[入金予定日]
+,[支払区分] = TMP.[支払区分]
+,[振込先銀行CD] = TMP.[振込先銀行CD]
+,[振込先銀行支店CD] = TMP.[振込先銀行支店CD]
+,[預金種別] = TMP.[預金種別]
+,[口座番号] = TMP.[口座番号]
+,[請求書出力方法] = TMP.[請求書出力方法]
+,[請求消費税計算方法] = TMP.[請求消費税計算方法]
+,[請求消費税端数処理] = TMP.[請求消費税端数処理]
+,[仕入分消費税計算単位] = TMP.[仕入分消費税計算単位]
+,[仕入分合計端数桁] = TMP.[仕入分合計端数桁]
+,[仕入分合計端数処理] = TMP.[仕入分合計端数処理]
+,[ﾛｲﾔﾘﾃｨ掛率] = TMP.[ﾛｲﾔﾘﾃｨ掛率]
+,[ﾛｲﾔﾘﾃｨ上限金額] = TMP.[ﾛｲﾔﾘﾃｨ上限金額]
+,[ﾛｲﾔﾘﾃｨ下限金額] = TMP.[ﾛｲﾔﾘﾃｨ下限金額]
+,[ﾛｲﾔﾘﾃｨ対象月度] = TMP.[ﾛｲﾔﾘﾃｨ対象月度]
+,[ﾛｲﾔﾘﾃｨ対象売上] = TMP.[ﾛｲﾔﾘﾃｨ対象売上]
+,[ﾛｲﾔﾘﾃｨ端数桁数] = TMP.[ﾛｲﾔﾘﾃｨ端数桁数]
+,[ﾛｲﾔﾘﾃｨ端数処理区分] = TMP.[ﾛｲﾔﾘﾃｨ端数処理区分]
+,[ﾕｰｻﾞID] = TMP.[ﾕｰｻﾞID]
+,[更新日付] = TMP.[更新日付]
  WHEN NOT MATCHED THEN
  INSERT
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
+([企業CD]
+,[FCｵｰﾅｰ企業CD]
+,[請求書名称]
+,[請求先郵便番号]
+,[請求先住所１]
+,[請求先住所２]
+,[担当者]
+,[請求先電話番号]
+,[請求先FAX番号]
+,[項目１]
+,[項目２]
+,[項目３]
+,[項目太字ﾌﾗｸﾞ1]
+,[項目太字ﾌﾗｸﾞ2]
+,[項目太字ﾌﾗｸﾞ3]
+,[残高管理区分]
+,[締日]
+,[請求ｻｲﾄ]
+,[入金予定日]
+,[支払区分]
+,[振込先銀行CD]
+,[振込先銀行支店CD]
+,[預金種別]
+,[口座番号]
+,[請求書出力方法]
+,[請求消費税計算方法]
+,[請求消費税端数処理]
+,[仕入分消費税計算単位]
+,[仕入分合計端数桁]
+,[仕入分合計端数処理]
+,[ﾛｲﾔﾘﾃｨ掛率]
+,[ﾛｲﾔﾘﾃｨ上限金額]
+,[ﾛｲﾔﾘﾃｨ下限金額]
+,[ﾛｲﾔﾘﾃｨ対象月度]
+,[ﾛｲﾔﾘﾃｨ対象売上]
+,[ﾛｲﾔﾘﾃｨ端数桁数]
+,[ﾛｲﾔﾘﾃｨ端数処理区分]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
  VALUES
-(TMP.[プロトタイプCD]
-,TMP.[プロトタイプ名称]
-,TMP.[プロトタイプ区分]
-,TMP.[プロトタイプ数量]
-,TMP.[プロトタイプ倍率]
-,TMP.[プロトタイプファイル名]
+(TMP.[企業CD]
+,TMP.[FCｵｰﾅｰ企業CD]
+,TMP.[請求書名称]
+,TMP.[請求先郵便番号]
+,TMP.[請求先住所１]
+,TMP.[請求先住所２]
+,TMP.[担当者]
+,TMP.[請求先電話番号]
+,TMP.[請求先FAX番号]
+,TMP.[項目１]
+,TMP.[項目２]
+,TMP.[項目３]
+,TMP.[項目太字ﾌﾗｸﾞ1]
+,TMP.[項目太字ﾌﾗｸﾞ2]
+,TMP.[項目太字ﾌﾗｸﾞ3]
+,TMP.[残高管理区分]
+,TMP.[締日]
+,TMP.[請求ｻｲﾄ]
+,TMP.[入金予定日]
+,TMP.[支払区分]
+,TMP.[振込先銀行CD]
+,TMP.[振込先銀行支店CD]
+,TMP.[預金種別]
+,TMP.[口座番号]
+,TMP.[請求書出力方法]
+,TMP.[請求消費税計算方法]
+,TMP.[請求消費税端数処理]
+,TMP.[仕入分消費税計算単位]
+,TMP.[仕入分合計端数桁]
+,TMP.[仕入分合計端数処理]
+,TMP.[ﾛｲﾔﾘﾃｨ掛率]
+,TMP.[ﾛｲﾔﾘﾃｨ上限金額]
+,TMP.[ﾛｲﾔﾘﾃｨ下限金額]
+,TMP.[ﾛｲﾔﾘﾃｨ対象月度]
+,TMP.[ﾛｲﾔﾘﾃｨ対象売上]
+,TMP.[ﾛｲﾔﾘﾃｨ端数桁数]
+,TMP.[ﾛｲﾔﾘﾃｨ端数処理区分]
 ,TMP.[ﾕｰｻﾞID]
 ,TMP.[更新日付]
 );
 SQL;
-
+        $aspitSession =  $this->getAspitSession();
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('fcOwnerKigyoCode', $requestData['fcOwnerKigyoCode']);
+        $stmt->bindStrValue('seikyuName', $requestData['seikyuName']);
+        $stmt->bindStrValue('seikyuSakiPostalCode', $requestData['seikyuSakiPostalCode']);
+        $stmt->bindStrValue('seikyuSakiAddress1', $requestData['seikyuSakiAddress1']);
+        $stmt->bindStrValue('seikyuSakiAddress2', $requestData['seikyuSakiAddress2']);
+        $stmt->bindStrValue('seikyuSakiStaff', $requestData['seikyuSakiStaff']);
+        $stmt->bindStrValue('seikyuSakiTel', $requestData['seikyuSakiTel']);
+        $stmt->bindStrValue('seikyuSakiFax', $requestData['seikyuSakiFax']);
+        $stmt->bindStrValue('seikyuMotoInfo1', $requestData['seikyuMotoInfo1']);
+        $stmt->bindStrValue('seikyuMotoInfo2', $requestData['seikyuMotoInfo2']);
+        $stmt->bindStrValue('seikyuMotoInfo3', $requestData['seikyuMotoInfo3']);
+        $stmt->bindIntValue('seikyuMotoInfoCheckbox1', $requestData['seikyuMotoInfoCheckbox1']);
+        $stmt->bindIntValue('seikyuMotoInfoCheckbox2', $requestData['seikyuMotoInfoCheckbox2']);
+        $stmt->bindIntValue('seikyuMotoInfoCheckbox3', $requestData['seikyuMotoInfoCheckbox3']);
+        $stmt->bindIntValue('balanceKanri', $requestData['balanceKanri']);
+        $stmt->bindIntValue('shimeDay', $requestData['shimeDay']);
+        $stmt->bindIntValue('seikyuSite', $requestData['seikyuSite']);
+        $stmt->bindIntValue('paymentDaySelect', $requestData['paymentDaySelect']);
+        $stmt->bindIntValue('paymentDayRadio', $requestData['paymentDayRadio']);
+        $stmt->bindIntValue('bank', $requestData['bank']);
+        $stmt->bindIntValue('bankBranch', $requestData['bankBranch']);
+        $stmt->bindIntValue('depositType', $requestData['depositType']);
+        $stmt->bindStrValue('accountNumber', $requestData['accountNumber']);
+        $stmt->bindIntValue('outputType', $requestData['outputType']);
+        $stmt->bindIntValue('taxCalculateMethod', $requestData['taxCalculateMethod']);
+        $stmt->bindIntValue('hasuShori', $requestData['hasuShori']);
+        $stmt->bindIntValue('taxCalculateUnit', $requestData['taxCalculateUnit']);
+        $stmt->bindIntValue('sumHasuDigit', $requestData['sumHasuDigit']);
+        $stmt->bindIntValue('sumHasuShori', $requestData['sumHasuShori']);
+        $stmt->bindDecValue('royaltyRate', $requestData['royaltyRate']);
+        $stmt->bindIntValue('royaltyMaxKingaku', $requestData['royaltyMaxKingaku']);
+        $stmt->bindIntValue('royaltyMinKingaku', $requestData['royaltyMinKingaku']);
+        $stmt->bindIntValue('royaltyGetsudo', $requestData['royaltyGetsudo']);
+        $stmt->bindIntValue('royaltyUriage', $requestData['royaltyUriage']);
+        $stmt->bindIntValue('royaltyHasuDigit', $requestData['royaltyHasuDigit']);
+        $stmt->bindIntValue('royaltyHasuShori', $requestData['royaltyHasuShori']);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //更新処理
         return $stmt->executeSql();
