@@ -203,7 +203,10 @@ class Tbr310Controller extends BaseAspitKintaiController
                 break;
         }
         //'kigyo' をマージ
-        $meisaiFormData += ['kigyo' => $this->getWorkComCode()];
+        if ($meisaiFormData['fcmode'] !== FcMode::FC_SEE){
+            //ジーログオン時以外、選択企業CDに自企業CDを格納
+            $meisaiFormData += ['kigyo' => $this->getWorkComCode()];
+        }
 
         $dao = new Tbr310Dao($this);
         try {
@@ -324,7 +327,11 @@ class Tbr310Controller extends BaseAspitKintaiController
                 'createDateTime' => ''
             ];
         //'kigyo' をマージ
-        $meisaiFormData += ['kigyo' => $this->getWorkComCode()];
+        if ($meisaiFormData['fcmode'] !== FcMode::FC_SEE){
+            //ジーログオン時以外、選択企業CDに自企業CDを格納
+            $meisaiFormData += ['kigyo' => $this->getWorkComCode()];
+        }
+
 
         if (!$this->notEmpty($meisaiFormData['employeeCode'])) {
             // 未指定なら'0'にする
@@ -352,7 +359,7 @@ class Tbr310Controller extends BaseAspitKintaiController
                 }
                 if ($traineeList) {
                     //[SVB_研修者実績一覧]の更新処理
-                    $dao->updateTraineeListFirstRow($meisaiFormData['createDateTime'], $meisaiFormData['tenpo'], $traineeList);
+                    $dao->updateTraineeListFirstRow($meisaiFormData['createDateTime'], $meisaiFormData['kigyo'], $meisaiFormData['tenpo'], $traineeList);
                 }
             }
             if ($meisaiFormData['shoriMode'] === 'search') {
@@ -475,7 +482,7 @@ class Tbr310Controller extends BaseAspitKintaiController
             }
             if ($traineeList) {
                 //[SVB_研修者実績一覧]の更新処理
-                $dao->updateTraineeListFirstRow($meisaiFormData['createDateTime'], $meisaiFormData['tenpo'], $traineeList);
+                $dao->updateTraineeListFirstRow($meisaiFormData['createDateTime'], $meisaiFormData['kigyo'], $meisaiFormData['tenpo'], $traineeList);
             }
 
             //[SVB_研修者一覧]のレコードを取得 / WHERE 研修完了ﾌﾗｸﾞ = 1
