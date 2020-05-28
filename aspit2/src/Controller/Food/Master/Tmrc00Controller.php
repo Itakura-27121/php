@@ -7,21 +7,21 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Dao\Food\MKigyoDao;
+use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmrc00Dao;
-use Cake\Event\Event;
-use Cake\Filesystem\File;
-use Cake\Http\Response;
-use Exception;
+use App\Controller\Food\Master\Item\Tmrc00Define;
 
 
 /**
@@ -86,18 +86,7 @@ class Tmrc00Controller extends BaseAspitMasterController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        $this->AspitAuth->disableSmartphone();
     }
 
 
@@ -115,20 +104,47 @@ class Tmrc00Controller extends BaseAspitMasterController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '配送確認カレンダ';
+            parent::initializeForIndexPage(13006, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmrc00Dao($this);
+            $today = date_create_immutable('today');
             $searchFormData = [
-                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
+                'minYear'    => $today->format('Y'),
+                'maxYear'    => $today->format('Y') + 1,
+                'targetDate' => $today->format(DateTimeUtility::DATE),
             ];
 
+            $aspitSession = $this->getAspitSession();
+            $workUserType = $aspitSession->workUserType();
+            switch ($workUserType) {
+                case UserType::SHIIRE:
+                case UserType::HONBU:
+                case UserType::TENPO:
+                case UserType::SVR:
+                    break;
+                default:
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_UNEXPECTED_ERROR));
+                    return;
+            }
+
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            $criteria = [
+                'fcmode'     => $this->getFCMode(),
+                'tenpoKubun' => $this->getTenpoKubun(),
+                'baseDate'   => $this->getBaseDate(),
+                'kigyoTenpo' => $this->getKigyoTenpo(),
+            ];
+            if ($workUserType === UserType::SHIIRE || $this->getFCMode() === FcMode::FC_SEE || $this->getFCMode() === FcMode::FC_SER) {
+                //-->企業リストの存在チェック
+                if (!$dao->selectExistKigyoList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                    return;
+                }
+            }
             if (!$this->isTenpo()) {
                 //-->店舗リストの存在チェック
                 if (!$dao->selectExistTenpoList($criteria)) {
@@ -137,25 +153,24 @@ class Tmrc00Controller extends BaseAspitMasterController
                     return;
                 }
             }
-
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            if ($workUserType !== UserType::SHIIRE) {
+                //-->仕入先リストの存在チェック
+                if (!$dao->selectExistShiiresakiList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '仕入先'));
+                    return;
+                }
+            }
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmrc00', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmrc00', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'tmrc00', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tmrc00', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmrc00', 'loadHistoryLayer');
 
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
-
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('searchFormData', 'workUserType'));
         } catch (AspitException $e) {
             $this->logger->error('Tmrc00Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -170,7 +185,6 @@ class Tmrc00Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmrc00Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -180,50 +194,68 @@ class Tmrc00Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
+            'pattern'        => Tmrc00Define::PATTERN_HAISOU_SHIME,
+            'targetDate'     => '',
+            'kigyo'          => '',
+            'tenpo'          => '',
+            'shiiresaki'     => '',
+            'pageUnit'       => Tmrc00Define::PAGE_UNIT_TENPO,
+            'fcmode'         => FcMode::NORMAL,
         ];
-        $dao = new Tmrc00Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
-
-                //・ワークデータを登録
-                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
+//        $dao = new Tmrc00Dao($this);
+        $aspitSession = $this->getAspitSession();
+        $workUserType = $aspitSession->workUserType();
+        $fcmode = $requestData['fcmode'];
+        $isTenpo = $this->isTenpo();
+        $tenpoList = [];
+        $tenpoCode = '';
+        $rowList = [];
+        $colList = [];
+        $detailList = [];
+//        try {
+//            if ($createDateTime === '') {
+//                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+//                $requestData['createDateTime'] = $createDateTime;
+//
+//                //・ワークデータを登録
+//                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+//                $dao->insertWorkTable($createDateTime, $requestData);
+//
+//                //・初回は１ページ目を表示
+//                $pagingData->limit = (int)$requestData['pageLimit'];
+//                $pagingData->page = 1;
+//            } else {
+//                //・ワークデータ更新
+//                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+//                $dao->updateWorkByRequestData($createDateTime, $requestData);
+//
+//                //・指定ページへのページネーション
+//                $pagingData->limit = (int)$requestData['limit'];
+//                $pagingData->page = (int)$requestData['page'];
+//            }
+//
+//            //・ワークデータのレコードを取得
+//            $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+//            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+//            if ($pagingData->total === 0) {
+//                $resultCode = CODE_NO_RECORD;
+//            } else {
+//                $resultCode = CODE_SUCCESSFUL;
+//            }
+//        } catch (AspitDatabaseException $e) {
+//            $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
+//            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+//        }
+        $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'workUserType', 'fcmode', 'isTenpo'
+            , 'tenpoList'
+            , 'tenpoCode'
+            , 'rowList'
+            , 'colList'
+            , 'detailList'
+        ));
     }
 
     /**
@@ -479,40 +511,20 @@ class Tmrc00Controller extends BaseAspitMasterController
     }
 
 
+    //region 画面の仕様に合わせて実装が必要な４メソッド
+
     /**
-     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
+     * 企業店舗選択の返却。
      *
-     * @param Event $event The beforeRender event.
-     * @return Response|null
+     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+     *
+     * @return string 企業店舗選択。
+     * @see BaseAspitFoodController
      */
-    public function beforeRender(Event $event)
+    public function getKigyoTenpo(): string
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
-        return parent::beforeRender($event);
+        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION;
     }
-
-    //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
 
     /**
      * FCModeの返却。
@@ -523,11 +535,13 @@ class Tmrc00Controller extends BaseAspitMasterController
     public function getFCMode(): string
     {
         if ($this->fcMode === NULL) {
-            $this->fcMode = $this->getFCModeByRequest();
+            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                $this->fcMode = FcMode::NORMAL;
+            } else {
+                $this->fcMode = $this->getFCModeByRequest();
+            }
         }
         return $this->fcMode;
-        //TODO: 仕入先ログオンの場合は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -550,14 +564,16 @@ class Tmrc00Controller extends BaseAspitMasterController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
+            if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+                $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            } else {
+                $dao = new MKigyoDao($this);
+                try {
+                    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
+                } catch (AspitException $e) {
+                    $this->baseDate = '';
+                }
+            }
         }
         return $this->baseDate;
     }
