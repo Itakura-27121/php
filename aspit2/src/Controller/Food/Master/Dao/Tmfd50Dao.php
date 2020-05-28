@@ -11,7 +11,6 @@ use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\ExistsFilter;
-use App\Common\Enum\Food\Master\TaxRateKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
@@ -417,14 +416,14 @@ SQL;
     public function selectFCSeikyuSettingData(string $fcSeeKigyoCode): array
     {
         $default = [];
-        for ($idx = 0; $idx < 10; $idx++) {
+        for ($idx = 1; $idx <= 10; $idx++) {
             $default[$idx] = [
                 '請求内容' => '',
                 '請求金額' => '',
                 '請求区分' => '0',
                 '発生区分' => '0',
                 '明細区分' => '0',
-                '税率区分' => TaxRateKubun::REDUCED,
+                '税率区分' => '0',
             ];
         }
 
@@ -456,7 +455,8 @@ SQL;
     {
         $sql = <<<SQL
 SELECT
- [請求内容]
+ [行番号]
+,[請求内容]
 ,[請求金額]
 ,[請求区分]
 ,[発生区分]
@@ -477,7 +477,21 @@ SQL;
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('fcSeeKigyoCode', $fcSeeKigyoCode);
         //複数項目取得
-        return $stmt->selectArrayData();
+        $result = $stmt->selectArrayData();
+
+        //行番号 => 他項目に置き換え
+        $list = [];
+        foreach ($result as $key => $row) {
+            $list[$row['行番号']] = [
+                '請求内容' => $row['請求内容'],
+                '請求金額' => $row['請求金額'],
+                '請求区分' => $row['請求区分'],
+                '発生区分' => $row['発生区分'],
+                '明細区分' => $row['明細区分'],
+                '税率区分' => $row['税率区分'],
+            ];
+        }
+        return $list;
     }
 
     /**
@@ -827,7 +841,7 @@ MERGE INTO [M_FC管理2020] USING
 ,TMP.[更新日付]
 );
 SQL;
-        $aspitSession =  $this->getAspitSession();
+        $aspitSession = $this->getAspitSession();
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
@@ -872,58 +886,120 @@ SQL;
         //更新処理
         return $stmt->executeSql();
     }
-    //endregion
 
-    //region insertメソッドでの利用を想定したサンプルメソッド
     /**
-     * [Z_プロトタイプ用]のレコード登録処理。
+     * [M_FC個別請求設定2020]のレコード更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * DELETE - INSERTを実行。
      *
      * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
+     * @param string $updateDateTime [M_FC個別請求設定2020].[更新日付]
+     * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime)
+    public function updateFCSeikyuSetting(array $requestData, string $updateDateTime)
+    {
+        //削除
+        $this->deleteFCSeikyuSetting($requestData);
+        //登録
+        return $this->insertFCSeikyuSetting($requestData, $updateDateTime);
+    }
+
+    /**
+     * [M_FC個別請求設定2020]削除処理
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteFCSeikyuSetting(array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
+DELETE FROM [dbo].[M_FC個別請求設定2020]
+ WHERE [dbo].[M_FC個別請求設定2020].[企業CD] = :workComCode
+ AND [dbo].[M_FC個別請求設定2020].[FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('fcOwnerKigyoCode', $requestData['fcOwnerKigyoCode']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_FC個別請求設定2020]のレコード登録処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [M_FC個別請求設定2020].[更新日付]
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertFCSeikyuSetting(array $requestData, string $updateDateTime)
+    {
+        $userId = $this->getAspitSession()->logonUserId();
+        $workComCode = $this->getAspitSession()->workComCode();
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_FC個別請求設定2020]
+([企業CD]
+,[FCｵｰﾅｰ企業CD]
+,[行番号]
+,[請求内容]
+,[請求金額]
+,[請求区分]
+,[発生区分]
+,[明細区分]
+,[税率区分]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
  VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
-,:logonUserId
-,:updateDateTime
-);
+(:workComCode,:fcOwnerKigyoCode,:rowNumber,:columnName,:kingaku,:seikyuKubun,:occurUnit,:meisaiKubun,:taxRateKubun,:userId,:updateDateTime)
 SQL;
+        //レコードのリストの形にする
+        $recordList = [];
+        for ($idx = 1; $idx <= 10; $idx++) {
+            if ($this->notEmpty($requestData['columnName_' . $idx])) {
+                $record = [
+                    'rowNumber'    => $idx,
+                    'columnName'   => $requestData['columnName_' . $idx],
+                    'kingaku'      => $requestData['kingaku_' . $idx],
+                    'seikyuKubun'  => $requestData['seikyuKubun_' . $idx],
+                    'occurUnit'    => $requestData['occurUnit_' . $idx],
+                    'meisaiKubun'  => $requestData['meisaiKubun_' . $idx],
+                    'taxRateKubun' => $requestData['taxRateKubun_' . $idx],
+                ];
+                $recordList[] = $record;
+            }
+        }
+
+        $parameterInfoList = new ParameterInfoList();
+        $valuesList = [];
+        foreach ($recordList as $key => $record) {
+            $suffix = str_pad((string)$key, 2, '0', STR_PAD_LEFT);
+            $valuesList[] = "(:workComCode_{$suffix},:fcOwnerKigyoCode_{$suffix},:rowNumber_{$suffix},:columnName_{$suffix},:kingaku_{$suffix},:seikyuKubun_{$suffix},:occurUnit_{$suffix},:meisaiKubun_{$suffix},:taxRateKubun_{$suffix},:userId_{$suffix},:updateDateTime_{$suffix})";
+            $parameterInfoList->addIntValue("workComCode_{$suffix}", $workComCode);
+            $parameterInfoList->addIntValue("fcOwnerKigyoCode_{$suffix}", $requestData['fcOwnerKigyoCode']);
+            $parameterInfoList->addIntValue("rowNumber_{$suffix}", $record['rowNumber']);
+            $parameterInfoList->addStrValue("columnName_{$suffix}", $record['columnName']);
+            $parameterInfoList->addIntValue("kingaku_{$suffix}", $record['kingaku']);
+            $parameterInfoList->addIntValue("seikyuKubun_{$suffix}", $record['seikyuKubun']);
+            $parameterInfoList->addIntValue("occurUnit_{$suffix}", $record['occurUnit']);
+            $parameterInfoList->addIntValue("meisaiKubun_{$suffix}", $record['meisaiKubun']);
+            $parameterInfoList->addIntValue("taxRateKubun_{$suffix}", $record['taxRateKubun']);
+            $parameterInfoList->addStrValue("userId_{$suffix}", $userId);
+            $parameterInfoList->addStrValue("updateDateTime_{$suffix}", $updateDateTime);
+        }
+        $sql = str_replace("(:workComCode,:fcOwnerKigyoCode,:rowNumber,:columnName,:kingaku,:seikyuKubun,:occurUnit,:meisaiKubun,:taxRateKubun,:userId,:updateDateTime)", implode(',', $valuesList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //登録処理
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //更新系SQL実行
         return $stmt->executeSql();
     }
-    //endregion
 
+    //endregion
 }

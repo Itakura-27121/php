@@ -175,7 +175,7 @@ class Tmfd50Controller extends BaseAspitMasterController
                 //FC管理2020マスタ更新
                 $rowCount = $dao->updateFCKanri($requestData, $updateDateTime);
                 //FC個別請求設定2020マスタ更新
-                //$dao->updateFCSeikyuSetting($createDateTime, $updateDateTime);
+                $dao->updateFCSeikyuSetting($requestData, $updateDateTime);
                 //FC課金対象外仕入先2020マスタ更新
                 //$dao->updateFCNotTargetShiiresaki($createDateTime, $updateDateTime);
                 return $rowCount;

@@ -431,9 +431,14 @@ $colspan = 6;
                     '1' => '値引',
                     '2' => '調整',
                 ];
+                $taxRateKubunOptions = [
+                    '0' => '',
+                    '1' => TaxRateKubun::getList()[TaxRateKubun::STANDARD],
+                    '2' => TaxRateKubun::getList()[TaxRateKubun::REDUCED],
+                ];
                 ?>
-                <?php foreach ($fcSeikyuSettingList as $key => $row): ?>
-                    <?php $idx = $key + 1; ?>
+                <?php for ($idx = 1; $idx <= 10; $idx++): ?>
+                    <?php $row = $fcSeikyuSettingList[$idx]; ?>
                     <tr>
                         <td class="criteria-cell-label"><?= h('請求金額' . $idx); ?></td>
                         <td>
@@ -452,10 +457,10 @@ $colspan = 6;
                             <?= $this->AspitFood->select('meisaiKubun_' . $idx, $meisaiKubunOptions, ['id' => 'meisaiKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['明細区分']]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('taxRateKubun_' . $idx, TaxRateKubun::getList(), ['id' => 'taxRateKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['税率区分']]); ?>
+                            <?= $this->AspitFood->select('taxRateKubun_' . $idx, $taxRateKubunOptions, ['id' => 'taxRateKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['税率区分']]); ?>
                         </td>
                     </tr>
-                <?php endforeach; ?>
+                <?php endfor; ?>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
