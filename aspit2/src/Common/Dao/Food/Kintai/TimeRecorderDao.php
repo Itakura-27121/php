@@ -5468,7 +5468,7 @@ sql;
     }
 
     /**
-     * 所定時間の取得（変形労働設定 ＞ 所定時間設定 ＞ 社員設定 の優先順）
+     * 所定時間の取得（変形労働設定(社員設定優先) ＞ 所定時間設定(社員設定優先) の優先順）
      *
      * @param string $kigyoCode 企業CD
      * @param string $shainCode 社員CD
@@ -5485,16 +5485,16 @@ SELECT CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学�
             THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学生]
             WHEN [M_社員].[社員区分] = 0
             THEN CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間],   0) > 0 THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間]
+                      WHEN ISNULL([M_社員].[所定時間],              0) > 0 THEN [M_社員].[所定時間]
                       WHEN ISNULL(M_所定時間設定_店舗.[日所定時間], 0) > 0 THEN M_所定時間設定_店舗.[日所定時間]
                       WHEN ISNULL(M_所定時間設定_業態.[日所定時間], 0) > 0 THEN M_所定時間設定_業態.[日所定時間]
                       WHEN ISNULL(M_所定時間設定_企業.[日所定時間], 0) > 0 THEN M_所定時間設定_企業.[日所定時間]
-                      ELSE [M_社員].[所定時間]
                  END
             ELSE CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間PA],   0) > 0 THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間PA]
+                      WHEN ISNULL([M_社員].[所定時間],                0) > 0 THEN [M_社員].[所定時間]
                       WHEN ISNULL(M_所定時間設定_店舗.[日所定時間PA], 0) > 0 THEN M_所定時間設定_店舗.[日所定時間PA]
                       WHEN ISNULL(M_所定時間設定_業態.[日所定時間PA], 0) > 0 THEN M_所定時間設定_業態.[日所定時間PA]
                       WHEN ISNULL(M_所定時間設定_企業.[日所定時間PA], 0) > 0 THEN M_所定時間設定_企業.[日所定時間PA]
-                      ELSE [M_社員].[所定時間]
                  END
        END
   FROM [M_社員] WITH(NOLOCK)
