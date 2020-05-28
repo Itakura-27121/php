@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\UserType;
+use App\Controller\Food\Master\Item\Tmrc00Define;
 use App\View\AspitFoodView;
 
 /**
@@ -82,8 +83,7 @@ use App\View\AspitFoodView;
                     表示パターン
                 </td>
                 <td>
-                    <?php /* TODO: 定数化 */ ?>
-                    <?= $this->AspitFood->radio('pattern', [1 => '配送・締情報', 2 => '配送情報', 3 => '締情報'], ['val' => 1]); ?>
+                    <?= $this->AspitFood->radio('pattern', Tmrc00Define::getPatternList(), ['val' => Tmrc00Define::PATTERN_HAISOU_SHIME]); ?>
                 </td>
             </tr>
             <tr>
@@ -140,8 +140,7 @@ use App\View\AspitFoodView;
                         表示単位
                     </td>
                     <td>
-                        <?php /* TODO: 定数化 */ ?>
-                        <?= $this->AspitFood->radio('pageUnit', [1 => '店舗単位', 2 => '仕入先単位'], ['val' => 1]); ?>
+                        <?= $this->AspitFood->radio('pageUnit', Tmrc00Define::getPageUnitList(), ['val' => Tmrc00Define::PAGE_UNIT_TENPO]); ?>
                     </td>
                 </tr>
             <?php endif; ?>
