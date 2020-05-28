@@ -2,6 +2,7 @@
 /*global searchForm: false */
 /*global meisaiForm: false */
 /*global layerForm_loadLayerFcKanriMaster: false */
+/*global layerForm_loadLayerChoiceShiiresaki: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_FC_KANRI_MASTER: false */
 /*global URL_LOAD_LAYER_FC_KANRI_MASTER: false */
@@ -30,6 +31,9 @@ var isModified_layerForm;
 //セレクトボックス用のDeferredインタフェース
 var dfd_bank;
 var dfd_bankBranch;
+//選択中FCｼﾞｰ企業情報
+var fcSeeKigyoCode = 0;
+var fcSeeKigyoName = "";
 
 //region 共通定義の上書き関数
 
@@ -55,17 +59,9 @@ function afOnloadOnce() { // jshint ignore:line
             /*--------------------
              * index用アクション呼び出し
              */
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
-                break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -101,8 +97,8 @@ function afOnloadOnce() { // jshint ignore:line
             /*--------------------
              * loadLayerFcKanriMaster用アクション呼び出し
              */
-            case "commandUpdateFcKanriMaster":
-                //更新（コマンドリスト）
+            case "actionUpdate_loadLayerFcKanriMaster":
+                //更新
                 asOnClick_updateFcKanriMaster();
                 break;
             case "actionResetCriteria_loadLayerFcKanriMaster":
@@ -112,14 +108,25 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 break;
             case "actionOpenLayerChoiceShiiresaki":
-                //仕入先選択レイヤ表示（コマンドリスト）
+                //仕入先選択レイヤ表示
                 asOnClick_actionOpenLayerChoiceShiiresaki();
                 break;
 
             /*--------------------
              * loadLayerChoiceShiiresaki用アクション呼び出し
              */
-
+            case "actionSelect_loadLayerChoiceShiiresaki":
+                //設定
+                asOnClick_settingButton();
+                break;
+            case "loadLayerChoiceShiiresaki_toggleOn":
+                //ページ内全選択
+                $(layerForm_loadLayerChoiceShiiresaki).find("input.check").prop("checked", true);
+                break;
+            case "loadLayerChoiceShiiresaki_toggleOff":
+                //ページ内全選択解除
+                $(layerForm_loadLayerChoiceShiiresaki).find("input.check").prop("checked", false);
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -128,8 +135,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-         * 明細部イベント割り当て
-         */
+     * 明細部イベント割り当て
+     */
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
         //明細上部から明細下部へセレクトボックスの値を同期
@@ -154,8 +161,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-    * ＦＣ管理マスタ設定レイヤイベント割り当て
-    */
+     * ＦＣ管理マスタ設定レイヤイベント割り当て
+     */
     //ＦＣ管理マスタ設定レイヤ：銀行<select>の変更イベント
     $(document).on("change", "#bank", function () {
         aspit.openLoadingWait();
@@ -165,6 +172,12 @@ function afOnloadOnce() { // jshint ignore:line
             })
             .always(aspit.closeLoadingWait);
     });
+
+    //ＦＣ管理マスタ設定レイヤ：課金対象仕入先のマウス、キー選択不可
+    $(document).on("mousedown mousemove keydown", "#shiiresaki_loadLayerFcKanriMaster", function (event) {
+        event.preventDefault();
+    });
+
 
     //ＦＣ管理マスタ設定レイヤ：編集フラグの有効可
     $(document).on("change", "#layerForm_loadLayerFcKanriMaster input", function () {
@@ -227,7 +240,11 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    if (isModified_layerForm) {
+    if (vLayerLevel !== 1) {
+        //レイヤが閉じられる前に選択仕入先情報を格納する
+        asSet_checkedShiiresaki();
+        return true;
+    } else if (isModified_layerForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "FC管理マスタ設定"))) {
             return false;
         }
@@ -247,15 +264,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
 }
 
 /**
@@ -440,82 +449,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //endregion
 
-//region updateFcKanriMaster用の関数（更新処理）
-
-/**
- * updateFcKanriMasterボタン押下時処理。
- */
-function asOnClick_updateFcKanriMaster() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力内容を検証する
-    if (!afValidate_updateFcKanriMaster()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
-    }
-    isModified_layerForm = false;
-
-    //更新実行
-    as_updateFcKanriMaster(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateFcKanriMaster() {
-    if (!afValidate_loadLayerFcKanriMaster()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-/**
- * 更新実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateFcKanriMaster(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateFcKanriMaster").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateFcKanriMaster"
-        , url: URL_UPDATE_FC_KANRI_MASTER
-        , data: vData
-        , success: function (json) { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
-        }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
 //region loadLayerFcKanriMaster用の関数（FC管理マスタメンテレイヤ）
 
 /**
@@ -528,65 +461,20 @@ function asOnClick_loadLayerFcKanriMaster(vObj) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    var xKigyoCode = $(vObj).data("kigyoCode");
-    var xKigyoName = $(vObj).data("kigyoName");
+    var data = $(vObj).data();
+    var xKigyoCode = data.kigyoCode;
+    var xKigyoName = data.kigyoName;
     var xMergeData = [
         {"name": "fcSeeKigyoCode", "value": xKigyoCode},
         {"name": "fcSeeKigyoName", "value": xKigyoName}
     ];
 
+    //グローバル変数に保存
+    fcSeeKigyoCode = xKigyoCode;
+    fcSeeKigyoName = xKigyoName;
+
     //レイヤ表示
     as_loadLayerFcKanriMaster(aspit.getFormData(null, xMergeData, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerFcKanriMaster() {
-    var $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerFcKanriMaster");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerFcKanriMaster");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerFcKanriMaster");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerFcKanriMaster");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerFcKanriMaster");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -689,8 +577,21 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
  * 設定変更ボタン押下時処理。
  */
 function asOnClick_actionOpenLayerChoiceShiiresaki() {
+    var xGetCurrentSelected = function () {
+        var currentSelected = $("#shiiresaki_loadLayerFcKanriMaster").val();
+        if (currentSelected) {
+            return currentSelected.join(",");
+        } else {
+            return "";
+        }
+    };
+    var xMergeData = [
+        {"name": "fcSeeKigyoCode", "value": fcSeeKigyoCode},
+        {"name": "fcSeeKigyoName", "value": fcSeeKigyoName},
+        {"name": "currentSelected", "value": xGetCurrentSelected()}
+    ];
     //仕入先選択レイヤ表示
-    as_actionOpenLayerChoiceShiiresaki(aspit.getFormData(null, null, null));
+    as_actionOpenLayerChoiceShiiresaki(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -722,6 +623,174 @@ function as_actionOpenLayerChoiceShiiresaki(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+//endregion
+
+//region updateFcKanriMaster用の関数（更新処理）
+
+/**
+ * updateFcKanriMasterボタン押下時処理。
+ */
+function asOnClick_updateFcKanriMaster() {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力内容を検証する
+    if (!afValidate_updateFcKanriMaster()) {
+        return;
+    }
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+    isModified_layerForm = false;
+
+    //更新実行
+    as_updateFcKanriMaster(aspit.getFormData(layerForm_loadLayerFcKanriMaster, null, null));
+}
+
+/**
+ * 更新対象データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_updateFcKanriMaster() {
+    if (!afValidate_loadLayerFcKanriMaster()) {
+        return false;
+    }
+    //チェックOK
+    return true;
+}
+
+
+/**
+ * レイヤフォーム入力データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_loadLayerFcKanriMaster() {
+    //var $obj;
+    // //コード：コードチェック(最大8桁)
+    // $obj = $("#code_loadLayerFcKanriMaster");
+    // if (!aspit.validateNotEmpty($obj, "コード")) {
+    //     return false;
+    // }
+    // if (!aspit.validateNumericCode1($obj, "コード", 8)) {
+    //     return false;
+    // }
+    //
+    // //名称：最大長チェック(最大30桁)
+    // $obj = $("#name_loadLayerFcKanriMaster");
+    // if (!aspit.validateMaxLength($obj, "名称", 30)) {
+    //     return false;
+    // }
+    //
+    // //数量：数値チェック(整数8桁・最小値・最大値)
+    // $obj = $("#amount_loadLayerFcKanriMaster");
+    // if (!aspit.validateNotEmpty($obj, "数量")) {
+    //     return false;
+    // }
+    // if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
+    //     return false;
+    // }
+    //
+    // //倍率：数値チェック(整数4桁,小数3桁)
+    // $obj = $("#rate_loadLayerFcKanriMaster");
+    // if (!aspit.validateNotEmpty($obj, "倍率")) {
+    //     return false;
+    // }
+    // if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
+    //     return false;
+    // }
+    //
+    // //ファイル名：最大長チェック(最大100桁)
+    // $obj = $("#fileName_loadLayerFcKanriMaster");
+    // if (!aspit.validateFileName($obj, "ファイル名", 100)) {
+    //     return false;
+    // }
+
+    //チェックOK
+    return true;
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateFcKanriMaster(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //コマンドボタンを非表示
+    $("#commandUpdateFcKanriMaster").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateFcKanriMaster"
+        , url: URL_UPDATE_FC_KANRI_MASTER
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
+//region loadLayerChoiceShiiresaki用の関数
+//選択中仕入先情報
+var checkedList = [];
+
+/**
+ * 選択仕入先情報の格納処理
+ *
+ */
+function asSet_checkedShiiresaki() {
+    checkedList = [];
+    $("#layerForm_loadLayerChoiceShiiresaki input.check").each(function () {
+        if (this.checked) {
+            checkedList.push($(this).data("shiiresakiCode"));
+        }
+    });
+}
+
+/**
+ * 設定ボタン押下時処理
+ *
+ */
+function asOnClick_settingButton() {
+    var $option = $("#shiiresaki_loadLayerFcKanriMaster option");
+    $option.each(function () {
+        var $this = $(this);
+        var xValue = +$this.val();
+        if (this.selected) {
+            if (jQuery.inArray(xValue, checkedList) < 0) {
+                $this.prop("selected", false);
+            }
+        } else {
+            if (jQuery.inArray(xValue, checkedList) > -1) {
+                $this.prop("selected", true);
+            }
+        }
+    });
+    isModified_layerForm = true;
 }
 
 //endregion

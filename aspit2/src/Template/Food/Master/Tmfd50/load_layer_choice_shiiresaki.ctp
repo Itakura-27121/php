@@ -19,7 +19,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerChoiceShiiresaki">
     <div class="flexbox-flex-end">
-        <div class="layer-closer-2 command-important text-button">
+        <div id="actionSelect_loadLayerChoiceShiiresaki" class="layer-closer-2 command-important text-button">
             設定
         </div>
         <div class="layer-closer-2 layer-close-button text-button">
@@ -34,7 +34,7 @@ use App\View\AspitFoodView;
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerChoiceShiiresaki', 'type' => 'post']); ?>
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerChoiceShiiresaki', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerChoiceShiiresaki">
             <div id="buttonArea_loadLayerChoiceShiiresaki" class="flexbox-flex-start">
                 <div id="loadLayerChoiceShiiresaki_toggleOn" class="toggle-checkbox-button text-button">全件選択</div>
@@ -43,7 +43,7 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerChoiceShiiresaki" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td colspan="3" class="criteria-cell-label"> FCｼﾞｰ企業</td>
+                    <td colspan="3" class="criteria-cell-label">FCｼﾞｰ企業</td>
                 </tr>
                 <tr>
                     <td colspan="3"><?= h($fcSeeKigyoName); ?></td>
@@ -55,7 +55,11 @@ use App\View\AspitFoodView;
                 </tr>
                 <?php foreach ($shiiresakiList as $key => $row): ?>
                     <tr>
-                        <td><?= $this->AspitFood->checkbox('checkShiiresaki_' . $key, ['checked' => in_array($row['仕入先CD'], $currentSelected)]); ?></td>
+                        <td><?= $this->AspitFood->checkbox('checkShiiresaki_' . $key, [
+                                'class'                => 'check',
+                                'data-shiiresaki-code' => $row['仕入先CD'],
+                                'checked'              => in_array($row['仕入先CD'], $currentSelected),
+                            ]); ?></td>
                         <td><?= h($row['仕入先CD']); ?></td>
                         <td><?= h($row['仕入先名称']); ?></td>
                     </tr>
