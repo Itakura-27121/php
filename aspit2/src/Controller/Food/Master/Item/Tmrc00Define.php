@@ -25,7 +25,7 @@ class Tmrc00Define
     const PATTERN_SHIME = '3';
 
     /**
-     * 「値 => テキスト」の検索条件一覧の返却。
+     * 「値 => テキスト」の表示パターン一覧の返却。
      *
      * @return array 「値 => テキスト」の検索条件一覧。
      */
@@ -37,6 +37,73 @@ class Tmrc00Define
             Tmrc00Define::PATTERN_SHIME        => '締情報',
         ];
     }
+
+    /**
+     * 表示パターン名称の取得処理。
+     *
+     * @param string $pattern 表示パターン
+     * @return string 表示パターン名称
+     */
+    public static function getPatternName(string $pattern): string
+    {
+        return Tmrc00Define::getPatternList()[$pattern];
+    }
+
+    /**
+     * 表示パターン名称の取得処理。
+     *
+     * @param string $pattern 表示パターン
+     * @return string 表示パターン名称
+     */
+    public static function getColHeaderNameByPattern(string $pattern): string
+    {
+        switch ($pattern) {
+            case Tmrc00Define::PATTERN_HAISOU_SHIME:
+                return '発注日・締時間';
+            case Tmrc00Define::PATTERN_HAISOU:
+                return '発注日';
+            case Tmrc00Define::PATTERN_SHIME:
+                return '締時間';
+        }
+        return '';
+    }
+
+    /**
+     * 表示パターン名称の取得処理。
+     *
+     * @param string $pattern 表示パターン
+     * @return string 表示パターン名称
+     */
+    public static function getSettingChangeNameByPattern(string $pattern): string
+    {
+        switch ($pattern) {
+            case Tmrc00Define::PATTERN_HAISOU_SHIME:
+                return '配送、締時間変更';
+            case Tmrc00Define::PATTERN_HAISOU:
+                return '配送変更';
+            case Tmrc00Define::PATTERN_SHIME:
+                return '締時間変更';
+        }
+        return '';
+    }
+
+    /**
+     * 表示パターン名称の取得処理。
+     *
+     * @param string $pattern 表示パターン
+     * @return string 表示パターン名称
+     */
+    public static function getDateNameByPattern(string $pattern): string
+    {
+        switch ($pattern) {
+            case Tmrc00Define::PATTERN_HAISOU:
+            case Tmrc00Define::PATTERN_HAISOU_SHIME:
+                return '納品日';
+            case Tmrc00Define::PATTERN_SHIME:
+                return '受注日';
+        }
+        return '';
+    }
     //endregion
 
     //region 表示単位
@@ -46,9 +113,9 @@ class Tmrc00Define
     const PAGE_UNIT_SHIIRE = '2';
 
     /**
-     * 「値 => テキスト」の検索条件一覧の返却。
+     * 「値 => テキスト」の表示単位一覧の返却。
      *
-     * @return array 「値 => テキスト」の検索条件一覧。
+     * @return array 「値 => テキスト」の表示単位一覧。
      */
     public static function getPageUnitList(): array
     {
@@ -56,6 +123,17 @@ class Tmrc00Define
             Tmrc00Define::PAGE_UNIT_TENPO  => '店舗単位',
             Tmrc00Define::PAGE_UNIT_SHIIRE => '仕入先単位',
         ];
+    }
+
+    /**
+     * 表示単位名称の取得処理。
+     *
+     * @param string $pageUnit 表示単位
+     * @return string 表示単位名称
+     */
+    public static function getPageUnitName(string $pageUnit): string
+    {
+        return Tmrc00Define::getPageUnitList()[$pageUnit];
     }
     //endregion
 

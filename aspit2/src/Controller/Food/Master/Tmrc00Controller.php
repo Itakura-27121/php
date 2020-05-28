@@ -21,6 +21,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmrc00Dao;
+use App\Controller\Food\Master\Item\Tmrc00Define;
 
 
 /**
@@ -184,7 +185,6 @@ class Tmrc00Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmrc00Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -194,50 +194,68 @@ class Tmrc00Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
+            'pattern'        => Tmrc00Define::PATTERN_HAISOU_SHIME,
+            'targetDate'     => '',
+            'kigyo'          => '',
+            'tenpo'          => '',
+            'shiiresaki'     => '',
+            'pageUnit'       => Tmrc00Define::PAGE_UNIT_TENPO,
+            'fcmode'         => FcMode::NORMAL,
         ];
-        $dao = new Tmrc00Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
-
-                //・ワークデータを登録
-                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
+//        $dao = new Tmrc00Dao($this);
+        $aspitSession = $this->getAspitSession();
+        $workUserType = $aspitSession->workUserType();
+        $fcmode = $requestData['fcmode'];
+        $isTenpo = $this->isTenpo();
+        $tenpoList = [];
+        $tenpoCode = '';
+        $rowList = [];
+        $colList = [];
+        $detailList = [];
+//        try {
+//            if ($createDateTime === '') {
+//                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+//                $requestData['createDateTime'] = $createDateTime;
+//
+//                //・ワークデータを登録
+//                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+//                $dao->insertWorkTable($createDateTime, $requestData);
+//
+//                //・初回は１ページ目を表示
+//                $pagingData->limit = (int)$requestData['pageLimit'];
+//                $pagingData->page = 1;
+//            } else {
+//                //・ワークデータ更新
+//                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+//                $dao->updateWorkByRequestData($createDateTime, $requestData);
+//
+//                //・指定ページへのページネーション
+//                $pagingData->limit = (int)$requestData['limit'];
+//                $pagingData->page = (int)$requestData['page'];
+//            }
+//
+//            //・ワークデータのレコードを取得
+//            $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+//            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+//            if ($pagingData->total === 0) {
+//                $resultCode = CODE_NO_RECORD;
+//            } else {
+//                $resultCode = CODE_SUCCESSFUL;
+//            }
+//        } catch (AspitDatabaseException $e) {
+//            $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
+//            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+//        }
+        $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'workUserType', 'fcmode', 'isTenpo'
+            , 'tenpoList'
+            , 'tenpoCode'
+            , 'rowList'
+            , 'colList'
+            , 'detailList'
+        ));
     }
 
     /**
