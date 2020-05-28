@@ -23,7 +23,8 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category DataAccessObject
  * @version  Rev 18.8.22  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
- *           Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
+ *            Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
+ *            Rev 20.5.27  No.112  テストデータ作成自動化 by 力久
  */
 class Tbr310Dao extends BaseKintaiDao
 {
