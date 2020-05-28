@@ -648,6 +648,7 @@ function asOnClick_updateFcKanriMaster() {
     }
     isModified_layerForm = false;
 
+    //未選択仕入先の取得
     var xGetCurrentNotSelected = function () {
         var $select = $("#shiiresaki_loadLayerFcKanriMaster");
         var xSelected = $select.val();
