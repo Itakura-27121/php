@@ -113,6 +113,7 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                     <td>
                         <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                        <?= $this->AspitFood->hidden('kigyoName'); ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -124,6 +125,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td>
                         <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => $workUserType === UserType::SHIIRE]) ?>
+                        <?= $this->AspitFood->hidden('tenpoName'); ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -135,6 +137,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td>
                         <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]) ?>
+                        <?= $this->AspitFood->hidden('shiiresakiName'); ?>
                     </td>
                 </tr>
             <?php endif; ?>
