@@ -19,6 +19,7 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\Food\Kintai\PersonalCostCriteria;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
 use App\Controller\Food\Kintai\Dao\TimeRecorderApiDao;
@@ -33,11 +34,12 @@ use Cake\Event\Event;
  * @version  Rev 18.7.23 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 益田
  * @version  Rev 19.3.11 No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
  * @version  Rev 19.11.7 【保守対応】新部署CD対応およびXML読み込みエラー対応 by 吉村み
+ * @version  Rev 20.5.28 【保守対応】【新勤怠】タイムレコーダー(静脈使用)にて打刻履歴が反映されていない(help-4696) by 松尾
  */
 class TimeRecorderApiController extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '19.11.7';
+    const REVISION = '20.5.28';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -701,6 +703,23 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                 } else {
                     $requestData["targetDate"] = $requestData["hidToday"];
                 }
+
+                // ▼▼▼▼▼【Rev 20.5.28 保守調査用】▼▼▼▼▼
+                if (($requestData["hidKigyoCode"] === '1812004' || $requestData["hidKigyoCode"] === '72817343') &&
+                    $requestData["hidDakokuKubun"] === DakokuKubun::IN &&
+                    $requestData["targetDate"] !== date_create_immutable($requestData["hidDakokuTime"])->format(DateTimeUtility::DATE)) {
+                    //特定企業かつ出勤打刻の際、打刻年月日と打刻日付が異なる場合、ログ出力
+
+                    $this->logger->info('【保守対応】打刻履歴が反映されていない調査用ログ 企業CD：【' . $requestData["hidKigyoCode"] . '】' .
+                        '　社員CD：【' . $requestData["hidEmployeeCode"] . '】' .
+                        '　登録予定年月日：【' . $requestData["targetDate"] . '】' .
+                        '　PHP本日：【' . $requestData["hidToday"] . '】' .
+                        '　PHP昨日：【' . $requestData["hidYesterday"] . '】' .
+                        '　登録打刻日時：【' . $requestData["hidDakokuTime"] . '】' .
+                        '　サーバー時間：【' . date_create_immutable('now')->format(DateTimeUtility::DATE_TIME) . '】' .
+                        '　昨日判定フラグ：【' . $requestData["hidYesterdayFlg"] . '】');
+                }
+                // ▲▲▲▲▲【Rev 20.5.28 保守調査用】▲▲▲▲▲
 
                 // 打刻ファイル登録
                 $tmpResultCode = $this->transaction(function () use ($tbf230Dao, $requestData) {
