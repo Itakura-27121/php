@@ -82,6 +82,10 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "img_targetDate_calender":
+                //対象期間(開始)（抽出条件コンテンツ・カレンダー）
+                dateTargetDate.openCalendar();
+                break;
             case "actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
@@ -93,6 +97,14 @@ function afOnloadOnce() { // jshint ignore:line
             case "loadMeisai_next":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai("next");
+                break;
+            case "previewAll_loadMeisai":
+                //プレビューEXE起動（明細部）
+                asOnClick_kickExePreviewByWork("all");
+                break;
+            case "previewPage_loadMeisai":
+                //プレビューEXE起動（明細部）
+                asOnClick_kickExePreviewByWork("page");
                 break;
 
         }
@@ -109,7 +121,7 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setCalenderCallChangeEvent();
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
-    dateTargetDate = aspit.getDateObj("targetDate", "対象期間(From)");
+    dateTargetDate = aspit.getDateObj("targetDate", "対象期間(開始)");
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -207,6 +219,11 @@ function afOnloadOnce() { // jshint ignore:line
     }
 
     /*--------------------
+     * 検索フォームイベント割り当て
+     */
+    $(document).on("change", "#targetDate_Y, #targetDate_M, #targetDate_D", dateTargetDate.setWeekName);
+
+    /*--------------------
      * 明細部イベント割り当て
      */
     //明細部：店舗または仕入先<select>の変更イベント
@@ -245,6 +262,7 @@ function asInitialize(vResetFlg) {
     }
     //表示制御
     asToggleSearchBlock(true);
+    dateTargetDate.setWeekName();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -332,6 +350,18 @@ function asOnClick_loadMeisai() {
     //入力検索条件を検証する
     if (!afValidate_loadMeisai()) {
         return;
+    }
+    var $kigyo = $("#kigyo");
+    if ($kigyo) {
+        $("#kigyoName").val($kigyo.find("option:selected").text());
+    }
+    var $tenpo = $("#tenpo");
+    if ($tenpo) {
+        $("#tenpoName").val($tenpo.find("option:selected").text());
+    }
+    var $shiiresaki = $("#shiiresaki");
+    if ($shiiresaki) {
+        $("#shiiresakiName").val($shiiresaki.find("option:selected").text());
     }
 
     //検索実行
@@ -496,6 +526,28 @@ function afValidate_kickExePreview() {
     }
     //チェックOK
     return true;
+}
+
+/**
+ * データ出力系ボタン押下時処理。
+ *
+ * @param {string} vTarget "all" or "page"
+ */
+function asOnClick_kickExePreviewByWork(vTarget) {
+    var $page = $("#loadMeisai_page");
+    var xMergeData = [];
+    switch (vTarget) {
+        case "all":
+            xMergeData.push({"name": "pageCode", "value": ""});
+            xMergeData.push({"name": "pageName", "value": ""});
+            break;
+        case "page":
+            xMergeData.push({"name": "pageCode", "value": $page.val()});
+            xMergeData.push({"name": "pageName", "value": $page.find("option:selected").text()});
+            break;
+    }
+    //プレビュー用Exe起動処理要求
+    as_kickExePreview(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**

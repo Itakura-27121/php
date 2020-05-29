@@ -430,11 +430,15 @@ SQL;
             $criteriaList[] = ['name' => '企業', 'value' => $requestData['kigyoName']];
         }
         //・店舗
-        if ($requestData['tenpoName']) {
+        if ($requestData['pageName'] && $requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_TENPO) {
+            $criteriaList[] = ['name' => '店舗', 'value' => $requestData['pageName']];
+        } elseif ($requestData['tenpoName']) {
             $criteriaList[] = ['name' => '店舗', 'value' => $requestData['tenpoName']];
         }
         //・仕入先
-        if ($requestData['shiiresakiName']) {
+        if ($requestData['pageName'] && $requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
+            $criteriaList[] = ['name' => '仕入先', 'value' => $requestData['pageName']];
+        } elseif ($requestData['shiiresakiName']) {
             $criteriaList[] = ['name' => '仕入先', 'value' => $requestData['shiiresakiName']];
         }
         //・表示単位

@@ -44,6 +44,10 @@ $monthList = array_reduce($colList, function ($carry, $date) {
 <?= $this->AspitFood->hidden('createDateTime', ['val' => $requestData['createDateTime']]); ?>
 <?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
 <?= $this->AspitFood->hidden('pattern', ['val' => $requestData['pattern']]); ?>
+<?= $this->AspitFood->hidden('targetDate', ['val' => $requestData['targetDate']]); ?>
+<?= $this->AspitFood->hidden('kigyoName', ['val' => $requestData['kigyoName']]); ?>
+<?= $this->AspitFood->hidden('tenpoName', ['val' => $requestData['tenpoName']]); ?>
+<?= $this->AspitFood->hidden('shiiresakiName', ['val' => $requestData['shiiresakiName']]); ?>
 <?= $this->AspitFood->hidden('pageUnit', ['val' => $requestData['pageUnit']]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <div id="pageInfoArea_loadMeisai" class="base-color-border">
@@ -115,8 +119,12 @@ $monthList = array_reduce($colList, function ($carry, $date) {
     </table>
 </div>
 <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-    <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">全データ出力</div>
-    <div id="previewPage_loadMeisai" class="toggle-checkbox-button text-button">選択データ出力</div>
+    <?php if ($dummyPagingData->maxpage > 1): ?>
+        <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">全データ出力</div>
+        <div id="previewPage_loadMeisai" class="toggle-checkbox-button text-button">選択データ出力</div>
+    <?php else: ?>
+        <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">データ出力</div>
+    <?php endif; ?>
     <?= $this->AspitPaginator->prev($dummyPagingData, 'loadMeisai_'); ?>
     <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
 </div>

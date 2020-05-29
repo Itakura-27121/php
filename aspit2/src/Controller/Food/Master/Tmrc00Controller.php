@@ -163,8 +163,11 @@ class Tmrc00Controller extends BaseAspitMasterController
             'pattern'        => Tmrc00Define::PATTERN_HAISOU_SHIME,
             'targetDate'     => '',
             'kigyo'          => '',
+            'kigyoName'      => '',
             'tenpo'          => '',
+            'tenpoName'      => '',
             'shiiresaki'     => '',
+            'shiiresakiName' => '',
             'pageUnit'       => '',
             'fcmode'         => FcMode::NORMAL,
             'createDateTime' => '',
@@ -239,7 +242,7 @@ class Tmrc00Controller extends BaseAspitMasterController
                 'level_1' => ['code' => '2235', 'name' => '(配送)yosi_k0_配送15'],
                 'level_2' => [['code' => '0', 'name' => '基本配送'], ['code' => '1', 'name' => '配送パターン1']],
             ];
-            $date = date_create_immutable('2020/05/28');
+            $date = date_create_immutable($requestData['targetDate']);
             for ($diff = 0; $diff < 31; $diff++) {
                 $colList[] = $date->modify("+{$diff} day");
             }
@@ -282,6 +285,9 @@ class Tmrc00Controller extends BaseAspitMasterController
             'shiiresakiName' => '',
             'pageUnit'       => '',
             'fcmode'         => FcMode::NORMAL,
+            'createDateTime' => '',
+            'pageCode'       => '',
+            'pageName'       => '',
         ];
         $dao = new Tmrc00Dao($this);
         $shoriId = '';
