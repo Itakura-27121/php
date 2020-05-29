@@ -6877,7 +6877,6 @@ SQL;
      *
      * @param string $createDateTime [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
      * @param string $tenpoCode      [WB_勤怠実績ﾃﾞｰﾀ更新F].[店舗CD]
-     * @param
      * @return array
      * @throws AspitException DBエラー発生時
      */
@@ -6917,8 +6916,8 @@ SQL;
             $sql .= ' AND (WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = :tenpoCode_2 OR 応援データ.応援先店舗CD = :tenpoCode_3)';
         }
         $sql .= <<<PARTS
-ORDER BY CASE WHEN ISNULL(TMP_店舗別勤怠基本.部署管理単位, 0) = 1 THEN ISNULL(M_店舗部署設定.部署表示順, 99999) ELSE 99999 END
-        ,WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD, WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD
+ORDER BY WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD
+        ,CASE WHEN ISNULL(TMP_店舗別勤怠基本.部署管理単位, 0) = 1 THEN ISNULL(M_店舗部署設定.部署表示順, 99999) ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD END
 PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
