@@ -15,7 +15,6 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -185,7 +184,6 @@ class Tmrc00Controller extends BaseAspitMasterController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
             'pattern'        => Tmrc00Define::PATTERN_HAISOU_SHIME,
             'targetDate'     => '',
             'kigyo'          => '',
@@ -193,14 +191,16 @@ class Tmrc00Controller extends BaseAspitMasterController
             'shiiresaki'     => '',
             'pageUnit'       => Tmrc00Define::PAGE_UNIT_TENPO,
             'fcmode'         => FcMode::NORMAL,
+            'createDateTime' => '',
+            'pageCode'       => '',
         ];
 //        $dao = new Tmrc00Dao($this);
         $aspitSession = $this->getAspitSession();
         $workUserType = $aspitSession->workUserType();
         $fcmode = $requestData['fcmode'];
         $isTenpo = $this->isTenpo();
-        $tenpoList = [];
-        $tenpoCode = '';
+        $pageList = [];
+        $pageCode = '';
         $rowList = [];
         $colList = [];
         $detailList = [];
@@ -238,10 +238,43 @@ class Tmrc00Controller extends BaseAspitMasterController
 //            $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
 //            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
 //        }
+        if (1 > 0) {
+            //TODO: 現時点ではダミー値
+            $pageList = [
+                '446000000001' => 'yosi_k0_本_文字数限界まで長く!',
+                '446000002222' => '弐弐弐弐弐弐弐弐弐弐弐弐弐弐弐',
+                '446000002224' => 'yosi_k0_店4',
+                '446000002225' => 'yosi_k0_店5',
+            ];
+            if ($requestData['pageCode']) {
+                $pageCode = $requestData['pageCode'];
+            } else {
+                $pageCode = array_keys($pageList)[0];
+            }
+            $rowList[] = [
+                'level_1' => ['code' => '44606666', 'name' => '試行仕入先_yosi_s6'],
+                'level_2' => [['code' => '0', 'name' => '基本配送']],
+            ];
+            $rowList[] = [
+                'level_1' => ['code' => '44607777', 'name' => '試行仕入先_yosi_s7'],
+                'level_2' => [['code' => '0', 'name' => '基本配送']],
+            ];
+            $rowList[] = [
+                'level_1' => ['code' => '2235', 'name' => '(配送)yosi_k0_配送15'],
+                'level_2' => [['code' => '0', 'name' => '基本配送'], ['code' => '1', 'name' => '配送パターン1']],
+            ];
+            $date = date_create_immutable('2020/05/28');
+            for ($diff = 0; $diff < 31; $diff++) {
+                $colList[] = $date->modify("+{$diff} day");
+            }
+        }
+
         $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'workUserType', 'fcmode', 'isTenpo'
+            , 'pageList'
+            , 'pageCode'
             , 'tenpoList'
             , 'tenpoCode'
             , 'rowList'
