@@ -518,10 +518,14 @@ function as_loadLayerFcKanriMaster(vData) {
  * @param vResetFlg リセット時のみtrue
  */
 function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
+    var $bank = $("#bank");
+    var $bankBranch = $("#bankBranch");
     if (vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
-        //フォームコンポーネントの初期化
+        //フォームコンポーネント、セレクトの初期化
+        $bank.empty();
+        $bankBranch.empty();
         layerForm_loadLayerFcKanriMaster.reset();
     }
     isModified_layerForm = false;
@@ -531,33 +535,31 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
     //表示制御
 
     if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandLoadLayerFcKanriMaster,#commandDummy").removeClass("display-none");
-
         /*--------------------
          * セレクトボックスDeferredインタフェース作成
          */
         //銀行セレクト用
-        var $bank = $("#bank");
         if ($bank.length) {
             var bankCriteriaFactory = function () {
-                return {};
+                return {
+                    "defaultValue": $bank.data("defaultValue")
+                };
             };
-            dfd_bank = aspit.createSelectboxDeferred("bank", "#bank", "code", "name", bankCriteriaFactory, "0", false, [{
+            dfd_bank = aspit.createSelectboxDeferred("bank", "#bank", "code", "name", bankCriteriaFactory, "0", true, [{
                 value: "0",
                 text: "選択なし"
             }]);
         }
         //銀行支店セレクト用
-        var $bankBranch = $("#bankBranch");
         if ($bankBranch.length) {
             var bankBranchCriteriaFactory = function () {
                 return {
                     "bankCode": $bank.val(),
-                    "fixOnly": ($bank.val() === "0")
+                    "fixOnly": ($bank.val() === "0"),
+                    "defaultValue": $bankBranch.data("defaultValue")
                 };
             };
-            dfd_bankBranch = aspit.createSelectboxDeferred("bankBranch", "#bankBranch", "code", "name", bankBranchCriteriaFactory, "0", false, [{
+            dfd_bankBranch = aspit.createSelectboxDeferred("bankBranch", "#bankBranch", "code", "name", bankBranchCriteriaFactory, "0", true, [{
                 value: "0",
                 text: "選択なし"
             }]);
@@ -646,8 +648,28 @@ function asOnClick_updateFcKanriMaster() {
     }
     isModified_layerForm = false;
 
+    //未選択仕入先の取得
+    var xGetCurrentNotSelected = function () {
+        var $select = $("#shiiresaki_loadLayerFcKanriMaster");
+        var xSelected = $select.val();
+        var xNotSelected = [];
+        $select.find("option").each(function () {
+            if ($.inArray(this.value, xSelected) < 0) {
+                xNotSelected.push(this.value);
+            }
+        });
+        if (xNotSelected) {
+            return xNotSelected.join(",");
+        } else {
+            return "";
+        }
+    };
+    var xMergeData = [
+        {"name": "fcOwnerKigyoCode", "value": fcSeeKigyoCode},
+        {"name": "currentNotSelected", "value": xGetCurrentNotSelected}
+    ];
     //更新実行
-    as_updateFcKanriMaster(aspit.getFormData(layerForm_loadLayerFcKanriMaster, null, null));
+    as_updateFcKanriMaster(aspit.getFormData(layerForm_loadLayerFcKanriMaster, xMergeData, null));
 }
 
 /**
@@ -755,7 +777,7 @@ function as_updateFcKanriMaster(vData) {
 //endregion
 
 //region loadLayerChoiceShiiresaki用の関数
-//選択中仕入先情報
+//選択／未選択仕入先情報
 var checkedList = [];
 
 /**

@@ -189,7 +189,11 @@ $colspan = 6;
                     </td>
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
-                            <?= $this->AspitFood->select('bank', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                            <?= $this->AspitFood->select('bank', [], [
+                                'class'              => 'width-full',
+                                'multiple'           => false,
+                                'data-default-value' => $fcKanriList['振込先銀行CD'],
+                            ]); ?>
                             <?= $this->AspitFood->text('tradeSakiBankText', 4, ['id' => 'tradeSakiBankText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
                             <div id="actionSearchBank" class="normal-button text-button">
                                 検索
@@ -204,7 +208,11 @@ $colspan = 6;
                     </td>
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
-                            <?= $this->AspitFood->select('bankBranch', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                            <?= $this->AspitFood->select('bankBranch', [], [
+                                'class'              => 'width-full',
+                                'multiple'           => false,
+                                'data-default-value' => $fcKanriList['振込先銀行支店CD'],
+                            ]); ?>
                             <?= $this->AspitFood->text('tradeSakiBankBranchText', 4, ['id' => 'tradeSakiBankBranchText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
                             <div id="actionSearchBankBranch" class="normal-button text-button">
                                 検索
@@ -230,7 +238,7 @@ $colspan = 6;
                                 預金種別： <?= $this->AspitFood->select('depositType', $depositTypeOptions, ['id' => 'depositType_loadLayerFcKanriMaster', 'val' => $fcKanriList['預金種別']]); ?>
                             </div>
                             <div>
-                                口座番号： <?= $this->AspitFood->text('accountNumber', 7, ['id' => 'accountNumber_loadLayerFcKanriMaster', 'class' => 'numeric-7', 'val' => $fcKanriList['口座番号']]); ?>
+                                口座番号： <?= $this->AspitFood->text('accountNumber', 7, ['id' => 'accountNumber_loadLayerFcKanriMaster', 'class' => 'alphabet', 'val' => $fcKanriList['口座番号']]); ?>
                             </div>
                         </div>
                         <span>※振込先情報（*）の設定がない場合、企業マスタの銀行情報を請求書に出力します</span>
@@ -423,9 +431,14 @@ $colspan = 6;
                     '1' => '値引',
                     '2' => '調整',
                 ];
+                $taxRateKubunOptions = [
+                    '0' => '',
+                    '1' => TaxRateKubun::getList()[TaxRateKubun::STANDARD],
+                    '2' => TaxRateKubun::getList()[TaxRateKubun::REDUCED],
+                ];
                 ?>
-                <?php foreach ($fcSeikyuSettingList as $key => $row): ?>
-                    <?php $idx = $key + 1; ?>
+                <?php for ($idx = 1; $idx <= 10; $idx++): ?>
+                    <?php $row = $fcSeikyuSettingList[$idx]; ?>
                     <tr>
                         <td class="criteria-cell-label"><?= h('請求金額' . $idx); ?></td>
                         <td>
@@ -444,10 +457,10 @@ $colspan = 6;
                             <?= $this->AspitFood->select('meisaiKubun_' . $idx, $meisaiKubunOptions, ['id' => 'meisaiKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['明細区分']]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('taxRateKubun_' . $idx, TaxRateKubun::getList(), ['id' => 'taxRateKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['税率区分']]); ?>
+                            <?= $this->AspitFood->select('taxRateKubun_' . $idx, $taxRateKubunOptions, ['id' => 'taxRateKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['税率区分']]); ?>
                         </td>
                     </tr>
-                <?php endforeach; ?>
+                <?php endfor; ?>
                 </tbody>
             </table>
             <div class="flexbox-flex-end">
