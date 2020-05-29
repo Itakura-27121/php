@@ -24,6 +24,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 吉村
+ * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） パラメータに「fcmode」「tenpoKubun」「kigyoCode」を追加 by 吉村
  */
 class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
 {
@@ -42,7 +43,10 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件
      *                        [
+     *                        'fcmode'                 =>'FCMode',
+     *                        'tenpoKubun'             =>'抽出店舗区分',
      *                        'baseDate'               =>'基準日（発注想定日）(yyyy/MM/dd)',
+     *                        'kigyoCode'              =>'企業CD',
      *                        'tenpoCode'              =>'店舗CD',
      *                        'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
      *                        'shiiresakiGroup'        =>'仕入先グループCD',
@@ -66,7 +70,10 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
      *
      * @param array $criteria 検索条件
      *                        [
+     *                        'fcmode'                 =>'FCMode',
+     *                        'tenpoKubun'             =>'抽出店舗区分',
      *                        'baseDate'               =>'基準日（発注想定日）(yyyy/MM/dd)',
+     *                        'kigyoCode'              =>'企業CD',
      *                        'tenpoCode'              =>'店舗CD',
      *                        'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
      *                        'shiiresakiGroup'        =>'仕入先グループCD',
@@ -90,7 +97,10 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
      *
      * @param array      $criteria   検索条件
      *                               [
+     *                               'fcmode'                 =>'FCMode',
+     *                               'tenpoKubun'             =>'抽出店舗区分',
      *                               'baseDate'               =>'基準日（発注想定日）(yyyy/MM/dd)',
+     *                               'kigyoCode'              =>'企業CD',
      *                               'tenpoCode'              =>'店舗CD',
      *                               'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
      *                               'codeFrom'               =>'仕入先CD or 配送部門CD(From)',
@@ -116,18 +126,21 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
     /**
      * プリペアドステートメントの作成処理。
      *
-     * @param array $criteria        検索条件
-     *                               [
-     *                               'baseDate'               =>'基準日（発注想定日）(yyyy/MM/dd)',
-     *                               'tenpoCode'              =>'店舗CD',
-     *                               'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
-     *                               'codeFrom'               =>'仕入先CD or 配送部門CD(From)',
-     *                               'codeTo'                 =>'仕入先CD or 配送部門CD(To)',
-     *                               'name'                   =>'仕入先名称 or 配送部門名称',
-     *                               'shiiresakiGroup'        =>'仕入先グループCD',
-     *                               'createDateTimeOfThf100' =>'発注状況一覧作成日時'
-     *                               'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
-     *                               ]
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'fcmode'                 =>'FCMode',
+     *                        'tenpoKubun'             =>'抽出店舗区分',
+     *                        'baseDate'               =>'基準日（発注想定日）(yyyy/MM/dd)',
+     *                        'kigyoCode'              =>'企業CD',
+     *                        'tenpoCode'              =>'店舗CD',
+     *                        'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
+     *                        'codeFrom'               =>'仕入先CD or 配送部門CD(From)',
+     *                        'codeTo'                 =>'仕入先CD or 配送部門CD(To)',
+     *                        'name'                   =>'仕入先名称 or 配送部門名称',
+     *                        'shiiresakiGroup'        =>'仕入先グループCD',
+     *                        'createDateTimeOfThf100' =>'発注状況一覧作成日時'
+     *                        'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
+     *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
      * @throws AspitDatabaseException DBエラー発生時
@@ -137,6 +150,7 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
         //条件のデフォルト値をマージ
         $criteria += [
             'baseDate'               => '9999/99/99',
+            'kigyoCode'              => 0,
             'tenpoCode'              => 0,
             'deliveryType'           => DeliveryType::ALL,
             'codeFrom'               => 0,
@@ -189,10 +203,12 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
 PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $aspitSession = $this->getAspitSession();
         if ($criteria['deliveryType'] === DeliveryType::ALL || $criteria['deliveryType'] === DeliveryType::SHIIRESAKI) {
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01');
             //仕入先
-            $stmt->bindIntValue('kigyoCode_01', $aspitSession->workComCode());
+            if ($criteria['kigyoCode']) {
+                $stmt->bindIntValue('kigyoCode_01', $criteria['kigyoCode']);
+            }
             if ($criteria['tenpoCode']) {
                 $stmt->bindIntValue('tenpoCode_01', $criteria['tenpoCode']);
             }
@@ -214,8 +230,13 @@ PARTS;
         }
         if ($criteria['deliveryType'] === DeliveryType::ALL || $criteria['deliveryType'] === DeliveryType::DELIVERY_BUMON) {
             //配送部門（配送店舗設定 と 企業食材で配送部門設定ありの両方）
-            $stmt->bindIntValue('kigyoCode_11', $aspitSession->workComCode());
-            $stmt->bindIntValue('kigyoCode_21', $aspitSession->workComCode());
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_11');
+            $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_21');
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_22');
+            if ($criteria['kigyoCode']) {
+                $stmt->bindIntValue('kigyoCode_11', $criteria['kigyoCode']);
+                $stmt->bindIntValue('kigyoCode_21', $criteria['kigyoCode']);
+            }
             if ($criteria['tenpoCode']) {
                 $stmt->bindIntValue('tenpoCode_11', $criteria['tenpoCode']);
                 $stmt->bindIntValue('tenpoCode_12', $criteria['tenpoCode']);
@@ -235,7 +256,7 @@ PARTS;
             if ($criteria['shiiresakiGroup']) {
                 $stmt->bindIntValue('shiiresakiGroupCode_11', $criteria['shiiresakiGroup']);
                 $stmt->bindIntValue('shiiresakiGroupCode_21', $criteria['shiiresakiGroup']);
-                $stmt->bindIntValue('tenpoCode_23', $criteria['tenpoCode']);
+                $stmt->bindIntValue('tenpoCode_24', $criteria['tenpoCode']);
             }
             if ($criteria['createDateTimeOfThf100']) {
                 $stmt->bindStrValue('sessionID_11', $criteria['aspSessionID']);
@@ -245,7 +266,7 @@ PARTS;
                 $stmt->bindStrValue('hacchuDate_11', $criteria['baseDate']);
                 $stmt->bindStrValue('hacchuDate_21', $criteria['baseDate']);
                 $stmt->bindIntValue('tenpoCode_13', $criteria['tenpoCode']);
-                $stmt->bindIntValue('tenpoCode_24', $criteria['tenpoCode']);
+                $stmt->bindIntValue('tenpoCode_25', $criteria['tenpoCode']);
             }
         }
         return $stmt;
@@ -254,18 +275,21 @@ PARTS;
     /**
      * 仕入先を抽出するSQLを返却する。
      *
-     * @param array $criteria        検索条件
-     *                               [
-     *                               'baseDate'               =>'基準日（発注想定日）(yyyy/MM/dd)',
-     *                               'tenpoCode'              =>'店舗CD',
-     *                               'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
-     *                               'codeFrom'               =>'仕入先CD or 配送部門CD(From)',
-     *                               'codeTo'                 =>'仕入先CD or 配送部門CD(To)',
-     *                               'name'                   =>'仕入先名称 or 配送部門名称',
-     *                               'shiiresakiGroup'        =>'仕入先グループCD',
-     *                               'createDateTimeOfThf100' =>'発注状況一覧作成日時'
-     *                               'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
-     *                               ]
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'fcmode'                 =>'FCMode',
+     *                        'tenpoKubun'             =>'抽出店舗区分',
+     *                        'baseDate'               =>'基準日（発注想定日）(yyyy/MM/dd)',
+     *                        'kigyoCode'              =>'企業CD',
+     *                        'tenpoCode'              =>'店舗CD',
+     *                        'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
+     *                        'codeFrom'               =>'仕入先CD or 配送部門CD(From)',
+     *                        'codeTo'                 =>'仕入先CD or 配送部門CD(To)',
+     *                        'name'                   =>'仕入先名称 or 配送部門名称',
+     *                        'shiiresakiGroup'        =>'仕入先グループCD',
+     *                        'createDateTimeOfThf100' =>'発注状況一覧作成日時'
+     *                        'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
+     *                        ]
      * @return string 仕入先を抽出するSQL
      */
     private function createSelectSqlShiiresaki(array $criteria): string
@@ -282,7 +306,8 @@ SELECT DISTINCT
     ON [M_企業仕入先].[企業CD] = [M_店舗仕入先選択].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]
    AND [M_企業仕入先].[発注未使用区分] = 0
- WHERE [M_店舗仕入先選択].[企業CD] = :kigyoCode_01
+ WHERE EXISTS (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.企業CD = [M_店舗仕入先選択].[企業CD] AND 抽出店舗.店舗CD = [M_店舗仕入先選択].[店舗CD])
+   AND [M_店舗仕入先選択].[企業CD] = :kigyoCode_01
    AND [M_店舗仕入先選択].[店舗CD] = :tenpoCode_01
    AND [M_店舗仕入先選択].[取引終了日] >= :baseDate_01
    AND [M_店舗仕入先選択].[仕入先CD] BETWEEN :codeFrom_01 AND :codeTo_01
@@ -295,7 +320,11 @@ SELECT DISTINCT
    AND '仕入先グループ' = :shiiresakiGroupCode_01
    AND '発注状況一覧' = :createDateTimeOfThf100_01
 SQL;
+        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01'), $sql);
         //$criteriaによる判断
+        if (!$criteria['kigyoCode']) {
+            $sql = str_replace('AND [M_店舗仕入先選択].[企業CD] = :kigyoCode_01', '', $sql);
+        }
         if (!$criteria['tenpoCode']) {
             $sql = str_replace('AND [M_店舗仕入先選択].[店舗CD] = :tenpoCode_01', '', $sql);
             $sql = str_replace(', [M_店舗仕入先選択].[優先順位]', ', 1 AS 優先順位', $sql);
@@ -340,18 +369,21 @@ PARTS
     /**
      * 配送部門を抽出するSQLを返却する。
      *
-     * @param array $criteria        検索条件
-     *                               [
-     *                               'baseDate'               =>'基準日(yyyy/MM/dd)',
-     *                               'tenpoCode'              =>'店舗CD',
-     *                               'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
-     *                               'codeFrom'               =>'仕入先CD or 配送部門CD(From)',
-     *                               'codeTo'                 =>'仕入先CD or 配送部門CD(To)',
-     *                               'name'                   =>'仕入先名称 or 配送部門名称',
-     *                               'shiiresakiGroup'        =>'仕入先グループCD',
-     *                               'createDateTimeOfThf100' =>'発注状況一覧作成日時'
-     *                               'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
-     *                               ]
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'fcmode'                 =>'FCMode',
+     *                        'tenpoKubun'             =>'抽出店舗区分',
+     *                        'baseDate'               =>'基準日（発注想定日）(yyyy/MM/dd)',
+     *                        'kigyoCode'              =>'企業CD',
+     *                        'tenpoCode'              =>'店舗CD',
+     *                        'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
+     *                        'codeFrom'               =>'仕入先CD or 配送部門CD(From)',
+     *                        'codeTo'                 =>'仕入先CD or 配送部門CD(To)',
+     *                        'name'                   =>'仕入先名称 or 配送部門名称',
+     *                        'shiiresakiGroup'        =>'仕入先グループCD',
+     *                        'createDateTimeOfThf100' =>'発注状況一覧作成日時'
+     *                        'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
+     *                        ]
      * @return string 配送部門を抽出するSQL
      */
     private function createSelectSqlDeliveryBumon(array $criteria): string
@@ -366,18 +398,21 @@ PARTS
     /**
      * 配送部門(配送店舗設定)を抽出するSQLを返却する。
      *
-     * @param array $criteria        検索条件
-     *                               [
-     *                               'baseDate'               =>'基準日(yyyy/MM/dd)',
-     *                               'tenpoCode'              =>'店舗CD',
-     *                               'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
-     *                               'codeFrom'               =>'仕入先CD or 配送部門CD(From)',
-     *                               'codeTo'                 =>'仕入先CD or 配送部門CD(To)',
-     *                               'name'                   =>'仕入先名称 or 配送部門名称',
-     *                               'shiiresakiGroup'        =>'仕入先グループCD',
-     *                               'createDateTimeOfThf100' =>'発注状況一覧作成日時'
-     *                               'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
-     *                               ]
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'fcmode'                 =>'FCMode',
+     *                        'tenpoKubun'             =>'抽出店舗区分',
+     *                        'baseDate'               =>'基準日（発注想定日）(yyyy/MM/dd)',
+     *                        'kigyoCode'              =>'企業CD',
+     *                        'tenpoCode'              =>'店舗CD',
+     *                        'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
+     *                        'codeFrom'               =>'仕入先CD or 配送部門CD(From)',
+     *                        'codeTo'                 =>'仕入先CD or 配送部門CD(To)',
+     *                        'name'                   =>'仕入先名称 or 配送部門名称',
+     *                        'shiiresakiGroup'        =>'仕入先グループCD',
+     *                        'createDateTimeOfThf100' =>'発注状況一覧作成日時'
+     *                        'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
+     *                        ]
      * @return string 配送部門を抽出するSQL
      */
     private function createSelectSqlDeliveryBumon_tenpo(array $criteria): string
@@ -391,7 +426,8 @@ SELECT
 , 0 AS 優先順位
 , 2 AS deliveryType
   FROM [M_店舗] WITH(NOLOCK)
- WHERE [M_店舗].[企業CD] = :kigyoCode_11
+ WHERE EXISTS (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.企業CD = [M_店舗].[企業CD] AND 抽出店舗.店舗CD = [M_店舗].[店舗CD])
+   AND [M_店舗].[企業CD] = :kigyoCode_11
    AND [M_店舗].[店舗区分] = 2
    AND [M_店舗].[店舗CD] BETWEEN :codeFrom_11 AND :codeTo_11
    AND [M_店舗].[店舗名称] LIKE :nameLike_11
@@ -405,7 +441,11 @@ SELECT
    AND [M_店舗].[店舗CD] <> :tenpoCode_12
    AND '発注状況一覧' = :createDateTimeOfThf100_11
 SQL;
+        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_11'), $sql);
         //$criteriaによる判断
+        if (!$criteria['kigyoCode']) {
+            $sql = str_replace('AND [M_店舗].[企業CD] = :kigyoCode_11', '', $sql);
+        }
         if (!$criteria['tenpoCode']) {
             $sql = str_replace('AND [M_配送店舗設定].[店舗CD] = :tenpoCode_11 AND [M_配送店舗設定].[配送部門CD] <> [M_配送店舗設定].[店舗CD]', '', $sql);
             $sql = str_replace('AND [M_店舗].[店舗CD] <> :tenpoCode_12', '', $sql);
@@ -452,18 +492,21 @@ PARTS
     /**
      * 配送部門(企業食材で配送部門設定あり)を抽出するSQLを返却する。
      *
-     * @param array $criteria        検索条件
-     *                               [
-     *                               'baseDate'               =>'基準日(yyyy/MM/dd)',
-     *                               'tenpoCode'              =>'店舗CD',
-     *                               'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
-     *                               'codeFrom'               =>'仕入先CD or 配送部門CD(From)',
-     *                               'codeTo'                 =>'仕入先CD or 配送部門CD(To)',
-     *                               'name'                   =>'仕入先名称 or 配送部門名称',
-     *                               'shiiresakiGroup'        =>'仕入先グループCD',
-     *                               'createDateTimeOfThf100' =>'発注状況一覧作成日時'
-     *                               'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
-     *                               ]
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'fcmode'                 =>'FCMode',
+     *                        'tenpoKubun'             =>'抽出店舗区分',
+     *                        'baseDate'               =>'基準日（発注想定日）(yyyy/MM/dd)',
+     *                        'kigyoCode'              =>'企業CD',
+     *                        'tenpoCode'              =>'店舗CD',
+     *                        'deliveryType'           =>'1:仕入先配送 or 2:配送部門配送 or 9:全て'
+     *                        'codeFrom'               =>'仕入先CD or 配送部門CD(From)',
+     *                        'codeTo'                 =>'仕入先CD or 配送部門CD(To)',
+     *                        'name'                   =>'仕入先名称 or 配送部門名称',
+     *                        'shiiresakiGroup'        =>'仕入先グループCD',
+     *                        'createDateTimeOfThf100' =>'発注状況一覧作成日時'
+     *                        'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
+     *                        ]
      * @return string 配送部門を抽出するSQL
      */
     private function createSelectSqlDeliveryBumon_shokuzai(array $criteria): string
@@ -476,12 +519,13 @@ SELECT
 , '(配送)' + [M_店舗].[店舗名称] AS [name]
 , 0 AS 優先順位
 , 2 AS deliveryType
-  FROM 
+  FROM
   (SELECT DISTINCT
     [企業CD]
   , [配送部門CD]
     FROM [M_企業食材] WITH(NOLOCK)
-   WHERE [企業CD] = :kigyoCode_21
+   WHERE EXISTS (SELECT * FROM (SELECT 1 AS 企業CD) AS 抽出企業 WHERE 抽出企業.企業CD = [M_企業食材].[企業CD])
+     AND [企業CD] = :kigyoCode_21
      AND [配送部門CD] <> 0
      AND '店舗CD' = :tenpoCode_21
      AND '仕入先グループ' = :shiiresakiGroupCode_21
@@ -490,11 +534,17 @@ SELECT
     ON [M_店舗].[企業CD] = 配送部門.[企業CD]
    AND [M_店舗].[店舗CD] = 配送部門.[配送部門CD]
    AND [M_店舗].[店舗区分] = 2
- WHERE 配送部門.[配送部門CD] BETWEEN :codeFrom_21 AND :codeTo_21
+ WHERE EXISTS (SELECT * FROM (SELECT 2 AS 企業CD, 2 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.企業CD = 配送部門.[企業CD] AND 抽出店舗.店舗CD = 配送部門.[配送部門CD])
+   AND 配送部門.[配送部門CD] BETWEEN :codeFrom_21 AND :codeTo_21
    AND [M_店舗].[店舗名称] LIKE :nameLike_21
    AND '発注状況一覧' = :createDateTimeOfThf100_21
 SQL;
+        $sql = str_replace("SELECT 1 AS 企業CD", $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_21'), $sql);
+        $sql = str_replace("SELECT 2 AS 企業CD, 2 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_22'), $sql);
         //$criteriaによる判断
+        if (!$criteria['kigyoCode']) {
+            $sql = str_replace('AND [企業CD] = :kigyoCode_21', '', $sql);
+        }
         if ($criteria['tenpoCode']) {
             $sql = str_replace("AND '店舗CD' = :tenpoCode_21", <<<'PARTS'
      AND NOT EXISTS
@@ -525,7 +575,7 @@ PARTS
      AND EXISTS
    (SELECT * FROM [M_発注用仕入先ｸﾞﾙｰﾌﾟ] WITH(NOLOCK)
      WHERE [M_発注用仕入先ｸﾞﾙｰﾌﾟ].[企業CD] = [M_企業食材].[企業CD]
-       AND [M_発注用仕入先ｸﾞﾙｰﾌﾟ].[店舗CD] = :tenpoCode_23
+       AND [M_発注用仕入先ｸﾞﾙｰﾌﾟ].[店舗CD] = :tenpoCode_24
        AND [M_発注用仕入先ｸﾞﾙｰﾌﾟ].[仕入先ｸﾞﾙｰﾌﾟCD] = :shiiresakiGroupCode_21
        AND [M_発注用仕入先ｸﾞﾙｰﾌﾟ].[仕入先CD] = [M_企業食材].[配送部門CD]
        AND [M_発注用仕入先ｸﾞﾙｰﾌﾟ].[仕入先区分] = 2
@@ -544,7 +594,7 @@ PARTS
        AND [WH_発注状況一覧2014].[発注日] = :hacchuDate_21
        AND [WH_発注状況一覧2014].[仕入先CD] = 999999999
        AND [WH_発注状況一覧2014].[配送部門CD] = 配送部門.[配送部門CD]
-       AND [WH_発注状況一覧2014].[配送部門CD] <> :tenpoCode_24
+       AND [WH_発注状況一覧2014].[配送部門CD] <> :tenpoCode_25
        AND [WH_発注状況一覧2014].[選択] = 1
    )
 PARTS

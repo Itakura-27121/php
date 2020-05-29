@@ -59,17 +59,8 @@ class Tmrc00Controller extends BaseAspitMasterController
     //region 定数
     /** 画面Revision。 */
     const REVISION = 'YY.M.D';
-    /** 表示件数初期値。 */
-    const PAGE_LIMIT_DEFAULT = 10;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
+    /** 帳票履歴表示日数　直近3日 */
+    const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion
 
     /** @var string FCMode。 */
@@ -164,10 +155,11 @@ class Tmrc00Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmrc00', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmrc00', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'tmrc00', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tmrc00', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmrc00', 'loadHistoryLayer');
+            $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'workUserType'));
@@ -256,56 +248,6 @@ class Tmrc00Controller extends BaseAspitMasterController
             , 'colList'
             , 'detailList'
         ));
-    }
-
-    /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/master/tmrc00/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tmrc00Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Tmrc00Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmrc00Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
     }
 
     /**
@@ -438,32 +380,16 @@ class Tmrc00Controller extends BaseAspitMasterController
      */
     public function loadHistoryLayer()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('履歴レイヤHTML読み込み処理');
         $this->logger->debug('Tmrc00Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmrc00Dao($this);
-        $downloadKeepDays = Tmrc00Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
-        $limitCount = Tmrc00Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $previewKeepDays = Tmrc00Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable('now')->getTimestamp();
         $existsProcessing = false;
 
         try {
-            //・ダウンロードログテーブルのレコード取得
-            $this->logger->debug('Tmrc00Controller->loadHistoryLayer：ダウンロードログテーブルのレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $downloadKeepDays);
-            if ($downloadLogList) {
-                $this->logger->debug('Tmrc00Controller->loadHistoryLayer：ダウンロード検索条件テーブルのレコード取得');
-                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $downloadKeepDays);
-            }
-
-            //・アップロードログテーブルのレコード取得
-            $this->logger->debug('Tmrc00Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
-            $uploadLogList = $dao->selectUploadHistory($limitCount);
-
             //・プレビューログテーブルのレコード取得
             $this->logger->debug('Tmrc00Controller->loadHistoryLayer：プレビューログテーブルのレコード取得');
             $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
@@ -474,26 +400,10 @@ class Tmrc00Controller extends BaseAspitMasterController
 
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
-            foreach ($downloadLogList as $downloadLog) {
-                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
+            foreach ($previewLogList as $previewLog) {
+                if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
                     $existsProcessing = true;
                     break;
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($uploadLogList as $uploadLog) {
-                    if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($previewLogList as $previewLog) {
-                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
                 }
             }
 
@@ -506,8 +416,7 @@ class Tmrc00Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
+        $this->set(compact('resultCode', 'resultMessage', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'previewKeepDays'));
     }
 
 

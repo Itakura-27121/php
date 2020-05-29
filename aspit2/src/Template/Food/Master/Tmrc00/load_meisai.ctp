@@ -121,7 +121,7 @@ $monthList = array_reduce($colList, function ($carry, $date) {
             $pageInfoListList[2][3] = '仕入先';
             $pageInfoListList[2][4] = '：';
             if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
-                $pageInfoListList[2][5] = $this->AspitFood->select('page_loadMeisai', $pageList, ['val' => $pageCode]);
+                $pageInfoListList[2][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
             } else {
                 $pageInfoListList[2][5] = '仕入先名称';
             }
