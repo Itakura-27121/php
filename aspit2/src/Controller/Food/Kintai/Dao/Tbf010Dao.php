@@ -883,8 +883,6 @@ WHERE
   B_勤怠実績F.企業CD = :kigyoCode
   AND B_勤怠実績F.社員CD = :shainCode
   AND B_勤怠実績F.年月日 = :nengappi
-  AND ISNULL(B_勤怠実績F.出勤時間, '') <> ''
-  AND ISNULL(B_勤怠実績F.退勤時間, '') <> ''
 SQL;
 
         //プリペアドステートメント
