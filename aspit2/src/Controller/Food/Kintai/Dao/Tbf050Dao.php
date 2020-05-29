@@ -6866,6 +6866,7 @@ SQL;
      *
      * @param string $createDateTime [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
      * @param string $tenpoCode      [WB_勤怠実績ﾃﾞｰﾀ更新F].[店舗CD]
+     * @param
      * @return array
      * @throws AspitException DBエラー発生時
      */
@@ -6880,6 +6881,13 @@ FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
 LEFT JOIN M_部署 WITH(NOLOCK)
 ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = M_部署.企業CD
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD = M_部署.部署CD
+LEFT JOIN M_店舗部署設定 WITH(NOLOCK)
+ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = M_店舗部署設定.企業CD
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = M_店舗部署設定.店舗CD
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD = M_店舗部署設定.部署CD
+LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
+ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = TMP_店舗別勤怠基本.企業CD
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = TMP_店舗別勤怠基本.店舗CD
 LEFT JOIN
 (SELECT 企業CD, 社員CD, 年月日, 応援先店舗CD
  FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
@@ -6897,7 +6905,10 @@ SQL;
         if ($this->notEmpty($tenpoCode)) {
             $sql .= ' AND (WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = :tenpoCode_2 OR 応援データ.応援先店舗CD = :tenpoCode_3)';
         }
-        $sql .= ' ORDER BY WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD, WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD';
+        $sql .= <<<PARTS
+ORDER BY CASE WHEN ISNULL(TMP_店舗別勤怠基本.部署管理単位, 0) = 1 THEN ISNULL(M_店舗部署設定.部署表示順, 99999) ELSE 99999 END
+        ,WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD, WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD
+PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
