@@ -104,7 +104,7 @@ use App\View\AspitFoodView;
                         </td>
                     <?php else: ?>
                         <td class="criteria-cell-label">
-                            企業
+                            企業<?= $fcmode === FcMode::FC_SEE ? '(R)' : '(E)'; ?>
                         </td>
                     <?php endif; ?>
                     <td>
