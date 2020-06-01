@@ -34,6 +34,7 @@
  *
  * @version Rev 18.2.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村み
  * @version Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） 部署セレクトに「ignoreWorkTenpo」オプションの追加 by 吉村
+ * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 
 //DateObj
