@@ -5484,17 +5484,19 @@ SELECT CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学�
              AND [M_変形労働基本設定].[留学生管理区分] IN ([M_社員].[管理区分], [M_社員].[管理区分2], [M_社員].[管理区分3])
             THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学生]
             WHEN [M_社員].[社員区分] = 0
-            THEN CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間],   0) > 0 THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間]
-                      WHEN ISNULL([M_社員].[所定時間],              0) > 0 THEN [M_社員].[所定時間]
-                      WHEN ISNULL(M_所定時間設定_店舗.[日所定時間], 0) > 0 THEN M_所定時間設定_店舗.[日所定時間]
-                      WHEN ISNULL(M_所定時間設定_業態.[日所定時間], 0) > 0 THEN M_所定時間設定_業態.[日所定時間]
-                      WHEN ISNULL(M_所定時間設定_企業.[日所定時間], 0) > 0 THEN M_所定時間設定_企業.[日所定時間]
-                 END
-            ELSE CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間PA],   0) > 0 THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間PA]
+            THEN CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間],     0) > 0 THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間]
                       WHEN ISNULL([M_社員].[所定時間],                0) > 0 THEN [M_社員].[所定時間]
-                      WHEN ISNULL(M_所定時間設定_店舗.[日所定時間PA], 0) > 0 THEN M_所定時間設定_店舗.[日所定時間PA]
-                      WHEN ISNULL(M_所定時間設定_業態.[日所定時間PA], 0) > 0 THEN M_所定時間設定_業態.[日所定時間PA]
-                      WHEN ISNULL(M_所定時間設定_企業.[日所定時間PA], 0) > 0 THEN M_所定時間設定_企業.[日所定時間PA]
+                      WHEN ISNULL(M_所定時間設定_店舗.[日所定時間],   0) > 0 THEN M_所定時間設定_店舗.[日所定時間]
+                      WHEN ISNULL(M_所定時間設定_FC企業.[日所定時間], 0) > 0 THEN M_所定時間設定_FC企業.[日所定時間]
+                      WHEN ISNULL(M_所定時間設定_業態.[日所定時間],   0) > 0 THEN M_所定時間設定_業態.[日所定時間]
+                      WHEN ISNULL(M_所定時間設定_企業.[日所定時間],   0) > 0 THEN M_所定時間設定_企業.[日所定時間]
+                 END
+            ELSE CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間PA],     0) > 0 THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間PA]
+                      WHEN ISNULL([M_社員].[所定時間],                  0) > 0 THEN [M_社員].[所定時間]
+                      WHEN ISNULL(M_所定時間設定_店舗.[日所定時間PA],   0) > 0 THEN M_所定時間設定_店舗.[日所定時間PA]
+                      WHEN ISNULL(M_所定時間設定_FC企業.[日所定時間PA], 0) > 0 THEN M_所定時間設定_FC企業.[日所定時間PA]
+                      WHEN ISNULL(M_所定時間設定_業態.[日所定時間PA],   0) > 0 THEN M_所定時間設定_業態.[日所定時間PA]
+                      WHEN ISNULL(M_所定時間設定_企業.[日所定時間PA],   0) > 0 THEN M_所定時間設定_企業.[日所定時間PA]
                  END
        END
   FROM [M_社員] WITH(NOLOCK)
@@ -5503,15 +5505,15 @@ SELECT CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学�
    AND [M_店舗].[店舗CD] = [M_社員].[店舗CD]
   LEFT JOIN [M_変形労働基本設定] WITH(NOLOCK)
     ON [M_変形労働基本設定].[企業CD] = [M_社員].[企業CD]
-  LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_業態
+  LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_業態 WITH(NOLOCK)
     ON M_変形労働ﾊﾟﾀｰﾝ選択_業態.企業CD = [M_店舗].[企業CD]
    AND M_変形労働ﾊﾟﾀｰﾝ選択_業態.業態CD = [M_店舗].[業態CD]
    AND M_変形労働ﾊﾟﾀｰﾝ選択_業態.店舗CD = 0
-  LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_店舗
+  LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_店舗 WITH(NOLOCK)
     ON M_変形労働ﾊﾟﾀｰﾝ選択_店舗.企業CD = [M_店舗].[企業CD]
    AND M_変形労働ﾊﾟﾀｰﾝ選択_店舗.業態CD = 0
    AND M_変形労働ﾊﾟﾀｰﾝ選択_店舗.店舗CD = [M_店舗].[店舗CD]
-  LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ]
+  LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ] WITH(NOLOCK)
     ON [M_変形労働ﾊﾟﾀｰﾝ].[企業CD] = [M_店舗].[企業CD]
    AND [M_変形労働ﾊﾟﾀｰﾝ].[変形労働ﾊﾟﾀｰﾝCD] = CASE WHEN ISNULL([M_社員].[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN [M_社員].[変形労働ﾊﾟﾀｰﾝCD]
                                                   WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_店舗.[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_店舗.[変形労働ﾊﾟﾀｰﾝCD]
@@ -5521,15 +5523,22 @@ SELECT CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学�
    AND [M_変形労働基本設定].[変形労働種別] <> 1
    AND [M_変形労働基本設定].[月変形適用開始日] <= :nengappi_1
    AND [M_変形労働基本設定].[月変形適用終了日] >= :nengappi_2
-  LEFT JOIN [M_所定時間設定] AS M_所定時間設定_企業
+  LEFT JOIN [M_所定時間設定] AS M_所定時間設定_企業 WITH(NOLOCK)
     ON M_所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
    AND M_所定時間設定_企業.[業態CD] = 0
    AND M_所定時間設定_企業.[店舗CD] = 0
-  LEFT JOIN [M_所定時間設定] AS M_所定時間設定_業態
+  LEFT JOIN [M_所定時間設定] AS M_所定時間設定_業態 WITH(NOLOCK)
     ON M_所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
    AND M_所定時間設定_企業.[業態CD] = [M_店舗].[業態CD]
    AND M_所定時間設定_企業.[店舗CD] = 0
-  LEFT JOIN [M_所定時間設定] AS M_所定時間設定_店舗
+  LEFT JOIN [M_企業修正] AS FC設定 WITH(NOLOCK)
+    ON FC設定.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+   AND FC設定.[ＦＣ店舗設定] = 1
+  LEFT JOIN [M_所定時間設定] AS M_所定時間設定_FC企業 WITH(NOLOCK)
+    ON M_所定時間設定_FC企業.[企業CD] = ISNULL(FC設定.[企業CD], 0)
+   AND M_所定時間設定_FC企業.[業態CD] = 0
+   AND M_所定時間設定_FC企業.[店舗CD] = 0
+  LEFT JOIN [M_所定時間設定] AS M_所定時間設定_店舗 WITH(NOLOCK)
     ON M_所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
    AND M_所定時間設定_企業.[業態CD] = 0
    AND M_所定時間設定_企業.[店舗CD] = [M_店舗].[店舗CD]

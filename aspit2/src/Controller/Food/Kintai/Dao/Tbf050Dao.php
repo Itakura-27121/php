@@ -4212,26 +4212,30 @@ SQL;
         $sql = <<<SQL
 SELECT
  CASE WHEN ISNULL(日所定時間_従業員, 0) > 0 THEN 日所定時間_従業員
-      WHEN ISNULL(日所定時間_店舗, 0) > 0 THEN 日所定時間_店舗
-      WHEN ISNULL(日所定時間_業態, 0) > 0 THEN 日所定時間_業態
-      WHEN ISNULL(日所定時間_企業, 0) > 0 THEN 日所定時間_企業
+      WHEN ISNULL(日所定時間_店舗,   0) > 0 THEN 日所定時間_店舗
+      WHEN ISNULL(日所定時間_FC企業, 0) > 0 THEN 日所定時間_FC企業
+      WHEN ISNULL(日所定時間_業態,   0) > 0 THEN 日所定時間_業態
+      WHEN ISNULL(日所定時間_企業,   0) > 0 THEN 日所定時間_企業
  END AS 日所定時間
-,CASE WHEN ISNULL(日所定時間_従業員, 0) > 0 THEN 日所定時間_従業員
-      WHEN ISNULL(日所定時間PA_店舗, 0) > 0 THEN 日所定時間PA_店舗
-      WHEN ISNULL(日所定時間PA_業態, 0) > 0 THEN 日所定時間PA_業態
-      WHEN ISNULL(日所定時間PA_企業, 0) > 0 THEN 日所定時間PA_企業
+,CASE WHEN ISNULL(日所定時間_従業員,   0) > 0 THEN 日所定時間_従業員
+      WHEN ISNULL(日所定時間PA_店舗,   0) > 0 THEN 日所定時間PA_店舗
+      WHEN ISNULL(日所定時間PA_FC企業, 0) > 0 THEN 日所定時間PA_FC企業
+      WHEN ISNULL(日所定時間PA_業態,   0) > 0 THEN 日所定時間PA_業態
+      WHEN ISNULL(日所定時間PA_企業,   0) > 0 THEN 日所定時間PA_企業
  END AS 日所定時間PA
 ,:workStartTime AS 出勤時間
 ,:workEndTime AS 退勤時間
 FROM
 (SELECT
   M_社員.所定時間 AS 日所定時間_従業員
- ,M_所定時間設定_企業.日所定時間 AS 日所定時間_企業
- ,M_所定時間設定_企業.日所定時間PA AS 日所定時間PA_企業
- ,M_所定時間設定_業態.日所定時間 AS 日所定時間_業態
- ,M_所定時間設定_業態.日所定時間PA AS 日所定時間PA_業態
- ,M_所定時間設定_店舗.日所定時間 AS 日所定時間_店舗
- ,M_所定時間設定_店舗.日所定時間PA AS 日所定時間PA_店舗
+ ,M_所定時間設定_企業.日所定時間     AS 日所定時間_企業
+ ,M_所定時間設定_企業.日所定時間PA   AS 日所定時間PA_企業
+ ,M_所定時間設定_業態.日所定時間     AS 日所定時間_業態
+ ,M_所定時間設定_業態.日所定時間PA   AS 日所定時間PA_業態
+ ,M_所定時間設定_FC企業.日所定時間   AS 日所定時間_FC企業
+ ,M_所定時間設定_FC企業.日所定時間PA AS 日所定時間PA_FC企業
+ ,M_所定時間設定_店舗.日所定時間     AS 日所定時間_店舗
+ ,M_所定時間設定_店舗.日所定時間PA   AS 日所定時間PA_店舗
  FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
  INNER JOIN M_社員 WITH(NOLOCK)
  ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = M_社員.企業CD
@@ -4247,6 +4251,13 @@ FROM
  ON M_社員.企業CD = M_所定時間設定_業態.企業CD
  AND M_所定時間設定_業態.業態CD = M_店舗.業態CD
  AND M_所定時間設定_業態.店舗CD = 0
+ LEFT JOIN [M_企業修正] AS FC設定 WITH(NOLOCK)
+ ON FC設定.企業CD = M_店舗.FCｵｰﾅｰ企業CD
+ AND FC設定.[ＦＣ店舗設定] = 1
+ LEFT JOIN M_所定時間設定 AS M_所定時間設定_FC企業 WITH(NOLOCK)
+ ON M_所定時間設定_FC企業.企業CD = ISNULL(FC設定.企業CD, 0)
+ AND M_所定時間設定_FC企業.業態CD = 0
+ AND M_所定時間設定_FC企業.店舗CD = 0
  LEFT JOIN M_所定時間設定 AS M_所定時間設定_店舗 WITH(NOLOCK)
  ON M_社員.企業CD = M_所定時間設定_店舗.企業CD
  AND M_所定時間設定_店舗.業態CD = 0
@@ -6880,6 +6891,13 @@ FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
 LEFT JOIN M_部署 WITH(NOLOCK)
 ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = M_部署.企業CD
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD = M_部署.部署CD
+LEFT JOIN M_店舗部署設定 WITH(NOLOCK)
+ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = M_店舗部署設定.企業CD
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = M_店舗部署設定.店舗CD
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD = M_店舗部署設定.部署CD
+LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
+ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = TMP_店舗別勤怠基本.企業CD
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = TMP_店舗別勤怠基本.店舗CD
 LEFT JOIN
 (SELECT 企業CD, 社員CD, 年月日, 応援先店舗CD
  FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
@@ -6897,7 +6915,10 @@ SQL;
         if ($this->notEmpty($tenpoCode)) {
             $sql .= ' AND (WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = :tenpoCode_2 OR 応援データ.応援先店舗CD = :tenpoCode_3)';
         }
-        $sql .= ' ORDER BY WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD, WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD';
+        $sql .= <<<PARTS
+ORDER BY WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD
+        ,CASE WHEN ISNULL(TMP_店舗別勤怠基本.部署管理単位, 0) = 1 THEN ISNULL(M_店舗部署設定.部署表示順, 99999) ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD END
+PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
