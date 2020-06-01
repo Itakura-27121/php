@@ -89,7 +89,7 @@ $colspan = 6;
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">請求先ＦＡＸ番号</td>
+                    <td class="criteria-cell-label">請求先FAX番号</td>
                     <td colspan="<?= $colspan; ?>">
                         <?= $this->AspitFood->text('seikyuSakiFax', 13, ['id' => 'seikyuSakiFax_loadLayerFcKanriMaster', 'class' => 'alphabet', 'val' => $fcKanriList['請求先FAX番号']]); ?>
                         （例）999-999-9999
@@ -346,7 +346,7 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
                             <div>
-                                <?= $this->AspitFood->text('royaltyRate', 6, ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'numeric-6', 'val' => $fcKanriList['ﾛｲﾔﾘﾃｨ掛率']]); ?>
+                                <?= $this->AspitFood->text('royaltyRate', 6, ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'numeric-6', 'val' => number_format($fcKanriList['ﾛｲﾔﾘﾃｨ掛率'], 1, '.', '')]); ?>
                                 ％
                             </div>
                             <span>※０％が設定されている場合はロイヤリティの計算は行われません</span>

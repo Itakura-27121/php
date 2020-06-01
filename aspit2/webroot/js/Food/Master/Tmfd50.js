@@ -798,59 +798,153 @@ function asOnClick_updateFcKanriMaster() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateFcKanriMaster() {
-    if (!afValidate_loadLayerFcKanriMaster()) {
+    var $obj;
+    var $obj2;
+    var $obj3;
+    //請求書名称：最大長チェック(最大50桁)
+    $obj = $("#seikyuName_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求書名称", 50)) {
         return false;
     }
-    //チェックOK
-    return true;
-}
+    //請求先郵便番号：最大長チェック(最大8桁)
+    $obj = $("#seikyuSakiPostalCode_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求先郵便番号", 8)) {
+        return false;
+    }
+    //請求先住所１：最大長チェック(最大50桁)
+    $obj = $("#seikyuSakiAddress1_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求先住所１", 50)) {
+        return false;
+    }
+    //請求先住所２：最大長チェック(最大50桁)
+    $obj = $("#seikyuSakiAddress2_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求先住所２", 50)) {
+        return false;
+    }
+    //請求先担当者：最大長チェック(最大50桁)
+    $obj = $("#seikyuSakiStaff_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求先担当者", 50)) {
+        return false;
+    }
+    //請求先電話番号：最大長チェック(最大13桁)
+    $obj = $("#seikyuSakiTel_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求先電話番号", 13)) {
+        return false;
+    }
+    //請求先FAX番号：最大長チェック(最大13桁)
+    $obj = $("#seikyuSakiFax_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求先FAX番号", 13)) {
+        return false;
+    }
+    //請求元情報１：最大長チェック(最大50桁)
+    $obj = $("#seikyuMotoInfo1_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求元情報１", 50)) {
+        return false;
+    }
+    //請求元情報２：最大長チェック(最大50桁)
+    $obj = $("#seikyuMotoInfo2_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求元情報２", 50)) {
+        return false;
+    }
+    //請求元情報３：最大長チェック(最大50桁)
+    $obj = $("#seikyuMotoInfo3_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求元情報３", 50)) {
+        return false;
+    }
+    //取引先銀行：必須
+    $obj = $("#bank");
+    if (!aspit.validateSelected($obj, "取引先銀行")) {
+        return false;
+    }
 
+    //取引先銀行支店、預金種別、口座番号
+    //・取引先銀行（支店）が設定済、預金種別が未設定
+    //・取引先銀行（支店）が設定済、預金種別が設定済、口座番号が未設定
+    //・取引先銀行（支店）が未設定、預金種別が設定済
+    //・取引先銀行（支店）が未設定、預金種別が未設定、口座番号が設定済
+    $obj = $("#bankBranch");
+    $obj2 = $("#depositType_loadLayerFcKanriMaster");
+    $obj3 = $("#accountNumber_loadLayerFcKanriMaster");
+    if ($obj.val() !== "0") {
+        if (!aspit.validateSelected($obj2, "預金種別", ["9"])) {
+            return false;
+        }
+        if (!aspit.validateNotEmpty($obj3, "口座番号")) {
+            return false;
+        }
+        if (!aspit.validateNumeric($obj3, "口座番号", 7)) {
+            return false;
+        }
+    } else {
+        if ($obj2.val() !== "9") {
+            if (!aspit.validateSelected($obj, "取引先銀行支店")) {
+                return false;
+            }
+        }
+        if ($obj3.val() !== "") {
+            if (!aspit.validateSelected($obj, "取引先銀行支店")) {
+                return false;
+            }
+        }
+    }
 
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerFcKanriMaster() {
-    //var $obj;
-    // //コード：コードチェック(最大8桁)
-    // $obj = $("#code_loadLayerFcKanriMaster");
-    // if (!aspit.validateNotEmpty($obj, "コード")) {
-    //     return false;
-    // }
-    // if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-    //     return false;
-    // }
-    //
-    // //名称：最大長チェック(最大30桁)
-    // $obj = $("#name_loadLayerFcKanriMaster");
-    // if (!aspit.validateMaxLength($obj, "名称", 30)) {
-    //     return false;
-    // }
-    //
-    // //数量：数値チェック(整数8桁・最小値・最大値)
-    // $obj = $("#amount_loadLayerFcKanriMaster");
-    // if (!aspit.validateNotEmpty($obj, "数量")) {
-    //     return false;
-    // }
-    // if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-    //     return false;
-    // }
-    //
-    // //倍率：数値チェック(整数4桁,小数3桁)
-    // $obj = $("#rate_loadLayerFcKanriMaster");
-    // if (!aspit.validateNotEmpty($obj, "倍率")) {
-    //     return false;
-    // }
-    // if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-    //     return false;
-    // }
-    //
-    // //ファイル名：最大長チェック(最大100桁)
-    // $obj = $("#fileName_loadLayerFcKanriMaster");
-    // if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-    //     return false;
-    // }
+    //課金対象仕入先：必須1件以上
+    $obj = $("#shiiresaki_loadLayerFcKanriMaster");
+    if (!aspit.validateSelected($obj, "課金対象仕入先")) {
+        return false;
+    }
+    //ロイヤリティ掛率：必須　数値チェック(整数4桁・小数1桁・最小値・最大値)
+    $obj = $("#royaltyRate_loadLayerFcKanriMaster");
+    if (!aspit.validateNotEmpty($obj, "ロイヤリティ掛率")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($obj, "ロイヤリティ掛率", 4, 1, 0)) {
+        return false;
+    }
+    //ロイヤリティ上限金額：数値チェック(整数10桁・最小値0・最大値9999999999)
+    $obj = $("#royaltyMaxKingaku_loadLayerFcKanriMaster");
+    if (!aspit.validateNumeric($obj, "ロイヤリティ上限金額", 10, 0, 0)) {
+        return false;
+    }
+    //ロイヤリティ下限金額：数値チェック(整数10桁・最小値0・最大値9999999999)
+    $obj = $("#royaltyMinKingaku_loadLayerFcKanriMaster");
+    if (!aspit.validateNumeric($obj, "ロイヤリティ下限金額", 10, 0, 0)) {
+        return false;
+    }
+
+    //個別請求
+    var xIsNotRegister = false;
+    for (var xIdx = 1; xIdx <= 10; xIdx++) {
+        //・個別請求．項目名が未設定、個別請求．金額が設定済
+        //・個別請求．項目名が設定済、個別請求．金額が未設定
+        $obj = $("#columnName_loadLayerFcKanriMaster_" + xIdx);
+        $obj2 = $("#kingaku_loadLayerFcKanriMaster_" + xIdx);
+        $obj3 = $("#taxRateKubun_loadLayerFcKanriMaster_" + xIdx);
+        if ($obj.val() !== "") {
+            //項目名：最大長チェック(最大50桁)
+            if (!aspit.validateMaxLength($obj, "項目名", 50)) {
+                return false;
+            }
+            if (!aspit.validateNotEmpty($obj2, "金額")) {
+                return false;
+            }
+            //金額：数値チェック(整数10桁・最小値0・最大値9999999999)
+            if (!aspit.validateNumeric($obj2, "金額", 10, 0, 0)) {
+                return false;
+            }
+            //税率区分：必須
+            if (!aspit.validateSelected($obj3, "税率区分")) {
+                return false;
+            }
+        } else if ($obj2.val() !== "") {
+            xIsNotRegister = true;
+        }
+    }
+    if (xIsNotRegister) {
+        if (!confirm("項目名が未設定の項目は登録されませんがよろしいですか？")) {
+            return false;
+        }
+    }
 
     //チェックOK
     return true;
