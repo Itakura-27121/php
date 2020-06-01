@@ -4146,8 +4146,8 @@ INNER JOIN M_社員 WITH(NOLOCK)
 ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = M_社員.企業CD
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = M_社員.社員CD
 INNER JOIN M_店舗 WITH(NOLOCK)
-ON M_社員.企業CD = M_店舗.企業CD
-AND M_社員.店舗CD = M_店舗.店舗CD
+ON M_店舗.企業CD = M_社員.企業CD
+AND M_店舗.店舗CD = CASE WHEN M_社員.新店舗開始日 <= :nengappi_1 THEN M_社員.新店舗CD ELSE M_社員.店舗CD END
 LEFT JOIN M_変形労働基本設定 WITH(NOLOCK)
 ON M_社員.企業CD = M_変形労働基本設定.企業CD
 LEFT JOIN M_変形労働ﾊﾟﾀｰﾝ選択 AS M_変形労働ﾊﾟﾀｰﾝ選択_業態 WITH(NOLOCK)
@@ -4173,7 +4173,7 @@ AND WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = :kigyoCode
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = :employeeCode
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = :nengappi
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = :nengappi_2
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -4183,7 +4183,8 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('nengappi', $nengappi);
+        $stmt->bindStrValue('nengappi_1', $nengappi);
+        $stmt->bindStrValue('nengappi_2', $nengappi);
         try {
             $lateEarlyInfo = $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
@@ -4241,8 +4242,8 @@ FROM
  ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = M_社員.企業CD
  AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = M_社員.社員CD
  INNER JOIN M_店舗 WITH(NOLOCK)
- ON M_社員.企業CD = M_店舗.企業CD
- AND M_社員.店舗CD = M_店舗.店舗CD
+ ON M_店舗.企業CD = M_社員.企業CD
+ AND M_店舗.店舗CD = CASE WHEN M_社員.新店舗開始日 <= :nengappi_1 THEN M_社員.新店舗CD ELSE M_社員.店舗CD END
  LEFT JOIN M_所定時間設定 AS M_所定時間設定_企業 WITH(NOLOCK)
  ON M_社員.企業CD = M_所定時間設定_企業.企業CD
  AND M_所定時間設定_企業.業態CD = 0
@@ -4267,7 +4268,7 @@ FROM
  AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0
  AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = :kigyoCode
  AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = :employeeCode
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = :nengappi) AS 勤怠時間情報
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = :nengappi_2) AS 勤怠時間情報
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -4277,7 +4278,8 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('nengappi', $nengappi);
+        $stmt->bindStrValue('nengappi_1', $nengappi);
+        $stmt->bindStrValue('nengappi_2', $nengappi);
         try {
             $lateEarlyInfo = $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
