@@ -25,39 +25,10 @@ use App\View\AspitFoodView;
  * @var array         $detailList
  * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） 新規作成 by 吉村
  */
-//TODO: 現時点ではダミー値
-$pageList = [
-    '446000000001' => 'yosi_k0_本_文字数限界まで長く!',
-    '446000002222' => '弐弐弐弐弐弐弐弐弐弐弐弐弐弐弐',
-    '446000002224' => 'yosi_k0_店4',
-];
-$pageCode = '446000002222';
 $pageCodeList = array_keys($pageList);
-
 $dummyPagingData = new PagingItem();
 $dummyPagingData->page = array_search($pageCode, $pageCodeList) + 1;
 $dummyPagingData->maxpage = count($pageCodeList);
-
-$rowList = [];
-$rowList[] = [
-    'level_1' => ['code' => '44606666', 'name' => '試行仕入先_yosi_s6'],
-    'level_2' => [['code' => '0', 'name' => '基本配送']],
-];
-$rowList[] = [
-    'level_1' => ['code' => '44607777', 'name' => '試行仕入先_yosi_s7'],
-    'level_2' => [['code' => '0', 'name' => '基本配送']],
-];
-$rowList[] = [
-    'level_1' => ['code' => '2235', 'name' => '(配送)yosi_k0_配送15'],
-    'level_2' => [['code' => '0', 'name' => '基本配送'], ['code' => '1', 'name' => '配送パターン1']],
-];
-
-$colList = [];
-$date = date_create_immutable('2020/05/28');
-for ($diff = 0; $diff < 31; $diff++) {
-    $colList[] = $date->modify("+{$diff} day");
-}
-
 $monthList = array_reduce($colList, function ($carry, $date) {
     $month = $date->format('n');
     if (!array_key_exists($month, $carry)) {
@@ -70,6 +41,15 @@ $monthList = array_reduce($colList, function ($carry, $date) {
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->hidden('createDateTime', ['val' => $requestData['createDateTime']]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
+<?= $this->AspitFood->hidden('pattern', ['val' => $requestData['pattern']]); ?>
+<?= $this->AspitFood->hidden('targetDate', ['val' => $requestData['targetDate']]); ?>
+<?= $this->AspitFood->hidden('kigyoName', ['val' => $requestData['kigyoName']]); ?>
+<?= $this->AspitFood->hidden('tenpoName', ['val' => $requestData['tenpoName']]); ?>
+<?= $this->AspitFood->hidden('shiiresakiName', ['val' => $requestData['shiiresakiName']]); ?>
+<?= $this->AspitFood->hidden('pageUnit', ['val' => $requestData['pageUnit']]); ?>
+<?= $this->AspitFood->formEnd(); ?>
 <div id="pageInfoArea_loadMeisai" class="base-color-border">
     <?php
     $pageInfoListList = [['', '', '', '', '', ''], ['', '', '', '', '', ''], ['', '', '', '', '', '']];
@@ -102,7 +82,7 @@ $monthList = array_reduce($colList, function ($carry, $date) {
         if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
             $pageInfoListList[1][5] = '店舗名称';
         } else {
-            $pageInfoListList[1][5] = $this->AspitFood->select('page_loadMeisai', $pageList, ['val' => $pageCode]);
+            $pageInfoListList[1][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
         }
     }
     //・表示単位
@@ -139,8 +119,12 @@ $monthList = array_reduce($colList, function ($carry, $date) {
     </table>
 </div>
 <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-    <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">全データ出力</div>
-    <div id="previewPage_loadMeisai" class="toggle-checkbox-button text-button">選択データ出力</div>
+    <?php if ($dummyPagingData->maxpage > 1): ?>
+        <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">全データ出力</div>
+        <div id="previewPage_loadMeisai" class="toggle-checkbox-button text-button">選択データ出力</div>
+    <?php else: ?>
+        <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">データ出力</div>
+    <?php endif; ?>
     <?= $this->AspitPaginator->prev($dummyPagingData, 'loadMeisai_'); ?>
     <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
 </div>
@@ -219,6 +203,5 @@ $monthList = array_reduce($colList, function ($carry, $date) {
     </div>
 <?php endif; ?>
 
-<?= $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 

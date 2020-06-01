@@ -5,8 +5,6 @@
  * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） 新規作成 by 吉村
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
 
 /*region index用 */
 #criteriaTable {
@@ -133,7 +131,7 @@
 
 /*region loadHistoryLayer用 */
 #layerContainer_loadHistoryLayer {
-    width: 1000px;
+    width: 660px;
     height: auto;
     padding: 10px;
 }
