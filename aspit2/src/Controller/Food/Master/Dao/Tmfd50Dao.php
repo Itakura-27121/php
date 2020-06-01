@@ -634,6 +634,43 @@ SQL;
         //複数項目取得
         return $stmt->selectArrayData();
     }
+
+    /**
+     * 選択課金対象仕入先の[M_企業仕入先]取得処理。
+     *
+     * @param string $fcSeeKigyoCode     選択FCｼﾞｰ企業CD
+     * @param string $shiiresakiCodeList 選択仕入先CDリスト(カンマ区切り）
+     * @return array 課金対象仕入先リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectKigyoShiiresaki(string $fcSeeKigyoCode, string $shiiresakiCodeList): array
+    {
+        $sql = <<<SQL
+SELECT
+ [M_企業仕入先].[消費税計算方法区分]
+,[M_企業仕入先].[消費税端数処理区分]
+,[M_企業仕入先].[消費税計算区分]
+ FROM [M_企業仕入先] WITH(NOLOCK)
+ WHERE [M_企業仕入先].[企業CD] = :fcSeeKigyoCode
+   AND [M_企業仕入先].[仕入先CD] IN (:shiiresakiCode)
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('fcSeeKigyoCode', $fcSeeKigyoCode);
+        $list = explode(',', $shiiresakiCodeList);
+        $valuesList = [];
+        foreach ($list as $key => $code) {
+            $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
+            $valuesList[] = ":shiiresakiCode_{$suffix}";
+            $parameterInfoList->addIntValue("shiiresakiCode_{$suffix}", $code);
+        }
+        $sql = str_replace(":shiiresakiCode", implode(',', $valuesList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
     //endregion
 
     //region updateメソッドでの利用を想定したサンプルメソッド

@@ -7,6 +7,7 @@
 /*global URL_UPDATE_FC_KANRI_MASTER: false */
 /*global URL_LOAD_LAYER_FC_KANRI_MASTER: false */
 /*global URL_LOAD_LAYER_CHOICE_SHIIRESAKI: false */
+/*global URL_GET_SETTING_LIST: false */
 
 
 /**
@@ -34,6 +35,11 @@ var dfd_bankBranch;
 //選択中FCｼﾞｰ企業情報
 var fcSeeKigyoCode = 0;
 var fcSeeKigyoName = "";
+//企業仕入先マスタ
+var isExistSetting = false;
+var selectedCalcMethod = "";    //消費税計算方法区分 : 全て一致しない場合、"-1"。マスタが取得できない場合、""。
+var selectedHasuShori = "";     //消費税端数処理区分 : 全て一致しない場合、"-1"。マスタが取得できない場合、""。
+var isDenpyoUnit = false;       //消費税計算区分 が 全て1:伝票単位 の場合true。
 
 //region 共通定義の上書き関数
 
@@ -165,8 +171,12 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //ＦＣ管理マスタ設定レイヤ：残高管理
     $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=balanceKanri]", asOnChange_balanceKanri);
+    //ＦＣ管理マスタ設定レイヤ：請求書出力方法
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=outputType]", asToggle_taxCalculateUnit);
     //ＦＣ管理マスタ設定レイヤ：請求消費税計算方法
     $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=taxCalculateMethod]", asOnChange_taxCalculateMethod);
+    //ＦＣ管理マスタ設定レイヤ：請求消費税端数処理
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=hasuShori]", asToggle_taxCalculateUnit);
 
     //ＦＣ管理マスタ設定レイヤ：銀行<select>の変更イベント
     $(document).on("change", "#bank", function () {
@@ -540,6 +550,20 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
     //表示制御
     asOnChange_balanceKanri();
     asOnChange_taxCalculateMethod();
+    //選択仕入先の企業仕入先マスタを取得する
+    var xGetCurrentSelected = function () {
+        var currentSelected = $("#shiiresaki_loadLayerFcKanriMaster").val();
+        if (currentSelected) {
+            return currentSelected.join(",");
+        } else {
+            return "";
+        }
+    };
+    var xMergeData = [
+        {"name": "fcSeeKigyoCode", "value": fcSeeKigyoCode},
+        {"name": "currentSelected", "value": xGetCurrentSelected()}
+    ];
+    asGet_settingList(aspit.getFormData(null, xMergeData, null));
 
     if (!vResetFlg) {
         /*--------------------
@@ -607,6 +631,41 @@ function asOnChange_balanceKanri() {
 }
 
 /**
+ * 仕入分消費税計算単位の表示制御処理。
+ *
+ * ・仕入分消費税計算単位の表示制御
+ *   以下の条件を全て満たす場合、「伝票単位」を選択可とする。
+ *    1.請求対象の全仕入先の『消費税計算方法区分』が、画面：請求消費税計算方法 と一致する
+ *    2.請求対象の全仕入先の『消費税端数処理』が、画面：請求消費税端数処理 と一致する
+ *    3.請求対象の全仕入先の『消費税計算区分』が、全て"伝票単位"である
+ *    4.画面：請求書出力方法 が"仕入分とその他を分割して出力"を選択している
+ *
+ *   ※請求対象の全仕入先のマスタがない場合、上記の4のみ加味する。
+ */
+function asToggle_taxCalculateUnit() {
+    var $taxCalculateUnit = $("#layerForm_loadLayerFcKanriMaster input[name='taxCalculateUnit']");
+    switch ($(layerForm_loadLayerFcKanriMaster.outputType).filter(":checked").val()) {
+        case "1":
+            //一括出力
+            $taxCalculateUnit.eq(1).prop("disabled", true);
+            $taxCalculateUnit.eq(0).prop("checked", true);
+            break;
+        case "2":
+            //仕入分とその他を分割して出力
+            if (!isExistSetting ||
+                isDenpyoUnit &&
+                selectedCalcMethod === $(layerForm_loadLayerFcKanriMaster.taxCalculateMethod).filter(":checked").val() &&
+                selectedHasuShori === $(layerForm_loadLayerFcKanriMaster.hasuShori).filter(":checked").val()) {
+                $taxCalculateUnit.eq(1).prop("disabled", false);
+            } else {
+                $taxCalculateUnit.eq(1).prop("disabled", true);
+                $taxCalculateUnit.eq(0).prop("checked", true);
+            }
+            break;
+    }
+}
+
+/**
  * 請求消費税計算方法変更時処理。
  *
  * ・文言「税抜」「税抜」の表示切り替え
@@ -631,8 +690,9 @@ function asOnChange_taxCalculateMethod() {
             $royaltyMinKingakuLabel.text("(税込)");
             $kingakuLabel.text("税込");
             break;
-
     }
+    //仕入分消費税計算単位の表示制御
+    asToggle_taxCalculateUnit();
 }
 
 /**
@@ -858,6 +918,9 @@ function asSet_checkedShiiresaki() {
  *
  */
 function asOnClick_settingButton() {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //選択仕入先のセレクト
     var $option = $("#shiiresaki_loadLayerFcKanriMaster option");
     $option.each(function () {
         var $this = $(this);
@@ -873,6 +936,60 @@ function asOnClick_settingButton() {
         }
     });
     isModified_layerForm = true;
+
+    //選択仕入先の企業仕入先マスタを取得する
+    var xGetCurrentSelected = function () {
+        if (checkedList) {
+            return checkedList.join(",");
+        } else {
+            return "";
+        }
+    };
+    var xMergeData = [
+        {"name": "fcSeeKigyoCode", "value": fcSeeKigyoCode},
+        {"name": "currentSelected", "value": xGetCurrentSelected()}
+    ];
+    asGet_settingList(aspit.getFormData(null, xMergeData, null));
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
+}
+
+/**
+ * 設定リスト取得処理。
+ *
+ */
+function asGet_settingList(vData) {
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asGet_settingList"
+        , url: URL_GET_SETTING_LIST
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             * @property {bool} isExistSetting
+             * @property {string} calcMethod
+             * @property {string} hasuShori
+             * @property {bool} isDenpyoUnit
+             */
+            asShowMainMessage(json.resultMessage);
+            isExistSetting = json.isExistSetting;
+            selectedCalcMethod = json.calcMethod;
+            selectedHasuShori = json.hasuShori;
+            isDenpyoUnit = json.isDenpyoUnit;
+            //仕入分消費税計算単位の表示制御
+            asToggle_taxCalculateUnit();
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+        }
+    });
 }
 
 //endregion

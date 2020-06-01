@@ -81,6 +81,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_FC_KANRI_MASTER', 'tmfd50', 'updateFcKanriMaster');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FC_KANRI_MASTER', 'tmfd50', 'loadLayerFcKanriMaster');
             $this->addJsUrlParameter('URL_LOAD_LAYER_CHOICE_SHIIRESAKI', 'tmfd50', 'loadLayerChoiceShiiresaki');
+            $this->addJsUrlParameter('URL_GET_SETTING_LIST', 'tmfd50', 'getSettingList');
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData'));
@@ -242,10 +243,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             //課金対象仕入先の取得
             $list = $dao->selectShiiresakiList($fcSeeKigyoCode);
             //仕入先セレクト用
-            $shiiresakiOptions = [];
-            foreach ($list as $key => $row) {
-                $shiiresakiOptions[$row['仕入先CD']] = $row['仕入先名称'];
-            }
+            $shiiresakiOptions = array_column($list, '仕入先名称', '仕入先CD');
             //初期選択仕入先リスト
             $selectedOptions = array_diff(array_keys($shiiresakiOptions), $fcNotTargetShiiresakiList);
 
@@ -294,6 +292,74 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'fcSeeKigyoName', 'shiiresakiList', 'currentSelected'));
+    }
+
+    /**
+     * 設定リスト取得処理。
+     *
+     * URL:/ASPIT_BASE/food/juchu/tmfd50/getSettingList で呼ばれる。
+     */
+    public function getSettingList()
+    {
+        $this->logger->operation('設定リスト取得処理');
+        $this->logger->debug('tmfd50Controller->getSettingList：設定リスト取得処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new tmfd50Dao($this);
+        $requestData = $this->request->getData() + [
+                'fcSeeKigyoCode'  => '0',
+                'currentSelected' => '',
+            ];
+
+        try {
+            //・M_企業仕入先リストの取得
+            $settingList = $dao->selectKigyoShiiresaki($requestData['fcSeeKigyoCode'], $requestData['currentSelected']);
+            // - 仕入先請求消費税計算方法…[M_企業仕入先].[消費税計算方法区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
+            // - 請求消費税端数処理      …[M_企業仕入先].[消費税端数処理区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
+            // - 仕入分消費税計算単位    …[M_企業仕入先].[消費税計算区分]が 全て1:伝票単位 の場合、True。  それ以外の場合、Falseとする。
+            $isExistSetting = false;
+            $calcMethod = '';
+            $hasuShori = '';
+            $isDenpyoUnit = true;
+            if ($settingList) {
+                $isExistSetting = true;
+                /**
+                 * 指定値の比較を行う。
+                 *
+                 * 比較元が未代入 or 一致する場合、比較先を返す。異なる場合 '-1'を返す。
+                 *
+                 * @param string $temp  比較元
+                 * @param string $value 比較先
+                 * @return string
+                 */
+                $funcDiff = function (string $temp, string $value) {
+                    if ($temp === '' || $temp === $value) {
+                        return $value;
+                    } else {
+                        return '-1';
+                    }
+                };
+                foreach ($settingList as $key => $row) {
+                    $calcMethod = $funcDiff($calcMethod, $row['消費税計算方法区分']);
+                    $hasuShori = $funcDiff($hasuShori, $row['消費税端数処理区分']);
+                    if ($row['消費税計算区分'] !== '1') {
+                        $isDenpyoUnit = false;
+                    }
+                }
+            }
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+            $this->logger->error('tmfd50Controller->getSettingList：設定リスト取得失敗', $e);
+        }
+
+        //返却形式をJSON指定
+        $this->response->type('json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage', 'isExistSetting', 'calcMethod', 'hasuShori', 'isDenpyoUnit'));
     }
 
     /**
