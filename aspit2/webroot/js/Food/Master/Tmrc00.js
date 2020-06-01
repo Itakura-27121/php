@@ -341,6 +341,8 @@ function asHideMainMessage() {
 
 /**
  * loadMeisaiボタン押下時処理。
+ *
+ * TODO: asOnClick_kickExePreviewとの統合は後で考える
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
@@ -357,6 +359,7 @@ function asOnClick_loadMeisai() {
     }
     var $tenpo = $("#tenpo");
     if ($tenpo) {
+        // TODO: マルチセレクト対応は後で考える
         $("#tenpoName").val($tenpo.find("option:selected").text());
     }
     var $shiiresaki = $("#shiiresaki");
@@ -492,6 +495,8 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 /**
  * kickExePreviewボタン押下時処理。
+ *
+ * TODO: asOnClick_loadMeisaiとの統合は後で考える
  */
 function asOnClick_kickExePreview() {
     //入力内容を検証する
@@ -504,6 +509,7 @@ function asOnClick_kickExePreview() {
     }
     var $tenpo = $("#tenpo");
     if ($tenpo) {
+        // TODO: マルチセレクト対応は後で考える
         $("#tenpoName").val($tenpo.find("option:selected").text());
     }
     var $shiiresaki = $("#shiiresaki");

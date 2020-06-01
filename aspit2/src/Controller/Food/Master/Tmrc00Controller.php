@@ -254,8 +254,6 @@ class Tmrc00Controller extends BaseAspitMasterController
         $this->set(compact('resultCode', 'requestData', 'workUserType', 'fcmode', 'isTenpo'
             , 'pageList'
             , 'pageCode'
-            , 'tenpoList'
-            , 'tenpoCode'
             , 'rowList'
             , 'colList'
             , 'detailList'
