@@ -36,12 +36,13 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 18.8.22  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
- *           Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
+ *            Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
+ *            Rev 20.5.27  No.112  テストデータ作成自動化 by 力久
  */
 class Tbr310Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '18.11.1-2';
+    const REVISION = '20.5.27';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 20;
 
@@ -203,7 +204,10 @@ class Tbr310Controller extends BaseAspitKintaiController
                 break;
         }
         //'kigyo' をマージ
-        $meisaiFormData += ['kigyo' => $this->getWorkComCode()];
+        if ($meisaiFormData['fcmode'] !== FcMode::FC_SEE){
+            //ジーログオン時以外、選択企業CDに自企業CDを格納
+            $meisaiFormData += ['kigyo' => $this->getWorkComCode()];
+        }
 
         $dao = new Tbr310Dao($this);
         try {
@@ -324,7 +328,11 @@ class Tbr310Controller extends BaseAspitKintaiController
                 'createDateTime' => ''
             ];
         //'kigyo' をマージ
-        $meisaiFormData += ['kigyo' => $this->getWorkComCode()];
+        if ($meisaiFormData['fcmode'] !== FcMode::FC_SEE){
+            //ジーログオン時以外、選択企業CDに自企業CDを格納
+            $meisaiFormData += ['kigyo' => $this->getWorkComCode()];
+        }
+
 
         if (!$this->notEmpty($meisaiFormData['employeeCode'])) {
             // 未指定なら'0'にする
@@ -352,7 +360,7 @@ class Tbr310Controller extends BaseAspitKintaiController
                 }
                 if ($traineeList) {
                     //[SVB_研修者実績一覧]の更新処理
-                    $dao->updateTraineeListFirstRow($meisaiFormData['createDateTime'], $meisaiFormData['tenpo'], $traineeList);
+                    $dao->updateTraineeListFirstRow($meisaiFormData['createDateTime'], $meisaiFormData['kigyo'], $meisaiFormData['tenpo'], $traineeList);
                 }
             }
             if ($meisaiFormData['shoriMode'] === 'search') {
@@ -475,7 +483,7 @@ class Tbr310Controller extends BaseAspitKintaiController
             }
             if ($traineeList) {
                 //[SVB_研修者実績一覧]の更新処理
-                $dao->updateTraineeListFirstRow($meisaiFormData['createDateTime'], $meisaiFormData['tenpo'], $traineeList);
+                $dao->updateTraineeListFirstRow($meisaiFormData['createDateTime'], $meisaiFormData['kigyo'], $meisaiFormData['tenpo'], $traineeList);
             }
 
             //[SVB_研修者一覧]のレコードを取得 / WHERE 研修完了ﾌﾗｸﾞ = 1

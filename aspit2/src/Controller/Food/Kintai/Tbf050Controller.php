@@ -44,6 +44,7 @@ use Exception;
  * @version  Rev 18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  * @version  Rev 19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
  * @version  Rev 20.3.23  【保守対応】No.120 勤怠の確認処理をしているが勤怠入力ができてしまう(help-5398) by 吉村み
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 class Tbf050Controller extends BaseAspitKintaiController
 {
@@ -1357,11 +1358,7 @@ class Tbf050Controller extends BaseAspitKintaiController
                     $this->logger->debug('Tbf050Controller->getLateEarlyHour：[M_変形労働ﾊﾟﾀｰﾝ]データ取得(変形労働の場合)');
                     $lateEarlyInfo = $dao->selectLateEarlyInfoByModifiedWork($insertFormData['hidWorkStartTime'], $insertFormData['hidWorkEndTime'], $insertFormData['hidCreateDateTime'], $insertFormData['hidKigyoCode'], $insertFormData['hidEmployeeCode'], $insertFormData['hidNengappi']);
                     if ($lateEarlyInfo) {
-                        if ($insertFormData['hidEmployeeKubun'] === "0") {
-                            $workHour = strval($lateEarlyInfo['日労働時間'] - 0);
-                        } else {
-                            $workHour = strval($lateEarlyInfo['日労働時間PA'] - 0);
-                        }
+                        $workHour = strval($lateEarlyInfo['日労働時間'] - 0);
                         if (!$this->notEmpty($workHour) || $workHour === "0") {
                             //[M_所定時間設定]データ取得(所定労働の場合)
                             $this->logger->debug('Tbf050Controller->getLateEarlyHour：[M_所定時間設定]データ取得(所定労働の場合)');

@@ -23,7 +23,8 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category DataAccessObject
  * @version  Rev 18.8.22  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
- *           Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
+ *            Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
+ *            Rev 20.5.27  No.112  テストデータ作成自動化 by 力久
  */
 class Tbr310Dao extends BaseKintaiDao
 {
@@ -748,13 +749,14 @@ SQL;
     /**
      * [SVB_研修者実績一覧]の更新処理。
      *
-     * @param string $createDateTime 作成日時
-     * @param string $tenpoCode      店舗CD
-     * @param array  $traineeList    研修者リスト
+     * @param string $createDateTime  作成日時
+     * @param string $selectKigyoCode 選択企業CD(通常ログオン時、自企業CD)
+     * @param string $tenpoCode       店舗CD
+     * @param array  $traineeList     研修者リスト
      * @return int 行数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateTraineeListFirstRow(string $createDateTime, string $tenpoCode, array $traineeList): int
+    public function updateTraineeListFirstRow(string $createDateTime, string $selectKigyoCode, string $tenpoCode, array $traineeList): int
     {
         $aspitSession = $this->getAspitSession();
 
@@ -797,7 +799,7 @@ SQL;
             $stmt->bindStrValue('selectTrainingEndDate', $row['selectTrainingEndDate']);
             $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
             $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindIntValue('kigyo', $aspitSession->workComCode());
+            $stmt->bindIntValue('kigyo', $selectKigyoCode);
             if (!$tenpoCode === '0') {
                 //店舗CD
                 foreach ($tenpoCodeList as $item => $data) {

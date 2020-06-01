@@ -1052,7 +1052,12 @@ class Tmf611Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $dao = new Tmf611Dao($this);
-        $updateData = $this->request->getData();
+        $updateData = $this->request->getData() + [
+                'paidHolidayAddDayCount'      => '0',
+                'paidHolidayTransferDayCount' => '0',
+                'paidHolidayHaveDayCount'     => '0',
+                'paidHolidayHaveDayCountNow'  => '0',
+            ];
         try {
             $this->logger->debug('Tmf611Controller->updatePaidHolidayData：有休データ更新処理');
             $this->transaction(function () use ($dao, $updateData) {

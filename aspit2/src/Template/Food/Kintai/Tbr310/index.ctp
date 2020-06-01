@@ -22,7 +22,8 @@ use App\View\AspitFoodView;
  * @var mixed[]       $searchFormData
  *
  * @version Rev 18.8.22  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
- *          Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
+ *           Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
+ *           Rev 20.5.27  No.112  テストデータ作成自動化 by 力久
  */
 ?>
 
@@ -136,9 +137,11 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('workUserType', ['val' => $this->getAspitSession()->workUserType()]); ?>
 <?= $this->AspitFood->hidden('now', ['val' => h($searchFormData['now'])]); ?>
 <?= $this->AspitFood->hidden('shoriMode', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('kigyoName', ['val' => h($searchFormData['kigyoName'])]); ?>
-<?= $this->AspitFood->hidden('tenpoName', ['val' => h($searchFormData['tenpoName'])]); ?>
-<?= $this->AspitFood->hidden('employeeName', ['val' => h($searchFormData['employeeName'])]); ?>
+
+<?php /* 検索実行時値名称格納用hidden値 */ ?>
+<?= $this->AspitFood->hidden('kigyoName', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('tenpoName', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('employeeName', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

@@ -358,7 +358,7 @@ SQL;
 
         if ($criteria['fcMode'] === FcMode::FC_SEE) {
             $sql .= ' WHERE M_店舗.FCｵｰﾅｰ企業CD = :kigyoCode_1';
-            if ($criteria['tenpoPkey'] !== self::ALL_TENPO_ALL && $criteria['tenpoPkey'] !== self::ALL_TENPO_SHAIN) {
+            if ($criteria['kigyo'] !== '0' || ($criteria['tenpoPkey'] !== self::ALL_TENPO_ALL && $criteria['tenpoPkey'] !== self::ALL_TENPO_SHAIN)) {
                 $sql .= ' AND 従業員.企業CD = :kigyoCode_2';
             }
         } else {
@@ -626,7 +626,9 @@ SQL;
         }
         if ($criteria['fcMode'] === FcMode::FC_SEE) {
             $stmtTemp->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
-            if ($criteria['tenpoPkey'] !== self::ALL_TENPO_ALL && $criteria['tenpoPkey'] !== self::ALL_TENPO_SHAIN) {
+            if ($criteria['kigyo'] !== '0') {
+                $stmtTemp->bindIntValue('kigyoCode_2', $criteria['kigyo']);
+            } else if ($criteria['tenpoPkey'] !== self::ALL_TENPO_ALL && $criteria['tenpoPkey'] !== self::ALL_TENPO_SHAIN) {
                 $stmtTemp->bindIntValue('kigyoCode_2', (int)substr($criteria['tenpoPkey'], 0, 8));
             }
         } else {

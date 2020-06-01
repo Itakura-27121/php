@@ -1,7 +1,10 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\UserType;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Master\Item\Tmrc00Define;
 use App\View\AspitFoodView;
 
 /**
@@ -12,93 +15,210 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
+ * @var string        $workUserType
+ * @var string        $fcmode
+ * @var bool          $isTenpo
+ * @var array         $pageList
+ * @var string        $pageCode
+ * @var array         $rowList
+ * @var array         $colList
+ * @var array         $detailList
  * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） 新規作成 by 吉村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+//TODO: 現時点ではダミー値
+$pageList = [
+    '446000000001' => 'yosi_k0_本_文字数限界まで長く!',
+    '446000002222' => '弐弐弐弐弐弐弐弐弐弐弐弐弐弐弐',
+    '446000002224' => 'yosi_k0_店4',
+];
+$pageCode = '446000002222';
+$pageCodeList = array_keys($pageList);
+
+$dummyPagingData = new PagingItem();
+$dummyPagingData->page = array_search($pageCode, $pageCodeList) + 1;
+$dummyPagingData->maxpage = count($pageCodeList);
+
+$rowList = [];
+$rowList[] = [
+    'level_1' => ['code' => '44606666', 'name' => '試行仕入先_yosi_s6'],
+    'level_2' => [['code' => '0', 'name' => '基本配送']],
+];
+$rowList[] = [
+    'level_1' => ['code' => '44607777', 'name' => '試行仕入先_yosi_s7'],
+    'level_2' => [['code' => '0', 'name' => '基本配送']],
+];
+$rowList[] = [
+    'level_1' => ['code' => '2235', 'name' => '(配送)yosi_k0_配送15'],
+    'level_2' => [['code' => '0', 'name' => '基本配送'], ['code' => '1', 'name' => '配送パターン1']],
+];
+
+$colList = [];
+$date = date_create_immutable('2020/05/28');
+for ($diff = 0; $diff < 31; $diff++) {
+    $colList[] = $date->modify("+{$diff} day");
+}
+
+$monthList = array_reduce($colList, function ($carry, $date) {
+    $month = $date->format('n');
+    if (!array_key_exists($month, $carry)) {
+        $carry[$month] = 1;
+    } else {
+        $carry[$month]++;
+    }
+    return $carry;
+}, []);
 ?>
 
-<?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
-    </div>
-    <div id="detailArea_loadMeisai">
-        <table id="detailTable_loadMeisai" class="detail-table">
-            <thead>
-            <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
-                    </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
-
-    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+<div id="pageInfoArea_loadMeisai" class="base-color-border">
     <?php
-    /**
-     * meisaiFormに含まれる名称かどうか判定
-     *
-     * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
-     */
-    $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-        if (in_array($name, $nameList)) {
-            return true;
+    $pageInfoListList = [['', '', '', '', '', ''], ['', '', '', '', '', ''], ['', '', '', '', '', '']];
+    //・表示パターン
+    $pageInfoListList[0][0] = '表示パターン';
+    $pageInfoListList[0][1] = '：';
+    $pageInfoListList[0][2] = Tmrc00Define::getColHeaderNameByPattern($requestData['pattern']);
+    //・対象期間
+    $pageInfoListList[1][0] = '対象期間';
+    $pageInfoListList[1][1] = '：';
+    $pageInfoListList[1][2] = '2020年05月28日(木) ～ 2020年06月27日(土)';
+    //・企業
+    if ($workUserType === UserType::SHIIRE) {
+        $pageInfoListList[2][0] = '企業';
+        $pageInfoListList[2][1] = '：';
+        $pageInfoListList[2][2] = '企業名称';
+    } elseif ($fcmode === FcMode::FC_SEE || $fcmode === FcMode::FC_SER) {
+        $pageInfoListList[0][3] = '企業';
+        $pageInfoListList[0][4] = '：';
+        $pageInfoListList[0][5] = '企業名称';
+    }
+    //・店舗
+    if ($workUserType === UserType::SHIIRE) {
+        $pageInfoListList[2][3] = '店舗';
+        $pageInfoListList[2][4] = '：';
+        $pageInfoListList[2][5] = '店舗名称';
+    } elseif (!$isTenpo) {
+        $pageInfoListList[1][3] = '店舗';
+        $pageInfoListList[1][4] = '：';
+        if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
+            $pageInfoListList[1][5] = '店舗名称';
+        } else {
+            $pageInfoListList[1][5] = $this->AspitFood->select('page_loadMeisai', $pageList, ['val' => $pageCode]);
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
+    }
+    //・表示単位
+    if ($workUserType !== UserType::SHIIRE && !$isTenpo) {
+        $pageInfoListList[2][0] = '表示単位';
+        $pageInfoListList[2][1] = '：';
+        $pageInfoListList[2][2] = Tmrc00Define::getPageUnitName($requestData['pageUnit']);
+    }
+    //・仕入先
+    if ($workUserType !== UserType::SHIIRE) {
+        if ($isTenpo) {
+            $pageInfoListList[2][0] = '仕入先';
+            $pageInfoListList[2][1] = '：';
+            $pageInfoListList[2][2] = '仕入先名称';
+        } else {
+            $pageInfoListList[2][3] = '仕入先';
+            $pageInfoListList[2][4] = '：';
+            if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
+                $pageInfoListList[2][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
+            } else {
+                $pageInfoListList[2][5] = '仕入先名称';
             }
         }
-        return false;
-    };
+    }
     ?>
-    <?php foreach ($requestData as $name => $value): ?>
-        <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php endif; ?>
-    <?php endforeach; ?>
-    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
-
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
-    <?= $this->AspitFood->formEnd(); ?>
+    <table id="pageInfoTable_loadMeisai">
+        <?php foreach ($pageInfoListList as $pageInfoList): ?>
+            <tr>
+                <?php foreach ($pageInfoList as $pageInfo): ?>
+                    <td><?= $pageInfo ?></td>
+                <?php endforeach; ?>
+            </tr>
+        <?php endforeach; ?>
+    </table>
+</div>
+<div id="paginationArea_loadMeisai" class="flexbox-flex-start">
+    <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">全データ出力</div>
+    <div id="previewPage_loadMeisai" class="toggle-checkbox-button text-button">選択データ出力</div>
+    <?= $this->AspitPaginator->prev($dummyPagingData, 'loadMeisai_'); ?>
+    <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
+</div>
+<div id="descriptionArea_loadMeisai" class="flexbox-flex-start">
+    <div class="description-square setting-change"></div>
+    <div>：<?= Tmrc00Define::getSettingChangeNameByPattern($requestData['pattern']); ?></div>
+    <?php if ($requestData['pattern']): ?>
+        <div class="description-square delivery-holiday">休</div>
+        <div>：配送休み</div>
+        <div class="description-square irregular-shime"></div>
+        <div>：<span id="irregular_loadMeisai" class="link-text">通常とは異なる締め処理</span></div>
+    <?php endif; ?>
+</div>
+<div id="detailArea_loadMeisai">
+    <table id="detailTable_loadMeisai" class="border-table">
+        <thead>
+        <tr>
+            <td class="criteria-cell-label table-cell-center">配送パターン名</td>
+            <td class="criteria-cell-label table-cell-center"
+                colspan="31"><?= Tmrc00Define::getColHeaderNameByPattern($requestData['pattern']); ?></td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label table-cell-center"
+                rowspan="3"><?= Tmrc00Define::getDateNameByPattern($requestData['pattern']); ?></td>
+            <?php foreach ($monthList as $month => $colCount): ?>
+                <td class="cell-plain" colspan="<?= $colCount; ?>"><?= $month; ?>月</td>
+            <?php endforeach; ?>
+        </tr>
+        <tr>
+            <?php foreach ($colList as $date): ?>
+                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= $date->format('d'); ?></td>
+            <?php endforeach; ?>
+        </tr>
+        <tr>
+            <?php foreach ($colList as $date): ?>
+                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= DateTimeUtility::getWeekdayAbbr($date); ?></td>
+            <?php endforeach; ?>
+        </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($rowList as $row1): ?>
+            <tr>
+                <td colspan="32" class="cell-group-level-1">
+                    <?= $row1['level_1']['code']; ?>：<?= $row1['level_1']['name']; ?>
+                </td>
+            </tr>
+            <?php foreach ($row1['level_2'] as $row2): ?>
+                <?php
+                //TODO: 値表示は$detailListを元にする予定
+                ?>
+                <tr>
+                    <td rowspan="2" class="cell-group-level-2">
+                        <?= $row2['name']; ?>
+                    </td>
+                    <?php foreach ($colList as $date): ?>
+                        <td class="cell-plain cell-upper-side cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>">
+                            27
+                        </td>
+                    <?php endforeach; ?>
+                </tr>
+                <tr>
+                    <?php foreach ($colList as $date): ?>
+                        <td class="cell-plain cell-lower-side cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>">
+                            2800
+                        </td>
+                    <?php endforeach; ?>
+                </tr>
+            <?php endforeach; ?>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
+<?php if ($requestData['pattern'] !== Tmrc00Define::PATTERN_HAISOU): ?>
+    <div id="attention_loadMeisai">
+        注意）1日のサイクルは04:01～28:00（04:00）となります
+    </div>
 <?php endif; ?>
+
+<?= $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 
