@@ -372,7 +372,8 @@ SELECT
 ,[振込先銀行支店CD]
 ,[預金種別]
 ,[口座番号]
-,[請求書出力方法],[請求消費税計算方法]
+,[請求書出力方法]
+,[請求消費税計算方法]
 ,[請求消費税端数処理]
 ,[仕入分消費税計算単位]
 ,[仕入分合計端数桁]
@@ -390,7 +391,8 @@ SELECT
 SQL;
         if (!$is2020) {
             //・旧テーブルに無い項目は取得しない。
-            $sql = str_replace(',[請求書出力方法],[請求消費税計算方法]', '', $sql);
+            $sql = str_replace(',[請求書出力方法]', '', $sql);
+            $sql = str_replace(',[請求消費税計算方法]', '', $sql);
             //・項目名を新テーブルに合わせる。
             $sql = str_replace('[請求消費税端数処理]', '[消費税端数処理区分] AS 請求消費税端数処理', $sql);
             //M_FC管理.仕入消費税単位は、0:伝票単位 なので画面に合わせる。
@@ -645,6 +647,11 @@ SQL;
      */
     public function selectKigyoShiiresaki(string $fcSeeKigyoCode, string $shiiresakiCodeList): array
     {
+        if (!$shiiresakiCodeList) {
+            //指定なしの場合、処理しない
+            return [];
+        }
+
         $sql = <<<SQL
 SELECT
  [M_企業仕入先].[消費税計算方法区分]
