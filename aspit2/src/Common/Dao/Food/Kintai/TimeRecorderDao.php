@@ -5502,7 +5502,10 @@ SELECT CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学�
   FROM [M_社員] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
     ON [M_店舗].[企業CD] = [M_社員].[企業CD]
-   AND [M_店舗].[店舗CD] = [M_社員].[店舗CD]
+   AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :nengappi_1
+                                THEN [M_社員].[新店舗CD]
+                                ELSE [M_社員].[店舗CD]
+                           END
   LEFT JOIN [M_変形労働基本設定] WITH(NOLOCK)
     ON [M_変形労働基本設定].[企業CD] = [M_社員].[企業CD]
   LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_業態 WITH(NOLOCK)
@@ -5521,8 +5524,8 @@ SELECT CASE WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学�
                                                   ELSE 0
                                              END
    AND [M_変形労働基本設定].[変形労働種別] <> 1
-   AND [M_変形労働基本設定].[月変形適用開始日] <= :nengappi_1
-   AND [M_変形労働基本設定].[月変形適用終了日] >= :nengappi_2
+   AND [M_変形労働基本設定].[月変形適用開始日] <= :nengappi_2
+   AND [M_変形労働基本設定].[月変形適用終了日] >= :nengappi_3
   LEFT JOIN [M_所定時間設定] AS M_所定時間設定_企業 WITH(NOLOCK)
     ON M_所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
    AND M_所定時間設定_企業.[業態CD] = 0
@@ -5551,6 +5554,7 @@ SQL;
         $stmt->bindIntValue('shainCode', $shainCode);
         $stmt->bindStrValue('nengappi_1', $nengappi);
         $stmt->bindStrValue('nengappi_2', $nengappi);
+        $stmt->bindStrValue('nengappi_3', $nengappi);
 
         //SQL実行
         try {

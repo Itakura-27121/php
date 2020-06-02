@@ -34,6 +34,7 @@
  *
  * @version Rev 18.2.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村み
  * @version Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） 部署セレクトに「ignoreWorkTenpo」オプションの追加 by 吉村
+ * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 
 //DateObj
@@ -1143,6 +1144,19 @@ function asCreateBushoList(vIdx) {
     }
 
     dfd_busho().always(function () {
+        var $ouenSakiBusho = $("#ouenSakiBusho_" + vIdx);
+        if ($ouenSakiBusho.children("option").length === 0) {
+            //部署セレクトが空 ⇒ FC店舗以外の店舗に対する応援実績が存在するため、FC店舗でない店舗が選択されているので応援実績から部署情報を追加する
+            $("input[name=ouenSakiBushoCode_" + $ouenSakiTenpo.val() + "]").each(function () {
+                var xBushoId = $(this).data("id");
+                var xBushoCode = $("#ouenSakiBushoCode_" + xBushoId).val();
+                var xBushoName = $("#ouenSakiBushoName_" + xBushoId).val();
+                $ouenSakiBusho.append($("<option>").attr("value", xBushoCode).text(xBushoName));
+                if ($ouenSakiBusho.data("id") === xBushoId) {
+                    $ouenSakiBusho.val(xBushoCode);
+                }
+            });
+        }
         //部署セレクト初期化の１秒後に処理待ち画像非表示化（※暫定対応。本来はasGetOuenTrafficCostをDeferred化して、両方の完了後に処理待ち画像を非表示化する必要がある）
         window.setTimeout(aspit.closeLoadingWait, 1000);
     });
