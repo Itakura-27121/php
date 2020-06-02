@@ -15,7 +15,6 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -29,28 +28,6 @@ use App\Controller\Food\Master\Item\Tmrc00Define;
  *
  * URL:/ASPIT_BASE/food/master/tmrc00/ と対応。
  *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Tmrc00Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を推奨します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
- *
  * @category Controller
  * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） 新規作成 by 吉村
  */
@@ -58,7 +35,7 @@ class Tmrc00Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = 'YY.M.D';
+    const REVISION = '20.5.27';
     /** 帳票履歴表示日数　直近3日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion
@@ -88,7 +65,6 @@ class Tmrc00Controller extends BaseAspitMasterController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tmrc00Controller->index：検索条件画面初期表示');
 
@@ -98,7 +74,6 @@ class Tmrc00Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13006, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmrc00Dao($this);
             $today = date_create_immutable('today');
             $searchFormData = [
@@ -185,22 +160,26 @@ class Tmrc00Controller extends BaseAspitMasterController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
             'pattern'        => Tmrc00Define::PATTERN_HAISOU_SHIME,
             'targetDate'     => '',
             'kigyo'          => '',
+            'kigyoName'      => '',
             'tenpo'          => '',
+            'tenpoName'      => '',
             'shiiresaki'     => '',
-            'pageUnit'       => Tmrc00Define::PAGE_UNIT_TENPO,
+            'shiiresakiName' => '',
+            'pageUnit'       => '',
             'fcmode'         => FcMode::NORMAL,
+            'createDateTime' => '',
+            'pageCode'       => '',
         ];
 //        $dao = new Tmrc00Dao($this);
         $aspitSession = $this->getAspitSession();
         $workUserType = $aspitSession->workUserType();
         $fcmode = $requestData['fcmode'];
         $isTenpo = $this->isTenpo();
-        $tenpoList = [];
-        $tenpoCode = '';
+        $pageList = [];
+        $pageCode = '';
         $rowList = [];
         $colList = [];
         $detailList = [];
@@ -238,12 +217,43 @@ class Tmrc00Controller extends BaseAspitMasterController
 //            $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
 //            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
 //        }
+        if (1 > 0) {
+            //TODO: 現時点ではダミー値
+            $pageList = [
+                '446000000001' => 'yosi_k0_本_文字数限界まで長く!',
+                '446000002222' => '弐弐弐弐弐弐弐弐弐弐弐弐弐弐弐',
+                '446000002224' => 'yosi_k0_店4',
+                '446000002225' => 'yosi_k0_店5',
+            ];
+            if ($requestData['pageCode']) {
+                $pageCode = $requestData['pageCode'];
+            } else {
+                $pageCode = array_keys($pageList)[0];
+            }
+            $rowList[] = [
+                'level_1' => ['code' => '44606666', 'name' => '試行仕入先_yosi_s6'],
+                'level_2' => [['code' => '0', 'name' => '基本配送']],
+            ];
+            $rowList[] = [
+                'level_1' => ['code' => '44607777', 'name' => '試行仕入先_yosi_s7'],
+                'level_2' => [['code' => '0', 'name' => '基本配送']],
+            ];
+            $rowList[] = [
+                'level_1' => ['code' => '2235', 'name' => '(配送)yosi_k0_配送15'],
+                'level_2' => [['code' => '0', 'name' => '基本配送'], ['code' => '1', 'name' => '配送パターン1']],
+            ];
+            $date = date_create_immutable($requestData['targetDate']);
+            for ($diff = 0; $diff < 31; $diff++) {
+                $colList[] = $date->modify("+{$diff} day");
+            }
+        }
+
         $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'workUserType', 'fcmode', 'isTenpo'
-            , 'tenpoList'
-            , 'tenpoCode'
+            , 'pageList'
+            , 'pageCode'
             , 'rowList'
             , 'colList'
             , 'detailList'
@@ -257,16 +267,25 @@ class Tmrc00Controller extends BaseAspitMasterController
      */
     public function kickExePreview()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('帳票生成処理');
         $this->logger->debug('Tmrc00Controller->kickExePreview：帳票生成処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'protoName' => '',
+            'pattern'        => Tmrc00Define::PATTERN_HAISOU_SHIME,
+            'targetDate'     => '',
+            'kigyo'          => '',
+            'kigyoName'      => '',
+            'tenpo'          => '',
+            'tenpoName'      => '',
+            'shiiresaki'     => '',
+            'shiiresakiName' => '',
+            'pageUnit'       => '',
+            'fcmode'         => FcMode::NORMAL,
+            'createDateTime' => '',
+            'pageCode'       => '',
+            'pageName'       => '',
         ];
         $dao = new Tmrc00Dao($this);
         $shoriId = '';
@@ -274,17 +293,14 @@ class Tmrc00Controller extends BaseAspitMasterController
 
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-
             //・トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData, $settingList) {
+            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
 
                 //・ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
                 $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
                 //・プレビューログテーブルに保存
-                $shoriId = $dao->insertPreviewLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                $shoriId = $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
 
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
@@ -319,19 +335,14 @@ class Tmrc00Controller extends BaseAspitMasterController
     /**
      * 帳票生成待ち合わせ処理。
      *
-     * TODO: 帳票生成待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/master/tmrc00/waitPreview で呼ばれる。
      */
     public function waitPreview()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('帳票生成待ち合わせ処理');
         $this->logger->debug('Tmrc00Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'batchId' => '',

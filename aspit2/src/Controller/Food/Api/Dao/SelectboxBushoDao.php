@@ -31,6 +31,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 18.3.28  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村
  * @version  Rev 19.2.14  No.17_088 勤怠大改修PJ_2次（s-682） by 吉村み
  * @version  Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） selectIsOnlyKigyoBushoの除去・「ignoreWorkTenpo」オプションの追加 by 吉村
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 class SelectboxBushoDao extends BaseSelectboxDao
 {
@@ -235,11 +236,13 @@ SELECT
 ,[M_部署].[企業CD]
 ,抽出店舗.ソート用企業
 ) AS TMP
- ORDER BY
- TMP.ソート用企業
-,TMP.部署表示順
-,TMP.[部署CD]
 SQL;
+        if (!$criteria['tenpoCode'] && $criteria['tenpoPKey'] === '0') {
+            //全ての店舗指定時、部署表示順によるソートは不要
+            $sql .= ' ORDER BY TMP.ソート用企業, TMP.[部署CD]';
+        } else {
+            $sql .= ' ORDER BY TMP.ソート用企業, TMP.部署表示順, TMP.[部署CD]';
+        }
         $search = '(SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, \'\' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗';
         $replace = '(' . $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
         $sql = str_replace($search, $replace, $sql);
