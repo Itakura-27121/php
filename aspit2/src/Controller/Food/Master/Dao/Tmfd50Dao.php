@@ -888,8 +888,8 @@ SQL;
         $stmt->bindIntValue('sumHasuDigit', $requestData['sumHasuDigit']);
         $stmt->bindIntValue('sumHasuShori', $requestData['sumHasuShori']);
         $stmt->bindDecValue('royaltyRate', $requestData['royaltyRate']);
-        $stmt->bindIntValue('royaltyMaxKingaku', $requestData['royaltyMaxKingaku']);
-        $stmt->bindIntValue('royaltyMinKingaku', $requestData['royaltyMinKingaku']);
+        $stmt->bindIntValue('royaltyMaxKingaku', str_replace(',', '', $requestData['royaltyMaxKingaku']));
+        $stmt->bindIntValue('royaltyMinKingaku', str_replace(',', '', $requestData['royaltyMinKingaku']));
         $stmt->bindIntValue('royaltyGetsudo', $requestData['royaltyGetsudo']);
         $stmt->bindIntValue('royaltyUriage', $requestData['royaltyUriage']);
         $stmt->bindIntValue('royaltyHasuDigit', $requestData['royaltyHasuDigit']);
@@ -978,7 +978,7 @@ SQL;
                 $record = [
                     'rowNumber'    => $idx,
                     'columnName'   => $requestData['columnName_' . $idx],
-                    'kingaku'      => $requestData['kingaku_' . $idx],
+                    'kingaku'      => str_replace(',', '', $requestData['kingaku_' . $idx]),
                     'seikyuKubun'  => $requestData['seikyuKubun_' . $idx],
                     'occurUnit'    => $requestData['occurUnit_' . $idx],
                     'meisaiKubun'  => $requestData['meisaiKubun_' . $idx],

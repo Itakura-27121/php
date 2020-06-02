@@ -19,6 +19,36 @@ use App\View\AspitFoodView;
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  */
 $colspan = 6;
+
+/**
+ * 掛率項目のフォーマット処理（カンマ区切りなし）。
+ *
+ * @param mixed $string 掛率
+ * @return string フォーマット済み文字列
+ */
+$rateFormat = function ($string): string {
+    $string = str_replace(",", "", "" . $string);
+    if (is_numeric($string)) {
+        return number_format((float)$string, 1, '.', '');
+    } else {
+        return $string;
+    }
+};
+
+/**
+ * 金額項目のフォーマット処理（カンマ区切り）。
+ *
+ * @param mixed $string 金額
+ * @return string フォーマット済み文字列
+ */
+$kingakuFormat = function ($string): string {
+    $string = str_replace(",", "", "" . $string);
+    if (is_numeric($string)) {
+        return number_format((float)$string, 0, '.', ',');
+    } else {
+        return $string;
+    }
+};
 ?>
 
 <div id="layerContainer_loadLayerFcKanriMaster" class="base-color-border">
@@ -346,7 +376,7 @@ $colspan = 6;
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
                             <div>
-                                <?= $this->AspitFood->text('royaltyRate', 6, ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'numeric-6', 'val' => number_format($fcKanriList['ﾛｲﾔﾘﾃｨ掛率'], 1, '.', '')]); ?>
+                                <?= $this->AspitFood->text('royaltyRate', 6, ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'numeric-6', 'val' => $rateFormat($fcKanriList['ﾛｲﾔﾘﾃｨ掛率'])]); ?>
                                 ％
                             </div>
                             <span>※０％が設定されている場合はロイヤリティの計算は行われません</span>
@@ -356,7 +386,7 @@ $colspan = 6;
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ上限金額</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('royaltyMaxKingaku', 13, ['id' => 'royaltyMaxKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13', 'val' => $fcKanriList['ﾛｲﾔﾘﾃｨ上限金額']]); ?>
+                        <?= $this->AspitFood->text('royaltyMaxKingaku', 13, ['id' => 'royaltyMaxKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13 text-kingaku', 'val' => $kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ上限金額'])]); ?>
                         円
                         <span id="royaltyMaxKingakuLabel"></span>
                     </td>
@@ -364,7 +394,7 @@ $colspan = 6;
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ下限金額</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('royaltyMinKingaku', 13, ['id' => 'royaltyMinKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13', 'val' => $fcKanriList['ﾛｲﾔﾘﾃｨ下限金額']]); ?>
+                        <?= $this->AspitFood->text('royaltyMinKingaku', 13, ['id' => 'royaltyMinKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13 text-kingaku', 'val' => $kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ下限金額'])]); ?>
                         円
                         <span id="royaltyMinKingakuLabel"></span>
                     </td>
@@ -445,7 +475,7 @@ $colspan = 6;
                             <?= $this->AspitFood->text('columnName_' . $idx, 50, ['id' => 'columnName_loadLayerFcKanriMaster_' . $idx, 'class' => 'width-full', 'val' => $row['請求内容']]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->text('kingaku_' . $idx, 13, ['id' => 'kingaku_loadLayerFcKanriMaster_' . $idx, 'class' => 'numeric-13', 'val' => $row['請求金額']]); ?>
+                            <?= $this->AspitFood->text('kingaku_' . $idx, 13, ['id' => 'kingaku_loadLayerFcKanriMaster_' . $idx, 'class' => 'numeric-13 text-kingaku', 'val' => $kingakuFormat($row['請求金額'])]); ?>
                         </td>
                         <td>
                             <?= $this->AspitFood->select('seikyuKubun_' . $idx, $seikyuKubunOptions, ['id' => 'seikyuKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['請求区分']]); ?>

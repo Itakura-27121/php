@@ -178,6 +178,13 @@ function afOnloadOnce() { // jshint ignore:line
     //ＦＣ管理マスタ設定レイヤ：請求消費税端数処理
     $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=hasuShori]", asToggle_taxCalculateUnit);
 
+    //ＦＣ管理マスタ設定レイヤ：ロイヤリティ掛率
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=royaltyRate]", asOnChange_royaltyRate);
+    //ＦＣ管理マスタ設定レイヤ：ロイヤリティ上限金額、ロイヤリティ上限金額、金額
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input.text-kingaku", function () {
+        asOnChange_kingaku(this);
+    });
+
     //ＦＣ管理マスタ設定レイヤ：銀行<select>の変更イベント
     $(document).on("change", "#bank", function () {
         aspit.openLoadingWait();
@@ -696,6 +703,38 @@ function asOnChange_taxCalculateMethod() {
 }
 
 /**
+ * ロイヤリティ掛率変更時処理。
+ *
+ * ・数値フォーマット 整数4桁, 小数1桁
+ */
+function asOnChange_royaltyRate() {
+    var $obj = $("#royaltyRate_loadLayerFcKanriMaster");
+    var xValue = aspit.removeComma(aspit.zenkakuToHankaku($obj.val()));
+    if (aspit.isValidNumeric(xValue)) {
+        $obj.val(aspit.numberFormat(xValue, 1, true));
+    }
+}
+
+/**
+ * 金額変更時処理。
+ *
+ * ・数値フォーマット 整数9桁, 小数0桁, カンマ区切り
+ *
+ * ロイヤリティ上限金額
+ * ロイヤリティ下限金額
+ * 個別請求- > 金額
+ *
+ * @param {object} vObj 押下リンクオブジェクト
+ */
+function asOnChange_kingaku(vObj) {
+    var $obj = $(vObj);
+    var xValue = aspit.removeComma(aspit.zenkakuToHankaku($obj.val()));
+    if (aspit.isValidNumeric(xValue)) {
+        $obj.val(aspit.numberFormat(xValue, 0, false));
+    }
+}
+
+/**
  * 設定変更ボタン押下時処理。
  */
 function asOnClick_actionOpenLayerChoiceShiiresaki() {
@@ -801,6 +840,7 @@ function afValidate_updateFcKanriMaster() {
     var $obj;
     var $obj2;
     var $obj3;
+    var xValue;
     //請求書名称：最大長チェック(最大50桁)
     $obj = $("#seikyuName_loadLayerFcKanriMaster");
     if (!aspit.validateMaxLength($obj, "請求書名称", 50)) {
@@ -808,7 +848,8 @@ function afValidate_updateFcKanriMaster() {
     }
     //請求先郵便番号：最大長チェック(最大8桁)
     $obj = $("#seikyuSakiPostalCode_loadLayerFcKanriMaster");
-    if (!aspit.validateMaxLength($obj, "請求先郵便番号", 8)) {
+    $obj.val(aspit.zenkakuToHankaku($obj.val()));
+    if (!aspit.validateStringCode($obj, "請求先郵便番号", 8)) {
         return false;
     }
     //請求先住所１：最大長チェック(最大50桁)
@@ -828,11 +869,13 @@ function afValidate_updateFcKanriMaster() {
     }
     //請求先電話番号：最大長チェック(最大13桁)
     $obj = $("#seikyuSakiTel_loadLayerFcKanriMaster");
+    $obj.val(aspit.zenkakuToHankaku($obj.val()));
     if (!aspit.validateMaxLength($obj, "請求先電話番号", 13)) {
         return false;
     }
     //請求先FAX番号：最大長チェック(最大13桁)
     $obj = $("#seikyuSakiFax_loadLayerFcKanriMaster");
+    $obj.val(aspit.zenkakuToHankaku($obj.val()));
     if (!aspit.validateMaxLength($obj, "請求先FAX番号", 13)) {
         return false;
     }
@@ -865,6 +908,7 @@ function afValidate_updateFcKanriMaster() {
     $obj = $("#bankBranch");
     $obj2 = $("#depositType_loadLayerFcKanriMaster");
     $obj3 = $("#accountNumber_loadLayerFcKanriMaster");
+    $obj3.val(aspit.zenkakuToHankaku($obj3.val()));
     if ($obj.val() !== "0") {
         if (!aspit.validateSelected($obj2, "預金種別", ["9"])) {
             return false;
@@ -893,24 +937,33 @@ function afValidate_updateFcKanriMaster() {
     if (!aspit.validateSelected($obj, "課金対象仕入先")) {
         return false;
     }
-    //ロイヤリティ掛率：必須　数値チェック(整数4桁・小数1桁・最小値・最大値)
+    //ロイヤリティ掛率：必須　数値チェック(整数4桁・小数1桁・最小値0)
     $obj = $("#royaltyRate_loadLayerFcKanriMaster");
+    $obj.val(aspit.zenkakuToHankaku($obj.val()));
     if (!aspit.validateNotEmpty($obj, "ロイヤリティ掛率")) {
         return false;
     }
     if (!aspit.validateNumeric($obj, "ロイヤリティ掛率", 4, 1, 0)) {
         return false;
     }
-    //ロイヤリティ上限金額：数値チェック(整数10桁・最小値0・最大値9999999999)
+    //ロイヤリティ上限金額：数値チェック(整数10桁・最小値0)
     $obj = $("#royaltyMaxKingaku_loadLayerFcKanriMaster");
+    xValue = aspit.zenkakuToHankaku($obj.val());
+    $obj.val(aspit.removeComma(xValue));
     if (!aspit.validateNumeric($obj, "ロイヤリティ上限金額", 10, 0, 0)) {
+        $obj.val(xValue);
         return false;
     }
-    //ロイヤリティ下限金額：数値チェック(整数10桁・最小値0・最大値9999999999)
+    $obj.val(xValue);
+    //ロイヤリティ下限金額：数値チェック(整数10桁・最小値0)
     $obj = $("#royaltyMinKingaku_loadLayerFcKanriMaster");
+    xValue = aspit.zenkakuToHankaku($obj.val());
+    $obj.val(aspit.removeComma(xValue));
     if (!aspit.validateNumeric($obj, "ロイヤリティ下限金額", 10, 0, 0)) {
+        $obj.val(xValue);
         return false;
     }
+    $obj.val(xValue);
 
     //個別請求
     var xIsNotRegister = false;
@@ -920,6 +973,7 @@ function afValidate_updateFcKanriMaster() {
         $obj = $("#columnName_loadLayerFcKanriMaster_" + xIdx);
         $obj2 = $("#kingaku_loadLayerFcKanriMaster_" + xIdx);
         $obj3 = $("#taxRateKubun_loadLayerFcKanriMaster_" + xIdx);
+        $obj2.val(aspit.zenkakuToHankaku($obj2.val()));
         if ($obj.val() !== "") {
             //項目名：最大長チェック(最大50桁)
             if (!aspit.validateMaxLength($obj, "項目名", 50)) {
@@ -928,10 +982,14 @@ function afValidate_updateFcKanriMaster() {
             if (!aspit.validateNotEmpty($obj2, "金額")) {
                 return false;
             }
-            //金額：数値チェック(整数10桁・最小値0・最大値9999999999)
+            //金額：数値チェック(整数10桁・最小値0)
+            xValue = aspit.zenkakuToHankaku($obj2.val());
+            $obj2.val(aspit.removeComma(xValue));
             if (!aspit.validateNumeric($obj2, "金額", 10, 0, 0)) {
+                $obj2.val(xValue);
                 return false;
             }
+            $obj2.val(xValue);
             //税率区分：必須
             if (!aspit.validateSelected($obj3, "税率区分")) {
                 return false;
