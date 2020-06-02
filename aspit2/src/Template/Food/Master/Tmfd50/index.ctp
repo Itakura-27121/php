@@ -87,9 +87,23 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div id="fcSeeKigyoCodeArea">
-                    <?= $this->AspitFood->text('fcSeeKigyoCodeFrom', 8, ['class' => 'numeric-8']); ?>
-                    ～
-                    <?= $this->AspitFood->text('fcSeeKigyoCodeTo', 8, ['class' => 'numeric-8']); ?>
+                    <?php if ($this->isPc()): ?>
+                        <?= $this->AspitFood->text('fcSeeKigyoCodeFrom', 8, ['id' => 'fcSeeKigyoCodeFrom', 'class' => 'numeric-8']); ?>
+                        ～
+                        <?= $this->AspitFood->text('fcSeeKigyoCodeTo', 8, ['id' => 'fcSeeKigyoCodeTo', 'class' => 'numeric-8']); ?>
+                    <?php else: ?>
+                        <?php /* ソフトウェアキーボード */ ?>
+                        <div class="software-keyboard-area">
+                            <div id="fcSeeKigyoCodeFrom_div"
+                                 class="number-text"></div>
+                            <?= $this->AspitFood->hidden('fcSeeKigyoCodeFrom', ['id' => 'fcSeeKigyoCodeFrom']); ?>
+                            ～
+                            <div id="fcSeeKigyoCodeTo_div"
+                                 class="number-text"></div>
+                            <?= $this->AspitFood->hidden('fcSeeKigyoCodeTo', ['id' => 'fcSeeKigyoCodeTo']); ?>
+                        </div>
+                    <?php endif; ?>
+
                 </div>
             </td>
         </tr>

@@ -224,7 +224,16 @@ $kingakuFormat = function ($string): string {
                                 'multiple'           => false,
                                 'data-default-value' => $fcKanriList['振込先銀行CD'],
                             ]); ?>
-                            <?= $this->AspitFood->text('tradeSakiBankText', 4, ['id' => 'tradeSakiBankText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
+                            <?php if ($this->isPc()): ?>
+                                <?= $this->AspitFood->text('tradeSakiBankText', 4, ['id' => 'tradeSakiBankText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
+                            <?php else: ?>
+                                <?php /* ソフトウェアキーボード */ ?>
+                                <div class="software-keyboard-area">
+                                    <div id="tradeSakiBankText_loadLayerFcKanriMaster_div"
+                                         class="number-text"></div>
+                                    <?= $this->AspitFood->hidden('tradeSakiBankText', ['id' => 'tradeSakiBankText_loadLayerFcKanriMaster']); ?>
+                                </div>
+                            <?php endif; ?>
                             <div id="actionSearchBank" class="normal-button text-button">
                                 検索
                             </div>
@@ -243,7 +252,16 @@ $kingakuFormat = function ($string): string {
                                 'multiple'           => false,
                                 'data-default-value' => $fcKanriList['振込先銀行支店CD'],
                             ]); ?>
-                            <?= $this->AspitFood->text('tradeSakiBankBranchText', 4, ['id' => 'tradeSakiBankBranchText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
+                            <?php if ($this->isPc()): ?>
+                                <?= $this->AspitFood->text('tradeSakiBankBranchText', 4, ['id' => 'tradeSakiBankBranchText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
+                            <?php else: ?>
+                                <?php /* ソフトウェアキーボード */ ?>
+                                <div class="software-keyboard-area">
+                                    <div id="tradeSakiBankBranchText_loadLayerFcKanriMaster_div"
+                                         class="number-text"></div>
+                                    <?= $this->AspitFood->hidden('tradeSakiBankBranchText', ['id' => 'tradeSakiBankBranchText_loadLayerFcKanriMaster']); ?>
+                                </div>
+                            <?php endif; ?>
                             <div id="actionSearchBankBranch" class="normal-button text-button">
                                 検索
                             </div>
@@ -268,7 +286,17 @@ $kingakuFormat = function ($string): string {
                                 預金種別： <?= $this->AspitFood->select('depositType', $depositTypeOptions, ['id' => 'depositType_loadLayerFcKanriMaster', 'val' => $fcKanriList['預金種別']]); ?>
                             </div>
                             <div>
-                                口座番号： <?= $this->AspitFood->text('accountNumber', 7, ['id' => 'accountNumber_loadLayerFcKanriMaster', 'class' => 'alphabet', 'val' => $fcKanriList['口座番号']]); ?>
+                                口座番号：
+                                <?php if ($this->isPc()): ?>
+                                    <?= $this->AspitFood->text('accountNumber', 7, ['id' => 'accountNumber_loadLayerFcKanriMaster', 'class' => 'alphabet numeric-7', 'val' => $fcKanriList['口座番号']]); ?>
+                                <?php else: ?>
+                                    <?php /* ソフトウェアキーボード */ ?>
+                                    <div class="software-keyboard-area">
+                                        <div id="accountNumber_loadLayerFcKanriMaster_div"
+                                             class="number-text"><?= h($fcKanriList['口座番号']); ?></div>
+                                        <?= $this->AspitFood->hidden('accountNumber', ['id' => 'accountNumber_loadLayerFcKanriMaster', 'val' => $fcKanriList['口座番号']]); ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <span>※振込先情報（*）の設定がない場合、企業マスタの銀行情報を請求書に出力します</span>
@@ -376,7 +404,16 @@ $kingakuFormat = function ($string): string {
                     <td colspan="<?= $colspan; ?>">
                         <div class="flexbox-flex-start">
                             <div>
-                                <?= $this->AspitFood->text('royaltyRate', 6, ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'numeric-6', 'val' => $rateFormat($fcKanriList['ﾛｲﾔﾘﾃｨ掛率'])]); ?>
+                                <?php if ($this->isPc()): ?>
+                                    <?= $this->AspitFood->text('royaltyRate', 6, ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'numeric-6 text-rate', 'val' => $rateFormat($fcKanriList['ﾛｲﾔﾘﾃｨ掛率'])]); ?>
+                                <?php else: ?>
+                                    <?php /* ソフトウェアキーボード */ ?>
+                                    <div class="software-keyboard-area">
+                                        <div id="royaltyRate_loadLayerFcKanriMaster_div"
+                                             class="number-text"><?= h($rateFormat($fcKanriList['ﾛｲﾔﾘﾃｨ掛率'])); ?></div>
+                                        <?= $this->AspitFood->hidden('royaltyRate', ['id' => 'royaltyRate_loadLayerFcKanriMaster', 'class' => 'text-rate', 'val' => $rateFormat($fcKanriList['ﾛｲﾔﾘﾃｨ掛率'])]); ?>
+                                    </div>
+                                <?php endif; ?>
                                 ％
                             </div>
                             <span>※０％が設定されている場合はロイヤリティの計算は行われません</span>
@@ -386,7 +423,16 @@ $kingakuFormat = function ($string): string {
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ上限金額</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('royaltyMaxKingaku', 13, ['id' => 'royaltyMaxKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13 text-kingaku', 'val' => $kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ上限金額'])]); ?>
+                        <?php if ($this->isPc()): ?>
+                            <?= $this->AspitFood->text('royaltyMaxKingaku', 13, ['id' => 'royaltyMaxKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13 text-kingaku', 'val' => $kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ上限金額'])]); ?>
+                        <?php else: ?>
+                            <?php /* ソフトウェアキーボード */ ?>
+                            <div class="software-keyboard-area">
+                                <div id="royaltyMaxKingaku_loadLayerFcKanriMaster_div"
+                                     class="number-text"><?= $kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ上限金額']); ?></div>
+                                <?= $this->AspitFood->hidden('royaltyMaxKingaku', ['id' => 'royaltyMaxKingaku_loadLayerFcKanriMaster', 'class' => 'text-kingaku', 'val' => $kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ上限金額'])]); ?>
+                            </div>
+                        <?php endif; ?>
                         円
                         <span id="royaltyMaxKingakuLabel"></span>
                     </td>
@@ -394,7 +440,16 @@ $kingakuFormat = function ($string): string {
                 <tr>
                     <td class="criteria-cell-label">ロイヤリティ下限金額</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('royaltyMinKingaku', 13, ['id' => 'royaltyMinKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13 text-kingaku', 'val' => $kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ下限金額'])]); ?>
+                        <?php if ($this->isPc()): ?>
+                            <?= $this->AspitFood->text('royaltyMinKingaku', 13, ['id' => 'royaltyMinKingaku_loadLayerFcKanriMaster', 'class' => 'numeric-13 text-kingaku', 'val' => $kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ下限金額'])]); ?>
+                        <?php else: ?>
+                            <?php /* ソフトウェアキーボード */ ?>
+                            <div class="software-keyboard-area">
+                                <div id="royaltyMinKingaku_loadLayerFcKanriMaster_div"
+                                     class="number-text"><?= h($kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ下限金額'])); ?></div>
+                                <?= $this->AspitFood->hidden('royaltyMinKingaku', ['id' => 'royaltyMinKingaku_loadLayerFcKanriMaster', 'class' => 'text-kingaku', 'val' => $kingakuFormat($fcKanriList['ﾛｲﾔﾘﾃｨ下限金額'])]); ?>
+                            </div>
+                        <?php endif; ?>
                         円
                         <span id="royaltyMinKingakuLabel"></span>
                     </td>
@@ -475,7 +530,16 @@ $kingakuFormat = function ($string): string {
                             <?= $this->AspitFood->text('columnName_' . $idx, 50, ['id' => 'columnName_loadLayerFcKanriMaster_' . $idx, 'class' => 'width-full', 'val' => $row['請求内容']]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->text('kingaku_' . $idx, 13, ['id' => 'kingaku_loadLayerFcKanriMaster_' . $idx, 'class' => 'numeric-13 text-kingaku', 'val' => $kingakuFormat($row['請求金額'])]); ?>
+                            <?php if ($this->isPc()): ?>
+                                <?= $this->AspitFood->text('kingaku_' . $idx, 13, ['id' => 'kingaku_loadLayerFcKanriMaster_' . $idx, 'class' => 'numeric-13 text-kingaku', 'val' => $kingakuFormat($row['請求金額'])]); ?>
+                            <?php else: ?>
+                                <?php /* ソフトウェアキーボード */ ?>
+                                <div class="software-keyboard-area">
+                                    <div id="kingaku_loadLayerFcKanriMaster_<?= h($idx); ?>_div"
+                                         class="number-text"><?= h($kingakuFormat($row['請求金額'])); ?></div>
+                                    <?= $this->AspitFood->hidden('kingaku_' . $idx, ['id' => 'kingaku_loadLayerFcKanriMaster_' . $idx, 'class' => 'text-kingaku', 'val' => $kingakuFormat($row['請求金額'])]); ?>
+                                </div>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <?= $this->AspitFood->select('seikyuKubun_' . $idx, $seikyuKubunOptions, ['id' => 'seikyuKubun_loadLayerFcKanriMaster_' . $idx, 'val' => $row['請求区分']]); ?>
