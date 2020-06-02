@@ -372,7 +372,12 @@ SELECT
 ,[振込先銀行支店CD]
 ,[預金種別]
 ,[口座番号]
-,[請求書出力方法],[請求消費税計算方法],[請求消費税端数処理],[仕入分消費税計算単位],[仕入分合計端数桁],[仕入分合計端数処理]
+,[請求書出力方法]
+,[請求消費税計算方法]
+,[請求消費税端数処理]
+,[仕入分消費税計算単位]
+,[仕入分合計端数桁]
+,[仕入分合計端数処理]
 ,[ﾛｲﾔﾘﾃｨ掛率]
 ,[ﾛｲﾔﾘﾃｨ上限金額]
 ,[ﾛｲﾔﾘﾃｨ下限金額]
@@ -385,8 +390,16 @@ SELECT
  AND [FCｵｰﾅｰ企業CD] = :fcSeeKigyoCode
 SQL;
         if (!$is2020) {
-            //旧テーブルを参照
-            $sql = str_replace(',[請求書出力方法],[請求消費税計算方法],[請求消費税端数処理],[仕入分消費税計算単位],[仕入分合計端数桁],[仕入分合計端数処理]', '', $sql);
+            //・旧テーブルに無い項目は取得しない。
+            $sql = str_replace(',[請求書出力方法]', '', $sql);
+            $sql = str_replace(',[請求消費税計算方法]', '', $sql);
+            //・項目名を新テーブルに合わせる。
+            $sql = str_replace('[請求消費税端数処理]', '[消費税端数処理区分] AS 請求消費税端数処理', $sql);
+            //M_FC管理.仕入消費税単位は、0:伝票単位 なので画面に合わせる。
+            $sql = str_replace('[仕入分消費税計算単位]', 'CASE WHEN [仕入消費税単位] = 0 THEN 2 ELSE 1 END AS 仕入分消費税計算単位', $sql);
+            $sql = str_replace('[仕入分合計端数桁]', '[合計端数桁数] AS 仕入分合計端数桁', $sql);
+            $sql = str_replace('[仕入分合計端数処理]', '[合計端数処理区分] AS 仕入分合計端数処理', $sql);
+            //・旧テーブルを参照
             $sql = str_replace('M_FC管理2020', 'M_FC管理', $sql);
         }
 
@@ -623,6 +636,48 @@ SQL;
         //複数項目取得
         return $stmt->selectArrayData();
     }
+
+    /**
+     * 選択課金対象仕入先の[M_企業仕入先]取得処理。
+     *
+     * @param string $fcSeeKigyoCode     選択FCｼﾞｰ企業CD
+     * @param string $shiiresakiCodeList 選択仕入先CDリスト(カンマ区切り）
+     * @return array 課金対象仕入先リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectKigyoShiiresaki(string $fcSeeKigyoCode, string $shiiresakiCodeList): array
+    {
+        if (!$shiiresakiCodeList) {
+            //指定なしの場合、処理しない
+            return [];
+        }
+
+        $sql = <<<SQL
+SELECT
+ [M_企業仕入先].[消費税計算方法区分]
+,[M_企業仕入先].[消費税端数処理区分]
+,[M_企業仕入先].[消費税計算区分]
+ FROM [M_企業仕入先] WITH(NOLOCK)
+ WHERE [M_企業仕入先].[企業CD] = :fcSeeKigyoCode
+   AND [M_企業仕入先].[仕入先CD] IN (:shiiresakiCode)
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('fcSeeKigyoCode', $fcSeeKigyoCode);
+        $list = explode(',', $shiiresakiCodeList);
+        $valuesList = [];
+        foreach ($list as $key => $code) {
+            $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
+            $valuesList[] = ":shiiresakiCode_{$suffix}";
+            $parameterInfoList->addIntValue("shiiresakiCode_{$suffix}", $code);
+        }
+        $sql = str_replace(":shiiresakiCode", implode(',', $valuesList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
     //endregion
 
     //region updateメソッドでの利用を想定したサンプルメソッド
@@ -840,8 +895,8 @@ SQL;
         $stmt->bindIntValue('sumHasuDigit', $requestData['sumHasuDigit']);
         $stmt->bindIntValue('sumHasuShori', $requestData['sumHasuShori']);
         $stmt->bindDecValue('royaltyRate', $requestData['royaltyRate']);
-        $stmt->bindIntValue('royaltyMaxKingaku', $requestData['royaltyMaxKingaku']);
-        $stmt->bindIntValue('royaltyMinKingaku', $requestData['royaltyMinKingaku']);
+        $stmt->bindIntValue('royaltyMaxKingaku', str_replace(',', '', $requestData['royaltyMaxKingaku']));
+        $stmt->bindIntValue('royaltyMinKingaku', str_replace(',', '', $requestData['royaltyMinKingaku']));
         $stmt->bindIntValue('royaltyGetsudo', $requestData['royaltyGetsudo']);
         $stmt->bindIntValue('royaltyUriage', $requestData['royaltyUriage']);
         $stmt->bindIntValue('royaltyHasuDigit', $requestData['royaltyHasuDigit']);
@@ -930,7 +985,7 @@ SQL;
                 $record = [
                     'rowNumber'    => $idx,
                     'columnName'   => $requestData['columnName_' . $idx],
-                    'kingaku'      => $requestData['kingaku_' . $idx],
+                    'kingaku'      => str_replace(',', '', $requestData['kingaku_' . $idx]),
                     'seikyuKubun'  => $requestData['seikyuKubun_' . $idx],
                     'occurUnit'    => $requestData['occurUnit_' . $idx],
                     'meisaiKubun'  => $requestData['meisaiKubun_' . $idx],

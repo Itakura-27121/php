@@ -7,6 +7,7 @@
 /*global URL_UPDATE_FC_KANRI_MASTER: false */
 /*global URL_LOAD_LAYER_FC_KANRI_MASTER: false */
 /*global URL_LOAD_LAYER_CHOICE_SHIIRESAKI: false */
+/*global URL_GET_SETTING_LIST: false */
 
 
 /**
@@ -34,6 +35,11 @@ var dfd_bankBranch;
 //選択中FCｼﾞｰ企業情報
 var fcSeeKigyoCode = 0;
 var fcSeeKigyoName = "";
+//企業仕入先マスタ
+var isExistSetting = false;
+var selectedCalcMethod = "";    //消費税計算方法区分 : 全て一致しない場合、"-1"。マスタが取得できない場合、""。
+var selectedHasuShori = "";     //消費税端数処理区分 : 全て一致しない場合、"-1"。マスタが取得できない場合、""。
+var isDenpyoUnit = false;       //消費税計算区分 が 全て1:伝票単位 の場合true。
 
 //region 共通定義の上書き関数
 
@@ -111,6 +117,11 @@ function afOnloadOnce() { // jshint ignore:line
                 //仕入先選択レイヤ表示
                 asOnClick_actionOpenLayerChoiceShiiresaki();
                 break;
+            case "actionSearchBank":
+            case "actionSearchBankBranch":
+                //銀行検索ボタン
+                asOnClick_actionSearchBank(this);
+                break;
 
             /*--------------------
              * loadLayerChoiceShiiresaki用アクション呼び出し
@@ -163,6 +174,22 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * ＦＣ管理マスタ設定レイヤイベント割り当て
      */
+    //ＦＣ管理マスタ設定レイヤ：残高管理
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=balanceKanri]", asOnChange_balanceKanri);
+    //ＦＣ管理マスタ設定レイヤ：請求書出力方法
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=outputType]", asToggle_taxCalculateUnit);
+    //ＦＣ管理マスタ設定レイヤ：請求消費税計算方法
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=taxCalculateMethod]", asOnChange_taxCalculateMethod);
+    //ＦＣ管理マスタ設定レイヤ：請求消費税端数処理
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=hasuShori]", asToggle_taxCalculateUnit);
+
+    //ＦＣ管理マスタ設定レイヤ：ロイヤリティ掛率
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=royaltyRate]", asOnChange_royaltyRate);
+    //ＦＣ管理マスタ設定レイヤ：ロイヤリティ上限金額、ロイヤリティ上限金額、金額
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input.text-kingaku", function () {
+        asOnChange_kingaku(this);
+    });
+
     //ＦＣ管理マスタ設定レイヤ：銀行<select>の変更イベント
     $(document).on("change", "#bank", function () {
         aspit.openLoadingWait();
@@ -208,11 +235,11 @@ function asInitialize(vResetFlg) {
     asToggleSearchBlock(true);
 
     if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandLoadLayerFcKanriMaster,#commandDummy").removeClass("display-none");
+        //検索実行 - 明細表示後に処理待ち画像が非表示になる
+        as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    } else {
+        aspit.closeLoadingWait();
     }
-
-    aspit.closeLoadingWait();
 }
 
 /**
@@ -533,6 +560,22 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
     //クッキー値の適用
 
     //表示制御
+    asOnChange_balanceKanri();
+    asOnChange_taxCalculateMethod();
+    //選択仕入先の企業仕入先マスタを取得する
+    var xGetCurrentSelected = function () {
+        var currentSelected = $("#shiiresaki_loadLayerFcKanriMaster").val();
+        if (currentSelected) {
+            return currentSelected.join(",");
+        } else {
+            return "";
+        }
+    };
+    var xMergeData = [
+        {"name": "fcSeeKigyoCode", "value": fcSeeKigyoCode},
+        {"name": "currentSelected", "value": xGetCurrentSelected()}
+    ];
+    asGet_settingList(aspit.getFormData(null, xMergeData, null));
 
     if (!vResetFlg) {
         /*--------------------
@@ -545,7 +588,7 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
                     "defaultValue": $bank.data("defaultValue")
                 };
             };
-            dfd_bank = aspit.createSelectboxDeferred("bank", "#bank", "code", "name", bankCriteriaFactory, "0", true, [{
+            dfd_bank = aspit.createSelectboxDeferred("bank", "#bank", "code", "name", bankCriteriaFactory, "0", false, [{
                 value: "0",
                 text: "選択なし"
             }]);
@@ -559,7 +602,7 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
                     "defaultValue": $bankBranch.data("defaultValue")
                 };
             };
-            dfd_bankBranch = aspit.createSelectboxDeferred("bankBranch", "#bankBranch", "code", "name", bankBranchCriteriaFactory, "0", true, [{
+            dfd_bankBranch = aspit.createSelectboxDeferred("bankBranch", "#bankBranch", "code", "name", bankBranchCriteriaFactory, "0", false, [{
                 value: "0",
                 text: "選択なし"
             }]);
@@ -573,6 +616,161 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
         .always(aspit.closeLoadingWait);
+}
+
+/**
+ * 残高管理変更時処理。
+ *
+ * ・請求書出力方法の表示制御
+ *     無 -> どちらも選択可。
+ *     有 -> 仕入分とその他を分割して出力を非活性。
+ *           一括出力を選択。
+ */
+function asOnChange_balanceKanri() {
+    var $outputType = $("#layerForm_loadLayerFcKanriMaster input[name='outputType']");
+    switch ($(layerForm_loadLayerFcKanriMaster.balanceKanri).filter(":checked").val()) {
+        case "0":
+            //無
+            $outputType.eq(1).prop("disabled", false);
+            break;
+        case "1":
+            //有
+            $outputType.eq(1).prop("disabled", true);
+            $outputType.eq(0).prop("checked", true);
+            break;
+
+    }
+}
+
+/**
+ * 仕入分消費税計算単位の表示制御処理。
+ *
+ * ・仕入分消費税計算単位の表示制御
+ *   以下の条件を全て満たす場合、「伝票単位」を選択可とする。
+ *    1.請求対象の全仕入先の『消費税計算方法区分』が、画面：請求消費税計算方法 と一致する
+ *    2.請求対象の全仕入先の『消費税端数処理』が、画面：請求消費税端数処理 と一致する
+ *    3.請求対象の全仕入先の『消費税計算区分』が、全て"伝票単位"である
+ *    4.画面：請求書出力方法 が"仕入分とその他を分割して出力"を選択している
+ *
+ *   ※請求対象の全仕入先のマスタがない場合、上記の4のみ加味する。
+ */
+function asToggle_taxCalculateUnit() {
+    var $taxCalculateUnit = $("#layerForm_loadLayerFcKanriMaster input[name='taxCalculateUnit']");
+    switch ($(layerForm_loadLayerFcKanriMaster.outputType).filter(":checked").val()) {
+        case "1":
+            //一括出力
+            $taxCalculateUnit.eq(1).prop("disabled", true);
+            $taxCalculateUnit.eq(0).prop("checked", true);
+            break;
+        case "2":
+            //仕入分とその他を分割して出力
+            if (!isExistSetting ||
+                isDenpyoUnit &&
+                selectedCalcMethod === $(layerForm_loadLayerFcKanriMaster.taxCalculateMethod).filter(":checked").val() &&
+                selectedHasuShori === $(layerForm_loadLayerFcKanriMaster.hasuShori).filter(":checked").val()) {
+                $taxCalculateUnit.eq(1).prop("disabled", false);
+            } else {
+                $taxCalculateUnit.eq(1).prop("disabled", true);
+                $taxCalculateUnit.eq(0).prop("checked", true);
+            }
+            break;
+    }
+}
+
+/**
+ * 請求消費税計算方法変更時処理。
+ *
+ * ・文言「税抜」「税抜」の表示切り替え
+ *     ロイヤリティ上限金額
+ *     ロイヤリティ下限金額
+ *     個別請求->金額
+ */
+function asOnChange_taxCalculateMethod() {
+    var $royaltyMaxKingakuLabel = $("#royaltyMaxKingakuLabel");
+    var $royaltyMinKingakuLabel = $("#royaltyMinKingakuLabel");
+    var $kingakuLabel = $("#kingakuLabel");
+    switch ($(layerForm_loadLayerFcKanriMaster.taxCalculateMethod).filter(":checked").val()) {
+        case "1":
+            //税抜金額の積み上げ
+            $royaltyMaxKingakuLabel.text("(税抜)");
+            $royaltyMinKingakuLabel.text("(税抜)");
+            $kingakuLabel.text("税抜");
+            break;
+        case "2":
+            //税込金額の積み上げ
+            $royaltyMaxKingakuLabel.text("(税込)");
+            $royaltyMinKingakuLabel.text("(税込)");
+            $kingakuLabel.text("税込");
+            break;
+    }
+    //仕入分消費税計算単位の表示制御
+    asToggle_taxCalculateUnit();
+}
+
+/**
+ * ロイヤリティ掛率変更時処理。
+ *
+ * ・数値フォーマット 整数4桁, 小数1桁
+ */
+function asOnChange_royaltyRate() {
+    var $obj = $("#royaltyRate_loadLayerFcKanriMaster");
+    var xValue = aspit.removeComma(aspit.zenkakuToHankaku($obj.val()));
+    if (aspit.isValidNumeric(xValue)) {
+        $obj.val(aspit.numberFormat(+xValue, 1, true));
+    }
+}
+
+/**
+ * 金額変更時処理。
+ *
+ * ・数値フォーマット 整数9桁, 小数0桁, カンマ区切り
+ *
+ * ロイヤリティ上限金額
+ * ロイヤリティ下限金額
+ * 個別請求- > 金額
+ *
+ * @param {object} vObj 押下リンクオブジェクト
+ */
+function asOnChange_kingaku(vObj) {
+    var $obj = $(vObj);
+    var xValue = aspit.removeComma(aspit.zenkakuToHankaku($obj.val()));
+    if (aspit.isValidNumeric(xValue)) {
+        $obj.val(aspit.numberFormat(+xValue, 0, false));
+    }
+}
+
+/**
+ * 検索ボタン押下時処理
+ *
+ * ・取引先銀行
+ * ・取引先銀行支店
+ *
+ * @param {object} vObj 押下リンクオブジェクト
+ */
+function asOnClick_actionSearchBank(vObj) {
+    var $obj = $(vObj);
+    var $text = $obj.parent().find("input[type=text]");
+    var $select = $obj.parent().find("select");
+    var xId = $select.prop("id");
+    if ($text.val() === "") {
+        //テキストが空文字なら検索しない
+        return false;
+    }
+    //テキスト：数値チェック
+    $text.val(aspit.zenkakuToHankaku($text.val()));
+    if (!aspit.validateNumeric($text, "取引先銀行" + (xId === "bankBranch" ? "支店" : ""), 4)) {
+        return false;
+    }
+    $text.val(+$text.val());
+    $select.val($text.val());
+
+    if (xId === "bank") {
+        if (!$select.text()) {
+            //存在する銀行なら支店を抽出
+            $select.change();
+        }
+    }
+
 }
 
 /**
@@ -678,59 +876,177 @@ function asOnClick_updateFcKanriMaster() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateFcKanriMaster() {
-    if (!afValidate_loadLayerFcKanriMaster()) {
+    var $obj;
+    var $obj2;
+    var $obj3;
+    var xValue;
+    //請求書名称：最大長チェック(最大50桁)
+    $obj = $("#seikyuName_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求書名称", 50)) {
         return false;
     }
-    //チェックOK
-    return true;
-}
+    //請求先郵便番号：最大長チェック(最大8桁)
+    $obj = $("#seikyuSakiPostalCode_loadLayerFcKanriMaster");
+    $obj.val(aspit.zenkakuToHankaku($obj.val()));
+    if (!aspit.validateStringCode($obj, "請求先郵便番号", 8)) {
+        return false;
+    }
+    //請求先住所１：最大長チェック(最大50桁)
+    $obj = $("#seikyuSakiAddress1_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求先住所１", 50)) {
+        return false;
+    }
+    //請求先住所２：最大長チェック(最大50桁)
+    $obj = $("#seikyuSakiAddress2_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求先住所２", 50)) {
+        return false;
+    }
+    //請求先担当者：最大長チェック(最大50桁)
+    $obj = $("#seikyuSakiStaff_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求先担当者", 50)) {
+        return false;
+    }
+    //請求先電話番号：最大長チェック(最大13桁)
+    $obj = $("#seikyuSakiTel_loadLayerFcKanriMaster");
+    $obj.val(aspit.zenkakuToHankaku($obj.val()));
+    if (!aspit.validateMaxLength($obj, "請求先電話番号", 13)) {
+        return false;
+    }
+    //請求先FAX番号：最大長チェック(最大13桁)
+    $obj = $("#seikyuSakiFax_loadLayerFcKanriMaster");
+    $obj.val(aspit.zenkakuToHankaku($obj.val()));
+    if (!aspit.validateMaxLength($obj, "請求先FAX番号", 13)) {
+        return false;
+    }
+    //請求元情報１：最大長チェック(最大50桁)
+    $obj = $("#seikyuMotoInfo1_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求元情報１", 50)) {
+        return false;
+    }
+    //請求元情報２：最大長チェック(最大50桁)
+    $obj = $("#seikyuMotoInfo2_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求元情報２", 50)) {
+        return false;
+    }
+    //請求元情報３：最大長チェック(最大50桁)
+    $obj = $("#seikyuMotoInfo3_loadLayerFcKanriMaster");
+    if (!aspit.validateMaxLength($obj, "請求元情報３", 50)) {
+        return false;
+    }
+    //取引先銀行：必須
+    $obj = $("#bank");
+    if (!aspit.validateSelected($obj, "取引先銀行")) {
+        return false;
+    }
 
+    //取引先銀行支店、預金種別、口座番号
+    //・取引先銀行（支店）が設定済、預金種別が未設定
+    //・取引先銀行（支店）が設定済、預金種別が設定済、口座番号が未設定
+    //・取引先銀行（支店）が未設定、預金種別が設定済
+    //・取引先銀行（支店）が未設定、預金種別が未設定、口座番号が設定済
+    $obj = $("#bankBranch");
+    $obj2 = $("#depositType_loadLayerFcKanriMaster");
+    $obj3 = $("#accountNumber_loadLayerFcKanriMaster");
+    $obj3.val(aspit.zenkakuToHankaku($obj3.val()));
+    if (!$obj.text()) {
+        //空文字状態
+        if (!aspit.validateSelected($obj, "取引先銀行支店")) {
+            return false;
+        }
+    } else if ($obj.val() !== "0") {
+        if (!aspit.validateSelected($obj2, "預金種別", ["9"])) {
+            return false;
+        }
+        if (!aspit.validateNotEmpty($obj3, "口座番号")) {
+            return false;
+        }
+        if (!aspit.validateNumeric($obj3, "口座番号", 7)) {
+            return false;
+        }
+    } else {
+        if ($obj2.val() !== "9") {
+            if (!aspit.validateSelected($obj, "取引先銀行支店")) {
+                return false;
+            }
+        }
+        if ($obj3.val() !== "") {
+            if (!aspit.validateSelected($obj, "取引先銀行支店")) {
+                return false;
+            }
+        }
+    }
 
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerFcKanriMaster() {
-    //var $obj;
-    // //コード：コードチェック(最大8桁)
-    // $obj = $("#code_loadLayerFcKanriMaster");
-    // if (!aspit.validateNotEmpty($obj, "コード")) {
-    //     return false;
-    // }
-    // if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-    //     return false;
-    // }
-    //
-    // //名称：最大長チェック(最大30桁)
-    // $obj = $("#name_loadLayerFcKanriMaster");
-    // if (!aspit.validateMaxLength($obj, "名称", 30)) {
-    //     return false;
-    // }
-    //
-    // //数量：数値チェック(整数8桁・最小値・最大値)
-    // $obj = $("#amount_loadLayerFcKanriMaster");
-    // if (!aspit.validateNotEmpty($obj, "数量")) {
-    //     return false;
-    // }
-    // if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-    //     return false;
-    // }
-    //
-    // //倍率：数値チェック(整数4桁,小数3桁)
-    // $obj = $("#rate_loadLayerFcKanriMaster");
-    // if (!aspit.validateNotEmpty($obj, "倍率")) {
-    //     return false;
-    // }
-    // if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-    //     return false;
-    // }
-    //
-    // //ファイル名：最大長チェック(最大100桁)
-    // $obj = $("#fileName_loadLayerFcKanriMaster");
-    // if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-    //     return false;
-    // }
+    //課金対象仕入先：必須1件以上
+    $obj = $("#shiiresaki_loadLayerFcKanriMaster");
+    if (!aspit.validateSelected($obj, "課金対象仕入先")) {
+        return false;
+    }
+    //ロイヤリティ掛率：必須　数値チェック(整数4桁・小数1桁・最小値0)
+    $obj = $("#royaltyRate_loadLayerFcKanriMaster");
+    $obj.val(aspit.zenkakuToHankaku($obj.val()));
+    if (!aspit.validateNotEmpty($obj, "ロイヤリティ掛率")) {
+        return false;
+    }
+    if (!aspit.validateNumeric($obj, "ロイヤリティ掛率", 4, 1, 0)) {
+        return false;
+    }
+    //ロイヤリティ上限金額：数値チェック(整数10桁・最小値0)
+    $obj = $("#royaltyMaxKingaku_loadLayerFcKanriMaster");
+    xValue = aspit.zenkakuToHankaku($obj.val());
+    $obj.val(aspit.removeComma(xValue));
+    if (!aspit.validateNumeric($obj, "ロイヤリティ上限金額", 10, 0, 0)) {
+        $obj.val(xValue);
+        return false;
+    }
+    $obj.val(xValue);
+    //ロイヤリティ下限金額：数値チェック(整数10桁・最小値0)
+    $obj = $("#royaltyMinKingaku_loadLayerFcKanriMaster");
+    xValue = aspit.zenkakuToHankaku($obj.val());
+    $obj.val(aspit.removeComma(xValue));
+    if (!aspit.validateNumeric($obj, "ロイヤリティ下限金額", 10, 0, 0)) {
+        $obj.val(xValue);
+        return false;
+    }
+    $obj.val(xValue);
+
+    //個別請求
+    var xIsNotRegister = false;
+    for (var xIdx = 1; xIdx <= 10; xIdx++) {
+        //・個別請求．項目名が未設定、個別請求．金額が設定済
+        //・個別請求．項目名が設定済、個別請求．金額が未設定
+        $obj = $("#columnName_loadLayerFcKanriMaster_" + xIdx);
+        $obj2 = $("#kingaku_loadLayerFcKanriMaster_" + xIdx);
+        $obj3 = $("#taxRateKubun_loadLayerFcKanriMaster_" + xIdx);
+        $obj2.val(aspit.zenkakuToHankaku($obj2.val()));
+        if ($obj.val() !== "") {
+            //項目名：最大長チェック(最大50桁)
+            if (!aspit.validateMaxLength($obj, "項目名", 50)) {
+                return false;
+            }
+            if (!aspit.validateNotEmpty($obj2, "金額")) {
+                return false;
+            }
+            //金額：数値チェック(整数10桁・最小値0)
+            xValue = aspit.zenkakuToHankaku($obj2.val());
+            $obj2.val(aspit.removeComma(xValue));
+            if (!aspit.validateNumeric($obj2, "金額", 10, 0, 0)) {
+                $obj2.val(xValue);
+                return false;
+            }
+            $obj2.val(xValue);
+            //税率区分：必須
+            if (!aspit.validateSelected($obj3, "税率区分")) {
+                return false;
+            }
+        } else if ($obj2.val() !== "") {
+            xIsNotRegister = true;
+        }
+    }
+    if (xIsNotRegister) {
+        if (!confirm("項目名が未設定の項目は登録されませんがよろしいですか？")) {
+            return false;
+        }
+    }
 
     //チェックOK
     return true;
@@ -798,6 +1114,9 @@ function asSet_checkedShiiresaki() {
  *
  */
 function asOnClick_settingButton() {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //選択仕入先のセレクト
     var $option = $("#shiiresaki_loadLayerFcKanriMaster option");
     $option.each(function () {
         var $this = $(this);
@@ -813,6 +1132,60 @@ function asOnClick_settingButton() {
         }
     });
     isModified_layerForm = true;
+
+    //選択仕入先の企業仕入先マスタを取得する
+    var xGetCurrentSelected = function () {
+        if (checkedList) {
+            return checkedList.join(",");
+        } else {
+            return "";
+        }
+    };
+    var xMergeData = [
+        {"name": "fcSeeKigyoCode", "value": fcSeeKigyoCode},
+        {"name": "currentSelected", "value": xGetCurrentSelected()}
+    ];
+    asGet_settingList(aspit.getFormData(null, xMergeData, null));
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
+}
+
+/**
+ * 設定リスト取得処理。
+ *
+ */
+function asGet_settingList(vData) {
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asGet_settingList"
+        , url: URL_GET_SETTING_LIST
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             * @property {bool} isExistSetting
+             * @property {string} calcMethod
+             * @property {string} hasuShori
+             * @property {bool} isDenpyoUnit
+             */
+            asShowMainMessage(json.resultMessage);
+            isExistSetting = json.isExistSetting;
+            selectedCalcMethod = json.calcMethod;
+            selectedHasuShori = json.hasuShori;
+            isDenpyoUnit = json.isDenpyoUnit;
+            //仕入分消費税計算単位の表示制御
+            asToggle_taxCalculateUnit();
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+        }
+    });
 }
 
 //endregion
