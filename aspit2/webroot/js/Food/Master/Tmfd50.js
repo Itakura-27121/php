@@ -569,7 +569,6 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
         $("#bankBranch").empty();
         layerForm_loadLayerFcKanriMaster.reset();
     }
-    isModified_layerForm = false;
 
     //クッキー値の適用
 
@@ -597,6 +596,7 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
         //ソフトウェアキーボードの紐付け
         as_bindInputNumber_loadLayerFcKanriMaster();
     }
+    isModified_layerForm = false;
 
     //セレクトボックス初期化処理
     dfd_bank()

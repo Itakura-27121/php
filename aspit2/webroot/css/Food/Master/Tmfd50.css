@@ -5,9 +5,6 @@
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -25,21 +22,9 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
+/*FCｼﾞｰ企業名称*/
+#fcSeeKigyoName {
+    width: 380px;
 }
 
 #requestAdditionFlexContainer {
@@ -58,61 +43,143 @@
 /*endregion*/
 
 /*region loadMeisai用 */
-
-#paginationArea_loadMeisai {
-    width: 850px;
+#paginationArea_loadMeisai,
+#paginationArea_loadMeisai_bottom {
+    width: 700px;
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    width: 700px;
     /*table.detail-table 指定*/
 }
 
-#detailTable_loadMeisai tbody td {
-    text-align: center;
-}
-
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
+#detailTable_loadMeisai tbody tr td.td-code {
+    width: 110px;
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai tbody tr td.td-name {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.td-setting {
+    width: 45px;
+    text-align: center;
 }
 
 /*endregion*/
 
 /*region loadLayerFcKanriMaster用 */
 #layerContainer_loadLayerFcKanriMaster {
-    width: 600px;
+    width: 750px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerFcKanriMaster {
+/*入力リセットボタン*/
+#actionResetCriteria_loadLayerFcKanriMaster {
+    margin-bottom: 5px;
+}
+
+/*更新ボタン*/
+#actionUpdate_loadLayerFcKanriMaster {
     width: 80px;
     height: 25px;
     margin: 15px;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable_loadLayerFcKanriMaster tr td:nth-child(1) {
+    width: 140px;
+}
+
+/*銀行・銀行支店テキスト*/
+#tradeSakiBankText_loadLayerFcKanriMaster,
+#tradeSakiBankBranchText_loadLayerFcKanriMaster {
+    width: 40px;
+    margin: 0 3px;
+}
+
+/*検索ボタン*/
+#actionSearchBank,
+#actionSearchBankBranch {
+    width: 60px;
+    height: 16px;
+}
+
+#depositTypeArea {
+    margin: 0 30px 5px 0;
+}
+
+/*設定変更ボタン*/
+#actionOpenLayerChoiceShiiresaki {
+    width: 80px;
+    margin-top: 8px;
+}
+
+/*※振込先情報（*）の設定がない場合、企業マスタの銀行情報を請求書に出力します*/
+/*※０％が設定されている場合はロイヤリティの計算は行われません*/
+span.attention-label {
+    color: red;
+}
+
+/*個別請求ヘッダ部*/
+#theadEachSeikyuSetting td:not(:nth-child(1)) {
+    text-align: center;
+}
+
+/*endregion*/
+
+/*region loadLayerChoiceShiiresaki用 */
+/*設定ボタン*/
+#actionSelect_loadLayerChoiceShiiresaki {
+    width: 80px;
+    height: 25px;
+    margin: 0;
+    padding: 2px;
+}
+
+/*endregion*/
+
+/*region ソフトウェアキーボード用 */
+/*ソフトウェアキーボード領域*/
+#criteriaTable .software-keyboard-area {
+    line-height: 22px;
+    text-align: left;
+}
+
+/*FCｼﾞｰ企業ｺｰﾄﾞ*/
+#fcSeeKigyoCodeFrom_div,
+#fcSeeKigyoCodeTo_div {
+    width: 64px;
+}
+
+#fcSeeKigyoCodeFrom_div {
+    margin-right: 4px;
+}
+
+#fcSeeKigyoCodeTo_div {
+    margin-left: 4px;
+}
+
+/*銀行テキスト*/
+#tradeSakiBankText_loadLayerFcKanriMaster_div,
+#tradeSakiBankBranchText_loadLayerFcKanriMaster_div {
+    width: 32px;
+    margin: 0 3px;
+}
+
+/*個別請求：金額テキスト*/
+tr.each-seikyu-setting div.kingaku-div {
+    width: 90px;
+}
+
+/*endregion*/
+
+/*region 項目説明レイヤ用 */
+#description_seikyuMotoInfo .description-text .description-text2 {
+    text-indent: -22px;
+    padding-left: 22px;
 }
 
 /*endregion*/
