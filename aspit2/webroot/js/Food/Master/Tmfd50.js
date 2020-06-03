@@ -598,8 +598,6 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
         layerForm_loadLayerFcKanriMaster.reset();
     }
 
-    //クッキー値の適用
-
     //表示制御
     asOnChange_balanceKanri();
     asOnChange_taxCalculateMethod();
@@ -619,6 +617,8 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
     asGet_settingList(aspit.getFormData(null, xMergeData, null));
 
     if (!vResetFlg) {
+        //イベント割り当て
+        as_addEventListener_loadLayerFcKanriMaster();
         //Deferred生成
         as_createSelectboxDeferred_loadLayerFcKanriMaster();
         //ソフトウェアキーボードの紐付け
@@ -633,6 +633,26 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
         .always(aspit.closeLoadingWait);
+}
+
+/**
+ * イベント割り当て処理
+ *
+ * loadLayerFcKanriMaster用
+ */
+function as_addEventListener_loadLayerFcKanriMaster() {
+    if (!aspit.isPc()) {
+        /*--------------------
+        * ＦＣ管理マスタ設定レイヤイベント割り当て
+        */
+        //ＦＣ管理マスタ設定レイヤ：仕入先：タップイベント無効
+        document.querySelector("#shiiresaki_loadLayerFcKanriMaster").addEventListener("touchstart", function (event) {
+            event.preventDefault();
+        }, {passive: false});
+        document.querySelector("#shiiresaki_loadLayerFcKanriMaster").addEventListener("touchend", function (event) {
+            event.preventDefault();
+        }, {passive: false});
+    }
 }
 
 /**
@@ -683,21 +703,25 @@ function as_bindInputNumber_loadLayerFcKanriMaster() {
     if (!aspit.isPc()) {
         var $label;
         var $hidden;
+
         $label = $("#tradeSakiBankText_loadLayerFcKanriMaster_div");
         $hidden = $("#tradeSakiBankText_loadLayerFcKanriMaster");
         if (!aspit.bindInputNumber($label, $hidden, "取引先銀行", 4, 0)) {
             aspit.log("取引先銀行の紐づけ失敗");
         }
+
         $label = $("#tradeSakiBankBranchText_loadLayerFcKanriMaster_div");
         $hidden = $("#tradeSakiBankBranchText_loadLayerFcKanriMaster");
         if (!aspit.bindInputNumber($label, $hidden, "取引先銀行支店", 4, 0)) {
             aspit.log("取引先銀行支店の紐づけ失敗");
         }
+
         $label = $("#accountNumber_loadLayerFcKanriMaster_div");
         $hidden = $("#accountNumber_loadLayerFcKanriMaster");
         if (!aspit.bindInputNumber($label, $hidden, "口座番号", 7, 0)) {
             aspit.log("口座番号の紐づけ失敗");
         }
+
         $label = $("#royaltyRate_loadLayerFcKanriMaster_div");
         $hidden = $("#royaltyRate_loadLayerFcKanriMaster");
         if (!aspit.bindInputNumber($label, $hidden, "ロイヤリティ掛率", 4, 1, false, function () {
@@ -705,6 +729,7 @@ function as_bindInputNumber_loadLayerFcKanriMaster() {
         })) {
             aspit.log("ロイヤリティ掛率の紐づけ失敗");
         }
+
         $label = $("#royaltyMaxKingaku_loadLayerFcKanriMaster_div");
         $hidden = $("#royaltyMaxKingaku_loadLayerFcKanriMaster");
         if (!aspit.bindInputNumber($label, $hidden, "ロイヤリティ上限金額", 10, 0, false, function () {
@@ -712,7 +737,8 @@ function as_bindInputNumber_loadLayerFcKanriMaster() {
         })) {
             aspit.log("ロイヤリティ上限金額の紐づけ失敗");
         }
-        $hidden.change();   //生成関数の中でカンマが除去されてしまうため。
+        //生成関数の中でカンマが除去されてしまうため、一度更新処理を発火する
+        $hidden.change();
 
         $label = $("#royaltyMinKingaku_loadLayerFcKanriMaster_div");
         $hidden = $("#royaltyMinKingaku_loadLayerFcKanriMaster");
@@ -721,7 +747,8 @@ function as_bindInputNumber_loadLayerFcKanriMaster() {
         })) {
             aspit.log("ロイヤリティ下限金額の紐づけ失敗");
         }
-        $hidden.change();   //生成関数の中でカンマが除去されてしまうため。
+        //生成関数の中でカンマが除去されてしまうため、一度更新処理を発火する
+        $hidden.change();
 
         //個別請求
         var xBindInputNumber = function (vIdx) {
@@ -737,7 +764,8 @@ function as_bindInputNumber_loadLayerFcKanriMaster() {
         };
         for (var xIdx = 1; xIdx <= 10; xIdx++) {
             xBindInputNumber(xIdx);
-            $hidden.change();   //生成関数の中でカンマが除去されてしまうため。
+            //生成関数の中でカンマが除去されてしまうため、一度更新処理を発火する
+            $hidden.change();
         }
     }
 }
@@ -845,7 +873,7 @@ function asOnChange_royaltyRate(vObj) {
         xValue = aspit.numberFormat(+xValue, 1, true);
         $obj.val(xValue);
         if (!aspit.isPc()) {
-            //ソフトウェアキーボード用
+            //ソフトウェアキーボード<div>要素用
             $("#" + vObj.id + "_div").text(xValue);
         }
     }
@@ -873,7 +901,7 @@ function asOnChange_kingaku(vObj) {
         xValue = aspit.numberFormat(+xValue, 0, false);
         $obj.val(xValue);
         if (!aspit.isPc()) {
-            //ソフトウェアキーボード用
+            //ソフトウェアキーボード<div>要素用
             $("#" + vObj.id + "_div").text(xValue);
         }
     }

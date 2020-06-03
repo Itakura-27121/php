@@ -243,10 +243,11 @@ class Tmfd50Controller extends BaseAspitMasterController
                 $fcKanriList = $dao->selectFCKanriData($fcSeeKigyoCode);
                 //M_FC個別請求設定2020 > M_FC個別請求設定 の取得
                 $fcSeikyuSettingList = $dao->selectFCSeikyuSettingData($fcSeeKigyoCode);
-                //仕入先セレクト用
-                $shiiresakiOptions = array_column($list, '仕入先名称', '仕入先CD');
                 //M_FC課金対象外仕入先2020 > M_FC課金対象外仕入先 の取得
                 $fcNotTargetShiiresakiList = $dao->selectFCNotTargetShiiresakiData($fcSeeKigyoCode);
+
+                //課金対象仕入先セレクト用オプション配列
+                $shiiresakiOptions = array_column($list, '仕入先名称', '仕入先CD');
                 //初期選択仕入先リスト
                 $selectedOptions = array_diff(array_keys($shiiresakiOptions), $fcNotTargetShiiresakiList);
 
@@ -323,7 +324,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             $settingList = $dao->selectKigyoShiiresaki($requestData['fcSeeKigyoCode'], $requestData['currentSelected']);
             // - 仕入先請求消費税計算方法…[M_企業仕入先].[消費税計算方法区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
             // - 請求消費税端数処理      …[M_企業仕入先].[消費税端数処理区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
-            // - 仕入分消費税計算単位    …[M_企業仕入先].[消費税計算区分]が 全て1:伝票単位 の場合、True。  それ以外の場合、Falseとする。
+            // - 仕入分消費税計算単位    …[M_企業仕入先].[消費税計算区分]が 全て1:伝票単位 もしくは、企業仕入先マスタが無い場合、True。  それ以外の場合、Falseとする。
             $isExistSetting = false;
             $calcMethod = '';
             $hasuShori = '';

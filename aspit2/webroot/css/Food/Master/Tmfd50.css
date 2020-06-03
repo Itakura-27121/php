@@ -191,6 +191,10 @@ span.attention-label {
 /*endregion*/
 
 /*region 項目説明レイヤ用 */
+#description_seikyuMotoInfo {
+    width: 530px;
+}
+
 #description_seikyuMotoInfo .description-text .description-text2 {
     text-indent: -22px;
     padding-left: 22px;
