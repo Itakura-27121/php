@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @version  18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  * @version  19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
+ * @version  20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 ?>
 <div id="view03LayerContainer">
@@ -189,6 +190,7 @@ use App\View\AspitFoodView;
                 </tr>
                 </thead>
                 <tbody>
+                <?php $bushoCreatedList = []; ?>
                 <?php foreach ($kintaiDetail as $key => $row): ?>
                     <tr>
                         <?php if ($inputControl === "0"): ?>
@@ -197,6 +199,12 @@ use App\View\AspitFoodView;
                             </td>
                             <td class="ouenSakiBusho ouen-value-ouenSakiBusho">
                                 <?= $this->AspitFood->select('ouenSakiBusho_' . $key, [], ['class' => 'width-full ouen-saki-busho']) ?>
+                                <?php $bushoPkey = str_pad($row['応援先店舗CD'], 4, '0', STR_PAD_LEFT) . str_pad($row['応援先部署CD'], 4, '0', STR_PAD_LEFT); ?>
+                                <?php if (!in_array($bushoPkey, $bushoCreatedList)): ?>
+                                    <?= $this->AspitFood->hidden('ouenSakiBushoCode_' . h($row['応援先店舗CD']), ['id' => 'ouenSakiBushoCode_' . h($key), 'value' => $row['応援先部署CD'], 'data-id' => h($key)]) ?>
+                                    <?= $this->AspitFood->hidden('ouenSakiBushoName_' . h($row['応援先店舗CD']), ['id' => 'ouenSakiBushoName_' . h($key), 'value' => $row['応援部署名称']]) ?>
+                                    <?php $bushoCreatedList[] = $bushoPkey; ?>
+                                <?php endif; ?>
                             </td>
                             <td class="ouenStartTime ouen-value-ouenStartTime">
                                 <?= $this->AspitFood->text('ouenStartTime_' . $key, 5, ['class' => 'numeric-5', 'val' => $row['応援開始時間']]); ?>
