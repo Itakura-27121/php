@@ -1028,13 +1028,14 @@ function asInitialize_View03(vData) {
             }
         }
         for (var j = 0; j < Object.keys(vData["ouenDataList"]).length; j++) {
+            //取得データをもとにHTML生成
+            var ouenData = vData["ouenDataList"][j];
+
             //応援データ表示用のテンプレートをコピーする
             var $tr = $("#ouenDataTemplateTable").find("tbody").find("tr").clone();
             //name属性名を変更する
-            asRename($tr, j);
+            asRename($tr, j, ouenData["応援先店舗コード"]);
 
-            //応援データの値をセットする
-            var ouenData = vData["ouenDataList"][j];
             //応援先店舗名
             $tr.find("#ouenSakiTenpo_" + j).val(ouenData["応援先店舗コード"]);
             //応援開始時間
@@ -1058,6 +1059,8 @@ function asInitialize_View03(vData) {
             $tr.find("input[name=ouenSakiTenpoDefault_" + j + "]").val(ouenData["応援先店舗コード"]);
             //応援先部署CD
             $tr.find("input[name=ouenSakiBushoDefault_" + j + "]").val(ouenData["応援先部署コード"]);
+            $tr.find("#ouenSakiBushoCode_" + j).val(ouenData["応援先部署コード"]);
+            $tr.find("#ouenSakiBushoName_" + j).val(ouenData["応援先部署名"]);
             //＜変更フラグ用のhidden値＞
             //応援交通費
             $tr.find("input[name=ouenTrafficCostDefault_" + j + "]").val(ouenData["応援交通費"]);
@@ -1147,13 +1150,19 @@ function asCreateBushoList(vIdx) {
         var $ouenSakiBusho = $("#ouenSakiBusho_" + vIdx);
         if ($ouenSakiBusho.children("option").length === 0) {
             //部署セレクトが空 ⇒ FC店舗以外の店舗に対する応援実績が存在するため、FC店舗でない店舗が選択されているので応援実績から部署情報を追加する
+            var xCreatedBushoCode = [];
             $("input[name=ouenSakiBushoCode_" + $ouenSakiTenpo.val() + "]").each(function () {
                 var xBushoId = $(this).data("id");
                 var xBushoCode = $("#ouenSakiBushoCode_" + xBushoId).val();
                 var xBushoName = $("#ouenSakiBushoName_" + xBushoId).val();
-                $ouenSakiBusho.append($("<option>").attr("value", xBushoCode).text(xBushoName));
-                $ouenSakiBusho.val(bushoCode);
+                if (xCreatedBushoCode.indexOf(xBushoCode) === -1) {
+                    $ouenSakiBusho.append($("<option>").attr("value", xBushoCode).text(xBushoName));
+                    xCreatedBushoCode.push(xBushoCode);
+                }
             });
+            if (xCreatedBushoCode.indexOf(bushoCode) > -1) {
+                $ouenSakiBusho.val(bushoCode);
+            }
         }
         //部署セレクト初期化の１秒後に処理待ち画像非表示化（※暫定対応。本来はasGetOuenTrafficCostをDeferred化して、両方の完了後に処理待ち画像を非表示化する必要がある）
         window.setTimeout(aspit.closeLoadingWait, 1000);
@@ -1303,10 +1312,18 @@ function asOnClickRowInsert() {
  *
  * @param $tr 対象レコード
  * @param vIdx インデックス
+ * @param vTenpoCode 応援先店舗CD（応援実績取得済みの場合のみ）
  */
-function asRename($tr, vIdx) {
+function asRename($tr, vIdx, vTenpoCode) {
+    var xTenpoCode = vTenpoCode > 0 ? vTenpoCode : $tr.find(".ouenSakiTenpo").val();
     $tr.find(".ouenSakiTenpo").attr({"name": "ouenSakiTenpo_" + vIdx, "id": "ouenSakiTenpo_" + vIdx});
     $tr.find(".ouenSakiBusho").attr({"name": "ouenSakiBusho_" + vIdx, "id": "ouenSakiBusho_" + vIdx});
+    $tr.find(".ouenSakiBushoCode").attr({
+        "name": "ouenSakiBushoCode_" + xTenpoCode,
+        "id": "ouenSakiBushoCode_" + vIdx,
+        "data-id": vIdx
+    });
+    $tr.find(".ouenSakiBushoName").attr({"name": "ouenSakiBushoName_" + xTenpoCode, "id": "ouenSakiBushoName_" + vIdx});
     $tr.find(".workStart").attr("name", "workStart_" + vIdx);
     $tr.find(".workEnd").attr("name", "workEnd_" + vIdx);
     $tr.find(".displayOuenTrafficCost").attr("name", "displayOuenTrafficCost_" + vIdx);

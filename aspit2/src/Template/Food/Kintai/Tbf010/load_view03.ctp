@@ -143,7 +143,6 @@ use App\View\AspitFoodView;
                 </tr>
                 </thead>
                 <tbody>
-                <?php $bushoCreatedList = []; ?>
                 <?php foreach ($ouenDataList as $key => $row): ?>
                     <tr>
                         <?php if ($isEditable): ?>
@@ -158,11 +157,8 @@ use App\View\AspitFoodView;
                             <td class="ouen-saki-busho">
                                 <?= $this->AspitFood->select('ouenSakiBusho_' . h($key), [], ['id' => 'ouenSakiBusho_' . h($key), 'class' => 'width-full']) ?>
                                 <?php $bushoPkey = str_pad($row['応援先店舗コード'], 4, '0', STR_PAD_LEFT) . str_pad($row['応援先部署コード'], 4, '0', STR_PAD_LEFT); ?>
-                                <?php if (!in_array($bushoPkey, $bushoCreatedList)): ?>
-                                    <?= $this->AspitFood->hidden('ouenSakiBushoCode_' . h($row['応援先店舗コード']), ['id' => 'ouenSakiBushoCode_' . h($key), 'value' => $row['応援先部署コード'], 'data-id' => h($key)]) ?>
-                                    <?= $this->AspitFood->hidden('ouenSakiBushoName_' . h($row['応援先店舗コード']), ['id' => 'ouenSakiBushoName_' . h($key), 'value' => $row['応援先部署名']]) ?>
-                                    <?php $bushoCreatedList[] = $bushoPkey; ?>
-                                <?php endif; ?>
+                                <?= $this->AspitFood->hidden('ouenSakiBushoCode_' . h($row['応援先店舗コード']), ['id' => 'ouenSakiBushoCode_' . h($key), 'value' => $row['応援先部署コード'], 'data-id' => h($key)]) ?>
+                                <?= $this->AspitFood->hidden('ouenSakiBushoName_' . h($row['応援先店舗コード']), ['id' => 'ouenSakiBushoName_' . h($key), 'value' => $row['応援先部署名']]) ?>
                             </td>
                             <td class="work-start"><?= $this->AspitFood->text('workStart_' . h($key), 5, ['val' => h($row['応援開始時間']), 'class' => 'numeric-5']); ?></td>
                             <td class="work-end"><?= $this->AspitFood->text('workEnd_' . h($key), 5, ['val' => h($row['応援終了時間']), 'class' => 'numeric-5']); ?></td>
@@ -265,6 +261,8 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="ouen-saki-busho">
                     <?= $this->AspitFood->select('', [], ['class' => 'width-full ouenSakiBusho']) ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'ouenSakiBushoCode']) ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'ouenSakiBushoName']) ?>
                 </td>
                 <td class="work-start">
                     <?= $this->AspitFood->text('', 5, ['class' => 'numeric-5 workStart']); ?>
