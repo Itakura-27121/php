@@ -1119,7 +1119,9 @@ function afValidate_updateFcKanriMaster() {
 
     //課金対象仕入先：必須1件以上
     $obj = $("#shiiresaki_loadLayerFcKanriMaster");
-    if (!aspit.validateSelected($obj, "課金対象仕入先")) {
+    if (!aspit.isSelected($obj)) {
+        //※フォーカスしたくないので、validateSelectedは使わない
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "課金対象仕入先"));
         return false;
     }
     //ロイヤリティ掛率：必須　数値チェック(整数4桁・小数1桁・最小値0)

@@ -123,7 +123,7 @@
 /*設定変更ボタン*/
 #actionOpenLayerChoiceShiiresaki {
     width: 80px;
-    margin-top: 8px;
+    margin: 5px auto auto auto;
 }
 
 /*※振込先情報（*）の設定がない場合、企業マスタの銀行情報を請求書に出力します*/
@@ -177,8 +177,14 @@ span.attention-label {
     margin: 0 3px;
 }
 
-/*個別請求：金額テキスト*/
-tr.each-seikyu-setting div.kingaku-div {
+/*ロイヤリティ掛率*/
+#royaltyRate_loadLayerFcKanriMaster_div {
+    width: 48px;
+}
+
+/*ロイヤリティ上限金額・ロイヤリティ下限金額*/
+#royaltyMaxKingaku_loadLayerFcKanriMaster_div,
+#royaltyMinKingaku_loadLayerFcKanriMaster_div {
     width: 90px;
 }
 
