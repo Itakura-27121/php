@@ -18,8 +18,13 @@ use App\View\AspitFoodView;
  * @var array         $selectedOptions
  * @version  Rev 20.5.21  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 川村
  */
-$colspan = 6;
 
+//・タブレット起動時、テキスト要素が<td>要素からはみ出さないための対応。
+//  <td>要素内の<input>要素に"width-full"指定。<input>タグを<div>タグで囲み、この<div>タグに"width-full"指定。
+//※PC起動時は、上記だと無駄に余白が出来るため<input>要素のみ指定。
+$divClass = $this->isPc() ? '' : 'width-full';
+
+$colspan = 6;
 /**
  * 掛率項目のフォーマット処理（カンマ区切りなし）。
  *
@@ -69,10 +74,10 @@ $kingakuFormat = function ($string): string {
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerFcKanriMaster', 'type' => 'post']); ?>
-        <div id="actionResetCriteria_loadLayerFcKanriMaster" class="reset-criteria-button text-button">
-            <?= $this->AspitFood->resetIcon(); ?>入力リセット
-        </div>
         <div id="detailArea_loadLayerFcKanriMaster">
+            <div id="actionResetCriteria_loadLayerFcKanriMaster" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
             <table id="criteriaTable_loadLayerFcKanriMaster" class="criteria-table">
                 <tbody>
                 <tr>
@@ -84,7 +89,9 @@ $kingakuFormat = function ($string): string {
                 <tr>
                     <td class="criteria-cell-label">請求書名称</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuName', 50, ['id' => 'seikyuName_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求書名称']]); ?>
+                        <div class="<?= h($divClass); ?>">
+                            <?= $this->AspitFood->text('seikyuName', 50, ['id' => 'seikyuName_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求書名称']]); ?>
+                        </div>
                     </td>
                 </tr>
                 <tr>
@@ -96,19 +103,25 @@ $kingakuFormat = function ($string): string {
                 <tr>
                     <td class="criteria-cell-label">請求先住所１</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuSakiAddress1', 50, ['id' => 'seikyuSakiAddress1_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求先住所１']]); ?>
+                        <div class="<?= h($divClass); ?>">
+                            <?= $this->AspitFood->text('seikyuSakiAddress1', 50, ['id' => 'seikyuSakiAddress1_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求先住所１']]); ?>
+                        </div>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先住所２</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuSakiAddress2', 50, ['id' => 'seikyuSakiAddress2_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求先住所２']]); ?>
+                        <div class="<?= h($divClass); ?>">
+                            <?= $this->AspitFood->text('seikyuSakiAddress2', 50, ['id' => 'seikyuSakiAddress2_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求先住所２']]); ?>
+                        </div>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">請求先担当者</td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuSakiStaff', 50, ['id' => 'seikyuSakiStaff_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求先担当者']]); ?>
+                        <div class="<?= h($divClass); ?>">
+                            <?= $this->AspitFood->text('seikyuSakiStaff', 50, ['id' => 'seikyuSakiStaff_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求先担当者']]); ?>
+                        </div>
                     </td>
                 </tr>
                 <tr>
@@ -130,11 +143,14 @@ $kingakuFormat = function ($string): string {
                         <input type="hidden" class="id" value="description_seikyuMotoInfo">
                     </td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuMotoInfo1', 50, ['id' => 'seikyuMotoInfo1_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求元情報１']]); ?>
-                        <label>
-                            <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox1', ['checked' => $fcKanriList['項目太字ﾌﾗｸﾞ1']]); ?>
-                            請求元情報１を太字にしたい場合はチェックを入れてください。
-                        </label>
+                        <div class="<?= h($divClass); ?>">
+                            <?= $this->AspitFood->text('seikyuMotoInfo1', 50, ['id' => 'seikyuMotoInfo1_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求元情報１']]); ?>
+
+                            <label>
+                                <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox1', ['checked' => $fcKanriList['項目太字ﾌﾗｸﾞ1']]); ?>
+                                請求元情報１を太字にしたい場合はチェックを入れてください。
+                            </label>
+                        </div>
                     </td>
                 </tr>
                 <tr>
@@ -142,7 +158,9 @@ $kingakuFormat = function ($string): string {
                         <input type="hidden" class="id" value="description_seikyuMotoInfo">
                     </td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuMotoInfo2', 50, ['id' => 'seikyuMotoInfo2_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求元情報２']]); ?>
+                        <div class="<?= h($divClass); ?>">
+                            <?= $this->AspitFood->text('seikyuMotoInfo2', 50, ['id' => 'seikyuMotoInfo2_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求元情報２']]); ?>
+                        </div>
                         <label>
                             <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox2', ['checked' => $fcKanriList['項目太字ﾌﾗｸﾞ2']]); ?>
                             請求元情報２を太字にしたい場合はチェックを入れてください。
@@ -154,7 +172,9 @@ $kingakuFormat = function ($string): string {
                         <input type="hidden" class="id" value="description_seikyuMotoInfo">
                     </td>
                     <td colspan="<?= $colspan; ?>">
-                        <?= $this->AspitFood->text('seikyuMotoInfo3', 50, ['id' => 'seikyuMotoInfo3_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求元情報３']]); ?>
+                        <div class="<?= h($divClass); ?>">
+                            <?= $this->AspitFood->text('seikyuMotoInfo3', 50, ['id' => 'seikyuMotoInfo3_loadLayerFcKanriMaster', 'class' => 'width-full', 'val' => $fcKanriList['請求元情報３']]); ?>
+                        </div>
                         <label>
                             <?= $this->AspitFood->checkbox('seikyuMotoInfoCheckbox3', ['checked' => $fcKanriList['項目太字ﾌﾗｸﾞ3']]); ?>
                             請求元情報３を太字にしたい場合はチェックを入れてください。
@@ -533,7 +553,9 @@ $kingakuFormat = function ($string): string {
                     <tr class="each-seikyu-setting">
                         <td class="criteria-cell-label"><?= h('請求金額' . $idx); ?></td>
                         <td>
-                            <?= $this->AspitFood->text('columnName_' . $idx, 50, ['id' => 'columnName_loadLayerFcKanriMaster_' . $idx, 'class' => 'width-full', 'val' => $row['請求内容']]); ?>
+                            <div class="<?= h($divClass); ?>">
+                                <?= $this->AspitFood->text('columnName_' . $idx, 50, ['id' => 'columnName_loadLayerFcKanriMaster_' . $idx, 'class' => 'width-full', 'val' => $row['請求内容']]); ?>
+                            </div>
                         </td>
                         <td>
                             <?php if ($this->isPc()): ?>
@@ -542,7 +564,7 @@ $kingakuFormat = function ($string): string {
                                 <?php /* ソフトウェアキーボード */ ?>
                                 <div class="software-keyboard-area">
                                     <div id="kingaku_loadLayerFcKanriMaster_<?= h($idx); ?>_div"
-                                         class="number-text kingaku-div"><?= h($kingakuFormat($row['請求金額'])); ?></div>
+                                         class="number-text width-full"><?= h($kingakuFormat($row['請求金額'])); ?></div>
                                     <?= $this->AspitFood->hidden('kingaku_' . $idx, ['id' => 'kingaku_loadLayerFcKanriMaster_' . $idx, 'class' => 'text-kingaku', 'val' => $kingakuFormat($row['請求金額'])]); ?>
                                 </div>
                             <?php endif; ?>

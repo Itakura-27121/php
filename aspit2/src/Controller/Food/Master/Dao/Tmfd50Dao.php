@@ -960,6 +960,28 @@ SQL;
         $userId = $this->getAspitSession()->logonUserId();
         $workComCode = $this->getAspitSession()->workComCode();
 
+        //レコードのリストの形にする
+        $recordList = [];
+        for ($idx = 1; $idx <= 10; $idx++) {
+            if ($this->notEmpty($requestData['columnName_' . $idx])) {
+                $record = [
+                    'rowNumber'    => $idx,
+                    'columnName'   => $requestData['columnName_' . $idx],
+                    'kingaku'      => str_replace(',', '', $requestData['kingaku_' . $idx]),
+                    'seikyuKubun'  => $requestData['seikyuKubun_' . $idx],
+                    'occurUnit'    => $requestData['occurUnit_' . $idx],
+                    'meisaiKubun'  => $requestData['meisaiKubun_' . $idx],
+                    'taxRateKubun' => $requestData['taxRateKubun_' . $idx],
+                ];
+                $recordList[] = $record;
+            }
+        }
+
+        if (!$recordList) {
+            //登録データ無しの場合、処理しない
+            return 0;
+        }
+
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [M_FC個別請求設定2020]
@@ -978,22 +1000,6 @@ INSERT INTO [M_FC個別請求設定2020]
  VALUES
 (:workComCode,:fcOwnerKigyoCode,:rowNumber,:columnName,:kingaku,:seikyuKubun,:occurUnit,:meisaiKubun,:taxRateKubun,:userId,:updateDateTime)
 SQL;
-        //レコードのリストの形にする
-        $recordList = [];
-        for ($idx = 1; $idx <= 10; $idx++) {
-            if ($this->notEmpty($requestData['columnName_' . $idx])) {
-                $record = [
-                    'rowNumber'    => $idx,
-                    'columnName'   => $requestData['columnName_' . $idx],
-                    'kingaku'      => str_replace(',', '', $requestData['kingaku_' . $idx]),
-                    'seikyuKubun'  => $requestData['seikyuKubun_' . $idx],
-                    'occurUnit'    => $requestData['occurUnit_' . $idx],
-                    'meisaiKubun'  => $requestData['meisaiKubun_' . $idx],
-                    'taxRateKubun' => $requestData['taxRateKubun_' . $idx],
-                ];
-                $recordList[] = $record;
-            }
-        }
 
         $parameterInfoList = new ParameterInfoList();
         $valuesList = [];

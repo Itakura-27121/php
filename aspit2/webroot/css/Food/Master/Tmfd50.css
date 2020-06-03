@@ -76,6 +76,15 @@
     padding: 10px;
 }
 
+/*メッセージ表示ブロック*/
+#messageContainer_loadLayerFcKanriMaster {
+    width: 97%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 20px); /*iOS6～6.1*/
+    width: calc(100% - 20px);
+    margin: 30px 0;
+    /* 通常は.display-none も指定*/
+}
+
 /*入力リセットボタン*/
 #actionResetCriteria_loadLayerFcKanriMaster {
     margin-bottom: 5px;
@@ -114,7 +123,7 @@
 /*設定変更ボタン*/
 #actionOpenLayerChoiceShiiresaki {
     width: 80px;
-    margin-top: 8px;
+    margin: 5px auto auto auto;
 }
 
 /*※振込先情報（*）の設定がない場合、企業マスタの銀行情報を請求書に出力します*/
@@ -145,7 +154,6 @@ span.attention-label {
 /*ソフトウェアキーボード領域*/
 #criteriaTable .software-keyboard-area {
     line-height: 22px;
-    text-align: left;
 }
 
 /*FCｼﾞｰ企業ｺｰﾄﾞ*/
@@ -169,14 +177,24 @@ span.attention-label {
     margin: 0 3px;
 }
 
-/*個別請求：金額テキスト*/
-tr.each-seikyu-setting div.kingaku-div {
+/*ロイヤリティ掛率*/
+#royaltyRate_loadLayerFcKanriMaster_div {
+    width: 48px;
+}
+
+/*ロイヤリティ上限金額・ロイヤリティ下限金額*/
+#royaltyMaxKingaku_loadLayerFcKanriMaster_div,
+#royaltyMinKingaku_loadLayerFcKanriMaster_div {
     width: 90px;
 }
 
 /*endregion*/
 
 /*region 項目説明レイヤ用 */
+#description_seikyuMotoInfo {
+    width: 530px;
+}
+
 #description_seikyuMotoInfo .description-text .description-text2 {
     text-indent: -22px;
     padding-left: 22px;

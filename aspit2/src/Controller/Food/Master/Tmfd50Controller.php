@@ -106,6 +106,8 @@ class Tmfd50Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime'     => '',
+            'page'               => '1',
+            'limit'              => '',
             'fcSeeKigyoCodeFrom' => 0,
             'fcSeeKigyoCodeTo'   => 99999999,
             'fcSeeKigyoName'     => '',
@@ -125,8 +127,9 @@ class Tmfd50Controller extends BaseAspitMasterController
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
+                //更新処理後の再表示の場合、ページを維持する。
+                $pagingData->limit = ($requestData['limit'] ? (int)$requestData['limit'] : (int)$requestData['pageLimit']);
+                $pagingData->page = (int)$requestData['page'];
             } else {
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
@@ -233,21 +236,26 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         try {
             //・マスタ情報の取得
-            //M_FC管理2020 > M_FC管理 の取得
-            $fcKanriList = $dao->selectFCKanriData($fcSeeKigyoCode);
-            //M_FC個別請求設定2020 > M_FC個別請求設定 の取得
-            $fcSeikyuSettingList = $dao->selectFCSeikyuSettingData($fcSeeKigyoCode);
-
-            //M_FC課金対象外仕入先2020 > M_FC課金対象外仕入先 の取得
-            $fcNotTargetShiiresakiList = $dao->selectFCNotTargetShiiresakiData($fcSeeKigyoCode);
             //課金対象仕入先の取得
             $list = $dao->selectShiiresakiList($fcSeeKigyoCode);
-            //仕入先セレクト用
-            $shiiresakiOptions = array_column($list, '仕入先名称', '仕入先CD');
-            //初期選択仕入先リスト
-            $selectedOptions = array_diff(array_keys($shiiresakiOptions), $fcNotTargetShiiresakiList);
+            if ($list) {
+                //M_FC管理2020 > M_FC管理 の取得
+                $fcKanriList = $dao->selectFCKanriData($fcSeeKigyoCode);
+                //M_FC個別請求設定2020 > M_FC個別請求設定 の取得
+                $fcSeikyuSettingList = $dao->selectFCSeikyuSettingData($fcSeeKigyoCode);
+                //M_FC課金対象外仕入先2020 > M_FC課金対象外仕入先 の取得
+                $fcNotTargetShiiresakiList = $dao->selectFCNotTargetShiiresakiData($fcSeeKigyoCode);
 
-            $resultCode = CODE_SUCCESSFUL;
+                //課金対象仕入先セレクト用オプション配列
+                $shiiresakiOptions = array_column($list, '仕入先名称', '仕入先CD');
+                //初期選択仕入先リスト
+                $selectedOptions = array_diff(array_keys($shiiresakiOptions), $fcNotTargetShiiresakiList);
+
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                //「仕入先関連マスタに必要なデータが存在しませんでした。」
+                $resultCode = CODE_NO_RECORD;
+            }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfd50Controller->loadLayerFcKanriMaster：FC管理マスタメンテレイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -316,7 +324,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             $settingList = $dao->selectKigyoShiiresaki($requestData['fcSeeKigyoCode'], $requestData['currentSelected']);
             // - 仕入先請求消費税計算方法…[M_企業仕入先].[消費税計算方法区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
             // - 請求消費税端数処理      …[M_企業仕入先].[消費税端数処理区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
-            // - 仕入分消費税計算単位    …[M_企業仕入先].[消費税計算区分]が 全て1:伝票単位 の場合、True。  それ以外の場合、Falseとする。
+            // - 仕入分消費税計算単位    …[M_企業仕入先].[消費税計算区分]が 全て1:伝票単位 もしくは、企業仕入先マスタが無い場合、True。  それ以外の場合、Falseとする。
             $isExistSetting = false;
             $calcMethod = '';
             $hasuShori = '';
