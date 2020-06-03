@@ -300,12 +300,12 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //応援設定レイヤフォーム：対象日リストの変更イベント
     $(document).on("change", "#targetDateList", function () {
-        var sendArray = $("#employeeKubun, .ouenRewriteInfo").toArray();
+        var sendArray = $("#employeeKubun, .ouenRewriteInfo:not(#employee)").toArray();
         asRewriteView03Layer(aspit.getFormData(null, sendArray, null));
     });
     //応援設定レイヤフォーム：応援元店舗リストの変更イベント
     $(document).on("change", "#ouenMotoTenpoList", function () {
-        var sendArray = $("#employeeKubun, #ouenMotoTenpoList, .ouenRewriteInfo").toArray();
+        var sendArray = $("#employeeKubun, #ouenMotoTenpoList, .ouenRewriteInfo:not(#employee)").toArray();
         asRewriteView03Layer(aspit.getFormData(null, sendArray, null));
     });
     //応援設定レイヤフォーム：従業員リストの変更イベント
