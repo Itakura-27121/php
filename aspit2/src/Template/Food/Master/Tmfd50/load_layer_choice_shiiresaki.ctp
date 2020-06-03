@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
 <div id="layerContainer_loadLayerChoiceShiiresaki">
     <div class="flexbox-flex-end">
         <div id="actionSelect_loadLayerChoiceShiiresaki"
-             class="layer-closer-2 text-button command-important command-button">
+             class="text-button command-important command-button">
             設定
         </div>
         <div class="layer-closer-2 layer-close-button text-button">
@@ -44,15 +44,15 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerChoiceShiiresaki" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td colspan="3" class="criteria-cell-label">FCｼﾞｰ企業</td>
+                    <td colspan="3" class="criteria-cell-label table-cell-center">FCｼﾞｰ企業</td>
                 </tr>
                 <tr>
-                    <td colspan="3"><?= h($fcSeeKigyoName); ?></td>
+                    <td colspan="3" class="table-cell-center"><?= h($fcSeeKigyoName); ?></td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label"></td>
-                    <td class="criteria-cell-label">仕入先CD</td>
-                    <td class="criteria-cell-label">仕入先名</td>
+                    <td class="criteria-cell-label table-cell-center">仕入先CD</td>
+                    <td class="criteria-cell-label table-cell-center">仕入先名</td>
                 </tr>
                 <?php foreach ($shiiresakiList as $key => $row): ?>
                     <tr>
@@ -61,8 +61,8 @@ use App\View\AspitFoodView;
                                 'data-shiiresaki-code' => $row['仕入先CD'],
                                 'checked'              => in_array($row['仕入先CD'], $currentSelected),
                             ]); ?></td>
-                        <td><?= h($row['仕入先CD']); ?></td>
-                        <td><?= h($row['仕入先名称']); ?></td>
+                        <td class="table-cell-right"><?= h($row['仕入先CD']); ?></td>
+                        <td class="table-cell-left"><?= h($row['仕入先名称']); ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

@@ -36,10 +36,10 @@ var dfd_bankBranch;
 var fcSeeKigyoCode = 0;
 var fcSeeKigyoName = "";
 //企業仕入先マスタ
-var isExistSetting = false;
+var isExistSetting = false;     //企業仕入先マスタが存在する場合True。
 var selectedCalcMethod = "";    //消費税計算方法区分 : 全て一致しない場合、"-1"。マスタが取得できない場合、""。
 var selectedHasuShori = "";     //消費税端数処理区分 : 全て一致しない場合、"-1"。マスタが取得できない場合、""。
-var isDenpyoUnit = false;       //消費税計算区分 が 全て1:伝票単位 の場合true。
+var isDenpyoUnit = false;       //消費税計算区分 が 全て1:伝票単位 の場合True。
 
 //region 共通定義の上書き関数
 
@@ -285,13 +285,11 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    if (vLayerLevel !== 1) {
-        //レイヤが閉じられる前に選択仕入先情報を格納する
-        asSet_checkedShiiresaki();
-        return true;
-    } else if (isModified_layerForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "FC管理マスタ設定"))) {
-            return false;
+    if (vLayerLevel === 1) {
+        if (isModified_layerForm) {
+            if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "FC管理マスタ設定"))) {
+                return false;
+            }
         }
     }
     return true;
@@ -497,6 +495,28 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 //region loadLayerFcKanriMaster用の関数（FC管理マスタメンテレイヤ）
 
 /**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * ・loadLayerFcKanriMaster用
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerFcKanriMaster(vMessage) {
+    $("#messageText_loadLayerFcKanriMaster").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerFcKanriMaster").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ *
+ * ・loadLayerFcKanriMaster用
+ */
+function asHideMainMessage_loadLayerFcKanriMaster() {
+    $("#messageText_loadLayerFcKanriMaster").empty();
+    $("#messageContainer_loadLayerFcKanriMaster").addClass("display-none");
+}
+
+/**
  * loadLayerFcKanriMasterボタン押下時処理。
  *
  * @param {object} vObj 押下オブジェクト
@@ -541,10 +561,18 @@ function as_loadLayerFcKanriMaster(vData) {
         , url: URL_LOAD_LAYER_FC_KANRI_MASTER
         , data: vData
         , success: function () {
-            //レイヤを初期化して表示
-            aspit.openLayer(xLayerLevel);
-            //初期化処理
-            asInitialize_loadLayerFcKanriMaster();
+            if (+$("#resultCode_loadLayerFcKanriMaster").val() === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+                //初期化処理
+                asInitialize_loadLayerFcKanriMaster();
+            } else {
+                //レイヤをクリア
+                aspit.closeLayer(xLayerLevel);
+                asShowMainMessage("仕入先関連マスタに必要なデータが存在しませんでした。");
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
         }
         , error: function () {
             //Ajaxエラー
@@ -945,9 +973,7 @@ function as_actionOpenLayerChoiceShiiresaki(vData) {
  * updateFcKanriMasterボタン押下時処理。
  */
 function asOnClick_updateFcKanriMaster() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
+    asHideMainMessage_loadLayerFcKanriMaster();
 
     //入力内容を検証する
     if (!afValidate_updateFcKanriMaster()) {
@@ -956,6 +982,9 @@ function asOnClick_updateFcKanriMaster() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
     isModified_layerForm = false;
 
     //未選択仕入先の取得
@@ -1172,11 +1201,7 @@ function afValidate_updateFcKanriMaster() {
 function as_updateFcKanriMaster(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateFcKanriMaster").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    asHideMainMessage_loadLayerFcKanriMaster();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateFcKanriMaster"
@@ -1185,17 +1210,25 @@ function as_updateFcKanriMaster(vData) {
         , success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {int} resultCode
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            //メッセージを表示
+            asShowMainMessage_loadLayerFcKanriMaster(json.resultMessage);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //入力フォームを初期化
+                $("#detailArea_loadLayerFcKanriMaster").empty().hide();
+                //明細再表示
+                meisaiForm.createDateTime.value = "";
+                asStartPagination_loadMeisai(meisaiForm.page.value, "page");
+            } else {
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+            asShowMainMessage_loadLayerFcKanriMaster(getAspitMessage(CODE_DB_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1205,22 +1238,6 @@ function as_updateFcKanriMaster(vData) {
 //endregion
 
 //region loadLayerChoiceShiiresaki用の関数
-//選択／未選択仕入先情報
-var checkedList = [];
-
-/**
- * 選択仕入先情報の格納処理
- *
- */
-function asSet_checkedShiiresaki() {
-    checkedList = [];
-    $("#layerForm_loadLayerChoiceShiiresaki input.check").each(function () {
-        if (this.checked) {
-            checkedList.push($(this).data("shiiresakiCode"));
-        }
-    });
-}
-
 /**
  * 設定ボタン押下時処理
  *
@@ -1228,6 +1245,15 @@ function asSet_checkedShiiresaki() {
 function asOnClick_settingButton() {
     //処理待ち画像表示
     aspit.openLoadingWait();
+
+    //選択仕入先情報を格納する
+    var checkedList = [];
+    $("#layerForm_loadLayerChoiceShiiresaki input.check").each(function () {
+        if (this.checked) {
+            checkedList.push($(this).data("shiiresakiCode"));
+        }
+    });
+
     //選択仕入先のセレクト
     var $option = $("#shiiresaki_loadLayerFcKanriMaster option");
     $option.each(function () {
@@ -1258,6 +1284,9 @@ function asOnClick_settingButton() {
         {"name": "currentSelected", "value": xGetCurrentSelected()}
     ];
     asGet_settingList(aspit.getFormData(null, xMergeData, null));
+
+    //レイヤを閉じる
+    aspit.closeLayer(2);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1275,27 +1304,27 @@ function asGet_settingList(vData) {
         , success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {int} resultCode
              * @property {string} resultMessage
              * @property {bool} isExistSetting
              * @property {string} calcMethod
              * @property {string} hasuShori
              * @property {bool} isDenpyoUnit
              */
-            asShowMainMessage(json.resultMessage);
-            isExistSetting = json.isExistSetting;
-            selectedCalcMethod = json.calcMethod;
-            selectedHasuShori = json.hasuShori;
-            isDenpyoUnit = json.isDenpyoUnit;
-            //仕入分消費税計算単位の表示制御
-            asToggle_taxCalculateUnit();
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                isExistSetting = json.isExistSetting;
+                selectedCalcMethod = json.calcMethod;
+                selectedHasuShori = json.hasuShori;
+                isDenpyoUnit = json.isDenpyoUnit;
+                //仕入分消費税計算単位の表示制御
+                asToggle_taxCalculateUnit();
+            } else {
+                asShowMainMessage_loadLayerFcKanriMaster(json.resultMessage);
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+            asShowMainMessage_loadLayerFcKanriMaster(getAspitMessage(CODE_DB_ERROR));
         }
     });
 }

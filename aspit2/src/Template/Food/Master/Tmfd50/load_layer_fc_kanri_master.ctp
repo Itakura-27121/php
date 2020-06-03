@@ -69,10 +69,10 @@ $kingakuFormat = function ($string): string {
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerFcKanriMaster', 'type' => 'post']); ?>
-        <div id="actionResetCriteria_loadLayerFcKanriMaster" class="reset-criteria-button text-button">
-            <?= $this->AspitFood->resetIcon(); ?>入力リセット
-        </div>
         <div id="detailArea_loadLayerFcKanriMaster">
+            <div id="actionResetCriteria_loadLayerFcKanriMaster" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
             <table id="criteriaTable_loadLayerFcKanriMaster" class="criteria-table">
                 <tbody>
                 <tr>
