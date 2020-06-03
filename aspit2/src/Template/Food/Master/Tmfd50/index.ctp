@@ -87,9 +87,20 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div id="fcSeeKigyoCodeArea">
-                    <?= $this->AspitFood->text('fcSeeKigyoCodeFrom', 8, ['class' => 'numeric-8']); ?>
-                    ～
-                    <?= $this->AspitFood->text('fcSeeKigyoCodeTo', 8, ['class' => 'numeric-8']); ?>
+                    <?php if ($this->isPc()): ?>
+                        <?= $this->AspitFood->text('fcSeeKigyoCodeFrom', 8, ['class' => 'numeric-8']); ?>
+                        ～
+                        <?= $this->AspitFood->text('fcSeeKigyoCodeTo', 8, ['class' => 'numeric-8']); ?>
+                    <?php else: ?>
+                        <?php /* ソフトウェアキーボード */ ?>
+                        <div class="software-keyboard-area flexbox-flex-start">
+                            <div id="fcSeeKigyoCodeFrom_div" class="number-text"></div>
+                            <?= $this->AspitFood->hidden('fcSeeKigyoCodeFrom', ['id' => 'fcSeeKigyoCodeFrom']); ?>
+                            ～
+                            <div id="fcSeeKigyoCodeTo_div" class="number-text"></div>
+                            <?= $this->AspitFood->hidden('fcSeeKigyoCodeTo', ['id' => 'fcSeeKigyoCodeTo']); ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </td>
         </tr>
@@ -99,7 +110,7 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field">
                 ＊
-                <?= $this->AspitFood->text('fcSeeKigyoName', 50); ?>
+                <?= $this->AspitFood->text('fcSeeKigyoName', 50, ['id' => 'fcSeeKigyoName']); ?>
                 ＊
             </td>
         </tr>
@@ -143,11 +154,13 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        <div class="description-seikyuMotoInfo-text1">
+        <div class="description-text1">
             請求書には、請求元情報として、所在地１・所在地２・企業名称を表示します。<br/>
-            請求書に、上記以外を表示させたい場合に請求元情報１・請求元情報２・請求元情報３を入力してください。
+            請求書に、上記以外を表示させたい場合に請求元情報１・請求元情報２・請求元情報３を<br/>
+            入力してください。
         </div>
-        <div class="description-seikyuMotoInfo-text2">
+        <br/>
+        <div class="description-text2">
             ※　請求元情報１・請求元情報２・請求元情報３のいづれかが入力されている場合、<br/>
             請求書には、請求元情報１・請求元情報２・請求元情報３が優先されて表示されます。
         </div>

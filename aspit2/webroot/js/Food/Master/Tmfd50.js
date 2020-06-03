@@ -184,7 +184,9 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=hasuShori]", asToggle_taxCalculateUnit);
 
     //ＦＣ管理マスタ設定レイヤ：ロイヤリティ掛率
-    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input[name=royaltyRate]", asOnChange_royaltyRate);
+    $(document).on("change", "#layerForm_loadLayerFcKanriMaster input.text-rate", function () {
+        asOnChange_royaltyRate(this);
+    });
     //ＦＣ管理マスタ設定レイヤ：ロイヤリティ上限金額、ロイヤリティ上限金額、金額
     $(document).on("change", "#layerForm_loadLayerFcKanriMaster input.text-kingaku", function () {
         asOnChange_kingaku(this);
@@ -210,6 +212,22 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#layerForm_loadLayerFcKanriMaster input", function () {
         isModified_layerForm = true;
     });
+
+    //ソフトウェアキーボードの紐付け
+    if (!aspit.isPc()) {
+        var $label;
+        var $hidden;
+        $label = $("#fcSeeKigyoCodeFrom_div");
+        $hidden = $("#fcSeeKigyoCodeFrom");
+        if (!aspit.bindInputNumber($label, $hidden, "FCｼﾞｰ企業ｺｰﾄﾞFrom", 8, 0)) {
+            aspit.log("FCｼﾞｰ企業ｺｰﾄﾞFromの紐づけ失敗");
+        }
+        $label = $("#fcSeeKigyoCodeTo_div");
+        $hidden = $("#fcSeeKigyoCodeTo");
+        if (!aspit.bindInputNumber($label, $hidden, "FCｼﾞｰ企業ｺｰﾄﾞTo", 8, 0)) {
+            aspit.log("FCｼﾞｰ企業ｺｰﾄﾞToの紐づけ失敗");
+        }
+    }
 
     return true;
 }
@@ -481,7 +499,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * loadLayerFcKanriMasterボタン押下時処理。
  *
- * @param {object} vObj 押下リンクオブジェクト
+ * @param {object} vObj 押下オブジェクト
  */
 function asOnClick_loadLayerFcKanriMaster(vObj) {
     asHideMainMessage();
@@ -540,22 +558,17 @@ function as_loadLayerFcKanriMaster(vData) {
 /**
  * 表示初期処理。
  *
- * TODO:仮実装　後々整備します。
- *
  * @param vResetFlg リセット時のみtrue
  */
 function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
-    var $bank = $("#bank");
-    var $bankBranch = $("#bankBranch");
     if (vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
         //フォームコンポーネント、セレクトの初期化
-        $bank.empty();
-        $bankBranch.empty();
+        $("#bank").empty();
+        $("#bankBranch").empty();
         layerForm_loadLayerFcKanriMaster.reset();
     }
-    isModified_layerForm = false;
 
     //クッキー値の適用
 
@@ -578,36 +591,12 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
     asGet_settingList(aspit.getFormData(null, xMergeData, null));
 
     if (!vResetFlg) {
-        /*--------------------
-         * セレクトボックスDeferredインタフェース作成
-         */
-        //銀行セレクト用
-        if ($bank.length) {
-            var bankCriteriaFactory = function () {
-                return {
-                    "defaultValue": $bank.data("defaultValue")
-                };
-            };
-            dfd_bank = aspit.createSelectboxDeferred("bank", "#bank", "code", "name", bankCriteriaFactory, "0", false, [{
-                value: "0",
-                text: "選択なし"
-            }]);
-        }
-        //銀行支店セレクト用
-        if ($bankBranch.length) {
-            var bankBranchCriteriaFactory = function () {
-                return {
-                    "bankCode": $bank.val(),
-                    "fixOnly": ($bank.val() === "0"),
-                    "defaultValue": $bankBranch.data("defaultValue")
-                };
-            };
-            dfd_bankBranch = aspit.createSelectboxDeferred("bankBranch", "#bankBranch", "code", "name", bankBranchCriteriaFactory, "0", false, [{
-                value: "0",
-                text: "選択なし"
-            }]);
-        }
+        //Deferred生成
+        as_createSelectboxDeferred_loadLayerFcKanriMaster();
+        //ソフトウェアキーボードの紐付け
+        as_bindInputNumber_loadLayerFcKanriMaster();
     }
+    isModified_layerForm = false;
 
     //セレクトボックス初期化処理
     dfd_bank()
@@ -616,6 +605,113 @@ function asInitialize_loadLayerFcKanriMaster(vResetFlg) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
         .always(aspit.closeLoadingWait);
+}
+
+/**
+ * セレクト用Deferredの作成処理
+ *
+ * loadLayerFcKanriMaster用
+ */
+function as_createSelectboxDeferred_loadLayerFcKanriMaster() {
+    /*--------------------
+     * セレクトボックスDeferredインタフェース作成
+     */
+    var $bank = $("#bank");
+    var $bankBranch = $("#bankBranch");
+    //銀行セレクト用
+    if ($bank.length) {
+        var bankCriteriaFactory = function () {
+            return {
+                "defaultValue": $bank.data("defaultValue")
+            };
+        };
+        dfd_bank = aspit.createSelectboxDeferred("bank", "#bank", "code", "name", bankCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "選択なし"
+        }]);
+    }
+    //銀行支店セレクト用
+    if ($bankBranch.length) {
+        var bankBranchCriteriaFactory = function () {
+            return {
+                "bankCode": $bank.val(),
+                "fixOnly": ($bank.val() === "0"),
+                "defaultValue": $bankBranch.data("defaultValue")
+            };
+        };
+        dfd_bankBranch = aspit.createSelectboxDeferred("bankBranch", "#bankBranch", "code", "name", bankBranchCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "選択なし"
+        }]);
+    }
+}
+
+/**
+ * ソフトウェアキーボードの紐付け処理
+ *
+ * loadLayerFcKanriMaster用
+ */
+function as_bindInputNumber_loadLayerFcKanriMaster() {
+    if (!aspit.isPc()) {
+        var $label;
+        var $hidden;
+        $label = $("#tradeSakiBankText_loadLayerFcKanriMaster_div");
+        $hidden = $("#tradeSakiBankText_loadLayerFcKanriMaster");
+        if (!aspit.bindInputNumber($label, $hidden, "取引先銀行", 4, 0)) {
+            aspit.log("取引先銀行の紐づけ失敗");
+        }
+        $label = $("#tradeSakiBankBranchText_loadLayerFcKanriMaster_div");
+        $hidden = $("#tradeSakiBankBranchText_loadLayerFcKanriMaster");
+        if (!aspit.bindInputNumber($label, $hidden, "取引先銀行支店", 4, 0)) {
+            aspit.log("取引先銀行支店の紐づけ失敗");
+        }
+        $label = $("#accountNumber_loadLayerFcKanriMaster_div");
+        $hidden = $("#accountNumber_loadLayerFcKanriMaster");
+        if (!aspit.bindInputNumber($label, $hidden, "口座番号", 7, 0)) {
+            aspit.log("口座番号の紐づけ失敗");
+        }
+        $label = $("#royaltyRate_loadLayerFcKanriMaster_div");
+        $hidden = $("#royaltyRate_loadLayerFcKanriMaster");
+        if (!aspit.bindInputNumber($label, $hidden, "ロイヤリティ掛率", 4, 1, false, function () {
+            $("#royaltyRate_loadLayerFcKanriMaster").change();
+        })) {
+            aspit.log("ロイヤリティ掛率の紐づけ失敗");
+        }
+        $label = $("#royaltyMaxKingaku_loadLayerFcKanriMaster_div");
+        $hidden = $("#royaltyMaxKingaku_loadLayerFcKanriMaster");
+        if (!aspit.bindInputNumber($label, $hidden, "ロイヤリティ上限金額", 10, 0, false, function () {
+            $("#royaltyMaxKingaku_loadLayerFcKanriMaster").change();
+        })) {
+            aspit.log("ロイヤリティ上限金額の紐づけ失敗");
+        }
+        $hidden.change();   //生成関数の中でカンマが除去されてしまうため。
+
+        $label = $("#royaltyMinKingaku_loadLayerFcKanriMaster_div");
+        $hidden = $("#royaltyMinKingaku_loadLayerFcKanriMaster");
+        if (!aspit.bindInputNumber($label, $hidden, "ロイヤリティ下限金額", 10, 0, false, function () {
+            $("#royaltyMinKingaku_loadLayerFcKanriMaster").change();
+        })) {
+            aspit.log("ロイヤリティ下限金額の紐づけ失敗");
+        }
+        $hidden.change();   //生成関数の中でカンマが除去されてしまうため。
+
+        //個別請求
+        var xBindInputNumber = function (vIdx) {
+            $label = $("#kingaku_loadLayerFcKanriMaster_" + vIdx + "_div");
+            $hidden = $("#kingaku_loadLayerFcKanriMaster_" + vIdx);
+            if (!aspit.bindInputNumber($label, $hidden, "金額" + vIdx, 10, 0, false,
+                function () {
+                    $("#kingaku_loadLayerFcKanriMaster_" + vIdx).change();
+                }
+            )) {
+                aspit.log("金額" + vIdx + "の紐づけ失敗");
+            }
+        };
+        for (var xIdx = 1; xIdx <= 10; xIdx++) {
+            xBindInputNumber(xIdx);
+            $hidden.change();   //生成関数の中でカンマが除去されてしまうため。
+        }
+    }
 }
 
 /**
@@ -711,12 +807,19 @@ function asOnChange_taxCalculateMethod() {
  * ロイヤリティ掛率変更時処理。
  *
  * ・数値フォーマット 整数4桁, 小数1桁
+ *
+ * @param {object} vObj 押下オブジェクト
  */
-function asOnChange_royaltyRate() {
-    var $obj = $("#royaltyRate_loadLayerFcKanriMaster");
+function asOnChange_royaltyRate(vObj) {
+    var $obj = $(vObj);
     var xValue = aspit.removeComma(aspit.zenkakuToHankaku($obj.val()));
     if (aspit.isValidNumeric(xValue)) {
-        $obj.val(aspit.numberFormat(+xValue, 1, true));
+        xValue = aspit.numberFormat(+xValue, 1, true);
+        $obj.val(xValue);
+        if (!aspit.isPc()) {
+            //ソフトウェアキーボード用
+            $("#" + vObj.id + "_div").text(xValue);
+        }
     }
 }
 
@@ -729,13 +832,22 @@ function asOnChange_royaltyRate() {
  * ロイヤリティ下限金額
  * 個別請求- > 金額
  *
- * @param {object} vObj 押下リンクオブジェクト
+ * @param {object} vObj 押下オブジェクト
  */
 function asOnChange_kingaku(vObj) {
     var $obj = $(vObj);
     var xValue = aspit.removeComma(aspit.zenkakuToHankaku($obj.val()));
+    if (xValue === "") {
+        //空文字は処理しない
+        return;
+    }
     if (aspit.isValidNumeric(xValue)) {
-        $obj.val(aspit.numberFormat(+xValue, 0, false));
+        xValue = aspit.numberFormat(+xValue, 0, false);
+        $obj.val(xValue);
+        if (!aspit.isPc()) {
+            //ソフトウェアキーボード用
+            $("#" + vObj.id + "_div").text(xValue);
+        }
     }
 }
 
@@ -745,27 +857,27 @@ function asOnChange_kingaku(vObj) {
  * ・取引先銀行
  * ・取引先銀行支店
  *
- * @param {object} vObj 押下リンクオブジェクト
+ * @param {object} vObj 押下オブジェクト
  */
 function asOnClick_actionSearchBank(vObj) {
     var $obj = $(vObj);
-    var $text = $obj.parent().find("input[type=text]");
+    var $input = $obj.parent().find("input");
     var $select = $obj.parent().find("select");
     var xId = $select.prop("id");
-    if ($text.val() === "") {
+    if ($input.val() === "") {
         //テキストが空文字なら検索しない
         return false;
     }
     //テキスト：数値チェック
-    $text.val(aspit.zenkakuToHankaku($text.val()));
-    if (!aspit.validateNumeric($text, "取引先銀行" + (xId === "bankBranch" ? "支店" : ""), 4)) {
+    $input.val(aspit.zenkakuToHankaku($input.val()));
+    if (!aspit.validateNumeric($input, "取引先銀行" + (xId === "bankBranch" ? "支店" : ""), 4)) {
         return false;
     }
-    $text.val(+$text.val());
-    $select.val($text.val());
+    $select.val($input.val());
+    $input.val(+$input.val());
 
     if (xId === "bank") {
-        if (!$select.text()) {
+        if ($select.find("option:selected").text() !== "") {
             //存在する銀行なら支店を抽出
             $select.change();
         }
@@ -948,7 +1060,7 @@ function afValidate_updateFcKanriMaster() {
     $obj2 = $("#depositType_loadLayerFcKanriMaster");
     $obj3 = $("#accountNumber_loadLayerFcKanriMaster");
     $obj3.val(aspit.zenkakuToHankaku($obj3.val()));
-    if (!$obj.text()) {
+    if ($obj.find("option:selected").text() === "") {
         //空文字状態
         if (!aspit.validateSelected($obj, "取引先銀行支店")) {
             return false;

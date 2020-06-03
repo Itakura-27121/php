@@ -19,7 +19,8 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerChoiceShiiresaki">
     <div class="flexbox-flex-end">
-        <div id="actionSelect_loadLayerChoiceShiiresaki" class="layer-closer-2 command-important text-button">
+        <div id="actionSelect_loadLayerChoiceShiiresaki"
+             class="layer-closer-2 text-button command-important command-button">
             設定
         </div>
         <div class="layer-closer-2 layer-close-button text-button">
