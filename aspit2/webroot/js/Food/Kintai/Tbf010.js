@@ -1152,9 +1152,7 @@ function asCreateBushoList(vIdx) {
                 var xBushoCode = $("#ouenSakiBushoCode_" + xBushoId).val();
                 var xBushoName = $("#ouenSakiBushoName_" + xBushoId).val();
                 $ouenSakiBusho.append($("<option>").attr("value", xBushoCode).text(xBushoName));
-                if ($ouenSakiBusho.data("id") === xBushoId) {
-                    $ouenSakiBusho.val(xBushoCode);
-                }
+                $ouenSakiBusho.val(bushoCode);
             });
         }
         //部署セレクト初期化の１秒後に処理待ち画像非表示化（※暫定対応。本来はasGetOuenTrafficCostをDeferred化して、両方の完了後に処理待ち画像を非表示化する必要がある）
