@@ -156,10 +156,12 @@ use App\View\AspitFoodView;
                                 <?php endif; ?>
                             </td>
                             <td class="ouen-saki-busho">
-                                <?= $this->AspitFood->select('ouenSakiBusho_' . h($key), [], ['id' => 'ouenSakiBusho_' . h($key), 'class' => 'width-full', 'data-id' => h($key)]) ?>
-                                <?php if (!key_exists(str_pad($row['応援先店舗コード'], 4, '0', STR_PAD_LEFT) . str_pad($row['応援先部署コード'], 4, '0', STR_PAD_LEFT), $bushoCreatedList)): ?>
+                                <?= $this->AspitFood->select('ouenSakiBusho_' . h($key), [], ['id' => 'ouenSakiBusho_' . h($key), 'class' => 'width-full']) ?>
+                                <?php $bushoPkey = str_pad($row['応援先店舗コード'], 4, '0', STR_PAD_LEFT) . str_pad($row['応援先部署コード'], 4, '0', STR_PAD_LEFT); ?>
+                                <?php if (!in_array($bushoPkey, $bushoCreatedList)): ?>
                                     <?= $this->AspitFood->hidden('ouenSakiBushoCode_' . h($row['応援先店舗コード']), ['id' => 'ouenSakiBushoCode_' . h($key), 'value' => $row['応援先部署コード'], 'data-id' => h($key)]) ?>
                                     <?= $this->AspitFood->hidden('ouenSakiBushoName_' . h($row['応援先店舗コード']), ['id' => 'ouenSakiBushoName_' . h($key), 'value' => $row['応援先部署名']]) ?>
+                                    <?php $bushoCreatedList[] = $bushoPkey; ?>
                                 <?php endif; ?>
                             </td>
                             <td class="work-start"><?= $this->AspitFood->text('workStart_' . h($key), 5, ['val' => h($row['応援開始時間']), 'class' => 'numeric-5']); ?></td>
