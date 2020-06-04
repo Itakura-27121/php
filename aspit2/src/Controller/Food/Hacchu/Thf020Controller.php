@@ -747,6 +747,7 @@ class Thf020Controller extends BaseAspitHacchuController
                 if ($meisaiFormData['reloadFlag'] === 'true') {
                     //合計金額を取得
                     $result = $thf020Dao->selectTotalKingaku($meisaiFormData, $createDateTime);
+                    $meisaiFormData['displayContentTotalCount'] = current($result)['合計金額表示内容_件数'];
                     $meisaiFormData['displayContentTotalKingaku'] = current($result)['合計金額表示内容_合算金額'];
                     $meisaiFormData['displayContentHacchuShimeComplete'] = current($result)['合計金額表示内容_発注締済'];
                     $meisaiFormData['displayContentHacchuShimeIncomplete'] = current($result)['合計金額表示内容_未締'];

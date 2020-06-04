@@ -2438,11 +2438,10 @@ function asUpdateUseDateLayer(vMergeData, vLayerLevel) {
                         var pagingType = $("#pagingType").val();
                         var rowCount = $("#detailTable").find("tbody").find("tr.detail-table-row").length;
                         var xMergeData = [
-                            {
-                                "name": "meisaiRowCount",
-                                "value": rowCount
-                            },
-                            {"name": "reloadFlag", "value": "true"}];
+                            {"name": "meisaiRowCount", "value": rowCount},
+                            {"name": "reloadFlag", "value": "true"},
+                            {"name": "favorite", "value": $("#favorite").val()}
+                        ];
                         //明細再表示
                         if (aspit.isTablet() && pagingType === "2") {
                             xMergeData.push({"name": "scrollLoadFlag", "value": "true"});
