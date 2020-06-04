@@ -3903,6 +3903,7 @@ SQL;
 SELECT SUM(ISNULL([WORK].[金額], 0)) AS [合計金額表示内容_未締]
       ,SUM(ISNULL([WORK].[締済金額], 0)) AS [合計金額表示内容_発注締済]
       ,SUM(ISNULL([WORK].[金額], 0)) + SUM(ISNULL([WORK].[締済金額], 0)) AS [合計金額表示内容_合算金額]
+      ,COUNT(*) AS [合計金額表示内容_件数]
 PARTS;
         //FROM句
         $sqlFrom = '';
