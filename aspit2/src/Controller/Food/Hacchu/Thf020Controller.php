@@ -691,6 +691,16 @@ class Thf020Controller extends BaseAspitHacchuController
                 //初回は１ページ目を表示
                 $pagingData->limit = (int)$meisaiFormData['pageLimit'];
                 $pagingData->page = 1;
+                if ($useFavorite) {
+                    switch ($this->loadSessionCache('発注入力初期表示区分')) {
+                        case '2':
+                            $meisaiFormData['favorite'] = 'on';
+                            break;
+                        case '3':
+                            $meisaiFormData['favorite'] = 'off';
+                            break;
+                    }
+                }
             } else {
                 /*-------------------------------------------------
                  * ▼ ワークデータ更新
