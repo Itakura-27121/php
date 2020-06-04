@@ -561,7 +561,7 @@ function afOnloadOnce() { // jshint ignore:line
         this.prevValue = this.value;
     });
     //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", function () {
+    $(document).on("change", "#meisaiForm input:not(.favorite)", function () {
         isModified_meisaiForm = true;
     });
     //明細部フォーム：編集フラグの有効可（食材レイヤ）
