@@ -639,12 +639,12 @@ SELECT 社員.社員CD
       , 社員.氏名 
   FROM M_社員 AS 社員 WITH (NOLOCK) 
  WHERE 社員.企業CD = :kigyoCode 
-   AND 社員.店舗CD = :tenpoCode 
    AND EXISTS (SELECT * 
                  FROM B_勤怠実績F AS 勤怠 WITH (NOLOCK) 
                 WHERE 勤怠.企業CD = 社員.企業CD 
                   AND 勤怠.社員CD = 社員.社員CD 
-                  AND 勤怠.年月日 = :nengappi 
+                  AND 勤怠.年月日 = :nengappi
+                  AND 勤怠.店舗CD = :tenpoCode
                   AND ISNULL(勤怠.出勤時間, '') <> '' 
                   AND ISNULL(勤怠.退勤時間, '') <> ''
               )
