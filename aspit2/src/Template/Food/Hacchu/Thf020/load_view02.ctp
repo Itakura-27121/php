@@ -189,7 +189,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                     <?= $this->AspitPaginator->create($pagingData, 'meisai_'); ?>
                 <?php else: ?>
                     <input type="hidden" name="page" value="1">
-                    <input type="hidden" name="limit" value="<?= h($meisaiFormData['limit']) ?>">
+                    <input type="hidden" name="limit" value="<?= h($meisaiFormData['limit'] ?: $meisaiFormData['pageLimit']) ?>">
                 <?php endif; ?>
             <?php else: ?>
                 <?= $this->AspitFood->hidden('page', ['value' => $pagingData->page]) ?>
