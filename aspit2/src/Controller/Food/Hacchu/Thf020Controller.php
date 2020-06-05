@@ -680,10 +680,12 @@ class Thf020Controller extends BaseAspitHacchuController
                 //合計金額を取得
                 $result = $thf020Dao->selectTotalKingaku($meisaiFormData, $createDateTime);
                 $meisaiFormData += [
+                    'displayContentTotalCount'            => '0',
                     'displayContentTotalKingaku'          => '0',
                     'displayContentHacchuShimeComplete'   => '0',
                     'displayContentHacchuShimeIncomplete' => '0',
                 ];
+                $meisaiFormData['displayContentTotalCount'] = current($result)['合計金額表示内容_件数'];
                 $meisaiFormData['displayContentTotalKingaku'] = current($result)['合計金額表示内容_合算金額'];
                 $meisaiFormData['displayContentHacchuShimeComplete'] = current($result)['合計金額表示内容_発注締済'];
                 $meisaiFormData['displayContentHacchuShimeIncomplete'] = current($result)['合計金額表示内容_未締'];
@@ -691,6 +693,12 @@ class Thf020Controller extends BaseAspitHacchuController
                 //初回は１ページ目を表示
                 $pagingData->limit = (int)$meisaiFormData['pageLimit'];
                 $pagingData->page = 1;
+                if ($useFavorite) {
+                    if ($this->loadSessionCache('発注入力初期表示抽出区分') == '1') {
+                        //お気に入りのみ表示
+                        $meisaiFormData['favorite'] = 'on';
+                    }
+                }
             } else {
                 /*-------------------------------------------------
                  * ▼ ワークデータ更新
@@ -735,6 +743,7 @@ class Thf020Controller extends BaseAspitHacchuController
                 if ($meisaiFormData['reloadFlag'] === 'true') {
                     //合計金額を取得
                     $result = $thf020Dao->selectTotalKingaku($meisaiFormData, $createDateTime);
+                    $meisaiFormData['displayContentTotalCount'] = current($result)['合計金額表示内容_件数'];
                     $meisaiFormData['displayContentTotalKingaku'] = current($result)['合計金額表示内容_合算金額'];
                     $meisaiFormData['displayContentHacchuShimeComplete'] = current($result)['合計金額表示内容_発注締済'];
                     $meisaiFormData['displayContentHacchuShimeIncomplete'] = current($result)['合計金額表示内容_未締'];

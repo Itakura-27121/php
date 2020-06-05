@@ -217,8 +217,10 @@ table.detail-table tr td table.sub-contents-table tr:nth-child(2n) td {
 }
 
 table.detail-table tr td div div.meisai-toggle-button {
-    width: 24px;
-    height: 24px;
+    min-width: 24px;
+    max-width: 24px;
+    min-height: 24px;
+    max-height: 24px;
     margin-right: 4px;
     border: 1px solid #c8c8c8;
     padding: 2px;
@@ -301,15 +303,18 @@ table.detail-table tr td.long-width-tablet {
 /* ▼追加/削除ボタン、テキストボックス▼ */
 table.detail-table-pc tr td div.text-button {
     text-align: center;
-    width: 32px;
-    height: 12px;
     min-width: auto;
+    max-width: 32px;
+    min-height: 12px;
+    max-height: 12px;
 }
 
 table.detail-table-tablet tr td div.text-button {
     text-align: center;
-    width: 16px;
-    height: 32px;
+    min-width: 16px;
+    max-width: 16px;
+    min-height: 32px;
+    max-height: 32px;
 }
 
 table.detail-table tr td div input.text-box {
@@ -382,7 +387,7 @@ table.detail-table tr td span.update-mark-use-date {
 
 /*ページ遷移関連*/
 .pagination-area {
-    width: 960px;
+    width: 1100px;
     margin-top: 15px;
 }
 
@@ -475,7 +480,9 @@ table.detail-table tr td.td-handling-end-shokuzai-mark {
 
 #idView02DivTablet .pagination-button {
     width: 75px;
+    min-width: 75px;
     height: 23px;
+    min-height: 23px;
     font-size: 15px;
 }
 

@@ -158,20 +158,21 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                     発注未締/締済合計金額：<span id="hacchuTotalKingaku"><?= h($kingakuTotal) ?></span>円
                 </span>
 
+                <?= $this->AspitFood->hidden('displayContentTotalCount', ['value' => $meisaiFormData['displayContentTotalCount']]) ?>
                 <?= $this->AspitFood->hidden('displayContentTotalKingaku', ['value' => $meisaiFormData['displayContentTotalKingaku']]) ?>
                 <?= $this->AspitFood->hidden('displayContentHacchuShimeComplete', ['value' => $meisaiFormData['displayContentHacchuShimeComplete']]) ?>
                 <?= $this->AspitFood->hidden('displayContentHacchuShimeIncomplete', ['value' => $meisaiFormData['displayContentHacchuShimeIncomplete']]) ?>
             </div>
             <?php if ($this->isPc()): ?>
                 <div id="shokuzaiTotalCountArea_PC">
-                    ※現在表示されている<span id="shokuzaiTotalCountText"><?= number_format($pagingData->total) ?></span>件の食材が対象となります。
+                    ※現在表示されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の食材が対象となります。
                     <?= $this->AspitFood->hidden("recordTotal", ["value" => count($pagingData->data)]) ?>
                 </div>
             <?php endif; ?>
         </div>
         <?php if ($this->isTablet()): ?>
             <div id="shokuzaiTotalCountArea_Tablet">
-                ※現在表示されている<span id="shokuzaiTotalCountText"><?= number_format($pagingData->total) ?></span>件の食材が対象となります。
+                ※現在表示されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の食材が対象となります。
                 <?= $this->AspitFood->hidden("recordTotal", ["value" => count($pagingData->data)]) ?>
             </div>
         <?php endif; ?>
