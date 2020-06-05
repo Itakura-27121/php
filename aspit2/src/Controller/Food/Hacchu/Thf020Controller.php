@@ -694,13 +694,9 @@ class Thf020Controller extends BaseAspitHacchuController
                 $pagingData->limit = (int)$meisaiFormData['pageLimit'];
                 $pagingData->page = 1;
                 if ($useFavorite) {
-                    switch ($this->loadSessionCache('発注入力初期表示区分')) {
-                        case '2':
-                            $meisaiFormData['favorite'] = 'on';
-                            break;
-                        case '3':
-                            $meisaiFormData['favorite'] = 'off';
-                            break;
+                    if ($this->loadSessionCache('発注入力初期表示抽出区分') == '1') {
+                        //お気に入りのみ表示
+                        $meisaiFormData['favorite'] = 'on';
                     }
                 }
             } else {
