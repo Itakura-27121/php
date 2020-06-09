@@ -45,8 +45,11 @@ $monthList = array_reduce($colList, function ($carry, $date) {
 <?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
 <?= $this->AspitFood->hidden('pattern', ['val' => $requestData['pattern']]); ?>
 <?= $this->AspitFood->hidden('targetDate', ['val' => $requestData['targetDate']]); ?>
+<?= $this->AspitFood->hidden('kigyo', ['val' => $requestData['kigyo']]); ?>
 <?= $this->AspitFood->hidden('kigyoName', ['val' => $requestData['kigyoName']]); ?>
+<?= $this->AspitFood->hidden('tenpo', ['val' => $requestData['tenpo']]); ?>
 <?= $this->AspitFood->hidden('tenpoName', ['val' => $requestData['tenpoName']]); ?>
+<?= $this->AspitFood->hidden('shiiresaki', ['val' => $requestData['shiiresaki']]); ?>
 <?= $this->AspitFood->hidden('shiiresakiName', ['val' => $requestData['shiiresakiName']]); ?>
 <?= $this->AspitFood->hidden('pageUnit', ['val' => $requestData['pageUnit']]); ?>
 <?= $this->AspitFood->formEnd(); ?>

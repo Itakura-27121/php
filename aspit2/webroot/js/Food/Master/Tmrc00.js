@@ -598,7 +598,7 @@ function asOnClick_kickExePreviewByWork(vTarget) {
     var xMergeData = [];
     switch (vTarget) {
         case "all":
-            xMergeData.push({"name": "pageCode", "value": ""});
+            xMergeData.push({"name": "pageCode", "value": "0"});
             xMergeData.push({"name": "pageName", "value": ""});
             break;
         case "page":
