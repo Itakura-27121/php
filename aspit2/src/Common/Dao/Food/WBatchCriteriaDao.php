@@ -22,6 +22,7 @@ use App\Common\Item\AspitItem;
  * @category DataAccessObject
  * @version  Rev 18.7.31  No.18_033  日別メニュー別、時間帯別売上一覧の帳票(s-760)・新規作成 by 吉村
  * @version  Rev 18.7.31  No.18_015  ３メソッドを追加「insertCriteria_Shiiresaki」「insertCriteria_Gyotai」「insertCriteria_Chiku」 by 松尾
+ * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） 「insertCriteria_Tenpo」の仕入先ユーザ対応 by 吉村
  */
 class WBatchCriteriaDao extends BaseAspitFoodDao
 {
@@ -56,7 +57,7 @@ INSERT INTO [dbo].[W_バッチ連携抽出条件]
 ,[対象期間From]
 ,[対象期間To]
 ,[オプション条件]
-) VALUES 
+) VALUES
 (:createDateTime
 ,:aspitId
 ,:targetDateFrom
@@ -82,16 +83,21 @@ SQL;
      * 「全ての店舗」選択時については標準的な条件での全件登録のため、登録なしとする場合や詳細な絞込が必要な場合は個別実装すること。
      *
      * @param string $createDateTime 作成日時
-     * @param string $fcmode         FCMode。
+     * @param string $fcmode         FCMode、または、企業店舗選択。
      * @param string $tenpoKubun     抽出店舗区分。
      * @param string $baseDate       閉店基点日(yyyy/MM/dd)（※閉店店舗も抽出する際は空文字）。
      * @param array  $tenpoPkeyList  「企業CDの０埋め8桁+店舗CDの0埋め4桁」の配列。'0'を含む場合、または配列サイズがサイズ０の場合は「全ての店舗」として扱う。
+     * @param string $kigyoCode      企業CD
      * @return int 登録行数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertCriteria_Tenpo(string $createDateTime, string $fcmode, string $tenpoKubun, string $baseDate, array $tenpoPkeyList): int
+    public function insertCriteria_Tenpo(string $createDateTime, string $fcmode, string $tenpoKubun, string $baseDate, array $tenpoPkeyList, string $kigyoCode = ''): int
     {
         $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() === UserType::TENPO && !$tenpoPkeyList) {
+            //店舗ユーザかつ、$tenpoPkeyListが空の場合は作業ユーザの企業・店舗
+            $tenpoPkeyList = [sprintf('%08d%04d', $aspitSession->workComCode(), $aspitSession->workBrcCode())];
+        }
         if ($tenpoPkeyList && !in_array('0', $tenpoPkeyList)) {
             //SQL構築
             $sql = <<<SQL
@@ -100,7 +106,7 @@ INSERT INTO [W_バッチ連携抽出条件_選択店舗]
 ,[AspitID]
 ,[企業CD]
 ,[店舗CD]
-) VALUES 
+) VALUES
 (:createDateTime, :aspitId, :kigyoCode, :tenpoCode)
 SQL;
             //SQLのVALUE部は置き換えを行う
@@ -130,7 +136,7 @@ INSERT INTO [W_バッチ連携抽出条件_選択店舗]
 ,[AspitID]
 ,[企業CD]
 ,[店舗CD]
-) 
+)
 SELECT
  :createDateTime AS 作成日時
 ,:aspitId AS AspitID
@@ -138,14 +144,24 @@ SELECT
 ,抽出店舗.[店舗CD]
  FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
 SQL;
+            if ($kigyoCode) {
+                $sql .= ' WHERE 抽出店舗.[企業CD] = :kigyoCode';
+            }
             //抽出店舗の置き換えを行う
             $search = "(SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗";
-            $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($fcmode, $tenpoKubun, $baseDate, 'prefix') . ') AS 抽出店舗';
+            if ($aspitSession->workUserType() === UserType::SHIIRE) {
+                $replace = '(' . $this->getSelectedTenpoSubQuery_shiiresaki($fcmode, $tenpoKubun, $baseDate, 'prefix', []) . ') AS 抽出店舗';
+            } else {
+                $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($fcmode, $tenpoKubun, $baseDate, 'prefix') . ') AS 抽出店舗';
+            }
             $sql = str_replace($search, $replace, $sql);
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('createDateTime', $createDateTime);
             $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
+            if ($kigyoCode) {
+                $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            }
             $this->bindSelectedTenpoValue($stmt, $fcmode, $tenpoKubun, $baseDate, 'prefix');
         }
         //INSERT実行
@@ -174,7 +190,7 @@ INSERT INTO [W_バッチ連携抽出条件_選択仕入先]
 ([作成日時]
 ,[AspitID]
 ,[仕入先CD]
-) VALUES 
+) VALUES
 (:createDateTime, :aspitId, :shiiresakiCode)
 SQL;
             //SQLのVALUE部は置き換えを行う
@@ -217,7 +233,7 @@ INSERT INTO [W_バッチ連携抽出条件_選択仕入先]
 ([作成日時]
 ,[AspitID]
 ,[仕入先CD]
-) 
+)
 SELECT DISTINCT
  :createDateTime AS 作成日時
 ,:aspitId AS AspitID
@@ -231,7 +247,7 @@ SQL;
             if ($criteria['flagRefineOnlyKigyo']) {
                 $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
                 $sql .= <<<PARTS
- WHERE EXISTS 
+ WHERE EXISTS
 (SELECT * FROM ({$selectedKigyoSubQuery}) AS 抽出企業
   WHERE 抽出企業.企業CD = [M_企業仕入先].[企業CD]
 )
@@ -239,7 +255,7 @@ PARTS;
             } else {
                 $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
                 $sql .= <<<PARTS
- WHERE EXISTS 
+ WHERE EXISTS
 (SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
   WHERE [M_店舗仕入先選択].[企業CD] = [M_企業仕入先].[企業CD]
     AND [M_店舗仕入先選択].[仕入先CD] = [M_企業仕入先].[仕入先CD]
@@ -298,7 +314,7 @@ INSERT INTO [W_バッチ連携抽出条件_選択業態]
 ,[AspitID]
 ,[企業CD]
 ,[業態CD]
-) VALUES 
+) VALUES
 (:createDateTime, :aspitId, :kigyoCode, :gyotaiCode)
 SQL;
             //SQLのVALUE部は置き換えを行う
@@ -360,7 +376,7 @@ SQL;
                 //FCジー/FCザー/SVRは表示対象店舗の業態CDのみ抽出
                 $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'tenpo_');
                 $sql .= <<<PARTS
- AND EXISTS 
+ AND EXISTS
  (SELECT * FROM [M_店舗] WITH(NOLOCK)
   INNER JOIN ( $selectedTenpoSubQuery ) AS 抽出店舗
      ON 抽出店舗.企業CD = [M_店舗].[企業CD]
@@ -410,7 +426,7 @@ INSERT INTO [W_バッチ連携抽出条件_選択地区]
 ,[AspitID]
 ,[企業CD]
 ,[地区CD]
-) VALUES 
+) VALUES
 (:createDateTime, :aspitId, :kigyoCode, :chikuCode)
 SQL;
             //SQLのVALUE部は置き換えを行う
@@ -472,7 +488,7 @@ SQL;
                 //FCジー/FCザー/SVRは表示対象店舗の業態CDのみ抽出
                 $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'tenpo_');
                 $sql .= <<<PARTS
- AND EXISTS 
+ AND EXISTS
  (SELECT * FROM [M_店舗] WITH(NOLOCK)
   INNER JOIN ( $selectedTenpoSubQuery ) AS 抽出店舗
      ON 抽出店舗.企業CD = [M_店舗].[企業CD]

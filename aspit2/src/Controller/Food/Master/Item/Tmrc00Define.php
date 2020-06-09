@@ -137,4 +137,13 @@ class Tmrc00Define
     }
     //endregion
 
+    //region 実行区分
+    /** ワーク作成 */
+    const CREATE_WORK = 1;
+    /** 帳票作成 */
+    const CREATE_PDF = 2;
+    /** ワーク帳票作成 */
+    const CREATE_WORK_AND_PDF = 3;
+    //endregion
+
 }

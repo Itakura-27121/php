@@ -286,34 +286,34 @@ class Tmrc00Controller extends BaseAspitMasterController
             'shiiresaki'     => '',
             'shiiresakiName' => '',
             'pageUnit'       => '',
-            'fcmode'         => FcMode::NORMAL,
+            'fcmode'         => $this->getFCMode(),
+            'tenpoKubun'     => $this->getTenpoKubun(),
+            'baseDate'       => $this->getBaseDate(),
+            'kigyoTenpo'     => $this->getKigyoTenpo(),
             'createDateTime' => '',
-            'pageCode'       => '',
+            'pageCode'       => '0',
             'pageName'       => '',
         ];
         $dao = new Tmrc00Dao($this);
+        $execKubun = $requestData['createDateTime'] ? Tmrc00Define::CREATE_PDF : Tmrc00Define::CREATE_WORK_AND_PDF;
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
+        $aspitId = $this->getAspitSession()->aspitId();
         $shoriId = '';
         $batchId = '';
 
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-
-                //・ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・帳票出力形式の設定値取得
+                $configurePdfData = $dao->selectConfigurePdfData();
+                //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
+                $dao->insertWBatchCriteria($createDateTime, $requestData, $configurePdfData);
                 //・プレビューログテーブルに保存
-                $shoriId = $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
-
-                return [$batchSqlId, $shoriId];
+                return $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
-            //帳票出力形式の設定値取得
-            list($formatPage, $formatDate, $formatTime) = $dao->selectConfigurePdfData();
-
-            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 帳票出力モード 処理ID バッチSQLID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $batchSqlId . ' ' . $formatPage . ' ' . $formatDate . ' ' . $formatTime;
+            //・配送確認カレンダバッチを起動： TMPC00/TMPC00.exe 実行区分 バッチ処理ID ログ処理ID "抽出条件ワーク作成日時" "AspitId"
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMPC00' . DS . 'TMPC00.exe ' . $execKubun . ' {batchId} ' . $shoriId. ' "' . $createDateTime . '" "' . $aspitId . '"';
             $this->logger->debug('Tmrc00Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
