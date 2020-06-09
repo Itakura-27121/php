@@ -3095,6 +3095,26 @@ PARTS;
                 //部門指定の場合は部門を条件に追加
                 $sqlFrom .= '  AND [WORK].[部門CD] = :bumonCode ';
             }
+            //この時点では小分け行１行目のみ取得
+            $sqlFrom .= '  AND [WORK].[小分け行番号] = 1 ';
+            if ($formData['favorite'] === 'on' || $formData['favorite'] === 'off') {
+                //お気に入り食材での絞込み
+                switch ($formData['favorite']) {
+                    case 'on':
+                        $sqlFrom .= ' AND EXISTS ';
+                        break;
+                    case 'off':
+                        $sqlFrom .= ' AND NOT EXISTS ';
+                        break;
+                }
+                $sqlFrom .= <<<PARTS
+(SELECT * FROM [M_発注入力_お気に入り食材]
+  WHERE [M_発注入力_お気に入り食材].[企業CD] = [WORK].[企業CD]
+    AND [M_発注入力_お気に入り食材].[ﾕｰｻﾞID] = :logonUserId_2
+    AND [M_発注入力_お気に入り食材].[企業食材CD] = [WORK].[企業食材CD]
+)
+PARTS;
+            }
         } else {
             //入力済検索の場合、全ての小分け行を参照して実績が存在するデータの１行目を取得
             $sqlFrom .= ' FROM ( ';
@@ -3135,27 +3155,29 @@ PARTS;
             $sqlFrom .= '  AND [WORK_REGISTERED].[配送部門CD] = [WORK].[配送部門CD] ';
             $sqlFrom .= '  AND [WORK_REGISTERED].[配送ﾊﾟﾀｰﾝCD] = [WORK].[配送ﾊﾟﾀｰﾝCD] ';
             $sqlFrom .= '  AND [WORK_REGISTERED].[使用日] = [WORK].[使用日] ';
-        }
-        //この時点では小分け行１行目のみ取得
-        $sqlFrom .= '  AND [WORK].[小分け行番号] = 1 ';
-        if ($formData['favorite'] === 'on' || $formData['favorite'] === 'off') {
-            switch ($formData['favorite']) {
-                case 'on':
-                    $sqlFrom .= ' AND EXISTS ';
-                    break;
-                case 'off':
-                    $sqlFrom .= ' AND NOT EXISTS ';
-                    break;
-            }
-            $sqlFrom .= <<<PARTS
+            //この時点では小分け行１行目のみ取得
+            $sqlFrom .= '  AND [WORK].[小分け行番号] = 1 ';
+            if ($formData['favorite'] === 'on' || $formData['favorite'] === 'off') {
+                //お気に入り食材での絞込み
+                switch ($formData['favorite']) {
+                    case 'on':
+                        $sqlFrom .= ' WHERE EXISTS ';
+                        break;
+                    case 'off':
+                        $sqlFrom .= ' WHERE NOT EXISTS ';
+                        break;
+                }
+                $sqlFrom .= <<<PARTS
 (SELECT * FROM [M_発注入力_お気に入り食材]
-  WHERE [M_発注入力_お気に入り食材].[企業CD] = [WORK].[企業CD]
+  WHERE [M_発注入力_お気に入り食材].[企業CD] = [WORK_REGISTERED].[企業CD]
     AND [M_発注入力_お気に入り食材].[ﾕｰｻﾞID] = :logonUserId_2
-    AND [M_発注入力_お気に入り食材].[企業食材CD] = [WORK].[企業食材CD]
+    AND [M_発注入力_お気に入り食材].[企業食材CD] = [WORK_REGISTERED].[企業食材CD]
 )
 PARTS;
+            }
         }
         $sql .= $sqlFrom;
+
 
         if ($formData['hidZenBumonFlag'] === '1') {
             $sql .= 'GROUP BY ';
