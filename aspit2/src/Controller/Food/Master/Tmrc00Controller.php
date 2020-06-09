@@ -81,6 +81,10 @@ class Tmrc00Controller extends BaseAspitMasterController
                 'maxYear'    => $today->format('Y') + 1,
                 'targetDate' => $today->format(DateTimeUtility::DATE),
             ];
+            if ($this->isAspit()) {
+                //管理者は3年前までの日付も指定可能
+                $searchFormData['minYear'] -= 3;
+            }
 
             $aspitSession = $this->getAspitSession();
             $workUserType = $aspitSession->workUserType();
