@@ -134,6 +134,8 @@ class Tmrc00Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmrc00', 'loadMeisai');
+            $this->addJsUrlParameter('URL_KICK_EXE_CREATE_WORK', 'tmrc00', 'kickExeCreateWork');
+            $this->addJsUrlParameter('URL_WAIT_CREATE_WORK', 'tmrc00', 'waitCreateWork');
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'tmrc00', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tmrc00', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmrc00', 'loadHistoryLayer');
@@ -262,6 +264,93 @@ class Tmrc00Controller extends BaseAspitMasterController
             , 'colList'
             , 'detailList'
         ));
+    }
+
+    /**
+     * ワーク生成処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmrc00/as_kickExeCreateWork で呼ばれる。
+     */
+    public function kickExeCreateWork()
+    {
+        $this->logger->operation('ワーク生成処理');
+        $this->logger->debug('Tmrc00Controller->as_kickExeCreateWork' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'pattern'        => Tmrc00Define::PATTERN_HAISOU_SHIME,
+            'targetDate'     => '',
+            'kigyo'          => '',
+            'tenpo'          => '',
+            'shiiresaki'     => '',
+            'pageUnit'       => '',
+            'fcmode'         => $this->getFCMode(),
+            'tenpoKubun'     => $this->getTenpoKubun(),
+            'baseDate'       => $this->getBaseDate(),
+            'kigyoTenpo'     => $this->getKigyoTenpo(),
+            'createDateTime' => '',
+            'pageCode'       => '0',
+        ];
+        $dao = new Tmrc00Dao($this);
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
+        $aspitId = $this->getAspitSession()->aspitId();
+        $batchId = '';
+
+        try {
+            //・トランザクション処理
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
+                $dao->insertWBatchCriteria($createDateTime, $requestData);
+            }, $dao->getConnectionNo());
+
+            //・配送確認カレンダバッチを起動： TMPC00/TMPC00.exe 実行区分 バッチ処理ID 0 "抽出条件ワーク作成日時" "AspitId"
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMPC00' . DS . 'TMPC00.exe ' . Tmrc00Define::CREATE_WORK . ' {batchId} 0 "' . $createDateTime . '" "' . $aspitId . '"';
+            $this->logger->debug('Tmrc00Controller->as_kickExeCreateWork：バッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            $batchId = $result['batchId'];
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmrc00Controller->as_kickExeCreateWork：帳票生成処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'batchId', 'createDateTime'));
+    }
+
+    /**
+     * ワーク生成待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmrc00/as_waitCreateWork で呼ばれる。
+     */
+    public function waitCreateWork()
+    {
+        $this->logger->operation('ワーク生成待ち合わせ処理');
+        $this->logger->debug('Tmrc00Controller->as_waitCreateWork：ワーク生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $batchId = $this->request->getData('batchId', '');
+        $createDateTime = $this->request->getData('createDateTime', '');
+
+        //・バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+        if ($resultCode === CODE_COMMAND_ERROR) {
+            $status = (int) LStatusCode::NG;
+        } else {
+            $status = (int) $batchStatus['processingRate'];
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'createDateTime', 'status'));
     }
 
     /**

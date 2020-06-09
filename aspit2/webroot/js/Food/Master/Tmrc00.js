@@ -2,6 +2,8 @@
 /*global searchForm: false */
 /*global meisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
+/*global URL_KICK_EXE_CREATE_WORK: false */
+/*global URL_WAIT_CREATE_WORK: false */
 /*global URL_KICK_EXE_PREVIEW: false */
 /*global URL_WAIT_PREVIEW: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
@@ -53,7 +55,7 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "commandKickExePreview":
                 //プレビューEXE起動（コマンドリスト）
-                asOnClick_kickExePreview();
+                asOnClick_kickExe("preview");
                 break;
             case "commandLoadHistoryLayer":
                 //履歴レイヤ（コマンドリスト）
@@ -88,7 +90,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionSearch":
                 //検索（要求部その他）
-                asOnClick_loadMeisai();
+                asOnClick_kickExe("createWork");
                 break;
             case "loadMeisai_prev":
                 //ページネーション処理（明細部）
@@ -335,22 +337,19 @@ function asHideMainMessage() {
     $("#messageContainer").addClass("display-none");
 }
 
-//endregion
-
-//region loadMeisai用の関数（明細画面）
 
 /**
- * loadMeisaiボタン押下時処理。
+ * 検索ボタン or プレビューボタン押下時処理。
  *
- * TODO: asOnClick_kickExePreviewとの統合は後で考える
+ * @param {string} vExec "createWork" or "preview"
  */
-function asOnClick_loadMeisai() {
+function asOnClick_kickExe(vExec) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisai()) {
+    if (!afValidate_kickExe()) {
         return;
     }
     var $kigyo = $("#kigyo");
@@ -367,8 +366,16 @@ function asOnClick_loadMeisai() {
         $("#shiiresakiName").val($shiiresaki.find("option:selected").text());
     }
 
-    //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    switch (vExec) {
+        case "createWork":
+            //検索実行
+            as_kickExeCreateWork(aspit.getFormData(searchForm, null, null));
+            break;
+        case "preview":
+            //プレビュー用Exe起動処理要求
+            as_kickExePreview(aspit.getFormData(searchForm, null, null));
+            break;
+    }
 }
 
 /**
@@ -376,7 +383,7 @@ function asOnClick_loadMeisai() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadMeisai() {
+function afValidate_kickExe() {
     //対象期間(開始)：日付妥当性チェック
     if (!aspit.validateDateByPrefix("targetDate", "対象期間(開始)", true)) {
         return false;
@@ -391,6 +398,10 @@ function afValidate_loadMeisai() {
     //チェックOK
     return true;
 }
+
+//endregion
+
+//region loadMeisai用の関数（明細画面）
 
 /**
  * loadMeisai用のページネーション開始処理。
@@ -491,48 +502,91 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //endregion
 
+//region kickExeCreateWork用の関数（ワーク生成処理）
+
+/**
+ * ワーク生成用Exe起動処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_kickExeCreateWork(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //検索条件入力部非表示化
+    aspit.toggleSearchBlock(false);
+    //メッセージを非表示
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_kickExeCreateWork"
+        , url: URL_KICK_EXE_CREATE_WORK
+        , data: vData
+        , success: function (json) { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                // 待ち合わせ（初回は2秒）
+                setTimeout(function () {
+                    as_waitCreateWork(json, vData);
+                }, 2000);
+            } else {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * waitCreateWorkの処理。
+ *
+ * @param {Object} jsonOfWaiting
+ * @param {array}  vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @typedef {Object} jsonOfWaiting
+ * @property {number} resultCode
+ * @property {string} shoriId
+ * @property {string} batchId
+ */
+function as_waitCreateWork(jsonOfWaiting, vData) {
+    //待ち合わせ
+    var xMergeData = [{"name": "batchId", "value": jsonOfWaiting.batchId}];
+    var xData = aspit.getFormData(null, xMergeData, null);
+    aspit.ajaxJSON({
+        name: "as_waitCreateWork"
+        , url: URL_WAIT_CREATE_WORK
+        , data: xData
+        , success: function (json) { // 正常系処理
+            if (json.status < 100) {
+                //毎秒更新チェック
+                setTimeout(function () {
+                    as_waitCreateWork(jsonOfWaiting, vData);
+                }, 1000);
+            } else if (json.status === 100) {
+                //成功
+                vData.push({"name": "createDateTime", "value": jsonOfWaiting.createDateTime});
+                as_loadMeisai(vData);
+            } else {
+                //エラー
+                asShowMainMessage(json.resultMessage);
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+//endregion
+
 //region kickExePreview用の関数（帳票生成処理）
-
-/**
- * kickExePreviewボタン押下時処理。
- *
- * TODO: asOnClick_loadMeisaiとの統合は後で考える
- */
-function asOnClick_kickExePreview() {
-    //入力内容を検証する
-    if (!afValidate_kickExePreview()) {
-        return;
-    }
-    var $kigyo = $("#kigyo");
-    if ($kigyo) {
-        $("#kigyoName").val($kigyo.find("option:selected").text());
-    }
-    var $tenpo = $("#tenpo");
-    if ($tenpo) {
-        // TODO: マルチセレクト対応は後で考える
-        $("#tenpoName").val($tenpo.find("option:selected").text());
-    }
-    var $shiiresaki = $("#shiiresaki");
-    if ($shiiresaki) {
-        $("#shiiresakiName").val($shiiresaki.find("option:selected").text());
-    }
-
-    //プレビュー用Exe起動処理要求
-    as_kickExePreview(aspit.getFormData(searchForm, null, null));
-}
-
-/**
- * プレビュー用の条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_kickExePreview() {
-    if (!afValidate_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
 
 /**
  * データ出力系ボタン押下時処理。
@@ -595,10 +649,6 @@ function as_kickExePreview(vData) {
         }
     });
 }
-
-//endregion
-
-//region waitPreview用の関数（帳票生成待ち合わせ処理）
 
 /**
  * waitPreviewの処理。
