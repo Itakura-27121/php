@@ -368,6 +368,8 @@ function asOnClick_kickExe(vExec) {
 
     switch (vExec) {
         case "createWork":
+            //明細Div・メッセージを非表示
+            $("#resultContainer").empty().hide();
             //検索実行
             as_kickExeCreateWork(aspit.getFormData(searchForm, null, null));
             break;
@@ -460,6 +462,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
+            aspit.log("明細表示", "as_loadMeisai_success");
             $("#resultContainer").show();
             break;
         case CODE_NO_RECORD:

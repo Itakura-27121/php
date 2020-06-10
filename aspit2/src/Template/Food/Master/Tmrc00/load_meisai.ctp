@@ -171,10 +171,10 @@ $monthList = array_reduce($colList, function ($carry, $date) {
         <?php foreach ($rowList as $row1): ?>
             <tr>
                 <td colspan="32" class="cell-group-level-1">
-                    <?= $row1['level_1']['code']; ?>：<?= $row1['level_1']['name']; ?>
+                    <?= $row1['text']; ?>
                 </td>
             </tr>
-            <?php foreach ($row1['level_2'] as $row2): ?>
+            <?php foreach ($row1['list'] as $row2): ?>
                 <?php
                 //TODO: 値表示は$detailListを元にする予定
                 ?>

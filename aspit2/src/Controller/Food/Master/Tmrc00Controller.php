@@ -158,12 +158,11 @@ class Tmrc00Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
+        $timeStart = microtime(true);
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmrc00Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'pattern'        => Tmrc00Define::PATTERN_HAISOU_SHIME,
@@ -177,9 +176,9 @@ class Tmrc00Controller extends BaseAspitMasterController
             'pageUnit'       => '',
             'fcmode'         => FcMode::NORMAL,
             'createDateTime' => '',
-            'pageCode'       => '',
+            'pageCode'       => '0',
         ];
-//        $dao = new Tmrc00Dao($this);
+        $dao = new Tmrc00Dao($this);
         $aspitSession = $this->getAspitSession();
         $workUserType = $aspitSession->workUserType();
         $fcmode = $requestData['fcmode'];
@@ -189,72 +188,32 @@ class Tmrc00Controller extends BaseAspitMasterController
         $rowList = [];
         $colList = [];
         $detailList = [];
-//        try {
-//            if ($createDateTime === '') {
-//                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-//                $requestData['createDateTime'] = $createDateTime;
-//
-//                //・ワークデータを登録
-//                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-//                $dao->insertWorkTable($createDateTime, $requestData);
-//
-//                //・初回は１ページ目を表示
-//                $pagingData->limit = (int)$requestData['pageLimit'];
-//                $pagingData->page = 1;
-//            } else {
-//                //・ワークデータ更新
-//                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-//                $dao->updateWorkByRequestData($createDateTime, $requestData);
-//
-//                //・指定ページへのページネーション
-//                $pagingData->limit = (int)$requestData['limit'];
-//                $pagingData->page = (int)$requestData['page'];
-//            }
-//
-//            //・ワークデータのレコードを取得
-//            $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-//            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-//            if ($pagingData->total === 0) {
-//                $resultCode = CODE_NO_RECORD;
-//            } else {
-//                $resultCode = CODE_SUCCESSFUL;
-//            }
-//        } catch (AspitDatabaseException $e) {
-//            $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
-//            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-//        }
-        if (1 > 0) {
-            //TODO: 現時点ではダミー値
-            $pageList = [
-                '446000000001' => 'yosi_k0_本_文字数限界まで長く!',
-                '446000002222' => '弐弐弐弐弐弐弐弐弐弐弐弐弐弐弐',
-                '446000002224' => 'yosi_k0_店4',
-                '446000002225' => 'yosi_k0_店5',
-            ];
+        try {
+            //・ワークデータのレコードを取得
+            $this->logger->debug('Tmrc00Controller->loadMeisai：ワークデータのレコードを取得');
+            $pageList = $dao->selectPageList($requestData);
             if ($requestData['pageCode']) {
                 $pageCode = $requestData['pageCode'];
             } else {
-                $pageCode = array_keys($pageList)[0];
+                if ($pageList) {
+                    $pageCode = (string)array_keys($pageList)[0];
+                }
             }
-            $rowList[] = [
-                'level_1' => ['code' => '44606666', 'name' => '試行仕入先_yosi_s6'],
-                'level_2' => [['code' => '0', 'name' => '基本配送']],
-            ];
-            $rowList[] = [
-                'level_1' => ['code' => '44607777', 'name' => '試行仕入先_yosi_s7'],
-                'level_2' => [['code' => '0', 'name' => '基本配送']],
-            ];
-            $rowList[] = [
-                'level_1' => ['code' => '2235', 'name' => '(配送)yosi_k0_配送15'],
-                'level_2' => [['code' => '0', 'name' => '基本配送'], ['code' => '1', 'name' => '配送パターン1']],
-            ];
-            $date = date_create_immutable($requestData['targetDate']);
-            for ($diff = 0; $diff < 31; $diff++) {
-                $colList[] = $date->modify("+{$diff} day");
+            $rowList = $dao->selectRowList($requestData, $pageCode);
+            if ($rowList) {
+                $date = date_create_immutable($requestData['targetDate']);
+                for ($diff = 0; $diff < 31; $diff++) {
+                    $colList[] = $date->modify("+{$diff} day");
+                }
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_NO_RECORD;
             }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
-        $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'workUserType', 'fcmode', 'isTenpo'
@@ -264,6 +223,8 @@ class Tmrc00Controller extends BaseAspitMasterController
             , 'colList'
             , 'detailList'
         ));
+
+        $this->logger->debug('Tmrc00Controller->loadMeisai：明細画面HTML読み込み処理終了：' . (microtime(true) - $timeStart) . '秒');
     }
 
     /**
