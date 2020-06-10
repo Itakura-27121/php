@@ -205,6 +205,8 @@ class Tmrc00Controller extends BaseAspitMasterController
                 for ($diff = 0; $diff < 31; $diff++) {
                     $colList[] = $date->modify("+{$diff} day");
                 }
+                $detailList = $dao->selectDetailList($requestData, $pageCode);
+                //・レコード取得ＯＫ
                 $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_NO_RECORD;

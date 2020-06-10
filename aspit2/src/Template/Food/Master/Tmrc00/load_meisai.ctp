@@ -38,6 +38,11 @@ $monthList = array_reduce($colList, function ($carry, $date) {
     }
     return $carry;
 }, []);
+$targetRange = date_create_immutable($requestData['targetDate'])->format(DateTimeUtility::DATE_JP);
+$targetRange .= '(' . DateTimeUtility::getWeekdayAbbr(date_create_immutable($requestData['targetDate'])) . ')';
+$targetRange .= ' ～ ';
+$targetRange .= date_create_immutable($requestData['targetDate'] . ' + 30 day')->format(DateTimeUtility::DATE_JP);
+$targetRange .= '(' . DateTimeUtility::getWeekdayAbbr(date_create_immutable($requestData['targetDate'] . ' + 30 day')) . ')';
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
@@ -59,11 +64,11 @@ $monthList = array_reduce($colList, function ($carry, $date) {
     //・表示パターン
     $pageInfoListList[0][0] = '表示パターン';
     $pageInfoListList[0][1] = '：';
-    $pageInfoListList[0][2] = Tmrc00Define::getColHeaderNameByPattern($requestData['pattern']);
+    $pageInfoListList[0][2] = Tmrc00Define::getPatternName($requestData['pattern']);
     //・対象期間
     $pageInfoListList[1][0] = '対象期間';
     $pageInfoListList[1][1] = '：';
-    $pageInfoListList[1][2] = '2020年05月28日(木) ～ 2020年06月27日(土)';
+    $pageInfoListList[1][2] = $targetRange;
     //・企業
     if ($workUserType === UserType::SHIIRE) {
         $pageInfoListList[2][0] = '企業';
@@ -83,9 +88,13 @@ $monthList = array_reduce($colList, function ($carry, $date) {
         $pageInfoListList[1][3] = '店舗';
         $pageInfoListList[1][4] = '：';
         if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
-            $pageInfoListList[1][5] = '店舗名称';
+            $pageInfoListList[1][5] = $requestData['tenpoName'];
         } else {
-            $pageInfoListList[1][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
+            if (count($pageList) === 1) {
+                $pageInfoListList[1][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $pageList[$pageCode];
+            } else {
+                $pageInfoListList[1][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
+            }
         }
     }
     //・表示単位
@@ -104,9 +113,13 @@ $monthList = array_reduce($colList, function ($carry, $date) {
             $pageInfoListList[2][3] = '仕入先';
             $pageInfoListList[2][4] = '：';
             if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
-                $pageInfoListList[2][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
+                if (count($pageList) === 1) {
+                    $pageInfoListList[1][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $pageList[$pageCode];
+                } else {
+                    $pageInfoListList[2][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
+                }
             } else {
-                $pageInfoListList[2][5] = '仕入先名称';
+                $pageInfoListList[2][5] = $requestData['shiiresakiName'];
             }
         }
     }
@@ -158,7 +171,7 @@ $monthList = array_reduce($colList, function ($carry, $date) {
         </tr>
         <tr>
             <?php foreach ($colList as $date): ?>
-                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= $date->format('d'); ?></td>
+                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= $date->format('j'); ?></td>
             <?php endforeach; ?>
         </tr>
         <tr>
@@ -176,22 +189,64 @@ $monthList = array_reduce($colList, function ($carry, $date) {
             </tr>
             <?php foreach ($row1['list'] as $row2): ?>
                 <?php
-                //TODO: 値表示は$detailListを元にする予定
+                $keyPrefix = $row1['key'] . '-' . $row2['code'] . '-0-';
                 ?>
                 <tr>
                     <td rowspan="2" class="cell-group-level-2">
                         <?= $row2['name']; ?>
                     </td>
                     <?php foreach ($colList as $date): ?>
-                        <td class="cell-plain cell-upper-side cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>">
-                            27
+                        <?php
+                        //TODO: とりあえず、配送・締情報の場合
+                        $key = $keyPrefix . $date->format(DateTimeUtility::DATE);
+                        $hacchuDay = '';
+                        $colorClass = 'cell-weekday-' . DateTimeUtility::getWeekdayNumber($date);
+                        if (array_key_exists($key, $detailList)) {
+                            $detailData = $detailList[$key];
+                            if ($detailData['配送休日フラグ']) {
+                                if ($detailData['配送設定臨時フラグ']) {
+                                    $colorClass = 'cell-delivery-holiday';
+                                }
+                            } else {
+                                $hacchuDay = date_create_immutable($detailData['発注日'])->format('j');
+                                if ($detailData['配送設定臨時フラグ']) {
+                                    $colorClass = 'cell-setting-change';
+                                }
+                                if ($detailData['例外締処理フラグ']) {
+                                    $colorClass = 'cell-irregular-shime';
+                                }
+                                if ($date->format('Y/m') !== date_create_immutable($detailData['発注日'])->format('Y/m')) {
+                                    $colorClass .= ' cell-different-month';
+                                }
+                            }
+                        }
+                        ?>
+                        <td class="cell-plain cell-upper-side <?= $colorClass; ?>">
+                            <?= $hacchuDay; ?>
                         </td>
                     <?php endforeach; ?>
                 </tr>
                 <tr>
                     <?php foreach ($colList as $date): ?>
-                        <td class="cell-plain cell-lower-side cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>">
-                            2800
+                        <?php
+                        //TODO: とりあえず、配送・締情報の場合
+                        $key = $keyPrefix . $date->format(DateTimeUtility::DATE);
+                        $shimeTime = '';
+                        $colorClass = 'cell-weekday-' . DateTimeUtility::getWeekdayNumber($date);
+                        if (array_key_exists($key, $detailList)) {
+                            $detailData = $detailList[$key];
+                            if ($detailData['配送休日フラグ']) {
+                                if ($detailData['配送設定臨時フラグ']) {
+                                    $shimeTime = '休';
+                                    $colorClass = 'cell-delivery-holiday';
+                                }
+                            } else {
+                                $shimeTime = str_replace(':', '', $detailData['発注締時間']);
+                            }
+                        }
+                        ?>
+                        <td class="cell-plain cell-lower-side <?= $colorClass; ?>">
+                            <?= $shimeTime; ?>
                         </td>
                     <?php endforeach; ?>
                 </tr>

@@ -171,11 +171,10 @@ SQL;
             case Tmrc00Define::PAGE_UNIT_TENPO:
                 $sql = <<<SQL
 SELECT
- [配送種類]
-,[仕入先配送部門CD]
+ CONCAT([配送種類], FORMAT([仕入先配送部門CD], '00000000')) AS キー
+,CONCAT([仕入先配送部門CD], '：', [仕入先配送部門名]) AS テキスト
 ,[配送パターンCD]
 ,[配送パターン名称]
-,[仕入先配送部門名]
  FROM [WM_配送確認カレンダ2020_対象配送パターン]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -195,11 +194,10 @@ SQL;
             case Tmrc00Define::PAGE_UNIT_SHIIRE:
                 $sql = <<<SQL
 SELECT
- 対象配送パターン.[企業CD]
-,対象配送パターン.[店舗CD]
+ CONCAT(FORMAT(対象配送パターン.[企業CD], '00000000'), FORMAT(対象配送パターン.[店舗CD], '0000')) AS キー
+,CONCAT(対象配送パターン.[店舗CD], '：', 対象店舗.店舗名称) AS テキスト
 ,対象配送パターン.[配送パターンCD]
 ,対象配送パターン.[配送パターン名称]
-,対象店舗.店舗名称
  FROM [WM_配送確認カレンダ2020_対象配送パターン] AS 対象配送パターン
  LEFT JOIN [WM_配送確認カレンダ2020_対象店舗] AS 対象店舗
  ON 対象店舗.[作成日時] = 対象配送パターン.[作成日時]
@@ -246,23 +244,142 @@ SQL;
         }
         //複数項目取得
         $data = $stmt->selectArrayData();
-        return array_reduce($data, function ($carry, $item) use ($pageUnit) {
-            switch ($pageUnit) {
-                case Tmrc00Define::PAGE_UNIT_TENPO:
-                    $key = $item['配送種類'] . str_pad($item['仕入先配送部門CD'], 8, '0');
-                    $text = $item['仕入先配送部門CD'] . '：' . $item['仕入先配送部門名'];
-                    break;
-                case Tmrc00Define::PAGE_UNIT_SHIIRE:
-                    $key = str_pad($item['企業CD'], 8, '0') . str_pad($item['店舗CD'], 4, '0');
-                    $text = $item['店舗CD'] . '：' . $item['店舗名称'];
-                    break;
-                default:
-                    throw new AspitDatabaseUnexpectedException();
-            }
+        return array_reduce($data, function ($carry, $item) {
+            $key = $item['キー'];
             if (!array_key_exists($key, $carry)) {
-                $carry[$key] = ['key' => $key, 'text' => $text, 'list' => []];
+                $carry[$key] = ['key' => $key, 'text' => $item['テキスト'], 'list' => []];
             }
             $carry[$key]['list'][] = ['code' => $item['配送パターンCD'], 'name' => $item['配送パターン名称']];
+            return $carry;
+        }, []);
+    }
+
+    /**
+     * 明細の詳細情報リスト（つまり各セルの値のリスト）を取得する。
+     *
+     * @param array  $requestData 画面からのリクエストデータ
+     * @param string $pageCode    ページセレクトの選択値（企業CD+店舗CD or 仕入先配送部門CD）
+     * @return array 明細の詳細情報リスト（３次元配列）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDetailList(array $requestData, string $pageCode): array
+    {
+        $aspitSession = $this->getAspitSession();
+        switch ($aspitSession->workUserType()) {
+            case UserType::TENPO:
+                $pageUnit = Tmrc00Define::PAGE_UNIT_TENPO;
+                break;
+            case UserType::SHIIRE:
+                $pageUnit = Tmrc00Define::PAGE_UNIT_SHIIRE;
+                break;
+            default:
+                $pageUnit = $requestData['pageUnit'];
+                break;
+        }
+        //SQL構築
+        $sql = '';
+        switch ($requestData['pageUnit']) {
+            case Tmrc00Define::PATTERN_HAISOU_SHIME:
+                switch ($pageUnit) {
+                    case Tmrc00Define::PAGE_UNIT_TENPO:
+                        $sql = <<<SQL
+SELECT
+ CONCAT([配送種類], FORMAT([仕入先配送部門CD], '00000000'), '-', [配送パターンCD], '-', [追加配送区分], '-', [対象日]) AS キー
+,[発注日]
+,[発注締時間]
+,[配送休日フラグ]
+,[配送設定臨時フラグ]
+,[発注締時間設定臨時フラグ]
+,0 AS [例外締処理フラグ]
+ FROM [WM_配送確認カレンダ2020_日別情報]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+SQL;
+                        break;
+                    case Tmrc00Define::PAGE_UNIT_SHIIRE:
+                        $sql = <<<SQL
+SELECT
+ CONCAT(FORMAT([企業CD], '00000000'), FORMAT([店舗CD], '0000'), '-', [配送パターンCD], '-', [追加配送区分], '-', [対象日]) AS キー
+,[発注日]
+,[発注締時間]
+,[配送休日フラグ]
+,[配送設定臨時フラグ]
+,[発注締時間設定臨時フラグ]
+,0 AS [例外締処理フラグ]
+ FROM [WM_配送確認カレンダ2020_日別情報]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [配送種類] = :deliveryType
+ AND [仕入先配送部門CD] = :deliveryCode
+SQL;
+                        break;
+                }
+                break;
+            case Tmrc00Define::PATTERN_HAISOU:
+                switch ($pageUnit) {
+                    case Tmrc00Define::PAGE_UNIT_TENPO:
+                        $sql = <<<SQL
+--配送情報で店舗単位
+SQL;
+                        break;
+                    case Tmrc00Define::PAGE_UNIT_SHIIRE:
+                        $sql = <<<SQL
+--配送情報で仕入先単位
+SQL;
+                        break;
+                }
+                break;
+            case Tmrc00Define::PATTERN_SHIME:
+                switch ($pageUnit) {
+                    case Tmrc00Define::PAGE_UNIT_TENPO:
+                        $sql = <<<SQL
+--締情報で店舗単位
+SQL;
+                        break;
+                    case Tmrc00Define::PAGE_UNIT_SHIIRE:
+                        $sql = <<<SQL
+--締情報で仕入先単位
+SQL;
+                        break;
+                }
+                break;
+        }
+        if ($aspitSession->workUserType() === UserType::TENPO) {
+            $sql = str_replace(" AND [企業CD] = :kigyoCode\n", '', $sql);
+            $sql = str_replace(" AND [店舗CD] = :tenpoCode\n", '', $sql);
+        }
+        if ($aspitSession->workUserType() === UserType::SHIIRE) {
+            $sql = str_replace(" AND [配送種類] = :deliveryType\n", '', $sql);
+            $sql = str_replace(" AND [仕入先配送部門CD] = :deliveryCode\n", '', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        switch ($pageUnit) {
+            case Tmrc00Define::PAGE_UNIT_TENPO:
+                if ($aspitSession->workUserType() !== UserType::TENPO) {
+                    $stmt->bindIntValue('kigyoCode', (int)floor($pageCode / 10000));
+                    $stmt->bindIntValue('tenpoCode', $pageCode % 10000);
+                }
+                break;
+            case Tmrc00Define::PAGE_UNIT_SHIIRE:
+                if ($aspitSession->workUserType() !== UserType::SHIIRE) {
+                    $stmt->bindIntValue('deliveryType', (int)floor($pageCode / 100000000));
+                    $stmt->bindIntValue('deliveryCode', $pageCode % 100000000);
+                }
+                break;
+            default:
+                throw new AspitDatabaseUnexpectedException();
+        }
+
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+        return array_reduce($data, function ($carry, $item) use ($pageUnit) {
+            $carry[$item['キー']] = $item;
             return $carry;
         }, []);
     }
