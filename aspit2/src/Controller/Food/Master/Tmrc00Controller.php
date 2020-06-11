@@ -178,6 +178,9 @@ class Tmrc00Controller extends BaseAspitMasterController
             'createDateTime' => '',
             'pageCode'       => '0',
         ];
+        if (is_array($requestData['tenpo'])) {
+            $requestData['tenpo'] = implode(',', $requestData['tenpo']);
+        }
         $dao = new Tmrc00Dao($this);
         $aspitSession = $this->getAspitSession();
         $workUserType = $aspitSession->workUserType();
@@ -255,6 +258,9 @@ class Tmrc00Controller extends BaseAspitMasterController
             'createDateTime' => '',
             'pageCode'       => '0',
         ];
+        if (is_array($requestData['tenpo'])) {
+            $requestData['tenpo'] = implode(',', $requestData['tenpo']);
+        }
         $dao = new Tmrc00Dao($this);
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
         $aspitId = $this->getAspitSession()->aspitId();
@@ -306,9 +312,9 @@ class Tmrc00Controller extends BaseAspitMasterController
         $resultCode = $batchStatus['resultCode'];
         $resultMessage = $batchStatus['resultMessage'];
         if ($resultCode === CODE_COMMAND_ERROR) {
-            $status = (int) LStatusCode::NG;
+            $status = (int)LStatusCode::NG;
         } else {
-            $status = (int) $batchStatus['processingRate'];
+            $status = (int)$batchStatus['processingRate'];
         }
 
         //・JSON形式で結果返却
@@ -346,6 +352,9 @@ class Tmrc00Controller extends BaseAspitMasterController
             'pageCode'       => '0',
             'pageName'       => '',
         ];
+        if (is_array($requestData['tenpo'])) {
+            $requestData['tenpo'] = implode(',', $requestData['tenpo']);
+        }
         $dao = new Tmrc00Dao($this);
         $execKubun = $requestData['createDateTime'] ? Tmrc00Define::CREATE_PDF : Tmrc00Define::CREATE_WORK_AND_PDF;
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
@@ -365,7 +374,7 @@ class Tmrc00Controller extends BaseAspitMasterController
             }, $dao->getConnectionNo());
 
             //・配送確認カレンダバッチを起動： TMPC00/TMPC00.exe 実行区分 バッチ処理ID ログ処理ID "抽出条件ワーク作成日時" "AspitId"
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMPC00' . DS . 'TMPC00.exe ' . $execKubun . ' {batchId} ' . $shoriId. ' "' . $createDateTime . '" "' . $aspitId . '"';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMPC00' . DS . 'TMPC00.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $createDateTime . '" "' . $aspitId . '"';
             $this->logger->debug('Tmrc00Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];

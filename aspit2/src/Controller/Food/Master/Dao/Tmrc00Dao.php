@@ -315,12 +315,12 @@ SQL;
                 break;
         }
         if ($aspitSession->workUserType() === UserType::TENPO) {
-            $sql = str_replace(" AND [企業CD] = :kigyoCode\n", '', $sql);
-            $sql = str_replace(" AND [店舗CD] = :tenpoCode\n", '', $sql);
+            $sql = str_replace("\n AND [企業CD] = :kigyoCode", '', $sql);
+            $sql = str_replace("\n AND [店舗CD] = :tenpoCode", '', $sql);
         }
         if ($aspitSession->workUserType() === UserType::SHIIRE) {
-            $sql = str_replace(" AND [配送種類] = :deliveryType\n", '', $sql);
-            $sql = str_replace(" AND [仕入先配送部門CD] = :deliveryCode\n", '', $sql);
+            $sql = str_replace("\n AND [配送種類] = :deliveryType", '', $sql);
+            $sql = str_replace("\n AND [仕入先配送部門CD] = :deliveryCode", '', $sql);
         }
 
         //プリペアドステートメント
@@ -395,6 +395,15 @@ SQL;
             'createDateTime' => $requestData['createDateTime'],
             'pageCode'       => $requestData['pageCode'],
         ];
+        switch ($aspitSession->workUserType()) {
+            case UserType::SHIIRE:
+                $optionCriteria['deliveryCode'] = '1' . str_pad($aspitSession->workComCode(), 8, '0');
+                $optionCriteria['pageUnit'] = Tmrc00Define::PAGE_UNIT_SHIIRE;
+                break;
+            case UserType::TENPO:
+                $optionCriteria['pageUnit'] = Tmrc00Define::PAGE_UNIT_TENPO;
+                break;
+        }
         if ($configurePdfData) {
             $optionCriteria += [
                 'formatPage' => $configurePdfData['formatPage'],

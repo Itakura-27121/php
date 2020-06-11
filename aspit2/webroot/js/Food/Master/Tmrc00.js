@@ -10,19 +10,10 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「配送確認カレンダ」画面用JavaScriptファイル
  *
  * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） 新規作成 by 吉村
- */
-
-/**
- * 検索条件フォームの要素定義
- *
- * @typedef {Object} searchForm
  */
 
 //DateObj
@@ -358,8 +349,16 @@ function asOnClick_kickExe(vExec) {
     }
     var $tenpo = $("#tenpo");
     if ($tenpo) {
-        // TODO: マルチセレクト対応は後で考える
-        $("#tenpoName").val($tenpo.find("option:selected").text());
+        var $tenpoSelected = $tenpo.find("option:selected");
+        if ($tenpo.prop("multiple")) {
+            if ($tenpoSelected.is("[value=0]") || $tenpoSelected.length === 1) {
+                $("#tenpoName").val($tenpoSelected.filter(":first").text());
+            } else {
+                $("#tenpoName").val($tenpoSelected.filter(":first").text() + "他" + ($tenpoSelected.length - 1) + "店舗");
+            }
+        } else {
+            $("#tenpoName").val($tenpoSelected.text());
+        }
     }
     var $shiiresaki = $("#shiiresaki");
     if ($shiiresaki) {
