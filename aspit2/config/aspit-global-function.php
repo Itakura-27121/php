@@ -7,7 +7,7 @@ define('UPLOAD_FILE_SIZE_MAX_MB', 15);
 /**
  * holidays-aspit.jsのリビジョン
  */
-define('HOLIDAYS_ASPIT_JS_REVISION', '19.4.15');
+define('HOLIDAYS_ASPIT_JS_REVISION', '20.6.11');
 
 //グローバル関数設定
 if (!function_exists('lfToBr')) {
