@@ -43,12 +43,13 @@ $targetRange .= '(' . DateTimeUtility::getWeekdayAbbr(date_create_immutable($req
 $targetRange .= ' ～ ';
 $targetRange .= date_create_immutable($requestData['targetDate'] . ' + 30 day')->format(DateTimeUtility::DATE_JP);
 $targetRange .= '(' . DateTimeUtility::getWeekdayAbbr(date_create_immutable($requestData['targetDate'] . ' + 30 day')) . ')';
+$pattern = $requestData['pattern'];
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
 <?= $this->AspitFood->hidden('createDateTime', ['val' => $requestData['createDateTime']]); ?>
 <?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
-<?= $this->AspitFood->hidden('pattern', ['val' => $requestData['pattern']]); ?>
+<?= $this->AspitFood->hidden('pattern', ['val' => $pattern]); ?>
 <?= $this->AspitFood->hidden('targetDate', ['val' => $requestData['targetDate']]); ?>
 <?= $this->AspitFood->hidden('kigyo', ['val' => $requestData['kigyo']]); ?>
 <?= $this->AspitFood->hidden('kigyoName', ['val' => $requestData['kigyoName']]); ?>
@@ -64,7 +65,7 @@ $targetRange .= '(' . DateTimeUtility::getWeekdayAbbr(date_create_immutable($req
     //・表示パターン
     $pageInfoListList[0][0] = '表示パターン';
     $pageInfoListList[0][1] = '：';
-    $pageInfoListList[0][2] = Tmrc00Define::getPatternName($requestData['pattern']);
+    $pageInfoListList[0][2] = Tmrc00Define::getPatternName($pattern);
     //・対象期間
     $pageInfoListList[1][0] = '対象期間';
     $pageInfoListList[1][1] = '：';
@@ -146,8 +147,8 @@ $targetRange .= '(' . DateTimeUtility::getWeekdayAbbr(date_create_immutable($req
 </div>
 <div id="descriptionArea_loadMeisai" class="flexbox-flex-start">
     <div class="description-square setting-change"></div>
-    <div>：<?= Tmrc00Define::getSettingChangeNameByPattern($requestData['pattern']); ?></div>
-    <?php if ($requestData['pattern']): ?>
+    <div>：<?= Tmrc00Define::getSettingChangeNameByPattern($pattern); ?></div>
+    <?php if ($pattern): ?>
         <div class="description-square delivery-holiday">休</div>
         <div>：配送休み</div>
         <div class="description-square irregular-shime"></div>
@@ -156,22 +157,32 @@ $targetRange .= '(' . DateTimeUtility::getWeekdayAbbr(date_create_immutable($req
 </div>
 <div id="detailArea_loadMeisai">
     <table id="detailTable_loadMeisai" class="border-table">
+        <colgroup>
+            <col span="1" class="col-label">
+            <?php foreach ($colList as $date): ?>
+                <col span="1" class="col-day">
+            <?php endforeach; ?>
+        </colgroup>
         <thead>
         <tr>
-            <td class="criteria-cell-label table-cell-center">配送パターン名</td>
-            <td class="criteria-cell-label table-cell-center"
-                colspan="31"><?= Tmrc00Define::getColHeaderNameByPattern($requestData['pattern']); ?></td>
+            <td class="criteria-cell-label table-cell-center">
+                配送パターン名
+            </td>
+            <td class="criteria-cell-label table-cell-center" colspan="31">
+                <?= Tmrc00Define::getColHeaderNameByPattern($pattern); ?>   
+            </td>
         </tr>
         <tr>
-            <td class="criteria-cell-label table-cell-center"
-                rowspan="3"><?= Tmrc00Define::getDateNameByPattern($requestData['pattern']); ?></td>
+            <td class="criteria-cell-label table-cell-center" rowspan="3">
+                <?= Tmrc00Define::getDateNameByPattern($pattern); ?>
+            </td>
             <?php foreach ($monthList as $month => $colCount): ?>
                 <td class="cell-plain" colspan="<?= $colCount; ?>"><?= $month; ?>月</td>
             <?php endforeach; ?>
         </tr>
         <tr>
             <?php foreach ($colList as $date): ?>
-                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= $date->format('j'); ?></td>
+                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= $date->format(DateTimeUtility::FORMAT_DAY); ?></td>
             <?php endforeach; ?>
         </tr>
         <tr>
@@ -197,56 +208,22 @@ $targetRange .= '(' . DateTimeUtility::getWeekdayAbbr(date_create_immutable($req
                     </td>
                     <?php foreach ($colList as $date): ?>
                         <?php
-                        //TODO: とりあえず、配送・締情報の場合
-                        $key = $keyPrefix . $date->format(DateTimeUtility::DATE);
-                        $hacchuDay = '';
-                        $colorClass = 'cell-weekday-' . DateTimeUtility::getWeekdayNumber($date);
-                        if (array_key_exists($key, $detailList)) {
-                            $detailData = $detailList[$key];
-                            if ($detailData['配送休日フラグ']) {
-                                if ($detailData['配送設定臨時フラグ']) {
-                                    $colorClass = 'cell-delivery-holiday';
-                                }
-                            } else {
-                                $hacchuDay = date_create_immutable($detailData['発注日'])->format('j');
-                                if ($detailData['配送設定臨時フラグ']) {
-                                    $colorClass = 'cell-setting-change';
-                                }
-                                if ($detailData['例外締処理フラグ']) {
-                                    $colorClass = 'cell-irregular-shime';
-                                }
-                                if ($date->format('Y/m') !== date_create_immutable($detailData['発注日'])->format('Y/m')) {
-                                    $colorClass .= ' cell-different-month';
-                                }
-                            }
-                        }
+                        //上側セルの表示用情報を取得
+                        list($text, $colorClass) = Tmrc00Define::getCellContents($pattern, Tmrc00Define::UPPER_SIDE, $detailList, $keyPrefix, $date);
                         ?>
                         <td class="cell-plain cell-upper-side <?= $colorClass; ?>">
-                            <?= $hacchuDay; ?>
+                            <?= $text; ?>
                         </td>
                     <?php endforeach; ?>
                 </tr>
                 <tr>
                     <?php foreach ($colList as $date): ?>
                         <?php
-                        //TODO: とりあえず、配送・締情報の場合
-                        $key = $keyPrefix . $date->format(DateTimeUtility::DATE);
-                        $shimeTime = '';
-                        $colorClass = 'cell-weekday-' . DateTimeUtility::getWeekdayNumber($date);
-                        if (array_key_exists($key, $detailList)) {
-                            $detailData = $detailList[$key];
-                            if ($detailData['配送休日フラグ']) {
-                                if ($detailData['配送設定臨時フラグ']) {
-                                    $shimeTime = '休';
-                                    $colorClass = 'cell-delivery-holiday';
-                                }
-                            } else {
-                                $shimeTime = str_replace(':', '', $detailData['発注締時間']);
-                            }
-                        }
+                        //下側セルの表示用情報を取得
+                        list($text, $colorClass) = Tmrc00Define::getCellContents($pattern, Tmrc00Define::LOWER_SIDE, $detailList, $keyPrefix, $date);
                         ?>
                         <td class="cell-plain cell-lower-side <?= $colorClass; ?>">
-                            <?= $shimeTime; ?>
+                            <?= $text; ?>
                         </td>
                     <?php endforeach; ?>
                 </tr>
@@ -255,7 +232,7 @@ $targetRange .= '(' . DateTimeUtility::getWeekdayAbbr(date_create_immutable($req
         </tbody>
     </table>
 </div>
-<?php if ($requestData['pattern'] !== Tmrc00Define::PATTERN_HAISOU): ?>
+<?php if ($pattern !== Tmrc00Define::PATTERN_HAISOU): ?>
     <div id="attention_loadMeisai">
         注意）1日のサイクルは04:01～28:00（04:00）となります
     </div>

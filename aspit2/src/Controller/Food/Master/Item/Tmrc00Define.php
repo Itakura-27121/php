@@ -6,6 +6,10 @@ declare(strict_types=1);
 
 namespace App\Controller\Food\Master\Item;
 
+//インポート
+use App\Common\Utility\DateTimeUtility;
+use DateTimeInterface;
+
 /**
  * 「配送確認カレンダ」画面の定義情報管理用アイテムクラス。
  *
@@ -146,4 +150,92 @@ class Tmrc00Define
     const CREATE_WORK_AND_PDF = 3;
     //endregion
 
+    //region 明細画面表示用ロジック
+
+    /** 明細のセルの上側 */
+    const UPPER_SIDE = 1;
+    /** 明細のセルの下側 */
+    const LOWER_SIDE = 2;
+
+    /**
+     * 明細のセルの表示情報取得処理。
+     *
+     * @param string            $pattern    表示パターン
+     * @param int               $side       UPPER_SIDE or LOWER_SIDE
+     * @param array             $detailList 明細の詳細情報リスト
+     * @param string            $keyPrefix  セル特定用キーのプレフィックス
+     * @param DateTimeInterface $date       対象日付
+     * @return array [コンテンツテキスト, セルのCSS用class]
+     */
+    public static function getCellContents(string $pattern, int $side, array $detailList, string $keyPrefix, DateTimeInterface $date): array
+    {
+        $key = $keyPrefix . $date->format(DateTimeUtility::DATE);
+        $text = '';
+        $colorClass = 'cell-weekday-' . DateTimeUtility::getWeekdayNumber($date);
+        if (array_key_exists($key, $detailList)) {
+            $detailData = $detailList[$key];
+            if ($pattern === Tmrc00Define::PATTERN_SHIME) {
+                //TODO: 実装する
+                $text = '未';
+            } else {
+                if ($detailData['配送休日フラグ']) {
+                    if ($detailData['配送設定臨時フラグ']) {
+                        if ($side === Tmrc00Define::LOWER_SIDE) {
+                            $text = '休';
+                        }
+                        $colorClass = 'cell-delivery-holiday';
+                    }
+                } else {
+                    switch ($pattern) {
+                        case Tmrc00Define::PATTERN_HAISOU_SHIME:
+                            //配送・締情報の場合、上段は発注日、下段は発注締時間
+                            switch ($side) {
+                                case Tmrc00Define::UPPER_SIDE:
+                                    $text = date_create_immutable($detailData['発注日'])->format(DateTimeUtility::FORMAT_DAY);
+                                    break;
+                                case Tmrc00Define::LOWER_SIDE:
+                                    $text = str_replace(':', '', $detailData['発注締時間']);
+                                    break;
+                            }
+                            break;
+                        case Tmrc00Define::PATTERN_HAISOU:
+                            //配送情報の場合、上段は発注日の月、下段は発注日の日
+                            switch ($side) {
+                                case Tmrc00Define::UPPER_SIDE:
+                                    $text = date_create_immutable($detailData['発注日'])->format(DateTimeUtility::FORMAT_MONTH);
+                                    break;
+                                case Tmrc00Define::LOWER_SIDE:
+                                    $text = date_create_immutable($detailData['発注日'])->format(DateTimeUtility::FORMAT_DAY);
+                                    break;
+                            }
+                            break;
+                    }
+                    if ($detailData['配送設定臨時フラグ']) {
+                        //臨時設定がある場合、発注日の背景色を変更
+                        if ($pattern !== Tmrc00Define::PATTERN_HAISOU_SHIME || $side !== Tmrc00Define::LOWER_SIDE) {
+                            $colorClass = 'cell-setting-change';
+                        }
+                    }
+                    if ($detailData['例外締処理フラグ']) {
+                        //先行で締処理が行われる設定がある場合、発注日の背景色を変更
+                        if ($pattern !== Tmrc00Define::PATTERN_HAISOU_SHIME || $side !== Tmrc00Define::LOWER_SIDE) {
+                            $colorClass = 'cell-irregular-shime';
+                        }
+                    }
+                    if ($date->format('Y/m') === date_create_immutable($detailData['発注日'])->format('Y/m')) {
+                        if ($pattern === Tmrc00Define::PATTERN_HAISOU && $side === Tmrc00Define::UPPER_SIDE) {
+                            //年月が同じ場合、発注日の月を非表示
+                            $text = '';
+                        }
+                    } else {
+                        $colorClass .= ' cell-different-month';
+                    }
+                }
+            }
+        }
+
+        return [$text, $colorClass];
+    }
+
+    //endregion
 }

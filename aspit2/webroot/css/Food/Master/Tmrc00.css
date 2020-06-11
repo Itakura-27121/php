@@ -50,6 +50,10 @@
     min-width: 800px;
 }
 
+#pageInfoTable_loadMeisai tr td {
+    height: 18px;
+}
+
 #paginationArea_loadMeisai {
     width: 850px;
 }
@@ -72,7 +76,16 @@
 }
 
 #detailTable_loadMeisai {
-    width: 1240px;
+    min-width: 1240px;
+}
+
+#detailTable_loadMeisai col.col-label {
+    width: 279px;
+}
+
+#detailTable_loadMeisai col.col-day {
+    min-width: 30px;
+    max-width: 31px;
 }
 
 #detailTable_loadMeisai tr td {
@@ -80,7 +93,7 @@
 }
 
 #detailTable_loadMeisai tr:first-child td:first-child {
-    width: 270px;
+    min-width: 270px;
 }
 
 #detailTable_loadMeisai tr td.cell-group-level-1 {

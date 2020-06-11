@@ -278,8 +278,9 @@ SQL;
         }
         //SQL構築
         $sql = '';
-        switch ($requestData['pageUnit']) {
+        switch ($requestData['pattern']) {
             case Tmrc00Define::PATTERN_HAISOU_SHIME:
+            case Tmrc00Define::PATTERN_HAISOU:
                 switch ($pageUnit) {
                     case Tmrc00Define::PAGE_UNIT_TENPO:
                         $sql = <<<SQL
@@ -313,20 +314,6 @@ SELECT
  AND [AspitID] = :aspitId
  AND [配送種類] = :deliveryType
  AND [仕入先配送部門CD] = :deliveryCode
-SQL;
-                        break;
-                }
-                break;
-            case Tmrc00Define::PATTERN_HAISOU:
-                switch ($pageUnit) {
-                    case Tmrc00Define::PAGE_UNIT_TENPO:
-                        $sql = <<<SQL
---配送情報で店舗単位
-SQL;
-                        break;
-                    case Tmrc00Define::PAGE_UNIT_SHIIRE:
-                        $sql = <<<SQL
---配送情報で仕入先単位
 SQL;
                         break;
                 }
