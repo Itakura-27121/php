@@ -7,20 +7,14 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\Food\WBatchCriteriaDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
-use App\Common\Dao\ParameterInfoList;
-use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
@@ -175,6 +169,7 @@ SELECT
 ,CONCAT([仕入先配送部門CD], '：', [仕入先配送部門名]) AS テキスト
 ,[配送パターンCD]
 ,[配送パターン名称]
+,[追加配送有無]
  FROM [WM_配送確認カレンダ2020_対象配送パターン]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -198,6 +193,7 @@ SELECT
 ,CONCAT(対象配送パターン.[店舗CD], '：', 対象店舗.店舗名称) AS テキスト
 ,対象配送パターン.[配送パターンCD]
 ,対象配送パターン.[配送パターン名称]
+,対象配送パターン.[追加配送有無]
  FROM [WM_配送確認カレンダ2020_対象配送パターン] AS 対象配送パターン
  LEFT JOIN [WM_配送確認カレンダ2020_対象店舗] AS 対象店舗
  ON 対象店舗.[作成日時] = 対象配送パターン.[作成日時]
@@ -249,7 +245,11 @@ SQL;
             if (!array_key_exists($key, $carry)) {
                 $carry[$key] = ['key' => $key, 'text' => $item['テキスト'], 'list' => []];
             }
-            $carry[$key]['list'][] = ['code' => $item['配送パターンCD'], 'name' => $item['配送パターン名称']];
+            $carry[$key]['list'][] = [
+                'code'   => $item['配送パターンCD'],
+                'name'   => $item['配送パターン名称'],
+                'hasAdd' => $item['追加配送有無'],
+            ];
             return $carry;
         }, []);
     }
@@ -288,7 +288,7 @@ SELECT
 ,[配送休日フラグ]
 ,[配送設定臨時フラグ]
 ,[発注締時間設定臨時フラグ]
-,0 AS [例外締処理フラグ]
+,[例外締処理フラグ]
  FROM [WM_配送確認カレンダ2020_日別情報]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -305,7 +305,7 @@ SELECT
 ,[配送休日フラグ]
 ,[配送設定臨時フラグ]
 ,[発注締時間設定臨時フラグ]
-,0 AS [例外締処理フラグ]
+,[例外締処理フラグ]
  FROM [WM_配送確認カレンダ2020_日別情報]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -350,320 +350,6 @@ SQL;
             $carry[$item['キー']] = $item;
             return $carry;
         }, []);
-    }
-
-    /**
-     * ワークテーブル登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return int INSERT件数
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertWorkTable(string $createDateTime, array $criteria): int
-    {
-        //事前削除
-        $this->deleteWorkTable($createDateTime);
-        //INSERT実行
-        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
-        //行番号の更新
-        $this->updateWorkRowNumber($createDateTime);
-        return $rowCount;
-    }
-
-    /**
-     * [Z_バッチ実行SQL]へのワークテーブル登録SQL登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return string [Z_バッチ実行SQL].[処理ID]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertBatchSql_ForInsertWork(string $createDateTime, array $criteria): string
-    {
-        //事前削除
-        $this->deleteWorkTable($createDateTime);
-        //検索条件をバッチ実行SQLに保存し、処理IDを返す
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $criteria);
-        $dao = new ZBatchSqlDao($this->info);
-        return $dao->insertBatchSql($this->programId, $stmt);
-    }
-
-    /**
-     * ワークテーブル事前削除
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function deleteWorkTable(string $createDateTime)
-    {
-        //SQL構築
-        //TODO: （※DELETE文はなぜかdbo.から始めないと警告になる）
-        $sql = <<<SQL
-DELETE FROM [dbo].[WZ_PHPプロトタイプ用]
- WHERE [dbo].[WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [dbo].[WZ_PHPプロトタイプ用].[AspitID] = :aspitId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //SQL実行
-        $stmt->executeSql();
-    }
-
-    /**
-     * 検索条件指定によるワークテーブル登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return int INSERT件数
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function insertWorkByCriteria(string $createDateTime, array $criteria): int
-    {
-        //TODO: insertBatchSql_ForInsertWork()が要らない場合は、getStmt_insertWorkByCriteria()の処理をここに展開してください。
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $criteria);
-        return $stmt->executeSql();
-    }
-
-    /**
-     * insertWorkTable()用のステートメントを返却する。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return AspitStatementForBatch ステートメント
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function getStmt_insertWorkByCriteria(string $createDateTime, array $criteria): AspitStatementForBatch
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用]
-([作成日時]
-,[AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
-SELECT
- :createDateTime AS [作成日時]
-,:aspitId AS [AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
- FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE [プロトタイプCD] > 0
-SQL;
-        //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-
-        //---------------------------------------------------------
-        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
-        // 残りの条件は後述
-        //---------------------------------------------------------
-
-        //--------------------
-        // コード
-        //--------------------
-        $protoCodeList = [];
-        switch ($criteria['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] = :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($protoCodeList); $idx++) {
-                        $parameter = 'protoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $protoCodeList[$idx]);
-                    }
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] IN (' . implode(',', $parameterList) . ')';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] LIKE :protoCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $protoCodeLike = $this->formatToForwardMatch($criteria['protoCodeFrom']);
-                    $parameterInfoList->addStrValue('protoCodeLike', $protoCodeLike);
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] >= :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                if ($this->notEmpty($criteria['protoCodeTo'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] <= :protoCodeTo';
-                    $parameterInfoList->addIntValue('protoCodeTo', $criteria['protoCodeTo']);
-                }
-                break;
-        }
-
-        //--------------------
-        // 名称
-        //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
-            $sql .= ' AND [Z_プロトタイプ用].[プロトタイプ名称] like :protoName';
-            //TODO: あいまい検索では formatToFuzzySearch() を使うこと
-            $protoNameLike = $this->formatToFuzzySearch($criteria['protoName']);
-            $parameterInfoList->addStrValue('protoName', $protoNameLike);
-        }
-
-        //プリペアドステートメント
-        //TODO: insertBatchSql_ForInsertWork()が要らない場合は、prepareForBatch()の代わりにprepare()を使ってください。
-        $stmt = $this->prepareForBatch($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-
-        //バインド済みステートメントを返す
-        return $stmt;
-    }
-
-    /**
-     * ワークテーブルの行番号更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param string $sortKey        並び替えの第一項目（初回ワーク作成時は省略）
-     * @param string $sortSequence   $sortKeyの並び替え方向（初回ワーク作成時は省略）
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateWorkRowNumber(string $createDateTime, string $sortKey = '', string $sortSequence = ''): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [行番号] = TMP.行番号
- FROM
-(SELECT
- [WZ_PHPプロトタイプ用].[作成日時]
-,[WZ_PHPプロトタイプ用].[AspitID]
-,[WZ_PHPプロトタイプ用].[プロトタイプCD]
-,ROW_NUMBER() OVER (ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]) AS 行番号
- FROM [WZ_PHPプロトタイプ用]
- WHERE [WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [WZ_PHPプロトタイプ用].[AspitID] = :aspitId
-) AS TMP
- WHERE TMP.[作成日時] = [WZ_PHPプロトタイプ用].[作成日時]
- AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
- AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
-SQL;
-        if ($sortKey && $sortSequence) {
-            $search = 'ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]';
-            $replace = "ORDER BY {$sortKey} {$sortSequence}, [WZ_PHPプロトタイプ用].[プロトタイプCD]";
-            $sql = str_replace($search, $replace, $sql);
-        }
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //更新処理
-        return $stmt->executeSql();
-    }
-
-    /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param PagingItem $pagingData     ページネーション用
-     * @return PagingItem 検索結果
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectSearchMeisai(string $createDateTime, PagingItem $pagingData): PagingItem
-    {
-        //SQL構築(件数取得)
-        $sql = <<<SQL
-SELECT
- COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] > 0
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        try {
-            //集約結果取得
-            $pagingData->total = $stmt->selectCaluculateFirst();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-        if ($pagingData->total === 0) {
-            return $pagingData;
-        }
-
-        //SQL構築(表示用リスト取得)
-        $sql = <<<SQL
-SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- ORDER BY [行番号]
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
-        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
-        //複数項目取得
-        $data = $stmt->selectArrayData();
-
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
-        $pagingData->data = $data;
-
-        return $pagingData;
     }
     //endregion
 

@@ -199,34 +199,39 @@ $pattern = $requestData['pattern'];
                 </td>
             </tr>
             <?php foreach ($row1['list'] as $row2): ?>
-                <?php
-                $keyPrefix = $row1['key'] . '-' . $row2['code'] . '-0-';
-                ?>
-                <tr>
-                    <td rowspan="2" class="cell-group-level-2">
-                        <?= $row2['name']; ?>
-                    </td>
-                    <?php foreach ($colList as $date): ?>
+                <?php foreach ([0, 1] as $added): ?>
+                    <?php if ($added === 0 || $row2['hasAdd']): ?>
                         <?php
-                        //上側セルの表示用情報を取得
-                        list($text, $colorClass) = Tmrc00Define::getCellContents($pattern, Tmrc00Define::UPPER_SIDE, $detailList, $keyPrefix, $date);
+                        //通常は１周、追加配送がある場合は２周
+                        $keyPrefix = $row1['key'] . '-' . $row2['code'] . '-' . $added . '-';
                         ?>
-                        <td class="cell-plain cell-upper-side <?= $colorClass; ?>">
-                            <?= $text; ?>
-                        </td>
-                    <?php endforeach; ?>
-                </tr>
-                <tr>
-                    <?php foreach ($colList as $date): ?>
-                        <?php
-                        //下側セルの表示用情報を取得
-                        list($text, $colorClass) = Tmrc00Define::getCellContents($pattern, Tmrc00Define::LOWER_SIDE, $detailList, $keyPrefix, $date);
-                        ?>
-                        <td class="cell-plain cell-lower-side <?= $colorClass; ?>">
-                            <?= $text; ?>
-                        </td>
-                    <?php endforeach; ?>
-                </tr>
+                        <tr>
+                            <td rowspan="2" class="cell-group-level-2 cell-delivery-pattern-<?= $row2['hasAdd'] ?>-<?= $added; ?>">
+                                <?= $added ? '即受追加' : $row2['name']; ?>
+                            </td>
+                            <?php foreach ($colList as $date): ?>
+                                <?php
+                                //上側セルの表示用情報を取得
+                                list($text, $colorClass) = Tmrc00Define::getCellContents($pattern, Tmrc00Define::UPPER_SIDE, $detailList, $keyPrefix, $date);
+                                ?>
+                                <td class="cell-plain cell-upper-side <?= $colorClass; ?>">
+                                    <?= $text; ?>
+                                </td>
+                            <?php endforeach; ?>
+                        </tr>
+                        <tr>
+                            <?php foreach ($colList as $date): ?>
+                                <?php
+                                //下側セルの表示用情報を取得
+                                list($text, $colorClass) = Tmrc00Define::getCellContents($pattern, Tmrc00Define::LOWER_SIDE, $detailList, $keyPrefix, $date);
+                                ?>
+                                <td class="cell-plain cell-lower-side <?= $colorClass; ?>">
+                                    <?= $text; ?>
+                                </td>
+                            <?php endforeach; ?>
+                        </tr>
+                    <?php endif; ?>
+                <?php endforeach; ?>
             <?php endforeach; ?>
         <?php endforeach; ?>
         </tbody>

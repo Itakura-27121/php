@@ -104,6 +104,15 @@
     background-color: #ffead6;
 }
 
+#detailTable_loadMeisai tr td.cell-group-level-2.cell-delivery-pattern-1-0 {
+    border-bottom-style: none;
+}
+
+#detailTable_loadMeisai tr td.cell-group-level-2.cell-delivery-pattern-1-1 {
+    border-top-style: none;
+    text-indent: 2em;
+}
+
 #detailTable_loadMeisai tr td.cell-plain.cell-weekday-1 {
     background-color: #ffafaf;
 }
