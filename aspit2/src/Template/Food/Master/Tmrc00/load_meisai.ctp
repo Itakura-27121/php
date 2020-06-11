@@ -74,17 +74,17 @@ $pattern = $requestData['pattern'];
     if ($workUserType === UserType::SHIIRE) {
         $pageInfoListList[2][0] = '企業';
         $pageInfoListList[2][1] = '：';
-        $pageInfoListList[2][2] = '企業名称';
+        $pageInfoListList[2][2] = $requestData['kigyoName'];
     } elseif ($fcmode === FcMode::FC_SEE || $fcmode === FcMode::FC_SER) {
         $pageInfoListList[0][3] = '企業';
         $pageInfoListList[0][4] = '：';
-        $pageInfoListList[0][5] = '企業名称';
+        $pageInfoListList[0][5] = $requestData['kigyoName'];
     }
     //・店舗
     if ($workUserType === UserType::SHIIRE) {
         $pageInfoListList[2][3] = '店舗';
         $pageInfoListList[2][4] = '：';
-        $pageInfoListList[2][5] = '店舗名称';
+        $pageInfoListList[2][5] = $requestData['tenpoName'];
     } elseif (!$isTenpo) {
         $pageInfoListList[1][3] = '店舗';
         $pageInfoListList[1][4] = '：';
@@ -92,7 +92,7 @@ $pattern = $requestData['pattern'];
             $pageInfoListList[1][5] = $requestData['tenpoName'];
         } else {
             if (count($pageList) === 1) {
-                $pageInfoListList[1][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $pageList[$pageCode];
+                $pageInfoListList[1][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $requestData['tenpoName'];
             } else {
                 $pageInfoListList[1][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
             }
@@ -109,13 +109,13 @@ $pattern = $requestData['pattern'];
         if ($isTenpo) {
             $pageInfoListList[2][0] = '仕入先';
             $pageInfoListList[2][1] = '：';
-            $pageInfoListList[2][2] = '仕入先名称';
+            $pageInfoListList[2][2] = $requestData['shiiresakiName'];
         } else {
             $pageInfoListList[2][3] = '仕入先';
             $pageInfoListList[2][4] = '：';
             if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
                 if (count($pageList) === 1) {
-                    $pageInfoListList[1][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $pageList[$pageCode];
+                    $pageInfoListList[2][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $requestData['shiiresakiName'];
                 } else {
                     $pageInfoListList[2][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
                 }
@@ -148,7 +148,7 @@ $pattern = $requestData['pattern'];
 <div id="descriptionArea_loadMeisai" class="flexbox-flex-start">
     <div class="description-square setting-change"></div>
     <div>：<?= Tmrc00Define::getSettingChangeNameByPattern($pattern); ?></div>
-    <?php if ($pattern): ?>
+    <?php if ($pattern === Tmrc00Define::PATTERN_HAISOU_SHIME || $pattern === Tmrc00Define::PATTERN_HAISOU): ?>
         <div class="description-square delivery-holiday">休</div>
         <div>：配送休み</div>
         <div class="description-square irregular-shime"></div>
@@ -169,7 +169,7 @@ $pattern = $requestData['pattern'];
                 配送パターン名
             </td>
             <td class="criteria-cell-label table-cell-center" colspan="31">
-                <?= Tmrc00Define::getColHeaderNameByPattern($pattern); ?>   
+                <?= Tmrc00Define::getColHeaderNameByPattern($pattern); ?>
             </td>
         </tr>
         <tr>

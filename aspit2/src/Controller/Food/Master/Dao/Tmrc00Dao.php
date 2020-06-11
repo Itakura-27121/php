@@ -278,12 +278,9 @@ SQL;
         }
         //SQL構築
         $sql = '';
-        switch ($requestData['pattern']) {
-            case Tmrc00Define::PATTERN_HAISOU_SHIME:
-            case Tmrc00Define::PATTERN_HAISOU:
-                switch ($pageUnit) {
-                    case Tmrc00Define::PAGE_UNIT_TENPO:
-                        $sql = <<<SQL
+        switch ($pageUnit) {
+            case Tmrc00Define::PAGE_UNIT_TENPO:
+                $sql = <<<SQL
 SELECT
  CONCAT([配送種類], FORMAT([仕入先配送部門CD], '00000000'), '-', [配送パターンCD], '-', [追加配送区分], '-', [対象日]) AS キー
 ,[発注日]
@@ -298,9 +295,9 @@ SELECT
  AND [企業CD] = :kigyoCode
  AND [店舗CD] = :tenpoCode
 SQL;
-                        break;
-                    case Tmrc00Define::PAGE_UNIT_SHIIRE:
-                        $sql = <<<SQL
+                break;
+            case Tmrc00Define::PAGE_UNIT_SHIIRE:
+                $sql = <<<SQL
 SELECT
  CONCAT(FORMAT([企業CD], '00000000'), FORMAT([店舗CD], '0000'), '-', [配送パターンCD], '-', [追加配送区分], '-', [対象日]) AS キー
 ,[発注日]
@@ -315,22 +312,6 @@ SELECT
  AND [配送種類] = :deliveryType
  AND [仕入先配送部門CD] = :deliveryCode
 SQL;
-                        break;
-                }
-                break;
-            case Tmrc00Define::PATTERN_SHIME:
-                switch ($pageUnit) {
-                    case Tmrc00Define::PAGE_UNIT_TENPO:
-                        $sql = <<<SQL
---締情報で店舗単位
-SQL;
-                        break;
-                    case Tmrc00Define::PAGE_UNIT_SHIIRE:
-                        $sql = <<<SQL
---締情報で仕入先単位
-SQL;
-                        break;
-                }
                 break;
         }
         if ($aspitSession->workUserType() === UserType::TENPO) {

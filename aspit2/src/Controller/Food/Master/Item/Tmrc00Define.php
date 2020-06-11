@@ -175,8 +175,20 @@ class Tmrc00Define
         if (array_key_exists($key, $detailList)) {
             $detailData = $detailList[$key];
             if ($pattern === Tmrc00Define::PATTERN_SHIME) {
-                //TODO: 実装する
-                $text = '未';
+                //締情報の場合、上段は発注締時間の時、下段は発注締時間の分(※ただし、30以外は非表示)
+                switch ($side) {
+                    case Tmrc00Define::UPPER_SIDE:
+                        $text = $detailData['発注締時間'] ? substr($detailData['発注締時間'], 0, 2) : '';
+                        break;
+                    case Tmrc00Define::LOWER_SIDE:
+                        $text = $detailData['発注締時間'] ? substr($detailData['発注締時間'], -2) : '';
+                        $text = $text === '30' ? $text : '';
+                        break;
+                }
+                if ($detailData['発注締時間設定臨時フラグ']) {
+                    //締時間臨時設定がある場合、背景色を変更
+                    $colorClass = 'cell-setting-change';
+                }
             } else {
                 if ($detailData['配送休日フラグ']) {
                     if ($detailData['配送設定臨時フラグ']) {
@@ -211,8 +223,14 @@ class Tmrc00Define
                             break;
                     }
                     if ($detailData['配送設定臨時フラグ']) {
-                        //臨時設定がある場合、発注日の背景色を変更
+                        //配送臨時設定がある場合、発注日の背景色を変更
                         if ($pattern !== Tmrc00Define::PATTERN_HAISOU_SHIME || $side !== Tmrc00Define::LOWER_SIDE) {
+                            $colorClass = 'cell-setting-change';
+                        }
+                    }
+                    if ($detailData['発注締時間設定臨時フラグ']) {
+                        //締時間臨時設定がある場合、発注締時間の背景色を変更
+                        if ($pattern === Tmrc00Define::PATTERN_HAISOU_SHIME && $side === Tmrc00Define::LOWER_SIDE) {
                             $colorClass = 'cell-setting-change';
                         }
                     }
@@ -228,7 +246,10 @@ class Tmrc00Define
                             $text = '';
                         }
                     } else {
-                        $colorClass .= ' cell-different-month';
+                        //年月が異なる場合、発注日の色を変更
+                        if ($pattern !== Tmrc00Define::PATTERN_HAISOU_SHIME || $side !== Tmrc00Define::LOWER_SIDE) {
+                            $colorClass .= ' cell-different-month';
+                        }
                     }
                 }
             }
