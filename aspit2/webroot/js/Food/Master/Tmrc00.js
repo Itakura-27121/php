@@ -575,6 +575,8 @@ function as_waitCreateWork(jsonOfWaiting, vData) {
             } else {
                 //エラー
                 asShowMainMessage(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             }
         }
         , error: function () { // Ajaxエラー時処理

@@ -315,6 +315,9 @@ class Tmrc00Controller extends BaseAspitMasterController
             $status = (int)LStatusCode::NG;
         } else {
             $status = (int)$batchStatus['processingRate'];
+            if (!$resultMessage && $batchStatus['processingRate'] === LStatusCode::NG) {
+                $resultMessage = $this->getMessage(CODE_COMMAND_ERROR);
+            }
         }
 
         //・JSON形式で結果返却
