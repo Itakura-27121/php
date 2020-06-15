@@ -87,6 +87,8 @@ class Tmrc00Dao extends BaseAspitFoodDao
     /**
      * ページセレクトのリスト取得処理。
      *
+     * 店舗ユーザ、仕入先ユーザの場合はページセレクトが無いため空で返す。
+     *
      * @param array $requestData 画面からのリクエストデータ
      * @return array ページセレクトのリスト（key-value形式）
      * @throws AspitDatabaseException DBエラー発生時
@@ -240,6 +242,13 @@ SQL;
         }
         //複数項目取得
         $data = $stmt->selectArrayData();
+        //グループ行出力の為、構造を組み替える。以下のような構造
+        //[
+        //    ['key' => 企業店舗または仕入先配送部門の一意特定キー,
+        //     'text' => 企業店舗または仕入先配送部門の名称,
+        //     'list' => ['code' => 配送パターンCD, 'name' => 配送パターン名称, 'hasAdd' => 追加配送有無]
+        //    ]
+        //];
         return array_reduce($data, function ($carry, $item) {
             $key = $item['キー'];
             if (!array_key_exists($key, $carry)) {
