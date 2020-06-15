@@ -20,6 +20,7 @@ use DateTimeInterface;
  * @version  Rev 18.7.23  compareTime()の結果値修正、コメント修正 by 力久
  * @version  Rev 18.9.13  DATE_TIME_MSを追加 by 吉村
  * @version  Rev 19.2.13  MIN_YEAR、MAX_YEARを追加 by 吉村
+ * @version  Rev 20.6.11  No.134 配送確認カレンダー画面のタブレット対応（s-1057） 定数にFORMAT_YEAR, FORMAT_MONTH, FORMAT_DAYを追加 by 吉村
  */
 class DateTimeUtility
 {
@@ -32,7 +33,6 @@ class DateTimeUtility
     const DATE = 'Y/m/d';
     /** フォーマット用文字列（yyyy/MM/dd HH:mm:ss）。 */
     const DATE_TIME = 'Y/m/d H:i:s';
-    /** @noinspection SpellCheckingInspection 日付フォーマットの為 */
     /** フォーマット用文字列（yyyy/MM/dd HH:mm:ss.FFFFFF）。 */
     const DATE_TIME_MS = 'Y/m/d H:i:s.u';
     /** フォーマット用文字列（yyyy年MM月dd日）。 */
@@ -40,10 +40,16 @@ class DateTimeUtility
     /** フォーマット用文字列（yyyy年MM月dd日 HH時mm分ss秒）。 */
     const DATE_TIME_JP = 'Y年m月d日 H時i分s秒';
 
-    /** @noinspection SpellCheckingInspection 日付フォーマットの為 */
     /** フォーマット用文字列（yyyyMMddHHmmssFFFFFF）。 */
     const /** @noinspection SpellCheckingInspection */
         TIME_STRING_FORMAT = 'YmdHisu';
+
+    /** フォーマット用文字列（yyyy・４桁年）。 */
+    const FORMAT_YEAR = 'Y';
+    /** フォーマット用文字列（M・１～２桁月）。 */
+    const FORMAT_MONTH = 'n';
+    /** フォーマット用文字列（d・１～２桁日）。 */
+    const FORMAT_DAY = 'j';
 
     /** 日本語の曜日名（長） */
     const WEEKDAYS = ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"];
@@ -208,6 +214,7 @@ class DateTimeUtility
             return '0:00';
         } else {
             $hourValue100000 = bcmul($hourValue, '100000');
+            /** @noinspection PhpElementIsNotAvailableInCurrentPhpVersionInspection PHP7.1からPHP7.3へのアップグレード待ち */
             $tempValue100000 = bcmod($hourValue100000, '100000');
             $hour = bcdiv(bcsub($hourValue100000, $tempValue100000), '100000');
             $minuteValue = round(bcmul(bcdiv($tempValue100000, '1000', 3), '0.6', 3));
@@ -219,6 +226,4 @@ class DateTimeUtility
         }
     }
     //endregion
-
-
 }

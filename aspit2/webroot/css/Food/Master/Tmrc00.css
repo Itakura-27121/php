@@ -43,10 +43,15 @@
 #pageInfoArea_loadMeisai {
     max-width: 850px;
     padding: 10px;
+    background-color: #ffffff;
 }
 
 #pageInfoTable_loadMeisai {
     min-width: 800px;
+}
+
+#pageInfoTable_loadMeisai tr td {
+    height: 18px;
 }
 
 #paginationArea_loadMeisai {
@@ -70,20 +75,17 @@
     text-align: center;
 }
 
-.setting-change {
-    background-color: #ffff00;
-}
-
-.delivery-holiday {
-    background-color: #ff0000;
-}
-
-.irregular-shime {
-    background-color: #228b22;
-}
-
 #detailTable_loadMeisai {
-    width: 1240px;
+    min-width: 1240px;
+}
+
+#detailTable_loadMeisai col.col-label {
+    width: 279px;
+}
+
+#detailTable_loadMeisai col.col-day {
+    min-width: 30px;
+    max-width: 31px;
 }
 
 #detailTable_loadMeisai tr td {
@@ -91,7 +93,7 @@
 }
 
 #detailTable_loadMeisai tr:first-child td:first-child {
-    width: 270px;
+    min-width: 270px;
 }
 
 #detailTable_loadMeisai tr td.cell-group-level-1 {
@@ -102,12 +104,40 @@
     background-color: #ffead6;
 }
 
+#detailTable_loadMeisai tr td.cell-group-level-2.cell-delivery-pattern-1-0 {
+    border-bottom-style: none;
+}
+
+#detailTable_loadMeisai tr td.cell-group-level-2.cell-delivery-pattern-1-1 {
+    border-top-style: none;
+    text-indent: 2em;
+}
+
 #detailTable_loadMeisai tr td.cell-plain.cell-weekday-1 {
     background-color: #ffafaf;
 }
 
 #detailTable_loadMeisai tr td.cell-plain.cell-weekday-7 {
-    background-color: #f7faff;
+    background-color: #00ffff;
+}
+
+.setting-change,
+#detailTable_loadMeisai tr td.cell-plain.cell-setting-change {
+    background-color: #ffff00;
+}
+
+.delivery-holiday,
+#detailTable_loadMeisai tr td.cell-plain.cell-delivery-holiday {
+    background-color: #ff0000;
+}
+
+.irregular-shime,
+#detailTable_loadMeisai tr td.cell-plain.cell-irregular-shime {
+    background-color: #228b22;
+}
+
+#detailTable_loadMeisai tr td.cell-plain.cell-different-month {
+    color: #0000ff;
 }
 
 #detailTable_loadMeisai tr td.cell-plain {

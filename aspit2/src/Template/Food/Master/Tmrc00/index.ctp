@@ -91,11 +91,7 @@ use App\View\AspitFoodView;
                     対象期間
                 </td>
                 <td>
-                    <?= $this->AspitFood->nengappi('targetDate',
-                        $searchFormData['minYear'],
-                        $searchFormData['maxYear'],
-                        $searchFormData['targetDate'],
-                        ['prependBlank' => false, 'unlimitedYear' => $isAspit]); ?>
+                    <?= $this->AspitFood->nengappi('targetDate', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDate'], ['prependBlank' => false]); ?>
                     ～31日間
                 </td>
             </tr>
@@ -154,6 +150,7 @@ use App\View\AspitFoodView;
         </table>
     </div>
 </div>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

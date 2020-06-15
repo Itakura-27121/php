@@ -81,6 +81,10 @@ class Tmrc00Controller extends BaseAspitMasterController
                 'maxYear'    => $today->format('Y') + 1,
                 'targetDate' => $today->format(DateTimeUtility::DATE),
             ];
+            if ($this->isAspit()) {
+                //管理者は3年前までの日付も指定可能
+                $searchFormData['minYear'] -= 3;
+            }
 
             $aspitSession = $this->getAspitSession();
             $workUserType = $aspitSession->workUserType();
@@ -130,6 +134,8 @@ class Tmrc00Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmrc00', 'loadMeisai');
+            $this->addJsUrlParameter('URL_KICK_EXE_CREATE_WORK', 'tmrc00', 'kickExeCreateWork');
+            $this->addJsUrlParameter('URL_WAIT_CREATE_WORK', 'tmrc00', 'waitCreateWork');
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'tmrc00', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tmrc00', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmrc00', 'loadHistoryLayer');
@@ -152,12 +158,11 @@ class Tmrc00Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
+        $timeStart = microtime(true);
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tmrc00Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'pattern'        => Tmrc00Define::PATTERN_HAISOU_SHIME,
@@ -171,9 +176,12 @@ class Tmrc00Controller extends BaseAspitMasterController
             'pageUnit'       => '',
             'fcmode'         => FcMode::NORMAL,
             'createDateTime' => '',
-            'pageCode'       => '',
+            'pageCode'       => '0',
         ];
-//        $dao = new Tmrc00Dao($this);
+        if (is_array($requestData['tenpo'])) {
+            $requestData['tenpo'] = implode(',', $requestData['tenpo']);
+        }
+        $dao = new Tmrc00Dao($this);
         $aspitSession = $this->getAspitSession();
         $workUserType = $aspitSession->workUserType();
         $fcmode = $requestData['fcmode'];
@@ -183,72 +191,34 @@ class Tmrc00Controller extends BaseAspitMasterController
         $rowList = [];
         $colList = [];
         $detailList = [];
-//        try {
-//            if ($createDateTime === '') {
-//                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-//                $requestData['createDateTime'] = $createDateTime;
-//
-//                //・ワークデータを登録
-//                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-//                $dao->insertWorkTable($createDateTime, $requestData);
-//
-//                //・初回は１ページ目を表示
-//                $pagingData->limit = (int)$requestData['pageLimit'];
-//                $pagingData->page = 1;
-//            } else {
-//                //・ワークデータ更新
-//                $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-//                $dao->updateWorkByRequestData($createDateTime, $requestData);
-//
-//                //・指定ページへのページネーション
-//                $pagingData->limit = (int)$requestData['limit'];
-//                $pagingData->page = (int)$requestData['page'];
-//            }
-//
-//            //・ワークデータのレコードを取得
-//            $this->logger->debug('Tmrc00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-//            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-//            if ($pagingData->total === 0) {
-//                $resultCode = CODE_NO_RECORD;
-//            } else {
-//                $resultCode = CODE_SUCCESSFUL;
-//            }
-//        } catch (AspitDatabaseException $e) {
-//            $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
-//            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-//        }
-        if (1 > 0) {
-            //TODO: 現時点ではダミー値
-            $pageList = [
-                '446000000001' => 'yosi_k0_本_文字数限界まで長く!',
-                '446000002222' => '弐弐弐弐弐弐弐弐弐弐弐弐弐弐弐',
-                '446000002224' => 'yosi_k0_店4',
-                '446000002225' => 'yosi_k0_店5',
-            ];
+        try {
+            //・ワークデータのレコードを取得
+            $this->logger->debug('Tmrc00Controller->loadMeisai：ワークデータのレコードを取得');
+            $pageList = $dao->selectPageList($requestData);
             if ($requestData['pageCode']) {
                 $pageCode = $requestData['pageCode'];
             } else {
-                $pageCode = array_keys($pageList)[0];
+                if ($pageList) {
+                    $pageCode = (string)array_keys($pageList)[0];
+                }
             }
-            $rowList[] = [
-                'level_1' => ['code' => '44606666', 'name' => '試行仕入先_yosi_s6'],
-                'level_2' => [['code' => '0', 'name' => '基本配送']],
-            ];
-            $rowList[] = [
-                'level_1' => ['code' => '44607777', 'name' => '試行仕入先_yosi_s7'],
-                'level_2' => [['code' => '0', 'name' => '基本配送']],
-            ];
-            $rowList[] = [
-                'level_1' => ['code' => '2235', 'name' => '(配送)yosi_k0_配送15'],
-                'level_2' => [['code' => '0', 'name' => '基本配送'], ['code' => '1', 'name' => '配送パターン1']],
-            ];
-            $date = date_create_immutable($requestData['targetDate']);
-            for ($diff = 0; $diff < 31; $diff++) {
-                $colList[] = $date->modify("+{$diff} day");
+            $rowList = $dao->selectRowList($requestData, $pageCode);
+            if ($rowList) {
+                $date = date_create_immutable($requestData['targetDate']);
+                for ($diff = 0; $diff < 31; $diff++) {
+                    $colList[] = $date->modify("+{$diff} day");
+                }
+                $detailList = $dao->selectDetailList($requestData, $pageCode);
+                //・レコード取得ＯＫ
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_NO_RECORD;
             }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
-        $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'workUserType', 'fcmode', 'isTenpo'
@@ -258,6 +228,108 @@ class Tmrc00Controller extends BaseAspitMasterController
             , 'colList'
             , 'detailList'
         ));
+
+        $this->logger->debug('Tmrc00Controller->loadMeisai：明細画面HTML読み込み処理終了：' . (microtime(true) - $timeStart) . '秒');
+    }
+
+    /**
+     * ワーク生成処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmrc00/as_kickExeCreateWork で呼ばれる。
+     */
+    public function kickExeCreateWork()
+    {
+        $this->logger->operation('ワーク生成処理');
+        $this->logger->debug('Tmrc00Controller->as_kickExeCreateWork' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'pattern'        => Tmrc00Define::PATTERN_HAISOU_SHIME,
+            'targetDate'     => '',
+            'kigyo'          => '',
+            'tenpo'          => '',
+            'shiiresaki'     => '',
+            'pageUnit'       => '',
+            'fcmode'         => $this->getFCMode(),
+            'tenpoKubun'     => $this->getTenpoKubun(),
+            'baseDate'       => $this->getBaseDate(),
+            'kigyoTenpo'     => $this->getKigyoTenpo(),
+            'createDateTime' => '',
+            'pageCode'       => '0',
+        ];
+        if (is_array($requestData['tenpo'])) {
+            $requestData['tenpo'] = implode(',', $requestData['tenpo']);
+        }
+        $dao = new Tmrc00Dao($this);
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
+        $aspitId = $this->getAspitSession()->aspitId();
+        $batchId = '';
+
+        try {
+            //・トランザクション処理
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
+                $dao->insertWBatchCriteria($createDateTime, $requestData);
+            }, $dao->getConnectionNo());
+
+            //・配送確認カレンダバッチを起動： TMPC00/TMPC00.exe 実行区分 バッチ処理ID 0 "抽出条件ワーク作成日時" "AspitId"
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMPC00' . DS . 'TMPC00.exe ' . Tmrc00Define::CREATE_WORK . ' {batchId} 0 "' . $createDateTime . '" "' . $aspitId . '"';
+            $this->logger->debug('Tmrc00Controller->as_kickExeCreateWork：バッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            $batchId = $result['batchId'];
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tmrc00Controller->as_kickExeCreateWork：帳票生成処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'batchId', 'createDateTime'));
+    }
+
+    /**
+     * ワーク生成待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmrc00/as_waitCreateWork で呼ばれる。
+     */
+    public function waitCreateWork()
+    {
+        $this->logger->operation('ワーク生成待ち合わせ処理');
+        $this->logger->debug('Tmrc00Controller->as_waitCreateWork：ワーク生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $batchId = $this->request->getData('batchId', '');
+        $createDateTime = $this->request->getData('createDateTime', '');
+
+        //・バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+        if ($resultCode === CODE_COMMAND_ERROR) {
+            $status = (int)LStatusCode::NG;
+        } else {
+            $status = (int)$batchStatus['processingRate'];
+            if (!$resultMessage) {
+                switch ($batchStatus['processingRate']) {
+                    case LStatusCode::NO_DATA:
+                        $resultMessage = $this->getMessage(CODE_NO_RECORD);
+                        break;
+                    case LStatusCode::NG:
+                        $resultMessage = $this->getMessage(CODE_COMMAND_ERROR);
+                        break;
+                }
+            }
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'createDateTime', 'status'));
     }
 
     /**
@@ -282,34 +354,37 @@ class Tmrc00Controller extends BaseAspitMasterController
             'shiiresaki'     => '',
             'shiiresakiName' => '',
             'pageUnit'       => '',
-            'fcmode'         => FcMode::NORMAL,
+            'fcmode'         => $this->getFCMode(),
+            'tenpoKubun'     => $this->getTenpoKubun(),
+            'baseDate'       => $this->getBaseDate(),
+            'kigyoTenpo'     => $this->getKigyoTenpo(),
             'createDateTime' => '',
-            'pageCode'       => '',
+            'pageCode'       => '0',
             'pageName'       => '',
         ];
+        if (is_array($requestData['tenpo'])) {
+            $requestData['tenpo'] = implode(',', $requestData['tenpo']);
+        }
         $dao = new Tmrc00Dao($this);
+        $execKubun = $requestData['createDateTime'] ? Tmrc00Define::CREATE_PDF : Tmrc00Define::CREATE_WORK_AND_PDF;
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
+        $aspitId = $this->getAspitSession()->aspitId();
         $shoriId = '';
         $batchId = '';
 
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-
-                //・ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・帳票出力形式の設定値取得
+                $configurePdfData = $dao->selectConfigurePdfData();
+                //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
+                $dao->insertWBatchCriteria($createDateTime, $requestData, $configurePdfData);
                 //・プレビューログテーブルに保存
-                $shoriId = $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
-
-                return [$batchSqlId, $shoriId];
+                return $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
-            //帳票出力形式の設定値取得
-            list($formatPage, $formatDate, $formatTime) = $dao->selectConfigurePdfData();
-
-            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 帳票出力モード 処理ID バッチSQLID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $batchSqlId . ' ' . $formatPage . ' ' . $formatDate . ' ' . $formatTime;
+            //・配送確認カレンダバッチを起動： TMPC00/TMPC00.exe 実行区分 バッチ処理ID ログ処理ID "抽出条件ワーク作成日時" "AspitId"
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TMPC00' . DS . 'TMPC00.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $createDateTime . '" "' . $aspitId . '"';
             $this->logger->debug('Tmrc00Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];

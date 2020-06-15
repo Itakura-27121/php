@@ -38,15 +38,24 @@ $monthList = array_reduce($colList, function ($carry, $date) {
     }
     return $carry;
 }, []);
+$targetRange = date_create_immutable($requestData['targetDate'])->format(DateTimeUtility::DATE_JP);
+$targetRange .= '(' . DateTimeUtility::getWeekdayAbbr(date_create_immutable($requestData['targetDate'])) . ')';
+$targetRange .= ' ～ ';
+$targetRange .= date_create_immutable($requestData['targetDate'] . ' + 30 day')->format(DateTimeUtility::DATE_JP);
+$targetRange .= '(' . DateTimeUtility::getWeekdayAbbr(date_create_immutable($requestData['targetDate'] . ' + 30 day')) . ')';
+$pattern = $requestData['pattern'];
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
 <?= $this->AspitFood->hidden('createDateTime', ['val' => $requestData['createDateTime']]); ?>
 <?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
-<?= $this->AspitFood->hidden('pattern', ['val' => $requestData['pattern']]); ?>
+<?= $this->AspitFood->hidden('pattern', ['val' => $pattern]); ?>
 <?= $this->AspitFood->hidden('targetDate', ['val' => $requestData['targetDate']]); ?>
+<?= $this->AspitFood->hidden('kigyo', ['val' => $requestData['kigyo']]); ?>
 <?= $this->AspitFood->hidden('kigyoName', ['val' => $requestData['kigyoName']]); ?>
+<?= $this->AspitFood->hidden('tenpo', ['val' => $requestData['tenpo']]); ?>
 <?= $this->AspitFood->hidden('tenpoName', ['val' => $requestData['tenpoName']]); ?>
+<?= $this->AspitFood->hidden('shiiresaki', ['val' => $requestData['shiiresaki']]); ?>
 <?= $this->AspitFood->hidden('shiiresakiName', ['val' => $requestData['shiiresakiName']]); ?>
 <?= $this->AspitFood->hidden('pageUnit', ['val' => $requestData['pageUnit']]); ?>
 <?= $this->AspitFood->formEnd(); ?>
@@ -56,33 +65,37 @@ $monthList = array_reduce($colList, function ($carry, $date) {
     //・表示パターン
     $pageInfoListList[0][0] = '表示パターン';
     $pageInfoListList[0][1] = '：';
-    $pageInfoListList[0][2] = Tmrc00Define::getColHeaderNameByPattern($requestData['pattern']);
+    $pageInfoListList[0][2] = Tmrc00Define::getPatternName($pattern);
     //・対象期間
     $pageInfoListList[1][0] = '対象期間';
     $pageInfoListList[1][1] = '：';
-    $pageInfoListList[1][2] = '2020年05月28日(木) ～ 2020年06月27日(土)';
+    $pageInfoListList[1][2] = $targetRange;
     //・企業
     if ($workUserType === UserType::SHIIRE) {
         $pageInfoListList[2][0] = '企業';
         $pageInfoListList[2][1] = '：';
-        $pageInfoListList[2][2] = '企業名称';
+        $pageInfoListList[2][2] = $requestData['kigyoName'];
     } elseif ($fcmode === FcMode::FC_SEE || $fcmode === FcMode::FC_SER) {
         $pageInfoListList[0][3] = '企業';
         $pageInfoListList[0][4] = '：';
-        $pageInfoListList[0][5] = '企業名称';
+        $pageInfoListList[0][5] = $requestData['kigyoName'];
     }
     //・店舗
     if ($workUserType === UserType::SHIIRE) {
         $pageInfoListList[2][3] = '店舗';
         $pageInfoListList[2][4] = '：';
-        $pageInfoListList[2][5] = '店舗名称';
+        $pageInfoListList[2][5] = $requestData['tenpoName'];
     } elseif (!$isTenpo) {
         $pageInfoListList[1][3] = '店舗';
         $pageInfoListList[1][4] = '：';
         if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
-            $pageInfoListList[1][5] = '店舗名称';
+            $pageInfoListList[1][5] = $requestData['tenpoName'];
         } else {
-            $pageInfoListList[1][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
+            if (count($pageList) === 1) {
+                $pageInfoListList[1][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $requestData['tenpoName'];
+            } else {
+                $pageInfoListList[1][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
+            }
         }
     }
     //・表示単位
@@ -96,14 +109,18 @@ $monthList = array_reduce($colList, function ($carry, $date) {
         if ($isTenpo) {
             $pageInfoListList[2][0] = '仕入先';
             $pageInfoListList[2][1] = '：';
-            $pageInfoListList[2][2] = '仕入先名称';
+            $pageInfoListList[2][2] = $requestData['shiiresakiName'];
         } else {
             $pageInfoListList[2][3] = '仕入先';
             $pageInfoListList[2][4] = '：';
             if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
-                $pageInfoListList[2][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
+                if (count($pageList) === 1) {
+                    $pageInfoListList[2][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $requestData['shiiresakiName'];
+                } else {
+                    $pageInfoListList[2][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
+                }
             } else {
-                $pageInfoListList[2][5] = '仕入先名称';
+                $pageInfoListList[2][5] = $requestData['shiiresakiName'];
             }
         }
     }
@@ -130,8 +147,8 @@ $monthList = array_reduce($colList, function ($carry, $date) {
 </div>
 <div id="descriptionArea_loadMeisai" class="flexbox-flex-start">
     <div class="description-square setting-change"></div>
-    <div>：<?= Tmrc00Define::getSettingChangeNameByPattern($requestData['pattern']); ?></div>
-    <?php if ($requestData['pattern']): ?>
+    <div>：<?= Tmrc00Define::getSettingChangeNameByPattern($pattern); ?></div>
+    <?php if ($pattern === Tmrc00Define::PATTERN_HAISOU_SHIME || $pattern === Tmrc00Define::PATTERN_HAISOU): ?>
         <div class="description-square delivery-holiday">休</div>
         <div>：配送休み</div>
         <div class="description-square irregular-shime"></div>
@@ -140,22 +157,32 @@ $monthList = array_reduce($colList, function ($carry, $date) {
 </div>
 <div id="detailArea_loadMeisai">
     <table id="detailTable_loadMeisai" class="border-table">
+        <colgroup>
+            <col span="1" class="col-label">
+            <?php foreach ($colList as $date): ?>
+                <col span="1" class="col-day">
+            <?php endforeach; ?>
+        </colgroup>
         <thead>
         <tr>
-            <td class="criteria-cell-label table-cell-center">配送パターン名</td>
-            <td class="criteria-cell-label table-cell-center"
-                colspan="31"><?= Tmrc00Define::getColHeaderNameByPattern($requestData['pattern']); ?></td>
+            <td class="criteria-cell-label table-cell-center">
+                配送パターン名
+            </td>
+            <td class="criteria-cell-label table-cell-center" colspan="31">
+                <?= Tmrc00Define::getColHeaderNameByPattern($pattern); ?>
+            </td>
         </tr>
         <tr>
-            <td class="criteria-cell-label table-cell-center"
-                rowspan="3"><?= Tmrc00Define::getDateNameByPattern($requestData['pattern']); ?></td>
+            <td class="criteria-cell-label table-cell-center" rowspan="3">
+                <?= Tmrc00Define::getDateNameByPattern($pattern); ?>
+            </td>
             <?php foreach ($monthList as $month => $colCount): ?>
                 <td class="cell-plain" colspan="<?= $colCount; ?>"><?= $month; ?>月</td>
             <?php endforeach; ?>
         </tr>
         <tr>
             <?php foreach ($colList as $date): ?>
-                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= $date->format('d'); ?></td>
+                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= $date->format(DateTimeUtility::FORMAT_DAY); ?></td>
             <?php endforeach; ?>
         </tr>
         <tr>
@@ -168,36 +195,49 @@ $monthList = array_reduce($colList, function ($carry, $date) {
         <?php foreach ($rowList as $row1): ?>
             <tr>
                 <td colspan="32" class="cell-group-level-1">
-                    <?= $row1['level_1']['code']; ?>：<?= $row1['level_1']['name']; ?>
+                    <?= $row1['text']; ?>
                 </td>
             </tr>
-            <?php foreach ($row1['level_2'] as $row2): ?>
-                <?php
-                //TODO: 値表示は$detailListを元にする予定
-                ?>
-                <tr>
-                    <td rowspan="2" class="cell-group-level-2">
-                        <?= $row2['name']; ?>
-                    </td>
-                    <?php foreach ($colList as $date): ?>
-                        <td class="cell-plain cell-upper-side cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>">
-                            27
-                        </td>
-                    <?php endforeach; ?>
-                </tr>
-                <tr>
-                    <?php foreach ($colList as $date): ?>
-                        <td class="cell-plain cell-lower-side cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>">
-                            2800
-                        </td>
-                    <?php endforeach; ?>
-                </tr>
+            <?php foreach ($row1['list'] as $row2): ?>
+                <?php foreach ([0, 1] as $added): ?>
+                    <?php if ($added === 0 || $row2['hasAdd']): ?>
+                        <?php
+                        //通常は１周、追加配送がある場合は２周
+                        $keyPrefix = $row1['key'] . '-' . $row2['code'] . '-' . $added . '-';
+                        ?>
+                        <tr>
+                            <td rowspan="2" class="cell-group-level-2 cell-delivery-pattern-<?= $row2['hasAdd'] ?>-<?= $added; ?>">
+                                <?= $added ? '即受追加' : $row2['name']; ?>
+                            </td>
+                            <?php foreach ($colList as $date): ?>
+                                <?php
+                                //上側セルの表示用情報を取得
+                                list($text, $colorClass) = Tmrc00Define::getCellContents($pattern, Tmrc00Define::UPPER_SIDE, $detailList, $keyPrefix, $date);
+                                ?>
+                                <td class="cell-plain cell-upper-side <?= $colorClass; ?>">
+                                    <?= $text; ?>
+                                </td>
+                            <?php endforeach; ?>
+                        </tr>
+                        <tr>
+                            <?php foreach ($colList as $date): ?>
+                                <?php
+                                //下側セルの表示用情報を取得
+                                list($text, $colorClass) = Tmrc00Define::getCellContents($pattern, Tmrc00Define::LOWER_SIDE, $detailList, $keyPrefix, $date);
+                                ?>
+                                <td class="cell-plain cell-lower-side <?= $colorClass; ?>">
+                                    <?= $text; ?>
+                                </td>
+                            <?php endforeach; ?>
+                        </tr>
+                    <?php endif; ?>
+                <?php endforeach; ?>
             <?php endforeach; ?>
         <?php endforeach; ?>
         </tbody>
     </table>
 </div>
-<?php if ($requestData['pattern'] !== Tmrc00Define::PATTERN_HAISOU): ?>
+<?php if ($pattern !== Tmrc00Define::PATTERN_HAISOU): ?>
     <div id="attention_loadMeisai">
         注意）1日のサイクルは04:01～28:00（04:00）となります
     </div>
