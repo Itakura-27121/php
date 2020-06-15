@@ -414,7 +414,11 @@ SQL;
         $dao->insertCriteria($createDateTime, $requestData['targetDate'], '', $optionCriteria);
 
         //[W_バッチ連携抽出条件_選択店舗]への登録
-        $tenpoPkeyList = explode(',', $requestData['tenpo']);
+        if ($aspitSession->workUserType() === UserType::TENPO) {
+            $tenpoPkeyList = [sprintf('%08d%04d', $aspitSession->workComCode(), $aspitSession->workBrcCode())];
+        } else {
+            $tenpoPkeyList = explode(',', $requestData['tenpo']);
+        }
         if ($aspitSession->workUserType() === UserType::SHIIRE) {
             $dao->insertCriteria_Tenpo($createDateTime, $requestData['kigyoTenpo'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList);
         } else {
