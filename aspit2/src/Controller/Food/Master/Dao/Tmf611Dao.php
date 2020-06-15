@@ -426,8 +426,8 @@ SELECT
   , B_勤怠実績締F.結果CD_PA
   , 締年月度
   , 締年月度PA
-  , LEFT(dbo.fn_GetGetsudoHanni2(締年月度, 締日, 月度ﾌﾗｸﾞ), 10)   AS 締年月度開始日
-  , LEFT(dbo.fn_GetGetsudoHanni2(締年月度PA, 締日PA, 月度ﾌﾗｸﾞPA), 10) AS 締年月度開始日PA
+  , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(締年月度, ''), 締日, 月度ﾌﾗｸﾞ), 10), '')   AS 締年月度開始日
+  , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(締年月度PA, ''), 締日PA, 月度ﾌﾗｸﾞPA), 10), '') AS 締年月度開始日PA
 FROM B_勤怠実績締F WITH (NOLOCK) 
 INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
 ON TMP_店舗別勤怠基本.企業CD  = B_勤怠実績締F.企業CD
