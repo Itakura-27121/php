@@ -1,9 +1,7 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_KICK_EXE_CREATE_WORK: false */
 /*global URL_WAIT_CREATE_WORK: false */
 /*global URL_KICK_EXE_PREVIEW: false */
@@ -14,9 +12,6 @@
 /*global NOUHIN_DATE_LABEL: false */
 /*global EXCLUDE_SHOKUZAI_LIST_STRING: false */
 /*global FC_MODE: false */
-
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
  * 「入荷予定／発注実績一覧」画面用JavaScriptファイル
@@ -78,7 +73,7 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "commandKickExePreview":
                 //プレビュー（コマンドリスト）
-                asOnClick_kickExePreview();
+                asOnClick_kickExe("preview");
                 break;
             case "commandLoadHistoryLayer":
                 //履歴レイヤ（コマンドリスト）
@@ -109,7 +104,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionSearch":
                 //検索（要求部その他）
-                asOnClick_loadMeisai();
+                asOnClick_kickExe("createWork");
                 break;
             case "loadMeisai_prev":
                 //ページネーション処理（明細部）
@@ -118,6 +113,14 @@ function afOnloadOnce() { // jshint ignore:line
             case "loadMeisai_next":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "next");
+                break;
+            case "previewAll_loadMeisai":
+                //プレビューEXE起動（明細部）
+                asOnClick_kickExePreviewByWork("all");
+                break;
+            case "previewPage_loadMeisai":
+                //プレビューEXE起動（明細部）
+                asOnClick_kickExePreviewByWork("page");
                 break;
 
         }
@@ -311,6 +314,17 @@ function afOnloadOnce() { // jshint ignore:line
     //     asStartPagination_loadMeisai(this, this.name);
     // });
 
+
+    /*--------------------
+     * 履歴レイヤイベント割り当て
+     */
+    $(document).on("click", "#previewTable_loadHistoryLayer .show-detail", function () {
+        asOnClick_loadHistoryLayer_detailLink(this);
+    });
+    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
+        previewFile(this);
+    });
+
     return true;
 }
 
@@ -437,33 +451,64 @@ function asHideMainMessage() {
     $("#messageContainer").addClass("display-none");
 }
 
-//endregion
-
-//region loadMeisai用の関数（明細画面）
 
 /**
- * loadMeisaiボタン押下時処理。
+ * 検索ボタン or プレビューボタン押下時処理。
+ *
+ * @param {string} vExec "createWork" or "preview"
  */
-function asOnClick_loadMeisai() {
+function asOnClick_kickExe(vExec) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisai()) {
+    if (!afValidate_kickExe()) {
         return;
     }
 
     //クッキー値保存
     aspit.saveCookie("dataKubun", $(searchForm.dataKubun).filter(":checked").val());
-    aspit.saveCookie("showHacchuComment", $(searchForm.showHacchuComment).is(":checked") ? 1: 0);
+    aspit.saveCookie("showHacchuComment", $(searchForm.showHacchuComment).is(":checked") ? 1 : 0);
     aspit.saveCookie("unitKubun", $(searchForm.unitKubun).filter(":checked").val());
     aspit.saveCookie("showShokuzaiCode", $(searchForm.showShokuzaiCode).filter(":checked").val());
     aspit.saveCookie("meisaiDataKubun", $(searchForm.meisaiDataKubun).filter(":checked").val());
     aspit.saveCookie("targetDateRange", $(searchForm.targetDateRange).val());
 
-    //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    //名称格納
+    var $kigyo = $("#kigyo");
+    if ($kigyo) {
+        $("#kigyoName").val($kigyo.find("option:selected").text());
+    }
+    var $tenpo = $("#tenpo");
+    if ($tenpo) {
+        $("#tenpoName").val($tenpo.find("option:selected").text());
+    }
+    var $bumon = $("#bumon");
+    if ($bumon) {
+        $("#bumonName").val($bumon.find("option:selected").text());
+    }
+    var $kamoku = $("#kamoku");
+    if ($kamoku) {
+        $("#kamokuName").val($kamoku.find("option:selected").text());
+    }
+    var $shiiresaki = $("#shiiresaki");
+    if ($shiiresaki) {
+        $("#shiiresakiName").val($shiiresaki.find("option:selected").text());
+    }
+
+    switch (vExec) {
+        case "createWork":
+            //明細Div・メッセージを非表示
+            $("#resultContainer").empty().hide();
+            //検索実行
+            as_kickExeCreateWork(aspit.getFormData(searchForm, null, null));
+            break;
+        case "preview":
+            //プレビュー用Exe起動処理要求
+            as_kickExePreview(aspit.getFormData(searchForm, null, null));
+            break;
+    }
 }
 
 /**
@@ -471,85 +516,59 @@ function asOnClick_loadMeisai() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadMeisai() {
+function afValidate_kickExe() {
     //基点納品日：日付妥当性チェック
     if (!aspit.validateDateByPrefix("targetDateFrom", "基点" + NOUHIN_DATE_LABEL, true)) {
         return false;
     }
-    //出力順チェック：数量の場合「食材コード」必須
-    if ($(searchForm.meisaiDataKubun).val() === "1" && !$(searchForm.showHacchuComment).is(":checked")) {
-        if (EXCLUDE_SHOKUZAI_LIST.indexOf($(searchForm.sortOrder_normal).val()) >= 0){
-            alert("表示内容が数量の場合、\n食材コードを含む出力順を選択してください。");
+    //出力順チェック：数量または数量／金額の場合「食材コード」必須
+    var meisaiDataKubun = $(searchForm.meisaiDataKubun).filter(":checked").val();
+    if (meisaiDataKubun === "1" || meisaiDataKubun === "3") {
+        var sortOrder;
+        if ($(searchForm.showHacchuComment).is(":checked")) {
+            sortOrder = $(searchForm.sortOrder_hacchuComment).val();
+        } else {
+            sortOrder = $(searchForm.sortOrder_normal).val();
+        }
+        if (EXCLUDE_SHOKUZAI_LIST.indexOf(sortOrder) >= 0) {
+            if (meisaiDataKubun === "3") {
+                alert("表示内容が数量／金額の場合、\n食材コードを含む出力順を選択してください。");
+            } else {
+                alert("表示内容が数量の場合、\n食材コードを含む出力順を選択してください。");
+            }
             return false;
         }
     }
     //チェックOK
     return true;
 }
+
+//endregion
+
+//region loadMeisai用の関数（明細画面）
 
 /**
  * loadMeisai用のページネーション開始処理。
  *
- * @param vObj           押下ボタン<img> or 選択変更<select>
- * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
+ * @param vPaginatorName ページネーションのname
  */
-function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    var xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
+function asStartPagination_loadMeisai(vPaginatorName) {
+    //TODO: コレはTmrc00.jsのベタコピーなので要修正
+    var $page = $("#loadMeisai_page");
+    var xMergeData = [];
+    switch (vPaginatorName) {
+        case "prev":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:selected").prev().val()});
+            break;
+        case "next":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:selected").next().val()});
+            break;
+        case "page":
+            xMergeData.push({"name": "pageCode", "value": $page.val()});
+            break;
     }
     //検索実行
-    as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    var $obj;
-    var detailCount = $("#detailCount").val() - 0;
-    var xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
+    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData));
 }
 
 /**
@@ -560,13 +579,9 @@ function afValidateMeisai_loadMeisai() {
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -590,11 +605,8 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
+            aspit.log("明細表示", "as_loadMeisai_success");
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -634,127 +646,12 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-var appendable_loadMeisai = false;
-
-/**
- * loadMeisai用のスクロール時処理
- */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        var $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                var randomTimeout = Math.random() * 10 + 1;
-                setTimeout(function () {
-                    if (appendable_loadMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_forAppend(vData) {
-    var $loadingWait = $("#loadingWait_loadMeisai");
-    var $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: function (responseHtml) {
-            var $temp = $("<div>").append(responseHtml);
-            var resultCode = $temp.find(".resultCode").val() - 0;
-            var page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: function () {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    var message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
-//endregion
-
 //endregion
 
 //region kickExeCreateWork用の関数（ワーク生成用Exe起動）
 
 /**
- * kickExeCreateWorkボタン押下時処理。
- */
-function asOnClick_kickExeCreateWork() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_kickExeCreateWork() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_kickExeCreateWork()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
-        return;
-    }
-
-    //Exe起動処理要求
-    as_kickExeCreateWork(aspit.getFormData(searchForm, null, null));
-}
-
-/**
- * 登録実行処理。
+ * ワーク生成用Exe起動処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -771,12 +668,60 @@ function as_kickExeCreateWork(vData) {
         , url: URL_KICK_EXE_CREATE_WORK
         , data: vData
         , success: function (json) { // 正常系処理
-            //履歴レイヤ表示
-            as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
-            // 待ち合わせ（初回は10秒）
-            setTimeout(function () {
-                as_wait_kickExeCreateWork(json);
-            }, 10000);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                // 待ち合わせ（初回は2秒）
+                setTimeout(function () {
+                    as_waitCreateWork(json, vData);
+                }, 2000);
+            } else {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * waitCreateWorkの処理。
+ *
+ * @param {Object} jsonOfWaiting
+ * @param {array}  vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @typedef {Object} jsonOfWaiting
+ * @property {number} resultCode
+ * @property {string} shoriId
+ * @property {string} batchId
+ */
+function as_waitCreateWork(jsonOfWaiting, vData) {
+    //待ち合わせ
+    var xMergeData = [{"name": "batchId", "value": jsonOfWaiting.batchId}];
+    var xData = aspit.getFormData(null, xMergeData, null);
+    aspit.ajaxJSON({
+        name: "as_waitCreateWork"
+        , url: URL_WAIT_CREATE_WORK
+        , data: xData
+        , success: function (json) { // 正常系処理
+            if (json.status < 100) {
+                //毎秒更新チェック
+                setTimeout(function () {
+                    as_waitCreateWork(jsonOfWaiting, vData);
+                }, 1000);
+            } else if (json.status === 100) {
+                //成功
+                vData.push({"name": "createDateTime", "value": jsonOfWaiting.createDateTime});
+                as_loadMeisai(vData);
+            } else {
+                //エラー
+                asShowMainMessage(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -789,99 +734,30 @@ function as_kickExeCreateWork(vData) {
 
 //endregion
 
-//region waitCreateWork用の関数（ワーク生成待ち合わせ処理）
-
-/**
- * waitCreateWorkの処理。
- *
- * ※帳票待ち合わせのサンプル。
- * ※このサンプルはpreviewCreateWorkが定義されていない場合、呼び出されません。
- *
- * @param {Object} jsonOfPdf
- * @typedef {Object} jsonOfPdf
- * @property {number} resultCode
- * @property {string} resultMessage
- * @property {string} batchId
- * @property {string} fileName
- */
-function as_waitCreateWork(jsonOfPdf) {
-    if (jsonOfPdf.resultCode === CODE_SUCCESSFUL) {
-        //待ち合わせ
-        var xMergeData = [
-            {"name": "batchId", "value": jsonOfPdf.batchId}
-            ,
-            {"name": "fileName", "value": jsonOfPdf.fileName}
-        ];
-        var xData = aspit.getFormData(null, xMergeData, null);
-        aspit.ajaxJSON({
-            name: "asWaitPdf"
-            , url: URL_WAIT_CREATE_WORK
-            , data: xData
-            , success: function (json) { // 正常系処理
-                switch (json.resultCode) {
-                    case CODE_SUCCESSFUL:
-                        aspit.showPdf(jsonOfPdf.fileName, "納品明細書");
-                        aspit.closeLoadingWait();
-                        break;
-                    case CODE_PROCESSING:
-                        //待ち合わせ続行
-                        window.setTimeout(function () {
-                            as_waitCreateWork(jsonOfPdf);
-                        }, 5000);
-                        break;
-                    default:
-                        //エラー
-                        asShowMainMessage(json.resultMessage);
-                        //処理待ち画像非表示化
-                        aspit.closeLoadingWait();
-                        break;
-                }
-            }
-            , error: function () { // Ajaxエラー時処理
-                //Ajaxエラー
-                asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
-            }
-        });
-    } else {
-        //エラー
-        asShowMainMessage(jsonOfPdf.resultMessage);
-        //処理待ち画像非表示化
-        aspit.closeLoadingWait();
-    }
-}
-
-//endregion
-
 //region kickExePreview用の関数（帳票生成用Exe起動）
 
 /**
- * kickExePreviewボタン押下時処理。
- */
-function asOnClick_kickExePreview() {
-    //入力内容を検証する
-    if (!afValidate_kickExePreview()) {
-        return;
-    }
-
-    //TODO: 必要な場合は検索条件の名称を<input type="hidden">に埋め込むと良い
-
-    //プレビュー用Exe起動処理要求
-    as_kickExePreview(aspit.getFormData(searchForm, null, null));
-}
-
-/**
- * プレビュー用の条件を検証する。
+ * データ出力系ボタン押下時処理。
  *
- * @returns {boolean} true:チェックOK、false:チェックNG
+ * @param {string} vTarget "all" or "page"
  */
-function afValidate_kickExePreview() {
-    if (!afValidate_loadMeisai()) {
-        return false;
+function asOnClick_kickExePreviewByWork(vTarget) {
+    var $page = $("#loadMeisai_page");
+    var xMergeData = [];
+    switch (vTarget) {
+        case "all":
+            //TODO: コレはTmrc00.jsのベタコピーなので要修正
+            xMergeData.push({"name": "pageCode", "value": "0"});
+            xMergeData.push({"name": "pageName", "value": ""});
+            break;
+        case "page":
+            //TODO: コレはTmrc00.jsのベタコピーなので要修正
+            xMergeData.push({"name": "pageCode", "value": $page.val()});
+            xMergeData.push({"name": "pageName", "value": $page.find("option:selected").text()});
+            break;
     }
-    //チェックOK
-    return true;
+    //プレビュー用Exe起動処理要求
+    as_kickExePreview(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**
@@ -904,7 +780,7 @@ function as_kickExePreview(vData) {
         , success: function (json) { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //履歴レイヤを表示
-                as_loadHistoryLayer(aspit.getFormData(null, null, null), "preview", true);
+                as_loadHistoryLayer(aspit.getFormData(null, null, null), true);
                 // 待ち合わせ（初回は2秒）
                 setTimeout(function () {
                     as_waitPreview(json);
@@ -924,14 +800,8 @@ function as_kickExePreview(vData) {
     });
 }
 
-//endregion
-
-//region waitPreview用の関数（帳票生成待ち合わせ処理）
-
 /**
  * waitPreviewの処理。
- *
- * ※このサンプルはkickExePreviewが定義されていない場合、呼び出されません。
  *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
@@ -954,7 +824,6 @@ function as_waitPreview(jsonOfWaiting) {
         , success: function (json) { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
-                    //TODO: 必要ならば処理ステータス表示の更新
                     if (json.status > 0) {
                         $("#shoriStatusPreview_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
                     }
@@ -964,8 +833,7 @@ function as_waitPreview(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを表示
-                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
-                    as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
+                    as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
                 }
             }
         }
@@ -997,11 +865,10 @@ function asOnClick_loadHistoryLayer() {
 /**
  * 履歴レイヤ表示処理。
  *
- * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param {string} open         初期表示タブ
- * @param {bool}   isProcessing 処理中フラグ
+ * @param {object}  vData         送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {bool}   [isProcessing] 処理中フラグ
  */
-function as_loadHistoryLayer(vData, open, isProcessing) {
+function as_loadHistoryLayer(vData, isProcessing) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -1015,7 +882,7 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
         , data: vData
         , success: function () {
             var resultCode = $("#resultCode_loadHistoryLayer").val() - 0;
-            initialize_loadHistoryLayer(resultCode, open, isProcessing);
+            initialize_loadHistoryLayer(resultCode, isProcessing);
         }
         , error: function () {
             //Ajaxエラー
@@ -1033,11 +900,9 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
  * 履歴レイヤの初期化処理。
  *
  * @param {numeric} resultCode   結果コード
- * @param {string}  open         初期表示タブ
  * @param {bool}    isProcessing 処理中フラグ
  */
-function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
-    //TODO: 以下はレイヤレベル１の場合
+function initialize_loadHistoryLayer(resultCode, isProcessing) {
     var xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
@@ -1054,8 +919,6 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
                 $progressMessage.empty().addClass("display-none");
             }
             aspit.openLayer(xLayerLevel);
-            //初期表示タブを指定
-            asSwitch_loadHistoryLayer_tab(open);
 
             // 処理中データが存在する場合１分毎に再表示
             if (xExistsProcessing) {
@@ -1064,9 +927,8 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
                     return function () {
                         // 出力履歴レイヤを表示し続けているとき（TimeStampが履歴レイヤ初期化時から更新されていない時）
                         if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadHistoryLayer").val()) {
-                            var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
                             var progress = !$("#progressMessage_loadHistoryLayer").hasClass("display-none");
-                            as_loadHistoryLayer(aspit.getFormData(null, null, null), open, progress);
+                            as_loadHistoryLayer(aspit.getFormData(null, null, null), progress);
                         }
                     };
                 })(openTimestamp), 60000);
@@ -1075,58 +937,6 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
         default:
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
-    }
-}
-
-/**
- * 履歴レイヤのタブ押下時処理。
- *
- * @param {object} obj 押下されたタブのオブジェクト
- */
-function asOnClick_loadHistoryLayer_tab(obj) {
-    asSwitch_loadHistoryLayer_tab($(obj).data("tabType"));
-}
-
-/**
- * 履歴レイヤのタブ切り替え処理。
- *
- * @param {string} open "download" or "upload" or "preview"
- */
-function asSwitch_loadHistoryLayer_tab(open) {
-    var $criteriaTab_download = $("#criteriaTab_download");
-    var $criteriaTab_upload = $("#criteriaTab_upload");
-    var $criteriaTab_preview = $("#criteriaTab_preview");
-    var $criteriaTabContent_download = $("#criteriaTabContent_download");
-    var $criteriaTabContent_upload = $("#criteriaTabContent_upload");
-    var $criteriaTabContent_preview = $("#criteriaTabContent_preview");
-    switch (open) {
-        case "download":
-            //ダウンロード
-            $criteriaTab_download.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_download.removeClass("display-none");
-            $criteriaTabContent_upload.addClass("display-none");
-            $criteriaTabContent_preview.addClass("display-none");
-            break;
-        case "upload":
-            //アップロード
-            $criteriaTab_upload.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_upload.removeClass("display-none");
-            $criteriaTabContent_download.addClass("display-none");
-            $criteriaTabContent_preview.addClass("display-none");
-            break;
-        case "preview":
-            //帳票
-            $criteriaTab_preview.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_preview.removeClass("display-none");
-            $criteriaTabContent_upload.addClass("display-none");
-            $criteriaTabContent_download.addClass("display-none");
-            break;
     }
 }
 
@@ -1142,6 +952,22 @@ function asOnClick_loadHistoryLayer_detailLink(obj) {
     } else {
         $targetRow.addClass("display-none");
     }
+}
+
+//endregion
+
+//region previewFile用の関数（指定ファイルのプレビュー）
+
+/**
+ * previewFileの処理。
+ *
+ * 帳票のダウンロード or ポップアップ表示処理。
+ *
+ * @param {object} vObj クリックされた対象のdivオブジェクト
+ */
+function previewFile(vObj) {
+    var xShoriId = $(vObj).data("shoriId");
+    aspit.showPdfByPreviewLog(xShoriId, "入荷予定／発注実績一覧");
 }
 
 //endregion

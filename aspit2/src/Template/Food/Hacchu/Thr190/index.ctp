@@ -198,7 +198,6 @@ use App\View\AspitFoodView;
                 <td>
                     <?= $this->AspitFood->select('sortOrder_normal', Thr190Define::getSortOrderList($searchFormData['hideKingaku']), ['class' => 'width-full']) ?>
                     <?= $this->AspitFood->select('sortOrder_hacchuComment', Thr190Define::getSortOrderListHacchuComment(), ['class' => 'width-full display-none', 'disabled' => true]) ?>
-                    <?= $this->AspitFood->hidden('sortOrderName'); ?>
                 </td>
             </tr>
         </table>
@@ -236,16 +235,11 @@ use App\View\AspitFoodView;
         </div>
         <div class="description-text-block" id="description_hacchuComment">
             発注コメント表示：入力された発注コメントを表示します。<br>
-            以下条件が全て満たされた場合のみ表示されます。<br>
+            チェックした場合は以下の条件のみ選択できます。<br>
         </div>
         <div class="description-text-block" id="description_hacchuCommentCriteria">
             ＜条件＞<br>
             <table>
-                <tr>
-                    <td>発注コメント表示</td>
-                    <td>：</td>
-                    <td>チェック有</td>
-                </tr>
                 <tr>
                     <td>表示内容</td>
                     <td>：</td>
@@ -254,7 +248,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td>出力順</td>
                     <td>：</td>
-                    <td>"仕入先CD、食材CD"<br>または "仕入先CD、大分類CD、食材CD"<br>または "仕入先CD、大分類CD、中分類CD、食材CD"</td>
+                    <td>"仕入先CD、食材CD"<br>"仕入先CD、大分類CD、食材CD"<br>"仕入先CD、大分類CD、中分類CD、食材CD"</td>
                 </tr>
             </table>
         </div>
