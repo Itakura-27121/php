@@ -9,12 +9,11 @@ namespace App\Controller\Food\Hacchu\Dao;
 //インポート
 use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -23,8 +22,10 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxKamokuDao;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
+use App\Controller\Food\Api\Dao\SelectboxShiiresakiAndDeliveryBumonDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
 
 
 /**
@@ -56,20 +57,109 @@ class Thr190Dao extends BaseAspitFoodDao
 
     //region index等での利用を想定したサンプルメソッド群
 
+
     /**
-     * 店舗リストの存在チェック処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * 企業リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistTenpoList(array $criteria)
+    public function selectExistKigyoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
+        $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 店舗リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistTenpoList(array $criteria): bool
+    {
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 科目リストの存在チェック処理。
+     *
+     * ※集計区分=0
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKamokuList(array $criteria): bool
+    {
+        $dao = new SelectboxKamokuDao($this->info);
+        return $dao->selectExistList($criteria + ['summaryKubun' => SelectboxKamokuDao::SUMMARY_KUBUN_NOT_SUM]);
+    }
+
+    /**
+     * 仕入先リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistShiiresakiList(array $criteria): bool
+    {
+        $dao = new SelectboxShiiresakiAndDeliveryBumonDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 納品日ラベルの取得。
+     *
+     * @return string 納品日ラベル
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectNouhinDateLabel(): string
+    {
+        //SQL構築
+        $sql = "SELECT [置換ﾗﾍﾞﾙ] FROM [MNT_特別ﾗﾍﾞﾙ置換] WITH(NOLOCK) WHERE [企業区分] = 3 AND [企業CD] = :kigyoCode AND [元ﾗﾍﾞﾙ] = '納品日'";
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '納品日';
+        }
+    }
+
+    /**
+     * 入荷予定金額非表示区分の取得。
+     *
+     * @param string $fcMode FCMode
+     * @return bool 金額非表示の場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectHideKingaku(string $fcMode): bool
+    {
+        $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() === UserType::TENPO || $fcMode === FcMode::FC_SEE) {
+            //SQL構築
+            $sql = 'SELECT ISNULL([入荷予定金額非表示区分], 0) FROM [M_企業修正] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+
+            try {
+                //単一項目取得
+                return ($stmt->selectFirstData() === '1');
+            } catch (AspitNoRecordException $e) {
+                throw new AspitDatabaseUnexpectedException();
+            }
+        } else {
+            return false;
+        }
     }
 
     /**

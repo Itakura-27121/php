@@ -25,21 +25,8 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
+#showHacchuCommentArea {
+    margin-left: 40px;
 }
 
 #requestAdditionFlexContainer {
@@ -53,6 +40,27 @@
 
 #requestAdditionFlexRight {
     width: 400px;
+}
+
+#description_dataKubun_1,
+#description_unitKubun_1,
+#description_unitKubun_2 {
+    margin-left: 4.5em;
+    text-indent: -4.5em;
+}
+
+#description_hacchuComment {
+    margin-left: 7.5em;
+    text-indent: -7.5em;
+}
+
+#description_hacchuCommentCriteria {
+    margin-left: 7em;
+}
+
+#description_hacchuCommentCriteria table tr td {
+    vertical-align: text-top;
+    height: 18px;
 }
 
 /*endregion*/

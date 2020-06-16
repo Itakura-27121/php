@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Hacchu;
 
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -17,6 +18,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitHacchuController;
 use App\Controller\Food\Hacchu\Dao\Thr190Dao;
+use App\Controller\Food\Hacchu\Item\Thr190Define;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -62,26 +64,40 @@ class Thr190Controller extends BaseAspitHacchuController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Thr190Controller->index：検索条件画面初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '入荷予定／発注実績一覧';
+            parent::initializeForIndexPage(8014, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Thr190Dao($this);
+            $today = date_create_immutable('today');
             $searchFormData = [
+                'minYear'         => $today->modify('-1 year')->format(DateTimeUtility::FORMAT_YEAR),
+                'maxYear'         => $today->modify('+1 year')->format(DateTimeUtility::FORMAT_YEAR),
+                'targetDateFrom'  => $today->format(DateTimeUtility::DATE),
+                'nouhinDateLabel' => '納品日',
+                'hideKingaku'     => false,
+                'workUserType'    => $this->getAspitSession()->workUserType(),
             ];
+            if ($this->isAspit()) {
+                //管理者は4年前までの日付も指定可能
+                $searchFormData['minYear'] -= 3;
+            }
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            if ($this->getFCMode() === FcMode::FC_SEE || $this->getFCMode() === FcMode::FC_SER) {
+                //-->企業リストの存在チェック
+                if (!$dao->selectExistKigyoList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                    return;
+                }
+            }
             if (!$this->isTenpo()) {
                 //-->店舗リストの存在チェック
                 if (!$dao->selectExistTenpoList($criteria)) {
@@ -90,13 +106,25 @@ class Thr190Controller extends BaseAspitHacchuController
                     return;
                 }
             }
+            //-->科目リストの存在チェック
+            if (!$dao->selectExistKamokuList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '科目'));
+                return;
+            }
+            //-->仕入先リストの存在チェック
+            if (!$dao->selectExistShiiresakiList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '仕入先'));
+                return;
+            }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            //・納品日ラベルを取得する
+            $searchFormData['nouhinDateLabel'] = $dao->selectNouhinDateLabel();
+            //・入荷予定金額非表示区分を取得する
+            $searchFormData['hideKingaku'] = $dao->selectHideKingaku($this->getFCMode());
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'thr190', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'thr190', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_KICK_EXE_CREATE_WORK', 'thr190', 'kickExeCreateWork');
@@ -104,13 +132,13 @@ class Thr190Controller extends BaseAspitHacchuController
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'thr190', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'thr190', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'thr190', 'loadHistoryLayer');
-
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+            $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
+            $this->addJsStringParameter('NOUHIN_DATE_LABEL', $searchFormData['nouhinDateLabel']);
+            $this->addJsStringParameter('EXCLUDE_SHOKUZAI_LIST_STRING', implode(',', Thr190Define::getSortOrderListExcludeShokuzai()));
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('searchFormData'));
         } catch (AspitException $e) {
             $this->logger->error('Thr190Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
