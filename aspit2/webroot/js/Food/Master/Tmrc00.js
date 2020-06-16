@@ -210,6 +210,12 @@ function afOnloadOnce() { // jshint ignore:line
                 .always(aspit.closeLoadingWait);
         });
     }
+    /*--------------------
+     * 検索レイヤ表示用
+     */
+    aspit.addSearchLayer("kigyo", "#kigyoSearchContainer", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
+    aspit.addSearchLayer("tenpo", "#tenpoSearchContainer", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
+    aspit.addSearchLayer("shiiresakiAndDeliveryBumon", "#shiiresakiSearchContainer", 1, "#shiiresaki", "value", "name", shiiresakiCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
