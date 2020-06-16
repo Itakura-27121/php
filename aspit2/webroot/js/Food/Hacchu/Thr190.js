@@ -479,7 +479,7 @@ function afValidate_loadMeisai() {
     //出力順チェック：数量の場合「食材コード」必須
     if ($(searchForm.meisaiDataKubun).val() === "1" && !$(searchForm.showHacchuComment).is(":checked")) {
         if (EXCLUDE_SHOKUZAI_LIST.indexOf($(searchForm.sortOrder_normal).val()) >= 0){
-            alert("表示内容が数量の場合、\n食材CDを含む出力順を選択してください。");
+            alert("表示内容が数量の場合、\n食材コードを含む出力順を選択してください。");
             return false;
         }
     }
