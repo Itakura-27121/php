@@ -129,7 +129,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label-search" id="shiiresakiSearchContainer">
                         仕入先<?= $this->AspitFood->loupeIcon(); ?>
-                        <?php $this->addSearchLayerList('shiiresaki'); ?>
+                        <?php $this->addSearchLayerList('shiiresakiAndDeliveryBumon'); ?>
                     </td>
                     <td>
                         <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]) ?>
