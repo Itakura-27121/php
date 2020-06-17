@@ -276,7 +276,6 @@ class Thr190Controller extends BaseAspitHacchuController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'workUserType'
             , 'nouhinDateLabel'
             , 'colList'
@@ -405,26 +404,45 @@ class Thr190Controller extends BaseAspitHacchuController
         $this->logger->debug('Thr190Controller->kickExePreview：帳票生成用Exe起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'protoName' => '',
-        ];
+        $requestData = $this->request->getData() +
+            [
+                'dataKubun'               => Thr190Define::DATA_KUBUN_HACCHU_RESULT,
+                'showHacchuComment'       => '0',
+                'unitKubun'               => Thr190Define::UNIT_KUBUN_HACCHU,
+                'showShokuzaiCode'        => Thr190Define::SHOW_KUBUN_HIDE,
+                'meisaiDataKubun'         => Thr190Define::MEISAI_DATA_KUBUN_QUANTITY,
+                'targetDateFrom'          => '',
+                'targetDateRange'         => '7',
+                'kigyo'                   => '',
+                'kigyoName'               => '',
+                'tenpo'                   => '',
+                'tenpoName'               => '',
+                'bumon'                   => '',
+                'bumonName'               => '',
+                'kamoku'                  => '',
+                'kamokuName'              => '',
+                'shiiresaki'              => '',
+                'shiiresakiName'          => '',
+                'sortOrder_normal'        => '',
+                'sortOrder_hacchuComment' => '',
+                'fcmode'                  => $this->getFCMode(),
+                'tenpoKubun'              => $this->getTenpoKubun(),
+                'baseDate'                => $this->getBaseDate(),
+                'createDateTime'          => '',
+            ];
         $dao = new Thr190Dao($this);
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
         $aspitId = $this->getAspitSession()->aspitId();
         $shoriId = '';
         $batchId = '';
 
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクション処理
             $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・帳票出力形式の設定値取得
                 $configurePdfData = $dao->selectConfigurePdfData();
                 //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
-                //TODO: $dao->insertWBatchCriteria($createDateTime, $requestData, $configurePdfData);
+                $dao->insertWBatchCriteria($createDateTime, $requestData, $configurePdfData);
                 //・プレビューログテーブルに保存
                 return $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
