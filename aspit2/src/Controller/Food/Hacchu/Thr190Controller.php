@@ -12,7 +12,6 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -187,10 +186,89 @@ class Thr190Controller extends BaseAspitHacchuController
         $dao = new Thr190Dao($this);
         $aspitSession = $this->getAspitSession();
         $workUserType = $aspitSession->workUserType();
+        $colList = [];
+        $detailList = [];
 
         try {
             $nouhinDateLabel = $dao->selectNouhinDateLabel();
+            $date = date_create_immutable($requestData['targetDateFrom']);
+            for ($diff = 0; $diff < $requestData['targetDateRange']; $diff++) {
+                $colList[] = $date->modify("+{$diff} day");
+            }
+
             //TODO: 後で実装
+            $dataL1 = ['text' => '部門：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL2 = ['text' => '科目：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL3 = ['text' => '仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL4 = ['commentList' => [], 'list' => []];
+            $dataL4['commentList'][] = ['date' => '99/99', 'week' => 'Ｎ', 'comment' => ['ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ']];
+            $dataL4['commentList'][] = ['date' => '99/99', 'week' => 'Ｎ', 'comment' => ['ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ']];
+            $row = [
+                'rowCode'       => 'XXXXXXXXXXXXX',
+                'rowName'       => 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ',
+                'totalQuantity' => '1',
+                'totalKingaku'  => '100',
+                'unitName'      => 'ＮＮＮＮ',
+            ];
+            $quantityList = ['99.9', '0', '2.5', '10', '12', '10.3', '1'];
+            $kingakuList = ['99,999', '0', '1,000', '1', '10,000', '2', '1'];
+            foreach ($colList as $idx => $date) {
+                $row[$date->format(DateTimeUtility::DATE) . 'Quantity'] = $quantityList[$idx];
+                $row[$date->format(DateTimeUtility::DATE) . 'Kingaku'] = $kingakuList[$idx];
+            }
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL3['list'][] = $dataL4;
+            $dataL2['list'][] = $dataL3;
+            $dataL3 = ['text' => '仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL4 = ['commentList' => [], 'list' => []];
+            $row = [
+                'rowCode'       => 'XXXXXXXXXXXXX',
+                'rowName'       => 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ',
+                'totalQuantity' => '71',
+                'totalKingaku'  => '777',
+                'unitName'      => 'ＮＮＮＮ',
+            ];
+            $quantityList = ['0', '1', '2.5', '33', '4.4', '55.3', '6.1'];
+            $kingakuList = ['0', '1,111', '22', '333', '4', '55,555', '66'];
+            foreach ($colList as $idx => $date) {
+                $row[$date->format(DateTimeUtility::DATE) . 'Quantity'] = $quantityList[$idx];
+                $row[$date->format(DateTimeUtility::DATE) . 'Kingaku'] = $kingakuList[$idx];
+            }
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL3['list'][] = $dataL4;
+            $dataL2['list'][] = $dataL3;
+            $dataL1['list'][] = $dataL2;
+            $detailList[] = $dataL1;
+            $dataL1 = ['text' => '部門：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL2 = ['text' => '科目：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL3 = ['text' => '仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL4 = ['commentList' => [], 'list' => []];
+            $row = [
+                'rowCode'       => 'XXXXXXXXXXXXX',
+                'rowName'       => 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ',
+                'totalQuantity' => '99,999.9',
+                'totalKingaku'  => '99,999,999',
+                'unitName'      => 'ＮＮＮＮ',
+            ];
+            $quantityList = ['0', '1', '99,999.9', '33', '4.4', '55.3', '6.1'];
+            $kingakuList = ['99,999', '0', '99,999,999', '1', '10,000', '2', '1'];
+            foreach ($colList as $idx => $date) {
+                $row[$date->format(DateTimeUtility::DATE) . 'Quantity'] = $quantityList[$idx];
+                $row[$date->format(DateTimeUtility::DATE) . 'Kingaku'] = $kingakuList[$idx];
+            }
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL3['list'][] = $dataL4;
+            $dataL2['list'][] = $dataL3;
+            $dataL1['list'][] = $dataL2;
+            $detailList[] = $dataL1;
+
+
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Thr190Controller->loadMeisai：ワーク操作処理エラー', $e);
@@ -199,7 +277,11 @@ class Thr190Controller extends BaseAspitHacchuController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'workUserType', 'nouhinDateLabel'));
+        $this->set(compact('resultCode', 'requestData', 'workUserType'
+            , 'nouhinDateLabel'
+            , 'colList'
+            , 'detailList'
+        ));
     }
 
     /**

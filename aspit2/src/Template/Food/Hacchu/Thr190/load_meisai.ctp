@@ -16,6 +16,8 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var string        $workUserType
  * @var string        $nouhinDateLabel
+ * @var array         $colList
+ * @var array         $detailList
  * @version  Rev 20.6.15  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 新規作成 by 吉村
  */
 //ヘッダ固定用
@@ -23,6 +25,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 //TODO: $pageCode と $pageCodeList は後日対応
 $pageCode = 0;
 $pageCodeList = [];
+$sortOrder = $requestData['sortOrder'];
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
@@ -58,12 +61,12 @@ $pageInfoList[2] = $requestData['targetDateFrom'];
 $pageInfoList[2] .= '～';
 $pageInfoList[2] .= date_create_immutable($requestData['targetDateFrom'])->modify('+' . ($requestData['targetDateRange'] - 1) . ' days')->format(DateTimeUtility::DATE);
 $pageInfoListList[] = $pageInfoList;
-if (Thr190Define::hasPageBreak_Kigyo($requestData['sortOrder'])) {
+if (Thr190Define::hasPageBreak_Kigyo($sortOrder)) {
     if ($requestData['fcmode'] === FcMode::FC_SEE || $requestData['fcmode'] === FcMode::FC_SER) {
         //企業
         $pageInfoList = ['', '：', ''];
         $pageInfoList[0] = $requestData['fcmode'] === FcMode::FC_SEE ? '企業(R)' : '企業(E)';
-        if (Thr190Define::hasPageBreak_Tenpo($requestData['sortOrder'])) {
+        if (Thr190Define::hasPageBreak_Tenpo($sortOrder)) {
             $pageInfoList[2] = 'TODO:企業名称';
         } else {
             //TODO: $pageCode と $pageCodeList は後日対応
@@ -74,7 +77,7 @@ if (Thr190Define::hasPageBreak_Kigyo($requestData['sortOrder'])) {
         $pageInfoListList[] = $pageInfoList;
     }
 }
-if (Thr190Define::hasPageBreak_Tenpo($requestData['sortOrder'])) {
+if (Thr190Define::hasPageBreak_Tenpo($sortOrder)) {
     //店舗
     $pageInfoList = ['店舗', '：', ''];
     //TODO: $pageCode と $pageCodeList は後日対応
@@ -111,162 +114,115 @@ $dummyPagingData->maxpage = count($pageCodeList);
     <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
 </div>
 
-
 <div id="detailArea_loadMeisai">
     <!--suppress HtmlUnknownAttribute : ヘッダ固定の為 -->
     <table id="detailTable_loadMeisai" class="border-table" _fixedhead="<?= $fixedHead; ?>">
         <thead>
         <tr>
-            <td class="criteria-cell-label">食材コード</td>
-            <td class="criteria-cell-label">食材名称</td>
-            <td class="criteria-cell-label">99/99<br>Ｎ</td>
-            <td class="criteria-cell-label">99/99<br>Ｎ</td>
-            <td class="criteria-cell-label">99/99<br>Ｎ</td>
-            <td class="criteria-cell-label">99/99<br>Ｎ</td>
-            <td class="criteria-cell-label">99/99<br>Ｎ</td>
-            <td class="criteria-cell-label">99/99<br>Ｎ</td>
-            <td class="criteria-cell-label">99/99<br>Ｎ</td>
+            <td class="criteria-cell-label"><?= Thr190Define::getMeisaiHeaderLabel_Code($sortOrder) ?></td>
+            <td class="criteria-cell-label"><?= Thr190Define::getMeisaiHeaderLabel_Name($sortOrder) ?></td>
+            <?php foreach ($colList as $date): ?>
+                <td class="criteria-cell-label">
+                    <?= $date->format('m/d'); ?><br><?= DateTimeUtility::getWeekdayAbbr($date); ?>
+                </td>
+            <?php endforeach; ?>
             <td class="criteria-cell-label">合計</td>
-            <td class="criteria-cell-label">発注単位</td>
+            <td class="criteria-cell-label"><?= Thr190Define::getUnitKubunName($requestData['unitKubun']) ?></td>
         </tr>
         </thead>
         <tbody>
-        <tr>
-            <td colspan="11" class="cell-group">
-                <div class="group-level-1">
-                    部門：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ
-                </div>
-                <div class="group-level-2">
-                    科目：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ
-                </div>
-                <div class="group-level-3">
-                    仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ
-                </div>
-                <div class="group-level-4 ">
-                    ＜＜発注コメント＞＞
-                    <div class="flexbox-flex-start">
-                        <div>
-                            99/99<br>(Ｎ)
-                        </div>
-                        <div>
-                            ：
-                        </div>
-                        <div>
-                            ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ<br>
-                            ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ<br>
-                            ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ
-                        </div>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <?php for ($idx = 0; $idx < 2; $idx++): ?>
-            <tr>
-                <td class="cell-plain">XXXXXXXXXXXXX</td>
-                <td class="cell-plain">ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ</td>
+        <?php foreach ($detailList as $dataL1): ?>
+            <?php
+            $groupContents = '';
+            $groupContents .= '<div class="group-level-1">';
+            $groupContents .= h($dataL1['text']);
+            $groupContents .= '</div>';
+            ?>
+            <?php foreach ($dataL1['list'] as $dataL2): ?>
                 <?php
-                $dataList = [];
-                $dataList[] = ['99.9', '99,999'];
-                $dataList[] = ['0', '0'];
-                $dataList[] = ['2.5', '1,000'];
-                $dataList[] = ['10', '1'];
-                $dataList[] = ['12', '10,000'];
-                $dataList[] = ['10.3', '2'];
-                $dataList[] = ['1', '1'];
-                $dataList[] = ['1', '100'];
+                $groupContents .= '<div class="group-level-2">';
+                $groupContents .= h($dataL2['text']);
+                $groupContents .= '</div>';
                 ?>
-                <?php foreach ($dataList as list($quantity, $kingaku)): ?>
-                    <td class="cell-plain">
-                        <table class="cell-data-table">
+                <?php foreach ($dataL2['list'] as $dataL3): ?>
+                    <?php
+                    $groupContents .= '<div class="group-level-3">';
+                    $groupContents .= h($dataL3['text']);
+                    $groupContents .= '</div>';
+                    ?>
+                    <?php foreach ($dataL3['list'] as $dataL4): ?>
+                        <?php
+                        if ($dataL4['commentList']) {
+                            $groupContents .= '<div class="group-level-4">';
+                            $groupContents .= h('＜＜発注コメント＞＞');
+                            foreach ($dataL4['commentList'] as $commentData) {
+                                $groupContents .= '<div class="flexbox-flex-start">';
+                                $groupContents .= '<div>' . h($commentData['date']) . '<br>(' . h($commentData['week']) . ')</div>';
+                                $groupContents .= '<div>：</div>';
+                                $groupContents .= '<div>' . lfToBr(implode("\n", $commentData['comment'])) . '</div>';
+                                $groupContents .= '</div>';
+                            }
+                            $groupContents .= '</div>';
+                        }
+                        ?>
+                        <?php if ($groupContents > ''): ?>
                             <tr>
-                                <td><?= h($quantity); ?></td>
-                                <td>/</td>
-                                <td><?= h($kingaku); ?></td>
+                                <td colspan="11" class="cell-group">
+                                    <?= $groupContents; ?>
+                                </td>
                             </tr>
-                        </table>
-                    </td>
+                        <?php endif; ?>
+                        <?php foreach ($dataL4['list'] as $row): ?>
+                            <tr>
+                                <td class="cell-plain"><?= h($row['rowCode']); ?></td>
+                                <td class="cell-plain"><?= h($row['rowName']); ?></td>
+                                <?php foreach ($colList as $date): ?>
+                                    <?php
+                                    $quantity = $row[$date->format(DateTimeUtility::DATE) . 'Quantity'];
+                                    $kingaku = $row[$date->format(DateTimeUtility::DATE) . 'Kingaku'];
+                                    ?>
+                                    <td class="cell-plain">
+                                        <table class="cell-data-table">
+                                            <tr>
+                                                <td><?= h($quantity); ?></td>
+                                                <td>/</td>
+                                                <td><?= h($kingaku); ?></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                <?php endforeach; ?>
+                                <?php
+                                $quantity = $row['totalQuantity'];
+                                $kingaku = $row['totalKingaku'];
+                                ?>
+                                <td class="cell-plain">
+                                    <table class="cell-data-table">
+                                        <tr>
+                                            <td><?= h($quantity); ?></td>
+                                            <td>/</td>
+                                            <td><?= h($kingaku); ?></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td class="cell-plain table-cell-center"><?= h($row['unitName']); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php
+                        $groupContents = '';
+                        ?>
+                    <?php endforeach; ?>
+                    <?php
+                    $groupContents = '';
+                    ?>
                 <?php endforeach; ?>
-                <td class="cell-plain table-cell-center">ＮＮＮＮ</td>
-            </tr>
-        <?php endfor; ?>
-        <tr>
-            <td colspan="11" class="cell-group">
-                <div class="group-level-3">
-                    仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ
-                </div>
-            </td>
-        </tr>
-        <?php for ($idx = 0; $idx < 4; $idx++): ?>
-            <tr>
-                <td class="cell-plain">XXXXXXXXXXXXX</td>
-                <td class="cell-plain">ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ</td>
                 <?php
-                $dataList = [];
-                $dataList[] = ['0', '0'];
-                $dataList[] = ['1', '1,111'];
-                $dataList[] = ['2.5', '22'];
-                $dataList[] = ['33', '333'];
-                $dataList[] = ['4.4', '4'];
-                $dataList[] = ['55.3', '55,555'];
-                $dataList[] = ['6.1', '66'];
-                $dataList[] = ['71', '777'];
+                $groupContents = '';
                 ?>
-                <?php foreach ($dataList as list($quantity, $kingaku)): ?>
-                    <td class="cell-plain">
-                        <table class="cell-data-table">
-                            <tr>
-                                <td><?= h($quantity); ?></td>
-                                <td>/</td>
-                                <td><?= h($kingaku); ?></td>
-                            </tr>
-                        </table>
-                    </td>
-                <?php endforeach; ?>
-                <td class="cell-plain table-cell-center">ＮＮＮＮ</td>
-            </tr>
-        <?php endfor; ?>
-        <tr>
-            <td colspan="11" class="cell-group">
-                <div class="group-level-1">
-                    部門：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ
-                </div>
-                <div class="group-level-2">
-                    科目：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ
-                </div>
-                <div class="group-level-3">
-                    仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ
-                </div>
-            </td>
-        </tr>
-        <?php for ($idx = 0; $idx < 3; $idx++): ?>
-            <tr>
-                <td class="cell-plain">XXXXXXXXXXXXX</td>
-                <td class="cell-plain">ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ</td>
-                <?php
-                $dataList = [];
-                $dataList[] = ['0', '99,999'];
-                $dataList[] = ['1', '0'];
-                $dataList[] = ['99,999.9', '99,999,999'];
-                $dataList[] = ['33', '1'];
-                $dataList[] = ['4.4', '10,000'];
-                $dataList[] = ['55.3', '2'];
-                $dataList[] = ['6.1', '1'];
-                $dataList[] = ['99,999.9', '99,999,999'];
-                ?>
-                <?php foreach ($dataList as list($quantity, $kingaku)): ?>
-                    <td class="cell-plain">
-                        <table class="cell-data-table">
-                            <tr>
-                                <td><?= h($quantity); ?></td>
-                                <td>/</td>
-                                <td><?= h($kingaku); ?></td>
-                            </tr>
-                        </table>
-                    </td>
-                <?php endforeach; ?>
-                <td class="cell-plain table-cell-center">ＮＮＮＮ</td>
-            </tr>
-        <?php endfor; ?>
+            <?php endforeach; ?>
+            <?php
+            $groupContents = '';
+            ?>
+        <?php endforeach; ?>
         </tbody>
     </table>
 </div>

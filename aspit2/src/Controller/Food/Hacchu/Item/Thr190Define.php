@@ -77,6 +77,12 @@ class Thr190Define
      */
     public static function getUnitKubunName(string $unitKubun): string
     {
+        switch ($unitKubun) {
+            case Thr190Define::UNIT_KUBUN_HACCHU:
+                return '発注単位';
+            case Thr190Define::UNIT_KUBUN_TANKA:
+                return '単価単位';
+        }
         return Thr190Define::getUnitKubunList()[$unitKubun];
     }
     //endregion
@@ -388,6 +394,47 @@ class Thr190Define
                 return true;
             default:
                 return false;
+        }
+    }
+
+    /**
+     * 明細ヘッダのコードのラベルを返却する。
+     *
+     * @param string $sortOrder 表示順
+     * @return string 明細ヘッダのコードのラベル
+     */
+    public static function getMeisaiHeaderLabel_Code(string $sortOrder): string
+    {
+        switch ($sortOrder) {
+            case Thr190Define::SORT_ORDER_TENPO_SHIIRESAKI:
+            case Thr190Define::SORT_ORDER_SHIIRESAKI:
+                return '仕入先コード';
+            case Thr190Define::SORT_ORDER_SHIIRESAKI_TENPO:
+            case Thr190Define::SORT_ORDER_SHOKUZAI_TENPO:
+                return '店舗コード';
+            default:
+                return '食材コード';
+        }
+    }
+
+
+    /**
+     * 明細ヘッダの名称のラベルを返却する。
+     *
+     * @param string $sortOrder 表示順
+     * @return string 明細ヘッダの名称のラベル
+     */
+    public static function getMeisaiHeaderLabel_Name(string $sortOrder): string
+    {
+        switch ($sortOrder) {
+            case Thr190Define::SORT_ORDER_TENPO_SHIIRESAKI:
+            case Thr190Define::SORT_ORDER_SHIIRESAKI:
+                return '仕入先名称';
+            case Thr190Define::SORT_ORDER_SHIIRESAKI_TENPO:
+            case Thr190Define::SORT_ORDER_SHOKUZAI_TENPO:
+                return '店舗名称';
+            default:
+                return '食材名称';
         }
     }
     //endregion
