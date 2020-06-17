@@ -153,52 +153,45 @@ class Thr190Controller extends BaseAspitHacchuController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Thr190Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
-        ];
+        $requestData = $this->request->getData() +
+            [
+                'dataKubun'               => Thr190Define::DATA_KUBUN_HACCHU_RESULT,
+                'showHacchuComment'       => '0',
+                'unitKubun'               => Thr190Define::UNIT_KUBUN_HACCHU,
+                'showShokuzaiCode'        => Thr190Define::SHOW_KUBUN_HIDE,
+                'meisaiDataKubun'         => Thr190Define::MEISAI_DATA_KUBUN_QUANTITY,
+                'targetDateFrom'          => '',
+                'targetDateRange'         => '7',
+                'kigyo'                   => '',
+                'kigyoName'               => '',
+                'tenpo'                   => '',
+                'tenpoName'               => '',
+                'bumon'                   => '',
+                'bumonName'               => '',
+                'kamoku'                  => '',
+                'kamokuName'              => '',
+                'shiiresaki'              => '',
+                'shiiresakiName'          => '',
+                'sortOrder_normal'        => '',
+                'sortOrder_hacchuComment' => '',
+                'fcmode'                  => $this->getFCMode(),
+                'tenpoKubun'              => $this->getTenpoKubun(),
+                'baseDate'                => $this->getBaseDate(),
+                'createDateTime'          => '',
+            ];
+        $requestData['sortOrder'] = $requestData['showHacchuComment'] ? $requestData['sortOrder_hacchuComment'] : $requestData['sortOrder_normal'];
         $dao = new Thr190Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
+        $aspitSession = $this->getAspitSession();
+        $workUserType = $aspitSession->workUserType();
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
-
-                //・ワークデータを登録
-                $this->logger->debug('Thr190Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Thr190Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Thr190Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
+            $nouhinDateLabel = $dao->selectNouhinDateLabel();
+            //TODO: 後で実装
+            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Thr190Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -206,7 +199,7 @@ class Thr190Controller extends BaseAspitHacchuController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'workUserType', 'nouhinDateLabel'));
     }
 
     /**
@@ -216,28 +209,51 @@ class Thr190Controller extends BaseAspitHacchuController
      */
     public function kickExeCreateWork()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ワーク生成用Exe起動');
         $this->logger->debug('Thr190Controller->kickExeCreateWork：ワーク生成用Exe起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData() +
+            [
+                'dataKubun'               => Thr190Define::DATA_KUBUN_HACCHU_RESULT,
+                'showHacchuComment'       => '0',
+                'unitKubun'               => Thr190Define::UNIT_KUBUN_HACCHU,
+                'showShokuzaiCode'        => Thr190Define::SHOW_KUBUN_HIDE,
+                'meisaiDataKubun'         => Thr190Define::MEISAI_DATA_KUBUN_QUANTITY,
+                'targetDateFrom'          => '',
+                'targetDateRange'         => '7',
+                'kigyo'                   => '',
+                'kigyoName'               => '',
+                'tenpo'                   => '',
+                'tenpoName'               => '',
+                'bumon'                   => '',
+                'bumonName'               => '',
+                'kamoku'                  => '',
+                'kamokuName'              => '',
+                'shiiresaki'              => '',
+                'shiiresakiName'          => '',
+                'sortOrder_normal'        => '',
+                'sortOrder_hacchuComment' => '',
+                'fcmode'                  => $this->getFCMode(),
+                'tenpoKubun'              => $this->getTenpoKubun(),
+                'baseDate'                => $this->getBaseDate(),
+                'createDateTime'          => '',
+            ];
+        $requestData['sortOrder'] = $requestData['showHacchuComment'] ? $requestData['sortOrder_hacchuComment'] : $requestData['sortOrder_normal'];
         $dao = new Thr190Dao($this);
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
         $aspitId = $this->getAspitSession()->aspitId();
         $batchId = '';
 
-        //画面から検索値を取得
-        $requestData = $this->request->getData();
-
         try {
             //トランザクション処理
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
-                //TODO: $dao->insertWBatchCriteria($createDateTime, $requestData);
+                $dao->insertWBatchCriteria($createDateTime, $requestData);
             }, $dao->getConnectionNo());
 
             //・入荷予定／発注実績一覧バッチを起動： THP190/THP190.exe 実行区分 バッチ処理ID 0 "抽出条件ワーク作成日時" "AspitId"
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'THP190' . DS . 'THP190.exe 1 {batchId} 0 "' . $createDateTime . '" "' . $aspitId . '"';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'THP190' . DS . 'THP190.exe ' . Thr190Define::CREATE_WORK . ' {batchId} 0 "' . $createDateTime . '" "' . $aspitId . '"';
             $this->logger->debug('Thr190Controller->kickExeCreateWork：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -303,7 +319,6 @@ class Thr190Controller extends BaseAspitHacchuController
      */
     public function kickExePreview()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('帳票生成用Exe起動');
         $this->logger->debug('Thr190Controller->kickExePreview：帳票生成用Exe起動' . var_export($this->request->getData(), TRUE));
 

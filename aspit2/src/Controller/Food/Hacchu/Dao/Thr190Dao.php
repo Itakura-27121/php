@@ -10,6 +10,7 @@ namespace App\Controller\Food\Hacchu\Dao;
 use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LPreviewLogDao;
+use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
@@ -116,7 +117,7 @@ class Thr190Dao extends BaseAspitFoodDao
      * 納品日ラベルの取得。
      *
      * @return string 納品日ラベル
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectNouhinDateLabel(): string
     {
@@ -596,6 +597,77 @@ SQL;
     }
     //endregion
 
+
+    //region Exe起動関連のメソッド群
+    /**
+     * [M_ユーザ別画面別帳票表示設定]のレコード取得処理。
+     *
+     * @return array 帳票出力形式の設定値
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectConfigurePdfData(): array
+    {
+        $dao = new ConfigurePdfDao($this->info);
+        $aspitSession = $this->getAspitSession();
+        return $dao->selectData($aspitSession->workComCode(), $aspitSession->logonUserId(), $this->programId);
+    }
+
+    /**
+     * 抽出条件ワークテーブルの登録処理。
+     *
+     * @param string $createDateTime   抽出条件ワークテーブルの[作成日時]
+     * @param array  $requestData      画面からのリクエストデータ
+     * @param array  $configurePdfData 帳票出力形式の設定値
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWBatchCriteria(string $createDateTime, array $requestData, array $configurePdfData = [])
+    {
+        $aspitSession = $this->getAspitSession();
+        $dao = new WBatchCriteriaDao($this->info);
+        //[W_バッチ連携抽出条件]への登録
+        $optionCriteria = [
+            'logonUserId'       => $aspitSession->logonUserId(),
+            'workUserType'      => $aspitSession->workUserType(),
+            'workComCode'       => $aspitSession->workComCode(),
+            'workBrcCode'       => $aspitSession->workBrcCode(),
+            'dataKubun'         => $requestData['dataKubun'],
+            'showHacchuComment' => $requestData['showHacchuComment'],
+            'unitKubun'         => $requestData['unitKubun'],
+            'showShokuzaiCode'  => $requestData['showShokuzaiCode'],
+            'meisaiDataKubun'   => $requestData['meisaiDataKubun'],
+            'targetDateFrom'    => $requestData['targetDateFrom'],
+            'targetDateRange'   => $requestData['targetDateRange'],
+            'kigyo'             => $requestData['kigyo'],
+            'tenpo'             => $requestData['tenpo'],
+            'bumon'             => $requestData['bumon'],
+            'kamoku'            => $requestData['kamoku'],
+            'shiiresaki'        => $requestData['shiiresaki'],
+            'sortOrder'         => $requestData['sortOrder'],
+            'fcmode'            => $requestData['fcmode'],
+            'tenpoKubun'        => $requestData['tenpoKubun'],
+            'baseDate'          => $requestData['baseDate'],
+            'createDateTime'    => $requestData['createDateTime'],
+        ];
+        if ($configurePdfData) {
+            $optionCriteria += [
+                'formatPage' => $configurePdfData['formatPage'],
+                'formatDate' => $configurePdfData['formatDate'],
+                'formatTime' => $configurePdfData['formatTime'],
+            ];
+        }
+        $dao->insertCriteria($createDateTime, '', '', $optionCriteria);
+
+        //[W_バッチ連携抽出条件_選択店舗]への登録
+        if ($aspitSession->workUserType() === UserType::TENPO) {
+            $tenpoPkeyList = [sprintf('%08d%04d', $aspitSession->workComCode(), $aspitSession->workBrcCode())];
+        } else {
+            $tenpoPkeyList = explode(',', $requestData['tenpo']);
+        }
+        $dao->insertCriteria_Tenpo($createDateTime, $requestData['fcmode'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList);
+    }
+
+    //endregion
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
@@ -684,21 +756,6 @@ SQL;
     {
         $dao = new LPreviewLogDao($this->info);
         return $dao->deletePreviewLogAndCriteria($shoriId);
-    }
-
-    /**
-     * [M_ユーザ別画面別帳票表示設定]のレコード取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array [出力形式(ページ番号), 出力形式(出力日付), 出力形式(出力時間)]
-     * @throws AspitDatabaseException
-     */
-    public function selectConfigurePdfData(): array
-    {
-        $dao = new ConfigurePdfDao($this->info);
-        $result = $dao->selectData($this->getAspitSession()->workComCode(), $this->getAspitSession()->logonUserId(), $this->programId);
-        return [$result['formatPage'], $result['formatDate'], $result['formatTime']];
     }
     //endregion
 
