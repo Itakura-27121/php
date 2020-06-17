@@ -337,6 +337,58 @@ class Thr190Define
     //endregion
 
     //region 明細画面表示用ロジック
+    /**
+     * 企業単位で改ページするか否かを返却する。
+     *
+     * @param string $sortOrder 表示順
+     * @return bool 企業単位で改ページするか否か
+     */
+    public static function hasPageBreak_Kigyo(string $sortOrder): bool
+    {
+        switch ($sortOrder) {
+            case Thr190Define::SORT_ORDER_KAMOKU_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_DAIBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_SHIIRESAKI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_SHIIRESAKI_DAIBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_SHIIRESAKI_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_TENPO_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_TENPO_DAIBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_TENPO_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_TENPO_SHIIRESAKI:
+            case Thr190Define::SORT_ORDER_SHIIRESAKI_TENPO:
+            case Thr190Define::SORT_ORDER_SHOKUZAI_TENPO:
+                return true;
+            default:
+                return false;
+        }
+    }
 
+    /**
+     * 店舗単位で改ページするか否かを返却する。
+     *
+     * @param string $sortOrder 表示順
+     * @return bool 店舗単位で改ページするか否か
+     */
+    public static function hasPageBreak_Tenpo(string $sortOrder): bool
+    {
+        switch ($sortOrder) {
+            case Thr190Define::SORT_ORDER_KAMOKU_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_DAIBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_SHIIRESAKI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_SHIIRESAKI_DAIBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_SHIIRESAKI_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_TENPO_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_TENPO_DAIBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_TENPO_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_TENPO_SHIIRESAKI:
+                return true;
+            default:
+                return false;
+        }
+    }
     //endregion
 }

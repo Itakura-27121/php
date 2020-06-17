@@ -67,45 +67,67 @@
 
 /*region loadMeisai用 */
 
+#pageInfoArea_loadMeisai {
+    width: 800px;
+    padding: 10px;
+}
+
 #paginationArea_loadMeisai {
-    width: 850px;
+    padding: 10px;
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
-    /*table.detail-table 指定*/
+    white-space: nowrap;
 }
 
-#detailTable_loadMeisai tbody td {
+#detailTable_loadMeisai thead td {
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
+#detailTable_loadMeisai thead td.cell-border0 {
+    border-width: 0;
+}
+
+#detailTable_loadMeisai tbody td.cell-group {
+    height: auto;
+    background-color: #d7e5f2;
+}
+
+#detailTable_loadMeisai div.group-level-1 {
+}
+
+#detailTable_loadMeisai div.group-level-2 {
+    margin-left: 1em;
+}
+
+#detailTable_loadMeisai div.group-level-3 {
+    margin-left: 2em;
+}
+
+#detailTable_loadMeisai div.group-level-4 {
+    margin-left: 3em;
+}
+
+#detailTable_loadMeisai table.cell-data-table {
+    width: 100%;
+}
+
+#detailTable_loadMeisai table.cell-data-table tr td {
+    padding: 0;
+    border: 0;
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai table.cell-data-table tr td:nth-child(1) {
+    width: 35%;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#detailTable_loadMeisai table.cell-data-table tr td:nth-child(2) {
+    width: 5%;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai table.cell-data-table tr td:nth-child(3) {
+    width: 60%;
 }
 
 /*endregion*/

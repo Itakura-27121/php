@@ -414,6 +414,8 @@ function asToggleSearchBlock(vFlg) {
     } else {
         aspit.toggleSearchBlock(vFlg);
     }
+    //固定見出しを再作成
+    FixedMidashi.create();
 }
 
 /**
@@ -604,6 +606,8 @@ function as_loadMeisai(vData) {
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
+            //テーブルの縦横固定が必要なため、固定見出しを作成
+            FixedMidashi.create();
             //明細Divを表示
             aspit.log("明細表示", "as_loadMeisai_success");
             $("#resultContainer").show();

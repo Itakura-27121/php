@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\ExtJsLib;
 use App\Common\Enum\Food\FcMode;
 use App\Controller\Food\Hacchu\Item\Thr190Define;
 use App\View\AspitFoodView;
@@ -24,8 +25,8 @@ use App\View\AspitFoodView;
  * @var array         $searchFormData
  * @version  Rev 20.6.15  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 新規作成 by 吉村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
+//ヘッダ固定のため、fixed_midashi.jsを利用
+$this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -203,6 +204,7 @@ use App\View\AspitFoodView;
         </table>
     </div>
 </div>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
