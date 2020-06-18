@@ -12,7 +12,6 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -187,10 +186,89 @@ class Thr190Controller extends BaseAspitHacchuController
         $dao = new Thr190Dao($this);
         $aspitSession = $this->getAspitSession();
         $workUserType = $aspitSession->workUserType();
+        $colList = [];
+        $detailList = [];
 
         try {
             $nouhinDateLabel = $dao->selectNouhinDateLabel();
+            $date = date_create_immutable($requestData['targetDateFrom']);
+            for ($diff = 0; $diff < $requestData['targetDateRange']; $diff++) {
+                $colList[] = $date->modify("+{$diff} day");
+            }
+
             //TODO: 後で実装
+            $dataL1 = ['text' => '部門：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL2 = ['text' => '科目：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL3 = ['text' => '仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL4 = ['commentList' => [], 'list' => []];
+            $dataL4['commentList'][] = ['date' => '99/99', 'week' => 'Ｎ', 'comment' => ['ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ']];
+            $dataL4['commentList'][] = ['date' => '99/99', 'week' => 'Ｎ', 'comment' => ['ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ']];
+            $row = [
+                'rowCode'       => 'XXXXXXXXXXXXX',
+                'rowName'       => 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ',
+                'totalQuantity' => '1',
+                'totalKingaku'  => '100',
+                'unitName'      => 'ＮＮＮＮ',
+            ];
+            $quantityList = ['99.9', '0', '2.5', '10', '12', '10.3', '1'];
+            $kingakuList = ['99,999', '0', '1,000', '1', '10,000', '2', '1'];
+            foreach ($colList as $idx => $date) {
+                $row[$date->format(DateTimeUtility::DATE) . 'Quantity'] = $quantityList[$idx];
+                $row[$date->format(DateTimeUtility::DATE) . 'Kingaku'] = $kingakuList[$idx];
+            }
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL3['list'][] = $dataL4;
+            $dataL2['list'][] = $dataL3;
+            $dataL3 = ['text' => '仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL4 = ['commentList' => [], 'list' => []];
+            $row = [
+                'rowCode'       => 'XXXXXXXXXXXXX',
+                'rowName'       => 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ',
+                'totalQuantity' => '71',
+                'totalKingaku'  => '777',
+                'unitName'      => 'ＮＮＮＮ',
+            ];
+            $quantityList = ['0', '1', '2.5', '33', '4.4', '55.3', '6.1'];
+            $kingakuList = ['0', '1,111', '22', '333', '4', '55,555', '66'];
+            foreach ($colList as $idx => $date) {
+                $row[$date->format(DateTimeUtility::DATE) . 'Quantity'] = $quantityList[$idx];
+                $row[$date->format(DateTimeUtility::DATE) . 'Kingaku'] = $kingakuList[$idx];
+            }
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL3['list'][] = $dataL4;
+            $dataL2['list'][] = $dataL3;
+            $dataL1['list'][] = $dataL2;
+            $detailList[] = $dataL1;
+            $dataL1 = ['text' => '部門：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL2 = ['text' => '科目：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL3 = ['text' => '仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
+            $dataL4 = ['commentList' => [], 'list' => []];
+            $row = [
+                'rowCode'       => 'XXXXXXXXXXXXX',
+                'rowName'       => 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ',
+                'totalQuantity' => '99,999.9',
+                'totalKingaku'  => '99,999,999',
+                'unitName'      => 'ＮＮＮＮ',
+            ];
+            $quantityList = ['0', '1', '99,999.9', '33', '4.4', '55.3', '6.1'];
+            $kingakuList = ['99,999', '0', '99,999,999', '1', '10,000', '2', '1'];
+            foreach ($colList as $idx => $date) {
+                $row[$date->format(DateTimeUtility::DATE) . 'Quantity'] = $quantityList[$idx];
+                $row[$date->format(DateTimeUtility::DATE) . 'Kingaku'] = $kingakuList[$idx];
+            }
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL4['list'][] = $row;
+            $dataL3['list'][] = $dataL4;
+            $dataL2['list'][] = $dataL3;
+            $dataL1['list'][] = $dataL2;
+            $detailList[] = $dataL1;
+
+
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Thr190Controller->loadMeisai：ワーク操作処理エラー', $e);
@@ -198,8 +276,11 @@ class Thr190Controller extends BaseAspitHacchuController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'workUserType', 'nouhinDateLabel'));
+        $this->set(compact('resultCode', 'requestData', 'workUserType'
+            , 'nouhinDateLabel'
+            , 'colList'
+            , 'detailList'
+        ));
     }
 
     /**
@@ -323,26 +404,45 @@ class Thr190Controller extends BaseAspitHacchuController
         $this->logger->debug('Thr190Controller->kickExePreview：帳票生成用Exe起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'protoName' => '',
-        ];
+        $requestData = $this->request->getData() +
+            [
+                'dataKubun'               => Thr190Define::DATA_KUBUN_HACCHU_RESULT,
+                'showHacchuComment'       => '0',
+                'unitKubun'               => Thr190Define::UNIT_KUBUN_HACCHU,
+                'showShokuzaiCode'        => Thr190Define::SHOW_KUBUN_HIDE,
+                'meisaiDataKubun'         => Thr190Define::MEISAI_DATA_KUBUN_QUANTITY,
+                'targetDateFrom'          => '',
+                'targetDateRange'         => '7',
+                'kigyo'                   => '',
+                'kigyoName'               => '',
+                'tenpo'                   => '',
+                'tenpoName'               => '',
+                'bumon'                   => '',
+                'bumonName'               => '',
+                'kamoku'                  => '',
+                'kamokuName'              => '',
+                'shiiresaki'              => '',
+                'shiiresakiName'          => '',
+                'sortOrder_normal'        => '',
+                'sortOrder_hacchuComment' => '',
+                'fcmode'                  => $this->getFCMode(),
+                'tenpoKubun'              => $this->getTenpoKubun(),
+                'baseDate'                => $this->getBaseDate(),
+                'createDateTime'          => '',
+            ];
         $dao = new Thr190Dao($this);
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
         $aspitId = $this->getAspitSession()->aspitId();
         $shoriId = '';
         $batchId = '';
 
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクション処理
             $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・帳票出力形式の設定値取得
                 $configurePdfData = $dao->selectConfigurePdfData();
                 //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
-                //TODO: $dao->insertWBatchCriteria($createDateTime, $requestData, $configurePdfData);
+                $dao->insertWBatchCriteria($createDateTime, $requestData, $configurePdfData);
                 //・プレビューログテーブルに保存
                 return $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
