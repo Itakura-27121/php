@@ -861,6 +861,12 @@ MERGE INTO [M_FC管理2020] USING
 ,TMP.[更新日付]
 );
 SQL;
+        //金額のカンマ除去、数値チェック
+        $kingaku = str_replace(',', '', $requestData['royaltyMaxKingaku']);
+        $requestData['royaltyMaxKingaku'] = ctype_digit($kingaku) ? (int)$kingaku : 0;
+        $kingaku = str_replace(',', '', $requestData['royaltyMinKingaku']);
+        $requestData['royaltyMinKingaku'] = ctype_digit($kingaku) ? (int)$kingaku : 0;
+
         $aspitSession = $this->getAspitSession();
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -895,8 +901,8 @@ SQL;
         $stmt->bindIntValue('sumHasuDigit', $requestData['sumHasuDigit']);
         $stmt->bindIntValue('sumHasuShori', $requestData['sumHasuShori']);
         $stmt->bindDecValue('royaltyRate', $requestData['royaltyRate']);
-        $stmt->bindIntValue('royaltyMaxKingaku', str_replace(',', '', $requestData['royaltyMaxKingaku']));
-        $stmt->bindIntValue('royaltyMinKingaku', str_replace(',', '', $requestData['royaltyMinKingaku']));
+        $stmt->bindIntValue('royaltyMaxKingaku', $requestData['royaltyMaxKingaku']);
+        $stmt->bindIntValue('royaltyMinKingaku', $requestData['royaltyMinKingaku']);
         $stmt->bindIntValue('royaltyGetsudo', $requestData['royaltyGetsudo']);
         $stmt->bindIntValue('royaltyUriage', $requestData['royaltyUriage']);
         $stmt->bindIntValue('royaltyHasuDigit', $requestData['royaltyHasuDigit']);
