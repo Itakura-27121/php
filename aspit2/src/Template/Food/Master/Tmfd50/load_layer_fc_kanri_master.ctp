@@ -273,7 +273,7 @@ $kingakuFormat = function ($string): string {
                                 'data-default-value' => $fcKanriList['振込先銀行支店CD'],
                             ]); ?>
                             <?php if ($this->isPc()): ?>
-                                <?= $this->AspitFood->text('tradeSakiBankBranchText', 4, ['id' => 'tradeSakiBankBranchText_loadLayerFcKanriMaster']); ?>
+                                <?= $this->AspitFood->text('tradeSakiBankBranchText', 4, ['id' => 'tradeSakiBankBranchText_loadLayerFcKanriMaster', 'class' => 'numeric-4']); ?>
                             <?php else: ?>
                                 <?php /* ソフトウェアキーボード */ ?>
                                 <div class="software-keyboard-area">

@@ -790,8 +790,9 @@ function asOnChange_balanceKanri() {
             $outputType.eq(1).prop("disabled", true);
             $outputType.eq(0).prop("checked", true);
             break;
-
     }
+    //仕入分消費税計算単位の表示制御
+    asToggle_taxCalculateUnit();
 }
 
 /**
@@ -894,7 +895,8 @@ function asOnChange_kingaku(vObj) {
     var $obj = $(vObj);
     var xValue = aspit.removeComma(aspit.zenkakuToHankaku($obj.val()));
     if (xValue === "") {
-        //空文字は処理しない
+        //カンマだけなら空文字に置き換え
+        $obj.val("");
         return;
     }
     if (aspit.isValidNumeric(xValue)) {
