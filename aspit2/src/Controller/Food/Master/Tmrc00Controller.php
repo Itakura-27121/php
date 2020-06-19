@@ -141,6 +141,7 @@ class Tmrc00Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tmrc00', 'loadHistoryLayer');
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
+            $this->addJsStringParameter('PDF_URL', AspitPath::getBaseUrlOfPhp() . '/pdf/food/master/tmrc00/通常とは異なる締め処理説明.pdf');
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData', 'workUserType'));

@@ -9,6 +9,7 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global PDF_URL: false */
 
 /**
  * 「配送確認カレンダ」画面用JavaScriptファイル
@@ -228,6 +229,10 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：店舗または仕入先<select>の変更イベント
     $(document).on("change", "#loadMeisai_page", function () {
         asStartPagination_loadMeisai("page");
+    });
+    //明細部：通常とは異なる締め処理リンクの押下時
+    $(document).on("click", "#irregular_loadMeisai", function () {
+        window.open(PDF_URL, "", "width=1000,toolbar=no,menubar=no,location=no,scrollbars=yes,status=yes,resizable=yes");
     });
 
 
