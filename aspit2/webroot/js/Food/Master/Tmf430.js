@@ -1927,6 +1927,7 @@ function asShowHeaderMessage_Error(vErrorCode, vErrorDeliveryPatternList) {
                     }
                 } else {
                     xCommandButtonName = "更新";
+                    xExecuteButtonId = "#commandUpdate";
                 }
                 xMessage = "変更前の配送パターンで、発注締前のデータが存在します。\n";
                 xMessage += "配送パターンを変更すると、発注入力画面で該当データの表示・修正ができなくなります。\n";
