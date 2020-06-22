@@ -20,6 +20,7 @@ use App\Common\Item\AspitItem;
  * @category DataAccessObject
  * @version  Rev 18.5.9   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  Rev 19.1.8   No.17_089 勤怠大改修PJ_3次 打刻差異(抽出条件)追加 by 岩武
+ * @version  Rev 20.6.22  No.162 勤怠一覧表の出力履歴の表示件数制御(help-5655)  by 吉村み
  */
 class Tbr020Dao extends BaseKintaiDao
 {
@@ -100,8 +101,9 @@ class Tbr020Dao extends BaseKintaiDao
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
+        //出力履歴の件数が大量にある場合、メモリ不足でエラーが発生するため、暫定対応として最大100件とする
         $sql = <<<SQL
-SELECT
+SELECT TOP 100
  処理ID
 ,作成日時
 ,実行ﾕｰｻﾞID
