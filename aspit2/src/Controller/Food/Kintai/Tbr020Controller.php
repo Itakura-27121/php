@@ -36,11 +36,12 @@ use Exception;
  * @version  Rev 19.1.8   No.17_089 勤怠大改修PJ_3次 打刻差異(抽出条件)追加 by 岩武
  * @version  Rev 19.10.21 No.19_015 サーバーOSバージョンアップ(2019) (従業員アイコンが一部条件時に動作しない不具合修正) by 藤本
  * @version  Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
+ * @version  Rev 20.6.22  No.162 勤怠一覧表の出力履歴の表示件数制御(help-5655)  by 吉村み
  */
 class Tbr020Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.1.30a';
+    const REVISION = '20.6.22';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
