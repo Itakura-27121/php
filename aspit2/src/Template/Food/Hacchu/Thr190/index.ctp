@@ -253,7 +253,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                     <tr>
                         <td>出力順</td>
                         <td>：</td>
-                        <td>"仕入先CD、食材CD"<br>"仕入先CD、大分類CD、食材CD"<br>"仕入先CD、大分類CD、中分類CD、食材CD"</td>
+                        <td>"仕入先コード、食材コード"<br>"仕入先コード、大分類コード、食材コード"<br>"仕入先コード、大分類コード、中分類コード、食材コード"</td>
                     </tr>
                 </table>
             </div>
