@@ -37,6 +37,8 @@
  * @property {Object} shiiresaki
  * @property {Object} sortOrder_normal
  * @property {Object} sortOrder_hacchuComment
+ *
+ * @typedef {Object} meisaiForm
  */
 
 //DateObj
@@ -108,11 +110,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_prev":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "prev");
+                asStartPagination_loadMeisai("prev");
                 break;
             case "loadMeisai_next":
                 //ページネーション処理（明細部）
-                asStartPagination_loadMeisai(this, "next");
+                asStartPagination_loadMeisai("next");
                 break;
             case "previewAll_loadMeisai":
                 //プレビューEXE起動（明細部）
@@ -310,9 +312,9 @@ function afOnloadOnce() { // jshint ignore:line
      * 明細部イベント割り当て
      */
     //明細部：？？？？？<select>の変更イベント
-    // $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
-    //     asStartPagination_loadMeisai(this, this.name);
-    // });
+    $(document).on("change", "#loadMeisai_page", function () {
+        asStartPagination_loadMeisai("page");
+    });
 
 
     /*--------------------
