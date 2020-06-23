@@ -22,8 +22,8 @@ class Thr190Define
     //region 出力区分
     /** 発注実績 */
     const DATA_KUBUN_HACCHU_RESULT = '1';
-    /** 配送情報 */
-    const DATA_KUBUN_DELIVERY_INFO = '2';
+    /** 納品予定 */
+    const DATA_KUBUN_NOUHIN_YOTEI = '2';
 
     /**
      * 「値 => テキスト」の表示パターン一覧の返却。
@@ -34,7 +34,7 @@ class Thr190Define
     {
         return [
             Thr190Define::DATA_KUBUN_HACCHU_RESULT => '発注実績',
-            Thr190Define::DATA_KUBUN_DELIVERY_INFO => '配送情報',
+            Thr190Define::DATA_KUBUN_NOUHIN_YOTEI  => '納品予定',
         ];
     }
 
@@ -342,6 +342,16 @@ class Thr190Define
     const CREATE_WORK_AND_PDF = 3;
     //endregion
 
+
+    //region レコード種別
+    /** 発注コメント */
+    const RECORD_TYPE_COMMENT = '-1';
+    /** 明細行 */
+    const RECORD_TYPE_MEISAI = '0';
+    /** 合計行 */
+    const RECORD_TYPE_SUMMARY = '1';
+    //endregion
+
     //region 明細画面表示用ロジック
     /**
      * 企業単位で改ページするか否かを返却する。
@@ -435,6 +445,36 @@ class Thr190Define
                 return '店舗名称';
             default:
                 return '食材名称';
+        }
+    }
+
+    /**
+     * 金額の整形処理。
+     *
+     * @param string|null $value 金額
+     * @return string 整形済み文字列
+     */
+    public static function format0(?string $value): string
+    {
+        if ($value > '') {
+            return number_format((float)$value, 0, ".", ",");
+        } else {
+            return '';
+        }
+    }
+
+    /**
+     * 数量の整形処理。
+     *
+     * @param string|null $value 数量
+     * @return string 整形済み文字列
+     */
+    public static function format3(?string $value): string
+    {
+        if ($value > '') {
+            return number_format_trim_zero($value, 3, true);
+        } else {
+            return '';
         }
     }
     //endregion

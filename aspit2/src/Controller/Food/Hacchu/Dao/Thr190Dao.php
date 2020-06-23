@@ -27,6 +27,7 @@ use App\Controller\Food\Api\Dao\SelectboxKamokuDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiAndDeliveryBumonDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Hacchu\Item\Thr190Define;
 
 
 /**
@@ -136,6 +137,50 @@ class Thr190Dao extends BaseAspitFoodDao
     }
 
     /**
+     * 発注時コメント使用区分の取得。
+     *
+     * [M_取引設定].[発注時ｺﾒﾝﾄ使用区分]＝１の仕入先があるかどうか。
+     *
+     * @param array $criteria 検索条件
+     * @return bool 発注時コメントを使用する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectEnableHacchuComment(array $criteria): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
+ WHERE EXISTS (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.企業CD = [M_店舗仕入先選択].[企業CD] AND 抽出店舗.店舗CD = [M_店舗仕入先選択].[店舗CD])
+   AND [M_店舗仕入先選択].[取引終了日] >= :baseDate
+   AND EXISTS
+   (SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
+     WHERE [M_企業仕入先].[企業CD] = [M_店舗仕入先選択].[企業CD]
+       AND [M_企業仕入先].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]
+       AND [M_企業仕入先].[発注未使用区分] = 0
+   )
+   AND EXISTS
+   (SELECT * FROM [M_配送基本2014] WITH(NOLOCK)
+     WHERE [M_配送基本2014].[企業CD] = [M_店舗仕入先選択].[企業CD]
+       AND [M_配送基本2014].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]
+   )
+   AND EXISTS
+   (SELECT * FROM [M_取引設定] WITH(NOLOCK)
+     WHERE [M_取引設定].[企業CD] = [M_店舗仕入先選択].[企業CD]
+       AND [M_取引設定].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]
+       AND [M_取引設定].[発注時ｺﾒﾝﾄ使用区分] = 1
+   )
+SQL;
+        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix'), $sql);
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+        $stmt->bindStrValue('baseDate', $criteria['baseDate']);
+
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
      * 入荷予定金額非表示区分の取得。
      *
      * @param string $fcMode FCMode
@@ -223,7 +268,273 @@ SQL;
     }
     //endregion
 
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region ワークテーブルの操作関連のメソッド群
+    /**
+     * ページセレクトのリスト取得処理。
+     *
+     * 店舗ユーザの場合などはページセレクトが無いため空で返す。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array ページセレクトのリスト（key-value形式）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPageList(array $requestData): array
+    {
+        $aspitSession = $this->getAspitSession();
+        $sortOrder = $requestData['sortOrder'];
+        switch ($aspitSession->workUserType()) {
+            case UserType::TENPO:
+                return [];
+        }
+
+        //SQL構築
+        switch ($sortOrder) {
+            case Thr190Define::SORT_ORDER_SHIIRESAKI:
+            case Thr190Define::SORT_ORDER_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_DAIBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
+                return [];
+            case Thr190Define::SORT_ORDER_SHIIRESAKI_TENPO:
+            case Thr190Define::SORT_ORDER_SHOKUZAI_TENPO:
+                if ($requestData['fcmode'] === FcMode::NORMAL) {
+                    return [];
+                } else {
+                    //企業セレクト
+                    $sql = <<<SQL
+SELECT DISTINCT
+ [企業CD] AS CODE
+,[企業名称] AS NAME
+ FROM [WH_入荷予定一覧2020_詳細]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ ORDER BY
+ [企業CD]
+SQL;
+                }
+                break;
+            default:
+                //店舗セレクト
+                $sql = <<<SQL
+SELECT
+ CONCAT(FORMAT([企業CD], '00000000'), FORMAT([店舗CD], '0000')) AS CODE
+,[店舗名称] AS NAME
+ FROM [WH_入荷予定一覧2020_詳細]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ GROUP BY
+ [企業CD]
+,[店舗CD]
+,[店舗名称]
+ ORDER BY
+ [企業CD]
+,[店舗CD]
+
+SQL;
+                break;
+
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //key-value取得
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 明細の詳細情報リストを取得する。
+     *
+     * @param array  $requestData 画面からのリクエストデータ
+     * @param string $pageCode    ページセレクトの選択値（企業CD or 企業CD+店舗CD）
+     * @return array 明細の詳細情報リスト（４次元配列）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDetailList(array $requestData, string $pageCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [企業CD]
+,[企業名称L]
+,[店舗CD]
+,[店舗名称]
+,[配送種類]
+,[仕入先配送部門CD]
+,[仕入先名称]
+,[部門CD]
+,[部門名称]
+,[科目CD]
+,[科目名称]
+,[企業食材CD]
+,[食材名称]
+,[単位]
+,[レコード種別]
+,[発注コメント納品日]
+,[発注コメント内容]
+,[数量1]
+,[数量2]
+,[数量3]
+,[数量4]
+,[数量5]
+,[数量6]
+,[数量7]
+,[金額1]
+,[金額2]
+,[金額3]
+,[金額4]
+,[金額5]
+,[金額6]
+,[金額7]
+ FROM [SVH_入荷予定一覧2020]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ ORDER BY [行番号]
+SQL;
+        $kigyoCode = '';
+        $tenpoCode = '';
+        switch ($requestData['sortOrder']) {
+            case Thr190Define::SORT_ORDER_SHIIRESAKI:
+            case Thr190Define::SORT_ORDER_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_DAIBUNRUI_SHOKUZAI:
+            case Thr190Define::SORT_ORDER_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
+                break;
+            case Thr190Define::SORT_ORDER_SHIIRESAKI_TENPO:
+            case Thr190Define::SORT_ORDER_SHOKUZAI_TENPO:
+                if ($requestData['fcmode'] === FcMode::NORMAL) {
+                    break;
+                } else {
+                    //企業のみで絞込
+                    $sql = str_replace(' AND [AspitID] = :aspitId', <<<REPLACE
+ AND [AspitID] = :aspitId
+ AND [企業CD] = :kigyoCode
+REPLACE
+                        , $sql);
+                    $kigyoCode = $pageCode;
+                    break;
+                }
+            default:
+                //企業・店舗で絞込
+                $sql = str_replace(' AND [AspitID] = :aspitId', <<<REPLACE
+ AND [AspitID] = :aspitId
+ AND [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+REPLACE
+                    , $sql);
+                $kigyoCode = (int)floor($pageCode / 10000);
+                $tenpoCode = $pageCode % 10000;
+                break;
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        if ($kigyoCode) {
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        }
+        if ($tenpoCode) {
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        }
+
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+        return array_reduce($data, function ($carry, $item) use ($requestData) {
+            $code1 = '';
+            $text1 = '';
+            $code2 = '';
+            $text2 = '';
+            $code3 = '';
+            $text3 = '';
+            switch ($requestData['sortOrder']) {
+                case Thr190Define::SORT_ORDER_KAMOKU_SHOKUZAI:
+                    $code1 = $item['部門CD'];
+                    $text1 = "部門：{$item['部門CD']} {$item['部門名称']}";
+                    $code2 = $item['科目CD'];
+                    $text2 = "科目：{$item['科目CD']} {$item['科目名称']}";
+                    break;
+                case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_SHOKUZAI:
+                case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_DAIBUNRUI_SHOKUZAI:
+                case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
+                    $code1 = $item['部門CD'];
+                    $text1 = "部門：{$item['部門CD']} {$item['部門名称']}";
+                    $code2 = $item['科目CD'];
+                    $text2 = "科目：{$item['科目CD']} {$item['科目名称']}";
+                    $code3 = $item['配送種類'] . '_' . $item['仕入先配送部門CD'];
+                    $text3 = "仕入先：{$item['仕入先配送部門CD']} {$item['仕入先名称']}";
+                    break;
+                case Thr190Define::SORT_ORDER_SHIIRESAKI_SHOKUZAI:
+                case Thr190Define::SORT_ORDER_SHIIRESAKI_DAIBUNRUI_SHOKUZAI:
+                case Thr190Define::SORT_ORDER_SHIIRESAKI_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
+                    $code1 = $item['部門CD'];
+                    $text1 = "部門：{$item['部門CD']} {$item['部門名称']}";
+                    $code2 = $item['配送種類'] . '_' . $item['仕入先配送部門CD'];
+                    $text2 = "仕入先：{$item['仕入先配送部門CD']} {$item['仕入先名称']}";
+                    break;
+                case Thr190Define::SORT_ORDER_SHIIRESAKI_TENPO:
+                    $code1 = $item['配送種類'] . '_' . $item['仕入先配送部門CD'];
+                    $text1 = "仕入先：{$item['仕入先配送部門CD']} {$item['仕入先名称']}";
+                    break;
+                case Thr190Define::SORT_ORDER_SHOKUZAI_TENPO:
+                    $code1 = $item['企業食材CD'];
+                    $text1 = "食材：{$item['企業食材CD']} {$item['食材名称']}";
+                    break;
+            }
+            switch ($requestData['sortOrder']) {
+                case Thr190Define::SORT_ORDER_SHIIRESAKI_TENPO:
+                case Thr190Define::SORT_ORDER_SHOKUZAI_TENPO:
+                    $rowCode = $item['店舗CD'];
+                    $rowName = $item['店舗名称'];
+                    break;
+                case Thr190Define::SORT_ORDER_TENPO_SHIIRESAKI:
+                case Thr190Define::SORT_ORDER_SHIIRESAKI:
+                    $rowCode = $item['仕入先配送部門CD'];
+                    $rowName = $item['仕入先名称'];
+                    break;
+                default:
+                    $rowCode = $item['企業食材CD'];
+                    $rowName = $item['食材名称'];
+                    break;
+            }
+            if (!array_key_exists($code1, $carry)) {
+                $carry[$code1] = ['text' => $text1, 'list' => []];
+            }
+            if (!array_key_exists($code2, $carry[$code1]['list'])) {
+                $carry[$code1]['list'][$code2] = ['text' => $text2, 'commentList' => [], 'list' => []];
+            }
+            if (!array_key_exists($code3, $carry[$code1]['list'][$code2]['list'])) {
+                $carry[$code1]['list'][$code2]['list'][$code3] = ['text' => $text3, 'list' => []];
+            }
+            if ($item['レコード種別'] === Thr190Define::RECORD_TYPE_COMMENT) {
+                $nouhinDate = $item['発注コメント納品日'];
+                if (!array_key_exists($nouhinDate, $carry[$code1]['list'][$code2]['commentList'])) {
+                    $carry[$code1]['list'][$code2]['commentList'][$nouhinDate] = ['date' => $nouhinDate, 'comment' => []];
+                }
+                $carry[$code1]['list'][$code2]['commentList'][$nouhinDate]['comment'][] = $item['発注コメント内容'];
+            } else {
+                $row = [
+                    'rowCode'        => $rowCode,
+                    'rowName'        => $rowName,
+                    'quantity_Total' => '0',
+                    'kingaku_Total'  => '0',
+                    'unitName'       => $item['単位'],
+                    'recordType'     => $item['レコード種別'],
+                ];
+                for ($idx = 1; $idx <= $requestData['targetDateRange']; $idx++) {
+                    $row["quantity_{$idx}"] = $item["数量{$idx}"];
+                    $row["kingaku_{$idx}"] = $item["金額{$idx}"];
+                    if ($item["数量{$idx}"] > '') {
+                        $row['quantity_Total'] = bcadd($row['quantity_Total'], $item["数量{$idx}"]);
+                    }
+                    if ($item["金額{$idx}"] > '') {
+                        $row['kingaku_Total'] = bcadd($row['kingaku_Total'], $item["金額{$idx}"]);
+                    }
+                }
+                $carry[$code1]['list'][$code2]['list'][$code3]['list'][] = $row;
+            }
+            return $carry;
+        }, []);
+    }
+
+
     /**
      * ワークテーブル登録処理。
      *
@@ -637,15 +948,11 @@ SQL;
             'meisaiDataKubun'   => $requestData['meisaiDataKubun'],
             'targetDateFrom'    => $requestData['targetDateFrom'],
             'targetDateRange'   => $requestData['targetDateRange'],
-            'kigyo'             => $requestData['kigyo'],
-            'tenpo'             => $requestData['tenpo'],
             'bumon'             => $requestData['bumon'],
             'kamoku'            => $requestData['kamoku'],
             'shiiresaki'        => $requestData['shiiresaki'],
             'sortOrder'         => $requestData['sortOrder'],
             'fcmode'            => $requestData['fcmode'],
-            'tenpoKubun'        => $requestData['tenpoKubun'],
-            'baseDate'          => $requestData['baseDate'],
             'createDateTime'    => $requestData['createDateTime'],
         ];
         if ($configurePdfData) {
@@ -663,7 +970,7 @@ SQL;
         } else {
             $tenpoPkeyList = explode(',', $requestData['tenpo']);
         }
-        $dao->insertCriteria_Tenpo($createDateTime, $requestData['fcmode'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList);
+        $dao->insertCriteria_Tenpo($createDateTime, $requestData['fcmode'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList, $requestData['kigyo']);
     }
 
     //endregion

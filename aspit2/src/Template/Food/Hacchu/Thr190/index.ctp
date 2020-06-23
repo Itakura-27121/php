@@ -89,9 +89,11 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                         <div>
                             <?= $this->AspitFood->radio('dataKubun', Thr190Define::getDataKubunList(), ['val' => Thr190Define::DATA_KUBUN_HACCHU_RESULT]); ?>
                         </div>
-                        <label id="showHacchuCommentArea">
-                            <?= $this->AspitFood->checkbox('showHacchuComment'); ?>発注コメント表示
-                        </label>
+                        <?php if ($searchFormData['enableHacchuComment']): ?>
+                            <label id="showHacchuCommentArea">
+                                <?= $this->AspitFood->checkbox('showHacchuComment'); ?>発注コメント表示
+                            </label>
+                        <?php endif; ?>
                     </div>
                 </td>
             </tr>
@@ -235,25 +237,27 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
         <div class="description-text-block" id="description_dataKubun_2">
             納品予定：締後の入荷予定です。仕入先様より発行した新規伝票も含みます。
         </div>
-        <div class="description-text-block" id="description_hacchuComment">
-            発注コメント表示：入力された発注コメントを表示します。<br>
-            チェックした場合は以下の条件のみ選択できます。<br>
-        </div>
-        <div class="description-text-block" id="description_hacchuCommentCriteria">
-            ＜条件＞<br>
-            <table>
-                <tr>
-                    <td>表示内容</td>
-                    <td>：</td>
-                    <td>数量</td>
-                </tr>
-                <tr>
-                    <td>出力順</td>
-                    <td>：</td>
-                    <td>"仕入先CD、食材CD"<br>"仕入先CD、大分類CD、食材CD"<br>"仕入先CD、大分類CD、中分類CD、食材CD"</td>
-                </tr>
-            </table>
-        </div>
+        <?php if ($searchFormData['enableHacchuComment']): ?>
+            <div class="description-text-block" id="description_hacchuComment">
+                発注コメント表示：入力された発注コメントを表示します。<br>
+                チェックした場合は以下の条件のみ選択できます。<br>
+            </div>
+            <div class="description-text-block" id="description_hacchuCommentCriteria">
+                ＜条件＞<br>
+                <table>
+                    <tr>
+                        <td>表示内容</td>
+                        <td>：</td>
+                        <td>数量</td>
+                    </tr>
+                    <tr>
+                        <td>出力順</td>
+                        <td>：</td>
+                        <td>"仕入先コード、食材コード"<br>"仕入先コード、大分類コード、食材コード"<br>"仕入先コード、大分類コード、中分類コード、食材コード"</td>
+                    </tr>
+                </table>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 <div class="layer-description" id="description_unitKubun">

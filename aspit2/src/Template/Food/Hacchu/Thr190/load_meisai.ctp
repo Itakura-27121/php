@@ -16,16 +16,17 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var string        $workUserType
  * @var string        $nouhinDateLabel
+ * @var array         $pageList
+ * @var string        $pageCode
  * @var array         $colList
  * @var array         $detailList
  * @version  Rev 20.6.15  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 新規作成 by 吉村
  */
 //ヘッダ固定用
 $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
-//TODO: $pageCode と $pageCodeList は後日対応
-$pageCode = 0;
-$pageCodeList = [];
+$pageCodeList = array_keys($pageList);
 $sortOrder = $requestData['sortOrder'];
+$meisaiDataKubun = $requestData['meisaiDataKubun'];
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
@@ -69,10 +70,7 @@ if (Thr190Define::hasPageBreak_Kigyo($sortOrder)) {
         if (Thr190Define::hasPageBreak_Tenpo($sortOrder)) {
             $pageInfoList[2] = 'TODO:企業名称';
         } else {
-            //TODO: $pageCode と $pageCodeList は後日対応
-            $pageCode = 12345678;
-            $pageCodeList = [12345678 => 'TODO:企業名称'];
-            $pageInfoList[2] = $this->AspitFood->select('loadMeisai_page', $pageCodeList, ['val' => $pageCode]);
+            $pageInfoList[2] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
         }
         $pageInfoListList[] = $pageInfoList;
     }
@@ -80,10 +78,7 @@ if (Thr190Define::hasPageBreak_Kigyo($sortOrder)) {
 if (Thr190Define::hasPageBreak_Tenpo($sortOrder)) {
     //店舗
     $pageInfoList = ['店舗', '：', ''];
-    //TODO: $pageCode と $pageCodeList は後日対応
-    $pageCode = 123456781234;
-    $pageCodeList = [123456781234 => 'TODO:店舗名称'];
-    $pageInfoList[2] = $this->AspitFood->select('loadMeisai_page', $pageCodeList, ['val' => $pageCode]);
+    $pageInfoList[2] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
     $pageInfoListList[] = $pageInfoList;
 }
 ?>
@@ -127,7 +122,9 @@ $dummyPagingData->maxpage = count($pageCodeList);
                 </td>
             <?php endforeach; ?>
             <td class="criteria-cell-label">合計</td>
-            <td class="criteria-cell-label"><?= Thr190Define::getUnitKubunName($requestData['unitKubun']) ?></td>
+            <?php if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU): ?>
+                <td class="criteria-cell-label"><?= Thr190Define::getUnitKubunName($requestData['unitKubun']) ?></td>
+            <?php endif; ?>
         </tr>
         </thead>
         <tbody>
@@ -143,6 +140,19 @@ $dummyPagingData->maxpage = count($pageCodeList);
                 $groupContents .= '<div class="group-level-2">';
                 $groupContents .= h($dataL2['text']);
                 $groupContents .= '</div>';
+                if ($dataL2['commentList']) {
+                    //「発注コメント表示」がONの場合のみのため、level-1が部門、level-2が仕入先
+                    $groupContents .= '<div class="group-level-4">';
+                    $groupContents .= h('＜＜発注コメント＞＞');
+                    foreach ($dataL2['commentList'] as $commentData) {
+                        $groupContents .= '<div class="flexbox-flex-start">';
+                        $groupContents .= '<div>' . h($commentData['date']) . '</div>';
+                        $groupContents .= '<div>：</div>';
+                        $groupContents .= '<div>' . lfToBr(implode("\n", $commentData['comment'])) . '</div>';
+                        $groupContents .= '</div>';
+                    }
+                    $groupContents .= '</div>';
+                }
                 ?>
                 <?php foreach ($dataL2['list'] as $dataL3): ?>
                     <?php
@@ -150,66 +160,57 @@ $dummyPagingData->maxpage = count($pageCodeList);
                     $groupContents .= h($dataL3['text']);
                     $groupContents .= '</div>';
                     ?>
-                    <?php foreach ($dataL3['list'] as $dataL4): ?>
-                        <?php
-                        if ($dataL4['commentList']) {
-                            $groupContents .= '<div class="group-level-4">';
-                            $groupContents .= h('＜＜発注コメント＞＞');
-                            foreach ($dataL4['commentList'] as $commentData) {
-                                $groupContents .= '<div class="flexbox-flex-start">';
-                                $groupContents .= '<div>' . h($commentData['date']) . '<br>(' . h($commentData['week']) . ')</div>';
-                                $groupContents .= '<div>：</div>';
-                                $groupContents .= '<div>' . lfToBr(implode("\n", $commentData['comment'])) . '</div>';
-                                $groupContents .= '</div>';
-                            }
-                            $groupContents .= '</div>';
-                        }
-                        ?>
-                        <?php if ($groupContents > ''): ?>
-                            <tr>
-                                <td colspan="11" class="cell-group">
-                                    <?= $groupContents; ?>
-                                </td>
-                            </tr>
-                        <?php endif; ?>
-                        <?php foreach ($dataL4['list'] as $row): ?>
-                            <tr>
+                    <?php if ($groupContents > ''): ?>
+                        <tr>
+                            <td colspan="11" class="cell-group">
+                                <?= $groupContents; ?>
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                    <?php foreach ($dataL3['list'] as $row): ?>
+                        <tr>
+                            <?php if ($row['recordType'] === Thr190Define::RECORD_TYPE_SUMMARY): ?>
+                                <td class="cell-plain table-cell-right" colspan="2">合計</td>
+                            <?php else: ?>
                                 <td class="cell-plain"><?= h($row['rowCode']); ?></td>
                                 <td class="cell-plain"><?= h($row['rowName']); ?></td>
-                                <?php foreach ($colList as $date): ?>
-                                    <?php
-                                    $quantity = $row[$date->format(DateTimeUtility::DATE) . 'Quantity'];
-                                    $kingaku = $row[$date->format(DateTimeUtility::DATE) . 'Kingaku'];
-                                    ?>
-                                    <td class="cell-plain">
+                            <?php endif; ?>
+                            <?php for ($idx = 1; $idx <= $requestData['targetDateRange']; $idx++): ?>
+                                <td class="cell-plain table-cell-right">
+                                    <?php if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY): ?>
+                                        <?= Thr190Define::format3($row["quantity_{$idx}"]); ?>
+                                    <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_KINGAKU): ?>
+                                        <?= Thr190Define::format0($row["kingaku_{$idx}"]); ?>
+                                    <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU): ?>
                                         <table class="cell-data-table">
                                             <tr>
-                                                <td><?= h($quantity); ?></td>
+                                                <td><?= Thr190Define::format3($row["quantity_{$idx}"]); ?></td>
                                                 <td>/</td>
-                                                <td><?= h($kingaku); ?></td>
+                                                <td><?= Thr190Define::format0($row["kingaku_{$idx}"]); ?></td>
                                             </tr>
                                         </table>
-                                    </td>
-                                <?php endforeach; ?>
-                                <?php
-                                $quantity = $row['totalQuantity'];
-                                $kingaku = $row['totalKingaku'];
-                                ?>
-                                <td class="cell-plain">
+                                    <?php endif; ?>
+                                </td>
+                            <?php endfor; ?>
+                            <td class="cell-plain table-cell-right">
+                                <?php if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY): ?>
+                                    <?= Thr190Define::format3($row['quantity_Total']); ?>
+                                <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_KINGAKU): ?>
+                                    <?= Thr190Define::format0($row['kingaku_Total']); ?>
+                                <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU): ?>
                                     <table class="cell-data-table">
                                         <tr>
-                                            <td><?= h($quantity); ?></td>
+                                            <td><?= Thr190Define::format3($row['quantity_Total']); ?></td>
                                             <td>/</td>
-                                            <td><?= h($kingaku); ?></td>
+                                            <td><?= Thr190Define::format0($row['kingaku_Total']); ?></td>
                                         </tr>
                                     </table>
-                                </td>
+                                <?php endif; ?>
+                            </td>
+                            <?php if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU): ?>
                                 <td class="cell-plain table-cell-center"><?= h($row['unitName']); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                        <?php
-                        $groupContents = '';
-                        ?>
+                            <?php endif; ?>
+                        </tr>
                     <?php endforeach; ?>
                     <?php
                     $groupContents = '';

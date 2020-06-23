@@ -75,12 +75,13 @@ class Thr190Controller extends BaseAspitHacchuController
             $dao = new Thr190Dao($this);
             $today = date_create_immutable('today');
             $searchFormData = [
-                'minYear'         => $today->modify('-1 year')->format(DateTimeUtility::FORMAT_YEAR),
-                'maxYear'         => $today->modify('+1 year')->format(DateTimeUtility::FORMAT_YEAR),
-                'targetDateFrom'  => $today->format(DateTimeUtility::DATE),
-                'nouhinDateLabel' => '納品日',
-                'hideKingaku'     => false,
-                'workUserType'    => $this->getAspitSession()->workUserType(),
+                'minYear'             => $today->modify('-1 year')->format(DateTimeUtility::FORMAT_YEAR),
+                'maxYear'             => $today->modify('+1 year')->format(DateTimeUtility::FORMAT_YEAR),
+                'targetDateFrom'      => $today->format(DateTimeUtility::DATE),
+                'nouhinDateLabel'     => '納品日',
+                'enableHacchuComment' => false,
+                'hideKingaku'         => false,
+                'workUserType'        => $this->getAspitSession()->workUserType(),
             ];
             if ($this->isAspit()) {
                 //管理者は4年前までの日付も指定可能
@@ -120,6 +121,8 @@ class Thr190Controller extends BaseAspitHacchuController
 
             //・納品日ラベルを取得する
             $searchFormData['nouhinDateLabel'] = $dao->selectNouhinDateLabel();
+            //・発注時コメント使用区分を取得する
+            $searchFormData['enableHacchuComment'] = $dao->selectEnableHacchuComment($criteria);
             //・入荷予定金額非表示区分を取得する
             $searchFormData['hideKingaku'] = $dao->selectHideKingaku($this->getFCMode());
 
@@ -175,17 +178,23 @@ class Thr190Controller extends BaseAspitHacchuController
                 'kamokuName'              => '',
                 'shiiresaki'              => '',
                 'shiiresakiName'          => '',
+                'sortOrder'               => '',
                 'sortOrder_normal'        => '',
                 'sortOrder_hacchuComment' => '',
                 'fcmode'                  => $this->getFCMode(),
                 'tenpoKubun'              => $this->getTenpoKubun(),
                 'baseDate'                => $this->getBaseDate(),
                 'createDateTime'          => '',
+                'pageCode'                => '0',
             ];
-        $requestData['sortOrder'] = $requestData['showHacchuComment'] ? $requestData['sortOrder_hacchuComment'] : $requestData['sortOrder_normal'];
+        if (empty($requestData['sortOrder'])) {
+            $requestData['sortOrder'] = $requestData['showHacchuComment'] ? $requestData['sortOrder_hacchuComment'] : $requestData['sortOrder_normal'];
+        }
         $dao = new Thr190Dao($this);
         $aspitSession = $this->getAspitSession();
         $workUserType = $aspitSession->workUserType();
+        $pageList = [];
+        $pageCode = '';
         $colList = [];
         $detailList = [];
 
@@ -196,80 +205,24 @@ class Thr190Controller extends BaseAspitHacchuController
                 $colList[] = $date->modify("+{$diff} day");
             }
 
-            //TODO: 後で実装
-            $dataL1 = ['text' => '部門：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
-            $dataL2 = ['text' => '科目：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
-            $dataL3 = ['text' => '仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
-            $dataL4 = ['commentList' => [], 'list' => []];
-            $dataL4['commentList'][] = ['date' => '99/99', 'week' => 'Ｎ', 'comment' => ['ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ']];
-            $dataL4['commentList'][] = ['date' => '99/99', 'week' => 'Ｎ', 'comment' => ['ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ']];
-            $row = [
-                'rowCode'       => 'XXXXXXXXXXXXX',
-                'rowName'       => 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ',
-                'totalQuantity' => '1',
-                'totalKingaku'  => '100',
-                'unitName'      => 'ＮＮＮＮ',
-            ];
-            $quantityList = ['99.9', '0', '2.5', '10', '12', '10.3', '1'];
-            $kingakuList = ['99,999', '0', '1,000', '1', '10,000', '2', '1'];
-            foreach ($colList as $idx => $date) {
-                $row[$date->format(DateTimeUtility::DATE) . 'Quantity'] = $quantityList[$idx];
-                $row[$date->format(DateTimeUtility::DATE) . 'Kingaku'] = $kingakuList[$idx];
+            //・ワークデータのレコードを取得
+            $this->logger->debug('Thr190Controller->loadMeisai：ワークデータのレコードを取得');
+            $pageList = $dao->selectPageList($requestData);
+            if ($requestData['pageCode']) {
+                $pageCode = $requestData['pageCode'];
+            } else {
+                if ($pageList) {
+                    $pageCode = (string)array_keys($pageList)[0];
+                }
             }
-            $dataL4['list'][] = $row;
-            $dataL4['list'][] = $row;
-            $dataL3['list'][] = $dataL4;
-            $dataL2['list'][] = $dataL3;
-            $dataL3 = ['text' => '仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
-            $dataL4 = ['commentList' => [], 'list' => []];
-            $row = [
-                'rowCode'       => 'XXXXXXXXXXXXX',
-                'rowName'       => 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ',
-                'totalQuantity' => '71',
-                'totalKingaku'  => '777',
-                'unitName'      => 'ＮＮＮＮ',
-            ];
-            $quantityList = ['0', '1', '2.5', '33', '4.4', '55.3', '6.1'];
-            $kingakuList = ['0', '1,111', '22', '333', '4', '55,555', '66'];
-            foreach ($colList as $idx => $date) {
-                $row[$date->format(DateTimeUtility::DATE) . 'Quantity'] = $quantityList[$idx];
-                $row[$date->format(DateTimeUtility::DATE) . 'Kingaku'] = $kingakuList[$idx];
+            $detailList = $dao->selectDetailList($requestData, $pageCode);
+            if ($detailList) {
+                //・レコード取得ＯＫ
+                $resultCode = CODE_SUCCESSFUL;
+                $this->logger->debug('Thr190Controller->loadMeisai：$detailList=' . var_export($detailList, TRUE));
+            } else {
+                $resultCode = CODE_NO_RECORD;
             }
-            $dataL4['list'][] = $row;
-            $dataL4['list'][] = $row;
-            $dataL4['list'][] = $row;
-            $dataL4['list'][] = $row;
-            $dataL3['list'][] = $dataL4;
-            $dataL2['list'][] = $dataL3;
-            $dataL1['list'][] = $dataL2;
-            $detailList[] = $dataL1;
-            $dataL1 = ['text' => '部門：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
-            $dataL2 = ['text' => '科目：999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
-            $dataL3 = ['text' => '仕入先：99999999 ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ', 'list' => []];
-            $dataL4 = ['commentList' => [], 'list' => []];
-            $row = [
-                'rowCode'       => 'XXXXXXXXXXXXX',
-                'rowName'       => 'ＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮＮ',
-                'totalQuantity' => '99,999.9',
-                'totalKingaku'  => '99,999,999',
-                'unitName'      => 'ＮＮＮＮ',
-            ];
-            $quantityList = ['0', '1', '99,999.9', '33', '4.4', '55.3', '6.1'];
-            $kingakuList = ['99,999', '0', '99,999,999', '1', '10,000', '2', '1'];
-            foreach ($colList as $idx => $date) {
-                $row[$date->format(DateTimeUtility::DATE) . 'Quantity'] = $quantityList[$idx];
-                $row[$date->format(DateTimeUtility::DATE) . 'Kingaku'] = $kingakuList[$idx];
-            }
-            $dataL4['list'][] = $row;
-            $dataL4['list'][] = $row;
-            $dataL4['list'][] = $row;
-            $dataL3['list'][] = $dataL4;
-            $dataL2['list'][] = $dataL3;
-            $dataL1['list'][] = $dataL2;
-            $detailList[] = $dataL1;
-
-
-            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Thr190Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -278,6 +231,8 @@ class Thr190Controller extends BaseAspitHacchuController
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'workUserType'
             , 'nouhinDateLabel'
+            , 'pageList'
+            , 'pageCode'
             , 'colList'
             , 'detailList'
         ));
