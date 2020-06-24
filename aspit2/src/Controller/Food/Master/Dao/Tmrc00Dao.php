@@ -406,7 +406,7 @@ SQL;
         ];
         switch ($aspitSession->workUserType()) {
             case UserType::SHIIRE:
-                $optionCriteria['deliveryCode'] = '1' . str_pad($aspitSession->workComCode(), 8, '0');
+                $optionCriteria['deliveryCode'] = '1' . str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
                 $optionCriteria['pageUnit'] = Tmrc00Define::PAGE_UNIT_SHIIRE;
                 break;
             case UserType::TENPO:
