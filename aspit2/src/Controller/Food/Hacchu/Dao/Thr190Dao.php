@@ -510,6 +510,7 @@ REPLACE
             'sortOrder'         => $requestData['sortOrder'],
             'fcmode'            => $requestData['fcmode'],
             'createDateTime'    => $requestData['createDateTime'],
+            'pageCode'          => $requestData['pageCode'],
         ];
         if ($configurePdfData) {
             $optionCriteria += [

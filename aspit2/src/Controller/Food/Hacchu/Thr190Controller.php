@@ -275,6 +275,7 @@ class Thr190Controller extends BaseAspitHacchuController
                 'tenpoKubun'              => $this->getTenpoKubun(),
                 'baseDate'                => $this->getBaseDate(),
                 'createDateTime'          => '',
+                'pageCode'                => '0',
             ];
         if (empty($requestData['sortOrder'])) {
             $requestData['sortOrder'] = $requestData['showHacchuComment'] ? $requestData['sortOrder_hacchuComment'] : $requestData['sortOrder_normal'];
@@ -388,6 +389,8 @@ class Thr190Controller extends BaseAspitHacchuController
                 'tenpoKubun'              => $this->getTenpoKubun(),
                 'baseDate'                => $this->getBaseDate(),
                 'createDateTime'          => '',
+                'pageCode'                => '0',
+                'pageName'                => '',
             ];
         if (empty($requestData['sortOrder'])) {
             $requestData['sortOrder'] = $requestData['showHacchuComment'] ? $requestData['sortOrder_hacchuComment'] : $requestData['sortOrder_normal'];
