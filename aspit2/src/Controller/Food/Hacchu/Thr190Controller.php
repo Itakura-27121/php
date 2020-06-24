@@ -393,6 +393,7 @@ class Thr190Controller extends BaseAspitHacchuController
             $requestData['sortOrder'] = $requestData['showHacchuComment'] ? $requestData['sortOrder_hacchuComment'] : $requestData['sortOrder_normal'];
         }
         $dao = new Thr190Dao($this);
+        $execKubun = $requestData['createDateTime'] ? Thr190Define::CREATE_PDF : Thr190Define::CREATE_WORK_AND_PDF;
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
         $aspitId = $this->getAspitSession()->aspitId();
         $shoriId = '';
@@ -410,7 +411,7 @@ class Thr190Controller extends BaseAspitHacchuController
             }, $dao->getConnectionNo());
 
             //・入荷予定／発注実績一覧バッチを起動： THP190/THP190.exe 実行区分 バッチ処理ID ログ処理ID "抽出条件ワーク作成日時" "AspitId"
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'THP190' . DS . 'THP190.exe 3 {batchId} ' . $shoriId . ' "' . $createDateTime . '" "' . $aspitId . '"';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'THP190' . DS . 'THP190.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $createDateTime . '" "' . $aspitId . '"';
             $this->logger->debug('Thr190Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
