@@ -109,12 +109,23 @@ $dummyPagingData->maxpage = count($pageCodeList);
     <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
 </div>
 
+<?php
+$colCount = count($colList) + 2;
+if ($requestData['showMeisaiCode']) {
+    $colCount++;
+}
+if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU) {
+    $colCount++;
+}
+?>
 <div id="detailArea_loadMeisai">
     <!--suppress HtmlUnknownAttribute : ヘッダ固定の為 -->
     <table id="detailTable_loadMeisai" class="border-table" _fixedhead="<?= $fixedHead; ?>">
         <thead>
         <tr>
-            <td class="criteria-cell-label"><?= Thr190Define::getMeisaiHeaderLabel_Code($sortOrder) ?></td>
+            <?php if ($requestData['showMeisaiCode']): ?>
+                <td class="criteria-cell-label"><?= Thr190Define::getMeisaiHeaderLabel_Code($sortOrder) ?></td>
+            <?php endif; ?>
             <td class="criteria-cell-label"><?= Thr190Define::getMeisaiHeaderLabel_Name($sortOrder) ?></td>
             <?php foreach ($colList as $date): ?>
                 <td class="criteria-cell-label">
@@ -131,15 +142,19 @@ $dummyPagingData->maxpage = count($pageCodeList);
         <?php foreach ($detailList as $dataL1): ?>
             <?php
             $groupContents = '';
-            $groupContents .= '<div class="group-level-1">';
-            $groupContents .= h($dataL1['text']);
-            $groupContents .= '</div>';
+            if ($dataL1['text']) {
+                $groupContents .= '<div class="group-level-1">';
+                $groupContents .= h($dataL1['text']);
+                $groupContents .= '</div>';
+            }
             ?>
             <?php foreach ($dataL1['list'] as $dataL2): ?>
                 <?php
-                $groupContents .= '<div class="group-level-2">';
-                $groupContents .= h($dataL2['text']);
-                $groupContents .= '</div>';
+                if ($dataL2['text']) {
+                    $groupContents .= '<div class="group-level-2">';
+                    $groupContents .= h($dataL2['text']);
+                    $groupContents .= '</div>';
+                }
                 if ($dataL2['commentList']) {
                     //「発注コメント表示」がONの場合のみのため、level-1が部門、level-2が仕入先
                     $groupContents .= '<div class="group-level-4">';
@@ -156,13 +171,15 @@ $dummyPagingData->maxpage = count($pageCodeList);
                 ?>
                 <?php foreach ($dataL2['list'] as $dataL3): ?>
                     <?php
-                    $groupContents .= '<div class="group-level-3">';
-                    $groupContents .= h($dataL3['text']);
-                    $groupContents .= '</div>';
+                    if ($dataL3['text']) {
+                        $groupContents .= '<div class="group-level-3">';
+                        $groupContents .= h($dataL3['text']);
+                        $groupContents .= '</div>';
+                    }
                     ?>
                     <?php if ($groupContents > ''): ?>
                         <tr>
-                            <td colspan="11" class="cell-group">
+                            <td colspan="<?= $colCount; ?>" class="cell-group">
                                 <?= $groupContents; ?>
                             </td>
                         </tr>
@@ -170,9 +187,15 @@ $dummyPagingData->maxpage = count($pageCodeList);
                     <?php foreach ($dataL3['list'] as $row): ?>
                         <tr>
                             <?php if ($row['recordType'] === Thr190Define::RECORD_TYPE_SUMMARY): ?>
-                                <td class="cell-plain table-cell-right" colspan="2">合計</td>
+                                <?php if ($requestData['showMeisaiCode']): ?>
+                                    <td class="cell-plain table-cell-right" colspan="2">合計</td>
+                                <?php else: ?>
+                                    <td class="cell-plain table-cell-right">合計</td>
+                                <?php endif; ?>
                             <?php else: ?>
-                                <td class="cell-plain"><?= h($row['rowCode']); ?></td>
+                                <?php if ($requestData['showMeisaiCode']): ?>
+                                    <td class="cell-plain"><?= h($row['rowCode']); ?></td>
+                                <?php endif; ?>
                                 <td class="cell-plain"><?= h($row['rowName']); ?></td>
                             <?php endif; ?>
                             <?php for ($idx = 1; $idx <= $requestData['targetDateRange']; $idx++): ?>

@@ -501,10 +501,10 @@ function asOnClick_kickExe(vExec) {
         $("#shiiresakiName").val($shiiresaki.find("option:selected").text());
     }
 
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
     switch (vExec) {
         case "createWork":
-            //明細Div・メッセージを非表示
-            $("#resultContainer").empty().hide();
             //検索実行
             as_kickExeCreateWork(aspit.getFormData(searchForm, null, null));
             break;
@@ -557,7 +557,6 @@ function afValidate_kickExe() {
  * @param vPaginatorName ページネーションのname
  */
 function asStartPagination_loadMeisai(vPaginatorName) {
-    //TODO: コレはTmrc00.jsのベタコピーなので要修正
     var $page = $("#loadMeisai_page");
     var xMergeData = [];
     switch (vPaginatorName) {
@@ -752,12 +751,10 @@ function asOnClick_kickExePreviewByWork(vTarget) {
     var xMergeData = [];
     switch (vTarget) {
         case "all":
-            //TODO: コレはTmrc00.jsのベタコピーなので要修正
             xMergeData.push({"name": "pageCode", "value": "0"});
             xMergeData.push({"name": "pageName", "value": ""});
             break;
         case "page":
-            //TODO: コレはTmrc00.jsのベタコピーなので要修正
             xMergeData.push({"name": "pageCode", "value": $page.val()});
             xMergeData.push({"name": "pageName", "value": $page.find("option:selected").text()});
             break;
