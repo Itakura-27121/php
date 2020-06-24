@@ -26,7 +26,7 @@
  * @property {Object} dataKubun
  * @property {Object} showHacchuComment
  * @property {Object} unitKubun
- * @property {Object} showShokuzaiCode
+ * @property {Object} showMeisaiCode
  * @property {Object} meisaiDataKubun
  * @property {Object} targetDateFrom
  * @property {Object} targetDateRange
@@ -349,7 +349,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.dataKubun).val([aspit.loadCookie("dataKubun", 1)]);
     $(searchForm.showHacchuComment).prop("checked", aspit.loadCookie("showHacchuComment", 0));
     $(searchForm.unitKubun).val([aspit.loadCookie("unitKubun", 1)]);
-    $(searchForm.showShokuzaiCode).val([aspit.loadCookie("showShokuzaiCode", 0)]);
+    $(searchForm.showMeisaiCode).val([aspit.loadCookie("showMeisaiCode", 0)]);
     $(searchForm.meisaiDataKubun).val([aspit.loadCookie("meisaiDataKubun", 1)]);
     $(searchForm.targetDateRange).val(aspit.loadCookie("targetDateRange", 7));
     //表示制御
@@ -475,7 +475,7 @@ function asOnClick_kickExe(vExec) {
     aspit.saveCookie("dataKubun", $(searchForm.dataKubun).filter(":checked").val());
     aspit.saveCookie("showHacchuComment", $(searchForm.showHacchuComment).is(":checked") ? 1 : 0);
     aspit.saveCookie("unitKubun", $(searchForm.unitKubun).filter(":checked").val());
-    aspit.saveCookie("showShokuzaiCode", $(searchForm.showShokuzaiCode).filter(":checked").val());
+    aspit.saveCookie("showMeisaiCode", $(searchForm.showMeisaiCode).filter(":checked").val());
     aspit.saveCookie("meisaiDataKubun", $(searchForm.meisaiDataKubun).filter(":checked").val());
     aspit.saveCookie("targetDateRange", $(searchForm.targetDateRange).val());
 

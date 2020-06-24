@@ -114,7 +114,7 @@ class Thr190Define
      */
     public static function getShowKubunName(string $unitKubun): string
     {
-        return Thr190Define::getUnitKubunList()[$unitKubun];
+        return Thr190Define::getShowKubunList()[$unitKubun];
     }
     //endregion
 

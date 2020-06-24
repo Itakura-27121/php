@@ -18,7 +18,6 @@ use App\View\AspitFoodView;
  * @var int           $previewKeepDays
  * @version  Rev 20.6.15  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 新規作成 by 吉村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 /**
  * 渡された処理ステータスから処理ステータスのCSSのclassを返す
@@ -39,7 +38,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
 
 <div id="layerContainer_loadHistoryLayer" class="base-color-border">
     <div class="flexbox-space-between">
-        <div class="title-main">履歴レイヤのサンプル（loadHistoryLayer）</div>
+        <div class="title-main">出力履歴</div>
         <div>
             <div id="actionCloseLayer_loadHistoryLayer" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -54,25 +53,11 @@ $getStatusColorClass = function (?string $shoriStatus) {
     </div>
     <div id="progressMessage_loadHistoryLayer" class="display-none"></div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
-        <div id="tabArea_loadHistoryLayer" class="criteria-tab-area flexbox-flex-start">
-            <div id="criteriaTab_download" class="criteria-tab-item criteria-tab-item-on" data-tab-type="download">
-                ダウンロード
-            </div>
-            <div id="criteriaTab_upload" class="criteria-tab-item criteria-tab-item-off" data-tab-type="upload">
-                アップロード
-            </div>
-            <div id="criteriaTab_preview" class="criteria-tab-item criteria-tab-item-off" data-tab-type="preview">
-                帳票
-            </div>
-            <div class="criteria-tab-after"></div>
-        </div>
-
         <div id="detailArea_loadHistoryLayer">
-
             <?php
             //★帳票履歴の領域・ココカラ
             ?>
-            <div class="criteria-tab-content display-none" id="criteriaTabContent_preview">
+            <div id="criteriaTabContent_preview">
                 <div class="table-caption">直近<?= number_format($previewKeepDays); ?>日分を表示</div>
                 <?php if ($previewLogList): ?>
                     <table id="previewTable_loadHistoryLayer" class="detail-table">

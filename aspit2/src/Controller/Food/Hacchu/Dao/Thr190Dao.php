@@ -22,6 +22,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxKamokuDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
@@ -944,7 +945,7 @@ SQL;
             'dataKubun'         => $requestData['dataKubun'],
             'showHacchuComment' => $requestData['showHacchuComment'],
             'unitKubun'         => $requestData['unitKubun'],
-            'showShokuzaiCode'  => $requestData['showShokuzaiCode'],
+            'showMeisaiCode'    => $requestData['showMeisaiCode'],
             'meisaiDataKubun'   => $requestData['meisaiDataKubun'],
             'targetDateFrom'    => $requestData['targetDateFrom'],
             'targetDateRange'   => $requestData['targetDateRange'],
@@ -975,7 +976,7 @@ SQL;
 
     //endregion
 
-    //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
+    //region kickExePreviewメソッドでの利用メソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
      *
@@ -990,57 +991,65 @@ SQL;
     public function insertPreviewLogTables(string $createDateTime, array $requestData, string $programId): string
     {
         $criteriaList = [];
-        $criteria = '';
 
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
-                    } else {
-                        $criteria = '指定無し';
-                    }
-                }
-                break;
+        //・出力区分
+        $criteria = Thr190Define::getDataKubunName($requestData['dataKubun']);
+        $criteriaList[] = ['name' => '出力区分', 'value' => $criteria];
+
+        //・発注コメント表示
+        $criteria = $requestData['showHacchuComment'] ? 'あり' : '無し';
+        $criteriaList[] = ['name' => '発注コメント表示', 'value' => $criteria];
+
+        //・表示単位
+        $criteria = Thr190Define::getUnitKubunName($requestData['unitKubun']);
+        $criteriaList[] = ['name' => '表示単位', 'value' => $criteria];
+
+        //・明細コード表示
+        $criteria = Thr190Define::getShowKubunName($requestData['showMeisaiCode']);
+        $criteriaList[] = ['name' => '明細コード表示', 'value' => $criteria];
+
+        //・表示内容
+        $criteria = Thr190Define::getMeisaiDataKubunName($requestData['meisaiDataKubun']);
+        $criteriaList[] = ['name' => '表示内容', 'value' => $criteria];
+
+        //・基点納品日
+        $targetDateFrom = date_create_immutable($requestData['targetDateFrom']);
+        $criteria = $targetDateFrom->format(DateTimeUtility::DATE_JP);
+        $criteria .= '(' . DateTimeUtility::getWeekdayAbbr($targetDateFrom) . ') より' . $requestData['targetDateRange'] . '日間';
+        $criteriaList[] = ['name' => '基点納品日', 'value' => $criteria];
+
+        //・企業
+        if ($requestData['pageName'] && Thr190Define::hasPageBreak_Kigyo($requestData['sortOrder']) && !Thr190Define::hasPageBreak_Tenpo($requestData['sortOrder'])) {
+            $criteriaList[] = ['name' => '企業', 'value' => $requestData['pageName']];
+        } elseif ($requestData['kigyoName']) {
+            $criteriaList[] = ['name' => '企業', 'value' => $requestData['kigyoName']];
         }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
 
+        //・店舗
+        if ($requestData['pageName'] && Thr190Define::hasPageBreak_Tenpo($requestData['sortOrder'])) {
+            $criteriaList[] = ['name' => '店舗', 'value' => $requestData['pageName']];
+        } elseif ($requestData['tenpoName']) {
+            $criteriaList[] = ['name' => '店舗', 'value' => $requestData['tenpoName']];
+        }
+
+        //・部門
+        if ($requestData['bumonName']) {
+            $criteriaList[] = ['name' => '部門', 'value' => $requestData['bumonName']];
+        }
+
+        //・科目
+        if ($requestData['kamokuName']) {
+            $criteriaList[] = ['name' => '科目', 'value' => $requestData['kamokuName']];
+        }
+
+        //・仕入先
+        if ($requestData['shiiresakiName']) {
+            $criteriaList[] = ['name' => '仕入先', 'value' => $requestData['shiiresakiName']];
+        }
+
+        //・出力順
+        $criteria = Thr190Define::getSortOrderName($requestData['sortOrder']);
+        $criteriaList[] = ['name' => '出力順', 'value' => $criteria];
 
         $dao = new LPreviewLogDao($this->info);
         $shoriId = $dao->insertPreviewLog($createDateTime, $programId, '');
@@ -1050,8 +1059,6 @@ SQL;
 
     /**
      * [L_プレビューログF]と[L_プレビュー検索条件F] の削除処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * プレビュー用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
@@ -1066,11 +1073,9 @@ SQL;
     }
     //endregion
 
-    //region waitPreviewメソッドでの利用を想定したサンプルメソッド
+    //region waitPreviewメソッドでの利用メソッド
     /**
      * [L_プレビューログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId 処理ID
      * @return string [L_プレビューログF].[処理ｽﾃｰﾀｽ]
@@ -1085,8 +1090,6 @@ SQL;
     /**
      * [L_プレビューログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * プレビュー用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
      *
@@ -1100,7 +1103,7 @@ SQL;
     }
     //endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+    //region loadHistoryLayerメソッドでの利用メソッド
     /**
      * [L_プレビューログF] の取得処理。
      *
