@@ -164,7 +164,7 @@ class Thr190Controller extends BaseAspitHacchuController
                 'dataKubun'               => Thr190Define::DATA_KUBUN_HACCHU_RESULT,
                 'showHacchuComment'       => '0',
                 'unitKubun'               => Thr190Define::UNIT_KUBUN_HACCHU,
-                'showShokuzaiCode'        => Thr190Define::SHOW_KUBUN_HIDE,
+                'showMeisaiCode'          => Thr190Define::SHOW_KUBUN_HIDE,
                 'meisaiDataKubun'         => Thr190Define::MEISAI_DATA_KUBUN_QUANTITY,
                 'targetDateFrom'          => '',
                 'targetDateRange'         => '7',
@@ -254,7 +254,7 @@ class Thr190Controller extends BaseAspitHacchuController
                 'dataKubun'               => Thr190Define::DATA_KUBUN_HACCHU_RESULT,
                 'showHacchuComment'       => '0',
                 'unitKubun'               => Thr190Define::UNIT_KUBUN_HACCHU,
-                'showShokuzaiCode'        => Thr190Define::SHOW_KUBUN_HIDE,
+                'showMeisaiCode'          => Thr190Define::SHOW_KUBUN_HIDE,
                 'meisaiDataKubun'         => Thr190Define::MEISAI_DATA_KUBUN_QUANTITY,
                 'targetDateFrom'          => '',
                 'targetDateRange'         => '7',
@@ -268,6 +268,7 @@ class Thr190Controller extends BaseAspitHacchuController
                 'kamokuName'              => '',
                 'shiiresaki'              => '',
                 'shiiresakiName'          => '',
+                'sortOrder'               => '',
                 'sortOrder_normal'        => '',
                 'sortOrder_hacchuComment' => '',
                 'fcmode'                  => $this->getFCMode(),
@@ -275,7 +276,9 @@ class Thr190Controller extends BaseAspitHacchuController
                 'baseDate'                => $this->getBaseDate(),
                 'createDateTime'          => '',
             ];
-        $requestData['sortOrder'] = $requestData['showHacchuComment'] ? $requestData['sortOrder_hacchuComment'] : $requestData['sortOrder_normal'];
+        if (empty($requestData['sortOrder'])) {
+            $requestData['sortOrder'] = $requestData['showHacchuComment'] ? $requestData['sortOrder_hacchuComment'] : $requestData['sortOrder_normal'];
+        }
         $dao = new Thr190Dao($this);
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
         $aspitId = $this->getAspitSession()->aspitId();
@@ -364,7 +367,7 @@ class Thr190Controller extends BaseAspitHacchuController
                 'dataKubun'               => Thr190Define::DATA_KUBUN_HACCHU_RESULT,
                 'showHacchuComment'       => '0',
                 'unitKubun'               => Thr190Define::UNIT_KUBUN_HACCHU,
-                'showShokuzaiCode'        => Thr190Define::SHOW_KUBUN_HIDE,
+                'showMeisaiCode'          => Thr190Define::SHOW_KUBUN_HIDE,
                 'meisaiDataKubun'         => Thr190Define::MEISAI_DATA_KUBUN_QUANTITY,
                 'targetDateFrom'          => '',
                 'targetDateRange'         => '7',
@@ -378,6 +381,7 @@ class Thr190Controller extends BaseAspitHacchuController
                 'kamokuName'              => '',
                 'shiiresaki'              => '',
                 'shiiresakiName'          => '',
+                'sortOrder'               => '',
                 'sortOrder_normal'        => '',
                 'sortOrder_hacchuComment' => '',
                 'fcmode'                  => $this->getFCMode(),
@@ -385,6 +389,9 @@ class Thr190Controller extends BaseAspitHacchuController
                 'baseDate'                => $this->getBaseDate(),
                 'createDateTime'          => '',
             ];
+        if (empty($requestData['sortOrder'])) {
+            $requestData['sortOrder'] = $requestData['showHacchuComment'] ? $requestData['sortOrder_hacchuComment'] : $requestData['sortOrder_normal'];
+        }
         $dao = new Thr190Dao($this);
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
         $aspitId = $this->getAspitSession()->aspitId();

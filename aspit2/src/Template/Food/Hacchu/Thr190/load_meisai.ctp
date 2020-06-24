@@ -33,7 +33,7 @@ $meisaiDataKubun = $requestData['meisaiDataKubun'];
 <?= $this->AspitFood->hidden('dataKubun', ['val' => $requestData['dataKubun']]); ?>
 <?= $this->AspitFood->hidden('showHacchuComment', ['val' => $requestData['showHacchuComment']]); ?>
 <?= $this->AspitFood->hidden('unitKubun', ['val' => $requestData['unitKubun']]); ?>
-<?= $this->AspitFood->hidden('showShokuzaiCode', ['val' => $requestData['showShokuzaiCode']]); ?>
+<?= $this->AspitFood->hidden('showMeisaiCode', ['val' => $requestData['showMeisaiCode']]); ?>
 <?= $this->AspitFood->hidden('meisaiDataKubun', ['val' => $requestData['meisaiDataKubun']]); ?>
 <?= $this->AspitFood->hidden('targetDateFrom', ['val' => $requestData['targetDateFrom']]); ?>
 <?= $this->AspitFood->hidden('targetDateRange', ['val' => $requestData['targetDateRange']]); ?>

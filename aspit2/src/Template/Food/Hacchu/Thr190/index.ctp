@@ -110,10 +110,10 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    食材コード表示
+                    明細コード表示
                 </td>
                 <td>
-                    <?= $this->AspitFood->radio('showShokuzaiCode', Thr190Define::getShowKubunList(), ['val' => Thr190Define::SHOW_KUBUN_HIDE]); ?>
+                    <?= $this->AspitFood->radio('showMeisaiCode', Thr190Define::getShowKubunList(), ['val' => Thr190Define::SHOW_KUBUN_HIDE]); ?>
                 </td>
             </tr>
             <?php if (!$searchFormData['hideKingaku']): ?>
