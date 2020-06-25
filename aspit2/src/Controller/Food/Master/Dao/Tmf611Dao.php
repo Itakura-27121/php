@@ -3033,7 +3033,7 @@ SQL;
             //付与年月日
             $paidHolidayStartDate = $updateData['paidHolidayAddDate'];
             //付与前残日数 - 前期付与日数(※マイナスの場合、0)
-            $loseDayCount = bcsub($updateData['paidHolidayHaveDayCountBeforeAdd'], $updateData['paidHolidayAddDayCountPrev'], 1);
+            $loseDayCount = bcadd(bcsub($updateData['paidHolidayHaveDayCountBeforeAdd'], $updateData['paidHolidayAddDayCountPrev'], 1), $updateData['useDayCount'], 1);
             if ((float)$loseDayCount < 0) {
                 $loseDayCount = '0';
             }
