@@ -92,7 +92,11 @@ $pattern = $requestData['pattern'];
             $pageInfoListList[1][5] = $requestData['tenpoName'];
         } else {
             if (count($pageList) === 1) {
-                $pageInfoListList[1][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $requestData['tenpoName'];
+                $tenpoName = '';
+                foreach ($pageList as $value) {
+                    $tenpoName = $value;
+                }
+                $pageInfoListList[1][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $tenpoName;
             } else {
                 $pageInfoListList[1][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
             }
@@ -115,7 +119,11 @@ $pattern = $requestData['pattern'];
             $pageInfoListList[2][4] = '：';
             if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
                 if (count($pageList) === 1) {
-                    $pageInfoListList[2][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $requestData['shiiresakiName'];
+                    $shiiresakiName = '';
+                    foreach ($pageList as $value) {
+                        $shiiresakiName = $value;
+                    }
+                    $pageInfoListList[2][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $shiiresakiName;
                 } else {
                     $pageInfoListList[2][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
                 }

@@ -458,9 +458,9 @@ SQL;
             $tenpoPkeyList = explode(',', $requestData['tenpo']);
         }
         if ($aspitSession->workUserType() === UserType::SHIIRE) {
-            $dao->insertCriteria_Tenpo($createDateTime, $requestData['kigyoTenpo'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList);
+            $dao->insertCriteria_Tenpo($createDateTime, $requestData['kigyoTenpo'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList, $requestData['kigyo']);
         } else {
-            $dao->insertCriteria_Tenpo($createDateTime, $requestData['fcmode'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList);
+            $dao->insertCriteria_Tenpo($createDateTime, $requestData['fcmode'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList, $requestData['kigyo']);
         }
     }
 
