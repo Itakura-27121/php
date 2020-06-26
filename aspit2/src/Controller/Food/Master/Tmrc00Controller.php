@@ -205,10 +205,7 @@ class Tmrc00Controller extends BaseAspitMasterController
             }
             $rowList = $dao->selectRowList($requestData, $pageCode);
             if ($rowList) {
-                $date = date_create_immutable($requestData['targetDate']);
-                for ($diff = 0; $diff < 31; $diff++) {
-                    $colList[] = $date->modify("+{$diff} day");
-                }
+                $colList = $dao->selectColList($requestData);
                 $detailList = $dao->selectDetailList($requestData, $pageCode);
                 //・レコード取得ＯＫ
                 $resultCode = CODE_SUCCESSFUL;

@@ -41,7 +41,7 @@
 /*region loadMeisai用 */
 
 #pageInfoArea_loadMeisai {
-    max-width: 850px;
+    width: 850px;
     padding: 10px;
     background-color: #ffffff;
 }
@@ -56,6 +56,18 @@
 
 #paginationArea_loadMeisai {
     width: 850px;
+}
+
+#paginationArea_loadMeisai .preview-pdf-button {
+    width: auto;
+    height: 15px;
+    margin: 5px;
+    border: 1px solid #c8c8c8;
+    padding: 3px;
+    border-radius: 3px;
+    font-size: 9pt;
+    font-weight: bold;
+    color: #696969;
 }
 
 #descriptionArea_loadMeisai {
@@ -113,6 +125,12 @@
     text-indent: 2em;
 }
 
+#detailTable_loadMeisai tr td.cell-plain.cell-month {
+    text-align: left;
+    padding: 0 0 0 5px;
+}
+
+#detailTable_loadMeisai tr td.cell-plain.cell-holiday,
 #detailTable_loadMeisai tr td.cell-plain.cell-weekday-1 {
     background-color: #ffafaf;
 }

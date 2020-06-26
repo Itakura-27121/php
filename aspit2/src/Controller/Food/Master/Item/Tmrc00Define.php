@@ -8,7 +8,6 @@ namespace App\Controller\Food\Master\Item;
 
 //インポート
 use App\Common\Utility\DateTimeUtility;
-use DateTimeInterface;
 
 /**
  * 「配送確認カレンダ」画面の定義情報管理用アイテムクラス。
@@ -158,27 +157,38 @@ class Tmrc00Define
     const LOWER_SIDE = 2;
 
     /**
+     * 日別セル用の色クラスの取得処理。
+     *
+     * @param array $date 年月日情報
+     * @return string 色クラス
+     */
+    public static function getCellColorClass(array $date): string
+    {
+        return $date['祝祭日フラグ'] ? 'cell-holiday' : 'cell-weekday-' . $date['曜日'];
+    }
+
+    /**
      * 明細のセルの表示情報取得処理。
      *
-     * @param string            $pattern    表示パターン
-     * @param int               $side       UPPER_SIDE or LOWER_SIDE
-     * @param array             $detailList 明細の詳細情報リスト
-     * @param string            $keyPrefix  セル特定用キーのプレフィックス
-     * @param DateTimeInterface $date       対象日付
+     * @param string $pattern    表示パターン
+     * @param int    $side       UPPER_SIDE or LOWER_SIDE
+     * @param array  $detailList 明細の詳細情報リスト
+     * @param string $keyPrefix  セル特定用キーのプレフィックス
+     * @param array  $date       年月日情報
      * @return array [コンテンツテキスト, セルのCSS用class]
      */
-    public static function getCellContents(string $pattern, int $side, array $detailList, string $keyPrefix, DateTimeInterface $date): array
+    public static function getCellContents(string $pattern, int $side, array $detailList, string $keyPrefix, array $date): array
     {
-        $key = $keyPrefix . $date->format(DateTimeUtility::DATE);
+        $key = $keyPrefix . $date['年月日'];
         $text = '';
-        $colorClass = 'cell-weekday-' . DateTimeUtility::getWeekdayNumber($date);
+        $colorClass = Tmrc00Define::getCellColorClass($date);
         if (array_key_exists($key, $detailList)) {
             $detailData = $detailList[$key];
             if ($pattern === Tmrc00Define::PATTERN_SHIME) {
                 //締情報の場合、上段は発注締時間の時、下段は発注締時間の分(※ただし、30以外は非表示)
                 switch ($side) {
                     case Tmrc00Define::UPPER_SIDE:
-                        $text = $detailData['発注締時間'] ? substr($detailData['発注締時間'], 0, 2) : '';
+                        $text = $detailData['発注締時間'] ? (int)substr($detailData['発注締時間'], 0, 2) : '';
                         break;
                     case Tmrc00Define::LOWER_SIDE:
                         $text = $detailData['発注締時間'] ? substr($detailData['発注締時間'], -2) : '';
@@ -206,7 +216,7 @@ class Tmrc00Define
                                     $text = date_create_immutable($detailData['発注日'])->format(DateTimeUtility::FORMAT_DAY);
                                     break;
                                 case Tmrc00Define::LOWER_SIDE:
-                                    $text = str_replace(':', '', $detailData['発注締時間']);
+                                    $text = ((int)substr($detailData['発注締時間'], 0, 2)) . substr($detailData['発注締時間'], -2);
                                     break;
                             }
                             break;
@@ -240,7 +250,7 @@ class Tmrc00Define
                             $colorClass = 'cell-irregular-shime';
                         }
                     }
-                    if ($date->format('Y/m') === date_create_immutable($detailData['発注日'])->format('Y/m')) {
+                    if (substr($date['年月日'], 0, 7) === date_create_immutable($detailData['発注日'])->format('Y/m')) {
                         if ($pattern === Tmrc00Define::PATTERN_HAISOU && $side === Tmrc00Define::UPPER_SIDE) {
                             //年月が同じ場合、発注日の月を非表示
                             $text = '';

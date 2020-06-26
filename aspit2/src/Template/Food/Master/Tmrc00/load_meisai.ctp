@@ -30,7 +30,7 @@ $dummyPagingData = new PagingItem();
 $dummyPagingData->page = array_search($pageCode, $pageCodeList) + 1;
 $dummyPagingData->maxpage = count($pageCodeList);
 $monthList = array_reduce($colList, function ($carry, $date) {
-    $month = $date->format('n');
+    $month = $date['月'];
     if (!array_key_exists($month, $carry)) {
         $carry[$month] = 1;
     } else {
@@ -92,7 +92,11 @@ $pattern = $requestData['pattern'];
             $pageInfoListList[1][5] = $requestData['tenpoName'];
         } else {
             if (count($pageList) === 1) {
-                $pageInfoListList[1][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $requestData['tenpoName'];
+                $tenpoName = '';
+                foreach ($pageList as $value) {
+                    $tenpoName = $value;
+                }
+                $pageInfoListList[1][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $tenpoName;
             } else {
                 $pageInfoListList[1][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
             }
@@ -115,7 +119,11 @@ $pattern = $requestData['pattern'];
             $pageInfoListList[2][4] = '：';
             if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
                 if (count($pageList) === 1) {
-                    $pageInfoListList[2][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $requestData['shiiresakiName'];
+                    $shiiresakiName = '';
+                    foreach ($pageList as $value) {
+                        $shiiresakiName = $value;
+                    }
+                    $pageInfoListList[2][5] = $this->AspitFood->hidden('loadMeisai_page', ['val' => $pageCode]) . $shiiresakiName;
                 } else {
                     $pageInfoListList[2][5] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
                 }
@@ -137,10 +145,10 @@ $pattern = $requestData['pattern'];
 </div>
 <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
     <?php if ($dummyPagingData->maxpage > 1): ?>
-        <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">全データ出力</div>
-        <div id="previewPage_loadMeisai" class="toggle-checkbox-button text-button">選択データ出力</div>
+        <div id="previewAll_loadMeisai" class="preview-pdf-button text-button">全データ出力</div>
+        <div id="previewPage_loadMeisai" class="preview-pdf-button text-button">選択データ出力</div>
     <?php else: ?>
-        <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">データ出力</div>
+        <div id="previewAll_loadMeisai" class="preview-pdf-button text-button">データ出力</div>
     <?php endif; ?>
     <?= $this->AspitPaginator->prev($dummyPagingData, 'loadMeisai_'); ?>
     <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
@@ -177,17 +185,17 @@ $pattern = $requestData['pattern'];
                 <?= Tmrc00Define::getDateNameByPattern($pattern); ?>
             </td>
             <?php foreach ($monthList as $month => $colCount): ?>
-                <td class="cell-plain" colspan="<?= $colCount; ?>"><?= $month; ?>月</td>
+                <td class="cell-plain cell-month" colspan="<?= $colCount; ?>"><?= $month; ?>月</td>
             <?php endforeach; ?>
         </tr>
         <tr>
             <?php foreach ($colList as $date): ?>
-                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= $date->format(DateTimeUtility::FORMAT_DAY); ?></td>
+                <td class="cell-plain <?= Tmrc00Define::getCellColorClass($date); ?>"><?= $date['日']; ?></td>
             <?php endforeach; ?>
         </tr>
         <tr>
             <?php foreach ($colList as $date): ?>
-                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= DateTimeUtility::getWeekdayAbbr($date); ?></td>
+                <td class="cell-plain <?= Tmrc00Define::getCellColorClass($date); ?>"><?= DateTimeUtility::getWeekdayAbbrByWeekdayNumber($date['曜日']); ?></td>
             <?php endforeach; ?>
         </tr>
         </thead>
