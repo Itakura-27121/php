@@ -188,7 +188,7 @@ class Tmrc00Define
                 //締情報の場合、上段は発注締時間の時、下段は発注締時間の分(※ただし、30以外は非表示)
                 switch ($side) {
                     case Tmrc00Define::UPPER_SIDE:
-                        $text = $detailData['発注締時間'] ? substr($detailData['発注締時間'], 0, 2) : '';
+                        $text = $detailData['発注締時間'] ? (int)substr($detailData['発注締時間'], 0, 2) : '';
                         break;
                     case Tmrc00Define::LOWER_SIDE:
                         $text = $detailData['発注締時間'] ? substr($detailData['発注締時間'], -2) : '';
