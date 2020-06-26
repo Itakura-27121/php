@@ -111,6 +111,7 @@ SELECT
  FROM [WM_配送確認カレンダ2020_対象店舗]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
+ AND [有効フラグ] = 1
  ORDER BY
  [企業CD]
 ,[店舗CD]
