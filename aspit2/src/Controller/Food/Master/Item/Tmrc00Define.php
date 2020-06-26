@@ -216,7 +216,7 @@ class Tmrc00Define
                                     $text = date_create_immutable($detailData['発注日'])->format(DateTimeUtility::FORMAT_DAY);
                                     break;
                                 case Tmrc00Define::LOWER_SIDE:
-                                    $text = str_replace(':', '', $detailData['発注締時間']);
+                                    $text = ((int)substr($detailData['発注締時間'], 0, 2)) . substr($detailData['発注締時間'], -2);
                                     break;
                             }
                             break;
