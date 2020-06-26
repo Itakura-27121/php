@@ -137,10 +137,10 @@ $pattern = $requestData['pattern'];
 </div>
 <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
     <?php if ($dummyPagingData->maxpage > 1): ?>
-        <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">全データ出力</div>
-        <div id="previewPage_loadMeisai" class="toggle-checkbox-button text-button">選択データ出力</div>
+        <div id="previewAll_loadMeisai" class="preview-pdf-button text-button">全データ出力</div>
+        <div id="previewPage_loadMeisai" class="preview-pdf-button text-button">選択データ出力</div>
     <?php else: ?>
-        <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">データ出力</div>
+        <div id="previewAll_loadMeisai" class="preview-pdf-button text-button">データ出力</div>
     <?php endif; ?>
     <?= $this->AspitPaginator->prev($dummyPagingData, 'loadMeisai_'); ?>
     <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
@@ -177,7 +177,7 @@ $pattern = $requestData['pattern'];
                 <?= Tmrc00Define::getDateNameByPattern($pattern); ?>
             </td>
             <?php foreach ($monthList as $month => $colCount): ?>
-                <td class="cell-plain" colspan="<?= $colCount; ?>"><?= $month; ?>月</td>
+                <td class="cell-plain cell-month" colspan="<?= $colCount; ?>"><?= $month; ?>月</td>
             <?php endforeach; ?>
         </tr>
         <tr>
