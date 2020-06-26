@@ -107,6 +107,17 @@ class DateTimeUtility
     }
 
     /**
+     * 入力された「日曜日:'1' ～ 土曜日:'7'」の数値文字列から曜日略称「'日' ～ '土'」の文字列を返却します。
+     *
+     * @param string $weekdayNumber 「日曜日:'1' ～ 土曜日:'7'」の数値文字列
+     * @return string 曜日略称「'日' ～ '土'」
+     */
+    public static function getWeekdayAbbrByWeekdayNumber(string $weekdayNumber): string
+    {
+        return self::WEEKDAYS_SHORT[$weekdayNumber - 1];
+    }
+
+    /**
      * 入力されたDateTime入力日付から曜日略称「'日' ～ '土'」の文字列を返却します。
      *
      * @param DateTimeInterface $dateTime 入力日付

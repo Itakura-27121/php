@@ -130,6 +130,7 @@
     padding: 0 0 0 5px;
 }
 
+#detailTable_loadMeisai tr td.cell-plain.cell-holiday,
 #detailTable_loadMeisai tr td.cell-plain.cell-weekday-1 {
     background-color: #ffafaf;
 }

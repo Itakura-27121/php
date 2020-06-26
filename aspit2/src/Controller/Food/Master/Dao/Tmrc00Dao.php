@@ -264,6 +264,34 @@ SQL;
     }
 
     /**
+     * 明細の列情報リスト（つまり日付の値のリスト）を取得する。
+     *
+     * @param array  $requestData 画面からのリクエストデータ
+     * @return array 明細の詳細情報リスト（３次元配列）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectColList(array $requestData): array
+    {
+        $sql = <<<SQL
+SELECT
+ [年月日]
+,DATEPART(DAY, [年月日]) AS 日
+,DATEPART(WEEKDAY, [年月日]) AS 曜日
+,DATEPART(MONTH, [年月日]) AS 月
+,CASE WHEN EXISTS (SELECT * FROM [M_祝祭日] WHERE [M_祝祭日].[年月日] = [Z_年月日].[年月日]) THEN 1 ELSE 0 END AS 祝祭日フラグ
+ FROM [Z_年月日]
+ WHERE [年月日] BETWEEN :targetDateFrom AND :targetDateTo
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('targetDateFrom', $requestData['targetDate']);
+        $stmt->bindStrValue('targetDateTo', date_create_immutable($requestData['targetDate'])->modify('+30 day')->format(DateTimeUtility::DATE));
+
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
      * 明細の詳細情報リスト（つまり各セルの値のリスト）を取得する。
      *
      * @param array  $requestData 画面からのリクエストデータ

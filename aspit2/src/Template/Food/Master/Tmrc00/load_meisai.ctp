@@ -30,7 +30,7 @@ $dummyPagingData = new PagingItem();
 $dummyPagingData->page = array_search($pageCode, $pageCodeList) + 1;
 $dummyPagingData->maxpage = count($pageCodeList);
 $monthList = array_reduce($colList, function ($carry, $date) {
-    $month = $date->format('n');
+    $month = $date['月'];
     if (!array_key_exists($month, $carry)) {
         $carry[$month] = 1;
     } else {
@@ -182,12 +182,12 @@ $pattern = $requestData['pattern'];
         </tr>
         <tr>
             <?php foreach ($colList as $date): ?>
-                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= $date->format(DateTimeUtility::FORMAT_DAY); ?></td>
+                <td class="cell-plain <?= Tmrc00Define::getCellColorClass($date); ?>"><?= $date['日']; ?></td>
             <?php endforeach; ?>
         </tr>
         <tr>
             <?php foreach ($colList as $date): ?>
-                <td class="cell-plain cell-weekday-<?= DateTimeUtility::getWeekdayNumber($date); ?>"><?= DateTimeUtility::getWeekdayAbbr($date); ?></td>
+                <td class="cell-plain <?= Tmrc00Define::getCellColorClass($date); ?>"><?= DateTimeUtility::getWeekdayAbbrByWeekdayNumber($date['曜日']); ?></td>
             <?php endforeach; ?>
         </tr>
         </thead>
