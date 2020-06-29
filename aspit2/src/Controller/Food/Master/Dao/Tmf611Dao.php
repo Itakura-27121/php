@@ -2595,26 +2595,36 @@ SQL;
     {
         $sql = <<<SQL
 SELECT TOP 1
-  lTRIM(STR(今期付与日数, 4, 1)) 今期付与日数
-  , lTRIM(STR(今期繰越日数, 4, 1)) 今期繰越日数
-  , lTRIM(STR(失効日数, 4, 1)) 失効日数
-  , lTRIM(STR(現在有休残日数, 4, 1)) 現在有休残日数
-  , lTRIM(STR(CASE WHEN 現在有休残日数 < 失効日数 THEN 0 ELSE 現在有休残日数 - 失効日数 END, 4, 1)) 前期からの繰越日数
-  , 今回付与回数
-  , 開始日
-  , 更新日付
-FROM B_期間別有休残F WITH(NOLOCK) 
-WHERE
-  企業CD = :kigyoCode
-  AND 社員CD = :shainCode
-ORDER BY
-  開始日 DESC
+  lTRIM(STR(有休.今期付与日数, 4, 1)) 今期付与日数
+  , lTRIM(STR(有休.今期繰越日数, 4, 1)) 今期繰越日数
+  , lTRIM(STR(CASE WHEN 有休.今回付与回数 < 1 THEN 0 ELSE 有休.現在有休残日数 - 有休.今期付与日数 END + ISNULL(消化集計.消化日, 0), 4, 1)) 失効日数
+  , lTRIM(STR(有休.現在有休残日数, 4, 1)) 現在有休残日数
+  , lTRIM(STR(有休.現在有休残日数 - (CASE WHEN 有休.今回付与回数 < 1 THEN 0 ELSE 有休.現在有休残日数 - 有休.今期付与日数 END + ISNULL(消化集計.消化日, 0)), 4, 1)) 前期からの繰越日数
+  , 有休.今回付与回数
+  , 有休.開始日
+  , 有休.更新日付
+FROM B_期間別有休残F AS 有休 WITH(NOLOCK) 
+LEFT JOIN (SELECT 企業CD, 社員CD, SUM(CASE WHEN 付与区分 IN (1, 3) THEN -1 * 消化日 ELSE 消化日 END) AS 消化日 
+              FROM B_日別有休消化F AS 消化 WITH(NOLOCK)
+             WHERE 消化.企業CD = :kigyoCode1
+               AND 消化.社員CD = :shainCode1
+               AND 消化.年月日 >= :nengappi
+             GROUP BY 企業CD, 社員CD
+ ) AS 消化集計
+   ON 消化集計.企業CD = 有休.企業CD
+  AND 消化集計.社員CD = 有休.社員CD
+WHERE 有休.企業CD = :kigyoCode2
+  AND 有休.社員CD = :shainCode2
+ORDER BY 開始日 DESC
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('shainCode', $shainCode);
+        $stmt->bindIntValue('kigyoCode1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode2', $kigyoCode);
+        $stmt->bindIntValue('shainCode1', $shainCode);
+        $stmt->bindIntValue('shainCode2', $shainCode);
+        $stmt->bindStrValue('nengappi', date_create_immutable('now')->format(DateTimeUtility::DATE));
         return $stmt->selectFirstRow();
     }
 
