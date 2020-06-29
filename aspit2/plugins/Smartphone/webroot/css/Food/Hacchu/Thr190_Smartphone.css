@@ -17,3 +17,21 @@
 }
 
 /*endregion*/
+
+/*region loadMeisai用 */
+
+#pageInfoArea_loadMeisai {
+    width: 90%;
+    padding: 5px;
+}
+
+#pageInfoTable_loadMeisai tr td {
+    height: 25px;
+}
+
+#detailTable_loadMeisai tbody tr td.cell-plain {
+    height: auto;
+    font-size: 8pt;
+}
+
+/*endregion*/

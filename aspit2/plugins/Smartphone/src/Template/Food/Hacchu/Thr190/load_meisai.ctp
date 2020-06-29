@@ -1,138 +1,147 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Hacchu\Item\Thr190Define;
 use App\View\AspitFoodView;
 
 /**
  * 「入荷予定／発注実績一覧」の明細画面のCTPファイル（スマートフォン用）。
- *
- * TODO: 無限スクロール対応が必要な場合は、load_meisai_for_append.ctp と load_meisai_included.ctp が必要です。
- * TODO: その場合は当面の所、サンプルの『Spl020』を参照してください。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
+ * @var string        $workUserType
+ * @var string        $nouhinDateLabel
+ * @var array         $pageList
+ * @var string        $pageCode
+ * @var string        $kigyoName
+ * @var array         $colList
+ * @var array         $detailList
  * @version  Rev 20.6.15  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 新規作成 by 吉村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+//ヘッダ固定用
+$fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
+$pageCodeList = array_keys($pageList);
+$sortOrder = $requestData['sortOrder'];
+$meisaiDataKubun = $requestData['meisaiDataKubun'];
 ?>
 
-<?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="buttonAreaContainer_loadMeisai">
-        <div id="buttonArea_loadMeisai">
-            <div id="loadMeisai_toggleOn" class="toggle-checkbox-button text-button base-color-button">全選択</div>
-            <div id="loadMeisai_toggleOff" class="toggle-checkbox-button text-button base-color-button">全選択解除</div>
-        </div>
-    </div>
-    <div id="detailArea_loadMeisai">
-        <?php foreach ($pagingData->data as $key => $row): ?>
-            <?php
-            //TODO: 無限スクロール対応の場合、load_meisai_for_append.ctpと共通でinclude
-            //TODO: 無限スクロール対応の場合以下の内容は、『include 'load_meisai_included.ctp';』
-            ?>
-            <table id="detailTable_loadMeisai_<?= h($key); ?>" class="denpyo-meisai-table border-table">
-                <thead>
-                <tr>
-                    <td class="criteria-cell-label" colspan="2">
-                        <div class="flexbox-space-between">
-                            <div>
-                                <span>コード：<?= h($row['プロトタイプCD']); ?></span>
-                            </div>
-                            <div>
-                                <span>
-                                    <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                                    削除
-                                </span>
-                            </div>
-                            <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                            <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
-                        </div>
-                    </td>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td class="criteria-cell-label">名称</td>
-                    <td class="cell-plain">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">区分</td>
-                    <td class="cell-plain">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label description">
-                        数量<input type="hidden" class="id" value="description_amount">
-                    </td>
-                    <td class="cell-plain">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td class="cell-plain">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td class="cell-plain">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->hidden('dataKubun', ['val' => $requestData['dataKubun']]); ?>
+<?= $this->AspitFood->hidden('showHacchuComment', ['val' => $requestData['showHacchuComment']]); ?>
+<?= $this->AspitFood->hidden('unitKubun', ['val' => $requestData['unitKubun']]); ?>
+<?= $this->AspitFood->hidden('showMeisaiCode', ['val' => $requestData['showMeisaiCode']]); ?>
+<?= $this->AspitFood->hidden('meisaiDataKubun', ['val' => $requestData['meisaiDataKubun']]); ?>
+<?= $this->AspitFood->hidden('targetDateFrom', ['val' => $requestData['targetDateFrom']]); ?>
+<?= $this->AspitFood->hidden('targetDateRange', ['val' => $requestData['targetDateRange']]); ?>
+<?= $this->AspitFood->hidden('kigyo', ['val' => $requestData['kigyo']]); ?>
+<?= $this->AspitFood->hidden('kigyoName', ['val' => $requestData['kigyoName']]); ?>
+<?= $this->AspitFood->hidden('tenpo', ['val' => $requestData['tenpo']]); ?>
+<?= $this->AspitFood->hidden('tenpoName', ['val' => $requestData['tenpoName']]); ?>
+<?= $this->AspitFood->hidden('bumon', ['val' => $requestData['bumon']]); ?>
+<?= $this->AspitFood->hidden('bumonName', ['val' => $requestData['bumonName']]); ?>
+<?= $this->AspitFood->hidden('kamoku', ['val' => $requestData['kamoku']]); ?>
+<?= $this->AspitFood->hidden('kamokuName', ['val' => $requestData['kamokuName']]); ?>
+<?= $this->AspitFood->hidden('shiiresaki', ['val' => $requestData['shiiresaki']]); ?>
+<?= $this->AspitFood->hidden('shiiresakiName', ['val' => $requestData['shiiresakiName']]); ?>
+<?= $this->AspitFood->hidden('sortOrder', ['val' => $requestData['sortOrder']]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $requestData['fcmode']]); ?>
+<?= $this->AspitFood->hidden('tenpoKubun', ['val' => $requestData['tenpoKubun']]); ?>
+<?= $this->AspitFood->hidden('baseDate', ['val' => $requestData['baseDate']]); ?>
+<?= $this->AspitFood->hidden('createDateTime', ['val' => $requestData['createDateTime']]); ?>
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php
+$pageInfoListList = [];
+//納品日
+$pageInfoList = [$nouhinDateLabel, '：', ''];
+$pageInfoList[2] = $requestData['targetDateFrom'];
+$pageInfoList[2] .= '～';
+$pageInfoList[2] .= date_create_immutable($requestData['targetDateFrom'])->modify('+' . ($requestData['targetDateRange'] - 1) . ' days')->format(DateTimeUtility::DATE);
+$pageInfoListList[] = $pageInfoList;
+if (Thr190Define::hasPageBreak_Kigyo($sortOrder)) {
+    if ($requestData['fcmode'] === FcMode::FC_SEE || $requestData['fcmode'] === FcMode::FC_SER) {
+        //企業
+        $pageInfoList = ['', '：', ''];
+        $pageInfoList[0] = $requestData['fcmode'] === FcMode::FC_SEE ? '企業(R)' : '企業(E)';
+        if (Thr190Define::hasPageBreak_Tenpo($sortOrder)) {
+            $pageInfoList[2] = $kigyoName;
+        } else {
+            $pageInfoList[2] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
+        }
+        $pageInfoListList[] = $pageInfoList;
+    }
+}
+if (Thr190Define::hasPageBreak_Tenpo($sortOrder)) {
+    //店舗
+    $pageInfoList = ['店舗', '：', ''];
+    $pageInfoList[2] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
+    $pageInfoListList[] = $pageInfoList;
+}
+?>
+<div id="pageInfoArea_loadMeisai" class="base-color-border">
+    <table id="pageInfoTable_loadMeisai">
+        <?php foreach ($pageInfoListList as $pageInfoList): ?>
+            <tr>
+                <?php foreach ($pageInfoList as $pageInfo): ?>
+                    <td><?= $pageInfo ?></td>
+                <?php endforeach; ?>
+            </tr>
         <?php endforeach; ?>
-        <div id="loadingWait_loadMeisai" class="width-full flexbox-center display-none">
-            <?= $this->AspitFood->loadingWaitIcon(); ?>
-        </div>
-        <div id="endBlock_loadMeisai" class="display-none">該当する明細情報を全て表示しました。</div>
-    </div>
+    </table>
+</div>
+<?php
+$dummyPagingData = new PagingItem();
+$dummyPagingData->page = array_search($pageCode, $pageCodeList) + 1;
+$dummyPagingData->maxpage = count($pageCodeList);
+?>
+<div id="paginationArea_loadMeisai" class="flexbox-flex-start">
+    <?= $this->AspitPaginator->prev($dummyPagingData, 'loadMeisai_'); ?>
+    <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
+</div>
 
-    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
-    <?php
-    /**
-     * meisaiFormに含まれる名称かどうか判定
-     *
-     * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
-     */
-    $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-        if (in_array($name, $nameList)) {
-            return true;
-        }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
-        }
-        return false;
-    };
-    ?>
-    <?php foreach ($requestData as $name => $value): ?>
-        <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php endif; ?>
-    <?php endforeach; ?>
-    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
-
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
-    <?= $this->AspitFood->formEnd(); ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'scrollForm', 'type' => 'post']); ?>
-    <input type="hidden" name="createDateTime" value="<?= $requestData['createDateTime'] ?>"/>
-    <input type="hidden" name="limit" value="<?= $pagingData->limit ?>"/>
-    <input type="hidden" name="page" value="<?= $pagingData->page ?>"/>
-    <?= $this->AspitFood->formEnd(); ?>
-
-<?php endif; ?>
+<?php
+$colCount = count($colList) + 1;
+?>
+<div id="detailArea_loadMeisai">
+    <!--suppress HtmlUnknownAttribute : ヘッダ固定の為 -->
+    <table id="detailTable_loadMeisai" class="border-table" _fixedhead="<?= $fixedHead; ?>">
+        <thead>
+        <tr>
+            <?php foreach ($colList as $date): ?>
+                <td class="criteria-cell-label">
+                    <?= $date->format('m/d'); ?><br><?= DateTimeUtility::getWeekdayAbbr($date); ?>
+                </td>
+            <?php endforeach; ?>
+            <td class="criteria-cell-label">合計</td>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td colspan="<?= $colCount; ?>" class="cell-group">
+                企業とか部門と科目とか
+            </td>
+        </tr>
+        <tr>
+            <td colspan="<?= $colCount; ?>" class="cell-group">
+                食材情報いろいろ
+            </td>
+        </tr>
+        <tr>
+            <?php foreach ($colList as $date): ?>
+                <td class="cell-plain table-cell-right">
+                    123
+                </td>
+            <?php endforeach; ?>
+            <td class="cell-plain table-cell-right">
+                123
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
