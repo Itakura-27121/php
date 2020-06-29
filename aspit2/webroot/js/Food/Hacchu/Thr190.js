@@ -86,6 +86,10 @@ function afOnloadOnce() { // jshint ignore:line
                 aspit.openConfigurePdfLayer();
                 break;
 
+            case "commandToggleCriteria":
+                //条件表示（コマンドリスト・※スマートフォン画面）
+                asToggleSearchBlock(true);
+                break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
                 if (aspit.isSmartphone()) {
@@ -664,7 +668,7 @@ function as_kickExeCreateWork(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //検索条件入力部非表示化
-    aspit.toggleSearchBlock(false);
+    asToggleSearchBlock(false);
     //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
