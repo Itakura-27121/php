@@ -101,9 +101,9 @@ class Tbr020Dao extends BaseKintaiDao
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
-        //出力履歴の件数が大量にある場合、メモリ不足でエラーが発生するため最大100件とする
+        //出力履歴の件数が大量にある場合、メモリ不足でエラーが発生するため最大50件とする
         $sql = <<<SQL
-SELECT TOP 100
+SELECT TOP 50
  処理ID
 ,作成日時
 ,実行ﾕｰｻﾞID
