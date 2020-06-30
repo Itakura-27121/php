@@ -29,9 +29,30 @@
     height: 25px;
 }
 
-#detailTable_loadMeisai tbody tr td.cell-plain {
+
+#detailTable_loadMeisai tbody tr td {
     height: auto;
+}
+
+#detailTable_loadMeisai tbody tr td.cell-group {
+    background-color: #9dc0df;
+}
+
+#detailTable_loadMeisai tbody tr td.cell-meisai {
+    background-color: #d7e5f2;
+}
+
+#detailTable_loadMeisai tbody tr td.cell-plain {
     font-size: 8pt;
+}
+
+#detailTable_loadMeisai .shokuzai-detail {
+    margin-left: 20px;
+}
+
+#detailTable_loadMeisai .hacchu-unit {
+    display: inline-block;
+    width: 150px;
 }
 
 /*endregion*/

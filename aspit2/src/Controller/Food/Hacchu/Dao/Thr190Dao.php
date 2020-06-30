@@ -324,6 +324,8 @@ SELECT
 ,[科目名称]
 ,[企業食材CD]
 ,[企業食材名称]
+,[単価単位]
+,[発注単位]
 ,[単位]
 ,[レコード種別]
 ,[発注コメント納品日]
@@ -431,10 +433,12 @@ REPLACE
                     $text1 = "仕入先：{$item['仕入先配送部門CD']} {$item['仕入先配送部門名称']}";
                     break;
                 case Thr190Define::SORT_ORDER_SHOKUZAI_TENPO:
-                    $code1 = $item['企業食材CD'];
+                    $code1 = $item['企業食材CD'] . '_' . $item['単位'];
                     $text1 = "食材：{$item['企業食材CD']} {$item['企業食材名称']}";
                     break;
             }
+            $tankaUnit = '';
+            $hacchuUnit = '';
             switch ($requestData['sortOrder']) {
                 case Thr190Define::SORT_ORDER_SHIIRESAKI_TENPO:
                 case Thr190Define::SORT_ORDER_SHOKUZAI_TENPO:
@@ -449,10 +453,20 @@ REPLACE
                 default:
                     $rowCode = $item['企業食材CD'];
                     $rowName = $item['企業食材名称'];
+                    $hacchuUnit = $item['発注単位'];
+                    $tankaUnit = $item['単価単位'];
                     break;
             }
             if (!array_key_exists($code1, $carry)) {
                 $carry[$code1] = ['text' => $text1, 'list' => []];
+                if ($requestData['sortOrder'] === Thr190Define::SORT_ORDER_SHOKUZAI_TENPO) {
+                    $carry[$code1] += [
+                        'shokuzaiCode' => $item['企業食材CD'],
+                        'shokuzaiName' => $item['企業食材名称'],
+                        'tankaUnit'    => $item['単価単位'],
+                        'hacchuUnit'   => $item['発注単位'],
+                    ];
+                }
             }
             if (!array_key_exists($code2, $carry[$code1]['list'])) {
                 $carry[$code1]['list'][$code2] = ['text' => $text2, 'commentList' => [], 'list' => []];
@@ -475,6 +489,9 @@ REPLACE
                     'unitName'       => $item['単位'],
                     'recordType'     => $item['レコード種別'],
                 ];
+                if ($tankaUnit || $hacchuUnit) {
+                    $row += ['tankaUnit' => $tankaUnit, 'hacchuUnit' => $hacchuUnit];
+                }
                 for ($idx = 1; $idx <= $requestData['targetDateRange']; $idx++) {
                     $row["quantity_{$idx}"] = $item["数量{$idx}"];
                     $row["kingaku_{$idx}"] = $item["金額{$idx}"];
