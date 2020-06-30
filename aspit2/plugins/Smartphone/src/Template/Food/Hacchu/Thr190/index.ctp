@@ -1,8 +1,8 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
+use App\Common\Enum\ExtJsLib;
+use App\Common\Enum\Food\FcMode;
+use App\Controller\Food\Hacchu\Item\Thr190Define;
 use App\View\AspitFoodView;
 
 /**
@@ -23,12 +23,11 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
- * @var array         $settingList
  * @version  Rev 20.6.15  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 新規作成 by 吉村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
+//ヘッダ固定のため、fixed_midashi.jsを利用
+$this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 ?>
-
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
 <?php if ($isPopup): ?>
@@ -39,9 +38,6 @@ use App\View\AspitFoodView;
         <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
     <?php endif; ?>
 <?php endif; ?>
-<li id="commandKickExePreview" class="text-button command-button display-none">プレビュー<br>EXE起動</li>
-<li id="commandKickExeCreateWork" class="text-button command-button display-none">EXE起動</li>
-
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
@@ -75,45 +71,106 @@ use App\View\AspitFoodView;
             <tr>
                 <td class="criteria-cell-label">
                     <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
+                        出力区分
+                        <input type="hidden" class="id" value="description_dataKubun">
                     </span>
                 </td>
                 <td>
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
+                    <div>
+                        <?= $this->AspitFood->radio('dataKubun', Thr190Define::getDataKubunList(), ['val' => Thr190Define::DATA_KUBUN_HACCHU_RESULT]); ?>
                     </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
+                    <?php if ($searchFormData['enableHacchuComment']): ?>
+                        <label id="showHacchuCommentArea">
+                            <?= $this->AspitFood->checkbox('showHacchuComment'); ?>発注コメント表示
+                        </label>
+                    <?php endif; ?>
                 </td>
             </tr>
-            <?php if ($settingList['名称検索可否']): ?>
+            <?php if (!$searchFormData['hideKingaku']): ?>
                 <tr>
                     <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
+                        表示内容
+                    </td>
                     <td>
-                        ＊ <?= $this->AspitFood->text('protoName', 30, []); ?> ＊
+                        <?= $this->AspitFood->radio('meisaiDataKubun', Thr190Define::getMeisaiDataKubunList(), ['val' => Thr190Define::MEISAI_DATA_KUBUN_QUANTITY]); ?>
                     </td>
                 </tr>
             <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label">
-                    表示件数
+                    <span class="description">
+                        <?php /* 通常は『基点納品日』 */ ?>
+                        基点<?= h($searchFormData['nouhinDateLabel']); ?>
+                        <input type="hidden" class="id" value="description_targetDateFrom">
+                    </span>
                 </td>
-                <td class="cell-criteria-field">
-                    <?= $this->AspitFood->select('pageLimit', PageLimit::getLimitedList(), ['val' => h($searchFormData['pageLimit'])]); ?>
-                    件
+                <td>
+                    <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateFrom'], ['prependBlank' => false]); ?>
+                    より
+                    <?= $this->AspitFood->numberselect('targetDateRange', range(1, 7), ['val' => 7]) ?>日間
+                </td>
+            </tr>
+            <?php if ($fcmode === FcMode::FC_SEE || $fcmode === FcMode::FC_SER): ?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        企業<?= $fcmode === FcMode::FC_SEE ? '(R)' : '(E)'; ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
+                        <?= $this->AspitFood->hidden('kigyoName'); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
+            <?php if (!$isTenpo): ?>
+                <tr>
+                    <td class="criteria-cell-label-search" id="tenpoSearchContainer">
+                        店舗<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('tenpo'); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full']) ?>
+                        <?= $this->AspitFood->hidden('tenpoName'); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    部門
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('bumon', [], ['class' => 'width-full']) ?>
+                    <?= $this->AspitFood->hidden('bumonName'); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    科目
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('kamoku', [], ['class' => 'width-full']) ?>
+                    <?= $this->AspitFood->hidden('kamokuName'); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label-search" id="shiiresakiSearchContainer">
+                    仕入先<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('shiiresakiAndDeliveryBumon'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full']) ?>
+                    <?= $this->AspitFood->hidden('shiiresakiName'); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    <span class="description">
+                        出力順
+                        <input type="hidden" class="id" value="description_sortOrder">
+                    </span>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('sortOrder_normal', Thr190Define::getSortOrderList($searchFormData['hideKingaku'], true), ['class' => 'width-full']) ?>
+                    <?= $this->AspitFood->select('sortOrder_hacchuComment', Thr190Define::getSortOrderListHacchuComment(true), ['class' => 'width-full display-none', 'disabled' => true]) ?>
                 </td>
             </tr>
         </table>
@@ -129,32 +186,12 @@ use App\View\AspitFoodView;
         検索
     </div>
 </div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_kickExeCreateWork" value="kickExeCreateWork">
-    <input type="button" id="dummy_kickExePreview" value="kickExePreview">
-    <input type="button" id="dummy_loadHistoryLayer" value="loadHistoryLayer">
-
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- * エレメント取り込みの場合は省略することもできます。
- * 省略した場合は、最初の押下時にAjaxで読み込みます。
- */
-?>
-<?= $this->element('description_protoCode') ?>
-<div class="layer-description" id="description_protoName">
+<div class="layer-description" id="description_dataKubun">
     <div class="flexbox-space-between">
-        <div class="title-main">「名称(サンプル用)」の説明</div>
+        <div class="title-main">出力区分</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -162,12 +199,38 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        LIKE検索用の名称を指定します
+        <div class="description-text-block" id="description_dataKubun_1">
+            発注実績：発注入力で入力した数量です(締前のデータも表示されます)。<br>週間発注入力分も含みます。
+        </div>
+        <div class="description-text-block" id="description_dataKubun_2">
+            納品予定：締後の入荷予定です。仕入先様より発行した新規伝票も含みます。
+        </div>
+        <?php if ($searchFormData['enableHacchuComment']): ?>
+            <div class="description-text-block" id="description_hacchuComment">
+                発注コメント表示：入力された発注コメントを表示します。<br>
+                チェックした場合は以下の条件のみ選択できます。<br>
+            </div>
+            <div class="description-text-block" id="description_hacchuCommentCriteria">
+                ＜条件＞<br>
+                <table>
+                    <tr>
+                        <td>表示内容</td>
+                        <td>：</td>
+                        <td>数量</td>
+                    </tr>
+                    <tr>
+                        <td>出力順</td>
+                        <td>：</td>
+                        <td>"仕入先コード、食材コード"</td>
+                    </tr>
+                </table>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
-<div class="layer-description" id="description_amount">
+<div class="layer-description" id="description_targetDateFrom">
     <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
+        <div class="title-main">基点<?= h($searchFormData['nouhinDateLabel']); ?></div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -175,9 +238,27 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create('now')->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
+        <div class="description-text-block">
+            指定した基点<?= h($searchFormData['nouhinDateLabel']); ?>から1週間(7日間)のデータを表示します。
+        </div>
+    </div>
+</div>
+<div class="layer-description" id="description_sortOrder">
+    <div class="flexbox-space-between">
+        <div class="title-main">出力順</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <div class="description-text-block">
+            <ul>
+                <li>表示される明細の出力順を選択します。</li>
+                <li>「仕入先」が含まれている場合は仕入先の情報も表示します。<br>また、「科目」が含まれている場合は科目の情報も表示します。</li>
+            </ul>
+        </div>
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

@@ -233,9 +233,7 @@ class Thr190Define
                         case Thr190Define::SORT_ORDER_KAMOKU_SHOKUZAI:
                         case Thr190Define::SORT_ORDER_SHIIRESAKI_SHOKUZAI:
                         case Thr190Define::SORT_ORDER_TENPO_SHOKUZAI:
-                        case Thr190Define::SORT_ORDER_SHIIRESAKI_TENPO:
                         case Thr190Define::SORT_ORDER_SHOKUZAI_TENPO:
-                        case Thr190Define::SORT_ORDER_SHIIRESAKI:
                         case Thr190Define::SORT_ORDER_SHOKUZAI:
                             return true;
                         default:
@@ -248,7 +246,9 @@ class Thr190Define
                         case Thr190Define::SORT_ORDER_KAMOKU_SHOKUZAI:
                         case Thr190Define::SORT_ORDER_SHIIRESAKI_SHOKUZAI:
                         case Thr190Define::SORT_ORDER_TENPO_SHOKUZAI:
+                        case Thr190Define::SORT_ORDER_SHIIRESAKI_TENPO:
                         case Thr190Define::SORT_ORDER_SHOKUZAI_TENPO:
+                        case Thr190Define::SORT_ORDER_SHIIRESAKI:
                         case Thr190Define::SORT_ORDER_SHOKUZAI:
                             return true;
                         default:

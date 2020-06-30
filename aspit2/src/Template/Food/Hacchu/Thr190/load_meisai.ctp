@@ -18,6 +18,7 @@ use App\View\AspitFoodView;
  * @var string        $nouhinDateLabel
  * @var array         $pageList
  * @var string        $pageCode
+ * @var string        $kigyoName
  * @var array         $colList
  * @var array         $detailList
  * @version  Rev 20.6.15  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 新規作成 by 吉村
@@ -68,7 +69,7 @@ if (Thr190Define::hasPageBreak_Kigyo($sortOrder)) {
         $pageInfoList = ['', '：', ''];
         $pageInfoList[0] = $requestData['fcmode'] === FcMode::FC_SEE ? '企業(R)' : '企業(E)';
         if (Thr190Define::hasPageBreak_Tenpo($sortOrder)) {
-            $pageInfoList[2] = 'TODO:企業名称';
+            $pageInfoList[2] = $kigyoName;
         } else {
             $pageInfoList[2] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
         }

@@ -1,0 +1,37 @@
+@charset "utf-8";
+/**
+ * 「入荷予定／発注実績一覧」スマートフォン向け画面用レイアウト調整用スタイルシート
+ *
+ * @version  Rev 20.6.15  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 新規作成 by 吉村
+ */
+
+/*region index用 */
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 190px;
+}
+
+#showHacchuCommentArea {
+    margin-left: 2px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#pageInfoArea_loadMeisai {
+    width: 90%;
+    padding: 5px;
+}
+
+#pageInfoTable_loadMeisai tr td {
+    height: 25px;
+}
+
+#detailTable_loadMeisai tbody tr td.cell-plain {
+    height: auto;
+    font-size: 8pt;
+}
+
+/*endregion*/

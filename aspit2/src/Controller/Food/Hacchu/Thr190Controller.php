@@ -195,6 +195,7 @@ class Thr190Controller extends BaseAspitHacchuController
         $workUserType = $aspitSession->workUserType();
         $pageList = [];
         $pageCode = '';
+        $kigyoName = '';
         $colList = [];
         $detailList = [];
 
@@ -215,6 +216,14 @@ class Thr190Controller extends BaseAspitHacchuController
                     $pageCode = (string)array_keys($pageList)[0];
                 }
             }
+            if (Thr190Define::hasPageBreak_Kigyo($requestData['sortOrder'])) {
+                if ($requestData['fcmode'] === FcMode::FC_SEE || $requestData['fcmode'] === FcMode::FC_SER) {
+                    if (Thr190Define::hasPageBreak_Tenpo($requestData['sortOrder'])) {
+                        //TODO: 取得する
+                        $kigyoName = 'TODO:企業名称';
+                    }
+                }
+            }
             $detailList = $dao->selectDetailList($requestData, $pageCode);
             if ($detailList) {
                 //・レコード取得ＯＫ
@@ -233,6 +242,7 @@ class Thr190Controller extends BaseAspitHacchuController
             , 'nouhinDateLabel'
             , 'pageList'
             , 'pageCode'
+            , 'kigyoName'
             , 'colList'
             , 'detailList'
         ));
