@@ -270,6 +270,35 @@ SQL;
     }
 
     /**
+     * 現在ページの企業名称を取得する。
+     *
+     * @param string $pageCode ページセレクトの選択値（企業CD+店舗CD）
+     * @return string 企業名称
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPageKigyoName(string $pageCode): string
+    {
+        $kigyoCode = (int)floor($pageCode / 10000);
+        if ($kigyoCode == $this->getAspitSession()->workComCode()) {
+            return '自企業';
+        } else {
+            //SQL構築
+            $sql = "SELECT [企業略称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode";
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+
+            try {
+                //単一項目取得
+                return $stmt->selectFirstData();
+            } catch (AspitNoRecordException $e) {
+                return '';
+            }
+        }
+    }
+
+    /**
      * 明細の詳細情報リストを取得する。
      *
      * @param array  $requestData 画面からのリクエストデータ

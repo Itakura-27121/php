@@ -216,19 +216,16 @@ class Thr190Controller extends BaseAspitHacchuController
                     $pageCode = (string)array_keys($pageList)[0];
                 }
             }
-            if (Thr190Define::hasPageBreak_Kigyo($requestData['sortOrder'])) {
-                if ($requestData['fcmode'] === FcMode::FC_SEE || $requestData['fcmode'] === FcMode::FC_SER) {
-                    if (Thr190Define::hasPageBreak_Tenpo($requestData['sortOrder'])) {
-                        //TODO: 取得する
-                        $kigyoName = 'TODO:企業名称';
-                    }
+            if ($requestData['fcmode'] === FcMode::FC_SEE || $requestData['fcmode'] === FcMode::FC_SER) {
+                if ($pageCode && Thr190Define::hasPageBreak_Kigyo($requestData['sortOrder']) && Thr190Define::hasPageBreak_Tenpo($requestData['sortOrder'])) {
+                    $kigyoName = $dao->selectPageKigyoName($pageCode);
                 }
             }
             $detailList = $dao->selectDetailList($requestData, $pageCode);
             if ($detailList) {
                 //・レコード取得ＯＫ
                 $resultCode = CODE_SUCCESSFUL;
-                $this->logger->debug('Thr190Controller->loadMeisai：$detailList=' . var_export($detailList, TRUE));
+                //$this->logger->debug('Thr190Controller->loadMeisai：$detailList=' . var_export($detailList, TRUE));
             } else {
                 $resultCode = CODE_NO_RECORD;
             }
