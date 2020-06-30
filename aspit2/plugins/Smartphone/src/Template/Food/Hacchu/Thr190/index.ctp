@@ -102,6 +102,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 </td>
                 <td>
                     <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateFrom'], ['prependBlank' => false]); ?>
+                    <br>
                     より
                     <?= $this->AspitFood->numberselect('targetDateRange', range(1, 7), ['val' => 7]) ?>日間
                 </td>

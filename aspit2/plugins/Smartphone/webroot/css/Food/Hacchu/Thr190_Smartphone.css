@@ -9,7 +9,7 @@
 
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
-    width: 190px;
+    width: 250px;
 }
 
 #showHacchuCommentArea {
@@ -18,6 +18,10 @@
 
 #requestAdditionFlexLeft {
     width: 100px;
+}
+
+#resultContainer {
+    min-height: 30px;
 }
 
 /*endregion*/
