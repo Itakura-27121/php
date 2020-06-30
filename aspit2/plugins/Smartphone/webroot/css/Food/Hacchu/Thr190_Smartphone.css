@@ -16,12 +16,16 @@
     margin-left: 2px;
 }
 
+#requestAdditionFlexLeft {
+    width: 100px;
+}
+
 /*endregion*/
 
 /*region loadMeisai用 */
 
 #pageInfoArea_loadMeisai {
-    width: 90%;
+    width: 350px;
     padding: 5px;
 }
 
