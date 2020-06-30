@@ -38,12 +38,8 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
         <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
     <?php endif; ?>
 <?php endif; ?>
-<?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
-
-<?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
-<!--コマンドリスト（右側）-->
 <li id="commandToggleCriteria" class="text-button command-button">条件表示</li>
-<?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
+<?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('criteriaContents'); /*▼▼▼ 抽出条件コンテンツの開始 ▼▼▼*/ ?>
 <!--抽出条件コンテンツ-->

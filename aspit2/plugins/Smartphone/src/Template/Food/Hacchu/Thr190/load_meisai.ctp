@@ -106,6 +106,7 @@ $dummyPagingData->maxpage = count($pageCodeList);
 
 <?php
 $colCount = count($colList) + 1;
+$key = 0;
 ?>
 <div id="detailArea_loadMeisai">
     <!--suppress HtmlUnknownAttribute : ヘッダ固定の為 -->
@@ -121,26 +122,151 @@ $colCount = count($colList) + 1;
         </tr>
         </thead>
         <tbody>
-        <tr>
-            <td colspan="<?= $colCount; ?>" class="cell-group">
-                企業とか部門と科目とか
-            </td>
-        </tr>
-        <tr>
-            <td colspan="<?= $colCount; ?>" class="cell-group">
-                食材情報いろいろ
-            </td>
-        </tr>
-        <tr>
-            <?php foreach ($colList as $date): ?>
-                <td class="cell-plain table-cell-right">
-                    123
-                </td>
+        <?php foreach ($detailList as $dataL1): ?>
+            <?php
+            $groupContents = '';
+            if ($sortOrder === Thr190Define::SORT_ORDER_SHOKUZAI_TENPO) {
+                //・表示順が「食材コード、店舗コード」の場合のみ、グループヘッダが食材なので決め打ち対応
+                $key++;
+                $shokuzaiCode = h($dataL1['shokuzaiCode']);
+                $shokuzaiName = h($dataL1['shokuzaiName']);
+                $hacchuUnit = h($dataL1['hacchuUnit']);
+                $tankaUnit = h($dataL1['tankaUnit']);
+                $toggleTriangleIcons = $this->AspitFood->toggleTriangleIcons($key);
+                $groupContents .= <<<HTML
+<div class='shokuzai-header' data-key='{$key}'>
+    {$toggleTriangleIcons}食材名称：{$shokuzaiName}
+</div>
+<div class='shokuzai-detail shokuzai-detail-{$key} display-none'>
+    食材コード：{$shokuzaiCode}
+</div>
+HTML;
+                if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU) {
+                    $groupContents .= <<<HTML
+<div class='shokuzai-detail shokuzai-detail-{$key} display-none'>
+    <span class='hacchu-unit'>発注単位：{$hacchuUnit}</span>
+    <span class='tanka-unit'>単価単位：{$tankaUnit}</span>
+</div>
+HTML;
+                }
+            } else {
+                if ($dataL1['text']) {
+                    $groupContents .= '<div>' . h($dataL1['text']) . '</div>';
+                }
+            }
+            ?>
+            <?php foreach ($dataL1['list'] as $dataL2): ?>
+                <?php
+                if ($dataL2['text']) {
+                    $groupContents .= '<div>' . h($dataL2['text']) . '</div>';
+                }
+                if ($dataL2['commentList']) {
+                    //「発注コメント表示」がONの場合のみのため、level-1が部門、level-2が仕入先
+                    $groupContents .= '<div>';
+                    $groupContents .= h('＜＜発注コメント＞＞');
+                    foreach ($dataL2['commentList'] as $commentData) {
+                        $groupContents .= '<div class="flexbox-flex-start">';
+                        $groupContents .= '<div>' . h($commentData['date']) . '</div>';
+                        $groupContents .= '<div>：</div>';
+                        $groupContents .= '<div>' . lfToBr(implode("\n", $commentData['comment'])) . '</div>';
+                        $groupContents .= '</div>';
+                    }
+                    $groupContents .= '</div>';
+                }
+                ?>
+                <?php foreach ($dataL2['list'] as $dataL3): ?>
+                    <?php
+                    if ($dataL3['text']) {
+                        $groupContents .= '<div>' . h($dataL3['text']) . '</div>';
+                    }
+                    ?>
+                    <?php if ($groupContents > ''): ?>
+                        <tr>
+                            <td colspan="<?= $colCount; ?>" class="cell-group">
+                                <?= $groupContents; ?>
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                    <?php foreach ($dataL3['list'] as $row): ?>
+                        <tr>
+                            <?php if ($row['recordType'] === Thr190Define::RECORD_TYPE_SUMMARY): ?>
+                                <td colspan="<?= $colCount; ?>" class="cell-meisai table-cell-center">
+                                    合計
+                                </td>
+                            <?php else: ?>
+                                <td colspan="<?= $colCount; ?>" class="cell-meisai table-cell-left">
+                                    <?php if (Thr190Define::getMeisaiHeaderLabel_Name($sortOrder) === '食材名称'): ?>
+                                        <?php
+                                        //食材の場合は、開閉あり
+                                        $key++;
+                                        ?>
+                                        <div class="shokuzai-header" data-key="<?= $key ?>">
+                                            <?= $this->AspitFood->toggleTriangleIcons((string)$key) . '食材名称：' . h($row['rowName']); ?>
+                                        </div>
+                                        <div class="shokuzai-detail shokuzai-detail-<?= $key ?> display-none">
+                                            食材コード：<?= h($row['rowCode']) ?>
+                                        </div>
+                                        <?php if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU): ?>
+                                            <div class="shokuzai-detail shokuzai-detail-<?= $key ?> display-none">
+                                                <span class="hacchu-unit">発注単位：<?= h($row['hacchuUnit']) ?></span>
+                                                <span class="tanka-unit">単価単位：<?= h($row['tankaUnit']) ?></span>
+                                            </div>
+                                        <?php endif; ?>
+                                    <?php elseif (Thr190Define::getMeisaiHeaderLabel_Name($sortOrder) === '店舗名称'): ?>
+                                        店舗：<?= $row['rowCode'] ?> <?= h($row['rowName']); ?>
+                                    <?php elseif (Thr190Define::getMeisaiHeaderLabel_Name($sortOrder) === '仕入先名称'): ?>
+                                        仕入先：<?= $row['rowCode'] ?> <?= h($row['rowName']); ?>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endif; ?>
+                        </tr>
+                        <tr>
+                            <?php for ($idx = 1; $idx <= $requestData['targetDateRange']; $idx++): ?>
+                                <td class="cell-plain table-cell-right">
+                                    <?php if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY): ?>
+                                        <?= Thr190Define::format3($row["quantity_{$idx}"]); ?>
+                                    <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_KINGAKU): ?>
+                                        <?= Thr190Define::format0($row["kingaku_{$idx}"]); ?>
+                                    <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU): ?>
+                                        <table class="cell-data-table">
+                                            <tr>
+                                                <td><?= Thr190Define::format3($row["quantity_{$idx}"]); ?></td>
+                                                <td>/</td>
+                                                <td><?= Thr190Define::format0($row["kingaku_{$idx}"]); ?></td>
+                                            </tr>
+                                        </table>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endfor; ?>
+                            <td class="cell-plain table-cell-right">
+                                <?php if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY): ?>
+                                    <?= Thr190Define::format3($row['quantity_Total']); ?>
+                                <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_KINGAKU): ?>
+                                    <?= Thr190Define::format0($row['kingaku_Total']); ?>
+                                <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU): ?>
+                                    <table class="cell-data-table">
+                                        <tr>
+                                            <td><?= Thr190Define::format3($row['quantity_Total']); ?></td>
+                                            <td>/</td>
+                                            <td><?= Thr190Define::format0($row['kingaku_Total']); ?></td>
+                                        </tr>
+                                    </table>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php
+                    $groupContents = '';
+                    ?>
+                <?php endforeach; ?>
+                <?php
+                $groupContents = '';
+                ?>
             <?php endforeach; ?>
-            <td class="cell-plain table-cell-right">
-                123
-            </td>
-        </tr>
+            <?php
+            $groupContents = '';
+            ?>
+        <?php endforeach; ?>
         </tbody>
     </table>
 </div>

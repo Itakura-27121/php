@@ -315,10 +315,28 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 明細部イベント割り当て
      */
-    //明細部：？？？？？<select>の変更イベント
+    //明細部：ページ<select>の変更イベント
     $(document).on("change", "#loadMeisai_page", function () {
         asStartPagination_loadMeisai("page");
     });
+    if (aspit.isSmartphone()) {
+        //明細部：食材行の押下時
+        $(document).on("click", "#detailTable_loadMeisai .shokuzai-header", function () {
+            var key = $(this).data("key");
+            var $toggleOn = $("#" + key + "_on");
+            var $toggleOff = $("#" + key + "_off");
+            var $shokuzaiDetail = $("#detailTable_loadMeisai .shokuzai-detail-" + key);
+            if ($toggleOn.hasClass("display-none")) {
+                $toggleOn.removeClass("display-none");
+                $toggleOff.addClass("display-none");
+                $shokuzaiDetail.addClass("display-none");
+            } else {
+                $toggleOn.addClass("display-none");
+                $toggleOff.removeClass("display-none");
+                $shokuzaiDetail.removeClass("display-none");
+            }
+        });
+    }
 
 
     /*--------------------
@@ -613,6 +631,9 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //テーブルの縦横固定が必要なため、固定見出しを作成
             FixedMidashi.create();
+            if (aspit.isSmartphone()) {
+                $("#detailTable_loadMeisai .toggle-triangle-icon-on").removeClass("display-none");
+            }
             //明細Divを表示
             aspit.log("明細表示", "as_loadMeisai_success");
             $("#resultContainer").show();
