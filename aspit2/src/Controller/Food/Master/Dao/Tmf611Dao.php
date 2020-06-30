@@ -28,6 +28,7 @@ use App\Controller\Food\Master\Tmf611Controller;
  * @version  Rev 18.4.18  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version  Rev 19.5.22  No.17_089 勤怠大改修PJ_3次（s-682） アップロード時の登録不可対応 by 力久
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  */
 class Tmf611Dao extends Tmf610Dao
 {
@@ -1374,13 +1375,18 @@ SQL;
     {
         $sql = <<<SQL
 SELECT TOP 1
-  企業CD
-FROM B_勤怠実績F WITH (NOLOCK) 
+       B_勤怠実績F.企業CD
+  FROM B_勤怠実績F WITH (NOLOCK)
+ INNER JOIN VM_勤怠基本勤務区分設定2018 WITH(NOLOCK)
+    ON VM_勤怠基本勤務区分設定2018.企業CD = B_勤怠実績F.企業CD
+   AND VM_勤怠基本勤務区分設定2018.店舗CD = B_勤怠実績F.店舗CD
+   AND VM_勤怠基本勤務区分設定2018.区分   = B_勤怠実績F.勤務区分
 WHERE
-  企業CD = :kigyoCode
-  AND 社員CD = :shainCode
-  AND 年月日 BETWEEN :nengappiFrom AND :nengappiTo
-  AND 実労働時間 > 0
+  B_勤怠実績F.企業CD = :kigyoCode
+  AND B_勤怠実績F.社員CD         = :shainCode
+  AND B_勤怠実績F.年月日   BETWEEN :nengappiFrom AND :nengappiTo
+  AND (B_勤怠実績F.実労働時間 > 0
+       OR VM_勤怠基本勤務区分設定2018.分類 IN (5, 6))
 SQL;
 
         //プリペアドステートメント

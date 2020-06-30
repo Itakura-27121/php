@@ -26,6 +26,7 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category DataAccessObject
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  */
 class Tmf590Dao extends BaseAspitFoodDao
 {
@@ -3232,10 +3233,15 @@ INSERT INTO [B_勤怠実績再計算対象]
   EXISTS (
     SELECT *
     FROM [B_勤怠実績F] WITH(NOLOCK)
+    INNER JOIN [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK)
+    ON [VM_勤怠基本勤務区分設定2018].[企業CD]  = [B_勤怠実績F].[企業CD]
+    AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [B_勤怠実績F].[店舗CD]
+    AND [VM_勤怠基本勤務区分設定2018].[区分]   = [B_勤怠実績F].[勤務区分]
     WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
     AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
-    AND [B_勤怠実績F].[実労働時間] > 0
+    AND ([B_勤怠実績F].[実労働時間] > 0
+         OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6))
   )
  AND
   NOT EXISTS (
@@ -3365,10 +3371,15 @@ AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績�
   EXISTS (
     SELECT *
     FROM [B_勤怠実績F] WITH(NOLOCK)
+    INNER JOIN [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK)
+    ON [VM_勤怠基本勤務区分設定2018].[企業CD]  = [B_勤怠実績F].[企業CD]
+    AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [B_勤怠実績F].[店舗CD]
+    AND [VM_勤怠基本勤務区分設定2018].[区分]   = [B_勤怠実績F].[勤務区分]
     WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
     AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
-    AND [B_勤怠実績F].[実労働時間] > 0
+    AND ([B_勤怠実績F].[実労働時間] > 0
+         OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6))
   )
 SQL;
         $stmt = $this->prepare($sql);
@@ -3415,11 +3426,16 @@ INSERT INTO [B_勤怠実績再計算対象]
   EXISTS (
     SELECT *
     FROM [B_勤怠実績F] WITH(NOLOCK)
+    INNER JOIN [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK)
+    ON [VM_勤怠基本勤務区分設定2018].[企業CD]  = [B_勤怠実績F].[企業CD]
+    AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [B_勤怠実績F].[店舗CD]
+    AND [VM_勤怠基本勤務区分設定2018].[区分]   = [B_勤怠実績F].[勤務区分]
     WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
     AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
     AND [B_勤怠実績F].[店舗CD] = :tenpoCode
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
-    AND [B_勤怠実績F].[実労働時間] > 0
+    AND ([B_勤怠実績F].[実労働時間] > 0
+         OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6))
   )
  AND
   NOT EXISTS (
