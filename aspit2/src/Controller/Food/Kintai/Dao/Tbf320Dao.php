@@ -24,6 +24,7 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category DataAccessObject
  * @version  Rev 18.8.29  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
+ * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  */
 class Tbf320Dao extends BaseKintaiDao
 {
@@ -2020,7 +2021,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $criteria['kigyoCode']);
-        $stmt->bindIntValue('kigyoCode_2', $criteria['kigyoCodeOld']);
+        $stmt->bindIntValue('kigyoCode_2', $criteria['kigyoCode']);
         $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
         $stmt->bindIntValue('shainCode', $criteria['shainCode']);
         $stmt->bindStrValue('getsudoDateFrom', $criteria['getsudoDateFrom']);
