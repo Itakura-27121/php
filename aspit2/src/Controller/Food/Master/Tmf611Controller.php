@@ -1602,7 +1602,7 @@ class Tmf611Controller extends BaseAspitMasterController
                         //月度ごと
                         foreach ($checkRecalculation['再計算対象月度'] as $data) {
                             //勤怠データの存在チェック(該当データありの場合のみ、再計算対象テーブルへの登録処理を行う)
-                            if ($dao->selectExistKintaiData($criteria['kigyoCode'], $criteria['shainCode'], $data['月度開始日'], $data['月度終了日'])) {
+                            if ($dao->selectExistKintaiData($criteria['kigyoCode'], $criteria['shainCode'], $data)) {
                                 //再計算対象区分(人件費)
                                 if (!$data['再計算対象区分_人件費']) {
                                     $dao->insertKintaiRecalculation($criteria['kigyoCode'], $criteria['shainCode'], $data['月度'], self::INPUT_MOTO_KUBUN, '1');

@@ -1364,14 +1364,13 @@ SQL;
     /**
      * [B_勤怠実績F]の存在チェックを行う
      *
-     * @param string $kigyoCode    企業CD
-     * @param string $shainCode    社員CD
-     * @param string $nengappiFrom 年月日From
-     * @param string $nengappiTo   年月日To
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @param array  $data      月度データ
      * @return bool レコード有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistKintaiData(string $kigyoCode, string $shainCode, string $nengappiFrom, string $nengappiTo): bool
+    public function selectExistKintaiData(string $kigyoCode, string $shainCode, array $data): bool
     {
         $sql = <<<SQL
 SELECT TOP 1
@@ -1385,16 +1384,19 @@ WHERE
   B_勤怠実績F.企業CD = :kigyoCode
   AND B_勤怠実績F.社員CD         = :shainCode
   AND B_勤怠実績F.年月日   BETWEEN :nengappiFrom AND :nengappiTo
-  AND (B_勤怠実績F.実労働時間 > 0
-       OR VM_勤怠基本勤務区分設定2018.分類 IN (5, 6))
 SQL;
+        if (!$data['再計算対象区分_人件費']) {
+            $sql .= ' AND (B_勤怠実績F.実労働時間 > 0 OR VM_勤怠基本勤務区分設定2018.分類 IN (5, 6)) ';
+        } else {
+            $sql .= ' AND B_勤怠実績F.実労働時間 > 0 ';
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
-        $stmt->bindStrValue('nengappiFrom', $nengappiFrom);
-        $stmt->bindStrValue('nengappiTo', $nengappiTo);
+        $stmt->bindStrValue('nengappiFrom', $data['月度開始日']);
+        $stmt->bindStrValue('nengappiTo', $data['月度終了日']);
         //存在チェック
         return $stmt->selectExistData();
     }
