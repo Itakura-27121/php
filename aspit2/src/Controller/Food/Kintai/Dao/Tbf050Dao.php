@@ -6920,7 +6920,7 @@ SQL;
         }
         $sql .= <<<PARTS
 ORDER BY WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD
-        ,CASE WHEN ISNULL(TMP_店舗別勤怠基本.部署管理単位, 0) = 1 THEN ISNULL(M_店舗部署設定.部署表示順, 99999) ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD END
+        ,CASE WHEN ISNULL(TMP_店舗別勤怠基本.部署管理単位, 0) = 1 THEN ISNULL(CONVERT(numeric, M_店舗部署設定.部署表示順), 99999) ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.部署CD END
 PARTS;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
