@@ -36,6 +36,7 @@ use Exception;
  * @version  Rev 19.1.8   No.17_089 勤怠大改修PJ_3次 打刻差異(抽出条件)追加 by 岩武
  * @version  Rev 19.10.21 No.19_015 サーバーOSバージョンアップ(2019) (従業員アイコンが一部条件時に動作しない不具合修正) by 藤本
  * @version  Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.6.22  No.162 勤怠一覧表の出力履歴の表示件数制御(help-5655)  by 吉村み
  */
 class Tbr020Controller extends BaseAspitKintaiController
@@ -493,8 +494,10 @@ class Tbr020Controller extends BaseAspitKintaiController
             if ($meisaiFormData['searchCondition'] === $dao::SEARCH_DATE) {
                 //店舗CDをリストから取得
                 if (!$this->isTenpo()) {
+                    $kigyoCode = $tenpoInfo[$meisaiFormData['pageNumber'] - 1]['企業CD'];
                     $tenpoCode = $tenpoInfo[$meisaiFormData['pageNumber'] - 1]['店舗CD1'];
                 } else {
+                    $kigyoCode = $this->getWorkComCode();
                     $tenpoCode = $this->getWorkBrcCode();
                 }
 
@@ -508,7 +511,7 @@ class Tbr020Controller extends BaseAspitKintaiController
 
                 //検索条件：日付指定の明細情報(勤怠)を取得
                 $this->logger->debug('Tbr020Controller->loadView02：検索条件：日付指定の明細情報(勤怠)を取得');
-                $meisaiData = $dao->selectKintaiResultReportByDailyForKintai($meisaiFormData['hidCreateDateTime'], $tenpoCode, $bushoCode,
+                $meisaiData = $dao->selectKintaiResultReportByDailyForKintai($meisaiFormData['hidCreateDateTime'], $kigyoCode, $tenpoCode, $bushoCode,
                     $meisaiFormData['bushoUnit'], $meisaiFormData['kanriKubunUnit'], $meisaiFormData['zeroDisplay'],
                     $meisaiFormData['dakokuDateDisplay'], $meisaiFormData['dakokuDifferenceDisplay'], $meisaiFormData['includeAutoCreation']);
 

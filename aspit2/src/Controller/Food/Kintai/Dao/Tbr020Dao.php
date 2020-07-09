@@ -20,6 +20,7 @@ use App\Common\Item\AspitItem;
  * @category DataAccessObject
  * @version  Rev 18.5.9   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  Rev 19.1.8   No.17_089 勤怠大改修PJ_3次 打刻差異(抽出条件)追加 by 岩武
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.6.22  No.162 勤怠一覧表の出力履歴の表示件数制御(help-5655)  by 吉村み
  */
 class Tbr020Dao extends BaseKintaiDao
@@ -1419,6 +1420,7 @@ SQL;
      * 検索条件：日付指定の明細情報(勤怠)を取得する。
      *
      * @param string $createDateTime          [SVB_勤怠実績一覧表].[作成日時]
+     * @param string $kigyoCode               [SVB_勤怠実績一覧表].[企業CD]
      * @param string $tenpoCode               [SVB_勤怠実績一覧表].[店舗CD1]
      * @param string $bushoCode               [SVB_勤怠実績一覧表].[部署CD]
      * @param string $bushoUnit               出力単位部署
@@ -1430,7 +1432,7 @@ SQL;
      * @return array
      * @throws AspitException DBエラー発生時
      */
-    public function selectKintaiResultReportByDailyForKintai(string $createDateTime, string $tenpoCode, string $bushoCode, string $bushoUnit, string $kanriKubunUnit, string $zeroDisplay, string $dakokuDateDisplay, string $dakokuDifferenceDisplay, string $includeAutoCreation): array
+    public function selectKintaiResultReportByDailyForKintai(string $createDateTime, string $kigyoCode, string $tenpoCode, string $bushoCode, string $bushoUnit, string $kanriKubunUnit, string $zeroDisplay, string $dakokuDateDisplay, string $dakokuDifferenceDisplay, string $includeAutoCreation): array
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -1543,11 +1545,12 @@ SQL;
         $sql .= ' WHERE 作成日時 = :createDateTime';
         $sql .= ' AND AspitID = :aspitId';
         $sql .= ' AND 応援ﾌﾗｸﾞ = 0';
+        $sql .= ' AND SVB_勤怠実績一覧表.企業CD = :selectKigyoCode';
         $sql .= ' AND 店舗CD1 = :tenpoCode';
         if ($this->notEmpty($bushoCode) && $bushoCode !== self::DEFAULT_ALL) {
             $sql .= ' AND 部署CD = :bushoCode';
         }
-        $sql .= ' ORDER BY CASE WHEN SVB_勤怠実績一覧表.企業CD = :kigyoCode THEN 0 ELSE SVB_勤怠実績一覧表.企業CD END, 店舗CD1';
+        $sql .= ' ORDER BY CASE WHEN SVB_勤怠実績一覧表.企業CD = :logonKigyoCode THEN 0 ELSE SVB_勤怠実績一覧表.企業CD END, 店舗CD1';
         if ($bushoUnit === self::FLG_ON) {
             $sql .= ' , 部署表示順, 部署CD';
         }
@@ -1563,7 +1566,8 @@ SQL;
         if ($this->notEmpty($bushoCode) && $bushoCode !== self::DEFAULT_ALL) {
             $stmt->bindIntValue('bushoCode', $bushoCode);
         }
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('selectKigyoCode', $kigyoCode);
+        $stmt->bindIntValue('logonKigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('dakokuDifferenceDisplay_1', $dakokuDifferenceDisplay);
         $stmt->bindIntValue('dakokuDifferenceDisplay_2', $dakokuDifferenceDisplay);
         $stmt->bindIntValue('dakokuDifferenceDisplay_3', $dakokuDifferenceDisplay);
