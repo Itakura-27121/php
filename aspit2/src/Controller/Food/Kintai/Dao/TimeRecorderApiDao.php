@@ -20,6 +20,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 19.3.11 No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
  * @version  Rev 19.4.17 No.17_089 勤怠大改修PJ_3次（s-682） 静紋パスワード不具合修正 by 力久
  * @version  Rev 19.11.6 保守対応・selectEmployeeList()からselectCurrentEmployeeList()にしSQL大幅改造 by 吉村
+ * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  */
 class TimeRecorderApiDao extends BaseKintaiDao
 {
