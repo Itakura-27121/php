@@ -211,7 +211,7 @@ SELECT
 ,[M_部署].[企業CD]
 ,抽出店舗.ソート用企業
 ,MIN(CASE WHEN [TMP_店舗別勤怠基本].[部署管理単位] = 1
- THEN ISNULL([M_店舗部署設定].[部署表示順], 99999)
+ THEN ISNULL(CONVERT(numeric, [M_店舗部署設定].[部署表示順]), 99999)
  ELSE 0
  END) AS 部署表示順
  FROM [M_部署] WITH(NOLOCK)
