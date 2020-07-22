@@ -26,6 +26,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 19.12.26 【保守対応】有休失効前に遡って有休を消化したい(help-4965) by 岩武
  * @version  Rev 20.3.23  【保守対応】No.120 勤怠の確認処理をしているが勤怠入力ができてしまう(help-5398) by 吉村み
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 20.6.29  【保守対応】勤怠入力タイムアウトエラー(help-5725) by tamura
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -1505,7 +1506,7 @@ SQL;
         $sql .= ' INNER JOIN M_店舗 WITH(NOLOCK)';
         $sql .= ' ON M_社員.企業CD = M_店舗.企業CD';
         $sql .= ' AND CASE WHEN M_社員.新店舗開始日 > Z_年月日.年月日 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = M_店舗.店舗CD';
-        $sql .= ' LEFT JOIN';
+        $sql .= ' LEFT HASH JOIN';
         $sql .= ' (SELECT *';
         $sql .= '  FROM B_勤怠実績F WITH(NOLOCK)';
         $sql .= '  WHERE B_勤怠実績F.企業CD = :kigyoCode_2';
