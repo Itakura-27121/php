@@ -28,6 +28,7 @@ use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
  * @category DataAccessObject
  * @version  Rev 19.4.16  No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version  Rev 19.6.26  No.18_015 軽減税率対応(s-57) by 松尾
+ * @version  Rev 20.8.5   No.152 PHPバージョンアップ  by 松尾
  */
 class Tkr041Dao extends BaseAspitFoodDao
 {
@@ -202,13 +203,7 @@ SQL;
         $criteriaList[] = ['name' => '対象日', 'value' => $targetDateOutputText];
 
         //企業名
-        $dataCount = count($requestData['kigyo']);
-        if ($dataCount === 1) {
-            $kigyoOutputText = $requestData['kigyoFirstSelected'];
-        } else {
-            $kigyoOutputText = $requestData['kigyoFirstSelected'] . ' 他' . ($dataCount - 1) . '企業';
-        }
-        $criteriaList[] = ['name' => '企業名', 'value' => $kigyoOutputText];
+        $criteriaList[] = ['name' => '企業名', 'value' => $requestData['kigyoFirstSelected']];
 
         //仕入先名
         $dataCount = count($requestData['shiiresaki']);
