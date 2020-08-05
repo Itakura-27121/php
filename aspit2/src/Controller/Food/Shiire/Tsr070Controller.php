@@ -32,6 +32,7 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 18.4.6   No.18_009  分類別仕入実績スマホ対応 新規作成 by 松尾
+ * @version  Rev 20.8.5   No.152 PHPバージョンアップ  by 松尾
  */
 class Tsr070Controller extends BaseAspitShiireController
 {
@@ -338,6 +339,7 @@ class Tsr070Controller extends BaseAspitShiireController
         $criteriaList = [];
         $criteriaListKey = '';
         for ($loop = 0; $loop < 10; $loop++) {
+            $criteriaListValue = [];
             switch ($loop) {
                 case 0:
                     if ($formData['targetRangeDateKubun'] === '0') {
@@ -348,28 +350,28 @@ class Tsr070Controller extends BaseAspitShiireController
                     break;
                 case 1:
                     if ($formData['summaryUnit'] === '0') {
-                        continue;
+                        continue 2;
                     } else {
                         $criteriaListKey = 'summaryUnit';
                     }
                     break;
                 case 2:
                     if ($formData['outputUnit'] === '0') {
-                        continue;
+                        continue 2;
                     } else {
                         $criteriaListKey = 'outputUnit';
                     }
                     break;
                 case 3:
                     if ($formData['meisaiUnit'] === '0') {
-                        continue;
+                        continue 2;
                     } else {
                         $criteriaListKey = 'meisaiUnit';
                     }
                     break;
                 case 4:
                     if ($formData['summaryOnOff'] === '0') {
-                        continue;
+                        continue 2;
                     } else {
                         $criteriaListKey = 'summaryOnOff';
                     }
@@ -384,9 +386,7 @@ class Tsr070Controller extends BaseAspitShiireController
                     $criteriaListKey = 'daibunruiRatioType';
                     break;
                 case 8:
-                    if (!$this->notEmpty($formData['kigyoCode'])) {
-                        continue;
-                    } else {
+                    if ($this->notEmpty($formData['kigyoCode'])) {
                         //・企業リストのvalueはarray型なので、後の処理でセットする
                         $criteriaListKey = 'kigyoCode';
                         $criteriaListValue = [
@@ -394,7 +394,6 @@ class Tsr070Controller extends BaseAspitShiireController
                             'value'  => [],
                             'hidden' => [],
                         ];
-                        $criteriaList += [$criteriaListKey => $criteriaListValue];
                     }
                     break;
                 case 9:
@@ -406,16 +405,18 @@ class Tsr070Controller extends BaseAspitShiireController
                             'value'  => [],
                             'hidden' => [],
                         ];
-                        $criteriaList += [$criteriaListKey => $criteriaListValue];
                     }
-                    continue;
             }
-            $criteriaListValue = [
-                'name'   => $criteriaListKey === 'daibunruiRatioType' ? '構成比' : key($criteriaDataList),
-                'value'  => current($criteriaDataList),
-                'hidden' => $criteriaListKey === 'targetRangeDate' ? $formData['targetRangeDateFrom'] . $formData['targetRangeDateTo'] : $formData[$criteriaListKey],
-            ];
-            $criteriaList += [$criteriaListKey => $criteriaListValue];
+            if ($loop !== 8 && $loop !== 9) {
+                $criteriaListValue = [
+                    'name'   => $criteriaListKey === 'daibunruiRatioType' ? '構成比' : key($criteriaDataList),
+                    'value'  => current($criteriaDataList),
+                    'hidden' => $criteriaListKey === 'targetRangeDate' ? $formData['targetRangeDateFrom'] . $formData['targetRangeDateTo'] : $formData[$criteriaListKey],
+                ];
+            }
+            if ($criteriaListValue) {
+                $criteriaList += [$criteriaListKey => $criteriaListValue];
+            }
             //・リストを一つ進める
             next($criteriaDataList);
         }
