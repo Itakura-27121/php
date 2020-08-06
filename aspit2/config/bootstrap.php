@@ -11,6 +11,8 @@
  * @link          http://cakephp.org CakePHP(tm) Project
  * @since         0.10.8
  * @license       http://www.opensource.org/licenses/mit-license.php MIT License
+ *
+ * @version  Rev 20.2.12  No.80 ＰＨＰバージョンアップ対応（検証フェーズ） CakePHP3.7移行対応 by 吉村
  */
 
 // You can remove this if you are confident that your PHP version is sufficient.
@@ -51,18 +53,17 @@ require CORE_PATH . 'config' . DS . 'bootstrap.php';
 
 use Cake\Cache\Cache;
 use Cake\Console\ConsoleErrorHandler;
-use Cake\Core\App;
 use Cake\Core\Configure;
 use Cake\Core\Configure\Engine\PhpConfig;
-use Cake\Core\Plugin;
 use Cake\Database\Type;
 use Cake\Datasource\ConnectionManager;
 use Cake\Error\ErrorHandler;
+use Cake\Http\ServerRequest;
 use Cake\Log\Log;
 use Cake\Mailer\Email;
-use Cake\Network\Request;
-use Cake\Utility\Inflector;
+use Cake\Mailer\TransportFactory;
 use Cake\Utility\Security;
+use Detection\MobileDetect;
 
 /*
  * Read configuration file and inject configuration into various
@@ -75,7 +76,7 @@ use Cake\Utility\Security;
 try {
     Configure::config('default', new PhpConfig());
     Configure::load('app', 'default', false);
-} catch (\Exception $e) {
+} catch (Exception $e) {
     exit($e->getMessage() . "\n");
 }
 
@@ -89,13 +90,13 @@ try {
 try {
     //デフォルト環境設定ファイル読み込み
     Configure::load('aspit-environment-default', 'default');
-} catch (\Exception $e) {
+} catch (Exception $e) {
     exit($e->getMessage() . "\n");
 }
 try {
     //個別環境設定ファイルで上書き
     Configure::load('aspit-environment', 'default');
-} catch (\Exception $e) {
+} catch (Exception $e) {
     exit($e->getMessage() . "\n");
 }
 if (Configure::read('Aspit.debug')) {
@@ -191,10 +192,10 @@ if (!Configure::read('App.fullBaseUrl')) {
 
 Cache::setConfig(Configure::consume('Cache'));
 ConnectionManager::setConfig(Configure::consume('Datasources'));
-Email::setConfigTransport(Configure::consume('EmailTransport'));
+TransportFactory::setConfig(Configure::consume('EmailTransport'));
 Email::setConfig(Configure::consume('Email'));
 Log::setConfig(Configure::consume('Log'));
-Security::salt(Configure::consume('Security.salt'));
+Security::setSalt(Configure::consume('Security.salt'));
 
 /*
  * The default crypto extension in 3.0 is OpenSSL.
@@ -206,13 +207,13 @@ Security::salt(Configure::consume('Security.salt'));
 /*
  * Setup detectors for mobile and tablet.
  */
-Request::addDetector('mobile', function ($request) {
-    $detector = new \Detection\MobileDetect();
+ServerRequest::addDetector('mobile', function () {
+    $detector = new MobileDetect();
 
     return $detector->isMobile();
 });
-Request::addDetector('tablet', function ($request) {
-    $detector = new \Detection\MobileDetect();
+ServerRequest::addDetector('tablet', function () {
+    $detector = new MobileDetect();
 
     return $detector->isTablet();
 });
@@ -244,22 +245,3 @@ Type::build('timestamp')
 //Inflector::rules('uninflected', ['dontinflectme']);
 //Inflector::rules('transliteration', ['/å/' => 'aa']);
 
-/*
- * Plugins need to be loaded manually, you can either load them one by one or all of them in a single call
- * Uncomment one of the lines below, as you need. make sure you read the documentation on Plugin to use more
- * advanced ways of loading plugins
- *
- * Plugin::loadAll(); // Loads all plugins at once
- * Plugin::load('Migrations'); //Loads a single plugin named Migrations
- *
- */
-Plugin::load('Smartphone');
-Plugin::load('Tablet');
-
-/*
- * Only try to load DebugKit in development mode
- * Debug Kit should not be installed on a production system
- */
-if (Configure::read('debug')) {
-    Plugin::load('DebugKit', ['bootstrap' => true]);
-}

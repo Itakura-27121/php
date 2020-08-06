@@ -15,24 +15,60 @@
 
 namespace App;
 
+use Cake\Core\Configure;
+use Cake\Core\Exception\MissingPluginException;
 use Cake\Error\Middleware\ErrorHandlerMiddleware;
 use Cake\Http\BaseApplication;
+use Cake\Http\MiddlewareQueue;
 use Cake\Routing\Middleware\AssetMiddleware;
 use Cake\Routing\Middleware\RoutingMiddleware;
+use DebugKit\Plugin AS DebugKitPlugin;
 
 /**
  * Application setup class.
  *
  * This defines the bootstrapping logic and middleware layers you
  * want to use in your application.
+ *
+ * @version  Rev 20.2.12  No.80 ＰＨＰバージョンアップ対応（検証フェーズ） CakePHP3.7移行対応 by 吉村
  */
 class Application extends BaseApplication
 {
     /**
+     * {@inheritDoc}
+     */
+    public function bootstrap()
+    {
+        // Call parent to load bootstrap from files.
+        parent::bootstrap();
+
+        if (PHP_SAPI === 'cli') {
+            try {
+                $this->addPlugin('Bake');
+            } catch (MissingPluginException $e) {
+                // Do not halt if the plugin is missing
+            }
+
+            $this->addPlugin('Migrations');
+        }
+        //bootstrap.phpの「Plugin::load('Smartphone');」「Plugin::load('Tablet');」から移動
+        $this->addPlugin('Smartphone');
+        $this->addPlugin('Tablet');
+
+        /*
+         * Only try to load DebugKit in development mode
+         * Debug Kit should not be installed on a production system
+         */
+        if (Configure::read('debug')) {
+            $this->addPlugin(DebugKitPlugin::class);
+        }
+    }
+
+    /**
      * Setup the middleware your application will use.
      *
-     * @param \Cake\Http\MiddlewareQueue $middleware The middleware queue to setup.
-     * @return \Cake\Http\MiddlewareQueue The updated middleware.
+     * @param MiddlewareQueue $middleware The middleware queue to setup.
+     * @return MiddlewareQueue The updated middleware.
      */
     public function middleware($middleware)
     {

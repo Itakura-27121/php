@@ -8,7 +8,7 @@ namespace App\Common\Item;
 
 //インポート
 use App\Common\Utility\DeviceTrait;
-use Cake\Network\Session;
+use Cake\Http\Session;
 
 /**
  * Aspit基盤で管理するセッション情報。
@@ -18,6 +18,7 @@ use Cake\Network\Session;
  * @category Item
  * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
  * @version  Rev 19.4.12  No.18_044 食材別出荷入力の機能追加(s-858) deviceNumber()の使用禁止注意書き追加及び、「use DeviceTrait;」の追加 by 吉村
+ * @version  Rev 20.2.12  No.80 ＰＨＰバージョンアップ対応（検証フェーズ） 「Cake\Network\Session」→「Cake\Http\Session」 by 吉村
  */
 class AspitSession
 {
