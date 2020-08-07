@@ -349,30 +349,22 @@ class Tsr070Controller extends BaseAspitShiireController
                     }
                     break;
                 case 1:
-                    if ($formData['summaryUnit'] === '0') {
-                        continue 2;
-                    } else {
+                    if ($formData['summaryUnit'] !== '0') {
                         $criteriaListKey = 'summaryUnit';
                     }
                     break;
                 case 2:
-                    if ($formData['outputUnit'] === '0') {
-                        continue 2;
-                    } else {
+                    if ($formData['outputUnit'] !== '0') {
                         $criteriaListKey = 'outputUnit';
                     }
                     break;
                 case 3:
-                    if ($formData['meisaiUnit'] === '0') {
-                        continue 2;
-                    } else {
+                    if ($formData['meisaiUnit'] !== '0') {
                         $criteriaListKey = 'meisaiUnit';
                     }
                     break;
                 case 4:
-                    if ($formData['summaryOnOff'] === '0') {
-                        continue 2;
-                    } else {
+                    if ($formData['summaryOnOff'] !== '0') {
                         $criteriaListKey = 'summaryOnOff';
                     }
                     break;
@@ -407,14 +399,14 @@ class Tsr070Controller extends BaseAspitShiireController
                         ];
                     }
             }
-            if ($loop !== 8 && $loop !== 9) {
-                $criteriaListValue = [
-                    'name'   => $criteriaListKey === 'daibunruiRatioType' ? '構成比' : key($criteriaDataList),
-                    'value'  => current($criteriaDataList),
-                    'hidden' => $criteriaListKey === 'targetRangeDate' ? $formData['targetRangeDateFrom'] . $formData['targetRangeDateTo'] : $formData[$criteriaListKey],
-                ];
-            }
-            if ($criteriaListValue) {
+            if ($criteriaListKey) {
+                if ($loop !== 8 && $loop !== 9) {
+                    $criteriaListValue = [
+                        'name'   => $criteriaListKey === 'daibunruiRatioType' ? '構成比' : key($criteriaDataList),
+                        'value'  => current($criteriaDataList),
+                        'hidden' => $criteriaListKey === 'targetRangeDate' ? $formData['targetRangeDateFrom'] . $formData['targetRangeDateTo'] : $formData[$criteriaListKey],
+                    ];
+                }
                 $criteriaList += [$criteriaListKey => $criteriaListValue];
             }
             //・リストを一つ進める
