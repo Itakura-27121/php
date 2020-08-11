@@ -804,7 +804,7 @@ function afValidateUpdateBaseMethod() {
     if (($xMyCarLitterTanka.val() !== "" ||
         ($myCarNewYear.val() !== "" && $myCarNewMonth.val() !== "" && $myCarNewDay.val() !== "" && $xMyCarLitterNewTanka.val() !== "")) &&
         $xMileagePerLiter.val() === "") {
-        //走行距離が入力されている場合のみ入力必須
+        //リッター単価/新単価が入力されている場合のみ入力必須
         alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "走行距離"));
         asOnClick_loadTabPersonalCostTrain();
         aspit.setFocus($xMileagePerLiter);
