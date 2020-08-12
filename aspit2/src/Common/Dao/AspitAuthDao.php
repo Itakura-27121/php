@@ -31,6 +31,7 @@ use Exception;
  * @version  Rev 18.10.16 No.17_088 勤怠大改修PJ_2次（s-682） selectTenpoPassAuthorizeInfo()、selectTenpoPass()の追加。 by 吉村
  * @version  Rev 18.12.21 No.17_088 勤怠大改修PJ_2次（s-682） selectExistMenuDefinition()の修正・6文字の$programIdは5文字でチェックする。 by 吉村
  * @version  Rev 19.9.25  No.18_015 軽減税率対応(s-57) selectExistMenuDefinition()に例外対応追加 by 吉村
+ * @version  Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） by 鈴木
  */
 class AspitAuthDao extends BaseAspitDao
 {
@@ -1456,14 +1457,14 @@ SQL;
      */
     public function selectWorkUserInfo_Kigyo(string $kigyoCode, string $tenpoCode): array
     {
-        if ($tenpoCode === '') {
+        if ($tenpoCode === '0') {
             //SQL構築
             $sql = <<<SQL
 SELECT
  3 AS 利用者区分
 ,[M_企業].[企業CD]
 ,[M_企業].[企業略称]
-,'' AS 店舗CD
+,0 AS 店舗CD
 ,'' AS 店舗名称
  FROM [M_企業] WITH(NOLOCK)
  WHERE [M_企業].[企業CD] = :kigyoCode
@@ -1506,14 +1507,14 @@ SQL;
      */
     public function selectWorkUserInfo_Shiiresaki(string $shiiresakiCode, string $eigyoshoCode)
     {
-        if ($eigyoshoCode === '') {
+        if ($eigyoshoCode === '0') {
             //SQL構築
             $sql = <<<SQL
 SELECT
  2 AS 利用者区分
 ,[M_仕入先].[仕入先CD]
 ,[M_仕入先].[仕入先略称]
-,'' AS 営業所CD
+,0 AS 営業所CD
 ,'' AS 営業所名称
  FROM [M_仕入先] WITH(NOLOCK)
  WHERE [M_仕入先].[仕入先CD] = :shiiresakiCode
@@ -1561,7 +1562,7 @@ SELECT
  6 AS 利用者区分
 ,[M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD]
 ,[M_ﾒｰｶｰ].[ﾒｰｶｰ略称]
-,'' AS 店舗CD
+,0 AS 店舗CD
 ,'' AS 店舗名称
  FROM [M_ﾒｰｶｰ] WITH(NOLOCK)
  WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :kigyoCode
