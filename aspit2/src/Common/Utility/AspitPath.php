@@ -169,6 +169,8 @@ class AspitPath
      */
     public static function getMenuUrl(string $workUserType): string
     {
+        //【TODO】PHPメニュー画面の準備完了後、こちらに変更
+        //return '/' . self::getBasePathOfPhp() . '/portal/menu/index?hidMenuType=' . $workUserType;
         return '/' . self::getBasePathOfAsp() . '/food/menu/default.asp?hidMenuType=' . $workUserType;
     }
 
