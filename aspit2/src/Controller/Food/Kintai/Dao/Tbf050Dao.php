@@ -27,6 +27,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 20.3.23  【保守対応】No.120 勤怠の確認処理をしているが勤怠入力ができてしまう(help-5398) by 吉村み
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.6.29  【保守対応】勤怠入力タイムアウトエラー(help-5725) by tamura
+ * @version  Rev 20.8.17  【保守対応】勤怠入力がエラーになって開けない(help-5878) by tamura
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -3243,7 +3244,7 @@ SQL;
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = 店舗部署設定TBL.社員CD';
         $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = 店舗部署設定TBL.年月日';
         if ($criteria['searchCondition'] === self::SEARCH_NENGAPPI) {
-            $sql .= ' LEFT JOIN';
+            $sql .= ' LEFT HASH JOIN';
             $sql .= ' (SELECT';
             $sql .= '   WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD';
             $sql .= '  ,WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD';
