@@ -46,7 +46,7 @@ class Spl100Dao extends BaseAspitFoodDao
 ,[管理_Backlogアクティブ課題情報].[KeyId]
 ,[管理_Backlogアクティブ課題情報].[Summary]
 ,[管理_Backlogアクティブ課題情報].[IssueTypeName]
-,[管理_Backlogアクティブ課題情報].[StatusName]
+,ISNULL([管理_Backlogアクティブ課題情報].[StatusName], '') AS [StatusName]
 ,[管理_Backlogアクティブ課題情報].[Customステータス]
 ,ISNULL(CONVERT(varchar, [管理_Backlogアクティブ課題情報].[DueDate], 111), '') AS [DueDate]
 ,[管理_Backlogアクティブ課題情報].[AssigneeName]
