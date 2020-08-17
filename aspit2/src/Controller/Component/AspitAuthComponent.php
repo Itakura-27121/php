@@ -44,6 +44,7 @@ use Exception;
  * @version  Rev 18.10.16 No.17_088 勤怠大改修PJ_2次（s-682） 画面使用権限チェック用のvalidateTenpoPassAuthorized()、authorizeTenpoPass()の追加。2018.10.16時点ではチェック処理を無効化してある by 吉村
  * @version  Rev 18.11.28 No.17_088 勤怠大改修PJ_2次（s-682） 画面使用権限チェックvalidateTenpoPassAuthorized()の実装 by 吉村
  * @version  Rev 20.4.16  No.31 【インテック様案件】ユーザスイッチング機能の開発支援(s-972) ユーザ切り替え処理switchUser()の実装 by 川村
+ * @version  Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） by 鈴木
  */
 class AspitAuthComponent extends Component
 {
@@ -1154,9 +1155,9 @@ class AspitAuthComponent extends Component
      *
      * 以下を設定。
      * ・WORK_USER_TYPE：作業ユーザ利用者区分：3(本部) or 4（店舗）
-     * ・WORK_COM_CODE ：作業ユーザ企業CD   ：$kigyoCode
+     * ・WORK_COM_CODE ：作業ユーザ企業CD    ：$kigyoCode
      * ・WORK_COM_NAME ：作業ユーザ企業名称  ：$kigyoCode の[M_企業].[企業略称]
-     * ・WORK_BRC_CODE ：作業ユーザ店舗CD   ：$tenpoCode or ''
+     * ・WORK_BRC_CODE ：作業ユーザ店舗CD    ：$tenpoCode or '0'
      * ・WORK_BRC_NAME ：作業ユーザ店舗名称  ：$kigyoCode, $tenpoCode の[M_店舗].[店舗名称] or ''
      *
      * @param BaseAspitController $controller コントローラー。
@@ -1164,10 +1165,15 @@ class AspitAuthComponent extends Component
      * @param string              $tenpoCode  店舗CD
      * @return array 処理結果情報 ['result' => (bool・成否), 'resultMessage' => (string・結果メッセージ)]
      */
-    public function changeWorkUser_Kigyo(BaseAspitController $controller, string $kigyoCode, string $tenpoCode = ''): array
+    public function changeWorkUser_Kigyo(BaseAspitController $controller, string $kigyoCode, string $tenpoCode = '0'): array
     {
         $logger = $controller->getLogger();
         try {
+            //・店舗CDが空文字時は'0'に置き換え
+            if ($tenpoCode === '') {
+                $tenpoCode = '0';
+            }
+
             //・ユーザ情報取得
             $dao = new AspitAuthDao($controller);
             try {
@@ -1206,9 +1212,9 @@ class AspitAuthComponent extends Component
      *
      * 以下を設定。
      * ・WORK_USER_TYPE：作業ユーザ利用者区分：2(仕入先）
-     * ・WORK_COM_CODE ：作業ユーザ企業CD   ：$shiiresakiCode
+     * ・WORK_COM_CODE ：作業ユーザ企業CD    ：$shiiresakiCode
      * ・WORK_COM_NAME ：作業ユーザ企業名称  ：$shiiresakiCode の[M_仕入先].[仕入先略称]
-     * ・WORK_BRC_CODE ：作業ユーザ店舗CD   ：$eigyoshoCode or ''
+     * ・WORK_BRC_CODE ：作業ユーザ店舗CD    ：$eigyoshoCode or '0'
      * ・WORK_BRC_NAME ：作業ユーザ店舗名称  ：$shiiresakiCode, $eigyoshoCode の[M_仕入先営業所].[営業所名称] or ''
      *
      * @param BaseAspitController $controller     コントローラー。
@@ -1216,10 +1222,15 @@ class AspitAuthComponent extends Component
      * @param string              $eigyoshoCode   営業所CD
      * @return array 処理結果情報 ['result' => (bool・成否), 'resultMessage' => (string・結果メッセージ)]
      */
-    public function changeWorkUser_Shiiresaki(BaseAspitController $controller, string $shiiresakiCode, string $eigyoshoCode = ''): array
+    public function changeWorkUser_Shiiresaki(BaseAspitController $controller, string $shiiresakiCode, string $eigyoshoCode = '0'): array
     {
         $logger = $controller->getLogger();
         try {
+            //・営業所CDが空文字時は'0'に置き換え
+            if ($eigyoshoCode === '') {
+                $eigyoshoCode = '0';
+            }
+
             //・ユーザ情報取得
             $dao = new AspitAuthDao($controller);
             try {
@@ -1258,9 +1269,9 @@ class AspitAuthComponent extends Component
      *
      * 以下を設定。
      * ・WORK_USER_TYPE：作業ユーザ利用者区分：6(メーカー）
-     * ・WORK_COM_CODE ：作業ユーザ企業CD   ：$makerCode
+     * ・WORK_COM_CODE ：作業ユーザ企業CD    ：$makerCode
      * ・WORK_COM_NAME ：作業ユーザ企業名称  ：$makerCode の[M_メーカー].[メーカー略称]
-     * ・WORK_BRC_CODE ：作業ユーザ店舗CD   ：''
+     * ・WORK_BRC_CODE ：作業ユーザ店舗CD    ：0
      * ・WORK_BRC_NAME ：作業ユーザ店舗名称  ：''
      *
      * @param BaseAspitController $controller コントローラー。
@@ -1286,7 +1297,7 @@ class AspitAuthComponent extends Component
             $aspitSession->setWorkUserType(UserType::MAKER);
             $aspitSession->setWorkComCode($workUserInfo['ASPITﾒｰｶｰCD']);
             $aspitSession->setWorkComName($workUserInfo['ﾒｰｶｰ略称']);
-            $aspitSession->setWorkBrcCode('');
+            $aspitSession->setWorkBrcCode('0');
             $aspitSession->setWorkBrcName('');
 
             //・[Z_ログオン情報]を更新
