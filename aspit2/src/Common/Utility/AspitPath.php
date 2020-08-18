@@ -18,6 +18,7 @@ use Cake\Routing\Router;
  * @version  Rev 18.3.14  No.17_016 売上データアップロード(s-582) getPathOfFileServerUpload()、isReferOfAsp()、isReferOfPhp()を追加 by 吉村
  * @version  Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) getBaseUrlOfAsp()、getBaseUrlOfPhp()を追加 by 鈴木
  * @version  Rev 18.11.12 getFullUrlFromMenuLinkUrl()を追加 by 吉村
+ * @version  Rev 20.8.17  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） メニュURLをPHP版に切替 by 鈴木
  */
 class AspitPath
 {
