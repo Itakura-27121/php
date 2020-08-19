@@ -18,6 +18,7 @@ use App\Common\Item\AspitItem;
  * @category DataAccessObject
  * @version  Rev 17.11.22 No.17_034 PHP共通処理 新規作成 by 吉村
  * @version  Rev 18.6.28  insertCommand()で{batchId}を処理IDに置換するように修正・selectStatusAndProcessingRate() を追加 by 吉村
+ * @version  Rev 20.8.19  【保守】No.179 勤怠エラーについて [Z_バッチ起動サービス管理] に項目 [サーバー名] を追加 by 松尾
  */
 class ZBatchServiceDao extends BaseAspitFoodDao
 {
@@ -46,16 +47,19 @@ class ZBatchServiceDao extends BaseAspitFoodDao
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [Z_バッチ起動サービス管理]
-([ProgramID]
+([サーバー名]
+,[ProgramID]
 ,[コマンド]
 )
 VALUES
-(:programId
+(:serverName
+,:programId
 ,:command
 );
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('serverName', gethostname());
         $stmt->bindStrValue('programId', $programId);
         $stmt->bindStrValue('command', $command);
         //INSERT実行＆処理ID取得
