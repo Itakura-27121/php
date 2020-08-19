@@ -47,6 +47,7 @@ use PDOStatement;
  * @version  Rev 18.2.6   No.17_086 発注支援機能改修(s-822) 単一データ取得結果がnullの場合AspitNoRecordExceptionとするように修正 by 吉村
  * @version  Rev 19.3.20  サンプルプログラムの実装 bindParameterInfoList()の追加 by 吉村
  * @version  Rev 19.6.27  executeProcedure()の追加 by 松尾
+ * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 松尾
  */
 class AspitStatement
 {
@@ -488,6 +489,54 @@ class AspitStatement
                     }
                 }
                 $pagingData->total = $total;
+                $pagingData->data = $data;
+                return $pagingData;
+            } else {
+                //PDO::ERRMODE_EXCEPTIONのため、こちらには来ないでPDOExceptionとなる
+                throw new AspitDatabaseException('PDOStatement::execute失敗：' . implode(",", $this->stmt->errorInfo()));
+            }
+        } catch (PDOException $e) {
+            $this->logger->sqlError($this->stmt->queryString, $this->parameters, $e);
+            $this->insertLErrorInfoF($e);
+            throw new AspitPDOException($e);
+        }
+    }
+
+    /**
+     * プリペアドステートメントを実行する（ページ制御取得用）。
+     * ※現在ページが最大ページを超えていた場合、ページ遷移をキャンセルする考慮の追加版。
+     *   ページ遷移と同時に明細件数が変化する機能からの利用を想定。
+     *
+     * @param PagingItem $pagingData ページネーション用
+     * @param int $beforePage       前回ページ
+     * @return PagingItem
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPageDataForVariable(PagingItem $pagingData, int $beforePage): PagingItem
+    {
+        $this->logger->sqlTrace($this->stmt->queryString, $this->parameters);
+        try {
+            if ($this->stmt->execute()) {
+                //成功
+                $temp = [];
+                while ($row = $this->stmt->fetch(PDO::FETCH_ASSOC)) {
+                    $temp[] = $row;
+                }
+                $pagingData->total = count($temp);
+                //現在ページが最大ページを超えている場合、ページ遷移をキャンセルする
+                if ($pagingData->maxpage < $pagingData->page) {
+                    $pagingData->page = $beforePage;
+                }
+                $rowNumberFrom = $pagingData->rowNumberFrom();
+                $rowNumberTo = $pagingData->rowNumberTo();
+                $total = 0;
+                $data = [];
+                foreach($temp as $row){
+                    $total++;
+                    if ($rowNumberFrom <= $total && $total <= $rowNumberTo) {
+                        $data[] = $row;
+                    }
+                }
                 $pagingData->data = $data;
                 return $pagingData;
             } else {

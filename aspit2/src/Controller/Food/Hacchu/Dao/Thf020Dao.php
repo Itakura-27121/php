@@ -2905,11 +2905,12 @@ SQL;
      * @param string     $createDateTime
      * @param PagingItem $pagingData  ページネーション用
      * @param bool       $useFavorite 発注入力お気に入り機能使用有無
+     * @param string     $beforePage  前回ページ
      * @return PagingItem
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectWorkPagingItem(array $formData, string $createDateTime, PagingItem $pagingData, bool $useFavorite): PagingItem
+    function selectWorkPagingItem(array $formData, string $createDateTime, PagingItem $pagingData, bool $useFavorite, string $beforePage): PagingItem
     {
         //SQL構築（明細表示制御のため、項目ID 1 ～ 33 の項目には項目IDを別名として持たせる）
         //・ 1：OB設定
@@ -3243,7 +3244,7 @@ PARTS;
             $stmt->bindIntValue('bumonCode', $formData['bumonCode']);
         }
         //PagingItemの取得
-        $pagingData = $stmt->selectPageData($pagingData);
+        $pagingData = $stmt->selectPageDataForVariable($pagingData, $beforePage - 0);
         $stmt = NULL;
 
         return $pagingData;
