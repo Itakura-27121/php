@@ -179,9 +179,9 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
         <div class="flexbox-space-between pagination-area">
             <?php if ($useFavorite): ?>
                 <div class="flexbox-flex-start">
-                    <div id="meisai_favorite_all" class="toggle-checkbox-button text-button">全表示</div>
-                    <div id="meisai_favorite_on" class="toggle-checkbox-button text-button">お気に入りのみ表示</div>
-                    <div id="meisai_favorite_off" class="toggle-checkbox-button text-button">お気に入り以外表示</div>
+                    <div id="meisai_favorite_all" class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'all' ? 'light-color-button' : '') ?>">全表示</div>
+                    <div id="meisai_favorite_on" class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'on' ? 'light-color-button' : '') ?>">お気に入りのみ表示</div>
+                    <div id="meisai_favorite_off" class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'off' ? 'light-color-button' : '') ?>">お気に入り以外表示</div>
                 </div>
             <?php endif; ?>
             <?php if ($meisaiFormData['pagingType'] !== '2'): ?>
