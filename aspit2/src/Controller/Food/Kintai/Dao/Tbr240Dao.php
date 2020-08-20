@@ -23,6 +23,7 @@ use App\Common\Utility\DateTimeUtility;
  * @category DataAccessObject
  * @version  Rev 18.11.21 No.17_088 勤怠大改修PJ_2次 新規作成 by 益田
  * @version  Rev 19.10.16 20191016 勤務中従業員照会不具合修正 by 力久
+ * @version  Rev 20.8.20  【保守対応】タイムアウト対応（help-5883） by tamura
  */
 class Tbr240Dao extends KintaiDao
 {
@@ -308,7 +309,7 @@ sql;
          SELECT 
              DISTINCT B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD  
          FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018  
-         LEFT JOIN B_勤怠実績F AS TMP_KF  
+         LEFT HASH JOIN B_勤怠実績F AS TMP_KF  
          ON 
              B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = TMP_KF.企業CD  
          AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = TMP_KF.社員CD  
