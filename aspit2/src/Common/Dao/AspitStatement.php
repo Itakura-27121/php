@@ -47,6 +47,7 @@ use PDOStatement;
  * @version  Rev 18.2.6   No.17_086 発注支援機能改修(s-822) 単一データ取得結果がnullの場合AspitNoRecordExceptionとするように修正 by 吉村
  * @version  Rev 19.3.20  サンプルプログラムの実装 bindParameterInfoList()の追加 by 吉村
  * @version  Rev 19.6.27  executeProcedure()の追加 by 松尾
+ * @version  Rev 20.8.20  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 松尾
  */
 class AspitStatement
 {
@@ -477,18 +478,14 @@ class AspitStatement
         try {
             if ($this->stmt->execute()) {
                 //成功
-                $rowNumberFrom = $pagingData->rowNumberFrom();
-                $rowNumberTo = $pagingData->rowNumberTo();
-                $total = 0;
                 $data = [];
                 while ($row = $this->stmt->fetch(PDO::FETCH_ASSOC)) {
-                    $total++;
-                    if ($rowNumberFrom <= $total && $total <= $rowNumberTo) {
-                        $data[] = $row;
-                    }
+                    $data[] = $row;
                 }
-                $pagingData->total = $total;
-                $pagingData->data = $data;
+                $pagingData->total = count($data);
+                //現在ページが最大ページを超える場合、最終ページとする
+                $pagingData->page = min($pagingData->page, $pagingData->maxpage);
+                $pagingData->data = array_slice($data, $pagingData->rowNumberFrom() - 1, $pagingData->limit);
                 return $pagingData;
             } else {
                 //PDO::ERRMODE_EXCEPTIONのため、こちらには来ないでPDOExceptionとなる
