@@ -503,7 +503,6 @@ class Thf020Controller extends BaseAspitHacchuController
         //・変数初期化処理
         $meisaiFormData = $this->request->getData()
             + [
-                'currentPage'                       => '0',
                 'hidZenBumonFlag'                   => '0',
                 'hidHatchuSoteibi'                  => '',
                 'limit'                             => '0',
@@ -753,9 +752,13 @@ class Thf020Controller extends BaseAspitHacchuController
             /*-------------------------------------------------
              * ▼ 明細データ取得（jsonFlag = trueの場合でも、データ件数の取得までは行う）
              *-------------------------------------------------*/
+            if ($pagingData->page > $pagingData->maxpage){
+                //お気に入り操作により遷移後のページが最大ページを超えていた場合、ページ遷移をキャンセルする
+                $pagingData->page = $meisaiFormData['currentPage'] - 0;
+            }
             //[WH_発注入力_入力更新]ワークデータのレコードを取得
             $this->logger->debug('Thf020Controller->loadView02：[WH_発注入力更新2018]ワークデータのレコードを取得');
-            $pagingData = $thf020Dao->selectWorkPagingItem($meisaiFormData, $createDateTime, $pagingData, $useFavorite, $meisaiFormData['currentPage']);
+            $pagingData = $thf020Dao->selectWorkPagingItem($meisaiFormData, $createDateTime, $pagingData, $useFavorite);
             //未更新データの有無を取得
             $existsInputData = $thf020Dao->selectExistsInputData($createDateTime) === true ? '1' : '0';
             $searchResultCount = 0;
