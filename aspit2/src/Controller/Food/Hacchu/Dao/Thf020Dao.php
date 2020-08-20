@@ -3243,7 +3243,7 @@ PARTS;
             $stmt->bindIntValue('bumonCode', $formData['bumonCode']);
         }
         //PagingItemの取得
-        $pagingData = $stmt->selectPageData($pagingData);
+        $pagingData = $stmt->selectPageDataForVariable($pagingData);
         $stmt = NULL;
 
         return $pagingData;
