@@ -478,6 +478,44 @@ class AspitStatement
         try {
             if ($this->stmt->execute()) {
                 //成功
+                $rowNumberFrom = $pagingData->rowNumberFrom();
+                $rowNumberTo = $pagingData->rowNumberTo();
+                $total = 0;
+                $data = [];
+                while ($row = $this->stmt->fetch(PDO::FETCH_ASSOC)) {
+                    $total++;
+                    if ($rowNumberFrom <= $total && $total <= $rowNumberTo) {
+                        $data[] = $row;
+                    }
+                }
+                $pagingData->total = $total;
+                $pagingData->data = $data;
+                return $pagingData;
+            } else {
+                //PDO::ERRMODE_EXCEPTIONのため、こちらには来ないでPDOExceptionとなる
+                throw new AspitDatabaseException('PDOStatement::execute失敗：' . implode(",", $this->stmt->errorInfo()));
+            }
+        } catch (PDOException $e) {
+            $this->logger->sqlError($this->stmt->queryString, $this->parameters, $e);
+            $this->insertLErrorInfoF($e);
+            throw new AspitPDOException($e);
+        }
+    }
+
+    /**
+     * プリペアドステートメントを実行する（ページ制御取得用）。
+     * ※明細数が途中で変化する可能性がある場合専用。遷移先のページが存在しなくなるケースの考慮を含む。
+     *
+     * @param PagingItem $pagingData ページネーション用
+     * @return PagingItem
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPageDataForVariable(PagingItem $pagingData): PagingItem
+    {
+        $this->logger->sqlTrace($this->stmt->queryString, $this->parameters);
+        try {
+            if ($this->stmt->execute()) {
+                //成功
                 $data = [];
                 while ($row = $this->stmt->fetch(PDO::FETCH_ASSOC)) {
                     $data[] = $row;
