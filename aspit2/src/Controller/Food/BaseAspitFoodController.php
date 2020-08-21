@@ -50,6 +50,7 @@ use Cake\Network\Exception\BadRequestException;
  * @version  Rev 18.9.4   No.18_033  日別メニュー別、時間帯別売上一覧の帳票(s-760) ビュー変数に「isPopup」を追加 by 吉村
  * @version  Rev 18.10.3  No.18_033  日別メニュー別、時間帯別売上一覧の帳票(s-760) isPopupRequest()を追加 by 吉村
  * @version  Rev 18.11.1  No.17_001 "kickExeXxx"も許可するようにbeforeFilter()を修正 by 吉村
+ * @version  Rev 20.8.19  【保守】No.179 勤怠エラーについて socket_writeの戻り値について調査用ログ追加 by 松尾
  */
 abstract class BaseAspitFoodController extends BaseAspitController
 {
@@ -757,7 +758,16 @@ abstract class BaseAspitFoodController extends BaseAspitController
             // 非ブロックモードに設定
             socket_set_nonblock($socket);
             //処理ID送信
-            socket_write($socket, $batchId, strlen($batchId));
+            $socket_write = socket_write($socket, $batchId, strlen($batchId));
+            if ($socket_write !== strlen($batchId)) {
+                if ($socket_write === false) {
+                    $this->logger->info("【保守対応】処理ID送信に失敗しました。");
+                    $this->logger->info(socket_strerror(socket_last_error()));
+                } else {
+                    $this->logger->info("【保守対応】処理ID送信結果  送信サイズ(byte)：{$socket_write}");
+                    $this->logger->info("                                      処理ID：{$batchId}");
+                }
+            }
             //通信終了
             socket_close($socket);
             //結果返却
