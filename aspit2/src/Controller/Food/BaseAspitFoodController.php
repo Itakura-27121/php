@@ -759,12 +759,14 @@ abstract class BaseAspitFoodController extends BaseAspitController
             socket_set_nonblock($socket);
             //処理ID送信
             $socket_write = socket_write($socket, $batchId, strlen($batchId));
-            if ($socket_write === false) {
-                $this->logger->info("【保守対応】処理ID送信に失敗しました。");
-                $this->logger->info(socket_strerror(socket_last_error()));
-            } else {
-                $this->logger->info("【保守対応】処理ID送信結果  送信サイズ(byte)：{$socket_write}");
-                $this->logger->info("                                      処理ID：{$batchId}");
+            if ($socket_write !== strlen($batchId)) {
+                if ($socket_write === false) {
+                    $this->logger->info("【保守対応】処理ID送信に失敗しました。");
+                    $this->logger->info(socket_strerror(socket_last_error()));
+                } else {
+                    $this->logger->info("【保守対応】処理ID送信結果  送信サイズ(byte)：{$socket_write}");
+                    $this->logger->info("                                      処理ID：{$batchId}");
+                }
             }
             //通信終了
             socket_close($socket);
