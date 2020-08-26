@@ -1465,7 +1465,7 @@ SELECT
 ,[M_企業].[企業CD]
 ,[M_企業].[企業略称]
 ,0 AS 店舗CD
-,'' AS 店舗名称
+,'選択なし' AS 店舗名称
  FROM [M_企業] WITH(NOLOCK)
  WHERE [M_企業].[企業CD] = :kigyoCode
 SQL;
@@ -1515,7 +1515,7 @@ SELECT
 ,[M_仕入先].[仕入先CD]
 ,[M_仕入先].[仕入先略称]
 ,0 AS 営業所CD
-,'' AS 営業所名称
+,'選択なし' AS 営業所名称
  FROM [M_仕入先] WITH(NOLOCK)
  WHERE [M_仕入先].[仕入先CD] = :shiiresakiCode
 SQL;
