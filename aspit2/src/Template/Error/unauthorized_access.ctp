@@ -13,6 +13,7 @@ use App\View\AppView;
  * @var string                      $url     リクエストURL
  * @var UnauthorizedAccessException $error   発生した例外
  * @var int                         $code    エラーコード（400～506）
+ * @version Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） メニュー遷移時のmethodをGETに変更 by 鈴木
  */
 $this->layout = 'default';
 $actionUrl = $error->getActionUrl();
@@ -51,8 +52,24 @@ $actionUrl = $error->getActionUrl();
     </div>
     <?php if ($actionUrl): ?>
         <div class="error">
-            <form class="error" action="<?= h($actionUrl); ?>" method="POST">
+            <form class="error" action="<?= h($actionUrl); ?>" method="GET">
                 <input type="submit" value="メニューへ戻る" class="error_button">
+                <?php
+                /* URLクエリを含む場合、hiddenに値をセット */
+                if(strpos($actionUrl,'?') !== false){
+                    $arrQuery = explode('&', explode('?', $actionUrl)[1]);
+                    foreach($arrQuery as $query) {
+                        if ($query == '') {
+                            continue;
+                        }
+                        $name  = explode('=', $query)[0];
+                        $value = explode('=', $query)[1];
+                ?>
+                <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+                <?php
+                    }
+                }
+                ?>
             </form>
         </div>
     <?php else: ?>

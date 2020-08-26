@@ -129,8 +129,8 @@ use App\View\AspitFoodView;
 <form id="formBackToMenu" action="<?= h($urlOfBackToMenu) ?>" method="GET" target="_parent" accept-charset="utf-8">
     <?php
     /* URLクエリを含む場合、hiddenに値をセット */
-    if(strpos($tenpo_pass_urlOfBackToMenu,'?') !== false){
-        $arrQuery = explode('&', explode('?', $tenpo_pass_urlOfBackToMenu)[1]);
+    if(strpos($urlOfBackToMenu,'?') !== false){
+        $arrQuery = explode('&', explode('?', $urlOfBackToMenu)[1]);
         foreach($arrQuery as $query) {
             if ($query == '') {
                 continue;
