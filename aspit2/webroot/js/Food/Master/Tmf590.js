@@ -53,6 +53,7 @@
  *
  * @version  Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
+ * @version  Rev 20.8.11  【保守】No.180 交通費が反映してる日としていない日がある(help-5843) by 松尾
  */
 
 var urlString = "";
@@ -727,10 +728,10 @@ function afValidateUpdateBaseMethod() {
                     break;
             }
             if (!aspit.validateNumericCode1($xTrainTerm, "研修期間", xLength, {
-                    "trim": false,
-                    "removeQuote": true,
-                    "removeComma": true
-                })) {
+                "trim": false,
+                "removeQuote": true,
+                "removeComma": true
+            })) {
                 asOnClick_loadTabPersonalCostTrain();
                 aspit.setFocus($xTrainTerm);
                 return false;
@@ -757,16 +758,31 @@ function afValidateUpdateBaseMethod() {
 
     //リッター旧単価
     var $xMyCarLitterTanka = $("#myCarLitterTanka");
+    var $xMileagePerLiter = $("#mileagePerLiter");
+    var $xMyCarLitterNewTanka = $("#myCarLitterNewTanka");
     if (!aspit.validateNumeric($xMyCarLitterTanka, "リッター単価", 4, 1)) {
         asOnClick_loadTabPersonalCostTrain();
         aspit.setFocus($xMyCarLitterTanka);
         return false;
     }
+    if ($xMileagePerLiter.val() !== "" && $xMyCarLitterTanka.val() === "") {
+        //走行距離が入力されている場合のみ入力必須
+        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "リッター単価"));
+        asOnClick_loadTabPersonalCostTrain();
+        aspit.setFocus($xMyCarLitterTanka);
+        return false;
+    }
 
-    //リッター新単価
-    if($myCarNewYear.val() !== "" && $myCarNewMonth.val() !== "" && $myCarNewDay.val() !== "") {
-        var $xMyCarLitterNewTanka = $("#myCarLitterNewTanka");
+    //リッター新単価（単価切替日が入力されている場合のみ）
+    if ($myCarNewYear.val() !== "" && $myCarNewMonth.val() !== "" && $myCarNewDay.val() !== "") {
         if (!aspit.validateNumeric($xMyCarLitterNewTanka, "リッター新単価", 4, 1)) {
+            asOnClick_loadTabPersonalCostTrain();
+            aspit.setFocus($xMyCarLitterNewTanka);
+            return false;
+        }
+        if ($xMileagePerLiter.val() !== "" && $xMyCarLitterNewTanka.val() === "") {
+            //走行距離が入力されている場合のみ入力必須
+            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "リッター新単価"));
             asOnClick_loadTabPersonalCostTrain();
             aspit.setFocus($xMyCarLitterNewTanka);
             return false;
@@ -774,12 +790,28 @@ function afValidateUpdateBaseMethod() {
     }
 
     //走行距離
-    var $xMileagePerLiter = $("#mileagePerLiter");
     if (!aspit.validateNumeric($xMileagePerLiter, "走行距離", 4, 1)) {
         asOnClick_loadTabPersonalCostTrain();
         aspit.setFocus($xMileagePerLiter);
         return false;
     }
+    if ($xMileagePerLiter.val() !== "" && $xMileagePerLiter.val() - 0 <= 0) {
+        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "0より大きい数値"));
+        asOnClick_loadTabPersonalCostTrain();
+        aspit.setFocus($xMileagePerLiter);
+        return false;
+    }
+    if (($xMyCarLitterTanka.val() !== "" ||
+        ($myCarNewYear.val() !== "" && $myCarNewMonth.val() !== "" && $myCarNewDay.val() !== "" && $xMyCarLitterNewTanka.val() !== "")) &&
+        $xMileagePerLiter.val() === "") {
+        //リッター単価/新単価が入力されている場合のみ入力必須
+        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "走行距離"));
+        asOnClick_loadTabPersonalCostTrain();
+        aspit.setFocus($xMileagePerLiter);
+        return false;
+    }
+
+    //リッター
 
     //=========タイムレコーダー=========
 
@@ -861,9 +893,9 @@ function asUpdateData(vData) {
                 $("#isanPersonalCost").removeClass("display-none");
             }
             //「有休付与パターン設定」コマンドボタン表示制御
-            if(json["hidPaidHolidayKubun"] !== "2"){
+            if (json["hidPaidHolidayKubun"] !== "2") {
                 $("#commandGainfulPattern").addClass("display-none");
-            }else{
+            } else {
                 $("#commandGainfulPattern").removeClass("display-none");
             }
         }
@@ -1028,7 +1060,7 @@ function as_loadTabBaseMethod_success(responseText, textStatus, jqXHR) {
                 $("#commandKintaiShiftTimeRangeSetting").removeClass("display-none");
                 $("#commandOuenSettingByTenpo").removeClass("display-none");
                 $("#commandFixedTimeFixedDayCount").removeClass("display-none");
-                if($("#hidPaidHolidayKubun").val() === "2"){
+                if ($("#hidPaidHolidayKubun").val() === "2") {
                     $("#commandGainfulPattern").removeClass("display-none");
                 }
             } else {
@@ -3123,15 +3155,15 @@ function afValidateSearchTenpo() {
  *
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
-function asChangeTankaChangeDate(){
+function asChangeTankaChangeDate() {
     var xYear = $("#myCarTankaChangeDate_Y").val();
     var xMonth = $("#myCarTankaChangeDate_M").val();
     var xDay = $("#myCarTankaChangeDate_D").val();
     var $newLitter = $("#myCarLitterNewTanka");
 
-    if(xYear !== "" && xMonth !== "" && xDay !== ""){
+    if (xYear !== "" && xMonth !== "" && xDay !== "") {
         $newLitter.prop("disabled", false);
-    }else{
+    } else {
         $newLitter.prop("disabled", true);
     }
 }

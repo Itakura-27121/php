@@ -30,11 +30,12 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @version  Rev 20.8.11  【保守】No.180 交通費が反映してる日としていない日がある(help-5843) by 松尾
  */
 class Tmf590Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '18.8.3-6';
+    const REVISION = '20.8.11';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -178,9 +179,9 @@ class Tmf590Controller extends BaseAspitMasterController
         $baseInformationDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
         $baseInformationDataList['fcTenpoSetting'] = $baseInformationDataList['fcTenpoSetting'] ? $baseInformationDataList['fcTenpoSetting'] : '0';
         $baseInformationDataList['myCarLitterTanka'] = $baseInformationDataList['myCarLitterTanka'] !== '' ? $baseInformationDataList['myCarLitterTanka'] : '0';
-        if ($baseInformationDataList['myCarTankaChangeDate'] !== ''){
+        if ($baseInformationDataList['myCarTankaChangeDate'] !== '') {
             $baseInformationDataList['myCarLitterNewTanka'] = $baseInformationDataList['myCarLitterNewTanka'] !== '' ? $baseInformationDataList['myCarLitterNewTanka'] : '0';
-        }else{
+        } else {
             $baseInformationDataList['myCarLitterNewTanka'] = '0';
         }
         $baseInformationDataList['enterCompanyWaitTerm'] = $baseInformationDataList['enterCompanyWaitTerm'] !== '' ? $baseInformationDataList['enterCompanyWaitTerm'] : '0';
@@ -265,7 +266,7 @@ class Tmf590Controller extends BaseAspitMasterController
                 //M_環境設定_勤怠_基本設定
                 if ($dao->selectExistsConfigKintaiBaseSetting()) {
                     $dao->updateConfigKintaiBaseSetting($baseInformationDataList);
-                }else{
+                } else {
                     $dao->insertConfigKintaiBaseSetting($baseInformationDataList);
                 }
                 //[M_環境設定_勤怠_基本設定]が未登録の場合、登録は行わない
@@ -482,9 +483,9 @@ class Tmf590Controller extends BaseAspitMasterController
     /**
      * 店舗別再計算対象登録処理
      *
-     * @param Tmf590Dao $dao                    データベースアクセス
-     * @param array     $dataList               ['マスタ']マスタ値 ['更新値']更新値
-     * @param string    $deleteMode             店舗設定削除モード(削除の場合、再計算対象となる)0:削除なし 1:人件費設定削除 2:交通費設定削除
+     * @param Tmf590Dao $dao        データベースアクセス
+     * @param array     $dataList   ['マスタ']マスタ値 ['更新値']更新値
+     * @param string    $deleteMode 店舗設定削除モード(削除の場合、再計算対象となる)0:削除なし 1:人件費設定削除 2:交通費設定削除
      * @return bool true:成功 false:失敗
      * @throws AspitDatabaseException
      */
