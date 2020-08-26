@@ -22,6 +22,7 @@ use App\View\AspitFoodView;
  * @var string        $category_css
  * @var string        $aspit_food_js
  * @version  Rev 18.11.28 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村
+ * @version Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） メニュー遷移時のmethodをGETに変更 by 鈴木
  */
 $tenpo_pass_css = $this->createCssPath($tenpo_pass_css, $this->getCssRevision($tenpo_pass_css));
 $tenpo_pass_js = $this->createJsPath($tenpo_pass_js, $this->getJsRevision($tenpo_pass_js));
@@ -84,7 +85,7 @@ $tenpo_pass_js = $this->createJsPath($tenpo_pass_js, $this->getJsRevision($tenpo
 </div>
 <div id="layerPasswordBackground" class="layer-background"></div>
 
-<form id="formBackToMenu" action="<?= h($tenpo_pass_urlOfBackToMenu) ?>" method="POST" target="_parent"
+<form id="formBackToMenu" action="<?= h($tenpo_pass_urlOfBackToMenu) ?>" method="GET" target="_parent"
       accept-charset="utf-8">
 </form>
 <form id="formPortalTop" action="<?= h($tenpo_pass_urlOfPortal) ?>" method="GET" target="_parent"
