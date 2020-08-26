@@ -146,7 +146,7 @@ use App\View\AspitFoodView;
 <?php /*◆◆◆ レイヤ用領域の終了 ◆◆◆*/ ?>
 
 <?php /*▼▼▼ Form ▼▼▼*/ ?>
-<form id="formBackToMenu" action="<?= h($urlOfBackToMenu) ?>" method="POST" target="_parent" accept-charset="utf-8">
+<form id="formBackToMenu" action="<?= h($urlOfBackToMenu) ?>" method="GET" target="_parent" accept-charset="utf-8">
 </form>
 <form id="formPortalTop" action="<?= h($urlOfPortal) ?>" method="GET" target="_parent" accept-charset="utf-8">
 </form>
