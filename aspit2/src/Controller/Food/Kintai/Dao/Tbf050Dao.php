@@ -28,6 +28,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.6.29  【保守対応】勤怠入力タイムアウトエラー(help-5725) by tamura
  * @version  Rev 20.8.17  【保守対応】勤怠入力がエラーになって開けない(help-5878) by tamura
+ * @version  Rev 20.8.26  【保守対応】反映されている交通費がおかしい(help-5805) by 西野
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -2028,7 +2029,7 @@ SQL;
         $sql .= ' ,M_社員.交通費区分';
         $sql .= ' ,CASE WHEN M_社員.交通費適用区分 = 2';
         $sql .= '  THEN CEILING((CASE WHEN TMP_店舗別勤怠基本.ﾏｲｶｰ交通費単価切替日 > B_勤怠実績F.年月日 THEN TMP_店舗別勤怠基本.ﾘｯﾀｰ旧単価 ELSE TMP_店舗別勤怠基本.ﾘｯﾀｰ新単価 END) * M_社員.通勤距離 / (CASE WHEN TMP_店舗別勤怠基本.走行距離 = 0 THEN 1 ELSE TMP_店舗別勤怠基本.走行距離 END))';
-        $sql .= '  ELSE M_社員.交通費';
+        $sql .= '  ELSE (CASE WHEN M_社員.新交通費開始日 > B_勤怠実績F.年月日 THEN M_社員.交通費 ELSE M_社員.新交通費 END)';
         $sql .= '  END AS 社員交通費';
         $sql .= ' ,TMP_店舗別勤怠基本.交通費加算区分';
         $sql .= ' ,TMP_店舗別勤怠基本.部署管理単位';
