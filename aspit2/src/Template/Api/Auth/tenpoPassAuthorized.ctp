@@ -85,8 +85,23 @@ $tenpo_pass_js = $this->createJsPath($tenpo_pass_js, $this->getJsRevision($tenpo
 </div>
 <div id="layerPasswordBackground" class="layer-background"></div>
 
-<form id="formBackToMenu" action="<?= h($tenpo_pass_urlOfBackToMenu) ?>" method="GET" target="_parent"
-      accept-charset="utf-8">
+<form id="formBackToMenu" action="<?= h($tenpo_pass_urlOfBackToMenu) ?>" method="GET" target="_parent" accept-charset="utf-8">
+    <?php
+    /* URLクエリを含む場合、hiddenに値をセット */
+    if(strpos($tenpo_pass_urlOfBackToMenu,'?') !== false){
+        $arrQuery = explode('&', explode('?', $tenpo_pass_urlOfBackToMenu)[1]);
+        foreach($arrQuery as $query) {
+            if ($query == '') {
+                continue;
+            }
+            $name  = explode('=', $query)[0];
+            $value = explode('=', $query)[1];
+    ?>
+    <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php
+        }
+    }
+    ?>
 </form>
 <form id="formPortalTop" action="<?= h($tenpo_pass_urlOfPortal) ?>" method="GET" target="_parent"
       accept-charset="utf-8">

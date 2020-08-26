@@ -148,6 +148,22 @@ use App\View\AspitFoodView;
 
 <?php /*▼▼▼ Form ▼▼▼*/ ?>
 <form id="formBackToMenu" action="<?= h($urlOfBackToMenu) ?>" method="GET" target="_parent" accept-charset="utf-8">
+    <?php
+    /* URLクエリを含む場合、hiddenに値をセット */
+    if(strpos($tenpo_pass_urlOfBackToMenu,'?') !== false){
+        $arrQuery = explode('&', explode('?', $tenpo_pass_urlOfBackToMenu)[1]);
+        foreach($arrQuery as $query) {
+            if ($query == '') {
+                continue;
+            }
+            $name  = explode('=', $query)[0];
+            $value = explode('=', $query)[1];
+    ?>
+    <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    <?php
+        }
+    }
+    ?>
 </form>
 <form id="formPortalTop" action="<?= h($urlOfPortal) ?>" method="GET" target="_parent" accept-charset="utf-8">
 </form>
