@@ -48,11 +48,12 @@ use Exception;
  * @version  Rev 20.6.29  【保守対応】勤怠入力タイムアウトエラー(help-5725) by tamura
  * @version  Rev 20.8.17  【保守対応】勤怠入力がエラーになって開けない(help-5878) by tamura
  * @version  Rev 20.8.26  【保守対応】反映されている交通費がおかしい(help-5805) by 西野
+ * @version  Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
  */
 class Tbf050Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.8.17';
+    const REVISION = '20.8.27';
     /** 表示件数初期値。 */
     const SEARCHED_RECORD_LIMIT_OVER = 1000;
 
