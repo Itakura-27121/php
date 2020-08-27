@@ -123,7 +123,7 @@ var WORK_TYPE_LEGAL_HOLIDAY = "02111"; //公休
  * @version Rev 19.12.3  help-4965 有休失効前に遡って有休を消化したい  by 岩武
  * @version Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） 部署セレクトに「ignoreWorkTenpo」オプションの追加 by 吉村
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
- * @version Rev 20.8.25  No.152 PHPバージョンアップ（s-1065） by 髙橋
+ * @version Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
  */
 
 //DateObj
