@@ -73,7 +73,7 @@
 }
 
 /*従業員のラベル*/
-td.criteria-cell-label-employee {
+td#labelEmployee.criteria-cell-label-employee {
     text-decoration: none;
 }
 
