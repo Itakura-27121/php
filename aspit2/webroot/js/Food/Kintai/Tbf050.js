@@ -123,6 +123,7 @@ var WORK_TYPE_LEGAL_HOLIDAY = "02111"; //公休
  * @version Rev 19.12.3  help-4965 有休失効前に遡って有休を消化したい  by 岩武
  * @version Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） 部署セレクトに「ignoreWorkTenpo」オプションの追加 by 吉村
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
  */
 
 //DateObj
@@ -3403,6 +3404,7 @@ function asChangeSearchCondition() {
             $targetYmArea.addClass("display-none");
             $idEmployeeSearch.removeClass("display-none");
             $idEmployee.addClass("display-none");
+            $idEmployee.parent().removeClass("criteria-cell-label-employee");
             $employeeInfoArea.removeClass("display-none");
             $overNight.prop("disabled", true);
             $errorData.prop("disabled", true);
@@ -3424,6 +3426,7 @@ function asChangeSearchCondition() {
             $targetYmArea.removeClass("display-none");
             $idEmployeeSearch.removeClass("display-none");
             $idEmployee.addClass("display-none");
+            $idEmployee.parent().removeClass("criteria-cell-label-employee");
             $employeeInfoArea.removeClass("display-none");
             $overNight.prop("disabled", true);
             $errorData.prop("disabled", true);
@@ -3441,6 +3444,7 @@ function asChangeSearchCondition() {
             $targetYmArea.addClass("display-none");
             $idEmployeeSearch.addClass("display-none");
             $idEmployee.removeClass("display-none");
+            $idEmployee.parent().addClass("criteria-cell-label-employee");
             $employeeInfoArea.addClass("display-none");
             $overNight.prop("disabled", false);
             $errorData.prop("disabled", false);
