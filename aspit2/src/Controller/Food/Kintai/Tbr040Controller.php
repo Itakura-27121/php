@@ -38,11 +38,12 @@ use Exception;
  * @category Controller
  * @version  Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version  Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
+ * @version  Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） バッチ起動エラー時のリトライ処理修正 by 鈴木
  */
 class Tbr040Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.1.30a';
+    const REVISION = '20.8.27';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */
