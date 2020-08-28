@@ -3404,7 +3404,7 @@ function asChangeSearchCondition() {
             $targetYmArea.addClass("display-none");
             $idEmployeeSearch.removeClass("display-none");
             $idEmployee.addClass("display-none");
-            $idEmployee.parent().removeClass("criteria-cell-label-employee");
+            $idEmployee.parent().addClass("criteria-cell-label-search").removeClass("criteria-cell-label");
             $employeeInfoArea.removeClass("display-none");
             $overNight.prop("disabled", true);
             $errorData.prop("disabled", true);
@@ -3426,7 +3426,7 @@ function asChangeSearchCondition() {
             $targetYmArea.removeClass("display-none");
             $idEmployeeSearch.removeClass("display-none");
             $idEmployee.addClass("display-none");
-            $idEmployee.parent().removeClass("criteria-cell-label-employee");
+            $idEmployee.parent().addClass("criteria-cell-label-search").removeClass("criteria-cell-label");
             $employeeInfoArea.removeClass("display-none");
             $overNight.prop("disabled", true);
             $errorData.prop("disabled", true);
@@ -3444,7 +3444,7 @@ function asChangeSearchCondition() {
             $targetYmArea.addClass("display-none");
             $idEmployeeSearch.addClass("display-none");
             $idEmployee.removeClass("display-none");
-            $idEmployee.parent().addClass("criteria-cell-label-employee");
+            $idEmployee.parent().removeClass("criteria-cell-label-search").addClass("criteria-cell-label");
             $employeeInfoArea.addClass("display-none");
             $overNight.prop("disabled", false);
             $errorData.prop("disabled", false);
