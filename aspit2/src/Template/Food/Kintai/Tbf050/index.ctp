@@ -30,7 +30,6 @@ use App\View\AspitFoodView;
  * @version  18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  * @version  19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
- * @version  20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
  */
 ?>
 
@@ -233,7 +232,7 @@ use App\View\AspitFoodView;
         </td>
     </tr>
     <tr>
-        <td class="criteria-cell-label-search" id="labelEmployee" >
+        <td class="criteria-cell-label-search">
             <div id="idEmployeeSearch">
                 <label>従業員<?= $this->AspitFood->loupeIcon(); ?></label>
                 <?php $this->addSearchLayerList('employee'); ?>
