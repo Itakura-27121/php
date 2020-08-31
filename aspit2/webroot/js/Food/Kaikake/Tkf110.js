@@ -18,6 +18,7 @@
  * このファイルの修正時はconfig\aspit-global-function.phpを更新すること！！
  *
  * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
+ * @version  Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
  */
 
 //編集フラグ
@@ -361,6 +362,7 @@ function asUpdate(vData) {
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
             aspit.toggleSearchBlock(false);
+            selectCount = 0;
         }
     });
 }
