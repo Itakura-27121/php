@@ -310,6 +310,7 @@ function asOnClickExecute() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @version Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
+ * @version  Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
  */
 function asUpdate(vData) {
     //明細Div・コマンドボタン・検索ボタン・メッセージを非表示
@@ -362,6 +363,7 @@ function asUpdate(vData) {
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
             aspit.toggleSearchBlock(false);
+            //カウント初期化
             selectCount = 0;
         }
     });
