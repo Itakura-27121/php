@@ -1,6 +1,7 @@
 <?php
 
 use App\Common\Enum\PageLimit;
+use App\Common\Utility\AspitPath;
 
 /**
  * ・Viewクラス
@@ -23,7 +24,7 @@ use App\Common\Enum\PageLimit;
  * @var mixed[]                 $searchFormData
  * @var mixed[]                 $shiiresakiFirstData
  * @var bool                    $isKariShimeKigyo
- * @var string                  $urlGKF120
+ * @version Rev 20.9.3   No.152 PHPバージョンアップ（s-1065） by 吉村み
  */
 ?>
 
@@ -199,4 +200,7 @@ use App\Common\Enum\PageLimit;
 <div id="exeStatusMessageContainer" class="display-none">
 </div>
 
-<form id="goToGKF120Form" typeof="post" action="<?= h($urlGKF120) ?>"></form>
+<?php /*▼▼▼買掛照合▼▼▼*/ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormGkf120', 'type' => 'post', 'target' => 'popupGkf120',
+                                        'url' => AspitPath::getBaseUrlOfAsp() . '/food/gk/gkf120/default.asp?hdnParFlg=1']); ?>
+<?= $this->AspitFood->formEnd(); ?>

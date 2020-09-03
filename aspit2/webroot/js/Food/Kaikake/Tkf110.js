@@ -4,6 +4,7 @@
 /*global URL_LOAD_VIEW03: false */
 /*global URL_UPDATE: false */
 /*global URL_UPDATE_CHECK: false */
+/*global popupFormGkf120: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -13,7 +14,7 @@
  */
 
 /**
- * 「プロトタイプ」画面用JavaScriptファイル
+ * 「買掛締」画面用JavaScriptファイル
  *
  * このファイルの修正時はconfig\aspit-global-function.phpを更新すること！！
  *
@@ -26,6 +27,9 @@ var isModified_meisaiForm;
 
 //選択入力チェック用
 var selectCount;
+
+// ポップアップウィンドウ
+var windowPopupGkf120;
 
 //----- 共通定義の上書き
 /**
@@ -115,6 +119,13 @@ function afOnloadOnce() { // jshint ignore:line
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button").prop("disabled", false);
         }, 100);
+    });
+
+    //画面を閉じるときにポップアップも閉じる
+    $(window).on("unload", function () {
+        if (windowPopupGkf120) {
+            windowPopupGkf120.close();
+        }
     });
 
     /*--------------------
@@ -487,6 +498,7 @@ function asSetSearchDataToHidden() {
  * 買掛照合ボタン押下時処理。
  *
  * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
+ * @version  Rev 20.9.3   No.152 PHPバージョンアップ（s-1065） by 吉村み
  */
 function asOnClickKaikakeShogo() {
     if (isModified_meisaiForm) {
@@ -495,7 +507,12 @@ function asOnClickKaikakeShogo() {
         }
     }
     isModified_meisaiForm = false;
-    $("#goToGKF120Form").submit();
+
+    if (windowPopupGkf120 && !windowPopupGkf120.closed) {
+        windowPopupGkf120.close();
+    }
+    windowPopupGkf120 = aspit.openWindow(URL_BLANK, "popupGkf120", 900, 800);
+    popupFormGkf120.submit();
 }
 
 

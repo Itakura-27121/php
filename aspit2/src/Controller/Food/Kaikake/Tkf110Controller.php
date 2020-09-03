@@ -73,7 +73,6 @@ class Tkf110Controller extends BaseAspitKaikakeController
         $defaultYear = $defaultYM->format('Y');
         $defaultMonth = $defaultYM->format('n');
         $now = date_create('now');
-        $urlGKF120 = '/' . Configure::read('Aspit.path.base.asp') . '/food/gk/gkf120/default.asp';
 
         $searchFormData = [
             'rangeOfUpdateDate' => 0,
@@ -137,7 +136,7 @@ class Tkf110Controller extends BaseAspitKaikakeController
         $this->addJsNumberParameter('MIN_YEAR', $minYear);
         $this->addJsNumberParameter('MAX_YEAR', $maxYear);
         //・画面固有View変数の初期化
-        $this->set(compact('minYear', 'maxYear', 'defaultYear', 'defaultMonth', 'searchFormData', 'shimeDList', 'shiiresakiFirstData', 'isKariShimeKigyo', 'urlGKF120'));
+        $this->set(compact('minYear', 'maxYear', 'defaultYear', 'defaultMonth', 'searchFormData', 'shimeDList', 'shiiresakiFirstData', 'isKariShimeKigyo'));
     }
 
     /**
