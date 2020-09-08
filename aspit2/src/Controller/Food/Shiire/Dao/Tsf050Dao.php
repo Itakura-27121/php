@@ -1572,11 +1572,11 @@ SQL;
             switch($result['結果コード']){
                 case '1':
                     //旧企業終了日より後に、旧企業店舗からの伝票登録
-                    $resultMessage = "旧企業店舗から $tempDate より後の伝票は登録できません。";
+                    $resultMessage = "移行元企業店舗の場合、精算仕入日が $tempDate より後の伝票は登録できません。";
                     break;
                 default:
                     //新企業開始日より前に、新企業店舗からの伝票登録
-                    $resultMessage = "新企業店舗から $tempDate より前の伝票は登録できません。";
+                    $resultMessage = "移行先企業店舗の場合、精算仕入日が $tempDate より前の伝票は登録できません。";
             }
         }catch(AspitNoRecordException $e){
             //レコード無しはチェックＯＫ
