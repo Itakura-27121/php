@@ -45,6 +45,8 @@ $classUpdateMark = 'id-include-kowake attention-font-color font-bold';
 $classHacchuAmountText = $this->isTablet() ? 'display-none text-box' : 'numeric-9 text-box';
 $addButtonText = $this->isTablet() ? '追<br>加' : '追加';
 $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
+$favoriteText = $this->isTablet() ? 'お気に<br>入り' : 'お気に入り';
+$hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
 ?>
 <?php /*▼▼▼ 操作用非表示領域の開始 ▼▼▼*/ ?>
 <div class="display-none initial-exist-work-area">
@@ -230,7 +232,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                 <tr>
                     <?php if ($useFavorite): ?>
                         <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
-                            お気に入り
+                            <?= $favoriteText ?>
                         </td>
                     <?php endif; ?>
                     <?php foreach ($colLabelDataList['メイン項目'] as $key => $item): ?>
@@ -282,7 +284,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                 <?php if ($this->isTablet()): /* タブレット時のみ発注単位と単価を表示 */ ?>
                                     <td class="table-cell-center very-very-short-width-tablet">
                                         <label class="description">
-                                            発注単位
+                                            <?= $hacchuUnitText ?>
                                             <input type="hidden" class="id" value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::HACCHU_UNIT)) ?>">
                                         </label>
                                     </td>
