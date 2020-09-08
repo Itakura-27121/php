@@ -165,14 +165,14 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
             </div>
             <?php if ($this->isPc()): ?>
                 <div id="shokuzaiTotalCountArea_PC">
-                    ※現在表示されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
+                    ※現在検索されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
                     <?= $this->AspitFood->hidden("recordTotal", ["value" => count($pagingData->data)]) ?>
                 </div>
             <?php endif; ?>
         </div>
         <?php if ($this->isTablet()): ?>
             <div id="shokuzaiTotalCountArea_Tablet">
-                ※現在表示されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
+                ※現在検索されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
                 <?= $this->AspitFood->hidden("recordTotal", ["value" => count($pagingData->data)]) ?>
             </div>
         <?php endif; ?>
