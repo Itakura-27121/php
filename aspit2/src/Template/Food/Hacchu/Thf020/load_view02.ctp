@@ -365,8 +365,10 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
 
                 <?php if ($useFavorite): ?>
                     <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
-                        <input type="checkbox" class="favorite" value="1"
-                               data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
+                        <?php if ($row['検索時使用日'] <> '9999/99/99'): ?>
+                            <input type="checkbox" class="favorite" value="1"
+                                   data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
+                        <?php endif; ?>
                     </td>
                 <?php endif; ?>
                 <?php foreach ($colLabelDataList['メイン項目'] as $labelKey => $cell): ?>
