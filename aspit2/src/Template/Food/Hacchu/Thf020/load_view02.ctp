@@ -366,12 +366,12 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
 
                 <?php if ($useFavorite): ?>
                     <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
-                        <?php if ($beforeShokuzaiCode <> $row['3']): ?>
+                        <?php if ($beforeShokuzaiCode <> $row[DailyShowItemID::SHOKUZAI_CODE]): ?>
                             <?php /*前の行の食材CDと異なる場合のみチェックボックスを表示*/?>
                             <input type="checkbox" class="favorite" value="1"
                                    data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
                         <?php endif; ?>
-                        <?php $beforeShokuzaiCode = $row['3']; ?>
+                        <?php $beforeShokuzaiCode = $row[DailyShowItemID::SHOKUZAI_CODE]; ?>
                     </td>
                 <?php endif; ?>
                 <?php foreach ($colLabelDataList['メイン項目'] as $labelKey => $cell): ?>
