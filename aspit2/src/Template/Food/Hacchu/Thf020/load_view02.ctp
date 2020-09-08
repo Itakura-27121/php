@@ -334,6 +334,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
     <?php endif; ?>
     <table id="detailTable" class="detail-table <?= h('detail-table' . $classFooterPcOrTablet) ?>">
         <tbody <?= h($meisaiFormData['meisaiOnlyFlag'] !== '1' ? 'id=idDetailTbody' : '') ?> class="detail-tbody">
+        <?php $beforeShokuzaiCode = ''; ?>
         <?php foreach ($pagingData->data as $row): ?>
             <?php
             //配送部門への発注では、小分け行追加ボタンは常に非表示
@@ -365,10 +366,12 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
 
                 <?php if ($useFavorite): ?>
                     <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
-                        <?php if ($row['検索時使用日'] <> '9999/99/99'): ?>
+                        <?php if ($beforeShokuzaiCode <> $row['3']): ?>
+                            <?php /*前の行の食材CDと異なる場合のみチェックボックスを表示*/?>
                             <input type="checkbox" class="favorite" value="1"
                                    data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
                         <?php endif; ?>
+                        <?php $beforeShokuzaiCode = $row['3']; ?>
                     </td>
                 <?php endif; ?>
                 <?php foreach ($colLabelDataList['メイン項目'] as $labelKey => $cell): ?>
