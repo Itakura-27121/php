@@ -45,6 +45,8 @@ $classUpdateMark = 'id-include-kowake attention-font-color font-bold';
 $classHacchuAmountText = $this->isTablet() ? 'display-none text-box' : 'numeric-9 text-box';
 $addButtonText = $this->isTablet() ? '追<br>加' : '追加';
 $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
+$favoriteText = $this->isTablet() ? 'お気に<br>入り' : 'お気に入り';
+$hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
 ?>
 <?php /*▼▼▼ 操作用非表示領域の開始 ▼▼▼*/ ?>
 <div class="display-none initial-exist-work-area">
@@ -165,14 +167,14 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
             </div>
             <?php if ($this->isPc()): ?>
                 <div id="shokuzaiTotalCountArea_PC">
-                    ※現在表示されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
+                    ※現在検索されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
                     <?= $this->AspitFood->hidden("recordTotal", ["value" => count($pagingData->data)]) ?>
                 </div>
             <?php endif; ?>
         </div>
         <?php if ($this->isTablet()): ?>
             <div id="shokuzaiTotalCountArea_Tablet">
-                ※現在表示されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
+                ※現在検索されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
                 <?= $this->AspitFood->hidden("recordTotal", ["value" => count($pagingData->data)]) ?>
             </div>
         <?php endif; ?>
@@ -230,7 +232,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                 <tr>
                     <?php if ($useFavorite): ?>
                         <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
-                            お気に入り
+                            <?= $favoriteText ?>
                         </td>
                     <?php endif; ?>
                     <?php foreach ($colLabelDataList['メイン項目'] as $key => $item): ?>
@@ -282,7 +284,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
                                 <?php if ($this->isTablet()): /* タブレット時のみ発注単位と単価を表示 */ ?>
                                     <td class="table-cell-center very-very-short-width-tablet">
                                         <label class="description">
-                                            発注単位
+                                            <?= $hacchuUnitText ?>
                                             <input type="hidden" class="id" value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::HACCHU_UNIT)) ?>">
                                         </label>
                                     </td>
@@ -332,6 +334,7 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
     <?php endif; ?>
     <table id="detailTable" class="detail-table <?= h('detail-table' . $classFooterPcOrTablet) ?>">
         <tbody <?= h($meisaiFormData['meisaiOnlyFlag'] !== '1' ? 'id=idDetailTbody' : '') ?> class="detail-tbody">
+        <?php $beforeShokuzaiCode = ''; ?>
         <?php foreach ($pagingData->data as $row): ?>
             <?php
             //配送部門への発注では、小分け行追加ボタンは常に非表示
@@ -363,8 +366,12 @@ $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
 
                 <?php if ($useFavorite): ?>
                     <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
-                        <input type="checkbox" class="favorite" value="1"
-                               data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
+                        <?php if ($beforeShokuzaiCode <> $row[DailyShowItemID::SHOKUZAI_CODE]): ?>
+                            <?php /*前の行の食材CDと異なる場合のみチェックボックスを表示*/?>
+                            <input type="checkbox" class="favorite" value="1"
+                                   data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
+                        <?php endif; ?>
+                        <?php $beforeShokuzaiCode = $row[DailyShowItemID::SHOKUZAI_CODE]; ?>
                     </td>
                 <?php endif; ?>
                 <?php foreach ($colLabelDataList['メイン項目'] as $labelKey => $cell): ?>
