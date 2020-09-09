@@ -33,11 +33,12 @@ use Cake\Http\Response;
  * @version  Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version  Rev 19.9.10  No.18_015 軽減税率対応 s-57 食材選択レイヤのパラメータに"cookiePrefix"追加 by 吉村
  * @version  Rev 20.1.22  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version  Rev 20.8.12  No.156 イートアンド様ホールディングス化に伴う分社化対応（s-1067） by 松尾
  */
 class Tjf060Controller extends BaseAspitJuchuController
 {
     /** 画面Revision。 */
-    const REVISION = '20.1.20';
+    const REVISION = '20.8.12';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -431,6 +432,13 @@ class Tjf060Controller extends BaseAspitJuchuController
 
             //食材データチェック（使用可否、科目、単価のチェック）
             $validateResult = $dao->validateShokuzaiData($tjf060RequestData);
+
+            //★↓Rev.20.8.12 イートアンド企業移行対応↓★
+            //移行完了後、[作業_イートアンド店舗移行用マスタ] テーブル削除時に合わせてこのロジックも削除すること。
+            if ($validateResult['resultType'] === 'success'){
+                $validateResult = $dao->selectExistsCheckForEatAnd($tjf060RequestData);
+            }
+            //★↑Rev.20.8.12 イートアンド企業移行対応↑★
 
             //処理続行可能ならば画面入力値チェック
             if ($validateResult['resultType'] === 'success') {

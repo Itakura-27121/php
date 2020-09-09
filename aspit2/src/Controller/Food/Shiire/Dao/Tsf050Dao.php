@@ -35,6 +35,7 @@ use PDO;
  *
  * @category DataAccessObject
  * @version  Rev 19.6.24  No.18_015 軽減税率対応(s-57) ロジック実装 by 川村
+ * @version  Rev 20.8.12  No.156 イートアンド様ホールディングス化に伴う分社化対応（s-1067） by 松尾
  */
 class Tsf050Dao extends BaseAspitFoodDao
 {
@@ -1516,6 +1517,71 @@ SQL;
         }
 
         return compact('resultType', 'resultMessage', 'updatedInfoMessage');
+    }
+
+    /**
+     * Rev.20.8.12 イートアンド企業移行対応
+     * 旧企業終了後、旧企業店舗から or 新企業開始前、新企業店舗から伝票登録ができないようにする。
+     * 移行完了後、[作業_イートアンド店舗移行用マスタ] テーブル削除時に合わせてこのロジックも削除すること。
+     *
+     * resultTypeについて
+     * 'success'：処理続行可能。
+     * 'back'   ：処理を中断。画面表示はそのままエラーメッセージを表示し、続けての操作が可能。
+     * 'error'  ：処理を中断。画面操作ではエラーを解決できないため、明細やコマンドを非表示化して続けての操作も不可能。
+     *
+     * @param Tsf050RequestData $requestData 画面引継値
+     * @return array                         [
+     *                                       'resultType'    => 'success' or 'back' or 'error',
+     *                                       'resultMessage' => メッセージ,
+     *                                       ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistsCheckForEatAnd(Tsf050RequestData $requestData): array
+    {
+        $resultType = 'success';
+        $resultMessage = '';
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT 1 AS 結果コード
+      ,[作業_イートアンド店舗移行用マスタ].[旧企業終了日] AS 結果日付
+  FROM [作業_イートアンド店舗移行用マスタ] WITH(NOLOCK)
+ WHERE [旧企業CD]     = :kigyoCode_1
+   AND [旧店舗CD]     = :tenpoCode_1
+   AND [旧企業終了日] < :seisanShiireDate_1
+ UNION ALL
+SELECT 2 AS 結果コード
+      ,[作業_イートアンド店舗移行用マスタ].[新企業開始日] AS 結果日付
+  FROM [作業_イートアンド店舗移行用マスタ] WITH(NOLOCK)
+ WHERE [新企業CD]     = :kigyoCode_2
+   AND [新店舗CD]     = :tenpoCode_2
+   AND [新企業開始日] > :seisanShiireDate_2
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $requestData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_2', $requestData->kigyoCode());
+        $stmt->bindIntValue('tenpoCode_1', $requestData->tenpoCode());
+        $stmt->bindIntValue('tenpoCode_2', $requestData->tenpoCode());
+        $stmt->bindStrValue('seisanShiireDate_1', $requestData->seisanShiireDate());
+        $stmt->bindStrValue('seisanShiireDate_2', $requestData->seisanShiireDate());
+        try {
+            $result = $stmt->selectFirstRow();
+            $resultType = 'back';
+            $tempDate = date_create_immutable($result['結果日付'])->format(DateTimeUtility::DATE_JP);
+            switch($result['結果コード']){
+                case '1':
+                    //旧企業終了日より後に、旧企業店舗からの伝票登録
+                    $resultMessage = "移行元企業店舗の場合、精算仕入日が $tempDate より後の伝票は登録できません。";
+                    break;
+                default:
+                    //新企業開始日より前に、新企業店舗からの伝票登録
+                    $resultMessage = "移行先企業店舗の場合、精算仕入日が $tempDate より前の伝票は登録できません。";
+            }
+        }catch(AspitNoRecordException $e){
+            //レコード無しはチェックＯＫ
+        }
+        return compact('resultType', 'resultMessage');
     }
 
     /**
