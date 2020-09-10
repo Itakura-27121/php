@@ -30,6 +30,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @category DataAccessObject
  * @version  Rev 19.4.16  No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version  Rev 19.6.26  No.18_015 軽減税率対応(s-57) by 松尾
+ * @version  Rev 20.9.10  No.190 help-5898 買掛元帳の前回繰越金額について 閉店店舗の出力に対応 by 鈴木
  */
 class Tkr040Dao extends BaseAspitFoodDao
 {
@@ -219,7 +220,7 @@ SQL;
                     $pkeyList[] = '0';
                 }
             }
-            $result += $batchCriteriaDao->insertCriteria_Tenpo($createDateTime, $fcmode, $tenpoKubun, $baseDate, $pkeyList);
+            $result += $batchCriteriaDao->insertCriteria_Tenpo($createDateTime, $fcmode, $tenpoKubun, '', $pkeyList);
 
             //・[W_バッチ連携抽出条件_選択業態]
             $pkeyList = [];
