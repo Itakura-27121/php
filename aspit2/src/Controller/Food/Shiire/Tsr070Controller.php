@@ -225,7 +225,7 @@ class Tsr070Controller extends BaseAspitShiireController
                     //スマホの場合、PagingListは空、PageCodeは空文字
                     $formData['pageCode'] = '';
                 } else {
-                    $pagingList = $dao->selectPagingList($formData['PDFWorkTableShoriId'], (string)$formData['selectKigyoList']);
+                    $pagingList += $dao->selectPagingList($formData['PDFWorkTableShoriId'], (string)$formData['selectKigyoList']);
                     if ($formData['totalOnOff'] === '1') {
                         $pagingList += ['99999' => '総合計'];
                     }
