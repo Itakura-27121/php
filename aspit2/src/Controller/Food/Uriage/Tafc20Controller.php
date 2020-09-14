@@ -26,11 +26,12 @@ use Cake\Network\Exception\NotFoundException;
  *
  * @category Controller
  * @version  Rev 18.3.7   No.17_016 売上データアップロード(s-582) 新規作成 by 藤本
+ * @version  Rev 20.8.5   No.152 PHPバージョンアップ  by 松尾
  */
 class Tafc20Controller extends BaseAspitUriageController
 {
     /** 画面Revision。 */
-    const REVISION = '18.3.7';
+    const REVISION = '20.8.5';
     /** @var string FCMode。 */
     private $fcMode = NULL;
     /** @var string 閉店基点日。 */
@@ -131,6 +132,7 @@ class Tafc20Controller extends BaseAspitUriageController
 
         $batchId = "";
         $shoriId = "";
+        $uriagePatternInfo = [];
         $requestData = $this->request->getData() + ["uploadFlg" => "0"];
 
         $tafc20Dao = new Tafc20Dao($this);
@@ -194,7 +196,7 @@ class Tafc20Controller extends BaseAspitUriageController
 
             if ($resultCode === CODE_SUCCESSFUL) {
                 //売上データULパターン情報取得（画面表示用）
-                $uriagePatternInfo = $tafc20Dao->selectList_uriageDataUploadPattern();
+                $uriagePatternInfo += $tafc20Dao->selectList_uriageDataUploadPattern();
             }
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
