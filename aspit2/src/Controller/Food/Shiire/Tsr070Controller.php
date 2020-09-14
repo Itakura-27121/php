@@ -129,6 +129,7 @@ class Tsr070Controller extends BaseAspitShiireController
         $this->logger->debug('Tsr070Controller->loadView02：明細表示処理：' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $pagingList = [];
         $formData = $this->request->getData()
             + [
                 'summaryUnit'         => '0',
@@ -222,7 +223,6 @@ class Tsr070Controller extends BaseAspitShiireController
                 //・改ページリストの作成
                 if ($this->isSmartphone()) {
                     //スマホの場合、PagingListは空、PageCodeは空文字
-                    $pagingList = [];
                     $formData['pageCode'] = '';
                 } else {
                     $pagingList = $dao->selectPagingList($formData['PDFWorkTableShoriId'], (string)$formData['selectKigyoList']);
