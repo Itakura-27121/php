@@ -760,11 +760,6 @@ function afValidateUpdateBaseMethod() {
     var $xMyCarLitterTanka = $("#myCarLitterTanka");
     var $xMileagePerLiter = $("#mileagePerLiter");
     var $xMyCarLitterNewTanka = $("#myCarLitterNewTanka");
-    if (!aspit.validateNumeric($xMyCarLitterTanka, "リッター単価", 4, 1)) {
-        asOnClick_loadTabPersonalCostTrain();
-        aspit.setFocus($xMyCarLitterTanka);
-        return false;
-    }
     if ($xMileagePerLiter.val() !== "" && $xMyCarLitterTanka.val() === "") {
         //走行距離が入力されている場合のみ入力必須
         alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "リッター単価"));
@@ -772,14 +767,14 @@ function afValidateUpdateBaseMethod() {
         aspit.setFocus($xMyCarLitterTanka);
         return false;
     }
+    if (!aspit.validateNumeric($xMyCarLitterTanka, "リッター単価", 4, 1, 0)) {
+        asOnClick_loadTabPersonalCostTrain();
+        aspit.setFocus($xMyCarLitterTanka);
+        return false;
+    }
 
     //リッター新単価（単価切替日が入力されている場合のみ）
     if ($myCarNewYear.val() !== "" && $myCarNewMonth.val() !== "" && $myCarNewDay.val() !== "") {
-        if (!aspit.validateNumeric($xMyCarLitterNewTanka, "リッター新単価", 4, 1)) {
-            asOnClick_loadTabPersonalCostTrain();
-            aspit.setFocus($xMyCarLitterNewTanka);
-            return false;
-        }
         if ($xMileagePerLiter.val() !== "" && $xMyCarLitterNewTanka.val() === "") {
             //走行距離が入力されている場合のみ入力必須
             alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "リッター新単価"));
@@ -787,9 +782,23 @@ function afValidateUpdateBaseMethod() {
             aspit.setFocus($xMyCarLitterNewTanka);
             return false;
         }
+        if (!aspit.validateNumeric($xMyCarLitterNewTanka, "リッター新単価", 4, 1, 0)) {
+            asOnClick_loadTabPersonalCostTrain();
+            aspit.setFocus($xMyCarLitterNewTanka);
+            return false;
+        }
     }
 
     //走行距離
+    if (($xMyCarLitterTanka.val() !== "" ||
+        ($myCarNewYear.val() !== "" && $myCarNewMonth.val() !== "" && $myCarNewDay.val() !== "" && $xMyCarLitterNewTanka.val() !== "")) &&
+        $xMileagePerLiter.val() === "") {
+        //リッター単価/新単価が入力されている場合のみ入力必須
+        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "走行距離"));
+        asOnClick_loadTabPersonalCostTrain();
+        aspit.setFocus($xMileagePerLiter);
+        return false;
+    }
     if (!aspit.validateNumeric($xMileagePerLiter, "走行距離", 4, 1)) {
         asOnClick_loadTabPersonalCostTrain();
         aspit.setFocus($xMileagePerLiter);
@@ -797,15 +806,6 @@ function afValidateUpdateBaseMethod() {
     }
     if ($xMileagePerLiter.val() !== "" && $xMileagePerLiter.val() - 0 <= 0) {
         alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "0より大きい数値"));
-        asOnClick_loadTabPersonalCostTrain();
-        aspit.setFocus($xMileagePerLiter);
-        return false;
-    }
-    if (($xMyCarLitterTanka.val() !== "" ||
-        ($myCarNewYear.val() !== "" && $myCarNewMonth.val() !== "" && $myCarNewDay.val() !== "" && $xMyCarLitterNewTanka.val() !== "")) &&
-        $xMileagePerLiter.val() === "") {
-        //リッター単価/新単価が入力されている場合のみ入力必須
-        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "走行距離"));
         asOnClick_loadTabPersonalCostTrain();
         aspit.setFocus($xMileagePerLiter);
         return false;
