@@ -767,7 +767,13 @@ function afValidateUpdateBaseMethod() {
         aspit.setFocus($xMyCarLitterTanka);
         return false;
     }
-    if (!aspit.validateNumeric($xMyCarLitterTanka, "リッター単価", 4, 1, 0)) {
+    if (!aspit.validateNumeric($xMyCarLitterTanka, "リッター単価", 4, 1)) {
+        asOnClick_loadTabPersonalCostTrain();
+        aspit.setFocus($xMyCarLitterTanka);
+        return false;
+    }
+    if ($xMyCarLitterTanka.val() !== "" && $xMyCarLitterTanka.val() - 0 <= 0) {
+        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "0より大きい数値"));
         asOnClick_loadTabPersonalCostTrain();
         aspit.setFocus($xMyCarLitterTanka);
         return false;
@@ -782,7 +788,13 @@ function afValidateUpdateBaseMethod() {
             aspit.setFocus($xMyCarLitterNewTanka);
             return false;
         }
-        if (!aspit.validateNumeric($xMyCarLitterNewTanka, "リッター新単価", 4, 1, 0)) {
+        if (!aspit.validateNumeric($xMyCarLitterNewTanka, "リッター新単価", 4, 1)) {
+            asOnClick_loadTabPersonalCostTrain();
+            aspit.setFocus($xMyCarLitterNewTanka);
+            return false;
+        }
+        if ($xMyCarLitterNewTanka.val() !== "" && $xMyCarLitterNewTanka.val() - 0 <= 0) {
+            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "0より大きい数値"));
             asOnClick_loadTabPersonalCostTrain();
             aspit.setFocus($xMyCarLitterNewTanka);
             return false;
