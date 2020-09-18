@@ -358,7 +358,7 @@ class Tsf050Controller extends BaseAspitShiireController
             }
 
             //★↓Rev.20.8.12 イートアンド企業移行対応↓★
-            //移行完了後、[作業_イートアンド店舗移行用マスタ] テーブル削除時に合わせてこのロジックも削除すること。
+            //移行完了後、[MNT_イートアンド移行店舗情報] テーブル削除時に合わせてこのロジックも削除すること。
             if ($validateResult['resultType'] === 'success'){
                 $validateResult = $dao->selectExistsCheckForEatAnd($tsf050RequestData);
             }

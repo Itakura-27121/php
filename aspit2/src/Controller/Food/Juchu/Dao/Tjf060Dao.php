@@ -1553,7 +1553,7 @@ SQL;
     /**
      * Rev.20.8.12 イートアンド企業移行対応
      * 旧企業終了後、旧企業店舗から or 新企業開始前、新企業店舗から伝票登録ができないようにする。
-     * 移行完了後、[作業_イートアンド店舗移行用マスタ] テーブル削除時に合わせてこのロジックも削除すること。
+     * 移行完了後、[MNT_イートアンド移行店舗情報] テーブル削除時に合わせてこのロジックも削除すること。
      *
      * resultTypeについて
      * 'success'：処理続行可能。
@@ -1575,15 +1575,15 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT 1 AS 結果コード
-      ,[作業_イートアンド店舗移行用マスタ].[旧企業終了日] AS 結果日付
-  FROM [作業_イートアンド店舗移行用マスタ] WITH(NOLOCK)
+      ,[MNT_イートアンド移行店舗情報].[旧企業終了日] AS 結果日付
+  FROM [MNT_イートアンド移行店舗情報] WITH(NOLOCK)
  WHERE [旧企業CD]     = :kigyoCode_1
    AND [旧店舗CD]     = :tenpoCode_1
    AND [旧企業終了日] < :uriageDate_1
  UNION ALL
 SELECT 2 AS 結果コード
-      ,[作業_イートアンド店舗移行用マスタ].[新企業開始日] AS 結果日付
-  FROM [作業_イートアンド店舗移行用マスタ] WITH(NOLOCK)
+      ,[MNT_イートアンド移行店舗情報].[新企業開始日] AS 結果日付
+  FROM [MNT_イートアンド移行店舗情報] WITH(NOLOCK)
  WHERE [新企業CD]     = :kigyoCode_2
    AND [新店舗CD]     = :tenpoCode_2
    AND [新企業開始日] > :uriageDate_2
