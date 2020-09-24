@@ -96,11 +96,12 @@ define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外し
  * @category Controller
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
+ * @version  Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
  */
 class Tmf430Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '20.5.26';
+    const REVISION = '20.9.24';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -702,7 +703,7 @@ class Tmf430Controller extends BaseAspitMasterController
                     //承認、更新（食材）の場合、FDB関連データの取得
                     $shokuzaiData['FDB関連'] = $tmf430Dao->selectFDBData($requestData['hidShiiresakiCd'], $requestData['hidGyoshaShokuzaiCd']);
                     //承認、更新（食材）の場合、仕入先・追加配送パターンの取得
-                    $tempDeliveryPatternList = $tmf430Dao->selectShiiresakiAddedDeliveryPatternList($requestData['hidShokuzaiId'],$firstShoninFlag);
+                    $tempDeliveryPatternList = $tmf430Dao->selectShiiresakiAddedDeliveryPatternList($requestData['hidShokuzaiId'], $firstShoninFlag);
                     $shokuzaiData['追加配送ﾊﾟﾀｰﾝ名称ﾘｽﾄ'] = array_column($tempDeliveryPatternList, '配送ﾊﾟﾀｰﾝ名称');
                     $shokuzaiData['追加配送ﾊﾟﾀｰﾝCDﾘｽﾄ'] = array_column($tempDeliveryPatternList, '配送ﾊﾟﾀｰﾝCD');
                 }
@@ -855,7 +856,12 @@ class Tmf430Controller extends BaseAspitMasterController
             $shokuzaiRuleMaster = new ShokuzaiRuleMasterDao($this);
             $ruleAndAutoKigyoShokuzaiCode = $shokuzaiRuleMaster->selectRuleAndAutoKigyoShokuzaiCode($this->getAspitSession()->workComCode(), $shiiresakiCode === '' ? '0' : $shiiresakiCode, $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], false, $registerRule);
             $autoKigyoShokuzaiCode = $ruleAndAutoKigyoShokuzaiCode['autoKigyoShokuzaiCode'];
-            $errorMessage = ShoriMode::isInsert($requestData['hidShoriMode']) ? $ruleAndAutoKigyoShokuzaiCode['errorMessage'] : '';
+            $errorMessage = '';
+            //新規食材登録 または 新規食材承認時は自動採番エラーで処理を中断する
+            if (ShoriMode::isInsert($requestData['hidShoriMode']) ||
+                ($requestData['hidShoriMode'] === ShoriMode::SHONIN && $dataMode->getCurrentDataMode() === DataMode::INSERT_NOT_EXISTS)) {
+                $errorMessage = $ruleAndAutoKigyoShokuzaiCode['errorMessage'];
+            }
 
             //・遷移先ごとの処理、利用するctpファイルの選択
             $validateResultCode = 0;
