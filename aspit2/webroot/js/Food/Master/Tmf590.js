@@ -806,12 +806,12 @@ function afValidateUpdateBaseMethod() {
         ($myCarNewYear.val() !== "" && $myCarNewMonth.val() !== "" && $myCarNewDay.val() !== "" && $xMyCarLitterNewTanka.val() !== "")) &&
         $xMileagePerLiter.val() === "") {
         //リッター単価/新単価が入力されている場合のみ入力必須
-        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "走行距離"));
+        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "燃費"));
         asOnClick_loadTabPersonalCostTrain();
         aspit.setFocus($xMileagePerLiter);
         return false;
     }
-    if (!aspit.validateNumeric($xMileagePerLiter, "走行距離", 4, 1)) {
+    if (!aspit.validateNumeric($xMileagePerLiter, "燃費", 4, 1)) {
         asOnClick_loadTabPersonalCostTrain();
         aspit.setFocus($xMileagePerLiter);
         return false;
