@@ -573,7 +573,7 @@ REPLACE
         } else {
             $tenpoPkeyList = explode(',', $requestData['tenpo']);
         }
-        $dao->insertCriteria_Tenpo($createDateTime, $requestData['fcmode'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList, $requestData['kigyo']);
+        $dao->insertCriteria_Tenpo($createDateTime, $requestData['fcmode'], $requestData['tenpoKubun'], '', $tenpoPkeyList, $requestData['kigyo']);
     }
 
     //endregion
