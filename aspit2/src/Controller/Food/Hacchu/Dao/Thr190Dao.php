@@ -496,7 +496,7 @@ REPLACE
                     $row["quantity_{$idx}"] = $item["数量{$idx}"];
                     $row["kingaku_{$idx}"] = $item["金額{$idx}"];
                     if ($item["数量{$idx}"] > '') {
-                        $row['quantity_Total'] = bcadd($row['quantity_Total'], $item["数量{$idx}"]);
+                        $row['quantity_Total'] = bcadd($row['quantity_Total'], $item["数量{$idx}"], 3);
                     }
                     if ($item["金額{$idx}"] > '') {
                         $row['kingaku_Total'] = bcadd($row['kingaku_Total'], $item["金額{$idx}"]);
