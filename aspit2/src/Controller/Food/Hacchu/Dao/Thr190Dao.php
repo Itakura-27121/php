@@ -405,16 +405,16 @@ REPLACE
             $text3 = '';
             switch ($requestData['sortOrder']) {
                 case Thr190Define::SORT_ORDER_KAMOKU_SHOKUZAI:
-                    $code1 = $item['部門CD'];
-                    $text1 = "部門：{$item['部門CD']} {$item['部門名称']}";
+                    $code1 = $item['部門CD'] !== '0' ? $item['部門CD'] : '';
+                    $text1 = $item['部門CD'] !== '0' ? "部門：{$item['部門CD']} {$item['部門名称']}" : '';
                     $code2 = $item['科目CD'];
                     $text2 = "科目：{$item['科目CD']} {$item['科目名称']}";
                     break;
                 case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_SHOKUZAI:
                 case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_DAIBUNRUI_SHOKUZAI:
                 case Thr190Define::SORT_ORDER_KAMOKU_SHIIRESAKI_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
-                    $code1 = $item['部門CD'];
-                    $text1 = "部門：{$item['部門CD']} {$item['部門名称']}";
+                    $code1 = $item['部門CD'] !== '0' ? $item['部門CD'] : '';
+                    $text1 = $item['部門CD'] !== '0' ? "部門：{$item['部門CD']} {$item['部門名称']}" : '';
                     $code2 = $item['科目CD'];
                     $text2 = "科目：{$item['科目CD']} {$item['科目名称']}";
                     $code3 = $item['配送種類'] . '_' . $item['仕入先配送部門CD'];
@@ -423,8 +423,8 @@ REPLACE
                 case Thr190Define::SORT_ORDER_SHIIRESAKI_SHOKUZAI:
                 case Thr190Define::SORT_ORDER_SHIIRESAKI_DAIBUNRUI_SHOKUZAI:
                 case Thr190Define::SORT_ORDER_SHIIRESAKI_DAIBUNRUI_CHUBUNRUI_SHOKUZAI:
-                    $code1 = $item['部門CD'];
-                    $text1 = "部門：{$item['部門CD']} {$item['部門名称']}";
+                    $code1 = $item['部門CD'] !== '0' ? $item['部門CD'] : '';
+                    $text1 = $item['部門CD'] !== '0' ? "部門：{$item['部門CD']} {$item['部門名称']}" : '';
                     $code2 = $item['配送種類'] . '_' . $item['仕入先配送部門CD'];
                     $text2 = "仕入先：{$item['仕入先配送部門CD']} {$item['仕入先配送部門名称']}";
                     break;
