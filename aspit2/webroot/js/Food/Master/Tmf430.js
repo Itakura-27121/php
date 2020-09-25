@@ -59,6 +59,7 @@
  *
  * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
+ * @version Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
  */
 
 //DateObj
@@ -1353,7 +1354,9 @@ function asInitializeItem() {
                     $chubunruiOptions.text("無し");
                 }
                 //表示制御
-                asInitializeItem_success();
+                if ($("#errorMessage").val() === "") {
+                    asInitializeItem_success();
+                }
                 aspit.closeLoadingWait();
             });
     } else {
@@ -2348,9 +2351,13 @@ function dfdGetMasterData(vHasMasterData) {
         kigyoShiiresaki = JSON.parse($("#kigyoShiiresaki").val());
         kikakuTrustFlag = $("#kikakuTrustFlag").val();
         addDeliveryDisplayFlag = $("#addDeliveryDisplayFlag").val();
-        //自動付番エラーメッセージの表示
+        //自動付番エラーメッセージの表示（新規食材登録/新規食材承認時のみ）
         var errorMessage = $("#errorMessage").val();
-        if (errorMessage && ["10", "11"].indexOf($("#hidShoriMode").val()) !== -1) {
+        var xShoriMode = $("#hidShoriMode").val();
+        var xDataMode = $("#hidDataMode").val();
+        if (errorMessage &&
+            (["10", "11"].indexOf(xShoriMode) !== -1 ||
+                (xShoriMode === "1" && xDataMode === "1"))) {
             asShowAutoNumberErrorMessage(errorMessage);
         } else {
             asHideAutoNumberErrorMessage();
