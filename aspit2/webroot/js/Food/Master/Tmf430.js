@@ -1354,9 +1354,8 @@ function asInitializeItem() {
                     $chubunruiOptions.text("無し");
                 }
                 //表示制御
-                if ($("#errorMessage").val() === "") {
-                    asInitializeItem_success();
-                }
+                asInitializeItem_success();
+                asDisplayAutoNumberErrorMessage();
                 aspit.closeLoadingWait();
             });
     } else {
@@ -2351,17 +2350,7 @@ function dfdGetMasterData(vHasMasterData) {
         kigyoShiiresaki = JSON.parse($("#kigyoShiiresaki").val());
         kikakuTrustFlag = $("#kikakuTrustFlag").val();
         addDeliveryDisplayFlag = $("#addDeliveryDisplayFlag").val();
-        //自動付番エラーメッセージの表示（新規食材登録/新規食材承認時のみ）
-        var errorMessage = $("#errorMessage").val();
-        var xShoriMode = $("#hidShoriMode").val();
-        var xDataMode = $("#hidDataMode").val();
-        if (errorMessage &&
-            (["10", "11"].indexOf(xShoriMode) !== -1 ||
-                (xShoriMode === "1" && xDataMode === "1"))) {
-            asShowAutoNumberErrorMessage(errorMessage);
-        } else {
-            asHideAutoNumberErrorMessage();
-        }
+        asDisplayAutoNumberErrorMessage();
         asToggleDisplayByMasterSetting();
         deferred.resolve();
     } else {
@@ -2420,6 +2409,23 @@ function dfdGetMasterData(vHasMasterData) {
         ;
     }
     return deferred.promise();
+}
+
+/**
+ * 自動付番エラーメッセージの表示（新規食材登録/新規食材承認時のみ）
+ *
+ */
+function asDisplayAutoNumberErrorMessage() {
+    var errorMessage = $("#errorMessage").val();
+    var xShoriMode = $("#hidShoriMode").val();
+    var xDataMode = $("#hidDataMode").val();
+    if (errorMessage &&
+        (["10", "11"].indexOf(xShoriMode) !== -1 ||
+            (xShoriMode === "1" && xDataMode === "1"))) {
+        asShowAutoNumberErrorMessage(errorMessage);
+    } else {
+        asHideAutoNumberErrorMessage();
+    }
 }
 
 /**
