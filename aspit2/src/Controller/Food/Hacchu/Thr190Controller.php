@@ -34,7 +34,7 @@ class Thr190Controller extends BaseAspitHacchuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.6.15';
+    const REVISION = '20.9.28';
     /** 帳票履歴表示日数　直近3日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion

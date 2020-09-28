@@ -737,7 +737,7 @@ function as_waitCreateWork(jsonOfWaiting, vData) {
         , url: URL_WAIT_CREATE_WORK
         , data: xData
         , success: function (json) { // 正常系処理
-            if (json.status < 100) {
+            if (json.status < 100 || json.resultCode === CODE_PROCESSING) {
                 //毎秒更新チェック
                 setTimeout(function () {
                     as_waitCreateWork(jsonOfWaiting, vData);
