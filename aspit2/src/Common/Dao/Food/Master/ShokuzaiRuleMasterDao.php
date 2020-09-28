@@ -18,6 +18,7 @@ use App\Common\Item\Food\Master\ShokuzaiRuleMaster;
  *
  * @category DataAccessObject
  * @version  Rev 18.12.13 No.18_041  食材マスタ関連機能改修 新規作成 by 吉村
+ * @version  Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
  */
 class ShokuzaiRuleMasterDao extends BaseAspitFoodDao
 {
@@ -104,42 +105,42 @@ SQL;
     /**
      * 企業食材の自動付番コード取得処理。
      *
-     * @param  string             $kigyoCode          企業CD
-     * @param  string             $shiiresakiCode     仕入先CD
-     * @param  string             $gyoshaShokuzaiCode 業者食材CD
-     * @param  bool               $isRetry            企業食材CDの衝突による再付番処理として呼び出すときTrue（規定値False）
-     * @param  ShokuzaiRuleMaster $shokuzaiRuleMaster [M_食材登録ﾙｰﾙ] のアイテムクラス（省略した場合は企業CD、仕入先CDをもとに取得）
-     * @return array                                  [
-     *                                                'shokuzaiRuleMaster'    => {ShokuzaiRuleMaster} 食材登録ルールマスタ,
-     *                                                'autoKigyoShokuzaiCode' => {string} 自動付番された企業食材CD（付番失敗時は空文字）
-     *                                                'errorMessage'          => {string} エラーメッセージ（付番成功時は空文字）
-     *                                                ]
+     * @param  string             $kigyoCode               企業CD
+     * @param  string             $shiiresakiCode          仕入先CD
+     * @param  string             $gyoshaShokuzaiCode      業者食材CD
+     * @param  string             $beforeKigyoShokuzaiCode 前回の企業食材CD（再付番時のみ指定。規定値：空文字）
+     * @param  ShokuzaiRuleMaster $shokuzaiRuleMaster      [M_食材登録ﾙｰﾙ] のアイテムクラス（省略した場合は企業CD、仕入先CDをもとに取得）
+     * @return array                                       [
+     *                                                     'shokuzaiRuleMaster'    => {ShokuzaiRuleMaster} 食材登録ルールマスタ,
+     *                                                     'autoKigyoShokuzaiCode' => {string} 自動付番された企業食材CD（付番失敗時は空文字）
+     *                                                     'errorMessage'          => {string} エラーメッセージ（付番成功時は空文字）
+     *                                                     ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectRuleAndAutoKigyoShokuzaiCode(string $kigyoCode, string $shiiresakiCode, string $gyoshaShokuzaiCode, bool $isRetry = false, ShokuzaiRuleMaster $shokuzaiRuleMaster = null): array
+    public function selectRuleAndAutoKigyoShokuzaiCode(string $kigyoCode, string $shiiresakiCode, string $gyoshaShokuzaiCode, string $beforeKigyoShokuzaiCode = '', ShokuzaiRuleMaster $shokuzaiRuleMaster = null): array
     {
         if (is_null($shokuzaiRuleMaster)) {
             //引数の食材登録ルールマスタが省略された場合は、企業CDと仕入先CDをもとに取得
             $shokuzaiRuleMaster = $this->selectShokuzaiRuleMaster($kigyoCode, $shiiresakiCode);
         }
-        return $this->selectAutoKigyoShokuzaiCode($kigyoCode, $gyoshaShokuzaiCode, $isRetry, $shokuzaiRuleMaster);
+        return $this->selectAutoKigyoShokuzaiCode($kigyoCode, $gyoshaShokuzaiCode, $beforeKigyoShokuzaiCode, $shokuzaiRuleMaster);
     }
 
     /**
      * 企業食材の自動付番コード取得処理。
      *
-     * @param  string             $kigyoCode          企業CD
-     * @param  string             $gyoshaShokuzaiCode 業者食材CD
-     * @param  bool               $isRetry            再付番フラグ
-     * @param  ShokuzaiRuleMaster $shokuzaiRuleMaster [M_食材登録ﾙｰﾙ] のアイテムクラス
-     * @return array                                  [
-     *                                                'shokuzaiRuleMaster'    => {ShokuzaiRuleMaster} 食材登録ルールマスタ,
-     *                                                'autoKigyoShokuzaiCode' => {string} 自動付番された企業食材CD（付番失敗時は空文字）
-     *                                                'errorMessage'          => {string} エラーメッセージ
-     *                                                ]
+     * @param  string             $kigyoCode               企業CD
+     * @param  string             $gyoshaShokuzaiCode      業者食材CD
+     * @param  string             $beforeKigyoShokuzaiCode 前回の企業食材CD（再付番時のみ指定。規定値：空文字）
+     * @param  ShokuzaiRuleMaster $shokuzaiRuleMaster      [M_食材登録ﾙｰﾙ] のアイテムクラス
+     * @return array                                       [
+     *                                                     'shokuzaiRuleMaster'    => {ShokuzaiRuleMaster} 食材登録ルールマスタ,
+     *                                                     'autoKigyoShokuzaiCode' => {string} 自動付番された企業食材CD（付番失敗時は空文字）
+     *                                                     'errorMessage'          => {string} エラーメッセージ
+     *                                                     ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectAutoKigyoShokuzaiCode(string $kigyoCode, string $gyoshaShokuzaiCode, bool $isRetry, ShokuzaiRuleMaster $shokuzaiRuleMaster): array
+    private function selectAutoKigyoShokuzaiCode(string $kigyoCode, string $gyoshaShokuzaiCode, string $beforeKigyoShokuzaiCode, ShokuzaiRuleMaster $shokuzaiRuleMaster): array
     {
         $autoKigyoShokuzaiCode = '';
         $errorMessage = '';
@@ -152,9 +153,9 @@ SQL;
             //範囲チェック
             if ($autoKigyoShokuzaiCode > $shokuzaiRuleMaster->get("使用コード範囲終了")) {
                 //上限超過は付番ＮＧ
-                if ($isRetry) {
+                if ($beforeKigyoShokuzaiCode) {
                     //再付番エラー
-                    $errorMessage = "自動付番した企業食材コード「' . $autoKigyoShokuzaiCode . '」が他のユーザにより先に登録されました。\n";
+                    $errorMessage = "自動付番した企業食材コード「{$beforeKigyoShokuzaiCode}」が他のユーザにより先に登録されました。\n";
                 }
                 $errorMessage .= "企業食材コードが使用コード最大値まで使用されています。自動付番出来ません。\n";
                 $errorMessage .= "食材登録ルールを見直してください。";

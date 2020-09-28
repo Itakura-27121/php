@@ -854,7 +854,7 @@ class Tmf430Controller extends BaseAspitMasterController
 
             //食材登録ルールマスタ、自動付番された企業食材CDの取得
             $shokuzaiRuleMaster = new ShokuzaiRuleMasterDao($this);
-            $ruleAndAutoKigyoShokuzaiCode = $shokuzaiRuleMaster->selectRuleAndAutoKigyoShokuzaiCode($this->getAspitSession()->workComCode(), $shiiresakiCode === '' ? '0' : $shiiresakiCode, $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], false, $registerRule);
+            $ruleAndAutoKigyoShokuzaiCode = $shokuzaiRuleMaster->selectRuleAndAutoKigyoShokuzaiCode($this->getAspitSession()->workComCode(), $shiiresakiCode === '' ? '0' : $shiiresakiCode, $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], '', $registerRule);
             $autoKigyoShokuzaiCode = $ruleAndAutoKigyoShokuzaiCode['autoKigyoShokuzaiCode'];
             $errorMessage = '';
             //新規食材登録 または 新規食材承認時は自動採番エラーで処理を中断する
@@ -966,7 +966,7 @@ class Tmf430Controller extends BaseAspitMasterController
             } catch (AspitException $e) {
                 //再付番処理
                 $shokuzaiRuleMasterDao = new ShokuzaiRuleMasterDao($this);
-                $ruleAndAutoKigyoShokuzai = $shokuzaiRuleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($this->getAspitSession()->workComCode(), $requestData['shiiresakiCode'], $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], true);
+                $ruleAndAutoKigyoShokuzai = $shokuzaiRuleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($this->getAspitSession()->workComCode(), $requestData['shiiresakiCode'], $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
                 $autoKigyoShokuzaiCode = $ruleAndAutoKigyoShokuzai['autoKigyoShokuzaiCode'];
                 $errorMessage = $ruleAndAutoKigyoShokuzai['errorMessage'];
                 $validateResultCode = $e->getCode();
@@ -1284,8 +1284,9 @@ class Tmf430Controller extends BaseAspitMasterController
                 //エラー
                 $shokuzaiId = '-1';
                 $shokuzaiRuleMasterDao = new ShokuzaiRuleMasterDao($this);
-                $ruleAndAutoKigyoShokuzai = $shokuzaiRuleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($this->getAspitSession()->workComCode(), $requestData['shiiresakiCode'], $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], true);
+                $ruleAndAutoKigyoShokuzai = $shokuzaiRuleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($this->getAspitSession()->workComCode(), $requestData['shiiresakiCode'], $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
                 $autoKigyoShokuzaiCode = $ruleAndAutoKigyoShokuzai['autoKigyoShokuzaiCode'];
+                $errorMessage = $ruleAndAutoKigyoShokuzai['errorMessage'];
                 $resultCode = $e->getCode();
             }
 
@@ -1424,7 +1425,7 @@ class Tmf430Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'shokuzaiId', 'autoKigyoShokuzaiCode', 'errorDeliveryPatternList'));
+        $this->set(compact('resultCode', 'resultMessage', 'shokuzaiId', 'autoKigyoShokuzaiCode', 'errorMessage', 'errorDeliveryPatternList'));
     }
 
     /**

@@ -3635,12 +3635,18 @@ function as_insertKigyoShokuzai(vData) {
             } else {
                 //入力チェックエラー
                 if (json.validateResultCode === CODE_TMF430_ERROR_REGISTERED_KIGYO_SHOKUZAI && registerRule["autoNumberKubun"] === "2") {
-                    //範囲にしたがって自動付番 かつ 企業食材CDの衝突 であれば再付番処理
-                    var $kigyoShokuzaiCode = $("#kigyoShokuzaiCode");
-                    var registeredKigyoShokuzaiCode = $kigyoShokuzaiCode.val();
-                    $kigyoShokuzaiCode.val(json.autoKigyoShokuzaiCode);
-                    $("#kigyoShokuzaiCodeLabel").text(aspit.trim(json.autoKigyoShokuzaiCode));
-                    asShowAutoNumberErrorMessage("自動付番した企業食材コード「" + registeredKigyoShokuzaiCode + "」が他のユーザにより先に登録されました。\n再度自動付番しています。");
+                    if (json.errorMessage === "") {
+                        //企業食材CDの衝突（再付番エラーなし）
+                        var $kigyoShokuzaiCode = $("#kigyoShokuzaiCode");
+                        var registeredKigyoShokuzaiCode = $kigyoShokuzaiCode.val();
+                        $kigyoShokuzaiCode.val(json.autoKigyoShokuzaiCode);
+                        $("#kigyoShokuzaiCodeLabel").text(aspit.trim(json.autoKigyoShokuzaiCode));
+                        asShowAutoNumberErrorMessage("自動付番した企業食材コード「" + registeredKigyoShokuzaiCode + "」が他のユーザにより先に登録されました。\n再度自動付番しています。");
+                    } else {
+                        //企業食材CDの衝突（再付番エラーあり）
+                        $(".command-button:not(#commandWindowClose)").addClass("display-none");
+                        asShowAutoNumberErrorMessage(json.errorMessage);
+                    }
                 } else {
                     //エラー表示
                     asShowHeaderMessage(json.validateResultCode);
@@ -3840,12 +3846,18 @@ function as_shokuzaiShonin(vData) {
             } else {
                 //入力チェックエラー
                 if (json.resultCode === CODE_TMF430_ERROR_REGISTERED_KIGYO_SHOKUZAI && registerRule["autoNumberKubun"] === "2") {
-                    //範囲にしたがって自動付番 かつ 企業食材CDの衝突 であれば再付番処理
-                    var $kigyoShokuzaiCode = $("#kigyoShokuzaiCode");
-                    var registeredKigyoShokuzaiCode = $kigyoShokuzaiCode.val();
-                    $kigyoShokuzaiCode.val(json.autoKigyoShokuzaiCode);
-                    $("#kigyoShokuzaiCodeLabel").text(aspit.trim(json.autoKigyoShokuzaiCode));
-                    asShowAutoNumberErrorMessage("自動付番した企業食材コード「" + registeredKigyoShokuzaiCode + "」が他のユーザにより先に登録されました。\n再度自動付番しています。");
+                    if (json.errorMessage === "") {
+                        //企業食材CDの衝突（再付番エラーなし）
+                        var $kigyoShokuzaiCode = $("#kigyoShokuzaiCode");
+                        var registeredKigyoShokuzaiCode = $kigyoShokuzaiCode.val();
+                        $kigyoShokuzaiCode.val(json.autoKigyoShokuzaiCode);
+                        $("#kigyoShokuzaiCodeLabel").text(aspit.trim(json.autoKigyoShokuzaiCode));
+                        asShowAutoNumberErrorMessage("自動付番した企業食材コード「" + registeredKigyoShokuzaiCode + "」が他のユーザにより先に登録されました。\n再度自動付番しています。");
+                    } else {
+                        //企業食材CDの衝突（再付番エラーあり）
+                        $(".command-button:not(#commandWindowClose)").addClass("display-none");
+                        asShowAutoNumberErrorMessage(json.errorMessage);
+                    }
                 } else {
                     //エラー表示
                     asShowHeaderMessage(json.resultCode, json.errorDeliveryPatternList);
