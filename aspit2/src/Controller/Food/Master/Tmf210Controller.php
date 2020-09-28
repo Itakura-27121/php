@@ -57,6 +57,7 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version  Rev 20.2.28  No.102  【保守】業者食材マスタにて、業者食材CDの更新チェックを数値比較で行っている部分を修正（help-5296） by 末永
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
+ * @version  Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
  */
 class Tmf210Controller extends BaseAspitMasterController
 {
@@ -647,7 +648,7 @@ class Tmf210Controller extends BaseAspitMasterController
         // 企業食材CDのバリデーション
         if ($shokuzaiRuleMaster->isAutoNumber()) {
             //自動付番処理
-            $temp = $dao->selectRuleAndAutoKigyoShokuzaiCode($shokuzaiData->getValue('kigyoCode'), $this->getAspitSession()->workComCode(), $shokuzaiData->getValue('shiiresakiShokuzaiCode'), false, $shokuzaiRuleMaster);
+            $temp = $dao->selectRuleAndAutoKigyoShokuzaiCode($shokuzaiData->getValue('kigyoCode'), $this->getAspitSession()->workComCode(), $shokuzaiData->getValue('shiiresakiShokuzaiCode'), $shokuzaiRuleMaster);
             if ($temp['autoKigyoShokuzaiCode'] === '') {
                 //指定コード範囲で自動付番の場合 And 自動承認でない場合は企業側で承認時にルールの見直し等を行うため、仕入先側の登録のタイミングではチェックNGにしない
                 if ($shokuzaiRuleMaster->isAutoNumberPrefix() || ($shokuzaiRuleMaster->isAutoNumberRange() && $shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分']))) {
@@ -785,7 +786,7 @@ class Tmf210Controller extends BaseAspitMasterController
         if ($shokuzaiData->isUnapprovedInsert()) {
             if ($shokuzaiRuleMaster->isAutoNumber()) {
                 //自動付番処理
-                $temp = $dao->selectRuleAndAutoKigyoShokuzaiCode($shokuzaiData->getValue('kigyoCode'), $this->getAspitSession()->workComCode(), $shokuzaiData->getValue('shiiresakiShokuzaiCode'), false, $shokuzaiRuleMaster);
+                $temp = $dao->selectRuleAndAutoKigyoShokuzaiCode($shokuzaiData->getValue('kigyoCode'), $this->getAspitSession()->workComCode(), $shokuzaiData->getValue('shiiresakiShokuzaiCode'), $shokuzaiRuleMaster);
                 if ($temp['autoKigyoShokuzaiCode'] === '') {
                     //指定コード範囲で自動付番の場合 And 自動承認でない場合は企業側で承認時にルールの見直し等を行うため、仕入先側の登録のタイミングではチェックNGにしない
                     if ($shokuzaiRuleMaster->isAutoNumberPrefix() || ($shokuzaiRuleMaster->isAutoNumberRange() && $shokuzaiData->isAutoShonin($otherMaster['食材自動承認区分']))) {

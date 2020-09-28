@@ -30,6 +30,7 @@ use App\Controller\Food\Master\Item\Tmf210ShokuzaiData;
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 20.4.27  No.126  FTP連携時の仕入先食材コード上書き対応（s-1046）transactionForUpdate()に関数コメント追加 by 川村
+ * @version  Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
  */
 class Tmf210Dao extends BaseAspitFoodDao
 {
@@ -633,7 +634,6 @@ SQL;
      * @param  string             $kigyoCode          企業CD
      * @param  string             $shiiresakiCode     仕入先CD
      * @param  string             $gyoshaShokuzaiCode 業者食材CD
-     * @param  bool               $isRetry            企業食材CDの衝突による再付番処理として呼び出すときTrue（規定値False）
      * @param  ShokuzaiRuleMaster $shokuzaiRuleMaster [M_食材登録ﾙｰﾙ] のアイテムクラス（省略した場合は企業CD、仕入先CDをもとに取得）
      * @return array                                  [
      *                                                'shokuzaiRuleMaster'    => {ShokuzaiRuleMaster} 食材登録ルールマスタ,
@@ -642,12 +642,12 @@ SQL;
      *                                                ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectRuleAndAutoKigyoShokuzaiCode(string $kigyoCode, string $shiiresakiCode, string $gyoshaShokuzaiCode, bool $isRetry = false, ShokuzaiRuleMaster $shokuzaiRuleMaster = null): array
+    public function selectRuleAndAutoKigyoShokuzaiCode(string $kigyoCode, string $shiiresakiCode, string $gyoshaShokuzaiCode, ShokuzaiRuleMaster $shokuzaiRuleMaster = null): array
     {
         if ($kigyoCode) {
             $ruleMasterDao = new ShokuzaiRuleMasterDao($this->info);
             //食材ルールマスタと自動付番結果の企業食材CDを取得
-            return $ruleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($kigyoCode, $shiiresakiCode, $gyoshaShokuzaiCode, $isRetry, $shokuzaiRuleMaster);
+            return $ruleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($kigyoCode, $shiiresakiCode, $gyoshaShokuzaiCode, '', $shokuzaiRuleMaster);
         } else {
             //初期値で取得
             return [
