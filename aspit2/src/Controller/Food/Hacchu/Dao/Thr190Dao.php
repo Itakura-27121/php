@@ -259,9 +259,7 @@ SELECT DISTINCT
 ,[SVH_入荷予定一覧2020].[店舗CD]
 ,[M_店舗].[店舗名称]
  ORDER BY
- [SVH_入荷予定一覧2020].[企業CD]
-,[SVH_入荷予定一覧2020].[店舗CD]
-
+ CONCAT(FORMAT([SVH_入荷予定一覧2020].[企業CD], '00000000'), FORMAT([SVH_入荷予定一覧2020].[店舗CD], '0000'))
 SQL;
                 break;
 
