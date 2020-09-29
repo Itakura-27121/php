@@ -202,7 +202,7 @@ function afOnloadOnce() { // jshint ignore:line
             "fixOnly": tenpoCode === 0
         };
     };
-    dfd_bumon = aspit.createSelectboxDeferred("bumon", "#bumon", "name", "name", bumonCriteriaFactory, "0", false, [{
+    dfd_bumon = aspit.createSelectboxDeferred("bumon", "#bumon", "code", "name", bumonCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての部門"
     }]);
