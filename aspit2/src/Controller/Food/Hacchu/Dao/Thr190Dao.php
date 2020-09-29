@@ -230,32 +230,37 @@ SQL;
                     //企業セレクト
                     $sql = <<<SQL
 SELECT DISTINCT
- [企業CD] AS CODE
-,[企業名称] AS NAME
- FROM [WH_入荷予定一覧2020_詳細]
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+ [SVH_入荷予定一覧2020].[企業CD] AS CODE
+,[M_企業].[企業名称] AS NAME
+ FROM [SVH_入荷予定一覧2020]
+ INNER JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [SVH_入荷予定一覧2020].[企業CD]
+ WHERE [SVH_入荷予定一覧2020].[作成日時] = :createDateTime
+ AND [SVH_入荷予定一覧2020].[AspitID] = :aspitId
  ORDER BY
- [企業CD]
+ [SVH_入荷予定一覧2020].[企業CD]
 SQL;
                 }
                 break;
             default:
                 //店舗セレクト
                 $sql = <<<SQL
-SELECT
- CONCAT(FORMAT([企業CD], '00000000'), FORMAT([店舗CD], '0000')) AS CODE
-,[店舗名称] AS NAME
- FROM [WH_入荷予定一覧2020_詳細]
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+SELECT DISTINCT
+ CONCAT(FORMAT([SVH_入荷予定一覧2020].[企業CD], '00000000'), FORMAT([SVH_入荷予定一覧2020].[店舗CD], '0000')) AS CODE
+,[M_店舗].[店舗名称] AS NAME
+ FROM [SVH_入荷予定一覧2020]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [SVH_入荷予定一覧2020].[企業CD]
+ AND [M_店舗].[店舗CD] = [SVH_入荷予定一覧2020].[店舗CD]
+ WHERE [SVH_入荷予定一覧2020].[作成日時] = :createDateTime
+ AND [SVH_入荷予定一覧2020].[AspitID] = :aspitId
  GROUP BY
- [企業CD]
-,[店舗CD]
-,[店舗名称]
+ [SVH_入荷予定一覧2020].[企業CD]
+,[SVH_入荷予定一覧2020].[店舗CD]
+,[M_店舗].[店舗名称]
  ORDER BY
- [企業CD]
-,[店舗CD]
+ [SVH_入荷予定一覧2020].[企業CD]
+,[SVH_入荷予定一覧2020].[店舗CD]
 
 SQL;
                 break;
