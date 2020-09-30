@@ -208,12 +208,7 @@ SQL;
      */
     public function selectPageList(array $requestData): array
     {
-        $aspitSession = $this->getAspitSession();
         $sortOrder = $requestData['sortOrder'];
-        switch ($aspitSession->workUserType()) {
-            case UserType::TENPO:
-                return [];
-        }
 
         //SQL構築
         switch ($sortOrder) {

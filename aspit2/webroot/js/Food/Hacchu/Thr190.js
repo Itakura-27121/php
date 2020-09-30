@@ -179,7 +179,7 @@ function afOnloadOnce() { // jshint ignore:line
             text: "全ての店舗"
         }]);
     } else {
-        dfd_kigyo = aspit.createDummyDeferred();
+        dfd_tenpo = aspit.createDummyDeferred();
     }
     //部門セレクト用
     var bumonCriteriaFactory = function () {
