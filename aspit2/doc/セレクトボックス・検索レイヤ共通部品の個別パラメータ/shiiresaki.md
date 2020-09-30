@@ -26,6 +26,7 @@
     'codeFrom'                   => '仕入先CD(From)',
     'codeTo'                     => '仕入先CD(To)',
     'name'                       => '仕入先名称',
+    'checkTrueFcKubun'           => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
     ]
 
 店舗ユーザの場合は 'tenpoCode' の指定を省略するか、０指定を推奨。

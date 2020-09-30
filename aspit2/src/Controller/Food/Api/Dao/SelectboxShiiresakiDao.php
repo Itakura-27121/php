@@ -30,6 +30,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.6.18  No.18_015 軽減税率対応(s-57) 店舗ユーザの場合、店舗CD＝0または未指定時はセッションの作業ユーザ店舗CDを使用するように修正 by 吉村
  * @version  Rev 19.7.4   No.18_015 軽減税率対応(s-57) 検索条件パラメータに「hasAuthorityInsertDenpyo」・「excludeKenpinTrust」を追加 by 吉村
  * @version  Rev 19.8.23  No.18_015 軽減税率対応(s-57) 検索条件パラメータに「hasShokuzaiZaiko」を追加 by 吉村
+ * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  */
 class SelectboxShiiresakiDao extends BaseSelectboxDao
 {
@@ -169,6 +170,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'hasAuthorityInsertDenpyo'   => '0:絞り込み無し 1:店舗が伝票登録権限を有している仕入先のみに絞り込む',
      *                        'excludeKenpinTrust'         => '0:絞り込み無し 1:「自動検品区分＝1:委任」の仕入先を除外する（※flagRefineOnlyKigyo＝1の場合無効）',
      *                        'hasShokuzaiZaiko'           => '0:絞り込み無し 1:[M_食材在庫情報_卸]あり仕入先に絞り込む）',
+     *                        'checkTrueFcKubun'           => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
      *                        'kigyoCode'                  => '企業CD',
      *                        'tenpoCode'                  => '店舗CD',
      *                        'codeFrom'                   => '仕入先CD(From)',
@@ -196,6 +198,10 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
             'hasAuthorityInsertDenpyo'   => False,
             'excludeKenpinTrust'         => False,
             'hasShokuzaiZaiko'           => False,
+            'checkTrueFcKubun'           => 1,
+        ];
+        $option = [
+            'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
         ];
 
         //利用可否確認
@@ -246,13 +252,13 @@ SQL;
             $sql .= ' AND [M_企業仕入先].[企業CD] = :kigyoCode';
         }
         if ($criteria['flagRefineOnlyKigyo']) {
-            $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+            $selectedKigyoSubQuery = $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
             $sql .= " AND EXISTS "
                 . "   (SELECT * FROM ({$selectedKigyoSubQuery}) AS 抽出企業"
                 . "    WHERE 抽出企業.企業CD = [M_企業仕入先].[企業CD] "
                 . "   ) ";
         } else {
-            $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+            $selectedTenpoSubQuery = $this->getSelectedTenpoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
             $sql .= " AND EXISTS "
                 . "   ( SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK) "
                 . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "

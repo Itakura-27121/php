@@ -31,6 +31,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 18.7.10  No.18_030 【ウオクニ様対応含】検収記録表機能追加(s-846) 仕入先ログオンに対応および、'nameOnly'を追加 by 吉村
  * @version  Rev 19.6.18  No.18_015 軽減税率対応(s-57) 店舗ユーザの場合、店舗CD＝0または未指定時はセッションの作業ユーザ店舗CDを使用するように修正 by 吉村
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
+ * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  */
 class SelectboxBumonDao extends BaseSelectboxDao
 {
@@ -237,9 +238,10 @@ class SelectboxBumonDao extends BaseSelectboxDao
      * @param array $criteria 検索条件
      *                        企業本部・店舗・SVRユーザログオン時：
      *                        [
-     *                        'fcmode'          => 'FCMode',
-     *                        'tenpoKubun'      => '抽出店舗区分',
-     *                        'baseDate'        => '閉店基点日(yyyy/MM/dd)',
+     *                        'fcmode'           => 'FCMode',
+     *                        'tenpoKubun'       => '抽出店舗区分',
+     *                        'baseDate'         => '閉店基点日(yyyy/MM/dd)',
+     *                        'checkTrueFcKubun' => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
      *                        （※共通項目）
      *                        ]
      *                        仕入先ユーザログオン時：
@@ -271,25 +273,27 @@ class SelectboxBumonDao extends BaseSelectboxDao
     {
         //条件のデフォルト値をマージ
         $criteria += [
-            'fcmode'          => FcMode::NORMAL,
-            'kigyoTenpo'      => KigyoTenpoSelection::KIGYO_SELECTION,
-            'tenpoKubun'      => TenpoKubun::ALL,
-            'baseDate'        => '',
-            'maintenanceOnly' => 0,
-            'codeFrom'        => 0,
-            'codeTo'          => 99999999,
-            'name'            => '',
-            'kigyoCode'       => 0,
-            'tenpoCode'       => 0,
-            'tenpoPKey'       => '',
-            'eigyoshoCode'    => '',
-            'bumonBaseDate'   => '',
-            'pkey'            => 0,
-            'nameOnly'        => 0,
+            'fcmode'           => FcMode::NORMAL,
+            'kigyoTenpo'       => KigyoTenpoSelection::KIGYO_SELECTION,
+            'tenpoKubun'       => TenpoKubun::ALL,
+            'baseDate'         => '',
+            'maintenanceOnly'  => 0,
+            'codeFrom'         => 0,
+            'codeTo'           => 99999999,
+            'name'             => '',
+            'kigyoCode'        => 0,
+            'tenpoCode'        => 0,
+            'tenpoPKey'        => '',
+            'eigyoshoCode'     => '',
+            'bumonBaseDate'    => '',
+            'pkey'             => 0,
+            'nameOnly'         => 0,
+            'checkTrueFcKubun' => 1,
         ];
         $option = [
-            'maintenanceOnly' => $criteria['maintenanceOnly'],
-            'eigyoshoCode'    => '',
+            'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
+            'maintenanceOnly'  => $criteria['maintenanceOnly'],
+            'eigyoshoCode'     => '',
         ];
 
         //利用可否確認
@@ -367,7 +371,7 @@ SQL;
             case UserType::HONBU:
             case UserType::TENPO:
             case UserType::SVR:
-                $subQuery = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+                $subQuery = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);
                 break;
             case UserType::SHIIRE:
                 $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option);

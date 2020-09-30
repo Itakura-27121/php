@@ -30,6 +30,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.4.5   科目検索レイヤのバグ修正 by 吉村
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
  * @version  Rev 19.7.3   No.18_015 軽減税率対応(s-57) 企業ユーザをサポート by 吉村
+ * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  */
 class SelectboxKamokuDao extends BaseSelectboxDao
 {
@@ -214,6 +215,7 @@ class SelectboxKamokuDao extends BaseSelectboxDao
      *                        'fcmode'            => 'FCMode',
      *                        'tenpoKubun'        => '抽出店舗区分',
      *                        'baseDate'          => '閉店基点日(yyyy/MM/dd)',
+     *                        'checkTrueFcKubun'  => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
@@ -254,10 +256,12 @@ class SelectboxKamokuDao extends BaseSelectboxDao
             'costKubun'         => '',
             'displayGyomuKubun' => '',
             'eigyoshoCode'      => '',
+            'checkTrueFcKubun'  => 1,
         ];
         $option = [
-            'maintenanceOnly' => $criteria['maintenanceOnly'],
-            'eigyoshoCode'    => '',
+            'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
+            'maintenanceOnly'  => $criteria['maintenanceOnly'],
+            'eigyoshoCode'     => '',
         ];
 
         //利用可否確認
@@ -330,7 +334,7 @@ SQL;
             case UserType::TENPO:
             case UserType::SVR:
                 //企業本部・店舗・SVR
-                $replace = '(' . $this->getSelectedKigyoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出企業';
+                $replace = '(' . $this->getSelectedKigyoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
                 break;
             case UserType::SHIIRE:
                 $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
