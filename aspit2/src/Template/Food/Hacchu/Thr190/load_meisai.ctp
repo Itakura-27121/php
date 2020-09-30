@@ -209,7 +209,7 @@ if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiData
                                         <table class="cell-data-table">
                                             <tr>
                                                 <td><?= Thr190Define::format3($row["quantity_{$idx}"]); ?></td>
-                                                <td>/</td>
+                                                <td><?= is_null($row["quantity_{$idx}"]) && is_null($row["kingaku_{$idx}"]) ? '' : '/'; ?></td>
                                                 <td><?= Thr190Define::format0($row["kingaku_{$idx}"]); ?></td>
                                             </tr>
                                         </table>
