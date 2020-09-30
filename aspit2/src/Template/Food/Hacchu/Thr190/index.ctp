@@ -162,6 +162,12 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                         <?= $this->AspitFood->hidden('tenpoName'); ?>
                     </td>
                 </tr>
+            <?php else: ?>
+                <?php
+                $session = $this->getAspitSession();
+                $tenpoPkey = str_pad($session->workComCode(), 8, '0', STR_PAD_LEFT) . str_pad($session->workBrcCode(), 4, '0', STR_PAD_LEFT);
+                ?>
+                <?= $this->AspitFood->hidden('tenpo', ['value' => $tenpoPkey]); ?>
             <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label">

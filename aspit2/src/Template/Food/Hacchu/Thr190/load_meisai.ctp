@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\UserType;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Hacchu\Item\Thr190Define;
@@ -76,7 +77,7 @@ if (Thr190Define::hasPageBreak_Kigyo($sortOrder)) {
         $pageInfoListList[] = $pageInfoList;
     }
 }
-if (Thr190Define::hasPageBreak_Tenpo($sortOrder)) {
+if (Thr190Define::hasPageBreak_Tenpo($sortOrder) && $this->getAspitSession()->workUserType() !== UserType::TENPO) {
     //店舗
     $pageInfoList = ['店舗', '：', ''];
     $pageInfoList[2] = $this->AspitFood->select('loadMeisai_page', $pageList, ['val' => $pageCode]);
