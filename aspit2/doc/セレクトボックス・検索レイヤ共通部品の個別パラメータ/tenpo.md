@@ -13,16 +13,17 @@
 ### ・企業ユーザ
 
     [
-    'fixOnly'    => 'true時、サーバ問い合わせせずに固定項目のみ表示',
-    'fcmode'     =>'FCMode',
-    'tenpoKubun' =>'抽出店舗区分',
-    'baseDate'   =>'閉店基点日(yyyy/MM/dd)',
-    'codeFrom'   =>'店舗CD(From)',
-    'codeTo'     =>'店舗CD(To)',
-    'name'       =>'店舗名称',
-    'kigyoCode'  =>'企業CD',
-    'gyotaiCode' =>'業態CD',
-    'chikuCode'  =>'地区CD',
+    'fixOnly'          => 'true時、サーバ問い合わせせずに固定項目のみ表示',
+    'fcmode'           =>'FCMode',
+    'tenpoKubun'       =>'抽出店舗区分',
+    'baseDate'         =>'閉店基点日(yyyy/MM/dd)',
+    'codeFrom'         =>'店舗CD(From)',
+    'codeTo'           =>'店舗CD(To)',
+    'name'             =>'店舗名称',
+    'kigyoCode'        =>'企業CD',
+    'gyotaiCode'       =>'業態CD',
+    'chikuCode'        =>'地区CD',
+    'checkTrueFcKubun' => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
     ]
 
 Rev 19.6.3現在、以下の条件は未サポートです。

@@ -36,6 +36,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) getSelectedKigyoSubQuery_shiiresaki()、getSelectedTenpoSubQueryの$optionに「eigyoshoCode」を追加
  *                                  「bindSelectedKigyoValue_shiiresaki()」「bindSelectedTenpoValue_shiiresaki()」 を追加 by 吉村
  * @version  Rev 19.12.10 保守対応・No56 PM_食材中間データ作成エラー時自動再作成・「executeReCreateProcedure()」を追加 by 吉村
+ * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 真FC区分を絞り込み条件に含めるかオプションで指定できるように変更 by 松尾
  */
 abstract class BaseAspitFoodDao extends BaseAspitDao
 {
@@ -61,9 +62,14 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string $baseDate   閉店基点日(yyyy/MM/dd)。
      * @param string $prefix     パラメータプレフィックス。１SQL内で一意となるようにすること。
      * @param array  $option     追加オプション。現在有効なのは、以下の通り。
+     *                           企業本部・店舗・SVRログオン時：
      *                           [
-     *                           'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                           ’eigyoshoCode’    => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）
+     *                           'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）
+     *                           ]
+     *                           仕入先ログオン時：
+     *                           [
+     *                           'maintenanceOnly'  => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+     *                           ’eigyoshoCode’     => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）
      *                           ]
      * @return string 表示対象企業セレクトのサブクエリ
      */
@@ -73,7 +79,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             case UserType::HONBU:
             case UserType::TENPO:
             case UserType::SVR:
-                return $this->getSelectedKigyoSubQuery_kigyo($fcmode, $tenpoKubun, $baseDate, $prefix);
+                return $this->getSelectedKigyoSubQuery_kigyo($fcmode, $tenpoKubun, $baseDate, $prefix, $option);
             case UserType::SHIIRE:
                 return $this->getSelectedKigyoSubQuery_shiiresaki($fcmode, $tenpoKubun, $baseDate, $prefix, $option);
             default:
@@ -89,10 +95,18 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string $tenpoKubun 抽出店舗区分。
      * @param string $baseDate   閉店基点日(yyyy/MM/dd)。
      * @param string $prefix     パラメータプレフィックス。１SQL内で一意となるようにすること。
+     * @param array  $option     追加オプション。現在有効なのは、以下の通り。
+     *                           [
+     *                           'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）
+     *                           ]
      * @return string 表示対象企業セレクトのサブクエリ
      */
-    protected function getSelectedKigyoSubQuery_kigyo(string $fcmode, string $tenpoKubun, string $baseDate, string $prefix): string
+    protected function getSelectedKigyoSubQuery_kigyo(string $fcmode, string $tenpoKubun, string $baseDate, string $prefix, array $option = []): string
     {
+        //条件のデフォルト値をマージ
+        $option += [
+            'checkTrueFcKubun' => 1,
+        ];
         //・SQL構築
         $sql = "";
         $sql .= "SELECT";
@@ -149,7 +163,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " OR EXISTS ";
                 $sql .= "(SELECT * FROM [M_店舗] WITH(NOLOCK)";
                 $sql .= " WHERE [M_店舗].[FCｻﾞｰ企業CD] = :${prefix}workComCode_3";
-                $sql .= " AND [M_店舗].[真FC区分] = 1";
+                if ($option['checkTrueFcKubun'] === 1) {
+                    $sql .= " AND [M_店舗].[真FC区分] = 1";
+                }
                 $sql .= " AND [M_店舗].[企業CD] = [M_企業].[企業CD]";
                 switch ($tenpoKubun) {
                     case TenpoKubun::TENPO:
@@ -187,7 +203,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 $sql .= " WHERE EXISTS ";
                 $sql .= "(SELECT * FROM [M_店舗] WITH(NOLOCK)";
                 $sql .= " WHERE [M_店舗].[FCｵｰﾅｰ企業CD] = :${prefix}workComCode_2";
-                $sql .= " AND [M_店舗].[真FC区分] = 1";
+                if ($option['checkTrueFcKubun'] === 1) {
+                    $sql .= " AND [M_店舗].[真FC区分] = 1";
+                }
                 $sql .= " AND [M_店舗].[企業CD] = [M_企業].[企業CD]";
                 switch ($tenpoKubun) {
                     case TenpoKubun::TENPO:
@@ -498,9 +516,14 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string $baseDate   閉店基点日(yyyy/MM/dd)。
      * @param string $prefix     パラメータプレフィックス。１SQL内で一意となるようにすること。
      * @param array  $option     追加オプション。現在有効なのは、以下の通り。
+     *                           企業本部・店舗・SVRログオン時：
      *                           [
-     *                           'maintenanceOnly' => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
-     *                           ’eigyoshoCode’    => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）
+     *                           'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）
+     *                           ]
+     *                           仕入先ログオン時：
+     *                           [
+     *                           'maintenanceOnly'  => 0 or 1（メンテナンス企業限定フラグ・企業店舗選択＝1の場合のみ有効）
+     *                           ’eigyoshoCode’     => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）
      *                           ]
      * @return string 表示対象店舗セレクトのサブクエリ
      */
@@ -510,7 +533,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             case UserType::HONBU:
             case UserType::TENPO:
             case UserType::SVR:
-                return $this->getSelectedTenpoSubQuery_kigyo($fcmode, $tenpoKubun, $baseDate, $prefix);
+                return $this->getSelectedTenpoSubQuery_kigyo($fcmode, $tenpoKubun, $baseDate, $prefix, $option);
             case UserType::SHIIRE:
                 return $this->getSelectedTenpoSubQuery_shiiresaki($fcmode, $tenpoKubun, $baseDate, $prefix, $option);
             default:
@@ -526,10 +549,18 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string $tenpoKubun 抽出店舗区分。
      * @param string $baseDate   閉店基点日(yyyy/MM/dd)。
      * @param string $prefix     パラメータプレフィックス。１SQL内で一意となるようにすること。
+     * @param array  $option     追加オプション。現在有効なのは、以下の通り。
+     *                           [
+     *                           'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）
+     *                           ]
      * @return string 表示対象店舗セレクトのサブクエリ
      */
-    protected function getSelectedTenpoSubQuery_kigyo(string $fcmode, string $tenpoKubun, string $baseDate, string $prefix): string
+    protected function getSelectedTenpoSubQuery_kigyo(string $fcmode, string $tenpoKubun, string $baseDate, string $prefix, array $option = []): string
     {
+        //条件のデフォルト値をマージ
+        $option += [
+            'checkTrueFcKubun' => 1,
+        ];
         //・SQL構築
         $sql = "";
         if ($fcmode === FcMode::FC_SER) {
@@ -587,7 +618,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             //・企業指定
             $sql .= " WHERE [M_店舗].[企業CD] <> :${prefix}workComCode_2";
             $sql .= " AND [M_店舗].[FCｻﾞｰ企業CD] = :${prefix}workComCode_3";
-            $sql .= " AND [M_店舗].[真FC区分] = 1";
+            if ($option['checkTrueFcKubun'] === 1) {
+                $sql .= " AND [M_店舗].[真FC区分] = 1";
+            }
             //・店舗区分
             switch ($tenpoKubun) {
                 case TenpoKubun::TENPO:
@@ -650,7 +683,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 switch ($fcmode) {
                     case FcMode::FC_SEE:
                         $sql .= " WHERE [M_店舗].[FCｵｰﾅｰ企業CD] = :${prefix}workComCode_1";
-                        $sql .= " AND [M_店舗].[真FC区分] = 1";
+                        if ($option['checkTrueFcKubun'] === 1) {
+                            $sql .= " AND [M_店舗].[真FC区分] = 1";
+                        }
                         break;
                     default: //通常
                         $sql .= " WHERE [M_店舗].[企業CD] = :${prefix}workComCode_1";

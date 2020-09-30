@@ -30,6 +30,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.2.27  No.17_088 勤怠大改修PJ_2次 SVRログイン時の店舗名称に企業名を追加 by 岩武
  * @version  Rev 19.4.22  No.18_015 軽減税率対応(s-57) 地区CDをパラメータに追加 by 松尾
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
+ * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  */
 class SelectboxTenpoDao extends BaseSelectboxDao
 {
@@ -195,6 +196,7 @@ class SelectboxTenpoDao extends BaseSelectboxDao
      *                        'chikuCode'        => '地区CD',
      *                        'shiiresakiCode'   => '仕入先CD',
      *                        'shiiresakiFilter' =>  0 or 1'[M_店舗仕入先選択]絞込有無',
+     *                        'checkTrueFcKubun' => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
@@ -233,10 +235,12 @@ class SelectboxTenpoDao extends BaseSelectboxDao
             'shiiresakiCode'   => 0,
             'shiiresakiFilter' => 0,
             'eigyoshoCode'     => '',
+            'checkTrueFcKubun' => 1,
         ];
         $option = [
-            'maintenanceOnly' => $criteria['maintenanceOnly'],
-            'eigyoshoCode'    => '',
+            'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
+            'maintenanceOnly'  => $criteria['maintenanceOnly'],
+            'eigyoshoCode'     => '',
         ];
 
         //利用可否確認
@@ -298,7 +302,7 @@ SQL;
             case UserType::HONBU:
             case UserType::TENPO:
             case UserType::SVR:
-                $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出店舗';
+                $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出店舗';
                 break;
             case UserType::SHIIRE:
                 $replace = '(' . $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出店舗';

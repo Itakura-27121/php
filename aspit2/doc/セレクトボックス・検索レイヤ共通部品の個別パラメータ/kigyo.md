@@ -20,6 +20,7 @@
     'codeFrom'                   =>'企業CD(From)',
     'codeTo'                     =>'企業CD(To)',
     'name'                       =>'企業名称',
+    'checkTrueFcKubun'           => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
     ]
 
 Rev 19.2.1現在、以下の条件は未サポートです。

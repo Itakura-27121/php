@@ -30,6 +30,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.2.1   No.18_041  食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 検索条件に「hasAuthorityInsertShokuzai」を追加 by 吉村
  * @version  Rev 19.6.21  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「eigyoshoCode」を追加 by 吉村
  * @version  Rev 19.8.20  No.18_044 食材別出荷入力の機能追加(s-858) 検索条件に「excludeSoftMerit」を追加 by 吉村
+ * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  */
 class SelectboxKigyoDao extends BaseSelectboxDao
 {
@@ -192,12 +193,13 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      * @param array $criteria 検索条件
      *                        企業本部・店舗・SVRユーザログオン時：
      *                        [
-     *                        'fcmode'     =>'FCMode',
-     *                        'tenpoKubun' =>'抽出店舗区分',
-     *                        'baseDate'   =>'閉店基点日(yyyy/MM/dd)',
-     *                        'codeFrom'   =>'企業CD(From)',
-     *                        'codeTo'     =>'企業CD(To)',
-     *                        'name'       =>'企業名称',
+     *                        'fcmode'           =>'FCMode',
+     *                        'tenpoKubun'       =>'抽出店舗区分',
+     *                        'baseDate'         =>'閉店基点日(yyyy/MM/dd)',
+     *                        'codeFrom'         =>'企業CD(From)',
+     *                        'codeTo'           =>'企業CD(To)',
+     *                        'name'             =>'企業名称',
+     *                        'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）,
      *                        ]
      *                        仕入先ユーザログオン時：
      *                        [
@@ -227,14 +229,16 @@ class SelectboxKigyoDao extends BaseSelectboxDao
             'codeFrom'                   => 0,
             'codeTo'                     => 99999999,
             'name'                       => '',
+            'checkTrueFcKubun'           => 1,
             'maintenanceOnly'            => 0,
             'hasAuthorityInsertShokuzai' => 0,
             'eigyoshoCode'               => '',
             'excludeSoftMerit'           => 0,
         ];
         $option = [
-            'maintenanceOnly' => $criteria['maintenanceOnly'],
-            'eigyoshoCode'    => '',
+            'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
+            'maintenanceOnly'  => $criteria['maintenanceOnly'],
+            'eigyoshoCode'     => '',
         ];
 
         //利用可否確認
@@ -288,7 +292,7 @@ SQL;
             case UserType::HONBU:
             case UserType::TENPO:
             case UserType::SVR:
-                $replace = '(' . $this->getSelectedKigyoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix') . ') AS 抽出企業';
+                $replace = '(' . $this->getSelectedKigyoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';
                 break;
             case UserType::SHIIRE:
                 $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option) . ') AS 抽出企業';

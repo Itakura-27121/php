@@ -17,18 +17,19 @@
 ### ・企業ユーザ
 
     [
-    'fixOnly'       =>'true時、サーバ問い合わせせずに固定項目のみ表示',
-    'fcmode'        => 'FCMode',
-    'tenpoKubun'    => '抽出店舗区分',
-    'baseDate'      => '閉店基点日(yyyy/MM/dd)',
-    'codeFrom'      => '部門CD(From)',
-    'codeTo'        => '部門CD(To)',
-    'name'          => '部門名称',
-    'kigyoCode'     => '企業CD',
-    'tenpoCode'     => '店舗CD',
-    'bumonBaseDate' => '部門基点日',
-    'pkey'          => '1(true):主キー単位でレコード取得、0(false):コード単位でレコード取得',
-    'nameOnly'      => '1(true):名称単位でレコード取得（※pkeyより優先）、0(false):pkey指定に従う',
+    'fixOnly'          =>'true時、サーバ問い合わせせずに固定項目のみ表示',
+    'fcmode'           => 'FCMode',
+    'tenpoKubun'       => '抽出店舗区分',
+    'baseDate'         => '閉店基点日(yyyy/MM/dd)',
+    'codeFrom'         => '部門CD(From)',
+    'codeTo'           => '部門CD(To)',
+    'name'             => '部門名称',
+    'kigyoCode'        => '企業CD',
+    'tenpoCode'        => '店舗CD',
+    'bumonBaseDate'    => '部門基点日',
+    'pkey'             => '1(true):主キー単位でレコード取得、0(false):コード単位でレコード取得',
+    'nameOnly'         => '1(true):名称単位でレコード取得（※pkeyより優先）、0(false):pkey指定に従う',
+    'checkTrueFcKubun' => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
     ]
 
 店舗CD=0の場合は、すべて表示する代わりに「fixOnly＝true」とするのも手。
