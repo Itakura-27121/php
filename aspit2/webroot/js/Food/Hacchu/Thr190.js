@@ -152,7 +152,9 @@ function afOnloadOnce() { // jshint ignore:line
     var kigyoCriteriaFactory;
     if ($kigyo.length) {
         kigyoCriteriaFactory = function () {
-            return {};
+            return {
+                "checkTrueFcKubun": 0
+            };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
             value: "0",
@@ -171,7 +173,8 @@ function afOnloadOnce() { // jshint ignore:line
                 kigyoCode = $kigyo.val();
             }
             return {
-                "kigyoCode": kigyoCode
+                "kigyoCode": kigyoCode,
+                "checkTrueFcKubun": 0
             };
         };
         dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
@@ -199,7 +202,8 @@ function afOnloadOnce() { // jshint ignore:line
         return {
             "kigyoCode": kigyoCode,
             "tenpoCode": tenpoCode,
-            "fixOnly": tenpoCode === 0
+            "fixOnly": tenpoCode === 0,
+            "checkTrueFcKubun": 0
         };
     };
     dfd_bumon = aspit.createSelectboxDeferred("bumon", "#bumon", "code", "name", bumonCriteriaFactory, "0", false, [{
@@ -226,7 +230,8 @@ function afOnloadOnce() { // jshint ignore:line
             return {
                 "kigyoCode": kigyoCode,
                 "fixOnly": kigyoCode === 0,
-                "summaryKubun": "0"
+                "summaryKubun": "0",
+                "checkTrueFcKubun": 0
             };
         }
     };
@@ -254,7 +259,8 @@ function afOnloadOnce() { // jshint ignore:line
             }
             return {
                 "kigyoCode": kigyoCode,
-                "tenpoCode": tenpoCode
+                "tenpoCode": tenpoCode,
+                "checkTrueFcKubun": 0
             };
         }
     };
