@@ -25,6 +25,7 @@ use App\Common\Item\PagingItem;
  * @category DataAccessObject
  * @version  Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 吉村
  * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） パラメータに「fcmode」「tenpoKubun」「kigyoCode」を追加 by 吉村
+ * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  */
 class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
 {
@@ -140,6 +141,7 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
      *                        'shiiresakiGroup'        =>'仕入先グループCD',
      *                        'createDateTimeOfThf100' =>'発注状況一覧作成日時'
      *                        'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
+     *                        'checkTrueFcKubun'       =>'0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -159,6 +161,7 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
             'shiiresakiGroup'        => 0,
             'createDateTimeOfThf100' => '',
             'aspSessionID'           => '',
+            'checkTrueFcKubun'       => 1,
         ];
 
         //利用可否確認
@@ -294,6 +297,10 @@ PARTS;
      */
     private function createSelectSqlShiiresaki(array $criteria): string
     {
+        $option = [
+            'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
+        ];
+
         $sql = <<<SQL
 SELECT DISTINCT
   [M_店舗仕入先選択].[仕入先CD] AS [code]
@@ -320,7 +327,7 @@ SELECT DISTINCT
    AND '仕入先グループ' = :shiiresakiGroupCode_01
    AND '発注状況一覧' = :createDateTimeOfThf100_01
 SQL;
-        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01'), $sql);
+        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_01', $option), $sql);
         //$criteriaによる判断
         if (!$criteria['kigyoCode']) {
             $sql = str_replace('AND [M_店舗仕入先選択].[企業CD] = :kigyoCode_01', '', $sql);
@@ -417,6 +424,10 @@ PARTS
      */
     private function createSelectSqlDeliveryBumon_tenpo(array $criteria): string
     {
+        $option = [
+            'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
+        ];
+
         //配送部門(配送店舗設定)
         $sql = <<<SQL
 SELECT
@@ -441,7 +452,7 @@ SELECT
    AND [M_店舗].[店舗CD] <> :tenpoCode_12
    AND '発注状況一覧' = :createDateTimeOfThf100_11
 SQL;
-        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_11'), $sql);
+        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_11', $option), $sql);
         //$criteriaによる判断
         if (!$criteria['kigyoCode']) {
             $sql = str_replace('AND [M_店舗].[企業CD] = :kigyoCode_11', '', $sql);
@@ -511,6 +522,10 @@ PARTS
      */
     private function createSelectSqlDeliveryBumon_shokuzai(array $criteria): string
     {
+        $option = [
+            'checkTrueFcKubun' => $criteria['checkTrueFcKubun'],
+        ];
+
         //配送部門(企業食材で配送部門設定あり)
         $sql = <<<SQL
 SELECT
@@ -539,8 +554,8 @@ SELECT
    AND [M_店舗].[店舗名称] LIKE :nameLike_21
    AND '発注状況一覧' = :createDateTimeOfThf100_21
 SQL;
-        $sql = str_replace("SELECT 1 AS 企業CD", $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_21'), $sql);
-        $sql = str_replace("SELECT 2 AS 企業CD, 2 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_22'), $sql);
+        $sql = str_replace("SELECT 1 AS 企業CD", $this->getSelectedKigyoSubQuery($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_21', $option), $sql);
+        $sql = str_replace("SELECT 2 AS 企業CD, 2 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix_22', $option), $sql);
         //$criteriaによる判断
         if (!$criteria['kigyoCode']) {
             $sql = str_replace('AND [企業CD] = :kigyoCode_21', '', $sql);
