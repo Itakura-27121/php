@@ -89,7 +89,12 @@ class Thr190Controller extends BaseAspitHacchuController
             }
 
             //・必須マスタ存在チェック
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            $criteria = [
+                'fcmode'           => $this->getFCMode(),
+                'tenpoKubun'       => $this->getTenpoKubun(),
+                'baseDate'         => $this->getBaseDate(),
+                'checkTrueFcKubun' => 0,
+            ];
             if ($this->getFCMode() === FcMode::FC_SEE || $this->getFCMode() === FcMode::FC_SER) {
                 //-->企業リストの存在チェック
                 if (!$dao->selectExistKigyoList($criteria)) {

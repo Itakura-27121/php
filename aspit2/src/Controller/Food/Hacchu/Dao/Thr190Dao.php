@@ -157,7 +157,8 @@ SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
        AND [M_取引設定].[発注時ｺﾒﾝﾄ使用区分] = 1
    )
 SQL;
-        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix'), $sql);
+        $option = ['checkTrueFcKubun' => 0];
+        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 店舗CD", $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', $option), $sql);
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
