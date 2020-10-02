@@ -127,7 +127,7 @@ if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiData
         <tr>
             <td class="criteria-cell-label visibility-hidden"
                 colspan="<?= $requestData['showMeisaiCode'] ? 2 : 1 ?>"></td>
-            <td class="criteria-cell-label" colspan="<?= count($colList) ?>">納品日</td>
+            <td class="criteria-cell-label" colspan="<?= count($colList) ?>"><?= h($nouhinDateLabel) ?></td>
             <td class="criteria-cell-label visibility-hidden"
                 colspan="<?= $meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU ? 2 : 1 ?>"></td>
         </tr>
