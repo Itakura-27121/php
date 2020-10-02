@@ -25,7 +25,7 @@ use App\View\AspitFoodView;
  * @version  Rev 20.6.15  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 新規作成 by 吉村
  */
 //ヘッダ固定用
-$fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
+$fixedHead = "rows: 2; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 $pageCodeList = array_keys($pageList);
 $sortOrder = $requestData['sortOrder'];
 $meisaiDataKubun = $requestData['meisaiDataKubun'];
