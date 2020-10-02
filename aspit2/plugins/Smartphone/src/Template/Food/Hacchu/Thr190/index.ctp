@@ -179,6 +179,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
         </table>
     </div>
 </div>
+<?= $this->AspitFood->hidden('fcmode', ['val' => $fcmode]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
