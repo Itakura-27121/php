@@ -232,7 +232,7 @@ HTML;
                                         <table class="cell-data-table">
                                             <tr>
                                                 <td><?= Thr190Define::format3($row["quantity_{$idx}"]); ?></td>
-                                                <td>/</td>
+                                                <td><?= empty(Thr190Define::format3($row["quantity_{$idx}"])) && empty(Thr190Define::format0($row["kingaku_{$idx}"])) ? '' : '/'; ?></td>
                                                 <td><?= Thr190Define::format0($row["kingaku_{$idx}"]); ?></td>
                                             </tr>
                                         </table>
@@ -241,15 +241,15 @@ HTML;
                             <?php endfor; ?>
                             <td class="cell-plain table-cell-right">
                                 <?php if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY): ?>
-                                    <?= Thr190Define::format3($row['quantity_Total']); ?>
+                                    <?= Thr190Define::format3($row['quantity_Total'], true); ?>
                                 <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_KINGAKU): ?>
-                                    <?= Thr190Define::format0($row['kingaku_Total']); ?>
+                                    <?= Thr190Define::format0($row['kingaku_Total'], true); ?>
                                 <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU): ?>
                                     <table class="cell-data-table">
                                         <tr>
-                                            <td><?= Thr190Define::format3($row['quantity_Total']); ?></td>
+                                            <td><?= Thr190Define::format3($row['quantity_Total'], true); ?></td>
                                             <td>/</td>
-                                            <td><?= Thr190Define::format0($row['kingaku_Total']); ?></td>
+                                            <td><?= Thr190Define::format0($row['kingaku_Total'], true); ?></td>
                                         </tr>
                                     </table>
                                 <?php endif; ?>

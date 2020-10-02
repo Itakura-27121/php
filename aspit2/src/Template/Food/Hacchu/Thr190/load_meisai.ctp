@@ -125,6 +125,13 @@ if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiData
     <table id="detailTable_loadMeisai" class="border-table" _fixedhead="<?= $fixedHead; ?>">
         <thead>
         <tr>
+            <td class="criteria-cell-label visibility-hidden"
+                colspan="<?= $requestData['showMeisaiCode'] ? 2 : 1 ?>"></td>
+            <td class="criteria-cell-label" colspan="<?= count($colList) ?>">納品日</td>
+            <td class="criteria-cell-label visibility-hidden"
+                colspan="<?= $meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU ? 2 : 1 ?>"></td>
+        </tr>
+        <tr>
             <?php if ($requestData['showMeisaiCode']): ?>
                 <td class="criteria-cell-label"><?= Thr190Define::getMeisaiHeaderLabel_Code($sortOrder) ?></td>
             <?php endif; ?>
@@ -210,7 +217,7 @@ if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiData
                                         <table class="cell-data-table">
                                             <tr>
                                                 <td><?= Thr190Define::format3($row["quantity_{$idx}"]); ?></td>
-                                                <td><?= is_null($row["quantity_{$idx}"]) && is_null($row["kingaku_{$idx}"]) ? '' : '/'; ?></td>
+                                                <td><?= empty(Thr190Define::format3($row["quantity_{$idx}"])) && empty(Thr190Define::format0($row["kingaku_{$idx}"])) ? '' : '/'; ?></td>
                                                 <td><?= Thr190Define::format0($row["kingaku_{$idx}"]); ?></td>
                                             </tr>
                                         </table>
@@ -219,15 +226,15 @@ if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiData
                             <?php endfor; ?>
                             <td class="cell-plain table-cell-right">
                                 <?php if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY): ?>
-                                    <?= Thr190Define::format3($row['quantity_Total']); ?>
+                                    <?= Thr190Define::format3($row['quantity_Total'], true); ?>
                                 <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_KINGAKU): ?>
-                                    <?= Thr190Define::format0($row['kingaku_Total']); ?>
+                                    <?= Thr190Define::format0($row['kingaku_Total'], true); ?>
                                 <?php elseif ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU): ?>
                                     <table class="cell-data-table">
                                         <tr>
-                                            <td><?= Thr190Define::format3($row['quantity_Total']); ?></td>
+                                            <td><?= Thr190Define::format3($row['quantity_Total'], true); ?></td>
                                             <td>/</td>
-                                            <td><?= Thr190Define::format0($row['kingaku_Total']); ?></td>
+                                            <td><?= Thr190Define::format0($row['kingaku_Total'], true); ?></td>
                                         </tr>
                                     </table>
                                 <?php endif; ?>

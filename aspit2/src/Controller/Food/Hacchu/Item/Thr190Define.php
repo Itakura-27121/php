@@ -451,12 +451,14 @@ class Thr190Define
     /**
      * 金額の整形処理。
      *
-     * @param string|null $value 金額
+     * @param string|null $value       金額
+     * @param bool        $displayZero true：ゼロは '0'、false：ゼロは ''（規定値：false）
      * @return string 整形済み文字列
      */
-    public static function format0(?string $value): string
+    public static function format0(?string $value, $displayZero = false): string
     {
-        if ($value > '') {
+        $temp = $displayZero ? '' : 0;
+        if ($value > $temp) {
             return number_format((float)$value, 0, ".", ",");
         } else {
             return '';
@@ -466,12 +468,14 @@ class Thr190Define
     /**
      * 数量の整形処理。
      *
-     * @param string|null $value 数量
+     * @param string|null $value       数量
+     * @param bool        $displayZero true：ゼロは '0'、false：ゼロは ''（規定値：false）
      * @return string 整形済み文字列
      */
-    public static function format3(?string $value): string
+    public static function format3(?string $value, bool $displayZero = false): string
     {
-        if ($value > '') {
+        $temp = $displayZero ? '' : 0;
+        if ($value > $temp) {
             return number_format_trim_zero($value, 3, true);
         } else {
             return '';
