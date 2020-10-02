@@ -82,6 +82,16 @@
     text-align: center;
 }
 
+#detailTable_loadMeisai thead td.visibility-hidden:nth-child(1) {
+    border-left-color: transparent;
+    border-top-color: transparent;
+}
+
+#detailTable_loadMeisai thead td.visibility-hidden:nth-child(3) {
+    border-right-color: transparent;
+    border-top-color: transparent;
+}
+
 #detailTable_loadMeisai thead td.cell-border0 {
     border-width: 0;
 }

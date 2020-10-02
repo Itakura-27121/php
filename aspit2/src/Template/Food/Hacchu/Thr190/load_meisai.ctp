@@ -125,6 +125,13 @@ if ($meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiData
     <table id="detailTable_loadMeisai" class="border-table" _fixedhead="<?= $fixedHead; ?>">
         <thead>
         <tr>
+            <td class="criteria-cell-label visibility-hidden"
+                colspan="<?= $requestData['showMeisaiCode'] ? 2 : 1 ?>"></td>
+            <td class="criteria-cell-label" colspan="<?= count($colList) ?>">納品日</td>
+            <td class="criteria-cell-label visibility-hidden"
+                colspan="<?= $meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY || $meisaiDataKubun === Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU ? 2 : 1 ?>"></td>
+        </tr>
+        <tr>
             <?php if ($requestData['showMeisaiCode']): ?>
                 <td class="criteria-cell-label"><?= Thr190Define::getMeisaiHeaderLabel_Code($sortOrder) ?></td>
             <?php endif; ?>
