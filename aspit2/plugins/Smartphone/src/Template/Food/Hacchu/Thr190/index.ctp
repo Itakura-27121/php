@@ -110,7 +110,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             <?php if ($fcmode === FcMode::FC_SEE || $fcmode === FcMode::FC_SER): ?>
                 <tr>
                     <td class="criteria-cell-label">
-                        企業<?= $fcmode === FcMode::FC_SEE ? '(R)' : '(E)'; ?>
+                        企業名<?= $fcmode === FcMode::FC_SEE ? '(R)' : '(E)'; ?>
                     </td>
                     <td>
                         <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
@@ -121,7 +121,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             <?php if (!$isTenpo): ?>
                 <tr>
                     <td class="criteria-cell-label-search" id="tenpoSearchContainer">
-                        店舗<?= $this->AspitFood->loupeIcon(); ?>
+                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
                         <?php $this->addSearchLayerList('tenpo'); ?>
                     </td>
                     <td>
@@ -138,7 +138,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label">
-                    部門
+                    部門名
                 </td>
                 <td>
                     <?= $this->AspitFood->select('bumon', [], ['class' => 'width-full']) ?>
@@ -147,7 +147,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    科目
+                    科目名
                 </td>
                 <td>
                     <?= $this->AspitFood->select('kamoku', [], ['class' => 'width-full']) ?>
@@ -156,7 +156,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
             </tr>
             <tr>
                 <td class="criteria-cell-label-search" id="shiiresakiSearchContainer">
-                    仕入先<?= $this->AspitFood->loupeIcon(); ?>
+                    仕入先名<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('shiiresakiAndDeliveryBumon'); ?>
                 </td>
                 <td>
