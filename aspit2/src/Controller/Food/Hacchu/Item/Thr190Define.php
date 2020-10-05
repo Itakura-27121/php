@@ -474,8 +474,10 @@ class Thr190Define
      */
     public static function format3(?string $value, bool $displayZero = false): string
     {
-        $temp = $displayZero ? '' : 0;
-        if ($value > $temp) {
+        if (is_null($value) || $value === '') {
+            return '';
+        }
+        if (abs($value) > 0 || (abs($value) === 0 && $displayZero)) {
             return number_format_trim_zero($value, 3, true);
         } else {
             return '';
