@@ -460,7 +460,7 @@ class Thr190Define
         if (is_null($value) || $value === '') {
             return '';
         }
-        if (abs($value) == 0 && !$displayZero) {
+        if ($value == 0 && !$displayZero) {
             return '';
         } else {
             return number_format((float)$value, 0, ".", ",");
@@ -479,7 +479,7 @@ class Thr190Define
         if (is_null($value) || $value === '') {
             return '';
         }
-        if (abs($value) == 0 && !$displayZero) {
+        if ($value == 0 && !$displayZero) {
             return '';
         } else {
             return number_format_trim_zero($value, 3, true);
