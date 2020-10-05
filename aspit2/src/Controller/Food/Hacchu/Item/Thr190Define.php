@@ -457,11 +457,13 @@ class Thr190Define
      */
     public static function format0(?string $value, $displayZero = false): string
     {
-        $temp = $displayZero ? '' : 0;
-        if ($value > $temp) {
-            return number_format((float)$value, 0, ".", ",");
-        } else {
+        if (is_null($value) || $value === '') {
             return '';
+        }
+        if (abs($value) == 0 && !$displayZero) {
+            return '';
+        } else {
+            return number_format((float)$value, 0, ".", ",");
         }
     }
 
@@ -477,10 +479,10 @@ class Thr190Define
         if (is_null($value) || $value === '') {
             return '';
         }
-        if (abs($value) > 0 || (abs($value) === 0 && $displayZero)) {
-            return number_format_trim_zero($value, 3, true);
-        } else {
+        if (abs($value) == 0 && !$displayZero) {
             return '';
+        } else {
+            return number_format_trim_zero($value, 3, true);
         }
     }
     //endregion
