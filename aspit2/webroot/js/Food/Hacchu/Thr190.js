@@ -217,7 +217,7 @@ function afOnloadOnce() { // jshint ignore:line
                 "summaryKubun": "0"
             };
         } else {
-            var kigyoCode = 0;
+            var kigyoCode = "0";
             var tenpoPkey = $tenpo.val() - 0;
             if (tenpoPkey) {
                 //企業CDは上八桁
@@ -229,7 +229,7 @@ function afOnloadOnce() { // jshint ignore:line
             }
             return {
                 "kigyoCode": kigyoCode,
-                "fixOnly": kigyoCode === 0,
+                "fixOnly": kigyoCode === "0",
                 "summaryKubun": "0",
                 "checkTrueFcKubun": 0
             };
@@ -276,8 +276,7 @@ function afOnloadOnce() { // jshint ignore:line
         $(document).on("change", "#kigyo", function () {
             //処理待ち画像表示
             aspit.openLoadingWait();
-            dfd_tenpo()
-                .then(jQuery.when(dfd_bumon(), dfd_kamoku(), dfd_shiiresaki()))
+            dfd_tenpo().then(dfd_bumon).then(dfd_kamoku).then(dfd_shiiresaki)
                 .fail(function () {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 })
@@ -391,8 +390,7 @@ function asInitialize(vResetFlg) {
     }
     //セレクトボックス初期化処理
     dfd_kigyo()
-        .then(dfd_tenpo)
-        .then(jQuery.when(dfd_bumon(), dfd_kamoku(), dfd_shiiresaki()))
+        .then(dfd_tenpo).then(dfd_bumon).then(dfd_kamoku).then(dfd_shiiresaki)
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
