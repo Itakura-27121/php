@@ -241,28 +241,24 @@ function afOnloadOnce() { // jshint ignore:line
     }]);
     //仕入先セレクト用
     var shiiresakiCriteriaFactory = function () {
-        if (FC_MODE === 0) {
-            return {};
+        var kigyoCode = 0;
+        var tenpoCode = 0;
+        var tenpoPkey = $tenpo.val() - 0;
+        if (tenpoPkey) {
+            //企業CDは上八桁
+            kigyoCode = Math.floor(tenpoPkey / 10000);
+            //店舗CDは下四桁
+            tenpoCode = tenpoPkey % 10000;
         } else {
-            var kigyoCode = 0;
-            var tenpoCode = 0;
-            var tenpoPkey = $tenpo.val() - 0;
-            if (tenpoPkey) {
-                //企業CDは上八桁
-                kigyoCode = Math.floor(tenpoPkey / 10000);
-                //店舗CDは下四桁
-                tenpoCode = tenpoPkey % 10000;
-            } else {
-                if ($kigyo.length) {
-                    kigyoCode = $kigyo.val();
-                }
+            if ($kigyo.length) {
+                kigyoCode = $kigyo.val();
             }
-            return {
-                "kigyoCode": kigyoCode,
-                "tenpoCode": tenpoCode,
-                "checkTrueFcKubun": 0
-            };
         }
+        return {
+            "kigyoCode": kigyoCode,
+            "tenpoCode": tenpoCode,
+            "checkTrueFcKubun": 0
+        };
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresakiAndDeliveryBumon", "#shiiresaki", "value", "name", shiiresakiCriteriaFactory, "0", false, [{
         value: "0",
@@ -288,19 +284,11 @@ function afOnloadOnce() { // jshint ignore:line
         $(document).on("change", "#tenpo", function () {
             //処理待ち画像表示
             aspit.openLoadingWait();
-            if (FC_MODE === 0) {
-                dfd_bumon()
-                    .fail(function () {
-                        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-                    })
-                    .always(aspit.closeLoadingWait);
-            } else {
-                jQuery.when(dfd_bumon(), dfd_kamoku(), dfd_shiiresaki())
-                    .fail(function () {
-                        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-                    })
-                    .always(aspit.closeLoadingWait);
-            }
+            jQuery.when(dfd_bumon(), dfd_kamoku(), dfd_shiiresaki())
+                .fail(function () {
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                })
+                .always(aspit.closeLoadingWait);
         });
     }
     /*--------------------
