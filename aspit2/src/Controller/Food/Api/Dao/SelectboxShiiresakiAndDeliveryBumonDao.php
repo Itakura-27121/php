@@ -142,6 +142,7 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
      *                        'createDateTimeOfThf100' =>'発注状況一覧作成日時'
      *                        'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
      *                        'checkTrueFcKubun'       =>'0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
+     *                        'checkTradeEndDate'      =>'0 or 1（取引終了日を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -162,6 +163,7 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
             'createDateTimeOfThf100' => '',
             'aspSessionID'           => '',
             'checkTrueFcKubun'       => 1,
+            'checkTradeEndDate'      => 1,
         ];
 
         //利用可否確認
@@ -215,7 +217,9 @@ PARTS;
             if ($criteria['tenpoCode']) {
                 $stmt->bindIntValue('tenpoCode_01', $criteria['tenpoCode']);
             }
-            $stmt->bindStrValue('baseDate_01', $criteria['baseDate']);
+            if ($criteria['checkTradeEndDate'] === 1) {
+                $stmt->bindStrValue('baseDate_01', $criteria['baseDate']);
+            }
             $stmt->bindIntValue('codeFrom_01', $criteria['codeFrom']);
             $stmt->bindIntValue('codeTo_01', $criteria['codeTo']);
             if ($criteria['name'] !== '') {
@@ -338,6 +342,9 @@ SQL;
         }
         if ($criteria['name'] === '') {
             $sql = str_replace('AND [M_企業仕入先].[仕入先略称] LIKE :nameLike_01', '', $sql);
+        }
+        if ($criteria['checkTradeEndDate'] !== 1) {
+            $sql = str_replace('AND [M_店舗仕入先選択].[取引終了日] >= :baseDate_01', '', $sql);
         }
         if ($criteria['shiiresakiGroup']) {
             $sql = str_replace("AND '仕入先グループ' = :shiiresakiGroupCode_01", <<<'PARTS'

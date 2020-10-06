@@ -34,7 +34,7 @@ class Thr190Controller extends BaseAspitHacchuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.10.2';
+    const REVISION = '20.10.6';
     /** 帳票履歴表示日数　直近3日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion
@@ -90,10 +90,11 @@ class Thr190Controller extends BaseAspitHacchuController
 
             //・必須マスタ存在チェック
             $criteria = [
-                'fcmode'           => $this->getFCMode(),
-                'tenpoKubun'       => $this->getTenpoKubun(),
-                'baseDate'         => $this->getBaseDate(),
-                'checkTrueFcKubun' => 0,
+                'fcmode'            => $this->getFCMode(),
+                'tenpoKubun'        => $this->getTenpoKubun(),
+                'baseDate'          => $this->getBaseDate(),
+                'checkTrueFcKubun'  => 0,
+                'checkTradeEndDate' => 0,
             ];
             if ($this->getFCMode() === FcMode::FC_SEE || $this->getFCMode() === FcMode::FC_SER) {
                 //-->企業リストの存在チェック
