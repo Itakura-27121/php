@@ -257,7 +257,8 @@ function afOnloadOnce() { // jshint ignore:line
         return {
             "kigyoCode": kigyoCode,
             "tenpoCode": tenpoCode,
-            "checkTrueFcKubun": 0
+            "checkTrueFcKubun": 0,
+            "checkTradeEndDate": 0
         };
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresakiAndDeliveryBumon", "#shiiresaki", "value", "name", shiiresakiCriteriaFactory, "0", false, [{

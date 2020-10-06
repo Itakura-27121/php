@@ -142,6 +142,7 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
      *                        'createDateTimeOfThf100' =>'発注状況一覧作成日時'
      *                        'aspSessionID'           =>'発注状況一覧参照用SESSIONID'
      *                        'checkTrueFcKubun'       =>'0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
+     *                        'checkTradeEndDate'      =>'0 or 1（取引終了日を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -162,6 +163,7 @@ class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
             'createDateTimeOfThf100' => '',
             'aspSessionID'           => '',
             'checkTrueFcKubun'       => 1,
+            'checkTradeEndDate'      => 1,
         ];
 
         //利用可否確認
@@ -215,7 +217,9 @@ PARTS;
             if ($criteria['tenpoCode']) {
                 $stmt->bindIntValue('tenpoCode_01', $criteria['tenpoCode']);
             }
-            $stmt->bindStrValue('baseDate_01', $criteria['baseDate']);
+            if ($criteria['checkTradeEndDate'] === 1) {
+                $stmt->bindStrValue('baseDate_01', $criteria['baseDate']);
+            }
             $stmt->bindIntValue('codeFrom_01', $criteria['codeFrom']);
             $stmt->bindIntValue('codeTo_01', $criteria['codeTo']);
             if ($criteria['name'] !== '') {
@@ -339,6 +343,9 @@ SQL;
         if ($criteria['name'] === '') {
             $sql = str_replace('AND [M_企業仕入先].[仕入先略称] LIKE :nameLike_01', '', $sql);
         }
+        if ($criteria['checkTradeEndDate'] !== 1) {
+            $sql = str_replace('AND [M_店舗仕入先選択].[取引終了日] >= :baseDate_01', '', $sql);
+        }
         if ($criteria['shiiresakiGroup']) {
             $sql = str_replace("AND '仕入先グループ' = :shiiresakiGroupCode_01", <<<'PARTS'
    AND EXISTS
@@ -437,18 +444,16 @@ SELECT
 , 0 AS 優先順位
 , 2 AS deliveryType
   FROM [M_店舗] WITH(NOLOCK)
- WHERE EXISTS (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.企業CD = [M_店舗].[企業CD] AND 抽出店舗.店舗CD = [M_店舗].[店舗CD])
+ INNER JOIN [M_配送店舗設定] WITH(NOLOCK)
+    ON [M_配送店舗設定].[企業CD] = [M_店舗].[企業CD]
+   AND [M_配送店舗設定].[配送部門CD] = [M_店舗].[店舗CD]
+   AND [M_配送店舗設定].[店舗CD] = :tenpoCode_11 AND [M_配送店舗設定].[配送部門CD] <> [M_配送店舗設定].[店舗CD]
+   AND '仕入先グループ' = :shiiresakiGroupCode_11
+ WHERE EXISTS (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.企業CD = [M_店舗].[企業CD] AND 抽出店舗.店舗CD <> [M_店舗].[店舗CD] AND 抽出店舗.店舗CD = [M_配送店舗設定].[店舗CD])
    AND [M_店舗].[企業CD] = :kigyoCode_11
    AND [M_店舗].[店舗区分] = 2
    AND [M_店舗].[店舗CD] BETWEEN :codeFrom_11 AND :codeTo_11
    AND [M_店舗].[店舗名称] LIKE :nameLike_11
-   AND EXISTS
-   (SELECT * FROM [M_配送店舗設定] WITH(NOLOCK)
-     WHERE [M_配送店舗設定].[企業CD] = [M_店舗].[企業CD]
-       AND [M_配送店舗設定].[配送部門CD] = [M_店舗].[店舗CD]
-       AND [M_配送店舗設定].[店舗CD] = :tenpoCode_11 AND [M_配送店舗設定].[配送部門CD] <> [M_配送店舗設定].[店舗CD]
-       AND '仕入先グループ' = :shiiresakiGroupCode_11
-   )
    AND [M_店舗].[店舗CD] <> :tenpoCode_12
    AND '発注状況一覧' = :createDateTimeOfThf100_11
 SQL;
