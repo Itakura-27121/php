@@ -444,18 +444,16 @@ SELECT
 , 0 AS 優先順位
 , 2 AS deliveryType
   FROM [M_店舗] WITH(NOLOCK)
- WHERE EXISTS (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.企業CD = [M_店舗].[企業CD] AND 抽出店舗.店舗CD = [M_店舗].[店舗CD])
+ INNER JOIN [M_配送店舗設定] WITH(NOLOCK)
+    ON [M_配送店舗設定].[企業CD] = [M_店舗].[企業CD]
+   AND [M_配送店舗設定].[配送部門CD] = [M_店舗].[店舗CD]
+   AND [M_配送店舗設定].[店舗CD] = :tenpoCode_11 AND [M_配送店舗設定].[配送部門CD] <> [M_配送店舗設定].[店舗CD]
+   AND '仕入先グループ' = :shiiresakiGroupCode_11
+ WHERE EXISTS (SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 抽出店舗 WHERE 抽出店舗.企業CD = [M_店舗].[企業CD] AND 抽出店舗.店舗CD <> [M_店舗].[店舗CD] AND 抽出店舗.店舗CD = [M_配送店舗設定].[店舗CD])
    AND [M_店舗].[企業CD] = :kigyoCode_11
    AND [M_店舗].[店舗区分] = 2
    AND [M_店舗].[店舗CD] BETWEEN :codeFrom_11 AND :codeTo_11
    AND [M_店舗].[店舗名称] LIKE :nameLike_11
-   AND EXISTS
-   (SELECT * FROM [M_配送店舗設定] WITH(NOLOCK)
-     WHERE [M_配送店舗設定].[企業CD] = [M_店舗].[企業CD]
-       AND [M_配送店舗設定].[配送部門CD] = [M_店舗].[店舗CD]
-       AND [M_配送店舗設定].[店舗CD] = :tenpoCode_11 AND [M_配送店舗設定].[配送部門CD] <> [M_配送店舗設定].[店舗CD]
-       AND '仕入先グループ' = :shiiresakiGroupCode_11
-   )
    AND [M_店舗].[店舗CD] <> :tenpoCode_12
    AND '発注状況一覧' = :createDateTimeOfThf100_11
 SQL;
