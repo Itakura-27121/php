@@ -382,7 +382,8 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
                         <?php if ($beforeShokuzaiCode <> $row[DailyShowItemID::SHOKUZAI_CODE]): ?>
                             <?php /*前の行の食材CDと異なる場合のみチェックボックスを表示*/ ?>
-                            <input type="checkbox" class="favorite" value="1"
+                            <input type="checkbox" class="favorite <?= $this->isTablet() ? 'favorite-tablet' : '' ?>"
+                                   value="1"
                                    data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
                         <?php endif; ?>
                         <?php $beforeShokuzaiCode = $row[DailyShowItemID::SHOKUZAI_CODE]; ?>

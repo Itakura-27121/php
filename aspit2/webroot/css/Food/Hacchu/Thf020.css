@@ -354,6 +354,11 @@ table.detail-table tr td span.update-mark-use-date {
     width: 12px;
 }
 
+table.detail-table tr td input.favorite-tablet {
+    width: 28px;
+    height: 28px;
+}
+
 /* ▲追加/削除ボタン、テキストボックス▲ */
 
 .bumonText {
