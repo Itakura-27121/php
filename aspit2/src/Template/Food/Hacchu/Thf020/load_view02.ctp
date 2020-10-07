@@ -167,23 +167,34 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
             </div>
             <?php if ($this->isPc()): ?>
                 <div id="shokuzaiTotalCountArea_PC">
-                    ※現在検索されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
+                    ※現在検索されている<span
+                            id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
                     <?= $this->AspitFood->hidden("recordTotal", ["value" => count($pagingData->data)]) ?>
                 </div>
             <?php endif; ?>
         </div>
         <?php if ($this->isTablet()): ?>
             <div id="shokuzaiTotalCountArea_Tablet">
-                ※現在検索されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
+                ※現在検索されている<span
+                        id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
                 <?= $this->AspitFood->hidden("recordTotal", ["value" => count($pagingData->data)]) ?>
             </div>
         <?php endif; ?>
         <div class="flexbox-space-between pagination-area">
             <?php if ($useFavorite): ?>
                 <div class="flexbox-flex-start">
-                    <div id="meisai_favorite_all" class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'all' ? 'light-color-button' : '') ?>">全表示</div>
-                    <div id="meisai_favorite_on" class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'on' ? 'light-color-button' : '') ?>">お気に入りのみ表示</div>
-                    <div id="meisai_favorite_off" class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'off' ? 'light-color-button' : '') ?>">お気に入り以外表示</div>
+                    <div id="meisai_favorite_all"
+                         class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'all' ? 'light-color-button' : '') ?>">
+                        全表示
+                    </div>
+                    <div id="meisai_favorite_on"
+                         class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'on' ? 'light-color-button' : '') ?>">
+                        お気に入りのみ表示
+                    </div>
+                    <div id="meisai_favorite_off"
+                         class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'off' ? 'light-color-button' : '') ?>">
+                        お気に入り以外表示
+                    </div>
                 </div>
             <?php endif; ?>
             <?php if ($meisaiFormData['pagingType'] !== '2'): ?>
@@ -191,7 +202,8 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                     <?= $this->AspitPaginator->create($pagingData, 'meisai_'); ?>
                 <?php else: ?>
                     <input type="hidden" name="page" value="1">
-                    <input type="hidden" name="limit" value="<?= h($meisaiFormData['limit'] ?: $meisaiFormData['pageLimit']) ?>">
+                    <input type="hidden" name="limit"
+                           value="<?= h($meisaiFormData['limit'] ?: $meisaiFormData['pageLimit']) ?>">
                 <?php endif; ?>
             <?php else: ?>
                 <?= $this->AspitFood->hidden('page', ['value' => $pagingData->page]) ?>
@@ -285,13 +297,15 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                     <td class="table-cell-center very-very-short-width-tablet">
                                         <label class="description">
                                             <?= $hacchuUnitText ?>
-                                            <input type="hidden" class="id" value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::HACCHU_UNIT)) ?>">
+                                            <input type="hidden" class="id"
+                                                   value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::HACCHU_UNIT)) ?>">
                                         </label>
                                     </td>
                                     <td class="table-cell-right short-width-tablet">
                                         <label class="description">
                                             単価
-                                            <input type="hidden" class="id" value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::TANKA)) ?>">
+                                            <input type="hidden" class="id"
+                                                   value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::TANKA)) ?>">
                                         </label>
                                     </td>
                                 <?php endif; ?>
@@ -367,7 +381,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                 <?php if ($useFavorite): ?>
                     <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
                         <?php if ($beforeShokuzaiCode <> $row[DailyShowItemID::SHOKUZAI_CODE]): ?>
-                            <?php /*前の行の食材CDと異なる場合のみチェックボックスを表示*/?>
+                            <?php /*前の行の食材CDと異なる場合のみチェックボックスを表示*/ ?>
                             <input type="checkbox" class="favorite" value="1"
                                    data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
                         <?php endif; ?>
@@ -465,7 +479,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                         <div class="flexbox-space-between <?= h($classTabletRowHeight) ?>">
                                             <?php if ($addRowInputUseKubun !== '0'): ?>
                                                 <div
-                                                    class="add-button command-button text-button <?= h($classVisibleAddButton) ?>">
+                                                        class="add-button command-button text-button <?= h($classVisibleAddButton) ?>">
                                                     <?= $addButtonText ?>
                                                 </div>
                                             <?php else: ?>
@@ -498,7 +512,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                             <div class="flexbox-space-between <?= h($classTabletRowHeight) ?>">
                                                 <?php if ($addRowInputUseKubun !== '0'): ?>
                                                     <div
-                                                        class="<?= h($classAddButton) ?> <?= h($classVisibleAddButton) ?>">
+                                                            class="<?= h($classAddButton) ?> <?= h($classVisibleAddButton) ?>">
                                                         <?= $addButtonText ?>
                                                     </div>
                                                 <?php endif; ?>
@@ -506,7 +520,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                                      class="flexbox-flex-end total-hacchu-amount <?= h($classTotalHacchuAmountWidthNotButton) ?>"><?= $zenBumonHacchuAmountDataList[$rowID]['合計発注量'] ?></div>
                                                 <?php if ($addRowInputUseKubun !== '0'): ?>
                                                     <div
-                                                        class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
+                                                            class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
                                                         <?= $deleteButtonText ?>
                                                     </div>
                                                 <?php endif; ?>
@@ -525,9 +539,9 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                     <td class="hacchu-amount-data-bumon-<?= h($bumonKey + 1) ?> cell-criteria-field <?= 'short-width' . $classFooterPcOrTablet ?>">
                                         <!--suppress HtmlUnknownAttribute --><?php /* divタグにname属性は無いのでＮＧだが、改修は保留。改修可能ならば「data-name」のようにする */ ?>
                                         <div
-                                            class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake  <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
-                                            id="bumonCellArea_<?= h($rowID) ?>"
-                                            name="bumon_<?= h($addRowID) ?>">
+                                                class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake  <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
+                                                id="bumonCellArea_<?= h($rowID) ?>"
+                                                name="bumon_<?= h($addRowID) ?>">
                                             <?php foreach ($zenBumonHacchuAmountDataList[$addRowID] as $bumonCode => $bumonAmountData): ?>
                                                 <?php if ($bumonCode == $bumonData['部門CD']): ?>
                                                     <div class="flexbox-center">
@@ -552,9 +566,9 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                             ?>
                                             <!--suppress HtmlUnknownAttribute --><?php /* divタグにname属性は無いのでＮＧだが、改修は保留。改修可能ならば「data-name」のようにする */ ?>
                                             <div
-                                                class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
-                                                id="bumonCellArea_<?= h($rowID) ?>"
-                                                name="bumon_<?= h($addRowID) ?>">
+                                                    class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
+                                                    id="bumonCellArea_<?= h($rowID) ?>"
+                                                    name="bumon_<?= h($addRowID) ?>">
                                                 <hr>
                                                 <?php foreach ($zenBumonHacchuAmountDataList[$addRowID] as $bumonCode => $bumonAmountData): ?>
                                                     <?php if ($bumonCode == $bumonData['部門CD']): ?>
@@ -672,13 +686,13 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                     $classVisibleDeleteButton = $addRow['検索後追加行ﾌﾗｸﾞ'] === '1' && $row['小分け入力ﾌﾗｸﾞ'] === '1' ? '' : 'visibility-hidden';
                                     ?>
                                     <div
-                                        id="kowakeRowArea_<?= h($row['行番号'] . '_' . str_pad($addRow['小分け行番号'], 2, '0', STR_PAD_LEFT)) ?>"
-                                        class="hacchu-amount-cell id-include-kowake <?= h($classUseDateValidateDisplayNone) ?>">
+                                            id="kowakeRowArea_<?= h($row['行番号'] . '_' . str_pad($addRow['小分け行番号'], 2, '0', STR_PAD_LEFT)) ?>"
+                                            class="hacchu-amount-cell id-include-kowake <?= h($classUseDateValidateDisplayNone) ?>">
                                         <hr>
                                         <div class="flexbox-space-between">
                                             <?php if ($addRowInputUseKubun !== '0'): ?>
                                                 <div
-                                                    class="<?= h($classAddButton) ?> <?= h($classVisibleAddButtonAddRow) ?>">
+                                                        class="<?= h($classAddButton) ?> <?= h($classVisibleAddButtonAddRow) ?>">
                                                     <?= $addButtonText ?>
                                                 </div>
                                             <?php endif; ?>
@@ -700,7 +714,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                             </div>
                                             <?php if ($addRowInputUseKubun !== '0'): ?>
                                                 <div
-                                                    class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
+                                                        class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
                                                     <?= $deleteButtonText ?>
                                                 </div>
                                             <?php endif; ?>
@@ -719,7 +733,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                             }
                             ?>
                             <td <?= h($cellId ? 'id=' . $cellId : '') ?>
-                                class="cell-criteria-field <?= h($cell['className']) ?>">
+                                    class="cell-criteria-field <?= h($cell['className']) ?>">
                                 <?= h($cellValue) ?>
                             </td>
                         <?php endif; ?>
