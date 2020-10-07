@@ -87,9 +87,6 @@ var dfd_deliveryPattern;
 var dfd_hacchuBunrui;
 var dfd_daibunrui;
 var dfd_chubunrui;
-//スクロールイベント制御
-var scroll_interval;
-var scroll_timer;
 
 //----- 共通定義の上書き
 //region 共通定義の上書き関数
@@ -267,31 +264,6 @@ function afOnloadOnce() { // jshint ignore:line
             }
         });
     })();
-
-    //ウィンドウスクロールイベントの処理・明細部ヘッダ固定のように見える処理
-    scroll_timer = null;
-    scroll_interval = 25; //スクロールイベントを間引く
-    $(window).on("scroll", function () {
-        if (scroll_timer !== null) {
-            return;
-        }
-        scroll_timer = setTimeout(function () {
-            var $detailTable = $("#detailTable");
-            if ($detailTable.length) {
-                var header = $("#detailHeaderContainer");
-                var detailTableTop = $detailTable.offset().top - (90 + header.height());
-                if (jQuery(window).scrollTop() > detailTableTop) {
-                    $("#idDetailTableArea").css({"margin-top": header.height() + "px"});
-                    var offsetWidth = jQuery(window).scrollLeft();
-                    header.css({"position": "fixed", "left": (-offsetWidth + 10) + "px", "transform": "none"});
-                } else {
-                    $("#idDetailTableArea").css({"margin-top": 0});
-                    header.css({"position": "static", "transform": "translate3d(0, 0, 0)"});
-                }
-            }
-            scroll_timer = null;
-        }, scroll_interval);
-    });
 
     /*--------------------
      * DateObj取得
@@ -1565,11 +1537,6 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                 $("#resultContainer").removeClass("display-none");
                 $("#commandUpdate").removeClass("display-none");
 
-                //明細テーブルのヘッダのwidthを明細部のwidthに合わせる（positionを切り替えたときにwidthが % 指定だと変わってしまう？）
-                var header = $("#detailHeaderContainer");
-                var body = $("#idDetailTableArea");
-                header.css({"width": body.width() + "px"});
-
                 if (IS_ZEN_BUMON) {
                     //全部門の場合はtabIndexを変更する（parseIntの中身が空文字になることは無いのでnoinspection指定）
                     $(document).find(".text-box:not(.display-none)").each(function () {
@@ -1602,8 +1569,8 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                 //合計金額を初期化して初期化フラグをfalseにする
                 $("#initializeFlag").val("false");
 
-                //スクロールイベント発火（ヘッダ固定表示のため）
-                $(window).trigger("scroll");
+                //見出し行の作成
+                FixedMidashi.create();
 
                 //スクロールイベント（スワイプによる読み込み）
                 if (aspit.isTablet() && $("#pagingType").val() === "2" && $("#page").val() === "1") {

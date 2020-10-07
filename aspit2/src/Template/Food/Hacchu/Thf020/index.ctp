@@ -6,6 +6,7 @@
  */
 
 //インポート
+use App\Common\Enum\ExtJsLib;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
@@ -38,7 +39,10 @@ use App\View\AspitFoodView;
  * @var string        $searchRecordLimit
  * @version Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  * @version Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 松尾
  */
+//ヘッダ固定のため、fixed_midashi.jsを利用
+$this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 ?>
 <?php if ($parameterShortnessFlag !== '1'): ?>
     <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
