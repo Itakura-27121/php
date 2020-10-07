@@ -50,7 +50,7 @@ use App\Controller\Food\Hacchu\Item\Thf020ItemForLogger;
 class Thf020Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '20.5.25';
+    const REVISION = '20.10.7';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 

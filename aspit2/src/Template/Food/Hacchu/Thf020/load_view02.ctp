@@ -47,6 +47,8 @@ $addButtonText = $this->isTablet() ? '追<br>加' : '追加';
 $deleteButtonText = $this->isTablet() ? '削<br>除' : '削除';
 $favoriteText = $this->isTablet() ? 'お気に<br>入り' : 'お気に入り';
 $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
+//ヘッダ固定のため、fixed_midashi.jsを利用
+$fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 ?>
 <?php /*▼▼▼ 操作用非表示領域の開始 ▼▼▼*/ ?>
 <div class="display-none initial-exist-work-area">
@@ -167,23 +169,34 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
             </div>
             <?php if ($this->isPc()): ?>
                 <div id="shokuzaiTotalCountArea_PC">
-                    ※現在検索されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
+                    ※現在検索されている<span
+                            id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
                     <?= $this->AspitFood->hidden("recordTotal", ["value" => count($pagingData->data)]) ?>
                 </div>
             <?php endif; ?>
         </div>
         <?php if ($this->isTablet()): ?>
             <div id="shokuzaiTotalCountArea_Tablet">
-                ※現在検索されている<span id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
+                ※現在検索されている<span
+                        id="shokuzaiTotalCountText"><?= number_format((float)$meisaiFormData['displayContentTotalCount']) ?></span>件の発注データが対象となります。
                 <?= $this->AspitFood->hidden("recordTotal", ["value" => count($pagingData->data)]) ?>
             </div>
         <?php endif; ?>
         <div class="flexbox-space-between pagination-area">
             <?php if ($useFavorite): ?>
                 <div class="flexbox-flex-start">
-                    <div id="meisai_favorite_all" class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'all' ? 'light-color-button' : '') ?>">全表示</div>
-                    <div id="meisai_favorite_on" class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'on' ? 'light-color-button' : '') ?>">お気に入りのみ表示</div>
-                    <div id="meisai_favorite_off" class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'off' ? 'light-color-button' : '') ?>">お気に入り以外表示</div>
+                    <div id="meisai_favorite_all"
+                         class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'all' ? 'light-color-button' : '') ?>">
+                        全表示
+                    </div>
+                    <div id="meisai_favorite_on"
+                         class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'on' ? 'light-color-button' : '') ?>">
+                        お気に入りのみ表示
+                    </div>
+                    <div id="meisai_favorite_off"
+                         class="toggle-checkbox-button text-button <?= h($meisaiFormData['favorite'] === 'off' ? 'light-color-button' : '') ?>">
+                        お気に入り以外表示
+                    </div>
                 </div>
             <?php endif; ?>
             <?php if ($meisaiFormData['pagingType'] !== '2'): ?>
@@ -191,7 +204,8 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                     <?= $this->AspitPaginator->create($pagingData, 'meisai_'); ?>
                 <?php else: ?>
                     <input type="hidden" name="page" value="1">
-                    <input type="hidden" name="limit" value="<?= h($meisaiFormData['limit'] ?: $meisaiFormData['pageLimit']) ?>">
+                    <input type="hidden" name="limit"
+                           value="<?= h($meisaiFormData['limit'] ?: $meisaiFormData['pageLimit']) ?>">
                 <?php endif; ?>
             <?php else: ?>
                 <?= $this->AspitFood->hidden('page', ['value' => $pagingData->page]) ?>
@@ -226,113 +240,113 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
             </div>
         <?php endif; ?>
         <div id="detailArea" class="<?= h($meisaiFormData['pagingType'] === '2' ? 'detail-area-tablet-scroll' : '') ?>">
-        <div id="detailHeaderContainer">
-            <table id="detailHeader" class="detail-table <?= h('detail-table' . $classFooterPcOrTablet) ?>">
-                <thead>
-                <tr>
-                    <?php if ($useFavorite): ?>
-                        <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
-                            <?= $favoriteText ?>
-                        </td>
-                    <?php endif; ?>
-                    <?php foreach ($colLabelDataList['メイン項目'] as $key => $item): ?>
-                        <?php
-                        //★基本的に表示項目リストに従って出力・・・だが、幾つか挙動が異なる。
-                        //・OB設定は常に非表示
-                        //・『全部門』の場合、食材名称の右に『全部門』用の項目を出力する
-                        //・納品日の右隣に使用日を出力する
-                        $outputFlag = true;
-                        if ($item['項目ID'] === DailyShowItemID::OB_CONFIG) {
-                            $outputFlag = false;
-                        } else {
-                            if ($meisaiFormData['hidZenBumonFlag'] === '1') {
-                                //『全部門』用の項目はスキップ
-                                switch ($item['項目ID']) {
-                                    case DailyShowItemID::HACCHU_AMOUNT:
-                                    case DailyShowItemID::TOTAL_HACCHU_AMOUNT:
-                                        $outputFlag = false;
-                                        break;
-                                    case DailyShowItemID::HACCHU_UNIT:
-                                    case DailyShowItemID::TANKA:
-                                        if ($this->isTablet()) {
-                                            $outputFlag = false;
-                                        }
-                                        break;
-                                }
-                            }
-                        }
-                        ?>
-                        <?php if ($outputFlag): ?>
-                            <td class="<?= h($item['className']) ?>">
-                                <?php
-                                $descriptionValue = DailyShowItemID::getDescriptionValue($item['項目ID']);
-                                $columnName = DailyShowItemID::getColumnName($item['項目ID'], $item['表示項目名'], $this->isTablet());
-                                ?>
-                                <?php if ($descriptionValue !== ''): ?>
-                                    <label class="description">
-                                        <?= lfToBr(h($columnName)); ?>
-                                        <input type="hidden" class="id" value="<?= h($descriptionValue) ?>">
-                                    </label>
-                                <?php else: ?>
-                                    <?= lfToBr(h($columnName)); ?>
-                                <?php endif; ?>
-                            </td>
-                            <?php if ($meisaiFormData['hidZenBumonFlag'] === '1' && $item['項目ID'] === DailyShowItemID::SHOKUZAI_NAME): ?>
-                                <?php
-                                //『全部門』の場合、食材名称の右に『全部門』用の項目を出力する
-                                ?>
-                                <?php if ($this->isTablet()): /* タブレット時のみ発注単位と単価を表示 */ ?>
-                                    <td class="table-cell-center very-very-short-width-tablet">
-                                        <label class="description">
-                                            <?= $hacchuUnitText ?>
-                                            <input type="hidden" class="id" value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::HACCHU_UNIT)) ?>">
-                                        </label>
-                                    </td>
-                                    <td class="table-cell-right short-width-tablet">
-                                        <label class="description">
-                                            単価
-                                            <input type="hidden" class="id" value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::TANKA)) ?>">
-                                        </label>
-                                    </td>
-                                <?php endif; ?>
-                                <td class="cell-criteria-field <?= $classHacchuAmountCellWidth ?>">
-                                    合計未締発注量
-                                </td>
-                                <?php foreach ($zenBumonDataList as $bumonData): ?>
-                                    <td class="cell-criteria-field <?= 'short-width' . $classFooterPcOrTablet ?>">
-                                        <?= h($bumonData['部門名称']) ?>
-                                    </td>
-                                <?php endforeach; ?>
-                                <?php if ($this->ispc()): /* ↓タブレット時はサブ項目に表示↓ */ ?>
-                                    <td class="cell-criteria-field <?= 'short-width' . $classFooterPcOrTablet ?>">
-                                        合計発注締済量
-                                    </td>
-                                <?php endif; ?>
-                                <td class="cell-criteria-field <?= 'very-short-width' . $classFooterPcOrTablet ?>">
-                                    <?= $this->isTablet() ? lfToBr("合計\n発注量") : '合計発注量' ?>
-                                </td>
-                            <?php elseif ($item['項目ID'] === DailyShowItemID::NOUHIN_DATE): ?>
-                                <?php
-                                //納品日の右隣に使用日を出力する
-                                ?>
-                                <?php if ($meisaiFormData['useDateUseKubun'] !== '0'): ?>
-                                    <td class="cell-criteria-field <?= 'middle-short-width' . $classFooterPcOrTablet ?>">
-                                        <label class="description">
-                                            使用日
-                                            <input type="hidden" class="id" value="description_useDate">
-                                        </label>
-                                    </td>
-                                <?php endif; ?>
-                            <?php endif; ?>
-                        <?php endif; ?>
-                    <?php endforeach; ?>
-                </tr>
-                </thead>
-            </table>
-        </div>
         <div id="idDetailTableArea">
     <?php endif; ?>
-    <table id="detailTable" class="detail-table <?= h('detail-table' . $classFooterPcOrTablet) ?>">
+    <!--suppress HtmlUnknownAttribute : ヘッダ固定の為 -->
+    <table id="detailTable" class="detail-table <?= h('detail-table' . $classFooterPcOrTablet) ?>"
+           _fixedhead="<?= $fixedHead; ?>">
+        <thead>
+        <tr>
+            <?php if ($useFavorite): ?>
+                <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
+                    <?= $favoriteText ?>
+                </td>
+            <?php endif; ?>
+            <?php foreach ($colLabelDataList['メイン項目'] as $key => $item): ?>
+                <?php
+                //★基本的に表示項目リストに従って出力・・・だが、幾つか挙動が異なる。
+                //・OB設定は常に非表示
+                //・『全部門』の場合、食材名称の右に『全部門』用の項目を出力する
+                //・納品日の右隣に使用日を出力する
+                $outputFlag = true;
+                if ($item['項目ID'] === DailyShowItemID::OB_CONFIG) {
+                    $outputFlag = false;
+                } else {
+                    if ($meisaiFormData['hidZenBumonFlag'] === '1') {
+                        //『全部門』用の項目はスキップ
+                        switch ($item['項目ID']) {
+                            case DailyShowItemID::HACCHU_AMOUNT:
+                            case DailyShowItemID::TOTAL_HACCHU_AMOUNT:
+                                $outputFlag = false;
+                                break;
+                            case DailyShowItemID::HACCHU_UNIT:
+                            case DailyShowItemID::TANKA:
+                                if ($this->isTablet()) {
+                                    $outputFlag = false;
+                                }
+                                break;
+                        }
+                    }
+                }
+                ?>
+                <?php if ($outputFlag): ?>
+                    <td class="<?= h($item['className']) ?>">
+                        <?php
+                        $descriptionValue = DailyShowItemID::getDescriptionValue($item['項目ID']);
+                        $columnName = DailyShowItemID::getColumnName($item['項目ID'], $item['表示項目名'], $this->isTablet());
+                        ?>
+                        <?php if ($descriptionValue !== ''): ?>
+                            <label class="description">
+                                <?= lfToBr(h($columnName)); ?>
+                                <input type="hidden" class="id" value="<?= h($descriptionValue) ?>">
+                            </label>
+                        <?php else: ?>
+                            <?= lfToBr(h($columnName)); ?>
+                        <?php endif; ?>
+                    </td>
+                    <?php if ($meisaiFormData['hidZenBumonFlag'] === '1' && $item['項目ID'] === DailyShowItemID::SHOKUZAI_NAME): ?>
+                        <?php
+                        //『全部門』の場合、食材名称の右に『全部門』用の項目を出力する
+                        ?>
+                        <?php if ($this->isTablet()): /* タブレット時のみ発注単位と単価を表示 */ ?>
+                            <td class="table-cell-center very-very-short-width-tablet">
+                                <label class="description">
+                                    <?= $hacchuUnitText ?>
+                                    <input type="hidden" class="id"
+                                           value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::HACCHU_UNIT)) ?>">
+                                </label>
+                            </td>
+                            <td class="table-cell-right short-width-tablet">
+                                <label class="description">
+                                    単価
+                                    <input type="hidden" class="id"
+                                           value="<?= h(DailyShowItemID::getDescriptionValue(DailyShowItemID::TANKA)) ?>">
+                                </label>
+                            </td>
+                        <?php endif; ?>
+                        <td class="cell-criteria-field <?= $classHacchuAmountCellWidth ?>">
+                            合計未締発注量
+                        </td>
+                        <?php foreach ($zenBumonDataList as $bumonData): ?>
+                            <td class="cell-criteria-field <?= 'short-width' . $classFooterPcOrTablet ?>">
+                                <?= h($bumonData['部門名称']) ?>
+                            </td>
+                        <?php endforeach; ?>
+                        <?php if ($this->ispc()): /* ↓タブレット時はサブ項目に表示↓ */ ?>
+                            <td class="cell-criteria-field <?= 'short-width' . $classFooterPcOrTablet ?>">
+                                合計発注締済量
+                            </td>
+                        <?php endif; ?>
+                        <td class="cell-criteria-field <?= 'very-short-width' . $classFooterPcOrTablet ?>">
+                            <?= $this->isTablet() ? lfToBr("合計\n発注量") : '合計発注量' ?>
+                        </td>
+                    <?php elseif ($item['項目ID'] === DailyShowItemID::NOUHIN_DATE): ?>
+                        <?php
+                        //納品日の右隣に使用日を出力する
+                        ?>
+                        <?php if ($meisaiFormData['useDateUseKubun'] !== '0'): ?>
+                            <td class="cell-criteria-field <?= 'middle-short-width' . $classFooterPcOrTablet ?>">
+                                <label class="description">
+                                    使用日
+                                    <input type="hidden" class="id" value="description_useDate">
+                                </label>
+                            </td>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </tr>
+        </thead>
         <tbody <?= h($meisaiFormData['meisaiOnlyFlag'] !== '1' ? 'id=idDetailTbody' : '') ?> class="detail-tbody">
         <?php $beforeShokuzaiCode = ''; ?>
         <?php foreach ($pagingData->data as $row): ?>
@@ -367,8 +381,9 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                 <?php if ($useFavorite): ?>
                     <td class="table-cell-center short-width-<?= $this->isTablet() ? 'tablet' : 'pc'; ?>">
                         <?php if ($beforeShokuzaiCode <> $row[DailyShowItemID::SHOKUZAI_CODE]): ?>
-                            <?php /*前の行の食材CDと異なる場合のみチェックボックスを表示*/?>
-                            <input type="checkbox" class="favorite" value="1"
+                            <?php /*前の行の食材CDと異なる場合のみチェックボックスを表示*/ ?>
+                            <input type="checkbox" class="favorite <?= $this->isTablet() ? 'favorite-tablet' : '' ?>"
+                                   value="1"
                                    data-shokuzai="<?= $row[DailyShowItemID::SHOKUZAI_CODE]; ?>" <?= $row['お気に入り'] ? 'checked="checked"' : ''; ?>>
                         <?php endif; ?>
                         <?php $beforeShokuzaiCode = $row[DailyShowItemID::SHOKUZAI_CODE]; ?>
@@ -465,7 +480,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                         <div class="flexbox-space-between <?= h($classTabletRowHeight) ?>">
                                             <?php if ($addRowInputUseKubun !== '0'): ?>
                                                 <div
-                                                    class="add-button command-button text-button <?= h($classVisibleAddButton) ?>">
+                                                        class="add-button command-button text-button <?= h($classVisibleAddButton) ?>">
                                                     <?= $addButtonText ?>
                                                 </div>
                                             <?php else: ?>
@@ -498,7 +513,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                             <div class="flexbox-space-between <?= h($classTabletRowHeight) ?>">
                                                 <?php if ($addRowInputUseKubun !== '0'): ?>
                                                     <div
-                                                        class="<?= h($classAddButton) ?> <?= h($classVisibleAddButton) ?>">
+                                                            class="<?= h($classAddButton) ?> <?= h($classVisibleAddButton) ?>">
                                                         <?= $addButtonText ?>
                                                     </div>
                                                 <?php endif; ?>
@@ -506,7 +521,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                                      class="flexbox-flex-end total-hacchu-amount <?= h($classTotalHacchuAmountWidthNotButton) ?>"><?= $zenBumonHacchuAmountDataList[$rowID]['合計発注量'] ?></div>
                                                 <?php if ($addRowInputUseKubun !== '0'): ?>
                                                     <div
-                                                        class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
+                                                            class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
                                                         <?= $deleteButtonText ?>
                                                     </div>
                                                 <?php endif; ?>
@@ -525,9 +540,9 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                     <td class="hacchu-amount-data-bumon-<?= h($bumonKey + 1) ?> cell-criteria-field <?= 'short-width' . $classFooterPcOrTablet ?>">
                                         <!--suppress HtmlUnknownAttribute --><?php /* divタグにname属性は無いのでＮＧだが、改修は保留。改修可能ならば「data-name」のようにする */ ?>
                                         <div
-                                            class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake  <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
-                                            id="bumonCellArea_<?= h($rowID) ?>"
-                                            name="bumon_<?= h($addRowID) ?>">
+                                                class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake  <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
+                                                id="bumonCellArea_<?= h($rowID) ?>"
+                                                name="bumon_<?= h($addRowID) ?>">
                                             <?php foreach ($zenBumonHacchuAmountDataList[$addRowID] as $bumonCode => $bumonAmountData): ?>
                                                 <?php if ($bumonCode == $bumonData['部門CD']): ?>
                                                     <div class="flexbox-center">
@@ -552,9 +567,9 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                             ?>
                                             <!--suppress HtmlUnknownAttribute --><?php /* divタグにname属性は無いのでＮＧだが、改修は保留。改修可能ならば「data-name」のようにする */ ?>
                                             <div
-                                                class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
-                                                id="bumonCellArea_<?= h($rowID) ?>"
-                                                name="bumon_<?= h($addRowID) ?>">
+                                                    class="hacchu-amount-cell-bumon id-include-kowake name-include-kowake <?= h($classTabletRowHeight) ?> <?= h($classUseDateValidateDisplayNone) ?>"
+                                                    id="bumonCellArea_<?= h($rowID) ?>"
+                                                    name="bumon_<?= h($addRowID) ?>">
                                                 <hr>
                                                 <?php foreach ($zenBumonHacchuAmountDataList[$addRowID] as $bumonCode => $bumonAmountData): ?>
                                                     <?php if ($bumonCode == $bumonData['部門CD']): ?>
@@ -672,13 +687,13 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                     $classVisibleDeleteButton = $addRow['検索後追加行ﾌﾗｸﾞ'] === '1' && $row['小分け入力ﾌﾗｸﾞ'] === '1' ? '' : 'visibility-hidden';
                                     ?>
                                     <div
-                                        id="kowakeRowArea_<?= h($row['行番号'] . '_' . str_pad($addRow['小分け行番号'], 2, '0', STR_PAD_LEFT)) ?>"
-                                        class="hacchu-amount-cell id-include-kowake <?= h($classUseDateValidateDisplayNone) ?>">
+                                            id="kowakeRowArea_<?= h($row['行番号'] . '_' . str_pad($addRow['小分け行番号'], 2, '0', STR_PAD_LEFT)) ?>"
+                                            class="hacchu-amount-cell id-include-kowake <?= h($classUseDateValidateDisplayNone) ?>">
                                         <hr>
                                         <div class="flexbox-space-between">
                                             <?php if ($addRowInputUseKubun !== '0'): ?>
                                                 <div
-                                                    class="<?= h($classAddButton) ?> <?= h($classVisibleAddButtonAddRow) ?>">
+                                                        class="<?= h($classAddButton) ?> <?= h($classVisibleAddButtonAddRow) ?>">
                                                     <?= $addButtonText ?>
                                                 </div>
                                             <?php endif; ?>
@@ -700,7 +715,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                                             </div>
                                             <?php if ($addRowInputUseKubun !== '0'): ?>
                                                 <div
-                                                    class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
+                                                        class="<?= h($classDeleteButton) ?> <?= h($classVisibleDeleteButton) ?>">
                                                     <?= $deleteButtonText ?>
                                                 </div>
                                             <?php endif; ?>
@@ -719,7 +734,7 @@ $hacchuUnitText = $this->isTablet() ? '発注<br>単位' : '発注単位';
                             }
                             ?>
                             <td <?= h($cellId ? 'id=' . $cellId : '') ?>
-                                class="cell-criteria-field <?= h($cell['className']) ?>">
+                                    class="cell-criteria-field <?= h($cell['className']) ?>">
                                 <?= h($cellValue) ?>
                             </td>
                         <?php endif; ?>

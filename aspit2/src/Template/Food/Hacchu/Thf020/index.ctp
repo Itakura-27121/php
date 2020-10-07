@@ -6,6 +6,7 @@
  */
 
 //インポート
+use App\Common\Enum\ExtJsLib;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
@@ -38,7 +39,10 @@ use App\View\AspitFoodView;
  * @var string        $searchRecordLimit
  * @version Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  * @version Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 松尾
  */
+//ヘッダ固定のため、fixed_midashi.jsを利用
+$this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 ?>
 <?php if ($parameterShortnessFlag !== '1'): ?>
     <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -86,7 +90,7 @@ use App\View\AspitFoodView;
                     </tr>
                     <tr>
                         <td class="table-cell-center"><span
-                                id="nowDateDisplayArea"><?= date_create($nowDateTime)->format('H:i') ?></span>
+                                    id="nowDateDisplayArea"><?= date_create($nowDateTime)->format('H:i') ?></span>
                         </td>
                     </tr>
                 </table>
@@ -393,31 +397,31 @@ use App\View\AspitFoodView;
     <?php /* 発注状況一覧遷移用 */ ?>
     <form id="frmTransitionTHF10P" method="post" action="<?= h($urlHacchuStatusList) ?>" target="_self"
           accept-charset="Shift_JIS">
-        <?= $this->AspitFood->hidden('hidSenimoto', ['value' => 'THF020']);                                                                          //遷移元                  ?>
-        <?= $this->AspitFood->hidden('hidSenimoto_Start', ['value' => $searchFormData['hidSenimoto_Start']]);                                        //遷移開始画面                  ?>
-        <?= $this->AspitFood->hidden('hidTenpoCD', ['value' => $searchFormData['hidTenpoCD']]);                                                      //店舗コード                  ?>
-        <?= $this->AspitFood->hidden('hidTenpoMeisho', ['value' => $searchFormData['hidTenpoMeisho']]);                                              //店舗名称                  ?>
-        <?= $this->AspitFood->hidden('hidBumonCD', ['value' => $searchFormData['hidBumonCD']]);                                                      //部門コード変更フラグ                  ?>
-        <?= $this->AspitFood->hidden('hidBumonCDChangedFlg', ['value' => $searchFormData['hidBumonCDChangedFlg']]);                                  //部門コード変更フラグ                  ?>
-        <?= $this->AspitFood->hidden('hidZenBumonFlag', ['value' => $searchFormData['hidZenBumonFlag']]);                                            //全部門フラグ                  ?>
-        <?= $this->AspitFood->hidden('hidBumonMeisho', ['value' => $searchFormData['hidBumonMeisho']]);                                              //部門名称                  ?>
-        <?= $this->AspitFood->hidden('hidHatchuBunruiShubetsu', ['value' => $searchFormData['hidHatchuBunruiShubetsu']]);                            //発注分類種別                  ?>
-        <?= $this->AspitFood->hidden('hidHatchuBunruiCD', ['value' => $searchFormData['hidHatchuBunruiCD']]);                                        //発注分類コード                  ?>
-        <?= $this->AspitFood->hidden('hidZenshuJissekiHyojiKubun', ['value' => $searchFormData['hidZenshuJissekiHyojiKubun']]);                      //前週実績表示区分                  ?>
-        <?= $this->AspitFood->hidden('hidJidoHyojiKubun', ['value' => $searchFormData['hidJidoHyojiKubun']]);                                        //自動表示区分                  ?>
-        <?= $this->AspitFood->hidden('hidHyojiJun', ['value' => $searchFormData['hidHyojiJun']]);                                                    //表示順                  ?>
-        <?= $this->AspitFood->hidden('hidHatchuSoteibi', ['value' => $searchFormData['hidHatchuSoteibi']]);                                          //発注想定日                  ?>
-        <?= $this->AspitFood->hidden('hidShiteiKamokuCD', ['value' => $searchFormData['hidShiteiKamokuCD']]);                                        //指定科目コード                  ?>
-        <?= $this->AspitFood->hidden('hidShiteiKamokuMeisho', ['value' => $searchFormData['hidShiteiKamokuMeisho']]);                                //指定科目名称                  ?>
-        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_HatchuBunrui', ['value' => $searchFormData['hidKensakuHyojiKubun_HatchuBunrui']]);        //検索部発注分類表示区分                  ?>
-        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_Shiiresaki', ['value' => $searchFormData['hidKensakuHyojiKubun_Shiiresaki']]);            //検索部仕入先表示区分                  ?>
-        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_HaisoPattern', ['value' => $searchFormData['hidKensakuHyojiKubun_HaisoPattern']]);        //検索部配送ﾊﾟﾀｰﾝ表示区分                  ?>
-        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_Daibunrui', ['value' => $searchFormData['hidKensakuHyojiKubun_Daibunrui']]);              //検索部食材大分類表示区分                  ?>
-        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_Chubunrui', ['value' => $searchFormData['hidKensakuHyojiKubun_Chubunrui']]);              //検索部食材中分類表示区分                  ?>
-        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_ShokuzaiCD', ['value' => $searchFormData['hidKensakuHyojiKubun_ShokuzaiCD']]);            //検索部食材コード表示区分                  ?>
-        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_ShokuzaiMeisho', ['value' => $searchFormData['hidKensakuHyojiKubun_ShokuzaiMeisho']]);    //検索部食材名称表示区分                  ?>
-        <?= $this->AspitFood->hidden('hidWorkCreateDateTime_THF100', ['value' => $searchFormData['hidWorkCreateDateTime_THF100']]);                  //ワーク作成日時(THF100)                  ?>
-        <?= $this->AspitFood->hidden('hidBackInfo', ['value' => $searchFormData['hidBackInfo']]);                                                    //発注状況一覧からの遷移用                  ?>    </form>
+        <?= $this->AspitFood->hidden('hidSenimoto', ['value' => 'THF020']);                                                                          //遷移元                   ?>
+        <?= $this->AspitFood->hidden('hidSenimoto_Start', ['value' => $searchFormData['hidSenimoto_Start']]);                                        //遷移開始画面                   ?>
+        <?= $this->AspitFood->hidden('hidTenpoCD', ['value' => $searchFormData['hidTenpoCD']]);                                                      //店舗コード                   ?>
+        <?= $this->AspitFood->hidden('hidTenpoMeisho', ['value' => $searchFormData['hidTenpoMeisho']]);                                              //店舗名称                   ?>
+        <?= $this->AspitFood->hidden('hidBumonCD', ['value' => $searchFormData['hidBumonCD']]);                                                      //部門コード変更フラグ                   ?>
+        <?= $this->AspitFood->hidden('hidBumonCDChangedFlg', ['value' => $searchFormData['hidBumonCDChangedFlg']]);                                  //部門コード変更フラグ                   ?>
+        <?= $this->AspitFood->hidden('hidZenBumonFlag', ['value' => $searchFormData['hidZenBumonFlag']]);                                            //全部門フラグ                   ?>
+        <?= $this->AspitFood->hidden('hidBumonMeisho', ['value' => $searchFormData['hidBumonMeisho']]);                                              //部門名称                   ?>
+        <?= $this->AspitFood->hidden('hidHatchuBunruiShubetsu', ['value' => $searchFormData['hidHatchuBunruiShubetsu']]);                            //発注分類種別                   ?>
+        <?= $this->AspitFood->hidden('hidHatchuBunruiCD', ['value' => $searchFormData['hidHatchuBunruiCD']]);                                        //発注分類コード                   ?>
+        <?= $this->AspitFood->hidden('hidZenshuJissekiHyojiKubun', ['value' => $searchFormData['hidZenshuJissekiHyojiKubun']]);                      //前週実績表示区分                   ?>
+        <?= $this->AspitFood->hidden('hidJidoHyojiKubun', ['value' => $searchFormData['hidJidoHyojiKubun']]);                                        //自動表示区分                   ?>
+        <?= $this->AspitFood->hidden('hidHyojiJun', ['value' => $searchFormData['hidHyojiJun']]);                                                    //表示順                   ?>
+        <?= $this->AspitFood->hidden('hidHatchuSoteibi', ['value' => $searchFormData['hidHatchuSoteibi']]);                                          //発注想定日                   ?>
+        <?= $this->AspitFood->hidden('hidShiteiKamokuCD', ['value' => $searchFormData['hidShiteiKamokuCD']]);                                        //指定科目コード                   ?>
+        <?= $this->AspitFood->hidden('hidShiteiKamokuMeisho', ['value' => $searchFormData['hidShiteiKamokuMeisho']]);                                //指定科目名称                   ?>
+        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_HatchuBunrui', ['value' => $searchFormData['hidKensakuHyojiKubun_HatchuBunrui']]);        //検索部発注分類表示区分                   ?>
+        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_Shiiresaki', ['value' => $searchFormData['hidKensakuHyojiKubun_Shiiresaki']]);            //検索部仕入先表示区分                   ?>
+        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_HaisoPattern', ['value' => $searchFormData['hidKensakuHyojiKubun_HaisoPattern']]);        //検索部配送ﾊﾟﾀｰﾝ表示区分                   ?>
+        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_Daibunrui', ['value' => $searchFormData['hidKensakuHyojiKubun_Daibunrui']]);              //検索部食材大分類表示区分                   ?>
+        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_Chubunrui', ['value' => $searchFormData['hidKensakuHyojiKubun_Chubunrui']]);              //検索部食材中分類表示区分                   ?>
+        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_ShokuzaiCD', ['value' => $searchFormData['hidKensakuHyojiKubun_ShokuzaiCD']]);            //検索部食材コード表示区分                   ?>
+        <?= $this->AspitFood->hidden('hidKensakuHyojiKubun_ShokuzaiMeisho', ['value' => $searchFormData['hidKensakuHyojiKubun_ShokuzaiMeisho']]);    //検索部食材名称表示区分                   ?>
+        <?= $this->AspitFood->hidden('hidWorkCreateDateTime_THF100', ['value' => $searchFormData['hidWorkCreateDateTime_THF100']]);                  //ワーク作成日時(THF100)                   ?>
+        <?= $this->AspitFood->hidden('hidBackInfo', ['value' => $searchFormData['hidBackInfo']]);                                                    //発注状況一覧からの遷移用                   ?>    </form>
 
     <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
     <div class="layer-description" id="description_OBConfig">
