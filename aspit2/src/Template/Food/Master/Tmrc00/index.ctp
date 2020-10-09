@@ -99,12 +99,12 @@ use App\View\AspitFoodView;
                 <tr>
                     <?php if ($workUserType === UserType::SHIIRE): ?>
                         <td class="criteria-cell-label-search" id="kigyoSearchContainer">
-                            企業名<?= $this->AspitFood->loupeIcon(); ?>
+                            企業<?= $this->AspitFood->loupeIcon(); ?>
                             <?php $this->addSearchLayerList('kigyo'); ?>
                         </td>
                     <?php else: ?>
                         <td class="criteria-cell-label">
-                            企業名<?= $fcmode === FcMode::FC_SEE ? '(R)' : '(E)'; ?>
+                            企業<?= $fcmode === FcMode::FC_SEE ? '(R)' : '(E)'; ?>
                         </td>
                     <?php endif; ?>
                     <td>
@@ -116,7 +116,7 @@ use App\View\AspitFoodView;
             <?php if (!$isTenpo): ?>
                 <tr>
                     <td class="criteria-cell-label-search" id="tenpoSearchContainer">
-                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                        店舗<?= $this->AspitFood->loupeIcon(); ?>
                         <?php $this->addSearchLayerList('tenpo'); ?>
                     </td>
                     <td>
@@ -128,7 +128,7 @@ use App\View\AspitFoodView;
             <?php if ($workUserType !== UserType::SHIIRE): ?>
                 <tr>
                     <td class="criteria-cell-label-search" id="shiiresakiSearchContainer">
-                        仕入先名<?= $this->AspitFood->loupeIcon(); ?>
+                        仕入先<?= $this->AspitFood->loupeIcon(); ?>
                         <?php $this->addSearchLayerList('shiiresakiAndDeliveryBumon'); ?>
                     </td>
                     <td>
