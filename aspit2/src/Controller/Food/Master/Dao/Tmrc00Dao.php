@@ -113,7 +113,7 @@ SELECT
  AND [AspitID] = :aspitId
  AND [有効フラグ] = 1
  ORDER BY
- [企業CD]
+ CASE WHEN [企業CD] = :workComCode THEN 0 ELSE [企業CD] END
 ,[店舗CD]
 SQL;
                 break;
@@ -137,6 +137,9 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        if ($requestData['pageUnit'] == Tmrc00Define::PAGE_UNIT_TENPO) {
+            $stmt->bindStrValue('workComCode', $aspitSession->workComCode());
+        }
         //key-value取得
         return $stmt->selectKeyValueData();
     }
