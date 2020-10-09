@@ -72,21 +72,21 @@ $pattern = $requestData['pattern'];
     $pageInfoListList[1][2] = $targetRange;
     //・企業
     if ($workUserType === UserType::SHIIRE) {
-        $pageInfoListList[2][0] = '企業';
+        $pageInfoListList[2][0] = '企業名';
         $pageInfoListList[2][1] = '：';
         $pageInfoListList[2][2] = $requestData['kigyoName'];
     } elseif ($fcmode === FcMode::FC_SEE || $fcmode === FcMode::FC_SER) {
-        $pageInfoListList[0][3] = '企業';
+        $pageInfoListList[0][3] = '企業名';
         $pageInfoListList[0][4] = '：';
         $pageInfoListList[0][5] = $requestData['kigyoName'];
     }
     //・店舗
     if ($workUserType === UserType::SHIIRE) {
-        $pageInfoListList[2][3] = '店舗';
+        $pageInfoListList[2][3] = '店舗名';
         $pageInfoListList[2][4] = '：';
         $pageInfoListList[2][5] = $requestData['tenpoName'];
     } elseif (!$isTenpo) {
-        $pageInfoListList[1][3] = '店舗';
+        $pageInfoListList[1][3] = '店舗名';
         $pageInfoListList[1][4] = '：';
         if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
             $pageInfoListList[1][5] = $requestData['tenpoName'];
@@ -111,11 +111,11 @@ $pattern = $requestData['pattern'];
     //・仕入先
     if ($workUserType !== UserType::SHIIRE) {
         if ($isTenpo) {
-            $pageInfoListList[2][0] = '仕入先';
+            $pageInfoListList[2][0] = '仕入先名';
             $pageInfoListList[2][1] = '：';
             $pageInfoListList[2][2] = $requestData['shiiresakiName'];
         } else {
-            $pageInfoListList[2][3] = '仕入先';
+            $pageInfoListList[2][3] = '仕入先名';
             $pageInfoListList[2][4] = '：';
             if ($requestData['pageUnit'] === Tmrc00Define::PAGE_UNIT_SHIIRE) {
                 if (count($pageList) === 1) {
