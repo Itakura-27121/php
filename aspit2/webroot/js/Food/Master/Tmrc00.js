@@ -126,10 +126,15 @@ function afOnloadOnce() { // jshint ignore:line
         kigyoCriteriaFactory = function () {
             return {};
         };
-        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
-            value: "0",
-            text: "全ての企業"
-        }]);
+        //店舗セレクトがmultipleの場合（仕入先ログオン）は"全ての企業"は表示しない
+        if ($("#tenpo").prop("multiple")) {
+            dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false);
+        } else {
+            dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
+                value: "0",
+                text: "全ての企業"
+            }]);
+        }
     } else {
         dfd_kigyo = aspit.createDummyDeferred();
     }
