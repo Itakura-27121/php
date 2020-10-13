@@ -124,6 +124,13 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('tenpoName'); ?>
                     </td>
                 </tr>
+            <?php else: ?>
+                <?php
+                $aspitSession = $this->getAspitSession();
+                $tenpoPkey = str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
+                $tenpoPkey .= str_pad($aspitSession->workBrcCode(), 4, '0', STR_PAD_LEFT);
+                ?>
+                <?= $this->AspitFood->hidden('tenpo', ['id' => 'tenpo', 'value' => h($tenpoPkey)]) ?>
             <?php endif; ?>
             <?php if ($workUserType !== UserType::SHIIRE): ?>
                 <tr>
