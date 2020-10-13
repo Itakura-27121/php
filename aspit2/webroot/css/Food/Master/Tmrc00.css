@@ -83,6 +83,7 @@
     display: table-cell;
     width: 22px;
     height: 14px;
+    line-height: 14px;
     border: 1px solid black;
     padding: 0;
     text-align: center;
