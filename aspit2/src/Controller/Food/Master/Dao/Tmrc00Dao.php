@@ -211,7 +211,7 @@ SELECT
  AND 対象配送パターン.[配送種類] = :deliveryType
  AND 対象配送パターン.[仕入先配送部門CD] = :deliveryCode
  ORDER BY
- CASE WHEN 対象配送パターン.[企業CD] = :workComCode THEN 0 ELSE [企業CD] END
+ CASE WHEN 対象配送パターン.[企業CD] = :workComCode THEN 0 ELSE 対象配送パターン.[企業CD] END
 ,対象配送パターン.[店舗CD]
 ,対象配送パターン.[仕入先配送部門CD]
 ,対象配送パターン.[配送パターンCD]
