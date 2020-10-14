@@ -35,7 +35,7 @@ class Tmrc00Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.5.27';
+    const REVISION = '20.5.27c';
     /** 帳票履歴表示日数　直近3日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion
@@ -298,7 +298,7 @@ class Tmrc00Controller extends BaseAspitMasterController
      */
     public function waitCreateWork()
     {
-        $this->logger->operation('ワーク生成待ち合わせ処理');
+        //$this->logger->operation('ワーク生成待ち合わせ処理');
         $this->logger->debug('Tmrc00Controller->as_waitCreateWork：ワーク生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -412,7 +412,7 @@ class Tmrc00Controller extends BaseAspitMasterController
      */
     public function waitPreview()
     {
-        $this->logger->operation('帳票生成待ち合わせ処理');
+        //$this->logger->operation('帳票生成待ち合わせ処理');
         $this->logger->debug('Tmrc00Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理

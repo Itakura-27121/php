@@ -99,12 +99,12 @@ use App\View\AspitFoodView;
                 <tr>
                     <?php if ($workUserType === UserType::SHIIRE): ?>
                         <td class="criteria-cell-label-search" id="kigyoSearchContainer">
-                            企業<?= $this->AspitFood->loupeIcon(); ?>
+                            企業名<?= $this->AspitFood->loupeIcon(); ?>
                             <?php $this->addSearchLayerList('kigyo'); ?>
                         </td>
                     <?php else: ?>
                         <td class="criteria-cell-label">
-                            企業<?= $fcmode === FcMode::FC_SEE ? '(R)' : '(E)'; ?>
+                            企業名<?= $fcmode === FcMode::FC_SEE ? '(R)' : '(E)'; ?>
                         </td>
                     <?php endif; ?>
                     <td>
@@ -116,7 +116,7 @@ use App\View\AspitFoodView;
             <?php if (!$isTenpo): ?>
                 <tr>
                     <td class="criteria-cell-label-search" id="tenpoSearchContainer">
-                        店舗<?= $this->AspitFood->loupeIcon(); ?>
+                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
                         <?php $this->addSearchLayerList('tenpo'); ?>
                     </td>
                     <td>
@@ -124,11 +124,18 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('tenpoName'); ?>
                     </td>
                 </tr>
+            <?php else: ?>
+                <?php
+                $aspitSession = $this->getAspitSession();
+                $tenpoPkey = str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
+                $tenpoPkey .= str_pad($aspitSession->workBrcCode(), 4, '0', STR_PAD_LEFT);
+                ?>
+                <?= $this->AspitFood->hidden('tenpo', ['id' => 'tenpo', 'value' => h($tenpoPkey)]) ?>
             <?php endif; ?>
             <?php if ($workUserType !== UserType::SHIIRE): ?>
                 <tr>
                     <td class="criteria-cell-label-search" id="shiiresakiSearchContainer">
-                        仕入先<?= $this->AspitFood->loupeIcon(); ?>
+                        仕入先名<?= $this->AspitFood->loupeIcon(); ?>
                         <?php $this->addSearchLayerList('shiiresakiAndDeliveryBumon'); ?>
                     </td>
                     <td>

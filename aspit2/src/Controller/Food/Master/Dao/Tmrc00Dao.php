@@ -113,7 +113,7 @@ SELECT
  AND [AspitID] = :aspitId
  AND [有効フラグ] = 1
  ORDER BY
- [企業CD]
+ CASE WHEN [企業CD] = :workComCode THEN 0 ELSE [企業CD] END
 ,[店舗CD]
 SQL;
                 break;
@@ -137,6 +137,9 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        if ($requestData['pageUnit'] == Tmrc00Define::PAGE_UNIT_TENPO) {
+            $stmt->bindStrValue('workComCode', $aspitSession->workComCode());
+        }
         //key-value取得
         return $stmt->selectKeyValueData();
     }
@@ -208,7 +211,7 @@ SELECT
  AND 対象配送パターン.[配送種類] = :deliveryType
  AND 対象配送パターン.[仕入先配送部門CD] = :deliveryCode
  ORDER BY
- 対象配送パターン.[企業CD]
+ CASE WHEN 対象配送パターン.[企業CD] = :workComCode THEN 0 ELSE 対象配送パターン.[企業CD] END
 ,対象配送パターン.[店舗CD]
 ,対象配送パターン.[仕入先配送部門CD]
 ,対象配送パターン.[配送パターンCD]
@@ -237,6 +240,7 @@ SQL;
                     $stmt->bindIntValue('deliveryType', (int)floor($pageCode / 100000000));
                     $stmt->bindIntValue('deliveryCode', $pageCode % 100000000);
                 }
+                $stmt->bindStrValue('workComCode', $aspitSession->workComCode());
                 break;
             default:
                 throw new AspitDatabaseUnexpectedException();
