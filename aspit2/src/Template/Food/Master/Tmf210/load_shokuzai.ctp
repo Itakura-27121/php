@@ -1509,3 +1509,4 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
 
 <?= $this->AspitFood->hidden('otherMaster', ['value' => json_encode($otherMaster)]) ?>
 <?= $this->AspitFood->hidden('resultCode', ['value' => $resultCode]) ?>
+<?= $this->AspitFood->hidden('isDuplicate', ['id' => 'isDuplicate', 'value' => $isDuplicate ? '1' : '0']) ?>

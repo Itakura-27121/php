@@ -1495,8 +1495,10 @@ function asControlItemByKigyoData() {
         //消費税率区分が未設定なら、DB設定の初期値により初期化
         $("#taxRateKubun").find("option").filter("[value=" + otherMaster["taxRateKubunDefault"] + "]").prop("selected", true);
     }
-    //企業セレクト変更時は、常に初期値による初期化が必要なのでフラグを立てておく
-    $needInitializeTaxRateKubun.val("1");
+    //企業セレクト変更時は、常に初期値による初期化が必要なのでフラグを立てておく（ただし、複写登録の場合のみ除外）
+    if ($("#isDuplicate").val() !== '1') {
+        $needInitializeTaxRateKubun.val("1");
+    }
     // 承認ルート
     asDisplayItem(".useShoninRouteItem", otherMaster["useShoninRouteKubun"] === "1");
 

@@ -58,11 +58,12 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
  * @version  Rev 20.2.28  No.102  【保守】業者食材マスタにて、業者食材CDの更新チェックを数値比較で行っている部分を修正（help-5296） by 末永
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
+ * @version  Rev 20.10.26 No.202 【保守】食材マスタの複写登録について（help-5830） by 鈴木
  */
 class Tmf210Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '20.5.19';
+    const REVISION = '20.10.26';
 
     /** 備考の文字数の最大値 */
     const NOTE_MAX_LENGTH = '77';
@@ -258,6 +259,7 @@ class Tmf210Controller extends BaseAspitMasterController
         $validateError = false;
         $errorDeliveryPatternList = [];
         $isDeliveryPatternChangeControl = false;
+        $isDuplicate = ($requestData['commandId'] === 'commandDuplicate');
 
         try {
             $dao = new Tmf210Dao($this);
@@ -589,7 +591,7 @@ class Tmf210Controller extends BaseAspitMasterController
 
         //View変数の初期化
         $this->set(compact('resultCode', 'resultMessage', 'shoriPhase', 'requestData', 'shokuzai', 'unitData',
-            'controlMaster', 'shiiresakiMaster', 'shokuzaiRuleMaster', 'otherMaster', 'validateError', 'errorDeliveryPatternList', 'isDeliveryPatternChangeControl'));
+            'controlMaster', 'shiiresakiMaster', 'shokuzaiRuleMaster', 'otherMaster', 'validateError', 'errorDeliveryPatternList', 'isDeliveryPatternChangeControl', 'isDuplicate'));
     }
 
     /**
