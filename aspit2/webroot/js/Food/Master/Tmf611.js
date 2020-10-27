@@ -68,6 +68,7 @@
  * @version Rev 18.4.18  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version Rev 19.2.1   No.17_089 勤怠大改修PJ_3次（s-682） 有休対応 by 吉村み
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version Rev 20.10.26 No.201 【保守対応】従業員マスタの「新規登録」押下後の遷移が遅い(help-6091) by 松尾
  */
 
 //DateObj
@@ -628,7 +629,7 @@ function afOnloadOnce() { // jshint ignore:line
             asjChangeKigyoCd();
             return jQuery.when(dfd_tenpo().then(dfd_newTenpo).then(function () {
                 $tenpo.change();
-            }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), asAjax_WorkWarningSettingsSelect(), asLoadShiftPattern());
+            }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), afAjax_WorkWarningSettingsSelect(), afLoadShiftPattern());
         });
     }
     //店舗セレクトの変更イベント
@@ -728,10 +729,10 @@ function afOnloadOnce() { // jshint ignore:line
         //勤怠基本マスタの研修情報を再取得する（引数１：確認アラートを表示させる）
         asAjax_KintaiBaseHidden(1);
         //労働時間警告管理設定の研修情報を再取得する
-        asAjax_WorkWarningSettingsSelect();
+        afAjax_WorkWarningSettingsSelect();
         //勤怠基本マスタ情報を取得する（応援可能先タブの制御用）
         asOnchangeTenpo_GetKintaiBaseInfo();
-        asLoadShiftPattern();
+        afLoadShiftPattern();
         //応援設定タブ押下時、応援設定再取得
         $("#selectOuenSakiSettings").val("1");
     });
@@ -739,7 +740,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#newTenpo", function () {
         //店舗・新店舗変更時の確認メッセージ表示（"以下内容を確認してください"）
         asTabInfoConfirmAlert();
-        asLoadShiftPattern(true);
+        afLoadShiftPattern(true);
         //応援設定タブ押下時、応援設定再取得
         $("#selectOuenSakiSettings").val("1");
     });
@@ -1025,6 +1026,46 @@ function asInitialize(vResetFlg) {
     dateStayDateFrom.setWeekName();
     dateStayDateTo.setWeekName();
 
+    var xTempFunction = function () {
+        if ($("#shoriMode").val() === "insert") {
+            //新規登録
+            $("#employeeCode").removeClass("display-none");
+            $("#requiredIcon").removeClass("display-none");
+            $("#kigyo").removeClass("display-none");
+            $("#changeEmployeeCode").hide();
+        } else {
+            //更新
+            $("#lblEmployeeCode").removeClass("display-none");
+            $("#kigyoName").removeClass("display-none");
+            $("#paidHolidayKanri").removeClass("display-none");
+            $("#commandCopy").removeClass("display-none");
+            $("#commandUpdate").removeClass("display-none");
+        }
+
+        //新単価開始日判断
+        asjCheckNewTankaStartDate();
+        //新交通費開始日判断
+        asjCheckNewTrafficCostStartDate();
+        //研修情報の設定
+        asjSetTraineeInfo(1);
+
+        //「有休管理フラグ」が「管理しない」の場合、有休管理ボタンを非表示に
+        var $paidHolidayKanriFlag = $("#paidHolidayKanriFlag");
+        if ($paidHolidayKanriFlag.val() === PAID_HOLIDAY_KANRI_UNUSED) {
+            $("#paidHolidayKanri").addClass("display-none");
+        }
+
+        //締済みの場合、所定時間・日数を非活性にする
+        $(".disabled-true").prop("disabled", true);
+
+        if (vResetFlg) {
+            aspit.closeLoadingWait();
+        } else {
+            //検索実行
+            asSearchMeisai(aspit.getFormData(searchForm, null, null));
+        }
+    };
+
     //セレクトボックス全部クリア
     $("#kigyo, #tenpo, #newTenpo, #busho, #newBusho, #kanriKubun1, #kanriKubun2, #kanriKubun3").empty();
     //セレクトボックス初期化処理
@@ -1041,13 +1082,14 @@ function asInitialize(vResetFlg) {
                     .then(dfd_newTenpo)
                     .then(function () {
                         return jQuery.when(dfd_busho().then(dfd_newBusho).then(function () {
-                        }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), asAjax_WorkWarningSettingsSelect(), asLoadShiftPattern(), asTenpoLblDisplayInit(), asjCheckTenpoStart());
-                    });
+                        }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), afAjax_WorkWarningSettingsSelect(), afLoadShiftPattern(), asTenpoLblDisplayInit());
+                    })
+                    .then(asjCheckTenpoStart);
             })
             .fail(function () {
                 asShowCriticalErrorMessage(CODE_DB_ERROR);
             })
-            .always(aspit.closeLoadingWait);
+            .always(xTempFunction);
     } else {
         //店舗初期化
         //->管理区分初期化
@@ -1059,50 +1101,13 @@ function asInitialize(vResetFlg) {
             .then(dfd_newTenpo)
             .then(function () {
                 return jQuery.when(dfd_busho().then(dfd_newBusho).then(function () {
-                }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), asAjax_WorkWarningSettingsSelect(), asLoadShiftPattern(), asTenpoLblDisplayInit(), asjCheckTenpoStart());
+                }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), afAjax_WorkWarningSettingsSelect(), afLoadShiftPattern(), asTenpoLblDisplayInit());
             })
+            .then(asjCheckTenpoStart)
             .fail(function () {
                 asShowCriticalErrorMessage(CODE_DB_ERROR);
             })
-            .always(aspit.closeLoadingWait);
-    }
-
-    if ($("#shoriMode").val() === "insert") {
-        //新規登録
-        $("#employeeCode").removeClass("display-none");
-        $("#requiredIcon").removeClass("display-none");
-        $("#kigyo").removeClass("display-none");
-        $("#changeEmployeeCode").hide();
-    } else {
-        //更新
-        $("#lblEmployeeCode").removeClass("display-none");
-        $("#kigyoName").removeClass("display-none");
-        $("#paidHolidayKanri").removeClass("display-none");
-        $("#commandCopy").removeClass("display-none");
-        $("#commandUpdate").removeClass("display-none");
-    }
-
-    //新単価開始日判断
-    asjCheckNewTankaStartDate();
-    //新交通費開始日判断
-    asjCheckNewTrafficCostStartDate();
-    //研修情報の設定
-    asjSetTraineeInfo(1);
-
-    //「有休管理フラグ」が「管理しない」の場合、有休管理ボタンを非表示に
-    var $paidHolidayKanriFlag = $("#paidHolidayKanriFlag");
-    if ($paidHolidayKanriFlag.val() === PAID_HOLIDAY_KANRI_UNUSED) {
-        $("#paidHolidayKanri").addClass("display-none");
-    }
-
-    //締済みの場合、所定時間・日数を非活性にする
-    $(".disabled-true").prop("disabled", true);
-
-    if (vResetFlg) {
-        aspit.closeLoadingWait();
-    } else {
-        //検索実行
-        asSearchMeisai(aspit.getFormData(searchForm, null, null));
+            .always(xTempFunction);
     }
 }
 
@@ -1402,10 +1407,9 @@ function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
         //初回検索の場合、明細部を非表示
         $initializeFlag.val("0");
         $("#resultContainer").hide();
-    } else {
-        //処理待ち画像非表示化
-        aspit.closeLoadingWait();
     }
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 /**
@@ -2640,7 +2644,8 @@ function asTabInfoConfirmAlert_Work() {
  * [企業変更時処理] Ajaxにて労働時間警告管理設定の研修情報を再取得する。
  *
  */
-function asAjax_WorkWarningSettingsSelect() {
+function afAjax_WorkWarningSettingsSelect() {
+    var dfd = $.Deferred();
     //処理待ち画像表示
     aspit.openLoadingWait();
     var sendArray = $("#tenpo").toArray();
@@ -2648,14 +2653,16 @@ function asAjax_WorkWarningSettingsSelect() {
 
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "asAjax_WorkWarningSettingsSelect"
+        name: "afAjax_WorkWarningSettingsSelect"
         , url: URL_LOAD_VIEW05
         , data: data
         , success: function (jsonData) { // 正常系処理
             //労働時間警告管理設定セレクトの書き換え処理
             asRewriteWorkWarningKanriSettingsList(jsonData);
         }
+        , complete: dfd.resolve
     });
+    return dfd.promise();
 }
 
 /**
@@ -2718,7 +2725,8 @@ function asOnchangeTenpo_GetKintaiBaseInfo() {
  *
  * @param {boolean} vNeedCloseLoadingWait 処理待ち画像非表示化が必要ならTrue（不要のときは未指定 or False）
  */
-function asLoadShiftPattern(vNeedCloseLoadingWait) {
+function afLoadShiftPattern(vNeedCloseLoadingWait) {
+    var dfd = $.Deferred();
     //処理待ち画像表示
     aspit.openLoadingWait();
 
@@ -2740,7 +2748,7 @@ function asLoadShiftPattern(vNeedCloseLoadingWait) {
 
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "asLoadShiftPattern"
+        name: "afLoadShiftPattern"
         , url: $formShiftPattern.prop("action")
         , data: data
         , success: function (jsonData) { // 正常系処理
@@ -2753,8 +2761,10 @@ function asLoadShiftPattern(vNeedCloseLoadingWait) {
             if (vNeedCloseLoadingWait) {
                 aspit.closeLoadingWait();
             }
+            dfd.resolve();
         }
     });
+    return dfd.promise();
 }
 
 /**
@@ -2855,7 +2865,7 @@ function asjCheckTenpoStart() {
         $("#newBusho").prop("disabled", false);
     }
     if ($("#initializeFlag").val() === "0") {
-        asLoadShiftPattern(true);
+        afLoadShiftPattern(true);
     }
 }
 
@@ -3309,7 +3319,7 @@ function asjOnchangeShiftPattern(xId) {
 
         //Ajax呼び出し
         aspit.ajaxJSON({
-            name: "asLoadShiftPattern"
+            name: "afLoadShiftPattern"
             , url: $formShiftPattern.prop("action")
             , data: data
             , success: function (jsonData) { // 正常系処理
