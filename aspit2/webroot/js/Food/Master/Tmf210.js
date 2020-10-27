@@ -1496,7 +1496,7 @@ function asControlItemByKigyoData() {
         $("#taxRateKubun").find("option").filter("[value=" + otherMaster["taxRateKubunDefault"] + "]").prop("selected", true);
     }
     //企業セレクト変更時は、常に初期値による初期化が必要なのでフラグを立てておく（ただし、複写登録の場合のみ除外）
-    if ($("#isDuplicate").val() !== '1') {
+    if ($("#isDuplicate").val() !== "1") {
         $needInitializeTaxRateKubun.val("1");
     }
     // 承認ルート
