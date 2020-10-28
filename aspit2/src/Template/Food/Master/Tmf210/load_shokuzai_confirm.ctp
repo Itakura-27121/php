@@ -32,6 +32,7 @@ use App\View\AspitFoodView;
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成（原案） by 吉村
  * @version  Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
+ * @version  Rev 20.10.26 No.202 【保守】食材マスタの複写登録について（help-5830） by 鈴木
  */
 //colSpanを計算（単価ヘッダは3価まで表示した場合を考慮）
 $colSpan = 1 + ($shokuzai->isUpdateMode() ? 1 : 0);
@@ -1111,6 +1112,7 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
     <?= $this->AspitFood->hidden('tankaExistFlag_3', ['value' => $shokuzai->getValue('tankaExistFlag_3')]) ?>
     <?= $this->AspitFood->hidden('tankaExistFlagOriginal_3', ['value' => $shokuzai->getValue('tankaExistFlagOriginal_3')]) ?>
     <?= $this->AspitFood->hidden('tankaDeleteNGFlag_3', ['value' => $shokuzai->getValue('tankaDeleteNGFlag_3')]) ?>
+    <?= $this->AspitFood->hidden('isDuplicate', ['id' => 'isDuplicate', 'value' => $requestData['isDuplicate']]) ?>
     <?php // 食の安心情報 （FDB企業CDは画面表示時の情報を引き継ぐ）?>
     <?= $this->AspitFood->hidden('hidShohinName', ['value' => $shokuzai->getValue('shohinInfo_shohinName')]); ?>
     <?= $this->AspitFood->hidden('hidMakerCd', ['value' => $shokuzai->getValue('shohinInfo_makerCode')]); ?>
