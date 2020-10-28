@@ -259,7 +259,7 @@ class Tmf210Controller extends BaseAspitMasterController
         $validateError = false;
         $errorDeliveryPatternList = [];
         $isDeliveryPatternChangeControl = false;
-        $isDuplicate = ($requestData['commandId'] === 'commandDuplicate');
+        $requestData['isDuplicate'] = ($requestData['commandId'] === 'commandDuplicate' || $requestData['isDuplicate'] === '1') ? '1' : '0';
 
         try {
             $dao = new Tmf210Dao($this);
@@ -591,7 +591,7 @@ class Tmf210Controller extends BaseAspitMasterController
 
         //View変数の初期化
         $this->set(compact('resultCode', 'resultMessage', 'shoriPhase', 'requestData', 'shokuzai', 'unitData',
-            'controlMaster', 'shiiresakiMaster', 'shokuzaiRuleMaster', 'otherMaster', 'validateError', 'errorDeliveryPatternList', 'isDeliveryPatternChangeControl', 'isDuplicate'));
+            'controlMaster', 'shiiresakiMaster', 'shokuzaiRuleMaster', 'otherMaster', 'validateError', 'errorDeliveryPatternList', 'isDeliveryPatternChangeControl'));
     }
 
     /**

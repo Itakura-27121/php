@@ -1437,6 +1437,7 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
     <?= $this->AspitFood->hidden('tankaExistFlag_3', ['value' => $shokuzai->getValue('tankaExistFlag_3')]) ?>
     <?= $this->AspitFood->hidden('tankaExistFlagOriginal_3', ['value' => $shokuzai->getValue('tankaExistFlagOriginal_3')]) ?>
     <?= $this->AspitFood->hidden('tankaDeleteNGFlag_3', ['value' => $shokuzai->getValue('tankaDeleteNGFlag_3')]) ?>
+    <?= $this->AspitFood->hidden('isDuplicate', ['id' => 'isDuplicate', 'value' => $requestData['isDuplicate']]) ?>
     <?php // 入力リセット用情報（画面表示時の設定を保持する） ?>
     <?= $this->AspitFood->hidden('prevTankaInfoFlag_ForReset', ['value' => $shokuzai->getValue('prevTankaInfoFlag')]); ?>
     <?= $this->AspitFood->hidden('tankaExistFlag_2_ForReset', ['value' => $shokuzai->getValue('tankaExistFlag_2')]) ?>
@@ -1510,4 +1511,3 @@ $colSpan_tankaHeader = $colSpan * (1 + ($shokuzai->getValue('tankaExistFlag_2') 
 
 <?= $this->AspitFood->hidden('otherMaster', ['value' => json_encode($otherMaster)]) ?>
 <?= $this->AspitFood->hidden('resultCode', ['value' => $resultCode]) ?>
-<?= $this->AspitFood->hidden('isDuplicate', ['id' => 'isDuplicate', 'value' => $isDuplicate ? '1' : '0']) ?>
