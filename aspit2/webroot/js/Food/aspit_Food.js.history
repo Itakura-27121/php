@@ -56,6 +56,7 @@
  *              : Rev 20.1.22  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） openSearchLayer、addTextSearchLayer について、initialize()した後の３秒後に処理待ち画像を非表示にする処理を削除 by 川村
  *              : Rev 20.3.6   No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） KigyoShokuzaiExistsCheck.jsにて「企業食材名称検索」選択中は範囲指定選択によるToテキストを活性化しないように修正 by 川村
  *              : Rev 20.3.6   No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） KigyoShokuzaiExistsCheck.jsにて前方一致選択中の検索方法変更によるToテキストの活性状態を維持 by 川村
+ *              : Rev 20.10.29 【保守】No.201 【新勤怠】従業員マスタの「新規登録」押下後の遷移が遅い createSelectboxDeferred() に引数 vIgnoreEmpty を追加 by 松尾
  *              : 
  *              : 
  *              : 

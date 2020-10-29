@@ -68,6 +68,7 @@
  * @version Rev 18.4.18  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version Rev 19.2.1   No.17_089 勤怠大改修PJ_3次（s-682） 有休対応 by 吉村み
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version Rev 20.10.29 【保守】No.201 【新勤怠】従業員マスタの「新規登録」押下後の遷移が遅い by 松尾
  */
 
 //DateObj
@@ -556,7 +557,7 @@ function afOnloadOnce() { // jshint ignore:line
         };
     };
     var hidBusho = $("#hidBusho").val();
-    dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "pkey", "name", bushoCriteriaFactory, hidBusho, false);
+    dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "pkey", "name", bushoCriteriaFactory, hidBusho, false, undefined, undefined, true);
     //新部署セレクト用
     var newBushoCriteriaFactory = function () {
         var kigyoCode = 0;
