@@ -38,6 +38,7 @@ use Cake\Http\Response;
  * @version  Rev 19.5.22  No.17_089 勤怠大改修PJ_3次（s-682） アップロード時の登録不可対応 by 力久
  * @version  Rev 19.11.6  N#04792 従業員の新規登録ができない by 力久
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 20.10.29 【保守】No.201 【新勤怠】従業員マスタの「新規登録」押下後の遷移が遅い by 松尾
  */
 class Tmf611Controller extends BaseAspitMasterController
 {

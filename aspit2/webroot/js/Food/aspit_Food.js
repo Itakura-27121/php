@@ -2932,9 +2932,10 @@ if (typeof (window.Aspit) === "undefined") {
      * @param {boolean}      [vKeepSelected]   true指定時は、可能な場合選択項目を引き継ぐ。
      * @param {object}       [vPreData]        先頭追加項目の指定。省略可。選択無しなどの指定用。
      * @param {object}       [vPostData]       末尾追加項目の指定。省略可。
+     * @param {boolean}      [vIgnoreEmpty]    true指定時は、要素無しをエラー扱いとしない。省略した場合はfalse。
      * @returns {*} セレクトボックス用のDeferredインタフェース
      */
-    Aspit.prototype.createSelectboxDeferred = function (vType, vSelector, vValueKey, vTextKey, vCriteriaFactory, vDefault, vKeepSelected, vPreData, vPostData) {
+    Aspit.prototype.createSelectboxDeferred = function (vType, vSelector, vValueKey, vTextKey, vCriteriaFactory, vDefault, vKeepSelected, vPreData, vPostData, vIgnoreEmpty) {
         if (!vSelector) {
             return new Error("vSelector is not specified.");
         }
@@ -2993,6 +2994,7 @@ if (typeof (window.Aspit) === "undefined") {
             } else {
                 xPostData = vPostData;
             }
+            var xIgnoreEmpty = vIgnoreEmpty === true;
 
             /**
              * セレクトボックスの<option>を構築。
@@ -3033,7 +3035,7 @@ if (typeof (window.Aspit) === "undefined") {
                         return true;
                     } else {
                         aspit.log(vSelector + "のoption無し", "createSelectboxContents");
-                        return false;
+                        return xIgnoreEmpty;
                     }
                 } catch (e) {
                     aspit.log(e, "createSelectboxContents:" + vSelector);
