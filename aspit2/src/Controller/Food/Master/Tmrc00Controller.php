@@ -184,7 +184,6 @@ class Tmrc00Controller extends BaseAspitMasterController
             'fcmode'         => FcMode::NORMAL,
             'createDateTime' => '',
             'pageCode'       => '0',
-            'hidBackUrl'     => '',
         ];
         if (is_array($requestData['tenpo'])) {
             $requestData['tenpo'] = implode(',', $requestData['tenpo']);
@@ -223,7 +222,6 @@ class Tmrc00Controller extends BaseAspitMasterController
             $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
-
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'workUserType', 'fcmode', 'isTenpo'
