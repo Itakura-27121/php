@@ -74,6 +74,13 @@ class Tmrc00Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13006, 0);
 
             //・変数初期化処理
+            $requestData = $this->request->getQuery();
+            $requestData += [
+                'hidBackUrl'     => '',
+            ];
+            if ($requestData['hidBackUrl'] !== '') {
+                $requestData['hidBackUrl'] = AspitPath::getBaseUrlOfAsp() . '/food/tm_order/' . $requestData['hidBackUrl'] . '/default.asp';
+            }
             $dao = new Tmrc00Dao($this);
             $today = date_create_immutable('today');
             $searchFormData = [
@@ -85,7 +92,6 @@ class Tmrc00Controller extends BaseAspitMasterController
                 //管理者は3年前までの日付も指定可能
                 $searchFormData['minYear'] -= 3;
             }
-
             $aspitSession = $this->getAspitSession();
             $workUserType = $aspitSession->workUserType();
             switch ($workUserType) {
@@ -144,7 +150,7 @@ class Tmrc00Controller extends BaseAspitMasterController
             $this->addJsStringParameter('PDF_URL', AspitPath::getBaseUrlOfPhp() . '/file/food/master/tmrc00/通常とは異なる締め処理説明.pdf');
 
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'workUserType'));
+            $this->set(compact('searchFormData', 'workUserType', 'requestData'));
         } catch (AspitException $e) {
             $this->logger->error('Tmrc00Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -178,13 +184,9 @@ class Tmrc00Controller extends BaseAspitMasterController
             'fcmode'         => FcMode::NORMAL,
             'createDateTime' => '',
             'pageCode'       => '0',
-            'hidBackUrl'     => '',
         ];
         if (is_array($requestData['tenpo'])) {
             $requestData['tenpo'] = implode(',', $requestData['tenpo']);
-        }
-        if ($requestData['hidBackUrl'] !== '') {
-            $requestData['hidBackUrl'] = AspitPath::getBaseUrlOfAsp() . '/food/tm_order/' . $requestData['hidBackUrl'] . '/default.asp'
         }
         $dao = new Tmrc00Dao($this);
         $aspitSession = $this->getAspitSession();
@@ -220,7 +222,6 @@ class Tmrc00Controller extends BaseAspitMasterController
             $this->logger->error('Tmrc00Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
-
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'workUserType', 'fcmode', 'isTenpo'
