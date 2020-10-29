@@ -178,9 +178,13 @@ class Tmrc00Controller extends BaseAspitMasterController
             'fcmode'         => FcMode::NORMAL,
             'createDateTime' => '',
             'pageCode'       => '0',
+            'hidBackUrl'     => '',
         ];
         if (is_array($requestData['tenpo'])) {
             $requestData['tenpo'] = implode(',', $requestData['tenpo']);
+        }
+        if ($requestData['hidBackUrl'] !== '') {
+            $requestData['hidBackUrl'] = AspitPath::getBaseUrlOfAsp() . '/food/tm_order/' . $requestData['hidBackUrl'] . '/default.asp'
         }
         $dao = new Tmrc00Dao($this);
         $aspitSession = $this->getAspitSession();

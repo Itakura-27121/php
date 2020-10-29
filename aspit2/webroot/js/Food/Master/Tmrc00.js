@@ -57,7 +57,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //帳票設定（コマンドリスト）
                 aspit.openConfigurePdfLayer();
                 break;
-
+            case "commandGoBack":
+                //戻る（コマンドリスト）
+                backToPrePageForm.submit();
+                break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
                 asToggleSearchBlock(true);
