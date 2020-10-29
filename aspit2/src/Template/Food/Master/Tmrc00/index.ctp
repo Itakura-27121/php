@@ -40,7 +40,9 @@ use App\View\AspitFoodView;
 <!--コマンドリスト（右側）-->
 <li id="commandLoadHistoryLayer" class="text-button command-button display-none">出力履歴</li>
 <li id="commandConfigurePdf" class="text-button command-button display-none">帳票設定</li>
-
+<?php if ($requestData['hidBackUrl']): ?>
+    <li id="commandGoBack" class="text-button command-button">戻る</li>
+<?php endif; ?>
 <?php if ($urlOfBackToMenu): ?>
     <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
 <?php else: ?>
@@ -183,5 +185,7 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
+<?php /*▼▼▼ 画面遷移用フォーム ▼▼▼*/ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'backToPrePageForm', 'type' => 'post', 'url' => $requestData['hidBackUrl']]); ?>
 
 
