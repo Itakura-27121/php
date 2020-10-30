@@ -582,7 +582,8 @@ function afOnloadOnce() { // jshint ignore:line
         }
         return {
             "kigyoCode": kigyoCode,
-            "tenpoPKey": tenpoPKey
+            "tenpoPKey": tenpoPKey,
+            "ignoreWorkTenpo": 1
         };
     };
     var hidNewBusho = $("#hidNewBusho").val();
