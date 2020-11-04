@@ -180,5 +180,5 @@ use App\View\AspitFoodView;
 
 <?php /*▼▼▼ 画面遷移用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'backToPrePageForm', 'type' => 'post', 'url' => $requestData['hidBackUrl']]); ?>
-
+<?= $this->AspitFood->formEnd(); ?>
 
