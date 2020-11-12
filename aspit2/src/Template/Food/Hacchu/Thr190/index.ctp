@@ -122,7 +122,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                         表示内容
                     </td>
                     <td>
-                        <?= $this->AspitFood->radio('meisaiDataKubun', Thr190Define::getMeisaiDataKubunList(), ['val' => Thr190Define::MEISAI_DATA_KUBUN_QUANTITY]); ?>
+                        <?= $this->AspitFood->radio('meisaiDataKubun', Thr190Define::getMeisaiDataKubunList(), ['val' => Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU]); ?>
                     </td>
                 </tr>
             <?php endif; ?>
