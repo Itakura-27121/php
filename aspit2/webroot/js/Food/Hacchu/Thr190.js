@@ -366,7 +366,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.showHacchuComment).prop("checked", aspit.loadCookie("showHacchuComment", 0));
     $(searchForm.unitKubun).val([aspit.loadCookie("unitKubun", 1)]);
     $(searchForm.showMeisaiCode).val([aspit.loadCookie("showMeisaiCode", 0)]);
-    $(searchForm.meisaiDataKubun).val([aspit.loadCookie("meisaiDataKubun", 1)]);
+    $(searchForm.meisaiDataKubun).val([aspit.loadCookie("meisaiDataKubun", 3)]);
     $(searchForm.targetDateRange).val(aspit.loadCookie("targetDateRange", 7));
     //表示制御
     asToggleSearchBlock(true);
