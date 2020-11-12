@@ -134,9 +134,9 @@ class Thr190Define
     public static function getMeisaiDataKubunList(): array
     {
         return [
+            Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU => '数量／金額',
             Thr190Define::MEISAI_DATA_KUBUN_QUANTITY         => '数量',
             Thr190Define::MEISAI_DATA_KUBUN_KINGAKU          => '金額',
-            Thr190Define::MEISAI_DATA_KUBUN_QUANTITY_KINGAKU => '数量／金額',
         ];
     }
 
