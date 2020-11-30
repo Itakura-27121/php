@@ -47,6 +47,7 @@
  *
  * @version  Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
+ * @version  Rev 20.11.30 No.212 【保守対応】発注入力画面更新対象なしについて（help-6168） by 松尾
  */
 
 /**
@@ -1621,7 +1622,7 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                                             $("#page").val(nextPageVal);
                                             nextPage.val(parseInt(nextPageVal) + 1);
                                             //最終行情報の更新
-                                            $("#maxRowNumber").val($(".detail-table-row").length);
+                                            $("#maxRowNumber").val($(".detail-table-row").last().prop("id").replace("meisaiRow_", ""));
                                         }
                                     }
                                     , error: asSearchMeisai_error
