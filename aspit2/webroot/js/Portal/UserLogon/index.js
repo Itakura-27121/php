@@ -29,7 +29,10 @@ $(function(){
 	        alert("会員様コードは半角英数字で入力してください。");
 	        logonForm.UserID.focus();
 	        return false;
-	    }
+		}
+		
+		$('.btn-logon').prop('disabled', true);
+		
 	    return true;
     });
 });

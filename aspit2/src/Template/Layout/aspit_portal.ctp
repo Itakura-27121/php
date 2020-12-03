@@ -41,7 +41,7 @@ use App\Common\Utility\AspitPath;
 <?= $this->Html->script('lib/underscore.string-2.3.0.min.js'); ?>
 <?= $this->Html->script('lib/moment.min.2.5.1.js'); ?>
 <?= $this->Html->script('lib/decimal-7.1.1.min.js') . PHP_EOL; ?>
-<?= $this->Html->script(get_holidays_aspit_js_lib()) . PHP_EOL; ?>
+<?= $this->Html->script('lib/holidays-17.10.25.js') . PHP_EOL; ?>
 
 <?= $this->AspitFood->makeScript(
 		[
@@ -54,8 +54,6 @@ use App\Common\Utility\AspitPath;
 <?= $this->Html->script('Portal/common/content_resize_parent.js'); ?>
 <?= $this->Html->script('Portal/common/aspit-message.js'); ?>
 <?= $this->Html->script('Portal/common/moment.js'); ?>
-<?= $this->Html->script('Portal/common/js_calender.js'); ?>
-<?= $this->Html->script('Portal/common/calendar_button.js'); ?>
 <?= $this->Html->script('Portal/common/tkf110.js'); ?>
 <?= $this->Html->script('Portal/aspit_Food'); ?>
 <?= $this->Html->script('Portal/common/detail_header.js'); ?>
@@ -66,10 +64,9 @@ use App\Common\Utility\AspitPath;
 <!-- その他個別設定 -->
 <?= $this->fetch('script') ?>
 
-<link rel="icon" href="./common/img/Aspit.ico" type="image/x-icon" />
 </head>
 
-<body>
+<body onload="<?= $onload ?? '' ?>" onunload="<?= $onunload ?? '' ?>">
 <?php $isSp =$this->isSmartphone() || $this->isTablet(); ?>
 	<div id="header" <?php if($isSp): ?> class="sp-header" <?php endif; ?>>
 		<?php

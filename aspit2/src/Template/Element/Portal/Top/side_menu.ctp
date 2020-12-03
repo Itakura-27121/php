@@ -17,6 +17,36 @@ $ulOption = ['class' => 'list-group'];
 $aspitSession = new AspitSession($this->request->session());
 ?>
 <?= $this->html->script('Portal/top/side_menu') ?>
+<?php if($portalMenu['quickView']): ?>
+
+<ul class="list">
+	<li class="list-item">
+		<a class="Parent-header nolink" data-toggle="collapse" href="#qu0" aria-expanded="true" >
+			クイックビュー		
+			<span class="float-right pointer" aria-expanded="true">
+				<?= $this->Html->image('Portal/common/close_white.png', ['style' => 'width:16px;']) ?>
+			</span>
+		</a>
+		<div id="qu0" class="panel-collapse collapse in">
+			<?php
+				foreach($portalMenu['quickView'] ?? [] as $item){
+						$quickView[] = $this->Html->link(
+							$item['ﾀｲﾄﾙ'].$arrowItem
+							, Configure::read('AspitPortal.rootUrl').LinkConverter::convertParamUrl($item['LinkURL'], 'popup=1')
+							, [
+									'escapeTitle' => false
+									, 'class' => 'firstview-link'
+							]);
+				}
+			?>
+			<?= $this->Html->nestedList($quickView??[],$ulOption,$listOption) ?>
+		</div>
+	</li>
+</ul>	
+<?php endif; ?>
+
+
+
 <?php if($portalMenu['shortcutEnable']): ?>
 <ul class="list">
 	<li class="list-item">
@@ -36,6 +66,7 @@ $aspitSession = new AspitSession($this->request->session());
 			<?php
 				foreach($portalMenu['shortcutMenu'] ?? [] as $item){
 					if($item['isPopUp'] ?? false){
+						$isTimeRecorder = strpos($item ['link'], 'tbf230') !== false;
 						$side_shortcutList[] = $this->Form->linkWithForm(
 								$item['title'].$arrowItem
 								, ['controller'=> 'top', 'action' => 'index']
@@ -44,10 +75,11 @@ $aspitSession = new AspitSession($this->request->session());
 								,'data' => [
 										'strPath' => LinkConverter::convertAspUrl($item['link'])
 										,'MenuId' => $item['id']
+										,'isPost' => $item['isPost']
 										],
 								'class' => 'popup-form-link',
 								'target' => (strpos($item ['link'], 'tbf230') === false) ? 'subWindow' : 'TimeRecorder',
-								'data-is-timerecorder' => strpos($item ['link'], 'tbf230') !== false,
+								'data-is-timerecorder' => $isTimeRecorder,
 							]
 						);
 					}else{
@@ -212,6 +244,19 @@ $oddEvenClass = [
 					</a>
 				</li>
 				<?php endif; ?>
+				
+				<?php if(in_array($aspitSession->logonUserType(), [UserType::ASPIT])): ?>
+					<?php if(!$portalMenu['switchingChk']): ?>
+					<li class="list-group <?= $oddEvenClass[$isEven = !$isEven] ?>">
+						<?= $this->Html->link(
+								'企業・ユーザー紐付け設定<span class="float-right icon-gray symbol-next"></span>'
+								, ['controller' => 'switching']
+								, ['escapeTitle' => false]
+						); ?>
+					</li>
+					<?php endif; ?>
+				<?php endif; ?>
+			
 			</ul>
 		</div>
 	</li>

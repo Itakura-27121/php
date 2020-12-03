@@ -173,4 +173,26 @@ abstract class BaseAspitPortalController extends BaseAspitController
         }
         return true;
     }
+
+    
+    /**
+     * 指定した文字列・ファイル名・コンテンツタイプでダウンロードさせる。
+     *
+     * @param string $string      ダウンロード内容の文字列。
+     * @param string $fileName    ファイル名。
+     * @param string $contentType コンテンツタイプ（csvなど）
+     * @return Response|null|static ダウンロード用のレスポンス。
+     */
+    protected function getDownloadResponseByString(string $string, string $fileName, string $contentType)
+    {
+        $response = $this->response;
+        $response = $response->withType($contentType);
+        // ボディーをセット
+        /* @var Response $response */
+        $response = $response->withStringBody(mb_convert_encoding($string, "SJIS", "UTF-8"));
+        // ダウンロードファイル名をセット
+        $response = $response->withDownload($fileName);
+        return $response;
+    }
+
 }

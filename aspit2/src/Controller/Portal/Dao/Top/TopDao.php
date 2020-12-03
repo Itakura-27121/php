@@ -29,6 +29,7 @@ class TopDao extends BaseAspitPortalDao
 			'brcCd' => $session->logonBrcCode(),
 			'userType' => $session->logonUserType(),
 			'kubun' => $this->getRiyoKubunForKigyo(),
+			'aspitId' =>  $session->aspitId(),
 			'sysDate' => date('Y/m/d'),
 			'sysDatetime' => date('Y/m/d H:i:s'),
 		];
@@ -301,10 +302,14 @@ SQL;
 SQL;
 		$menu = $this->prepareWithData($sql)->selectArrayData();
 		array_walk($menu, function(&$item){
-			$addParam = ($item['機能ﾎﾟｰﾀﾙ存在ﾌﾗｸﾞ'] == 1) && ($item['PC起動区分'] == 2);
+			$isTimeRecorder = strpos($item ['LinkURL'], 'tbf230') !== false;
+			$isPopup = ($item['機能ﾎﾟｰﾀﾙ存在ﾌﾗｸﾞ'] == 1) && ($item['PC起動区分'] == 2);
 			$isPhp = strpos($item['LinkURL'], AspitPath::getBasePathOfPhp()) !== false;
+			$addParam = $isPopup && (!$isTimeRecorder || $isPhp);
 			$item['LinkURL'] .= $addParam ? (strpos($item['LinkURL'], '?') === false ? '?' : '&' ).($isPhp ? 'popup=1' : 'hidStartMode=2') : '';
-			$item['isPopUp'] = $addParam;
+			$item['isPopUp'] = $isPopup;
+			$item['isTimeRecorder'] = $isTimeRecorder;
+			$item['isPost'] = $isTimeRecorder && !$isPhp;
 		});
 		return $menu;
 	}
@@ -403,13 +408,68 @@ SQL;
 		$menu = $this->prepareWithData($sql)->selectArrayData();
 		
 		array_walk($menu, function(&$item){
-			$addParam = ($item['機能ﾎﾟｰﾀﾙ存在ﾌﾗｸﾞ'] == 1) && ($this->isTablet() ? ($item['ﾀﾌﾞﾚｯﾄ起動区分'] == 2) : ($item['ｽﾏｰﾄﾌｫﾝ起動区分'] == 2));
+			$isTimeRecorder = strpos($item ['LinkURL'], 'tbf230') !== false;
+			$isPopup = ($item['機能ﾎﾟｰﾀﾙ存在ﾌﾗｸﾞ'] == 1) && ($this->isTablet() ? ($item['ﾀﾌﾞﾚｯﾄ起動区分'] == 2) : ($item['ｽﾏｰﾄﾌｫﾝ起動区分'] == 2));
 			$isPhp = strpos($item['LinkURL'], AspitPath::getBasePathOfPhp()) !== false;
+			$addParam = $isPopup && (!$isTimeRecorder || $this->isSmartphone() || $isPhp);
 			$item['LinkURL'] .= $addParam ? (strpos($item['LinkURL'], '?') === false ? '?' : '&' ).($isPhp ? 'popup=1' : 'hidStartMode=2') : '';
-			$item['isPopUp'] = $addParam;
+			$item['isPopUp'] = $isPopup;
+			$item['isTimeRecorder'] = $isTimeRecorder && !$this->isSmartphone();
+			$item['isPost'] = $isTimeRecorder && !$isPhp;
 		});
 		
 		return $menu;
+	}
+	
+	/**
+	 * 特殊ショートカットメニューを返す
+	 */
+	public function indexFindQuickViewMenu() :array {
+		$i = new CountUpIdx();
+
+		$sql = <<< SQL
+			SELECT M_ﾒﾆｭｰ定義.GPID
+			      ,M_ﾒﾆｭｰ定義.ﾒﾆｭｰID
+			      ,M_ﾒﾆｭｰ定義.ｻﾌﾞﾒﾆｭｰID
+			      ,M_ﾒﾆｭｰ定義.表示順位
+			      ,M_ﾒﾆｭｰ定義.ﾀｲﾄﾙ
+			      ,M_ﾒﾆｭｰ定義.LinkURL
+			  FROM M_ﾒﾆｭｰ定義
+			  LEFT JOIN (SELECT * FROM M_未使用PGﾒﾆｭｰ
+			              WHERE 企業CD = :comCd{$i}
+			                AND ﾕｰｻﾞID = :userId{$i}) WK_未使用ﾒﾆｭｰ
+			    ON M_ﾒﾆｭｰ定義.GPID=WK_未使用ﾒﾆｭｰ.GPID
+			   AND M_ﾒﾆｭｰ定義.ﾒﾆｭｰID=WK_未使用ﾒﾆｭｰ.ﾒﾆｭｰID
+			   AND M_ﾒﾆｭｰ定義.ｻﾌﾞﾒﾆｭｰID=WK_未使用ﾒﾆｭｰ.ｻﾌﾞﾒﾆｭｰID
+			   AND M_ﾒﾆｭｰ定義.LinkURL=WK_未使用ﾒﾆｭｰ.LinkURL
+			  LEFT JOIN M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ
+			    ON M_ﾒﾆｭｰ定義.ﾒﾆｭｰID=M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.ﾒﾆｭｰ番号
+			 WHERE M_ﾒﾆｭｰ定義.GPID =  :userType{$i}
+
+SQL;
+		if(!$this->isUserType(UserType::ASPIT)){
+			$sql .= <<< SQL
+			   AND M_ﾒﾆｭｰ定義.ﾒﾆｭｰID IN
+			          (SELECT M_ﾒﾆｭｰ管理.ﾒﾆｭｰ番号
+			             FROM M_ﾒﾆｭｰ管理
+			            WHERE M_ﾒﾆｭｰ管理.企業CD = :comCd{$i}
+			              AND M_ﾒﾆｭｰ管理.ﾕｰｻﾞID = :userId{$i}
+			          )
+SQL;
+		}
+			$sql .= <<< SQL
+			   AND WK_未使用ﾒﾆｭｰ.ﾒﾆｭｰID Is Null
+			   AND ISNULL(M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.FDBﾒﾆｭｰﾌﾗｸﾞ, 0) <> 1
+			   AND ISNULL(M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.携帯ﾒﾆｭｰﾌﾗｸﾞ, 0) <> 1
+			   AND M_ﾒﾆｭｰ定義.特殊ｼｮｰﾄｶｯﾄ対応ﾌﾗｸﾞ = 1
+			 ORDER BY M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.表示順
+			         ,M_ﾒﾆｭｰ定義.ﾒﾆｭｰID
+			         ,M_ﾒﾆｭｰ定義.ｻﾌﾞﾒﾆｭｰID
+			         ,M_ﾒﾆｭｰ定義.表示順位
+SQL;
+
+		return $this->prepareWithData($sql)->selectArrayData();
+
 	}
 
 	/**
@@ -554,6 +614,75 @@ SQL;
 		return $this->prepareWithData($sql)->selectArrayData();
 	}
 
+	/**
+	 * 特殊ショートカットメニューを取得する（SP）
+	 * @return array
+	 */
+	public function indexFindQuickViewMenuForSp() : array{
+		$i = new CountUpIdx();
+
+		$sql = <<< SQL
+			SELECT M_ﾒﾆｭｰ定義.ﾒﾆｭｰID
+			      ,M_ﾒﾆｭｰ定義.ｻﾌﾞﾒﾆｭｰID
+			      ,M_ﾒﾆｭｰ定義.ﾀﾌﾞﾚｯﾄｻﾌﾞﾒﾆｭｰID
+			      ,ISNULL(M_ﾀﾌﾞﾚｯﾄｻﾌﾞﾒﾆｭｰ.ﾀﾌﾞﾚｯﾄｻﾌﾞﾒﾆｭｰ名称,'') AS ﾀﾌﾞﾚｯﾄｻﾌﾞﾒﾆｭｰ名称
+			      ,M_ﾒﾆｭｰ定義.表示順位
+			      ,M_ﾒﾆｭｰ定義.ﾀｲﾄﾙ
+			      ,M_ﾒﾆｭｰ定義.LinkURL
+			  FROM M_ﾒﾆｭｰ定義
+			  LEFT JOIN (SELECT * FROM M_未使用PGﾒﾆｭｰ 
+			              WHERE 企業CD = :comCd{$i}
+			                AND ﾕｰｻﾞID = :userId{$i} ) WK_未使用ﾒﾆｭｰ
+			    ON M_ﾒﾆｭｰ定義.GPID = WK_未使用ﾒﾆｭｰ.GPID 
+			   AND M_ﾒﾆｭｰ定義.ﾒﾆｭｰID = WK_未使用ﾒﾆｭｰ.ﾒﾆｭｰID 
+			   AND M_ﾒﾆｭｰ定義.ｻﾌﾞﾒﾆｭｰID = WK_未使用ﾒﾆｭｰ.ｻﾌﾞﾒﾆｭｰID 
+			   AND M_ﾒﾆｭｰ定義.LinkURL = WK_未使用ﾒﾆｭｰ.LinkURL
+			  LEFT JOIN M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ
+			    ON M_ﾒﾆｭｰ定義.ﾒﾆｭｰID = M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.ﾒﾆｭｰ番号
+			  LEFT JOIN M_ﾀﾌﾞﾚｯﾄｻﾌﾞﾒﾆｭｰ
+			    ON M_ﾒﾆｭｰ定義.ﾀﾌﾞﾚｯﾄｻﾌﾞﾒﾆｭｰID = M_ﾀﾌﾞﾚｯﾄｻﾌﾞﾒﾆｭｰ.ﾀﾌﾞﾚｯﾄｻﾌﾞﾒﾆｭｰID
+			
+			 WHERE M_ﾒﾆｭｰ定義.GPID = :userType{$i}
+			   AND M_ﾒﾆｭｰ定義.特殊ｼｮｰﾄｶｯﾄ対応ﾌﾗｸﾞ = 1
+			   AND WK_未使用ﾒﾆｭｰ.ﾒﾆｭｰID Is Null
+			   AND M_ﾒﾆｭｰ定義.ﾀﾌﾞﾚｯﾄｻﾌﾞﾒﾆｭｰID <> 0
+
+SQL;
+		if(!$this->isUserType(UserType::ASPIT)){
+			$sql .= <<< SQL
+			   AND M_ﾒﾆｭｰ定義.ﾒﾆｭｰID IN
+			          (SELECT M_ﾒﾆｭｰ管理.ﾒﾆｭｰ番号
+			             FROM M_ﾒﾆｭｰ管理
+			            WHERE M_ﾒﾆｭｰ管理.企業CD = :comCd{$i}
+			              AND M_ﾒﾆｭｰ管理.ﾕｰｻﾞID = :userId{$i}
+			          )
+SQL;
+		}
+			
+		// デバイスタイプ判定「iPhone」がTrueの場合
+		if($this->eqDeviceType(Device::IPHONE)){
+			$sql .= ' AND ISNULL(M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.ｽﾏｰﾄﾌｫﾝﾒﾆｭｰﾌﾗｸﾞ, 0) <> 0';
+		}
+		// デバイスタイプ判定「IPAD」がTrueの場合
+		if($this->eqDeviceType(Device::IPAD)){
+			$sql .= ' AND ISNULL(M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.ﾀﾌﾞﾚｯﾄﾒﾆｭｰﾌﾗｸﾞ, 0) <> 0';
+		}
+		// 接続端末がAndroid Tabletである場合
+		if($this->eqDeviceType(Device::ANDROID_TABLET)){
+			$sql .= ' AND ISNULL(M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.ﾀﾌﾞﾚｯﾄﾒﾆｭｰﾌﾗｸﾞ, 0) = 2';
+		}
+		// 接続端末がAndroid SmartPhoneである場合
+		if($this->eqDeviceType(Device::ANDROID_PHONE)){
+			$sql .= ' AND ISNULL(M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ.ｽﾏｰﾄﾌｫﾝﾒﾆｭｰﾌﾗｸﾞ, 0) = 2';
+		}
+		$sql .= <<< SQL
+			 ORDER BY M_ﾒﾆｭｰ定義.ﾀﾌﾞﾚｯﾄｻﾌﾞﾒﾆｭｰID
+			         ,M_ﾒﾆｭｰ定義.ｻﾌﾞﾒﾆｭｰID
+			         ,M_ﾒﾆｭｰ定義.表示順位
+SQL;
+		return $this->prepareWithData($sql)->selectArrayData();
+	}
+	
 	/**
 	 * 業務メニュータブおよび業務メニューの情報を取得する(SP)
 	 * @return array
@@ -753,10 +882,14 @@ SQL;
 		$submenus = Hash::combine($items, '{n}.ｻﾌﾞID','{n}');
 		
 		array_walk($items, function(&$submenuItem){
-			$addParam = $this->isTablet() ? ($submenuItem['ﾀﾌﾞﾚｯﾄ起動区分'] == 2) : ($submenuItem['ｽﾏｰﾄﾌｫﾝ起動区分'] == 2);
+			$isTimeRecorder = strpos($submenuItem ['LinkURL'], 'tbf230') !== false;
+			$isPopup = $this->isTablet() ? ($submenuItem['ﾀﾌﾞﾚｯﾄ起動区分'] == 2) : ($submenuItem['ｽﾏｰﾄﾌｫﾝ起動区分'] == 2);
 			$isPhp = strpos($submenuItem['LinkURL'], AspitPath::getBasePathOfPhp()) !== false;
+			$addParam = $isPopup && (!$isTimeRecorder || $this->isSmartphone() || $isPhp);
 			$submenuItem['LinkURL'] .= $addParam ? (strpos($submenuItem['LinkURL'], '?') === false ? '?' : '&' ).($isPhp ? 'popup=1' : 'hidStartMode=2') : '';
-			$submenuItem['isPopUp'] = $addParam;
+			$submenuItem['isPopUp'] = $isPopup;
+			$submenuItem['isTimeRecorder'] = $isTimeRecorder && !$this->isSmartphone();
+			$submenuItem['isPost'] = $isTimeRecorder && !$isPhp;
 		});
 		
 		foreach($submenus as $key => &$submenu){
@@ -784,6 +917,25 @@ SQL;
 
 		return $this->prepareWithData($sql)->selectFirstData() == 0;
 	}
+
+
+	/**
+	 * ユーザスイッチング切替中のユーザを取得する
+	 * @return string
+	 */
+	public function afGetSwitchUser() {
+		$i = new CountUpIdx();
+		
+		$sql = <<< SQL
+			SELECT COUNT(*)
+			  FROM PO_スイッチング状況管理
+			 WHERE PO_スイッチング状況管理.AspitID = :aspitId{$i}
+SQL;
+
+	    	return  $this->prepareWithData($sql)->selectFirstData();
+
+	}
+
 
 	/**
 	 * お客様情報を更新可能か返す
@@ -2963,6 +3115,24 @@ SQL;
 	    return (bool)$this->prepareWithData($sql)->selectFirstData();
 	}
 
+	/**
+	 * 勤怠使用区分チェック(新勤怠使用ユーザか)
+	 * @return array
+	 */
+	private function kintaiShiyoKubun(): string{
+	    $i = new CountUpIdx();
+
+	    $sql = <<< SQL
+			SELECT M_勤怠基本.勤怠使用区分
+			  FROM M_勤怠基本 WITH(NOLOCK)
+			  WHERE M_勤怠基本.企業CD = :comCd{$i}
+SQL;
+	    try{
+	    	return $this->prepareWithData($sql)->selectFirstData();
+	    } catch(AspitNoRecordException $e) {
+	    	return false;
+	    }
+	}
 
 	/**
 	 * 利用可能な未処理データ情報を取得
@@ -3015,17 +3185,25 @@ SQL;
 	    $chkedrows = [];
 
 	    foreach ($rows as $chkrows){
-	        if(!empty($chkrows['表示設定判定ﾃｰﾌﾞﾙ名'])){
+	    
+	    //ID27 = 研修完了予定者数  新勤怠利用者のみ項目表示
+	       if($chkrows['ID'] == "27"){
+	           if($this->kintaiShiyoKubun() != "2" ){
+	               continue;
+	           }
+	       }
+
+	       if(!empty($chkrows['表示設定判定ﾃｰﾌﾞﾙ名'])){
 	           if($this->settingMishoriDispChk($chkrows['表示設定判定ﾃｰﾌﾞﾙ名'])){
 	               $chkedrows[] = $chkrows; //レコードが存在するもののみ
 	           }
            }else{
                    $chkedrows[] = $chkrows;  //表示設定判定ﾃｰﾌﾞﾙ名が空
            }
+
 	    }
-
 	    return $chkedrows;
-
+	    
 	}
 
 

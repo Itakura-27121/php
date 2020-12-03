@@ -42,7 +42,7 @@ class FaqController extends BaseAspitPortalController {
 
 		$dao = new FaqDao($this);
 
-		$this->commonAsideMasterMenu(new FaqDao($this));
+		$masterCount = $this->commonAsideMasterMenu(new FaqDao($this));
 
 		$data = $this->request->getData();
 		$data += [
@@ -80,9 +80,9 @@ class FaqController extends BaseAspitPortalController {
 			'chkSearchAgain' => $data['chkSearchAgain'],
 			'ref' =>  $data['ref'],
 		];
-
-		$this->set('data',$dao->indexSerchFaqList($this->request->getData()));
-		$this->set('suggest',  addslashes(json_encode($dao->indexGetFaqSearchSuggest($this->request->getData()),JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS |JSON_HEX_QUOT)));
+		
+		$this->set('data', $masterCount ? $dao->indexSerchFaqList($this->request->getData()) : []);
+		$this->set('suggest',  addslashes(json_encode( $masterCount ? $dao->indexGetFaqSearchSuggest($this->request->getData()) : [],JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS |JSON_HEX_QUOT)));
 		$this->set('hikitugiData', $hikitugiData);
 		$this->set('refineDataArray', $refineDataArray);
 
@@ -444,7 +444,9 @@ class FaqController extends BaseAspitPortalController {
 	}
 
 	private function commonAsideMasterMenu(FaqDao $dao){
-		$this->set('aside_FaqMasterList', Hash::combine($dao->commonGetAllFaqMaster(), '{n}.FAQマスタ番号', '{n}.FAQマスタ名'));
+		$masterList = $dao->commonGetAllFaqMaster();
+		$this->set('aside_FaqMasterList', Hash::combine($masterList, '{n}.FAQマスタ番号', '{n}.FAQマスタ名'));
+		return count($masterList);
 	}
 
 	public function fileupload() {

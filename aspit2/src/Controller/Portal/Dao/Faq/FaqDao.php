@@ -333,7 +333,7 @@ SQL;
 		    where
 		      PO_FAQ投稿_FAQﾏｽﾀ.FAQ番号 IN (
 		        select
-		          PO_FAQ投稿.FAQ番号
+				  PO_FAQ投稿_FAQﾏｽﾀ.FAQ番号
 		        from
 		          PO_FAQ投稿_FAQﾏｽﾀ
 		        where
@@ -397,43 +397,35 @@ SQL;
 			  (
 			    select
 			      PO_FAQ投稿.FAQ番号
-			      , タイトル
-			      , 内容
-			      , 未公開
-			      , 表示順
-			      , FAQコード
-			      , 検索キーワード
+			      , max(CONVERT(NVARCHAR(Max), タイトル)) as タイトル
+				  , max(CONVERT(NVARCHAR(Max), 内容)) as 内容
+				  , max(CONVERT(NVARCHAR(Max), 未公開))as 未公開
+				  , max(表示順)as 表示順
+				  , max(CONVERT(NVARCHAR(Max), FAQコード))as FAQコード
+				  , max(CONVERT(NVARCHAR(Max), 検索キーワード)) as 検索キーワード
 			    from
 			      PO_FAQ投稿
-			      LEFT JOIN PO_FAQ投稿_FAQﾏｽﾀ
+			      inner join PO_FAQ投稿_FAQﾏｽﾀ
 			        ON PO_FAQ投稿.FAQ番号 = PO_FAQ投稿_FAQﾏｽﾀ.FAQ番号
+
 SQL;
 		if($this->getAspitSession()->logonUserType() != UserType::ASPIT){
 			$sql .= <<< SQL
-			    where
-			      PO_FAQ投稿_FAQﾏｽﾀ.FAQ番号 IN (
-			        select
-			          FAQ番号
-			        from
-			          PO_FAQ投稿_FAQﾏｽﾀ
-			        where
-			          FAQマスタ番号 IN (
-			            select
-						  PO_FAQﾊﾟｯｹｰｼﾞ分類.FAQマスタ番号
-						from
-						  PO_FAQﾊﾟｯｹｰｼﾞ分類
-						  LEFT join M_ｼｽﾃﾑ設定ﾓｼﾞｭｰﾙﾒﾆｭｰ関連
-						    on M_ｼｽﾃﾑ設定ﾓｼﾞｭｰﾙﾒﾆｭｰ関連.ｼｽﾃﾑID = PO_FAQﾊﾟｯｹｰｼﾞ分類.パッケージ分類番号
-						  LEFT join M_メニュー管理
-						    on M_ﾒﾆｭｰ管理.ﾒﾆｭｰ番号 = M_ｼｽﾃﾑ設定ﾓｼﾞｭｰﾙﾒﾆｭｰ関連.ﾒﾆｭｰ番号
-						where
-						  M_ﾒﾆｭｰ管理.企業CD = :comCd{$i}
-						  AND M_ﾒﾆｭｰ管理.ﾕｰｻﾞID = :userId{$i}
-					)
-			      )
+			      inner join PO_FAQﾊﾟｯｹｰｼﾞ分類 
+				on PO_FAQ投稿_FAQﾏｽﾀ.FAQマスタ番号 = PO_FAQﾊﾟｯｹｰｼﾞ分類.FAQマスタ番号 
+			      inner join M_ｼｽﾃﾑ設定ﾓｼﾞｭｰﾙﾒﾆｭｰ関連 
+				on M_ｼｽﾃﾑ設定ﾓｼﾞｭｰﾙﾒﾆｭｰ関連.ｼｽﾃﾑID = PO_FAQﾊﾟｯｹｰｼﾞ分類.パッケージ分類番号 
+			      inner join M_メニュー管理 
+				on M_ﾒﾆｭｰ管理.ﾒﾆｭｰ番号 = M_ｼｽﾃﾑ設定ﾓｼﾞｭｰﾙﾒﾆｭｰ関連.ﾒﾆｭｰ番号 
+			where
+				M_ﾒﾆｭｰ管理.企業CD = :comCd{$i}
+				AND M_ﾒﾆｭｰ管理.ﾕｰｻﾞID = :userId{$i} 
+
 SQL;
 		}
 		$sql .= <<< SQL
+			group by
+			PO_FAQ投稿.FAQ番号
 			  )  AS PO_FAQ投稿
 			
 SQL;
