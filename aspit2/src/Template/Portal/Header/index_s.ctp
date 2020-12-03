@@ -39,6 +39,12 @@ if($session->logonUserName()){
 	$userSelect['#'] = $session->logonUserId(). ' ' . 'ASPIT管理者';
 }elseif($session->logonUserType() == UserType::TENPO){
 	$userSelect['#'] = $session->logonUserId().' '.$session->logonBrcName();
+}elseif($session->logonUserType() == UserType::SHIIRE){
+	if($session->logonBrcCode()){
+		$userSelect['#'] = $session->logonUserId().' '.$session->logonBrcName();
+	}else{
+		$userSelect['#'] = $session->logonUserId().' '.$session->logonComName();
+	}
 }else{
 	$userSelect['#'] = $session->logonUserId();
 }
@@ -68,12 +74,15 @@ if($session->adminUserType() == UserType::ASPIT){
 					'class' => 'font-weight-bold',
 					'disabled' => true
 			];
-	$userSelect[] = [
-			'value' => $this->url->build(['prefix' => 'api', 'controller' => 'auth', 'action' => 'userLogoff']),
-			'text' => 'ユーザーログオフ',
-			'class' => 'text-primary',
-			'data-message' => 'ユーザーログオフ',
-	];
+			
+	if(!$switchingUserState){
+		$userSelect[] = [
+				'value' => $this->url->build(['prefix' => 'api', 'controller' => 'auth', 'action' => 'userLogoff']),
+				'text' => 'ユーザーログオフ',
+				'class' => 'text-primary',
+				'data-message' => 'ユーザーログオフ',
+		];
+	}
 }
 
 
@@ -84,6 +93,93 @@ $userSelect[] =
 				'class' => 'font-weight-bold',
 				'disabled' => true
 		];
+
+
+foreach($switchingUserList as $value){
+
+	if($value['ユーザ名']){
+
+		$userSelect[] = [
+				'value'  => $this->Url->build(['controller' => 'top']),
+				'text' => $value['切替先ﾕｰｻﾞID'].' '.($value['ユーザ名'] ?? ''),
+				'class' => 'text-primary',
+				'data-user-name' => $value['ユーザ名'], 
+				'data-kigyo-cd' => $value['切替先企業CD'], 
+				'data-user-id' => $value['切替先ﾕｰｻﾞID'], 
+				'data-kubun' => $value['切替先利用者区分'], 
+				'data-is-swhitch' => 'isSwhitch',
+				'data-url' => $this->Url->build(['action' => 'ajaxSwitchingChk'])
+		];
+
+	}elseif($value['切替先利用者区分'] == 4){
+		$userSelect[] = [
+				'value'  => $this->Url->build(['controller' => 'top']),
+				'text' => $value['切替先ﾕｰｻﾞID'].' '.($value['店舗名称'] ?? ''),
+				'class' => 'text-primary',
+				'data-user-name' => $value['ユーザ名'], 
+				'data-kigyo-cd' => $value['切替先企業CD'], 
+				'data-user-id' => $value['切替先ﾕｰｻﾞID'], 
+				'data-kubun' => $value['切替先利用者区分'], 
+				'data-is-swhitch' => 'isSwhitch',
+				'data-url' => $this->Url->build(['action' => 'ajaxSwitchingChk'])
+		];
+	}elseif($value['切替先利用者区分'] == 2 && $value['店舗名称'] <> ''){
+		$userSelect[] = [
+				'value'  => $this->Url->build(['controller' => 'top']),
+				'text' => $value['切替先ﾕｰｻﾞID'].' '.($value['店舗名称'] ?? ''),
+				'class' => 'text-primary',
+				'data-user-name' => $value['ユーザ名'], 
+				'data-kigyo-cd' => $value['切替先企業CD'], 
+				'data-user-id' => $value['切替先ﾕｰｻﾞID'], 
+				'data-kubun' => $value['切替先利用者区分'], 
+				'data-is-swhitch' => 'isSwhitch',
+				'data-url' => $this->Url->build(['action' => 'ajaxSwitchingChk'])
+		];
+	}elseif($value['切替先利用者区分'] == 2 && $value['店舗名称'] == ''){
+		$userSelect[] = [
+				'value' => $this->Url->build(['controller' => 'top']),
+				'text' => $value['切替先ﾕｰｻﾞID'].' '.($value['仕入先名'] ?? ''),
+				'class' => 'text-primary',
+				'data-user-name' => $value['ユーザ名'], 
+				'data-kigyo-cd' => $value['切替先企業CD'], 
+				'data-user-id' => $value['切替先ﾕｰｻﾞID'], 
+				'data-kubun' => $value['切替先利用者区分'], 
+				'data-is-swhitch' => 'isSwhitch',
+				'data-url' => $this->Url->build(['action' => 'ajaxSwitchingChk'])
+				
+		];
+	}else{
+		$userSelect[] = [
+				'value' => $this->Url->build(['controller' => 'top']),
+				'text' => $value['切替先ﾕｰｻﾞID'],
+				'class' => 'text-primary',
+				'data-user-name' => $value['ユーザ名'], 
+				'data-kigyo-cd' => $value['切替先企業CD'], 
+				'data-user-id' => $value['切替先ﾕｰｻﾞID'], 
+				'data-kubun' => $value['切替先利用者区分'], 
+				'data-is-swhitch' => 'isSwhitch',
+				'data-url' => $this->Url->build(['action' => 'ajaxSwitchingChk'])
+		];
+
+	}
+
+
+}
+
+
+if($switchingUserState){
+	$userSelect[] = [
+			'value' => $this->Url->build(['controller' => 'top']),
+			'text' => 'ユーザースイッチング終了',
+			'class' => 'text-primary',
+			'data-is-swhitch-end' => 'isSwhitchEnd',
+			'data-message' => 'ユーザースイッチング終了',
+			'data-url' => $this->Url->build(['action' => 'ajaxSwitchingEnd'])
+	];
+}
+
+
+
 
 $userSelect[] = [
 		'value' => $this->Url->build(['prefix' => 'api', 'controller' => 'auth', 'action' => 'logoff']),
@@ -143,4 +239,7 @@ $userSelect[] = [
 
 <?= $this->Form->create(false, ['url' => false, 'id' => 'HeadUserSelectForm', 'target' => '_parent']); ?>
 <?= $this->Form->hidden('strPath', ['value' => $logOffRedirect]); ?>
+<?= $this->Form->hidden('kigyoCd', ['id' => 'kigyoCd', 'value' =>'' ]); ?>
+<?= $this->Form->hidden('userId', ['id' => 'userId', 'value' =>'' ]); ?>
+<?= $this->Form->hidden('kubun', ['id' => 'kubun', 'value' =>'' ]); ?>
 <?= $this->Form->end(); ?>

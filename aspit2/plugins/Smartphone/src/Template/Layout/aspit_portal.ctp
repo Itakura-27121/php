@@ -57,6 +57,19 @@ $session = new AspitSession( $this->request->session());
 				<li><a id="EiseiKanri" href="http://www.kao.co.jp/pro/aspit/index.html"
 					title="衛生管理情報サービス">実践&emsp;衛生管理の基礎知識</a></li>
 				<?php endif; ?>
+				
+				<?php if(in_array($session->logonUserType(), [UserType::ASPIT])): ?>
+					<?php if(!$portalMenu['switchingChkS']): ?>
+					<li>
+						<?= $this->Html->link(
+								'企業・ユーザー紐付け設定'
+								, ['controller' => 'switching']
+								, ['escapeTitle' => false]
+						); ?>
+					</li>
+					<?php endif; ?>
+				<?php endif; ?>
+				
 				<li><?= $this->Html->link('ポータル設定',['controller'=>'top', 'action' => 'setting']) ?></li>
 			</ul>
 		</div>

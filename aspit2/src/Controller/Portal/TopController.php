@@ -71,6 +71,7 @@ class TopController extends BaseAspitPortalController {
 		//・ポータル基盤コントローラーの初期表示用処理を呼ぶ
 		//（ポータル基盤変数初期化・AspitPortalViewとaspit_portalレイアウトの指定）
 		parent::initializeForPortalIndex('ASPIT ポータルトップ');
+		Configure::load('aspit-environment-portal');
 
 		$dao = new TopDao($this);
 
@@ -129,9 +130,13 @@ class TopController extends BaseAspitPortalController {
 			if($oldSession != $newSession){
 				$this->updateAspitSession();
 			}
-
-			Configure::load('aspit-environment-portal');
-			return $this->redirect(Configure::read('AspitPortal.rootUrl').$this->request->getData('strPath'), 302, true);
+			if ($this->request->getData ('isPost', false)) {
+				$this->viewBuilder()->enableAutoLayout(false);
+				$this->viewBuilder()->setTemplate('post_form');
+				return;
+			} else {
+				return $this->redirect ( Configure::read ( 'AspitPortal.rootUrl' ) . $this->request->getData ( 'strPath' ), 302, true );
+			}
 		}
 
 		if($this->isSmartphone() || $this->isTablet()){
@@ -140,7 +145,8 @@ class TopController extends BaseAspitPortalController {
 				$shortcutMenu = $dao->afGetShortcutForSp();
 			}
 			$tabMenu = $dao->afGetMenuForSp();
-			$this->set(compact('shortcutMenu' , 'tabMenu','shortcutEnable'));
+			$quickViewMenu = $dao->indexFindQuickViewMenuForSp();
+			$this->set(compact('shortcutMenu' , 'tabMenu','shortcutEnable', 'quickViewMenu'));
 		}
 
 		$menus = [];
@@ -183,11 +189,18 @@ class TopController extends BaseAspitPortalController {
 		if($showBbsIntra){
 			$bbsInt = $dao->indexGetBbsIntraList();
 		}
-
+		
+		
 		$portalMenu = [];
 
 		$portalMenu = $this->generatePcMenuItem($dao);
 		
+		//ユーザスイッチング設定画面
+		if($this->isUserType(UserType::ASPIT, UserType::HONBU, UserType::SHIIRE, UserType::MAKER)){
+		
+			$portalMenu['switchingChkS'] = $dao->afGetSwitchUser();
+		
+		}
 		
 		$showModals = $this->indexIsShowModal();
 		if($showModals){
@@ -198,7 +211,7 @@ class TopController extends BaseAspitPortalController {
 		$this->Cookie->write('portal_TopDispUserLogon', 1);
 		
 		$menuId = $menuId ? explode(':', $menuId) : '';
-		$topMenuId = $menuId ? end($menuId) : '';
+		$topMenuId = $menuId ? end($menuId) : $this->request->getQuery('MenuId', '');
 		$this->request->session()->write('portal.TopMenuId', '');
 		$this->set(
 				compact(
@@ -346,11 +359,19 @@ class TopController extends BaseAspitPortalController {
 	 */
 	private function generatePcMenuItem(TopDao $dao):array{
 		$portalMenu = [];
+		$portalMenu['quickView'] = $dao->indexFindQuickViewMenu();
+		
 		// ショートカットメニューの取得
 		$portalMenu['shortcutEnable'] = $this->isPc() && $dao->indexGetUserShortcut();
 		if($portalMenu['shortcutEnable']){
 			foreach ($dao->indexGetShortcutList() as $item){
-				$portalMenu['shortcutMenu'][] = ['title' =>  $item['ﾀｲﾄﾙ'], 'link' => $item['LinkURL'],'id' =>$item['ﾒﾆｭｰID'], 'isPopUp' => $item['isPopUp']];
+				$portalMenu['shortcutMenu'][] = [
+						'title' =>  $item['ﾀｲﾄﾙ']
+						, 'link' => $item['LinkURL']
+						,'id' =>$item['ﾒﾆｭｰID']
+						, 'isPopUp' => $item['isPopUp']
+						, 'isPost' => $item['isPost']
+				];
 			}
 		}
 
@@ -372,6 +393,14 @@ class TopController extends BaseAspitPortalController {
 
 		// ログオン履歴使用の取得
 		$portalMenu['useLogonHis'] = $dao->indexGetUseLogonHistry();
+		
+		//ユーザスイッチング設定画面
+
+		if($this->isUserType(UserType::ASPIT, UserType::HONBU, UserType::SHIIRE, UserType::MAKER)){
+		
+			$portalMenu['switchingChk'] = $dao->afGetSwitchUser();
+			
+		}
 
 		return $portalMenu;
 	}

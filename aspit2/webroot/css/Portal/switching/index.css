@@ -1,0 +1,358 @@
+@charset "utf-8";
+/************************************************************************
+ *  ファイル名  : Portal.css
+ *  機能概要    : ポータルサイトモジュール用の色指定用スタイルシート
+ *  備考        : 基本色：RGB ( 56, 126, 195) → gray
+ *              : 希薄色：RGB (215, 229, 242) → darkgray
+ *  更新履歴    : aspit_Food_Common.css.history を参照
+ ************************************************************************/
+
+/***********************************************************************
+ 画面構造基本タグ→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル１）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル２）→なし
+*/
+
+/***********************************************************************
+ 画面構造（レベル３）→なし
+*/
+
+/***********************************************************************
+ テーブル関連スタイル
+*/
+
+/***********************************************************************
+ ボタン関連部品
+*/
+#commandDownload {
+    width:134px;
+}
+/***********************************************************************
+ 検索レイヤ関連
+*/
+
+/***********************************************************************
+ その他の部品
+*/
+
+/************************************************************************
+ *  ファイル名  : Portal.css(Aspit.cssのオーバーライド)
+ *  機能概要    : ポータル画面共通スタイルシート
+ *  備考        :
+ ************************************************************************/
+
+/***********************************************************************
+ 検索条件部
+*/
+
+input.searchKeyword {
+    width: 100px;
+    ;
+    height: 22px;
+    text-align: right;
+}
+
+#requestContainer select.categorySelect {
+    width: 250px;
+}
+
+.bbsSelect {
+    width: 200px;
+}
+
+#shimeD_input {
+    width: 200px;
+}
+
+.mini-search {
+    padding: 3px;
+    border: 1px solid #cacaca;
+    border-radius: 3px;
+    display: inline-block;
+    color: white;
+    background-color: rgb(167, 167, 167);
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+*/
+
+/***********************************************************************
+ メインコンテンツ部
+*/
+
+/***********************************************************************
+ 明細部
+*/
+
+#detailTable {
+    width: 860px;
+}
+
+#detailTable thead tr td:nth-child(1), #detailTable tbody tr.disabledRow td {
+    background-color: darkgray
+}
+
+.text_elli5 {
+    width: 139px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.text_elli6 {
+    width: 220px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.text_elli7 {
+    width: 185px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#paginationArea {
+    max-width: 1124px;
+}
+
+#referenceArea {
+    width: 360px;
+}
+
+#criteriaTable tr td:nth-child(1) {
+    width: 150px;
+}
+
+/***********************************************************************
+ レイヤー部
+*/
+
+/***********************************************************************
+ 結果詳細領域コンテンツ
+  #detailTable : 詳細領域表
+*/
+
+#detailTable {
+    width: 800px;
+    margin-bottom: 7px;
+}
+
+#detailHeaderContainer {
+    width: 100%;
+    position: fixed;
+    top: 100px;
+    z-index: 10;
+    display: none;
+}
+
+#detailHeader {
+    width: 800px;
+    margin-left: 10px;
+}
+
+/** Portal.cssの上書き状態 **/
+
+#detailHeader thead tr td:nth-child(1), #detailTable thead tr td:nth-child(1), #detailTable tbody tr td:nth-child(1) {
+    width: 90px;
+}
+
+#detailHeader thead tr td:nth-child(2), #detailTable thead tr td:nth-child(2), #detailTable tbody tr td:nth-child(2) {
+    width: 60px;
+}
+
+#detailHeader thead tr td:nth-child(3), #detailTable thead tr td:nth-child(3), #detailTable tbody tr td:nth-child(3) {
+    width: 700px;
+}
+
+input.order-tex {
+    width: 50px;
+    height: 22px;
+    
+    text-align: right;
+}
+
+.kaiin-cd-area {
+    width: 95%;
+    width: -webkit-calc(100% - 60px);
+    width: calc(100% - 60px);
+    min-width: 1000px;
+    margin: 0 25px 5px 10px;
+    min-width: 760px;
+    padding: 20px;
+    padding-bottom: 10px;
+    background-color: white;
+    border: 1px solid gray;
+    border-radius: 0px;
+    box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.4);
+    width: 100%;
+}
+
+#messageContainer {
+    margin-top: 30px;
+}
+
+.search-button-area {
+    width: 220px;
+}
+
+.kaiin-cd-list{
+    flex: 1;
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+.kaiin-label {
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+#messageContainer > div {
+    margin: 5px;
+}
+
+
+#resultContainer .download-button {
+    margin-bottom: 25px;
+}
+
+#resultContainer > div {
+    align-items: flex-end;
+}
+
+/* レイヤ */
+#listBody td {
+}
+
+#side {
+	overflow:auto;
+	border:none;
+}
+
+#patternTeisei {
+	width: 110px;
+    padding: 5px;
+    height: auto;
+}
+
+#postselect {
+	width:110px;
+	padding:5px;
+	height:auto;
+	position:relative;
+}
+
+.modal-dialog {
+	height:calc(100% - 60px);
+}
+.align-self-end {
+	align-self:flex-end;
+}
+.modal-header {
+	height:67px;
+}
+.modal-body {
+	height:calc(100% - 67px);
+	position:static;
+}
+.modal-body .row {
+	width:calc(100% - 30px);
+	margin-right:15px;
+	margin-left:15px;
+	margin-bottom:15px;
+}
+.sujest {
+	height:19px;
+	position:static;
+	padding-left:0px;
+}
+.detail-table1 {
+	table-layout:fixed;
+}
+.GYO_Tenpo .tenpo-row-top {
+	border:none;
+}
+.GYO_Tenpo .tenpo-row {
+	border-top:1px solid #cccccc;
+	border-left:none;
+	border-right:none;
+	border-bottom:none;
+}
+
+#condition_table td {
+	border: 1px solid #cccccc;
+}
+
+.h-100 {
+	height: 100% !important;
+}
+
+.modal-content{
+	min-width:  700px;
+}
+.modal-open .modal {
+    overflow-x: auto;
+    overflow-y: auto;
+}
+
+table.detail-table1 {
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+/*明細表示テーブルのヘッダ行のセル*/
+table.detail-table1 thead tr td {
+    padding: 2px 5px;
+    color: #333333;
+    background-color: #c3d8ed;
+    border: 1px solid white;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+/*明細表示テーブルの明細行のセル*/
+table.detail-table1 tbody tr td {
+    padding: 2px 5px;
+    color: #333333;
+    background-color: white;
+    border: 1px solid #cccccc;
+    vertical-align: middle;
+}
+
+/*明細表示テーブルの明細行の奇数行のセル*/
+table.detail-table1 tbody tr:nth-child(2n+1) td {
+    color: #333333;
+    background-color: white;
+}
+
+#comSelect .modal-dialog
+, #comSelect .modal-content {
+    min-width: 900px;
+}
+
+#sampleModal .modal-dialog
+, #sampleModal .modal-content {
+    min-width: 1000px;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.toggle-criteria-button {
+    width: 200px
+}
+.request-action-button.request-action-button-small {
+    width: 88px;
+    height: 38px;
+}

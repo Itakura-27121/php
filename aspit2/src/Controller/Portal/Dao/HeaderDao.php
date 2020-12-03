@@ -3,10 +3,12 @@ namespace App\Controller\Portal\Dao;
 
 use App\Common\Dao\AspitStatement;
 use App\Common\Dao\Portal\BaseAspitPortalDao;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Utility\Portal\CountUpIdx;
 use App\Common\Enum\UserType;
 use App\Common\Utility\DeviceTrait;
 use App\Common\Enum\Device;
+use Cake\Utility\Hash;
 
 class HeaderDao extends BaseAspitPortalDao
 {	
@@ -23,6 +25,8 @@ class HeaderDao extends BaseAspitPortalDao
 				'comCd' => $session->logonComCode(),
 				'brcCd' => $session->logonBrcCode(),
 				'userType' => $session->logonUserType(),
+				'aspitId' =>  $session->aspitId(),
+				
 				'nowDate' => date('Y/m/d')
 		];
 	}
@@ -204,4 +208,210 @@ SQL;
 	private function prepareWithData(string $sql, $data = []): AspitStatement {
 		return $this->prepareAndBindValueArray($sql, $data + $this->data);
 	}
+
+	
+
+	
+	/**
+	 * ユーザスイッチング切替中のユーザを取得する
+	 * @return string
+	 */
+	public function afGetSwitchUser() {
+		$i = new CountUpIdx();
+		
+		$sql = <<< SQL
+			SELECT PO_スイッチング状況管理.企業CD
+			      ,PO_スイッチング状況管理.ﾕｰｻﾞID
+			      ,PO_スイッチング状況管理.利用者区分
+			  FROM PO_スイッチング状況管理
+			 WHERE PO_スイッチング状況管理.AspitID = :aspitId{$i}
+		  ORDER BY PO_スイッチング状況管理.ﾕｰｻﾞID
+SQL;
+	    try{
+	    	return $switchuser = $this->prepareWithData($sql)->selectFirstRow();
+	    } catch(AspitNoRecordException $e) {
+	    	return false;
+	    }
+	}
+	
+	
+	/**
+	 * スイッチング切替先ユーザ一覧を取得する
+	 * @return string
+	 */
+	public function afGetSwitchUsersList($switchingUser) :array {
+	
+		$aspitSession = $this->info->getAspitSession();
+		$logonComCode = $aspitSession->logonComCode();	// 企業CD取得
+	    $logonUserId = $aspitSession->logonUserId();	// ユーザID取得
+	    $logonUserType = $aspitSession->logonUserType();   // 利用者区分
+	
+
+		//SQL文作成
+		$xSql = "";
+		$xSql .= "SELECT PO_M_ユーザスイッチングユーザ.切替先ﾕｰｻﾞID";
+		$xSql .= "  	,PO_M_ユーザスイッチングユーザ.切替先企業CD";
+		$xSql .= " 		,PO_M_ユーザスイッチングユーザ.切替先利用者区分";
+		$xSql .= "   	,M_ユーザ.ﾕｰｻﾞ名 AS ユーザ名";
+		$xSql .= "   	,M_ユーザ.店舗名称 AS 店舗名称";
+		$xSql .= "   	,M_仕入先.仕入先名称 AS 仕入先名";
+		$xSql .= "  FROM PO_M_ユーザスイッチングユーザ";
+		
+		$xSql .= " INNER JOIN M_ユーザ";
+		$xSql .= "     ON M_ユーザ.ﾕｰｻﾞID = 切替先ﾕｰｻﾞID";
+		$xSql .= "     AND M_ユーザ.企業CD = 切替先企業CD";
+		$xSql .= "     AND M_ユーザ.利用者区分 = 切替先利用者区分";
+
+		$xSql .= " LEFT JOIN M_企業";
+		$xSql .= "     ON M_企業.企業CD = 切替先企業CD";
+
+		$xSql .= " LEFT JOIN M_仕入先";
+		$xSql .= "     ON M_仕入先.仕入先CD = 切替先企業CD";
+
+		$xSql .= " WHERE 切替元企業CD = :comCd";
+		$xSql .= "   AND 切替元ユーザID = :userId";
+		$xSql .= "   AND 切替元利用者区分 = :userType";
+		$xSql .= <<< SQL
+					ORDER BY
+					CASE 
+						WHEN PO_M_ユーザスイッチングユーザ.表示順 < 0 
+						THEN 1 
+						ELSE 0 
+					END
+					,PO_M_ユーザスイッチングユーザ.表示順, M_ユーザ.[ﾕｰｻﾞID]
+SQL;
+		
+		//SQL実行
+		//プリペアドステートメント
+		$stmt = $this->prepare($xSql);
+		
+		// ユーザ切替中の場合は状況管理のユーザ情報、切替中でない場合新規としてセッション情報
+		if($switchingUser){
+			$stmt->bindStrValue('comCd', $switchingUser['企業CD']);
+			$stmt->bindStrValue('userId', $switchingUser['ﾕｰｻﾞID']);
+			$stmt->bindStrValue('userType', $switchingUser['利用者区分']);
+		}else{
+			$stmt->bindStrValue('comCd', $logonComCode);
+			$stmt->bindStrValue('userId', $logonUserId);
+			$stmt->bindStrValue('userType', $logonUserType);
+		}
+		
+		$UserList = $stmt->selectArrayData();
+		
+		//自身を除く
+		$UserList = Hash::remove($UserList, "{*}[切替先企業CD=".$logonComCode."][切替先ﾕｰｻﾞID=".$logonUserId."]");
+
+		// SQLの実行
+		return $UserList;
+
+	}
+	
+	
+	
+    /**
+     * ユーザ切替可否を取得する
+     */
+    public function ajaxSwitchingChk($switchKigyoCd, $switchUserId, $switchKubun){
+
+		$aspitSession = $this->info->getAspitSession();
+		$logonComCode = $aspitSession->logonComCode();	// 企業CD取得
+	    $logonUserId = $aspitSession->logonUserId();	// ユーザID取得
+	    $logonUserType = $aspitSession->logonUserType();   // 利用者区分
+
+	//SQL作成
+		$xSql = "";
+		$xSql .= "SELECT COUNT(*)";
+		$xSql .= " FROM PO_M_ユーザスイッチングユーザ";
+		$xSql .= " WHERE 切替元企業CD = :comCd";
+		$xSql .= "   AND 切替元ユーザID = :userId";
+		$xSql .= "   AND 切替元利用者区分 = :userType";
+		$xSql .= "   AND 切替先企業CD = :switchKigyoCd";
+		$xSql .= "   AND 切替先ユーザID = :switchUserId";
+		$xSql .= "   AND 切替先利用者区分 = :switchKubun";
+
+	//SQL実行
+		//プリペアドステートメント
+		$stmt = $this->prepare($xSql);
+
+		// ユーザ切替中の場合
+		$switchuser = "";
+		if($switchuser = $this->afGetSwitchUser()){
+			$stmt->bindStrValue('comCd', $switchuser['企業CD']);
+			$stmt->bindStrValue('userId', $switchuser['ﾕｰｻﾞID']);
+			$stmt->bindStrValue('userType', $switchuser['利用者区分']);
+
+		}else{
+			$stmt->bindStrValue('comCd', $logonComCode);
+			$stmt->bindStrValue('userId', $logonUserId);
+			$stmt->bindStrValue('userType', $logonUserType);
+		}
+		$stmt->bindStrValue('switchKigyoCd', $switchKigyoCd);
+		$stmt->bindStrValue('switchUserId', $switchUserId);
+		$stmt->bindStrValue('switchKubun', $switchKubun);
+
+		// SQLの実行
+		return $stmt->selectFirstData();
+    }
+	
+	
+    /**
+     * スイッチング状況管理に登録
+     */
+    public function afUserSwitchRegister($aspitId, $comCd, $userId, $userType){
+		
+
+	//SQL作成
+	    $sql = <<< SQL
+			INSERT INTO PO_スイッチング状況管理(	
+				AspitID
+			,	企業CD
+			,	ﾕｰｻﾞID
+			,	利用者区分
+			)	
+			VALUES(	
+				:aspitId
+			,	:comCd
+			,	:userId
+			,	:userType
+			)
+SQL;
+
+	    //プリペアドステートメント
+	    $stmt = $this->prepare($sql);
+	    $stmt->bindStrValue('aspitId', $aspitId);
+	    $stmt->bindStrValue('comCd', $comCd);
+	    $stmt->bindStrValue('userId', $userId);
+	    $stmt->bindStrValue('userType', $userType);
+
+	    $rowCount = $stmt->executeSql();
+	    return $rowCount; 
+	}
+	
+	
+    /**
+     * スイッチング状況管理から削除
+     */
+    public function afUserSwitchDelete(){
+		
+		$aspitSession = $this->info->getAspitSession();
+		$logonAspitId =  $aspitSession->aspitId();
+
+	//SQL作成
+	    $sql = <<< SQL
+			DELETE FROM PO_スイッチング状況管理 
+			WHERE AspitID = :aspitId
+SQL;
+
+	    //プリペアドステートメント
+	    $stmt = $this->prepare($sql);
+	    $stmt->bindStrValue('aspitId', $logonAspitId);
+
+	    $rowCount = $stmt->executeSql();
+	    return $rowCount;
+	}
+
+	
+	
+	
+	
 }
