@@ -19,6 +19,7 @@
  * @version Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） 六適用区分変換対応 by 吉村
  * @version Rev 19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
  * @version Rev 19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 吉村み
+ * @version Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  */
 
 
@@ -842,6 +843,7 @@ function asOnClickDownload(vOutputType) {
  */
 function afValidateSearchForm() {
     var xKintaiPattern;
+    var xKintaiSummaryFlag;
     var $targetYmFrom_Y = $("#targetYmFrom_Y");
     var $targetYmFrom_M = $("#targetYmFrom_M");
     var $targetYmTo_Y = $("#targetYmTo_Y");
@@ -877,15 +879,20 @@ function afValidateSearchForm() {
         }
     }
 
-    //検索条件チェック(勤怠ﾊﾟﾀｰﾝ=2 or 3の場合は、月度選択のみ可能)
+    //検索条件チェック(対象Viewテーブル名に「勤怠集計」を含む場合は、月度選択のみ可能)
+    var xId;
     if ($(searchForm.dataKubun).filter(":checked").val() === "1") {
         //対象データ：勤怠実績
-        xKintaiPattern = jQuery("#downloadPatternKin").children(":selected").val().substring(4, 6) - 0;
+        xId = jQuery("#downloadPatternKin").children(":selected").val();
+        xKintaiPattern = xId.substring(4, 6) - 0;
+        xKintaiSummaryFlag = jQuery("#kintaiSummaryFlagKin_" + xId).val();
     } else {
         //対象データ：従業員情報、従業員履歴
-        xKintaiPattern = jQuery("#downloadPatternEmp").children(":selected").val().substring(4, 6) - 0;
+        xId = jQuery("#downloadPatternEmp").children(":selected").val();
+        xKintaiPattern = xId.substring(4, 6) - 0;
+        xKintaiSummaryFlag = jQuery("#kintaiSummaryFlagEmp_" + xId).val();
     }
-    if (xKintaiPattern === 2 || xKintaiPattern === 3) {
+    if (xKintaiSummaryFlag === "1") {
         if ($(searchForm.targetRangeKubun).filter(":checked").val() !== "1") {
             alert("勤怠集計の場合は月度を選択してください。");
             $(searchForm.targetRangeKubun).focus();

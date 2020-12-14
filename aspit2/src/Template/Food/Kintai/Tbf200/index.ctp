@@ -23,12 +23,15 @@ use App\View\AspitFoodView;
  * @var mixed[]       $searchFormData
  * @var string        $minYear
  * @var string        $maxYear
+ * @var mixed[]       $dlPatternEmp
+ * @var mixed[]       $dlPatternKin
  * @var mixed[]       $dlPatternEmpKv
  * @var mixed[]       $dlPatternKinKv
  * @var mixed[]       $dlPatternEmpKvHid
  * @var mixed[]       $dlPatternKinKvHid
  * @version  18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  19.4.2   No.17_089 勤怠大改修PJ_3次（s-682） 適用区分設定(tbf203)追加 by 力久
+ * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  */
 ?>
 
@@ -37,8 +40,8 @@ use App\View\AspitFoodView;
 <li id="commandSearchCondition" class="text-button command-button">条件設定</li>
 <li id="commandPattern" class="text-button command-button">パターン<br>設定</li>
 <li id="commandConvert" class="text-button command-button">変換表<br>設定</li>
-<?php if($fcmode !== FcMode::FC_SEE && $fcmode !== FcMode::FC_SER): ?>
-<li id="commandApplyKubun" class="text-button command-button">適用区分<br>設定</li>
+<?php if ($fcmode !== FcMode::FC_SEE && $fcmode !== FcMode::FC_SER): ?>
+    <li id="commandApplyKubun" class="text-button command-button">適用区分<br>設定</li>
 <?php endif ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -107,6 +110,14 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('downloadPatternKin', $dlPatternKinKv, ['class' => 'width-full']); ?>
                     <?= $this->AspitFood->select('downloadPatternEmpHid', $dlPatternEmpKvHid, ['class' => 'width-full display-none']); ?>
                     <?= $this->AspitFood->select('downloadPatternKinHid', $dlPatternKinKvHid, ['class' => 'width-full display-none']); ?>
+                    <?php foreach ($dlPatternKin as $key => $row): ?>
+                        <?php $id = 'kintaiSummaryFlagKin_' . sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン']); ?>
+                        <?= $this->AspitFood->hidden('kintaiSummaryFlagKin', ['id' => $id, 'value' => $row['勤怠集計フラグ']]); ?>
+                    <?php endforeach; ?>
+                    <?php foreach ($dlPatternEmp as $key => $row): ?>
+                        <?php $id = 'kintaiSummaryFlagEmp_' . sprintf('%04d', $row['パターンCD']) . sprintf('%02d', $row['勤怠パターン']); ?>
+                        <?= $this->AspitFood->hidden('kintaiSummaryFlagEmp', ['id' => $id, 'value' => $row['勤怠集計フラグ']]); ?>
+                    <?php endforeach; ?>
                 </td>
             </tr>
             <tr>
