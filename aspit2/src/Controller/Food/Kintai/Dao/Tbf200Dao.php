@@ -27,6 +27,7 @@ use App\Controller\Food\Kintai\Tbf200Controller;
  * @version  Rev 18.8.27  No.17_088 勤怠大改修PJ_2次 新規作成 by 岩武
  * @version  Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） 六適用区分変換対応 by 吉村
+ * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  */
 class Tbf200Dao extends BaseKintaiDao
 {
@@ -57,6 +58,7 @@ SELECT
 ,[パターン名称]
 ,[DLファイル名]
 ,[勤怠パターン]
+,CASE WHEN [対象Viewテーブル名] Like '%勤怠集計%' THEN 1 ELSE 0 END AS 勤怠集計フラグ
  FROM [M_勤怠データ_DLパターン] WITH(NOLOCK)
  WHERE EXISTS
 (SELECT * FROM [M_勤怠データ_DLパターン詳細] WITH(NOLOCK)

@@ -34,11 +34,12 @@ use Exception;
  * @version  Rev 18.11.1  No.17_088 勤怠大改修PJ_2次 新規作成 by 吉村み
  * @version  Rev 19.3.22  No.17_089 勤怠大改修PJ_3次（s-682） 六適用区分変換対応 by 吉村
  * @version  Rev 19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 吉村み
+ * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  */
 class Tbf200Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '19.10.17';
+    const REVISION = '20.11.16';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -266,7 +267,7 @@ class Tbf200Controller extends BaseAspitKintaiController
         $this->addJsBoolParameter('IS_POPUP', $this->isPopupRequest());
 
         //・画面固有View変数の初期化
-        $this->set(compact('searchFormData', 'minYear', 'maxYear', 'dlPatternEmpKv', 'dlPatternKinKv', 'dlPatternEmpKvHid', 'dlPatternKinKvHid'));
+        $this->set(compact('searchFormData', 'minYear', 'maxYear', 'dlPatternEmpKv', 'dlPatternKinKv', 'dlPatternEmpKvHid', 'dlPatternKinKvHid', 'dlPatternEmp', 'dlPatternKin'));
     }
 
     /**
