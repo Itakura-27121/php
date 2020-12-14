@@ -24,6 +24,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 19.2.8   No.18_041  食材マスタ関連機能改修 selectDownloadFileInfo()のI/Fが不適切だったため、代替としてselectDownloadFilePaths()を作成。 by 吉村
  * @version  Rev 19.2.21  No.18_041  食材マスタ関連機能改修 updateDownloadLogStatus_ProcessingToFailed()を追加 by 吉村
  * @version  Rev 19.6.6   管理者ユーザでユーザ操作したファイルがDLできない修正対応（help-4134） by 吉村
+ * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  */
 class LDownloadLogDao extends BaseAspitFoodDao
 {
@@ -233,8 +234,9 @@ SQL;
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
+        //出力履歴の件数が大量にある場合、メモリ不足でエラーが発生するため最大50件とする
         $sql = <<<SQL
-SELECT
+SELECT TOP 50
  ログ.[処理ID]
 ,ログ.[作成日時]
 ,ログ.[実行ﾕｰｻﾞID]
