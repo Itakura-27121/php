@@ -894,7 +894,7 @@ function afValidateSearchForm() {
     }
     if (xKintaiSummaryFlag === "1") {
         if ($(searchForm.targetRangeKubun).filter(":checked").val() !== "1") {
-            alert("勤怠集計の場合は月度を選択してください。");
+            alert("月度単位のデータの為、検索条件は月度を選択してください。");
             $(searchForm.targetRangeKubun).focus();
             return false;
         }

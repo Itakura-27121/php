@@ -39,7 +39,7 @@ use Exception;
 class Tbf200Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.11.16';
+    const REVISION = '20.12.16';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
