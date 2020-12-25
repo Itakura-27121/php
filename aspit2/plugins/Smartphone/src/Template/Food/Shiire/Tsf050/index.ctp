@@ -29,7 +29,7 @@ use App\View\AspitFoodView;
  * @var array             $rangeYearList
  * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version Rev 19.6.24  No.18_015 軽減税率対応(s-57) ロジック実装 by 川村
- * @version Rev 20.12.25 No.219【保守】携帯の検品画面に本部単価合計が表示されている by 松尾
+ * @version Rev 20.12.25 No.219 【保守】携帯の検品画面に本部単価合計が表示されている by 松尾
  */
 ?>
 
