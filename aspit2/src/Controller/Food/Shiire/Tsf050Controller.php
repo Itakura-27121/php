@@ -31,7 +31,7 @@ use Cake\Http\Response;
  * @version  Rev 19.6.24  No.18_015 軽減税率対応(s-57) ロジック実装 by 川村
  * @version  Rev 19.9.10  No.18_015 軽減税率対応(s-57) 食材選択レイヤのパラメータに"cookiePrefix"追加 by 吉村
  * @version  Rev 20.8.12  No.156 イートアンド様ホールディングス化に伴う分社化対応（s-1067） by 松尾
- * @version  Rev 20.12.25 No.219【保守】携帯の検品画面に本部単価合計が表示されている by 松尾
+ * @version  Rev 20.12.25 No.219 【保守】携帯の検品画面に本部単価合計が表示されている by 松尾
  */
 class Tsf050Controller extends BaseAspitShiireController
 {
