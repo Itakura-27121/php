@@ -29,6 +29,7 @@ use App\View\AspitFoodView;
  * @var array             $rangeYearList
  * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version Rev 19.6.24  No.18_015 軽減税率対応(s-57) ロジック実装 by 川村
+ * @version Rev 20.12.25 No.219【保守】携帯の検品画面に本部単価合計が表示されている by 松尾
  */
 ?>
 
@@ -351,22 +352,22 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <tr class="tax-rate-display-switch <?= h($honbuColumnClass); ?>">
-            <td class="criteria-cell-label-by-tax-rate">伝票合計金額(税込)</td>
-            <td class="cell-criteria-field table-cell-right">
+            <td class="criteria-cell-label-by-tax-rate <?= h($honbuColumnClass); ?>">伝票合計金額(税込)</td>
+            <td class="cell-criteria-field table-cell-right <?= h($honbuColumnClass); ?>">
                 <span id="standard_kingakuIncludeTax"></span>
 
             </td>
         </tr>
         <tr class="tax-rate-display-switch <?= h($honbuColumnClass); ?>">
-            <td class="criteria-cell-label-by-tax-rate">伝票合計金額(税抜)</td>
-            <td class="cell-criteria-field table-cell-right">
+            <td class="criteria-cell-label-by-tax-rate <?= h($honbuColumnClass); ?>">伝票合計金額(税抜)</td>
+            <td class="cell-criteria-field table-cell-right <?= h($honbuColumnClass); ?>">
                 <span id="standard_kingakuExcludeTax"></span>
 
             </td>
         </tr>
         <tr class="tax-rate-display-switch <?= h($honbuColumnClass); ?>">
-            <td class="criteria-cell-label-by-tax-rate">消費税</td>
-            <td class="cell-criteria-field table-cell-right">
+            <td class="criteria-cell-label-by-tax-rate <?= h($honbuColumnClass); ?>">消費税</td>
+            <td class="cell-criteria-field table-cell-right <?= h($honbuColumnClass); ?>">
                 <span id="standard_tax"></span>
 
             </td>
@@ -398,22 +399,22 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <tr class="tax-rate-display-switch <?= h($honbuColumnClass); ?>">
-            <td class="criteria-cell-label-by-tax-rate">伝票合計金額(税込)</td>
-            <td class="cell-criteria-field table-cell-right">
+            <td class="criteria-cell-label-by-tax-rate <?= h($honbuColumnClass); ?>">伝票合計金額(税込)</td>
+            <td class="cell-criteria-field table-cell-right <?= h($honbuColumnClass); ?>">
                 <span id="reduced_kingakuIncludeTax"></span>
 
             </td>
         </tr>
         <tr class="tax-rate-display-switch <?= h($honbuColumnClass); ?>">
-            <td class="criteria-cell-label-by-tax-rate">伝票合計金額(税抜)</td>
-            <td class="cell-criteria-field table-cell-right">
+            <td class="criteria-cell-label-by-tax-rate <?= h($honbuColumnClass); ?>">伝票合計金額(税抜)</td>
+            <td class="cell-criteria-field table-cell-right <?= h($honbuColumnClass); ?>">
                 <span id="reduced_kingakuExcludeTax"></span>
 
             </td>
         </tr>
         <tr class="tax-rate-display-switch <?= h($honbuColumnClass); ?>">
-            <td class="criteria-cell-label-by-tax-rate">消費税</td>
-            <td class="cell-criteria-field table-cell-right">
+            <td class="criteria-cell-label-by-tax-rate <?= h($honbuColumnClass); ?>">消費税</td>
+            <td class="cell-criteria-field table-cell-right <?= h($honbuColumnClass); ?>">
                 <span id="reduced_tax"></span>
 
             </td>
