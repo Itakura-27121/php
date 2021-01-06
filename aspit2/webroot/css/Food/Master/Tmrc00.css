@@ -142,6 +142,17 @@
     background-color: #00ffff;
 }
 
+#detailTable_loadMeisai tr td.cell-plain.cell-holiday,
+#detailTable_loadMeisai tr td.cell-plain.cell-weekday-1,
+#detailTable_loadMeisai tr td.cell-plain.cell-weekday-2,
+#detailTable_loadMeisai tr td.cell-plain.cell-weekday-3,
+#detailTable_loadMeisai tr td.cell-plain.cell-weekday-4,
+#detailTable_loadMeisai tr td.cell-plain.cell-weekday-5,
+#detailTable_loadMeisai tr td.cell-plain.cell-weekday-6,
+#detailTable_loadMeisai tr td.cell-plain.cell-weekday-7 {
+    min-width:27px;
+}
+
 .setting-change,
 #detailTable_loadMeisai tr td.cell-plain.cell-setting-change {
     background-color: #ffff00;
