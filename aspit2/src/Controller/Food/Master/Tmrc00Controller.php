@@ -35,7 +35,7 @@ class Tmrc00Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.5.27c';
+    const REVISION = '20.5.27d';
     /** 帳票履歴表示日数　直近3日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion
