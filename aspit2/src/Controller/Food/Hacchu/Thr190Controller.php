@@ -588,7 +588,11 @@ class Thr190Controller extends BaseAspitHacchuController
      */
     public function getTenpoKubun(): string
     {
-        return TenpoKubun::ALL;
+        if ($this->getFCMode() === FcMode::SVR) {
+            return TenpoKubun::TENPO_HAISOU;
+        } else {
+            return TenpoKubun::ALL;
+        }
     }
 
     /**
