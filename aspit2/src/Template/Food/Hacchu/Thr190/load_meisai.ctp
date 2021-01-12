@@ -65,10 +65,20 @@ $pageInfoList[2] .= '～';
 $pageInfoList[2] .= date_create_immutable($requestData['targetDateFrom'])->modify('+' . ($requestData['targetDateRange'] - 1) . ' days')->format(DateTimeUtility::DATE);
 $pageInfoListList[] = $pageInfoList;
 if (Thr190Define::hasPageBreak_Kigyo($sortOrder)) {
-    if ($requestData['fcmode'] === FcMode::FC_SEE || $requestData['fcmode'] === FcMode::FC_SER) {
+    if ($requestData['fcmode'] === FcMode::FC_SEE || $requestData['fcmode'] === FcMode::FC_SER || $requestData['fcmode'] === FcMode::SVR) {
         //企業
         $pageInfoList = ['', '：', ''];
-        $pageInfoList[0] = $requestData['fcmode'] === FcMode::FC_SEE ? '企業(R)' : '企業(E)';
+        switch ($requestData['fcmode']) {
+            case FcMode::FC_SEE:
+                $pageInfoList[0] = '企業(R)';
+                break;
+            case FcMode::FC_SER:
+                $pageInfoList[0] = '企業(E)';
+                break;
+            default:
+                $pageInfoList[0] = '企業';
+                break;
+        }
         if (Thr190Define::hasPageBreak_Tenpo($sortOrder)) {
             $pageInfoList[2] = $kigyoName;
         } else {
