@@ -65,7 +65,7 @@ $pageInfoList[2] .= '～';
 $pageInfoList[2] .= date_create_immutable($requestData['targetDateFrom'])->modify('+' . ($requestData['targetDateRange'] - 1) . ' days')->format(DateTimeUtility::DATE);
 $pageInfoListList[] = $pageInfoList;
 if (Thr190Define::hasPageBreak_Kigyo($sortOrder)) {
-    if ($requestData['fcmode'] === FcMode::FC_SEE || $requestData['fcmode'] === FcMode::FC_SER || $requestData['fcmode'] === FcMode::SVR) {
+    if ($requestData['fcmode'] === FcMode::FC_SEE || $requestData['fcmode'] === FcMode::FC_SER || ($requestData['fcmode'] === FcMode::SVR && ($sortOrder === Thr190Define::SORT_ORDER_SHIIRESAKI_TENPO || $sortOrder === Thr190Define::SORT_ORDER_SHOKUZAI_TENPO))) {
         //企業
         $pageInfoList = ['', '：', ''];
         switch ($requestData['fcmode']) {
