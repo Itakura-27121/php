@@ -7,7 +7,9 @@ declare(strict_types=1);
 namespace App\Controller\Food\Shiire;
 
 //インポート
+use App\Common\Dao\Food\Hacchu\HacchuDao;
 use App\Common\Dao\Food\MKigyoDao;
+use App\Common\Dao\Food\Shiire\ShiireDao;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\LStatusCode;
@@ -40,12 +42,13 @@ use Cake\Http\Response;
  * @version  Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version  Rev 19.4.5   No.18_015 軽減税率対応(s-57) ロジック追加 by 村井
  * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version  Rev 21.1.22  No.181 在庫締と在庫操作のタイミング重複時の不正データ生成回避対応（s-1078） by 鈴木
  */
 class Tsf030Controller extends BaseAspitShiireController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.1.20';
+    const REVISION = '21.1.22';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 15;
     /** 検索結果表示件数上限値 */
@@ -541,6 +544,7 @@ class Tsf030Controller extends BaseAspitShiireController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tsf030Dao($this);
+        $shiireDao = new ShiireDao($this);
         $createDateTime = $requestData['createDateTime'];
         $isanDenpyoList = [];
 
@@ -608,7 +612,13 @@ class Tsf030Controller extends BaseAspitShiireController
                     $dao->insertIsanCheckTargetDenpyo($createDateTime, $targetDenpyoList);
                 }
 
-                $this->transaction(function () use ($dao, $createDateTime, $requestData, $isanDenpyoList, $targetDenpyoList) {
+                // 在庫締処理の最新状況を取得（トランザクション前）
+                $zaikoShimeJyokyo_PreTransaction = $shiireDao->selectZaikoShimeJyokyo();
+                if ($zaikoShimeJyokyo_PreTransaction['処理ｽﾃｰﾀｽ'] === '1') {
+                    throw new AspitDatabaseException('在庫締処理中のため検品処理を行えませんでした。時間をおいて再度実行してください。', CODE_COMMAND_ERROR);
+                }
+
+                $this->transaction(function () use ($dao, $shiireDao, $createDateTime, $requestData, $isanDenpyoList, $targetDenpyoList, $zaikoShimeJyokyo_PreTransaction) {
                     // 入出荷予定伝票の更新
                     if ($requestData['displayMethod'] === Tsf030Define::DISPLAY_METHOD_HACCHU_NOUHIN_NO) {
                         $dao->updateNyuShukkaYoteiDenpyo_hacchuNouhinN($createDateTime);
@@ -622,6 +632,12 @@ class Tsf030Controller extends BaseAspitShiireController
 
                     // 違算ストアド呼び出し
                     $dao->executePWIsanCheckMultipleDenpyo($createDateTime);
+
+                    // 在庫締処理の最新状況を取得（コミット前）
+                    $zaikoShimeJyokyo_PreCommit = $shiireDao->selectZaikoShimeJyokyo();
+                    if (($zaikoShimeJyokyo_PreTransaction['締年月'] !== $zaikoShimeJyokyo_PreCommit['締年月']) || ($zaikoShimeJyokyo_PreTransaction['処理ｽﾃｰﾀｽ'] !== $zaikoShimeJyokyo_PreCommit['処理ｽﾃｰﾀｽ'])) {
+                        throw new AspitDatabaseException('在庫締処理中のため検品処理を行えませんでした。時間をおいて再度実行してください。', CODE_COMMAND_ERROR);
+                    }
 
                 }, $dao->getConnectionNo());
             }
