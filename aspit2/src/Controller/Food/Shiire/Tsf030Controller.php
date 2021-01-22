@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Controller\Food\Shiire;
 
 //インポート
-use App\Common\Dao\Food\Hacchu\HacchuDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Dao\Food\Shiire\ShiireDao;
 use App\Common\Enum\Food\CodeMethod;
