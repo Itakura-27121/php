@@ -490,7 +490,7 @@ class Tsf030Controller extends BaseAspitShiireController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
+        $this->response->withtype('json');
         $this->set(compact('resultCode', 'resultMessage', 'kenpinCount'));
     }
 
@@ -525,7 +525,7 @@ class Tsf030Controller extends BaseAspitShiireController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response->withtype('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
@@ -612,12 +612,13 @@ class Tsf030Controller extends BaseAspitShiireController
                 }
 
                 // 在庫締処理の最新状況を取得（トランザクション前）
-                $zaikoShimeJyokyo_PreTransaction = $shiireDao->selectZaikoShimeJyokyo();
-                if ($zaikoShimeJyokyo_PreTransaction['処理ｽﾃｰﾀｽ'] === '1') {
-                    throw new AspitDatabaseException('在庫締処理中のため検品処理を行えませんでした。時間をおいて再度実行してください。', CODE_COMMAND_ERROR);
+                $aspitSession = $this->getAspitSession();
+                $zaikoShimeStatus_PreTransaction = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
+                if ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] === '1') {
+                    throw new AspitDatabaseException('在庫締処理中のため検品処理を行えませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
                 }
 
-                $this->transaction(function () use ($dao, $shiireDao, $createDateTime, $requestData, $isanDenpyoList, $targetDenpyoList, $zaikoShimeJyokyo_PreTransaction) {
+                $this->transaction(function () use ($dao, $shiireDao, $aspitSession, $createDateTime, $requestData, $isanDenpyoList, $targetDenpyoList, $zaikoShimeStatus_PreTransaction) {
                     // 入出荷予定伝票の更新
                     if ($requestData['displayMethod'] === Tsf030Define::DISPLAY_METHOD_HACCHU_NOUHIN_NO) {
                         $dao->updateNyuShukkaYoteiDenpyo_hacchuNouhinN($createDateTime);
@@ -633,9 +634,9 @@ class Tsf030Controller extends BaseAspitShiireController
                     $dao->executePWIsanCheckMultipleDenpyo($createDateTime);
 
                     // 在庫締処理の最新状況を取得（コミット前）
-                    $zaikoShimeJyokyo_PreCommit = $shiireDao->selectZaikoShimeJyokyo();
-                    if (($zaikoShimeJyokyo_PreTransaction['締年月'] !== $zaikoShimeJyokyo_PreCommit['締年月']) || ($zaikoShimeJyokyo_PreTransaction['処理ｽﾃｰﾀｽ'] !== $zaikoShimeJyokyo_PreCommit['処理ｽﾃｰﾀｽ'])) {
-                        throw new AspitDatabaseException('在庫締処理中のため検品処理を行えませんでした。時間をおいて再度実行してください。', CODE_COMMAND_ERROR);
+                    $zaikoShimeStatus_PreCommit = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
+                    if (($zaikoShimeStatus_PreTransaction['締年月'] !== $zaikoShimeStatus_PreCommit['締年月']) || ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] !== $zaikoShimeStatus_PreCommit['処理ｽﾃｰﾀｽ'])) {
+                        throw new AspitDatabaseException('在庫締処理中のため検品処理を行えませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
                     }
 
                 }, $dao->getConnectionNo());
@@ -662,7 +663,7 @@ class Tsf030Controller extends BaseAspitShiireController
 
         //・JSON形式で結果返却
         $isanDenpyoList = $this->convertIsanListJSON($isanDenpyoList);
-        $this->response->type('json');
+        $this->response->withtype('json');
         $this->set(compact('resultCode', 'resultMessage', 'isanDenpyoList'));
     }
 
@@ -737,7 +738,7 @@ class Tsf030Controller extends BaseAspitShiireController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
+        $this->response->withtype('json');
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime'));
     }
 
@@ -783,7 +784,7 @@ class Tsf030Controller extends BaseAspitShiireController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
+        $this->response->withtype('json');
         $this->set(compact('batchId', 'shoriId', 'status'));
     }
 
