@@ -8,6 +8,7 @@ namespace App\Controller\Food\Shiire;
 
 //インポート
 use App\Common\Dao\Food\MKigyoDao;
+use App\Common\Dao\Food\Shiire\ShiireDao;
 use App\Common\Dao\Food\WZOperationMonitorHistoryDao;
 use App\Common\Enum\Food\DenpyoKubun;
 use App\Common\Enum\Food\TenpoKubun;
@@ -32,12 +33,13 @@ use Cake\Http\Response;
  * @version  Rev 19.9.10  No.18_015 軽減税率対応(s-57) 食材選択レイヤのパラメータに"cookiePrefix"追加 by 吉村
  * @version  Rev 20.8.12  No.156 イートアンド様ホールディングス化に伴う分社化対応（s-1067） by 松尾
  * @version  Rev 20.12.25 No.219 【保守】携帯の検品画面に本部単価合計が表示されている by 松尾
+ * @version  Rev 21.1.27  No.181 在庫締と在庫操作のタイミング重複時の不正データ生成回避対応（s-1078） by 松尾
  */
 class Tsf050Controller extends BaseAspitShiireController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.12.25';
+    const REVISION = '21.1.27';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -303,7 +305,7 @@ class Tsf050Controller extends BaseAspitShiireController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response = $this->response->withtype('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'variableSettingList'));
     }
@@ -319,15 +321,17 @@ class Tsf050Controller extends BaseAspitShiireController
         $this->logger->debug('Tsf050Controller->update：確定処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $aspitSession = $this->getAspitSession();
         $requestData = $this->request->getData()
             + [
                 'isInitialize'   => '0',         //画面の初期表示判定
                 'oldTaxRateFlag' => '0',         //旧税率フラグ
-                'kigyo'          => $this->getAspitSession()->workComCode(), //企業CD
-                'tenpo'          => $this->getAspitSession()->workBrcCode(), //店舗CD
+                'kigyo'          => $aspitSession->workComCode(), //企業CD
+                'tenpo'          => $aspitSession->workBrcCode(), //店舗CD
             ];
-        $tsf050RequestData = new Tsf050RequestData($requestData, $this->getAspitSession());
+        $tsf050RequestData = new Tsf050RequestData($requestData, $aspitSession);
         $dao = new Tsf050Dao($this);
+        $shiireDao = new ShiireDao($this);
         $resultMessage = '';
 
         //・更新処理
@@ -360,7 +364,7 @@ class Tsf050Controller extends BaseAspitShiireController
 
             //★↓Rev.20.8.12 イートアンド企業移行対応↓★
             //移行完了後、[MNT_イートアンド移行店舗情報] テーブル削除時に合わせてこのロジックも削除すること。
-            if ($validateResult['resultType'] === 'success'){
+            if ($validateResult['resultType'] === 'success') {
                 $validateResult = $dao->selectExistsCheckForEatAnd($tsf050RequestData);
             }
             //★↑Rev.20.8.12 イートアンド企業移行対応↑★
@@ -376,8 +380,14 @@ class Tsf050Controller extends BaseAspitShiireController
                     $remarksKubun = $temp['備考区分'];
                 }
 
+                // 在庫締処理の最新状況を取得（トランザクション前）
+                $zaikoShimeStatus_PreTransaction = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
+                if ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] === '1') {
+                    throw new AspitException('在庫締処理中のため更新できませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
+                }
+
                 //トランザクション処理
-                $this->transaction(function () use ($dao, $tsf050RequestData, $settingList, $remarksKubun) {
+                $this->transaction(function () use ($dao, $shiireDao, $aspitSession, $tsf050RequestData, $settingList, $remarksKubun, $zaikoShimeStatus_PreTransaction) {
                     if ($tsf050RequestData->isDenpyoRegister()) {
                         //伝票番号の更新・取得
                         $tsf050RequestData->setDenpyoNo($dao->updateAndSelectDenpyoNumber($tsf050RequestData));
@@ -395,6 +405,12 @@ class Tsf050Controller extends BaseAspitShiireController
                     }
                     //違算チェック
                     $dao->executePWIsanCheckMultipleDenpyo($tsf050RequestData->nowDateTime());
+
+                    // 在庫締処理の最新状況を取得（コミット前）
+                    $zaikoShimeStatus_PreCommit = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
+                    if (($zaikoShimeStatus_PreTransaction['締年月'] !== $zaikoShimeStatus_PreCommit['締年月']) || ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] !== $zaikoShimeStatus_PreCommit['処理ｽﾃｰﾀｽ'])) {
+                        throw new AspitException('在庫締処理中のため更新できませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
+                    }
                 }, $dao->getConnectionNo());
 
                 //更新成功
@@ -424,7 +440,7 @@ class Tsf050Controller extends BaseAspitShiireController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
+        $this->response = $this->response->withtype('json');
         $denpyoNo = $tsf050RequestData->denpyoNo();
         $this->set(compact('resultType', 'resultMessage', 'updatedInfoMessage', 'denpyoNo'));
     }
@@ -539,14 +555,14 @@ class Tsf050Controller extends BaseAspitShiireController
                 'shoriId'       => '',
             ];
             //返却形式をJSON指定
-            $this->response->type('json');
+            $this->response = $this->response->withtype('json');
             //結果返却
             $this->set($result);
             return;
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response = $this->response->withtype('json');
         //結果返却
         $result += ['createDateTime' => $createDateTime];
         $this->set($result);
@@ -581,7 +597,7 @@ class Tsf050Controller extends BaseAspitShiireController
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response = $this->response->withtype('json');
         //結果返却
         $this->set($result);
     }
