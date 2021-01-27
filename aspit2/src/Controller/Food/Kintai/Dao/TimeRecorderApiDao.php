@@ -21,6 +21,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 19.4.17 No.17_089 勤怠大改修PJ_3次（s-682） 静紋パスワード不具合修正 by 力久
  * @version  Rev 19.11.6 保守対応・selectEmployeeList()からselectCurrentEmployeeList()にしSQL大幅改造 by 吉村
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 21.1.27  【保守対応】No.225 タイムレコーダーが起動しない by 松尾
  */
 class TimeRecorderApiDao extends BaseKintaiDao
 {
@@ -72,8 +73,8 @@ class TimeRecorderApiDao extends BaseKintaiDao
         $data = $this->selectMKigyo($kigyoCode);
         $result = [
             'KigyoCode'      => $data["企業CD"],
-            'KigyoName'      => $data["企業名称"],
-            'KigyoShortName' => $data["企業略称"],
+            'KigyoName'      => $this->makeStringForXml($data["企業名称"]),
+            'KigyoShortName' => $this->makeStringForXml($data["企業略称"]),
         ];
 
         return $result;
@@ -121,7 +122,7 @@ SQL;
         $result = [
             'KigyoCode' => $data["企業CD"],
             'TenpoCode' => $data["店舗CD"],
-            'TenpoName' => $data["店舗名称"],
+            'TenpoName' => $this->makeStringForXml($data["店舗名称"]),
         ];
 
         return $result;
@@ -180,7 +181,7 @@ SQL;
                     'KigyoCode' => $list[$i]["企業CD"],
                     'TenpoCode' => $list[$i]["店舗CD"],
                     'BushoCode' => $list[$i]["部署CD"],
-                    'BushoName' => $list[$i]["部署名称"],
+                    'BushoName' => $this->makeStringForXml($list[$i]["部署名称"]),
                 ]
             ];
         }
@@ -482,6 +483,21 @@ SQL;
                 "更新日付"    => "",
             ];
         }
+    }
+
+    /**
+     * XML用文字列を作成（ & < > をそれぞれ ＆ ＜ ＞ に変換する）
+     * \aspit\food\common_t\localapp\common_vbs.asp の cfMakeStringForXml() を移植
+     *
+     * @param string $value 変換する文字列
+     * @return string 変換後文字列
+     */
+    private function makeStringForXml(string $value): string
+    {
+        $value = str_replace('&', '＆', $value);
+        $value = str_replace('<', '＜', $value);
+        $value = str_replace('>', '＞', $value);
+        return $value;
     }
 
 #endregion
