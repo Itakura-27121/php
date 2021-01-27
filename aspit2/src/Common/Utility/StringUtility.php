@@ -14,6 +14,7 @@ use DateTime;
  *
  * @category Utility
  * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
+ * @version  Rev 21.1.27  【保守対応】No.225 タイムレコーダーが起動しない by 松尾
  */
 class StringUtility
 {
@@ -63,6 +64,7 @@ class StringUtility
      *
      * @param string $dateTimeString 入力日付
      * @return string
+     * @throws \Exception
      */
     public static function formatYMDWjp(string $dateTimeString): string
     {
@@ -76,6 +78,7 @@ class StringUtility
      *
      * @param string $dateTimeString 入力日付
      * @return string
+     * @throws \Exception
      */
     public static function formatYMDWHMjp(string $dateTimeString): string
     {
@@ -84,12 +87,13 @@ class StringUtility
             .self::DAY_OF_THE_WEEK_JP[$dateTime->format('w')]
             .$dateTime->format(self::TIME_HM_JP);
     }
-    
+
     /**
      * 入力された日付文字列を"YYYY年MM月DD日(W) hh時mm分ss秒"形式文字列で取得する
      *
      * @param string $dateTimeString 入力日付
      * @return string
+     * @throws \Exception
      */
     public static function formatYMDWHMSjp(string $dateTimeString): string
     {
@@ -97,5 +101,20 @@ class StringUtility
         return $dateTime->format(self::DATE_JP)
             .self::DAY_OF_THE_WEEK_JP[$dateTime->format('w')]
             .$dateTime->format(self::TIME_HMS_JP);
+    }
+
+    /**
+     * XML用文字列を作成（ & < > をそれぞれ ＆ ＜ ＞ に変換する）
+     * \aspit\food\common_t\localapp\common_vbs.asp の cfMakeStringForXml() を移植
+     *
+     * @param string $value 変換する文字列
+     * @return string 変換後文字列
+     */
+    public static function makeStringForXml(string $value): string
+    {
+        $value = str_replace('&', '＆', $value);
+        $value = str_replace('<', '＜', $value);
+        $value = str_replace('>', '＞', $value);
+        return $value;
     }
 }

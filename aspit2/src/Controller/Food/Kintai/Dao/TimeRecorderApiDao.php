@@ -11,6 +11,7 @@ use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Utility\StringUtility;
 
 /**
  * 「Xmlテスト」画面のDAOクラス。
@@ -73,8 +74,8 @@ class TimeRecorderApiDao extends BaseKintaiDao
         $data = $this->selectMKigyo($kigyoCode);
         $result = [
             'KigyoCode'      => $data["企業CD"],
-            'KigyoName'      => $this->makeStringForXml($data["企業名称"]),
-            'KigyoShortName' => $this->makeStringForXml($data["企業略称"]),
+            'KigyoName'      => StringUtility::makeStringForXml($data["企業名称"]),
+            'KigyoShortName' => StringUtility::makeStringForXml($data["企業略称"]),
         ];
 
         return $result;
@@ -122,7 +123,7 @@ SQL;
         $result = [
             'KigyoCode' => $data["企業CD"],
             'TenpoCode' => $data["店舗CD"],
-            'TenpoName' => $this->makeStringForXml($data["店舗名称"]),
+            'TenpoName' => StringUtility::makeStringForXml($data["店舗名称"]),
         ];
 
         return $result;
@@ -181,7 +182,7 @@ SQL;
                     'KigyoCode' => $list[$i]["企業CD"],
                     'TenpoCode' => $list[$i]["店舗CD"],
                     'BushoCode' => $list[$i]["部署CD"],
-                    'BushoName' => $this->makeStringForXml($list[$i]["部署名称"]),
+                    'BushoName' => StringUtility::makeStringForXml($list[$i]["部署名称"]),
                 ]
             ];
         }
@@ -205,10 +206,10 @@ SQL;
         for ($i = 0; $i < count($list); $i++) {
             $result[] = [
                 'TimeRecorderMessage' => [
-                    'KigyoCode' => $list[$i]["kigyoCode"],
-                    'TenpoCode' => $list[$i]["tenpoCode"],
+                    'KigyoCode'   => $list[$i]["kigyoCode"],
+                    'TenpoCode'   => $list[$i]["tenpoCode"],
                     'MessageCode' => $list[$i]["messageCode"],
-                    'Message' => $list[$i]["message"],
+                    'Message'     => $list[$i]["message"],
                 ]
             ];
         }
@@ -483,21 +484,6 @@ SQL;
                 "更新日付"    => "",
             ];
         }
-    }
-
-    /**
-     * XML用文字列を作成（ & < > をそれぞれ ＆ ＜ ＞ に変換する）
-     * \aspit\food\common_t\localapp\common_vbs.asp の cfMakeStringForXml() を移植
-     *
-     * @param string $value 変換する文字列
-     * @return string 変換後文字列
-     */
-    private function makeStringForXml(string $value): string
-    {
-        $value = str_replace('&', '＆', $value);
-        $value = str_replace('<', '＜', $value);
-        $value = str_replace('>', '＞', $value);
-        return $value;
     }
 
 #endregion
