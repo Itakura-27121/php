@@ -490,7 +490,7 @@ class Tsf030Controller extends BaseAspitShiireController
         }
 
         //・JSON形式で結果返却
-        $this->response = $this->response->withtype('json');
+        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'kenpinCount'));
     }
 
@@ -525,7 +525,7 @@ class Tsf030Controller extends BaseAspitShiireController
         }
 
         //返却形式をJSON指定
-        $this->response = $this->response->withtype('json');
+        $this->response->type('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
@@ -663,7 +663,7 @@ class Tsf030Controller extends BaseAspitShiireController
 
         //・JSON形式で結果返却
         $isanDenpyoList = $this->convertIsanListJSON($isanDenpyoList);
-        $this->response = $this->response->withtype('json');
+        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'isanDenpyoList'));
     }
 
@@ -738,7 +738,7 @@ class Tsf030Controller extends BaseAspitShiireController
         }
 
         //・JSON形式で結果返却
-        $this->response = $this->response->withtype('json');
+        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'createDateTime'));
     }
 
@@ -784,7 +784,7 @@ class Tsf030Controller extends BaseAspitShiireController
         }
 
         //・JSON形式で結果返却
-        $this->response = $this->response->withtype('json');
+        $this->response->type('json');
         $this->set(compact('batchId', 'shoriId', 'status'));
     }
 

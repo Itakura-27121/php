@@ -305,7 +305,7 @@ class Tsf050Controller extends BaseAspitShiireController
         }
 
         //返却形式をJSON指定
-        $this->response = $this->response->withtype('json');
+        $this->response->type('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'variableSettingList'));
     }
@@ -440,7 +440,7 @@ class Tsf050Controller extends BaseAspitShiireController
         }
 
         //・JSON形式で結果返却
-        $this->response = $this->response->withtype('json');
+        $this->response->type('json');
         $denpyoNo = $tsf050RequestData->denpyoNo();
         $this->set(compact('resultType', 'resultMessage', 'updatedInfoMessage', 'denpyoNo'));
     }
@@ -555,14 +555,14 @@ class Tsf050Controller extends BaseAspitShiireController
                 'shoriId'       => '',
             ];
             //返却形式をJSON指定
-            $this->response = $this->response->withtype('json');
+            $this->response->type('json');
             //結果返却
             $this->set($result);
             return;
         }
 
         //返却形式をJSON指定
-        $this->response = $this->response->withtype('json');
+        $this->response->type('json');
         //結果返却
         $result += ['createDateTime' => $createDateTime];
         $this->set($result);
@@ -597,7 +597,7 @@ class Tsf050Controller extends BaseAspitShiireController
         }
 
         //返却形式をJSON指定
-        $this->response = $this->response->withtype('json');
+        $this->response->type('json');
         //結果返却
         $this->set($result);
     }
