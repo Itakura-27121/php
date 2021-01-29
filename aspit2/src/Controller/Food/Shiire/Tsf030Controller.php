@@ -563,12 +563,25 @@ class Tsf030Controller extends BaseAspitShiireController
                 // 違算ワーク作成処理
                 $dao->insertIsanCheckTargetDenpyo($createDateTime, $targetDenpyoList);
 
-                $this->transaction(function () use ($dao, $createDateTime, $targetDenpyoList) {
+                // 在庫締処理の最新状況を取得（トランザクション前）
+                $aspitSession = $this->getAspitSession();
+                $zaikoShimeStatus_PreTransaction = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
+                if ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] === '1') {
+                    throw new AspitDatabaseException('在庫締処理中のため検品処理を行えませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
+                }
+
+                $this->transaction(function () use ($dao, $shiireDao, $aspitSession, $createDateTime, $targetDenpyoList, $zaikoShimeStatus_PreTransaction) {
                     // 検品処理
                     $dao->executePSCheckInventoryProcessing($targetDenpyoList);
 
                     // 違算ストアド呼び出し
                     $dao->executePWIsanCheckMultipleDenpyo($createDateTime);
+
+                    // 在庫締処理の最新状況を取得（コミット前）
+                    $zaikoShimeStatus_PreCommit = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
+                    if (($zaikoShimeStatus_PreTransaction['締年月'] !== $zaikoShimeStatus_PreCommit['締年月']) || ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] !== $zaikoShimeStatus_PreCommit['処理ｽﾃｰﾀｽ'])) {
+                        throw new AspitDatabaseException('在庫締処理中のため検品処理を行えませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
+                    }
 
                 }, $dao->getConnectionNo());
 
