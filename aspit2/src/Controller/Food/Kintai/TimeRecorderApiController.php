@@ -20,6 +20,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Utility\DateTimeUtility;
+use App\Common\Utility\StringUtility;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
 use App\Controller\Food\Kintai\Dao\TimeRecorderApiDao;
@@ -257,9 +258,9 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                     'RestButtonDisplayKubun' => $data["休憩ﾎﾞﾀﾝ表示区分"],
                     'RestConfigTime1'        => $data["休憩設定時間1"],
                     'RestConfigTime2'        => $data["休憩設定時間2"],
-                    'CountName1'             => $data["ｶｳﾝﾄ1名称"],
-                    'CountName2'             => $data["ｶｳﾝﾄ2名称"],
-                    'CountName3'             => $data["ｶｳﾝﾄ3名称"],
+                    'CountName1'             => StringUtility::makeStringForXml($data["ｶｳﾝﾄ1名称"]),
+                    'CountName2'             => StringUtility::makeStringForXml($data["ｶｳﾝﾄ2名称"]),
+                    'CountName3'             => StringUtility::makeStringForXml($data["ｶｳﾝﾄ3名称"]),
                     'CountUseNum'            => $data["カウント使用数"],
                     'DakokuRoundKubun'       => $data["打刻まるめ区分"],
                     'JomonMaxRecordCount'    => $data["静紋最大登録数"],
@@ -303,8 +304,8 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                 'TenpoCode'                  => $request["TenpoCode"],
                 'EmployeeDisplayKubun'       => $data["従業員表示区分"],
                 'PersonalAuthMethodFlg'      => $data["個人認証方式ﾌﾗｸﾞ"],
-                'StoreInButtonName'          => $data["入店ﾎﾞﾀﾝ名称"],
-                'StoreOutButtonName'         => $data["退店ﾎﾞﾀﾝ名称"],
+                'StoreInButtonName'          => StringUtility::makeStringForXml($data["入店ﾎﾞﾀﾝ名称"]),
+                'StoreOutButtonName'         => StringUtility::makeStringForXml($data["退店ﾎﾞﾀﾝ名称"]),
                 'StoreInButtonDisplayKubun'  => $data["入店ﾎﾞﾀﾝ表示区分"],
                 'StoreOutButtonDisplayKubun' => $data["退店ﾎﾞﾀﾝ表示区分"],
                 'Count1ButtonDisplayKubun'   => $data["ｶｳﾝﾄ1表示区分"],

@@ -11,6 +11,7 @@ use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Utility\StringUtility;
 
 /**
  * 「Xmlテスト」画面のDAOクラス。
@@ -21,6 +22,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 19.4.17 No.17_089 勤怠大改修PJ_3次（s-682） 静紋パスワード不具合修正 by 力久
  * @version  Rev 19.11.6 保守対応・selectEmployeeList()からselectCurrentEmployeeList()にしSQL大幅改造 by 吉村
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 21.1.27  【保守対応】No.225 タイムレコーダーが起動しない by 松尾
  */
 class TimeRecorderApiDao extends BaseKintaiDao
 {
@@ -72,8 +74,8 @@ class TimeRecorderApiDao extends BaseKintaiDao
         $data = $this->selectMKigyo($kigyoCode);
         $result = [
             'KigyoCode'      => $data["企業CD"],
-            'KigyoName'      => $data["企業名称"],
-            'KigyoShortName' => $data["企業略称"],
+            'KigyoName'      => StringUtility::makeStringForXml($data["企業名称"]),
+            'KigyoShortName' => StringUtility::makeStringForXml($data["企業略称"]),
         ];
 
         return $result;
@@ -121,7 +123,7 @@ SQL;
         $result = [
             'KigyoCode' => $data["企業CD"],
             'TenpoCode' => $data["店舗CD"],
-            'TenpoName' => $data["店舗名称"],
+            'TenpoName' => StringUtility::makeStringForXml($data["店舗名称"]),
         ];
 
         return $result;
@@ -180,7 +182,7 @@ SQL;
                     'KigyoCode' => $list[$i]["企業CD"],
                     'TenpoCode' => $list[$i]["店舗CD"],
                     'BushoCode' => $list[$i]["部署CD"],
-                    'BushoName' => $list[$i]["部署名称"],
+                    'BushoName' => StringUtility::makeStringForXml($list[$i]["部署名称"]),
                 ]
             ];
         }
@@ -204,10 +206,10 @@ SQL;
         for ($i = 0; $i < count($list); $i++) {
             $result[] = [
                 'TimeRecorderMessage' => [
-                    'KigyoCode' => $list[$i]["kigyoCode"],
-                    'TenpoCode' => $list[$i]["tenpoCode"],
+                    'KigyoCode'   => $list[$i]["kigyoCode"],
+                    'TenpoCode'   => $list[$i]["tenpoCode"],
                     'MessageCode' => $list[$i]["messageCode"],
-                    'Message' => $list[$i]["message"],
+                    'Message'     => $list[$i]["message"],
                 ]
             ];
         }
@@ -517,8 +519,8 @@ SQL;
                         'EmployeeCode'            => $list[$i]["社員CD"],
                         'DisplayEmployeeCode'     => $list[$i]["表示用社員CD"],
                         'EmployeeKubun'           => $list[$i]["社員区分"],
-                        'EmployeeName'            => $list[$i]["氏名"],
-                        'EmployeeKanaName'        => $list[$i]["ｶﾅ氏名"],
+                        'EmployeeName'            => StringUtility::makeStringForXml($list[$i]["氏名"]),
+                        'EmployeeKanaName'        => StringUtility::makeStringForXml($list[$i]["ｶﾅ氏名"]),
                         'TenpoCode'               => $list[$i]["店舗CD"],
                         'BushoCode'               => $list[$i]["部署CD"],
                         'KobetsuJoho'             => $this->getMaskedEmployeePassword($list[$i]["ﾀｲﾑﾚｺｰﾀﾞｰﾊﾟｽﾜｰﾄﾞ"]),
