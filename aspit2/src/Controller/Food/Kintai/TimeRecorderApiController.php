@@ -36,11 +36,12 @@ use Cake\Event\Event;
  * @version  Rev 19.3.11 No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
  * @version  Rev 19.11.7 【保守対応】新部署CD対応およびXML読み込みエラー対応 by 吉村み
  * @version  Rev 20.5.28 【保守対応】【新勤怠】タイムレコーダー(静脈使用)にて打刻履歴が反映されていない(help-4696) by 松尾
+ * @version  Rev 21.1.27  【保守対応】No.225 タイムレコーダーが起動しない by 松尾
  */
 class TimeRecorderApiController extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.5.28';
+    const REVISION = '21.1.27';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
