@@ -47,11 +47,12 @@ use App\Controller\Food\Hacchu\Item\Thf020ItemForLogger;
  * @version  Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
  * @version  Rev 20.11.30 No.212 【保守対応】発注入力画面更新対象なしについて（help-6168） by 松尾
+ * @version  Rev 21.2.3   No.228 【保守対応】発注入力特定食材の誤作動（help-6288） by 鈴木
  */
 class Thf020Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '20.11.30';
+    const REVISION = '21.2.3';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -1180,8 +1181,6 @@ class Thf020Controller extends BaseAspitHacchuController
 
             foreach ($targetDataList as $target) {
                 $this->logger->action('[処理対象] :   仕入先CD: ' . $target['仕入先CD'] . ',   配送部門CD: ' . $target['配送部門CD'] . ',   配送パターンCD: ' . $target['配送ﾊﾟﾀｰﾝCD'] . ',   納品日: ' . $target['納品日']);
-                //更新日付のセット
-                $updateDateTime = date(DateTimeUtility::DATE_TIME);
                 //発注締時間の取得
                 $hacchuShimeTimeCriteria = $this->createHacchuShimeTimeCriteria($target, $requestData['tenpoCode'], $hacchuDate);
                 if (true) {
@@ -1193,7 +1192,7 @@ class Thf020Controller extends BaseAspitHacchuController
                 }
                 if ($hacchuShimeTime) {
                     //締時間設定有りの場合、締時間跨ぎチェックを行う
-                    if (!$dao->checkShimeTimeOver($hacchuShimeTime, $requestData['createDateTime'], $updateDateTime)) {
+                    if (!$dao->checkShimeTimeOver($hacchuShimeTime, $requestData['createDateTime'], date(DateTimeUtility::DATE_TIME))) {
                         $this->logger->action('[更新前チェック] :   締時間跨ぎチェック NG');
                         //エラー配列に情報をセットし、次のループ処理へ
                         array_push($errorList['shimeTimeOverErrorList']['list'], $this->createErrorInformationData($target, $hacchuShimeTime));
@@ -1224,7 +1223,7 @@ class Thf020Controller extends BaseAspitHacchuController
                     //チェックOKの場合、H_発注Fへの登録更新処理を行う
                     try {
                         $recordTotal += $dao->updateHacchuF($requestData['tenpoCode'], $requestData['hidZenBumonFlag'] === '1', $requestData['bumonCode'],
-                            $target['仕入先CD'], $target['配送部門CD'], $target['配送ﾊﾟﾀｰﾝCD'], $target['納品日'], $requestData['createDateTime'], $updateDateTime);
+                            $target['仕入先CD'], $target['配送部門CD'], $target['配送ﾊﾟﾀｰﾝCD'], $target['納品日'], $requestData['createDateTime'], date(DateTimeUtility::DATE_TIME));
                     } catch (AspitDatabaseException $e) {
                         //エラー配列に情報をセットし、次のループ処理へ
                         array_push($errorList['updateHacchuFErrorList']['list'], $this->createErrorInformationData($target, $hacchuShimeTime));
