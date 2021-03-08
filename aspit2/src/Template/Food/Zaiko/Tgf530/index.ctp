@@ -18,8 +18,6 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
- * ・コントローラーで設定したView変数
- * @var array         $accept
  * @version  Rev 21.3/8   No.172 バーコードによる棚卸入力（s-977） 新規作成 by 松尾
  */
 ?>
@@ -63,36 +61,13 @@ use App\View\AspitFoodView;
 </div>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
-
-<div class="criteria-none-tab">
-    <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label" rowspan="2">
-                <label>ファイル１（メイン）</label>
-            </td>
-            <td>
-                <?= $this->AspitFood->radio('isOverwrite', [1 => '上書き', 0 => '合算']) ?>
-            </td>
-        </tr>
-    </table>
-    <div>↓アップロードしたいファイルをここにドロップ、または参照ボタンからファイルを追加してください。</div>
-    <table class="criteria-table">
-        <tr>
-            <td>
-                <div id="tanaoroshiDataUploadContainer" class="tanaoroshi-data-upload-image-container"><img
-                            id="tanaoroshiDataUploadImage" src="" alt="" title=""/></div>
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <?= $this->AspitFood->fileSelectButton("tanaoroshiDataUploadSelect") ?>
-                <?= $this->AspitFood->fileCancelButton("tanaoroshiDataUploadCancel") ?>
-                <label id="tanaoroshiDataUploadName" class="file-name-label">選択されていません</label>
-                <?= $this->AspitFood->file("tanaoroshiDataUpload", ["class" => "upload-file-select display-none", "accept" => $accept]) ?>
-            </td>
-        </tr>
-    </table>
-</div>
+<?php /* ↓エラー画面と区別のためcriteriaTable要素は必須↓ */ ?>
+<table id="criteriaTable" class="display-none">
+    <tr>
+        <td>
+        </td>
+    </tr>
+</table>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 

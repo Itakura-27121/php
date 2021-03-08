@@ -12,7 +12,6 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnexpectedException;
-use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -29,7 +28,6 @@ use Exception;
  *
  * URL:/ASPIT_BASE/food/zaiko/tgf530/ と対応。
  * TODO: 以降は、以下の手順での作業を推奨します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
  * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
  * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
  * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
@@ -93,9 +91,7 @@ class Tgf530Controller extends BaseAspitZaikoController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '棚卸データアップロード';
+            parent::initializeForIndexPage(7008, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -302,55 +298,21 @@ class Tgf530Controller extends BaseAspitZaikoController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tgf530Dao($this);
-        $downloadKeepDays = Tgf530Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
         $limitCount = Tgf530Controller::UPLOAD_HISTORY_LIMIT_COUNT;
-        $previewKeepDays = Tgf530Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable('now')->getTimestamp();
         $existsProcessing = false;
 
         try {
-            //・ダウンロードログテーブルのレコード取得
-            $this->logger->debug('Tgf530Controller->loadHistoryLayer：ダウンロードログテーブルのレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $downloadKeepDays);
-            if ($downloadLogList) {
-                $this->logger->debug('Tgf530Controller->loadHistoryLayer：ダウンロード検索条件テーブルのレコード取得');
-                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $downloadKeepDays);
-            }
-
             //・アップロードログテーブルのレコード取得
             $this->logger->debug('Tgf530Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
             $uploadLogList = $dao->selectUploadHistory($limitCount);
 
-            //・プレビューログテーブルのレコード取得
-            $this->logger->debug('Tgf530Controller->loadHistoryLayer：プレビューログテーブルのレコード取得');
-            $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
-            if ($previewLogList) {
-                $this->logger->debug('Tgf530Controller->loadHistoryLayer：プレビュー検索条件テーブルのレコード取得');
-                $previewCriteriaList = $dao->selectPreviewCriteria($this->getFCMode(), $previewKeepDays);
-            }
-
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
-            foreach ($downloadLogList as $downloadLog) {
-                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
+            foreach ($uploadLogList as $uploadLog) {
+                if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
                     $existsProcessing = true;
                     break;
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($uploadLogList as $uploadLog) {
-                    if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($previewLogList as $previewLog) {
-                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
                 }
             }
 
@@ -363,8 +325,7 @@ class Tgf530Controller extends BaseAspitZaikoController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
+        $this->set(compact('resultCode', 'resultMessage', 'uploadLogList', 'existsProcessing', 'openTimestamp', 'limitCount', 'previewKeepDays'));
     }
 
     /**

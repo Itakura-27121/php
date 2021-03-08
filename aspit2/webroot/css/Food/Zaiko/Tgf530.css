@@ -13,6 +13,7 @@
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
+    margin-bottom: 8px;
 }
 
 /*抽出条件ラベル列*/
@@ -47,6 +48,7 @@ div.tanaoroshi-data-upload-image-container.dragover {
 
 #uploadContainer_loadUpload iframe {
     width: 100%;
+    height: 240px;
 }
 
 /*endregion*/
@@ -58,7 +60,7 @@ div.tanaoroshi-data-upload-image-container.dragover {
 
 #detailTable_uploadForm {
     box-shadow: none;
-    margin: 30px 0 10px;
+    margin: 8px 0 8px;
 }
 
 #detailTable_uploadForm .criteria-cell-label {
@@ -94,7 +96,7 @@ div.tanaoroshi-data-upload-image-container.dragover {
     margin-top: 8px;
 }
 
-#criteriaTabContent_download, #criteriaTabContent_upload, #criteriaTabContent_preview {
+#criteriaTabContent_upload {
     min-height: 50px;
 }
 

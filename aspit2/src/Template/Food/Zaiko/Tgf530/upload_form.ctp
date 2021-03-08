@@ -57,20 +57,33 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 <?php /*▼▼▼ ファイルアップロード用のフォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'uploadForm', 'type' => 'file', 'target' => 'iframeUpload', 'url' => $this->Url->build(['action' => 'uploadFile', '_base' => false])]); ?>
 <div id="uploadMainArea">
-    <table id="detailTable_uploadForm" class="criteria-table">
+    <table id="criteriaTable" class="criteria-table">
         <tr>
-            <td class="criteria-cell-label">送信ファイル</td>
+            <td class="criteria-cell-label" rowspan="2">
+                <label>アップロード方法</label>
+            </td>
             <td>
-                <?= $this->AspitFood->fileSelectButton("fileSelectButton") ?>
-                <?= $this->AspitFood->fileCancelButton("fileCancelButton") ?>
-                <span id="fileNameLabel" class="file-name-label">選択されていません</span>
-                <?= $this->Form->file("uploadFile", ["id" => "uploadFile", "class" => "width-full upload-file-select display-none", "accept" => ".csv"]) ?>
+                <?= $this->AspitFood->radio('isOverwrite', [1 => '上書き', 0 => '合算']) ?>
             </td>
         </tr>
     </table>
-    <div class="multiple-lines-text-red">
-        ※アップロード可能なファイルサイズは、５MBまでです。
-    </div>
+    <div>↓アップロードしたいファイルをここにドロップ、または参照ボタンからファイルを追加してください。</div>
+    <table id="detailTable_uploadForm" class="criteria-table">
+        <tr>
+            <td>
+                <div id="tanaoroshiDataUploadContainer" class="tanaoroshi-data-upload-image-container"><img
+                            id="tanaoroshiDataUploadImage" src="" alt="" title=""/></div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <?= $this->AspitFood->fileSelectButton("tanaoroshiDataUploadSelect") ?>
+                <?= $this->AspitFood->fileCancelButton("tanaoroshiDataUploadCancel") ?>
+                <label id="tanaoroshiDataUploadName" class="file-name-label">選択されていません</label>
+                <?= $this->AspitFood->file("tanaoroshiDataUpload", ["class" => "upload-file-select display-none", "accept" => ".csv"]) ?>
+            </td>
+        </tr>
+    </table>
     <div class="flexbox-flex-end">
         <div class="text-button command-button request-action-button" id="actionUploadFile">
             送信
