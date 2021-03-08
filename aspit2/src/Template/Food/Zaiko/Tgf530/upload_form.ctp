@@ -71,16 +71,15 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
     <table id="detailTable_uploadForm" class="criteria-table">
         <tr>
             <td>
-                <div id="tanaoroshiDataUploadContainer" class="tanaoroshi-data-upload-image-container"><img
-                            id="tanaoroshiDataUploadImage" src="" alt="" title=""/></div>
+                <div id="fileDropArea" class="file-drop-area"></div>
             </td>
         </tr>
         <tr>
-            <td>
-                <?= $this->AspitFood->fileSelectButton("tanaoroshiDataUploadSelect") ?>
-                <?= $this->AspitFood->fileCancelButton("tanaoroshiDataUploadCancel") ?>
-                <label id="tanaoroshiDataUploadName" class="file-name-label">選択されていません</label>
-                <?= $this->AspitFood->file("tanaoroshiDataUpload", ["class" => "upload-file-select display-none", "accept" => ".csv"]) ?>
+            <td class="border-less">
+                <?= $this->AspitFood->fileSelectButton("fileSelectButton") ?>
+                <?= $this->AspitFood->fileCancelButton("fileCancelButton") ?>
+                <label id="fileNameLabel" class="file-name-label">選択されていません</label>
+                <?= $this->AspitFood->file("uploadFile", ["class" => "width-full upload-file-select display-none", "accept" => ".csv"]) ?>
             </td>
         </tr>
     </table>

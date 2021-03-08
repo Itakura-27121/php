@@ -248,6 +248,45 @@ function asInitialize_iFrame_loadUpload(iFrame) {
             var $uploadFile = $iFrameContents.find("#uploadFile");
             var $fileNameLabel = $iFrameContents.find("#fileNameLabel");
 
+            //イベント割り当て
+            //・iFrame内でのドラッグ＆ドロップ時=>デフォルト処理無効
+            $iFrameContents.find("#uploadMainArea").on("dragenter", function (event) {
+                event.preventDefault();
+            }).on("dragover", function (event) {
+                event.preventDefault();
+            }).on("dragleave", function (event) {
+                event.preventDefault();
+            }).on("drop", function (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            });
+            //・ドラッグ要素がドロップ要素に入った時=>領域の色を変える＆デフォルト処理無効
+            //・ドラッグ要素がドロップ要素中にある間=>デフォルト処理無効
+            //・ドラッグ要素がドロップ要素から出た処理=>領域の色を戻す＆デフォルト処理無効
+            //・ドロップ時=>ファイル選択処理を起動する
+            $iFrameContents.find("#fileDropArea").on("dragenter", function (event) {
+                event.stopPropagation();
+                event.preventDefault();
+                this.classList.add("dragover");
+            }).on("dragover", function (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }).on("dragleave", function (event) {
+                event.stopPropagation();
+                event.preventDefault();
+                this.classList.remove("dragover");
+            }).on("drop", (function () {
+                return function (event) {
+                    event.stopPropagation();
+                    event.preventDefault();
+                    var xData = event.originalEvent.dataTransfer;
+                    var xFiles = xData.files;
+                    if (xFiles) {
+                        //TODO：ファイル選択処理
+                    }
+                };
+            })());
+
             //・ファイル選択ボタン：<input type=file>の押下扱い
             $fileSelectButton.on("click", function () {
                 $fileSelectButton.prop("disabled", true);
