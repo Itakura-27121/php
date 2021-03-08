@@ -28,18 +28,6 @@ use Exception;
  * 「棚卸データアップロード」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/zaiko/tgf530/ と対応。
- *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．説明コメントの基本情報の修正（RevisionのＸＸを修正者名に）
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Tgf530Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
  * TODO: 以降は、以下の手順での作業を推奨します
  * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
  * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
@@ -67,15 +55,10 @@ class Tgf530Controller extends BaseAspitZaikoController
     const REVISION = '21.3.8';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
     /** アップロード履歴表示件数　直近100件 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
+    /** 許可拡張子のリスト。 */
+    const EXTENSION_LIST = [".zip", ".pdf", ".xls", ".xlsx", ".xlsm", ".doc", ".docx", ".docm"];
     //endregion
 
     /** @var string FCMode。 */
@@ -92,20 +75,9 @@ class Tgf530Controller extends BaseAspitZaikoController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        $this->AspitAuth->disableTablet();
+        $this->AspitAuth->disableSmartphone();
     }
-
 
     /**
      * 検索条件画面初期表示。

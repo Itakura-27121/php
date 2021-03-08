@@ -25,6 +25,17 @@
     width: 750px;
 }
 
+/*ドロップ領域*/
+div.tanaoroshi-data-upload-image-container {
+    width: 100%;
+    height: 80px;
+    background-color: #cccccc;
+}
+
+div.tanaoroshi-data-upload-image-container.dragover {
+    opacity: 0.75;
+}
+
 /*endregion*/
 
 /*region loadUpload用 */

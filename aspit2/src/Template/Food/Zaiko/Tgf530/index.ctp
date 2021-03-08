@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -20,10 +19,9 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var array         $accept
  * @version  Rev 21.3/8   No.172 バーコードによる棚卸入力（s-977） 新規作成 by 松尾
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -66,52 +64,34 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
 
-<div class="criteria-none-tab-area">
-    <div id="actionResetCriteria" class="reset-criteria-button text-button">
-        <?= $this->AspitFood->resetIcon(); ?>入力リセット
-    </div>
-</div>
 <div class="criteria-none-tab">
-    <div id="dataArea" class="criteria-group-content">
-        <table id="criteriaTable" class="criteria-table">
-            <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        名称検索可否
-                        <input type="hidden" class="id" value="description_enableSearchName">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-                </td>
-                <td>
-                    <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        数量最小値
-                        <input type="hidden" class="id" value="description_minAmount">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-                </td>
-                <td>
-                    <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        数量最大値
-                        <input type="hidden" class="id" value="description_maxAmount">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-                </td>
-                <td>
-                    <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
-                </td>
-            </tr>
-        </table>
-    </div>
+    <table id="criteriaTable" class="criteria-table">
+        <tr>
+            <td class="criteria-cell-label" rowspan="2">
+                <label>ファイル１（メイン）</label>
+            </td>
+            <td>
+                <?= $this->AspitFood->radio('isOverwrite', [1 => '上書き', 0 => '合算']) ?>
+            </td>
+        </tr>
+    </table>
+    <div>↓アップロードしたいファイルをここにドロップ、または参照ボタンからファイルを追加してください。</div>
+    <table class="criteria-table">
+        <tr>
+            <td>
+                <div id="tanaoroshiDataUploadContainer" class="tanaoroshi-data-upload-image-container"><img
+                            id="tanaoroshiDataUploadImage" src="" alt="" title=""/></div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <?= $this->AspitFood->fileSelectButton("tanaoroshiDataUploadSelect") ?>
+                <?= $this->AspitFood->fileCancelButton("tanaoroshiDataUploadCancel") ?>
+                <label id="tanaoroshiDataUploadName" class="file-name-label">選択されていません</label>
+                <?= $this->AspitFood->file("tanaoroshiDataUpload", ["class" => "upload-file-select display-none", "accept" => $accept]) ?>
+            </td>
+        </tr>
+    </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
@@ -124,56 +104,6 @@ use App\View\AspitFoodView;
 
 </div>
 <?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
-
-<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを「$this->element('名称')」で取り込むか、下記のように直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- */
-?>
-<div class="layer-description" id="description_enableSearchName">
-    <div class="flexbox-space-between">
-        <div class="title-main">「名称検索可否」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で名称検索を有効にするかどうかを設定します
-    </div>
-</div>
-<div class="layer-description" id="description_minAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最小値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最小値を設定します
-    </div>
-</div>
-<div class="layer-description" id="description_maxAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最大値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最大値を設定します
-    </div>
-</div>
-<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 
