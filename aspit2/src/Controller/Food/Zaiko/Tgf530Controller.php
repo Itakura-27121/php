@@ -41,6 +41,8 @@ class Tgf530Controller extends BaseAspitZaikoController
     const PAGE_LIMIT_DEFAULT = 10;
     /** アップロード履歴表示件数　直近100件 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 100;
+    /** L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_売上の処理中データ存在チェック時に使用する、抽出対象の実行日時分数 */
+    Const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
     //endregion
 
     /** @var string FCMode。 */
@@ -125,8 +127,6 @@ class Tgf530Controller extends BaseAspitZaikoController
     /**
      * アップロードフォーム。
      *
-     * TODO: <iframe>内となるため、initializeForIFrame()の呼び出しが必要。
-     *
      * URL:/ASPIT_BASE/food/zaiko/tgf530/uploadForm で呼ばれる。
      */
     public function uploadForm()
@@ -143,21 +143,22 @@ class Tgf530Controller extends BaseAspitZaikoController
      */
     public function uploadFile()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ファイルアップロード処理');
         $this->logger->debug('Tgf530Controller->uploadFile：ファイルアップロード処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tgf530Dao($this);
         $shoriId = '';
         $batchId = '';
 
         try {
-            //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData) {
-                //・アップロードフォルダパスを準備
+            //・アップロード処理中データの存在チェック
+            if ($dao->selectExistUploadData(self::CON_PROCESSING_DATA_FILTER_MINUTES)) {
+                //・処理中データが存在するため以降の処理は行わない
+                $resultCode = CODE_PROCESSING;
+            } else {
+                //一時ファイルをアップロードフォルダに移動する
                 $uploadFolder = self::getUploadFolderPath();
                 if (!file_exists($uploadFolder)) {
                     mkdir($uploadFolder, 0777, TRUE);
@@ -168,30 +169,33 @@ class Tgf530Controller extends BaseAspitZaikoController
                     throw new AspitUnexpectedException();
                 }
                 $uploadFilePath = $uploadFolder . basename($uploadFile['tmp_name']);
-
-                //・一時ファイルをアップロードフォルダへ移動する
                 move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
 
-                //・アップロードログテーブルに保存
-                return $dao->insertUploadLog($fileName, $uploadFilePath);
-            }, $dao->getConnectionNo());
+                //・トランザクション処理
+                $shoriId = $this->transaction(function () use ($dao, $requestData, $fileName, $uploadFilePath) {
+                    //・ログテーブルの登録
+                    //TODO：複数ファイル対応
+                    return $dao->insertUploadLog($requestData, $fileName, $uploadFilePath);
+                }, $dao->getConnectionNo());
 
-            //・ダミーバッチを起動： SPL080/SPL080.exe 処理ID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL080' . DS . 'SPL080.exe ' . $shoriId;
-            $this->logger->debug('Tgf530Controller->uploadFile：バッチ起動：' . $command);
-            $result = $this->requestBatchCommand($command);
-            if ($result['batchId'] === '') {
-                $this->logger->debug('Tgf530Controller->uploadFile：バッチ起動エラー');
-                $resultCode = $result['resultCode'];
-                $resultMessage = $result['resultMessage'];
-            } else {
-                $batchId = $result['batchId'];
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = '';
-            }
-            if ($resultCode !== CODE_SUCCESSFUL) {
-                //・バッチ起動リクエストのエラー時、ステータスを異常終了に更新
-                $dao->updateUploadLogStatusFailed($shoriId);
+                //TODO：バッチ製造完了まではとりあえずダミーのまま
+                //・ダミーバッチを起動： SPL080/SPL080.exe 処理ID
+                $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL080' . DS . 'SPL080.exe ' . $shoriId;
+                $this->logger->debug('Tgf530Controller->uploadFile：バッチ起動：' . $command);
+                $result = $this->requestBatchCommand($command);
+                if ($result['batchId'] === '') {
+                    $this->logger->debug('Tgf530Controller->uploadFile：バッチ起動エラー');
+                    $resultCode = $result['resultCode'];
+                    $resultMessage = $result['resultMessage'];
+                } else {
+                    $batchId = $result['batchId'];
+                    $resultCode = CODE_SUCCESSFUL;
+                    $resultMessage = '';
+                }
+                if ($resultCode !== CODE_SUCCESSFUL) {
+                    //・バッチ起動リクエストのエラー時、ステータスを異常終了に更新
+                    $dao->updateUploadLogStatusFailed($shoriId);
+                }
             }
         } catch (AspitException $e) {
             $this->logger->error('Tgf530Controller->uploadFile：ファイルアップロード処理エラー', $e);
@@ -259,7 +263,7 @@ class Tgf530Controller extends BaseAspitZaikoController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
+        $this->response->withType('json');
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
     }
 
