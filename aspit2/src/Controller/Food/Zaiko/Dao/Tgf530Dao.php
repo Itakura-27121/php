@@ -8,8 +8,6 @@ namespace App\Controller\Food\Zaiko\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LDownloadLogDao;
-use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -20,15 +18,6 @@ use App\Common\Utility\DateTimeUtility;
 
 /**
  * 「棚卸データアップロード」画面のDAOクラス。
- *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
  *
  * @category DataAccessObject
  * @version  Rev 21.3/8   No.172 バーコードによる棚卸入力（s-977） 新規作成 by 松尾
@@ -300,125 +289,5 @@ SQL;
         //複数項目取得
         return $stmt->selectArrayData();
     }
-
-    /**
-     * [L_プレビューログF] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $fcmode   FCMode
-     * @param int    $keepDays 表示日数
-     * @return array [L_プレビューログF]の２次元配列
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPreviewLog(string $fcmode, int $keepDays): array
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectListOfPreviewLog($fcmode, $this->programId, $keepDays);
-    }
-
-    /**
-     * [L_プレビュー検索条件F] の取得処理（プレビュー実行履歴の検索条件の取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $fcmode   FCMode
-     * @param int    $keepDays 表示日数
-     * @return array ３次元配列（ [ 処理ID =>[L_プレビュー検索条件F]の２次元配列 ] という構造）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPreviewCriteria(string $fcmode, int $keepDays): array
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectListOfPreviewCriteria($fcmode, $this->programId, $keepDays);
-    }
-
-    /**
-     * [L_ダウンロードログF] の取得処理（ダウンロードファイルパスの取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId   処理ID
-     * @param string $fcmode    FCMode
-     * @param string $programId プログラムID
-     * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し時
-     */
-    public function selectDownloadFileInfo(string $shoriId, string $fcmode, string $programId): array
-    {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectDownloadFilePaths($shoriId, $fcmode, $programId);
-    }
-
-    /**
-     * [L_アップロードログF] の取得処理（ダウンロードファイルパスの取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId 処理ID
-     * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し時
-     */
-    public function selectUploadFileInfo(string $shoriId): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- ログ.[ファイル名]
-,ログ.[バックアップファイルパス]
- FROM [L_アップロードログF] AS ログ WITH(NOLOCK)
- WHERE ログ.[処理ID] = :shoriId
- AND ログ.[ProgramId] = :programId
- AND ログ.[作業ユーザ企業CD] = :kigyoCode
-SQL;
-        $aspitSession = $this->getAspitSession();
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindStrValue('programId', $this->programId);
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        //１次元配列取得用
-        $fileInfo = $stmt->selectFirstRow();
-        $fileName = $fileInfo['ファイル名'];
-        $filePath = $fileInfo['バックアップファイルパス'];
-        return [$fileName, $filePath];
-    }
-
-    /**
-     * [L_アップロードログF] の取得処理（エラーファイルパスの取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId 処理ID
-     * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し時
-     */
-    public function selectUploadErrorFileInfo(string $shoriId): array
-    {
-        $aspitSession = $this->getAspitSession();
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- ログ.[ファイル名]
-,ログ.[エラーファイルパス]
- FROM [L_アップロードログF] AS ログ WITH(NOLOCK)
- WHERE ログ.[処理ID] = :shoriId
- AND ログ.[ProgramId] = :programId
- AND ログ.[作業ユーザ企業CD] = :kigyoCode
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        //１次元配列取得用
-        $fileInfo = $stmt->selectFirstRow();
-        $fileName = 'err_' . $fileInfo['ファイル名'];
-        $filePath = $fileInfo['エラーファイルパス'];
-        return [$fileName, $filePath];
-    }
-    //endregion
+//endregion
 }

@@ -307,6 +307,7 @@ class Tgf530Controller extends BaseAspitZaikoController
     /**
      * 指定ファイルのダウンロード。
      *
+     * TODO
      * URL:/ASPIT_BASE/food/zaiko/tgf530/downloadFile で呼ばれる。
      *
      * @return Response|null ダウンロードレスポンス
@@ -377,33 +378,10 @@ class Tgf530Controller extends BaseAspitZaikoController
      */
     public function beforeRender(Event $event)
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
-
     /**
      * FCModeの返却。
      *
@@ -416,8 +394,6 @@ class Tgf530Controller extends BaseAspitZaikoController
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: 仕入先ログオンの場合は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -441,13 +417,6 @@ class Tgf530Controller extends BaseAspitZaikoController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }

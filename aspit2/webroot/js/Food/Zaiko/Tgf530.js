@@ -19,7 +19,6 @@
 /**
  * データフォームの要素定義
  *
- * @typedef {Object} dataForm
  * @property {Object} enableSearchName
  * @property {Object} minAmount
  * @property {Object} maxAmount
@@ -27,7 +26,7 @@
 
 //DateObj
 //編集フラグ
-var isModified_dataForm;
+var isModified_uploadForm;
 
 //region 共通定義の上書き関数
 
@@ -41,7 +40,6 @@ var isModified_dataForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -68,36 +66,6 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button").prop("disabled", false);
         }, 100);
     });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadHistoryLayer").click(function () {
-        asOnClick_loadHistoryLayer();
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
-        downloadFile(this);
-    });
-
-
-    /*--------------------
-     * DateObj取得
-     */
-    /*--------------------
-     * セレクトボックスDeferredインタフェース作成
-     */
-    /*--------------------
-     * 検索レイヤ表示用
-     */
-
-    /*--------------------
-     * データフォームイベント割り当て
-     */
-    //データフォーム：編集フラグの有効可
-    $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true;
-    });
-
     return true;
 }
 
@@ -113,10 +81,8 @@ function asInitialize(vResetFlg) {
     if (vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
-        //フォームコンポーネントの初期化
-        dataForm.reset();
     }
-    //表示制御
+    //iFrame要素の読み込み
     asOnClick_loadUpload();
 
     if (!vResetFlg) {
@@ -134,7 +100,7 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_dataForm) {
+    if (isModified_uploadForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "棚卸データアップロード"))) {
             return false;
         }
@@ -292,6 +258,7 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                         $fileNameLabel.text(fileName);
                         $fileSelectButton.addClass("display-none");
                         $fileCancelButton.removeClass("display-none");
+                        isModified_uploadForm = true;
                     }
                     $(this).removeClass("dragover");
                 };
@@ -339,6 +306,7 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                     $fileNameLabel.text(fileName);
                     $fileSelectButton.addClass("display-none");
                     $fileCancelButton.removeClass("display-none");
+                    isModified_uploadForm = true;
                 }
             });
         } else if (uploadMode === "uploadFile") {
@@ -379,7 +347,7 @@ function asInitialize_iFrame_loadUpload(iFrame) {
 /**
  * uploadFormの処理。
  *
- * ファイルアップロードレイヤの送信ボタン押下時処理。
+ * 送信ボタン押下時処理。
  *
  * @param {object} $iFrameContents <iframe>内のコンテンツのjQueryオブジェクト
  */
@@ -388,7 +356,6 @@ function uploadFile_uploadForm($iFrameContents) {
     $uploadFile.prop("disabled", true);
 
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_uploadForm() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -410,6 +377,7 @@ function uploadFile_uploadForm($iFrameContents) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_uploadForm($iFrameContents) {
+    //TODO
     var $uploadFile = $iFrameContents.find("#uploadFile");
     var fileInfo = $uploadFile[0].files[0];
     //ファイルが選択されていない場合エラーを返す
@@ -451,8 +419,6 @@ function afValidate_uploadForm($iFrameContents) {
 
 /**
  * waitUploadの処理。
- *
- * ※このサンプルはloadUploadまたは、loadUploadLayerが定義されていない場合、呼び出されません。
  *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
@@ -556,7 +522,6 @@ function as_loadHistoryLayer(vData, isProcessing) {
  * @param {bool}    isProcessing 処理中フラグ
  */
 function initialize_loadHistoryLayer(resultCode, isProcessing) {
-    //TODO: 以下はレイヤレベル１の場合
     var xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
@@ -600,6 +565,7 @@ function initialize_loadHistoryLayer(resultCode, isProcessing) {
 /**
  * downloadFileの処理。
  *
+ * TODO
  * ファイルダウンロード処理。
  *
  * @param {object} vObj クリックされた対象のspanオブジェクト

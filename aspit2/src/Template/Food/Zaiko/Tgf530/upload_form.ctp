@@ -13,9 +13,7 @@ use App\View\AspitFoodView;
  * @var string        $program_css
  * @version  Rev 21.3/8   No.172 バーコードによる棚卸入力（s-977） 新規作成 by 松尾
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO: ※アップロード<iframe>が複数存在するパターンは想定されていません。
-//TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
+
 $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 ?>
 <!DOCTYPE html>

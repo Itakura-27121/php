@@ -63,7 +63,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
 <?php /* ↓エラー画面と区別のためcriteriaTable要素は必須↓ */ ?>
 <table id="criteriaTable" class="display-none">
     <tr>
@@ -71,17 +70,7 @@ use App\View\AspitFoodView;
         </td>
     </tr>
 </table>
-<?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
-
-<?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadHistoryLayer" value="loadHistoryLayer">
-
-</div>
-<?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 
