@@ -28,7 +28,6 @@
 //DateObj
 //編集フラグ
 var isModified_dataForm;
-//セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
 
@@ -235,7 +234,7 @@ function as_loadUpload(vData) {
  * @param {object} iFrame アップロード用<iframe>
  */
 function asInitialize_iFrame_loadUpload(iFrame) {
-    var FILE_NAME_MAX = 60;
+    var FILE_NAME_MAX = 120;
     // <iframe>ロード時の処理をバインドする
     iFrame.onload = function () {
         var $iFrameContents = $(iFrame).contents();
@@ -267,14 +266,14 @@ function asInitialize_iFrame_loadUpload(iFrame) {
             $iFrameContents.find("#fileDropArea").on("dragenter", function (event) {
                 event.stopPropagation();
                 event.preventDefault();
-                this.classList.add("dragover");
+                $(this).addClass("dragover");
             }).on("dragover", function (event) {
                 event.stopPropagation();
                 event.preventDefault();
             }).on("dragleave", function (event) {
                 event.stopPropagation();
                 event.preventDefault();
-                this.classList.remove("dragover");
+                $(this).removeClass("dragover");
             }).on("drop", (function () {
                 return function (event) {
                     event.stopPropagation();
@@ -282,8 +281,19 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                     var xData = event.originalEvent.dataTransfer;
                     var xFiles = xData.files;
                     if (xFiles) {
-                        //TODO：ファイル選択処理
+                        //※ファイル名の改行防止
+                        var fileName = aspit.getSubstrByStringCount(xFiles[0].name, 0, FILE_NAME_MAX);
+                        if (aspit.getStringCount(xFiles[0].name) > FILE_NAME_MAX) {
+                            fileName += "  ...";
+                        }
+                        //ファイル選択処理
+                        //TODO：複数選択対応
+                        $uploadFile.files = xFiles;
+                        $fileNameLabel.text(fileName);
+                        $fileSelectButton.addClass("display-none");
+                        $fileCancelButton.removeClass("display-none");
                     }
+                    $(this).removeClass("dragover");
                 };
             })());
 
