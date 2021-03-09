@@ -18,6 +18,9 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
+ * ・コントローラーで設定したView変数
+ * @var array         $MZaikoData
+ *
  * @version  Rev 21.3/8   No.172 バーコードによる棚卸入力（s-977） 新規作成 by 松尾
  */
 ?>
@@ -83,8 +86,6 @@ use App\View\AspitFoodView;
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('registerMethod', ['id' => 'registerMethod', 'value' => h($MZaikoData['棚卸ｱｯﾌﾟﾛｰﾄﾞ登録方法区分'])]) ?>
 <?= $this->AspitFood->formEnd(); ?>
 

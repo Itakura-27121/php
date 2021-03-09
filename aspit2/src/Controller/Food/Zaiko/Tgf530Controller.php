@@ -11,6 +11,7 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -40,8 +41,6 @@ class Tgf530Controller extends BaseAspitZaikoController
     const PAGE_LIMIT_DEFAULT = 10;
     /** アップロード履歴表示件数　直近100件 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    /** 許可拡張子のリスト。 */
-    const EXTENSION_LIST = [".zip", ".pdf", ".xls", ".xlsx", ".xlsm", ".doc", ".docx", ".docm"];
     //endregion
 
     /** @var string FCMode。 */
@@ -63,15 +62,14 @@ class Tgf530Controller extends BaseAspitZaikoController
     }
 
     /**
-     * 検索条件画面初期表示。
+     * 画面初期表示。
      *
      * URL:/ASPIT_BASE/food/zaiko/tgf530/index で呼ばれる。
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('検索条件画面初期表示');
-        $this->logger->debug('Tgf530Controller->index：検索条件画面初期表示');
+        $this->logger->operation('画面初期表示');
+        $this->logger->debug('Tgf530Controller->index：画面初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
@@ -79,27 +77,24 @@ class Tgf530Controller extends BaseAspitZaikoController
             parent::initializeForIndexPage(7008, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tgf530Dao($this);
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
+            //-->M_在庫ｺﾝﾄﾛｰﾙの存在チェック
+            try {
+                $MZaikoData = $dao->selectMZaikoControl();
+                if ($MZaikoData['分類別棚卸区分'] === '1') {
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                    $this->set('resultMessage', "在庫基本マスタの『棚卸数集計実施区分』が\"発注分類別に棚卸数を集計する \"の場合、\n棚卸データアップロードを利用することはできません。");
                     return;
                 }
+            } catch (AspitNoRecordException $e) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '在庫基本'));
+                return;
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_UPLOAD', 'tgf530', 'loadUpload');
             $this->addJsUrlParameter('URL_UPLOAD_FORM', 'tgf530', 'uploadForm');
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'tgf530', 'waitUpload');
@@ -107,8 +102,7 @@ class Tgf530Controller extends BaseAspitZaikoController
 
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList'));
+            $this->set(compact('MZaikoData'));
         } catch (AspitException $e) {
             $this->logger->error('Tgf530Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

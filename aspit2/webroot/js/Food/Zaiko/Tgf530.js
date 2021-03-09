@@ -362,6 +362,8 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                 //結果画面にてエラーメッセージ表示
             }
         }
+        //登録方法の初期値セット
+        $iFrameContents.find("input:radio[name='registerMethodKubun']").val([$("#registerMethod").val()]);
     };
 
     // <iframe>の中へアップロードフォームをロードする

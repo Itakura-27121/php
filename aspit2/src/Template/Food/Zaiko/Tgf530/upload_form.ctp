@@ -63,7 +63,7 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
                 <label>アップロード方法</label>
             </td>
             <td>
-                <?= $this->AspitFood->radio('isOverwrite', [1 => '上書き', 0 => '合算']) ?>
+                <?= $this->AspitFood->radio('registerMethodKubun', [1 => '上書き', 2 => '合算']) ?>
             </td>
         </tr>
     </table>
