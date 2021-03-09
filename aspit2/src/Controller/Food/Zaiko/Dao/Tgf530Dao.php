@@ -133,7 +133,7 @@ SQL;
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
-        $stmt->bindIntValue('uploadHistoryShowKubun', $aspitSession->workUserType() === UserType::ASPIT ? '2' : '1');
+        $stmt->bindIntValue('uploadHistoryShowKubun', $aspitSession->logonUserType() === UserType::ASPIT ? '2' : '1');
         $stmt->bindIntValue('registerMethod', $requestData['registerMethodKubun']);
         //INSERT実行
         $rowCount = $stmt->executeSql();
@@ -172,9 +172,7 @@ SQL;
     }
 
     /**
-     * [L_アップロードログF].[処理ｽﾃｰﾀｽ]を異常終了に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸].[処理ｽﾃｰﾀｽ]を異常終了に更新する処理。
      *
      * @param string $shoriId [L_アップロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
@@ -183,7 +181,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [L_アップロードログF] SET
+UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] SET
  [処理ｽﾃｰﾀｽ] = 999
  WHERE [処理ID] = :shoriId
 SQL;
@@ -193,22 +191,18 @@ SQL;
         //UPDATE実行
         $stmt->executeSql();
     }
-    //endregion
 
-    //region waitUploadメソッドでの利用を想定したサンプルメソッド
     /**
-     * [L_アップロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸].[処理ｽﾃｰﾀｽ] の取得処理。
      *
      * @param string $shoriId 処理ID
-     * @return string [L_アップロードログF].[処理ｽﾃｰﾀｽ]
+     * @return string [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectUploadLogStatus($shoriId)
     {
         //SQL構築
-        $sql = 'SELECT [処理ｽﾃｰﾀｽ] FROM [L_アップロードログF] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
+        $sql = 'SELECT [処理ｽﾃｰﾀｽ] FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shoriId', $shoriId);
@@ -221,14 +215,12 @@ SQL;
     }
 
     /**
-     * [L_アップロードログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
      *
      * アップロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
      *
-     * @param string $shoriId [L_アップロードログF].[処理ID]
+     * @param string $shoriId [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸].[処理ID]
      * @return int 更新行数
      */
     public function updateUploadLogStatus_ProcessingToFailed($shoriId)
@@ -236,7 +228,7 @@ SQL;
         try {
             //SQL構築
             $sql = <<<SQL
-UPDATE [L_アップロードログF] SET
+UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] SET
  [処理ｽﾃｰﾀｽ] = 999
  WHERE [処理ID] = :shoriId
    AND [処理ｽﾃｰﾀｽ] < 100
@@ -250,45 +242,9 @@ SQL;
             return 0;
         }
     }
-    //endregion
-
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [L_ダウンロードログF] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $fcmode   FCMode
-     * @param int    $keepDays 表示日数
-     * @return array [L_ダウンロードログF]の２次元配列
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDownloadLog(string $fcmode, int $keepDays): array
-    {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectListOfDownloadLog($fcmode, $this->programId, $keepDays);
-    }
-
-    /**
-     * [L_ダウンロード検索条件F] の取得処理（ダウンロード実行履歴の検索条件の取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $fcmode   FCMode
-     * @param int    $keepDays 表示日数
-     * @return array ３次元配列（ [ 処理ID =>[L_ダウンロード検索条件F]の２次元配列 ] という構造）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDownloadCriteria(string $fcmode, int $keepDays): array
-    {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectListOfDownloadCriteria($fcmode, $this->programId, $keepDays);
-    }
 
     /**
      * [L_アップロードログF] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param int $limitCount 抽出件数
      * @return array [L_アップロードログF]の２次元配列
@@ -299,37 +255,48 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 100
- [処理ID]
-,[実行日時]
-,[実行ユーザID]
-,[処理ｽﾃｰﾀｽ]
-,[対象件数]
-,[処理件数]
-,[エラー件数]
-,[ファイル名]
-,[処理対象ファイルパス]
-,[バックアップファイルパス]
-,[エラーファイルパス]
- FROM [L_アップロードログF] AS ログ WITH(NOLOCK)
- WHERE ログ.[ProgramId] = :programId
- AND ログ.[作業ユーザ企業CD] = :kigyoCode
- AND ログ.[ログオン利用者区分] = :logonUserType
+ ログ.[処理ID]
+,ログ.[実行日時]
+,ログ.[実行ﾕｰｻﾞID]
+,詳細.[ULﾌｧｲﾙ名]
+,詳細.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
+,ログ.[処理ｽﾃｰﾀｽ]
+,詳細.[UL行数]
+,詳細.[正常取込行数]
+,詳細.[ｴﾗｰ行数]
+,詳細.[更新店舗数]
+,詳細.[更新結果ﾌｧｲﾙ名]
+ FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] AS ログ WITH(NOLOCK)
+ INNER JOIN [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸_ﾌｧｲﾙ詳細] AS 詳細 WITH(NOLOCK)
+ ON ログ.[処理ID] = 詳細.[処理ID]
+ WHERE ログ.[企業CD] = :kigyoCode
+ AND ログ.[店舗CD] = :tenpoCode
+ AND ログ.[ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] = 1
+ AND 実行日時 > :fromDateTime
  ORDER BY ログ.[実行日時] DESC
 SQL;
         $aspitSession = $this->getAspitSession();
-        $sql = str_replace('TOP 100', "TOP {$limitCount}", $sql);
+        $search = 'SELECT TOP 100';
+        $replace = "SELECT TOP {$limitCount}";
+        $sql = str_replace($search, $replace, $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
-            //管理者ユーザは一般ユーザの履歴を参照可能
-            $sql = str_replace('AND ログ.[ログオン利用者区分] = :logonUserType', '', $sql);
+            $search = 'AND ログ.[ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] = 1';
+            $replace = 'AND ログ.[ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] <> 3';
+            $sql = str_replace($search, $replace, $sql);
+        }
+        if ($aspitSession->workUserType() !== UserType::TENPO) {
+            $search = 'AND ログ.[店舗CD] = :tenpoCode';
+            $replace = '';
+            $sql = str_replace($search, $replace, $sql);
         }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('programId', $this->programId);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        if ($aspitSession->workUserType() === UserType::TENPO) {
+            $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
         }
+        $stmt->bindStrValue('fromDateTime', DateTimeUtility::modifySameDay('now', '-2 years')->format(DateTimeUtility::DATE_TIME));
         //複数項目取得
         return $stmt->selectArrayData();
     }
