@@ -67,19 +67,31 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
     </table>
     <div>↓アップロードしたいファイルをここにドロップ、または参照ボタンからファイルを追加してください。</div>
     <table id="detailTable_uploadForm" class="criteria-table">
+        <thead>
         <tr>
             <td>
                 <div id="fileDropArea" class="file-drop-area"></div>
             </td>
         </tr>
-        <tr>
+        </thead>
+        <tbody>
+        <tr id="fileUploadTemplate_1">
             <td class="border-less">
-                <?= $this->AspitFood->fileSelectButton("fileSelectButton") ?>
-                <?= $this->AspitFood->fileCancelButton("fileCancelButton") ?>
-                <label id="fileNameLabel" class="file-name-label">選択されていません</label>
-                <?= $this->AspitFood->file("uploadFile", ["class" => "width-full upload-file-select display-none", "accept" => ".csv"]) ?>
+                <?= $this->AspitFood->fileSelectButton('fileSelectButton_1') ?>
+                <?= $this->AspitFood->fileCancelButton('fileCancelButton_1') ?>
+                <label id="fileNameLabel_1" class="file-name-label">選択されていません</label>
+                <?= $this->AspitFood->file('uploadFile', ['id' => 'uploadFile_1', 'class' => 'width-full upload-file-select display-none', 'accept' => '.csv']) ?>
             </td>
         </tr>
+        <tr id="fileUploadTemplate_---ID---" class="display-none">
+            <td class="border-less">
+                <?= $this->AspitFood->fileSelectButton('fileSelectButton_---ID---') ?>
+                <?= $this->AspitFood->fileCancelButton('fileCancelButton_---ID---') ?>
+                <label id="fileNameLabel_---ID---" class="file-name-label">選択されていません</label>
+                <?= $this->AspitFood->file('uploadFile', ['id' => 'uploadFile_---ID---', 'class' => 'width-full upload-file-select display-none', 'accept' => '.csv']) ?>
+            </td>
+        </tr>
+        </tbody>
     </table>
     <div class="flexbox-flex-end">
         <div>

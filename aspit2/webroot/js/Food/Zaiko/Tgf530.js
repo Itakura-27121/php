@@ -26,6 +26,8 @@
 //DateObj
 //編集フラグ
 var isModified_uploadForm;
+//ファイル指定数の上限
+var MAX_UPLOAD_FILE_COUNT = 20;
 
 //region 共通定義の上書き関数
 
@@ -116,8 +118,11 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    // <iframe>の中へアップロードフォームをロードする
-    $("#iframeUpload").attr("src", URL_UPLOAD_FORM);
+    var $iFrame = $("#iframeUpload");
+    if ($iFrame.contents().find("#uploadMode").val() === "uploadFile") {
+        //・アップロード結果画面表示中の場合、<iframe>の中へアップロードフォームをリロードする
+        $iFrame.attr("src", URL_UPLOAD_FORM);
+    }
     return true;
 }
 
@@ -202,18 +207,22 @@ function as_loadUpload(vData) {
  */
 function asInitialize_iFrame_loadUpload(iFrame) {
     var FILE_NAME_MAX = 120;
+    //利用可能なアップロードファイルIDを配列で管理する（1は最初から使用済みなので初期状態で利用可能なのは 2～）
+    var usableIdList = [];
+    for (var i = 2; i <= MAX_UPLOAD_FILE_COUNT; i++) {
+        usableIdList.push("" + i);
+    }
     // <iframe>ロード時の処理をバインドする
     iFrame.onload = function () {
-        var $iFrameContents = $(iFrame).contents();
+        var $iFrame = $(iFrame);
+        var $iFrameContents = $iFrame.contents();
         var uploadMode = $iFrameContents.find("#uploadMode").val();
         if (uploadMode === "uploadForm") {
             //アップロードフォーム画面
-            var $fileSelectButton = $iFrameContents.find("#fileSelectButton");
-            var $fileCancelButton = $iFrameContents.find("#fileCancelButton");
             var $actionUploadFile = $iFrameContents.find("#actionUploadFile");
-            var $actionResetUploadMain = $iFrameContents.find("#actionResetUploadMain")
-            var $uploadFile = $iFrameContents.find("#uploadFile");
-            var $fileNameLabel = $iFrameContents.find("#fileNameLabel");
+            var $actionResetUploadMain = $iFrameContents.find("#actionResetUploadMain");
+            var $detailTable_uploadFormBody = $iFrameContents.find("#detailTable_uploadForm tbody");
+            var $fileUploadTemplate = $iFrameContents.find("#fileUploadTemplate_---ID---");
 
             //イベント割り当て
             //・iFrame内でのドラッグ＆ドロップ時=>デフォルト処理無効
@@ -266,27 +275,6 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                 };
             })());
 
-            //・ファイル選択ボタン：<input type=file>の押下扱い
-            $fileSelectButton.on("click", function () {
-                $fileSelectButton.prop("disabled", true);
-                $uploadFile.trigger("click");
-                window.setTimeout(function () {
-                    $fileSelectButton.prop("disabled", false);
-                }, 100);
-            });
-
-            //・ファイル選択解除ボタン：ファイル選択をクリアして、ボタンを入れ替え
-            $fileCancelButton.on("click", function () {
-                $fileCancelButton.prop("disabled", true);
-                $uploadFile.val("");
-                $fileNameLabel.text("選択されていません");
-                $fileCancelButton.addClass("display-none");
-                $fileSelectButton.removeClass("display-none");
-                window.setTimeout(function () {
-                    $fileCancelButton.prop("disabled", false);
-                }, 100);
-            });
-
             //・送信ボタン
             $actionUploadFile.on("click", function () {
                 $actionUploadFile.prop("disabled", true);
@@ -303,21 +291,71 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                 }
             });
 
-            //・<input type=file>のファイル選択：ラベルにファイル名(最大60文字)を設定して、ボタンを入れ替え
-            $uploadFile.on("change", function () {
-                var fileInfo = this.files[0];
-                if (fileInfo != null) {
-                    //※ファイル名の改行防止・「送信」ボタンが隠れるのを防ぐ
-                    var fileName = aspit.getSubstrByStringCount(fileInfo.name, 0, FILE_NAME_MAX);
-                    if (aspit.getStringCount(fileInfo.name) > FILE_NAME_MAX) {
-                        fileName += "  ...";
+            //ファイル参照ボタンは複数あるため関数化して使いまわす
+            var _BindUpdateFile = function (vId) {
+                var $fileSelectButton = $iFrameContents.find("#fileSelectButton_" + vId);
+                var $fileCancelButton = $iFrameContents.find("#fileCancelButton_" + vId);
+                var $uploadFile = $iFrameContents.find("#uploadFile_" + vId);
+                var $fileNameLabel = $iFrameContents.find("#fileNameLabel_" + vId);
+
+                //・ファイル選択ボタン：<input type=file>の押下扱い
+                $fileSelectButton.on("click", function () {
+                    $fileSelectButton.prop("disabled", true);
+                    $uploadFile.trigger("click");
+                    window.setTimeout(function () {
+                        $fileSelectButton.prop("disabled", false);
+                    }, 100);
+                });
+
+                //・ファイル選択解除ボタン：ファイル選択をクリアして、ボタンを入れ替え
+                $fileCancelButton.on("click", function () {
+                    var xId = $(this).prop("id").replace("fileCancelButton_", "");
+                    $fileCancelButton.prop("disabled", true);
+                    if (usableIdList.length > 0) {
+                        //利用可能IDに空きがある⇒要素を削除するだけ
+                        $iFrameContents.find("#fileUploadTemplate_" + xId).remove();
+                        usableIdList.push(xId);
+                    } else {
+                        //利用可能IDに空きが無い⇒要素を削除のうえ、同IDで新規要素を再作成（一番上に要素を作るため）
+                        $iFrameContents.find("#fileUploadTemplate_" + xId).remove();
+                        var tempHtml = $fileUploadTemplate.prop("outerHTML").replaceAll("---ID---", xId);
+                        $detailTable_uploadFormBody.prepend(tempHtml);
+                        $iFrameContents.find("#fileUploadTemplate_" + xId).removeClass("display-none");
+                        _BindUpdateFile(xId);
                     }
-                    $fileNameLabel.text(fileName);
-                    $fileSelectButton.addClass("display-none");
-                    $fileCancelButton.removeClass("display-none");
-                    isModified_uploadForm = true;
-                }
-            });
+                    window.setTimeout(function () {
+                        $fileCancelButton.prop("disabled", false);
+                    }, 100);
+                });
+
+                //・<input type=file>のファイル選択：ラベルにファイル名(最大60文字)を設定して、ボタンを入れ替え
+                $uploadFile.on("change", function () {
+                    var fileInfo = this.files[0];
+                    if (fileInfo != null) {
+                        //※ファイル名の改行防止・「送信」ボタンが隠れるのを防ぐ
+                        var fileName = aspit.getSubstrByStringCount(fileInfo.name, 0, FILE_NAME_MAX);
+                        if (aspit.getStringCount(fileInfo.name) > FILE_NAME_MAX) {
+                            fileName += "  ...";
+                        }
+                        $fileNameLabel.text(fileName);
+                        $fileSelectButton.addClass("display-none");
+                        $fileCancelButton.removeClass("display-none");
+                        isModified_uploadForm = true;
+                        //利用可能なIDに空きがあれば要素を追加
+                        if (usableIdList.length > 0) {
+                            var xId = usableIdList.shift();
+                            var tempHtml = $fileUploadTemplate.prop("outerHTML").replaceAll("---ID---", xId);
+                            $detailTable_uploadFormBody.prepend(tempHtml);
+                            $iFrameContents.find("#fileUploadTemplate_" + xId).removeClass("display-none");
+                            //iFrame要素の高さ調整
+                            $iFrame.height($iFrameContents.outerHeight());
+                            _BindUpdateFile(xId);
+                        }
+                    }
+                });
+            };
+            //ID = 1 の要素に割り当て
+            _BindUpdateFile("1");
         } else if (uploadMode === "uploadFile") {
             //ファイルアップロード後画面
             if ($iFrameContents.find("#resultCode").val() - 0 === CODE_SUCCESSFUL) {
