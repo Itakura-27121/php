@@ -212,6 +212,9 @@ function asInitialize_iFrame_loadUpload(iFrame) {
     for (var i = 2; i <= MAX_UPLOAD_FILE_COUNT; i++) {
         usableIdList.push("" + i);
     }
+    //ファイルが未選択の状態の要素ID
+    var nextId = "1";
+
     // <iframe>ロード時の処理をバインドする
     iFrame.onload = function () {
         var $iFrame = $(iFrame);
@@ -258,18 +261,50 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                     var xData = event.originalEvent.dataTransfer;
                     var xFiles = xData.files;
                     if (xFiles) {
-                        //※ファイル名の改行防止
-                        var fileName = aspit.getSubstrByStringCount(xFiles[0].name, 0, FILE_NAME_MAX);
-                        if (aspit.getStringCount(xFiles[0].name) > FILE_NAME_MAX) {
-                            fileName += "  ...";
-                        }
                         //ファイル選択処理
-                        //TODO：複数選択対応
-                        $uploadFile[0].files = xFiles;
-                        $fileNameLabel.text(fileName);
-                        $fileSelectButton.addClass("display-none");
-                        $fileCancelButton.removeClass("display-none");
-                        isModified_uploadForm = true;
+                        var $fileSelectButton;
+                        var $fileCancelButton;
+                        var $uploadFile;
+                        var $fileNameLabel;
+                        var fileName;
+                        //ファイル数上限チェック（利用可能なIDが無くてもnextIdに値があればあと1個セット可能）
+                        if (xFiles.length > usableIdList.length &&
+                            !(xFiles.length === usableIdList.length + 1 && nextId !== "")) {
+                            alert("同時にアップロード可能なファイル数は" + MAX_UPLOAD_FILE_COUNT + "個までです。");
+                        } else {
+                            for (var i = 0; i < xFiles.length; i++) {
+                                //※ファイル名の改行防止
+                                fileName = aspit.getSubstrByStringCount(xFiles[i].name, 0, FILE_NAME_MAX);
+                                if (aspit.getStringCount(xFiles[i].name) > FILE_NAME_MAX) {
+                                    fileName += "  ...";
+                                }
+                                //ファイル選択処理
+                                $fileSelectButton = $iFrameContents.find("#fileSelectButton_" + nextId);
+                                $fileCancelButton = $iFrameContents.find("#fileCancelButton_" + nextId);
+                                $uploadFile = $iFrameContents.find("#uploadFile_" + nextId);
+                                $fileNameLabel = $iFrameContents.find("#fileNameLabel_" + nextId);
+                                var dt = new DataTransfer();
+                                dt.items.add(xFiles[i]);
+                                $uploadFile[0].files = dt.files;
+                                $fileNameLabel.text(fileName);
+                                $fileSelectButton.addClass("display-none");
+                                $fileCancelButton.removeClass("display-none");
+                                //利用可能なIDに空きがあれば要素を追加
+                                if (usableIdList.length > 0) {
+                                    var xId = usableIdList.shift();
+                                    var tempHtml = $fileUploadTemplate.prop("outerHTML").replaceAll("---ID---", xId);
+                                    $detailTable_uploadFormBody.prepend(tempHtml);
+                                    nextId = xId;
+                                    $iFrameContents.find("#fileUploadTemplate_" + xId).removeClass("display-none");
+                                    _BindUpdateFile(xId);
+                                } else {
+                                    nextId = "";
+                                }
+                            }
+                            //iFrame要素の高さ調整
+                            $iFrame.height($iFrameContents.outerHeight());
+                            isModified_uploadForm = true;
+                        }
                     }
                     $(this).removeClass("dragover");
                 };
@@ -311,15 +346,16 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                 $fileCancelButton.on("click", function () {
                     var xId = $(this).prop("id").replace("fileCancelButton_", "");
                     $fileCancelButton.prop("disabled", true);
-                    if (usableIdList.length > 0) {
-                        //利用可能IDに空きがある⇒要素を削除するだけ
+                    if (usableIdList.length > 0 || nextId !== "") {
+                        //利用可能IDに空きがある または 未選択要素がある⇒要素を削除するだけ
                         $iFrameContents.find("#fileUploadTemplate_" + xId).remove();
                         usableIdList.push(xId);
                     } else {
-                        //利用可能IDに空きが無い⇒要素を削除のうえ、同IDで新規要素を再作成（一番上に要素を作るため）
+                        //上記以外⇒要素を削除のうえ、同IDで新規要素を再作成（一番上に要素を作るため）
                         $iFrameContents.find("#fileUploadTemplate_" + xId).remove();
                         var tempHtml = $fileUploadTemplate.prop("outerHTML").replaceAll("---ID---", xId);
                         $detailTable_uploadFormBody.prepend(tempHtml);
+                        nextId = xId;
                         $iFrameContents.find("#fileUploadTemplate_" + xId).removeClass("display-none");
                         _BindUpdateFile(xId);
                     }
@@ -346,10 +382,13 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                             var xId = usableIdList.shift();
                             var tempHtml = $fileUploadTemplate.prop("outerHTML").replaceAll("---ID---", xId);
                             $detailTable_uploadFormBody.prepend(tempHtml);
+                            nextId = xId;
                             $iFrameContents.find("#fileUploadTemplate_" + xId).removeClass("display-none");
                             //iFrame要素の高さ調整
                             $iFrame.height($iFrameContents.outerHeight());
                             _BindUpdateFile(xId);
+                        } else {
+                            nextId = "";
                         }
                     }
                 });
