@@ -1,5 +1,4 @@
 /*以下、グローバル変数定義 */
-/*global dataForm: false */
 /*global URL_LOAD_UPLOAD: false */
 /*global URL_UPLOAD_FORM: false */
 /*global UPLOAD_FILE_SIZE_MAX_MB: false */
@@ -117,6 +116,8 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    // <iframe>の中へアップロードフォームをロードする
+    $("#iframeUpload").attr("src", URL_UPLOAD_FORM);
     return true;
 }
 
@@ -210,6 +211,7 @@ function asInitialize_iFrame_loadUpload(iFrame) {
             var $fileSelectButton = $iFrameContents.find("#fileSelectButton");
             var $fileCancelButton = $iFrameContents.find("#fileCancelButton");
             var $actionUploadFile = $iFrameContents.find("#actionUploadFile");
+            var $actionResetUploadMain = $iFrameContents.find("#actionResetUploadMain")
             var $uploadFile = $iFrameContents.find("#uploadFile");
             var $fileNameLabel = $iFrameContents.find("#fileNameLabel");
 
@@ -254,7 +256,7 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                         }
                         //ファイル選択処理
                         //TODO：複数選択対応
-                        $uploadFile.files = xFiles;
+                        $uploadFile[0].files = xFiles;
                         $fileNameLabel.text(fileName);
                         $fileSelectButton.addClass("display-none");
                         $fileCancelButton.removeClass("display-none");
@@ -292,6 +294,13 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                 window.setTimeout(function () {
                     $actionUploadFile.prop("disabled", false);
                 }, 100);
+            });
+
+            //入力リセットボタン
+            $actionResetUploadMain.on("click", function () {
+                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                    asInitialize(true);
+                }
             });
 
             //・<input type=file>のファイル選択：ラベルにファイル名(最大60文字)を設定して、ボタンを入れ替え

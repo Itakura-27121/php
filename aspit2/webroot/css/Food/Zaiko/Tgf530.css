@@ -61,6 +61,11 @@
     border: 0;
 }
 
+/* 入力リセットボタン(エリア) */
+#actionResetButtonArea {
+    padding-left: 10px;
+}
+
 /*ドロップ領域*/
 div.file-drop-area {
     width: 100%;
@@ -70,12 +75,6 @@ div.file-drop-area {
 
 div.file-drop-area.dragover {
     opacity: 0.75;
-}
-
-#actionUploadFile {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
 }
 
 /*endregion*/

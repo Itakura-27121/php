@@ -64,14 +64,14 @@ SQL;
      * アップロード処理中データの存在チェック処理。
      *
      * @param  mixed $vMinutes 実行日時の抽出対象分数
-     * @return bool アップロード処理中データが存在する場合True
+     * @return string [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistUploadData($vMinutes): bool
+    public function selectLUploadLogShoriId($vMinutes): string
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
+SELECT [処理ID]
   FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] WITH(NOLOCK)
  WHERE [企業CD]     = :kigyoCode
    AND [実行ﾕｰｻﾞID] = :userId
@@ -85,7 +85,11 @@ SQL;
         $stmt->bindStrValue('fromDateTime', date_create_immutable("now -{$vMinutes} minutes")->format(DateTimeUtility::DATE_TIME));
 
         //存在チェック
-        return $stmt->selectExistData();
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '';
+        }
     }
 
     /**

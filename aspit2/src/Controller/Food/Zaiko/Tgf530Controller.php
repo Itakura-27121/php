@@ -132,6 +132,28 @@ class Tgf530Controller extends BaseAspitZaikoController
     public function uploadForm()
     {
         $this->logger->operation('アップロードフォーム');
+        $dao = new Tgf530Dao($this);
+
+        try {
+            //・アップロード処理中データの存在チェック
+            $shoriId = $dao->selectLUploadLogShoriId(self::CON_PROCESSING_DATA_FILTER_MINUTES);
+            if ($shoriId !== '') {
+                //・処理中データが存在する場合、アップロードフォームは表示しない
+                $this->viewBuilder()->setTemplate('uploadFile');
+                $resultCode = CODE_PROCESSING;
+                $resultMessage = "現在アップロード中です。\nアップロードが完了するまで、次のアップロードはお待ちください。";
+                //・画面固有View変数の初期化
+                $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'batchId'));
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tgf530Controller->uploadForm：iFrame部表示処理エラー', $e);
+            $this->viewBuilder()->setTemplate('uploadFile');
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            //・画面固有View変数の初期化
+            $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'batchId'));
+        }
+
         //・iFrame専用の共通初期化処理を実施
         $this->initializeForIFrame();
     }
@@ -154,9 +176,11 @@ class Tgf530Controller extends BaseAspitZaikoController
 
         try {
             //・アップロード処理中データの存在チェック
-            if ($dao->selectExistUploadData(self::CON_PROCESSING_DATA_FILTER_MINUTES)) {
+            $shoriId = $dao->selectLUploadLogShoriId(self::CON_PROCESSING_DATA_FILTER_MINUTES);
+            if ($shoriId !== '') {
                 //・処理中データが存在するため以降の処理は行わない
                 $resultCode = CODE_PROCESSING;
+                $resultMessage = "現在、他のファイルをアップロード中です。\nアップロードが完了するまで、次のアップロードはお待ちください。";
             } else {
                 //一時ファイルをアップロードフォルダに移動する
                 $uploadFolder = self::getUploadFolderPath();

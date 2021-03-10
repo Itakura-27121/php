@@ -64,12 +64,14 @@ use App\View\AspitFoodView;
 </div>
 
 <?php /* ↓エラー画面と区別のためcriteriaTable要素は必須↓ */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
 <table id="criteriaTable" class="display-none">
     <tr>
         <td>
         </td>
     </tr>
 </table>
+<?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>

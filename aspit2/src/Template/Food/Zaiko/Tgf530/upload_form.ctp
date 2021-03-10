@@ -82,8 +82,15 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
         </tr>
     </table>
     <div class="flexbox-flex-end">
-        <div class="text-button command-button request-action-button" id="actionUploadFile">
-            送信
+        <div>
+            <div id="actionUploadFile" class="reset-criteria-button text-button">
+                送 信
+            </div>
+        </div>
+        <div id="actionResetButtonArea">
+            <div id="actionResetUploadMain" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
         </div>
     </div>
 </div>
