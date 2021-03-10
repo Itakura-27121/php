@@ -13,9 +13,7 @@ use App\View\AspitFoodView;
  * @var string        $program_css
  * @version  Rev 21.3/8   No.172 バーコードによる棚卸入力（s-977） 新規作成 by 松尾
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO: ※アップロード<iframe>が複数存在するパターンは想定されていません。
-//TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
+
 $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 ?>
 <!DOCTYPE html>
@@ -57,20 +55,32 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 <?php /*▼▼▼ ファイルアップロード用のフォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'uploadForm', 'type' => 'file', 'target' => 'iframeUpload', 'url' => $this->Url->build(['action' => 'uploadFile', '_base' => false])]); ?>
 <div id="uploadMainArea">
-    <table id="detailTable_uploadForm" class="criteria-table">
+    <table id="criteriaTable" class="criteria-table">
         <tr>
-            <td class="criteria-cell-label">送信ファイル</td>
+            <td class="criteria-cell-label" rowspan="2">
+                <label>アップロード方法</label>
+            </td>
             <td>
-                <?= $this->AspitFood->fileSelectButton("fileSelectButton") ?>
-                <?= $this->AspitFood->fileCancelButton("fileCancelButton") ?>
-                <span id="fileNameLabel" class="file-name-label">選択されていません</span>
-                <?= $this->Form->file("uploadFile", ["id" => "uploadFile", "class" => "width-full upload-file-select display-none", "accept" => ".csv"]) ?>
+                <?= $this->AspitFood->radio('registerMethodKubun', [1 => '上書き', 2 => '合算']) ?>
             </td>
         </tr>
     </table>
-    <div class="multiple-lines-text-red">
-        ※アップロード可能なファイルサイズは、５MBまでです。
-    </div>
+    <div>↓アップロードしたいファイルをここにドロップ、または参照ボタンからファイルを追加してください。</div>
+    <table id="detailTable_uploadForm" class="criteria-table">
+        <tr>
+            <td>
+                <div id="fileDropArea" class="file-drop-area"></div>
+            </td>
+        </tr>
+        <tr>
+            <td class="border-less">
+                <?= $this->AspitFood->fileSelectButton("fileSelectButton") ?>
+                <?= $this->AspitFood->fileCancelButton("fileCancelButton") ?>
+                <label id="fileNameLabel" class="file-name-label">選択されていません</label>
+                <?= $this->AspitFood->file("uploadFile", ["class" => "width-full upload-file-select display-none", "accept" => ".csv"]) ?>
+            </td>
+        </tr>
+    </table>
     <div class="flexbox-flex-end">
         <div class="text-button command-button request-action-button" id="actionUploadFile">
             送信

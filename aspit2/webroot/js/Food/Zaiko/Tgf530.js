@@ -19,7 +19,6 @@
 /**
  * データフォームの要素定義
  *
- * @typedef {Object} dataForm
  * @property {Object} enableSearchName
  * @property {Object} minAmount
  * @property {Object} maxAmount
@@ -27,8 +26,7 @@
 
 //DateObj
 //編集フラグ
-var isModified_dataForm;
-//セレクトボックス用のDeferredインタフェース
+var isModified_uploadForm;
 
 //region 共通定義の上書き関数
 
@@ -42,15 +40,14 @@ var isModified_dataForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
      */
-    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
-        $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
+    $(document).on("click", ".text-button, .image-button", function () {
+        $(".text-button, .image-button").prop("disabled", true);
         switch (this.id) {
             case "commandLoadHistoryLayer":
                 //履歴レイヤ（コマンドリスト）
@@ -66,48 +63,9 @@ function afOnloadOnce() { // jshint ignore:line
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
-            $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
+            $(".text-button, .image-button").prop("disabled", false);
         }, 100);
     });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadHistoryLayer").click(function () {
-        asOnClick_loadHistoryLayer();
-    });
-    $(document).on("click", "#tabArea_loadHistoryLayer .criteria-tab-item-off", function () {
-        asOnClick_loadHistoryLayer_tab(this);
-    });
-    $(document).on("click", "#downloadTable_loadHistoryLayer .show-detail, #previewTable_loadHistoryLayer .show-detail", function () {
-        asOnClick_loadHistoryLayer_detailLink(this);
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
-        downloadFile(this);
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
-        alert("帳票出力は未実装です");
-    });
-
-
-    /*--------------------
-     * DateObj取得
-     */
-    /*--------------------
-     * セレクトボックスDeferredインタフェース作成
-     */
-    /*--------------------
-     * 検索レイヤ表示用
-     */
-
-    /*--------------------
-     * データフォームイベント割り当て
-     */
-    //データフォーム：編集フラグの有効可
-    $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true;
-    });
-
     return true;
 }
 
@@ -123,44 +81,14 @@ function asInitialize(vResetFlg) {
     if (vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
-        //フォームコンポーネントの初期化
-        dataForm.reset();
     }
-    //表示制御
+    //iFrame要素の読み込み
+    asOnClick_loadUpload();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     aspit.closeLoadingWait();
 }
 
@@ -172,7 +100,7 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_dataForm) {
+    if (isModified_uploadForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "棚卸データアップロード"))) {
             return false;
         }
@@ -228,7 +156,7 @@ function asOnClick_loadUpload() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //レイヤ表示
+    //iFrame要素の読み込み
     as_loadUpload(aspit.getFormData(null, null, null));
 }
 
@@ -272,7 +200,7 @@ function as_loadUpload(vData) {
  * @param {object} iFrame アップロード用<iframe>
  */
 function asInitialize_iFrame_loadUpload(iFrame) {
-    var FILE_NAME_MAX = 60;
+    var FILE_NAME_MAX = 120;
     // <iframe>ロード時の処理をバインドする
     iFrame.onload = function () {
         var $iFrameContents = $(iFrame).contents();
@@ -284,6 +212,57 @@ function asInitialize_iFrame_loadUpload(iFrame) {
             var $actionUploadFile = $iFrameContents.find("#actionUploadFile");
             var $uploadFile = $iFrameContents.find("#uploadFile");
             var $fileNameLabel = $iFrameContents.find("#fileNameLabel");
+
+            //イベント割り当て
+            //・iFrame内でのドラッグ＆ドロップ時=>デフォルト処理無効
+            $iFrameContents.find("#uploadMainArea").on("dragenter", function (event) {
+                event.preventDefault();
+            }).on("dragover", function (event) {
+                event.preventDefault();
+            }).on("dragleave", function (event) {
+                event.preventDefault();
+            }).on("drop", function (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            });
+            //・ドラッグ要素がドロップ要素に入った時=>領域の色を変える＆デフォルト処理無効
+            //・ドラッグ要素がドロップ要素中にある間=>デフォルト処理無効
+            //・ドラッグ要素がドロップ要素から出た処理=>領域の色を戻す＆デフォルト処理無効
+            //・ドロップ時=>ファイル選択処理を起動する
+            $iFrameContents.find("#fileDropArea").on("dragenter", function (event) {
+                event.stopPropagation();
+                event.preventDefault();
+                $(this).addClass("dragover");
+            }).on("dragover", function (event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }).on("dragleave", function (event) {
+                event.stopPropagation();
+                event.preventDefault();
+                $(this).removeClass("dragover");
+            }).on("drop", (function () {
+                return function (event) {
+                    event.stopPropagation();
+                    event.preventDefault();
+                    var xData = event.originalEvent.dataTransfer;
+                    var xFiles = xData.files;
+                    if (xFiles) {
+                        //※ファイル名の改行防止
+                        var fileName = aspit.getSubstrByStringCount(xFiles[0].name, 0, FILE_NAME_MAX);
+                        if (aspit.getStringCount(xFiles[0].name) > FILE_NAME_MAX) {
+                            fileName += "  ...";
+                        }
+                        //ファイル選択処理
+                        //TODO：複数選択対応
+                        $uploadFile.files = xFiles;
+                        $fileNameLabel.text(fileName);
+                        $fileSelectButton.addClass("display-none");
+                        $fileCancelButton.removeClass("display-none");
+                        isModified_uploadForm = true;
+                    }
+                    $(this).removeClass("dragover");
+                };
+            })());
 
             //・ファイル選択ボタン：<input type=file>の押下扱い
             $fileSelectButton.on("click", function () {
@@ -327,6 +306,7 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                     $fileNameLabel.text(fileName);
                     $fileSelectButton.addClass("display-none");
                     $fileCancelButton.removeClass("display-none");
+                    isModified_uploadForm = true;
                 }
             });
         } else if (uploadMode === "uploadFile") {
@@ -350,6 +330,8 @@ function asInitialize_iFrame_loadUpload(iFrame) {
                 //結果画面にてエラーメッセージ表示
             }
         }
+        //登録方法の初期値セット
+        $iFrameContents.find("input:radio[name='registerMethodKubun']").val([$("#registerMethod").val()]);
     };
 
     // <iframe>の中へアップロードフォームをロードする
@@ -365,7 +347,7 @@ function asInitialize_iFrame_loadUpload(iFrame) {
 /**
  * uploadFormの処理。
  *
- * ファイルアップロードレイヤの送信ボタン押下時処理。
+ * 送信ボタン押下時処理。
  *
  * @param {object} $iFrameContents <iframe>内のコンテンツのjQueryオブジェクト
  */
@@ -374,7 +356,6 @@ function uploadFile_uploadForm($iFrameContents) {
     $uploadFile.prop("disabled", true);
 
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_uploadForm() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -396,6 +377,7 @@ function uploadFile_uploadForm($iFrameContents) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_uploadForm($iFrameContents) {
+    //TODO
     var $uploadFile = $iFrameContents.find("#uploadFile");
     var fileInfo = $uploadFile[0].files[0];
     //ファイルが選択されていない場合エラーを返す
@@ -438,8 +420,6 @@ function afValidate_uploadForm($iFrameContents) {
 /**
  * waitUploadの処理。
  *
- * ※このサンプルはloadUploadまたは、loadUploadLayerが定義されていない場合、呼び出されません。
- *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
@@ -472,8 +452,7 @@ function as_waitUpload(jsonOfWaiting) {
                     }, 1000);
                 } else {
                     //履歴レイヤを表示
-                    var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
-                    as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
+                    as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
                 }
             }
         }
@@ -498,14 +477,6 @@ function asOnClick_loadHistoryLayer() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //確認メッセージ表示
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
-
     //レイヤ表示
     as_loadHistoryLayer(aspit.getFormData(null, null, null));
 }
@@ -514,10 +485,9 @@ function asOnClick_loadHistoryLayer() {
  * 履歴レイヤ表示処理。
  *
  * @param {object} vData        送信データ配列（name,valueを持ったオブジェクトの配列）
- * @param {string} open         初期表示タブ
  * @param {bool}   isProcessing 処理中フラグ
  */
-function as_loadHistoryLayer(vData, open, isProcessing) {
+function as_loadHistoryLayer(vData, isProcessing) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -531,7 +501,7 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
         , data: vData
         , success: function () {
             var resultCode = $("#resultCode_loadHistoryLayer").val() - 0;
-            initialize_loadHistoryLayer(resultCode, open, isProcessing);
+            initialize_loadHistoryLayer(resultCode, isProcessing);
         }
         , error: function () {
             //Ajaxエラー
@@ -549,11 +519,9 @@ function as_loadHistoryLayer(vData, open, isProcessing) {
  * 履歴レイヤの初期化処理。
  *
  * @param {numeric} resultCode   結果コード
- * @param {string}  open         初期表示タブ
  * @param {bool}    isProcessing 処理中フラグ
  */
-function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
-    //TODO: 以下はレイヤレベル１の場合
+function initialize_loadHistoryLayer(resultCode, isProcessing) {
     var xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
@@ -570,8 +538,6 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
                 $progressMessage.empty().addClass("display-none");
             }
             aspit.openLayer(xLayerLevel);
-            //初期表示タブを指定
-            asSwitch_loadHistoryLayer_tab(open);
 
             // 処理中データが存在する場合１分毎に再表示
             if (xExistsProcessing) {
@@ -580,9 +546,8 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
                     return function () {
                         // 出力履歴レイヤを表示し続けているとき（TimeStampが履歴レイヤ初期化時から更新されていない時）
                         if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadHistoryLayer").val()) {
-                            var open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
                             var progress = !$("#progressMessage_loadHistoryLayer").hasClass("display-none");
-                            as_loadHistoryLayer(aspit.getFormData(null, null, null), open, progress);
+                            as_loadHistoryLayer(aspit.getFormData(null, null, null), progress);
                         }
                     };
                 })(openTimestamp), 60000);
@@ -594,78 +559,13 @@ function initialize_loadHistoryLayer(resultCode, open, isProcessing) {
     }
 }
 
-/**
- * 履歴レイヤのタブ押下時処理。
- *
- * @param {object} obj 押下されたタブのオブジェクト
- */
-function asOnClick_loadHistoryLayer_tab(obj) {
-    asSwitch_loadHistoryLayer_tab($(obj).data("tabType"));
-}
-
-/**
- * 履歴レイヤのタブ切り替え処理。
- *
- * @param {string} open "download" or "upload" or "preview"
- */
-function asSwitch_loadHistoryLayer_tab(open) {
-    var $criteriaTab_download = $("#criteriaTab_download");
-    var $criteriaTab_upload = $("#criteriaTab_upload");
-    var $criteriaTab_preview = $("#criteriaTab_preview");
-    var $criteriaTabContent_download = $("#criteriaTabContent_download");
-    var $criteriaTabContent_upload = $("#criteriaTabContent_upload");
-    var $criteriaTabContent_preview = $("#criteriaTabContent_preview");
-    switch (open) {
-        case "download":
-            //ダウンロード
-            $criteriaTab_download.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_download.removeClass("display-none");
-            $criteriaTabContent_upload.addClass("display-none");
-            $criteriaTabContent_preview.addClass("display-none");
-            break;
-        case "upload":
-            //アップロード
-            $criteriaTab_upload.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_preview.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_upload.removeClass("display-none");
-            $criteriaTabContent_download.addClass("display-none");
-            $criteriaTabContent_preview.addClass("display-none");
-            break;
-        case "preview":
-            //帳票
-            $criteriaTab_preview.addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-            $criteriaTab_upload.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTab_download.addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-            $criteriaTabContent_preview.removeClass("display-none");
-            $criteriaTabContent_upload.addClass("display-none");
-            $criteriaTabContent_download.addClass("display-none");
-            break;
-    }
-}
-
-/**
- * 履歴レイヤの詳細表示切り替え処理。
- *
- * @param {object} obj 押下された"検索設定参照"の<span>オブジェクト
- */
-function asOnClick_loadHistoryLayer_detailLink(obj) {
-    var $targetRow = $(obj).parents("tr").next();
-    if ($targetRow.hasClass("display-none")) {
-        $targetRow.removeClass("display-none");
-    } else {
-        $targetRow.addClass("display-none");
-    }
-}
-
 //endregion
 
 //region downloadFile用の関数（指定ファイルのダウンロード）
 /**
  * downloadFileの処理。
  *
+ * TODO
  * ファイルダウンロード処理。
  *
  * @param {object} vObj クリックされた対象のspanオブジェクト

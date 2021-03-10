@@ -19,7 +19,8 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $accept
+ * @var array         $MZaikoData
+ *
  * @version  Rev 21.3/8   No.172 バーコードによる棚卸入力（s-977） 新規作成 by 松尾
  */
 ?>
@@ -62,54 +63,18 @@ use App\View\AspitFoodView;
     </div>
 </div>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
-
-<div class="criteria-none-tab">
-    <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label" rowspan="2">
-                <label>ファイル１（メイン）</label>
-            </td>
-            <td>
-                <?= $this->AspitFood->radio('isOverwrite', [1 => '上書き', 0 => '合算']) ?>
-            </td>
-        </tr>
-    </table>
-    <div>↓アップロードしたいファイルをここにドロップ、または参照ボタンからファイルを追加してください。</div>
-    <table class="criteria-table">
-        <tr>
-            <td>
-                <div id="tanaoroshiDataUploadContainer" class="tanaoroshi-data-upload-image-container"><img
-                            id="tanaoroshiDataUploadImage" src="" alt="" title=""/></div>
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <?= $this->AspitFood->fileSelectButton("tanaoroshiDataUploadSelect") ?>
-                <?= $this->AspitFood->fileCancelButton("tanaoroshiDataUploadCancel") ?>
-                <label id="tanaoroshiDataUploadName" class="file-name-label">選択されていません</label>
-                <?= $this->AspitFood->file("tanaoroshiDataUpload", ["class" => "upload-file-select display-none", "accept" => $accept]) ?>
-            </td>
-        </tr>
-    </table>
-</div>
-<?= $this->AspitFood->formEnd(); ?>
+<?php /* ↓エラー画面と区別のためcriteriaTable要素は必須↓ */ ?>
+<table id="criteriaTable" class="display-none">
+    <tr>
+        <td>
+        </td>
+    </tr>
+</table>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
-
-<?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadHistoryLayer" value="loadHistoryLayer">
-
-</div>
-<?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
-<?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
-<?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('registerMethod', ['id' => 'registerMethod', 'value' => h($MZaikoData['棚卸ｱｯﾌﾟﾛｰﾄﾞ登録方法区分'])]) ?>
 <?= $this->AspitFood->formEnd(); ?>
 
