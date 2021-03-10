@@ -438,7 +438,7 @@ function asInitialize_iFrame_loadUpload(iFrame) {
  * @param {object} $iFrameContents <iframe>内のコンテンツのjQueryオブジェクト
  */
 function uploadFile_uploadForm($iFrameContents) {
-    var $uploadFile = $iFrameContents.find("#uploadFile");
+    var $uploadFile = $iFrameContents.find("input[name=uploadFile]");
     $uploadFile.prop("disabled", true);
 
     asHideMainMessage();
@@ -463,39 +463,52 @@ function uploadFile_uploadForm($iFrameContents) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_uploadForm($iFrameContents) {
-    //TODO
-    var $uploadFile = $iFrameContents.find("#uploadFile");
-    var fileInfo = $uploadFile[0].files[0];
-    //ファイルが選択されていない場合エラーを返す
-    if (!fileInfo) {
+    //TODO：チェック内容がまだテンプレのまま
+    var $uploadFiles = $iFrameContents.find("input[name=uploadFile]");
+    var checkResult = true;
+    var fileSelected = false;
+
+    $uploadFiles.each(function () {
+        var fileInfo = $(this)[0].files[0];
+        //ファイルは1個でも選択されていればＯＫ
+        if (checkResult && !fileSelected && fileInfo) {
+            fileSelected = true;
+        }
+
+        //ファイル名チェック(上限全角100文字・ファイルが設定されていてもそのファイルがCSVファイルでなければエラー)
+        var FILE_NAME_LIMIT = 200;
+        if (fileInfo && checkResult && aspit.getStringCount(fileInfo.name) > FILE_NAME_LIMIT) {
+            alert("ファイル名が全角100文字以内のファイルを選択してください");
+            checkResult = false;
+        }
+        if (fileInfo && checkResult) {
+            var dotSplit = fileInfo.name.split(".");
+            if (dotSplit[dotSplit.length - 1].toLowerCase() !== "csv") {
+                alert("ファイル名が***.csvではありません");
+                checkResult = false;
+            }
+        }
+
+        //ファイルサイズチェック（０＜fileInfo.size≦５ＭＢならＯＫ）
+        if (fileInfo && checkResult && fileInfo.size === 0) {
+            alert(fileInfo.name + "は空のファイルです。別のファイルを指定してください。");
+            checkResult = false;
+        }
+        if (fileInfo && checkResult) {
+            var xLimitSize = UPLOAD_FILE_SIZE_MAX_MB * 1024 * 1024;
+            if (fileInfo.size > xLimitSize) {
+                alert(fileInfo.name + "はファイルサイズが大きいため、アップロードできません。");
+                checkResult = false;
+            }
+        }
+    });
+    //1個もファイルが選択されていない場合エラーを返す
+    if (!fileSelected) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ファイル"));
         return false;
     }
 
-    //ファイル名チェック(上限全角100文字・ファイルが設定されていてもそのファイルがCSVファイルでなければエラー)
-    var FILE_NAME_LIMIT = 200;
-    if (aspit.getStringCount(fileInfo.name) > FILE_NAME_LIMIT) {
-        alert("ファイル名が全角100文字以内のファイルを選択してください");
-        return false;
-    }
-    var dotSplit = fileInfo.name.split(".");
-    if (dotSplit[dotSplit.length - 1].toLowerCase() !== "csv") {
-        alert("ファイル名が***.csvではありません");
-        return false;
-    }
-
-    //ファイルサイズチェック（０＜fileInfo.size≦５ＭＢならＯＫ）
-    if (fileInfo.size === 0) {
-        alert(fileInfo.name + "は空のファイルです。別のファイルを指定してください。");
-        return false;
-    }
-    var xLimitSize = UPLOAD_FILE_SIZE_MAX_MB * 1024 * 1024;
-    if (fileInfo.size > xLimitSize) {
-        alert(fileInfo.name + "はファイルサイズが大きいため、アップロードできません。");
-        return false;
-    }
-
-    return true;
+    return checkResult;
 }
 
 //endregion
