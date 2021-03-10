@@ -95,13 +95,12 @@ SQL;
     /**
      * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸]、[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸_ﾌｧｲﾙ詳細] への登録処理。
      *
-     * @param array  $requestData    画面引継値
-     * @param string $targetFileName 処理対象ファイル名
-     * @param string $targetFilePath 処理対象のファイルパス
+     * @param array $requestData  画面引継値
+     * @param array $fileInfoList ファイル情報リスト（fileName, uploadFilePathList）
      * @return string [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertUploadLog(array $requestData, string $targetFileName, string $targetFilePath): string
+    public function insertUploadLog(array $requestData, array $fileInfoList): string
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -153,13 +152,15 @@ VALUES
 ,:targetFileName
 )
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindStrValue('targetFilePath', $targetFilePath);
-        $stmt->bindStrValue('targetFileName', $targetFileName);
-        //INSERT実行
-        $stmt->executeSql();
+        foreach ($fileInfoList as $fileInfo) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            $stmt->bindStrValue('targetFilePath', $fileInfo['uploadFilePath']);
+            $stmt->bindStrValue('targetFileName', $fileInfo['fileName']);
+            //INSERT実行
+            $stmt->executeSql();
+        }
 
         return $shoriId;
     }

@@ -42,7 +42,9 @@ class Tgf530Controller extends BaseAspitZaikoController
     /** アップロード履歴表示件数　直近100件 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 30;
     /** L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_売上の処理中データ存在チェック時に使用する、抽出対象の実行日時分数 */
-    Const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
+    const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
+    /** ファイル選択上限数 */
+    const MAX_UPLOAD_FILE_COUNT = 20;
     //endregion
 
     /** @var string FCMode。 */
@@ -101,6 +103,7 @@ class Tgf530Controller extends BaseAspitZaikoController
             $this->addJsUrlParameter('URL_UPLOAD_FORM', 'tgf530', 'uploadForm');
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'tgf530', 'waitUpload');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tgf530', 'loadHistoryLayer');
+            $this->addJsNumberParameter('MAX_UPLOAD_FILE_COUNT', self::MAX_UPLOAD_FILE_COUNT);
 
 
             //・画面固有View変数の初期化
@@ -170,6 +173,9 @@ class Tgf530Controller extends BaseAspitZaikoController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
+        for ($i = 1; $i <= self::MAX_UPLOAD_FILE_COUNT; $i++) {
+            $requestData += ["uploadFile_{$i}" => ''];
+        }
         $dao = new Tgf530Dao($this);
         $shoriId = '';
         $batchId = '';
@@ -187,19 +193,27 @@ class Tgf530Controller extends BaseAspitZaikoController
                 if (!file_exists($uploadFolder)) {
                     mkdir($uploadFolder, 0777, TRUE);
                 }
-                $uploadFile = $requestData['uploadFile'];
-                $fileName = $uploadFile['name'];
-                if ($uploadFile['size'] === 0) {
-                    throw new AspitUnexpectedException();
+                $fileInfoList = [];
+                for ($i = 1; $i <= self::MAX_UPLOAD_FILE_COUNT; $i++) {
+                    if ($requestData["uploadFile_{$i}"] !== '') {
+                        $uploadFile = $requestData["uploadFile_{$i}"];
+                        if ($uploadFile['size'] === 0) {
+                            continue;
+                        }
+                        $fileName = $uploadFile['name'];
+                        $uploadFilePath = $uploadFolder . basename($uploadFile['tmp_name']);
+                        move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
+                        $fileInfoList[] = [
+                            'fileName'       => $fileName,
+                            'uploadFilePath' => $uploadFilePath
+                        ];
+                    }
                 }
-                $uploadFilePath = $uploadFolder . basename($uploadFile['tmp_name']);
-                move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
 
                 //・トランザクション処理
-                $shoriId = $this->transaction(function () use ($dao, $requestData, $fileName, $uploadFilePath) {
+                $shoriId = $this->transaction(function () use ($dao, $requestData, $fileInfoList) {
                     //・ログテーブルの登録
-                    //TODO：複数ファイル対応
-                    return $dao->insertUploadLog($requestData, $fileName, $uploadFilePath);
+                    return $dao->insertUploadLog($requestData, $fileInfoList);
                 }, $dao->getConnectionNo());
 
                 //TODO：バッチ製造完了まではとりあえずダミーのまま
@@ -406,6 +420,7 @@ class Tgf530Controller extends BaseAspitZaikoController
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
+
     /**
      * FCModeの返却。
      *

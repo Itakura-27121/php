@@ -4,6 +4,7 @@
 /*global UPLOAD_FILE_SIZE_MAX_MB: false */
 /*global URL_WAIT_UPLOAD: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
+/*global MAX_UPLOAD_FILE_COUNT: false*/
 /*global downloadFileForm: false */
 
 
@@ -26,8 +27,6 @@
 //DateObj
 //編集フラグ
 var isModified_uploadForm;
-//ファイル指定数の上限
-var MAX_UPLOAD_FILE_COUNT = 20;
 
 //region 共通定義の上書き関数
 
@@ -438,7 +437,7 @@ function asInitialize_iFrame_loadUpload(iFrame) {
  * @param {object} $iFrameContents <iframe>内のコンテンツのjQueryオブジェクト
  */
 function uploadFile_uploadForm($iFrameContents) {
-    var $uploadFile = $iFrameContents.find("input[name=uploadFile]");
+    var $uploadFile = $iFrameContents.find("input.upload-file-select");
     $uploadFile.prop("disabled", true);
 
     asHideMainMessage();
@@ -464,7 +463,7 @@ function uploadFile_uploadForm($iFrameContents) {
  */
 function afValidate_uploadForm($iFrameContents) {
     //TODO：チェック内容がまだテンプレのまま
-    var $uploadFiles = $iFrameContents.find("input[name=uploadFile]");
+    var $uploadFiles = $iFrameContents.find("input.upload-file-select");
     var checkResult = true;
     var fileSelected = false;
 
