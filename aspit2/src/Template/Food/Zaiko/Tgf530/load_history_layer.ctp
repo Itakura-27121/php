@@ -71,18 +71,22 @@ $getStatusColorClass = function (?string $shoriStatus) {
                         </tr>
                         </thead>
                         <tbody>
+                        <?php $tempShoriId = ''; ?>
                         <?php foreach ($uploadLogList as $uploadLog): ?>
                             <?php
                             $statusColorClass = $getStatusColorClass($uploadLog["処理ｽﾃｰﾀｽ"]);
                             $statusName = LStatusCode::getDisplayName($uploadLog['処理ｽﾃｰﾀｽ'], 5);
                             ?>
                             <tr>
-                                <td class="table-cell-create-time">
-                                    <?= h(substr($uploadLog['実行日時'], 0, 19)) ?>
-                                </td>
-                                <td class="table-cell-execute-user-id">
-                                    <?= h($uploadLog['実行ﾕｰｻﾞID']) ?>
-                                </td>
+                                <?php if ($uploadLog['処理ID'] !== $tempShoriId): ?>
+                                    <td class="table-cell-create-time" rowspan="<?= h($uploadLog['件数']); ?>">
+                                        <?= h(substr($uploadLog['実行日時'], 0, 19)) ?>
+                                    </td>
+                                    <td class="table-cell-execute-user-id" rowspan="<?= h($uploadLog['件数']); ?>">
+                                        <?= h($uploadLog['実行ﾕｰｻﾞID']) ?>
+                                    </td>
+                                    <?php $tempShoriId = $uploadLog['処理ID']; ?>
+                                <?php endif; ?>
                                 <td class="table-cell-file-name">
                                     <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']): ?>

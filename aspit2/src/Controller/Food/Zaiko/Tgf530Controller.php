@@ -39,7 +39,7 @@ class Tgf530Controller extends BaseAspitZaikoController
     const REVISION = '21.3.8';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** アップロード履歴表示件数　直近100件 */
+    /** アップロード履歴表示件数 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 30;
     /** L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_売上の処理中データ存在チェック時に使用する、抽出対象の実行日時分数 */
     const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
@@ -322,6 +322,20 @@ class Tgf530Controller extends BaseAspitZaikoController
             //・アップロードログテーブルのレコード取得
             $this->logger->debug('Tgf530Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
             $uploadLogList = $dao->selectUploadHistory($limitCount);
+
+            //・同一処理IDの件数をカウント（同一処理IDの実行日時、実行ユーザをまとめて表示するため）
+            $countList = [];    //レスポンスを良くするためカウント済みの件数を保持しておく（処理ID => 件数）
+            foreach ($uploadLogList as &$uploadLog) {
+                if (array_key_exists($uploadLog['処理ID'], $countList)) {
+                    $uploadLog['件数'] = $countList[$uploadLog['処理ID']];
+                } else {
+                    $uploadLog['件数'] = count(array_filter($uploadLogList, function ($log) use ($uploadLog) {
+                        return $log['処理ID'] === $uploadLog['処理ID'];
+                    }));
+                    $countList += [$uploadLog['処理ID'] => $uploadLog['件数']];
+                }
+                unset($uploadLog);
+            }
 
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();

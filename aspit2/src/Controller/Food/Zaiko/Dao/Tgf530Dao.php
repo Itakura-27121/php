@@ -248,7 +248,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT TOP 100
+SELECT
  ログ.[処理ID]
 ,ログ.[実行日時]
 ,ログ.[実行ﾕｰｻﾞID]
@@ -267,10 +267,11 @@ SELECT TOP 100
  AND ログ.[店舗CD] = :tenpoCode
  AND ログ.[ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] = 1
  AND 実行日時 > :fromDateTime
+ AND ログ.[処理ID] >= (SELECT MIN(TEMP.[処理ID]) FROM (SELECT TOP 30 [処理ID] FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] WITH(NOLOCK) ORDER BY [処理ID] DESC) AS TEMP)
  ORDER BY ログ.[実行日時] DESC
 SQL;
         $aspitSession = $this->getAspitSession();
-        $search = 'SELECT TOP 100';
+        $search = 'SELECT TOP 30';
         $replace = "SELECT TOP {$limitCount}";
         $sql = str_replace($search, $replace, $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
