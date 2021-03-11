@@ -78,5 +78,8 @@ use App\View\AspitFoodView;
 
 
 <?= $this->AspitFood->hidden('registerMethod', ['id' => 'registerMethod', 'value' => h($MZaikoData['棚卸ｱｯﾌﾟﾛｰﾄﾞ登録方法区分'])]) ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('downloadFileName', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('serverFileName', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 

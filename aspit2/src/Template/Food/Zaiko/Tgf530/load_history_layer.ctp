@@ -91,7 +91,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                     <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']): ?>
                                             <span class="link-text download-file" data-source-type="upload"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['ULﾌｧｲﾙ名']) ?></span>
+                                                  data-download-file-name="<?= h($uploadLog["ULﾌｧｲﾙ名"]) ?>"
+                                                  data-server-file-name="<?= h($uploadLog["ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名"]) ?>"><?= h($uploadLog['ULﾌｧｲﾙ名']) ?></span>
                                         <?php else: ?>
                                             <?= h($uploadLog['ULﾌｧｲﾙ名']) ?>
                                         <?php endif; ?>
@@ -126,7 +127,8 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                     <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] > LStatusCode::SUCCESSFUL): ?>
                                         <?php if ($uploadLog['更新結果ﾌｧｲﾙ名']): ?>
                                             <span class="link-text download-file" data-source-type="uploadError"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
+                                                  data-download-file-name="<?= h($uploadLog["更新結果ﾌｧｲﾙ名"]) ?>"
+                                                  data-server-file-name="<?= h($uploadLog['更新結果ﾌｧｲﾙ名']) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </td>

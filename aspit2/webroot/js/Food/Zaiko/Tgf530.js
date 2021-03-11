@@ -72,6 +72,13 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button").prop("disabled", false);
         }, 100);
     });
+
+    /*--------------------
+     * アップロード履歴レイヤイベント割り当て
+     */
+    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
+        downloadFile(this);
+    });
     return true;
 }
 
@@ -692,15 +699,14 @@ function initialize_loadHistoryLayer(resultCode, isProcessing) {
 /**
  * downloadFileの処理。
  *
- * TODO
  * ファイルダウンロード処理。
  *
  * @param {object} vObj クリックされた対象のspanオブジェクト
  */
 function downloadFile(vObj) {
     var $this = $(vObj);
-    downloadFileForm.sourceType.value = $this.data("sourceType");
-    downloadFileForm.shoriId.value = $this.data("shoriId");
+    downloadFileForm.downloadFileName.value = $this.data("downloadFileName");
+    downloadFileForm.serverFileName.value = $this.data("serverFileName");
     downloadFileForm.submit();
 }
 

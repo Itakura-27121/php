@@ -12,16 +12,13 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitZaikoController;
 use App\Controller\Food\Zaiko\Dao\Tgf530Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -361,66 +358,23 @@ class Tgf530Controller extends BaseAspitZaikoController
     /**
      * 指定ファイルのダウンロード。
      *
-     * TODO
      * URL:/ASPIT_BASE/food/zaiko/tgf530/downloadFile で呼ばれる。
      *
      * @return Response|null ダウンロードレスポンス
      */
     public function downloadFile()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('指定ファイルのダウンロード');
         $this->logger->debug('Tgf530Controller->downloadFile：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
-        $requestData += [
-            'sourceType' => '',
-            'shoriId'    => '',
-        ];
-        $sourceType = $requestData['sourceType'];
-        $shoriId = $requestData['shoriId'];
-        $dao = new Tgf530Dao($this);
 
-        try {
-            //・処理IDをもとにファイル名・保存先ファイルパスを取得
-            switch ($sourceType) {
-                case 'download':
-                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode(), $this->getProgramId());
-                    break;
-                case 'upload':
-                    list($fileName, $filePath) = $dao->selectUploadFileInfo($shoriId);
-                    break;
-                case 'uploadError':
-                    list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($shoriId);
-                    break;
-                default:
-                    throw new AspitUnexpectedException();
-            }
+        $fileName = $requestData["downloadFileName"];
+        $filePath = AspitPath::getPathOfFileServerUpload() . DS . "TGF530" . DS . $requestData["serverFileName"];
 
-            $file = new File($filePath);
-            if (!$file->exists()) {
-                $this->logger->error('Tgf530Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            }
+        $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
 
-            //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
-            //TODO: 詳しくは、https://book.cakephp.org/3.0/ja/controllers/request-response.html#cake-response-file を参照
-            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
-        } catch (AspitException $e) {
-            $this->logger->error('Tgf530Controller->downloadFile：ダウンロード失敗：', $e);
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        } catch (Exception $e) {
-            $this->logger->error('Tgf530Controller->downloadFile：ダウンロード失敗：' . strval($e));
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        }
+        return $response;
     }
 
 
