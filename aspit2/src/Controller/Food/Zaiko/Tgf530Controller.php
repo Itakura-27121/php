@@ -45,6 +45,8 @@ class Tgf530Controller extends BaseAspitZaikoController
     const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
     /** ファイル選択上限数 */
     const MAX_UPLOAD_FILE_COUNT = 20;
+    /** ファイル最大容量（MB） */
+    const UPLOAD_FILE_SIZE_MAX_MB = 15;
     //endregion
 
     /** @var string FCMode。 */
@@ -101,9 +103,11 @@ class Tgf530Controller extends BaseAspitZaikoController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_UPLOAD', 'tgf530', 'loadUpload');
             $this->addJsUrlParameter('URL_UPLOAD_FORM', 'tgf530', 'uploadForm');
+            $this->addJsUrlParameter('URL_UPLOAD_FILE', 'tgf530', 'uploadFile');
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'tgf530', 'waitUpload');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tgf530', 'loadHistoryLayer');
             $this->addJsNumberParameter('MAX_UPLOAD_FILE_COUNT', self::MAX_UPLOAD_FILE_COUNT);
+            $this->addJsNumberParameter('UPLOAD_FILE_SIZE_MAX_MB', self::UPLOAD_FILE_SIZE_MAX_MB);
 
 
             //・画面固有View変数の初期化
@@ -146,7 +150,7 @@ class Tgf530Controller extends BaseAspitZaikoController
                 $resultCode = CODE_PROCESSING;
                 $resultMessage = "現在アップロード中です。\nアップロードが完了するまで、次のアップロードはお待ちください。";
                 //・画面固有View変数の初期化
-                $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'batchId'));
+                $this->set(compact('resultCode', 'resultMessage', 'shoriId'));
             }
         } catch (AspitException $e) {
             $this->logger->error('Tgf530Controller->uploadForm：iFrame部表示処理エラー', $e);
@@ -154,7 +158,7 @@ class Tgf530Controller extends BaseAspitZaikoController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
             //・画面固有View変数の初期化
-            $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'batchId'));
+            $this->set(compact('resultCode', 'resultMessage', 'shoriId'));
         }
 
         //・iFrame専用の共通初期化処理を実施
@@ -241,10 +245,8 @@ class Tgf530Controller extends BaseAspitZaikoController
             $resultMessage = $this->getMessage($resultCode);
         }
 
-        //・iFrame専用の共通初期化処理を実施
-        parent::initializeForIFrame();
-
-        //・画面固有View変数の初期化
+        //・JSON形式で結果返却
+        $this->response->withType('json');
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
     }
 

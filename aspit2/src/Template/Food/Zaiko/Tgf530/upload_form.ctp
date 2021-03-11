@@ -54,6 +54,9 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 
 <?php /*▼▼▼ ファイルアップロード用のフォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'uploadForm', 'type' => 'file', 'target' => 'iframeUpload', 'url' => $this->Url->build(['action' => 'uploadFile', '_base' => false])]); ?>
+<?php /* サーバへ送信する情報はjs側で生成する。CSRFトークン生成のためFormは作成しておく。 */ ?>
+<?= $this->AspitFood->hidden('registerMethod', ['value' => '']); ?>
+<?= $this->AspitFood->formEnd(); ?>
 <div id="uploadMainArea">
     <table id="criteriaTable" class="criteria-table">
         <tr>
@@ -106,7 +109,6 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
         </div>
     </div>
 </div>
-<?= $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="uploadMode" value="uploadForm">
 
 </body>

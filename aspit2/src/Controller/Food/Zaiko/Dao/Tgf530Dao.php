@@ -71,7 +71,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [処理ID]
+SELECT TOP 1 [処理ID]
   FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] WITH(NOLOCK)
  WHERE [企業CD]     = :kigyoCode
    AND [実行ﾕｰｻﾞID] = :userId
@@ -126,7 +126,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
         $stmt->bindIntValue('uploadHistoryShowKubun', $aspitSession->logonUserType() === UserType::ASPIT ? '2' : '1');
-        $stmt->bindIntValue('registerMethod', $requestData['registerMethodKubun']);
+        $stmt->bindIntValue('registerMethod', $requestData['registerMethod']);
         //INSERT実行
         $rowCount = $stmt->executeSql();
         if ($rowCount > 0) {
