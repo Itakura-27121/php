@@ -8,21 +8,10 @@
 /*global UPLOAD_FILE_SIZE_MAX_MB: false */
 /*global downloadFileForm: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「棚卸データアップロード」画面用JavaScriptファイル
  *
  * @version  Rev 21.3/8   No.172 バーコードによる棚卸入力（s-977） 新規作成 by 松尾
- */
-
-/**
- * データフォームの要素定義
- *
- * @property {Object} enableSearchName
- * @property {Object} minAmount
- * @property {Object} maxAmount
  */
 
 //DateObj
@@ -408,6 +397,8 @@ function asInitialize_iFrame_loadUpload(iFrame, batchId) {
             };
             //ID = 1 の要素に割り当て
             _BindUpdateFile("1");
+            //iFrame要素の高さ調整
+            $iFrame.height($iFrameContents.outerHeight());
         } else if (uploadMode === "uploadFile") {
             //ファイルアップロード後画面
             if (batchId || $iFrameContents.find("#resultCode").val() - 0 === CODE_SUCCESSFUL) {
@@ -576,10 +567,6 @@ function as_waitUpload(jsonOfWaiting) {
         , success: function (json) { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
-                    //TODO: 必要ならば処理ステータス表示の更新
-                    if (json.status > 0) {
-                        $("#shoriStatusUpload_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
-                    }
                     //毎秒更新チェック
                     setTimeout(function () {
                         as_waitUpload(jsonOfWaiting);

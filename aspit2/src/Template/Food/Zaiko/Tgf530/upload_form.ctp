@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Zaiko\Tgf530Controller;
 use App\View\AspitFoodView;
 
 /**
@@ -96,6 +97,13 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
         </tr>
         </tbody>
     </table>
+    <div class="flexbox-flex-start">
+        <div class="information-message text">
+            ※ファイルサイズが<?= h(Tgf530Controller::UPLOAD_FILE_SIZE_MAX_MB) ?>MBよりも大きい場合、取込みできません。<br/>
+            <span class="indent"></span>大きなデータをアップロードされたい場合、アスピット担当営業までご連絡ください。<br/>
+            ※一度に行えるアップロードのファイル数は<?= Tgf530Controller::MAX_UPLOAD_FILE_COUNT ?>までとなります。<br/>
+        </div>
+    </div>
     <div class="flexbox-flex-end">
         <div>
             <div id="actionUploadFile" class="reset-criteria-button text-button">
