@@ -64,14 +64,14 @@ SQL;
      * アップロード処理中データの存在チェック処理。
      *
      * @param  mixed $vMinutes 実行日時の抽出対象分数
-     * @return bool アップロード処理中データが存在する場合True
+     * @return string [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistUploadData($vMinutes): bool
+    public function selectLUploadLogShoriId($vMinutes): string
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
+SELECT TOP 1 [処理ID]
   FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] WITH(NOLOCK)
  WHERE [企業CD]     = :kigyoCode
    AND [実行ﾕｰｻﾞID] = :userId
@@ -85,19 +85,22 @@ SQL;
         $stmt->bindStrValue('fromDateTime', date_create_immutable("now -{$vMinutes} minutes")->format(DateTimeUtility::DATE_TIME));
 
         //存在チェック
-        return $stmt->selectExistData();
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '';
+        }
     }
 
     /**
      * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸]、[L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸_ﾌｧｲﾙ詳細] への登録処理。
      *
-     * @param array  $requestData    画面引継値
-     * @param string $targetFileName 処理対象ファイル名
-     * @param string $targetFilePath 処理対象のファイルパス
+     * @param array $requestData  画面引継値
+     * @param array $fileInfoList ファイル情報リスト（fileName, uploadFilePathList）
      * @return string [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertUploadLog(array $requestData, string $targetFileName, string $targetFilePath): string
+    public function insertUploadLog(array $requestData, array $fileInfoList): string
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -123,7 +126,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
         $stmt->bindIntValue('uploadHistoryShowKubun', $aspitSession->logonUserType() === UserType::ASPIT ? '2' : '1');
-        $stmt->bindIntValue('registerMethod', $requestData['registerMethodKubun']);
+        $stmt->bindIntValue('registerMethod', $requestData['registerMethod']);
         //INSERT実行
         $rowCount = $stmt->executeSql();
         if ($rowCount > 0) {
@@ -149,13 +152,15 @@ VALUES
 ,:targetFileName
 )
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindStrValue('targetFilePath', $targetFilePath);
-        $stmt->bindStrValue('targetFileName', $targetFileName);
-        //INSERT実行
-        $stmt->executeSql();
+        foreach ($fileInfoList as $fileInfo) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            $stmt->bindStrValue('targetFilePath', $fileInfo['uploadFilePath']);
+            $stmt->bindStrValue('targetFileName', $fileInfo['fileName']);
+            //INSERT実行
+            $stmt->executeSql();
+        }
 
         return $shoriId;
     }
@@ -243,7 +248,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT TOP 100
+SELECT
  ログ.[処理ID]
 ,ログ.[実行日時]
 ,ログ.[実行ﾕｰｻﾞID]
@@ -262,10 +267,11 @@ SELECT TOP 100
  AND ログ.[店舗CD] = :tenpoCode
  AND ログ.[ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] = 1
  AND 実行日時 > :fromDateTime
+ AND ログ.[処理ID] >= (SELECT MIN(TEMP.[処理ID]) FROM (SELECT TOP 30 [処理ID] FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] WITH(NOLOCK) ORDER BY [処理ID] DESC) AS TEMP)
  ORDER BY ログ.[実行日時] DESC
 SQL;
         $aspitSession = $this->getAspitSession();
-        $search = 'SELECT TOP 100';
+        $search = 'SELECT TOP 30';
         $replace = "SELECT TOP {$limitCount}";
         $sql = str_replace($search, $replace, $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {

@@ -12,16 +12,13 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitZaikoController;
 use App\Controller\Food\Zaiko\Dao\Tgf530Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -39,10 +36,14 @@ class Tgf530Controller extends BaseAspitZaikoController
     const REVISION = '21.3.8';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** アップロード履歴表示件数　直近100件 */
+    /** アップロード履歴表示件数 */
     const UPLOAD_HISTORY_LIMIT_COUNT = 30;
     /** L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_売上の処理中データ存在チェック時に使用する、抽出対象の実行日時分数 */
-    Const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
+    const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
+    /** ファイル選択上限数 */
+    const MAX_UPLOAD_FILE_COUNT = 20;
+    /** ファイル最大容量（MB） */
+    const UPLOAD_FILE_SIZE_MAX_MB = 15;
     //endregion
 
     /** @var string FCMode。 */
@@ -99,8 +100,11 @@ class Tgf530Controller extends BaseAspitZaikoController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_UPLOAD', 'tgf530', 'loadUpload');
             $this->addJsUrlParameter('URL_UPLOAD_FORM', 'tgf530', 'uploadForm');
+            $this->addJsUrlParameter('URL_UPLOAD_FILE', 'tgf530', 'uploadFile');
             $this->addJsUrlParameter('URL_WAIT_UPLOAD', 'tgf530', 'waitUpload');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tgf530', 'loadHistoryLayer');
+            $this->addJsNumberParameter('MAX_UPLOAD_FILE_COUNT', self::MAX_UPLOAD_FILE_COUNT);
+            $this->addJsNumberParameter('UPLOAD_FILE_SIZE_MAX_MB', self::UPLOAD_FILE_SIZE_MAX_MB);
 
 
             //・画面固有View変数の初期化
@@ -132,6 +136,28 @@ class Tgf530Controller extends BaseAspitZaikoController
     public function uploadForm()
     {
         $this->logger->operation('アップロードフォーム');
+        $dao = new Tgf530Dao($this);
+
+        try {
+            //・アップロード処理中データの存在チェック
+            $shoriId = $dao->selectLUploadLogShoriId(self::CON_PROCESSING_DATA_FILTER_MINUTES);
+            if ($shoriId !== '') {
+                //・処理中データが存在する場合、アップロードフォームは表示しない
+                $this->viewBuilder()->setTemplate('uploadFile');
+                $resultCode = CODE_PROCESSING;
+                $resultMessage = "現在アップロード中です。\nアップロードが完了するまで、次のアップロードはお待ちください。";
+                //・画面固有View変数の初期化
+                $this->set(compact('resultCode', 'resultMessage', 'shoriId'));
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Tgf530Controller->uploadForm：iFrame部表示処理エラー', $e);
+            $this->viewBuilder()->setTemplate('uploadFile');
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+            //・画面固有View変数の初期化
+            $this->set(compact('resultCode', 'resultMessage', 'shoriId'));
+        }
+
         //・iFrame専用の共通初期化処理を実施
         $this->initializeForIFrame();
     }
@@ -148,34 +174,47 @@ class Tgf530Controller extends BaseAspitZaikoController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
+        for ($i = 1; $i <= self::MAX_UPLOAD_FILE_COUNT; $i++) {
+            $requestData += ["uploadFile_{$i}" => ''];
+        }
         $dao = new Tgf530Dao($this);
         $shoriId = '';
         $batchId = '';
 
         try {
             //・アップロード処理中データの存在チェック
-            if ($dao->selectExistUploadData(self::CON_PROCESSING_DATA_FILTER_MINUTES)) {
+            $shoriId = $dao->selectLUploadLogShoriId(self::CON_PROCESSING_DATA_FILTER_MINUTES);
+            if ($shoriId !== '') {
                 //・処理中データが存在するため以降の処理は行わない
                 $resultCode = CODE_PROCESSING;
+                $resultMessage = "現在、他のファイルをアップロード中です。\nアップロードが完了するまで、次のアップロードはお待ちください。";
             } else {
                 //一時ファイルをアップロードフォルダに移動する
                 $uploadFolder = self::getUploadFolderPath();
                 if (!file_exists($uploadFolder)) {
                     mkdir($uploadFolder, 0777, TRUE);
                 }
-                $uploadFile = $requestData['uploadFile'];
-                $fileName = $uploadFile['name'];
-                if ($uploadFile['size'] === 0) {
-                    throw new AspitUnexpectedException();
+                $fileInfoList = [];
+                for ($i = 1; $i <= self::MAX_UPLOAD_FILE_COUNT; $i++) {
+                    if ($requestData["uploadFile_{$i}"] !== '') {
+                        $uploadFile = $requestData["uploadFile_{$i}"];
+                        if ($uploadFile['size'] === 0) {
+                            continue;
+                        }
+                        $fileName = $uploadFile['name'];
+                        $uploadFilePath = $uploadFolder . basename($uploadFile['tmp_name']);
+                        move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
+                        $fileInfoList[] = [
+                            'fileName'       => $fileName,
+                            'uploadFilePath' => $uploadFilePath
+                        ];
+                    }
                 }
-                $uploadFilePath = $uploadFolder . basename($uploadFile['tmp_name']);
-                move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
 
                 //・トランザクション処理
-                $shoriId = $this->transaction(function () use ($dao, $requestData, $fileName, $uploadFilePath) {
+                $shoriId = $this->transaction(function () use ($dao, $requestData, $fileInfoList) {
                     //・ログテーブルの登録
-                    //TODO：複数ファイル対応
-                    return $dao->insertUploadLog($requestData, $fileName, $uploadFilePath);
+                    return $dao->insertUploadLog($requestData, $fileInfoList);
                 }, $dao->getConnectionNo());
 
                 //TODO：バッチ製造完了まではとりあえずダミーのまま
@@ -203,10 +242,8 @@ class Tgf530Controller extends BaseAspitZaikoController
             $resultMessage = $this->getMessage($resultCode);
         }
 
-        //・iFrame専用の共通初期化処理を実施
-        parent::initializeForIFrame();
-
-        //・画面固有View変数の初期化
+        //・JSON形式で結果返却
+        $this->response->withType('json');
         $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId'));
     }
 
@@ -283,6 +320,20 @@ class Tgf530Controller extends BaseAspitZaikoController
             $this->logger->debug('Tgf530Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
             $uploadLogList = $dao->selectUploadHistory($limitCount);
 
+            //・同一処理IDの件数をカウント（同一処理IDの実行日時、実行ユーザをまとめて表示するため）
+            $countList = [];    //レスポンスを良くするためカウント済みの件数を保持しておく（処理ID => 件数）
+            foreach ($uploadLogList as &$uploadLog) {
+                if (array_key_exists($uploadLog['処理ID'], $countList)) {
+                    $uploadLog['件数'] = $countList[$uploadLog['処理ID']];
+                } else {
+                    $uploadLog['件数'] = count(array_filter($uploadLogList, function ($log) use ($uploadLog) {
+                        return $log['処理ID'] === $uploadLog['処理ID'];
+                    }));
+                    $countList += [$uploadLog['処理ID'] => $uploadLog['件数']];
+                }
+                unset($uploadLog);
+            }
+
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
             foreach ($uploadLogList as $uploadLog) {
@@ -307,66 +358,23 @@ class Tgf530Controller extends BaseAspitZaikoController
     /**
      * 指定ファイルのダウンロード。
      *
-     * TODO
      * URL:/ASPIT_BASE/food/zaiko/tgf530/downloadFile で呼ばれる。
      *
      * @return Response|null ダウンロードレスポンス
      */
     public function downloadFile()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('指定ファイルのダウンロード');
         $this->logger->debug('Tgf530Controller->downloadFile：指定ファイルのダウンロード' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
-        $requestData += [
-            'sourceType' => '',
-            'shoriId'    => '',
-        ];
-        $sourceType = $requestData['sourceType'];
-        $shoriId = $requestData['shoriId'];
-        $dao = new Tgf530Dao($this);
 
-        try {
-            //・処理IDをもとにファイル名・保存先ファイルパスを取得
-            switch ($sourceType) {
-                case 'download':
-                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode(), $this->getProgramId());
-                    break;
-                case 'upload':
-                    list($fileName, $filePath) = $dao->selectUploadFileInfo($shoriId);
-                    break;
-                case 'uploadError':
-                    list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($shoriId);
-                    break;
-                default:
-                    throw new AspitUnexpectedException();
-            }
+        $fileName = $requestData["downloadFileName"];
+        $filePath = AspitPath::getPathOfFileServerUpload() . DS . "TGF530" . DS . $requestData["serverFileName"];
 
-            $file = new File($filePath);
-            if (!$file->exists()) {
-                $this->logger->error('Tgf530Controller->downloadFile：ダウンロード失敗：ファイルが見つからないかアクセスできません：' . $filePath);
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            }
+        $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
 
-            //・ダウンロード処理（※ファイル名はRFC 3986 に基づき URL エンコード）
-            //TODO: 詳しくは、https://book.cakephp.org/3.0/ja/controllers/request-response.html#cake-response-file を参照
-            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
-            return $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
-        } catch (AspitException $e) {
-            $this->logger->error('Tgf530Controller->downloadFile：ダウンロード失敗：', $e);
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        } catch (Exception $e) {
-            $this->logger->error('Tgf530Controller->downloadFile：ダウンロード失敗：' . strval($e));
-            $this->viewBuilder()->setTemplate('error');
-            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
-            return null;
-        }
+        return $response;
     }
 
 
@@ -382,6 +390,7 @@ class Tgf530Controller extends BaseAspitZaikoController
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
+
     /**
      * FCModeの返却。
      *

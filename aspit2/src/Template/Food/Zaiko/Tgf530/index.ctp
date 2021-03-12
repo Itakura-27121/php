@@ -64,17 +64,22 @@ use App\View\AspitFoodView;
 </div>
 
 <?php /* ↓エラー画面と区別のためcriteriaTable要素は必須↓ */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
 <table id="criteriaTable" class="display-none">
     <tr>
         <td>
         </td>
     </tr>
 </table>
+<?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 
 
 <?= $this->AspitFood->hidden('registerMethod', ['id' => 'registerMethod', 'value' => h($MZaikoData['棚卸ｱｯﾌﾟﾛｰﾄﾞ登録方法区分'])]) ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
+<?= $this->AspitFood->hidden('downloadFileName', ['val' => '']); ?>
+<?= $this->AspitFood->hidden('serverFileName', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 

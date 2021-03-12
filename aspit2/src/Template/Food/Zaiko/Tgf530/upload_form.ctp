@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Zaiko\Tgf530Controller;
 use App\View\AspitFoodView;
 
 /**
@@ -54,6 +55,9 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
 
 <?php /*▼▼▼ ファイルアップロード用のフォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'uploadForm', 'type' => 'file', 'target' => 'iframeUpload', 'url' => $this->Url->build(['action' => 'uploadFile', '_base' => false])]); ?>
+<?php /* サーバへ送信する情報はjs側で生成する。CSRFトークン生成のためFormは作成しておく。 */ ?>
+<?= $this->AspitFood->hidden('registerMethod', ['value' => '']); ?>
+<?= $this->AspitFood->formEnd(); ?>
 <div id="uploadMainArea">
     <table id="criteriaTable" class="criteria-table">
         <tr>
@@ -67,27 +71,52 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
     </table>
     <div>↓アップロードしたいファイルをここにドロップ、または参照ボタンからファイルを追加してください。</div>
     <table id="detailTable_uploadForm" class="criteria-table">
+        <thead>
         <tr>
             <td>
                 <div id="fileDropArea" class="file-drop-area"></div>
             </td>
         </tr>
-        <tr>
+        </thead>
+        <tbody>
+        <tr id="fileUploadTemplate_1">
             <td class="border-less">
-                <?= $this->AspitFood->fileSelectButton("fileSelectButton") ?>
-                <?= $this->AspitFood->fileCancelButton("fileCancelButton") ?>
-                <label id="fileNameLabel" class="file-name-label">選択されていません</label>
-                <?= $this->AspitFood->file("uploadFile", ["class" => "width-full upload-file-select display-none", "accept" => ".csv"]) ?>
+                <?= $this->AspitFood->fileSelectButton('fileSelectButton_1') ?>
+                <?= $this->AspitFood->fileCancelButton('fileCancelButton_1') ?>
+                <label id="fileNameLabel_1" class="file-name-label">選択されていません</label>
+                <?= $this->AspitFood->file('uploadFile_1', ['class' => 'width-full upload-file-select display-none', 'accept' => '.csv']) ?>
             </td>
         </tr>
+        <tr id="fileUploadTemplate_---ID---" class="display-none">
+            <td class="border-less">
+                <?= $this->AspitFood->fileSelectButton('fileSelectButton_---ID---') ?>
+                <?= $this->AspitFood->fileCancelButton('fileCancelButton_---ID---') ?>
+                <label id="fileNameLabel_---ID---" class="file-name-label">選択されていません</label>
+                <?= $this->AspitFood->file('uploadFile_---ID---', ['class' => 'width-full upload-file-select display-none', 'accept' => '.csv']) ?>
+            </td>
+        </tr>
+        </tbody>
     </table>
+    <div class="flexbox-flex-start">
+        <div class="information-message text">
+            ※ファイルサイズが<?= h(Tgf530Controller::UPLOAD_FILE_SIZE_MAX_MB) ?>MBよりも大きい場合、取込みできません。<br/>
+            <span class="indent"></span>大きなデータをアップロードされたい場合、アスピット担当営業までご連絡ください。<br/>
+            ※一度に行えるアップロードのファイル数は<?= Tgf530Controller::MAX_UPLOAD_FILE_COUNT ?>までとなります。<br/>
+        </div>
+    </div>
     <div class="flexbox-flex-end">
-        <div class="text-button command-button request-action-button" id="actionUploadFile">
-            送信
+        <div>
+            <div id="actionUploadFile" class="reset-criteria-button text-button">
+                送 信
+            </div>
+        </div>
+        <div id="actionResetButtonArea">
+            <div id="actionResetUploadMain" class="reset-criteria-button text-button">
+                <?= $this->AspitFood->resetIcon(); ?>入力リセット
+            </div>
         </div>
     </div>
 </div>
-<?= $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="uploadMode" value="uploadForm">
 
 </body>
