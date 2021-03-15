@@ -61,6 +61,28 @@ SQL;
     }
 
     /**
+     * [M_棚卸ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] 存在チェック処理。
+     *
+     * @return bool 存在する場合True
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistsUploadPatternDetail(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 *
+  FROM [M_棚卸ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        //１行の全項目取得
+        return $stmt->selectExistData();
+    }
+
+    /**
      * アップロード処理中データの存在チェック処理。
      *
      * @param  mixed $vMinutes 実行日時の抽出対象分数
