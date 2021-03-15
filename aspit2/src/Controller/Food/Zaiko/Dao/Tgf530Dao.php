@@ -188,7 +188,7 @@ SQL;
     }
 
     /**
-     * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸].[処理ｽﾃｰﾀｽ]を異常終了に更新する処理。
+     * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸（_ﾌｧｲﾙ詳細）].[処理ｽﾃｰﾀｽ]を異常終了に更新する処理。
      *
      * @param string $shoriId [L_アップロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
@@ -198,6 +198,18 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] SET
+ [処理ｽﾃｰﾀｽ] = 999
+ WHERE [処理ID] = :shoriId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shoriId', $shoriId);
+        //UPDATE実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸_ﾌｧｲﾙ詳細] SET
  [処理ｽﾃｰﾀｽ] = 999
  WHERE [処理ID] = :shoriId
 SQL;
@@ -231,7 +243,7 @@ SQL;
     }
 
     /**
-     * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
+     * [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸（_ﾌｧｲﾙ詳細）].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
      *
      * アップロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
@@ -241,8 +253,9 @@ SQL;
      */
     public function updateUploadLogStatus_ProcessingToFailed($shoriId)
     {
+        $return = 0;
         try {
-            //SQL構築
+            //SQL構築（L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸）
             $sql = <<<SQL
 UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] SET
  [処理ｽﾃｰﾀｽ] = 999
@@ -252,11 +265,25 @@ SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindIntValue('shoriId', $shoriId);
-            //DELETE実行
-            return $stmt->executeSql();
+            //UPDATE実行
+            $return += $stmt->executeSql();
+
+            //SQL構築（L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸_ﾌｧｲﾙ詳細）
+            $sql = <<<SQL
+UPDATE [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸_ﾌｧｲﾙ詳細] SET
+ [処理ｽﾃｰﾀｽ] = 999
+ WHERE [処理ID] = :shoriId
+   AND [処理ｽﾃｰﾀｽ] < 100
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //UPDATE実行
+            $return += $stmt->executeSql();
         } catch (AspitDatabaseException $ignore) {
             return 0;
         }
+        return $return;
     }
 
     /**
@@ -276,7 +303,7 @@ SELECT
 ,ログ.[実行ﾕｰｻﾞID]
 ,詳細.[ULﾌｧｲﾙ名]
 ,詳細.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
-,ログ.[処理ｽﾃｰﾀｽ]
+,詳細.[処理ｽﾃｰﾀｽ]
 ,詳細.[UL行数]
 ,詳細.[正常取込行数]
 ,詳細.[ｴﾗｰ行数]
