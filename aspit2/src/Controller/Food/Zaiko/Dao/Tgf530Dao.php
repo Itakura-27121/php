@@ -72,7 +72,7 @@ SQL;
         $sql = <<<SQL
 SELECT TOP 1 *
   FROM [M_棚卸ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
+ WHERE [企業CD] IN (:kigyoCode, 0)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
