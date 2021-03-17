@@ -33,6 +33,34 @@ $getStatusColorClass = function (?string $shoriStatus) {
         return "status-processing-error";
     }
 };
+
+/**
+ * 渡された処理ステータスから処理ステータスのCSSのclassを返す
+ *
+ * @param string|null $shoriStatus 処理ステータス
+ * @return string 処理ステータスの名称
+ */
+$getStatusName = function (?string $shoriStatus) {
+    switch ($shoriStatus) {
+        case 0:
+            return '処理開始';
+            break;
+        case 100:
+            return '正常終了';
+            break;
+        case 101:
+            return 'エラーデータ有';
+            break;
+        case 102:
+            return 'ファイルフォーマットエラー';
+            break;
+        case 999:
+            return '異常終了';
+            break;
+        default:
+            return '処理中';
+    }
+};
 ?>
 
 <div id="layerContainer_loadHistoryLayer" class="base-color-border">
@@ -54,7 +82,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <div id="detailArea_loadHistoryLayer">
             <div id="criteriaTabContent_upload">
-                <div class="table-caption">直近<?= number_format($limitCount); ?>件を表示</div>
+                <div class="table-caption">直近<?= number_format($limitCount); ?>回分かつ2年以内のデータを表示</div>
                 <?php if ($uploadLogList): ?>
                     <table id="uploadTable_loadHistoryLayer" class="detail-table">
                         <thead>
@@ -75,7 +103,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                         <?php foreach ($uploadLogList as $uploadLog): ?>
                             <?php
                             $statusColorClass = $getStatusColorClass($uploadLog["処理ｽﾃｰﾀｽ"]);
-                            $statusName = LStatusCode::getDisplayName($uploadLog['処理ｽﾃｰﾀｽ'], 5);
+                            $statusName = $getStatusName($uploadLog['処理ｽﾃｰﾀｽ']);
                             ?>
                             <tr>
                                 <?php if ($uploadLog['処理ID'] !== $tempShoriId): ?>

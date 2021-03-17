@@ -96,6 +96,12 @@ class Tgf530Controller extends BaseAspitZaikoController
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '在庫基本'));
                 return;
             }
+            //-->M_棚卸ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細の存在チェック
+            if (!$dao->selectExistsUploadPatternDetail()) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', getAspitMessage(CODE_MASTER_IS_NOT_REGISTERED, 'アップロードファイルのパターン'));
+                return;
+            }
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_UPLOAD', 'tgf530', 'loadUpload');
