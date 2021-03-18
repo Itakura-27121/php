@@ -116,14 +116,12 @@ $getStatusName = function (?string $shoriStatus) {
                                     <?php $tempShoriId = $uploadLog['処理ID']; ?>
                                 <?php endif; ?>
                                 <td class="table-cell-file-name">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']): ?>
-                                            <span class="link-text download-file" data-source-type="upload"
-                                                  data-download-file-name="<?= h($uploadLog["ULﾌｧｲﾙ名"]) ?>"
-                                                  data-server-file-name="<?= h($uploadLog["ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名"]) ?>"><?= h($uploadLog['ULﾌｧｲﾙ名']) ?></span>
-                                        <?php else: ?>
-                                            <?= h($uploadLog['ULﾌｧｲﾙ名']) ?>
-                                        <?php endif; ?>
+                                    <?php if ($uploadLog['ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名']): ?>
+                                        <span class="link-text download-file" data-source-type="upload"
+                                              data-download-file-name="<?= h($uploadLog["ULﾌｧｲﾙ名"]) ?>"
+                                              data-server-file-name="<?= h($uploadLog["ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名"]) ?>"><?= h($uploadLog['ULﾌｧｲﾙ名']) ?></span>
+                                    <?php else: ?>
+                                        <?= h($uploadLog['ULﾌｧｲﾙ名']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-process-status <?= h($statusColorClass) ?>">
