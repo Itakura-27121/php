@@ -308,21 +308,15 @@ SELECT ログ.[処理ID]
       ,詳細.[ｴﾗｰ行数]
       ,詳細.[更新店舗数]
       ,詳細.[更新結果ﾌｧｲﾙ名]
-  FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] AS ログ WITH(NOLOCK)
+  FROM (SELECT TOP 30 * FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] WITH(NOLOCK)
+         WHERE [企業CD] = :kigyoCode
+           AND [店舗CD] = :tenpoCode
+           AND [ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] = 1
+         ORDER BY [処理ID] DESC
+       ) AS ログ
  INNER JOIN [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸_ﾌｧｲﾙ詳細] AS 詳細 WITH(NOLOCK)
     ON ログ.[処理ID] = 詳細.[処理ID]
- WHERE ログ.[企業CD] = :kigyoCode
-   AND ログ.[店舗CD] = :tenpoCode
-   AND ログ.[ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] = 1
-   AND 実行日時 > :fromDateTime
-   AND ログ.[処理ID] >= (SELECT MIN(TEMP.[処理ID])
-                           FROM (SELECT TOP 30 [処理ID]
-                                   FROM [L_ｱｯﾌﾟﾛｰﾄﾞﾛｸﾞF_棚卸] WITH(NOLOCK)
-                                  WHERE [企業CD] = ログ.[企業CD]
-                                    AND [店舗CD] = ログ.[店舗CD]
-                                    AND [ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] = 1
-                                  ORDER BY [処理ID] DESC) AS TEMP
-                        )
+ WHERE ログ.[実行日時] > :fromDateTime
  ORDER BY ログ.[実行日時] DESC
 SQL;
         $aspitSession = $this->getAspitSession();
@@ -330,18 +324,12 @@ SQL;
         $replace = "SELECT TOP {$limitCount}";
         $sql = str_replace($search, $replace, $sql);
         if ($aspitSession->logonUserType() === UserType::ASPIT) {
-            $search = 'AND ログ.[ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] = 1';
-            $replace = 'AND ログ.[ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] <> 3';
-            $sql = str_replace($search, $replace, $sql);
             $search = 'AND [ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] = 1';
             $replace = 'AND [ｱｯﾌﾟﾛｰﾄﾞ履歴表示区分] <> 3';
             $sql = str_replace($search, $replace, $sql);
         }
         if ($aspitSession->workUserType() !== UserType::TENPO) {
-            $search = 'AND ログ.[店舗CD] = :tenpoCode';
-            $replace = '';
-            $sql = str_replace($search, $replace, $sql);
-            $search = 'AND [店舗CD] = ログ.[店舗CD]';
+            $search = 'AND [店舗CD] = :tenpoCode';
             $replace = '';
             $sql = str_replace($search, $replace, $sql);
         }
