@@ -42,10 +42,10 @@ $getStatusColorClass = function (?string $shoriStatus) {
  */
 $getStatusName = function (?string $shoriStatus) {
     switch ($shoriStatus) {
-        case 0:
+        case LStatusCode::BEGIN:
             return '処理開始';
             break;
-        case 100:
+        case LStatusCode::SUCCESSFUL:
             return '正常終了';
             break;
         case 101:
@@ -54,7 +54,7 @@ $getStatusName = function (?string $shoriStatus) {
         case 102:
             return 'ファイルフォーマットエラー';
             break;
-        case 999:
+        case LStatusCode::NG:
             return '異常終了';
             break;
         default:
