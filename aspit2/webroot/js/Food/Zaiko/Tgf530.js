@@ -18,10 +18,7 @@
 //編集フラグ
 var isModified_uploadForm;
 //ファイル情報を保持しておく配列
-var selectedFiles = [];
-for (var i = 0; i < MAX_UPLOAD_FILE_COUNT; i++) {
-    selectedFiles.push(null);
-}
+var selectedFiles;
 
 //region 共通定義の上書き関数
 
@@ -132,6 +129,16 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 //----- 以下、画面固有関数
 
 //region index用の関数（検索条件画面）
+
+/**
+ * 選択ファイル初期化処理。
+ */
+function asInitializeSelectedFiles() {
+    selectedFiles = [];
+    for (var i = 0; i < MAX_UPLOAD_FILE_COUNT; i++) {
+        selectedFiles.push(null);
+    }
+}
 
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。
@@ -422,6 +429,9 @@ function asInitialize_iFrame_loadUpload(iFrame, batchId) {
         }
         //登録方法の初期値セット
         $iFrameContents.find("input:radio[name='registerMethodKubun']").val([$("#registerMethod").val()]);
+        //選択ファイルリストの初期化と変更フラグの無効化
+        asInitializeSelectedFiles();
+        isModified_uploadForm = false;
     };
 
     // <iframe>の中へアップロードフォームをロードする

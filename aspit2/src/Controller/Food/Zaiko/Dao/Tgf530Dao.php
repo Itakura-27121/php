@@ -302,7 +302,10 @@ SELECT ログ.[処理ID]
       ,ログ.[実行ﾕｰｻﾞID]
       ,詳細.[ULﾌｧｲﾙ名]
       ,詳細.[ﾊﾞｯｸｱｯﾌﾟﾌｧｲﾙ名]
-      ,ログ.[処理ｽﾃｰﾀｽ]
+      ,CASE WHEN ログ.[処理ｽﾃｰﾀｽ] = :STATUS_CODE_NG
+            THEN ログ.[処理ｽﾃｰﾀｽ]
+            ELSE 詳細.[処理ｽﾃｰﾀｽ]
+       END AS 処理ｽﾃｰﾀｽ
       ,詳細.[UL行数]
       ,詳細.[正常取込行数]
       ,詳細.[ｴﾗｰ行数]
@@ -336,6 +339,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('STATUS_CODE_NG', LStatusCode::NG);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         if ($aspitSession->workUserType() === UserType::TENPO) {
             $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
