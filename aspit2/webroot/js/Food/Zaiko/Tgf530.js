@@ -464,6 +464,11 @@ function uploadFile_uploadForm($iFrameContents) {
         return;
     }
 
+    //確認メッセージ表示
+    if (!confirm($iFrameContents.find("input[name=registerMethodKubun]:checked").parent("label").text() + "で送信しますがよろしいですか？")) {
+        return;
+    }
+
     //選択ファイル情報を含むFormData生成
     var xFormData = new FormData();
     $iFrameContents.find("#registerMethod").val($iFrameContents.find("input[name=registerMethodKubun]:checked").val());

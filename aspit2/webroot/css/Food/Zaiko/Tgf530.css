@@ -5,9 +5,6 @@
  * @version  Rev 21.3/8   No.172 バーコードによる棚卸入力（s-977） 新規作成 by 松尾
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -97,7 +94,7 @@ div.file-drop-area.dragover {
 
 /*region loadHistoryLayer用 */
 #layerContainer_loadHistoryLayer {
-    width: 1000px;
+    width: 1200px;
     height: auto;
     padding: 10px;
 }
@@ -119,105 +116,6 @@ div.file-drop-area.dragover {
     text-align: right;
 }
 
-/* ダウンロードテーブル */
-#downloadTable_loadHistoryLayer > tbody > tr > td {
-    text-align: center;
-}
-
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+1) > td,
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+2) > td {
-    background-color: white;
-}
-
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+3) > td,
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n) > td {
-    background-color: #f5f9fc;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-file-name {
-    word-break: break-all;
-    text-align: left;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-create-time {
-    width: 130px;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
-    width: 100px;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-process-status {
-    width: 170px;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-detail-information {
-    width: 100px;
-}
-
-/* 帳票テーブル */
-#previewTable_loadHistoryLayer > tbody > tr > td {
-    text-align: center;
-}
-
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+1) > td,
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+2) > td {
-    background-color: white;
-}
-
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+3) > td,
-#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n) > td {
-    background-color: #f5f9fc;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-file-name {
-    word-break: break-all;
-    text-align: left;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-create-time {
-    width: 130px;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
-    width: 100px;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-process-status {
-    width: 170px;
-}
-
-#previewTable_loadHistoryLayer > tbody td.table-cell-detail-information {
-    width: 100px;
-}
-
-/* 検索設定のテーブル */
-table.search-condition-table {
-    width: 450px;
-}
-
-table.search-condition-table td:nth-child(1) {
-    width: 150px;
-    height: auto;
-    text-align: left;
-    white-space: nowrap;
-}
-
-table.search-condition-table td:nth-child(2) {
-    width: 300px;
-    height: auto;
-    text-align: left;
-    white-space: nowrap;
-}
-
-table.search-condition-table > tbody > tr:nth-child(2n+1) > td {
-    background-color: white;
-}
-
-table.search-condition-table > tbody > tr:nth-child(2n) > td {
-    background-color: #f5f9fc;
-}
-
 /* アップロードテーブル */
 #uploadTable_loadHistoryLayer > tbody td {
     text-align: center;
@@ -237,16 +135,17 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 }
 
 #uploadTable_loadHistoryLayer > tbody td.table-cell-process-status {
-    width: 170px;
+    width: 160px;
 }
 
 #uploadTable_loadHistoryLayer > tbody td.table-cell-target-count,
 #uploadTable_loadHistoryLayer > tbody td.table-cell-processed-count,
 #uploadTable_loadHistoryLayer > tbody td.table-cell-error-count {
-    width: 75px;
+    width: 85px;
     text-align: right;
 }
 
+#uploadTable_loadHistoryLayer > tbody tr td.table-cell-register-method,
 #uploadTable_loadHistoryLayer > tbody td.table-cell-target-detail {
     width: 75px;
 }
