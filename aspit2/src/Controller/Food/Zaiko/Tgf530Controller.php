@@ -223,9 +223,8 @@ class Tgf530Controller extends BaseAspitZaikoController
                     return $dao->insertUploadLog($requestData, $fileInfoList);
                 }, $dao->getConnectionNo());
 
-                //TODO：バッチ製造完了まではとりあえずダミーのまま
-                //・ダミーバッチを起動： SPL080/SPL080.exe 処理ID
-                $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL080' . DS . 'SPL080.exe ' . $shoriId;
+                //・棚卸データアップロードバッチを起動： TGP530/TGP530.exe 処理ID 利用者区分
+                $command = AspitPath::getPathOfBatchDotNet() . DS . 'TGP530' . DS . 'TGP530.exe ' . $shoriId . ' ' . $this->getAspitSession()->workUserType();
                 $this->logger->debug('Tgf530Controller->uploadFile：バッチ起動：' . $command);
                 $result = $this->requestBatchCommand($command);
                 if ($result['batchId'] === '') {
@@ -376,7 +375,7 @@ class Tgf530Controller extends BaseAspitZaikoController
         $requestData = $this->request->getData();
 
         $fileName = $requestData["downloadFileName"];
-        $filePath = AspitPath::getPathOfFileServerUpload() . DS . "TGF530" . DS . $requestData["serverFileName"];
+        $filePath = AspitPath::getPathOfFileServerUpload() . DS . "TGP530" . DS . $requestData["serverFileName"];
 
         $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
 
