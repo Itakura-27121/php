@@ -89,6 +89,7 @@ $getStatusName = function (?string $shoriStatus) {
                         <tr>
                             <td class="table-cell-create-time">実行日時</td>
                             <td class="table-cell-execute-user-id">実行ユーザ</td>
+                            <td class="table-cell-register-method">登録方法</td>
                             <td class="table-cell-file-name">ULファイル</td>
                             <td class="table-cell-process-status">処理ステータス</td>
                             <td class="table-cell-target-count">UL行数</td>
@@ -112,6 +113,9 @@ $getStatusName = function (?string $shoriStatus) {
                                     </td>
                                     <td class="table-cell-execute-user-id" rowspan="<?= h($uploadLog['件数']); ?>">
                                         <?= h($uploadLog['実行ﾕｰｻﾞID']) ?>
+                                    </td>
+                                    <td class="table-cell-register-method" rowspan="<?= h($uploadLog['件数']); ?>">
+                                        <?= h([1 => '上書き', 2 => '合算'][$uploadLog['登録方法区分']]) ?>
                                     </td>
                                     <?php $tempShoriId = $uploadLog['処理ID']; ?>
                                 <?php endif; ?>
