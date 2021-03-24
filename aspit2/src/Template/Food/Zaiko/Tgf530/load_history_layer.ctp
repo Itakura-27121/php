@@ -109,20 +109,26 @@ $getStatusName = function (?string $shoriStatus) {
                             <td class="table-cell-file-name">ULファイル</td>
                             <td class="table-cell-process-status">処理ステータス</td>
                             <td class="table-cell-target-count">UL行数</td>
-                            <td class="table-cell-processed-count">正常取込行数</td>
+                            <td class="table-cell-processed-count"><?= lfToBr("正常\n取込行数") ?></td>
                             <td class="table-cell-error-count">エラー行数</td>
                             <td class="table-cell-tenpo-count">店舗数</td>
                             <td class="table-cell-target-detail">エラーデータ</td>
                         </tr>
                         </thead>
                         <tbody>
-                        <?php $tempShoriId = ''; ?>
+                        <?php
+                        $tempShoriId = '';
+                        $trClasses = 'tr-even-color';
+                        ?>
                         <?php foreach ($uploadLogList as $uploadLog): ?>
                             <?php
                             $statusColorClass = $getStatusColorClass($uploadLog["処理ｽﾃｰﾀｽ"]);
                             $statusName = $getStatusName($uploadLog['処理ｽﾃｰﾀｽ']);
+                            if ($uploadLog['処理ID'] !== $tempShoriId) {
+                                $trClasses = $trClasses === '' ? 'tr-even-color' : '';
+                            }
                             ?>
-                            <tr>
+                            <tr class="<?= h($trClasses) ?>">
                                 <?php if ($uploadLog['処理ID'] !== $tempShoriId): ?>
                                     <td class="table-cell-create-time" rowspan="<?= h($uploadLog['件数']); ?>">
                                         <?= h(substr($uploadLog['実行日時'], 0, 19)) ?>
