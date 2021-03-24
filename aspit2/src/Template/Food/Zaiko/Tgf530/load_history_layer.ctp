@@ -19,6 +19,22 @@ use App\View\AspitFoodView;
  */
 
 /**
+ * UL行数以降の項目の出力要否判断
+ *
+ * @param string|null $shoriStatus 処理ステータス
+ * @return boolean 出力が必要な場合True
+ */
+$displayDetailCol = function (?string $shoriStatus) {
+    switch ($shoriStatus) {
+        case LStatusCode::SUCCESSFUL:
+        case 101:   //エラーデータ有り
+            return true;
+        default:
+            return false;
+    }
+};
+
+/**
  * 渡された処理ステータスから処理ステータスのCSSのclassを返す
  *
  * @param string|null $shoriStatus 処理ステータス
@@ -93,20 +109,26 @@ $getStatusName = function (?string $shoriStatus) {
                             <td class="table-cell-file-name">ULファイル</td>
                             <td class="table-cell-process-status">処理ステータス</td>
                             <td class="table-cell-target-count">UL行数</td>
-                            <td class="table-cell-processed-count">正常取込行数</td>
+                            <td class="table-cell-processed-count"><?= lfToBr("正常\n取込行数") ?></td>
                             <td class="table-cell-error-count">エラー行数</td>
                             <td class="table-cell-tenpo-count">店舗数</td>
                             <td class="table-cell-target-detail">エラーデータ</td>
                         </tr>
                         </thead>
                         <tbody>
-                        <?php $tempShoriId = ''; ?>
+                        <?php
+                        $tempShoriId = '';
+                        $trClasses = 'tr-even-color';
+                        ?>
                         <?php foreach ($uploadLogList as $uploadLog): ?>
                             <?php
                             $statusColorClass = $getStatusColorClass($uploadLog["処理ｽﾃｰﾀｽ"]);
                             $statusName = $getStatusName($uploadLog['処理ｽﾃｰﾀｽ']);
+                            if ($uploadLog['処理ID'] !== $tempShoriId) {
+                                $trClasses = $trClasses === '' ? 'tr-even-color' : '';
+                            }
                             ?>
-                            <tr>
+                            <tr class="<?= h($trClasses) ?>">
                                 <?php if ($uploadLog['処理ID'] !== $tempShoriId): ?>
                                     <td class="table-cell-create-time" rowspan="<?= h($uploadLog['件数']); ?>">
                                         <?= h(substr($uploadLog['実行日時'], 0, 19)) ?>
@@ -134,32 +156,30 @@ $getStatusName = function (?string $shoriStatus) {
                                     </div>
                                 </td>
                                 <td class="table-cell-target-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($displayDetailCol($uploadLog['処理ｽﾃｰﾀｽ'])): ?>
                                         <?= number_format($uploadLog['UL行数']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-processed-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($displayDetailCol($uploadLog['処理ｽﾃｰﾀｽ'])): ?>
                                         <?= number_format($uploadLog['正常取込行数']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-error-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($displayDetailCol($uploadLog['処理ｽﾃｰﾀｽ'])): ?>
                                         <?= number_format($uploadLog['ｴﾗｰ行数']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-tenpo-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($displayDetailCol($uploadLog['処理ｽﾃｰﾀｽ'])): ?>
                                         <?= number_format($uploadLog['更新店舗数']) ?>
                                     <?php endif; ?>
                                 </td>
                                 <td class="table-cell-error-detail">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] > LStatusCode::SUCCESSFUL): ?>
-                                        <?php if ($uploadLog['更新結果ﾌｧｲﾙ名']): ?>
-                                            <span class="link-text download-file" data-source-type="uploadError"
-                                                  data-download-file-name="Err_<?= h($uploadLog["ULﾌｧｲﾙ名"]) ?>"
-                                                  data-server-file-name="<?= h($uploadLog['更新結果ﾌｧｲﾙ名']) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
-                                        <?php endif; ?>
+                                    <?php if ($uploadLog['更新結果ﾌｧｲﾙ名']): ?>
+                                        <span class="link-text download-file" data-source-type="uploadError"
+                                              data-download-file-name="Err_<?= h($uploadLog["ULﾌｧｲﾙ名"]) ?>"
+                                              data-server-file-name="<?= h($uploadLog['更新結果ﾌｧｲﾙ名']) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
                                     <?php endif; ?>
                                 </td>
                             </tr>

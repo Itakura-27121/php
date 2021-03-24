@@ -94,7 +94,7 @@ div.file-drop-area.dragover {
 
 /*region loadHistoryLayer用 */
 #layerContainer_loadHistoryLayer {
-    width: 1200px;
+    width: 1000px;
     height: auto;
     padding: 10px;
 }
@@ -116,6 +116,16 @@ div.file-drop-area.dragover {
     text-align: right;
 }
 
+/* ﾛｸﾞ単位行 配色（偶数行） */
+#uploadTable_loadHistoryLayer > tbody tr.tr-even-color td {
+    background-color: #f5f9fc;
+}
+
+/* ﾛｸﾞ単位行 配色（奇数行） */
+#uploadTable_loadHistoryLayer > tbody tr:not(.tr-even-color) td {
+    background-color: white;
+}
+
 /* アップロードテーブル */
 #uploadTable_loadHistoryLayer > tbody td {
     text-align: center;
@@ -135,18 +145,20 @@ div.file-drop-area.dragover {
 }
 
 #uploadTable_loadHistoryLayer > tbody td.table-cell-process-status {
-    width: 160px;
+    width: 145px;
 }
 
 #uploadTable_loadHistoryLayer > tbody td.table-cell-target-count,
 #uploadTable_loadHistoryLayer > tbody td.table-cell-processed-count,
-#uploadTable_loadHistoryLayer > tbody td.table-cell-error-count {
-    width: 85px;
+#uploadTable_loadHistoryLayer > tbody td.table-cell-error-count,
+#uploadTable_loadHistoryLayer > tbody td.table-cell-tenpo-count {
+    width: 65px;
     text-align: right;
 }
 
 #uploadTable_loadHistoryLayer > tbody tr td.table-cell-register-method,
-#uploadTable_loadHistoryLayer > tbody td.table-cell-target-detail {
+#uploadTable_loadHistoryLayer > tbody td.table-cell-target-detail,
+#uploadTable_loadHistoryLayer > tbody td.table-cell-error-detail {
     width: 75px;
 }
 

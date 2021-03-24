@@ -204,9 +204,6 @@ class Tgf530Controller extends BaseAspitZaikoController
                 for ($i = 1; $i <= self::MAX_UPLOAD_FILE_COUNT; $i++) {
                     if ($requestData["uploadFile_{$i}"] !== '') {
                         $uploadFile = $requestData["uploadFile_{$i}"];
-                        if ($uploadFile['size'] === 0) {
-                            continue;
-                        }
                         $fileName = $uploadFile['name'];
                         $uploadFilePath = $uploadFolder . basename($uploadFile['tmp_name']);
                         move_uploaded_file($uploadFile['tmp_name'], $uploadFilePath);
