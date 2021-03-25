@@ -493,8 +493,13 @@ function uploadFile_uploadForm($iFrameContents) {
         , processData: false
         , contentType: false
         , success: function (json) {
-            //iFrame内再読込（アップロード中画面に遷移する）
-            as_loadUpload(aspit.getFormData(null, null, null), json.batchId);
+            if (json.resultMessage === "") {
+                //iFrame内再読込（アップロード中画面に遷移する）
+                as_loadUpload(aspit.getFormData(null, null, null), json.batchId);
+            } else {
+                //サーバーエラー
+                asShowMainMessage(json.resultMessage);
+            }
         }
         , error: function () {
             //Ajaxエラー
