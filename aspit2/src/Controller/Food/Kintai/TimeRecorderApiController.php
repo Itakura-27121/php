@@ -37,6 +37,7 @@ use Cake\Event\Event;
  * @version  Rev 19.11.7 【保守対応】新部署CD対応およびXML読み込みエラー対応 by 吉村み
  * @version  Rev 20.5.28 【保守対応】【新勤怠】タイムレコーダー(静脈使用)にて打刻履歴が反映されていない(help-4696) by 松尾
  * @version  Rev 21.1.27  【保守対応】No.225 タイムレコーダーが起動しない by 松尾
+ * @version  Rev 21.3.26  No.200 静脈打刻のセキュリティ強化（s-1079） No.225の対応内容に不足があったため追加対応 by 松尾
  */
 class TimeRecorderApiController extends BaseAspitKintaiController
 {
@@ -548,7 +549,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
         if (count($data) > 0) {
             $result = [
                 'EmployeeCode'            => $data["employeeCode"],
-                'EmployeeName'            => $data["employeeName"],
+                'EmployeeName'            => StringUtility::makeStringForXml($data["employeeName"]),
                 'InTimeRoundMinute'       => $data["roundIn"],
                 'OutTimeRoundMinute'      => $data["roundOut"],
                 'RestTimeRoundMinute'     => $data["roundRest"],
@@ -568,7 +569,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                 'Count2'                  => $data["count2"] === "" ? 0 : $data["count2"],
                 'Count3'                  => $data["count3"] === "" ? 0 : $data["count3"],
                 'BushoCode'               => $data["bushoCode"],
-                'BushoName'               => $data["bushoName"],
+                'BushoName'               => StringUtility::makeStringForXml($data["bushoName"]),
                 'BushoTime'               => $data["bushoTime"],
                 'ButtonIn'                => $data["buttonIn"],
                 'ButtonOut'               => $data["buttonOut"],
