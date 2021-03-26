@@ -372,7 +372,7 @@ class Tgf530Controller extends BaseAspitZaikoController
         $requestData = $this->request->getData();
 
         $fileName = $requestData["downloadFileName"];
-        $filePath = AspitPath::getPathOfFileServerUpload() . DS . "TGP530" . DS . $requestData["serverFileName"];
+        $filePath = AspitPath::getPathOfFileServerUpload() . DS . "TGP530" . DS . "bkup" . DS . $requestData["serverFileName"];
 
         $response = $this->response->withFile($filePath, ['download' => true, 'name' => rawurlencode($fileName)]);
 
