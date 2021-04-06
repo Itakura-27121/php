@@ -91,7 +91,7 @@ $formUrl = $this->Url->build(['action' => 'uploadFile', '_base' => false]);
             <td class="border-less">
                 <?= $this->AspitFood->fileSelectButton('fileSelectButton_---ID---') ?>
                 <?= $this->AspitFood->fileCancelButton('fileCancelButton_---ID---') ?>
-                <label id="fileNameLabel_---ID---" class="file-name-label">選択されていません</label>
+                <label id="fileNameLabel_---ID---" class="file-name-label"></label>
                 <?= $this->AspitFood->file('uploadFile_---ID---', ['class' => 'width-full upload-file-select display-none', 'accept' => '.csv']) ?>
             </td>
         </tr>
