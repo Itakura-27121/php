@@ -598,6 +598,8 @@ function as_waitUpload(jsonOfWaiting) {
                         as_waitUpload(jsonOfWaiting);
                     }, 1000);
                 } else {
+                    //アップロード中画面を再読込
+                    $("#iframeUpload").attr("src", URL_UPLOAD_FORM);
                     //履歴レイヤを表示
                     as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
                 }

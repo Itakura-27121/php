@@ -33,7 +33,7 @@ class Tgf530Controller extends BaseAspitZaikoController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '21.3.8';
+    const REVISION = '21.4.6';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** アップロード履歴表示件数 */
