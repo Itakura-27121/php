@@ -43,6 +43,11 @@
     background-color: white;
 }
 
+/* iFrame内の要素が見切れないように4px分余裕をみておく */
+#uploadMainArea {
+    padding-bottom: 4px;
+}
+
 #detailTable_uploadForm {
     box-shadow: none;
     margin: 8px 0 8px;
@@ -64,9 +69,10 @@
 
 /*ドロップ領域*/
 div.file-drop-area {
-    width: 100%;
+    width: auto;
     height: 80px;
-    background-color: #cccccc;
+    border: solid 1px #c6c6c6;
+    background-color: #f6f6f6;
 }
 
 div.file-drop-area.dragover {

@@ -308,7 +308,7 @@ function asInitialize_iFrame_loadUpload(iFrame, batchId) {
                                 }
                             }
                             //iFrame要素の高さ調整
-                            $iFrame.height($iFrameContents.outerHeight());
+                            $iFrame.height($iFrameContents.find("#iframeUploadBody").outerHeight());
                             isModified_uploadForm = true;
                         }
                     }
@@ -356,6 +356,12 @@ function asInitialize_iFrame_loadUpload(iFrame, batchId) {
                         //未選択要素がある⇒要素を削除するだけ
                         $iFrameContents.find("#fileUploadTemplate_" + xId).remove();
                         usableIdList.push(xId);
+                        if (usableIdList.length === MAX_UPLOAD_FILE_COUNT - 1) {
+                            //一件も選択されていない状態になった場合、ラベル表示
+                            $iFrameContents.find("#fileNameLabel_" + nextId).text("選択されていません");
+                        }
+                        //iFrame要素の高さ調整
+                        $iFrame.height($iFrameContents.find("#uploadMainArea").outerHeight());
                     } else {
                         //上記以外⇒要素を削除のうえ、同IDで新規要素を再作成（一番上に要素を作るため）
                         $iFrameContents.find("#fileUploadTemplate_" + xId).remove();
@@ -394,7 +400,7 @@ function asInitialize_iFrame_loadUpload(iFrame, batchId) {
                             nextId = xId;
                             $iFrameContents.find("#fileUploadTemplate_" + xId).removeClass("display-none");
                             //iFrame要素の高さ調整
-                            $iFrame.height($iFrameContents.outerHeight());
+                            $iFrame.height($iFrameContents.find("#uploadMainArea").outerHeight());
                             _BindUpdateFile(xId);
                         } else {
                             nextId = "";
@@ -405,7 +411,7 @@ function asInitialize_iFrame_loadUpload(iFrame, batchId) {
             //ID = 1 の要素に割り当て
             _BindUpdateFile("1");
             //iFrame要素の高さ調整
-            $iFrame.height($iFrameContents.outerHeight());
+            $iFrame.height($iFrameContents.find("#uploadMainArea").outerHeight());
         } else if (uploadMode === "uploadFile") {
             //ファイルアップロード後画面
             if (batchId || $iFrameContents.find("#resultCode").val() - 0 === CODE_SUCCESSFUL) {
@@ -592,6 +598,8 @@ function as_waitUpload(jsonOfWaiting) {
                         as_waitUpload(jsonOfWaiting);
                     }, 1000);
                 } else {
+                    //アップロード中画面を再読込
+                    $("#iframeUpload").attr("src", URL_UPLOAD_FORM);
                     //履歴レイヤを表示
                     as_loadHistoryLayer(aspit.getFormData(null, null, null), false);
                 }
