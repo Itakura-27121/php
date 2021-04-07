@@ -308,7 +308,7 @@ function asInitialize_iFrame_loadUpload(iFrame, batchId) {
                                 }
                             }
                             //iFrame要素の高さ調整
-                            $iFrame.height($iFrameContents.find("#iframeUploadBody").outerHeight());
+                            $iFrame.height($iFrameContents.find("#uploadMainArea").outerHeight());
                             isModified_uploadForm = true;
                         }
                     }
