@@ -507,7 +507,16 @@ function uploadFile_uploadForm($iFrameContents) {
                 asShowMainMessage(json.resultMessage);
             }
         }
-        , error: function () {
+        , error: function (jqXHR) {
+            if (jqXHR["responseJSON"] && ("spCode" in jqXHR["responseJSON"])) {
+                top.window.location.href = URL_ERROR + jqXHR["responseJSON"]["spCode"];
+                return;
+            }
+            if (jqXHR.responseText && (jqXHR.responseText.indexOf("__ASPIT_CUSTOM_ERROR__") > -1)) {
+                //画面全体を受信したページに置換
+                $("html").empty().append(jqXHR.responseText);
+                return;
+            }
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
         }

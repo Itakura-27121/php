@@ -147,25 +147,25 @@ div.file-drop-area.dragover {
 }
 
 #uploadTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
-    width: 100px;
+    width: 80px;
 }
 
 #uploadTable_loadHistoryLayer > tbody td.table-cell-process-status {
-    width: 145px;
+    width: 150px;
 }
 
 #uploadTable_loadHistoryLayer > tbody td.table-cell-target-count,
 #uploadTable_loadHistoryLayer > tbody td.table-cell-processed-count,
 #uploadTable_loadHistoryLayer > tbody td.table-cell-error-count,
 #uploadTable_loadHistoryLayer > tbody td.table-cell-tenpo-count {
-    width: 65px;
+    width: 70px;
     text-align: right;
 }
 
 #uploadTable_loadHistoryLayer > tbody tr td.table-cell-register-method,
 #uploadTable_loadHistoryLayer > tbody td.table-cell-target-detail,
 #uploadTable_loadHistoryLayer > tbody td.table-cell-error-detail {
-    width: 75px;
+    width: 80px;
 }
 
 /* ステータスカラー */
