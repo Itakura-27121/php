@@ -97,11 +97,12 @@ define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外し
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
+ * @version  Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
  */
 class Tmf430Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '20.9.24';
+    const REVISION = '21.4.9';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;

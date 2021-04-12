@@ -23,6 +23,7 @@
  * @version Rev 18.9.14  No.18_041  食材マスタ関連機能改修 新規作成 by 田原
  * @version Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version Rev 20.10.26 No.202 【保守】食材マスタの複写登録について（help-5830） by 鈴木
+ * @version Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
  */
 
 /**
@@ -2262,7 +2263,7 @@ function asValidateInput(vObj, vEventType) {
                 //スペースの除去
                 xValue = aspit.trim(xValue);
                 //カンマの除去
-                xValue = xValue.replace(",", "");
+                xValue = xValue.split(",").join("");
                 vObj.val(xValue);
                 if (!aspit.isValidNumeric(xValue)) {
                     addMessage("正しい数値を入力してください。");

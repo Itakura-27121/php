@@ -60,6 +60,7 @@
  * @version Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version Rev 20.9.24  No.177 新規食材承認時の食材コード自動採番エラーチェック処理改修（s-1074） by 松尾
+ * @version Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
  */
 
 //DateObj
@@ -3971,18 +3972,18 @@ function asSetNewTankaByTankaSettingLayer() {
     var $newPriceBeginDate_D = $("#newPriceBeginDate_D");
     //初期表示時点の情報を前回情報にセット
     $("#prevHonbuTanka").val($("#honbuTankaDefault").val());
-    $("#prevTenpoTanka").val(priceCalculation("#honbuTankaDefault", "#tenpoTankaDefault", "#tenpoTankaKubunDefault").replace(",", ""));
+    $("#prevTenpoTanka").val(priceCalculation("#honbuTankaDefault", "#tenpoTankaDefault", "#tenpoTankaKubunDefault").split(",").join(""));
     $("#prevNewPriceBeginDate").val($("#newPriceBeginDateDefault").val());
     $("#prevNewHonbuTanka").val($("#newHonbuTankaDefault").val());
-    $("#prevNewTenpoTanka").val(priceCalculation("#newHonbuTankaDefault", "#newTenpoTankaDefault", "#newTenpoTankaKubunDefault").replace(",", ""));
+    $("#prevNewTenpoTanka").val(priceCalculation("#newHonbuTankaDefault", "#newTenpoTankaDefault", "#newTenpoTankaKubunDefault").split(",").join(""));
     $("#prevHonbuTanka2").val($("#honbuTanka2Default").val());
-    $("#prevTenpoTanka2").val(priceCalculation("#honbuTanka2Default", "#tenpoTanka2Default", "#tenpoTankaKubun2Default").replace(",", ""));
+    $("#prevTenpoTanka2").val(priceCalculation("#honbuTanka2Default", "#tenpoTanka2Default", "#tenpoTankaKubun2Default").split(",").join(""));
     $("#prevNewHonbuTanka2").val($("#newHonbuTanka2Default").val());
-    $("#prevNewTenpoTanka2").val(priceCalculation("#newHonbuTanka2Default", "#newTenpoTanka2Default", "#newTenpoTankaKubun2Default").replace(",", ""));
+    $("#prevNewTenpoTanka2").val(priceCalculation("#newHonbuTanka2Default", "#newTenpoTanka2Default", "#newTenpoTankaKubun2Default").split(",").join(""));
     $("#prevHonbuTanka3").val($("#honbuTanka3Default").val());
-    $("#prevTenpoTanka3").val(priceCalculation("#honbuTanka3Default", "#tenpoTanka3Default", "#tenpoTankaKubun3Default").replace(",", ""));
+    $("#prevTenpoTanka3").val(priceCalculation("#honbuTanka3Default", "#tenpoTanka3Default", "#tenpoTankaKubun3Default").split(",").join(""));
     $("#prevNewHonbuTanka3").val($("#newHonbuTanka3Default").val());
-    $("#prevNewTenpoTanka3").val(priceCalculation("#newHonbuTanka3Default", "#newTenpoTanka3Default", "#newTenpoTankaKubun3Default").replace(",", ""));
+    $("#prevNewTenpoTanka3").val(priceCalculation("#newHonbuTanka3Default", "#newTenpoTanka3Default", "#newTenpoTankaKubun3Default").split(",").join(""));
     //新単価設定があれば新単価→旧単価 にスライド
     if (aspit.getDateByPrefix("newPriceBeginDate") !== "") {
         $tenpoTankaKubun.val($newTenpoTankaKubun.val()).trigger("change");
