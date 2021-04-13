@@ -1578,6 +1578,29 @@ if (typeof (window.Aspit) === "undefined") {
         return xValue;
     };
     /**
+     * 検索文字列を置換文字列に置き換える。
+     * （通常のreplaceでは先頭一つ目しか置換されないが、この関数では全て置換される。）
+     *
+     * aspit.replace(value)
+     *
+     * @param {string} search 検索文字列。
+     * @param {string} replace 置換文字列。
+     * @param {string} value 変換元文字列。
+     * @returns {string} 変換後文字列。
+     */
+    Aspit.prototype.replace = function (search, replace, value) {
+        if (typeof search !== "string") {
+            search = "" + search;
+        }
+        if (typeof replace !== "string") {
+            replace = "" + replace;
+        }
+        if (typeof value !== "string") {
+            value = "" + value;
+        }
+        return value.replace(new RegExp(search, "g"), replace);
+    };
+    /**
      * 先頭および末尾の連続する「半角空白・タブ文字・全角空白」を除去する。
      *
      * aspit.trim(value)
