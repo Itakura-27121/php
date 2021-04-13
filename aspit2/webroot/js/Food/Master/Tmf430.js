@@ -2842,6 +2842,8 @@ function asValidateInput(vObj, vEventType) {
             case "positiveNumeric":
                 //スペースの除去
                 xValue = aspit.trim(xValue);
+                //カンマの除去
+                xValue = aspit.removeComma(xValue);
                 vObj.val(xValue);
                 if (!aspit.isValidNumeric(xValue)) {
                     addMessage("正しい数値を入力してください。");

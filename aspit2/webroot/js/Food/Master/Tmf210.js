@@ -2263,7 +2263,7 @@ function asValidateInput(vObj, vEventType) {
                 //スペースの除去
                 xValue = aspit.trim(xValue);
                 //カンマの除去
-                xValue = xValue.split(",").join("");
+                xValue = aspit.removeComma(xValue);
                 vObj.val(xValue);
                 if (!aspit.isValidNumeric(xValue)) {
                     addMessage("正しい数値を入力してください。");
