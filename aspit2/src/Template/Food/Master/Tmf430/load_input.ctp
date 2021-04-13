@@ -1535,7 +1535,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                                 <?= h($functionNumberFormat($shokuzaiData['業者企業食材']['honbuTanka'], 2, true)); ?>
                             </div>
                             <div class="toggle-mode-input display-none">
-                                <?= $this->AspitFood->text('honbuTanka', 10, ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['honbuTanka']]); ?>
+                                <?= $this->AspitFood->text('honbuTanka', 10, ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['honbuTanka'], 'data-validate' => 'positiveNumeric']); ?>
                                 <span class="form-input-validation">（整数7桁、小数2桁以内）</span>
                                 <span class="click-information" data-label="本部単価"
                                       data-text="単価単位「1」あたりの価格を入力します。<br>（例1）単価単位が「個」の場合1個の価格<br>（例2）単価単位が「ケース」の場合、1ケースの価格"><?= $this->AspitFood->questionIcon() ?></span>
@@ -1551,7 +1551,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                                     <?= h($functionNumberFormat($shokuzaiData['業者企業食材']['honbuTanka2'], 2, true)); ?>
                                 </div>
                                 <div class="toggle-mode-input display-none">
-                                    <?= $this->AspitFood->text('honbuTanka2', 10, ['class' => 'numeric-9 validate-through', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['honbuTanka2']]); ?>
+                                    <?= $this->AspitFood->text('honbuTanka2', 10, ['class' => 'numeric-9 validate-through', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['honbuTanka2'], 'data-validate' => 'positiveNumeric']); ?>
                                     <span class="form-input-validation">（整数7桁、小数2桁以内）</span>
                                 </div>
                             </div>
@@ -1566,7 +1566,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                                     <?= h($functionNumberFormat($shokuzaiData['業者企業食材']['honbuTanka3'], 2, true)); ?>
                                 </div>
                                 <div class="toggle-mode-input display-none">
-                                    <?= $this->AspitFood->text('honbuTanka3', 10, ['class' => 'numeric-9 validate-through', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['honbuTanka3']]); ?>
+                                    <?= $this->AspitFood->text('honbuTanka3', 10, ['class' => 'numeric-9 validate-through', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['honbuTanka3'], 'data-validate' => 'positiveNumeric']); ?>
                                     <span class="form-input-validation">（整数7桁、小数2桁以内）</span>
                                 </div>
                             </div>
@@ -1590,7 +1590,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                                 （<?= h($kubunData['tankaKubun'][$shokuzaiData['業者企業食材']['tenpoTankaKubun']]) ?>）
                             </div>
                             <div class="toggle-mode-input display-none">
-                                <?= $this->AspitFood->text('tenpoTanka', 10, ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['tenpoTanka']]); ?>
+                                <?= $this->AspitFood->text('tenpoTanka', 10, ['class' => 'numeric-9', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['tenpoTanka'], 'data-validate' => 'positiveNumeric']); ?>
                                 （<span id="tenpoPrice"><?php /* js処理にて計算して自動設定 */ ?></span>）
                                 <span class="click-information" data-label="店舗単価"
                                       data-text="特に指示がない場合は、本部単価と同じ単価を入力します。"><?= $this->AspitFood->questionIcon() ?></span>
@@ -1617,7 +1617,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                                     ）
                                 </div>
                                 <div class="toggle-mode-input display-none">
-                                    <?= $this->AspitFood->text('tenpoTanka2', 10, ['class' => 'numeric-9 validate-through', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['tenpoTanka2']]); ?>
+                                    <?= $this->AspitFood->text('tenpoTanka2', 10, ['class' => 'numeric-9 validate-through', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['tenpoTanka2'], 'data-validate' => 'positiveNumeric']); ?>
                                     （<span id="tenpoPrice2"><?php /* js処理にて計算して自動設定 */ ?></span>）
                                     <br>
                                     <?= $this->AspitFood->select('tenpoTankaKubun2', $kubunData['tankaKubun'], ['class' => 'width-select-short tanka-type validate-through', 'value' => $shokuzaiData['業者企業食材']['tenpoTankaKubun2']]) ?>
@@ -1644,7 +1644,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                                     ）
                                 </div>
                                 <div class="toggle-mode-input display-none">
-                                    <?= $this->AspitFood->text('tenpoTanka3', 10, ['class' => 'numeric-9 validate-through', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['tenpoTanka3']]); ?>
+                                    <?= $this->AspitFood->text('tenpoTanka3', 10, ['class' => 'numeric-9 validate-through', 'placeholder' => '120', 'value' => $shokuzaiData['業者企業食材']['tenpoTanka3'], 'data-validate' => 'positiveNumeric']); ?>
                                     （<span id="tenpoPrice3"><?php /* js処理にて計算して自動設定 */ ?></span>）
                                     <br>
                                     <?= $this->AspitFood->select('tenpoTankaKubun3', $kubunData['tankaKubun'], ['class' => 'width-select-short tanka-type validate-through', 'value' => $shokuzaiData['業者企業食材']['tenpoTankaKubun3']]) ?>
