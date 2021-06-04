@@ -2197,7 +2197,7 @@ SQL;
         $sql .= '                           END ';
         $sql .= '                 END ';
         $sql .= '       END ';
-        $sql .= '       + ';
+        $sql .= '       + \'/\' + ';
         $sql .= '      CASE WHEN M_社員.社員区分 = 0 THEN Format(TMP_店舗別勤怠基本.締日, \'00\') ELSE Format(TMP_店舗別勤怠基本.締日PA, \'00\') END';
         $sql .= '     ) < B_勤怠実績F.年月日';
         $sql .= ' AND (CASE WHEN 勤怠締集計CHK.締年月 IS NULL';
@@ -2213,7 +2213,7 @@ SQL;
         $sql .= '                           END ';
         $sql .= '                 END ';
         $sql .= '       END ';
-        $sql .= '       + ';
+        $sql .= '       + \'/\' + ';
         $sql .= '      CASE WHEN M_社員.社員区分 = 0 THEN Format(TMP_店舗別勤怠基本.締日, \'00\') ELSE Format(TMP_店舗別勤怠基本.締日PA, \'00\') END';
         $sql .= '     ) < B_勤怠実績F.年月日';
         //日付跨ぎ
