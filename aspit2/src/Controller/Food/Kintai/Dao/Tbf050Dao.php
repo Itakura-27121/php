@@ -29,6 +29,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 20.6.29  【保守対応】勤怠入力タイムアウトエラー(help-5725) by tamura
  * @version  Rev 20.8.17  【保守対応】勤怠入力がエラーになって開けない(help-5878) by tamura
  * @version  Rev 20.8.26  【保守対応】反映されている交通費がおかしい(help-5805) by 西野
+ * @version  Rev 21.6.4   【保守対応】勤怠実績の修正データ検索(help-6766) by 鈴木
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -2180,36 +2181,41 @@ SQL;
             }
             $sql .= ' )';
         }
-        $sql .= ' AND (CASE WHEN M_社員.社員区分 = 0 THEN';
-        $sql .= '      (CASE WHEN 勤怠締企業CHK.締年月度 IS NULL OR 勤怠締企業CHK.締年月度 = \'\' THEN \'1999/01\'';
-        if ($kintaiBaseInfo->getByColName('月度ﾌﾗｸﾞ') === "0" && $kintaiBaseInfo->getByColName('締日') !== "99") {
-            $sql .= '    ELSE LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締企業CHK.締年月度 + \'/01\'), 111), 7) END)';
-        } else {
-            $sql .= '    ELSE 勤怠締企業CHK.締年月度 END)';
-        }
-        $sql .= '      ELSE';
-        $sql .= '      (CASE WHEN 勤怠締企業CHK.締年月度PA IS NULL OR 勤怠締企業CHK.締年月度PA = \'\' THEN \'1999/01\'';
-        if ($kintaiBaseInfo->getByColName('月度ﾌﾗｸﾞPA') === "0" && $kintaiBaseInfo->getByColName('締日PA') !== "99") {
-            $sql .= '    ELSE LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締企業CHK.締年月度PA + \'/01\'), 111), 7) END)';
-        } else {
-            $sql .= '    ELSE 勤怠締企業CHK.締年月度PA END)';
-        }
-        $sql .= '      END';
-        $sql .= ' + (CASE WHEN M_社員.社員区分 = 0 THEN :shimeDay_1 ELSE :shimeDay_2 END)) < B_勤怠実績F.年月日';
-        $sql .= ' AND ((CASE WHEN 勤怠締集計CHK.締年月 IS NULL THEN \'1999/01\' ELSE';
-        $sql .= '       (CASE WHEN M_社員.社員区分 = 0';
-        if ($kintaiBaseInfo->getByColName('月度ﾌﾗｸﾞ') === "0" && $kintaiBaseInfo->getByColName('締日') !== "99") {
-            $sql .= '     THEN LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締集計CHK.締年月 + \'/01\'), 111), 7)';
-        } else {
-            $sql .= '     THEN 勤怠締集計CHK.締年月';
-        }
-        if ($kintaiBaseInfo->getByColName('月度ﾌﾗｸﾞPA') === "0" && $kintaiBaseInfo->getByColName('締日PA') !== "99") {
-            $sql .= '     ELSE LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締集計CHK.締年月 + \'/01\'), 111), 7) END)';
-        } else {
-            $sql .= '     ELSE 勤怠締集計CHK.締年月 END)';
-        }
-        $sql .= '      END)';
-        $sql .= ' + (CASE WHEN M_社員.社員区分 = 0 THEN :shimeDay_3 ELSE :shimeDay_4 END)) < B_勤怠実績F.年月日';
+        $sql .= ' AND (CASE WHEN M_社員.社員区分 = 0';
+        $sql .= '           THEN CASE WHEN 勤怠締企業CHK.締年月度 IS NULL OR 勤怠締企業CHK.締年月度 = \'\'';
+        $sql .= '                     THEN \'1999/01\'';
+        $sql .= '                     ELSE CASE WHEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ = 0 AND TMP_店舗別勤怠基本.締日 <> 99';
+        $sql .= '                               THEN LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締企業CHK.締年月度 + \'/01\'), 111), 7) ';
+        $sql .= '                               ELSE 勤怠締企業CHK.締年月度 ';
+        $sql .= '                           END ';
+        $sql .= '                 END ';
+        $sql .= '           ELSE CASE WHEN 勤怠締企業CHK.締年月度PA IS NULL OR 勤怠締企業CHK.締年月度PA = \'\'';
+        $sql .= '                     THEN \'1999/01\'';
+        $sql .= '                     ELSE CASE WHEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA = 0 AND TMP_店舗別勤怠基本.締日PA <> 99';
+        $sql .= '                               THEN LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締企業CHK.締年月度PA + \'/01\'), 111), 7) ';
+        $sql .= '                               ELSE 勤怠締企業CHK.締年月度PA ';
+        $sql .= '                           END ';
+        $sql .= '                 END ';
+        $sql .= '       END ';
+        $sql .= '       + ';
+        $sql .= '      CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.締日 ELSE TMP_店舗別勤怠基本.締日PA END';
+        $sql .= '     ) < B_勤怠実績F.年月日';
+        $sql .= ' AND (CASE WHEN 勤怠締集計CHK.締年月 IS NULL';
+        $sql .= '           THEN \'1999/01\'';
+        $sql .= '           ELSE CASE WHEN M_社員.社員区分 = 0';
+        $sql .= '                     THEN CASE WHEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ = 0 AND TMP_店舗別勤怠基本.締日 <> 99';
+        $sql .= '                               THEN LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締集計CHK.締年月 + \'/01\'), 111), 7)';
+        $sql .= '                               ELSE 勤怠締集計CHK.締年月';
+        $sql .= '                           END ';
+        $sql .= '                     ELSE CASE WHEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA = 0 AND TMP_店舗別勤怠基本.締日PA <> 99';
+        $sql .= '                               THEN LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締集計CHK.締年月 + \'/01\'), 111), 7)';
+        $sql .= '                               ELSE 勤怠締集計CHK.締年月';
+        $sql .= '                           END ';
+        $sql .= '                 END ';
+        $sql .= '       END ';
+        $sql .= '       + ';
+        $sql .= '      CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.締日 ELSE TMP_店舗別勤怠基本.締日PA END';
+        $sql .= '     ) < B_勤怠実績F.年月日';
         //日付跨ぎ
         if ($searchCondition === self::SEARCH_DATE_PERIOD_OVERNIGHT) {
             $sql .= ' AND B_勤怠実績F.実労働時間 > 0';
@@ -2254,10 +2260,6 @@ SQL;
         $stmt->bindIntValue('kigyoCode_4', $criteria['kigyoCode']);
         $stmt->bindIntValue('kigyoCode_5', $criteria['kigyoCode']);
         $stmt->bindIntValue('kigyoCode_7', $criteria['kigyoCode']);
-        $stmt->bindStrValue('shimeDay_1', "/" . sprintf('%02d', $kintaiBaseInfo->getByColName('締日')));
-        $stmt->bindStrValue('shimeDay_2', "/" . sprintf('%02d', $kintaiBaseInfo->getByColName('締日PA')));
-        $stmt->bindStrValue('shimeDay_3', "/" . sprintf('%02d', $kintaiBaseInfo->getByColName('締日')));
-        $stmt->bindStrValue('shimeDay_4', "/" . sprintf('%02d', $kintaiBaseInfo->getByColName('締日PA')));
         if ($fcFlg === "0") {
             $stmt->bindIntValue('fcTenpoConfig_1', 0);
         } else {
@@ -2463,21 +2465,20 @@ SQL;
         $sql .= '   B_勤怠実績確認F.企業CD';
         $sql .= '  ,B_勤怠実績確認F.店舗CD';
         $sql .= '  ,B_勤怠実績確認F.確認日時';
-        $sql .= '  ,(CASE WHEN B_勤怠実績確認F.月度 IS NULL OR B_勤怠実績確認F.月度 = \'\' THEN \'1999/01\'';
-        if ($kintaiBaseInfo->getByColName('月度ﾌﾗｸﾞ') === "0" && $kintaiBaseInfo->getByColName('締日') !== "99") {
-            $sql .= ' ELSE LEFT(CONVERT(CHAR, DATEADD(M, +1, B_勤怠実績確認F.月度 + \'/01\'), 111), 7)';
-        } else {
-            $sql .= ' ELSE B_勤怠実績確認F.月度';
-        }
-        $sql .= '    END) + \'/\' + :shimeDay_1 AS 確認用年月日';
+        $sql .= '  ,(CASE WHEN B_勤怠実績確認F.月度 IS NULL OR B_勤怠実績確認F.月度 = \'\'';
+        $sql .= '         THEN \'1999/01\'';
+        $sql .= '         ELSE CASE WHEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ = 0 AND TMP_店舗別勤怠基本.締日 <> 99';
+        $sql .= '                   THEN LEFT(CONVERT(CHAR, DATEADD(M, +1, B_勤怠実績確認F.月度 + \'/01\'), 111), 7)';
+        $sql .= '                   ELSE B_勤怠実績確認F.月度';
+        $sql .= '               END ';
+        $sql .= '     END ) + \'/\' + TMP_店舗別勤怠基本.締日 AS 確認用年月日';
         $sql .= '  ,B_勤怠実績確認F.確認日時PA';
-        $sql .= '  ,(CASE WHEN B_勤怠実績確認F.月度PA IS NULL OR B_勤怠実績確認F.月度PA = \'\' THEN \'1999/01\'';
-        if ($kintaiBaseInfo->getByColName('月度ﾌﾗｸﾞPA') === "0" && $kintaiBaseInfo->getByColName('締日PA') !== "99") {
-            $sql .= ' ELSE LEFT(CONVERT(CHAR, DATEADD(M, +1, B_勤怠実績確認F.月度PA + \'/01\'), 111), 7)';
-        } else {
-            $sql .= ' ELSE B_勤怠実績確認F.月度PA';
-        }
-        $sql .= '     END) + \'/\' + :shimeDay_2 AS 確認用年月日PA';
+        $sql .= '  ,(CASE WHEN B_勤怠実績確認F.月度PA IS NULL OR B_勤怠実績確認F.月度PA = \'\'';
+        $sql .= '         THEN \'1999/01\'';
+        $sql .= '         ELSE CASE WHEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA = 0 AND TMP_店舗別勤怠基本.締日PA <> 99';
+        $sql .= '                   THEN LEFT(CONVERT(CHAR, DATEADD(M, +1, B_勤怠実績確認F.月度PA + \'/01\'), 111), 7)';
+        $sql .= '                   ELSE B_勤怠実績確認F.月度PA';
+        $sql .= '     END ) + \'/\' + TMP_店舗別勤怠基本.締日PA AS 確認用年月日PA';
         $sql .= '  FROM B_勤怠実績確認F WITH(NOLOCK)';
         $sql .= '  WHERE B_勤怠実績確認F.企業CD = :kigyoCode_5) AS 店舗確認済';
         $sql .= ' ON 店舗確認済.企業CD = WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD';
@@ -2508,8 +2509,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $criteria['kigyoCode']);
         $stmt->bindIntValue('kigyoCode_5', $criteria['kigyoCode']);
-        $stmt->bindStrValue('shimeDay_1', sprintf('%02d', $kintaiBaseInfo->getByColName('締日')));
-        $stmt->bindStrValue('shimeDay_2', sprintf('%02d', $kintaiBaseInfo->getByColName('締日PA')));
         $stmt->bindStrValue('createDateTime_1', $criteria['createDateTime']);
         $stmt->bindStrValue('aspitId_1', $this->getAspitID());
         if ($criteria['isTenpo'] === "1") {
