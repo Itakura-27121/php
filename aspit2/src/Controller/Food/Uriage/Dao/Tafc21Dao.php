@@ -110,7 +110,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [dbo].[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] 
+DELETE FROM [dbo].[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細]
 WHERE [dbo].[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細].[作成日時] = :createDateTime
   AND [dbo].[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細].[AspitID] = :aspitID
   AND [dbo].[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細].[企業CD] = :kigyoCode
@@ -141,7 +141,7 @@ SQL;
         /* ※[ﾍｯﾀﾞ項目名] SELECT部分について */
         /*   →標準ﾌｫｰﾏｯﾄ取得時(CASE WHEN :kigyoCodeForPatternDetail = 0)の場合は設定の無い項目はMNT_売上ﾃﾞｰﾀUL項目情報.[取込先項目名]をヘッダ項目名として表示したい */
         $sql = <<<SQL
-INSERT INTO [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] ( 
+INSERT INTO [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] (
   [作成日時]
   , [AspitID]
   , [企業CD]
@@ -156,7 +156,7 @@ INSERT INTO [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] (
   , [必須項目ﾌﾗｸﾞ]
   , [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無]
   , [備考]
-) 
+)
 SELECT
   :createDateTime AS [作成日時]
   , :aspitID AS [AspitID]
@@ -164,7 +164,7 @@ SELECT
   , MNT_売上ﾃﾞｰﾀUL項目情報.[ﾃﾞｰﾀ種別]
   , MNT_売上ﾃﾞｰﾀUL項目情報.[項目ID]
   , MNT_売上ﾃﾞｰﾀUL項目情報.[取込先項目名]
-  , CASE WHEN :kigyoCodeForPatternDetail = 0 
+  , CASE WHEN :kigyoCodeForPatternDetail = 0
           THEN ISNULL(M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[ﾍｯﾀﾞ項目名] , MNT_売上ﾃﾞｰﾀUL項目情報.[取込先項目名])
           ELSE ISNULL(M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[ﾍｯﾀﾞ項目名] ,'')END AS [ﾍｯﾀﾞ項目名]
   , ISNULL(CONVERT(NUMERIC(4,0),M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[列番号]), 9999) AS [列番号]
@@ -173,13 +173,14 @@ SELECT
   , ISNULL(M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[入力ﾌｫｰﾏｯﾄ], 0) AS [入力ﾌｫｰﾏｯﾄ]
   , MNT_売上ﾃﾞｰﾀUL項目情報.[必須項目ﾌﾗｸﾞ]
   , ISNULL(M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無], 0) AS [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無]
-  , MNT_売上ﾃﾞｰﾀUL項目情報.[備考] 
+  , MNT_売上ﾃﾞｰﾀUL項目情報.[備考]
 FROM MNT_売上ﾃﾞｰﾀUL項目情報 WITH (NOLOCK)
   LEFT JOIN M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細 WITH (NOLOCK)
     ON M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[企業CD]   = :kigyoCodeForPatternDetail_2
    AND M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[ﾃﾞｰﾀ種別] = MNT_売上ﾃﾞｰﾀUL項目情報.[ﾃﾞｰﾀ種別]
    AND M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[項目ID]   = MNT_売上ﾃﾞｰﾀUL項目情報.[項目ID]
 WHERE MNT_売上ﾃﾞｰﾀUL項目情報.[ﾃﾞｰﾀ種別] = :dataKind
+
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -201,20 +202,81 @@ SQL;
      * @return array 売上データUL変換区分のレコード
      * @throws AspitException DBエラー発生時
      */
+
+    public function insertWA_UriageDataULPatternDetail_HihyojiKoumoku(string $createDateTime, string $kigyoCode, string $dataKind): int
+    {
+        //SQL構築
+        /* ※[ﾍｯﾀﾞ項目名] SELECT部分について */
+        /*   →標準ﾌｫｰﾏｯﾄ取得時(CASE WHEN :kigyoCodeForPatternDetail = 0)の場合は設定の無い項目はMNT_売上ﾃﾞｰﾀUL項目情報.[取込先項目名]をヘッダ項目名として表示したい */
+        $sql = <<<SQL
+INSERT INTO [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] (
+  [作成日時]
+  , [AspitID]
+  , [企業CD]
+  , [ﾃﾞｰﾀ種別]
+  , [項目ID]
+  , [取込先項目名]
+  , [ﾍｯﾀﾞ項目名]
+  , [列番号]
+  , [変換区分]
+  , [ﾌｫｰﾏｯﾄ形式区分]
+  , [入力ﾌｫｰﾏｯﾄ]
+  , [必須項目ﾌﾗｸﾞ]
+  , [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無]
+  , [備考]
+)
+VALUES
+  ('2021/06/23 11:22:00'
+  , '0'
+  , '99000000'
+  , '7'
+  , '89'
+  , '計43回数'
+  , '計43回数'
+  , '0'
+  , '0'
+  , '0'
+  , '0'
+  , '0'
+  , '0'
+  , 'test2')
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        $stmt->bindIntValue('logonKigyoCode', $this->getWorkComCode());
+        $stmt->bindIntValue('kigyoCodeForPatternDetail', $kigyoCode);
+        $stmt->bindIntValue('kigyoCodeForPatternDetail_2', $kigyoCode);
+        $stmt->bindIntValue('dataKind', $dataKind);
+        //INSERT実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+    /**
+     * 売上ﾃﾞｰﾀUL変換区分データの取得処理
+     *
+     * @return array 売上データUL変換区分のレコード
+     * @throws AspitException DBエラー発生時
+     */
+
     public function selectUriageDataULHenkanKubunList(): array
     {
         $sql = <<<SQL
 SELECT TOP 1
   '99999' AS 変換区分
-  , '店舗CD-自社店舗CD変換' AS 変換区分名 
-FROM M_店舗詳細 WITH (NOLOCK) 
-WHERE 企業CD = :kigyoCode_1 
-  AND 自社管理店舗CD <> 0 
-UNION ALL 
+  , '店舗CD-自社店舗CD変換' AS 変換区分名
+FROM M_店舗詳細 WITH (NOLOCK)
+WHERE 企業CD = :kigyoCode_1
+  AND 自社管理店舗CD <> 0
+UNION ALL
 SELECT
   M_売上ﾃﾞｰﾀUL変換区分表.変換区分
-  , M_売上ﾃﾞｰﾀUL変換区分表.変換区分名 
-FROM M_売上ﾃﾞｰﾀUL変換区分表 WITH (NOLOCK) 
+  , M_売上ﾃﾞｰﾀUL変換区分表.変換区分名
+FROM M_売上ﾃﾞｰﾀUL変換区分表 WITH (NOLOCK)
 WHERE M_売上ﾃﾞｰﾀUL変換区分表.企業CD = :kigyoCode_2
 SQL;
         //プリペアドステートメント
@@ -270,12 +332,12 @@ SELECT
   , 入力ﾌｫｰﾏｯﾄ
   , 必須項目ﾌﾗｸﾞ
   , ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無
-  , 備考 
+  , 備考
 FROM WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
-WHERE 作成日時 = :createDateTime 
-  AND AspitID = :aspitID 
-  AND 企業CD = :kigyoCode 
-  AND ﾃﾞｰﾀ種別 = :dataKind 
+WHERE 作成日時 = :createDateTime
+  AND AspitID = :aspitID
+  AND 企業CD = :kigyoCode
+  AND ﾃﾞｰﾀ種別 = :dataKind
 SQL;
         $sql .= " ORDER BY " . ($flgRowNumberSort ? " 列番号 , " : "") . " 項目ID ";
         //プリペアドステートメント
@@ -322,7 +384,7 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-UPDATE [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] 
+UPDATE [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細]
 SET
     [ﾍｯﾀﾞ項目名] = :headerItemName
   , [列番号] = :rowNumber
@@ -330,9 +392,9 @@ SET
   , [入力ﾌｫｰﾏｯﾄ] = :inputFormat
   , [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無] = :doubleQuoteExist
 WHERE [作成日時] = :createDateTime
-  AND [AspitID] = :aspitID 
+  AND [AspitID] = :aspitID
   AND [企業CD] = :kigyoCode
-  AND [ﾃﾞｰﾀ種別] = :dataKind 
+  AND [ﾃﾞｰﾀ種別] = :dataKind
   AND [項目ID] = :itemId
 SQL;
         //プリペアドステートメント
@@ -397,13 +459,13 @@ SQL;
         $this->logger->debug('Tafc21Dao->insertPatternTranByWork：[M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ]レコード登録処理');
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ] 
+INSERT INTO [M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ]
 ([企業CD]
 , [ﾃﾞｰﾀ種別]
 , [ﾍｯﾀﾞ出力有無]
 , [ﾕｰｻﾞID]
 , [更新日時]
-) 
+)
 VALUES (
 :kigyoCode
 , :dataKind
@@ -463,7 +525,7 @@ SQL;
         $this->logger->debug('Tafc21Dao->insertPatternDetailTranByWork：[M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細]レコード登録処理');
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] ( 
+INSERT INTO [M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] (
   [企業CD]
   , [ﾃﾞｰﾀ種別]
   , [項目ID]
@@ -474,7 +536,7 @@ INSERT INTO [M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] (
   , [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無]
   , [ﾕｰｻﾞID]
   , [更新日付]
-) 
+)
 SELECT
    [企業CD]
   , [ﾃﾞｰﾀ種別]
@@ -486,11 +548,11 @@ SELECT
   , [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無]
   , :userId
   , :updateDate
-FROM [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] 
+FROM [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細]
 WHERE [作成日時] = :createDateTime
-  AND [AspitID] = :aspitID 
-  AND [企業CD] = :kigyoCode 
-  AND [ﾃﾞｰﾀ種別] = :dataKind 
+  AND [AspitID] = :aspitID
+  AND [企業CD] = :kigyoCode
+  AND [ﾃﾞｰﾀ種別] = :dataKind
   AND [列番号] <> 9999
 SQL;
         //プリペアドステートメント
