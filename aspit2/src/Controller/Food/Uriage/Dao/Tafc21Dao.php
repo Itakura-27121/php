@@ -179,7 +179,17 @@ FROM MNT_売上ﾃﾞｰﾀUL項目情報 WITH (NOLOCK)
     ON M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[企業CD]   = :kigyoCodeForPatternDetail_2
    AND M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[ﾃﾞｰﾀ種別] = MNT_売上ﾃﾞｰﾀUL項目情報.[ﾃﾞｰﾀ種別]
    AND M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[項目ID]   = MNT_売上ﾃﾞｰﾀUL項目情報.[項目ID]
+  LEFT OUTER JOIN (
+      SELECT
+         ﾃｰﾌﾞﾙ名
+         ,CASE WHEN 支払明細2表示ﾌﾗｸﾞ = 1 THEN NULL ELSE [項目名] END AS 項目名
+         , 支払明細2表示ﾌﾗｸﾞ
+      FROM MNT_売上基本_支払明細2非表示項目 WITH (NOLOCK)
+      LEFT JOIN M_売上基本 WITH (NOLOCK)
+        ON M_売上基本.企業CD = :kigyoCodeForPatternDetail_3) M
+        ON MNT_売上ﾃﾞｰﾀUL項目情報.DB項目名 = M.項目名
 WHERE MNT_売上ﾃﾞｰﾀUL項目情報.[ﾃﾞｰﾀ種別] = :dataKind
+   AND M.項目名 IS NULL
 
 SQL;
         //プリペアドステートメント
@@ -189,66 +199,7 @@ SQL;
         $stmt->bindIntValue('logonKigyoCode', $this->getWorkComCode());
         $stmt->bindIntValue('kigyoCodeForPatternDetail', $kigyoCode);
         $stmt->bindIntValue('kigyoCodeForPatternDetail_2', $kigyoCode);
-        $stmt->bindIntValue('dataKind', $dataKind);
-        //INSERT実行
-        $rowCount = $stmt->executeSql();
-        $stmt = NULL;
-        return $rowCount;
-    }
-
-    /**
-     * 売上ﾃﾞｰﾀUL変換区分データの取得処理
-     *
-     * @return array 売上データUL変換区分のレコード
-     * @throws AspitException DBエラー発生時
-     */
-
-    public function insertWA_UriageDataULPatternDetail_HihyojiKoumoku(string $createDateTime, string $kigyoCode, string $dataKind): int
-    {
-        //SQL構築
-        /* ※[ﾍｯﾀﾞ項目名] SELECT部分について */
-        /*   →標準ﾌｫｰﾏｯﾄ取得時(CASE WHEN :kigyoCodeForPatternDetail = 0)の場合は設定の無い項目はMNT_売上ﾃﾞｰﾀUL項目情報.[取込先項目名]をヘッダ項目名として表示したい */
-        $sql = <<<SQL
-INSERT INTO [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] (
-  [作成日時]
-  , [AspitID]
-  , [企業CD]
-  , [ﾃﾞｰﾀ種別]
-  , [項目ID]
-  , [取込先項目名]
-  , [ﾍｯﾀﾞ項目名]
-  , [列番号]
-  , [変換区分]
-  , [ﾌｫｰﾏｯﾄ形式区分]
-  , [入力ﾌｫｰﾏｯﾄ]
-  , [必須項目ﾌﾗｸﾞ]
-  , [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無]
-  , [備考]
-)
-VALUES
-  ('2021/06/23 11:22:00'
-  , '0'
-  , '99000000'
-  , '7'
-  , '89'
-  , '計43回数'
-  , '計43回数'
-  , '0'
-  , '0'
-  , '0'
-  , '0'
-  , '0'
-  , '0'
-  , 'test2')
-
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitID', $this->getAspitID());
-        $stmt->bindIntValue('logonKigyoCode', $this->getWorkComCode());
-        $stmt->bindIntValue('kigyoCodeForPatternDetail', $kigyoCode);
-        $stmt->bindIntValue('kigyoCodeForPatternDetail_2', $kigyoCode);
+        $stmt->bindIntValue('kigyoCodeForPatternDetail_3', $kigyoCode);
         $stmt->bindIntValue('dataKind', $dataKind);
         //INSERT実行
         $rowCount = $stmt->executeSql();

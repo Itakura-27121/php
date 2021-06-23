@@ -154,9 +154,6 @@ class Tafc21Controller extends BaseAspitUriageController
                 $this->logger->debug('Tafc21Controller->loadView02：[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] 選択データ種別のフォーマット情報を取得しワークテーブルに登録する');
                 $dao->deleteWA_UriageDataULPatternDetail($meisaiFormData['createDateTime']);
                 $dao->insertWA_UriageDataULPatternDetail($meisaiFormData['createDateTime'], $mUriageDataULPattern['企業CD'], $meisaiFormData['dataKind']);
-                // if (1 = 1) {     支払明細2表示ﾌﾗｸﾞ=1のとき
-                    $dao->insertWA_UriageDataULPatternDetail_HihyojiKoumoku($meisaiFormData['createDateTime'], $mUriageDataULPattern['企業CD'], $meisaiFormData['dataKind']);
-                 //}
             } else {
                 //[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] ワークデータ更新
                 $this->logger->debug('Tafc21Controller->loadView02：ワークテーブル更新');
