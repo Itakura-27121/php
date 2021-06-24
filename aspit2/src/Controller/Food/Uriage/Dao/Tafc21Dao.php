@@ -186,7 +186,7 @@ FROM MNT_売上ﾃﾞｰﾀUL項目情報 WITH (NOLOCK)
          , 支払明細2表示ﾌﾗｸﾞ
       FROM MNT_売上基本_支払明細2非表示項目 WITH (NOLOCK)
       LEFT JOIN M_売上基本 WITH (NOLOCK)
-        ON M_売上基本.企業CD = :kigyoCodeForPatternDetail_3) M
+        ON M_売上基本.企業CD = :logonKigyoCode_2) M
         ON MNT_売上ﾃﾞｰﾀUL項目情報.DB項目名 = M.項目名
 WHERE MNT_売上ﾃﾞｰﾀUL項目情報.[ﾃﾞｰﾀ種別] = :dataKind
    AND M.項目名 IS NULL
@@ -197,9 +197,9 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitID', $this->getAspitID());
         $stmt->bindIntValue('logonKigyoCode', $this->getWorkComCode());
+        $stmt->bindIntValue('logonKigyoCode_2', $this->getWorkComCode());
         $stmt->bindIntValue('kigyoCodeForPatternDetail', $kigyoCode);
         $stmt->bindIntValue('kigyoCodeForPatternDetail_2', $kigyoCode);
-        $stmt->bindIntValue('kigyoCodeForPatternDetail_3', $this->getWorkComCode());
         $stmt->bindIntValue('dataKind', $dataKind);
         //INSERT実行
         $rowCount = $stmt->executeSql();
