@@ -199,7 +199,7 @@ SQL;
         $stmt->bindIntValue('logonKigyoCode', $this->getWorkComCode());
         $stmt->bindIntValue('kigyoCodeForPatternDetail', $kigyoCode);
         $stmt->bindIntValue('kigyoCodeForPatternDetail_2', $kigyoCode);
-        $stmt->bindIntValue('kigyoCodeForPatternDetail_3', $kigyoCode);
+        $stmt->bindIntValue('kigyoCodeForPatternDetail_3', $this->getWorkComCode());
         $stmt->bindIntValue('dataKind', $dataKind);
         //INSERT実行
         $rowCount = $stmt->executeSql();
