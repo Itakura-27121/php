@@ -179,32 +179,61 @@ FROM MNT_売上ﾃﾞｰﾀUL項目情報 WITH (NOLOCK)
     ON M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[企業CD]   = :kigyoCodeForPatternDetail_2
    AND M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[ﾃﾞｰﾀ種別] = MNT_売上ﾃﾞｰﾀUL項目情報.[ﾃﾞｰﾀ種別]
    AND M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[項目ID]   = MNT_売上ﾃﾞｰﾀUL項目情報.[項目ID]
-  LEFT OUTER JOIN (
-      SELECT
-         ﾃｰﾌﾞﾙ名
-         ,CASE WHEN 支払明細2表示ﾌﾗｸﾞ = 1 THEN NULL ELSE [項目名] END AS 項目名
-         , 支払明細2表示ﾌﾗｸﾞ
-      FROM MNT_売上基本_支払明細2非表示項目 WITH (NOLOCK)
-      LEFT JOIN M_売上基本 WITH (NOLOCK)
-        ON M_売上基本.企業CD = :logonKigyoCode_2) M
-        ON MNT_売上ﾃﾞｰﾀUL項目情報.DB項目名 = M.項目名
 WHERE MNT_売上ﾃﾞｰﾀUL項目情報.[ﾃﾞｰﾀ種別] = :dataKind
-   AND M.項目名 IS NULL
+AND '非表示項目条件'
 
 SQL;
+
+        // 非表示項目条件の追加
+        $result = $this->GetShiharaiHyojiFlg();;
+
+        $search = "AND '非表示項目条件'";
+        if ($dataKind = 7 AND $result['支払明細2表示ﾌﾗｸﾞ'] == 0 ) {
+            $replace = 'AND NOT EXISTS ';
+            $replace .= '(SELECT ﾃｰﾌﾞﾙ名,項目名 FROM MNT_売上基本_支払明細2非表示項目 WITH (NOLOCK) ';
+            $replace .= 'WHERE ﾃｰﾌﾞﾙ名=\'A_日別売上支払明細F2\'AND ';
+            $replace .= 'MNT_売上ﾃﾞｰﾀUL項目情報.DBﾃｰﾌﾞﾙ名 = MNT_売上基本_支払明細2非表示項目.ﾃｰﾌﾞﾙ名 AND ';
+            $replace .= 'MNT_売上ﾃﾞｰﾀUL項目情報.DB項目名 = MNT_売上基本_支払明細2非表示項目.項目名 ';
+            $replace .= ')';
+        } else {
+            $replace = 'AND 1 = 1';
+        }
+        $sql = str_replace($search, $replace, $sql);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitID', $this->getAspitID());
         $stmt->bindIntValue('logonKigyoCode', $this->getWorkComCode());
-        $stmt->bindIntValue('logonKigyoCode_2', $this->getWorkComCode());
         $stmt->bindIntValue('kigyoCodeForPatternDetail', $kigyoCode);
         $stmt->bindIntValue('kigyoCodeForPatternDetail_2', $kigyoCode);
         $stmt->bindIntValue('dataKind', $dataKind);
+
         //INSERT実行
         $rowCount = $stmt->executeSql();
         $stmt = NULL;
         return $rowCount;
+    }
+
+    /**
+     * [支払明細2表示ﾌﾗｸﾞ]の取得
+     *
+     * @return array [M_売上基本]のレコード(1レコードのみ)
+     * @throws AspitException DBエラー発生時
+     */
+    public function GetShiharaiHyojiFlg(): array
+    {
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+SELECT 支払明細2表示ﾌﾗｸﾞ
+FROM M_売上基本
+WHERE 企業CD = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getWorkComCode());
+        //項目取得
+        return $stmt->selectFirstRow();
     }
 
     /**
