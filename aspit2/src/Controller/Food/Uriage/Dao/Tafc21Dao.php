@@ -225,8 +225,8 @@ SQL;
     {
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
-SELECT 支払明細2表示ﾌﾗｸﾞ
-FROM M_売上基本
+SELECT ISNULL(支払明細2表示ﾌﾗｸﾞ,0) AS 支払明細2表示ﾌﾗｸﾞ
+FROM M_売上基本 WIHT(NOLOCK)
 WHERE 企業CD = :kigyoCode
 SQL;
         //プリペアドステートメント
