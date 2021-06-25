@@ -188,7 +188,7 @@ SQL;
         $result = $this->GetShiharaiHyojiFlg();;
 
         $search = "AND '非表示項目条件'";
-        if ($dataKind = 7 AND $result['支払明細2表示ﾌﾗｸﾞ'] == 0 ) {
+        if ($dataKind == 7 AND $result['支払明細2表示ﾌﾗｸﾞ'] == 0 ) {
             $replace = 'AND NOT EXISTS ';
             $replace .= '(SELECT ﾃｰﾌﾞﾙ名,項目名 FROM MNT_売上基本_支払明細2非表示項目 WITH (NOLOCK) ';
             $replace .= 'WHERE ﾃｰﾌﾞﾙ名=\'A_日別売上支払明細F2\'AND ';
