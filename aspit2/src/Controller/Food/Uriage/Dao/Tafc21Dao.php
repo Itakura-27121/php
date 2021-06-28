@@ -184,8 +184,9 @@ AND '非表示項目条件'
 
 SQL;
 
-        $result = $this->GetShiharaiHyojiFlg();;
-
+        if ($dataKind == 7 ) {
+            $result = $this->GetShiharaiHyojiFlg();;
+        }
         $search = "AND '非表示項目条件'";
         if ($dataKind == 7 AND $result['支払明細2表示ﾌﾗｸﾞ'] == 0 ) {
             $replace = 'AND NOT EXISTS ';
