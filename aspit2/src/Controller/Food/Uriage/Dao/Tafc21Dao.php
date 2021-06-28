@@ -110,7 +110,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [dbo].[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] 
+DELETE FROM [dbo].[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細]
 WHERE [dbo].[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細].[作成日時] = :createDateTime
   AND [dbo].[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細].[AspitID] = :aspitID
   AND [dbo].[WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細].[企業CD] = :kigyoCode
@@ -141,7 +141,7 @@ SQL;
         /* ※[ﾍｯﾀﾞ項目名] SELECT部分について */
         /*   →標準ﾌｫｰﾏｯﾄ取得時(CASE WHEN :kigyoCodeForPatternDetail = 0)の場合は設定の無い項目はMNT_売上ﾃﾞｰﾀUL項目情報.[取込先項目名]をヘッダ項目名として表示したい */
         $sql = <<<SQL
-INSERT INTO [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] ( 
+INSERT INTO [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] (
   [作成日時]
   , [AspitID]
   , [企業CD]
@@ -156,7 +156,7 @@ INSERT INTO [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] (
   , [必須項目ﾌﾗｸﾞ]
   , [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無]
   , [備考]
-) 
+)
 SELECT
   :createDateTime AS [作成日時]
   , :aspitID AS [AspitID]
@@ -164,7 +164,7 @@ SELECT
   , MNT_売上ﾃﾞｰﾀUL項目情報.[ﾃﾞｰﾀ種別]
   , MNT_売上ﾃﾞｰﾀUL項目情報.[項目ID]
   , MNT_売上ﾃﾞｰﾀUL項目情報.[取込先項目名]
-  , CASE WHEN :kigyoCodeForPatternDetail = 0 
+  , CASE WHEN :kigyoCodeForPatternDetail = 0
           THEN ISNULL(M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[ﾍｯﾀﾞ項目名] , MNT_売上ﾃﾞｰﾀUL項目情報.[取込先項目名])
           ELSE ISNULL(M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[ﾍｯﾀﾞ項目名] ,'')END AS [ﾍｯﾀﾞ項目名]
   , ISNULL(CONVERT(NUMERIC(4,0),M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[列番号]), 9999) AS [列番号]
@@ -173,14 +173,34 @@ SELECT
   , ISNULL(M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[入力ﾌｫｰﾏｯﾄ], 0) AS [入力ﾌｫｰﾏｯﾄ]
   , MNT_売上ﾃﾞｰﾀUL項目情報.[必須項目ﾌﾗｸﾞ]
   , ISNULL(M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無], 0) AS [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無]
-  , MNT_売上ﾃﾞｰﾀUL項目情報.[備考] 
+  , MNT_売上ﾃﾞｰﾀUL項目情報.[備考]
 FROM MNT_売上ﾃﾞｰﾀUL項目情報 WITH (NOLOCK)
   LEFT JOIN M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細 WITH (NOLOCK)
     ON M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[企業CD]   = :kigyoCodeForPatternDetail_2
    AND M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[ﾃﾞｰﾀ種別] = MNT_売上ﾃﾞｰﾀUL項目情報.[ﾃﾞｰﾀ種別]
    AND M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細.[項目ID]   = MNT_売上ﾃﾞｰﾀUL項目情報.[項目ID]
 WHERE MNT_売上ﾃﾞｰﾀUL項目情報.[ﾃﾞｰﾀ種別] = :dataKind
+AND '非表示項目条件'
+
 SQL;
+
+        if ($dataKind == 7 ) {
+            $result = $this->GetShiharaiHyojiFlg();;
+        }
+        $search = "AND '非表示項目条件'";
+        if ($dataKind == 7 AND $result['支払明細2表示ﾌﾗｸﾞ'] == 0 ) {
+            $replace = 'AND NOT EXISTS ';
+            $replace .= '(SELECT ﾃｰﾌﾞﾙ名,項目名 FROM MNT_売上基本_支払明細2非表示項目 WITH (NOLOCK) ';
+            $replace .= 'WHERE ﾃｰﾌﾞﾙ名=\'A_日別売上支払明細F2\'AND ';
+            $replace .= 'MNT_売上ﾃﾞｰﾀUL項目情報.DBﾃｰﾌﾞﾙ名 = MNT_売上基本_支払明細2非表示項目.ﾃｰﾌﾞﾙ名 AND ';
+            $replace .= 'MNT_売上ﾃﾞｰﾀUL項目情報.DB項目名 = MNT_売上基本_支払明細2非表示項目.項目名 ';
+            $replace .= ')';
+        } else {
+            $replace = 'AND 1 = 1';
+        }
+        // 非表示項目条件の追加
+        $sql = str_replace($search, $replace, $sql);
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -189,10 +209,32 @@ SQL;
         $stmt->bindIntValue('kigyoCodeForPatternDetail', $kigyoCode);
         $stmt->bindIntValue('kigyoCodeForPatternDetail_2', $kigyoCode);
         $stmt->bindIntValue('dataKind', $dataKind);
+
         //INSERT実行
         $rowCount = $stmt->executeSql();
         $stmt = NULL;
         return $rowCount;
+    }
+
+    /**
+     * [支払明細2表示ﾌﾗｸﾞ]の取得
+     *
+     * @return array [M_売上基本]のレコード(1レコードのみ)
+     * @throws AspitException DBエラー発生時
+     */
+    public function GetShiharaiHyojiFlg(): array
+    {
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+SELECT ISNULL(支払明細2表示ﾌﾗｸﾞ,0) AS 支払明細2表示ﾌﾗｸﾞ
+FROM M_売上基本 WIHT(NOLOCK)
+WHERE 企業CD = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getWorkComCode());
+        //項目取得
+        return $stmt->selectFirstRow();
     }
 
     /**
@@ -201,20 +243,21 @@ SQL;
      * @return array 売上データUL変換区分のレコード
      * @throws AspitException DBエラー発生時
      */
+
     public function selectUriageDataULHenkanKubunList(): array
     {
         $sql = <<<SQL
 SELECT TOP 1
   '99999' AS 変換区分
-  , '店舗CD-自社店舗CD変換' AS 変換区分名 
-FROM M_店舗詳細 WITH (NOLOCK) 
-WHERE 企業CD = :kigyoCode_1 
-  AND 自社管理店舗CD <> 0 
-UNION ALL 
+  , '店舗CD-自社店舗CD変換' AS 変換区分名
+FROM M_店舗詳細 WITH (NOLOCK)
+WHERE 企業CD = :kigyoCode_1
+  AND 自社管理店舗CD <> 0
+UNION ALL
 SELECT
   M_売上ﾃﾞｰﾀUL変換区分表.変換区分
-  , M_売上ﾃﾞｰﾀUL変換区分表.変換区分名 
-FROM M_売上ﾃﾞｰﾀUL変換区分表 WITH (NOLOCK) 
+  , M_売上ﾃﾞｰﾀUL変換区分表.変換区分名
+FROM M_売上ﾃﾞｰﾀUL変換区分表 WITH (NOLOCK)
 WHERE M_売上ﾃﾞｰﾀUL変換区分表.企業CD = :kigyoCode_2
 SQL;
         //プリペアドステートメント
@@ -270,12 +313,12 @@ SELECT
   , 入力ﾌｫｰﾏｯﾄ
   , 必須項目ﾌﾗｸﾞ
   , ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無
-  , 備考 
+  , 備考
 FROM WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
-WHERE 作成日時 = :createDateTime 
-  AND AspitID = :aspitID 
-  AND 企業CD = :kigyoCode 
-  AND ﾃﾞｰﾀ種別 = :dataKind 
+WHERE 作成日時 = :createDateTime
+  AND AspitID = :aspitID
+  AND 企業CD = :kigyoCode
+  AND ﾃﾞｰﾀ種別 = :dataKind
 SQL;
         $sql .= " ORDER BY " . ($flgRowNumberSort ? " 列番号 , " : "") . " 項目ID ";
         //プリペアドステートメント
@@ -322,7 +365,7 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-UPDATE [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] 
+UPDATE [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細]
 SET
     [ﾍｯﾀﾞ項目名] = :headerItemName
   , [列番号] = :rowNumber
@@ -330,9 +373,9 @@ SET
   , [入力ﾌｫｰﾏｯﾄ] = :inputFormat
   , [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無] = :doubleQuoteExist
 WHERE [作成日時] = :createDateTime
-  AND [AspitID] = :aspitID 
+  AND [AspitID] = :aspitID
   AND [企業CD] = :kigyoCode
-  AND [ﾃﾞｰﾀ種別] = :dataKind 
+  AND [ﾃﾞｰﾀ種別] = :dataKind
   AND [項目ID] = :itemId
 SQL;
         //プリペアドステートメント
@@ -397,13 +440,13 @@ SQL;
         $this->logger->debug('Tafc21Dao->insertPatternTranByWork：[M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ]レコード登録処理');
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ] 
+INSERT INTO [M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ]
 ([企業CD]
 , [ﾃﾞｰﾀ種別]
 , [ﾍｯﾀﾞ出力有無]
 , [ﾕｰｻﾞID]
 , [更新日時]
-) 
+)
 VALUES (
 :kigyoCode
 , :dataKind
@@ -463,7 +506,7 @@ SQL;
         $this->logger->debug('Tafc21Dao->insertPatternDetailTranByWork：[M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細]レコード登録処理');
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] ( 
+INSERT INTO [M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] (
   [企業CD]
   , [ﾃﾞｰﾀ種別]
   , [項目ID]
@@ -474,7 +517,7 @@ INSERT INTO [M_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] (
   , [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無]
   , [ﾕｰｻﾞID]
   , [更新日付]
-) 
+)
 SELECT
    [企業CD]
   , [ﾃﾞｰﾀ種別]
@@ -486,11 +529,11 @@ SELECT
   , [ﾀﾞﾌﾞﾙｺｰﾃｰｼｮﾝ有無]
   , :userId
   , :updateDate
-FROM [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細] 
+FROM [WTA_売上ﾃﾞｰﾀULﾊﾟﾀｰﾝ詳細]
 WHERE [作成日時] = :createDateTime
-  AND [AspitID] = :aspitID 
-  AND [企業CD] = :kigyoCode 
-  AND [ﾃﾞｰﾀ種別] = :dataKind 
+  AND [AspitID] = :aspitID
+  AND [企業CD] = :kigyoCode
+  AND [ﾃﾞｰﾀ種別] = :dataKind
   AND [列番号] <> 9999
 SQL;
         //プリペアドステートメント
