@@ -184,7 +184,6 @@ AND '非表示項目条件'
 
 SQL;
 
-        // 非表示項目条件の追加
         $result = $this->GetShiharaiHyojiFlg();;
 
         $search = "AND '非表示項目条件'";
@@ -198,6 +197,7 @@ SQL;
         } else {
             $replace = 'AND 1 = 1';
         }
+        // 非表示項目条件の追加
         $sql = str_replace($search, $replace, $sql);
 
         //プリペアドステートメント
