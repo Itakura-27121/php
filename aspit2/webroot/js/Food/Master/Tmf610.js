@@ -1075,7 +1075,7 @@ function asUpdateDownload(vData) {
             } else if (json.exeStatusFlag === "retry") {
                 //バッチ起動チェックエラー（1秒後リトライ）
                 var objRetryCount = $("#retryCount");
-                var numRetryCount = parseInt(objRetryCount.val()) + 1;
+                var numRetryCount = parseInt(objRetryCount.val(),10) + 1;
                 objRetryCount.val(numRetryCount);
                 if (objRetryCount.val() >= 3) {
                     asShowMainMessage(json.resultMessage);

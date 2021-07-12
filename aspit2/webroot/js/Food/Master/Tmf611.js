@@ -3603,7 +3603,7 @@ function asjCheckInput(xKey) {
                 $remarks.val(aspit.removeQuote($remarks.val()));
                 var remarks = $remarks.val();
                 while (remarks.search("[,]") !== -1) {
-                    remarks = remarks.replace(",", "");
+                    remarks = aspit.removeComma(remarks);
                 }
                 $remarks.val(remarks);
                 //備考：最大長チェック
@@ -3617,7 +3617,7 @@ function asjCheckInput(xKey) {
                 $evaluation.val(aspit.removeQuote($evaluation.val()));
                 var evaluation = $evaluation.val();
                 while (evaluation.search("[,]") !== -1) {
-                    evaluation = evaluation.replace(",", "");
+                    evaluation = aspit.removeComma(evaluation);
                 }
                 $evaluation.val(evaluation);
                 //評価：最大長チェック
