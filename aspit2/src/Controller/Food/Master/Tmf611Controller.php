@@ -2863,6 +2863,18 @@ class Tmf611Controller extends BaseAspitMasterController
         if (!$this->checkRecalculation_startDate($data, '単価', $shainData_before, $shainData_after)) {
             return false;
         }
+        //研修期間
+        if ($shainData_before['研修期間'] !== $shainData_after['trainingPeriod']) {
+            return false;
+        }
+        //研修在籍期間月日区分
+        if ($shainData_before['研修在籍期間月日区分'] !== $shainData_after['enrollmentKubun']) {
+            return false;
+        }
+        //研修期間区分
+        if ($shainData_before['研修期間区分'] !== $shainData_after['trainingPeriodKubun']) {
+            return false;
+        }
         //研修単価区分
         if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun']) {
             return false;
