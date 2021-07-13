@@ -17,6 +17,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.3.28  No.17_016 売上データアップロード(s-582) 新規作成 by 藤本
+ * @version  Rev 21.6.28   No.208 NEC集信売上区分取込処理拡張の件（s-1087） by 倉元
  */
 class Tafc21Dao extends BaseAspitFoodDao
 {
