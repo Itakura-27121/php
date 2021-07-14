@@ -645,7 +645,7 @@ function as_loadLayerTankaTimeSetting(vData) {
                 //行ごとの処理
                 applyTermSettingDateFrom = [];
                 applyTermSettingDateTo = [];
-                var lineCount = parseInt($("#lineCount").val()) + 1;
+                var lineCount = parseInt($("#lineCount").val(),10) + 1;
                 var xIdx;
                 for (xIdx = 1; xIdx < lineCount; xIdx++) {
                     asChangeRadioApplyTermKubun(xIdx);

@@ -589,7 +589,7 @@ function afValidateUpdateBaseMethod() {
     //単価の名称1～名称5（禁則チェック・全角文字数チェック(10)）
     for (xIdx in xTankaNmIdList) {
         var $xTankaNm = $("#" + xTankaNmIdList[xIdx]);
-        xIndexString = String(parseInt(xIdx) + 1);
+        xIndexString = String(parseInt(xIdx,10) + 1);
         if (!aspit.validateMaxLength($xTankaNm, "単価時間帯名称" + xIndexString, 10)) {
             asOnClick_loadTabBaseMethod();
             aspit.setFocus($xTankaNm);
@@ -622,7 +622,7 @@ function afValidateUpdateBaseMethod() {
     //カウントの名称1～名称5（禁則チェック・全角文字数チェック(10)）
     for (xIdx in xCountNmIdList) {
         var $xCountNm = $("#" + xCountNmIdList[xIdx]);
-        xIndexString = String(parseInt(xIdx) + 1);
+        xIndexString = String(parseInt(xIdx,10) + 1);
         if (!aspit.validateMaxLength($xCountNm, "カウント名称" + xIndexString, 10)) {
             asOnClick_loadTabBaseMethod();
             aspit.setFocus($xCountNm);
@@ -636,7 +636,7 @@ function afValidateUpdateBaseMethod() {
 
         if ($xCount.val() !== "") {
 
-            xIndexString = String(parseInt(xIdx) + 1);
+            xIndexString = String(parseInt(xIdx,10) + 1);
             if (!aspit.validateNumericCode0($xCount, "カウント単価" + xIndexString, 6)) {
                 asOnClick_loadTabBaseMethod();
                 aspit.setFocus($xCount);
@@ -651,7 +651,7 @@ function afValidateUpdateBaseMethod() {
     var $order1 = $("#tankaCalculatePriorityTimeRange");
     var $order2 = $("#tankaCalculatePriorityWeek");
     var $order3 = $("#tankaCalculatePriorityOuen");
-    if (parseInt($order1.val()) + parseInt($order2.val()) + parseInt($order3.val()) !== 6) {
+    if (parseInt($order1.val(),10) + parseInt($order2.val(),10) + parseInt($order3.val(),10) !== 6) {
         alert("単価計算の優先順位は重複登録できません");
         asOnClick_loadTabPersonalCostTrain();
         aspit.setFocus($order1);
@@ -662,7 +662,7 @@ function afValidateUpdateBaseMethod() {
     var xControlPersonalCostNmIdList = ["controlPersonalCostName1", "controlPersonalCostName2", "controlPersonalCostName3"];
     for (xIdx in xControlPersonalCostNmIdList) {
         var $xControlPersonalCostNm = $("#" + xControlPersonalCostNmIdList[xIdx]);
-        xIndexString = String(parseInt(xIdx) + 1);
+        xIndexString = String(parseInt(xIdx,10) + 1);
         if (!aspit.validateMaxLength($xControlPersonalCostNm, "調整人件費" + xIndexString, 10, {})) {
             asOnClick_loadTabPersonalCostTrain();
             aspit.setFocus($xControlPersonalCostNm);
@@ -674,7 +674,7 @@ function afValidateUpdateBaseMethod() {
     var xTeateNmIdList = ["teateName1", "teateName2", "teateName3", "teateName4", "teateName5"];
     for (xIdx in xTeateNmIdList) {
         var $xTeateNm = $("#" + xTeateNmIdList[xIdx]);
-        xIndexString = String(parseInt(xIdx) + 1);
+        xIndexString = String(parseInt(xIdx,10) + 1);
         if (!aspit.validateMaxLength($xTeateNm, "手当名称" + xIndexString, 10)) {
             asOnClick_loadTabPersonalCostTrain();
             aspit.setFocus($xTeateNm);
@@ -686,7 +686,7 @@ function afValidateUpdateBaseMethod() {
     var xKoujoNmIdList = ["koujoName1", "koujoName2", "koujoName3", "koujoName4", "koujoName5"];
     for (xIdx in xKoujoNmIdList) {
         var $xKoujoNm = $("#" + xKoujoNmIdList[xIdx]);
-        xIndexString = String(parseInt(xIdx) + 1);
+        xIndexString = String(parseInt(xIdx,10) + 1);
         if (!aspit.validateMaxLength($xKoujoNm, "控除名称" + xIndexString, 10)) {
             asOnClick_loadTabPersonalCostTrain();
             aspit.setFocus($xKoujoNm);
@@ -1382,7 +1382,7 @@ function afValidateUpdateTankaTimeNameSetting() {
     //単価の名称1～名称5（禁則チェック・全角文字数チェック(10)）
     for (xIdx in xTankaNmIdList) {
         var $xTankaNm = $("#" + xTankaNmIdList[xIdx] + "_loadLayerTankaTimeNameSetting");
-        var xIndexString = String(parseInt(xIdx) + 1);
+        var xIndexString = String(parseInt(xIdx,10) + 1);
         if (!aspit.validateMaxLength($xTankaNm, "単価時間帯名称" + xIndexString, 10)) {
             return false;
         }
@@ -1556,7 +1556,7 @@ function afValidateUpdateCountSetting() {
     //カウントの名称1～名称5（禁則チェック・全角文字数チェック(10)）
     for (xIdx in xCountNmIdList) {
         var $xCountNm = $("#" + xCountNmIdList[xIdx] + "_loadLayerCountSetting");
-        xIndexString = String(parseInt(xIdx) + 1);
+        xIndexString = String(parseInt(xIdx,10) + 1);
         if (!aspit.validateMaxLength($xCountNm, "カウント名称" + xIndexString, 10)) {
             return false;
         }
@@ -1567,7 +1567,7 @@ function afValidateUpdateCountSetting() {
         var $xCount = $("#" + xCountIdList[xIdx] + "_loadLayerCountSetting");
 
         if ($xCount.val() !== "") {
-            xIndexString = String(parseInt(xIdx) + 1);
+            xIndexString = String(parseInt(xIdx,10) + 1);
             if (!aspit.validateNumericCode0($xCount, "カウント単価" + xIndexString, 6)) {
                 return false;
             }

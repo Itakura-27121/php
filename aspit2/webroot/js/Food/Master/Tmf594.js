@@ -774,7 +774,7 @@ function as_loadLayerTimeRecorderInputControl(vData) {
 }
 
 function asUsingCountDisabled(){
-    var xUsingCount = parseInt($("#loadLayerTimeRecorderInputControl_usingCount").val()) + 1;
+    var xUsingCount = parseInt($("#loadLayerTimeRecorderInputControl_usingCount").val(),10) + 1;
 
     for(var xIdx = 3;xIdx>=xUsingCount;xIdx--){
         $("#countdisplay-"+xIdx+"-0").prop("checked", true);

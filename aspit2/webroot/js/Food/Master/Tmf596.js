@@ -852,7 +852,7 @@ function asOuenFlagAllButtonProcess(){
 function asOnClickUpdateData() {
 
     //入力のないものに0を代入
-    var xLineCount = parseInt($("#record-count").val());
+    var xLineCount = parseInt($("#record-count").val(),10);
     for (var xLine = 1; xLine < xLineCount + 1; xLine++) {
         var $tenpoCode = $("#tankaUpSetting_" + xLine);
         if($tenpoCode.val() === ""){
