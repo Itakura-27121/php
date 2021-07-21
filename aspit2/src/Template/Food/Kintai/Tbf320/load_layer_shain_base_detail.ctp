@@ -12,6 +12,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $className
  * @var string        $resultMessage
+ * @version  Rev 21.7.12 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  */
 ?>
 
@@ -173,7 +174,7 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
             <tr>
-                <td rowspan="21" class="record-cell-kintai-time">
+                <td rowspan="26" class="record-cell-kintai-time">
                     人件費
                 </td>
                 <td class="record-cell-kintai-time">
@@ -461,6 +462,110 @@ use App\View\AspitFoodView;
                 <?php endforeach; ?>
                 <td class="<?= h($className['新月給']) ?>">
                     <span><?= h($shainData['new']['新月給']) ?></span>
+                </td>
+            </tr>
+            <tr>
+                <td class="record-cell-kintai-time">
+                    研修者区分
+                </td>
+                <td class="<?= h($className['研修者区分']) ?>">
+                    <span><?= h($shainData['old']['研修者区分']) ?></span>
+                </td>
+                <?php foreach ($meisaiData as $row): ?>
+                    <td class="<?= h($className['研修者区分']) ?>">
+                        <span><?= h($row['研修者区分']) ?></span>
+                    </td>
+                <?php endforeach; ?>
+                <td class="<?= h($className['研修者区分']) ?>">
+                    <span><?= h($shainData['new']['研修者区分']) ?></span>
+                </td>
+            </tr>
+            <tr>
+                <td class="record-cell-kintai-time">
+                    研修期間設定区分
+                </td>
+                <td class="<?= h($className['研修期間設定区分']) ?>">
+                    <?php If ( h($shainData['old']['研修者区分']) === '研修者である' ) : ?>
+                        <span><?= h($shainData['old']['研修期間設定区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+                <?php foreach ($meisaiData as $row): ?>
+                    <td class="<?= h($className['研修期間設定区分']) ?>">
+                        <?php If ( h($row['研修者区分']) === '研修者である' ) : ?>
+                            <span><?= h($row['研修期間設定区分']) ?></span>
+                        <?php Endif; ?>
+                    </td>
+                <?php endforeach; ?>
+                <td class="<?= h($className['研修期間設定区分']) ?>">
+                    <?php If ( h($shainData['new']['研修者区分']) === '研修者である' ) : ?>
+                        <span><?= h($shainData['new']['研修期間設定区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="record-cell-kintai-time">
+                    研修期間区分
+                </td>
+                <td class="<?= h($className['研修期間区分']) ?>">
+                    <?php If ( h($shainData['old']['研修者区分']) === '研修者である' AND $shainData['old']['研修期間設定区分'] !== "勤怠基本マスタに準拠" ) : ?>
+                        <span><?= h($shainData['old']['研修期間区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+                <?php foreach ($meisaiData as $row): ?>
+                    <td class="<?= h($className['研修期間区分']) ?>">
+                        <?php If ( h($row['研修者区分']) === '研修者である' AND $row['研修期間設定区分'] !== "勤怠基本マスタに準拠" ) : ?>
+                            <span><?= h($row['研修期間区分']) ?></span>
+                        <?php Endif; ?>
+                    </td>
+                <?php endforeach; ?>
+                <td class="<?= h($className['研修期間区分']) ?>">
+                    <?php If ( h($shainData['new']['研修者区分']) === '研修者である' AND $shainData['new']['研修期間設定区分'] !== "勤怠基本マスタに準拠" ) : ?>
+                        <span><?= h($shainData['new']['研修期間区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="record-cell-kintai-time">
+                    研修在籍期間月日区分
+                </td>
+                <td class="<?= h($className['研修在籍期間月日区分']) ?>">
+                    <?php If ( h($shainData['old']['研修者区分']) === '研修者である' AND $shainData['old']['研修期間設定区分'] !== "勤怠基本マスタに準拠" AND $shainData['old']['研修期間区分'] === '在籍期間' ) : ?>
+                        <span><?= h($shainData['old']['研修在籍期間月日区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+                <?php foreach ($meisaiData as $row): ?>
+                    <td class="<?= h($className['研修在籍期間月日区分']) ?>">
+                        <?php If ( h($row['研修者区分']) === '研修者である' AND $row['研修期間設定区分'] !== "勤怠基本マスタに準拠"  AND $row['研修期間区分'] === '在籍期間' ) : ?>
+                            <span><?= h($row['研修在籍期間月日区分']) ?></span>
+                        <?php Endif; ?>
+                    </td>
+                <?php endforeach; ?>
+                <td class="<?= h($className['研修在籍期間月日区分']) ?>">
+                    <?php If ( h($shainData['new']['研修者区分']) === '研修者である' AND $shainData['new']['研修期間設定区分'] !== "勤怠基本マスタに準拠" AND $shainData['new']['研修期間区分'] === '在籍期間' ) : ?>
+                        <span><?= h($shainData['new']['研修在籍期間月日区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="record-cell-kintai-time">
+                    研修期間
+                </td>
+                <td class="<?= h($className['研修期間']) ?>">
+                    <?php If ( h($shainData['old']['研修者区分']) === '研修者である' AND $shainData['old']['研修期間設定区分'] !== "勤怠基本マスタに準拠" ) : ?>
+                        <span><?= h($shainData['old']['研修期間']) ?></span>
+                    <?php Endif; ?>
+                </td>
+                <?php foreach ($meisaiData as $row): ?>
+                    <td class="<?= h($className['研修期間']) ?>">
+                        <?php If ( h($row['研修者区分']) === '研修者である' AND $row['研修期間設定区分'] !== "勤怠基本マスタに準拠" ) : ?>
+                            <span><?= h($row['研修期間']) ?></span>
+                        <?php Endif; ?>
+                    </td>
+                <?php endforeach; ?>
+                <td class="<?= h($className['研修期間']) ?>">
+                    <?php If ( h($shainData['new']['研修者区分']) === '研修者である' AND $shainData['new']['研修期間設定区分'] !== "勤怠基本マスタに準拠" ) : ?>
+                        <span><?= h($shainData['new']['研修期間']) ?></span>
+                    <?php Endif; ?>
                 </td>
             </tr>
             <tr>

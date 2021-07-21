@@ -31,6 +31,7 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 20.8.11  【保守】No.180 交通費が反映してる日としていない日がある(help-5843) by 松尾
+ * @version  Rev 21.7.13 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  */
 class Tmf590Controller extends BaseAspitMasterController
 {
@@ -314,7 +315,6 @@ class Tmf590Controller extends BaseAspitMasterController
         if (!$kintaiMasterDataList) {
             return true;
         }
-
         //人件費に関わる項目に変更がない場合、再計算対象なし
         if (!$this->validateChangePersonalCostColumn($kintaiMasterDataList, $baseInformationDataList)) {
             return true;
@@ -391,7 +391,10 @@ class Tmf590Controller extends BaseAspitMasterController
                 $kintaiMasterDataList['人件費まるめ区分'] !== $baseInformationDataList['personalCostRound'] ||
                 $kintaiMasterDataList['人件費端数'] !== $baseInformationDataList['personalCostHasu'] ||
                 $kintaiMasterDataList['月給計上'] !== $baseInformationDataList['salaryOfMonthCalculateMethod'] ||
-                $kintaiMasterDataList['月給変動単価算出区分'] !== $baseInformationDataList['salaryOfMonthTankaCalculate']) {
+                $kintaiMasterDataList['月給変動単価算出区分'] !== $baseInformationDataList['salaryOfMonthTankaCalculate'] ||
+                $kintaiMasterDataList['社員研修期間区分'] !== $baseInformationDataList['trainTermKubunShain'] ||
+                $kintaiMasterDataList['社員研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitShain'] ||
+                $kintaiMasterDataList['社員研修期間'] !== $baseInformationDataList['trainTermValueShain']){
 
                 //----人件費
                 $dao->insertKintaiReCalculatePersonalCost_Work($baseInformationDataList, $kintaiMasterDataList, $getsudo, $getsudoDate, true);
@@ -432,7 +435,13 @@ class Tmf590Controller extends BaseAspitMasterController
                 $kintaiMasterDataList['人件費まるめ区分'] !== $baseInformationDataList['personalCostRound'] ||
                 $kintaiMasterDataList['人件費端数'] !== $baseInformationDataList['personalCostHasu'] ||
                 $kintaiMasterDataList['月給計上'] !== $baseInformationDataList['salaryOfMonthCalculateMethod'] ||
-                $kintaiMasterDataList['月給変動単価算出区分'] !== $baseInformationDataList['salaryOfMonthTankaCalculate']) {
+                $kintaiMasterDataList['月給変動単価算出区分'] !== $baseInformationDataList['salaryOfMonthTankaCalculate'] ||
+                $kintaiMasterDataList['ﾊﾟｰﾄ研修期間区分'] !== $baseInformationDataList['trainTermKubunPart'] ||
+                $kintaiMasterDataList['ﾊﾟｰﾄ研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitPart'] ||
+                $kintaiMasterDataList['ﾊﾟｰﾄ研修期間'] !== $baseInformationDataList['trainTermValuePart'] ||
+                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間区分'] !== $baseInformationDataList['trainTermKubunArbeit'] ||
+                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitArbeit'] ||
+                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間'] !== $baseInformationDataList['trainTermValueArbeit']){
 
                 //----人件費
                 $dao->insertKintaiReCalculatePersonalCost_Work($baseInformationDataList, $kintaiMasterDataList, $getsudoPa, $getsudoDatePa, false);
@@ -699,7 +708,17 @@ class Tmf590Controller extends BaseAspitMasterController
             $kintaiMasterDataList['ﾏｲｶｰ交通費単価切替日'] === $baseInformationDataList['myCarTankaChangeDate'] &&
             (double)$kintaiMasterDataList['ﾘｯﾀｰ旧単価'] === (double)$baseInformationDataList['myCarLitterTanka'] &&
             (double)$kintaiMasterDataList['ﾘｯﾀｰ新単価'] === (double)$baseInformationDataList['myCarLitterNewTanka'] &&
-            (double)$kintaiMasterDataList['走行距離'] === (double)$baseInformationDataList['mileagePerLiter']) {
+            (double)$kintaiMasterDataList['走行距離'] === (double)$baseInformationDataList['mileagePerLiter'] &&
+
+            $kintaiMasterDataList['社員研修期間区分'] === $baseInformationDataList['trainTermKubunShain'] &&
+            $kintaiMasterDataList['社員研修在籍期間月日区分'] === $baseInformationDataList['trainTermUnitShain'] &&
+            $kintaiMasterDataList['社員研修期間'] === $baseInformationDataList['trainTermValueShain'] &&
+            $kintaiMasterDataList['ﾊﾟｰﾄ研修期間区分'] === $baseInformationDataList['trainTermKubunPart'] &&
+            $kintaiMasterDataList['ﾊﾟｰﾄ研修在籍期間月日区分'] === $baseInformationDataList['trainTermUnitPart'] &&
+            $kintaiMasterDataList['ﾊﾟｰﾄ研修期間'] === $baseInformationDataList['trainTermValuePart'] &&
+            $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間区分'] === $baseInformationDataList['trainTermKubunArbeit'] &&
+            $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修在籍期間月日区分'] === $baseInformationDataList['trainTermUnitArbeit'] &&
+            $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間'] === $baseInformationDataList['trainTermValueArbeit']) {
             return false;
         } else {
             return true;

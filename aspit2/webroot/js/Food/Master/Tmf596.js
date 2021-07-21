@@ -28,6 +28,7 @@
  *
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
+ * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  */
 
 //DateObj
@@ -852,7 +853,7 @@ function asOuenFlagAllButtonProcess(){
 function asOnClickUpdateData() {
 
     //入力のないものに0を代入
-    var xLineCount = parseInt($("#record-count").val());
+    var xLineCount = parseInt($("#record-count").val(),10);
     for (var xLine = 1; xLine < xLineCount + 1; xLine++) {
         var $tenpoCode = $("#tankaUpSetting_" + xLine);
         if($tenpoCode.val() === ""){

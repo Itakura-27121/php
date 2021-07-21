@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var array         $applyKubunList
  * @var array         $kintaiFixedTimeSettingData
  * @var array         $kintaiFixedTimeSettingDataByMonth
+ * @version  Rev 21.7.12 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  */
 ?>
 
@@ -187,6 +188,117 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="<?= h($kintaiData['className']['交通費計上']) ?>">
                     <span><?= h($kintaiData['new']['交通費計上']) ?></span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="record-cell-kintai-time">
+                    社員研修期間区分
+                </td>
+                <td class="<?= h($kintaiData['className']['社員研修期間区分']) ?>">
+                    <span><?= h($kintaiData['old']['社員研修期間区分']) ?></span>
+                </td>
+                <td class="<?= h($kintaiData['className']['社員研修期間区分']) ?>">
+                    <span><?= h($kintaiData['new']['社員研修期間区分']) ?></span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="record-cell-kintai-time">
+                    社員研修在籍期間月日区分
+                </td>
+                <td class="<?= h($kintaiData['className']['社員研修在籍期間月日区分']) ?>">
+                    <?php If ( h($kintaiData['old']['社員研修期間区分']) === '在籍期間' ) : ?>
+                        <span><?= h($kintaiData['old']['社員研修在籍期間月日区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+                <td class="<?= h($kintaiData['className']['社員研修在籍期間月日区分']) ?>">
+                    <?php If ( h($kintaiData['new']['社員研修期間区分']) === '在籍期間' ) : ?>
+                        <span><?= h($kintaiData['new']['社員研修在籍期間月日区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="record-cell-kintai-time">
+                    社員研修期間
+                </td>
+                <td class="<?= h($kintaiData['className']['社員研修期間']) ?>">
+                    <span><?= h($kintaiData['old']['社員研修期間']) ?></span>
+                </td>
+                <td class="<?= h($kintaiData['className']['社員研修期間']) ?>">
+                    <span><?= h($kintaiData['new']['社員研修期間']) ?></span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="record-cell-kintai-time">
+                    ﾊﾟｰﾄ研修期間区分
+                </td>
+                <td class="<?= h($kintaiData['className']['ﾊﾟｰﾄ研修期間区分']) ?>">
+                    <span><?= h($kintaiData['old']['ﾊﾟｰﾄ研修期間区分']) ?></span>
+                </td>
+                <td class="<?= h($kintaiData['className']['ﾊﾟｰﾄ研修期間区分']) ?>">
+                    <span><?= h($kintaiData['new']['ﾊﾟｰﾄ研修期間区分']) ?></span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="record-cell-kintai-time">
+                    ﾊﾟｰﾄ研修在籍期間月日区分
+                </td>
+                <td class="<?= h($kintaiData['className']['ﾊﾟｰﾄ研修在籍期間月日区分']) ?>">
+                    <?php If ( h($kintaiData['old']['ﾊﾟｰﾄ研修期間区分']) === '在籍期間' ) : ?>
+                        <span><?= h($kintaiData['old']['ﾊﾟｰﾄ研修在籍期間月日区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+                <td class="<?= h($kintaiData['className']['ﾊﾟｰﾄ研修在籍期間月日区分']) ?>">
+                    <?php If ( h($kintaiData['new']['ﾊﾟｰﾄ研修期間区分']) === '在籍期間' ) : ?>
+                        <span><?= h($kintaiData['new']['ﾊﾟｰﾄ研修在籍期間月日区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="record-cell-kintai-time">
+                    ﾊﾟｰﾄ研修期間
+                </td>
+                <td class="<?= h($kintaiData['className']['ﾊﾟｰﾄ研修期間']) ?>">
+                    <span><?= h($kintaiData['old']['ﾊﾟｰﾄ研修期間']) ?></span>
+                </td>
+                <td class="<?= h($kintaiData['className']['ﾊﾟｰﾄ研修期間']) ?>">
+                    <span><?= h($kintaiData['new']['ﾊﾟｰﾄ研修期間']) ?></span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="record-cell-kintai-time">
+                    ｱﾙﾊﾞｲﾄ研修期間区分
+                </td>
+                <td class="<?= h($kintaiData['className']['ｱﾙﾊﾞｲﾄ研修期間区分']) ?>">
+                    <span><?= h($kintaiData['old']['ｱﾙﾊﾞｲﾄ研修期間区分']) ?></span>
+                </td>
+                <td class="<?= h($kintaiData['className']['ｱﾙﾊﾞｲﾄ研修期間区分']) ?>">
+                    <span><?= h($kintaiData['new']['ｱﾙﾊﾞｲﾄ研修期間区分']) ?></span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="record-cell-kintai-time">
+                    ｱﾙﾊﾞｲﾄ研修在籍期間月日区分
+                </td>
+                <td class="<?= h($kintaiData['className']['ｱﾙﾊﾞｲﾄ研修在籍期間月日区分']) ?>">
+                    <?php If ( h($kintaiData['old']['ｱﾙﾊﾞｲﾄ研修期間区分']) === '在籍期間' ) : ?>
+                        <span><?= h($kintaiData['old']['ｱﾙﾊﾞｲﾄ研修在籍期間月日区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+                <td class="<?= h($kintaiData['className']['ｱﾙﾊﾞｲﾄ研修在籍期間月日区分']) ?>">
+                    <?php If ( h($kintaiData['new']['ｱﾙﾊﾞｲﾄ研修期間区分']) === '在籍期間' ) : ?>
+                        <span><?= h($kintaiData['new']['ｱﾙﾊﾞｲﾄ研修在籍期間月日区分']) ?></span>
+                    <?php Endif; ?>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" class="record-cell-kintai-time">
+                    ｱﾙﾊﾞｲﾄ研修期間
+                </td>
+                <td class="<?= h($kintaiData['className']['ｱﾙﾊﾞｲﾄ研修期間']) ?>">
+                    <span><?= h($kintaiData['old']['ｱﾙﾊﾞｲﾄ研修期間']) ?></span>
+                </td>
+                <td class="<?= h($kintaiData['className']['ｱﾙﾊﾞｲﾄ研修期間']) ?>">
+                    <span><?= h($kintaiData['new']['ｱﾙﾊﾞｲﾄ研修期間']) ?></span>
                 </td>
             </tr>
             <tr>

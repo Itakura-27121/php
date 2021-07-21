@@ -25,6 +25,7 @@ use App\Common\Utility\DateTimeUtility;
  * @category DataAccessObject
  * @version  Rev 18.8.29  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
+ * @version  Rev 21.7.19  No222_勤怠データ再計算における人件費処理の改修 by 倉元
  */
 class Tbf320Dao extends BaseKintaiDao
 {
@@ -103,10 +104,10 @@ SELECT
   , M_企業修正.ＦＣ店舗設定
 FROM M_企業修正 WITH (NOLOCK)
   LEFT JOIN M_店舗 WITH (NOLOCK)
-    ON M_企業修正.企業CD = M_店舗.FCｵｰﾅｰ企業CD 
+    ON M_企業修正.企業CD = M_店舗.FCｵｰﾅｰ企業CD
 WHERE
-  M_店舗.企業CD = :kigyoCode 
-  AND M_店舗.FCｵｰﾅｰ企業CD <> 0 
+  M_店舗.企業CD = :kigyoCode
+  AND M_店舗.FCｵｰﾅｰ企業CD <> 0
 ORDER BY
   M_企業修正.ＦＣ店舗設定 DESC
 SQL;
@@ -132,7 +133,7 @@ SELECT
   FCｵｰﾅｰ企業CD
 FROM M_店舗 WITH (NOLOCK)
 WHERE
-  企業CD = :kigyoCode 
+  企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
 SQL;
         //プリペアドステートメント
@@ -544,7 +545,7 @@ UPDATE WB_違算人件費再計算対象
 SET
   選択フラグ = :selectFlag
 WHERE
-  AspitID = :aspitId 
+  AspitID = :aspitId
   AND 作成日時 = :createDateTime
   AND 表示順 = :displayOrder
 SQL;
@@ -617,6 +618,11 @@ SQL;
         $sql .= " , CASE 研修単価区分 WHEN 1 THEN '' WHEN 2 THEN '' ELSE STR(研修日給) END AS 研修日給";
         $sql .= " , CASE WHEN 交通費適用区分 = 1 THEN '交通費' ELSE 'マイカー通勤' END AS 交通費適用区分";
         $sql .= " , CASE WHEN 交通費適用区分 = 1 THEN '' ELSE STR(通勤距離, 5, 1) END AS 通勤距離";
+        $sql .= " , CASE WHEN 研修者区分 = 0 THEN '研修者でなし' ELSE '研修者である' END AS　研修者区分";
+        $sql .= " , CASE WHEN 研修期間設定区分 = 0 THEN '勤怠基本マスタに準拠' ELSE '個人設定' END AS　研修期間設定区分";
+        $sql .= " , CASE 研修期間区分 WHEN 0 THEN '在籍期間'　WHEN 1 THEN '勤務日数' ELSE '勤務時間' END AS　研修期間区分";
+        $sql .= " , CASE WHEN 研修在籍期間月日区分 = 0 THEN '月' ELSE '日' END AS　研修在籍期間月日区分";
+        $sql .= " , 研修期間";
         if ($isSelectShainDataNew) {
             //新データ
             $sql .= ' FROM M_社員 WK_社員 WITH (NOLOCK)';
@@ -894,6 +900,15 @@ SQL;
         $sql .= " , CASE WHEN 金額計算端数 = 0 THEN '切り上げ' WHEN 金額計算端数 = 1 THEN '切り捨て' ELSE '四捨五入' END 金額計算端数";
         $sql .= " , CASE 月給計上 WHEN 0 THEN '対象月の日数で日割' WHEN 1 THEN '最終出勤日に一括計上' WHEN 2 THEN '所定日数割で計上' ELSE '所定時間割で計上' END 月給計上";
         $sql .= " , CASE 交通費計上 WHEN 0 THEN '対象月の日数で日割' WHEN 1 THEN '最終出勤日に一括計上' ELSE '所定日数割で計上' END 交通費計上";
+        $sql .= " , CASE 社員研修期間区分 WHEN 0 THEN '在籍期間' WHEN 1 THEN '勤務日数' ELSE '勤務時間' END 社員研修期間区分";
+        $sql .= " , CASE 社員研修在籍期間月日区分 WHEN 0 THEN '月' ELSE '日' END 社員研修在籍期間月日区分";
+        $sql .= " , STR(社員研修期間) 社員研修期間";
+        $sql .= " , CASE ﾊﾟｰﾄ研修期間区分 WHEN 0 THEN '在籍期間' WHEN 1 THEN '勤務日数' ELSE '勤務時間' END ﾊﾟｰﾄ研修期間区分";
+        $sql .= " , CASE ﾊﾟｰﾄ研修在籍期間月日区分 WHEN 0 THEN '月' ELSE '日' END ﾊﾟｰﾄ研修在籍期間月日区分";
+        $sql .= " , STR(ﾊﾟｰﾄ研修期間) ﾊﾟｰﾄ研修期間";
+        $sql .= " , CASE ｱﾙﾊﾞｲﾄ研修期間区分 WHEN 0 THEN '在籍期間' WHEN 1 THEN '勤務日数' ELSE '勤務時間' END ｱﾙﾊﾞｲﾄ研修期間区分";
+        $sql .= " , CASE ｱﾙﾊﾞｲﾄ研修在籍期間月日区分 WHEN 0 THEN '月' ELSE '日' END ｱﾙﾊﾞｲﾄ研修在籍期間月日区分";
+        $sql .= " , STR(ｱﾙﾊﾞｲﾄ研修期間) ｱﾙﾊﾞｲﾄ研修期間";
         $sql .= " , STR(出勤時間) + '分' 端数処理_出勤時間";
         $sql .= " , STR(退勤時間) + '分' 端数処理_退勤時間";
         $sql .= " , STR(休憩時間) + '分' 端数処理_休憩時間";
@@ -2525,7 +2540,7 @@ SELECT
   処理ｽﾃｰﾀｽ
 FROM L_違算人件費再計算2018 WITH(NOLOCK)
 WHERE
-  ID = :shoriId 
+  ID = :shoriId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

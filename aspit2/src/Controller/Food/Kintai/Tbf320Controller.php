@@ -35,6 +35,7 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 18.8.29  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
+ * @version  Rev 21.7.19  No222_勤怠データ再計算における人件費処理の改修 by 倉元
  */
 class Tbf320Controller extends BaseAspitKintaiController
 {
@@ -1606,6 +1607,15 @@ class Tbf320Controller extends BaseAspitKintaiController
                 $kintaiData['old']['金額計算端数'] = '';
                 $kintaiData['old']['月給計上'] = '';
                 $kintaiData['old']['交通費計上'] = '';
+                $kintaiData['old']['社員研修期間区分'] = '';
+                $kintaiData['old']['社員研修在籍期間月日区分'] = '';
+                $kintaiData['old']['社員研修期間'] = '';
+                $kintaiData['old']['ﾊﾟｰﾄ研修期間区分'] = '';
+                $kintaiData['old']['ﾊﾟｰﾄ研修在籍期間月日区分'] = '';
+                $kintaiData['old']['ﾊﾟｰﾄ研修期間'] = '';
+                $kintaiData['old']['ｱﾙﾊﾞｲﾄ研修期間区分'] = '';
+                $kintaiData['old']['ｱﾙﾊﾞｲﾄ研修在籍期間月日区分'] = '';
+                $kintaiData['old']['ｱﾙﾊﾞｲﾄ研修期間'] = '';
                 $kintaiData['old']['端数処理_出勤時間'] = '';
                 $kintaiData['old']['端数処理_退勤時間'] = '';
                 $kintaiData['old']['端数処理_休憩時間'] = '';
@@ -2104,6 +2114,11 @@ class Tbf320Controller extends BaseAspitKintaiController
                 $shainData['old']['新単価UP適用区分'] = '';
                 $shainData['old']['新日給'] = '';
                 $shainData['old']['新月給'] = '';
+                $shainData['old']['研修者区分'] = '';
+                $shainData['old']['研修期間設定区分'] = '';
+                $shainData['old']['研修期間区分'] = '';
+                $shainData['old']['研修在籍期間月日区分'] = '';
+                $shainData['old']['研修期間'] = '';
                 $shainData['old']['研修単価区分'] = '';
                 $shainData['old']['研修時給'] = '';
                 $shainData['old']['研修日給'] = '';

@@ -51,6 +51,7 @@
  *
  * @version Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
+ * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  */
 
 //DateObj
@@ -1075,7 +1076,7 @@ function asUpdateDownload(vData) {
             } else if (json.exeStatusFlag === "retry") {
                 //バッチ起動チェックエラー（1秒後リトライ）
                 var objRetryCount = $("#retryCount");
-                var numRetryCount = parseInt(objRetryCount.val()) + 1;
+                var numRetryCount = parseInt(objRetryCount.val(),10) + 1;
                 objRetryCount.val(numRetryCount);
                 if (objRetryCount.val() >= 3) {
                     asShowMainMessage(json.resultMessage);
