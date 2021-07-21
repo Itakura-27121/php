@@ -54,6 +54,7 @@
  * @version  Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
  * @version  Rev 20.8.11  【保守】No.180 交通費が反映してる日としていない日がある(help-5843) by 松尾
+ * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  */
 
 var urlString = "";
