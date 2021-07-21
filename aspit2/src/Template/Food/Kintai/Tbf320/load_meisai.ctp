@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var array         $meisaiFormData
  * @var int           $meisaiCheckCount
+ * @version  Rev 21.7.20 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  */
 ?>
 

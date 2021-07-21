@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var array         $trafficCostData
  * @var array         $requestData
  * @var array         $shainFixedTimeSettingData
+ * @version  Rev 21.7.12 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  */
 ?>
 

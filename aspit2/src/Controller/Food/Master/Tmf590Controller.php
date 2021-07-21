@@ -392,9 +392,9 @@ class Tmf590Controller extends BaseAspitMasterController
                 $kintaiMasterDataList['人件費端数'] !== $baseInformationDataList['personalCostHasu'] ||
                 $kintaiMasterDataList['月給計上'] !== $baseInformationDataList['salaryOfMonthCalculateMethod'] ||
                 $kintaiMasterDataList['月給変動単価算出区分'] !== $baseInformationDataList['salaryOfMonthTankaCalculate'] ||
-                $kintaiMasterDataList['社員研修期間区分'] === $baseInformationDataList['trainTermKubunShain'] ||
-                $kintaiMasterDataList['社員研修在籍期間月日区分'] === $baseInformationDataList['trainTermUnitShain'] ||
-                $kintaiMasterDataList['社員研修期間'] === $baseInformationDataList['trainTermValueShain']){
+                $kintaiMasterDataList['社員研修期間区分'] !== $baseInformationDataList['trainTermKubunShain'] ||
+                $kintaiMasterDataList['社員研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitShain'] ||
+                $kintaiMasterDataList['社員研修期間'] !== $baseInformationDataList['trainTermValueShain']){
 
                 //----人件費
                 $dao->insertKintaiReCalculatePersonalCost_Work($baseInformationDataList, $kintaiMasterDataList, $getsudo, $getsudoDate, true);
@@ -436,12 +436,12 @@ class Tmf590Controller extends BaseAspitMasterController
                 $kintaiMasterDataList['人件費端数'] !== $baseInformationDataList['personalCostHasu'] ||
                 $kintaiMasterDataList['月給計上'] !== $baseInformationDataList['salaryOfMonthCalculateMethod'] ||
                 $kintaiMasterDataList['月給変動単価算出区分'] !== $baseInformationDataList['salaryOfMonthTankaCalculate'] ||
-                $kintaiMasterDataList['ﾊﾟｰﾄ研修期間区分'] === $baseInformationDataList['trainTermKubunPart'] ||
-                $kintaiMasterDataList['ﾊﾟｰﾄ研修在籍期間月日区分'] === $baseInformationDataList['trainTermUnitPart'] ||
-                $kintaiMasterDataList['ﾊﾟｰﾄ研修期間'] === $baseInformationDataList['trainTermValuePart'] ||
-                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間区分'] === $baseInformationDataList['trainTermKubunArbeit'] ||
-                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修在籍期間月日区分'] === $baseInformationDataList['trainTermUnitArbeit'] ||
-                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間'] === $baseInformationDataList['trainTermValueArbeit']){
+                $kintaiMasterDataList['ﾊﾟｰﾄ研修期間区分'] !== $baseInformationDataList['trainTermKubunPart'] ||
+                $kintaiMasterDataList['ﾊﾟｰﾄ研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitPart'] ||
+                $kintaiMasterDataList['ﾊﾟｰﾄ研修期間'] !== $baseInformationDataList['trainTermValuePart'] ||
+                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間区分'] !== $baseInformationDataList['trainTermKubunArbeit'] ||
+                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitArbeit'] ||
+                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間'] !== $baseInformationDataList['trainTermValueArbeit']){
 
                 //----人件費
                 $dao->insertKintaiReCalculatePersonalCost_Work($baseInformationDataList, $kintaiMasterDataList, $getsudoPa, $getsudoDatePa, false);

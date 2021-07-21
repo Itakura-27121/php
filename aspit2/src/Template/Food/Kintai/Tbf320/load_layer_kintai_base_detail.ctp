@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $meisaiData
  * @var array         $className
  * @var string        $resultMessage
+ * @version  Rev 21.7.12 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  */
 ?>
 
