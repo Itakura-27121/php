@@ -57,8 +57,9 @@
  * @version Rev 2018.3.5  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version Rev 19.1.11   No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応 by 益田
  * @version Rev 19.3.11   No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
- * @version Rev 19.9.26 【保守対応】前日判断フラグがクリアされない不具合修正(help-4585) by tamura
+ * @version Rev 19.9.26  【保守対応】前日判断フラグがクリアされない不具合修正(help-4585) by tamura
  * @version Rev 19.11.12 No.17_089 勤怠大改修PJ_3次（s-682） 打刻時に締済、確認済の場合、エラーメッセージ表示する修正 by 力久
+ * @version Rev 21.7.27  【保守対応】 No.263 打刻がされない（help-6879） by 鈴木
  */
 
 //編集フラグ
@@ -903,17 +904,15 @@ function afCheckTimeRecorderDisplay(vData) {
             $baseToday.val(jsonData["kintaiMasterData"]["本日日付"]);
             if (jsonData["alertMessage"]["yesterday"] !== "") {
                 if (confirm(jsonData["alertMessage"]["yesterday"]) === true) {
-                    //日付を前日/日付ﾌﾗｸﾞを前日
-                    //$("#hidToday").val(jsonData["kintaiMasterData"]["前日日付"]); TODO:要らない気がする※「hidToday」の使用次第では要るかも
-                    $("#hidYesterdayFlg").val("1");
+                    //前日を指定
+                    $("#hidConfirmDay").val(jsonData["alertMessage"]["confirmYesterday"]);
                 } else {
-                    //日付を本日/日付ﾌﾗｸﾞを本日
-                    //$("#hidToday").val($("#hidBaseToday").val()); TODO:要らない気がする※「hidToday」の使用次第では要るかも
-                    $("#hidYesterdayFlg").val("0");
+                    //本日を指定
+                    $("#hidConfirmDay").val(jsonData["alertMessage"]["confirmToday"]);
                 }
             } else {
-                //アラートメッセージなし時(前日、当日勤怠実績無など)は、日付を本日/日付ﾌﾗｸﾞを本日
-                $("#hidYesterdayFlg").val("0");
+                //アラートメッセージなし時(前日、当日勤怠実績無など)は、日付指定無し
+                $("#hidConfirmDay").val("");
             }
             dfd.resolve();
 
@@ -1826,7 +1825,7 @@ function asResetEmployeeInfo(vClearInput) {
 
     // 隠し項目（日時情報）
     //$("#hidToday").val($("#hidBaseToday").val()); TODO:要らない気がする
-    $("#hidYesterdayFlg").val("0");
+    $("#hidConfirmDay").val("0");
 
     // 隠し項目（打刻時刻情報）
     $("#hidTimeIn").val("");
