@@ -1825,7 +1825,7 @@ function asResetEmployeeInfo(vClearInput) {
 
     // 隠し項目（日時情報）
     //$("#hidToday").val($("#hidBaseToday").val()); TODO:要らない気がする
-    $("#hidConfirmDay").val("0");
+    $("#hidConfirmDay").val("");
 
     // 隠し項目（打刻時刻情報）
     $("#hidTimeIn").val("");
