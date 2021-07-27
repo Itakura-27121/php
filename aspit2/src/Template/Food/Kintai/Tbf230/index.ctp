@@ -32,6 +32,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.1.11  No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応 by 益田
  * @version Rev 19.3.11  No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
  * @version Rev 19.11.12 No.17_089 勤怠大改修PJ_3次（s-682） 打刻時に締済、確認済の場合、エラーメッセージ表示する修正 by 力久
+ * @version Rev 21.7.27  【保守対応】 No.263 打刻がされない（help-6879） by 鈴木
  *
  * ・コントローラーで設定したView変数
  */
@@ -252,7 +253,7 @@ use App\View\AspitFoodView;
         <?php /*翌日日付*/ ?>
         <input type="hidden" id="hidTomorrow" name="hidTomorrow" value="<?= h($kintaiMasterData['翌日日付']) ?>">
         <?php /*前日判定ﾌﾗｸﾞ*/ ?>
-        <input type="hidden" id="hidYesterdayFlg" name="hidYesterdayFlg" value="0">
+        <input type="hidden" id="hidConfirmDay" name="hidConfirmDay" value="">
         <?php /*保持用当日日付*/ ?>
         <input type="hidden" id="hidBaseToday" name="hidBaseToday" value="<?= h($kintaiMasterData['本日日付']) ?>">
         <?php /*日付切替時間*/ ?>
