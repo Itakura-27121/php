@@ -253,7 +253,7 @@ use App\View\AspitFoodView;
         <?php /*翌日日付*/ ?>
         <input type="hidden" id="hidTomorrow" name="hidTomorrow" value="<?= h($kintaiMasterData['翌日日付']) ?>">
         <?php /*前日判定ﾌﾗｸﾞ*/ ?>
-        <input type="hidden" id="hidConfirmDay" name="hidConfirmDay" value="0">
+        <input type="hidden" id="hidConfirmDay" name="hidConfirmDay" value="">
         <?php /*保持用当日日付*/ ?>
         <input type="hidden" id="hidBaseToday" name="hidBaseToday" value="<?= h($kintaiMasterData['本日日付']) ?>">
         <?php /*日付切替時間*/ ?>
