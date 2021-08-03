@@ -37,7 +37,7 @@ use Cake\Http\Response;
  * @version  Rev 2018.3.5 No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version  Rev 19.1.11  No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応 by 益田
  * @version  Rev 19.3.11  No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
- * @version  Rev 19.9.26  【保守対応】前日判断フラグがクリアされない不具合修正(help-4585) by tamura
+ * @version  Rev 19.9.26 【保守対応】前日判断フラグがクリアされない不具合修正(help-4585) by tamura
  * @version  Rev 19.11.12 No.17_089 勤怠大改修PJ_3次（s-682） 打刻時に締済、確認済の場合、エラーメッセージ表示する修正 by 力久
  * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  * @version  Rev 21.7.27  【保守対応】 No.263 打刻がされない（help-6879） by 鈴木
@@ -45,7 +45,7 @@ use Cake\Http\Response;
 class Tbf230Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '21.7.27';
+    const REVISION = '21.7.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
@@ -328,8 +328,8 @@ class Tbf230Controller extends BaseAspitKintaiController
                 $tmpResultCode = KintaiCommonResultCode::ERROR_OTHERS;
             } else {
                 // 打刻日付判定
-                if ($request["hidConfirmDay"] !== "") {
-                    $request["targetDate"] = $request["hidConfirmDay"];
+                if ($request["hidYesterdayFlg"] === "1") {
+                    $request["targetDate"] = $request["hidYesterday"];
                 } else {
                     $request["targetDate"] = $request["hidToday"];
                 }
@@ -609,7 +609,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         //Dao
         $dao = new Tbf230Dao($this);
         $request = $this->request->getData();
-        $alertMessage = ["yesterday" => "", "employee" => "", "password" => "", "confirmToday" => "", "confirmYesterday" => ""];
+        $alertMessage = ["yesterday" => "", "employee" => "", "password" => ""];
         $password = $request["inputEmployeePassword"];
         $errorInfo = ["isError" => "0", "message" => ""];
 
@@ -617,8 +617,9 @@ class Tbf230Controller extends BaseAspitKintaiController
             //マスタ・日付の取得
             $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
             //年月日まるめ処理を行う (まるめによる年月日繰り越し対応)
-            $confirmToday = $dao->getRoundDay("", "", $kintaiMasterData);
-            $confirmYesterday = date("Y/m/d", strtotime($confirmToday . " -1 days"));
+            $kintaiMasterData["本日日付"] = $dao->getRoundDay("", "", $kintaiMasterData);
+            $kintaiMasterData["前日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " -1 days"));
+            $kintaiMasterData["翌日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " 1 days"));
 
             // 社員CD取得
             if ($request["hidEmployeeDisplayKubun"] === self::EMPLOYEE_DISPLAY_CODE) {
@@ -632,7 +633,7 @@ class Tbf230Controller extends BaseAspitKintaiController
                 $request["hidKigyoCode"]
                 , $request["hidTenpoCode"]
                 , $realEmployeeCode
-                , $confirmToday
+                , $kintaiMasterData["本日日付"]
             );
             if ($existEmployee !== true) {
                 $alertMessage["employee"] .= "該当する従業員は存在しません";
@@ -656,14 +657,12 @@ class Tbf230Controller extends BaseAspitKintaiController
             $needAlertYesterdayOutDakoku = $dao->selectNeedAlertYesterdayOutDakoku(
                 $request["hidKigyoCode"]
                 , $realEmployeeCode
-                , $confirmYesterday
+                , $kintaiMasterData["前日日付"]
             );
             if ($needAlertYesterdayOutDakoku === true) {
-                $alertMessage["yesterday"] .= $confirmYesterday . "の退勤が打刻されていません。\n";
-                $alertMessage["yesterday"] .= $confirmYesterday . "の打刻の場合はOKを\n";
-                $alertMessage["yesterday"] .= $confirmToday . "の打刻の場合はキャンセルを押下してください。";
-                $alertMessage["confirmYesterday"] .= $confirmYesterday;
-                $alertMessage["confirmToday"] .= $confirmToday;
+                $alertMessage["yesterday"] .= $kintaiMasterData["前日日付"] . "の退勤が打刻されていません。\n";
+                $alertMessage["yesterday"] .= $kintaiMasterData["前日日付"] . "の打刻の場合はOKを\n";
+                $alertMessage["yesterday"] .= $kintaiMasterData["本日日付"] . "の打刻の場合はキャンセルを押下してください。";
             }
         } catch (AspitNoRecordException $e) {
             $errorInfo["isError"] = "1";
@@ -713,8 +712,8 @@ class Tbf230Controller extends BaseAspitKintaiController
             $kintaiMasterData["翌日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " 1 days"));
 
             // 打刻日付判定
-            if ($request["hidConfirmDay"] !== "") {
-                $request["targetDate"] = $request["hidConfirmDay"];
+            if ($request["hidYesterdayFlg"] === "1") {
+                $request["targetDate"] = $request["hidYesterday"];
             } else {
                 $request["targetDate"] = $request["hidToday"];
             }
@@ -723,7 +722,7 @@ class Tbf230Controller extends BaseAspitKintaiController
                 , $request["hidTenpoCode"]
                 , $realEmployeeCode
                 , $request["targetDate"]
-            );
+            ); //TODO:従業員を選択したあとの処理なので、Confirm(hidYesterdayFlg)の結果を元に「targetDate」を変更
 
             // 現在の部署が店舗に存在するかの確認
             $existsBusho = $dao->selectExistsBushoInTenpo($request["hidKigyoCode"]
@@ -814,11 +813,11 @@ class Tbf230Controller extends BaseAspitKintaiController
         $employeeCode = $request["inputEmployeeCode"];
 
         // 打刻日付判定
-        if ($request["hidConfirmDay"] !== "") {
-            $today = $request["hidConfirmDay"];
+        if ($request["hidYesterdayFlg"] === "1") {
+            $today = $request["hidYesterday"];
         } else {
             $today = $request["hidToday"];
-        }
+        } //TODO:従業員を選択したあとの処理なので、Confirm(hidYesterdayFlg)の結果を元に「$today」を変更
 
         // 変更前パスワードチェック
         try {
