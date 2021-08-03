@@ -8,6 +8,11 @@ define('UPLOAD_FILE_SIZE_MAX_MB', 15);
  * holidays-aspit.jsのリビジョン
  */
 define('HOLIDAYS_ASPIT_JS_REVISION', '21.7.14');
+/**
+ * Aspitモバイルアプリの許容最低バージョン
+ * （このバージョン未満ならばアプリ更新を促す）
+ */
+define('ASPIT_APP_ALLOWABLE_VERSION', '1.0.0');
 
 //グローバル関数設定
 if (!function_exists('lfToBr')) {

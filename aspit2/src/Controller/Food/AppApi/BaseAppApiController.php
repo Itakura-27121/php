@@ -12,6 +12,7 @@ use App\Common\Item\AspitAppAccessData;
 use App\Common\Item\AspitItem;
 use App\Common\Item\AspitSession;
 use App\Common\Logger\AspitLogger;
+use App\Controller\Component\AspitAppAuthComponent;
 use Cake\Controller\Controller;
 use Cake\Event\Event;
 use Cake\Http\Response;
@@ -24,6 +25,7 @@ use Throwable;
  *
  * 画面とは大幅に事情が違うので、BaseAspitControllerを継承しない。
  *
+ * @property AspitAppAuthComponent $AspitAppAuth
  * @category Controller
  * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発
  */
@@ -32,23 +34,31 @@ abstract class BaseAppApiController extends Controller implements AspitItem
     /** SQLクエリのタイムアウト秒数のデフォルト値（30秒） */
     private const QUERY_TIMEOUT_SECOND_DEFAULT = 30;
 
+    //region フィールド
     /** @var string プログラムID */
     private $programId = '';
     /** @var array データベースコネクションのリスト */
     private $_connectionList = [];
     /** @var AspitLogger ロガー。 */
     protected $logger;
-    /** @var AspitSession AspitSessionの代用。 */
+    /** @var AspitAppAccessData AspitSessionの代用。 */
     protected $aspitAppAccessData;
-
+    //endregion
 
     /**
      * 初期処理
+     *
+     * @throws Exception
      */
     public function initialize()
     {
         //・Controllerの処理を呼ぶ
         parent::initialize();
+
+        //・リクエストハンドリング用コンポーネントのロード
+        $this->loadComponent('RequestHandler');
+        //・アクセストークン認証用コンポーネントのロード
+        $this->loadComponent('AspitAppAuth');
 
         //・パラメータ初期化
         $this->programId = mb_strtolower($this->name);
@@ -143,9 +153,7 @@ abstract class BaseAppApiController extends Controller implements AspitItem
         } catch (Throwable $e) {
             $pdo->rollBack();
             $code = $e->getCode();
-            if (is_int($code)) {
-                $code = (int)$code;
-            } else {
+            if (!is_int($code)) {
                 $code = CODE_UNEXPECTED_ERROR;
             }
             throw new AspitException($e->getMessage(), $code, $e);
@@ -197,5 +205,17 @@ abstract class BaseAppApiController extends Controller implements AspitItem
     public function getAspitSession(): AspitSession
     {
         return $this->aspitAppAccessData;
+    }
+
+    /**
+     * AspitAppAccessDataにアクセスユーザのデータを設定する。
+     *
+     * AspitAppAuthComponent用のメソッド
+     *
+     * @param array $accessData アクセスユーザのデータ
+     */
+    public function setAppAccessData(array $accessData)
+    {
+        $this->aspitAppAccessData->setAccessData($accessData);
     }
 }
