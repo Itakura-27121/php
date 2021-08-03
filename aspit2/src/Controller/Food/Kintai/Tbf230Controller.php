@@ -40,6 +40,7 @@ use Cake\Http\Response;
  * @version  Rev 19.9.26 【保守対応】前日判断フラグがクリアされない不具合修正(help-4585) by tamura
  * @version  Rev 19.11.12 No.17_089 勤怠大改修PJ_3次（s-682） 打刻時に締済、確認済の場合、エラーメッセージ表示する修正 by 力久
  * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version  Rev 21.7.27  【保守対応】 No.263 打刻がされない（help-6879） by 鈴木
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
@@ -193,6 +194,10 @@ class Tbf230Controller extends BaseAspitKintaiController
             $headerData = $dao->selectHeaderData($kigyoCode, $tenpoCode);
             $timeRecorderData = $dao->selectTimeRecorderData($kigyoCode, $tenpoCode);
             $kintaiMasterData = $dao->selectKintaiMasterData($kigyoCode, $tenpoCode);
+            //年月日まるめ処理を行う (まるめによる年月日繰り越し対応)
+            $kintaiMasterData["本日日付"] = $dao->getRoundDay("", "", $kintaiMasterData);
+            $kintaiMasterData["前日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " -1 days"));
+            $kintaiMasterData["翌日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " 1 days"));
 
             // Element分岐：Layout Type 従来or簡易
             $elementPath = $this->elementPath;
@@ -312,6 +317,10 @@ class Tbf230Controller extends BaseAspitKintaiController
             //サーバー時間取得
             $now = date_create("now")->format("Y/m/d H:i:s");
             $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
+            //年月日まるめ処理を行う (まるめによる年月日繰り越し対応)
+            $kintaiMasterData["本日日付"] = $dao->getRoundDay("", "", $kintaiMasterData);
+            $kintaiMasterData["前日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " -1 days"));
+            $kintaiMasterData["翌日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " 1 days"));
 
             // データチェック
             if (!$dao->validateDakokuData($request)) {
@@ -697,6 +706,10 @@ class Tbf230Controller extends BaseAspitKintaiController
             //サーバー時間取得
             $now = date_create("now")->format("Y/m/d H:i:s");
             $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
+            //年月日まるめ処理を行う (まるめによる年月日繰り越し対応)
+            $kintaiMasterData["本日日付"] = $dao->getRoundDay("", "", $kintaiMasterData);
+            $kintaiMasterData["前日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " -1 days"));
+            $kintaiMasterData["翌日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " 1 days"));
 
             // 打刻日付判定
             if ($request["hidYesterdayFlg"] === "1") {
