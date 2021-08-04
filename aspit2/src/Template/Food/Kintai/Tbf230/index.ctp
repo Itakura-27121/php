@@ -27,12 +27,12 @@ use App\View\AspitFoodView;
  * @var string        $duplicateMessage
  * @var string        $bottomElementFile
  * @var string        $userId
- *
+ * 
  * @version Rev 18.3.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version Rev 19.1.11  No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応 by 益田
  * @version Rev 19.3.11  No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
  * @version Rev 19.11.12 No.17_089 勤怠大改修PJ_3次（s-682） 打刻時に締済、確認済の場合、エラーメッセージ表示する修正 by 力久
- *
+ * 
  * ・コントローラーで設定したView変数
  */
 ?>
