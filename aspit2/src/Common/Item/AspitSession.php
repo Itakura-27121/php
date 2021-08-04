@@ -19,6 +19,7 @@ use Cake\Http\Session;
  * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
  * @version  Rev 19.4.12  No.18_044 食材別出荷入力の機能追加(s-858) deviceNumber()の使用禁止注意書き追加及び、「use DeviceTrait;」の追加 by 吉村
  * @version  Rev 20.2.12  No.80 ＰＨＰバージョンアップ対応（検証フェーズ） 「Cake\Network\Session」→「Cake\Http\Session」 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発
  */
 class AspitSession
 {
@@ -77,9 +78,9 @@ class AspitSession
     /**
      * コンストラクタ。
      *
-     * @param Session $session セッションオブジェクト。
+     * @param Session|null $session セッションオブジェクト。
      */
-    public function __construct(Session $session)
+    public function __construct(?Session $session)
     {
         $this->session = $session;
     }

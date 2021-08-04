@@ -61,6 +61,7 @@ Router::prefix('portal', function (RouteBuilder $routes) {
  * 業務画面用のモジュール毎のルーティング
  *
  * food/api             : 共通機能用
+ * food/app_api         : モバイルアプリAPI用
  * food/uriage          : 売上管理機能用（旧：ta）
  * food/kintai          : 勤怠機能用（旧：tb）
  * food/chourikoutei    : 調理工程（旧：tc）
@@ -81,6 +82,9 @@ Router::prefix('portal', function (RouteBuilder $routes) {
  */
 Router::prefix('food/api', function (RouteBuilder $routes) {
   $routes->fallbacks('DashedRoute');
+});
+Router::prefix('food/app_api', function (RouteBuilder $routes) {
+    $routes->fallbacks('DashedRoute');
 });
 Router::prefix('food/uriage', function (RouteBuilder $routes) {
   $routes->fallbacks('DashedRoute');
