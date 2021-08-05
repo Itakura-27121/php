@@ -974,16 +974,16 @@ SQL;
         }
 
         if ($compareTime > $roundTime) {
-            $tmpHour = substr("00" . (string)((int)(substr($roundTime, 0, 2)) + 24), 0, -2);
-            $tmpMinute = substr($roundTime, 0, -2);
+            $tmpHour = substr("00" . (string)((int)(substr($roundTime, 0, 2)) + 24), -2);
+            $tmpMinute = substr($roundTime, -2);
             $compareRoundTime = $tmpHour . ":" . $tmpMinute;
         } else {
             $compareRoundTime = $roundTime;
         }
 
         if ($compareTime > $kintaiMasterData["日付切替時刻"]) {
-            $tmpHour = substr("00" . (string)((int)(substr($kintaiMasterData["日付切替時刻"], 0, 2)) + 24), 0, -2);
-            $tmpMinute = substr($roundTime, 0, -2);
+            $tmpHour = substr("00" . (string)((int)(substr($kintaiMasterData["日付切替時刻"], 0, 2)) + 24), -2);
+            $tmpMinute = substr($kintaiMasterData["日付切替時刻"], -2);
             $compareSwitchTime = $tmpHour . ":" . $tmpMinute;
         } else {
             $compareSwitchTime = $kintaiMasterData["日付切替時刻"];
