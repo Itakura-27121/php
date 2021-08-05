@@ -2506,7 +2506,7 @@ SELECT
 , [TMP_社員].[給与区分]
 , :timeRoundReCalculateFlag1
 FROM (
-{$this->createSQLReCalculateTargetShainInformation(true, $isFcChange, '', '')}
+{$this->createSQLReCalculateTargetShainInformation(true, $isFcChange, '', 'WHERE [M_社員].[研修単価区分] != 1 ')}
 ) AS TMP_社員
 
 SQL;
@@ -2738,7 +2738,7 @@ SELECT
 , :targetDateTo
 , [TMP_社員].[給与区分]
 FROM (
-{$this->createSQLReCalculateTargetShainInformation(true, $isFcChange, '', '')}
+{$this->createSQLReCalculateTargetShainInformation(true, $isFcChange, '', 'WHERE [M_社員].[研修単価区分] != 1 ')}
 ) AS TMP_社員
 SQL;
         if (number_format((double)$kintaiMasterDataList['交通費上限'], 4) !== number_format((double)$baseInformationDataList['trafficCostKigyoLimitSetting'], 4)) {
@@ -2931,7 +2931,7 @@ SELECT
 , [TMP_社員].[給与区分]
 , :timeRoundReCalculateFlag1
 FROM (
-{$this->createSQLReCalculateTargetShainInformation(true, false, '', '')}
+{$this->createSQLReCalculateTargetShainInformation(true, false, '', 'WHERE [M_社員].[研修単価区分] != 1 ')}
 ) AS TMP_社員
 
  WHERE [TMP_社員].[参照企業CD] = :kigyoCode
@@ -3073,7 +3073,7 @@ SELECT
 , :targetDateTo
 , [TMP_社員].[給与区分]
 FROM (
-{$this->createSQLReCalculateTargetShainInformation(true, false, '', '')}
+{$this->createSQLReCalculateTargetShainInformation(true, false, '', 'WHERE [M_社員].[研修単価区分] != 1 ')}
 ) AS TMP_社員
 SQL;
         if ($dataList['マスタ']['交通費上限'] !== $dataList['更新値']['trafficCostKigyoLimitSetting']) {

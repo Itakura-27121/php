@@ -2582,7 +2582,7 @@ class Tmf611Controller extends BaseAspitMasterController
             return false;
         }
         //研修単価区分
-        if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun']) {
+        if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun'] AND $shainData_after['trainingTankaKubun'] !== '1') {
             return false;
         }
         //研修時給
@@ -2876,7 +2876,7 @@ class Tmf611Controller extends BaseAspitMasterController
             return false;
         }
         //研修単価区分
-        if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun']) {
+        if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun'] AND $shainData_after['trainingTankaKubun'] !== '1') {
             return false;
         }
         //研修時給
