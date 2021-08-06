@@ -436,12 +436,12 @@ class Tmf590Controller extends BaseAspitMasterController
                 $kintaiMasterDataList['人件費端数'] !== $baseInformationDataList['personalCostHasu'] ||
                 $kintaiMasterDataList['月給計上'] !== $baseInformationDataList['salaryOfMonthCalculateMethod'] ||
                 $kintaiMasterDataList['月給変動単価算出区分'] !== $baseInformationDataList['salaryOfMonthTankaCalculate'] ||
-                $kintaiMasterDataList['ﾊﾟｰﾄ研修期間区分'] !== $baseInformationDataList['trainTermKubunPart'] ||
-                $kintaiMasterDataList['ﾊﾟｰﾄ研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitPart'] ||
-                $kintaiMasterDataList['ﾊﾟｰﾄ研修期間'] !== $baseInformationDataList['trainTermValuePart'] ||
-                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間区分'] !== $baseInformationDataList['trainTermKubunArbeit'] ||
-                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitArbeit'] ||
-                $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間'] !== $baseInformationDataList['trainTermValueArbeit']){
+                $kintaiMasterDataList['パート研修期間区分'] !== $baseInformationDataList['trainTermKubunPart'] ||
+                $kintaiMasterDataList['パート研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitPart'] ||
+                $kintaiMasterDataList['パート研修期間'] !== $baseInformationDataList['trainTermValuePart'] ||
+                $kintaiMasterDataList['アルバイト研修期間区分'] !== $baseInformationDataList['trainTermKubunArbeit'] ||
+                $kintaiMasterDataList['アルバイト研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitArbeit'] ||
+                $kintaiMasterDataList['アルバイト研修期間'] !== $baseInformationDataList['trainTermValueArbeit']){
 
                 //----人件費
                 $dao->insertKintaiReCalculatePersonalCost_Work($baseInformationDataList, $kintaiMasterDataList, $getsudoPa, $getsudoDatePa, false);
