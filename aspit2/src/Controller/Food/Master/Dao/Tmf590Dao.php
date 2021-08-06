@@ -2476,6 +2476,20 @@ SQL;
             }
 
         }
+        
+        //研修期間の項目のみ変更があった場合
+        $KensyuFlag = '0';
+        if ($kintaiMasterDataList['社員研修期間区分'] !== $baseInformationDataList['trainTermKubunShain'] ||
+            $kintaiMasterDataList['社員研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitShain'] ||
+            $kintaiMasterDataList['社員研修期間'] !== $baseInformationDataList['trainTermValueShain'] ||
+            $kintaiMasterDataList['ﾊﾟｰﾄ研修期間区分'] !== $baseInformationDataList['trainTermKubunPart'] ||
+            $kintaiMasterDataList['ﾊﾟｰﾄ研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitPart'] ||
+            $kintaiMasterDataList['ﾊﾟｰﾄ研修期間'] !== $baseInformationDataList['trainTermValuePart'] ||
+            $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間区分'] !== $baseInformationDataList['trainTermKubunArbeit'] ||
+            $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitArbeit'] ||
+            $kintaiMasterDataList['ｱﾙﾊﾞｲﾄ研修期間'] !== $baseInformationDataList['trainTermValueArbeit']){
+            $KensyuFlag = '1';
+        }
 
         /** @noinspection SqlResolve */
         $sql = <<<SQL
@@ -2506,7 +2520,7 @@ SELECT
 , [TMP_社員].[給与区分]
 , :timeRoundReCalculateFlag1
 FROM (
-{$this->createSQLReCalculateTargetShainInformation(true, $isFcChange, '', 'WHERE [M_社員].[研修単価区分] != 1 ')}
+{$this->createSQLReCalculateTargetShainInformation(true, $isFcChange, '', '')}
 ) AS TMP_社員
 
 SQL;
@@ -2623,6 +2637,16 @@ SQL;
             $sql .= ' AND [TMP_社員].[給与区分] = 0 ';
         }
 
+        if ($KensyuFlag === '1') {
+            $sql .= 'AND NOT EXISTS ';
+            $sql .= ' (SELECT * ';
+            $sql .= 'FROM [M_社員] WITH(NOLOCK) ';
+            $sql .= 'WHERE [TMP_社員].[社員CD]  = [M_社員].[社員CD] ';
+            $sql .= 'AND [M_社員].[企業CD] = 60003001 ';
+            $sql .= 'AND ([M_社員].[研修単価区分] = 1 ';
+            $sql .= 'OR [M_社員].[研修期間設定区分] = 1)) ';
+        }
+   
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDatetime1', $baseInformationDataList['updateDatetime']);
         $stmt->bindStrValue('aspitId1', $this->getAspitSession()->aspitId());
@@ -2738,7 +2762,7 @@ SELECT
 , :targetDateTo
 , [TMP_社員].[給与区分]
 FROM (
-{$this->createSQLReCalculateTargetShainInformation(true, $isFcChange, '', 'WHERE [M_社員].[研修単価区分] != 1 ')}
+{$this->createSQLReCalculateTargetShainInformation(true, $isFcChange, '', '')}
 ) AS TMP_社員
 SQL;
         if (number_format((double)$kintaiMasterDataList['交通費上限'], 4) !== number_format((double)$baseInformationDataList['trafficCostKigyoLimitSetting'], 4)) {
@@ -2931,7 +2955,7 @@ SELECT
 , [TMP_社員].[給与区分]
 , :timeRoundReCalculateFlag1
 FROM (
-{$this->createSQLReCalculateTargetShainInformation(true, false, '', 'WHERE [M_社員].[研修単価区分] != 1 ')}
+{$this->createSQLReCalculateTargetShainInformation(true, false, '', '')}
 ) AS TMP_社員
 
  WHERE [TMP_社員].[参照企業CD] = :kigyoCode
@@ -3073,7 +3097,7 @@ SELECT
 , :targetDateTo
 , [TMP_社員].[給与区分]
 FROM (
-{$this->createSQLReCalculateTargetShainInformation(true, false, '', 'WHERE [M_社員].[研修単価区分] != 1 ')}
+{$this->createSQLReCalculateTargetShainInformation(true, false, '', '')}
 ) AS TMP_社員
 SQL;
         if ($dataList['マスタ']['交通費上限'] !== $dataList['更新値']['trafficCostKigyoLimitSetting']) {
