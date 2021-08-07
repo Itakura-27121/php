@@ -2478,23 +2478,63 @@ SQL;
         }
 
         //研修期間の項目に変更があった場合
-        $TrainingShainFlag = '0';
-        if ($kintaiMasterDataList['社員研修期間区分'] !== $baseInformationDataList['trainTermKubunShain'] ||
-            $kintaiMasterDataList['社員研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitShain'] ||
-            $kintaiMasterDataList['社員研修期間'] !== $baseInformationDataList['trainTermValueShain']){
-            $TrainingShainFlag = '1';
-        }
-        $TrainingPartFlag = '0';
-        if ($kintaiMasterDataList['パート研修期間区分'] !== $baseInformationDataList['trainTermKubunPart'] ||
-            $kintaiMasterDataList['パート研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitPart'] ||
-            $kintaiMasterDataList['パート研修期間'] !== $baseInformationDataList['trainTermValuePart']){
-            $TrainingPartFlag = '1';
-        }
-        $TrainingArbeitFlag = '0';
-        if ($kintaiMasterDataList['アルバイト研修期間区分'] !== $baseInformationDataList['trainTermKubunArbeit'] ||
-            $kintaiMasterDataList['アルバイト研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitArbeit'] ||
-            $kintaiMasterDataList['アルバイト研修期間'] !== $baseInformationDataList['trainTermValueArbeit']){
-            $ArbeitTrainingArbeitFlag = '1';
+        if ($kintaiMasterDataList['締日'] === $baseInformationDataList['shimeDayShain'] &&
+            $kintaiMasterDataList['月度ﾌﾗｸﾞ'] === $baseInformationDataList['getsudoFlag'] &&
+            $kintaiMasterDataList['締日PA'] === $baseInformationDataList['shimeDayPA'] &&
+            $kintaiMasterDataList['月度ﾌﾗｸﾞPA'] === $baseInformationDataList['getsudoFlagPA'] &&
+            $kintaiMasterDataList['出勤時間まるめ分'] === $baseInformationDataList['hasuShoriWorkStart'] &&
+            $kintaiMasterDataList['退勤時間まるめ分'] === $baseInformationDataList['hasuShoriWorkEnd'] &&
+            $kintaiMasterDataList['休憩時間まるめ分'] === $baseInformationDataList['hasuShoriRestTime'] &&
+            $kintaiMasterDataList['休憩時間まるめ区分'] === $baseInformationDataList['hasuShoriRestTimeKubun'] &&
+            (double)$kintaiMasterDataList['ｶｳﾝﾄ1単価'] === (double)$baseInformationDataList['countTanka1'] &&
+            (double)$kintaiMasterDataList['ｶｳﾝﾄ2単価'] === (double)$baseInformationDataList['countTanka2'] &&
+            (double)$kintaiMasterDataList['ｶｳﾝﾄ3単価'] === (double)$baseInformationDataList['countTanka3'] &&
+            (double)$kintaiMasterDataList['ｶｳﾝﾄ4単価'] === (double)$baseInformationDataList['countTanka4'] &&
+            (double)$kintaiMasterDataList['ｶｳﾝﾄ5単価'] === (double)$baseInformationDataList['countTanka5'] &&
+            $kintaiMasterDataList['ｶｳﾝﾄ1計上区分'] === $baseInformationDataList['countCalculateMethod1'] &&
+            $kintaiMasterDataList['ｶｳﾝﾄ2計上区分'] === $baseInformationDataList['countCalculateMethod2'] &&
+            $kintaiMasterDataList['ｶｳﾝﾄ3計上区分'] === $baseInformationDataList['countCalculateMethod3'] &&
+            $kintaiMasterDataList['ｶｳﾝﾄ4計上区分'] === $baseInformationDataList['countCalculateMethod4'] &&
+            $kintaiMasterDataList['ｶｳﾝﾄ5計上区分'] === $baseInformationDataList['countCalculateMethod5'] &&
+            $kintaiMasterDataList['ＦＣ店舗設定'] === $baseInformationDataList['fcTenpoSetting'] &&
+
+            $kintaiMasterDataList['単価まるめ区分'] === $baseInformationDataList['tankaRound'] &&
+            $kintaiMasterDataList['時間外休出深夜計算順'] === $baseInformationDataList['tankaCalculatePriorityTimeRange'] &&
+            $kintaiMasterDataList['曜日計算順'] === $baseInformationDataList['tankaCalculatePriorityWeek'] &&
+            $kintaiMasterDataList['応援計算順'] === $baseInformationDataList['tankaCalculatePriorityOuen'] &&
+            $kintaiMasterDataList['人件費計算対象時間外区分'] === $baseInformationDataList['calculateTargetOvertimeWork'] &&
+            $kintaiMasterDataList['人件費計算対象週40時間超過ﾌﾗｸﾞ'] === $baseInformationDataList['overtimeWork40HourOver'] &&
+            $kintaiMasterDataList['人件費計算対象深夜時間ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetMidnightTime'] &&
+            $kintaiMasterDataList['人件費計算対象休日出勤ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetHolidayShift'] &&
+            $kintaiMasterDataList['人件費計算対象欠勤適用ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetAbsence'] &&
+            $kintaiMasterDataList['人件費計算対象休暇適用ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetHoliday'] &&
+
+            $kintaiMasterDataList['人件費適用区分'] === $baseInformationDataList['personalCostApply'] &&
+            $kintaiMasterDataList['人件費まるめ区分'] === $baseInformationDataList['personalCostRound'] &&
+            $kintaiMasterDataList['人件費端数'] === $baseInformationDataList['personalCostHasu'] &&
+            $kintaiMasterDataList['月給計上'] === $baseInformationDataList['salaryOfMonthCalculateMethod'] &&
+            $kintaiMasterDataList['月給変動単価算出区分'] === $baseInformationDataList['salaryOfMonthTankaCalculate'] &&
+            $kintaiMasterDataList['交通費計上'] === $baseInformationDataList['trafficCostCalculateMethod'] &&
+            number_format((double)$kintaiMasterDataList['交通費上限'], 4) === number_format((double)$baseInformationDataList['trafficCostKigyoLimitSetting'], 4)) {
+
+            $trainingShainFlag = false;
+            if ($kintaiMasterDataList['社員研修期間区分'] !== $baseInformationDataList['trainTermKubunShain'] ||
+                $kintaiMasterDataList['社員研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitShain'] ||
+                $kintaiMasterDataList['社員研修期間'] !== $baseInformationDataList['trainTermValueShain']) {
+                $trainingShainFlag = true;
+            }
+            $trainingPartFlag = false;
+            if ($kintaiMasterDataList['パート研修期間区分'] !== $baseInformationDataList['trainTermKubunPart'] ||
+                $kintaiMasterDataList['パート研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitPart'] ||
+                $kintaiMasterDataList['パート研修期間'] !== $baseInformationDataList['trainTermValuePart']) {
+                $trainingPartFlag = true;
+            }
+            $trainingArbeitFlag = false;
+            if ($kintaiMasterDataList['アルバイト研修期間区分'] !== $baseInformationDataList['trainTermKubunArbeit'] ||
+                $kintaiMasterDataList['アルバイト研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitArbeit'] ||
+                $kintaiMasterDataList['アルバイト研修期間'] !== $baseInformationDataList['trainTermValueArbeit']) {
+                $trainingArbeitFlag = true;
+            }
         }
 
         /** @noinspection SqlResolve */
@@ -2643,9 +2683,20 @@ SQL;
             $sql .= ' AND [TMP_社員].[給与区分] = 0 ';
         }
 
-        if ($TrainingShainFlag === '1' or $TrainingPartFlag === '1' or $TrainingArbeitFlag === '1') {
+        if ($trainingShainFlag === true or $trainingPartFlag === true or $trainingArbeitFlag === true) {
             $sql .= 'AND [TMP_社員].[研修単価区分] > 1 ';
             $sql .= 'AND [TMP_社員].[研修期間設定区分] = 0 ';
+            $sql .= 'AND ( 1 = 1 ';
+            if ($trainingShainFlag === true) {
+                $sql .= 'OR [TMP_社員].[社員区分] = 0 ';
+            }
+            if ($trainingPartFlag === true) {
+                $sql .= 'OR [TMP_社員].[社員区分] = 1 ';
+            }
+            if ($trainingArbeitFlag === true) {
+                $sql .= 'OR [TMP_社員].[社員区分] = 2 ';
+            }
+                $sql .= ')';
         }
 
         $stmt = $this->prepare($sql);
