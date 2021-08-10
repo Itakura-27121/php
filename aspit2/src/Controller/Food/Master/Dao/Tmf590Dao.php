@@ -87,150 +87,150 @@ class Tmf590Dao extends BaseAspitFoodDao
         //画面上での項目並びに準拠
         $sql = <<<SQL
 SELECT
-  CASE WHEN ISNULL(M_勤怠基本.企業CD,0) = 0 THEN 1 ELSE 0 END AS 勤怠基本初期登録ﾌﾗｸﾞ --初期登録か判断(店舗設定などが可能か判断する) 
+  CASE WHEN ISNULL(M_勤怠基本.企業CD,0) = 0 THEN 1 ELSE 0 END AS 勤怠基本初期登録ﾌﾗｸﾞ --初期登録か判断(店舗設定などが可能か判断する)
   --***********************************
   --             基本情報
   --***********************************
-, ISNULL(M_勤怠基本.締日,99) AS 締日 
-, ISNULL(M_勤怠基本.月度ﾌﾗｸﾞ,0) AS 月度ﾌﾗｸﾞ 
-, ISNULL(M_勤怠基本.締日PA,99) AS 締日PA 
-, ISNULL(M_勤怠基本.月度ﾌﾗｸﾞPA,0) AS 月度ﾌﾗｸﾞPA 
-, ISNULL(M_勤怠基本.人件費累計開始日,1) AS 人件費累計開始日 
-, ISNULL(M_勤怠基本.人件費累計開始日PA ,1) AS 人件費累計開始日PA  
-, ISNULL(M_勤怠基本.日付切替時刻,'00:00') AS 日付切替時刻 
-, ISNULL(M_勤怠基本.日付切替区分,0) AS 日付切替区分 
-, ISNULL(M_勤怠基本.部署管理単位 ,0) AS 部署管理単位  
-, ISNULL(M_勤怠基本.本部承認区分,0) AS 従業員登録確認機能 
-, ISNULL(M_勤怠基本.入社前猶予期間,7) AS 入社前猶予期間 
+, ISNULL(M_勤怠基本.締日,99) AS 締日
+, ISNULL(M_勤怠基本.月度ﾌﾗｸﾞ,0) AS 月度ﾌﾗｸﾞ
+, ISNULL(M_勤怠基本.締日PA,99) AS 締日PA
+, ISNULL(M_勤怠基本.月度ﾌﾗｸﾞPA,0) AS 月度ﾌﾗｸﾞPA
+, ISNULL(M_勤怠基本.人件費累計開始日,1) AS 人件費累計開始日
+, ISNULL(M_勤怠基本.人件費累計開始日PA ,1) AS 人件費累計開始日PA
+, ISNULL(M_勤怠基本.日付切替時刻,'00:00') AS 日付切替時刻
+, ISNULL(M_勤怠基本.日付切替区分,0) AS 日付切替区分
+, ISNULL(M_勤怠基本.部署管理単位 ,0) AS 部署管理単位
+, ISNULL(M_勤怠基本.本部承認区分,0) AS 従業員登録確認機能
+, ISNULL(M_勤怠基本.入社前猶予期間,7) AS 入社前猶予期間
 , ISNULL(M_勤怠基本.退社後猶予期間,7) AS 退社後猶予期間
 , ISNULL(M_勤怠基本.WEB修正区分,0) AS WEB修正区分
 , ISNULL(M_勤怠基本.勤怠実績修正区分,0) AS 勤怠修正区分 --[M_企業修正]にも更新する
 , ISNULL(M_企業修正.勤怠確認区分,0) AS 勤怠確認区分
 , ISNULL(M_勤怠基本.勤怠確認ｴﾗｰﾌﾗｸﾞ,0) AS 勤怠確認ｴﾗｰﾌﾗｸﾞ
-, ISNULL(M_勤怠基本.出勤時間,1) AS 出勤時間まるめ分 
-, ISNULL(M_勤怠基本.退勤時間,1) AS 退勤時間まるめ分 
-, ISNULL(M_勤怠基本.休憩時間,1) AS 休憩時間まるめ分 
-, ISNULL(M_勤怠基本.休憩時間まるめ区分,0) AS 休憩時間まるめ区分  
-, ISNULL(M_勤怠基本.時間表示方法 ,1) AS 時間表示方法 
-, ISNULL(M_勤怠基本.応援時間まるめ適用区分 ,1) AS 応援時端数処理 
-, ISNULL(M_勤怠基本.有休管理設定ﾌﾗｸﾞ ,0) AS 年次有給休暇管理 
-, ISNULL(M_勤怠基本.単価時間帯使用数 ,4) AS 単価時間帯使用数 
-, ISNULL(M_勤怠基本.単価時間帯1名称 ,'') AS 単価時間帯1名称 
-, ISNULL(M_勤怠基本.単価時間帯2名称 ,'') AS 単価時間帯2名称 
-, ISNULL(M_勤怠基本.単価時間帯3名称 ,'') AS 単価時間帯3名称 
-, ISNULL(M_勤怠基本.単価時間帯4名称 ,'') AS 単価時間帯4名称 
-, ISNULL(M_勤怠基本.カウント使用数 ,3) AS カウント使用数 
+, ISNULL(M_勤怠基本.出勤時間,1) AS 出勤時間まるめ分
+, ISNULL(M_勤怠基本.退勤時間,1) AS 退勤時間まるめ分
+, ISNULL(M_勤怠基本.休憩時間,1) AS 休憩時間まるめ分
+, ISNULL(M_勤怠基本.休憩時間まるめ区分,0) AS 休憩時間まるめ区分
+, ISNULL(M_勤怠基本.時間表示方法 ,1) AS 時間表示方法
+, ISNULL(M_勤怠基本.応援時間まるめ適用区分 ,1) AS 応援時端数処理
+, ISNULL(M_勤怠基本.有休管理設定ﾌﾗｸﾞ ,0) AS 年次有給休暇管理
+, ISNULL(M_勤怠基本.単価時間帯使用数 ,4) AS 単価時間帯使用数
+, ISNULL(M_勤怠基本.単価時間帯1名称 ,'') AS 単価時間帯1名称
+, ISNULL(M_勤怠基本.単価時間帯2名称 ,'') AS 単価時間帯2名称
+, ISNULL(M_勤怠基本.単価時間帯3名称 ,'') AS 単価時間帯3名称
+, ISNULL(M_勤怠基本.単価時間帯4名称 ,'') AS 単価時間帯4名称
+, ISNULL(M_勤怠基本.カウント使用数 ,3) AS カウント使用数
 , ISNULL(M_勤怠基本.ｶｳﾝﾄ1名称,'') AS ｶｳﾝﾄ1名称
 , ISNULL(M_勤怠基本.ｶｳﾝﾄ2名称,'') AS ｶｳﾝﾄ2名称
 , ISNULL(M_勤怠基本.ｶｳﾝﾄ3名称,'') AS ｶｳﾝﾄ3名称
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ4名称,'') AS ｶｳﾝﾄ4名称 
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ5名称,'') AS ｶｳﾝﾄ5名称 
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ1単価,0) * CASE WHEN ISNULL(M_勤怠基本.ｶｳﾝﾄ1計上区分,0) = 0 THEN 1 ELSE -1 END AS ｶｳﾝﾄ1単価 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する 
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ2単価,0) * CASE WHEN ISNULL(M_勤怠基本.ｶｳﾝﾄ2計上区分,0) = 0 THEN 1 ELSE -1 END AS ｶｳﾝﾄ2単価 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する  
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ3単価,0) * CASE WHEN ISNULL(M_勤怠基本.ｶｳﾝﾄ3計上区分,0) = 0 THEN 1 ELSE -1 END AS ｶｳﾝﾄ3単価 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する  
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ4単価,0) * CASE WHEN ISNULL(M_勤怠基本.ｶｳﾝﾄ4計上区分,0) = 0 THEN 1 ELSE -1 END AS ｶｳﾝﾄ4単価 
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ5単価,0) * CASE WHEN ISNULL(M_勤怠基本.ｶｳﾝﾄ5計上区分,0) = 0 THEN 1 ELSE -1 END AS ｶｳﾝﾄ5単価 
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ1計上区分,0) AS ｶｳﾝﾄ1計上区分 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する  
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ2計上区分,0) AS ｶｳﾝﾄ2計上区分 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する  
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ3計上区分,0) AS ｶｳﾝﾄ3計上区分 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する  
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ4計上区分,0) AS ｶｳﾝﾄ4計上区分 
-, ISNULL(M_勤怠基本.ｶｳﾝﾄ5計上区分,0) AS ｶｳﾝﾄ5計上区分 
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ4名称,'') AS ｶｳﾝﾄ4名称
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ5名称,'') AS ｶｳﾝﾄ5名称
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ1単価,0) * CASE WHEN ISNULL(M_勤怠基本.ｶｳﾝﾄ1計上区分,0) = 0 THEN 1 ELSE -1 END AS ｶｳﾝﾄ1単価 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ2単価,0) * CASE WHEN ISNULL(M_勤怠基本.ｶｳﾝﾄ2計上区分,0) = 0 THEN 1 ELSE -1 END AS ｶｳﾝﾄ2単価 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ3単価,0) * CASE WHEN ISNULL(M_勤怠基本.ｶｳﾝﾄ3計上区分,0) = 0 THEN 1 ELSE -1 END AS ｶｳﾝﾄ3単価 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ4単価,0) * CASE WHEN ISNULL(M_勤怠基本.ｶｳﾝﾄ4計上区分,0) = 0 THEN 1 ELSE -1 END AS ｶｳﾝﾄ4単価
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ5単価,0) * CASE WHEN ISNULL(M_勤怠基本.ｶｳﾝﾄ5計上区分,0) = 0 THEN 1 ELSE -1 END AS ｶｳﾝﾄ5単価
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ1計上区分,0) AS ｶｳﾝﾄ1計上区分 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ2計上区分,0) AS ｶｳﾝﾄ2計上区分 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ3計上区分,0) AS ｶｳﾝﾄ3計上区分 --[M_勤怠基本ｶｳﾝﾄ単価設定]にも更新する
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ4計上区分,0) AS ｶｳﾝﾄ4計上区分
+, ISNULL(M_勤怠基本.ｶｳﾝﾄ5計上区分,0) AS ｶｳﾝﾄ5計上区分
 , ISNULL(M_勤怠基本.勤怠実績警告使用ﾌﾗｸﾞ,0) AS 警告使用ﾌﾗｸﾞ --[M_環境設定_勤怠_基本設定]にも更新する
-, ISNULL(M_勤怠基本.再計算区分,1) AS 再計算タイミング 
-, ISNULL(M_勤怠基本.再計算時刻,'06:30') AS 再計算時刻 
-, ISNULL(M_勤怠基本.遅刻早退計算区分,0) AS 遅刻早退計算区分 
-, ISNULL(M_勤怠基本.遅刻早退計算区分P,0) AS 遅刻早退計算区分P 
-, ISNULL(M_勤怠基本.遅刻早退計算区分A,0) AS 遅刻早退計算区分A 
-, ISNULL(M_勤怠基本.個人情報入力区分,1) AS 個人情報入力区分 
-, ISNULL(M_勤怠基本.法定内残業区分,1) AS 法定内残業区分 
+, ISNULL(M_勤怠基本.再計算区分,1) AS 再計算タイミング
+, ISNULL(M_勤怠基本.再計算時刻,'06:30') AS 再計算時刻
+, ISNULL(M_勤怠基本.遅刻早退計算区分,0) AS 遅刻早退計算区分
+, ISNULL(M_勤怠基本.遅刻早退計算区分P,0) AS 遅刻早退計算区分P
+, ISNULL(M_勤怠基本.遅刻早退計算区分A,0) AS 遅刻早退計算区分A
+, ISNULL(M_勤怠基本.個人情報入力区分,1) AS 個人情報入力区分
+, ISNULL(M_勤怠基本.法定内残業区分,1) AS 法定内残業区分
 
 , ISNULL(M_企業修正.ＦＣ店舗設定,0) AS ＦＣ店舗設定
 
   --***********************************
   --           人件費・研修
   --***********************************
-, ISNULL(M_勤怠基本.人件費適用区分,0) AS 人件費適用区分 
-, ISNULL(M_勤怠基本.人件費まるめ区分,0) AS 人件費まるめ区分 
-, ISNULL(M_勤怠基本.金額計算端数,0) AS 人件費端数 
-, ISNULL(M_勤怠基本.単価まるめ区分,3) AS 単価まるめ区分 
-, ISNULL(M_勤怠基本.時間外休出深夜計算順,1) AS 時間外休出深夜計算順 
-, ISNULL(M_勤怠基本.曜日計算順,2) AS 曜日計算順 
-, ISNULL(M_勤怠基本.応援計算順,3) AS 応援計算順 
+, ISNULL(M_勤怠基本.人件費適用区分,0) AS 人件費適用区分
+, ISNULL(M_勤怠基本.人件費まるめ区分,0) AS 人件費まるめ区分
+, ISNULL(M_勤怠基本.金額計算端数,0) AS 人件費端数
+, ISNULL(M_勤怠基本.単価まるめ区分,3) AS 単価まるめ区分
+, ISNULL(M_勤怠基本.時間外休出深夜計算順,1) AS 時間外休出深夜計算順
+, ISNULL(M_勤怠基本.曜日計算順,2) AS 曜日計算順
+, ISNULL(M_勤怠基本.応援計算順,3) AS 応援計算順
 , ISNULL(M_勤怠基本.人件費表示時給者,1) AS 人件費表示時給者
 , ISNULL(M_勤怠基本.人件費表示日給者,1) AS 人件費表示日給者
 , ISNULL(M_勤怠基本.人件費表示月給者,1) AS 人件費表示月給者
-, ISNULL(M_勤怠基本.月給計上,0) AS 月給計上 
-, ISNULL(M_勤怠基本.月給変動単価算出区分,1) AS 月給変動単価算出区分 
-, ISNULL(M_勤怠基本.時間外区分,1) AS 人件費計算対象時間外区分 
-, ISNULL(M_勤怠基本.週40時間超過ﾌﾗｸﾞ,0) AS 人件費計算対象週40時間超過ﾌﾗｸﾞ 
-, ISNULL(M_勤怠基本.深夜時間ﾌﾗｸﾞ,0) AS 人件費計算対象深夜時間ﾌﾗｸﾞ 
-, ISNULL(M_勤怠基本.休日出勤ﾌﾗｸﾞ,0) AS 人件費計算対象休日出勤ﾌﾗｸﾞ 
-, ISNULL(M_勤怠基本.欠勤適用ﾌﾗｸﾞ,0) AS 人件費計算対象欠勤適用ﾌﾗｸﾞ 
-, ISNULL(M_勤怠基本.休暇適用ﾌﾗｸﾞ,0) AS 人件費計算対象休暇適用ﾌﾗｸﾞ 
-, ISNULL(M_勤怠基本.調整人件費使用数,0) AS 調整人件費使用数 
-, ISNULL(M_勤怠基本.調整人件費1名称,'') AS 調整人件費1名称 
-, ISNULL(M_勤怠基本.調整人件費2名称,'') AS 調整人件費2名称 
-, ISNULL(M_勤怠基本.調整人件費3名称,'') AS 調整人件費3名称 
-, ISNULL(M_勤怠基本.手当1名称,'') AS 手当1名称 
-, ISNULL(M_勤怠基本.手当2名称,'') AS 手当2名称 
-, ISNULL(M_勤怠基本.手当3名称,'') AS 手当3名称 
-, ISNULL(M_勤怠基本.手当4名称,'') AS 手当4名称 
-, ISNULL(M_勤怠基本.手当5名称,'') AS 手当5名称 
-, ISNULL(M_勤怠基本.控除1名称,'') AS 控除1名称 
-, ISNULL(M_勤怠基本.控除2名称,'') AS 控除2名称 
-, ISNULL(M_勤怠基本.控除3名称,'') AS 控除3名称 
-, ISNULL(M_勤怠基本.控除4名称,'') AS 控除4名称 
-, ISNULL(M_勤怠基本.控除5名称,'') AS 控除5名称 
-, ISNULL(M_勤怠基本.交通費計上,0) AS 交通費計上 
-, ISNULL(M_勤怠基本.企業交通費上限,0) AS 交通費上限 --[M_勤怠基本交通費]にも更新する 
-, ISNULL(M_勤怠基本.交通費加算区分 ,1) AS 交通費加算区分  
-, ISNULL(M_勤怠基本.交通費支払元 ,0) AS 交通費支払元  
-, CASE WHEN ISNULL(M_勤怠基本.ﾏｲｶｰ交通費単価切替日 ,'9999/99/99') = '9999/99/99' THEN '' ELSE M_勤怠基本.ﾏｲｶｰ交通費単価切替日 END  AS ﾏｲｶｰ交通費単価切替日 
-, ISNULL(M_勤怠基本.ﾘｯﾀｰ旧単価 ,0) AS ﾘｯﾀｰ旧単価  
-, ISNULL(M_勤怠基本.ﾘｯﾀｰ新単価 ,0) AS ﾘｯﾀｰ新単価  
-, ISNULL(M_勤怠基本.走行距離 ,0) AS 走行距離  
-, ISNULL(M_勤怠基本.社員研修期間区分,0) AS 社員研修期間区分 
-, ISNULL(M_勤怠基本.社員研修在籍期間月日区分,0) AS 社員研修在籍期間月日区分 
-, ISNULL(M_勤怠基本.社員研修期間,0) AS 社員研修期間 
-, ISNULL(M_勤怠基本.ﾊﾟｰﾄ研修期間区分,0) AS パート研修期間区分 
-, ISNULL(M_勤怠基本.ﾊﾟｰﾄ研修在籍期間月日区分,0) AS パート研修在籍期間月日区分 
-, ISNULL(M_勤怠基本.ﾊﾟｰﾄ研修期間,0) AS パート研修期間 
-, ISNULL(M_勤怠基本.ｱﾙﾊﾞｲﾄ研修期間区分,0) AS アルバイト研修期間区分 
-, ISNULL(M_勤怠基本.ｱﾙﾊﾞｲﾄ研修在籍期間月日区分,0) AS アルバイト研修在籍期間月日区分 
-, ISNULL(M_勤怠基本.ｱﾙﾊﾞｲﾄ研修期間,0) AS アルバイト研修期間 
-, ISNULL(M_勤怠基本.研修終了通知ﾌﾗｸﾞ,0) AS 研修終了通知ﾌﾗｸﾞ 
+, ISNULL(M_勤怠基本.月給計上,0) AS 月給計上
+, ISNULL(M_勤怠基本.月給変動単価算出区分,1) AS 月給変動単価算出区分
+, ISNULL(M_勤怠基本.時間外区分,1) AS 人件費計算対象時間外区分
+, ISNULL(M_勤怠基本.週40時間超過ﾌﾗｸﾞ,0) AS 人件費計算対象週40時間超過ﾌﾗｸﾞ
+, ISNULL(M_勤怠基本.深夜時間ﾌﾗｸﾞ,0) AS 人件費計算対象深夜時間ﾌﾗｸﾞ
+, ISNULL(M_勤怠基本.休日出勤ﾌﾗｸﾞ,0) AS 人件費計算対象休日出勤ﾌﾗｸﾞ
+, ISNULL(M_勤怠基本.欠勤適用ﾌﾗｸﾞ,0) AS 人件費計算対象欠勤適用ﾌﾗｸﾞ
+, ISNULL(M_勤怠基本.休暇適用ﾌﾗｸﾞ,0) AS 人件費計算対象休暇適用ﾌﾗｸﾞ
+, ISNULL(M_勤怠基本.調整人件費使用数,0) AS 調整人件費使用数
+, ISNULL(M_勤怠基本.調整人件費1名称,'') AS 調整人件費1名称
+, ISNULL(M_勤怠基本.調整人件費2名称,'') AS 調整人件費2名称
+, ISNULL(M_勤怠基本.調整人件費3名称,'') AS 調整人件費3名称
+, ISNULL(M_勤怠基本.手当1名称,'') AS 手当1名称
+, ISNULL(M_勤怠基本.手当2名称,'') AS 手当2名称
+, ISNULL(M_勤怠基本.手当3名称,'') AS 手当3名称
+, ISNULL(M_勤怠基本.手当4名称,'') AS 手当4名称
+, ISNULL(M_勤怠基本.手当5名称,'') AS 手当5名称
+, ISNULL(M_勤怠基本.控除1名称,'') AS 控除1名称
+, ISNULL(M_勤怠基本.控除2名称,'') AS 控除2名称
+, ISNULL(M_勤怠基本.控除3名称,'') AS 控除3名称
+, ISNULL(M_勤怠基本.控除4名称,'') AS 控除4名称
+, ISNULL(M_勤怠基本.控除5名称,'') AS 控除5名称
+, ISNULL(M_勤怠基本.交通費計上,0) AS 交通費計上
+, ISNULL(M_勤怠基本.企業交通費上限,0) AS 交通費上限 --[M_勤怠基本交通費]にも更新する
+, ISNULL(M_勤怠基本.交通費加算区分 ,1) AS 交通費加算区分
+, ISNULL(M_勤怠基本.交通費支払元 ,0) AS 交通費支払元
+, CASE WHEN ISNULL(M_勤怠基本.ﾏｲｶｰ交通費単価切替日 ,'9999/99/99') = '9999/99/99' THEN '' ELSE M_勤怠基本.ﾏｲｶｰ交通費単価切替日 END  AS ﾏｲｶｰ交通費単価切替日
+, ISNULL(M_勤怠基本.ﾘｯﾀｰ旧単価 ,0) AS ﾘｯﾀｰ旧単価
+, ISNULL(M_勤怠基本.ﾘｯﾀｰ新単価 ,0) AS ﾘｯﾀｰ新単価
+, ISNULL(M_勤怠基本.走行距離 ,0) AS 走行距離
+, ISNULL(M_勤怠基本.社員研修期間区分,0) AS 社員研修期間区分
+, ISNULL(M_勤怠基本.社員研修在籍期間月日区分,0) AS 社員研修在籍期間月日区分
+, ISNULL(M_勤怠基本.社員研修期間,0) AS 社員研修期間
+, ISNULL(M_勤怠基本.ﾊﾟｰﾄ研修期間区分,0) AS パート研修期間区分
+, ISNULL(M_勤怠基本.ﾊﾟｰﾄ研修在籍期間月日区分,0) AS パート研修在籍期間月日区分
+, ISNULL(M_勤怠基本.ﾊﾟｰﾄ研修期間,0) AS パート研修期間
+, ISNULL(M_勤怠基本.ｱﾙﾊﾞｲﾄ研修期間区分,0) AS アルバイト研修期間区分
+, ISNULL(M_勤怠基本.ｱﾙﾊﾞｲﾄ研修在籍期間月日区分,0) AS アルバイト研修在籍期間月日区分
+, ISNULL(M_勤怠基本.ｱﾙﾊﾞｲﾄ研修期間,0) AS アルバイト研修期間
+, ISNULL(M_勤怠基本.研修終了通知ﾌﾗｸﾞ,0) AS 研修終了通知ﾌﾗｸﾞ
 
   --***********************************
   --          タイムレコーダー
   --***********************************
-, ISNULL(M_勤怠基本.打刻まるめ区分,1) AS 打刻まるめ区分  
-, ISNULL(M_勤怠基本.勤怠実績応援区分,1) AS 勤怠応援区分 --[企業修正]にも更新する   
+, ISNULL(M_勤怠基本.打刻まるめ区分,1) AS 打刻まるめ区分
+, ISNULL(M_勤怠基本.勤怠実績応援区分,1) AS 勤怠応援区分 --[企業修正]にも更新する
 , ISNULL(M_勤怠基本.勤怠実績応援区分PA,1) AS 勤怠応援区分PA
-, ISNULL(M_勤怠基本.休憩打刻区分,0) AS 休憩打刻支援区分 
-, ISNULL(M_勤怠基本.休憩設定時間1,'00') AS 休憩設定時間1 
-, ISNULL(M_勤怠基本.休憩設定時間2,'00') AS 休憩設定時間2 
-, ISNULL(M_勤怠基本.休憩ﾎﾞﾀﾝ表示区分,3) AS 休憩ﾎﾞﾀﾝ表示区分 
-, ISNULL(M_勤怠基本.退勤時間設定区分,0) AS 退勤時間設定区分 
+, ISNULL(M_勤怠基本.休憩打刻区分,0) AS 休憩打刻支援区分
+, ISNULL(M_勤怠基本.休憩設定時間1,'00') AS 休憩設定時間1
+, ISNULL(M_勤怠基本.休憩設定時間2,'00') AS 休憩設定時間2
+, ISNULL(M_勤怠基本.休憩ﾎﾞﾀﾝ表示区分,3) AS 休憩ﾎﾞﾀﾝ表示区分
+, ISNULL(M_勤怠基本.退勤時間設定区分,0) AS 退勤時間設定区分
 
   --***********************************
   --             シフト
   --***********************************
-, ISNULL(M_ｼﾌﾄ基本.出力時間区分,0) AS 出力時間区分 
-, ISNULL(M_ｼﾌﾄ基本.分析時間単位,0) AS 分析時間単位 
-, ISNULL(M_ｼﾌﾄ基本.開始時間,'00:00') AS シフト開始時間 
-, ISNULL(M_ｼﾌﾄ基本.終了時間,'00:00') AS シフト終了時間 
-, ISNULL(M_ｼﾌﾄ基本.必要人数区分,0) AS 必要人数区分 
-, ISNULL(M_ｼﾌﾄ基本.申請開始区分,0) AS 申請開始区分 
-, ISNULL(M_ｼﾌﾄ基本.申請期間区分,0) AS 申請期間区分 
-, ISNULL(M_ｼﾌﾄ基本.週初曜日,0) AS 週初曜日 
+, ISNULL(M_ｼﾌﾄ基本.出力時間区分,0) AS 出力時間区分
+, ISNULL(M_ｼﾌﾄ基本.分析時間単位,0) AS 分析時間単位
+, ISNULL(M_ｼﾌﾄ基本.開始時間,'00:00') AS シフト開始時間
+, ISNULL(M_ｼﾌﾄ基本.終了時間,'00:00') AS シフト終了時間
+, ISNULL(M_ｼﾌﾄ基本.必要人数区分,0) AS 必要人数区分
+, ISNULL(M_ｼﾌﾄ基本.申請開始区分,0) AS 申請開始区分
+, ISNULL(M_ｼﾌﾄ基本.申請期間区分,0) AS 申請期間区分
+, ISNULL(M_ｼﾌﾄ基本.週初曜日,0) AS 週初曜日
 , ISNULL(M_ｼﾌﾄｺﾝﾄﾛｰﾙ.ｼﾌﾄ申請締,0) AS ｼﾌﾄ申請締
 , ISNULL(M_ｼﾌﾄｺﾝﾄﾛｰﾙ.ｼﾌﾄ申請締区分,0) AS ｼﾌﾄ申請締区分
-, ISNULL(M_勤怠基本.ｼﾌﾄ反映ﾌﾗｸﾞ,0) AS ｼﾌﾄ反映ﾌﾗｸﾞ 
+, ISNULL(M_勤怠基本.ｼﾌﾄ反映ﾌﾗｸﾞ,0) AS ｼﾌﾄ反映ﾌﾗｸﾞ
 , ISNULL(M_企業修正.合計ｼﾌﾄ人数表示区分,0) AS 合計ｼﾌﾄ人数表示区分
-, ISNULL(M_ｼﾌﾄ基本.ｺﾒﾝﾄ入力方法,0) AS ｺﾒﾝﾄ入力方法 
-, ISNULL(M_ｼﾌﾄ基本.ﾒｰﾙﾊﾟｽﾜｰﾄﾞ,0) AS ﾒｰﾙﾊﾟｽﾜｰﾄﾞ 
+, ISNULL(M_ｼﾌﾄ基本.ｺﾒﾝﾄ入力方法,0) AS ｺﾒﾝﾄ入力方法
+, ISNULL(M_ｼﾌﾄ基本.ﾒｰﾙﾊﾟｽﾜｰﾄﾞ,0) AS ﾒｰﾙﾊﾟｽﾜｰﾄﾞ
 
-, ISNULL(M_勤怠基本.ｼﾌﾄ使用区分,0) AS シフト使用区分 
+, ISNULL(M_勤怠基本.ｼﾌﾄ使用区分,0) AS シフト使用区分
 
  FROM M_企業 WITH(NOLOCK)
  LEFT JOIN M_勤怠基本 WITH(NOLOCK)
@@ -296,7 +296,7 @@ SQL;
     public function updateKintaiMaster(array $dataList): int
     {
         $sql = <<<SQL
-UPDATE M_勤怠基本 
+UPDATE M_勤怠基本
 SET
   ﾕｰｻﾞID = :userId
   , 更新日付 = :updateDatetime
@@ -360,7 +360,7 @@ SET
   --***********************************
   --           人件費・研修
   --***********************************
-  
+
   , 人件費適用区分 = :personalCostApply
   , 人件費まるめ区分 = :personalCostRound
   , 金額計算端数 = :personalCostHasu
@@ -415,7 +415,7 @@ SET
   --***********************************
   --          タイムレコーダー
   --***********************************
-  
+
   , 打刻まるめ区分 = :controlSecond
   , 勤怠実績応援区分 = :tenpoDakokuByMultiShain
   , 勤怠実績応援区分PA = :tenpoDakokuByMultiPA
@@ -428,9 +428,9 @@ SET
   --***********************************
   --             シフト
   --***********************************
-  
+
   , ｼﾌﾄ反映ﾌﾗｸﾞ = :shiftDataKintaiReflect
-  
+
   , ｼﾌﾄ使用区分 = :shiftUseKubun
 WHERE 企業CD = :kigyoCode
 
@@ -491,10 +491,10 @@ INSERT INTO M_勤怠基本
 , 締日PA
 , 月度ﾌﾗｸﾞPA
 , 人件費累計開始日
-, 人件費累計開始日PA 
+, 人件費累計開始日PA
 , 日付切替時刻
 , 日付切替区分
-, 部署管理単位 
+, 部署管理単位
 , 本部承認区分
 , 入社前猶予期間
 , 退社後猶予期間
@@ -505,15 +505,15 @@ INSERT INTO M_勤怠基本
 , 退勤時間
 , 休憩時間
 , 休憩時間まるめ区分
-, 時間表示方法 
-, 応援時間まるめ適用区分 
-, 有休管理設定ﾌﾗｸﾞ 
-, 単価時間帯使用数 
-, 単価時間帯1名称 
-, 単価時間帯2名称 
-, 単価時間帯3名称 
-, 単価時間帯4名称 
-, カウント使用数 
+, 時間表示方法
+, 応援時間まるめ適用区分
+, 有休管理設定ﾌﾗｸﾞ
+, 単価時間帯使用数
+, 単価時間帯1名称
+, 単価時間帯2名称
+, 単価時間帯3名称
+, 単価時間帯4名称
+, カウント使用数
 , ｶｳﾝﾄ1名称
 , ｶｳﾝﾄ2名称
 , ｶｳﾝﾄ3名称
@@ -541,7 +541,7 @@ INSERT INTO M_勤怠基本
   --***********************************
   --           人件費・研修
   --***********************************
-  
+
 , 人件費適用区分
 , 人件費まるめ区分
 , 金額計算端数
@@ -576,12 +576,12 @@ INSERT INTO M_勤怠基本
 , 控除5名称
 , 交通費計上
 , 企業交通費上限
-, 交通費加算区分 
-, 交通費支払元 
+, 交通費加算区分
+, 交通費支払元
 , ﾏｲｶｰ交通費単価切替日
-, ﾘｯﾀｰ旧単価 
-, ﾘｯﾀｰ新単価 
-, 走行距離 
+, ﾘｯﾀｰ旧単価
+, ﾘｯﾀｰ新単価
+, 走行距離
 , 社員研修期間区分
 , 社員研修在籍期間月日区分
 , 社員研修期間
@@ -596,7 +596,7 @@ INSERT INTO M_勤怠基本
   --***********************************
   --          タイムレコーダー
   --***********************************
-  
+
 , 打刻まるめ区分
 , 勤怠実績応援区分
 , 勤怠実績応援区分PA
@@ -609,10 +609,10 @@ INSERT INTO M_勤怠基本
   --***********************************
   --             シフト
   --***********************************
-  
-, ｼﾌﾄ反映ﾌﾗｸﾞ  
 
-, ｼﾌﾄ使用区分  
+, ｼﾌﾄ反映ﾌﾗｸﾞ
+
+, ｼﾌﾄ使用区分
 
 )
 VALUES(
@@ -647,7 +647,7 @@ VALUES(
   --***********************************
   --             基本情報
   --***********************************
-  
+
 , :shimeDayShain
 , :getsudoFlag
 , :shimeDayPA
@@ -703,7 +703,7 @@ VALUES(
   --***********************************
   --           人件費・研修
   --***********************************
-  
+
   , :personalCostApply
   , :personalCostRound
   , :personalCostHasu
@@ -754,11 +754,11 @@ VALUES(
   , :trainTermUnitArbeit
   , :trainTermValueArbeit
   , :trainFinishMailKubun
-  
+
   --***********************************
   --          タイムレコーダー
   --***********************************
-  
+
   , :controlSecond
   , :tenpoDakokuByMultiShain
   , :tenpoDakokuByMultiPA
@@ -767,15 +767,15 @@ VALUES(
   , :restDakokuSupportMinuteSetting2
   , :restButtonDisplayKubun
   , :workStartControllerWorkEndSetting
-  
+
   --***********************************
   --             シフト
   --***********************************
-  
+
   , :shiftDataKintaiReflect
-  
+
   , :shiftUseKubun
-  
+
 )
 SQL;
 
@@ -998,8 +998,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * 
-FROM M_ｼﾌﾄ基本 WITH(NOLOCK) 
+SELECT *
+FROM M_ｼﾌﾄ基本 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
 SQL;
         //プリペアドステートメント
@@ -1019,15 +1019,15 @@ SQL;
     public function updateShiftBaseMaster(array $dataList): int
     {
         $sql = <<<SQL
-UPDATE M_ｼﾌﾄ基本 
+UPDATE M_ｼﾌﾄ基本
 SET
   ﾕｰｻﾞID = :userId
   , 更新日付 = :updateDatetime
-  
+
   --***********************************
   --             シフト
   --***********************************
-  
+
 , 出力時間区分 = :timeUnitOutput
 , 分析時間単位 = :timeUnitAnalysis
 , 開始時間 = :shiftTimeFrom
@@ -1097,7 +1097,7 @@ INSERT INTO M_ｼﾌﾄ基本
 (企業CD
 , ﾕｰｻﾞID
 , 更新日付
-  
+
   --***********************************
   --             シフト
   --***********************************
@@ -1117,7 +1117,7 @@ VALUES(
 :kigyoCode
 , :userId
 , :updateDatetime
-  
+
   --***********************************
   --             シフト
   --***********************************
@@ -1188,8 +1188,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * 
-FROM M_企業修正 WITH(NOLOCK) 
+SELECT *
+FROM M_企業修正 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
 SQL;
         //プリペアドステートメント
@@ -1209,9 +1209,9 @@ SQL;
     public function updateKigyoRetouchMaster(array $dataList): int
     {
         $sql = <<<SQL
-        UPDATE M_企業修正 
+        UPDATE M_企業修正
 SET
-  
+
   --***********************************
   --             基本情報
   --***********************************
@@ -1219,17 +1219,17 @@ SET
   勤怠修正区分 = :kintaiDataRetouchShainDisplay
   , 勤怠確認区分 = :kintaiDataCheckUnit_Unit
   , ＦＣ店舗設定 = :fcTenpoSetting
-  
+
   --***********************************
   --          タイムレコーダー
   --***********************************
-  
+
   , 勤怠応援区分 = :tenpoDakokuByMultiShain
-  
+
   --***********************************
   --             シフト
   --***********************************
-  
+
   , 合計ｼﾌﾄ人数表示区分 = :shiftPeopleCountTotalDisplay
 WHERE 企業CD = :kigyoCode
 SQL;
@@ -1267,7 +1267,7 @@ SQL;
 , 勤怠修正区分
 , 勤怠確認区分
 , ＦＣ店舗設定
-  
+
   --***********************************
   --          タイムレコーダー
   --***********************************
@@ -1277,7 +1277,7 @@ SQL;
   --***********************************
   --             シフト
   --***********************************
-  
+
 , 勤怠応援区分
 )
 VALUES(
@@ -1316,8 +1316,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 
-SELECT * 
-FROM M_ｼﾌﾄｺﾝﾄﾛｰﾙ WITH(NOLOCK) 
+SELECT *
+FROM M_ｼﾌﾄｺﾝﾄﾛｰﾙ WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
   AND 店舗CD = 0
 SQL;
@@ -1338,11 +1338,11 @@ SQL;
     public function updateShiftControlMaster(array $dataList): int
     {
         $sql = <<<SQL
-        UPDATE M_ｼﾌﾄｺﾝﾄﾛｰﾙ 
+        UPDATE M_ｼﾌﾄｺﾝﾄﾛｰﾙ
 SET
   ﾕｰｻﾞID = :userId
   , 更新日付 = :updateDatetime
-  
+
   --***********************************
   --               シフト
   --***********************************
@@ -1380,7 +1380,7 @@ SQL;
 , 店舗CD
 , ﾕｰｻﾞID
 , 更新日付
-  
+
   --***********************************
   --             シフト
   --***********************************
@@ -1393,7 +1393,7 @@ VALUES(
 , 0
 , :userId
 , :updateDatetime
-  
+
   --***********************************
   --             シフト
   --***********************************
@@ -1430,8 +1430,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 
-SELECT * 
-FROM M_単価時間設定 WITH(NOLOCK) 
+SELECT *
+FROM M_単価時間設定 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
   AND 店舗CD = 0
   AND 業態CD = 0
@@ -1454,7 +1454,7 @@ SQL;
     public function insertTankaTimeSettingMaster(array $dataList): int
     {
         $sql = <<<SQL
-INSERT INTO [M_単価時間設定] ( 
+INSERT INTO [M_単価時間設定] (
   企業CD
   , [業態CD]
   , [店舗CD]
@@ -1497,8 +1497,8 @@ INSERT INTO [M_単価時間設定] (
   , [適用対象期間区分]
   , [ﾕｰｻﾞID]
   , [更新日付]
-) 
-VALUES ( 
+)
+VALUES (
   :kigyoCode
   , 0
   , 0
@@ -1541,7 +1541,7 @@ VALUES (
   , 0
   , :userId
   , :updateDatetime
-) 
+)
 
 SQL;
 
@@ -1594,7 +1594,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 
-SELECT * 
+SELECT *
 FROM M_勤怠基本交通費 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
@@ -1619,17 +1619,17 @@ SQL;
     public function updateKintaiBaseTrafficCostMaster(array $dataList, string $tenpoCode): int
     {
         $sql = <<<SQL
-        UPDATE M_勤怠基本交通費 
+        UPDATE M_勤怠基本交通費
 SET
   ﾕｰｻﾞID = :userId
   , 更新日付 = :updateDatetime
-  
+
   --***********************************
   --          人件費・研修
   --***********************************
 
   , 交通費 = :trafficCostKigyoLimitSetting
-  
+
 WHERE 企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
 SQL;
@@ -1738,8 +1738,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * 
-FROM M_勤怠基本ｶｳﾝﾄ単価設定 WITH(NOLOCK) 
+SELECT *
+FROM M_勤怠基本ｶｳﾝﾄ単価設定 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
 SQL;
@@ -1762,10 +1762,10 @@ SQL;
     public function updateKintaiBaseCountTankaSettingMaster(array $dataList, string $tenpoCode): int
     {
         $sql = <<<SQL
-        UPDATE M_勤怠基本ｶｳﾝﾄ単価設定 
+        UPDATE M_勤怠基本ｶｳﾝﾄ単価設定
 SET
   ﾕｰｻﾞID = :userId
-  , 更新日付 = :updateDatetime  
+  , 更新日付 = :updateDatetime
 
   --***********************************
   --             基本情報
@@ -1778,7 +1778,7 @@ SET
   , ｶｳﾝﾄ1計上区分 = :countCalculateMethod1
   , ｶｳﾝﾄ2計上区分 = :countCalculateMethod2
   , ｶｳﾝﾄ3計上区分 = :countCalculateMethod3
-  
+
 WHERE 企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
 SQL;
@@ -1822,9 +1822,9 @@ SQL;
   --***********************************
   --             基本情報
   --***********************************
-  , ｶｳﾝﾄ1単価 
-  , ｶｳﾝﾄ2単価 
-  , ｶｳﾝﾄ3単価 
+  , ｶｳﾝﾄ1単価
+  , ｶｳﾝﾄ2単価
+  , ｶｳﾝﾄ3単価
 
   , ｶｳﾝﾄ1計上区分
   , ｶｳﾝﾄ2計上区分
@@ -1839,7 +1839,7 @@ VALUES(
   --***********************************
   --             基本情報
   --***********************************
-  
+
 , :countTanka1
 , :countTanka2
 , :countTanka3
@@ -1882,8 +1882,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 
-SELECT * 
-FROM M_環境設定_勤怠_基本設定 WITH(NOLOCK) 
+SELECT *
+FROM M_環境設定_勤怠_基本設定 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
 SQL;
         //プリペアドステートメント
@@ -1903,17 +1903,17 @@ SQL;
     public function updateConfigKintaiBaseSetting(array $dataList): int
     {
         $sql = <<<SQL
-        UPDATE M_環境設定_勤怠_基本設定 
+        UPDATE M_環境設定_勤怠_基本設定
 SET
   ﾕｰｻﾞID = :userId
   , 更新日付 = :updateDatetime
-  
+
   --***********************************
   --             単価設定
   --***********************************
 
   , 労働時間警告使用ﾌﾗｸﾞ = :warningSystem
-  
+
 WHERE 企業CD = :kigyoCode
 SQL;
 
@@ -1938,7 +1938,7 @@ SQL;
     public function insertConfigKintaiBaseSetting(array $dataList): int
     {
         $sql = <<<SQL
-INSERT INTO [M_環境設定_勤怠_基本設定] ( 
+INSERT INTO [M_環境設定_勤怠_基本設定] (
   企業CD
   , [表示項目1]
   , [表示項目2]
@@ -1949,8 +1949,8 @@ INSERT INTO [M_環境設定_勤怠_基本設定] (
   , [機能ID]
   , [ﾕｰｻﾞID]
   , [更新日付]
-) 
-VALUES ( 
+)
+VALUES (
   :kigyoCode
   , 1
   , 2
@@ -1961,7 +1961,7 @@ VALUES (
   , ''
   , :userId
   , :updateDatetime
-) 
+)
 
 
 SQL;
@@ -2026,25 +2026,25 @@ INSERT INTO Z_従業員情報更新管理
 , 店舗CD
 , ﾕｰｻﾞID
 , 更新日付
-) 
+)
 SELECT 企業CD
   , 店舗CD
   , :userId
   , :updateDatetime
 FROM
-  ( 
+  (
     SELECT 企業CD
-      , 店舗CD 
-    FROM VM_店舗別勤怠設定 
+      , 店舗CD
+    FROM VM_店舗別勤怠設定
     WHERE 参照企業CD = :kigyoCode
-  ) AS TMP_店舗別勤怠設定 
+  ) AS TMP_店舗別勤怠設定
 WHERE
-  NOT EXISTS ( 
-    SELECT * 
-    FROM Z_従業員情報更新管理 
-    WHERE Z_従業員情報更新管理.企業CD = TMP_店舗別勤怠設定.企業CD 
+  NOT EXISTS (
+    SELECT *
+    FROM Z_従業員情報更新管理
+    WHERE Z_従業員情報更新管理.企業CD = TMP_店舗別勤怠設定.企業CD
       AND Z_従業員情報更新管理.店舗CD = TMP_店舗別勤怠設定.店舗CD
-  ) 
+  )
 
 SQL;
 
@@ -2073,10 +2073,10 @@ SQL;
         $sql = <<<SQL
 DELETE FROM [dbo].TMP_店舗別勤怠基本
 WHERE [dbo].TMP_店舗別勤怠基本.企業CD = :kigyoCode1
-    OR EXISTS (SELECT * 
-     FROM M_店舗 
-    WHERE M_店舗.企業CD = [dbo].TMP_店舗別勤怠基本.企業CD 
-      AND M_店舗.店舗CD = [dbo].TMP_店舗別勤怠基本.店舗CD 
+    OR EXISTS (SELECT *
+     FROM M_店舗
+    WHERE M_店舗.企業CD = [dbo].TMP_店舗別勤怠基本.企業CD
+      AND M_店舗.店舗CD = [dbo].TMP_店舗別勤怠基本.店舗CD
       AND M_店舗.FCｵｰﾅｰ企業CD = :kigyoCode2
     )
 
@@ -2135,7 +2135,7 @@ SQL;
     {
 
         $sql = <<<SQL
-INSERT INTO [WM_勤怠実績再計算対象勤怠実績] ( 
+INSERT INTO [WM_勤怠実績再計算対象勤怠実績] (
   作成日時
   , [AspitID]
   , [企業CD]
@@ -2152,8 +2152,8 @@ INSERT INTO [WM_勤怠実績再計算対象勤怠実績] (
   , [ｶｳﾝﾄ3]
   , [ｶｳﾝﾄ4]
   , [ｶｳﾝﾄ5]
-) 
-SELECT 
+)
+SELECT
   :createDatetime
   , :aspitId
   , B_勤怠実績F.[企業CD]
@@ -2477,20 +2477,80 @@ SQL;
 
         }
 
+        //研修期間の項目に変更があった場合
+        $trainingShainFlag = false;
+        $trainingPartFlag = false;
+        $trainingArbeitFlag = false;
+        if ($kintaiMasterDataList['締日'] === $baseInformationDataList['shimeDayShain'] &&
+            $kintaiMasterDataList['月度ﾌﾗｸﾞ'] === $baseInformationDataList['getsudoFlag'] &&
+            $kintaiMasterDataList['締日PA'] === $baseInformationDataList['shimeDayPA'] &&
+            $kintaiMasterDataList['月度ﾌﾗｸﾞPA'] === $baseInformationDataList['getsudoFlagPA'] &&
+            $kintaiMasterDataList['出勤時間まるめ分'] === $baseInformationDataList['hasuShoriWorkStart'] &&
+            $kintaiMasterDataList['退勤時間まるめ分'] === $baseInformationDataList['hasuShoriWorkEnd'] &&
+            $kintaiMasterDataList['休憩時間まるめ分'] === $baseInformationDataList['hasuShoriRestTime'] &&
+            $kintaiMasterDataList['休憩時間まるめ区分'] === $baseInformationDataList['hasuShoriRestTimeKubun'] &&
+            (double)$kintaiMasterDataList['ｶｳﾝﾄ1単価'] === (double)$baseInformationDataList['countTanka1'] &&
+            (double)$kintaiMasterDataList['ｶｳﾝﾄ2単価'] === (double)$baseInformationDataList['countTanka2'] &&
+            (double)$kintaiMasterDataList['ｶｳﾝﾄ3単価'] === (double)$baseInformationDataList['countTanka3'] &&
+            (double)$kintaiMasterDataList['ｶｳﾝﾄ4単価'] === (double)$baseInformationDataList['countTanka4'] &&
+            (double)$kintaiMasterDataList['ｶｳﾝﾄ5単価'] === (double)$baseInformationDataList['countTanka5'] &&
+            $kintaiMasterDataList['ｶｳﾝﾄ1計上区分'] === $baseInformationDataList['countCalculateMethod1'] &&
+            $kintaiMasterDataList['ｶｳﾝﾄ2計上区分'] === $baseInformationDataList['countCalculateMethod2'] &&
+            $kintaiMasterDataList['ｶｳﾝﾄ3計上区分'] === $baseInformationDataList['countCalculateMethod3'] &&
+            $kintaiMasterDataList['ｶｳﾝﾄ4計上区分'] === $baseInformationDataList['countCalculateMethod4'] &&
+            $kintaiMasterDataList['ｶｳﾝﾄ5計上区分'] === $baseInformationDataList['countCalculateMethod5'] &&
+            $kintaiMasterDataList['ＦＣ店舗設定'] === $baseInformationDataList['fcTenpoSetting'] &&
+
+            $kintaiMasterDataList['単価まるめ区分'] === $baseInformationDataList['tankaRound'] &&
+            $kintaiMasterDataList['時間外休出深夜計算順'] === $baseInformationDataList['tankaCalculatePriorityTimeRange'] &&
+            $kintaiMasterDataList['曜日計算順'] === $baseInformationDataList['tankaCalculatePriorityWeek'] &&
+            $kintaiMasterDataList['応援計算順'] === $baseInformationDataList['tankaCalculatePriorityOuen'] &&
+            $kintaiMasterDataList['人件費計算対象時間外区分'] === $baseInformationDataList['calculateTargetOvertimeWork'] &&
+            $kintaiMasterDataList['人件費計算対象週40時間超過ﾌﾗｸﾞ'] === $baseInformationDataList['overtimeWork40HourOver'] &&
+            $kintaiMasterDataList['人件費計算対象深夜時間ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetMidnightTime'] &&
+            $kintaiMasterDataList['人件費計算対象休日出勤ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetHolidayShift'] &&
+            $kintaiMasterDataList['人件費計算対象欠勤適用ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetAbsence'] &&
+            $kintaiMasterDataList['人件費計算対象休暇適用ﾌﾗｸﾞ'] === $baseInformationDataList['calculateTargetHoliday'] &&
+
+            $kintaiMasterDataList['人件費適用区分'] === $baseInformationDataList['personalCostApply'] &&
+            $kintaiMasterDataList['人件費まるめ区分'] === $baseInformationDataList['personalCostRound'] &&
+            $kintaiMasterDataList['人件費端数'] === $baseInformationDataList['personalCostHasu'] &&
+            $kintaiMasterDataList['月給計上'] === $baseInformationDataList['salaryOfMonthCalculateMethod'] &&
+            $kintaiMasterDataList['月給変動単価算出区分'] === $baseInformationDataList['salaryOfMonthTankaCalculate'] &&
+            $kintaiMasterDataList['交通費計上'] === $baseInformationDataList['trafficCostCalculateMethod'] &&
+            number_format((double)$kintaiMasterDataList['交通費上限'], 4) === number_format((double)$baseInformationDataList['trafficCostKigyoLimitSetting'], 4)) {
+
+            if ($kintaiMasterDataList['社員研修期間区分'] !== $baseInformationDataList['trainTermKubunShain'] ||
+                $kintaiMasterDataList['社員研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitShain'] ||
+                $kintaiMasterDataList['社員研修期間'] !== $baseInformationDataList['trainTermValueShain']) {
+                $trainingShainFlag = true;
+            }
+            if ($kintaiMasterDataList['パート研修期間区分'] !== $baseInformationDataList['trainTermKubunPart'] ||
+                $kintaiMasterDataList['パート研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitPart'] ||
+                $kintaiMasterDataList['パート研修期間'] !== $baseInformationDataList['trainTermValuePart']) {
+                $trainingPartFlag = true;
+            }
+            if ($kintaiMasterDataList['アルバイト研修期間区分'] !== $baseInformationDataList['trainTermKubunArbeit'] ||
+                $kintaiMasterDataList['アルバイト研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitArbeit'] ||
+                $kintaiMasterDataList['アルバイト研修期間'] !== $baseInformationDataList['trainTermValueArbeit']) {
+                $trainingArbeitFlag = true;
+            }
+        }
+
         /** @noinspection SqlResolve */
         $sql = <<<SQL
 INSERT INTO WM_勤怠実績再計算対象社員
 (
- [作成日時] 
-,[AspitID] 
-,[企業CD] 
-,[社員CD] 
-,[対象月度] 
-,[入力元区分] 
-,[再計算対象区分] 
-,[対象月度開始日] 
-,[対象月度終了日] 
-,[給与区分] 
+ [作成日時]
+,[AspitID]
+,[企業CD]
+,[社員CD]
+,[対象月度]
+,[入力元区分]
+,[再計算対象区分]
+,[対象月度開始日]
+,[対象月度終了日]
+,[給与区分]
 ,[時間まるめ再計算ﾌﾗｸﾞ]
 )
 SELECT
@@ -2530,23 +2590,23 @@ SQL;
 
 --B_勤怠実績締集計Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績締集計F] WITH(NOLOCK) 
- WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu 
+ SELECT *
+ FROM [B_勤怠実績締集計F] WITH(NOLOCK)
+ WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu
 )
 
 --B_勤怠再計算対象Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績再計算対象] WITH(NOLOCK) 
- WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo 
- AND [B_勤怠実績再計算対象].[入力元区分] = 1 
+ SELECT *
+ FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
+ WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo
+ AND [B_勤怠実績再計算対象].[入力元区分] = 1
  AND [B_勤怠実績再計算対象].[時間まるめ再計算ﾌﾗｸﾞ] >= :timeRoundReCalculateFlag2 --[時間まるめ再計算ﾌﾗｸﾞ]が1の場合、0のレコードは必要なし
- AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun 
+ AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun
 )
 SQL;
 
@@ -2621,6 +2681,26 @@ SQL;
             $sql .= ' AND [TMP_社員].[給与区分] IN (0, 1) ';
         } elseif ($sqlOnlySalaryOfMonthColumnChange) {
             $sql .= ' AND [TMP_社員].[給与区分] = 0 ';
+        }
+
+        if ($trainingShainFlag === true or $trainingPartFlag === true or $trainingArbeitFlag === true) {
+            $sql .= 'AND [TMP_社員].[研修単価区分] > 1 ';
+            $sql .= 'AND [TMP_社員].[研修期間設定区分] = 0 ';
+            $shainKubunList = array() ;
+            if ($trainingShainFlag === true) {
+                $shainKubunList[] = '[TMP_社員].[社員区分] = 0 ';
+            }
+            if ($trainingPartFlag === true) {
+                $shainKubunList[] = '[TMP_社員].[社員区分] = 1 ';
+            }
+            if ($trainingArbeitFlag === true) {
+                $shainKubunList[] = '[TMP_社員].[社員区分] = 2 ';
+            }
+            $shainKubun = implode(' OR ', $shainKubunList) ;
+
+            $sql .= 'AND ( ';
+            $sql .= $shainKubun;
+            $sql .= ')';
         }
 
         $stmt = $this->prepare($sql);
@@ -2715,16 +2795,16 @@ SQL;
         $sql = <<<SQL
 INSERT INTO WM_勤怠実績再計算対象社員
 (
- [作成日時] 
-,[AspitID] 
-,[企業CD] 
-,[社員CD] 
-,[対象月度] 
-,[入力元区分] 
-,[再計算対象区分] 
-,[対象月度開始日] 
-,[対象月度終了日] 
-,[給与区分] 
+ [作成日時]
+,[AspitID]
+,[企業CD]
+,[社員CD]
+,[対象月度]
+,[入力元区分]
+,[再計算対象区分]
+,[対象月度開始日]
+,[対象月度終了日]
+,[給与区分]
 )
 SELECT
   :updateDatetime
@@ -2767,22 +2847,22 @@ SQL;
 
 --B_勤怠実績締集計Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績締集計F] WITH(NOLOCK) 
- WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu 
+ SELECT *
+ FROM [B_勤怠実績締集計F] WITH(NOLOCK)
+ WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu
 )
 
 --B_勤怠再計算対象Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績再計算対象] WITH(NOLOCK) 
- WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo 
- AND [B_勤怠実績再計算対象].[入力元区分] = 1 
- AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun 
+ SELECT *
+ FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
+ WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo
+ AND [B_勤怠実績再計算対象].[入力元区分] = 1
+ AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun
 )
 SQL;
 
@@ -2906,16 +2986,16 @@ SQL;
         $sql = <<<SQL
 INSERT INTO WM_勤怠実績再計算対象社員
 (
- [作成日時] 
-,[AspitID] 
-,[企業CD] 
-,[社員CD] 
-,[対象月度] 
-,[入力元区分] 
-,[再計算対象区分] 
-,[対象月度開始日] 
-,[対象月度終了日] 
-,[給与区分] 
+ [作成日時]
+,[AspitID]
+,[企業CD]
+,[社員CD]
+,[対象月度]
+,[入力元区分]
+,[再計算対象区分]
+,[対象月度開始日]
+,[対象月度終了日]
+,[給与区分]
 ,[時間まるめ再計算ﾌﾗｸﾞ]
 )
 SELECT
@@ -2939,23 +3019,23 @@ FROM (
 
 --B_勤怠実績締集計Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績締集計F] WITH(NOLOCK) 
- WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu 
+ SELECT *
+ FROM [B_勤怠実績締集計F] WITH(NOLOCK)
+ WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu
 )
 
 --B_勤怠再計算対象Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績再計算対象] WITH(NOLOCK) 
- WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo 
- AND [B_勤怠実績再計算対象].[入力元区分] = 1 
+ SELECT *
+ FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
+ WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo
+ AND [B_勤怠実績再計算対象].[入力元区分] = 1
  AND [B_勤怠実績再計算対象].[時間まるめ再計算ﾌﾗｸﾞ] >= :timeRoundReCalculateFlag2 --[時間まるめ再計算ﾌﾗｸﾞ]が1の場合、0のレコードは必要なし
- AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun 
+ AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun
 )
 
 SQL;
@@ -3050,16 +3130,16 @@ SQL;
         $sql = <<<SQL
 INSERT INTO WM_勤怠実績再計算対象社員
 (
- [作成日時] 
-,[AspitID] 
-,[企業CD] 
-,[社員CD] 
-,[対象月度] 
-,[入力元区分] 
-,[再計算対象区分] 
-,[対象月度開始日] 
-,[対象月度終了日] 
-,[給与区分] 
+ [作成日時]
+,[AspitID]
+,[企業CD]
+,[社員CD]
+,[対象月度]
+,[入力元区分]
+,[再計算対象区分]
+,[対象月度開始日]
+,[対象月度終了日]
+,[給与区分]
 )
 SELECT
   :updateDatetime
@@ -3101,22 +3181,22 @@ SQL;
 
 --B_勤怠実績締集計Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績締集計F] WITH(NOLOCK) 
- WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu 
+ SELECT *
+ FROM [B_勤怠実績締集計F] WITH(NOLOCK)
+ WHERE [B_勤怠実績締集計F].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績締集計F].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績締集計F].[年月] =  :createSQLKintaiShimeTotalNengetsu
 )
 
 --B_勤怠再計算対象Fに存在しない
 AND NOT EXISTS(
- SELECT * 
- FROM [B_勤怠実績再計算対象] WITH(NOLOCK) 
- WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD] 
- AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD] 
- AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo 
- AND [B_勤怠実績再計算対象].[入力元区分] = 1 
- AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun 
+ SELECT *
+ FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
+ WHERE [B_勤怠実績再計算対象].[企業CD]  =[TMP_社員].[企業CD]
+ AND [B_勤怠実績再計算対象].[社員CD] = [TMP_社員].[社員CD]
+ AND [B_勤怠実績再計算対象].[対象月度] = :createSQLReCalculateTargetGetsudo
+ AND [B_勤怠実績再計算対象].[入力元区分] = 1
+ AND [B_勤怠実績再計算対象].[再計算対象区分] = :createSQLReCalculateTargetReCalculateTargetKubun
 )
 SQL;
 
@@ -3168,6 +3248,8 @@ SQL;
         $sql .= '      ELSE [M_社員].[店舗CD] ';
         $sql .= '    END AS 現店舗CD ';
         $sql .= '  , [M_社員].[交通費適用区分] ';
+        $sql .= '  , [M_社員].[研修単価区分] ';
+        $sql .= '  , [M_社員].[研修期間設定区分] ';
 
         if ($fcFlag) {
             $sql .= '  , IsNull([M_企業修正].[企業CD], [M_店舗].[企業CD]) AS 参照企業CD ';
@@ -3237,8 +3319,8 @@ INSERT INTO [B_勤怠実績再計算対象]
     ON [VM_勤怠基本勤務区分設定2018].[企業CD]  = [B_勤怠実績F].[企業CD]
     AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [B_勤怠実績F].[店舗CD]
     AND [VM_勤怠基本勤務区分設定2018].[区分]   = [B_勤怠実績F].[勤務区分]
-    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
+    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
     AND ([B_勤怠実績F].[実労働時間] > 0
          OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6))
@@ -3247,11 +3329,11 @@ INSERT INTO [B_勤怠実績再計算対象]
   NOT EXISTS (
     SELECT *
     FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
-    WHERE [B_勤怠実績再計算対象].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
-    AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度] 
-    AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分] 
-    AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分] 
+    WHERE [B_勤怠実績再計算対象].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
+    AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度]
+    AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分]
+    AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分]
   )
 SQL;
 
@@ -3358,11 +3440,11 @@ UPDATE [B_勤怠実績再計算対象]
 SET 時間まるめ再計算ﾌﾗｸﾞ = [WM_勤怠実績再計算対象社員].[時間まるめ再計算ﾌﾗｸﾞ]
 FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
 INNER JOIN [WM_勤怠実績再計算対象社員] WITH(NOLOCK)
-ON [B_勤怠実績再計算対象].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
-AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
-AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度] 
-AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分] 
-AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分] 
+ON [B_勤怠実績再計算対象].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
+AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度]
+AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分]
+AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分]
  WHERE [WM_勤怠実績再計算対象社員].[AspitID] = :aspitId
  AND [WM_勤怠実績再計算対象社員].[作成日時] = :updateDatetime
  AND [WM_勤怠実績再計算対象社員].[入力元区分] = 1 --勤怠基本マスタ
@@ -3375,8 +3457,8 @@ AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績�
     ON [VM_勤怠基本勤務区分設定2018].[企業CD]  = [B_勤怠実績F].[企業CD]
     AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [B_勤怠実績F].[店舗CD]
     AND [VM_勤怠基本勤務区分設定2018].[区分]   = [B_勤怠実績F].[勤務区分]
-    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
+    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
     AND ([B_勤怠実績F].[実労働時間] > 0
          OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6))
@@ -3430,8 +3512,8 @@ INSERT INTO [B_勤怠実績再計算対象]
     ON [VM_勤怠基本勤務区分設定2018].[企業CD]  = [B_勤怠実績F].[企業CD]
     AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [B_勤怠実績F].[店舗CD]
     AND [VM_勤怠基本勤務区分設定2018].[区分]   = [B_勤怠実績F].[勤務区分]
-    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
+    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
     AND [B_勤怠実績F].[店舗CD] = :tenpoCode
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
     AND ([B_勤怠実績F].[実労働時間] > 0
@@ -3441,11 +3523,11 @@ INSERT INTO [B_勤怠実績再計算対象]
   NOT EXISTS (
     SELECT *
     FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
-    WHERE [B_勤怠実績再計算対象].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
-    AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度] 
-    AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分] 
-    AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分] 
+    WHERE [B_勤怠実績再計算対象].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
+    AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度]
+    AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分]
+    AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分]
   )
 SQL;
 
@@ -3491,8 +3573,8 @@ INSERT INTO [B_勤怠実績再計算対象]
  AND EXISTS (
     SELECT *
     FROM [B_勤怠実績F] WITH(NOLOCK)
-    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
-    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
+    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
     AND [B_勤怠実績F].[店舗CD] = :tenpoCode
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
     AND [B_勤怠実績F].[実労働時間] > 0
@@ -3561,8 +3643,8 @@ SELECT
 ,ISNULL([M_業態].[業態名称], '') AS 業態名称
 ,ISNULL([M_地区].[地区名称], '') AS 地区名称
 ,ISNULL(対象設定.設定フラグ, 0) AS 設定フラグ
- FROM [M_店舗] WITH(NOLOCK) 
- INNER JOIN  
+ FROM [M_店舗] WITH(NOLOCK)
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
@@ -3727,8 +3809,8 @@ SQL;
         //SQL構築
         /** @noinspection SqlResolve */
         $sql = <<<SQL
-SELECT 
-  M_企業.企業CD 
+SELECT
+  M_企業.企業CD
 , 設定対象.設定対象CD
 , 設定対象.設定対象名称
 , 設定対象.店舗CD
@@ -3748,21 +3830,21 @@ FROM M_企業 WITH(NOLOCK)
  LEFT JOIN M_企業修正 WITH(NOLOCK)
  ON M_企業修正.企業CD = M_店舗.FCｵｰﾅｰ企業CD
  LEFT JOIN M_勤怠基本 WITH(NOLOCK)
- ON M_勤怠基本.企業CD = CASE WHEN ISNULL(M_企業修正.ＦＣ店舗設定, 0) = 0 OR 設定対象.店舗CD = 0 
-                              THEN M_企業.企業CD 
+ ON M_勤怠基本.企業CD = CASE WHEN ISNULL(M_企業修正.ＦＣ店舗設定, 0) = 0 OR 設定対象.店舗CD = 0
+                              THEN M_企業.企業CD
                               ELSE M_店舗.FCｵｰﾅｰ企業CD
                         END
  LEFT JOIN M_ｼﾌﾄ基本 WITH(NOLOCK)
- ON M_ｼﾌﾄ基本.企業CD = CASE WHEN ISNULL(M_企業修正.ＦＣ店舗設定, 0) = 0 OR 設定対象.店舗CD = 0 
-                              THEN M_企業.企業CD 
+ ON M_ｼﾌﾄ基本.企業CD = CASE WHEN ISNULL(M_企業修正.ＦＣ店舗設定, 0) = 0 OR 設定対象.店舗CD = 0
+                              THEN M_企業.企業CD
                               ELSE M_店舗.FCｵｰﾅｰ企業CD
                         END
  LEFT JOIN M_勤怠基本_業態店舗 WITH(NOLOCK)
- ON M_勤怠基本_業態店舗.企業CD = M_企業.企業CD 
+ ON M_勤怠基本_業態店舗.企業CD = M_企業.企業CD
  AND M_勤怠基本_業態店舗.店舗CD = 設定対象.店舗CD
  AND M_勤怠基本_業態店舗.業態CD = 設定対象.業態CD
  LEFT JOIN M_ｼﾌﾄ基本_業態店舗 WITH(NOLOCK)
- ON M_ｼﾌﾄ基本_業態店舗.企業CD = M_企業.企業CD 
+ ON M_ｼﾌﾄ基本_業態店舗.企業CD = M_企業.企業CD
  AND M_ｼﾌﾄ基本_業態店舗.店舗CD = 設定対象.店舗CD
  AND M_ｼﾌﾄ基本_業態店舗.業態CD = 設定対象.業態CD
 
@@ -3889,8 +3971,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * 
-FROM M_勤怠基本_業態店舗 WITH(NOLOCK) 
+SELECT *
+FROM M_勤怠基本_業態店舗 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
   AND 業態CD = :gyotaiCode
@@ -4229,8 +4311,8 @@ PARATS;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * 
-FROM M_ｼﾌﾄ基本_業態店舗 WITH(NOLOCK) 
+SELECT *
+FROM M_ｼﾌﾄ基本_業態店舗 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
   AND 業態CD = :gyotaiCode

@@ -618,10 +618,10 @@ SQL;
         $sql .= " , CASE 研修単価区分 WHEN 1 THEN '' WHEN 2 THEN '' ELSE STR(研修日給) END AS 研修日給";
         $sql .= " , CASE WHEN 交通費適用区分 = 1 THEN '交通費' ELSE 'マイカー通勤' END AS 交通費適用区分";
         $sql .= " , CASE WHEN 交通費適用区分 = 1 THEN '' ELSE STR(通勤距離, 5, 1) END AS 通勤距離";
-        $sql .= " , CASE WHEN 研修者区分 = 0 THEN '研修者でなし' ELSE '研修者である' END AS　研修者区分";
-        $sql .= " , CASE WHEN 研修期間設定区分 = 0 THEN '勤怠基本マスタに準拠' ELSE '個人設定' END AS　研修期間設定区分";
-        $sql .= " , CASE 研修期間区分 WHEN 0 THEN '在籍期間'　WHEN 1 THEN '勤務日数' ELSE '勤務時間' END AS　研修期間区分";
-        $sql .= " , CASE WHEN 研修在籍期間月日区分 = 0 THEN '月' ELSE '日' END AS　研修在籍期間月日区分";
+        $sql .= " , CASE WHEN 研修者区分 = 0 THEN '研修者でない' ELSE '研修者である' END AS 研修者区分";
+        $sql .= " , CASE WHEN 研修期間設定区分 = 0 THEN '勤怠基本マスタに準拠' ELSE '個人設定' END AS 研修期間設定区分";
+        $sql .= " , CASE 研修期間区分 WHEN 0 THEN '在籍期間' WHEN 1 THEN '勤務日数' ELSE '勤務時間' END AS 研修期間区分";
+        $sql .= " , CASE WHEN 研修在籍期間月日区分 = 0 THEN '月' ELSE '日' END AS 研修在籍期間月日区分";
         $sql .= " , 研修期間";
         if ($isSelectShainDataNew) {
             //新データ

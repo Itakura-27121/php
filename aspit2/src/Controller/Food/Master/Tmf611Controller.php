@@ -2582,15 +2582,15 @@ class Tmf611Controller extends BaseAspitMasterController
             return false;
         }
         //研修単価区分
-        if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun']) {
+        if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun'] AND $shainData_after['trainingTankaKubun'] !== '1') {
             return false;
         }
         //研修時給
-        if ($shainData_before['研修時給'] !== $shainData_after['trainingSalaryOfHour']) {
+        if ($shainData_before['研修時給'] !== $shainData_after['trainingSalaryOfHour'] AND $shainData_after['trainingTankaKubun'] !== '1') {
             return false;
         }
         //研修日給
-        if ($shainData_before['研修日給'] !== $shainData_after['trainingSalaryOfDay']) {
+        if ($shainData_before['研修日給'] !== $shainData_after['trainingSalaryOfDay'] AND $shainData_after['trainingTankaKubun'] !== '1') {
             return false;
         }
 
@@ -2876,15 +2876,15 @@ class Tmf611Controller extends BaseAspitMasterController
             return false;
         }
         //研修単価区分
-        if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun']) {
+        if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun'] AND $shainData_after['trainingTankaKubun'] !== '1') {
             return false;
         }
         //研修時給
-        if ($shainData_before['研修時給'] !== $shainData_after['trainingSalaryOfHour']) {
+        if ($shainData_before['研修時給'] !== $shainData_after['trainingSalaryOfHour'] AND $shainData_after['trainingTankaKubun'] !== '1') {
             return false;
         }
         //研修日給
-        if ($shainData_before['研修日給'] !== $shainData_after['trainingSalaryOfDay']) {
+        if ($shainData_before['研修日給'] !== $shainData_after['trainingSalaryOfDay'] AND $shainData_after['trainingTankaKubun'] !== '1') {
             return false;
         }
 
