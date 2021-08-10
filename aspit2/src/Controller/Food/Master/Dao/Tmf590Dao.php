@@ -2478,6 +2478,9 @@ SQL;
         }
 
         //研修期間の項目に変更があった場合
+        $trainingShainFlag = false;
+        $trainingPartFlag = false;
+        $trainingArbeitFlag = false;
         if ($kintaiMasterDataList['締日'] === $baseInformationDataList['shimeDayShain'] &&
             $kintaiMasterDataList['月度ﾌﾗｸﾞ'] === $baseInformationDataList['getsudoFlag'] &&
             $kintaiMasterDataList['締日PA'] === $baseInformationDataList['shimeDayPA'] &&
@@ -2517,19 +2520,16 @@ SQL;
             $kintaiMasterDataList['交通費計上'] === $baseInformationDataList['trafficCostCalculateMethod'] &&
             number_format((double)$kintaiMasterDataList['交通費上限'], 4) === number_format((double)$baseInformationDataList['trafficCostKigyoLimitSetting'], 4)) {
 
-            $trainingShainFlag = false;
             if ($kintaiMasterDataList['社員研修期間区分'] !== $baseInformationDataList['trainTermKubunShain'] ||
                 $kintaiMasterDataList['社員研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitShain'] ||
                 $kintaiMasterDataList['社員研修期間'] !== $baseInformationDataList['trainTermValueShain']) {
                 $trainingShainFlag = true;
             }
-            $trainingPartFlag = false;
             if ($kintaiMasterDataList['パート研修期間区分'] !== $baseInformationDataList['trainTermKubunPart'] ||
                 $kintaiMasterDataList['パート研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitPart'] ||
                 $kintaiMasterDataList['パート研修期間'] !== $baseInformationDataList['trainTermValuePart']) {
                 $trainingPartFlag = true;
             }
-            $trainingArbeitFlag = false;
             if ($kintaiMasterDataList['アルバイト研修期間区分'] !== $baseInformationDataList['trainTermKubunArbeit'] ||
                 $kintaiMasterDataList['アルバイト研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitArbeit'] ||
                 $kintaiMasterDataList['アルバイト研修期間'] !== $baseInformationDataList['trainTermValueArbeit']) {
@@ -2686,17 +2686,21 @@ SQL;
         if ($trainingShainFlag === true or $trainingPartFlag === true or $trainingArbeitFlag === true) {
             $sql .= 'AND [TMP_社員].[研修単価区分] > 1 ';
             $sql .= 'AND [TMP_社員].[研修期間設定区分] = 0 ';
-            $sql .= 'AND ( 1 = 1 ';
+            $shainKubunList = array() ;
             if ($trainingShainFlag === true) {
-                $sql .= 'OR [TMP_社員].[社員区分] = 0 ';
+                $shainKubunList[] = '[TMP_社員].[社員区分] = 0 ';
             }
             if ($trainingPartFlag === true) {
-                $sql .= 'OR [TMP_社員].[社員区分] = 1 ';
+                $shainKubunList[] = '[TMP_社員].[社員区分] = 1 ';
             }
             if ($trainingArbeitFlag === true) {
-                $sql .= 'OR [TMP_社員].[社員区分] = 2 ';
+                $shainKubunList[] = '[TMP_社員].[社員区分] = 2 ';
             }
-                $sql .= ')';
+            $shainKubun = implode(' OR ', $shainKubunList) ;
+
+            $sql .= 'AND ( ';
+            $sql .= $shainKubun;
+            $sql .= ')';
         }
 
         $stmt = $this->prepare($sql);
