@@ -2569,29 +2569,33 @@ class Tmf611Controller extends BaseAspitMasterController
                 return false;
             }
         }
-        //研修期間
-        if ($shainData_before['研修期間'] !== $shainData_after['trainingPeriod']) {
-            return false;
-        }
-        //研修在籍期間月日区分
-        if ($shainData_before['研修在籍期間月日区分'] !== $shainData_after['enrollmentKubun']) {
-            return false;
-        }
-        //研修期間区分
-        if ($shainData_before['研修期間区分'] !== $shainData_after['trainingPeriodKubun']) {
-            return false;
-        }
-        //研修単価区分
-        if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun'] AND $shainData_after['trainingTankaKubun'] !== '1') {
-            return false;
-        }
-        //研修時給
-        if ($shainData_before['研修時給'] !== $shainData_after['trainingSalaryOfHour'] AND $shainData_after['trainingTankaKubun'] !== '1') {
-            return false;
-        }
-        //研修日給
-        if ($shainData_before['研修日給'] !== $shainData_after['trainingSalaryOfDay'] AND $shainData_after['trainingTankaKubun'] !== '1') {
-            return false;
+
+        //研修単価区分が「使用しない」でないこと
+        if ($shainData_before['研修単価区分'] !== '1' OR $shainData_after['trainingTankaKubun'] !== '1') {
+            //研修期間
+            if ($shainData_before['研修期間'] !== $shainData_after['trainingPeriod']) {
+                return false;
+            }
+            //研修在籍期間月日区分
+            if ($shainData_before['研修在籍期間月日区分'] !== $shainData_after['enrollmentKubun']) {
+                return false;
+            }
+            //研修期間区分
+            if ($shainData_before['研修期間区分'] !== $shainData_after['trainingPeriodKubun']) {
+                return false;
+            }
+            //研修単価区分
+            if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun']) {
+                return false;
+            }
+            //研修時給
+            if ($shainData_before['研修時給'] !== $shainData_after['trainingSalaryOfHour']) {
+                return false;
+            }
+            //研修日給
+            if ($shainData_before['研修日給'] !== $shainData_after['trainingSalaryOfDay']) {
+                return false;
+            }
         }
 
         //TODO: ３次以降のみ有効
@@ -2863,29 +2867,33 @@ class Tmf611Controller extends BaseAspitMasterController
         if (!$this->checkRecalculation_startDate($data, '単価', $shainData_before, $shainData_after)) {
             return false;
         }
-        //研修期間
-        if ($shainData_before['研修期間'] !== $shainData_after['trainingPeriod']) {
-            return false;
-        }
-        //研修在籍期間月日区分
-        if ($shainData_before['研修在籍期間月日区分'] !== $shainData_after['enrollmentKubun']) {
-            return false;
-        }
-        //研修期間区分
-        if ($shainData_before['研修期間区分'] !== $shainData_after['trainingPeriodKubun']) {
-            return false;
-        }
-        //研修単価区分
-        if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun'] AND $shainData_after['trainingTankaKubun'] !== '1') {
-            return false;
-        }
-        //研修時給
-        if ($shainData_before['研修時給'] !== $shainData_after['trainingSalaryOfHour'] AND $shainData_after['trainingTankaKubun'] !== '1') {
-            return false;
-        }
-        //研修日給
-        if ($shainData_before['研修日給'] !== $shainData_after['trainingSalaryOfDay'] AND $shainData_after['trainingTankaKubun'] !== '1') {
-            return false;
+
+        //研修単価区分が「使用しない」でないこと
+        if ($shainData_before['研修単価区分'] !== '1' OR $shainData_after['trainingTankaKubun'] !== '1') {
+            //研修期間
+            if ($shainData_before['研修期間'] !== $shainData_after['trainingPeriod']) {
+                return false;
+            }
+            //研修在籍期間月日区分
+            if ($shainData_before['研修在籍期間月日区分'] !== $shainData_after['enrollmentKubun']) {
+                return false;
+            }
+            //研修期間区分
+            if ($shainData_before['研修期間区分'] !== $shainData_after['trainingPeriodKubun']) {
+                return false;
+            }
+            //研修単価区分
+            if ($shainData_before['研修単価区分'] !== $shainData_after['trainingTankaKubun']) {
+                return false;
+            }
+            //研修時給
+            if ($shainData_before['研修時給'] !== $shainData_after['trainingSalaryOfHour']) {
+                return false;
+            }
+            //研修日給
+            if ($shainData_before['研修日給'] !== $shainData_after['trainingSalaryOfDay']) {
+                return false;
+            }
         }
 
         //TODO: ３次以降のみ有効
