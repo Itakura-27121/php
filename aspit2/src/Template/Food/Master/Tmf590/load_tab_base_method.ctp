@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var string        $maxYear
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
+ * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
  */
 ?>
 
@@ -1284,16 +1285,43 @@ use App\View\AspitFoodView;
                 <tr>
                     <?php /*管理者ﾛｸﾞｲﾝの場合、シフト使用区分表示*/ ?>
                     <td class="criteria-cell-label">
-                        シフト使用区分
+                        <label for="searchCondition" class="description">
+                            シフト使用区分
+                            <input type="hidden" class="id" value="description_shiftUseKubun">
+                        </label>
                     </td>
                     <td colspan="4">
                         勤怠2018とシフトを併用
-                        <?= $this->AspitFood->radio('shiftUseKubun', ['0' => 'しない', '1' => 'する'], ['val' => $baseInformationDataList['シフト使用区分']]); ?>
+                        <?= $this->AspitFood->radio('shiftUseKubun', ['0' => 'しない', '1' => 'する(表示用社員CD使用しない)', '2' => 'する(表示用社員CD使用する)'], ['val' => $baseInformationDataList['シフト使用区分']]); ?>
                     </td>
                 </tr>
             <?php } ?>
 
         </table>
+    </div>
+</div>
+
+<div class="layer-description" id="description_shiftUseKubun">
+    <div class="flexbox-space-between">
+        <div class="title-main">「シフト使用区分」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        ■しない<br>
+        表示用社員CD：利用可<br>
+        単価時間帯設定新規登録：利用可<br><br>
+
+        ■する(表示用社員CDを使用しない)<br>
+        表示用社員CD：利用不可<br>
+        単価時間帯設定新規登録：基本設定のみ<br><br>
+
+        ■する(表示用社員CDを使用する)<br>
+        表示用社員CD：利用可<br>
+        単価時間帯設定新規登録：基本設定のみ<br>
     </div>
 </div>
 

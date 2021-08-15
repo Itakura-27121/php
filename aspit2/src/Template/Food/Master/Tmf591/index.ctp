@@ -22,6 +22,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $searchFormData
  * @var mixed[]       $kintaiMaster
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
  */
 ?>
 
@@ -42,7 +43,9 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
     <!--コマンドリスト（右側）-->
-    <li id="commandInsert" class="text-button command-button command-important display-none">新規登録</li>
+    <?php if ($kintaiMaster['ｼﾌﾄ使用区分'] === '0'): ?>
+        <li id="commandInsert" class="text-button command-button command-important display-none">新規登録</li>
+    <?php endif; ?>
     <li id="commandDelete" class="text-button command-button command-important display-none">削除</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>

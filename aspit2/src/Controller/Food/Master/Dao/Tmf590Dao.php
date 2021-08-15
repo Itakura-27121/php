@@ -284,6 +284,37 @@ SQL;
 
 #region 登録更新処理
 
+    #region [M_社員]
+
+    /**
+     * 社員マスタに「社員CD<>表示用社員CD」が存在する
+     *
+     * @return bool 存在する場合、true
+     * @throws AspitDatabaseException
+     */
+    public function selectExistSyainMasterDifferentDisplayShainCode(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+  社員CD
+, 表示用社員CD
+
+ FROM M_社員 WITH(NOLOCK)
+ WHERE 企業CD = :kigyoCode
+   AND 表示用社員CD <> 0
+   AND 社員CD <> 表示用社員CD
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+
+    #endregion
+
     #region [M_勤怠基本]
 
     /**
