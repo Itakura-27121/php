@@ -13,7 +13,7 @@
 + Response 200 (application/json)
     + Attributes
         + result: true (boolean) - 処理成否
-        + message: `` (string) - 結果メッセージ
+        + message: ` ` (string) - 結果メッセージ
 
 + Response 403 (application/json)
     + Attributes
@@ -39,7 +39,7 @@
 + Response 200 (application/json)
     + Attributes
         + result: true (boolean) - 処理成否
-        + message: `` (string) - 結果メッセージ
+        + message: ` ` (string) - 結果メッセージ
         + requirePassword: false (boolean) - パスワード変更要否
         + token: `[abcdefghijklmnopqrstuvwxyz1234567890!"#$%&()=~|`{+*}<>?_,.]` (string) - アクセストークン(平文)
 

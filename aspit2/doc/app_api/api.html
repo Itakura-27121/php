@@ -20,7 +20,7 @@
   ]
 </span>}</code></pre><div style="height: 1px;"></div></div></div><div class="title"><strong>Response&nbsp;&nbsp;<code>200</code></strong><div class="collapse-button"><span class="close">Hide</span><span class="open">Show</span></div></div><div class="collapse-content"><div class="inner"><h5>Headers</h5><pre><code><span class="hljs-attribute">Content-Type</span>: <span class="hljs-string">application/json</span></code></pre><div style="height: 1px;"></div><h5>Body</h5><pre><code>{
   "<span class="hljs-attribute">result</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
-  "<span class="hljs-attribute">message</span>": <span class="hljs-value"><span class="hljs-string">"``"</span>
+  "<span class="hljs-attribute">message</span>": <span class="hljs-value"><span class="hljs-string">""</span>
 </span>}</code></pre><div style="height: 1px;"></div><h5>Schema</h5><pre><code>{
   "<span class="hljs-attribute">$schema</span>": <span class="hljs-value"><span class="hljs-string">"http://json-schema.org/draft-04/schema#"</span></span>,
   "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"object"</span></span>,
@@ -79,7 +79,7 @@
   ]
 </span>}</code></pre><div style="height: 1px;"></div></div></div><div class="title"><strong>Response&nbsp;&nbsp;<code>200</code></strong><div class="collapse-button"><span class="close">Hide</span><span class="open">Show</span></div></div><div class="collapse-content"><div class="inner"><h5>Headers</h5><pre><code><span class="hljs-attribute">Content-Type</span>: <span class="hljs-string">application/json</span></code></pre><div style="height: 1px;"></div><h5>Body</h5><pre><code>{
   "<span class="hljs-attribute">result</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
-  "<span class="hljs-attribute">message</span>": <span class="hljs-value"><span class="hljs-string">"``"</span></span>,
+  "<span class="hljs-attribute">message</span>": <span class="hljs-value"><span class="hljs-string">""</span></span>,
   "<span class="hljs-attribute">requirePassword</span>": <span class="hljs-value"><span class="hljs-literal">false</span></span>,
   "<span class="hljs-attribute">token</span>": <span class="hljs-value"><span class="hljs-string">"[abcdefghijklmnopqrstuvwxyz1234567890!\"#$%&amp;()=~|"</span>
 </span>}</code></pre><div style="height: 1px;"></div><h5>Schema</h5><pre><code>{
@@ -107,10 +107,29 @@
 <div id="ユーザ情報取得用-アクセスユーザデータ取得" class="resource"><h3 class="resource-heading">アクセスユーザデータ取得 <a href="#ユーザ情報取得用-アクセスユーザデータ取得" class="permalink">&nbsp;&para;</a></h3><div id="ユーザ情報取得用-アクセスユーザデータ取得-get" class="action get"><h4 class="action-heading"><div class="name">アクセスユーザデータ取得</div><a href="#ユーザ情報取得用-アクセスユーザデータ取得-get" class="method get">GET</a><code class="uri">/my-info</code></h4><p>アプリでアクセスユーザに必要な情報を取得する</p>
 <h4>Example URI</h4><div class="definition"><span class="method get">GET</span>&nbsp;<span class="uri"><span class="hostname"></span>/my-info</span></div><div class="title"><strong>Response&nbsp;&nbsp;<code>200</code></strong><div class="collapse-button"><span class="close">Hide</span><span class="open">Show</span></div></div><div class="collapse-content"><div class="inner"><h5>Headers</h5><pre><code><span class="hljs-attribute">Content-Type</span>: <span class="hljs-string">application/json</span></code></pre><div style="height: 1px;"></div><h5>Body</h5><pre><code>{
   "<span class="hljs-attribute">result</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
-  "<span class="hljs-attribute">message</span>": <span class="hljs-value"><span class="hljs-string">"``"</span></span>,
-  "<span class="hljs-attribute">kigyoName</span>": <span class="hljs-value"><span class="hljs-string">"``"</span></span>,
-  "<span class="hljs-attribute">tenpoName</span>": <span class="hljs-value"><span class="hljs-string">"``"</span></span>,
-  "<span class="hljs-attribute">employeeName</span>": <span class="hljs-value"><span class="hljs-string">"``"</span>
+  "<span class="hljs-attribute">message</span>": <span class="hljs-value"><span class="hljs-string">""</span></span>,
+  "<span class="hljs-attribute">kigyoName</span>": <span class="hljs-value"><span class="hljs-string">"企業名称伍陸質捌玖拾壱弐参肆伍"</span></span>,
+  "<span class="hljs-attribute">tenpoName</span>": <span class="hljs-value"><span class="hljs-string">"店舗名称伍陸質捌玖拾壱弐参肆伍"</span></span>,
+  "<span class="hljs-attribute">employeeName</span>": <span class="hljs-value"><span class="hljs-string">"従業員名称陸質捌玖拾壱弐参肆伍"</span></span>,
+  "<span class="hljs-attribute">enableApplyWork</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
+  "<span class="hljs-attribute">enableApplyShift</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
+  "<span class="hljs-attribute">enableApplyRest</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
+  "<span class="hljs-attribute">shiftLimitMessage</span>": <span class="hljs-value"><span class="hljs-string">"5月度シフト申請締め切り"</span></span>,
+  "<span class="hljs-attribute">applyWorkSubTitle</span>": <span class="hljs-value"><span class="hljs-string">"打刻忘れが2件あります"</span></span>,
+  "<span class="hljs-attribute">applyShiftSubTitle</span>": <span class="hljs-value"><span class="hljs-string">"5月度のシフト申請をしてください"</span></span>,
+  "<span class="hljs-attribute">WorkSubTitle</span>": <span class="hljs-value"><span class="hljs-string">"次回は4/12(火)の11時よりA店で勤務予定です"</span></span>,
+  "<span class="hljs-attribute">beforeMonthRange</span>": <span class="hljs-value"><span class="hljs-string">"前月度（2021/03/01～2021/03/31）"</span></span>,
+  "<span class="hljs-attribute">beforeMonthDetails</span>": <span class="hljs-value">[
+    <span class="hljs-string">"勤務日数：16日"</span>,
+    <span class="hljs-string">"勤務時間：105時間"</span>,
+    <span class="hljs-string">"概算給与：126,000円"</span>
+  ]</span>,
+  "<span class="hljs-attribute">currentMonthRange</span>": <span class="hljs-value"><span class="hljs-string">"当月度（2021/04/01～2021/04/30）"</span></span>,
+  "<span class="hljs-attribute">currentMonthDetails</span>": <span class="hljs-value">[
+    <span class="hljs-string">"勤務日数：8日"</span>,
+    <span class="hljs-string">"勤務時間：52.5時間"</span>,
+    <span class="hljs-string">"概算給与：63,000円"</span>
+  ]
 </span>}</code></pre><div style="height: 1px;"></div><h5>Schema</h5><pre><code>{
   "<span class="hljs-attribute">$schema</span>": <span class="hljs-value"><span class="hljs-string">"http://json-schema.org/draft-04/schema#"</span></span>,
   "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"object"</span></span>,
@@ -134,6 +153,50 @@
     "<span class="hljs-attribute">employeeName</span>": <span class="hljs-value">{
       "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
       "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"従業員名称"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">enableApplyWork</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"boolean"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤怠申請使用要否"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">enableApplyShift</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"boolean"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト申請使用可否"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">enableApplyRest</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"boolean"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"休暇申請使用可否"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">shiftLimitMessage</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト申請締め切りメッセージ"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">applyWorkSubTitle</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤怠申請サブタイトル"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">applyShiftSubTitle</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト申請サブタイトル"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">WorkSubTitle</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務予定サブタイトル"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">beforeMonthRange</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"前月度期間"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">beforeMonthDetails</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"array"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"前月度詳細"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">currentMonthRange</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"当月度期間"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">currentMonthDetails</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"array"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"当月度詳細"</span>
     </span>}
   </span>}
 </span>}</code></pre><div style="height: 1px;"></div></div></div></div></div></section></div></div></div><p style="text-align: center;" class="text-muted">Generated by&nbsp;<a href="https://github.com/danielgtaylor/aglio" class="aglio">aglio</a>&nbsp;on 16 Aug 2021</p><script>/* eslint-env browser */
