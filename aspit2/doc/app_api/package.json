@@ -1,0 +1,14 @@
+{
+  "name": "app_api",
+  "version": "1.0.0",
+  "description": "モバイルアプリ用API設計書",
+  "main": "index.js",
+  "scripts": {
+    "aglio": ".\\node_modules\\.bin\\aglio.cmd -i .\\api.md -o .\\api.html"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "aglio": "^2.3.0"
+  }
+}
