@@ -117,7 +117,7 @@
 
 
 
-## 勤怠申請取消 [DELETE /apply-work/cancel]
+## 勤怠申請取消 [POST /apply-work/cancel]
 
 勤怠申請取消の送信処理。
 

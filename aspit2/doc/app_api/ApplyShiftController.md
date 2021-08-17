@@ -20,10 +20,12 @@
             + (object)
                 + workTypeCode: 0 (number) - 勤務区分
                 + workTypeName: `通常` (string) - 勤務区分名称
+                + workTypeAbbr: `通常` (string) - 勤務区分略称
         + workTypeHolidayList (array[object], fixed-type) - 勤務区分（休暇）のリスト
             + (object)
                 + workTypeCode: 2 (number) - 勤務区分
                 + workTypeName: `公休` (string) - 勤務区分名称
+                + workTypeAbbr: `公休` (string) - 勤務区分略称
 
 ### メモ
 
@@ -101,7 +103,7 @@
 
 
 
-## シフト・休暇申請取消 [DELETE /apply-shift/cancel]
+## シフト・休暇申請取消 [POST /apply-shift/cancel]
 
 シフト・休暇申請取消の送信処理。
 
