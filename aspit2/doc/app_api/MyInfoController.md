@@ -17,10 +17,10 @@
         + enableApplyWork: true (boolean) - 勤怠申請使用要否
         + enableApplyShift: true (boolean) - シフト申請使用可否
         + enableApplyRest: true (boolean) - 休暇申請使用可否
-        + shiftLimitMessage: `5月度シフト申請締め切り` - シフト申請締め切りメッセージ
+        + shiftLimitMessage: `5月度シフト申請締め切り：2021/04/20` - シフト申請締め切りメッセージ
         + applyWorkSubTitle: `打刻忘れが2件あります` - 勤怠申請サブタイトル
         + applyShiftSubTitle: `5月度のシフト申請をしてください` - シフト申請サブタイトル
-        + WorkSubTitle: `次回は4/12(火)の11時よりA店で勤務予定です` - 勤務予定サブタイトル
+        + workSubTitle: `次回は4/12(火)の11時よりA店で勤務予定です` - 勤務予定サブタイトル
         + beforeMonthRange: `前月度（2021/03/01～2021/03/31）` - 前月度期間
         + beforeMonthDetails (array) - 前月度詳細
             + `勤務日数：16日`
