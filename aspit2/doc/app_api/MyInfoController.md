@@ -6,6 +6,9 @@
 
 アプリでアクセスユーザに必要な情報を取得する
 
++ Request (application/json)
+    + Headers
+        Authorization: Bearer access_token - アクセストークン
 
 + Response 200 (application/json)
     + Attributes
