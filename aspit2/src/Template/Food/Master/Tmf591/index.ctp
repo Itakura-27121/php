@@ -22,7 +22,6 @@ use App\View\AspitFoodView;
  * @var mixed[]       $searchFormData
  * @var mixed[]       $kintaiMaster
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
  */
 ?>
 

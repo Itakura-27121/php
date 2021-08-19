@@ -27,6 +27,7 @@ use App\Common\Utility\DateTimeUtility;
  * @category DataAccessObject
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
+ * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
  */
 class Tmf590Dao extends BaseAspitFoodDao
 {
@@ -296,7 +297,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
- SELECT TOP 1 表示用社員CD
+ SELECT TOP 1 社員CD
   FROM M_社員 WITH(NOLOCK)
  WHERE 企業CD = :kigyoCode
    AND 社員CD <> 表示用社員CD
