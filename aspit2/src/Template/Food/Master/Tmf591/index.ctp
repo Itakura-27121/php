@@ -43,9 +43,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
     <!--コマンドリスト（右側）-->
-    <?php if ($kintaiMaster['ｼﾌﾄ使用区分'] === '0'): ?>
-        <li id="commandInsert" class="text-button command-button command-important display-none">新規登録</li>
-    <?php endif; ?>
+    <li id="commandInsert" class="text-button command-button command-important display-none">新規登録</li>
     <li id="commandDelete" class="text-button command-button command-important display-none">削除</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>

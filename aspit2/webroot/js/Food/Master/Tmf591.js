@@ -529,7 +529,7 @@ function as_loadTankaTime_success(responseText, textStatus, jqXHR) {
             var settingFlag = $("#loadTankaTime_settingFlag"); //設定存在ﾌﾗｸﾞ(基本設定がない場合、新規登録は非表示)
             var settingCount = $("#loadTankaTime_settingCount"); //設定数(「MAX_APPLY_SETTING_COUNT」までなど)
             if (settingFlag.val() === "1" || settingCount.val() >= MAX_APPLY_SETTING_COUNT) {
-                if($("#loadTankaTime_shiftUserKubun").val() !== "1"){ //TODO:シフト画面実装まで
+                if($("#loadTankaTime_shiftUserKubun").val() === "0"){ //TODO:シフト画面実装まで
                     $("#commandInsert").removeClass("display-none");
                 }
             }else{

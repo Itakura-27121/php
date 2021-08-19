@@ -1301,30 +1301,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 
-<div class="layer-description" id="description_shiftUseKubun">
-    <div class="flexbox-space-between">
-        <div class="title-main">「シフト使用区分」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        ■しない<br>
-        表示用社員CD：利用可<br>
-        単価時間帯設定新規登録：利用可<br><br>
-
-        ■する(表示用社員CDを使用しない)<br>
-        表示用社員CD：利用不可<br>
-        単価時間帯設定新規登録：基本設定のみ<br><br>
-
-        ■する(表示用社員CDを使用する)<br>
-        表示用社員CD：利用可<br>
-        単価時間帯設定新規登録：基本設定のみ<br>
-    </div>
-</div>
-
 <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
 <?= $this->AspitFood->hidden('notInsertFlag', ['val' => $baseInformationDataList['勤怠基本初期登録ﾌﾗｸﾞ']]); ?>
 <?= $this->AspitFood->hidden('hidPaidHolidayKubun', ['val' => $baseInformationDataList['年次有給休暇管理']]); //「有休付与パターン設定(tmf598)コマンドボタン」制御用 ?>

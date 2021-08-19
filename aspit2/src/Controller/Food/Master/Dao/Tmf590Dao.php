@@ -296,13 +296,9 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
-  社員CD
-, 表示用社員CD
-
- FROM M_社員 WITH(NOLOCK)
+ SELECT TOP 1 表示用社員CD
+  FROM M_社員 WITH(NOLOCK)
  WHERE 企業CD = :kigyoCode
-   AND 表示用社員CD <> 0
    AND 社員CD <> 表示用社員CD
 SQL;
         //プリペアドステートメント
