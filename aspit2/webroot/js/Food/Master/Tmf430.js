@@ -3034,6 +3034,12 @@ function asValidateInput(vObj, vEventType) {
             if (xValue.indexOf(",") !== -1) {
                 addMessage("半角カンマは使用できません。");
             }
+            if (xValue.indexOf("'") !== -1) {
+                addMessage("半角シングルクォートは使用できません。");
+            }
+            if (xValue.indexOf("\"") !== -1) {
+                addMessage("半角ダブルクォートは使用できません。");
+            }
             break;
         case "kigyoShokuzaiKana":
         case "gyoshaShokuzaiKanaInput":
@@ -3042,6 +3048,12 @@ function asValidateInput(vObj, vEventType) {
             }
             if (xValue.indexOf(",") !== -1) {
                 addMessage("半角カンマは使用できません。");
+            }
+            if (xValue.indexOf("'") !== -1) {
+                addMessage("半角シングルクォートは使用できません。");
+            }
+            if (xValue.indexOf("\"") !== -1) {
+                addMessage("半角ダブルクォートは使用できません。");
             }
             break;
         case "handlingDateStart_Y":
@@ -3109,15 +3121,42 @@ function asValidateInput(vObj, vEventType) {
             if (!aspit.isValidMaxLength(xValue, 50)) {
                 addMessage("全角25文字以内で入力してください。");
             }
+            if (xValue.indexOf(",") !== -1) {
+                addMessage("半角カンマは使用できません。");
+            }
+            if (xValue.indexOf("'") !== -1) {
+                addMessage("半角シングルクォートは使用できません。");
+            }
+            if (xValue.indexOf("\"") !== -1) {
+                addMessage("半角ダブルクォートは使用できません。");
+            }
             break;
         case "kikakuNameInput":
             if (!aspit.isValidMaxLength(xValue, 20)) {
                 addMessage("全角10文字以内で入力してください。");
             }
+            if (xValue.indexOf(",") !== -1) {
+                addMessage("半角カンマは使用できません。");
+            }
+            if (xValue.indexOf("'") !== -1) {
+                addMessage("半角シングルクォートは使用できません。");
+            }
+            if (xValue.indexOf("\"") !== -1) {
+                addMessage("半角ダブルクォートは使用できません。");
+            }
             break;
         case "kikakuKanaInput":
             if (!aspit.isValidMaxLength(xValue, 20)) {
                 addMessage("半角ｶﾅ20文字以内で入力してください。");
+            }
+            if (xValue.indexOf(",") !== -1) {
+                addMessage("半角カンマは使用できません。");
+            }
+            if (xValue.indexOf("'") !== -1) {
+                addMessage("半角シングルクォートは使用できません。");
+            }
+            if (xValue.indexOf("\"") !== -1) {
+                addMessage("半角ダブルクォートは使用できません。");
             }
             break;
         case "deliveryPatternCodeInput":
@@ -3378,6 +3417,15 @@ function asValidateInput(vObj, vEventType) {
         case "memo3":
             if (!aspit.isValidMaxLength(xValue, 100)) {
                 addMessage("全角50文字以内で入力してください。");
+            }
+            if (xValue.indexOf(",") !== -1) {
+                addMessage("半角カンマは使用できません。");
+            }
+            if (xValue.indexOf("'") !== -1) {
+                addMessage("半角シングルクォートは使用できません。");
+            }
+            if (xValue.indexOf("\"") !== -1) {
+                addMessage("半角ダブルクォートは使用できません。");
             }
             break;
         case "soubahinKubun":
