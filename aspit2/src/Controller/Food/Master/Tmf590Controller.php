@@ -194,7 +194,7 @@ class Tmf590Controller extends BaseAspitMasterController
             //マスタ値取得
             $kintaiMasterDataList = $dao->selectKintaiMasterBaseInformation();
 
-            if($dao->selectExistSyainMasterDifferentDisplayShainCode() AND ($kintaiMasterDataList['シフト使用区分'] === '2' AND $baseInformationDataList['shiftUseKubun'] === '1')) {
+            if($this->getAspitSession()->logonUserType() === UserType::ASPIT AND $baseInformationDataList['shiftUseKubun'] === '1' AND $DifferentDisplayShainCode = $dao->selectExistSyainMasterDifferentDisplayShainCode()) {
                 $this->set('resultMessage', 'シフト使用区分を「する(表示用社員CD使用しない)」には変更できません');
                 return null;
             }
