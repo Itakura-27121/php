@@ -40,7 +40,7 @@ class ApplyWorkController extends BaseAppApiController
                 ['tenpoCode' => 1, 'bushoCode' => 1, 'bushoName' => 'ホール'],
                 ['tenpoCode' => 1, 'bushoCode' => 2, 'bushoName' => 'キッチン'],
                 ['tenpoCode' => 1, 'bushoCode' => 1234, 'bushoName' => '部署名称伍陸質捌玖拾壱弐参肆伍'],
-                ['tenpoCode' => 1234, 'bushoCode' => 1234, 'bushoName' => '部署名称伍陸質捌玖拾壱弐参肆伍'],
+                ['tenpoCode' => 1234, 'bushoCode' => 1234, 'bushoName' => '部署名称'],
             ],
         ];
 
@@ -66,27 +66,21 @@ class ApplyWorkController extends BaseAppApiController
         //日付範囲を算出
         $fromLimit = date_create_immutable('today');
         $toLimit = date_create_immutable('today - 3 month')->modify('first day of');
-        $from = $baseDate->modify('-' . $baseDate->format('w') . ' day')->modify('+6 day');
-        $to = $from->modify('-34 day');
+        $to = $baseDate->modify('-' . $baseDate->format('w') . ' day')->modify('-28 day');
         $list = [];
-        $this->logger->debug('ApplyWorkController->list : from＝' . $from->format(DateTimeUtility::DATE));
         $this->logger->debug('ApplyWorkController->list : to＝' . $to->format(DateTimeUtility::DATE));
         $this->logger->debug('ApplyWorkController->list : fromLimit＝' . $fromLimit->format(DateTimeUtility::DATE));
         $this->logger->debug('ApplyWorkController->list : toLimit＝' . $toLimit->format(DateTimeUtility::DATE));
 
-        if ($from >= $toLimit && $to <= $fromLimit) {
-            if ($from > $fromLimit) {
-                $from = $fromLimit;
-            }
+        if ($baseDate >= $toLimit && $to <= $fromLimit) {
             if ($to < $toLimit) {
                 $to = $toLimit;
             }
-            $this->logger->debug('ApplyWorkController->list : from＝' . $from->format(DateTimeUtility::DATE));
             $this->logger->debug('ApplyWorkController->list : to＝' . $to->format(DateTimeUtility::DATE));
 
             //TODO: DB処理の実装
 
-            $tmpDate = $from;
+            $tmpDate = $baseDate;
             while ($tmpDate >= $to) {
                 $applyData = [
                     'targetDate'   => $tmpDate->format(DateTimeUtility::DATE),
