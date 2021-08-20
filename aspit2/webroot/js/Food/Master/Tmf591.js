@@ -29,6 +29,7 @@
  * @version  Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
  * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
+ * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
  */
 
 //DateObj
@@ -520,6 +521,7 @@ function as_loadTankaTime(vData) {
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @version Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
  */
 function as_loadTankaTime_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadTankaTime").val() - 0) {
@@ -529,7 +531,7 @@ function as_loadTankaTime_success(responseText, textStatus, jqXHR) {
             var settingFlag = $("#loadTankaTime_settingFlag"); //設定存在ﾌﾗｸﾞ(基本設定がない場合、新規登録は非表示)
             var settingCount = $("#loadTankaTime_settingCount"); //設定数(「MAX_APPLY_SETTING_COUNT」までなど)
             if (settingFlag.val() === "1" || settingCount.val() >= MAX_APPLY_SETTING_COUNT) {
-                if($("#loadTankaTime_shiftUserKubun").val() !== "1"){ //TODO:シフト画面実装まで
+                if($("#loadTankaTime_shiftUserKubun").val() === "0"){ //TODO:シフト画面実装まで
                     $("#commandInsert").removeClass("display-none");
                 }
             }else{

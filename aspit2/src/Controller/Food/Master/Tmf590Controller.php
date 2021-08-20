@@ -32,6 +32,7 @@ use Cake\Http\Response;
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 20.8.11  【保守】No.180 交通費が反映してる日としていない日がある(help-5843) by 松尾
  * @version  Rev 21.7.13 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
+ * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
  */
 class Tmf590Controller extends BaseAspitMasterController
 {
@@ -192,6 +193,14 @@ class Tmf590Controller extends BaseAspitMasterController
         try {
             //マスタ値取得
             $kintaiMasterDataList = $dao->selectKintaiMasterBaseInformation();
+
+            if($this->getAspitSession()->logonUserType() === UserType::ASPIT AND $baseInformationDataList['shiftUseKubun'] === '1' ){
+                $DifferentDisplayShainCode = $dao->selectExistSyainMasterDifferentDisplayShainCode();
+                if($DifferentDisplayShainCode) {
+                    $this->set('resultMessage', 'シフト使用区分を「する(表示用社員CD使用しない)」には変更できません');
+                    return null;
+                }
+            }
 
             //TODO:シフト画面実装まで
             if ($this->getAspitSession()->logonUserType() !== UserType::ASPIT) {

@@ -19,6 +19,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var mixed[]       $searchFormData
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
  */
 ?>
 
@@ -106,6 +107,29 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div id="resultContainer">
+    </div>
+    <div class="layer-description" id="description_shiftUseKubun">
+        <div class="flexbox-space-between">
+            <div class="title-main">「シフト使用区分」の説明</div>
+            <div>
+                <div class="layer-closer-description layer-close-button text-button">
+                    閉じる
+                </div>
+            </div>
+        </div>
+        <div class="description-text">
+            ■しない<br>
+            表示用社員CD：利用可<br>
+            単価時間帯設定新規登録：利用可<br><br>
+
+            ■する(表示用社員CDを使用しない)<br>
+            表示用社員CD：利用不可<br>
+            単価時間帯設定新規登録：基本設定のみ<br><br>
+
+            ■する(表示用社員CDを使用する)<br>
+            表示用社員CD：利用可<br>
+            単価時間帯設定新規登録：基本設定のみ<br>
+        </div>
     </div>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'movePageForm', 'type' => 'post']); ?>
 <?= $this->AspitFood->formEnd(); ?>

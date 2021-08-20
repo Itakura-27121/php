@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var string        $maxYear
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
+ * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
  */
 ?>
 
@@ -1284,11 +1285,14 @@ use App\View\AspitFoodView;
                 <tr>
                     <?php /*管理者ﾛｸﾞｲﾝの場合、シフト使用区分表示*/ ?>
                     <td class="criteria-cell-label">
-                        シフト使用区分
+                        <label for="searchCondition" class="description">
+                            シフト使用区分
+                            <input type="hidden" class="id" value="description_shiftUseKubun">
+                        </label>
                     </td>
                     <td colspan="4">
                         勤怠2018とシフトを併用
-                        <?= $this->AspitFood->radio('shiftUseKubun', ['0' => 'しない', '1' => 'する'], ['val' => $baseInformationDataList['シフト使用区分']]); ?>
+                        <?= $this->AspitFood->radio('shiftUseKubun', ['0' => 'しない', '1' => 'する(表示用社員CD使用しない)', '2' => 'する(表示用社員CD使用する)'], ['val' => $baseInformationDataList['シフト使用区分']]); ?>
                     </td>
                 </tr>
             <?php } ?>
