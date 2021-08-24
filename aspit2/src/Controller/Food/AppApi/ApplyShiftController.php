@@ -94,6 +94,7 @@ class ApplyShiftController extends BaseAppApiController
                     'shiftType'    => self::SHIFT_TYPE_WORK,
                     'workTypeCode' => 0,
                     'workTypeName' => '通常',
+                    'workTypeAbbr' => '通常',
                     'workTimeF'    => '10:00',
                     'workTimeT'    => '18:00',
                     'rest1TimeF'   => '12:00',
@@ -108,6 +109,7 @@ class ApplyShiftController extends BaseAppApiController
                     $applyData['shiftType'] = self::SHIFT_TYPE_HOLIDAY;
                     $applyData['workTypeCode'] = 2;
                     $applyData['workTypeName'] = '公休';
+                    $applyData['workTypeAbbr'] = '公休';
                     $applyData['workTimeF'] = '';
                     $applyData['workTimeT'] = '';
                     $applyData['rest1TimeF'] = '';

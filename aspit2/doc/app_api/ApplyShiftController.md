@@ -54,7 +54,8 @@
                 + applyStatus: 0 (number) - 申請ステータス
                 + shiftType: 0 (number) - シフト希望
                 + workTypeCode: 0 (number) - 勤務区分
-                + workTypeName: `出勤` (number) - 勤務区分名称
+                + workTypeName: `通常` (number) - 勤務区分名称
+                + workTypeAbbr: `通常` (number) - 勤務区分略称
                 + workTimeF: `10:00` (string) - 出勤時刻
                 + workTimeT: `18:00` (string) - 退勤時刻
                 + rest1TimeF: `12:00` (string) - 休憩1開始時刻
