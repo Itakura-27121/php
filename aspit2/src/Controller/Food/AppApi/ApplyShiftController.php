@@ -72,21 +72,21 @@ class ApplyShiftController extends BaseAppApiController
         //日付範囲を算出
         $fromLimit = date_create_immutable('tomorrow');
         $toLimit = date_create_immutable('today + 3 month')->modify('last day of');
-        $from = $baseDate->modify('-' . $baseDate->format('w') . ' day');
-        $to = $from->modify('+34 day');
+        $to = $baseDate->modify('-' . $baseDate->format('w') . ' day')->modify('+34 day');
         $list = [];
+        $this->logger->debug('ApplyShiftController->list : to＝' . $to->format(DateTimeUtility::DATE));
+        $this->logger->debug('ApplyShiftController->list : fromLimit＝' . $fromLimit->format(DateTimeUtility::DATE));
+        $this->logger->debug('ApplyShiftController->list : toLimit＝' . $toLimit->format(DateTimeUtility::DATE));
 
-        if ($from <= $toLimit && $to >= $fromLimit) {
-            if ($from < $fromLimit) {
-                $from = $fromLimit;
-            }
+        if ($baseDate <= $toLimit && $to >= $fromLimit) {
             if ($to > $toLimit) {
                 $to = $toLimit;
             }
+            $this->logger->debug('ApplyShiftController->list : to＝' . $to->format(DateTimeUtility::DATE));
 
             //TODO: DB処理の実装
 
-            $tmpDate = $from;
+            $tmpDate = $baseDate;
             while ($tmpDate <= $to) {
                 $applyData = [
                     'targetDate'   => $tmpDate->format(DateTimeUtility::DATE),
@@ -94,6 +94,7 @@ class ApplyShiftController extends BaseAppApiController
                     'shiftType'    => self::SHIFT_TYPE_WORK,
                     'workTypeCode' => 0,
                     'workTypeName' => '通常',
+                    'workTypeAbbr' => '通常',
                     'workTimeF'    => '10:00',
                     'workTimeT'    => '18:00',
                     'rest1TimeF'   => '12:00',
@@ -108,6 +109,7 @@ class ApplyShiftController extends BaseAppApiController
                     $applyData['shiftType'] = self::SHIFT_TYPE_HOLIDAY;
                     $applyData['workTypeCode'] = 2;
                     $applyData['workTypeName'] = '公休';
+                    $applyData['workTypeAbbr'] = '公休';
                     $applyData['workTimeF'] = '';
                     $applyData['workTimeT'] = '';
                     $applyData['rest1TimeF'] = '';
