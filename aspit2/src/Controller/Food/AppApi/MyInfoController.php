@@ -27,7 +27,7 @@ class MyInfoController extends BaseAppApiController
      */
     public function index(): Response
     {
-        $accessData = $this->getAspitSession();
+        $accessData = $this->getAspitAppAccessData();
 
         //TODO: 必要な情報をＤＢから取得
         $data = [
@@ -72,6 +72,49 @@ class MyInfoController extends BaseAppApiController
      */
     public function check(): Response
     {
+        $data = ['result' => true, 'message' => ''];
+
+        //JSONで結果返却
+        $this->autoRender = false;
+        $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+        return $this->response;
+    }
+
+    /**
+     * Fcmトークン更新用API
+     *
+     * URL:/ASPIT_BASE/food/app_api/my-info/fcm-token と対応。
+     *
+     * @return Response
+     */
+    public function fcmToken(): Response
+    {
+        $this->request->allowMethod(['post']);
+        $requestData = json_decode(file_get_contents("php://input"), true) + ['fcmToken' => ''];
+        $this->logger->debug('MyInfoController->logon : POST JSON＝' . var_export($requestData, true));
+
+        //TODO: $requestData['fcmToken']をDBに格納
+
+        $data = ['result' => true, 'message' => ''];
+
+        //JSONで結果返却
+        $this->autoRender = false;
+        $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+        return $this->response;
+    }
+
+    /**
+     * ログオフ用API
+     *
+     * URL:/ASPIT_BASE/food/app_api/my-info/log-off と対応。
+     *
+     * @return Response
+     */
+    public function logOff(): Response
+    {
+        //$accessData = $this->getAspitAppAccessData();
+        //TODO: DBのアクセスデータレコードを削除
+
         $data = ['result' => true, 'message' => ''];
 
         //JSONで結果返却

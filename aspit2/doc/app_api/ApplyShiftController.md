@@ -10,7 +10,7 @@
 
 + Request (application/json)
     + Headers
-        Authorization: Bearer access_token - アクセストークン
+        + Authorization: Bearer access_token - アクセストークン
 
 + Response 200 (application/json)
     + Attributes
@@ -44,7 +44,7 @@
 
 + Request (application/json)
     + Headers
-        Authorization: Bearer access_token - アクセストークン
+        + Authorization: Bearer access_token - アクセストークン
 
 + Response 200 (application/json)
     + Attributes
@@ -81,6 +81,8 @@
 シフト・休暇申請の送信処理。
 
 + Request (application/json)
+    + Headers
+        + Authorization: Bearer access_token - アクセストークン
     + Attributes
         + targetDate: `2021/08/17` (number) - 対象日付
         + shiftType: 0 (number) - シフト希望

@@ -35,6 +35,7 @@
         + kigyoCode: 12345678 (number, required) - 企業コード
         + employeeCode: 12345678 (number, required) - 従業員コード
         + password: `password` (string, required) - パスワード
+        + fcmToken: `fQinELaCQeKvCcMyFRXU0V:APA91bElg2Sgi5F5lzlAYhmq64XXXvNdc2C_Iv7Zaq4METs9sfjB94U17PFCHocObI-EOOPBdjQW1LEmFE_Kc7pTQRVRxdKFrgDnyvmDscKeQVWWqiEgSG0M35zYLVpR38y4dEEVV-4s` (string, required) - FCMトークン
 
 + Response 200 (application/json)
     + Attributes
@@ -48,4 +49,3 @@
 - 正しい企業コード・従業員コード・パスワードの場合：200・処理ＯＫ
 - 正しい企業コード・従業員コードと生年月日の場合：200・処理ＯＫ＆パスワード変更必要
 - いずれかが正しくない場合：200・処理ＮＧ
-
