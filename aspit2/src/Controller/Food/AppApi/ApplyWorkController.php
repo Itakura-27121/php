@@ -105,7 +105,7 @@ class ApplyWorkController extends BaseAppApiController
                             'tenpoCode' => 1234,
                             'tenpoName' => '店舗名称伍陸質捌玖拾壱弐参肆伍',
                             'bushoCode' => 1234,
-                            'bushoName' => '部署名称伍陸質捌玖拾壱弐参肆伍',
+                            'bushoName' => '部署名称',
                             'ouenTimeF' => '15:00',
                             'ouenTimeT' => '18:00',
                         ],

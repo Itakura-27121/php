@@ -10,7 +10,7 @@
 
 + Request (application/json)
     + Headers
-        Authorization: Bearer access_token - アクセストークン
+        + Authorization: Bearer access_token - アクセストークン
 
 + Response 200 (application/json)
     + Attributes
@@ -41,7 +41,7 @@
 
 + Request (application/json)
     + Headers
-        Authorization: Bearer access_token - アクセストークン
+        + Authorization: Bearer access_token - アクセストークン
 
 + Response 200 (application/json)
     + Attributes
@@ -88,6 +88,8 @@
 勤怠申請の送信処理。
 
 + Request (application/json)
+    + Headers
+        + Authorization: Bearer access_token - アクセストークン
     + Attributes
         + targetDate: `2021/08/17` (number) - 対象日付
         + workTimeF: `10:00` (string) - 出勤時刻
@@ -122,6 +124,8 @@
 勤怠申請取消の送信処理。
 
 + Request (application/json)
+    + Headers
+        + Authorization: Bearer access_token - アクセストークン
     + Attributes
         + targetDate: `2021/08/17` (number) - 対象日付
 

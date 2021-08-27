@@ -201,8 +201,19 @@ abstract class BaseAppApiController extends Controller implements AspitItem
      * セッションオブジェクトの返却（ダミーで対応予定）。
      *
      * @return AspitSession セッションオブジェクト。
+     * @see AspitItem
      */
     public function getAspitSession(): AspitSession
+    {
+        return $this->getAspitAppAccessData();
+    }
+
+    /**
+     * AspitAppAccessDataの返却
+     *
+     * @return AspitAppAccessData AspitSessionの代用。
+     */
+    public function getAspitAppAccessData(): AspitAppAccessData
     {
         return $this->aspitAppAccessData;
     }

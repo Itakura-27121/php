@@ -32,6 +32,8 @@ class ApplyShiftController extends BaseAppApiController
         $data = [
             'result'              => true,
             'message'             => '',
+            'enableApplyShift'  => true,
+            'enableApplyRest'   => true,
             'workTypeWorkList'    => [
                 ['workTypeCode' => 0, 'workTypeName' => '通常', 'workTypeAbbr' => '通常'],
                 ['workTypeCode' => 1, 'workTypeName' => '休出', 'workTypeAbbr' => '休出'],
@@ -147,32 +149,6 @@ class ApplyShiftController extends BaseAppApiController
         $this->request->allowMethod(['post']);
         $requestData = json_decode(file_get_contents("php://input"), true);
         $this->logger->debug('ApplyShiftController->apply : POST JSON＝' . var_export($requestData, true));
-
-        //TODO: DB処理の実装
-
-        $data = [
-            'result'  => true,
-            'message' => '',
-        ];
-
-        //JSONで結果返却
-        $this->autoRender = false;
-        $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
-        return $this->response;
-    }
-
-    /**
-     * シフト・休暇申請取消
-     *
-     * URL:/ASPIT_BASE/food/app_api/apply-shift/cancel と対応。
-     *
-     * @return Response
-     */
-    public function cancel(): Response
-    {
-        $this->request->allowMethod(['post']);
-        $requestData = json_decode(file_get_contents("php://input"), true);
-        $this->logger->debug('ApplyShiftController->cancel : POST JSON＝' . var_export($requestData, true));
 
         //TODO: DB処理の実装
 

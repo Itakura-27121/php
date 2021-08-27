@@ -93,7 +93,7 @@ class AppController extends BaseAppApiController
         //TODO: メンテナンス中はログオン不可
 
         //・バリデーションチェック
-        $requestData += ['kigyoCode' => '', 'employeeCode' => '', 'password' => ''];
+        $requestData += ['kigyoCode' => '', 'employeeCode' => '', 'password' => '', 'fcmToken' => ''];
         $kigyoCode = $requestData['kigyoCode'];
         $employeeCode = $requestData['employeeCode'];
         $password = $requestData['password'];

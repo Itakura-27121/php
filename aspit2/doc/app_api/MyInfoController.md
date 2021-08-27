@@ -8,7 +8,7 @@
 
 + Request (application/json)
     + Headers
-        Authorization: Bearer access_token - アクセストークン
+        + Authorization: Bearer access_token - アクセストークン
 
 + Response 200 (application/json)
     + Attributes
@@ -38,3 +38,56 @@
 ### メモ
 
 - 主にTOP画面で必要な情報を片っ端から返却する
+
+
+## ログオン確認用 [GET /my-info/check]
+
+開始処理でのログオン確認用
+
++ Request (application/json)
+    + Headers
+        + Authorization: Bearer access_token - アクセストークン
+
++ Response 200 (application/json)
+    + Attributes
+        + result: true (boolean) - 処理成否
+        + message:  ` ` (string) - 結果メッセージ
+
+### メモ
+
+- アクセストークンの認証が通るかどうかの確認のみ
+
+
+## Fcmトークン更新 [POST /my-info/fcm-token]
+
+新しいFCMトークンの取得時に呼び出される
+
++ Request (application/json)
+    + Headers
+        + Authorization: Bearer access_token - アクセストークン
+    + Attributes
+        + fcmToken: `fQinELaCQeKvCcMyFRXU0V:APA91bElg2Sgi5F5lzlAYhmq64XXXvNdc2C_Iv7Zaq4METs9sfjB94U17PFCHocObI-EOOPBdjQW1LEmFE_Kc7pTQRVRxdKFrgDnyvmDscKeQVWWqiEgSG0M35zYLVpR38y4dEEVV-4s` (string, required) - FCMトークン
+
++ Response 200 (application/json)
+    + Attributes
+        + result: true (boolean) - 処理成否
+        + message:  ` ` (string) - 結果メッセージ
+
+
+## ログオフ要求 [POST /my-info/logoff]
+
+ログオフ要求時に呼び出される
+
++ Request (application/json)
+    + Headers
+        + Authorization: Bearer access_token - アクセストークン
+
++ Response 200 (application/json)
+    + Attributes
+        + result: true (boolean) - 処理成否
+        + message:  ` ` (string) - 結果メッセージ
+
+### メモ
+
+- サーバに登録したアクセストークンを削除
+- 結果としてFCMトークンも削除するため、PUSH通知が飛ばなくなる
