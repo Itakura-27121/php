@@ -16,6 +16,8 @@
     + Attributes
         + result: true (boolean) - 処理成否
         + message:  ` ` (string) - 結果メッセージ
+        + enableApplyShift: true (boolean) - シフト申請使用可否
+        + enableApplyRest: true (boolean) - 休暇申請使用可否
         + workTypeWorkList (array[object], fixed-type) - 勤務区分（出勤）のリスト
             + (object)
                 + workTypeCode: 0 (number) - 勤務区分
@@ -92,25 +94,6 @@
         + rest3TimeF: ` ` (string) - 休憩3開始時刻
         + rest3TimeT: ` ` (string) - 休憩3終了時刻
         + reason: `理由参肆伍陸質捌玖拾壱弐参肆伍` (string) - 理由
-
-+ Response 200 (application/json)
-    + Attributes
-        + result: true (boolean) - 処理成否
-        + message: ` ` (string) - 結果メッセージ
-
-### メモ
-
-- シフト・休暇申請入力画面で使用。
-
-
-
-## シフト・休暇申請取消 [POST /apply-shift/cancel]
-
-シフト・休暇申請取消の送信処理。
-
-+ Request (application/json)
-    + Attributes
-        + targetDate: `2021/08/17` (number) - 対象日付
 
 + Response 200 (application/json)
     + Attributes

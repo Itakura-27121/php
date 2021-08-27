@@ -38,3 +38,21 @@
 ### メモ
 
 - 主にTOP画面で必要な情報を片っ端から返却する
+
+
+## ログオン確認用 [GET /my-info/check]
+
+開始処理でのログオン確認用
+
++ Request (application/json)
+    + Headers
+      Authorization: Bearer access_token - アクセストークン
+
++ Response 200 (application/json)
+    + Attributes
+        + result: true (boolean) - 処理成否
+        + message:  ` ` (string) - 結果メッセージ
+
+### メモ
+
+- アクセストークンの認証が通るかどうかの確認のみ
