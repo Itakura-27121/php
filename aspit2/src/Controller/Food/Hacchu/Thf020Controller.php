@@ -48,11 +48,12 @@ use App\Controller\Food\Hacchu\Item\Thf020ItemForLogger;
  * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
  * @version  Rev 20.11.30 No.212 【保守対応】発注入力画面更新対象なしについて（help-6168） by 松尾
  * @version  Rev 21.2.3   No.228 【保守対応】発注入力特定食材の誤作動（help-6288） by 鈴木
+ * @version  Rev 21.9.3   No.261 発注支援機能の強化（s-1122） by 鈴木
  */
 class Thf020Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '21.2.3';
+    const REVISION = '21.9.3';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -677,7 +678,7 @@ class Thf020Controller extends BaseAspitHacchuController
                 }
                 if ($meisaiFormData['hacchuAmountPattern'] !== '0') {
                     //発注支援機能を使用する場合、発注支援関連項目の更新
-                    $thf020Dao->updateWorkForSupportData($meisaiFormData, $createDateTime);
+                    $thf020Dao->updateWorkForSupportData($meisaiFormData, $createDateTime, (string)$this->loadSessionCache('発注支援方式_発注点発注方式_小数以下切上フラグ'));
                 }
                 //合計金額を取得
                 $result = $thf020Dao->selectTotalKingaku($meisaiFormData, $createDateTime);
