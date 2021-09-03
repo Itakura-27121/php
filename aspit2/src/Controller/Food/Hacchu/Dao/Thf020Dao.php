@@ -29,6 +29,7 @@ use App\Common\Utility\NumberUtility;
  * @category DataAccessObject
  * @version  Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
+ * @version  Rev 21.9.3   No.261 発注支援機能の強化（s-1122） by 鈴木
  */
 class Thf020Dao extends HacchuDao
 {
@@ -69,6 +70,7 @@ SELECT
       ,[M_発注ｺﾝﾄﾛｰﾙ].[小数発注区分_部門集計単位]
       ,[M_発注ｺﾝﾄﾛｰﾙ].[発注支援区分]
       ,[M_発注ｺﾝﾄﾛｰﾙ].[発注支援方式_発注点発注方式]
+      ,[M_発注ｺﾝﾄﾛｰﾙ].[発注支援方式_発注点発注方式_小数以下切上フラグ]
       ,[M_発注ｺﾝﾄﾛｰﾙ].[合計金額表示内容_合算金額]
       ,[M_発注ｺﾝﾄﾛｰﾙ].[合計金額表示内容_発注締済]
       ,[M_発注ｺﾝﾄﾛｰﾙ].[合計金額表示内容_未締]
@@ -2730,10 +2732,11 @@ SQL;
      *
      * @param array  $formData
      * @param string $createDateTime [WH_発注入力_入力更新].[作成日時]
+     * @param string $ceilFlag [M_発注ｺﾝﾄﾛｰﾙ].[発注支援方式_発注点発注方式_小数以下切上フラグ]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function updateWorkForSupportData(array $formData, string $createDateTime)
+    function updateWorkForSupportData(array $formData, string $createDateTime, string $ceilFlag)
     {
         //SQL構築【１．発注支援関連項目の更新】
         $sql = 'UPDATE [WH_発注入力更新2018] ';
@@ -2837,11 +2840,11 @@ PARTS;
         $sql = <<<SQL
 UPDATE [WH_発注入力更新2018_実績]
    SET [WH_発注入力更新2018_実績].[発注量] = CASE WHEN [WH_発注入力更新2018].[発注点] >= [WH_発注入力更新2018].[在庫数]
-                                        THEN CASE WHEN ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0) = 0 THEN NULL
-                                             ELSE ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0) END
+                                        THEN CASE WHEN ___HACCHU_AMOUNT___ = 0 THEN NULL
+                                             ELSE ___HACCHU_AMOUNT___ END
                                         ELSE NULL END
       ,[WH_発注入力更新2018_実績].[金額] = CASE WHEN [WH_発注入力更新2018].[発注点] >= [WH_発注入力更新2018].[在庫数]
-                                      THEN ROUND(ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0) * [WH_発注入力更新2018].[入数] * [WH_発注入力更新2018].[単価] + 0.49, 0)
+                                      THEN ROUND(___HACCHU_AMOUNT___ * [WH_発注入力更新2018].[入数] * [WH_発注入力更新2018].[単価] + 0.49, 0)
                                       ELSE 0 END
   FROM [WH_発注入力更新2018] WITH(NOLOCK)
  WHERE [WH_発注入力更新2018].[作成日時] = :createDateTime
@@ -2865,6 +2868,12 @@ UPDATE [WH_発注入力更新2018_実績]
 SQL;
         if ($formData['overwriteCheckbox'] !== '1') {
             $sql .= ' AND ISNULL([WH_発注入力更新2018_実績].[検索時発注量], 0) = 0 ';
+        }
+        // 数量項目の算出方法を置換する
+        if ($ceilFlag === '0') {
+            $sql = str_replace('___HACCHU_AMOUNT___', 'ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0)', $sql);
+        } else {
+            $sql = str_replace('___HACCHU_AMOUNT___', '[dbo].[fn_金額計算_小数端数処理]([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数], 2, 2)', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
