@@ -2870,7 +2870,7 @@ SQL;
             $sql .= ' AND ISNULL([WH_発注入力更新2018_実績].[検索時発注量], 0) = 0 ';
         }
         // 数量項目の算出方法を置換する
-        if ($ceilFlag === '0') {
+        if ($ceilFlag === '1') {
             $sql = str_replace('___HACCHU_AMOUNT___', 'ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0)', $sql);
         } else {
             $sql = str_replace('___HACCHU_AMOUNT___', '[dbo].[fn_金額計算_小数端数処理]([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数], 2, 2)', $sql);
