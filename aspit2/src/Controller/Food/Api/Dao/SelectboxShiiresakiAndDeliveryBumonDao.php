@@ -232,7 +232,7 @@ PARTS;
             }
             if ($criteria['createDateTimeOfThf100']) {
                 $stmt->bindStrValue('createDateTimeOfThf100_01', $criteria['createDateTimeOfThf100']);
-                $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+                $stmt->bindStrValue('aspitId_01', $this->getAspitID());
                 $stmt->bindStrValue('hacchuDate_01', $criteria['baseDate']);
             }
         }
@@ -367,7 +367,7 @@ PARTS
    AND EXISTS
    (SELECT * FROM [WH_発注状況一覧2014] WITH(NOLOCK)
      WHERE [WH_発注状況一覧2014].[作成日時] = :createDateTimeOfThf100_01
-       AND [WH_発注状況一覧2014].[AspitID] = :aspitId_1
+       AND [WH_発注状況一覧2014].[AspitID] = :aspitId_01
        AND [WH_発注状況一覧2014].[発注日] = :hacchuDate_01
        AND [WH_発注状況一覧2014].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]
        AND [WH_発注状況一覧2014].[仕入先CD] <> 999999999
