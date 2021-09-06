@@ -26,6 +26,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 吉村
  * @version  Rev 20.5.27  No.134 配送確認カレンダー画面のタブレット対応（s-1057） パラメータに「fcmode」「tenpoKubun」「kigyoCode」を追加 by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
+ * @version  Rev 21.9.6   No.253 接続APサーバー切替り対応_ASP発注入力（s-1112） by 鈴木
  */
 class SelectboxShiiresakiAndDeliveryBumonDao extends BaseSelectboxDao
 {
@@ -230,8 +231,8 @@ PARTS;
                 $stmt->bindIntValue('shiiresakiGroupCode_01', $criteria['shiiresakiGroup']);
             }
             if ($criteria['createDateTimeOfThf100']) {
-                $stmt->bindStrValue('sessionID_01', $criteria['aspSessionID']);
                 $stmt->bindStrValue('createDateTimeOfThf100_01', $criteria['createDateTimeOfThf100']);
+                $stmt->bindStrValue('aspitId_1', $this->getAspitID());
                 $stmt->bindStrValue('hacchuDate_01', $criteria['baseDate']);
             }
         }
@@ -266,10 +267,10 @@ PARTS;
                 $stmt->bindIntValue('tenpoCode_24', $criteria['tenpoCode']);
             }
             if ($criteria['createDateTimeOfThf100']) {
-                $stmt->bindStrValue('sessionID_11', $criteria['aspSessionID']);
-                $stmt->bindStrValue('sessionID_21', $criteria['aspSessionID']);
                 $stmt->bindStrValue('createDateTimeOfThf100_11', $criteria['createDateTimeOfThf100']);
                 $stmt->bindStrValue('createDateTimeOfThf100_21', $criteria['createDateTimeOfThf100']);
+                $stmt->bindStrValue('aspitId_11', $this->getAspitID());
+                $stmt->bindStrValue('aspitId_21', $this->getAspitID());
                 $stmt->bindStrValue('hacchuDate_11', $criteria['baseDate']);
                 $stmt->bindStrValue('hacchuDate_21', $criteria['baseDate']);
                 $stmt->bindIntValue('tenpoCode_13', $criteria['tenpoCode']);
@@ -365,8 +366,8 @@ PARTS
             $sql = str_replace("AND '発注状況一覧' = :createDateTimeOfThf100_01", <<<'PARTS'
    AND EXISTS
    (SELECT * FROM [WH_発注状況一覧2014] WITH(NOLOCK)
-     WHERE [WH_発注状況一覧2014].[SESSIONID] = :sessionID_01
-       AND [WH_発注状況一覧2014].[作成日時] = :createDateTimeOfThf100_01
+     WHERE [WH_発注状況一覧2014].[作成日時] = :createDateTimeOfThf100_01
+       AND [WH_発注状況一覧2014].[AspitID] = :aspitId_1
        AND [WH_発注状況一覧2014].[発注日] = :hacchuDate_01
        AND [WH_発注状況一覧2014].[仕入先CD] = [M_店舗仕入先選択].[仕入先CD]
        AND [WH_発注状況一覧2014].[仕入先CD] <> 999999999
@@ -488,8 +489,8 @@ PARTS
             $sql = str_replace("AND '発注状況一覧' = :createDateTimeOfThf100_11", <<<'PARTS'
    AND EXISTS
    (SELECT * FROM [WH_発注状況一覧2014] WITH(NOLOCK)
-     WHERE [WH_発注状況一覧2014].[SESSIONID] = :sessionID_11
-       AND [WH_発注状況一覧2014].[作成日時] = :createDateTimeOfThf100_11
+     WHERE [WH_発注状況一覧2014].[作成日時] = :createDateTimeOfThf100_11
+       AND [WH_発注状況一覧2014].[AspitID] = :aspitId_11
        AND [WH_発注状況一覧2014].[発注日] = :hacchuDate_11
        AND [WH_発注状況一覧2014].[仕入先CD] = 999999999
        AND [WH_発注状況一覧2014].[配送部門CD] = [M_店舗].[店舗CD]
@@ -609,8 +610,8 @@ PARTS
             $sql = str_replace("AND '発注状況一覧' = :createDateTimeOfThf100_21", <<<'PARTS'
    AND EXISTS
    (SELECT * FROM [WH_発注状況一覧2014] WITH(NOLOCK)
-     WHERE [WH_発注状況一覧2014].[SESSIONID] = :sessionID_21
-       AND [WH_発注状況一覧2014].[作成日時] = :createDateTimeOfThf100_21
+     WHERE [WH_発注状況一覧2014].[作成日時] = :createDateTimeOfThf100_21
+       AND [WH_発注状況一覧2014].[AspitID] = :aspitId_21
        AND [WH_発注状況一覧2014].[発注日] = :hacchuDate_21
        AND [WH_発注状況一覧2014].[仕入先CD] = 999999999
        AND [WH_発注状況一覧2014].[配送部門CD] = 配送部門.[配送部門CD]
