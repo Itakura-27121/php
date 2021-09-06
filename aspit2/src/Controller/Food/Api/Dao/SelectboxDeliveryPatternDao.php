@@ -29,6 +29,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 吉村
+ * @version  Rev 21.9.6   No.253 接続APサーバー切替り対応_ASP発注入力（s-1112） by 鈴木
  */
 class SelectboxDeliveryPatternDao extends BaseSelectboxDao
 {
@@ -216,8 +217,8 @@ PARTS;
                 $stmt->bindStrValue('nameLike_01', $nameLike);
             }
             if ($criteria['createDateTimeOfThf100']) {
-                $stmt->bindStrValue('sessionID_04', $criteria['aspSessionID']);
                 $stmt->bindStrValue('createDateTimeOfThf100_04', $criteria['createDateTimeOfThf100']);
+                $stmt->bindStrValue('aspitId_4', $this->getAspitID());
             }
         }
         if ($criteria['deliveryType'] === DeliveryType::ALL || $criteria['deliveryType'] === DeliveryType::DELIVERY_BUMON) {
@@ -233,8 +234,8 @@ PARTS;
                 $stmt->bindStrValue('nameLike_11', $nameLike);
             }
             if ($criteria['createDateTimeOfThf100']) {
-                $stmt->bindStrValue('sessionID_11', $criteria['aspSessionID']);
                 $stmt->bindStrValue('createDateTimeOfThf100_11', $criteria['createDateTimeOfThf100']);
+                $stmt->bindStrValue('aspitId_11', $this->getAspitID());
             }
         }
         return $stmt;
@@ -312,8 +313,8 @@ SQL;
             $sql = str_replace("AND '発注状況一覧' = :createDateTimeOfThf100_04", <<<'PARTS'
    AND EXISTS
    (SELECT * FROM [WH_発注状況一覧2014] WITH(NOLOCK)
-     WHERE [WH_発注状況一覧2014].[SESSIONID] = :sessionID_04
-       AND [WH_発注状況一覧2014].[作成日時] = :createDateTimeOfThf100_04
+     WHERE [WH_発注状況一覧2014].[作成日時] = :createDateTimeOfThf100_04
+       AND [WH_発注状況一覧2014].[AspitID] = :aspitId_4
        AND [WH_発注状況一覧2014].[仕入先CD] = [M_配送基本2014].[仕入先CD]
        AND [WH_発注状況一覧2014].[配送ﾊﾟﾀｰﾝCD] = [M_配送基本2014].[配送ﾊﾟﾀｰﾝCD]
        AND [WH_発注状況一覧2014].[選択] = 1
@@ -370,8 +371,8 @@ SQL;
             $sql = str_replace("AND '発注状況一覧' = :createDateTimeOfThf100_11", <<<'PARTS'
    AND EXISTS
    (SELECT * FROM [WH_発注状況一覧2014] WITH(NOLOCK)
-     WHERE [WH_発注状況一覧2014].[SESSIONID] = :sessionID_11
-       AND [WH_発注状況一覧2014].[作成日時] = :createDateTimeOfThf100_11
+     WHERE [WH_発注状況一覧2014].[作成日時] = :createDateTimeOfThf100_11
+       AND [WH_発注状況一覧2014].[AspitID] = :aspitId_11
        AND [WH_発注状況一覧2014].[企業CD] = [M_配送部門用配送基本2014].[企業CD]
        AND [WH_発注状況一覧2014].[配送部門CD] = [M_配送部門用配送基本2014].[配送部門CD]
        AND [WH_発注状況一覧2014].[配送ﾊﾟﾀｰﾝCD] = [M_配送部門用配送基本2014].[配送ﾊﾟﾀｰﾝCD]

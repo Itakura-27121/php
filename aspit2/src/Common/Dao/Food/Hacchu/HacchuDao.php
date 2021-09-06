@@ -36,6 +36,7 @@ use DateTimeImmutable;
  * @version  Rev 18.1.23  No.17_086 発注支援機能改修(s-822) 新規作成 by 吉村
  * @version  Rev 18.4.23  No.18_011  棚卸数の原価への反映と食材管理マスタの改修(s-833) selectDefaultHacchuSetting()をThf460Daoから移動 by 吉村
  * @version  Rev 18.5.28  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) ASPから必要処理を移植 by 鈴木
+ * @version  Rev 21.9.6   No.253 接続APサーバー切替り対応_ASP発注入力（s-1112） by 鈴木
  */
 class HacchuDao extends BaseAspitFoodDao
 {
@@ -1227,8 +1228,8 @@ SQL;
 AND [M_配送基本2014].[配送ﾊﾟﾀｰﾝCD] IN (
     SELECT [配送ﾊﾟﾀｰﾝCD]
     FROM [WH_発注状況一覧2014]
-    WHERE [SESSIONID] = :sessionID_6
-    AND   [作成日時] = :createDateTimeOfThf100_6
+    WHERE [作成日時] = :createDateTimeOfThf100_6
+    AND   [AspitID] = :aspitId_6
     AND   [企業CD] = :kigyoCode_6
     AND   [仕入先CD] = :shiiresakiCode_6
     AND   [発注日] = :hacchuDate_6
@@ -1257,8 +1258,8 @@ PART
             $stmt->bindIntValue('shiiresakiCode_5', $criteria->getShiiresakiCode());
         }
         if (is_numeric($criteria->getShiiresakiCode()) && $useWorkOfThf100 && $createDateTimeOfThf100) {
-            $stmt->bindStrValue('sessionID_6', $aspSessionID);
             $stmt->bindStrValue('createDateTimeOfThf100_6', $createDateTimeOfThf100);
+            $stmt->bindStrValue('aspitId_6', $this->getAspitID());
             $stmt->bindIntValue('kigyoCode_6', $this->kigyoCode);
             $stmt->bindIntValue('shiiresakiCode_6', $criteria->getShiiresakiCode());
             $stmt->bindStrValue('hacchuDate_6', $criteria->getHacchuDate());
@@ -1399,8 +1400,8 @@ SQL;
 AND [M_配送部門用配送基本2014].[配送ﾊﾟﾀｰﾝCD] IN (
     SELECT [配送ﾊﾟﾀｰﾝCD]
     FROM [WH_発注状況一覧2014]
-    WHERE [SESSIONID] = :sessionID_4
-    AND   [作成日時] = :createDateTimeOfThf100_4
+    WHERE [作成日時] = :createDateTimeOfThf100_4
+    AND   [AspitID] = :aspitId_4
     AND   [企業CD] = :kigyoCode_4
     AND   [配送部門CD] = :deliveryBumonCode_4
     AND   [発注日] = :hacchuDate_4
@@ -1434,8 +1435,8 @@ PART
             $stmt->bindIntValue('deliveryBumonCode_3', $criteria->getDeliveryBumonCode());
         }
         if (is_numeric($criteria->getShiiresakiCode()) && $useWorkOfThf100 && $createDateTimeOfThf100) {
-            $stmt->bindStrValue('sessionID_4', $aspSessionID);
             $stmt->bindStrValue('createDateTimeOfThf100_4', $createDateTimeOfThf100);
+            $stmt->bindStrValue('aspitId_4', $this->getAspitID());
             $stmt->bindIntValue('kigyoCode_4', $this->kigyoCode);
             $stmt->bindIntValue('deliveryBumonCode_4', $criteria->getDeliveryBumonCode());
             $stmt->bindStrValue('hacchuDate_4', $criteria->getHacchuDate());
@@ -2007,8 +2008,8 @@ SELECT
 FROM
   WH_発注状況一覧2014 WITH(NOLOCK)
 WHERE 
-  SESSIONID = :sessionID
-  AND 作成日時 = :createDateTime
+  作成日時 = :createDateTime
+  AND AspitID = :aspitId
   AND 仕入先CD = :shiiresakiCode
   AND 配送ﾊﾟﾀｰﾝCD = :deliveryPatternCode
   AND 発注日 = :hacchuDate
@@ -2016,8 +2017,8 @@ WHERE
 SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('sessionID', $aspSessionID);
                 $stmt->bindStrValue('createDateTime', $createDateTimeOfThf100);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
                 $stmt->bindStrValue('shiiresakiCode', $deliveryPatternData->getShiiresakiCode());
                 $stmt->bindStrValue('deliveryPatternCode', $deliveryPatternData->getDeliveryPatternCode());
                 $stmt->bindStrValue('hacchuDate', $hacchuDate);
@@ -2030,16 +2031,16 @@ SELECT
 FROM
   WH_発注状況一覧2014 WITH(NOLOCK)
 WHERE 
-  SESSIONID = :sessionID
-  AND 作成日時 = :createDateTime
+  作成日時 = :createDateTime
+  AND AspitID = :aspitId
   AND 配送部門CD = :deliveryBumonCode
   AND 配送ﾊﾟﾀｰﾝCD = :deliveryPatternCode
   AND 発注日 = :hacchuDate
 SQL;
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('sessionID', $aspSessionID);
                 $stmt->bindStrValue('createDateTime', $createDateTimeOfThf100);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
                 $stmt->bindStrValue('deliveryBumonCode', $deliveryPatternData->getDeliveryBumonCode());
                 $stmt->bindStrValue('deliveryPatternCode', $deliveryPatternData->getDeliveryPatternCode());
                 $stmt->bindStrValue('hacchuDate', $hacchuDate);
