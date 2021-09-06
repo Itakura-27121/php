@@ -18,6 +18,7 @@
         + message:  ` ` (string) - 結果メッセージ
         + enableApplyShift: true (boolean) - シフト申請使用可否
         + enableApplyRest: true (boolean) - 休暇申請使用可否
+        + shiftStartTime: `04:00` (string) - シフト開始時間
         + workTypeWorkList (array[object], fixed-type) - 勤務区分（出勤）のリスト
             + (object)
                 + workTypeCode: 0 (number) - 勤務区分
@@ -28,6 +29,17 @@
                 + workTypeCode: 2 (number) - 勤務区分
                 + workTypeName: `公休` (string) - 勤務区分名称
                 + workTypeAbbr: `公休` (string) - 勤務区分略称
+        + shiftPatternList (array[object], fixed-type) - シフトパターンのリスト
+            + (object)
+                + patternName: `公休` (string) - 勤務区分名称
+                + workTimeF: `10:00` (string) - 出勤時刻
+                + workTimeT: `18:00` (string) - 退勤時刻
+                + rest1TimeF: `12:00` (string) - 休憩1開始時刻
+                + rest1TimeT: `13:00` (string) - 休憩1終了時刻
+                + rest2TimeF: ` ` (string) - 休憩2開始時刻
+                + rest2TimeT: ` ` (string) - 休憩2終了時刻
+                + rest3TimeF: ` ` (string) - 休憩3開始時刻
+                + rest3TimeT: ` ` (string) - 休憩3終了時刻
 
 ### メモ
 
@@ -53,8 +65,8 @@
         + list (array[object], fixed-type) - シフト・休暇申請データのリスト
             + (object)
                 + targetDate: `2021/08/17` (number) - 対象日付
-                + applyStatus: 0 (number) - 申請ステータス
-                + shiftType: 0 (number) - シフト希望
+                + editable: true (boolean) - 編集可否（シフト申請期限を過ぎた場合false）
+                + shiftType: 0 (number) - シフト希望（0:おまかせ、1:出勤、2:休暇）
                 + workTypeCode: 0 (number) - 勤務区分
                 + workTypeName: `通常` (number) - 勤務区分名称
                 + workTypeAbbr: `通常` (number) - 勤務区分略称
@@ -85,7 +97,7 @@
         + Authorization: Bearer access_token - アクセストークン
     + Attributes
         + targetDate: `2021/08/17` (number) - 対象日付
-        + shiftType: 0 (number) - シフト希望
+        + shiftType: 0 (number) - シフト希望（0:おまかせ、1:出勤、2:休暇）
         + workTypeCode: 0 (number) - 勤務区分
         + workTimeF: `10:00` (string) - 出勤時刻
         + workTimeT: `18:00` (string) - 退勤時刻
