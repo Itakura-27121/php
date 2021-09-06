@@ -958,15 +958,38 @@
     {
       "<span class="hljs-attribute">targetDate</span>": <span class="hljs-value"><span class="hljs-string">"10/1"</span></span>,
       "<span class="hljs-attribute">workType</span>": <span class="hljs-value"><span class="hljs-string">"通常"</span></span>,
-      "<span class="hljs-attribute">workTenpo</span>": <span class="hljs-value"><span class="hljs-string">"応援店舗名称"</span></span>,
       "<span class="hljs-attribute">anotherTenpoFlg</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
       "<span class="hljs-attribute">changeShiftFlg</span>": <span class="hljs-value"><span class="hljs-literal">false</span></span>,
-      "<span class="hljs-attribute">shiftTime</span>": <span class="hljs-value"><span class="hljs-string">"10:00～18:00"</span></span>,
-      "<span class="hljs-attribute">shiftBreak</span>": <span class="hljs-value"><span class="hljs-string">"13:00～13:45"</span></span>,
+      "<span class="hljs-attribute">shiftTenpoTime</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">tenpo</span>": <span class="hljs-value"><span class="hljs-string">"勤務先店舗名称"</span></span>,
+        "<span class="hljs-attribute">time</span>": <span class="hljs-value"><span class="hljs-string">"10:00～18:00"</span>
+      </span>}</span>,
+      "<span class="hljs-attribute">shiftOuenTenpoTime</span>": <span class="hljs-value">[
+        {
+          "<span class="hljs-attribute">tenpo</span>": <span class="hljs-value"><span class="hljs-string">"応援先店舗名称"</span></span>,
+          "<span class="hljs-attribute">time</span>": <span class="hljs-value"><span class="hljs-string">"13:00～14:00"</span>
+        </span>}
+      ]</span>,
+      "<span class="hljs-attribute">shiftBreak</span>": <span class="hljs-value">[
+        <span class="hljs-string">"12:00～13:00"</span>,
+        <span class="hljs-string">"14:00～15:00"</span>
+      ]</span>,
       "<span class="hljs-attribute">shiftHour</span>": <span class="hljs-value"><span class="hljs-string">"7.25時間"</span></span>,
       "<span class="hljs-attribute">shiftSalary</span>": <span class="hljs-value"><span class="hljs-string">"7,250円"</span></span>,
-      "<span class="hljs-attribute">workTime</span>": <span class="hljs-value"><span class="hljs-string">"10:00～18:00"</span></span>,
-      "<span class="hljs-attribute">workBreak</span>": <span class="hljs-value"><span class="hljs-string">"13:00～13:45"</span></span>,
+      "<span class="hljs-attribute">workTenpoTime</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">tenpo</span>": <span class="hljs-value"><span class="hljs-string">"勤務先店舗名称"</span></span>,
+        "<span class="hljs-attribute">time</span>": <span class="hljs-value"><span class="hljs-string">"10:00～18:00"</span>
+      </span>}</span>,
+      "<span class="hljs-attribute">workOuenTenpoTime</span>": <span class="hljs-value">[
+        {
+          "<span class="hljs-attribute">tenpo</span>": <span class="hljs-value"><span class="hljs-string">"応援先店舗名称"</span></span>,
+          "<span class="hljs-attribute">time</span>": <span class="hljs-value"><span class="hljs-string">"13:00～14:00"</span>
+        </span>}
+      ]</span>,
+      "<span class="hljs-attribute">workBreak</span>": <span class="hljs-value">[
+        <span class="hljs-string">"12:00～13:00"</span>,
+        <span class="hljs-string">"14:00～15:00"</span>
+      ]</span>,
       "<span class="hljs-attribute">workHour</span>": <span class="hljs-value"><span class="hljs-string">"7.25時間"</span></span>,
       "<span class="hljs-attribute">workSalary</span>": <span class="hljs-value"><span class="hljs-string">"7,250円"</span>
     </span>}
@@ -1020,10 +1043,6 @@
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
             "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分"</span>
           </span>}</span>,
-          "<span class="hljs-attribute">workTenpo</span>": <span class="hljs-value">{
-            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務先店舗"</span>
-          </span>}</span>,
           "<span class="hljs-attribute">anotherTenpoFlg</span>": <span class="hljs-value">{
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"boolean"</span></span>,
             "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"他店舗フラグ"</span>
@@ -1032,12 +1051,39 @@
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"boolean"</span></span>,
             "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"変更フラグ"</span>
           </span>}</span>,
-          "<span class="hljs-attribute">shiftTime</span>": <span class="hljs-value">{
-            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト予定時間"</span>
+          "<span class="hljs-attribute">shiftTenpoTime</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"object"</span></span>,
+            "<span class="hljs-attribute">properties</span>": <span class="hljs-value">{
+              "<span class="hljs-attribute">tenpo</span>": <span class="hljs-value">{
+                "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+                "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"店舗名称"</span>
+              </span>}</span>,
+              "<span class="hljs-attribute">time</span>": <span class="hljs-value">{
+                "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+                "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"開始終了時間"</span>
+              </span>}
+            </span>}</span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト勤務先店舗・時間"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">shiftOuenTenpoTime</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"array"</span></span>,
+            "<span class="hljs-attribute">items</span>": <span class="hljs-value">{
+              "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"object"</span></span>,
+              "<span class="hljs-attribute">properties</span>": <span class="hljs-value">{
+                "<span class="hljs-attribute">tenpo</span>": <span class="hljs-value">{
+                  "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+                  "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"店舗名称"</span>
+                </span>}</span>,
+                "<span class="hljs-attribute">time</span>": <span class="hljs-value">{
+                  "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+                  "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"開始終了時間"</span>
+                </span>}
+              </span>}
+            </span>}</span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト応援先店舗・時間"</span>
           </span>}</span>,
           "<span class="hljs-attribute">shiftBreak</span>": <span class="hljs-value">{
-            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"array"</span></span>,
             "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト予定休憩時間"</span>
           </span>}</span>,
           "<span class="hljs-attribute">shiftHour</span>": <span class="hljs-value">{
@@ -1048,13 +1094,40 @@
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
             "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト予定概算給与"</span>
           </span>}</span>,
-          "<span class="hljs-attribute">workTime</span>": <span class="hljs-value">{
-            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務実績時間"</span>
+          "<span class="hljs-attribute">workTenpoTime</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"object"</span></span>,
+            "<span class="hljs-attribute">properties</span>": <span class="hljs-value">{
+              "<span class="hljs-attribute">tenpo</span>": <span class="hljs-value">{
+                "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+                "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"店舗名称"</span>
+              </span>}</span>,
+              "<span class="hljs-attribute">time</span>": <span class="hljs-value">{
+                "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+                "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"開始終了時間"</span>
+              </span>}
+            </span>}</span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務実績勤務先店舗・時間"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">workOuenTenpoTime</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"array"</span></span>,
+            "<span class="hljs-attribute">items</span>": <span class="hljs-value">{
+              "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"object"</span></span>,
+              "<span class="hljs-attribute">properties</span>": <span class="hljs-value">{
+                "<span class="hljs-attribute">tenpo</span>": <span class="hljs-value">{
+                  "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+                  "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"店舗名称"</span>
+                </span>}</span>,
+                "<span class="hljs-attribute">time</span>": <span class="hljs-value">{
+                  "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+                  "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"開始終了時間"</span>
+                </span>}
+              </span>}
+            </span>}</span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務実績応援先店舗・時間"</span>
           </span>}</span>,
           "<span class="hljs-attribute">workBreak</span>": <span class="hljs-value">{
-            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務実績休憩時間"</span>
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"array"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務実績予定休憩時間"</span>
           </span>}</span>,
           "<span class="hljs-attribute">workHour</span>": <span class="hljs-value">{
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
@@ -1069,7 +1142,7 @@
       "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト・休暇申請データのリスト"</span>
     </span>}
   </span>}
-</span>}</code></pre><div style="height: 1px;"></div></div></div></div></div></section></div></div></div><p style="text-align: center;" class="text-muted">Generated by&nbsp;<a href="https://github.com/danielgtaylor/aglio" class="aglio">aglio</a>&nbsp;on 27 Aug 2021</p><script>/* eslint-env browser */
+</span>}</code></pre><div style="height: 1px;"></div></div></div></div></div></section></div></div></div><p style="text-align: center;" class="text-muted">Generated by&nbsp;<a href="https://github.com/danielgtaylor/aglio" class="aglio">aglio</a>&nbsp;on 03 Sep 2021</p><script>/* eslint-env browser */
 /* eslint quotes: [2, "single"] */
 'use strict';
 
