@@ -2870,10 +2870,13 @@ SQL;
             $sql .= ' AND ISNULL([WH_発注入力更新2018_実績].[検索時発注量], 0) = 0 ';
         }
         // 数量項目の算出方法を置換する
+        $sqlHacchuAmount1 = 'ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0)';
+        $sqlHacchuAmount2 = '[dbo].[fn_金額計算_小数端数処理]([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数], 2, 2)';
+        
         if ($ceilFlag === '1') {
-            $sql = str_replace('___HACCHU_AMOUNT___', 'ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0)', $sql);
+            $sql = str_replace('___HACCHU_AMOUNT___', $sqlHacchuAmount1, $sql);
         } else {
-            $sql = str_replace('___HACCHU_AMOUNT___', '[dbo].[fn_金額計算_小数端数処理]([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数], 2, 2)', $sql);
+            $sql = str_replace('___HACCHU_AMOUNT___', 'CASE WHEN [WH_発注入力更新2018].[小数発注ﾌﾗｸﾞ_ﾃｷｽﾄﾎﾞｯｸｽ] = 1 THEN ' . $sqlHacchuAmount2 . ' ELSE ' . $sqlHacchuAmount1 . ' END', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
