@@ -313,6 +313,23 @@
 <h4>Example URI</h4><div class="definition"><span class="method get">GET</span>&nbsp;<span class="uri"><span class="hostname"></span>/apply-work/masters</span></div><div class="title"><strong>Request</strong><div class="collapse-button"><span class="close">Hide</span><span class="open">Show</span></div></div><div class="collapse-content"><div class="inner"><h5>Headers</h5><pre><code><span class="hljs-attribute">Content-Type</span>: <span class="hljs-string">application/json</span><br>+: Authorization: Bearer access_token - アクセストークン</code></pre><div style="height: 1px;"></div></div></div><div class="title"><strong>Response&nbsp;&nbsp;<code>200</code></strong><div class="collapse-button"><span class="close">Hide</span><span class="open">Show</span></div></div><div class="collapse-content"><div class="inner"><h5>Headers</h5><pre><code><span class="hljs-attribute">Content-Type</span>: <span class="hljs-string">application/json</span></code></pre><div style="height: 1px;"></div><h5>Body</h5><pre><code>{
   "<span class="hljs-attribute">result</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
   "<span class="hljs-attribute">message</span>": <span class="hljs-value"><span class="hljs-string">""</span></span>,
+  "<span class="hljs-attribute">minuteIntervalWorkF</span>": <span class="hljs-value"><span class="hljs-number">10</span></span>,
+  "<span class="hljs-attribute">minuteIntervalWorkT</span>": <span class="hljs-value"><span class="hljs-number">30</span></span>,
+  "<span class="hljs-attribute">minuteIntervalRest</span>": <span class="hljs-value"><span class="hljs-number">15</span></span>,
+  "<span class="hljs-attribute">workTypeWorkList</span>": <span class="hljs-value">[
+    {
+      "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
+      "<span class="hljs-attribute">workTypeName</span>": <span class="hljs-value"><span class="hljs-string">"通常"</span></span>,
+      "<span class="hljs-attribute">workTypeAbbr</span>": <span class="hljs-value"><span class="hljs-string">"通常"</span>
+    </span>}
+  ]</span>,
+  "<span class="hljs-attribute">workTypeHolidayList</span>": <span class="hljs-value">[
+    {
+      "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value"><span class="hljs-number">4</span></span>,
+      "<span class="hljs-attribute">workTypeName</span>": <span class="hljs-value"><span class="hljs-string">"代替休暇・無断欠勤"</span></span>,
+      "<span class="hljs-attribute">workTypeAbbr</span>": <span class="hljs-value"><span class="hljs-string">"代・無"</span>
+    </span>}
+  ]</span>,
   "<span class="hljs-attribute">tenpoList</span>": <span class="hljs-value">[
     {
       "<span class="hljs-attribute">tenpoCode</span>": <span class="hljs-value"><span class="hljs-number">1234</span></span>,
@@ -337,6 +354,60 @@
     "<span class="hljs-attribute">message</span>": <span class="hljs-value">{
       "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
       "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"結果メッセージ"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">minuteIntervalWorkF</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"出勤時間まるめ分"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">minuteIntervalWorkT</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"退勤時間まるめ分"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">minuteIntervalRest</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"休憩時間まるめ分"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">workTypeWorkList</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"array"</span></span>,
+      "<span class="hljs-attribute">items</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"object"</span></span>,
+        "<span class="hljs-attribute">properties</span>": <span class="hljs-value">{
+          "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">workTypeName</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分名称"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">workTypeAbbr</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分略称"</span>
+          </span>}
+        </span>}
+      </span>}</span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"種別が出勤の勤務区分リスト"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">workTypeHolidayList</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"array"</span></span>,
+      "<span class="hljs-attribute">items</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"object"</span></span>,
+        "<span class="hljs-attribute">properties</span>": <span class="hljs-value">{
+          "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">workTypeName</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分名称"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">workTypeAbbr</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分略称"</span>
+          </span>}
+        </span>}
+      </span>}</span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"種別が休暇の勤務区分リスト"</span>
     </span>}</span>,
     "<span class="hljs-attribute">tenpoList</span>": <span class="hljs-value">{
       "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"array"</span></span>,
@@ -385,13 +456,12 @@
   "<span class="hljs-attribute">list</span>": <span class="hljs-value">[
     {
       "<span class="hljs-attribute">targetDate</span>": <span class="hljs-value"><span class="hljs-number">2021</span></span>,
+      "<span class="hljs-attribute">editable</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
       "<span class="hljs-attribute">applyStatus</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
+      "<span class="hljs-attribute">workState</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
       "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
       "<span class="hljs-attribute">workTypeName</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
-      "<span class="hljs-attribute">tenpoCode</span>": <span class="hljs-value"><span class="hljs-number">1234</span></span>,
-      "<span class="hljs-attribute">tenpoName</span>": <span class="hljs-value"><span class="hljs-string">"店舗名称伍陸質捌玖拾壱弐参肆伍"</span></span>,
-      "<span class="hljs-attribute">bushoCode</span>": <span class="hljs-value"><span class="hljs-number">1234</span></span>,
-      "<span class="hljs-attribute">bushoName</span>": <span class="hljs-value"><span class="hljs-string">"部署名称伍陸質捌玖拾壱弐参肆伍"</span></span>,
+      "<span class="hljs-attribute">workTypeAbbr</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
       "<span class="hljs-attribute">workTimeF</span>": <span class="hljs-value"><span class="hljs-string">"10:00"</span></span>,
       "<span class="hljs-attribute">workTimeT</span>": <span class="hljs-value"><span class="hljs-string">"18:00"</span></span>,
       "<span class="hljs-attribute">rest1TimeF</span>": <span class="hljs-value"><span class="hljs-string">"12:00"</span></span>,
@@ -434,33 +504,29 @@
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
             "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"対象日付"</span>
           </span>}</span>,
+          "<span class="hljs-attribute">editable</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"boolean"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"編集可否（勤怠締済の場合false）"</span>
+          </span>}</span>,
           "<span class="hljs-attribute">applyStatus</span>": <span class="hljs-value">{
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"申請ステータス"</span>
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"申請ステータス（0:申請データ無し、1:未承認）"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">workState</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務状況（0:出勤、1:休暇）"</span>
           </span>}</span>,
           "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value">{
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"出勤区分"</span>
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分"</span>
           </span>}</span>,
           "<span class="hljs-attribute">workTypeName</span>": <span class="hljs-value">{
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"出勤区分名称"</span>
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分名称"</span>
           </span>}</span>,
-          "<span class="hljs-attribute">tenpoCode</span>": <span class="hljs-value">{
+          "<span class="hljs-attribute">workTypeAbbr</span>": <span class="hljs-value">{
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"店舗CD"</span>
-          </span>}</span>,
-          "<span class="hljs-attribute">tenpoName</span>": <span class="hljs-value">{
-            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"店舗名称"</span>
-          </span>}</span>,
-          "<span class="hljs-attribute">bushoCode</span>": <span class="hljs-value">{
-            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"部署CD"</span>
-          </span>}</span>,
-          "<span class="hljs-attribute">bushoName</span>": <span class="hljs-value">{
-            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"部署名称"</span>
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分略称"</span>
           </span>}</span>,
           "<span class="hljs-attribute">workTimeF</span>": <span class="hljs-value">{
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
@@ -539,6 +605,8 @@
 </span>}</code></pre><div style="height: 1px;"></div></div></div></div></div><div id="勤怠申請画面関連-勤怠申請" class="resource"><h3 class="resource-heading">勤怠申請 <a href="#勤怠申請画面関連-勤怠申請" class="permalink">&nbsp;&para;</a></h3><div id="勤怠申請画面関連-勤怠申請-post" class="action post"><h4 class="action-heading"><div class="name">勤怠申請</div><a href="#勤怠申請画面関連-勤怠申請-post" class="method post">POST</a><code class="uri">/apply-work/apply</code></h4><p>勤怠申請の送信処理。</p>
 <h4>Example URI</h4><div class="definition"><span class="method post">POST</span>&nbsp;<span class="uri"><span class="hostname"></span>/apply-work/apply</span></div><div class="title"><strong>Request</strong><div class="collapse-button"><span class="close">Hide</span><span class="open">Show</span></div></div><div class="collapse-content"><div class="inner"><h5>Headers</h5><pre><code><span class="hljs-attribute">Content-Type</span>: <span class="hljs-string">application/json</span><br>+: Authorization: Bearer access_token - アクセストークン</code></pre><div style="height: 1px;"></div><h5>Body</h5><pre><code>{
   "<span class="hljs-attribute">targetDate</span>": <span class="hljs-value"><span class="hljs-number">2021</span></span>,
+  "<span class="hljs-attribute">workState</span>": <span class="hljs-value"><span class="hljs-string">"0"</span></span>,
+  "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value"><span class="hljs-string">"0"</span></span>,
   "<span class="hljs-attribute">workTimeF</span>": <span class="hljs-value"><span class="hljs-string">"10:00"</span></span>,
   "<span class="hljs-attribute">workTimeT</span>": <span class="hljs-value"><span class="hljs-string">"18:00"</span></span>,
   "<span class="hljs-attribute">rest1TimeF</span>": <span class="hljs-value"><span class="hljs-string">"12:00"</span></span>,
@@ -563,6 +631,14 @@
     "<span class="hljs-attribute">targetDate</span>": <span class="hljs-value">{
       "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
       "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"対象日付"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">workState</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務状況（0:出勤、1:休暇）"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分"</span>
     </span>}</span>,
     "<span class="hljs-attribute">workTimeF</span>": <span class="hljs-value">{
       "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
@@ -677,6 +753,7 @@
   "<span class="hljs-attribute">message</span>": <span class="hljs-value"><span class="hljs-string">""</span></span>,
   "<span class="hljs-attribute">enableApplyShift</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
   "<span class="hljs-attribute">enableApplyRest</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
+  "<span class="hljs-attribute">shiftStartTime</span>": <span class="hljs-value"><span class="hljs-string">"04:00"</span></span>,
   "<span class="hljs-attribute">workTypeWorkList</span>": <span class="hljs-value">[
     {
       "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
@@ -689,6 +766,19 @@
       "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value"><span class="hljs-number">2</span></span>,
       "<span class="hljs-attribute">workTypeName</span>": <span class="hljs-value"><span class="hljs-string">"公休"</span></span>,
       "<span class="hljs-attribute">workTypeAbbr</span>": <span class="hljs-value"><span class="hljs-string">"公休"</span>
+    </span>}
+  ]</span>,
+  "<span class="hljs-attribute">shiftPatternList</span>": <span class="hljs-value">[
+    {
+      "<span class="hljs-attribute">patternName</span>": <span class="hljs-value"><span class="hljs-string">"公休"</span></span>,
+      "<span class="hljs-attribute">workTimeF</span>": <span class="hljs-value"><span class="hljs-string">"10:00"</span></span>,
+      "<span class="hljs-attribute">workTimeT</span>": <span class="hljs-value"><span class="hljs-string">"18:00"</span></span>,
+      "<span class="hljs-attribute">rest1TimeF</span>": <span class="hljs-value"><span class="hljs-string">"12:00"</span></span>,
+      "<span class="hljs-attribute">rest1TimeT</span>": <span class="hljs-value"><span class="hljs-string">"13:00"</span></span>,
+      "<span class="hljs-attribute">rest2TimeF</span>": <span class="hljs-value"><span class="hljs-string">""</span></span>,
+      "<span class="hljs-attribute">rest2TimeT</span>": <span class="hljs-value"><span class="hljs-string">""</span></span>,
+      "<span class="hljs-attribute">rest3TimeF</span>": <span class="hljs-value"><span class="hljs-string">""</span></span>,
+      "<span class="hljs-attribute">rest3TimeT</span>": <span class="hljs-value"><span class="hljs-string">""</span>
     </span>}
   ]
 </span>}</code></pre><div style="height: 1px;"></div><h5>Schema</h5><pre><code>{
@@ -710,6 +800,10 @@
     "<span class="hljs-attribute">enableApplyRest</span>": <span class="hljs-value">{
       "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"boolean"</span></span>,
       "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"休暇申請使用可否"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">shiftStartTime</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト開始時間"</span>
     </span>}</span>,
     "<span class="hljs-attribute">workTypeWorkList</span>": <span class="hljs-value">{
       "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"array"</span></span>,
@@ -752,6 +846,51 @@
         </span>}
       </span>}</span>,
       "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分（休暇）のリスト"</span>
+    </span>}</span>,
+    "<span class="hljs-attribute">shiftPatternList</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"array"</span></span>,
+      "<span class="hljs-attribute">items</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"object"</span></span>,
+        "<span class="hljs-attribute">properties</span>": <span class="hljs-value">{
+          "<span class="hljs-attribute">patternName</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"勤務区分名称"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">workTimeF</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"出勤時刻"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">workTimeT</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"退勤時刻"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">rest1TimeF</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"休憩1開始時刻"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">rest1TimeT</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"休憩1終了時刻"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">rest2TimeF</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"休憩2開始時刻"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">rest2TimeT</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"休憩2終了時刻"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">rest3TimeF</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"休憩3開始時刻"</span>
+          </span>}</span>,
+          "<span class="hljs-attribute">rest3TimeT</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"string"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"休憩3終了時刻"</span>
+          </span>}
+        </span>}
+      </span>}</span>,
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフトパターンのリスト"</span>
     </span>}
   </span>}
 </span>}</code></pre><div style="height: 1px;"></div></div></div></div></div><div id="シフト・休暇申請画面関連-シフト・休暇申請データリスト取得" class="resource"><h3 class="resource-heading">シフト・休暇申請データリスト取得 <a href="#シフト・休暇申請画面関連-シフト・休暇申請データリスト取得" class="permalink">&nbsp;&para;</a></h3><div id="シフト・休暇申請画面関連-シフト・休暇申請データリスト取得-get" class="action get"><h4 class="action-heading"><div class="name">シフト・休暇申請データリスト取得</div><a href="#シフト・休暇申請画面関連-シフト・休暇申請データリスト取得-get" class="method get">GET</a><code class="uri">/apply-shift/list?baseDate={baseDate}</code></h4><p>基準日を含む未来５週間分のシフト・休暇申請データのリストを取得する。</p>
@@ -762,7 +901,7 @@
   "<span class="hljs-attribute">list</span>": <span class="hljs-value">[
     {
       "<span class="hljs-attribute">targetDate</span>": <span class="hljs-value"><span class="hljs-number">2021</span></span>,
-      "<span class="hljs-attribute">applyStatus</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
+      "<span class="hljs-attribute">editable</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>,
       "<span class="hljs-attribute">shiftType</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
       "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
       "<span class="hljs-attribute">workTypeName</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
@@ -799,13 +938,13 @@
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
             "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"対象日付"</span>
           </span>}</span>,
-          "<span class="hljs-attribute">applyStatus</span>": <span class="hljs-value">{
-            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"申請ステータス"</span>
+          "<span class="hljs-attribute">editable</span>": <span class="hljs-value">{
+            "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"boolean"</span></span>,
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"編集可否（シフト申請期限を過ぎた場合false）"</span>
           </span>}</span>,
           "<span class="hljs-attribute">shiftType</span>": <span class="hljs-value">{
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
-            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト希望"</span>
+            "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト希望（0:おまかせ、1:出勤、2:休暇）"</span>
           </span>}</span>,
           "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value">{
             "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
@@ -884,7 +1023,7 @@
     </span>}</span>,
     "<span class="hljs-attribute">shiftType</span>": <span class="hljs-value">{
       "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
-      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト希望"</span>
+      "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト希望（0:おまかせ、1:出勤、2:休暇）"</span>
     </span>}</span>,
     "<span class="hljs-attribute">workTypeCode</span>": <span class="hljs-value">{
       "<span class="hljs-attribute">type</span>": <span class="hljs-value"><span class="hljs-string">"number"</span></span>,
@@ -1142,7 +1281,7 @@
       "<span class="hljs-attribute">description</span>": <span class="hljs-value"><span class="hljs-string">"シフト・休暇申請データのリスト"</span>
     </span>}
   </span>}
-</span>}</code></pre><div style="height: 1px;"></div></div></div></div></div></section></div></div></div><p style="text-align: center;" class="text-muted">Generated by&nbsp;<a href="https://github.com/danielgtaylor/aglio" class="aglio">aglio</a>&nbsp;on 03 Sep 2021</p><script>/* eslint-env browser */
+</span>}</code></pre><div style="height: 1px;"></div></div></div></div></div></section></div></div></div><p style="text-align: center;" class="text-muted">Generated by&nbsp;<a href="https://github.com/danielgtaylor/aglio" class="aglio">aglio</a>&nbsp;on 06 Sep 2021</p><script>/* eslint-env browser */
 /* eslint quotes: [2, "single"] */
 'use strict';
 
