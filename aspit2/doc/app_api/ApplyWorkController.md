@@ -29,15 +29,6 @@
                 + workTypeCode: 4 (number) - 勤務区分
                 + workTypeName: `代替休暇・無断欠勤` (string) - 勤務区分名称
                 + workTypeAbbr: `代・無` (string) - 勤務区分略称
-        + tenpoList (array[object], fixed-type) - 応援先店舗のリスト
-            + (object)
-                + tenpoCode: 1234 (number) - 店舗CD
-                + tenpoName: `店舗名称伍陸質捌玖拾壱弐参肆伍` (string) - 店舗名称
-        + bushoList (array[object], fixed-type) - 応援先部署のリスト
-            + (object)
-                + tenpoCode: 1234 (number) - 店舗CD
-                + bushoCode: 1234 (number) - 部署CD
-                + bushoName: `部署名称伍陸質捌玖拾壱弐参肆伍` (string) - 部署名称
 
 ### メモ
 
@@ -92,6 +83,34 @@
 - 勤怠申請一覧画面で使用。
 - 未来日と一定以上過去の日付のデータは取得不可。
 - 週の開始日は日曜日固定。
+
+
+
+## 応援先リスト取得 [GET /apply-work/ouen-saki-list]
+
+勤怠申請入力画面で使用する応援先店舗と部署のリストを取得する。
+
++ Request (application/json)
+    + Headers
+        + Authorization: Bearer access_token - アクセストークン
+
++ Response 200 (application/json)
+    + Attributes
+        + result: true (boolean) - 処理成否
+        + message:  ` ` (string) - 結果メッセージ
+        + tenpoList (array[object], fixed-type) - 応援先店舗のリスト
+            + (object)
+                + tenpoCode: 1234 (number) - 店舗CD
+                + tenpoName: `店舗名称伍陸質捌玖拾壱弐参肆伍` (string) - 店舗名称
+        + bushoList (array[object], fixed-type) - 応援先部署のリスト
+            + (object)
+                + tenpoCode: 1234 (number) - 店舗CD
+                + bushoCode: 1234 (number) - 部署CD
+                + bushoName: `部署名称伍陸質捌玖拾壱弐参肆伍` (string) - 部署名称
+
+### メモ
+
+- 勤怠申請入力画面の初期処理で使用。
 
 
 
