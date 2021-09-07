@@ -16,15 +16,19 @@
     + Attributes
         + result: true (boolean) - 処理成否
         + message:  ` ` (string) - 結果メッセージ
-        + tenpoList (array[object], fixed-type) - 応援先店舗のリスト
+        + minuteIntervalWorkF:  10 (number) - 出勤時間まるめ分
+        + minuteIntervalWorkT:  30 (number) - 退勤時間まるめ分
+        + minuteIntervalRest:  15 (number) - 休憩時間まるめ分
+        + workTypeWorkList (array[object], fixed-type) - 種別が出勤の勤務区分リスト
             + (object)
-                + tenpoCode: 1234 (number) - 店舗CD
-                + tenpoName: `店舗名称伍陸質捌玖拾壱弐参肆伍` (string) - 店舗名称
-        + bushoList (array[object], fixed-type) - 応援先部署のリスト
+                + workTypeCode: 0 (number) - 勤務区分
+                + workTypeName: `通常` (string) - 勤務区分名称
+                + workTypeAbbr: `通常` (string) - 勤務区分略称
+        + workTypeHolidayList (array[object], fixed-type) - 種別が休暇の勤務区分リスト
             + (object)
-                + tenpoCode: 1234 (number) - 店舗CD
-                + bushoCode: 1234 (number) - 部署CD
-                + bushoName: `部署名称伍陸質捌玖拾壱弐参肆伍` (string) - 部署名称
+                + workTypeCode: 4 (number) - 勤務区分
+                + workTypeName: `代替休暇・無断欠勤` (string) - 勤務区分名称
+                + workTypeAbbr: `代・無` (string) - 勤務区分略称
 
 ### メモ
 
@@ -50,13 +54,12 @@
         + list (array[object], fixed-type) - 勤怠申請データのリスト
             + (object)
                 + targetDate: `2021/08/17` (number) - 対象日付
-                + applyStatus: 0 (number) - 申請ステータス
-                + workTypeCode: 0 (number) - 出勤区分
-                + workTypeName: `出勤` (number) - 出勤区分名称
-                + tenpoCode: 1234 (number) - 店舗CD
-                + tenpoName: `店舗名称伍陸質捌玖拾壱弐参肆伍` (string) - 店舗名称
-                + bushoCode: 1234 (number) - 部署CD
-                + bushoName: `部署名称伍陸質捌玖拾壱弐参肆伍` (string) - 部署名称
+                + editable: true (boolean) - 編集可否（勤怠締済の場合false）
+                + applyStatus: 0 (number) - 申請ステータス（0:申請データ無し、1:未承認）
+                + workState: 0 (number) - 勤務状況（0:出勤、1:休暇）
+                + workTypeCode: 0 (number) - 勤務区分
+                + workTypeName: `通常` (number) - 勤務区分名称
+                + workTypeAbbr: `通常` (number) - 勤務区分略称
                 + workTimeF: `10:00` (string) - 出勤時刻
                 + workTimeT: `18:00` (string) - 退勤時刻
                 + rest1TimeF: `12:00` (string) - 休憩1開始時刻
@@ -83,6 +86,34 @@
 
 
 
+## 応援先リスト取得 [GET /apply-work/ouen-saki-list]
+
+勤怠申請入力画面で使用する応援先店舗と部署のリストを取得する。
+
++ Request (application/json)
+    + Headers
+        + Authorization: Bearer access_token - アクセストークン
+
++ Response 200 (application/json)
+    + Attributes
+        + result: true (boolean) - 処理成否
+        + message:  ` ` (string) - 結果メッセージ
+        + tenpoList (array[object], fixed-type) - 応援先店舗のリスト
+            + (object)
+                + tenpoCode: 1234 (number) - 店舗CD
+                + tenpoName: `店舗名称伍陸質捌玖拾壱弐参肆伍` (string) - 店舗名称
+        + bushoList (array[object], fixed-type) - 応援先部署のリスト
+            + (object)
+                + tenpoCode: 1234 (number) - 店舗CD
+                + bushoCode: 1234 (number) - 部署CD
+                + bushoName: `部署名称伍陸質捌玖拾壱弐参肆伍` (string) - 部署名称
+
+### メモ
+
+- 勤怠申請入力画面の初期処理で使用。
+
+
+
 ## 勤怠申請 [POST /apply-work/apply]
 
 勤怠申請の送信処理。
@@ -92,6 +123,8 @@
         + Authorization: Bearer access_token - アクセストークン
     + Attributes
         + targetDate: `2021/08/17` (number) - 対象日付
+        + workState: 0 (string) - 勤務状況（0:出勤、1:休暇）
+        + workTypeCode: 0 (string) - 勤務区分
         + workTimeF: `10:00` (string) - 出勤時刻
         + workTimeT: `18:00` (string) - 退勤時刻
         + rest1TimeF: `12:00` (string) - 休憩1開始時刻
@@ -107,7 +140,6 @@
                 + bushoCode: 1234 (number) - 応援先部署CD
                 + ouenTimeF: `15:00` (string) - 応援開始時刻
                 + ouenTimeT: `18:00` (string) - 応援終了時刻
-
 + Response 200 (application/json)
     + Attributes
         + result: true (boolean) - 処理成否
