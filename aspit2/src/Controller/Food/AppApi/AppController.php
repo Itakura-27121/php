@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace App\Controller\Food\AppApi;
 
+use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
+use App\Controller\Food\AppApi\Dao\AppAuthDao;
 use Cake\Http\Response;
 use Exception;
 
@@ -90,56 +93,66 @@ class AppController extends BaseAppApiController
      */
     private function logonMain(array $requestData): array
     {
-        //TODO: メンテナンス中はログオン不可
 
-        //・バリデーションチェック
-        $requestData += ['kigyoCode' => '', 'employeeCode' => '', 'password' => '', 'fcmToken' => ''];
-        $kigyoCode = $requestData['kigyoCode'];
-        $employeeCode = $requestData['employeeCode'];
-        $password = $requestData['password'];
-        if (!is_numeric($kigyoCode)) {
-            return ['result' => false, 'message' => '企業コードが数字ではありません'];
-        }
-        if (!is_numeric($employeeCode)) {
-            return ['result' => false, 'message' => '従業員コードが数字ではありません'];
-        }
-
-        //TODO: ＤＢを参照してログオン要求を検証（本来はDBから$hashを取得）
-        $hash = password_hash($password, PASSWORD_DEFAULT);
-        if ($hash) {
-            if (password_verify($password, $hash)) {
-                //パスワード検証ＯＫ
-                return [
-                    'result'          => true,
-                    'requirePassword' => false,
-                    'message'         => '',
-                    'token'           => $this->createToken($requestData),
-                ];
+        try {
+            //・メンテナンス中はログオン不可
+            $dao = new AppAuthDao($this);
+            if ($dao->selectIsMaintenance()) {
+                $this->logger->debug('AppController->logon：メンテナンス中につき、ログオン不可。');
+                return ['result' => false, 'message' => "メンテナンス中のため、ログオンできません。\nメンテナンスの終了までお待ちください。"];
             }
-        } else {
-            $birthday = '1900/01/01';
-            if ($password == $birthday) {
-                //初回ログオンＯＫ・パスワード設定の要求が必要
-                return [
-                    'result'          => true,
-                    'requirePassword' => true,
-                    'message'         => '',
-                    'token'           => $this->createToken($requestData),
-                ];
-            }
-        }
-        return ['result' => false, 'message' => '企業コードまたは従業員コードまたはパスワードの入力内容が不正です'];
-    }
 
-    /**
-     * アクセストークン生成処理
-     *
-     * @param array $requestData リクエストデータ
-     * @return string トークン文字列
-     */
-    private function createToken(array $requestData): string
-    {
-        //TODO: トークン文字列を生成してＤＢに登録
-        return '[abcdefghijklmnopqrstuvwxyz1234567890!"#$%&()=~|`{+*}<>?_,.]';
+            //・バリデーションチェック
+            $requestData += ['kigyoCode' => '', 'employeeCode' => '', 'password' => '', 'fcmToken' => ''];
+            $kigyoCode = $requestData['kigyoCode'];
+            $employeeCode = $requestData['employeeCode'];
+            $password = $requestData['password'];
+            $fcmToken = $requestData['fcmToken'];
+            if (!is_numeric($kigyoCode)) {
+                return ['result' => false, 'message' => '企業コードが数字ではありません。'];
+            }
+            if (!is_numeric($employeeCode)) {
+                return ['result' => false, 'message' => '従業員コードが数字ではありません。'];
+            }
+
+            //・従業員情報を取得する
+            try {
+                $employee = $dao->selectEmployee($kigyoCode, $employeeCode);
+            } catch (AspitNoRecordException $e) {
+                return ['result' => false, 'message' => '企業コードまたは従業員コードまたはパスワードの入力内容が不正です。'];
+            }
+
+            //・ログオン要求を検証
+            if ($employee['パスワードハッシュ']) {
+                if (password_verify($password, $employee['パスワードハッシュ'])) {
+                    //パスワード検証ＯＫ
+                    return [
+                        'result'          => true,
+                        'requirePassword' => false,
+                        'message'         => '',
+                        'token'           => $dao->insertZAPPLogonInformation($employee, $fcmToken),
+                    ];
+                }
+            } else {
+                if ($employee['生年月日'] && $employee['生年月日'] < '9999/99/99') {
+                    $birthday = str_replace('/', '', $employee['生年月日']);
+                    if ($password == $birthday) {
+                        //初回ログオンＯＫ・パスワード設定の要求が必要
+                        return [
+                            'result'          => true,
+                            'requirePassword' => true,
+                            'message'         => '',
+                            'token'           => $dao->insertZAPPLogonInformation($employee, $fcmToken),
+                        ];
+                    }
+                } else {
+                    return ['result' => false, 'message' => '生年月日が設定されていないためログオンできません。\n店舗に問い合わせてください。'];
+                }
+            }
+            return ['result' => false, 'message' => '企業コードまたは従業員コードまたはパスワードの入力内容が不正です。'];
+        } catch (AspitException $e) {
+            $this->logger->error('AppController->logon：サーバ処理エラー', $e);
+            return ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+        }
     }
 }
