@@ -2,10 +2,8 @@
 
 namespace App\Controller\Component;
 
-use App\Common\Enum\Device;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
-use App\Common\Item\AspitAppAccessData;
 use App\Controller\Food\AppApi\BaseAppApiController;
 use App\Controller\Food\AppApi\Dao\AppAuthDao;
 use Cake\Controller\Component;
@@ -52,7 +50,7 @@ class AspitAppAuthComponent extends Component
             $token = substr($authorization, 7);
             $dao = new AppAuthDao($controller);
             try {
-                $appLogonInformation = $dao->selectZAPPLogonInformation($token);
+                $appLogonInformation = $dao->selectZAppLogonInformation($token);
                 $aspitAppAccessData = $controller->getAspitAppAccessData();
                 $aspitAppAccessData->setAccessData($appLogonInformation);
                 // 正常終了
@@ -64,7 +62,7 @@ class AspitAppAuthComponent extends Component
             }
         }
         $data = ['result' => false, 'message' => '認証エラーです'];
-        $controller->autoRender = false;
+        $controller->disableAutoRender();
         $controller->response = $controller->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         return $controller->response;
     }

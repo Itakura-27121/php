@@ -130,7 +130,7 @@ class AppController extends BaseAppApiController
                         'result'          => true,
                         'requirePassword' => false,
                         'message'         => '',
-                        'token'           => $dao->insertZAPPLogonInformation($employee, $fcmToken),
+                        'token'           => $dao->insertZAppLogonInformation($employee, $fcmToken),
                     ];
                 }
             } else {
@@ -142,7 +142,7 @@ class AppController extends BaseAppApiController
                             'result'          => true,
                             'requirePassword' => true,
                             'message'         => '',
-                            'token'           => $dao->insertZAPPLogonInformation($employee, $fcmToken),
+                            'token'           => $dao->insertZAppLogonInformation($employee, $fcmToken),
                         ];
                     }
                 } else {

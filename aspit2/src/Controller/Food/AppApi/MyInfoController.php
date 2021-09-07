@@ -114,7 +114,6 @@ class MyInfoController extends BaseAppApiController
      */
     public function logOff(): Response
     {
-
         try {
             $dao = new AppAuthDao($this);
             $accessData = $this->getAspitAppAccessData();

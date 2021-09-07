@@ -89,7 +89,7 @@ SQL;
      * @return string アクセストークン
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertZAPPLogonInformation(array $employee, string $fcmToken): string
+    public function insertZAppLogonInformation(array $employee, string $fcmToken): string
     {
         $token = '';
 
@@ -198,7 +198,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し時
      */
-    public function selectZAPPLogonInformation(string $token): array
+    public function selectZAppLogonInformation(string $token): array
     {
         //SQL構築
         $sql = <<<SQL
