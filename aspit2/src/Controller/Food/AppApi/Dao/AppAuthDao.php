@@ -7,6 +7,7 @@ use App\Common\Dao\MMaintenanceMessageDao;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Item\AspitAppAccessData;
 use App\Common\Utility\DateTimeUtility;
 
 /**
@@ -83,8 +84,8 @@ SQL;
     /**
      * [Z_APPログオン情報]への登録および、アクセストークンの生成処理。
      *
-     * @param array  $employee  従業員情報
-     * @param string $fcmToken  FCMトークン
+     * @param array  $employee 従業員情報
+     * @param string $fcmToken FCMトークン
      * @return string アクセストークン
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -222,6 +223,56 @@ SQL;
 
         //１行の全項目取得
         return $stmt->selectFirstRow();
+    }
+
+    /**
+     * [Z_APPログオン情報]への登録および、アクセストークンの生成処理。
+     *
+     * @param AspitAppAccessData $accessData   アクセスデータ
+     * @param string             $passwordHash パスワードハッシュ
+     * @return int DBレコード作用行数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function mergeMAppPassword(AspitAppAccessData $accessData, string $passwordHash): int
+    {
+        //SQL構築
+        $sql = <<<'SQL'
+MERGE INTO [M_APPパスワード] USING
+(SELECT
+ :kigyoCode AS [企業CD]
+,:employeeCode AS [社員CD]
+,:passwordHash AS [パスワードハッシュ]
+,Replace(CONVERT(VARCHAR, GETDATE(), 120),'-','/') AS [更新日付]
+) AS TMP
+ ON TMP.[企業CD] = [M_APPパスワード].[企業CD]
+ AND TMP.[社員CD] = [M_APPパスワード].[社員CD]
+ WHEN MATCHED THEN
+ UPDATE SET
+ [パスワードハッシュ] = TMP.[パスワードハッシュ]
+,[ユーザID] = TMP.[社員CD]
+,[更新日付] = TMP.[更新日付]
+ WHEN NOT MATCHED THEN
+ INSERT
+([企業CD]
+,[社員CD]
+,[パスワードハッシュ]
+,[ユーザID]
+,[更新日付]
+) VALUES
+(TMP.[企業CD]
+,TMP.[社員CD]
+,TMP.[パスワードハッシュ]
+,TMP.[社員CD]
+,TMP.[更新日付]
+);
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        $stmt->bindStrValue('passwordHash', $passwordHash);
+        //MERGE実行
+        return $stmt->executeSql();
     }
 
 }
