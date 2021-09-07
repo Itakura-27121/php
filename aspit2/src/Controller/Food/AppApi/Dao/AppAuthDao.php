@@ -189,4 +189,39 @@ SQL;
         return password_hash($baseString, PASSWORD_BCRYPT);
     }
 
+    /**
+     * [Z_APPログオン情報]の参照処理。
+     *
+     * @param string $token アクセストークン
+     * @return array [Z_APPログオン情報]
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
+     */
+    public function selectZAPPLogonInformation(string $token): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [アクセストークン]
+,[企業CD]
+,[社員CD]
+,[店舗CD]
+,[部署CD]
+,[企業略称]
+,[社員名称]
+,[店舗名称]
+,[部署名称]
+,[FCMトークン]
+ FROM [Z_APPログオン情報] WITH(NOLOCK)
+ WHERE [アクセストークン] = :token
+ AND [有効期限日時] >= GETDATE()
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('token', $token);
+
+        //１行の全項目取得
+        return $stmt->selectFirstRow();
+    }
+
 }

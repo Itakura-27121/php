@@ -3,8 +3,11 @@
 namespace App\Controller\Component;
 
 use App\Common\Enum\Device;
+use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitAppAccessData;
 use App\Controller\Food\AppApi\BaseAppApiController;
+use App\Controller\Food\AppApi\Dao\AppAuthDao;
 use Cake\Controller\Component;
 use Cake\Event\Event;
 use Cake\Http\Response;
@@ -39,31 +42,25 @@ class AspitAppAuthComponent extends Component
         $logger = $controller->getLogger();
         $logger->debug('AspitAppAuthComponent->startup()');
         if ($this->_disableAccessTokenAuthentication) {
-            $logger->debug('アクセストークン認証無効');
+            //$logger->debug('アクセストークン認証無効');
             return null;
         }
 
-        $logger->debug('アクセストークン認証有効');
+        //$logger->debug('アクセストークン認証有効');
         $authorization = $controller->getRequest()->getHeaderLine('Authorization');
         if (strpos($authorization, 'Bearer ') === 0) {
             $token = substr($authorization, 7);
-            //TODO: トークン文字列がＤＢ上で有効かどうか検証
-            if ($token === '[abcdefghijklmnopqrstuvwxyz1234567890!"#$%&()=~|`{+*}<>?_,.]') {
-                //認証ＯＫ
-                //TODO：ＤＢからユーザ情報を取得
-                /* @var AspitAppAccessData $aspitAppAccessData */
-                $aspitAppAccessData = $controller->getAspitSession();
-                $aspitAppAccessData->setAccessData([
-                    'accessToken'   => $token,
-                    'logonUserId'   => '12345678',
-                    'logonUserName' => 'ログオンユーザ名',
-                    'logonComCode'  => '12345678',
-                    'logonComName'  => 'ログオン企業名称',
-                    'logonBrcCode'  => '1234',
-                    'logonBrcName'  => 'ログオン店舗名称',
-                    'deviceNumber'  => Device::ANDROID_PHONE,
-                ]);
+            $dao = new AppAuthDao($controller);
+            try {
+                $appLogonInformation = $dao->selectZAPPLogonInformation($token);
+                $aspitAppAccessData = $controller->getAspitAppAccessData();
+                $aspitAppAccessData->setAccessData($appLogonInformation);
+                // 正常終了
                 return null;
+            } catch (AspitNoRecordException $e) {
+                //無効なアクセストークンor期限切れ
+            } catch (AspitDatabaseException $e) {
+                //DBエラー
             }
         }
         $data = ['result' => false, 'message' => '認証エラーです'];
