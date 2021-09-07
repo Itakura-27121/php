@@ -195,8 +195,8 @@ SQL;
      *
      * @param string $token アクセストークン
      * @return array [Z_APPログオン情報]
-     * @throws AspitDatabaseException
-     * @throws AspitNoRecordException
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコード無し時
      */
     public function selectZAPPLogonInformation(string $token): array
     {
@@ -272,6 +272,24 @@ SQL;
         $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
         $stmt->bindStrValue('passwordHash', $passwordHash);
         //MERGE実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [Z_APPログオン情報]のレコード削除処理。
+     *
+     * @param string $token アクセストークン
+     * @return int DBレコード作用行数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteZAPPLogonInformation(string $token): int
+    {
+        //SQL構築
+        $sql = 'DELETE FROM [Z_APPログオン情報] WHERE [アクセストークン] = :token';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('token', $token);
+        //DELETE実行
         return $stmt->executeSql();
     }
 
