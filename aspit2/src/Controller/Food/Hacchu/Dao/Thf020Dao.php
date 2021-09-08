@@ -106,7 +106,7 @@ SQL;
      */
     public function selectColLabelDataList(bool $isTablet, bool $isAddRowInputUse): array
     {
-        //SQL構築
+        //SQL構築 ※「発注当日理論在庫」はPHP発注未対応項目
         $sql = <<<SQL
 SELECT [MNT_発注表示項目].[項目ID]
       ,ISNULL(CONVERT(varchar(50),[MNT_特別ﾗﾍﾞﾙ置換].[置換ﾗﾍﾞﾙ]), [MNT_発注表示項目].[表示項目名]) AS 表示項目名
@@ -123,6 +123,7 @@ SELECT [MNT_発注表示項目].[項目ID]
    AND [MNT_特別ﾗﾍﾞﾙ置換].[企業区分] = 3
  WHERE [MNT_発注表示項目].[表示区分] = 1
    AND [MNT_発注表示項目].[発注週間入力区分] = 0
+   AND [MNT_発注表示項目].[表示項目名] <> '発注当日理論在庫'
 SQL;
         $sql .= ' ORDER BY [M_企業別発注表示項目設定].[表示順] ';
 
