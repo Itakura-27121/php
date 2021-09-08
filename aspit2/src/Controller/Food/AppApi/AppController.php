@@ -130,7 +130,7 @@ class AppController extends BaseAppApiController
                         'result'          => true,
                         'requirePassword' => false,
                         'message'         => '',
-                        'token'           => $dao->insertZAppLogonInformation($employee, $fcmToken),
+                        'token'           => $this->createAccessToken($dao, $employee, $fcmToken),
                     ];
                 }
             } else {
@@ -142,7 +142,7 @@ class AppController extends BaseAppApiController
                             'result'          => true,
                             'requirePassword' => true,
                             'message'         => '',
-                            'token'           => $dao->insertZAppLogonInformation($employee, $fcmToken),
+                            'token'           => $this->createAccessToken($dao, $employee, $fcmToken),
                         ];
                     }
                 } else {
@@ -154,5 +154,21 @@ class AppController extends BaseAppApiController
             $this->logger->error('AppController->logon：サーバ処理エラー', $e);
             return ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
         }
+    }
+
+    /**
+     * [Z_APPログオン情報]への登録および、アクセストークンの生成処理。
+     *
+     * @param AppAuthDao $dao      DAO
+     * @param array      $employee 従業員情報
+     * @param string     $fcmToken FCMトークン
+     * @return string アクセストークン
+     * @throws AspitException DBエラー発生時
+     */
+    private function createAccessToken(AppAuthDao $dao, array $employee, string $fcmToken): string
+    {
+        return $this->transaction(function () use ($dao, $employee, $fcmToken) {
+            return $dao->insertZAppLogonInformation($employee, $fcmToken);
+        });
     }
 }

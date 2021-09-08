@@ -91,8 +91,16 @@ SQL;
      */
     public function insertZAppLogonInformation(array $employee, string $fcmToken): string
     {
-        $token = '';
+        // 事前削除
+        $sql = 'DELETE FROM [Z_APPログオン情報] WHERE [企業CD] = :kigyoCode AND [社員CD] = :employeeCode';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $employee['企業CD']);
+        $stmt->bindIntValue('employeeCode', $employee['社員CD']);
+        //DELETE実行
+        $stmt->executeSql();
 
+        $token = '';
         for ($xIdx = 0; $token == '' && $xIdx < 10; $xIdx++) {
             // アクセストークン生成
             $token = $this->createToken($employee, $xIdx);
