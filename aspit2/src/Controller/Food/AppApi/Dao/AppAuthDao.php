@@ -71,6 +71,7 @@ SELECT
  AND [M_部署].[部署CD] = CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END
  WHERE [M_社員].[企業CD] = :kigyoCode
  AND [M_社員].[社員CD] = :employeeCode
+ AND [M_社員].[退社年月日] >= CONVERT(VARCHAR, GETDATE(), 111)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
