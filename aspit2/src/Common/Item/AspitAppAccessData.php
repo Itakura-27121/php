@@ -11,7 +11,7 @@ use App\Common\Utility\DeviceTrait;
  * モバイルアプリ用APIで、AspitSessionの代用として使用するクラス。
  *
  * @category Item
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
  */
 class AspitAppAccessData extends AspitSession
 {

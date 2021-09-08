@@ -11,7 +11,7 @@ use Cake\Http\Response;
  * URL:/ASPIT_BASE/food/app_api/apply-shift/ と対応。
  *
  * @category Controller
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
  */
 class ApplyShiftController extends BaseAppApiController
 {

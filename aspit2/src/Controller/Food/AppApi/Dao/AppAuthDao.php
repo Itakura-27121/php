@@ -16,7 +16,7 @@ use App\Common\Utility\DateTimeUtility;
  * AppController、AspitAppAuthComponent、ChangePasswordController、MyInfoControllerから呼ばれる想定
  *
  * @category DataAccessObject
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
  */
 class AppAuthDao extends BaseAspitDao
 {
