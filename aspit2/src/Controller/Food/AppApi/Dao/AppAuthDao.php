@@ -284,6 +284,54 @@ SQL;
     }
 
     /**
+     * [Z_APPログオン情報]のFCMトークンの更新処理。
+     *
+     * @param string $token    アクセストークン
+     * @param string $fcmToken FCMトークン
+     * @return int DBレコード作用行数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateFcmToken(string $token, string $fcmToken): int
+    {
+        //SQL構築
+        $sql = <<<'SQL'
+UPDATE [Z_APPログオン情報] SET
+ [FCMトークン] = :fcmToken
+ WHERE [アクセストークン] = :token
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('fcmToken', $fcmToken);
+        $stmt->bindStrValue('token', $token);
+        //UPDATE実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [Z_APPログオン情報]のアクセス情報の更新処理。
+     *
+     * @param string $token アクセストークン
+     * @return int DBレコード作用行数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateLastAccessTime(string $token): int
+    {
+        //SQL構築
+        $sql = <<<'SQL'
+UPDATE [Z_APPログオン情報] SET
+ [IPアドレス] = :ipAddress
+,[最終アクセス日時] = GETDATE()
+ WHERE [アクセストークン] = :token
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('token', $token);
+        $stmt->bindStrValue('ipAddress', env('REMOTE_ADDR'));
+        //UPDATE実行
+        return $stmt->executeSql();
+    }
+
+    /**
      * [Z_APPログオン情報]のレコード削除処理。
      *
      * @param string $token アクセストークン
@@ -300,5 +348,4 @@ SQL;
         //DELETE実行
         return $stmt->executeSql();
     }
-
 }

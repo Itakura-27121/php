@@ -53,6 +53,8 @@ class AspitAppAuthComponent extends Component
                 $appLogonInformation = $dao->selectZAppLogonInformation($token);
                 $aspitAppAccessData = $controller->getAspitAppAccessData();
                 $aspitAppAccessData->setAccessData($appLogonInformation);
+                //アクセス情報の更新
+                $dao->updateLastAccessTime($token);
                 // 正常終了
                 return null;
             } catch (AspitNoRecordException $e) {

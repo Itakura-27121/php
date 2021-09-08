@@ -29,6 +29,7 @@ class MyInfoController extends BaseAppApiController
      */
     public function index(): Response
     {
+        $this->request->allowMethod(['get']);
         $accessData = $this->getAspitAppAccessData();
 
         //TODO: 必要な情報をＤＢから取得
@@ -74,6 +75,7 @@ class MyInfoController extends BaseAppApiController
      */
     public function check(): Response
     {
+        $this->request->allowMethod(['get']);
         $data = ['result' => true, 'message' => ''];
 
         //JSONで結果返却
@@ -95,9 +97,14 @@ class MyInfoController extends BaseAppApiController
         $requestData = json_decode(file_get_contents("php://input"), true) + ['fcmToken' => ''];
         $this->logger->debug('MyInfoController->logon : POST JSON＝' . var_export($requestData, true));
 
-        //TODO: $requestData['fcmToken']をDBに格納
-
-        $data = ['result' => true, 'message' => ''];
+        try {
+            $dao = new AppAuthDao($this);
+            $accessData = $this->getAspitAppAccessData();
+            $dao->updateFcmToken($accessData->accessToken(), $requestData['fcmToken']);
+            $data = ['result' => true, 'message' => ''];
+        } catch (AspitDatabaseException $ignore) {
+            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+        }
 
         //JSONで結果返却
         $this->autoRender = false;
@@ -114,6 +121,7 @@ class MyInfoController extends BaseAppApiController
      */
     public function logOff(): Response
     {
+        $this->request->allowMethod(['post']);
         try {
             $dao = new AppAuthDao($this);
             $accessData = $this->getAspitAppAccessData();
