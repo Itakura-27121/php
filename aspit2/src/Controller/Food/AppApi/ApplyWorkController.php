@@ -2,7 +2,12 @@
 
 namespace App\Controller\Food\AppApi;
 
+use App\Common\Enum\ConnectionNo;
+use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\AppApi\Dao\ApplyWorkDao;
+use Cake\Event\Event;
 use Cake\Http\Response;
 
 /**
@@ -16,6 +21,23 @@ use Cake\Http\Response;
 class ApplyWorkController extends BaseAppApiController
 {
     /**
+     * ComponentのbeforeFilter()の後、Componentのstartup()の前に呼ばれる処理。
+     *
+     * アクションが存在しない場合でも呼ばれる。
+     *
+     * @param Event $event イベントオブジェクト
+     * @return Response|null
+     * @throws AspitException DBエラー発生時
+     */
+    public function beforeFilter(Event $event): ?Response
+    {
+        //・DB接続（勤怠DB接続）
+        $this->connectDatabase(ConnectionNo::KINTAI);
+
+        return parent::beforeFilter($event);
+    }
+
+    /**
      * マスタデータ群取得API
      *
      * URL:/ASPIT_BASE/food/app_api/apply-work/masters と対応。
@@ -25,24 +47,32 @@ class ApplyWorkController extends BaseAppApiController
     public function masters(): Response
     {
         $this->request->allowMethod(['get']);
-        //$accessData = $this->getAspitSession();
+        $this->logger->debug('ApplyWorkController->masters()');
+        $this->logger->operation('勤怠申請関連マスタ取得');
 
-        //TODO: DB処理の実装
+        $accessData = $this->getAspitAppAccessData();
 
-        $data = [
-            'result'    => true,
-            'message'   => '',
-            'tenpoList' => [
-                ['tenpoCode' => 1, 'tenpoName' => '店舗Ａ'],
-                ['tenpoCode' => 1234, 'tenpoName' => '店舗名称伍陸質捌玖拾壱弐参肆伍'],
-            ],
-            'bushoList' => [
-                ['tenpoCode' => 1, 'bushoCode' => 1, 'bushoName' => 'ホール'],
-                ['tenpoCode' => 1, 'bushoCode' => 2, 'bushoName' => 'キッチン'],
-                ['tenpoCode' => 1, 'bushoCode' => 1234, 'bushoName' => '部署名称伍陸質捌玖拾壱弐参肆伍'],
-                ['tenpoCode' => 1234, 'bushoCode' => 1234, 'bushoName' => '部署名称'],
-            ],
-        ];
+        try {
+            $dao = new ApplyWorkDao($this);
+
+            //・まるめ分の取得
+            $kintaiMaster = $dao->selectKintaiMaster($accessData->kigyoCode(), $accessData->tenpoCode());
+
+            //・勤務区分の取得
+            list($workTypeWorkList, $workTypeHolidayList) = $dao->selectWorkTypeList($accessData, $kintaiMaster);
+
+            $data = [
+                'result'              => true,
+                'message'             => '',
+                'minuteIntervalWorkF' => $kintaiMaster->getByColName('出勤時間まるめ分'),
+                'minuteIntervalWorkT' => $kintaiMaster->getByColName('退勤時間まるめ分'),
+                'minuteIntervalRest'  => $kintaiMaster->getByColName('休憩時間まるめ分'),
+                'workTypeWorkList'    => $workTypeWorkList,
+                'workTypeHolidayList' => $workTypeHolidayList,
+            ];
+        } catch (AspitDatabaseException $e) {
+            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+        }
 
         //JSONで結果返却
         $this->autoRender = false;
@@ -133,6 +163,55 @@ class ApplyWorkController extends BaseAppApiController
             'message' => '',
             'list'    => $list,
         ];
+
+        //JSONで結果返却
+        $this->autoRender = false;
+        $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+        return $this->response;
+    }
+
+    /**
+     * 応援先リスト取得API
+     *
+     * URL:/ASPIT_BASE/food/app_api/apply-work/ouen-saki-list と対応。
+     *
+     * @return Response
+     */
+    public function ouenSakiList(): Response
+    {
+        $this->request->allowMethod(['get']);
+        $baseDate = $this->getRequest()->getQuery('baseDate', 'today');
+        $this->logger->debug('ApplyWorkController->ouenSakiList() : baseDate＝' . $baseDate);
+
+        $accessData = $this->getAspitAppAccessData();
+
+        try {
+            $dao = new ApplyWorkDao($this);
+
+            //・応援先店舗リストの取得
+            $tenpoList = $dao->selectOuenSakiTenpoList($accessData->kigyoCode(), $accessData->employeeCode(), $baseDate);
+
+            //・応援先部署リストの取得
+            $bushoList = $dao->selectOuenSakiBushoList($accessData->kigyoCode(), $tenpoList);
+
+            //※応援先部署にない店舗を応援先店舗から除去
+            $tmpTenpoList = array_unique(array_map(function ($busho) {
+                return $busho['tenpoCode'];
+            }, $bushoList));
+            $tenpoList = array_filter($tenpoList, function($tenpo) use ($tmpTenpoList) {
+                return in_array($tenpo['tenpoCode'], $tmpTenpoList);
+            });
+
+            $data = [
+                'result'    => true,
+                'message'   => '',
+                'tenpoList' => $tenpoList,
+                'bushoList' => $bushoList,
+            ];
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('ApplyWorkController->ouenSakiList()：サーバ処理エラー', $e);
+            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+        }
 
         //JSONで結果返却
         $this->autoRender = false;
