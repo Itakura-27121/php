@@ -9,6 +9,7 @@ namespace App\Controller\Food\AppApi;
 use App\Common\Enum\ConnectionNo;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\AppApi\Dao\ApplyWorkDao;
 use Cake\Event\Event;
@@ -321,12 +322,29 @@ class ApplyWorkController extends BaseAppApiController
         $requestData = json_decode(file_get_contents("php://input"), true);
         $this->logger->debug('ApplyWorkController->cancel : POST JSON＝' . var_export($requestData, true));
 
-        //TODO: DB処理の実装
+        try {
+            $data = $this->transaction(function () use ($requestData) {
+                $accessData = $this->getAspitAppAccessData();
 
-        $data = [
-            'result'  => true,
-            'message' => '',
-        ];
+                $dao = new ApplyWorkDao($this);
+                $targetDate = $requestData['targetDate'];
+
+                //・応援申請データ削除
+                $dao->deleteOuenApply($accessData, $targetDate);
+                //・勤怠申請データ削除
+                if ($dao->deleteWorkApply($accessData, $targetDate) === 0) {
+                    throw new AspitNoRecordException();
+                }
+
+                return ['result' => true, 'message' => ''];
+            });
+        } catch (AspitNoRecordException $e) {
+            $this->logger->debug('ApplyWorkController->cancel()：承認または却下済');
+            $data = ['result' => false, 'message' => "この申請は既に承認、または却下されています。"];
+        } catch (AspitException $e) {
+            $this->logger->error('ApplyWorkController->cancel()：サーバ処理エラー', $e);
+            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+        }
 
         //JSONで結果返却
         $this->autoRender = false;
