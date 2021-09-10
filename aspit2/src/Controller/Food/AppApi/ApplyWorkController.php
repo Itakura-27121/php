@@ -1,4 +1,8 @@
 <?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
 
 namespace App\Controller\Food\AppApi;
 
@@ -9,6 +13,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\AppApi\Dao\ApplyWorkDao;
 use Cake\Event\Event;
 use Cake\Http\Response;
+use DateTimeImmutable;
 
 /**
  * モバイルアプリ用APIの勤怠申請画面関連コントローラー。
@@ -56,7 +61,7 @@ class ApplyWorkController extends BaseAppApiController
             $dao = new ApplyWorkDao($this);
 
             //・まるめ分の取得
-            $kintaiMaster = $dao->selectKintaiMaster($accessData->kigyoCode(), $accessData->tenpoCode());
+            $kintaiMaster = $dao->selectKintaiMaster($accessData);
 
             //・勤務区分の取得
             list($workTypeWorkList, $workTypeHolidayList) = $dao->selectWorkTypeList($accessData, $kintaiMaster);
@@ -71,6 +76,7 @@ class ApplyWorkController extends BaseAppApiController
                 'workTypeHolidayList' => $workTypeHolidayList,
             ];
         } catch (AspitDatabaseException $e) {
+            $this->logger->error('ApplyWorkController->masters()：サーバ処理エラー', $e);
             $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
         }
 
@@ -84,6 +90,8 @@ class ApplyWorkController extends BaseAppApiController
      * 勤怠申請データリスト取得
      *
      * URL:/ASPIT_BASE/food/app_api/apply-work/list?baseDate={baseDate} と対応。
+     * 最新日：システム日付
+     * 最古日：システム日付－３か月の月初日
      *
      * @return Response
      */
@@ -93,82 +101,110 @@ class ApplyWorkController extends BaseAppApiController
         $baseDate = date_create_immutable($this->getRequest()->getQuery('baseDate', 'today'));
         $this->logger->debug('ApplyWorkController->list : baseDate＝' . $baseDate->format(DateTimeUtility::DATE));
 
-        //日付範囲を算出
+        //・日付範囲を算出
         $fromLimit = date_create_immutable('today');
         $toLimit = date_create_immutable('today - 3 month')->modify('first day of');
         $to = $baseDate->modify('-' . $baseDate->format('w') . ' day')->modify('-28 day');
-        $list = [];
-        $this->logger->debug('ApplyWorkController->list : to＝' . $to->format(DateTimeUtility::DATE));
-        $this->logger->debug('ApplyWorkController->list : fromLimit＝' . $fromLimit->format(DateTimeUtility::DATE));
-        $this->logger->debug('ApplyWorkController->list : toLimit＝' . $toLimit->format(DateTimeUtility::DATE));
+        //$this->logger->debug('ApplyWorkController->list : to＝' . $to->format(DateTimeUtility::DATE));
+        //$this->logger->debug('ApplyWorkController->list : fromLimit＝' . $fromLimit->format(DateTimeUtility::DATE));
+        //$this->logger->debug('ApplyWorkController->list : toLimit＝' . $toLimit->format(DateTimeUtility::DATE));
 
-        if ($baseDate >= $toLimit && $to <= $fromLimit) {
-            if ($to < $toLimit) {
-                $to = $toLimit;
-            }
-            $this->logger->debug('ApplyWorkController->list : to＝' . $to->format(DateTimeUtility::DATE));
-
-            //TODO: DB処理の実装
-
-            $tmpDate = $baseDate;
-            while ($tmpDate >= $to) {
-                $applyData = [
-                    'targetDate'   => $tmpDate->format(DateTimeUtility::DATE),
-                    'applyStatus'  => 0,
-                    'workTypeCode' => 0,
-                    'workTypeName' => '出勤',
-                    'tenpoCode'    => 1,
-                    'tenpoName'    => '店舗Ａ',
-                    'bushoCode'    => 1,
-                    'bushoName'    => 'ホール',
-                    'workTimeF'    => '10:00',
-                    'workTimeT'    => '18:00',
-                    'rest1TimeF'   => '12:00',
-                    'rest1TimeT'   => '13:00',
-                    'rest2TimeF'   => '',
-                    'rest2TimeT'   => '',
-                    'rest3TimeF'   => '',
-                    'rest3TimeT'   => '',
-                    'reason'       => '理由参肆伍陸質捌玖拾壱弐参肆伍',
-                    'ouen'         => [
-                        [
-                            'tenpoCode' => 1234,
-                            'tenpoName' => '店舗名称伍陸質捌玖拾壱弐参肆伍',
-                            'bushoCode' => 1234,
-                            'bushoName' => '部署名称',
-                            'ouenTimeF' => '15:00',
-                            'ouenTimeT' => '18:00',
-                        ],
-                    ],
-                ];
-                if (in_array($tmpDate->format('w'), ['0', '6'])) {
-                    $applyData['workTypeCode'] = 1;
-                    $applyData['workTypeName'] = '休暇';
-                    $applyData['workTimeF'] = '';
-                    $applyData['workTimeT'] = '';
-                    $applyData['rest1TimeF'] = '';
-                    $applyData['rest1TimeT'] = '';
-                    $applyData['ouen'] = [];
+        try {
+            if ($baseDate >= $toLimit && $to <= $fromLimit) {
+                if ($to < $toLimit) {
+                    $to = $toLimit;
                 }
-
-                $list[] = $applyData;
-                $tmpDate = $tmpDate->modify('-1 day');
+                $from = $baseDate;
+                if ($from > $fromLimit) {
+                    $from = $fromLimit;
+                }
+                $this->logger->debug("ApplyWorkController->list : from＝{$from->format(DateTimeUtility::DATE)} to＝{$to->format(DateTimeUtility::DATE)}");
+                $list = $this->getListLogic($from, $to);
+            } else {
+                //抽出範囲外
+                $list = [];
             }
-        } else {
-            //抽出範囲外
+            $data = ['result' => true, 'message' => '', 'list' => $list];
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('ApplyWorkController->list()：サーバ処理エラー', $e);
+            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
         }
-
-        $data = [
-            'result'  => true,
-            'message' => '',
-            'list'    => $list,
-        ];
 
         //JSONで結果返却
         $this->autoRender = false;
         $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         return $this->response;
     }
+
+    /**
+     * 勤怠申請データリスト取得処理
+     *
+     * ※$fromと$toが降順なことに注意
+     *
+     * @param DateTimeImmutable $from 開始日付
+     * @param DateTimeImmutable $to   終了日付
+     * @return array 勤怠申請データリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function getListLogic(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        $accessData = $this->getAspitAppAccessData();
+
+        $dao = new ApplyWorkDao($this);
+
+        //・勤怠締日を取得する
+        $kintaiMaster = $dao->selectKintaiMaster($accessData);
+        $kintaiShimeDate = $dao->selectKintaiShimeDate($accessData, $kintaiMaster);
+
+        //・勤怠申請データ取得
+        $workMap = $dao->selectWorkApplyList($accessData, $from->format(DateTimeUtility::DATE), $to->format(DateTimeUtility::DATE), $kintaiShimeDate);
+
+        //・応援申請データ取得
+        $ouenMap = $dao->selectOuenApplyList($accessData, $from->format(DateTimeUtility::DATE), $to->format(DateTimeUtility::DATE));
+
+        $list = [];
+        $tmpDate = $from;
+        while ($tmpDate >= $to) {
+            $targetDate = $tmpDate->format(DateTimeUtility::DATE);
+            if (array_key_exists($targetDate, $workMap)) {
+                //勤怠申請データ
+                $applyData = $workMap[$targetDate];
+                if (array_key_exists($targetDate, $ouenMap)) {
+                    //応援データを追加
+                    $applyData['ouen'] = $ouenMap[$targetDate];
+                } else {
+                    $applyData['ouen'] = [];
+                }
+            } else {
+                //申請データ無し時は公休
+                $applyData = [
+                    'targetDate'   => $targetDate,
+                    'editable'     => $targetDate > $kintaiShimeDate ? 1 : 0,
+                    'applyStatus'  => 0,
+                    'workState'    => 1,
+                    'workTypeCode' => 2,
+                    'workTypeName' => '公休',
+                    'workTypeAbbr' => '公休',
+                    'workTimeF'    => '',
+                    'workTimeT'    => '',
+                    'rest1TimeF'   => '',
+                    'rest1TimeT'   => '',
+                    'rest2TimeF'   => '',
+                    'rest2TimeT'   => '',
+                    'rest3TimeF'   => '',
+                    'rest3TimeT'   => '',
+                    'reason'       => '',
+                    'ouen'         => [],
+                ];
+            }
+
+            //$this->logger->debug("ApplyWorkController->getListLogic : targetDate＝" . $targetDate . " applyData[workState]＝" . $applyData['workState']);
+            $list[] = $applyData;
+            $tmpDate = $tmpDate->modify('-1 day');
+        }
+        return $list;
+    }
+
 
     /**
      * 応援先リスト取得API
@@ -198,7 +234,7 @@ class ApplyWorkController extends BaseAppApiController
             $tmpTenpoList = array_unique(array_map(function ($busho) {
                 return $busho['tenpoCode'];
             }, $bushoList));
-            $tenpoList = array_filter($tenpoList, function($tenpo) use ($tmpTenpoList) {
+            $tenpoList = array_filter($tenpoList, function ($tenpo) use ($tmpTenpoList) {
                 return in_array($tenpo['tenpoCode'], $tmpTenpoList);
             });
 

@@ -1,4 +1,8 @@
 <?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
 
 namespace App\Controller\Food\AppApi\Dao;
 
@@ -12,6 +16,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitAppAccessData;
 use App\Common\Item\AspitItem;
 use App\Common\Item\Food\Kintai\KintaiMaster;
+use App\Common\Utility\Food\GetsudoTrait;
 use App\Controller\Food\Kintai\Dao\Tbf010Dao;
 
 /**
@@ -37,18 +42,18 @@ class ApplyWorkDao extends BaseAspitDao
     /**
      * 勤怠マスタの取得処理。
      *
-     * @param string $kigyoCode 企業CD
-     * @param string $tenpoCode 店舗CD
+     * @param AspitAppAccessData $accessData アクセスデータ
      * @return KintaiMaster 勤怠マスタのレコードデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKintaiMaster(string $kigyoCode, string $tenpoCode): KintaiMaster
+    public function selectKintaiMaster(AspitAppAccessData $accessData): KintaiMaster
     {
+        $kigyoCode = $accessData->kigyoCode();
+        $tenpoCode = $accessData->tenpoCode();
         $dao = new KintaiMasterDao($this->info);
         $array = $dao->selectTmpKintaiMaster($kigyoCode, [$tenpoCode]);
         return $array[$tenpoCode];
     }
-
 
     /**
      * 勤務区分リストの取得処理。
@@ -279,4 +284,296 @@ SQL;
         //複数項目取得
         return $stmt->selectArrayData();
     }
+
+    /**
+     * 勤怠締日の取得処理。
+     *
+     * @param AspitAppAccessData $accessData   アクセスデータ
+     * @param KintaiMaster       $kintaiMaster 勤怠マスタのレコードデータ
+     * @return string 勤怠締日（未締時は空文字）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectKintaiShimeDate(AspitAppAccessData $accessData, KintaiMaster $kintaiMaster): string
+    {
+        $sql = <<<'SQL'
+SELECT
+ [B_勤怠実績締F].[締年月度PA]
+ FROM [B_勤怠実績締F] WITH(NOLOCK)
+ WHERE
+ (
+  ([B_勤怠実績締F].[企業CD] = :kigyoCode_1 AND [B_勤怠実績締F].[店舗CD] = :tenpoCode_1)
+  OR
+  (EXISTS
+   (SELECT * FROM [M_店舗] WITH(NOLOCK) LEFT JOIN [M_企業修正] AS ＦＣ設定 WITH(NOLOCK) ON ＦＣ設定.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+     WHERE [B_勤怠実績締F].[企業CD] = (CASE WHEN ＦＣ設定.[ＦＣ店舗設定] = 1 THEN [M_店舗].[FCｵｰﾅｰ企業CD] ELSE [M_店舗].[企業CD] END)
+       AND [B_勤怠実績締F].[店舗CD] = 0
+       AND [M_店舗].[企業CD] = :kigyoCode_2
+       AND [M_店舗].[店舗CD] = :tenpoCode_2
+   )
+  )
+ )
+ AND [B_勤怠実績締F].[締年月度PA] IS NOT NULL
+ AND [B_勤怠実績締F].[締年月度PA] <> ''
+ ORDER BY
+ [B_勤怠実績締F].[締年月度PA] DESC
+SQL;
+        if ($accessData->isShain()) {
+            $sql = str_replace('[B_勤怠実績締F].[締年月度PA]', '[B_勤怠実績締F].[締年月度]', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $accessData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_2', $accessData->kigyoCode());
+        $stmt->bindIntValue('tenpoCode_1', $accessData->tenpoCode());
+        $stmt->bindIntValue('tenpoCode_2', $accessData->tenpoCode());
+        try {
+            //単一項目取得
+            $shimeNenGetsudo = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //勤怠未締
+            return '';
+        }
+
+        //月度終了日を取得
+        if ($accessData->isShain()) {
+            return $this->getGetsudoDate($shimeNenGetsudo, $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'))['to'];
+        } else {
+            return $this->getGetsudoDate($shimeNenGetsudo, $kintaiMaster->getByColName('締日PA'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞPA'))['to'];
+        }
+    }
+
+    /**
+     * 勤怠申請データ取得
+     *
+     * ※$fromと$toが降順なことに注意
+     *
+     * @param AspitAppAccessData $accessData      アクセスデータ
+     * @param string             $from            開始日付
+     * @param string             $to              終了日付
+     * @param string             $kintaiShimeDate 勤怠締日
+     * @return array [日付:勤怠申請データ]のリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectWorkApplyList(AspitAppAccessData $accessData, string $from, string $to, string $kintaiShimeDate): array
+    {
+        //まず勤怠申請データ取得
+        /** @noinspection SqlResolve */
+        $sql = <<<'SQL'
+SELECT
+ targetDate
+,CASE WHEN targetDate > :kintaiShimeDate THEN 1 ELSE 0 END AS editable
+,1 AS applyStatus
+,勤務区分.workState
+,勤務区分.workTypeCode
+,勤務区分.workTypeName
+,勤務区分.workTypeAbbr
+,workTimeF
+,workTimeT
+,rest1TimeF
+,rest1TimeT
+,rest2TimeF
+,rest2TimeT
+,rest3TimeF
+,rest3TimeT
+,reason
+ FROM
+(SELECT
+ [年月日] AS targetDate
+,[申請_勤務区分] AS workTypeCode
+,[申請_出勤時間] AS workTimeF
+,[申請_退勤時間] AS workTimeT
+,[申請_休憩1開始時間] AS rest1TimeF
+,[申請_休憩1終了時間] AS rest1TimeT
+,[申請_休憩2開始時間] AS rest2TimeF
+,[申請_休憩2終了時間] AS rest2TimeT
+,[申請_休憩3開始時間] AS rest3TimeF
+,[申請_休憩3終了時間] AS rest3TimeT
+,[申請理由] AS reason
+ FROM
+(SELECT
+ [企業CD]
+,[年月日]
+,[社員CD]
+,[申請日時]
+,[申請理由]
+,[申請_勤務区分]
+,[申請_出勤時間]
+,[申請_退勤時間]
+,[申請_休憩1開始時間]
+,[申請_休憩1終了時間]
+,[申請_休憩2開始時間]
+,[申請_休憩2終了時間]
+,[申請_休憩3開始時間]
+,[申請_休憩3終了時間]
+,ROW_NUMBER() OVER (PARTITION BY [年月日] ORDER BY [申請日時] DESC) AS ランク
+ FROM [B_勤怠実績申請F] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode_1
+ AND [年月日] BETWEEN :to_1 AND :from_1
+ AND [社員CD] = :employeeCode_1
+) AS TMP
+ WHERE TMP.ランク = 1
+ UNION ALL
+SELECT
+ [年月日] AS targetDate
+,[勤務区分] AS workTypeCode
+,[出勤時間] AS workTimeF
+,[退勤時間] AS workTimeT
+,[休憩1開始時間] AS rest1TimeF
+,[休憩1終了時間] AS rest1TimeT
+,[休憩2開始時間] AS rest2TimeF
+,[休憩2終了時間] AS rest2TimeT
+,[休憩3開始時間] AS rest3TimeF
+,[休憩3終了時間] AS rest3TimeT
+,'' AS reason
+ FROM [B_勤怠実績F] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode_2
+ AND [年月日] BETWEEN :to_2 AND :from_2
+ AND [社員CD] = :employeeCode_2
+ AND NOT EXISTS
+(SELECT * FROM [B_勤怠実績申請F] WITH(NOLOCK)
+ WHERE [B_勤怠実績申請F].[企業CD] = [B_勤怠実績F].[企業CD]
+ AND [B_勤怠実績申請F].[年月日] = [B_勤怠実績F].[年月日]
+ AND [B_勤怠実績申請F].[社員CD] = [B_勤怠実績F].[社員CD]
+)
+) AS WORK
+ LEFT JOIN
+(SELECT
+ ISNULL([M_勤怠基本勤務区分設定_企業固定].[区分], [M_勤怠基本勤務区分設定].[区分]) AS workTypeCode
+,ISNULL([M_勤怠基本勤務区分設定_企業固定].[名称], [M_勤怠基本勤務区分設定].[名称]) AS workTypeName
+,ISNULL([M_勤怠基本勤務区分設定_企業固定].[略称], [M_勤怠基本勤務区分設定].[略称]) AS workTypeAbbr
+,ISNULL([M_勤怠基本勤務区分設定_企業固定].[種別], [M_勤怠基本勤務区分設定].[種別]) AS workState
+ FROM [M_勤怠基本勤務区分設定] WITH(NOLOCK)
+ LEFT JOIN [M_勤怠基本勤務区分設定_企業固定] WITH(NOLOCK)
+   ON [M_勤怠基本勤務区分設定_企業固定].[区分] = [M_勤怠基本勤務区分設定].[区分]
+  AND [M_勤怠基本勤務区分設定_企業固定].[企業CD] = :kigyoCode_3
+ WHERE [M_勤怠基本勤務区分設定].[企業CD] IN (0, :kigyoCode_4)
+) AS 勤務区分
+ ON 勤務区分.workTypeCode = WORK.workTypeCode
+ ORDER BY
+ targetDate DESC
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $accessData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_2', $accessData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_3', $accessData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_4', $accessData->kigyoCode());
+        $stmt->bindIntValue('employeeCode_1', $accessData->employeeCode());
+        $stmt->bindIntValue('employeeCode_2', $accessData->employeeCode());
+        $stmt->bindStrValue('kintaiShimeDate', $kintaiShimeDate);
+        $stmt->bindStrValue('from_1', $from);
+        $stmt->bindStrValue('from_2', $from);
+        $stmt->bindStrValue('to_1', $to);
+        $stmt->bindStrValue('to_2', $to);
+
+        //複数項目取得
+        $list = $stmt->selectArrayData();
+
+        return array_reduce($list, function ($carry, $item){
+            $carry[$item['targetDate']] = $item;
+            return $carry;
+        }, []);
+    }
+
+
+    /**
+     * 応援申請データ取得
+     *
+     * ※$fromと$toが降順なことに注意
+     *
+     * @param AspitAppAccessData $accessData アクセスデータ
+     * @param string             $from       開始日付
+     * @param string             $to         終了日付
+     * @return array [日付:応援申請データのリスト]のリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectOuenApplyList(AspitAppAccessData $accessData, string $from, string $to):array
+    {
+        $sql = <<<'SQL'
+SELECT
+ targetDate
+,tenpoCode
+,[M_店舗].[店舗名称] AS tenpoName
+,bushoCode
+,[M_部署].[部署名称] AS bushoName
+,ouenTimeF
+,ouenTimeT
+ FROM
+(SELECT
+ [年月日] AS targetDate
+,[申請_店舗CD] AS tenpoCode
+,[申請_部署CD] AS bushoCode
+,[申請_応援開始時間] AS ouenTimeF
+,[申請_応援終了時間] AS ouenTimeT
+ FROM [B_応援実績申請F] WITH(NOLOCK)
+ WHERE EXISTS
+(SELECT * FROM
+(SELECT *,ROW_NUMBER() OVER (PARTITION BY [年月日] ORDER BY [申請日時] DESC) AS ランク FROM [B_勤怠実績申請F] WITH(NOLOCK)
+ WHERE [B_勤怠実績申請F].[企業CD] = :kigyoCode_1
+ AND [B_勤怠実績申請F].[年月日] BETWEEN :to_1 AND :from_1
+ AND [B_勤怠実績申請F].[社員CD] = :employeeCode_1
+) AS TMP
+ WHERE TMP.ランク = 1
+ AND [B_応援実績申請F].[企業CD] = TMP.[企業CD]
+ AND [B_応援実績申請F].[年月日] = TMP.[年月日]
+ AND [B_応援実績申請F].[社員CD] = TMP.[社員CD]
+ AND [B_応援実績申請F].[申請日時] = TMP.[申請日時]
+)
+ UNION ALL
+SELECT
+ [年月日] AS targetDate
+,[店舗CD] AS tenpoCode
+,[部署CD] AS bushoCode
+,[応援開始時間] AS ouenTimeF
+,[応援終了時間] AS ouenTimeF
+ FROM [B_応援実績F] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode_2
+ AND [年月日] BETWEEN :to_2 AND :from_2
+ AND [社員CD] = :employeeCode_2
+ AND NOT EXISTS
+(SELECT * FROM [B_勤怠実績申請F] WITH(NOLOCK)
+ WHERE [B_勤怠実績申請F].[企業CD] = [B_応援実績F].[企業CD]
+ AND [B_勤怠実績申請F].[年月日] = [B_応援実績F].[年月日]
+ AND [B_勤怠実績申請F].[社員CD] = [B_応援実績F].[社員CD]
+)
+) AS OUEN
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = :kigyoCode_3
+ AND [M_店舗].[店舗CD] = OUEN.tenpoCode
+ LEFT JOIN [M_部署] WITH(NOLOCK)
+ ON [M_部署].[企業CD] = :kigyoCode_4
+ AND [M_部署].[部署CD] = OUEN.bushoCode
+ ORDER BY
+ targetDate DESC
+,ouenTimeF
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $accessData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_2', $accessData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_3', $accessData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_4', $accessData->kigyoCode());
+        $stmt->bindIntValue('employeeCode_1', $accessData->employeeCode());
+        $stmt->bindIntValue('employeeCode_2', $accessData->employeeCode());
+        $stmt->bindStrValue('from_1', $from);
+        $stmt->bindStrValue('from_2', $from);
+        $stmt->bindStrValue('to_1', $to);
+        $stmt->bindStrValue('to_2', $to);
+
+        //複数項目取得
+        $list = $stmt->selectArrayData();
+
+        return array_reduce($list, function ($carry, $item){
+            $targetDate = $item['targetDate'];
+            if (!array_key_exists($targetDate, $carry)) {
+                $carry[$targetDate] = [];
+            }
+            unset($item['targetDate']);
+            $carry[$targetDate][] = $item;
+            return $carry;
+        }, []);
+    }
+
+    use GetsudoTrait;
 }
