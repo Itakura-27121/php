@@ -1,7 +1,12 @@
 <?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
 
 namespace App\Controller\Food\AppApi\Dao;
 
+//インポート
 use App\Common\Dao\BaseAspitDao;
 use App\Common\Dao\MMaintenanceMessageDao;
 use App\Common\Exception\AspitDatabaseException;
@@ -213,16 +218,28 @@ SQL;
         $sql = <<<SQL
 SELECT
  [アクセストークン]
-,[企業CD]
-,[社員CD]
-,[店舗CD]
-,[部署CD]
-,[企業略称]
-,[社員名称]
-,[店舗名称]
-,[部署名称]
+,[M_社員].[企業CD]
+,[M_社員].[社員CD]
+,CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END AS 店舗CD
+,CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END AS 部署CD
+,[M_社員].[社員区分]
+,[M_企業].[企業略称]
+,[M_社員].[氏名] AS 社員名称
+,[M_店舗].[店舗名称]
+,[M_部署].[部署名称]
 ,[FCMトークン]
  FROM [Z_APPログオン情報] WITH(NOLOCK)
+ INNER JOIN [M_社員] WITH(NOLOCK)
+ ON [M_社員].[企業CD] = [Z_APPログオン情報].[企業CD]
+ AND [M_社員].[社員CD] = [Z_APPログオン情報].[社員CD]
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [M_社員].[企業CD]
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_社員].[企業CD]
+ AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+ LEFT JOIN [M_部署] WITH(NOLOCK)
+ ON [M_部署].[企業CD] = [M_社員].[企業CD]
+ AND [M_部署].[部署CD] = CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END
  WHERE [アクセストークン] = :token
  AND [有効期限日時] >= GETDATE()
 SQL;

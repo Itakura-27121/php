@@ -1,10 +1,14 @@
 <?php
-
+/**
+ * Aspit
+ */
+declare(strict_types=1);
 
 namespace App\Common\Item;
 
-
+//インポート
 use App\Common\Enum\UserType;
+use App\Common\Item\Food\Master\ShainMaster;
 use App\Common\Utility\DeviceTrait;
 
 /**
@@ -23,11 +27,12 @@ class AspitAppAccessData extends AspitSession
         '社員CD'         => '',
         '店舗CD'         => '',
         '部署CD'         => '',
+        '社員区分'         => '',
         '企業略称'         => '',
         '社員名称'         => '',
         '店舗名称'         => '',
         '部署名称'         => '',
-        'deviceNumber' => 0,
+        'deviceNumber' => '0',
     ];
     //endregion
 
@@ -52,11 +57,12 @@ class AspitAppAccessData extends AspitSession
                 '社員CD'         => '',
                 '店舗CD'         => '',
                 '部署CD'         => '',
+                '社員区分'         => '',
                 '企業略称'         => '',
                 '社員名称'         => '',
                 '店舗名称'         => '',
                 '部署名称'         => '',
-                'deviceNumber' => 0,
+                'deviceNumber' => '0',
             ];
     }
 
@@ -108,6 +114,46 @@ class AspitAppAccessData extends AspitSession
     public function bushoCode(): string
     {
         return $this->_accessData['部署CD'];
+    }
+
+    /**
+     * 社員区分を取得
+     *
+     * @return string 社員区分
+     */
+    public function shainKubun(): string
+    {
+        return $this->_accessData['社員区分'];
+    }
+
+    /**
+     * 社員か否かを取得
+     *
+     * @return bool 社員の場合true
+     */
+    public function isShain(): bool
+    {
+        return ($this->shainKubun() === ShainMaster::SHAIN_KUBUN_SHAIN);
+    }
+
+    /**
+     * パートか否かを取得
+     *
+     * @return bool パートの場合true
+     */
+    public function isPart(): bool
+    {
+        return ($this->shainKubun() === ShainMaster::SHAIN_KUBUN_PART);
+    }
+
+    /**
+     * アルバイトか否かを取得
+     *
+     * @return bool アルバイトの場合true
+     */
+    public function isArbeit(): bool
+    {
+        return ($this->shainKubun() === ShainMaster::SHAIN_KUBUN_ARBEIT);
     }
 
     /**

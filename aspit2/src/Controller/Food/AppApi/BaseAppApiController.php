@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Food\AppApi;
 
+//インポート
 use App\Common\Enum\ConnectionNo;
 use App\Common\Exception\AspitException;
 use App\Common\Item\AspitAppAccessData;
@@ -216,17 +217,5 @@ abstract class BaseAppApiController extends Controller implements AspitItem
     public function getAspitAppAccessData(): AspitAppAccessData
     {
         return $this->aspitAppAccessData;
-    }
-
-    /**
-     * AspitAppAccessDataにアクセスユーザのデータを設定する。
-     *
-     * AspitAppAuthComponent用のメソッド
-     *
-     * @param array $accessData アクセスユーザのデータ
-     */
-    public function setAppAccessData(array $accessData)
-    {
-        $this->aspitAppAccessData->setAccessData($accessData);
     }
 }
