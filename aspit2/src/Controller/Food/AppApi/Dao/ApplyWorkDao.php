@@ -575,5 +575,216 @@ SQL;
         }, []);
     }
 
+    /**
+     * [B_応援実績申請F]の削除処理
+     *
+     * @param AspitAppAccessData $accessData アクセスデータ
+     * @param string             $targetDate 対象日付
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteOuenApply(AspitAppAccessData $accessData, string $targetDate):int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [B_応援実績申請F]
+ WHERE EXISTS
+(SELECT * FROM [B_勤怠実績申請F]
+ WHERE [B_勤怠実績申請F].[企業CD] = :kigyoCode
+ AND [B_勤怠実績申請F].[年月日] = :targetDate
+ AND [B_勤怠実績申請F].[社員CD] = :employeeCode
+ AND [B_勤怠実績申請F].[承認ステータス] = 0
+ AND [B_応援実績申請F].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [B_応援実績申請F].[年月日] = [B_勤怠実績申請F].[年月日]
+ AND [B_応援実績申請F].[社員CD] = [B_勤怠実績申請F].[社員CD]
+ AND [B_応援実績申請F].[申請日時] = [B_勤怠実績申請F].[申請日時]
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        //削除処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [B_勤怠実績申請F]の削除処理
+     *
+     * @param AspitAppAccessData $accessData アクセスデータ
+     * @param string             $targetDate 対象日付
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteWorkApply(AspitAppAccessData $accessData, string $targetDate):int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [B_勤怠実績申請F]
+ WHERE [企業CD] = :kigyoCode
+ AND [年月日] = :targetDate
+ AND [社員CD] = :employeeCode
+ AND [承認ステータス] = 0
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        //削除処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [B_勤怠実績申請F]の登録処理
+     *
+     * @param AspitAppAccessData $accessData アクセスデータ
+     * @param array              $applyData  申請データ
+     * @param string             $applyDateTime 申請日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkApply(AspitAppAccessData $accessData, array $applyData, string $applyDateTime):int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [B_勤怠実績申請F]
+([企業CD]
+,[年月日]
+,[社員CD]
+,[申請日時]
+,[申請理由]
+,[申請_勤務区分]
+,[申請_出勤時間]
+,[申請_退勤時間]
+,[申請_休憩1開始時間]
+,[申請_休憩1終了時間]
+,[申請_休憩2開始時間]
+,[申請_休憩2終了時間]
+,[申請_休憩3開始時間]
+,[申請_休憩3終了時間]
+,[ユーザID]
+,[更新日付]
+)
+ VALUES
+(:kigyoCode
+,:targetDate
+,:employeeCode
+,:applyDateTime
+,:reason
+,:workTypeCode
+,:workTimeF
+,:workTimeT
+,:rest1TimeF
+,:rest1TimeT
+,:rest2TimeF
+,:rest2TimeT
+,:rest3TimeF
+,:rest3TimeT
+,:userId
+,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindStrValue('targetDate', $applyData['targetDate']);
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        $stmt->bindStrValue('applyDateTime', $applyDateTime);
+        $stmt->bindStrValue('reason', $applyData['reason']);
+        $stmt->bindIntValue('workTypeCode', $applyData['workTypeCode']);
+        $stmt->bindStrValue('workTimeF', $applyData['workTimeF']);
+        $stmt->bindStrValue('workTimeT', $applyData['workTimeT']);
+        $stmt->bindStrValue('rest1TimeF', $applyData['rest1TimeF']);
+        $stmt->bindStrValue('rest1TimeT', $applyData['rest1TimeT']);
+        $stmt->bindStrValue('rest2TimeF', $applyData['rest2TimeF']);
+        $stmt->bindStrValue('rest2TimeT', $applyData['rest2TimeT']);
+        $stmt->bindStrValue('rest3TimeF', $applyData['rest3TimeF']);
+        $stmt->bindStrValue('rest3TimeT', $applyData['rest3TimeT']);
+        $stmt->bindStrValue('userId', $accessData->employeeCode());
+        //登録処理
+        return $stmt->executeSql();
+    }
+
+
+    /**
+     * [B_応援実績申請F]の登録処理
+     *
+     * @param AspitAppAccessData $accessData アクセスデータ
+     * @param array              $applyData  申請データ
+     * @param string             $applyDateTime 申請日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertOuenApply(AspitAppAccessData $accessData, array $applyData, string $applyDateTime):int
+    {
+        if (empty($applyData['ouen'])) {
+            return 0;
+        }
+        //SQL構築
+        $sql = <<<SQL
+
+INSERT INTO [B_応援実績申請F]
+([企業CD]
+,[年月日]
+,[社員CD]
+,[申請日時]
+,[申請_店舗CD]
+,[申請_部署CD]
+,[申請_応援開始時間]
+,[申請_応援終了時間]
+,[ユーザID]
+,[更新日付]
+)
+ VALUES
+(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))
+SQL;
+        //SQLのVALUE部は置き換えを行う
+        $search = "(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))";
+        $suffixList = [];
+        $sqlValueList = [];
+        foreach ($applyData['ouen'] as $index => $ouen) {
+            $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
+            $suffixList[$index] = $suffix;
+            $sqlValueList[] = <<<VALUES
+(:kigyoCode_$suffix
+,:targetDate_$suffix
+,:employeeCode_$suffix
+,:applyDateTime_$suffix
+,:tenpoCode_$suffix
+,:bushoCode_$suffix
+,:ouenTimeF_$suffix
+,:ouenTimeT_$suffix
+,:userId_$suffix
+,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
+)
+VALUES;
+        }
+        $sql = str_replace($search, implode(',', $sqlValueList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $orderNumber = 1;
+        foreach ($applyData['ouen'] as $index => $ouenData) {
+            $suffix = $suffixList[$index];
+            $stmt->bindIntValue("kigyoCode_$suffix", $accessData->kigyoCode());
+            $stmt->bindStrValue("targetDate_$suffix", $applyData['targetDate']);
+            $stmt->bindIntValue("employeeCode_$suffix", $accessData->employeeCode());
+            $stmt->bindStrValue("applyDateTime_$suffix", $applyDateTime);
+            $stmt->bindIntValue("tenpoCode_$suffix", $ouenData['tenpoCode']);
+            $stmt->bindIntValue("bushoCode_$suffix", $ouenData['bushoCode']);
+            $stmt->bindStrValue("ouenTimeF_$suffix", $ouenData['ouenTimeF']);
+            $stmt->bindStrValue("ouenTimeT_$suffix", $ouenData['ouenTimeT']);
+            $stmt->bindStrValue("userId_$suffix", $accessData->employeeCode());
+            $orderNumber++;
+        }
+        //登録処理
+        return $stmt->executeSql();
+    }
+
     use GetsudoTrait;
 }

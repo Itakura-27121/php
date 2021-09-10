@@ -268,12 +268,39 @@ class ApplyWorkController extends BaseAppApiController
         $requestData = json_decode(file_get_contents("php://input"), true);
         $this->logger->debug('ApplyWorkController->apply : POST JSON＝' . var_export($requestData, true));
 
-        //TODO: DB処理の実装
+        try {
+            $data = $this->transaction(function () use ($requestData) {
+                $accessData = $this->getAspitAppAccessData();
 
-        $data = [
-            'result'  => true,
-            'message' => '',
-        ];
+                $dao = new ApplyWorkDao($this);
+
+                //・勤怠締日を取得する
+                $kintaiMaster = $dao->selectKintaiMaster($accessData);
+                $kintaiShimeDate = $dao->selectKintaiShimeDate($accessData, $kintaiMaster);
+
+                $targetDate = $requestData['targetDate'];
+                if ($targetDate <= $kintaiShimeDate) {
+                    //勤怠締済
+                    return ['result' => false, 'message' => '勤怠締済のため、申請できません。'];
+                }
+
+                $applyDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+                //・応援申請データ事前削除
+                $dao->deleteOuenApply($accessData, $targetDate);
+                //・勤怠申請データ事前削除
+                $dao->deleteWorkApply($accessData, $targetDate);
+                //・勤怠申請データ登録
+                $dao->insertWorkApply($accessData, $requestData, $applyDateTime);
+                //・応援申請データ登録
+                $dao->insertOuenApply($accessData, $requestData, $applyDateTime);
+
+                return ['result' => true, 'message' => ''];
+            });
+        } catch (AspitException $e) {
+            $this->logger->error('ApplyWorkController->apply()：サーバ処理エラー', $e);
+            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+        }
 
         //JSONで結果返却
         $this->autoRender = false;
