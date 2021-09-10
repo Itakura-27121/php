@@ -56,24 +56,14 @@ SELECT
 ,[M_社員].[社員区分]
 ,[M_社員].[氏名]
 ,[M_社員].[生年月日]
-,CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END AS 店舗CD
-,CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END AS 部署CD
 ,[M_APPパスワード].[パスワードハッシュ]
 ,[M_企業].[企業略称]
-,[M_店舗].[店舗名称]
-,[M_部署].[部署名称]
  FROM [M_社員] WITH(NOLOCK)
  LEFT JOIN [M_APPパスワード] WITH(NOLOCK)
  ON [M_APPパスワード].[企業CD] = [M_社員].[企業CD]
  AND [M_APPパスワード].[社員CD] = [M_社員].[社員CD]
  LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = [M_社員].[企業CD]
- LEFT JOIN [M_店舗] WITH(NOLOCK)
- ON [M_店舗].[企業CD] = [M_社員].[企業CD]
- AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
- LEFT JOIN [M_部署] WITH(NOLOCK)
- ON [M_部署].[企業CD] = [M_社員].[企業CD]
- AND [M_部署].[部署CD] = CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END
  WHERE [M_社員].[企業CD] = :kigyoCode
  AND [M_社員].[社員CD] = :employeeCode
  AND [M_社員].[退社年月日] >= CONVERT(VARCHAR, GETDATE(), 111)
@@ -118,12 +108,8 @@ MERGE INTO [Z_APPログオン情報] USING
 ,DATEADD(DAY, 30, GETDATE()) AS [有効期限日時]
 ,:kigyoCode AS [企業CD]
 ,:employeeCode AS [社員CD]
-,:tenpoCode AS [店舗CD]
-,:bushoCode AS [部署CD]
 ,:kigyoName AS [企業略称]
 ,:employeeName AS [社員名称]
-,:tenpoName AS [店舗名称]
-,:bushoName AS [部署名称]
 ,:fcmToken AS [FCMトークン]
 ,:ipAddress AS [IPアドレス]
 ,GETDATE() AS [最終アクセス日時]
@@ -135,12 +121,8 @@ MERGE INTO [Z_APPログオン情報] USING
 ,[有効期限日時]
 ,[企業CD]
 ,[社員CD]
-,[店舗CD]
-,[部署CD]
 ,[企業略称]
 ,[社員名称]
-,[店舗名称]
-,[部署名称]
 ,[FCMトークン]
 ,[IPアドレス]
 ,[最終アクセス日時]
@@ -149,12 +131,8 @@ MERGE INTO [Z_APPログオン情報] USING
 ,TMP.[有効期限日時]
 ,TMP.[企業CD]
 ,TMP.[社員CD]
-,TMP.[店舗CD]
-,TMP.[部署CD]
 ,TMP.[企業略称]
 ,TMP.[社員名称]
-,TMP.[店舗名称]
-,TMP.[部署名称]
 ,TMP.[FCMトークン]
 ,TMP.[IPアドレス]
 ,TMP.[最終アクセス日時]
@@ -165,12 +143,8 @@ SQL;
             $stmt->bindStrValue('token', $token);
             $stmt->bindIntValue('kigyoCode', $employee['企業CD']);
             $stmt->bindIntValue('employeeCode', $employee['社員CD']);
-            $stmt->bindIntValue('tenpoCode', $employee['店舗CD']);
-            $stmt->bindIntValue('bushoCode', $employee['部署CD']);
             $stmt->bindStrValue('kigyoName', $employee['企業略称']);
             $stmt->bindStrValue('employeeName', $employee['氏名']);
-            $stmt->bindStrValue('tenpoName', $employee['店舗名称']);
-            $stmt->bindStrValue('bushoName', $employee['部署名称']);
             $stmt->bindStrValue('fcmToken', $fcmToken);
             $stmt->bindStrValue('ipAddress', env('REMOTE_ADDR'));
             //INSERT実行
