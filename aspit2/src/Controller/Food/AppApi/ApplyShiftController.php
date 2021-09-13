@@ -6,7 +6,12 @@ declare(strict_types=1);
 
 namespace App\Controller\Food\AppApi;
 
+use App\Common\Enum\ConnectionNo;
+use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\AppApi\Dao\ApplyShiftDao;
+use Cake\Event\Event;
 use Cake\Http\Response;
 
 /**
@@ -20,6 +25,23 @@ use Cake\Http\Response;
 class ApplyShiftController extends BaseAppApiController
 {
     /**
+     * ComponentのbeforeFilter()の後、Componentのstartup()の前に呼ばれる処理。
+     *
+     * アクションが存在しない場合でも呼ばれる。
+     *
+     * @param Event $event イベントオブジェクト
+     * @return Response|null
+     * @throws AspitException DBエラー発生時
+     */
+    public function beforeFilter(Event $event): ?Response
+    {
+        //・DB接続（勤怠DB接続）
+        $this->connectDatabase(ConnectionNo::KINTAI);
+
+        return parent::beforeFilter($event);
+    }
+
+    /**
      * マスタデータ群取得API
      *
      * URL:/ASPIT_BASE/food/app_api/apply-shift/masters と対応。
@@ -29,27 +51,38 @@ class ApplyShiftController extends BaseAppApiController
     public function masters(): Response
     {
         $this->request->allowMethod(['get']);
-        //$accessData = $this->getAspitSession();
+        $this->logger->debug('ApplyShiftController->masters()');
+        $this->logger->operation('シフト・休暇申請関連マスタ取得');
 
-        //TODO: DB処理の実装
+        $accessData = $this->getAspitAppAccessData();
 
-        $data = [
-            'result'              => true,
-            'message'             => '',
-            'enableApplyShift'  => true,
-            'enableApplyRest'   => true,
-            'workTypeWorkList'    => [
-                ['workTypeCode' => 0, 'workTypeName' => '通常', 'workTypeAbbr' => '通常'],
-                ['workTypeCode' => 1, 'workTypeName' => '休出', 'workTypeAbbr' => '休出'],
-            ],
-            'workTypeHolidayList' => [
-                ['workTypeCode' => 2, 'workTypeName' => '公休', 'workTypeAbbr' => '公休'],
-                ['workTypeCode' => 3, 'workTypeName' => '有休', 'workTypeAbbr' => '有休'],
-                ['workTypeCode' => 4, 'workTypeName' => '代替休暇・無断欠勤', 'workTypeAbbr' => '代・無'],
-                ['workTypeCode' => 5, 'workTypeName' => '欠勤', 'workTypeAbbr' => '欠勤'],
-                ['workTypeCode' => 6, 'workTypeName' => '忌引・慶弔', 'workTypeAbbr' => '忌・慶'],
-            ],
-        ];
+        try {
+            $dao = new ApplyShiftDao($this);
+
+            //・マスタ設定情報取得
+            $kintaiMaster = $dao->selectKintaiMaster($accessData);
+            $shiftStartTime = $dao->selectShiftStartTime($accessData, $kintaiMaster);
+
+            //・勤務区分の取得
+            list($workTypeWorkList, $workTypeHolidayList) = $dao->selectWorkTypeList($accessData, $kintaiMaster);
+
+            //・シフトパターン取得
+            $shiftPatternList = $dao->selectShiftPatternList($accessData);
+
+            $data = [
+                'result'              => true,
+                'message'             => '',
+                'enableApplyShift'    => $kintaiMaster->getByColName('シフト申請使用フラグ'),
+                'enableApplyRest'     => $kintaiMaster->getByColName('休暇申請使用フラグ'),
+                'shiftStartTime'      => $shiftStartTime,
+                'workTypeWorkList'    => $workTypeWorkList,
+                'workTypeHolidayList' => $workTypeHolidayList,
+                'shiftPatternList'    => $shiftPatternList,
+            ];
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('ApplyWorkController->masters()：サーバ処理エラー', $e);
+            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+        }
 
         //JSONで結果返却
         $this->autoRender = false;
