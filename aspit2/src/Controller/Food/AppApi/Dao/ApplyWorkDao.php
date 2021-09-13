@@ -490,6 +490,7 @@ SQL;
      */
     public function selectOuenApplyList(AspitAppAccessData $accessData, string $from, string $to):array
     {
+        /** @noinspection SqlResolve */
         $sql = <<<'SQL'
 SELECT
  targetDate
