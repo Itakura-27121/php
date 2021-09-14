@@ -268,6 +268,7 @@ class ApplyWorkController extends BaseAppApiController
         $this->request->allowMethod(['post']);
         $requestData = json_decode(file_get_contents("php://input"), true);
         $this->logger->debug('ApplyWorkController->apply : POST JSON＝' . var_export($requestData, true));
+        $this->logger->operation('勤怠申請');
 
         try {
             $data = $this->transaction(function () use ($requestData) {
@@ -321,6 +322,7 @@ class ApplyWorkController extends BaseAppApiController
         $this->request->allowMethod(['post']);
         $requestData = json_decode(file_get_contents("php://input"), true);
         $this->logger->debug('ApplyWorkController->cancel : POST JSON＝' . var_export($requestData, true));
+        $this->logger->operation('勤怠申請取消');
 
         try {
             $data = $this->transaction(function () use ($requestData) {
