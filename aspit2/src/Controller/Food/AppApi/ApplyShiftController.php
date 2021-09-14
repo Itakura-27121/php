@@ -238,14 +238,14 @@ class ApplyShiftController extends BaseAppApiController
      * シフト申請期限日の算出処理。
      *
      * @param KintaiMaster $kintaiMaster 勤怠マスタのレコードデータ
-     * @return string シフト申請期限日（※期限なし時は'9999/99/99'）
+     * @return string シフト申請期限日（※期限なし時はシステム日付）
      */
     private function caluculateShiftLimitDate(KintaiMaster $kintaiMaster): string
     {
         $shiftLimitDay = $kintaiMaster->getByColName('ｼﾌﾄ申請締');
         $shiftLimitKubun = $kintaiMaster->getByColName('ｼﾌﾄ申請締区分');
         if ($shiftLimitDay == '0') {
-            return '9999/99/99';
+            return date_create_immutable('today')->format(DateTimeUtility::DATE);
         } else {
             if ($shiftLimitKubun == '1') {
                 return date_create_immutable("today +$shiftLimitDay week")->format(DateTimeUtility::DATE);
@@ -269,12 +269,35 @@ class ApplyShiftController extends BaseAppApiController
         $requestData = json_decode(file_get_contents("php://input"), true);
         $this->logger->debug('ApplyShiftController->apply : POST JSON＝' . var_export($requestData, true));
 
-        //TODO: DB処理の実装
+        try {
+            $data = $this->transaction(function () use ($requestData) {
+                $accessData = $this->getAspitAppAccessData();
 
-        $data = [
-            'result'  => true,
-            'message' => '',
-        ];
+                $dao = new ApplyShiftDao($this);
+
+                //・シフト申請期限日取得
+                $kintaiMaster = $dao->selectKintaiMaster($accessData);
+                $shiftLimitDate = $this->caluculateShiftLimitDate($kintaiMaster);
+
+                $targetDate = $requestData['targetDate'];
+                if ($targetDate < $shiftLimitDate) {
+                    //シフト申請期限日を超過
+                    return ['result' => false, 'message' => "シフト申請期限（{$shiftLimitDate}）を過ぎているため、申請できません。"];
+                }
+
+                $applyDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+                //・勤怠申請データ事前削除
+                $dao->deleteShiftApply($accessData, $targetDate);
+                //・勤怠申請データ登録
+                $dao->insertShiftApply($accessData, $requestData, $applyDateTime);
+
+                return ['result' => true, 'message' => ''];
+            });
+        } catch (AspitException $e) {
+            $this->logger->error('ApplyWorkController->apply()：サーバ処理エラー', $e);
+            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+        }
 
         //JSONで結果返却
         $this->autoRender = false;

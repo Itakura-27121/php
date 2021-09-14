@@ -330,7 +330,7 @@ SQL;
         //複数項目取得
         $list = $stmt->selectArrayData();
 
-        return array_reduce($list, function ($carry, $item){
+        return array_reduce($list, function ($carry, $item) {
             $carry[$item['targetDate']] = $item;
             return $carry;
         }, []);
@@ -394,7 +394,7 @@ SQL;
         //複数項目取得
         $list = $stmt->selectArrayData();
 
-        return array_reduce($list, function ($carry, $item){
+        return array_reduce($list, function ($carry, $item) {
             $targetDate = $item['targetDate'];
             if (!array_key_exists($targetDate, $carry)) {
                 $carry[$targetDate] = [];
@@ -403,5 +403,250 @@ SQL;
             $carry[$targetDate][] = $item;
             return $carry;
         }, []);
+    }
+
+    /**
+     * [B_勤怠実績申請F]の削除処理
+     *
+     * @param AspitAppAccessData $accessData アクセスデータ
+     * @param string             $targetDate 対象日付
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteShiftApply(AspitAppAccessData $accessData, string $targetDate): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [E_ｼﾌﾄ申請F]
+ WHERE [企業CD] = :kigyoCode
+ AND [年月日] = :targetDate
+ AND [社員CD] = :employeeCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        //削除処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [E_ｼﾌﾄ申請F]の登録処理
+     *
+     * @param AspitAppAccessData $accessData    アクセスデータ
+     * @param array              $applyData     申請データ
+     * @param string             $applyDateTime 申請日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertShiftApply(AspitAppAccessData $accessData, array $applyData, string $applyDateTime): int
+    {
+        switch ($applyData['shiftType']) {
+            case 0:
+                return $this->insertShiftApply_entrust($accessData, $applyData);
+            case 2:
+                return $this->insertShiftApply_rest($accessData, $applyData);
+            case 1:
+            default:
+                return $this->insertShiftApply_work($accessData, $applyData);
+        }
+    }
+
+    /**
+     * [E_ｼﾌﾄ申請F]の登録処理（おまかせ）
+     *
+     * @param AspitAppAccessData $accessData アクセスデータ
+     * @param array              $applyData  申請データ
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertShiftApply_entrust(AspitAppAccessData $accessData, array $applyData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+
+INSERT INTO [E_ｼﾌﾄ申請F]
+([企業CD]
+,[社員CD]
+,[年月日]
+,[店舗CD]
+,[部署CD]
+,[勤務区分]
+,[出勤時間]
+,[退勤時間]
+,[理由]
+,[出勤OKﾌﾗｸﾞ]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES
+(:kigyoCode
+,:employeeCode
+,:targetDate
+,:tenpoCode
+,:bushoCode
+,0
+,''
+,''
+,''
+,1
+,:userId
+,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        $stmt->bindStrValue('targetDate', $applyData['targetDate']);
+        $stmt->bindIntValue('tenpoCode', $accessData->tenpoCode());
+        $stmt->bindIntValue('bushoCode', $accessData->bushoCode());
+        $stmt->bindStrValue('userId', $accessData->employeeCode());
+        //登録処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [E_ｼﾌﾄ申請F]の登録処理（休暇）
+     *
+     * @param AspitAppAccessData $accessData アクセスデータ
+     * @param array              $applyData  申請データ
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertShiftApply_rest(AspitAppAccessData $accessData, array $applyData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [E_ｼﾌﾄ申請F]
+([企業CD]
+,[社員CD]
+,[年月日]
+,[店舗CD]
+,[部署CD]
+,[勤務区分]
+,[出勤時間]
+,[退勤時間]
+,[理由]
+,[出勤OKﾌﾗｸﾞ]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES
+(:kigyoCode
+,:employeeCode
+,:targetDate
+,:tenpoCode
+,:bushoCode
+,:workTypeCode
+,''
+,''
+,:reason
+,0
+,:userId
+,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        $stmt->bindStrValue('targetDate', $applyData['targetDate']);
+        $stmt->bindIntValue('tenpoCode', $accessData->tenpoCode());
+        $stmt->bindIntValue('bushoCode', $accessData->bushoCode());
+        $stmt->bindIntValue('workTypeCode', $applyData['workTypeCode']);
+        $stmt->bindStrValue('reason', $applyData['reason']);
+        $stmt->bindStrValue('userId', $accessData->employeeCode());
+        //登録処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [E_ｼﾌﾄ申請F]の登録処理（出勤）
+     *
+     * @param AspitAppAccessData $accessData アクセスデータ
+     * @param array              $applyData  申請データ
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertShiftApply_work(AspitAppAccessData $accessData, array $applyData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [E_ｼﾌﾄ申請F]
+([企業CD]
+,[社員CD]
+,[年月日]
+,[店舗CD]
+,[部署CD]
+,[勤務区分]
+,[出勤時間]
+,[退勤時間]
+,[理由]
+,[出勤OKﾌﾗｸﾞ]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES
+(:kigyoCode
+,:employeeCode
+,:targetDate
+,:tenpoCode
+,:bushoCode
+,:workTypeCode
+,:workTimeF
+,:workTimeT
+,:reason
+,0
+,:userId
+,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
+)
+SQL;
+        $count = 0;
+        if ($applyData['rest1TimeF'] && $applyData['rest1TimeT']) {
+            if ($applyData['rest2TimeF'] && $applyData['rest2TimeT']) {
+                if ($applyData['rest3TimeF'] && $applyData['rest3TimeT']) {
+                    $list = [
+                        ['workTimeF' => $applyData['workTimeF'], 'workTimeT' => $applyData['rest1TimeF']],
+                        ['workTimeF' => $applyData['rest1TimeT'], 'workTimeT' => $applyData['rest2TimeF']],
+                        ['workTimeF' => $applyData['rest2TimeT'], 'workTimeT' => $applyData['rest3TimeF']],
+                        ['workTimeF' => $applyData['rest3TimeT'], 'workTimeT' => $applyData['workTimeT']],
+                    ];
+                } else {
+                    $list = [
+                        ['workTimeF' => $applyData['workTimeF'], 'workTimeT' => $applyData['rest1TimeF']],
+                        ['workTimeF' => $applyData['rest1TimeT'], 'workTimeT' => $applyData['rest2TimeF']],
+                        ['workTimeF' => $applyData['rest2TimeT'], 'workTimeT' => $applyData['workTimeT']],
+                    ];
+                }
+            } else {
+                $list = [
+                    ['workTimeF' => $applyData['workTimeF'], 'workTimeT' => $applyData['rest1TimeF']],
+                    ['workTimeF' => $applyData['rest1TimeT'], 'workTimeT' => $applyData['workTimeT']],
+                ];
+            }
+        } else {
+            $list = [
+                ['workTimeF' => $applyData['workTimeF'], 'workTimeT' => $applyData['workTimeT']],
+            ];
+        }
+        foreach ($list as $workData) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+            $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+            $stmt->bindStrValue('targetDate', $applyData['targetDate']);
+            $stmt->bindIntValue('tenpoCode', $accessData->tenpoCode());
+            $stmt->bindIntValue('bushoCode', $accessData->bushoCode());
+            $stmt->bindIntValue('workTypeCode', $applyData['workTypeCode']);
+            $stmt->bindStrValue('workTimeF', $workData['workTimeF']);
+            $stmt->bindStrValue('workTimeT', $workData['workTimeT']);
+            $stmt->bindStrValue('reason', $applyData['reason']);
+            $stmt->bindStrValue('userId', $accessData->employeeCode());
+            //登録処理
+            $count += $stmt->executeSql();
+        }
+        return $count;
     }
 }
