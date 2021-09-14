@@ -9,10 +9,12 @@ namespace App\Controller\Food\AppApi;
 use App\Common\Enum\ConnectionNo;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\AppApi\Dao\ApplyShiftDao;
 use Cake\Event\Event;
 use Cake\Http\Response;
+use DateTimeImmutable;
 
 /**
  * モバイルアプリ用APIのシフト・休暇申請画面関連コントローラー。
@@ -99,6 +101,8 @@ class ApplyShiftController extends BaseAppApiController
      * シフト・休暇申請データリスト取得
      *
      * URL:/ASPIT_BASE/food/app_api/apply-shift/list?baseDate={baseDate} と対応。
+     * 最古日：システム日付の翌日
+     * 最新日：システム日付＋３か月の月末日
      *
      * @return Response
      */
@@ -111,68 +115,146 @@ class ApplyShiftController extends BaseAppApiController
         //日付範囲を算出
         $fromLimit = date_create_immutable('tomorrow');
         $toLimit = date_create_immutable('today + 3 month')->modify('last day of');
-        $to = $baseDate->modify('-' . $baseDate->format('w') . ' day')->modify('+34 day');
-        $list = [];
-        $this->logger->debug('ApplyShiftController->list : to＝' . $to->format(DateTimeUtility::DATE));
-        $this->logger->debug('ApplyShiftController->list : fromLimit＝' . $fromLimit->format(DateTimeUtility::DATE));
-        $this->logger->debug('ApplyShiftController->list : toLimit＝' . $toLimit->format(DateTimeUtility::DATE));
+        $to = $baseDate->modify('-' . $baseDate->format('w') . ' day')->modify('+41 day');
+        //$this->logger->debug('ApplyShiftController->list : to＝' . $to->format(DateTimeUtility::DATE));
+        //$this->logger->debug('ApplyShiftController->list : fromLimit＝' . $fromLimit->format(DateTimeUtility::DATE));
+        //$this->logger->debug('ApplyShiftController->list : toLimit＝' . $toLimit->format(DateTimeUtility::DATE));
 
-        if ($baseDate <= $toLimit && $to >= $fromLimit) {
-            if ($to > $toLimit) {
-                $to = $toLimit;
-            }
-            $this->logger->debug('ApplyShiftController->list : to＝' . $to->format(DateTimeUtility::DATE));
-
-            //TODO: DB処理の実装
-
-            $tmpDate = $baseDate;
-            while ($tmpDate <= $to) {
-                $applyData = [
-                    'targetDate'   => $tmpDate->format(DateTimeUtility::DATE),
-                    'applyStatus'  => 0,
-                    'shiftType'    => self::SHIFT_TYPE_WORK,
-                    'workTypeCode' => 0,
-                    'workTypeName' => '通常',
-                    'workTypeAbbr' => '通常',
-                    'workTimeF'    => '10:00',
-                    'workTimeT'    => '18:00',
-                    'rest1TimeF'   => '12:00',
-                    'rest1TimeT'   => '13:00',
-                    'rest2TimeF'   => '',
-                    'rest2TimeT'   => '',
-                    'rest3TimeF'   => '',
-                    'rest3TimeT'   => '',
-                    'reason'       => '理由参肆伍陸質捌玖拾壱弐参肆伍',
-                ];
-                if (in_array($tmpDate->format('w'), ['0', '6'])) {
-                    $applyData['shiftType'] = self::SHIFT_TYPE_HOLIDAY;
-                    $applyData['workTypeCode'] = 2;
-                    $applyData['workTypeName'] = '公休';
-                    $applyData['workTypeAbbr'] = '公休';
-                    $applyData['workTimeF'] = '';
-                    $applyData['workTimeT'] = '';
-                    $applyData['rest1TimeF'] = '';
-                    $applyData['rest1TimeT'] = '';
+        try {
+            if ($baseDate <= $toLimit && $to >= $fromLimit) {
+                if ($to > $toLimit) {
+                    $to = $toLimit;
                 }
-
-                $list[] = $applyData;
-                $tmpDate = $tmpDate->modify('+1 day');
+                $from = $baseDate;
+                if ($from < $fromLimit) {
+                    $from = $fromLimit;
+                }
+                $this->logger->debug("ApplyShiftController->list : from＝{$from->format(DateTimeUtility::DATE)} to＝{$to->format(DateTimeUtility::DATE)}");
+                $list = $this->getListLogic($from, $to);
+            } else {
+                //抽出範囲外
+                $list = [];
             }
-        } else {
-            //抽出範囲外
+            $data = ['result' => true, 'message' => '', 'list' => $list];
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('ApplyShiftController->list()：サーバ処理エラー', $e);
+            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
         }
-
-        $data = [
-            'result'  => true,
-            'message' => '',
-            'list'    => $list,
-        ];
 
         //JSONで結果返却
         $this->autoRender = false;
         $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         return $this->response;
     }
+
+    /**
+     * 勤怠申請データリスト取得処理
+     *
+     * ※$fromと$toが降順なことに注意
+     *
+     * @param DateTimeImmutable $from 開始日付
+     * @param DateTimeImmutable $to   終了日付
+     * @return array 勤怠申請データリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function getListLogic(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        $accessData = $this->getAspitAppAccessData();
+
+        $dao = new ApplyShiftDao($this);
+
+        //・シフト申請期限日取得
+        $kintaiMaster = $dao->selectKintaiMaster($accessData);
+        $shiftLimitDate = $this->caluculateShiftLimitDate($kintaiMaster);
+
+        //・シフト・休暇申請データ取得
+        $shiftDefaultMap = $dao->selectShiftApplyDefault($accessData, $from->format(DateTimeUtility::DATE), $to->format(DateTimeUtility::DATE), $shiftLimitDate);
+        $shiftMap = $dao->selectShiftApplyList($accessData, $from->format(DateTimeUtility::DATE), $to->format(DateTimeUtility::DATE), $shiftLimitDate);
+
+        $list = [];
+        $tmpDate = $from;
+        while ($tmpDate <= $to) {
+            $targetDate = $tmpDate->format(DateTimeUtility::DATE);
+            if (array_key_exists($targetDate, $shiftMap)) {
+                //シフト・休暇申請データリスト
+                $targetList = $shiftMap[$targetDate];
+                $applyData = [
+                    'targetDate'   => $targetDate,
+                    'editable'     => $targetList[0]['editable'],
+                    'shiftType'    => 0,
+                    'workTypeCode' => $targetList[0]['workTypeCode'],
+                    'workTypeName' => $targetList[0]['workTypeName'],
+                    'workTypeAbbr' => $targetList[0]['workTypeAbbr'],
+                    'workTimeF'    => '',
+                    'workTimeT'    => '',
+                    'rest1TimeF'   => '',
+                    'rest1TimeT'   => '',
+                    'rest2TimeF'   => '',
+                    'rest2TimeT'   => '',
+                    'rest3TimeF'   => '',
+                    'rest3TimeT'   => '',
+                    'reason'       => $targetList[0]['理由'],
+                ];
+                if ($targetList[0]['出勤OKﾌﾗｸﾞ'] == 1) {
+                    //おまかせ
+                    $applyData['shiftType'] = 0;
+                } else if ($targetList[0]['workState'] == 1) {
+                    //休暇
+                    $applyData['shiftType'] = 2;
+                } else {
+                    //出勤
+                    $applyData['shiftType'] = 1;
+                    $applyData['workTimeF'] = $targetList[0]['出勤時間'];
+                    $applyData['workTimeT'] = $targetList[0]['退勤時間'];
+                    if (count($targetList) > 1) {
+                        $applyData['rest1TimeF'] = $targetList[0]['退勤時間'];
+                        $applyData['rest1TimeT'] = $targetList[1]['出勤時間'];
+                        $applyData['workTimeT'] = $targetList[1]['退勤時間'];
+                    }
+                    if (count($targetList) > 2) {
+                        $applyData['rest2TimeF'] = $targetList[1]['退勤時間'];
+                        $applyData['rest2TimeT'] = $targetList[2]['出勤時間'];
+                        $applyData['workTimeT'] = $targetList[2]['退勤時間'];
+                    }
+                    if (count($targetList) > 3) {
+                        $applyData['rest3TimeF'] = $targetList[2]['退勤時間'];
+                        $applyData['rest3TimeT'] = $targetList[3]['出勤時間'];
+                        $applyData['workTimeT'] = $targetList[3]['退勤時間'];
+                    }
+                }
+            } else {
+                //申請データ無し時はデフォルトを設定
+                $applyData = $shiftDefaultMap[$targetDate];
+            }
+
+            $this->logger->debug("ApplyShiftController->getListLogic : targetDate＝" . $targetDate . " applyData[workTypeCode]＝" . $applyData['workTypeCode']);
+            $list[] = $applyData;
+            $tmpDate = $tmpDate->modify('+1 day');
+        }
+        return $list;
+    }
+
+    /**
+     * シフト申請期限日の算出処理。
+     *
+     * @param KintaiMaster $kintaiMaster 勤怠マスタのレコードデータ
+     * @return string シフト申請期限日（※期限なし時は'9999/99/99'）
+     */
+    private function caluculateShiftLimitDate(KintaiMaster $kintaiMaster): string
+    {
+        $shiftLimitDay = $kintaiMaster->getByColName('ｼﾌﾄ申請締');
+        $shiftLimitKubun = $kintaiMaster->getByColName('ｼﾌﾄ申請締区分');
+        if ($shiftLimitDay == '0') {
+            return '9999/99/99';
+        } else {
+            if ($shiftLimitKubun == '1') {
+                return date_create_immutable("today +$shiftLimitDay week")->format(DateTimeUtility::DATE);
+            } else {
+                return date_create_immutable("today +$shiftLimitDay day")->format(DateTimeUtility::DATE);
+            }
+        }
+    }
+
 
     /**
      * シフト・休暇申請

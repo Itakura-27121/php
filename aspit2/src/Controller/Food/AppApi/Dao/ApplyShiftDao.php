@@ -129,4 +129,279 @@ class ApplyShiftDao extends BaseAspitDao
         $dao = new ApplyWorkDao($this->info);
         return $dao->selectWorkTypeList($accessData, $kintaiMaster);
     }
+
+
+    /**
+     * シフト・休暇申請デフォルトリスト取得
+     *
+     * @param AspitAppAccessData $accessData     アクセスデータ
+     * @param string             $from           開始日付
+     * @param string             $to             終了日付
+     * @param string             $shiftLimitDate シフト申請期限日
+     * @return array [日付:シフト・休暇申請デフォルト]のリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShiftApplyDefault(AspitAppAccessData $accessData, string $from, string $to, string $shiftLimitDate): array
+    {
+        $sql = <<<'SQL'
+SELECT
+ [Z_年月日].[年月日] AS targetDate
+,CASE WHEN [Z_年月日].[年月日] <= :shiftLimitDate THEN 1 ELSE 0 END AS editable
+,CASE WHEN
+(CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN [出勤区分7]
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN [出勤区分0]
+  WHEN 2 THEN [出勤区分1]
+  WHEN 3 THEN [出勤区分2]
+  WHEN 4 THEN [出勤区分3]
+  WHEN 5 THEN [出勤区分4]
+  WHEN 6 THEN [出勤区分5]
+  WHEN 7 THEN [出勤区分6]
+  END
+ END) = 1 THEN 2 ELSE 1 END AS shiftType
+,CASE WHEN
+(CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN [出勤区分7]
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN [出勤区分0]
+  WHEN 2 THEN [出勤区分1]
+  WHEN 3 THEN [出勤区分2]
+  WHEN 4 THEN [出勤区分3]
+  WHEN 5 THEN [出勤区分4]
+  WHEN 6 THEN [出勤区分5]
+  WHEN 7 THEN [出勤区分6]
+  END
+ END) = 1 THEN 2 ELSE 0 END AS workTypeCode
+,CASE WHEN
+(CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN [出勤区分7]
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN [出勤区分0]
+  WHEN 2 THEN [出勤区分1]
+  WHEN 3 THEN [出勤区分2]
+  WHEN 4 THEN [出勤区分3]
+  WHEN 5 THEN [出勤区分4]
+  WHEN 6 THEN [出勤区分5]
+  WHEN 7 THEN [出勤区分6]
+  END
+ END) = 1 THEN '公休' ELSE '通常' END AS workTypeName
+,CASE WHEN
+(CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN [出勤区分7]
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN [出勤区分0]
+  WHEN 2 THEN [出勤区分1]
+  WHEN 3 THEN [出勤区分2]
+  WHEN 4 THEN [出勤区分3]
+  WHEN 5 THEN [出勤区分4]
+  WHEN 6 THEN [出勤区分5]
+  WHEN 7 THEN [出勤区分6]
+  END
+ END) = 1 THEN '公休' ELSE '通常' END AS workTypeAbbr
+,CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN (CASE WHEN [出勤区分7] = 1 THEN '' ELSE [出勤時間開始7] END)
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN (CASE WHEN [出勤区分0] = 1 THEN '' ELSE [出勤時間開始0] END)
+  WHEN 2 THEN (CASE WHEN [出勤区分1] = 1 THEN '' ELSE [出勤時間開始1] END)
+  WHEN 3 THEN (CASE WHEN [出勤区分2] = 1 THEN '' ELSE [出勤時間開始2] END)
+  WHEN 4 THEN (CASE WHEN [出勤区分3] = 1 THEN '' ELSE [出勤時間開始3] END)
+  WHEN 5 THEN (CASE WHEN [出勤区分4] = 1 THEN '' ELSE [出勤時間開始4] END)
+  WHEN 6 THEN (CASE WHEN [出勤区分5] = 1 THEN '' ELSE [出勤時間開始5] END)
+  WHEN 7 THEN (CASE WHEN [出勤区分6] = 1 THEN '' ELSE [出勤時間開始6] END)
+  END
+ END AS workTimeF
+,CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN (CASE WHEN [出勤区分7] = 1 THEN '' ELSE [出勤時間終了7] END)
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN (CASE WHEN [出勤区分0] = 1 THEN '' ELSE [出勤時間終了0] END)
+  WHEN 2 THEN (CASE WHEN [出勤区分1] = 1 THEN '' ELSE [出勤時間終了1] END)
+  WHEN 3 THEN (CASE WHEN [出勤区分2] = 1 THEN '' ELSE [出勤時間終了2] END)
+  WHEN 4 THEN (CASE WHEN [出勤区分3] = 1 THEN '' ELSE [出勤時間終了3] END)
+  WHEN 5 THEN (CASE WHEN [出勤区分4] = 1 THEN '' ELSE [出勤時間終了4] END)
+  WHEN 6 THEN (CASE WHEN [出勤区分5] = 1 THEN '' ELSE [出勤時間終了5] END)
+  WHEN 7 THEN (CASE WHEN [出勤区分6] = 1 THEN '' ELSE [出勤時間終了6] END)
+  END
+ END AS workTimeT
+
+,CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN (CASE WHEN [出勤区分7] = 1 THEN '' ELSE [休憩開始時間7] END)
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN (CASE WHEN [出勤区分0] = 1 THEN '' ELSE [休憩開始時間0] END)
+  WHEN 2 THEN (CASE WHEN [出勤区分1] = 1 THEN '' ELSE [休憩開始時間1] END)
+  WHEN 3 THEN (CASE WHEN [出勤区分2] = 1 THEN '' ELSE [休憩開始時間2] END)
+  WHEN 4 THEN (CASE WHEN [出勤区分3] = 1 THEN '' ELSE [休憩開始時間3] END)
+  WHEN 5 THEN (CASE WHEN [出勤区分4] = 1 THEN '' ELSE [休憩開始時間4] END)
+  WHEN 6 THEN (CASE WHEN [出勤区分5] = 1 THEN '' ELSE [休憩開始時間5] END)
+  WHEN 7 THEN (CASE WHEN [出勤区分6] = 1 THEN '' ELSE [休憩開始時間6] END)
+  END
+ END AS rest1TimeF
+,CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN (CASE WHEN [出勤区分7] = 1 THEN '' ELSE [休憩終了時間7] END)
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN (CASE WHEN [出勤区分0] = 1 THEN '' ELSE [休憩終了時間0] END)
+  WHEN 2 THEN (CASE WHEN [出勤区分1] = 1 THEN '' ELSE [休憩終了時間1] END)
+  WHEN 3 THEN (CASE WHEN [出勤区分2] = 1 THEN '' ELSE [休憩終了時間2] END)
+  WHEN 4 THEN (CASE WHEN [出勤区分3] = 1 THEN '' ELSE [休憩終了時間3] END)
+  WHEN 5 THEN (CASE WHEN [出勤区分4] = 1 THEN '' ELSE [休憩終了時間4] END)
+  WHEN 6 THEN (CASE WHEN [出勤区分5] = 1 THEN '' ELSE [休憩終了時間5] END)
+  WHEN 7 THEN (CASE WHEN [出勤区分6] = 1 THEN '' ELSE [休憩終了時間6] END)
+  END
+ END AS rest1TimeT
+,CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN (CASE WHEN [出勤区分7] = 1 THEN '' ELSE [休憩開始時間7_2] END)
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN (CASE WHEN [出勤区分0] = 1 THEN '' ELSE [休憩開始時間0_2] END)
+  WHEN 2 THEN (CASE WHEN [出勤区分1] = 1 THEN '' ELSE [休憩開始時間1_2] END)
+  WHEN 3 THEN (CASE WHEN [出勤区分2] = 1 THEN '' ELSE [休憩開始時間2_2] END)
+  WHEN 4 THEN (CASE WHEN [出勤区分3] = 1 THEN '' ELSE [休憩開始時間3_2] END)
+  WHEN 5 THEN (CASE WHEN [出勤区分4] = 1 THEN '' ELSE [休憩開始時間4_2] END)
+  WHEN 6 THEN (CASE WHEN [出勤区分5] = 1 THEN '' ELSE [休憩開始時間5_2] END)
+  WHEN 7 THEN (CASE WHEN [出勤区分6] = 1 THEN '' ELSE [休憩開始時間6_2] END)
+  END
+ END AS rest2TimeF
+,CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN (CASE WHEN [出勤区分7] = 1 THEN '' ELSE [休憩終了時間7_2] END)
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN (CASE WHEN [出勤区分0] = 1 THEN '' ELSE [休憩終了時間0_2] END)
+  WHEN 2 THEN (CASE WHEN [出勤区分1] = 1 THEN '' ELSE [休憩終了時間1_2] END)
+  WHEN 3 THEN (CASE WHEN [出勤区分2] = 1 THEN '' ELSE [休憩終了時間2_2] END)
+  WHEN 4 THEN (CASE WHEN [出勤区分3] = 1 THEN '' ELSE [休憩終了時間3_2] END)
+  WHEN 5 THEN (CASE WHEN [出勤区分4] = 1 THEN '' ELSE [休憩終了時間4_2] END)
+  WHEN 6 THEN (CASE WHEN [出勤区分5] = 1 THEN '' ELSE [休憩終了時間5_2] END)
+  WHEN 7 THEN (CASE WHEN [出勤区分6] = 1 THEN '' ELSE [休憩終了時間6_2] END)
+  END
+ END AS rest2TimeT
+,CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN (CASE WHEN [出勤区分7] = 1 THEN '' ELSE [休憩開始時間7_3] END)
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN (CASE WHEN [出勤区分0] = 1 THEN '' ELSE [休憩開始時間0_3] END)
+  WHEN 2 THEN (CASE WHEN [出勤区分1] = 1 THEN '' ELSE [休憩開始時間1_3] END)
+  WHEN 3 THEN (CASE WHEN [出勤区分2] = 1 THEN '' ELSE [休憩開始時間2_3] END)
+  WHEN 4 THEN (CASE WHEN [出勤区分3] = 1 THEN '' ELSE [休憩開始時間3_3] END)
+  WHEN 5 THEN (CASE WHEN [出勤区分4] = 1 THEN '' ELSE [休憩開始時間4_3] END)
+  WHEN 6 THEN (CASE WHEN [出勤区分5] = 1 THEN '' ELSE [休憩開始時間5_3] END)
+  WHEN 7 THEN (CASE WHEN [出勤区分6] = 1 THEN '' ELSE [休憩開始時間6_3] END)
+  END
+ END AS rest3TimeF
+,CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
+ THEN (CASE WHEN [出勤区分7] = 1 THEN '' ELSE [休憩終了時間7_3] END)
+ ELSE
+  CASE DATEPART(weekday, [Z_年月日].[年月日])
+  WHEN 1 THEN (CASE WHEN [出勤区分0] = 1 THEN '' ELSE [休憩終了時間0_3] END)
+  WHEN 2 THEN (CASE WHEN [出勤区分1] = 1 THEN '' ELSE [休憩終了時間1_3] END)
+  WHEN 3 THEN (CASE WHEN [出勤区分2] = 1 THEN '' ELSE [休憩終了時間2_3] END)
+  WHEN 4 THEN (CASE WHEN [出勤区分3] = 1 THEN '' ELSE [休憩終了時間3_3] END)
+  WHEN 5 THEN (CASE WHEN [出勤区分4] = 1 THEN '' ELSE [休憩終了時間4_3] END)
+  WHEN 6 THEN (CASE WHEN [出勤区分5] = 1 THEN '' ELSE [休憩終了時間5_3] END)
+  WHEN 7 THEN (CASE WHEN [出勤区分6] = 1 THEN '' ELSE [休憩終了時間6_3] END)
+  END
+ END AS rest3TimeT
+,'' AS reason
+ FROM [Z_年月日] WITH(NOLOCK)
+ CROSS JOIN [M_社員] WITH(NOLOCK)
+ LEFT JOIN [M_祝祭日] WITH(NOLOCK)
+ ON [M_祝祭日].[年月日] = [Z_年月日].[年月日]
+ WHERE [Z_年月日].[年月日] BETWEEN :from AND :to
+ AND [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ ORDER BY
+ [Z_年月日].[年月日]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        $stmt->bindStrValue('shiftLimitDate', $shiftLimitDate);
+        $stmt->bindStrValue('from', $from);
+        $stmt->bindStrValue('to', $to);
+
+        //複数項目取得
+        $list = $stmt->selectArrayData();
+
+        return array_reduce($list, function ($carry, $item){
+            $carry[$item['targetDate']] = $item;
+            return $carry;
+        }, []);
+    }
+
+    /**
+     * シフト・休暇申請データ取得
+     *
+     * @param AspitAppAccessData $accessData     アクセスデータ
+     * @param string             $from           開始日付
+     * @param string             $to             終了日付
+     * @param string             $shiftLimitDate シフト申請期限日
+     * @return array [日付:シフト・休暇申請データリスト]のリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectShiftApplyList(AspitAppAccessData $accessData, string $from, string $to, string $shiftLimitDate): array
+    {
+        $sql = <<<'SQL'
+SELECT
+ [年月日] AS targetDate
+,CASE WHEN [年月日] <= :shiftLimitDate THEN 1 ELSE 0 END AS editable
+,ISNULL(勤務区分.workState, 0) AS workState
+,[E_ｼﾌﾄ申請F].[勤務区分] AS workTypeCode
+,ISNULL(勤務区分.workTypeName, '') AS workTypeName
+,ISNULL(勤務区分.workTypeAbbr, '') AS workTypeAbbr
+,[出勤時間]
+,[退勤時間]
+,[理由]
+,[出勤OKﾌﾗｸﾞ]
+ FROM [E_ｼﾌﾄ申請F] WITH(NOLOCK)
+ LEFT JOIN
+(SELECT
+ ISNULL([M_勤怠基本勤務区分設定_企業固定].[区分], [M_勤怠基本勤務区分設定].[区分]) AS workTypeCode
+,ISNULL([M_勤怠基本勤務区分設定_企業固定].[名称], [M_勤怠基本勤務区分設定].[名称]) AS workTypeName
+,ISNULL([M_勤怠基本勤務区分設定_企業固定].[略称], [M_勤怠基本勤務区分設定].[略称]) AS workTypeAbbr
+,ISNULL([M_勤怠基本勤務区分設定_企業固定].[種別], [M_勤怠基本勤務区分設定].[種別]) AS workState
+ FROM [M_勤怠基本勤務区分設定] WITH(NOLOCK)
+ LEFT JOIN [M_勤怠基本勤務区分設定_企業固定] WITH(NOLOCK)
+   ON [M_勤怠基本勤務区分設定_企業固定].[区分] = [M_勤怠基本勤務区分設定].[区分]
+  AND [M_勤怠基本勤務区分設定_企業固定].[企業CD] = :kigyoCode_2
+ WHERE [M_勤怠基本勤務区分設定].[企業CD] IN (0, :kigyoCode_3)
+) AS 勤務区分
+ ON 勤務区分.workTypeCode = [E_ｼﾌﾄ申請F].[勤務区分]
+ WHERE [企業CD] = :kigyoCode_1
+ AND [社員CD] = :employeeCode
+ AND [年月日] BETWEEN :from AND :to
+ ORDER BY
+ [年月日]
+,[出勤時間]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $accessData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_2', $accessData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_3', $accessData->kigyoCode());
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        $stmt->bindStrValue('shiftLimitDate', $shiftLimitDate);
+        $stmt->bindStrValue('from', $from);
+        $stmt->bindStrValue('to', $to);
+
+        //複数項目取得
+        $list = $stmt->selectArrayData();
+
+        return array_reduce($list, function ($carry, $item){
+            $targetDate = $item['targetDate'];
+            if (!array_key_exists($targetDate, $carry)) {
+                $carry[$targetDate] = [];
+            }
+            unset($item['targetDate']);
+            $carry[$targetDate][] = $item;
+            return $carry;
+        }, []);
+    }
 }
