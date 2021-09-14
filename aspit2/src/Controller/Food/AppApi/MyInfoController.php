@@ -6,12 +6,18 @@ declare(strict_types=1);
 
 namespace App\Controller\Food\AppApi;
 
+use App\Common\Enum\ConnectionNo;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
+use App\Common\Utility\DateTimeUtility;
+use App\Common\Utility\Food\GetsudoTrait;
 use App\Controller\Food\AppApi\Dao\AppAuthDao;
+use App\Controller\Food\AppApi\Dao\MyInfoDao;
+use Cake\Event\Event;
 use Cake\Http\Response;
 
 /**
- * モバイルアプリ用APIのエントリ関連コントローラー。
+ * モバイルアプリ用APIのログオンユーザ情報関連コントローラー。
  *
  * URL:/ASPIT_BASE/food/app_api/my-info/ と対応。
  *
@@ -21,7 +27,24 @@ use Cake\Http\Response;
 class MyInfoController extends BaseAppApiController
 {
     /**
-     * アクセスユーザデータ取得API
+     * ComponentのbeforeFilter()の後、Componentのstartup()の前に呼ばれる処理。
+     *
+     * アクションが存在しない場合でも呼ばれる。
+     *
+     * @param Event $event イベントオブジェクト
+     * @return Response|null
+     * @throws AspitException DBエラー発生時
+     */
+    public function beforeFilter(Event $event): ?Response
+    {
+        //・DB接続（勤怠DB接続）
+        $this->connectDatabase(ConnectionNo::KINTAI);
+
+        return parent::beforeFilter($event);
+    }
+
+    /**
+     * ログオンユーザデータ取得API
      *
      * URL:/ASPIT_BASE/food/app_api/my-info/ と対応。
      *
@@ -30,35 +53,59 @@ class MyInfoController extends BaseAppApiController
     public function index(): Response
     {
         $this->request->allowMethod(['get']);
+        $this->logger->debug('MyInfoController->index()');
+
         $accessData = $this->getAspitAppAccessData();
 
-        //TODO: 必要な情報をＤＢから取得
-        $data = [
-            'result'              => true,
-            'message'             => '',
-            'kigyoName'           => $accessData->logonComName(),
-            'tenpoName'           => $accessData->logonBrcName(),
-            'employeeName'        => $accessData->logonUserName(),
-            'enableApplyWork'     => true,
-            'enableApplyShift'    => true,
-            'enableApplyRest'     => true,
-            'shiftLimitMessage'   => '5月度シフト申請締め切り：2021/04/20',
-            'applyWorkSubTitle'   => '打刻忘れが2件あります',
-            'applyShiftSubTitle'  => '5月度のシフト申請をしてください',
-            'workSubTitle'        => '次回は4/12(火)の11時よりA店で勤務予定です',
-            'beforeMonthRange'    => '前月度（2021/03/01～2021/03/31）',
-            'beforeMonthDetails'  => [
-                '勤務日数：16日',
-                '勤務時間：105時間',
-                '概算給与：126,000円',
-            ],
-            'currentMonthRange'   => '当月度（2021/04/01～2021/04/30）',
-            'currentMonthDetails' => [
-                '勤務日数：8日',
-                '勤務時間：52.5時間',
-                '概算給与：63,000円',
-            ],
-        ];
+        try {
+            $dao = new MyInfoDao($this);
+
+            //・勤怠マスタの取得
+            $kintaiMaster = $dao->selectKintaiMaster($accessData);
+            if ($accessData->isShain()) {
+                $shimeDay = $kintaiMaster->getByColName('締日');
+            } else {
+                $shimeDay = $kintaiMaster->getByColName('締日PA');
+            }
+            //月度開始日、月度終了日(yyyy/MM/dd)の取得
+            $currentGetsudoDate = $this->getGetsudoDateByDate('today', $shimeDay);
+            $before = date_create_immutable($currentGetsudoDate['from'])->modify('-1 day')->format(DateTimeUtility::DATE);
+            $beforeGetsudoDate = $this->getGetsudoDateByDate($before, $shimeDay);
+
+            //・シフト申請通知データの取得
+            list($shiftLimitMessage, $applyShiftSubTitle) = $dao->selectApplyShiftMessage($accessData, $kintaiMaster);
+
+            //・勤怠申請メッセージの取得
+            $applyWorkSubTitle = $dao->selectApplyWorkMessage($accessData, $kintaiMaster);
+
+            //・次回勤務予定の取得
+            $workSubTitle = $dao->selectWorkMessage($accessData);
+
+            //・勤務実績の取得
+            $beforeMonthDetails = $dao->selectMonthDetails($accessData, $kintaiMaster, $beforeGetsudoDate['from'], $beforeGetsudoDate['to']);
+            $currentMonthDetails = $dao->selectMonthDetails($accessData, $kintaiMaster, $currentGetsudoDate['from'], $currentGetsudoDate['to']);
+
+            $data = [
+                'result'              => true,
+                'message'             => '',
+                'kigyoName'           => $accessData->logonComName(),
+                'tenpoName'           => $accessData->logonBrcName(),
+                'employeeName'        => $accessData->logonUserName(),
+                'enableApplyWork'     => boolval($kintaiMaster->getByColName('勤怠申請使用フラグ')),
+                'enableApplyShift'    => boolval($kintaiMaster->getByColName('シフト申請使用フラグ')),
+                'enableApplyRest'     => boolval($kintaiMaster->getByColName('休暇申請使用フラグ')),
+                'shiftLimitMessage'   => $shiftLimitMessage,
+                'applyWorkSubTitle'   => $applyWorkSubTitle,
+                'applyShiftSubTitle'  => $applyShiftSubTitle,
+                'workSubTitle'        => $workSubTitle,
+                'beforeMonthRange'    => sprintf('前月度（%s～%s）', $beforeGetsudoDate['from'], $beforeGetsudoDate['to']),
+                'beforeMonthDetails'  => $beforeMonthDetails,
+                'currentMonthRange'   => sprintf('当月度（%s～%s）', $currentGetsudoDate['from'], $currentGetsudoDate['to']),
+                'currentMonthDetails' => $currentMonthDetails,
+            ];
+        } catch (AspitDatabaseException $ignore) {
+            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+        }
 
         //JSONで結果返却
         $this->autoRender = false;
@@ -136,4 +183,6 @@ class MyInfoController extends BaseAppApiController
         $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         return $this->response;
     }
+
+    use GetsudoTrait;
 }
