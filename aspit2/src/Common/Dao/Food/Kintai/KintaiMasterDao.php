@@ -1,6 +1,8 @@
 <?php
 /**
  * Aspit
+ *
+ * @noinspection PhpReturnValueOfMethodIsNeverUsedInspection
  */
 declare(strict_types=1);
 
@@ -18,6 +20,7 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category DataAccessObject
  * @version  Rev 18.4.16  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
  */
 class KintaiMasterDao extends BaseKintaiDao
 {
@@ -67,6 +70,7 @@ SQL;
         }
 
         //SQL生成
+        /** @noinspection SqlResolve */
         $sql = <<< SQL
 SELECT
  [店舗CD]
@@ -202,6 +206,11 @@ SELECT
 ,[ﾒｰﾙﾊﾟｽﾜｰﾄﾞ]
 ,[ｼﾌﾄ申請締]
 ,[ｼﾌﾄ申請締区分]
+,[勤怠シフトアプリ使用フラグ]
+,[概算給与表示フラグ]
+,[勤怠申請使用フラグ]
+,[シフト申請使用フラグ]
+,[休暇申請使用フラグ]
  FROM [TMP_店舗別勤怠基本] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
  AND [店舗CD] IN (:tenpoCodeList)
@@ -243,6 +252,7 @@ SQL;
     private function selectExistsAllTmpKintaiMaster(string $kigyoCode, array $tenpoCodeList): bool
     {
         //SQL生成
+        /** @noinspection SqlRedundantAlias */
         $sql = <<< SQL
 SELECT * FROM [M_店舗] AS M_店舗 WITH(NOLOCK)
  WHERE M_店舗.[企業CD] = :kigyoCode
@@ -277,7 +287,7 @@ SQL;
             $sql = <<< SQL
 SELECT * FROM [TMP_店舗別勤怠基本] AS 勤怠基本 WITH(NOLOCK)
  WHERE 勤怠基本.[企業CD] = :kigyoCode
-   AND 勤怠基本.[店舗CD] = 0 
+   AND 勤怠基本.[店舗CD] = 0
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -299,7 +309,7 @@ SQL;
      */
     private function createTmpKintaiMaster(string $kigyoCode, array $tenpoCodeList)
     {
-        $createDate = (string)date_create()->format(DateTimeUtility::DATE_TIME);
+        $createDate = date_create()->format(DateTimeUtility::DATE_TIME);
 
         //対象店舗ワークのレコード登録
         $this->insertWorkOfTargetTenpo($createDate, $kigyoCode, $tenpoCodeList);
@@ -325,6 +335,7 @@ SQL;
      * @param array  $tenpoCodeList 店舗CDのリスト
      * @return int INSERTレコード数
      * @throws AspitDatabaseException DBエラー発生時
+     * @noinspection PhpReturnValueOfMethodIsNeverUsedInspection
      */
     private function insertWorkOfTargetTenpo(string $createDate, string $kigyoCode, array $tenpoCodeList): int
     {
@@ -342,6 +353,7 @@ SQL;
         $stmt->executeSql();
 
         //SQL生成（対象店舗ワークのレコード登録）
+        /** @noinspection SqlRedundantAlias */
         $sql = <<< SQL
 INSERT INTO [WM_勤怠基本_対象店舗]
 ([作成日時]
@@ -374,7 +386,7 @@ SQL;
         $sql = str_replace(':tenpoCodeList', implode(',', $parameterList), $sql);
         if (in_array('0', $tenpoCodeList)) {
             $sql .= <<<PARTS
- UNION ALL 
+ UNION ALL
 SELECT
  :createDate_0 AS 作成日時
 ,:aspitId_0 AS AspitID
@@ -575,7 +587,12 @@ INSERT INTO [TMP_店舗別勤怠基本]
 ,[ｼﾌﾄ申請締]
 ,[ｼﾌﾄ申請締区分]
 ,[更新日付]
-) 
+,[勤怠シフトアプリ使用フラグ]
+,[概算給与表示フラグ]
+,[勤怠申請使用フラグ]
+,[シフト申請使用フラグ]
+,[休暇申請使用フラグ]
+)
 SELECT
  対象店舗.[企業CD]
 ,対象店舗.[店舗CD]
@@ -712,6 +729,11 @@ SELECT
 ,ISNULL(シフトコン.[ｼﾌﾄ申請締], 0) AS ｼﾌﾄ申請締
 ,ISNULL(シフトコン.[ｼﾌﾄ申請締区分], 0) AS ｼﾌﾄ申請締区分
 ,対象店舗.[作成日時] AS [更新日付]
+,勤怠基本.[勤怠シフトアプリ使用フラグ]
+,勤怠基本.[概算給与表示フラグ]
+,勤怠基本.[勤怠申請使用フラグ]
+,勤怠基本.[シフト申請使用フラグ]
+,勤怠基本.[休暇申請使用フラグ]
  FROM [WM_勤怠基本_対象店舗] AS 対象店舗 WITH(NOLOCK)
  INNER JOIN [M_勤怠基本] AS 勤怠基本 WITH(NOLOCK)
  ON 勤怠基本.[企業CD] = 対象店舗.[企業CD]
@@ -741,6 +763,7 @@ SQL;
     private function updateTmpKintaiMaster_ForGyotai(string $createDate)
     {
         //SQL生成（業態設定で[TMP_店舗別勤怠基本]を更新）
+        /** @noinspection MssqlBuiltin */
         $sql = <<< SQL
 UPDATE [TMP_店舗別勤怠基本] SET
  [設定単位情報] = [設定単位情報] + '+業態' + CONVERT(VARCHAR, TMP.[業態CD])
@@ -860,6 +883,7 @@ SQL;
     private function updateTmpKintaiMaster_ForFC(string $createDate)
     {
         //SQL生成（ＦＣ設定で[TMP_店舗別勤怠基本]を更新）
+        /** @noinspection MssqlBuiltin */
         $sql = <<< SQL
 UPDATE [TMP_店舗別勤怠基本] SET
  [設定単位情報] = [設定単位情報] + '+ＦＣ' + CONVERT(VARCHAR, TMP.[FC企業CD])
@@ -994,6 +1018,11 @@ UPDATE [TMP_店舗別勤怠基本] SET
 ,[ﾒｰﾙﾊﾟｽﾜｰﾄﾞ] = ISNULL(TMP.[ﾒｰﾙﾊﾟｽﾜｰﾄﾞ], [TMP_店舗別勤怠基本].[ﾒｰﾙﾊﾟｽﾜｰﾄﾞ])
 ,[ｼﾌﾄ申請締] = ISNULL(TMP.[ｼﾌﾄ申請締], [TMP_店舗別勤怠基本].[ｼﾌﾄ申請締])
 ,[ｼﾌﾄ申請締区分] = ISNULL(TMP.[ｼﾌﾄ申請締区分], [TMP_店舗別勤怠基本].[ｼﾌﾄ申請締区分])
+,[勤怠シフトアプリ使用フラグ] = ISNULL(TMP.[勤怠シフトアプリ使用フラグ], [TMP_店舗別勤怠基本].[勤怠シフトアプリ使用フラグ])
+,[概算給与表示フラグ] = ISNULL(TMP.[概算給与表示フラグ], [TMP_店舗別勤怠基本].[概算給与表示フラグ])
+,[勤怠申請使用フラグ] = ISNULL(TMP.[勤怠申請使用フラグ], [TMP_店舗別勤怠基本].[勤怠申請使用フラグ])
+,[シフト申請使用フラグ] = ISNULL(TMP.[シフト申請使用フラグ], [TMP_店舗別勤怠基本].[シフト申請使用フラグ])
+,[休暇申請使用フラグ] = ISNULL(TMP.[休暇申請使用フラグ], [TMP_店舗別勤怠基本].[休暇申請使用フラグ])
 ,[更新日付] = TMP.[作成日時]
  FROM
 (SELECT
@@ -1130,6 +1159,11 @@ UPDATE [TMP_店舗別勤怠基本] SET
 ,ＦＣ単位_シフト基本.[ﾒｰﾙﾊﾟｽﾜｰﾄﾞ]
 ,ＦＣ単位_シフトコン.[ｼﾌﾄ申請締]
 ,ＦＣ単位_シフトコン.[ｼﾌﾄ申請締区分]
+,ＦＣ単位_勤怠基本.[勤怠シフトアプリ使用フラグ]
+,ＦＣ単位_勤怠基本.[概算給与表示フラグ]
+,ＦＣ単位_勤怠基本.[勤怠申請使用フラグ]
+,ＦＣ単位_勤怠基本.[シフト申請使用フラグ]
+,ＦＣ単位_勤怠基本.[休暇申請使用フラグ]
 ,対象店舗.[作成日時]
  FROM [WM_勤怠基本_対象店舗] AS 対象店舗 WITH(NOLOCK)
  LEFT JOIN [M_勤怠基本] AS ＦＣ単位_勤怠基本 WITH(NOLOCK)
@@ -1168,6 +1202,7 @@ SQL;
     private function updateTmpKintaiMaster_ForTenpo(string $createDate)
     {
         //SQL生成（店舗設定で[TMP_店舗別勤怠基本]を更新）
+        /** @noinspection MssqlBuiltin */
         $sql = <<< SQL
 UPDATE [TMP_店舗別勤怠基本] SET
  [設定単位情報] = [設定単位情報] + '+店舗' + CONVERT(VARCHAR, TMP.[店舗CD])

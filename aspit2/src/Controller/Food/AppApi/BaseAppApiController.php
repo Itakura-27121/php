@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Food\AppApi;
 
+//インポート
 use App\Common\Enum\ConnectionNo;
 use App\Common\Exception\AspitException;
 use App\Common\Item\AspitAppAccessData;
@@ -27,7 +28,7 @@ use Throwable;
  *
  * @property AspitAppAuthComponent $AspitAppAuth
  * @category Controller
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
  */
 abstract class BaseAppApiController extends Controller implements AspitItem
 {
@@ -216,17 +217,5 @@ abstract class BaseAppApiController extends Controller implements AspitItem
     public function getAspitAppAccessData(): AspitAppAccessData
     {
         return $this->aspitAppAccessData;
-    }
-
-    /**
-     * AspitAppAccessDataにアクセスユーザのデータを設定する。
-     *
-     * AspitAppAuthComponent用のメソッド
-     *
-     * @param array $accessData アクセスユーザのデータ
-     */
-    public function setAppAccessData(array $accessData)
-    {
-        $this->aspitAppAccessData->setAccessData($accessData);
     }
 }

@@ -8,6 +8,7 @@ namespace App\Common\Logger;
 
 //インポート
 use App\Common\Enum\UserType;
+use App\Common\Item\AspitAppAccessData;
 use App\Common\Item\AspitSession;
 
 /**
@@ -15,6 +16,7 @@ use App\Common\Item\AspitSession;
  *
  * @category Logger
  * @version  Rev 18.1.9   No.17_034 PHP共通処理 新規作成 by 鈴木
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
  */
 class AspitOperationLogForKigyo extends BaseAspitOperationLog
 {
@@ -41,7 +43,11 @@ class AspitOperationLogForKigyo extends BaseAspitOperationLog
                     $this->filePath = $this->dirName . '\\M' . $aspitSession->workComCode() . '_' . date_create('now')->format('Ymd') . '.csv';
                     break;
                 default:
-                    $this->filePath = $this->dirName . '\\K' . $aspitSession->workComCode() . '_' . date_create('now')->format('Ymd') . '.csv';
+                    if ($aspitSession instanceof AspitAppAccessData) {
+                        $this->filePath = $this->dirName . '\\APP' . $aspitSession->workComCode() . '_' . date_create('now')->format('Ymd') . '.csv';
+                    } else {
+                        $this->filePath = $this->dirName . '\\K' . $aspitSession->workComCode() . '_' . date_create('now')->format('Ymd') . '.csv';
+                    }
                     break;
             }
         }

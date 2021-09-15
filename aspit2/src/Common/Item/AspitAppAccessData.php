@@ -1,31 +1,38 @@
 <?php
-
+/**
+ * Aspit
+ */
+declare(strict_types=1);
 
 namespace App\Common\Item;
 
-
+//インポート
 use App\Common\Enum\UserType;
+use App\Common\Item\Food\Master\ShainMaster;
 use App\Common\Utility\DeviceTrait;
 
 /**
  * モバイルアプリ用APIで、AspitSessionの代用として使用するクラス。
  *
  * @category Item
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
  */
 class AspitAppAccessData extends AspitSession
 {
     //region privateフィールド
     /** @var array アクセスユーザデータ */
     private $_accessData = [
-        'accessToken'   => '',
-        'logonUserId'   => '',
-        'logonUserName' => '',
-        'logonComCode'  => '',
-        'logonComName'  => '',
-        'logonBrcCode'  => '',
-        'logonBrcName'  => '',
-        'deviceNumber'  => 0,
+        'アクセストークン'     => '',
+        '企業CD'         => '',
+        '社員CD'         => '',
+        '店舗CD'         => '',
+        '部署CD'         => '',
+        '社員区分'         => '',
+        '企業略称'         => '',
+        '社員名称'         => '',
+        '店舗名称'         => '',
+        '部署名称'         => '',
+        'deviceNumber' => '0',
     ];
     //endregion
 
@@ -45,15 +52,148 @@ class AspitAppAccessData extends AspitSession
     public function setAccessData(array $accessData)
     {
         $this->_accessData = $accessData + [
-                'accessToken'   => '',
-                'logonUserId'   => '',
-                'logonUserName' => '',
-                'logonComCode'  => '',
-                'logonComName'  => '',
-                'logonBrcCode'  => '',
-                'logonBrcName'  => '',
-                'deviceNumber'  => 0,
+                'アクセストークン'     => '',
+                '企業CD'         => '',
+                '社員CD'         => '',
+                '店舗CD'         => '',
+                '部署CD'         => '',
+                '社員区分'         => '',
+                '企業略称'         => '',
+                '社員名称'         => '',
+                '店舗名称'         => '',
+                '部署名称'         => '',
+                'deviceNumber' => '0',
             ];
+    }
+
+    /**
+     * アクセストークンを取得
+     *
+     * @return string アクセストークン
+     */
+    public function accessToken(): string
+    {
+        return $this->_accessData['アクセストークン'];
+    }
+
+    /**
+     * 企業CDを取得
+     *
+     * @return string 企業CD
+     */
+    public function kigyoCode(): string
+    {
+        return $this->_accessData['企業CD'];
+    }
+
+    /**
+     * 社員CDを取得
+     *
+     * @return string 社員CD
+     */
+    public function employeeCode(): string
+    {
+        return $this->_accessData['社員CD'];
+    }
+
+    /**
+     * 店舗CDを取得
+     *
+     * @return string 店舗CD
+     */
+    public function tenpoCode(): string
+    {
+        return $this->_accessData['店舗CD'];
+    }
+
+    /**
+     * 部署CDを取得
+     *
+     * @return string 部署CD
+     */
+    public function bushoCode(): string
+    {
+        return $this->_accessData['部署CD'];
+    }
+
+    /**
+     * 社員区分を取得
+     *
+     * @return string 社員区分
+     */
+    public function shainKubun(): string
+    {
+        return $this->_accessData['社員区分'];
+    }
+
+    /**
+     * 社員か否かを取得
+     *
+     * @return bool 社員の場合true
+     */
+    public function isShain(): bool
+    {
+        return ($this->shainKubun() === ShainMaster::SHAIN_KUBUN_SHAIN);
+    }
+
+    /**
+     * パートか否かを取得
+     *
+     * @return bool パートの場合true
+     */
+    public function isPart(): bool
+    {
+        return ($this->shainKubun() === ShainMaster::SHAIN_KUBUN_PART);
+    }
+
+    /**
+     * アルバイトか否かを取得
+     *
+     * @return bool アルバイトの場合true
+     */
+    public function isArbeit(): bool
+    {
+        return ($this->shainKubun() === ShainMaster::SHAIN_KUBUN_ARBEIT);
+    }
+
+    /**
+     * 企業略称を取得
+     *
+     * @return string 企業略称
+     */
+    public function kigyoName(): string
+    {
+        return $this->_accessData['企業略称'];
+    }
+
+    /**
+     * 社員名称を取得
+     *
+     * @return string 社員名称
+     */
+    public function employeeName(): string
+    {
+        return $this->_accessData['社員名称'];
+    }
+
+    /**
+     * 店舗名称を取得
+     *
+     * @return string 店舗名称
+     */
+    public function tenpoName(): string
+    {
+        return $this->_accessData['店舗名称'];
+    }
+
+    /**
+     * 部署名称を取得
+     *
+     * @return string 部署名称
+     */
+    public function bushoName(): string
+    {
+        return $this->_accessData['部署名称'];
     }
 
     /**
@@ -94,7 +234,7 @@ class AspitAppAccessData extends AspitSession
      */
     public function aspitId(): string
     {
-        return $this->_accessData['accessToken'];
+        return $this->accessToken();
     }
 
     /**
@@ -104,7 +244,7 @@ class AspitAppAccessData extends AspitSession
      */
     public function logonUserId(): string
     {
-        return $this->_accessData['logonUserId'];
+        return $this->employeeCode();
     }
 
     /**
@@ -114,7 +254,7 @@ class AspitAppAccessData extends AspitSession
      */
     public function logonUserName(): string
     {
-        return $this->_accessData['logonUserName'];
+        return $this->employeeName();
     }
 
     /**
@@ -134,7 +274,7 @@ class AspitAppAccessData extends AspitSession
      */
     public function logonComCode(): string
     {
-        return $this->_accessData['logonComCode'];
+        return $this->kigyoCode();
     }
 
     /**
@@ -144,7 +284,7 @@ class AspitAppAccessData extends AspitSession
      */
     public function logonComName(): string
     {
-        return $this->_accessData['logonComName'];
+        return $this->kigyoName();
     }
 
     /**
@@ -154,7 +294,7 @@ class AspitAppAccessData extends AspitSession
      */
     public function logonBrcCode(): string
     {
-        return $this->_accessData['logonBrcCode'];
+        return $this->tenpoCode();
     }
 
     /**
@@ -164,7 +304,7 @@ class AspitAppAccessData extends AspitSession
      */
     public function logonBrcName(): string
     {
-        return $this->_accessData['logonBrcName'];
+        return $this->tenpoName();
     }
 
     /**
