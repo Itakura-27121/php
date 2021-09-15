@@ -406,7 +406,7 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績申請F]の削除処理
+     * [E_ｼﾌﾄ申請F]の削除処理
      *
      * @param AspitAppAccessData $accessData アクセスデータ
      * @param string             $targetDate 対象日付
@@ -435,13 +435,12 @@ SQL;
     /**
      * [E_ｼﾌﾄ申請F]の登録処理
      *
-     * @param AspitAppAccessData $accessData    アクセスデータ
-     * @param array              $applyData     申請データ
-     * @param string             $applyDateTime 申請日時
+     * @param AspitAppAccessData $accessData アクセスデータ
+     * @param array              $applyData  申請データ
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertShiftApply(AspitAppAccessData $accessData, array $applyData, string $applyDateTime): int
+    public function insertShiftApply(AspitAppAccessData $accessData, array $applyData): int
     {
         switch ($applyData['shiftType']) {
             case 0:
