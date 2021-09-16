@@ -22,7 +22,7 @@ use Cake\Http\Response;
  * URL:/ASPIT_BASE/food/app_api/my-info/ と対応。
  *
  * @category Controller
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
 class MyInfoController extends BaseAppApiController
 {
@@ -104,7 +104,7 @@ class MyInfoController extends BaseAppApiController
                 'currentMonthDetails' => $currentMonthDetails,
             ];
         } catch (AspitDatabaseException $ignore) {
-            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+            $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_SERVER_ERROR)];
         }
 
         //JSONで結果返却
@@ -150,7 +150,7 @@ class MyInfoController extends BaseAppApiController
             $dao->updateFcmToken($accessData->accessToken(), $requestData['fcmToken']);
             $data = ['result' => true, 'message' => ''];
         } catch (AspitDatabaseException $ignore) {
-            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+            $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_SERVER_ERROR)];
         }
 
         //JSONで結果返却
@@ -175,7 +175,7 @@ class MyInfoController extends BaseAppApiController
             $dao->deleteZAPPLogonInformation($accessData->accessToken());
             $data = ['result' => true, 'message' => ''];
         } catch (AspitDatabaseException $ignore) {
-            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+            $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_SERVER_ERROR)];
         }
 
         //JSONで結果返却

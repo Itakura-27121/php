@@ -19,7 +19,7 @@ use Exception;
  * URL:/ASPIT_BASE/food/app_api/app/ と対応。
  *
  * @category Controller
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
 class AppController extends BaseAppApiController
 {
@@ -99,7 +99,7 @@ class AppController extends BaseAppApiController
             $dao = new AppAuthDao($this);
             if ($dao->selectIsMaintenance()) {
                 $this->logger->debug('AppController->logon：メンテナンス中につき、ログオン不可。');
-                return ['result' => false, 'message' => "メンテナンス中のため、ログオンできません。\nメンテナンスの終了までお待ちください。"];
+                return ['result' => false, 'message' => getAspitMessage(CODE_APP_UNDER_MAINTENANCE)];
             }
 
             //・バリデーションチェック
@@ -109,17 +109,17 @@ class AppController extends BaseAppApiController
             $password = $requestData['password'];
             $fcmToken = $requestData['fcmToken'];
             if (!is_numeric($kigyoCode)) {
-                return ['result' => false, 'message' => '企業コードが数字ではありません。'];
+                return ['result' => false, 'message' => getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, '企業コード')];
             }
             if (!is_numeric($employeeCode)) {
-                return ['result' => false, 'message' => '従業員コードが数字ではありません。'];
+                return ['result' => false, 'message' => getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, '従業員コード')];
             }
 
             //・従業員情報を取得する
             try {
                 $employee = $dao->selectEmployee($kigyoCode, $employeeCode);
             } catch (AspitNoRecordException $e) {
-                return ['result' => false, 'message' => '企業コードまたは従業員コードまたはパスワードの入力内容が不正です。'];
+                return ['result' => false, 'message' => getAspitMessage(CODE_APP_INVALID_PASSWORD)];
             }
 
             //・ログオン要求を検証
@@ -146,13 +146,13 @@ class AppController extends BaseAppApiController
                         ];
                     }
                 } else {
-                    return ['result' => false, 'message' => '生年月日が設定されていないためログオンできません。\n店舗に問い合わせてください。'];
+                    return ['result' => false, 'message' => getAspitMessage(CODE_APP_BIRTHDAY_UNKNOWN)];
                 }
             }
-            return ['result' => false, 'message' => '企業コードまたは従業員コードまたはパスワードの入力内容が不正です。'];
+            return ['result' => false, 'message' => getAspitMessage(CODE_APP_INVALID_PASSWORD)];
         } catch (AspitException $e) {
             $this->logger->error('AppController->logon：サーバ処理エラー', $e);
-            return ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+            return ['result' => false, 'message' => getAspitMessage(CODE_APP_SERVER_ERROR)];
         }
     }
 

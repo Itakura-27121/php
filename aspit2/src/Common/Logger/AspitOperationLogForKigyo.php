@@ -16,7 +16,7 @@ use App\Common\Item\AspitSession;
  *
  * @category Logger
  * @version  Rev 18.1.9   No.17_034 PHP共通処理 新規作成 by 鈴木
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 アプリの場合別ファイルに出力するように修正 by 吉村
  */
 class AspitOperationLogForKigyo extends BaseAspitOperationLog
 {

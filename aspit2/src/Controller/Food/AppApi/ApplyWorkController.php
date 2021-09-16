@@ -22,7 +22,7 @@ use DateTimeImmutable;
  * URL:/ASPIT_BASE/food/app_api/apply-work/ と対応。
  *
  * @category Controller
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 新規作成 吉村
  */
 class ApplyWorkController extends BaseAppApiController
 {
@@ -78,7 +78,7 @@ class ApplyWorkController extends BaseAppApiController
             ];
         } catch (AspitDatabaseException $e) {
             $this->logger->error('ApplyWorkController->masters()：サーバ処理エラー', $e);
-            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+            $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_SERVER_ERROR)];
         }
 
         //JSONで結果返却
@@ -128,7 +128,7 @@ class ApplyWorkController extends BaseAppApiController
             $data = ['result' => true, 'message' => '', 'list' => $list];
         } catch (AspitDatabaseException $e) {
             $this->logger->error('ApplyWorkController->list()：サーバ処理エラー', $e);
-            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+            $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_SERVER_ERROR)];
         }
 
         //JSONで結果返却
@@ -247,7 +247,7 @@ class ApplyWorkController extends BaseAppApiController
             ];
         } catch (AspitDatabaseException $e) {
             $this->logger->error('ApplyWorkController->ouenSakiList()：サーバ処理エラー', $e);
-            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+            $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_SERVER_ERROR)];
         }
 
         //JSONで結果返却
@@ -283,7 +283,7 @@ class ApplyWorkController extends BaseAppApiController
                 $targetDate = $requestData['targetDate'];
                 if ($targetDate <= $kintaiShimeDate) {
                     //勤怠締済
-                    return ['result' => false, 'message' => '勤怠締済のため、申請できません。'];
+                    return ['result' => false, 'message' => getAspitMessage(CODE_APP_FAILED_APPLY_KINTAI_FIXED)];
                 }
 
                 $applyDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
@@ -301,7 +301,7 @@ class ApplyWorkController extends BaseAppApiController
             });
         } catch (AspitException $e) {
             $this->logger->error('ApplyWorkController->apply()：サーバ処理エラー', $e);
-            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+            $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_SERVER_ERROR)];
         }
 
         //JSONで結果返却
@@ -342,10 +342,10 @@ class ApplyWorkController extends BaseAppApiController
             });
         } catch (AspitNoRecordException $e) {
             $this->logger->debug('ApplyWorkController->cancel()：承認または却下済');
-            $data = ['result' => false, 'message' => "この申請は既に承認、または却下されています。"];
+            $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_FAILED_CANCEL_ALREADY_CONFIRMED)];
         } catch (AspitException $e) {
             $this->logger->error('ApplyWorkController->cancel()：サーバ処理エラー', $e);
-            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+            $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_SERVER_ERROR)];
         }
 
         //JSONで結果返却
