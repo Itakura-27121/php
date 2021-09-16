@@ -233,8 +233,13 @@ class WorkInfoController extends BaseAppApiController
                 }
 
                 $targetDate = $tmpDate->format('n/j');
-                $shiftSalary = sprintf('%s円', number_format($shiftSalaryValue));
-                $workSalary = sprintf('%s円', number_format($workSalaryValue));
+                if ($kintaiMaster->getByColName('概算給与表示フラグ')) {
+                    $shiftSalary = sprintf('%s円', number_format($shiftSalaryValue));
+                    $workSalary = sprintf('%s円', number_format($workSalaryValue));
+                } else {
+                    $shiftSalary = '';
+                    $workSalary = '';
+                }
                 $data['workDataList'][] = compact('targetDate', 'workType', 'anotherTenpoFlg', 'changeShiftFlg', 'shiftTenpoTime', 'shiftOuenTenpoTime', 'shiftBreak', 'shiftHour', 'shiftSalary', 'workTenpoTime', 'workOuenTenpoTime', 'workBreak', 'workHour', 'workSalary');
 
                 //翌日へ
@@ -243,9 +248,18 @@ class WorkInfoController extends BaseAppApiController
             $data += [
                 'workDay'       => sprintf('%s日', $workDayValue),
                 'workHour'      => sprintf('%s時間', $workHourValue),
-                'actualSalary'  => sprintf('%s円', number_format($actualSalaryValue)),
-                'plannedSalary' => sprintf('%s円', number_format($plannedSalaryValue)),
             ];
+            if ($kintaiMaster->getByColName('概算給与表示フラグ')) {
+                $data += [
+                    'actualSalary'  => sprintf('%s円', number_format($actualSalaryValue)),
+                    'plannedSalary' => sprintf('%s円', number_format($plannedSalaryValue)),
+                ];
+            } else {
+                $data += [
+                    'actualSalary'  => '',
+                    'plannedSalary' => '',
+                ];
+            }
         } catch (AspitDatabaseException $ignore) {
             $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_SERVER_ERROR)];
         }
