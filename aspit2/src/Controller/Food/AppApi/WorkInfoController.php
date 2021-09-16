@@ -6,20 +6,44 @@ declare(strict_types=1);
 
 namespace App\Controller\Food\AppApi;
 
+use App\Common\Enum\ConnectionNo;
+use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
+use App\Common\Utility\DateTimeUtility;
+use App\Common\Utility\Food\GetsudoTrait;
+use App\Controller\Food\AppApi\Dao\WorkInfoDao;
+use Cake\Event\Event;
 use Cake\Http\Response;
 
 /**
- * モバイルアプリ用APIのエントリ関連コントローラー。
+ * モバイルアプリ用APIの勤務予定・実績確認画面関連コントローラー。
  *
  * URL:/ASPIT_BASE/food/app_api/work-info/ と対応。
  *
  * @category Controller
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
  */
 class WorkInfoController extends BaseAppApiController
 {
     /**
-     * アクセスユーザデータ取得API
+     * ComponentのbeforeFilter()の後、Componentのstartup()の前に呼ばれる処理。
+     *
+     * アクションが存在しない場合でも呼ばれる。
+     *
+     * @param Event $event イベントオブジェクト
+     * @return Response|null
+     * @throws AspitException DBエラー発生時
+     */
+    public function beforeFilter(Event $event): ?Response
+    {
+        //・DB接続（勤怠DB接続）
+        $this->connectDatabase(ConnectionNo::KINTAI);
+
+        return parent::beforeFilter($event);
+    }
+
+    /**
+     * シフト・実績データリスト取得API
      *
      * URL:/ASPIT_BASE/food/app_api/work-info/ と対応。
      *
@@ -27,21 +51,210 @@ class WorkInfoController extends BaseAppApiController
      */
     public function index(): Response
     {
-        $data = [
-            'result'          => true,
-            'message'         => '',
-            'employeeName'    => 'テスト１',
-            'targetMonth'     => '2019年10月度',
-            'workDay'         => '15日',
-            'workHour'        => '105時間',
-            'actualSalary'    => '104,000円',
-            'plannedSalary'   => '105,000円',
-            'workDataList'    => [['targetDate' => '10/1','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/2','workType' => '公休','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '','time'  => ''],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => [''],'shiftHour' => '','shiftSalary' => '','workTenpoTime' => ['tenpo' => '','time'  => ''],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => [''],'workHour' => '','workSalary' => ''],['targetDate' => '10/3','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/4','workType' => '公休','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '','time'  => ''],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => [''],'shiftHour' => '','shiftSalary' => '','workTenpoTime' => ['tenpo' => '','time'  => ''],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => [''],'workHour' => '','workSalary' => ''],['targetDate' => '10/5','workType' => '公休','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '','time'  => ''],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => [''],'shiftHour' => '','shiftSalary' => '','workTenpoTime' => ['tenpo' => '','time'  => ''],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => [''],'workHour' => '','workSalary' => ''],['targetDate' => '10/6','workType' => '有休','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '','time'  => ''],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => [''],'shiftHour' => '','shiftSalary' => '','workTenpoTime' => ['tenpo' => '','time'  => ''],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => [''],'workHour' => '','workSalary' => ''],['targetDate' => '10/7','workType' => '通常','anotherTenpoFlg' => true,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '応援先店舗１','time'  => '13:00～14:00'],['tenpo' => '応援先店舗２','time'  => '15:00～18:00']],'shiftBreak' => ['12:00～13:00','14:00～15:00'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '応援先店舗１','time'  => '13:00～14:00'],['tenpo' => '応援先店舗２','time'  => '15:00～18:00']],'workBreak' => ['12:00～13:00','14:00～15:00'],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/8','workType' => '公休','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '','time'  => ''],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => [''],'shiftHour' => '','shiftSalary' => '','workTenpoTime' => ['tenpo' => '','time'  => ''],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => [''],'workHour' => '','workSalary' => ''],['targetDate' => '10/9','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/10','workType' => '公休','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '','time'  => ''],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => [''],'shiftHour' => '','shiftSalary' => '','workTenpoTime' => ['tenpo' => '','time'  => ''],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => [''],'workHour' => '','workSalary' => ''],['targetDate' => '10/11','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => true,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/12','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/13','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/14','workType' => '公休','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '','time'  => ''],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => [''],'shiftHour' => '','shiftSalary' => '','workTenpoTime' => ['tenpo' => '','time'  => ''],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => [''],'workHour' => '','workSalary' => ''],['targetDate' => '10/15','workType' => '通常','anotherTenpoFlg' => true,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '応援先店舗１','time'  => '13:00～14:00'],['tenpo' => '応援先店舗２','time'  => '15:00～18:00']],'shiftBreak' => ['12:00～13:00','14:00～15:00'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '応援先店舗１','time'  => '13:00～14:00'],['tenpo' => '応援先店舗２','time'  => '15:00～18:00']],'workBreak' => ['12:00～13:00','14:00～15:00'],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/16','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/17','workType' => '公休','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '','time'  => ''],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => [''],'shiftHour' => '','shiftSalary' => '','workTenpoTime' => ['tenpo' => '','time'  => ''],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => [''],'workHour' => '','workSalary' => ''],['targetDate' => '10/18','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/19','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/20','workType' => '公休','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '','time'  => ''],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => [''],'shiftHour' => '','shiftSalary' => '','workTenpoTime' => ['tenpo' => '','time'  => ''],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => [''],'workHour' => '','workSalary' => ''],['targetDate' => '10/21','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/22','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/23','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/24','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/25','workType' => '公休','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '','time'  => ''],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => [''],'shiftHour' => '','shiftSalary' => '','workTenpoTime' => ['tenpo' => '','time'  => ''],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => [''],'workHour' => '','workSalary' => ''],['targetDate' => '10/26','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/27','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/28','workType' => '公休','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '','time'  => ''],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => [''],'shiftHour' => '','shiftSalary' => '','workTenpoTime' => ['tenpo' => '','time'  => ''],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => [''],'workHour' => '','workSalary' => ''],['targetDate' => '10/29','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円'],['targetDate' => '10/30','workType' => '通常','anotherTenpoFlg' => false,'changeShiftFlg' => false,'shiftTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'shiftOuenTenpoTime' => [['tenpo' => '','time'  => '']],'shiftBreak' => ['13:00～13:45','15:00～15:45'],'shiftHour' => '7.25時間','shiftSalary' => '7,250円','workTenpoTime' => ['tenpo' => '勤務先店舗','time'  => '10:00～18:00'],'workOuenTenpoTime' => [['tenpo' => '','time'  => '']],'workBreak' => ['13:00～13:45','15:00～15:45',],'workHour' => '7.25時間','workSalary' => '7,250円']],
-        ];
+        $this->request->allowMethod(['get']);
+        $this->logger->debug('MyInfoController->index()');
+
+        $accessData = $this->getAspitAppAccessData();
+
+        try {
+            $dao = new WorkInfoDao($this);
+
+            //・勤怠マスタの取得
+            $kintaiMaster = $dao->selectKintaiMaster($accessData);
+            if ($accessData->isShain()) {
+                $shimeDay = $kintaiMaster->getByColName('締日');
+                $getsudoFlag = $kintaiMaster->getByColName('月度ﾌﾗｸﾞ');
+            } else {
+                $shimeDay = $kintaiMaster->getByColName('締日PA');
+                $getsudoFlag = $kintaiMaster->getByColName('月度ﾌﾗｸﾞPA');
+            }
+
+            //・月度、月度開始日、月度終了日(yyyy/MM/dd)の取得
+            $getsudo = $this->getGetsudo('today', $shimeDay, $getsudoFlag);
+            $getsudoDate = $this->getGetsudoDate($getsudo, $shimeDay, $getsudoFlag);
+
+            //・シフト予定データ取得
+            $shiftKintaiData = $dao->selectShiftKintaiData($accessData, $getsudoDate);
+            $shiftOuenData = $dao->selectShiftOuenData($accessData, $getsudoDate);
+            $shiftApplyData = $dao->selectShiftApplyData($accessData, $getsudoDate);
+            $shiftApplyDefault = $dao->selectShiftApplyDefault($accessData, $getsudoDate);
+            $staffingData = $dao->selectStaffingData($accessData, $getsudoDate);
+            $monthSalaryData = $dao->selectMonthSalaryData($accessData, $getsudo);
+
+            //・勤務実績データ取得
+            $workKintaiData = $dao->selectWorkKintaiData($accessData, $getsudoDate);
+            $workOuenData = $dao->selectWorkOuenData($accessData, $getsudoDate);
+
+            //・処理結果
+            $data = [
+                'result'       => true,
+                'message'      => '',
+                'employeeName' => $accessData->employeeName(),
+                'targetMonth'  => date_create_immutable($getsudo . '/01')->format('Y年n月度'),
+                'workDataList' => [],
+            ];
+            $workDayValue = 0;
+            $workHourValue = 0;
+            $actualSalaryValue = 0;
+            $plannedSalaryValue = 0;
+
+            $today = date_create_immutable('today');
+            $tmpDate = date_create_immutable($getsudoDate['from']);
+            $toDate = date_create_immutable($getsudoDate['to']);
+
+            while ($tmpDate <= $toDate) {
+                $targetYmd = $tmpDate->format(DateTimeUtility::DATE);
+
+                $workType = '公休';
+                $anotherTenpoFlg = false;
+                $changeShiftFlg = false;
+                $shiftTenpoTime = ['tenpo' => '', 'time' => ''];
+                $shiftOuenTenpoTime = [];
+                $shiftBreak = [];
+                $shiftHour = '';
+                $shiftSalaryValue = 0;
+                $workTenpoTime = [];
+                $workOuenTenpoTime = [];
+                $workBreak = [];
+                $workHour = '';
+                $workSalaryValue = 0;
+
+                //[E_勤怠F]、[E_応援F]のデータより
+                if (array_key_exists($targetYmd, $shiftKintaiData)) {
+                    $shiftKintai = $shiftKintaiData[$targetYmd];
+                    $workType = $shiftKintai['勤務区分名称'];
+                    $shiftTenpoTime['tenpo'] = $shiftKintai['店舗名称'];
+                    if ($shiftKintai['出勤時間'] || $shiftKintai['退勤時間']) {
+                        $shiftTenpoTime['time'] = sprintf('%s～%s', $shiftKintai['出勤時間'], $shiftKintai['退勤時間']);
+                    }
+                    if ($shiftKintai['休憩1開始時間'] || $shiftKintai['休憩1終了時間']) {
+                        $shiftBreak[] = sprintf('%s～%s', $shiftKintai['休憩1開始時間'], $shiftKintai['休憩1終了時間']);
+                    }
+                    if ($shiftKintai['休憩2開始時間'] || $shiftKintai['休憩2終了時間']) {
+                        $shiftBreak[] = sprintf('%s～%s', $shiftKintai['休憩2開始時間'], $shiftKintai['休憩2終了時間']);
+                    }
+                    if ($shiftKintai['休憩3開始時間'] || $shiftKintai['休憩3終了時間']) {
+                        $shiftBreak[] = sprintf('%s～%s', $shiftKintai['休憩3開始時間'], $shiftKintai['休憩3終了時間']);
+                    }
+                    $shiftHour = sprintf('%s時間', $shiftKintai['実労働時間']);
+
+                    if (array_key_exists($targetYmd, $shiftOuenData)) {
+                        $shiftOuenList = $shiftOuenData[$targetYmd];
+                        foreach ($shiftOuenList as $shiftOuen) {
+                            if ($shiftKintai['店舗CD'] !== $shiftOuen['店舗CD']) {
+                                $anotherTenpoFlg = true;
+                                break;
+                            }
+                        }
+                        $shiftOuenTenpoTime = array_map(function ($shiftOuen) {
+                            return [
+                                'tenpo' => $shiftOuen['店舗名称'],
+                                'time'  => sprintf('%s～%s', $shiftOuen['応援開始時間'], $shiftOuen['応援終了時間']),
+                            ];
+                        }, $shiftOuenList);
+                    }
+                }
+
+                //[E_ｼﾌﾄ申請F]、[E_人員配置F]のデータより
+                if (array_key_exists($targetYmd, $shiftApplyData)) {
+                    $shiftApplyItem = $shiftApplyData[$targetYmd];
+                } else {
+                    $shiftApplyItem = $shiftApplyDefault[$targetYmd];
+                }
+                if (array_key_exists($targetYmd, $staffingData)) {
+                    $staffingItem = $staffingData[$targetYmd];
+                    if (count($shiftApplyItem) !== count($staffingItem)) {
+                        $changeShiftFlg = true;
+                    } else {
+                        $count = count($shiftApplyItem);
+                        for ($idx = 0; $idx < $count; $idx++) {
+                            if (($shiftApplyItem[$idx]['店舗CD'] !== $staffingItem[$idx]['店舗CD']) ||
+                                ($shiftApplyItem[$idx]['勤務区分'] !== $staffingItem[$idx]['勤務区分']) ||
+                                ($shiftApplyItem[$idx]['出勤時間'] !== $staffingItem[$idx]['出勤時間']) ||
+                                ($shiftApplyItem[$idx]['退勤時間'] !== $staffingItem[$idx]['退勤時間'])) {
+                                $changeShiftFlg = true;
+                                break;
+                            }
+                        }
+                    }
+                    $shiftSalaryValue = array_reduce($staffingItem, function ($carry, $staffing) {
+                        $carry += $staffing['人件費'];
+                        return $carry;
+                    }, 0);
+                } else {
+                    $changeShiftFlg = true;
+                }
+
+                //[E_月給人件費F]のデータより
+                if ($monthSalaryData) {
+                    if ($tmpDate == $toDate) {
+                        $shiftSalaryValue += $monthSalaryData['月末人件費'];
+                    } else {
+                        $shiftSalaryValue += $monthSalaryData['日割人件費'];
+                    }
+                }
+
+                if ($tmpDate > $today) {
+                    //未来日の場合
+                    $plannedSalaryValue += $shiftSalaryValue;
+                }
+
+                //[B_勤怠実績F]、[B_応援実績F]のデータより
+                if (array_key_exists($targetYmd, $workKintaiData)) {
+                    $workKintai = $workKintaiData[$targetYmd];
+                    $workTenpoTime['tenpo'] = $workKintai['店舗名称'];
+                    if ($workKintai['出勤時間'] || $workKintai['退勤時間']) {
+                        $workTenpoTime['time'] = sprintf('%s～%s', $workKintai['出勤時間'], $workKintai['退勤時間']);
+                    }
+                    if ($workKintai['休憩1開始時間'] || $workKintai['休憩1終了時間']) {
+                        $workBreak[] = sprintf('%s～%s', $workKintai['休憩1開始時間'], $workKintai['休憩1終了時間']);
+                    }
+                    if ($workKintai['休憩2開始時間'] || $workKintai['休憩2終了時間']) {
+                        $workBreak[] = sprintf('%s～%s', $workKintai['休憩2開始時間'], $workKintai['休憩2終了時間']);
+                    }
+                    if ($workKintai['休憩3開始時間'] || $workKintai['休憩3終了時間']) {
+                        $workBreak[] = sprintf('%s～%s', $workKintai['休憩3開始時間'], $workKintai['休憩3終了時間']);
+                    }
+                    $workHour = sprintf('%s時間', 0 + $workKintai['実労働時間']);
+                    if (array_key_exists($targetYmd, $workOuenData)) {
+                        $workOuenTenpoTime = array_map(function ($shiftOuen) {
+                            return [
+                                'tenpo' => $shiftOuen['店舗名称'],
+                                'time'  => sprintf('%s～%s', $shiftOuen['応援開始時間'], $shiftOuen['応援終了時間']),
+                            ];
+                        }, $workOuenData[$targetYmd]);
+                    }
+                    $workSalaryValue = (int)$workKintai['人件費'];
+
+                    $workDayValue += 1;
+                    $workHourValue += $workKintai['実労働時間'];
+                    $actualSalaryValue += $workSalaryValue;
+                    $plannedSalaryValue += $workSalaryValue;
+                }
+
+                $targetDate = $tmpDate->format('n/j');
+                $shiftSalary = sprintf('%s円', number_format($shiftSalaryValue));
+                $workSalary = sprintf('%s円', number_format($workSalaryValue));
+                $data['workDataList'][] = compact('targetDate', 'workType', 'anotherTenpoFlg', 'changeShiftFlg', 'shiftTenpoTime', 'shiftOuenTenpoTime', 'shiftBreak', 'shiftHour', 'shiftSalary', 'workTenpoTime', 'workOuenTenpoTime', 'workBreak', 'workHour', 'workSalary');
+
+                //翌日へ
+                $tmpDate = $tmpDate->modify('+1 day');
+            }
+            $data += [
+                'workDay'       => sprintf('%s日', $workDayValue),
+                'workHour'      => sprintf('%s時間', $workHourValue),
+                'actualSalary'  => sprintf('%s円', number_format($actualSalaryValue)),
+                'plannedSalary' => sprintf('%s円', number_format($plannedSalaryValue)),
+            ];
+        } catch (AspitDatabaseException $ignore) {
+            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+        }
 
         //JSONで結果返却
         $this->autoRender = false;
         $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         return $this->response;
     }
+
+    use GetsudoTrait;
 }
