@@ -263,6 +263,7 @@ SQL;
      */
     public function selectMonthDetails(AspitAppAccessData $accessData, KintaiMaster $kintaiMaster, string $from, string $to): array
     {
+        /** @noinspection SqlResolve */
         $sql = <<<'SQL'
 SELECT
  COUNT(*) AS days
@@ -289,7 +290,7 @@ SQL;
                 sprintf('勤務時間：%s時間', floatval($data['hours'])),
             ];
             if ($kintaiMaster->getByColName('概算給与表示フラグ')) {
-                $result[] = sprintf('概算給与：%s円', number_format((int)$data['salary'], 0, '.', ','));
+                $result[] = sprintf('概算給与：%s円', number_format((int)$data['salary']));
             }
             return $result;
         } catch (AspitNoRecordException $e) {
