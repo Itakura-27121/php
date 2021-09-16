@@ -55,7 +55,8 @@
             + (object)
                 + targetDate: `2021/08/17` (number) - 対象日付
                 + editable: true (boolean) - 編集可否（勤怠締済の場合false）
-                + applyStatus: 0 (number) - 申請ステータス（0:申請データ無し、1:未承認）
+                + applyStatus: 0 (number) - 申請ステータス（0:未申請、1:申請済）
+                + approvalStatus: 0 (number) - 承認ステータス（0:未承認、1:承認、2:却下）
                 + workState: 0 (number) - 勤務状況（0:出勤、1:休暇）
                 + workTypeCode: 0 (number) - 勤務区分
                 + workTypeName: `通常` (number) - 勤務区分名称

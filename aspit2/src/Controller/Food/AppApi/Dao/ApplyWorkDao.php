@@ -334,6 +334,7 @@ SELECT
  targetDate
 ,CASE WHEN targetDate > :kintaiShimeDate THEN 1 ELSE 0 END AS editable
 ,1 AS applyStatus
+,approvalStatus
 ,勤務区分.workState
 ,勤務区分.workTypeCode
 ,勤務区分.workTypeName
@@ -350,6 +351,7 @@ SELECT
  FROM
 (SELECT
  [年月日] AS targetDate
+,[承認ステータス] AS approvalStatus
 ,[申請_勤務区分] AS workTypeCode
 ,[申請_出勤時間] AS workTimeF
 ,[申請_退勤時間] AS workTimeT
@@ -367,6 +369,7 @@ SELECT
 ,[社員CD]
 ,[申請日時]
 ,[申請理由]
+,[承認ステータス]
 ,[申請_勤務区分]
 ,[申請_出勤時間]
 ,[申請_退勤時間]
@@ -386,6 +389,7 @@ SELECT
  UNION ALL
 SELECT
  [年月日] AS targetDate
+,0 AS approvalStatus
 ,[勤務区分] AS workTypeCode
 ,[出勤時間] AS workTimeF
 ,[退勤時間] AS workTimeT

@@ -7,9 +7,10 @@
 パスワード変更の送信処理。
 
 + Request (application/json)
+    + Headers
+        + Authorization: Bearer access_token - アクセストークン
     + Attributes
-        + firstPassword: `password` (string, required) - パスワード
-        + secondPassword: `password` (string, required) - パスワード（確認）
+        + password: `password` (string, required) - 新しいパスワード
 
 + Response 200 (application/json)
     + Attributes
