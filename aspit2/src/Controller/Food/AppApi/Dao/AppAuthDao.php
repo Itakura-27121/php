@@ -226,7 +226,7 @@ SQL;
     }
 
     /**
-     * [Z_APPログオン情報]への登録および、アクセストークンの生成処理。
+     * [M_APPパスワード] の更新処理。
      *
      * @param AspitAppAccessData $accessData   アクセスデータ
      * @param string             $passwordHash パスワードハッシュ

@@ -115,7 +115,7 @@ class ApplyShiftController extends BaseAppApiController
         //日付範囲を算出
         $fromLimit = date_create_immutable('tomorrow');
         $toLimit = date_create_immutable('today + 3 month')->modify('last day of');
-        $to = $baseDate->modify('-' . $baseDate->format('w') . ' day')->modify('+41 day');
+        $to = $baseDate->modify('-' . $baseDate->format('w') . ' day')->modify('+34 day');
         //$this->logger->debug('ApplyShiftController->list : to＝' . $to->format(DateTimeUtility::DATE));
         //$this->logger->debug('ApplyShiftController->list : fromLimit＝' . $fromLimit->format(DateTimeUtility::DATE));
         //$this->logger->debug('ApplyShiftController->list : toLimit＝' . $toLimit->format(DateTimeUtility::DATE));
@@ -165,7 +165,7 @@ class ApplyShiftController extends BaseAppApiController
 
         //・シフト申請期限日取得
         $kintaiMaster = $dao->selectKintaiMaster($accessData);
-        $shiftLimitDate = $this->caluculateShiftLimitDate($kintaiMaster);
+        $shiftLimitDate = $this->calculateShiftLimitDate($kintaiMaster);
 
         //・シフト・休暇申請データ取得
         $shiftDefaultMap = $dao->selectShiftApplyDefault($accessData, $from->format(DateTimeUtility::DATE), $to->format(DateTimeUtility::DATE), $shiftLimitDate);
@@ -240,7 +240,7 @@ class ApplyShiftController extends BaseAppApiController
      * @param KintaiMaster $kintaiMaster 勤怠マスタのレコードデータ
      * @return string シフト申請期限日（※期限なし時はシステム日付）
      */
-    private function caluculateShiftLimitDate(KintaiMaster $kintaiMaster): string
+    private function calculateShiftLimitDate(KintaiMaster $kintaiMaster): string
     {
         $shiftLimitDay = $kintaiMaster->getByColName('ｼﾌﾄ申請締');
         $shiftLimitKubun = $kintaiMaster->getByColName('ｼﾌﾄ申請締区分');
@@ -278,7 +278,7 @@ class ApplyShiftController extends BaseAppApiController
 
                 //・シフト申請期限日取得
                 $kintaiMaster = $dao->selectKintaiMaster($accessData);
-                $shiftLimitDate = $this->caluculateShiftLimitDate($kintaiMaster);
+                $shiftLimitDate = $this->calculateShiftLimitDate($kintaiMaster);
 
                 $targetDate = $requestData['targetDate'];
                 if ($targetDate < $shiftLimitDate) {
@@ -286,12 +286,10 @@ class ApplyShiftController extends BaseAppApiController
                     return ['result' => false, 'message' => "シフト申請期限（{$shiftLimitDate}）を過ぎているため、申請できません。"];
                 }
 
-                $applyDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
                 //・勤怠申請データ事前削除
                 $dao->deleteShiftApply($accessData, $targetDate);
                 //・勤怠申請データ登録
-                $dao->insertShiftApply($accessData, $requestData, $applyDateTime);
+                $dao->insertShiftApply($accessData, $requestData);
 
                 return ['result' => true, 'message' => ''];
             });
