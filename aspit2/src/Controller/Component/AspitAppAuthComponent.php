@@ -38,7 +38,7 @@ class AspitAppAuthComponent extends Component
         /* @var BaseAppApiController $controller */
         $controller = $event->getSubject();
         $logger = $controller->getLogger();
-        $logger->debug('AspitAppAuthComponent->startup()');
+        //$logger->debug('AspitAppAuthComponent->startup()');
         if ($this->_disableAccessTokenAuthentication) {
             //$logger->debug('アクセストークン認証無効');
             return null;
@@ -61,11 +61,14 @@ class AspitAppAuthComponent extends Component
                 //無効なアクセストークンor期限切れ
             } catch (AspitDatabaseException $e) {
                 //DBエラー
+                $logger->error('アクセストークン認証エラー', $e);
             }
         }
         $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_AUTHENTICATION_ERROR)];
         $controller->disableAutoRender();
-        $controller->response = $controller->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+        $controller->response = $controller->response->withType('application/json')
+            ->withStatus(401)
+            ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         return $controller->response;
     }
 
