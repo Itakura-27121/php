@@ -113,7 +113,7 @@ class WorkInfoController extends BaseAppApiController
                 $shiftBreak = [];
                 $shiftHour = '';
                 $shiftSalaryValue = 0;
-                $workTenpoTime = [];
+                $workTenpoTime = ['tenpo' => '', 'time' => ''];
                 $workOuenTenpoTime = [];
                 $workBreak = [];
                 $workHour = '';
