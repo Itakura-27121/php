@@ -103,7 +103,11 @@ SQL;
             $stmt->bindIntValue('kind', $kind);
 
             //複数項目取得
-            $result[] = $stmt->selectArrayData();
+            $list = $stmt->selectArrayData();
+            $result[] = array_map(function ($item) {
+                $item['workTypeCode'] = intval($item['workTypeCode']);
+                return $item;
+            }, $list);
         }
         return $result;
     }
@@ -445,6 +449,11 @@ SQL;
         $list = $stmt->selectArrayData();
 
         return array_reduce($list, function ($carry, $item) {
+            $item['editable'] = boolval($item['editable']);
+            $item['applyStatus'] = intval($item['applyStatus']);
+            $item['approvalStatus'] = intval($item['approvalStatus']);
+            $item['workState'] = intval($item['workState']);
+            $item['workTypeCode'] = intval($item['workTypeCode']);
             $carry[$item['targetDate']] = $item;
             return $carry;
         }, []);
@@ -545,6 +554,8 @@ SQL;
                 $carry[$targetDate] = [];
             }
             unset($item['targetDate']);
+            $item['tenpoCode'] = intval($item['tenpoCode']);
+            $item['bushoCode'] = intval($item['bushoCode']);
             $carry[$targetDate][] = $item;
             return $carry;
         }, []);

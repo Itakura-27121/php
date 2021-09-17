@@ -70,9 +70,9 @@ class ApplyWorkController extends BaseAppApiController
             $data = [
                 'result'              => true,
                 'message'             => '',
-                'minuteIntervalWorkF' => $kintaiMaster->getByColName('出勤時間まるめ分'),
-                'minuteIntervalWorkT' => $kintaiMaster->getByColName('退勤時間まるめ分'),
-                'minuteIntervalRest'  => $kintaiMaster->getByColName('休憩時間まるめ分'),
+                'minuteIntervalWorkF' => intval($kintaiMaster->getByColName('出勤時間まるめ分')),
+                'minuteIntervalWorkT' => intval($kintaiMaster->getByColName('退勤時間まるめ分')),
+                'minuteIntervalRest'  => intval($kintaiMaster->getByColName('休憩時間まるめ分')),
                 'workTypeWorkList'    => $workTypeWorkList,
                 'workTypeHolidayList' => $workTypeHolidayList,
             ];
@@ -180,7 +180,7 @@ class ApplyWorkController extends BaseAppApiController
                 //申請データ無し時は公休
                 $applyData = [
                     'targetDate'     => $targetDate,
-                    'editable'       => $targetDate > $kintaiShimeDate ? 1 : 0,
+                    'editable'       => ($targetDate > $kintaiShimeDate),
                     'applyStatus'    => 0,
                     'approvalStatus' => 0,
                     'workState'      => 1,

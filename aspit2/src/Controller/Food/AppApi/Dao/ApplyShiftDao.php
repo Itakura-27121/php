@@ -76,7 +76,7 @@ class ApplyShiftDao extends BaseAppKintaiDao
         $list = $dao->getShiftPatternList($accessData->kigyoCode(), "1", $employee['店舗CD'], $employee['新店舗CD']);
         return array_map(function ($item) {
             return [
-                'patternCode' => $item['ﾊﾟﾀｰﾝｺｰﾄﾞ'],
+                'patternCode' => intVal($item['ﾊﾟﾀｰﾝｺｰﾄﾞ']),
                 'patternName' => $item['ﾊﾟﾀｰﾝ名称'],
                 'workTimeF'   => $item['開始時刻'],
                 'workTimeT'   => $item['終了時刻'],
@@ -203,7 +203,6 @@ SELECT
   WHEN 7 THEN (CASE WHEN [出勤区分6] = 1 THEN '' ELSE [出勤時間終了6] END)
   END
  END AS workTimeT
-
 ,CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
  THEN (CASE WHEN [出勤区分7] = 1 THEN '' ELSE [休憩開始時間7] END)
  ELSE
@@ -305,6 +304,10 @@ SQL;
         $list = $stmt->selectArrayData();
 
         return array_reduce($list, function ($carry, $item) {
+            $item['editable'] = boolval($item['editable']);
+            $item['applyStatus'] = 0;
+            $item['shiftType'] = intval($item['shiftType']);
+            $item['workTypeCode'] = intval($item['workTypeCode']);
             $carry[$item['targetDate']] = $item;
             return $carry;
         }, []);

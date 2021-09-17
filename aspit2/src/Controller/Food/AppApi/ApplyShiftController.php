@@ -74,8 +74,8 @@ class ApplyShiftController extends BaseAppApiController
             $data = [
                 'result'              => true,
                 'message'             => '',
-                'enableApplyShift'    => $kintaiMaster->getByColName('シフト申請使用フラグ'),
-                'enableApplyRest'     => $kintaiMaster->getByColName('休暇申請使用フラグ'),
+                'enableApplyShift'    => boolval($kintaiMaster->getByColName('シフト申請使用フラグ')),
+                'enableApplyRest'     => boolval($kintaiMaster->getByColName('休暇申請使用フラグ')),
                 'shiftStartTime'      => $shiftStartTime,
                 'workTypeWorkList'    => $workTypeWorkList,
                 'workTypeHolidayList' => $workTypeHolidayList,
@@ -180,9 +180,10 @@ class ApplyShiftController extends BaseAppApiController
                 $targetList = $shiftMap[$targetDate];
                 $applyData = [
                     'targetDate'   => $targetDate,
-                    'editable'     => $targetList[0]['editable'],
+                    'editable'     => boolVal($targetList[0]['editable']),
+                    'applyStatus'  => 1,
                     'shiftType'    => 0,
-                    'workTypeCode' => $targetList[0]['workTypeCode'],
+                    'workTypeCode' => intVal($targetList[0]['workTypeCode']),
                     'workTypeName' => $targetList[0]['workTypeName'],
                     'workTypeAbbr' => $targetList[0]['workTypeAbbr'],
                     'workTimeF'    => '',
@@ -227,7 +228,7 @@ class ApplyShiftController extends BaseAppApiController
                 $applyData = $shiftDefaultMap[$targetDate];
             }
 
-            $this->logger->debug("ApplyShiftController->getListLogic : targetDate＝" . $targetDate . " applyData[workTypeCode]＝" . $applyData['workTypeCode']);
+            //$this->logger->debug("ApplyShiftController->getListLogic : targetDate＝" . $targetDate . " applyData[workTypeCode]＝" . $applyData['workTypeCode']);
             $list[] = $applyData;
             $tmpDate = $tmpDate->modify('+1 day');
         }
