@@ -6,14 +6,11 @@ declare(strict_types=1);
 
 namespace App\Controller\Food\AppApi\Dao;
 
-use App\Common\Dao\BaseAspitDao;
 use App\Common\Dao\Food\Kintai\KintaiDao;
-use App\Common\Enum\ConnectionNo;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitAppAccessData;
-use App\Common\Item\AspitItem;
 use App\Common\Item\Food\Kintai\KintaiMaster;
 
 /**
@@ -22,33 +19,10 @@ use App\Common\Item\Food\Kintai\KintaiMaster;
  * ApplyShiftControllerから呼ばれる想定
  *
  * @category DataAccessObject
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
-class ApplyShiftDao extends BaseAspitDao
+class ApplyShiftDao extends BaseAppKintaiDao
 {
-    /**
-     * コンストラクタ。
-     *
-     * @param AspitItem $info Aspit基盤情報。
-     */
-    public function __construct(AspitItem $info)
-    {
-        parent::__construct($info, ConnectionNo::KINTAI);
-    }
-
-    /**
-     * 勤怠マスタの取得処理。
-     *
-     * @param AspitAppAccessData $accessData アクセスデータ
-     * @return KintaiMaster 勤怠マスタのレコードデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectKintaiMaster(AspitAppAccessData $accessData): KintaiMaster
-    {
-        $dao = new ApplyWorkDao($this->info);
-        return $dao->selectKintaiMaster($accessData);
-    }
-
     /**
      * シフト開始時間の取得処理。
      *
@@ -102,7 +76,7 @@ class ApplyShiftDao extends BaseAspitDao
         $list = $dao->getShiftPatternList($accessData->kigyoCode(), "1", $employee['店舗CD'], $employee['新店舗CD']);
         return array_map(function ($item) {
             return [
-                'patternCode' => $item['ﾊﾟﾀｰﾝｺｰﾄﾞ'],
+                'patternCode' => intVal($item['ﾊﾟﾀｰﾝｺｰﾄﾞ']),
                 'patternName' => $item['ﾊﾟﾀｰﾝ名称'],
                 'workTimeF'   => $item['開始時刻'],
                 'workTimeT'   => $item['終了時刻'],
@@ -229,7 +203,6 @@ SELECT
   WHEN 7 THEN (CASE WHEN [出勤区分6] = 1 THEN '' ELSE [出勤時間終了6] END)
   END
  END AS workTimeT
-
 ,CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
  THEN (CASE WHEN [出勤区分7] = 1 THEN '' ELSE [休憩開始時間7] END)
  ELSE
@@ -331,6 +304,10 @@ SQL;
         $list = $stmt->selectArrayData();
 
         return array_reduce($list, function ($carry, $item) {
+            $item['editable'] = boolval($item['editable']);
+            $item['applyStatus'] = 0;
+            $item['shiftType'] = intval($item['shiftType']);
+            $item['workTypeCode'] = intval($item['workTypeCode']);
             $carry[$item['targetDate']] = $item;
             return $carry;
         }, []);

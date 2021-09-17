@@ -28,7 +28,7 @@ use Throwable;
  *
  * @property AspitAppAuthComponent $AspitAppAuth
  * @category Controller
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
 abstract class BaseAppApiController extends Controller implements AspitItem
 {

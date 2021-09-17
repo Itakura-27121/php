@@ -3,7 +3,7 @@
 /**
  * メッセージ定義JavaScriptファイル。
  *
- * @version 19.7.1.150618
+ * @version 21.9.16.163431
  */
 
 var CODE_SUCCESSFUL = 0;
@@ -103,6 +103,14 @@ var CODE_FOOD_REQUIRED_BUTTON_FOR_EDIT = 4019;
 var CODE_FOOD_REQUIRED_SELECT_COLUMNS_FOR_FIXED = 4020;
 var CODE_FOOD_FIXED_ITEM_CAN_NOT_RELEASE = 4021;
 var CODE_FOOD_VALIDATE_SELECTION_REQUIRED_DELETE_SHOKUZAI = 4022;
+var CODE_APP_AUTHENTICATION_ERROR = 5001;
+var CODE_APP_UNDER_MAINTENANCE = 5002;
+var CODE_APP_INVALID_PASSWORD = 5003;
+var CODE_APP_BIRTHDAY_UNKNOWN = 5004;
+var CODE_APP_SERVER_ERROR = 5005;
+var CODE_APP_FAILED_APPLY_KINTAI_FIXED = 5006;
+var CODE_APP_FAILED_CANCEL_ALREADY_CONFIRMED = 5007;
+var CODE_APP_FAILED_APPLY_SHIFT_LIMIT_OVER = 5008;
 
 /**
  * メッセージの取得処理。
@@ -405,6 +413,30 @@ function getAspitMessage(code)
         break;
     case 4022:
         message = "対象が選択されていません。\n検索結果より、削除予定を解除する食材を選択してください。\n（複数選択可）";
+        break;
+    case 5001:
+        message = "認証エラーです。";
+        break;
+    case 5002:
+        message = "メンテナンス中のため、ログオンできません。\nメンテナンスの終了までお待ちください。";
+        break;
+    case 5003:
+        message = "企業コードまたは従業員コードまたはパスワードの入力内容が不正です。";
+        break;
+    case 5004:
+        message = "生年月日が設定されていないためログオンできません。\n店舗に問い合わせてください。";
+        break;
+    case 5005:
+        message = "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。";
+        break;
+    case 5006:
+        message = "勤怠締済のため、申請できません。";
+        break;
+    case 5007:
+        message = "この申請は既に承認、または却下されています。";
+        break;
+    case 5008:
+        message = "シフト申請期限「%1$s」を過ぎているため、申請できません。";
         break;
     }
     //パラメータ置換処理

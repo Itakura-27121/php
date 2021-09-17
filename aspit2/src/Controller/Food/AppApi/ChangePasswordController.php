@@ -16,7 +16,7 @@ use Cake\Http\Response;
  * URL:/ASPIT_BASE/food/app_api/change-password/ と対応。
  *
  * @category Controller
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
 class ChangePasswordController extends BaseAppApiController
 {
@@ -41,7 +41,7 @@ class ChangePasswordController extends BaseAppApiController
             $data = ['result' => true, 'message' => ''];
         } catch (AspitDatabaseException $e) {
             $this->logger->error('ChangePasswordController->change：サーバ処理エラー', $e);
-            $data = ['result' => false, 'message' => "サーバ処理エラーが発生しました。\nしばらく時間をあけてから再度実行してください。\n問題が解決しない場合は、お手数ですが店舗までお問い合わせください。"];
+            $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_SERVER_ERROR)];
         }
 
         //JSONで結果返却

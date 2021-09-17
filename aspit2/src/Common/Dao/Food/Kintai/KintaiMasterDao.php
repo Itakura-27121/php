@@ -20,7 +20,7 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category DataAccessObject
  * @version  Rev 18.4.16  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 吉村
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 [勤怠シフトアプリ使用フラグ]～[休暇申請使用フラグ]を追加 by 吉村
  */
 class KintaiMasterDao extends BaseKintaiDao
 {

@@ -21,7 +21,7 @@ use App\Common\Utility\DateTimeUtility;
  * AppController、AspitAppAuthComponent、ChangePasswordController、MyInfoControllerから呼ばれる想定
  *
  * @category DataAccessObject
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 新規作成 吉村
  */
 class AppAuthDao extends BaseAspitDao
 {
@@ -67,6 +67,11 @@ SELECT
  WHERE [M_社員].[企業CD] = :kigyoCode
  AND [M_社員].[社員CD] = :employeeCode
  AND [M_社員].[退社年月日] >= CONVERT(VARCHAR, GETDATE(), 111)
+ AND EXISTS
+(SELECT * FROM [M_勤怠基本] WITH(NOLOCK)
+ WHERE [M_勤怠基本].[企業CD] = [M_社員].[企業CD]
+ AND [M_勤怠基本].[勤怠シフトアプリ使用フラグ] = 1
+)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

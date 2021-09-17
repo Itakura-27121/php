@@ -6,15 +6,11 @@ declare(strict_types=1);
 
 namespace App\Controller\Food\AppApi\Dao;
 
-use App\Common\Dao\BaseAspitDao;
-use App\Common\Dao\Food\Kintai\KintaiMasterDao;
-use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitAppAccessData;
-use App\Common\Item\AspitItem;
 use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Utility\Food\GetsudoTrait;
 use App\Controller\Food\Kintai\Dao\Tbf010Dao;
@@ -25,36 +21,10 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
  * ApplyWorkControllerから呼ばれる想定
  *
  * @category DataAccessObject
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
-class ApplyWorkDao extends BaseAspitDao
+class ApplyWorkDao extends BaseAppKintaiDao
 {
-    /**
-     * コンストラクタ。
-     *
-     * @param AspitItem $info Aspit基盤情報。
-     */
-    public function __construct(AspitItem $info)
-    {
-        parent::__construct($info, ConnectionNo::KINTAI);
-    }
-
-    /**
-     * 勤怠マスタの取得処理。
-     *
-     * @param AspitAppAccessData $accessData アクセスデータ
-     * @return KintaiMaster 勤怠マスタのレコードデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectKintaiMaster(AspitAppAccessData $accessData): KintaiMaster
-    {
-        $kigyoCode = $accessData->kigyoCode();
-        $tenpoCode = $accessData->tenpoCode();
-        $dao = new KintaiMasterDao($this->info);
-        $array = $dao->selectTmpKintaiMaster($kigyoCode, [$tenpoCode]);
-        return $array[$tenpoCode];
-    }
-
     /**
      * 勤務区分リストの取得処理。
      *
@@ -133,7 +103,11 @@ SQL;
             $stmt->bindIntValue('kind', $kind);
 
             //複数項目取得
-            $result[] = $stmt->selectArrayData();
+            $list = $stmt->selectArrayData();
+            $result[] = array_map(function ($item) {
+                $item['workTypeCode'] = intval($item['workTypeCode']);
+                return $item;
+            }, $list);
         }
         return $result;
     }
@@ -364,6 +338,7 @@ SELECT
  targetDate
 ,CASE WHEN targetDate > :kintaiShimeDate THEN 1 ELSE 0 END AS editable
 ,1 AS applyStatus
+,approvalStatus
 ,勤務区分.workState
 ,勤務区分.workTypeCode
 ,勤務区分.workTypeName
@@ -380,6 +355,7 @@ SELECT
  FROM
 (SELECT
  [年月日] AS targetDate
+,[承認ステータス] AS approvalStatus
 ,[申請_勤務区分] AS workTypeCode
 ,[申請_出勤時間] AS workTimeF
 ,[申請_退勤時間] AS workTimeT
@@ -397,6 +373,7 @@ SELECT
 ,[社員CD]
 ,[申請日時]
 ,[申請理由]
+,[承認ステータス]
 ,[申請_勤務区分]
 ,[申請_出勤時間]
 ,[申請_退勤時間]
@@ -416,6 +393,7 @@ SELECT
  UNION ALL
 SELECT
  [年月日] AS targetDate
+,0 AS approvalStatus
 ,[勤務区分] AS workTypeCode
 ,[出勤時間] AS workTimeF
 ,[退勤時間] AS workTimeT
@@ -470,7 +448,12 @@ SQL;
         //複数項目取得
         $list = $stmt->selectArrayData();
 
-        return array_reduce($list, function ($carry, $item){
+        return array_reduce($list, function ($carry, $item) {
+            $item['editable'] = boolval($item['editable']);
+            $item['applyStatus'] = intval($item['applyStatus']);
+            $item['approvalStatus'] = intval($item['approvalStatus']);
+            $item['workState'] = intval($item['workState']);
+            $item['workTypeCode'] = intval($item['workTypeCode']);
             $carry[$item['targetDate']] = $item;
             return $carry;
         }, []);
@@ -488,7 +471,7 @@ SQL;
      * @return array [日付:応援申請データのリスト]のリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOuenApplyList(AspitAppAccessData $accessData, string $from, string $to):array
+    public function selectOuenApplyList(AspitAppAccessData $accessData, string $from, string $to): array
     {
         /** @noinspection SqlResolve */
         $sql = <<<'SQL'
@@ -565,12 +548,14 @@ SQL;
         //複数項目取得
         $list = $stmt->selectArrayData();
 
-        return array_reduce($list, function ($carry, $item){
+        return array_reduce($list, function ($carry, $item) {
             $targetDate = $item['targetDate'];
             if (!array_key_exists($targetDate, $carry)) {
                 $carry[$targetDate] = [];
             }
             unset($item['targetDate']);
+            $item['tenpoCode'] = intval($item['tenpoCode']);
+            $item['bushoCode'] = intval($item['bushoCode']);
             $carry[$targetDate][] = $item;
             return $carry;
         }, []);
@@ -584,7 +569,7 @@ SQL;
      * @return int 削除件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteOuenApply(AspitAppAccessData $accessData, string $targetDate):int
+    public function deleteOuenApply(AspitAppAccessData $accessData, string $targetDate): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -619,7 +604,7 @@ SQL;
      * @return int 削除件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteWorkApply(AspitAppAccessData $accessData, string $targetDate):int
+    public function deleteWorkApply(AspitAppAccessData $accessData, string $targetDate): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -642,13 +627,13 @@ SQL;
     /**
      * [B_勤怠実績申請F]の登録処理
      *
-     * @param AspitAppAccessData $accessData アクセスデータ
-     * @param array              $applyData  申請データ
+     * @param AspitAppAccessData $accessData    アクセスデータ
+     * @param array              $applyData     申請データ
      * @param string             $applyDateTime 申請日時
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkApply(AspitAppAccessData $accessData, array $applyData, string $applyDateTime):int
+    public function insertWorkApply(AspitAppAccessData $accessData, array $applyData, string $applyDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -715,13 +700,13 @@ SQL;
     /**
      * [B_応援実績申請F]の登録処理
      *
-     * @param AspitAppAccessData $accessData アクセスデータ
-     * @param array              $applyData  申請データ
+     * @param AspitAppAccessData $accessData    アクセスデータ
+     * @param array              $applyData     申請データ
      * @param string             $applyDateTime 申請日時
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertOuenApply(AspitAppAccessData $accessData, array $applyData, string $applyDateTime):int
+    public function insertOuenApply(AspitAppAccessData $accessData, array $applyData, string $applyDateTime): int
     {
         if (empty($applyData['ouen'])) {
             return 0;

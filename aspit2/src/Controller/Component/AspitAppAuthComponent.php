@@ -17,7 +17,7 @@ use Cake\Http\Response;
  *
  * @property AspitAppAuthComponent $AspitAppAuth
  * @category Controller
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
 class AspitAppAuthComponent extends Component
 {
@@ -63,7 +63,7 @@ class AspitAppAuthComponent extends Component
                 //DBエラー
             }
         }
-        $data = ['result' => false, 'message' => '認証エラーです'];
+        $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_AUTHENTICATION_ERROR)];
         $controller->disableAutoRender();
         $controller->response = $controller->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         return $controller->response;
