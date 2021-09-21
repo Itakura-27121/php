@@ -356,15 +356,15 @@ SELECT
 (SELECT
  [年月日] AS targetDate
 ,[承認ステータス] AS approvalStatus
-,[申請_勤務区分] AS workTypeCode
-,[申請_出勤時間] AS workTimeF
-,[申請_退勤時間] AS workTimeT
-,[申請_休憩1開始時間] AS rest1TimeF
-,[申請_休憩1終了時間] AS rest1TimeT
-,[申請_休憩2開始時間] AS rest2TimeF
-,[申請_休憩2終了時間] AS rest2TimeT
-,[申請_休憩3開始時間] AS rest3TimeF
-,[申請_休憩3終了時間] AS rest3TimeT
+,[勤務区分] AS workTypeCode
+,[出勤時間] AS workTimeF
+,[退勤時間] AS workTimeT
+,[休憩1開始時間] AS rest1TimeF
+,[休憩1終了時間] AS rest1TimeT
+,[休憩2開始時間] AS rest2TimeF
+,[休憩2終了時間] AS rest2TimeT
+,[休憩3開始時間] AS rest3TimeF
+,[休憩3終了時間] AS rest3TimeT
 ,[申請理由] AS reason
  FROM
 (SELECT
@@ -374,15 +374,15 @@ SELECT
 ,[申請日時]
 ,[申請理由]
 ,[承認ステータス]
-,[申請_勤務区分]
-,[申請_出勤時間]
-,[申請_退勤時間]
-,[申請_休憩1開始時間]
-,[申請_休憩1終了時間]
-,[申請_休憩2開始時間]
-,[申請_休憩2終了時間]
-,[申請_休憩3開始時間]
-,[申請_休憩3終了時間]
+,[勤務区分]
+,[出勤時間]
+,[退勤時間]
+,[休憩1開始時間]
+,[休憩1終了時間]
+,[休憩2開始時間]
+,[休憩2終了時間]
+,[休憩3開始時間]
+,[休憩3終了時間]
 ,ROW_NUMBER() OVER (PARTITION BY [年月日] ORDER BY [申請日時] DESC) AS ランク
  FROM [B_勤怠実績申請F] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode_1
@@ -486,10 +486,10 @@ SELECT
  FROM
 (SELECT
  [年月日] AS targetDate
-,[申請_店舗CD] AS tenpoCode
-,[申請_部署CD] AS bushoCode
-,[申請_応援開始時間] AS ouenTimeF
-,[申請_応援終了時間] AS ouenTimeT
+,[店舗CD] AS tenpoCode
+,[部署CD] AS bushoCode
+,[応援開始時間] AS ouenTimeF
+,[応援終了時間] AS ouenTimeT
  FROM [B_応援実績申請F] WITH(NOLOCK)
  WHERE EXISTS
 (SELECT * FROM
@@ -643,15 +643,15 @@ INSERT INTO [B_勤怠実績申請F]
 ,[社員CD]
 ,[申請日時]
 ,[申請理由]
-,[申請_勤務区分]
-,[申請_出勤時間]
-,[申請_退勤時間]
-,[申請_休憩1開始時間]
-,[申請_休憩1終了時間]
-,[申請_休憩2開始時間]
-,[申請_休憩2終了時間]
-,[申請_休憩3開始時間]
-,[申請_休憩3終了時間]
+,[勤務区分]
+,[出勤時間]
+,[退勤時間]
+,[休憩1開始時間]
+,[休憩1終了時間]
+,[休憩2開始時間]
+,[休憩2終了時間]
+,[休憩3開始時間]
+,[休憩3終了時間]
 ,[ユーザID]
 ,[更新日付]
 )
@@ -719,10 +719,10 @@ INSERT INTO [B_応援実績申請F]
 ,[年月日]
 ,[社員CD]
 ,[申請日時]
-,[申請_店舗CD]
-,[申請_部署CD]
-,[申請_応援開始時間]
-,[申請_応援終了時間]
+,[店舗CD]
+,[部署CD]
+,[応援開始時間]
+,[応援終了時間]
 ,[ユーザID]
 ,[更新日付]
 )
