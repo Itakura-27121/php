@@ -185,7 +185,7 @@ SQL;
         $keyValue = $dao->selectOuenSakiTenpoList($kigyoCode, $employeeCode, FcMode::NORMAL, $baseDate, $baseDate);
         $result = [];
         foreach ($keyValue as $key => $value) {
-            $result[] = ['tenpoCode' => $key, 'tenpoName' => $value];
+            $result[] = ['tenpoCode' => intval($key), 'tenpoName' => $value];
         }
         return $result;
     }
@@ -256,7 +256,12 @@ SQL;
         }
 
         //複数項目取得
-        return $stmt->selectArrayData();
+        $list = $stmt->selectArrayData();
+        return array_map(function ($item) {
+            $item['tenpoCode'] = intval($item['tenpoCode']);
+            $item['bushoCode'] = intval($item['bushoCode']);
+            return $item;
+        }, $list);
     }
 
     /**

@@ -233,12 +233,12 @@ class ApplyWorkController extends BaseAppApiController
             $bushoList = $dao->selectOuenSakiBushoList($accessData->kigyoCode(), $tenpoList);
 
             //※応援先部署にない店舗を応援先店舗から除去
-            $tmpTenpoList = array_unique(array_map(function ($busho) {
+            $tmpTenpoList = array_values(array_unique(array_map(function ($busho) {
                 return $busho['tenpoCode'];
-            }, $bushoList));
-            $tenpoList = array_filter($tenpoList, function ($tenpo) use ($tmpTenpoList) {
+            }, $bushoList)));
+            $tenpoList = array_values(array_filter($tenpoList, function ($tenpo) use ($tmpTenpoList) {
                 return in_array($tenpo['tenpoCode'], $tmpTenpoList);
-            });
+            }));
 
             $data = [
                 'result'    => true,
