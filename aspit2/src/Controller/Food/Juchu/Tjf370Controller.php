@@ -23,11 +23,12 @@ use App\Controller\Food\Juchu\Dao\Tjf370Dao;
  *
  * @category Controller
  * @version  Rev 17.12.8  No.17_075  発注締状況表示機能の改修(s-796) 新規作成 by 吉村み
+ * @version  Rev 21.9.28  【保守対応】 No.290 発注締状況一覧で一度「済」になったものが「未」に戻る（help-7015） by 鈴木
  */
 class Tjf370Controller extends BaseAspitJuchuController
 {
     /** 画面Revision。 */
-    const REVISION = '17.12.8';
+    const REVISION = '21.9.28';
     /** @var string FCMode。 */
     private $fcMode = NULL;
     /** @var string 閉店基点日。 */

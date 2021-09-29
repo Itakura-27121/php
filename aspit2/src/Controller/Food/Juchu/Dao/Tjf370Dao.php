@@ -17,6 +17,7 @@ use DateTime;
  *
  * @category DataAccessObject
  * @version  Rev 17.12.8  No.17_075  発注締状況表示機能の改修(s-796) 新規作成 by 吉村み
+ * @version  Rev 21.9.28  【保守対応】 No.290 発注締状況一覧で一度「済」になったものが「未」に戻る（help-7015） by 鈴木
  */
 class Tjf370Dao extends BaseAspitFoodDao
 {
@@ -141,12 +142,13 @@ SELECT
    発注締時間,
     CASE
         WHEN ISNULL(終了時間, '') <> ''
-    OR  最小処理フラグ = 9
+    OR  処理フラグ_仕入先 = 9
     OR  (
             ISNULL(開始時間, '') <> ''
         AND ISNULL(終了時間, '') = ''
         AND 全ﾚｺｰﾄﾞ件数 > 0
-        AND 最小処理フラグ IS NULL
+        AND IsNull(処理フラグ_全, 0) > 0
+        AND 処理フラグ_仕入先 IS NULL
         ) THEN '済'
         ELSE '処理中'
     END 締処理ステータス
@@ -157,7 +159,8 @@ FROM
             SELECT
                 発注日,
                 締時間,
-                COUNT(仕入先CD) 全ﾚｺｰﾄﾞ件数
+                COUNT(仕入先CD) 全ﾚｺｰﾄﾞ件数,
+                MIN(処理ﾌﾗｸﾞ) 処理フラグ_全
             FROM
                 H_締対象店舗F WITH(NOLOCK)
             WHERE
@@ -172,7 +175,7 @@ FROM
             SELECT
                 発注日,
                 締時間,
-                MIN(処理ﾌﾗｸﾞ) 最小処理フラグ
+                MIN(処理ﾌﾗｸﾞ) 処理フラグ_仕入先
             FROM
                 H_締対象店舗F WITH(NOLOCK)
             WHERE
