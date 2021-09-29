@@ -120,7 +120,7 @@ class ApplyShiftDao extends BaseAppKintaiDao
         $sql = <<<'SQL'
 SELECT
  [Z_年月日].[年月日] AS targetDate
-,CASE WHEN [Z_年月日].[年月日] <= :shiftLimitDate THEN 1 ELSE 0 END AS editable
+,CASE WHEN [Z_年月日].[年月日] >= :shiftLimitDate THEN 1 ELSE 0 END AS editable
 ,CASE WHEN
 (CASE WHEN [M_祝祭日].[年月日] IS NOT NULL
  THEN [出勤区分7]
@@ -328,7 +328,7 @@ SQL;
         $sql = <<<'SQL'
 SELECT
  [年月日] AS targetDate
-,CASE WHEN [年月日] <= :shiftLimitDate THEN 1 ELSE 0 END AS editable
+,CASE WHEN [年月日] >= :shiftLimitDate THEN 1 ELSE 0 END AS editable
 ,ISNULL(勤務区分.workState, 0) AS workState
 ,[E_ｼﾌﾄ申請F].[勤務区分] AS workTypeCode
 ,ISNULL(勤務区分.workTypeName, '') AS workTypeName
