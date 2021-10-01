@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
  * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 ?>
 
@@ -26,6 +27,8 @@ use App\View\AspitFoodView;
         <div id="loadTabPersonalCostTrain" class="criteria-tab-item criteria-tab-item-off">人件費・研修</div>
         <div id="loadTabTimeRecorder" class="criteria-tab-item criteria-tab-item-off">タイムレコーダー</div>
         <div id="loadTabShift" class="criteria-tab-item criteria-tab-item-off">シフト</div>
+        <?//TODOM_勤怠基本.勤怠シフトアプリ使用フラグ="1"の場合のみ表示?>
+        <div id="loadTabApp" class="criteria-tab-item criteria-tab-item-off">アプリ</div>
 
     </div>
 
@@ -1296,6 +1299,57 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
             <?php } ?>
+
+        </table>
+    </div>
+
+    <?php /***********************************************************/ ?>
+    <?php /*                   アプリ                     */ ?>
+    <?php /***********************************************************/ ?>
+    <div class="criteria-tab-content display-none" id="criteriaTabContent_5">
+        <table id="detailTable_loadTabShift" class="criteria-table">
+            <?//TODOvalのところ未修正?>
+            <?php /*▼▼▼ 概算給与表示 ▼▼▼*/ ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    概算給与表示
+                </td>
+                <td colspan="4">
+                    <?= $this->AspitFood->radio('gaisanKyuyoHyoji', ['0' => '表示する', '1' => '表示しない'], ['val' => $baseInformationDataList['必要人数区分']]); ?>
+                </td>
+            </tr>
+
+            <?php /*▼▼▼ 勤怠申請 ▼▼▼*/ ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    勤怠申請
+                </td>
+                <td colspan="4">
+                    <?= $this->AspitFood->radio('kintaiShinsei', ['0' => '使用する', '1' => '使用しない'], ['val' => $baseInformationDataList['必要人数区分']]); ?>
+                </td>
+            </tr>
+
+            <?php /*▼▼▼ シフト・休暇申請 ▼▼▼*/ ?>
+            <tr>
+                <td class="criteria-cell-label" rowspan="2">
+                    シフト・休暇申請
+                </td>
+                <td class="criteria-cell-label center-text">
+                    シフト申請
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('shiftShinsei', ['1' => '使用する', '2' => '使用しない'], ['val' => $baseInformationDataList['勤怠応援区分']]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label center-text">
+                    休暇期限
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('kyukaKigen', ['1' => '使用する', '2' => '使用しない'], ['val' => $baseInformationDataList['勤怠応援区分PA']]); ?>
+                </td>
+            </tr>
+
 
         </table>
     </div>
