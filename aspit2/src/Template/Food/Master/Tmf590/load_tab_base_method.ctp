@@ -27,7 +27,6 @@ use App\View\AspitFoodView;
         <div id="loadTabPersonalCostTrain" class="criteria-tab-item criteria-tab-item-off">人件費・研修</div>
         <div id="loadTabTimeRecorder" class="criteria-tab-item criteria-tab-item-off">タイムレコーダー</div>
         <div id="loadTabShift" class="criteria-tab-item criteria-tab-item-off">シフト</div>
-        <?//TODOM_勤怠基本.勤怠シフトアプリ使用フラグ="1"の場合のみ表示?>
         <div id="loadTabApp" class="criteria-tab-item criteria-tab-item-off">アプリ</div>
 
     </div>
@@ -1315,7 +1314,7 @@ use App\View\AspitFoodView;
                     概算給与表示
                 </td>
                 <td colspan="4">
-                    <?= $this->AspitFood->radio('gaisanKyuyoHyoji', ['0' => '表示する', '1' => '表示しない'], ['val' => $baseInformationDataList['必要人数区分']]); ?>
+                    <?= $this->AspitFood->radio('gaisanKyuyoHyoji', ['1' => '表示する', '0' => '表示しない'], ['val' => $baseInformationDataList['概算給与表示フラグ']]); ?>
                 </td>
             </tr>
 
@@ -1325,7 +1324,7 @@ use App\View\AspitFoodView;
                     勤怠申請
                 </td>
                 <td colspan="4">
-                    <?= $this->AspitFood->radio('kintaiShinsei', ['0' => '使用する', '1' => '使用しない'], ['val' => $baseInformationDataList['必要人数区分']]); ?>
+                    <?= $this->AspitFood->radio('kintaiShinsei', ['1' => '使用する', '0' => '使用しない'], ['val' => $baseInformationDataList['勤怠申請使用フラグ']]); ?>
                 </td>
             </tr>
 
@@ -1338,15 +1337,15 @@ use App\View\AspitFoodView;
                     シフト申請
                 </td>
                 <td>
-                    <?= $this->AspitFood->radio('shiftShinsei', ['1' => '使用する', '2' => '使用しない'], ['val' => $baseInformationDataList['勤怠応援区分']]); ?>
+                    <?= $this->AspitFood->radio('shiftShinsei', ['1' => '使用する', '0' => '使用しない'], ['val' => $baseInformationDataList['シフト申請使用フラグ']]); ?>
                 </td>
             </tr>
             <tr>
                 <td class="criteria-cell-label center-text">
-                    休暇期限
+                    休暇申請
                 </td>
                 <td>
-                    <?= $this->AspitFood->radio('kyukaKigen', ['1' => '使用する', '2' => '使用しない'], ['val' => $baseInformationDataList['勤怠応援区分PA']]); ?>
+                    <?= $this->AspitFood->radio('kyukaShinsei', ['1' => '使用する', '0' => '使用しない'], ['val' => $baseInformationDataList['休暇申請使用フラグ']]); ?>
                 </td>
             </tr>
 

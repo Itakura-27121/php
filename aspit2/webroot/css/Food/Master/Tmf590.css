@@ -386,8 +386,11 @@
     width:150px;
 }
 
-/*TODO名前変えるべき？*/
 .width-600px{
+    width:600px;
+}
+
+.width-750px{
     width:750px;
 }
 
