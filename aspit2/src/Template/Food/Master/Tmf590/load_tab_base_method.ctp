@@ -1313,7 +1313,6 @@ use App\View\AspitFoodView;
     <?php /***********************************************************/ ?>
     <div class="criteria-tab-content display-none" id="criteriaTabContent_5">
         <table id="detailTable_loadTabShift" class="criteria-table">
-            <?//TODOvalのところ未修正?>
             <?php /*▼▼▼ 概算給与表示 ▼▼▼*/ ?>
             <tr>
                 <td class="criteria-cell-label">
