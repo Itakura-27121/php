@@ -56,8 +56,7 @@ class MyInfoDao extends BaseAspitDao
         $shiftLimitMessage = '';
         $applyShiftSubTitle = '';
         if ($enableApplyShift || $enableApplyRest) {
-            $shiftLimitDate = $this->caluculateShiftLimitDate($kintaiMaster);
-            $shiftMailSendHistory = $this->selectShiftMailSendHistory($accessData, $shiftLimitDate);
+            $shiftMailSendHistory = $this->selectShiftMailSendHistory($accessData, $kintaiMaster);
             if ($shiftMailSendHistory) {
                 if ($enableApplyShift) {
                     if ($enableApplyRest) {
@@ -84,37 +83,30 @@ class MyInfoDao extends BaseAspitDao
     }
 
     /**
-     * シフト申請期限日の算出処理。
+     * [E_ｼﾌﾄﾒｰﾙ送信履歴]より、起点日以降直近の申請依頼情報取得処理。
      *
-     * @param KintaiMaster $kintaiMaster 勤怠マスタのレコードデータ
-     * @param string       $baseDate     起点日
-     * @return string シフト申請期限日（※期限なし時はシステム日付）
-     */
-    private function caluculateShiftLimitDate(KintaiMaster $kintaiMaster, string $baseDate = 'today'): string
-    {
-        $shiftLimitDay = $kintaiMaster->getByColName('ｼﾌﾄ申請締');
-        $shiftLimitKubun = $kintaiMaster->getByColName('ｼﾌﾄ申請締区分');
-        if ($shiftLimitDay == '0') {
-            return date_create_immutable($baseDate)->format(DateTimeUtility::DATE);
-        } else {
-            if ($shiftLimitKubun == '1') {
-                return date_create_immutable("$baseDate +$shiftLimitDay week")->format(DateTimeUtility::DATE);
-            } else {
-                return date_create_immutable("$baseDate +$shiftLimitDay day")->format(DateTimeUtility::DATE);
-            }
-        }
-    }
-
-    /**
-     * [E_ｼﾌﾄﾒｰﾙ送信履歴]より、申請期限日以降直近の申請依頼情報取得処理。
-     *
-     * @param AspitAppAccessData $accessData     アクセスデータ
-     * @param string             $shiftLimitDate シフト申請期限日
+     * @param AspitAppAccessData $accessData   アクセスデータ
+     * @param KintaiMaster       $kintaiMaster 勤怠マスタのレコードデータ
      * @return array 申請依頼情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectShiftMailSendHistory(AspitAppAccessData $accessData, string $shiftLimitDate): array
+    private function selectShiftMailSendHistory(AspitAppAccessData $accessData, KintaiMaster $kintaiMaster): array
     {
+        //起点日の取得
+        $shiftLimitDay = $kintaiMaster->getByColName('ｼﾌﾄ申請締');
+        $shiftLimitKubun = $kintaiMaster->getByColName('ｼﾌﾄ申請締区分');
+        if ($shiftLimitDay == '0') {
+            //申請期限設定無し
+            return [];
+        } else {
+            if ($shiftLimitKubun == '1') {
+                $borderDate = date_create_immutable("today +$shiftLimitDay week")->format(DateTimeUtility::DATE);
+            } else {
+                $borderDate = date_create_immutable("today +$shiftLimitDay day")->format(DateTimeUtility::DATE);
+            }
+        }
+
+        //起点日以降直近の申請依頼情報取得
         $sql = <<<'SQL'
 SELECT TOP 1
  [申請依頼月度]
@@ -123,7 +115,7 @@ SELECT TOP 1
  FROM [E_ｼﾌﾄﾒｰﾙ送信履歴] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
  AND [社員CD] = :employeeCode
- AND [申請依頼期間開始日] >= :shiftLimitDate
+ AND [申請依頼期間開始日] >= :borderDate
  ORDER BY
  [申請依頼期間開始日] ASC
 SQL;
@@ -132,12 +124,34 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
         $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
-        $stmt->bindStrValue('shiftLimitDate', $shiftLimitDate);
+        $stmt->bindStrValue('borderDate', $borderDate);
         try {
             //１行の全項目取得
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             return [];
+        }
+    }
+
+    /**
+     * シフト申請期限日の算出処理。
+     *
+     * @param KintaiMaster $kintaiMaster 勤怠マスタのレコードデータ
+     * @param string       $baseDate     起点日
+     * @return string シフト申請期限日
+     */
+    private function caluculateShiftLimitDate(KintaiMaster $kintaiMaster, string $baseDate): string
+    {
+        $shiftLimitDay = $kintaiMaster->getByColName('ｼﾌﾄ申請締');
+        $shiftLimitKubun = $kintaiMaster->getByColName('ｼﾌﾄ申請締区分');
+        if ($shiftLimitDay == '0') {
+            return date_create_immutable($baseDate)->format(DateTimeUtility::DATE);
+        } else {
+            if ($shiftLimitKubun == '1') {
+                return date_create_immutable("$baseDate -$shiftLimitDay week")->format(DateTimeUtility::DATE);
+            } else {
+                return date_create_immutable("$baseDate -$shiftLimitDay day")->format(DateTimeUtility::DATE);
+            }
         }
     }
 
