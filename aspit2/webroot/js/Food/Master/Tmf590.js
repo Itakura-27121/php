@@ -557,7 +557,6 @@ function asOnClickUpdateData() {
  * 更新時入力チェック。
  *
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 function afValidateUpdateBaseMethod() {
 
@@ -876,8 +875,6 @@ function afValidateUpdateBaseMethod() {
         aspit.setFocus($objFocus);
         return;
     }
-
-    //=========TODOシフト=========
 
     return true;
 }

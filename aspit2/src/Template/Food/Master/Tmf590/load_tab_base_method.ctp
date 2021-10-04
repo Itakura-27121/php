@@ -22,14 +22,20 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
 <div class="width-1050px" id="content_full">
-    <div class="criteria-tab-area flexbox-space-between width-600px">
-        <div id="loadTabBaseMethod" class="criteria-tab-item criteria-tab-item-on">基本情報</div>
-        <div id="loadTabPersonalCostTrain" class="criteria-tab-item criteria-tab-item-off">人件費・研修</div>
-        <div id="loadTabTimeRecorder" class="criteria-tab-item criteria-tab-item-off">タイムレコーダー</div>
-        <div id="loadTabShift" class="criteria-tab-item criteria-tab-item-off">シフト</div>
-        <div id="loadTabApp" class="criteria-tab-item criteria-tab-item-off">アプリ</div>
+    <?php if ($baseInformationDataList['勤怠シフトアプリ使用フラグ'] == 0): ?>
+        <div class="criteria-tab-area flexbox-space-between width-600px">
+    <?php else: ?>
+        <div class="criteria-tab-area flexbox-space-between width-750px">
+    <?php endif; ?>
+            <div id="loadTabBaseMethod" class="criteria-tab-item criteria-tab-item-on">基本情報</div>
+            <div id="loadTabPersonalCostTrain" class="criteria-tab-item criteria-tab-item-off">人件費・研修</div>
+            <div id="loadTabTimeRecorder" class="criteria-tab-item criteria-tab-item-off">タイムレコーダー</div>
+            <div id="loadTabShift" class="criteria-tab-item criteria-tab-item-off">シフト</div>
+            <?php if ($baseInformationDataList['勤怠シフトアプリ使用フラグ'] == 1): ?>
+                <div id="loadTabApp" class="criteria-tab-item criteria-tab-item-off">アプリ</div>
+            <?php endif; ?>
 
-    </div>
+        </div>
 
     <?php /***********************************************************/ ?>
     <?php /*                       基本情報                          */ ?>
