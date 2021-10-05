@@ -188,8 +188,8 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
             </td>
             <td class="cell-criteria-field">
                 <span id="employeeInfoArea">
-                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8', 'val' => h($searchFormData['employeeCode'])]); ?>
-                    <label id="displayEmployeeName"><?= h($searchFormData['displayEmployeeName']); ?></label>
+                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8', 'val' => '']); ?>
+                    <label id="displayEmployeeName"></label>
                 </span>
             </td>
         </tr>
