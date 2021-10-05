@@ -84,7 +84,7 @@ use App\View\AspitFoodView;
                         <?= h($row['承認却下日時']) ?>
                     </td>
                     <td class="date">
-                        <span class="link-text"><?= h($row['年月日']) ?></span>
+                        <span class="link-text" data-key="<?= h($key) ?>"><?= h($row['年月日']) ?></span>
                     </td>
                     <td class="name">
                         <?= h($row['氏名']) ?>

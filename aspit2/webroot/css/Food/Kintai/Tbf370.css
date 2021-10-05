@@ -96,12 +96,28 @@
 
 /*region loadLayerDetail用 */
 #layerContainer_loadLayerDetail {
-    width: 600px;
+    width: 900px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerDetail {
+#actualResultArea_loadLayerDetail,
+#applyDataArea_loadLayerDetail,
+#reasonArea_loadLayerDetail,
+#buttonArea_loadLayerDetail {
+    margin: 20px 0;
+}
+
+#actualResultTable_loadLayerDetail .time,
+#applyDataTable_loadLayerDetail .time {
+    width: 40px;
+}
+
+#applyDataTable_loadLayerDetail .different {
+    background-color: yellow;
+}
+
+#buttonArea_loadLayerDetail .command-button {
     width: 80px;
     height: 25px;
     margin: 15px;

@@ -29,8 +29,6 @@
 //DateObj
 var dateTargetDateFrom;
 var dateTargetDateTo;
-//編集フラグ
-var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 var dfd_tenpo;
 var dfd_busho;
@@ -210,8 +208,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", function () {
-        isModified_meisaiForm = true;
+    $(document).on("click", "#meisaiForm .link-text", function () {
+        asOnClick_loadLayerDetail($(this).data("key"));
     });
 
     /*--------------------
@@ -261,21 +259,6 @@ function asInitialize(vResetFlg) {
         .always(aspit.closeLoadingWait);
 }
 
-/**
- * ページ移動前確認処理。
- *
- * ★共通定義の画面上書きのため、「jshint ignore:line」★
- *
- * @returns {boolean} ページ移動する場合true、false時は中断
- */
-function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "勤怠承認"))) {
-            return false;
-        }
-    }
-    return true;
-}
 
 
 /**
@@ -405,16 +388,8 @@ function asHideMainMessage() {
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
@@ -528,14 +503,6 @@ function asOnClick_loadLayerDetail() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
     //レイヤ表示
     as_loadLayerDetail(aspit.getFormData(null, null, null));
 }
@@ -648,7 +615,6 @@ function asOnClick_updateShinsei() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
 
     //更新実行
     as_updateShinsei(aspit.getFormData(meisaiForm, null, null));
