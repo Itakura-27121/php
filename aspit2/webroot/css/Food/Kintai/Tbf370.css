@@ -101,6 +101,11 @@
     padding: 10px;
 }
 
+.layer-subtitle {
+    font-size: 12pt;
+    font-weight: bold;
+}
+
 #actualResultArea_loadLayerDetail,
 #applyDataArea_loadLayerDetail,
 #reasonArea_loadLayerDetail,

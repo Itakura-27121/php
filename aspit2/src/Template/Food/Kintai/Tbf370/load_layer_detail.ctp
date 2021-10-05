@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -72,7 +71,7 @@ use App\View\AspitFoodView;
         </table>
 
         <div id="actualResultArea_loadLayerDetail">
-            <div>実績情報</div>
+            <div class="layer-subtitle">実績情報</div>
             <table id="actualResultTable_loadLayerDetail" class="detail-table">
                 <thead>
                 <tr>
@@ -123,7 +122,21 @@ use App\View\AspitFoodView;
         </div>
 
         <div id="applyDataArea_loadLayerDetail">
-            <div>申請情報</div>
+            <div class="layer-subtitle">申請情報</div>
+            <table id="applyReasonTable_loadLayerDetail" class="detail-table">
+                <thead>
+                <tr>
+                    <td>申請理由</td>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>
+                        <?= '申請理由あれこれ'; ?>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
             <table id="applyDataTable_loadLayerDetail" class="detail-table">
                 <thead>
                 <tr>
