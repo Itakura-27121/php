@@ -1,8 +1,8 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -23,22 +23,19 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
- * @var array         $settingList
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
+$minYear = date_create_immutable()->modify('-1 year')->format('Y');
+$maxYear = date_create_immutable()->modify('+1 year')->format('Y');
 ?>
 
-<?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
-<!--コマンドリスト（左側）-->
-<li id="commandLoadLayerDetail" class="text-button command-button display-none">レイヤ<br>表示</li>
-
-<?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
-
-<?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
+<?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼ */ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateShinsei" class="text-button command-button command-important display-none">更新</li>
+<?php if ($searchFormData['returnToTbf050']): ?>
+    <li id="commandBack" class="text-button command-button">戻る</li>
+<?php else: ?>
+    <li id="commandGotoTbf050" class="text-button command-button">勤怠入力</li>
+<?php endif; ?>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -79,60 +76,142 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <div class="criteria-group-header">
-        抽出条件
-    </div>
-    <div class="criteria-group-content">
-        <table id="criteriaTable" class="criteria-table">
+    <table id="criteriaTable" class="criteria-table">
+        <tr>
+            <td class="criteria-cell-label">
+                表示件数
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
+                件
+            </td>
+        </tr>
+        <?php if ($fcmode === FcMode::NORMAL): ?>
             <tr>
                 <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-                </td>
-                <td>
-                    <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                    <div class="flexbox-flex-start">
-                        <div id="protoCodeRangeArea">
-                            <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                            ～
-                            <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                        </div>
-                        <div id="protoCodeListArea" class="display-none">
-                            <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                        </div>
-                        <div id="protoCodeMethodArea">
-                            <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                        </div>
-                    </div>
-                </td>
-            </tr>
-            <?php if ($settingList['名称検索可否']): ?>
-                <tr>
-                    <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                    <td>
-                        ＊ <?= $this->AspitFood->text('protoName', 30, []); ?> ＊
-                    </td>
-                </tr>
-            <?php endif; ?>
-            <tr>
-                <td class="criteria-cell-label">
-                    表示件数
+                    承認担当
                 </td>
                 <td class="cell-criteria-field">
-                    <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
-                    件
+                    <?php
+                    $approvalFilterList = [
+                        ExistsFilter::EXISTS => 'ログインユーザーが担当する従業員の勤怠データのみ',
+                        ExistsFilter::ALL    => '全員の勤怠データ',
+                    ];
+                    ?>
+                    <?= $this->AspitFood->radio('approvalFilter', $approvalFilterList, ['val' => ExistsFilter::ALL]); ?>
                 </td>
             </tr>
-        </table>
-    </div>
+        <?php endif; ?>
+        <tr>
+            <td class="criteria-cell-label">
+                ステータス
+            </td>
+            <td class="cell-criteria-field">
+                <label>
+                    <?= $this->AspitFood->checkbox('status_unapproved', ['checked' => true]); ?>
+                    未承認
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('status_approved', ['checked' => false]); ?>
+                    承認済
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('status_rejected', ['checked' => false]); ?>
+                    却下
+                </label>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                検索条件
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->radio('targetRangeKubun', ['1' => '月度', '2' => '日付'], ['val' => '1']) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label" rowspan="2">
+                対象期間
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->radio('targetDateRange', ['1' => '単日指定', '2' => '範囲指定'], ['val' => '1']) ?>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="3">
+                    <span id="targetDateFromArea">
+                        <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, h($searchFormData['targetDate']), ['unlimitedYear' => true]); ?>
+                    </span>
+                <span id="targetYmFromArea">
+                        <?= $this->AspitFood->nengetsu('targetYmFrom', $minYear, $maxYear, h($searchFormData['targetYm']), ['unlimitedYear' => true, 'getsudo' => true]); ?>
+                    </span>
+                <span>～</span>
+                <span id="targetDateToArea">
+                        <?= $this->AspitFood->nengappi('targetDateTo', $minYear, $maxYear, h($searchFormData['targetDate']), ['unlimitedYear' => true]); ?>
+                    </span>
+                <span id="targetYmToArea">
+                        <?= $this->AspitFood->nengetsu('targetYmTo', $minYear, $maxYear, h($searchFormData['targetYm']), ['unlimitedYear' => true, 'getsudo' => true]); ?>
+                    </span>
+            </td>
+        </tr>
+        <?php if (!$isTenpo): ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idTenpoSearch">
+                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('tenpo'); ?>
+                </td>
+                <td colspan="3">
+                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'val' => '0', 'size' => '4', 'multiple' => 'true']); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
+        <tr>
+            <td class="criteria-cell-label">
+                部署名
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->select('busho', [], ['class' => 'width-full', 'val' => '0', 'size' => '4', 'multiple' => 'true']); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                従業員区分
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->radio('employeeKubun', ['0' => '社員', '1' => 'PA', '2' => '全員'], ['val' => '2']) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label-search" id="idEmployeeSearch">
+                従業員<?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('employee'); ?>
+            </td>
+            <td class="cell-criteria-field">
+                <span id="employeeInfoArea">
+                    <?= $this->AspitFood->text('employeeCode', 8, ['class' => 'numeric-8', 'val' => h($searchFormData['employeeCode'])]); ?>
+                    <label id="displayEmployeeName"><?= h($searchFormData['displayEmployeeName']); ?></label>
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                表示順
+            </td>
+            <td class="cell-criteria-field">
+                <?php
+                $sortOrderList = [
+                    '0' => '申請日時',
+                    '1' => '従業員コード、申請日時',
+                    '2' => '店舗コード、従業員コード、申請日時',
+                    '3' => '承認・却下日時（降順）、申請日時',
+                    '4' => '承認・却下日時（降順）、従業員コード、申請日時',
+                    '5' => '承認・却下日時（降順）、店舗コード、従業員コード、申請日時',
+                ];
+                ?>
+                <?= $this->AspitFood->select('sortOrder', $sortOrderList, ['val' => '0']); ?>
+            </td>
+        </tr>
+    </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
@@ -145,56 +224,7 @@ use App\View\AspitFoodView;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_loadLayerDetail" value="loadLayerDetail">
-
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
-
-<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- * エレメント取り込みの場合は省略することもできます。
- * 省略した場合は、最初の押下時にAjaxで読み込みます。
- */
-?>
-<?= $this->element('description_protoCode') ?>
-<div class="layer-description" id="description_protoName">
-    <div class="flexbox-space-between">
-        <div class="title-main">「名称(サンプル用)」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        LIKE検索用の名称を指定します
-    </div>
-</div>
-<div class="layer-description" id="description_amount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create('now')->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
-    </div>
-</div>
-<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">

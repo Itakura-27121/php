@@ -29,9 +29,13 @@
  */
 
 //DateObj
+var dateTargetDateFrom;
+var dateTargetDateTo;
 //編集フラグ
 var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+var dfd_tenpo;
+var dfd_busho;
 
 //region 共通定義の上書き関数
 
@@ -90,6 +94,14 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "img_targetDateFrom_calender":
+                //対象期間(From)（抽出条件コンテンツ・カレンダー）
+                dateTargetDateFrom.openCalendar();
+                break;
+            case "img_targetDateTo_calender":
+                //対象期間(To)（抽出条件コンテンツ・カレンダー）
+                dateTargetDateTo.openCalendar();
+                break;
             case "actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
@@ -143,18 +155,41 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
+    dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間(From)");
+    dateTargetDateTo = aspit.getDateObj("targetDateTo", "対象期間(To)");
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    var emptyCriteriaFactory = function () {
+        return {};
+    };
+    //店舗セレクト用
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", emptyCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての店舗"
+    }]);
+    //部署セレクト用
+    dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "pkey", "name", emptyCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての部署"
+    }]);
     /*--------------------
      * 検索レイヤ表示用
      */
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", emptyCriteriaFactory);
+    //従業員検索レイヤ表示
+    aspit.addTextSearchLayer("employee", "#idEmployeeSearch", 1, "#employeeCode", "#displayEmployeeName", emptyCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    //検索フォーム：検索条件
+    $(document).on("change", "#searchForm input[name=targetRangeKubun]", asChangeTargetRangeKubun);
+    //検索フォーム：対象期間
+    $(document).on("change", "#searchForm input[name=targetDateRange]", asChangeTargetDateRange);
+    //検索フォーム：対象期間・From～To
+    $(document).on("change", "#targetDateFrom_Y, #targetDateFrom_M, #targetDateFrom_D", dateTargetDateFrom.setWeekName);
+    $(document).on("change", "#targetDateTo_Y, #targetDateTo_M, #targetDateTo_D", dateTargetDateTo.setWeekName);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -207,42 +242,17 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangeTargetDateRange();
+    asChangeTargetRangeKubun();
+    dateTargetDateFrom.setWeekName();
+    dateTargetDateTo.setWeekName();
 
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandLoadLayerDetail,#commandDummy").removeClass("display-none");
-    }
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    aspit.closeLoadingWait();
+    jQuery.when(dfd_tenpo(), dfd_busho())
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
 }
 
 /**
@@ -286,48 +296,78 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
-        aspit.toggleSearchBlock(vFlg);
-//    }
+    aspit.toggleSearchBlock(vFlg);
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 検索条件の変更時処理。
+ *
  */
-function asChangeProtoCodeMethod() {
-    var $protoCodeRangeArea = $("#protoCodeRangeArea");
-    var $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangeTargetRangeKubun() {
+    var $targetDateFromArea = $("#targetDateFromArea");
+    var $targetDateToArea = $("#targetDateToArea");
+    var $targetYmFromArea = $("#targetYmFromArea");
+    var $targetYmToArea = $("#targetYmToArea");
+    var targetDateSingle = "#targetdaterange-1"; //※警告回避の為別変数に取り出し
+    var $parent = $(targetDateSingle).parent();
+    var parentHtml = $parent.html();
+    var tempTargetDateRange = $(searchForm.targetDateRange).filter(":checked").val();
+    switch ($(searchForm.targetRangeKubun).filter(":checked").val()) {
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            //月度
+            $targetDateFromArea.addClass("display-none");
+            $targetDateToArea.addClass("display-none");
+            $targetYmFromArea.removeClass("display-none");
+            $targetYmToArea.removeClass("display-none");
+            $parent.html(parentHtml.replace("単日", "単月"));
             break;
         case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
+            //日付
+            $targetDateFromArea.removeClass("display-none");
+            $targetDateToArea.removeClass("display-none");
+            $targetYmFromArea.addClass("display-none");
+            $targetYmToArea.addClass("display-none");
+            $parent.html(parentHtml.replace("単月", "単日"));
             break;
-        case "4":
+    }
+    $("#targetdaterange-" + tempTargetDateRange).prop("checked", true);
+}
+
+/**
+ * 対象期間の変更時処理。
+ *
+ */
+function asChangeTargetDateRange() {
+    var $targetDateTo_Y = $("#targetDateTo_Y");
+    var $targetDateTo_M = $("#targetDateTo_M");
+    var $targetDateTo_D = $("#targetDateTo_D");
+    var $img_targetDateTo_calender = $("#img_targetDateTo_calender");
+    var $img_targetDateTo_calender_off = $("#img_targetDateTo_calender_off");
+    var $targetYmTo_Y = $("#targetYmTo_Y");
+    var $targetYmTo_M = $("#targetYmTo_M");
+
+    switch ($(searchForm.targetDateRange).filter(":checked").val()) {
+        case "1":
+            //単日(月)指定
+            $targetDateTo_Y.prop("disabled", true);
+            $targetDateTo_M.prop("disabled", true);
+            $targetDateTo_D.prop("disabled", true);
+            $img_targetDateTo_calender.addClass("display-none");
+            $img_targetDateTo_calender_off.removeClass("display-none");
+            $targetYmTo_Y.prop("disabled", true);
+            $targetYmTo_M.prop("disabled", true);
+            dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間");
+            break;
+        case "2":
             //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            $targetDateTo_Y.prop("disabled", false);
+            $targetDateTo_M.prop("disabled", false);
+            $targetDateTo_D.prop("disabled", false);
+            $img_targetDateTo_calender.removeClass("display-none");
+            $img_targetDateTo_calender_off.addClass("display-none");
+            $targetYmTo_Y.prop("disabled", false);
+            $targetYmTo_M.prop("disabled", false);
+            dateTargetDateFrom = aspit.getDateObj("targetDateFrom", "対象期間(From)");
             break;
     }
 }
