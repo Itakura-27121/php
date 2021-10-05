@@ -7,21 +7,16 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kintai;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf370Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -64,18 +59,9 @@ class Tbf370Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = 'YY.M.D';
+    const REVISION = '21.10.4';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
     //endregion
 
     /** @var string FCMode。 */
@@ -92,18 +78,7 @@ class Tbf370Controller extends BaseAspitKintaiController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        $this->AspitAuth->disableSmartphone();
     }
 
 
@@ -121,16 +96,31 @@ class Tbf370Controller extends BaseAspitKintaiController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '勤怠承認';
+            parent::initializeForIndexPage(2017, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tbf370Dao($this);
+            $requestData = $this->request->getData() + ['moveFrom' => '', 'criteriaJson' => '',];
             $searchFormData = [
-                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
+                'pageLimit'      => self::PAGE_LIMIT_DEFAULT,
+                'targetDate'     => date_create_immutable()->format(DateTimeUtility::DATE),
+                'targetYm'       => date_create_immutable()->format('Y/m'),
+                'returnToTbf050' => ($requestData['moveFrom'] === 'pageMoveTBF050'),
+                'moveFrom'       => $requestData['moveFrom'],
+                'criteriaJson'   => $requestData['criteriaJson'],
             ];
+            // TODO : 以下実装必要
+            //（１）マスタチェック
+            //・勤怠基本マスタが存在するか
+            //・勤怠基本マスタの勤怠申請使用フラグが"1"では無い場合、以下エラーメッセージを表示
+            //
+            //・店舗マスタが存在するか
+            //・部署マスタが存在するか
+            //
+            //（２）初期値取得
+            //・対象月度の初期値として、決算日を元にした当月度を取得する。
+
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -184,9 +174,16 @@ class Tbf370Controller extends BaseAspitKintaiController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'  => '',
+            'protoName'       => '',
+            'protoCodeMethod' => '0',
         ];
+        if (is_array($requestData['tenpo'])) {
+            $requestData['tenpo'] = implode(',', $requestData['tenpo']);
+        }
+        if (is_array($requestData['busho'])) {
+            $requestData['busho'] = implode(',', $requestData['busho']);
+        }
         $dao = new Tbf370Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
@@ -206,7 +203,7 @@ class Tbf370Controller extends BaseAspitKintaiController
             } else {
                 //・ワークデータ更新
                 $this->logger->debug('Tbf370Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+                //$dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
@@ -229,56 +226,6 @@ class Tbf370Controller extends BaseAspitKintaiController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
-    }
-
-    /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/kintai/tbf370/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tbf370Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Tbf370Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tbf370Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tbf370Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
     }
 
     /**
@@ -314,6 +261,9 @@ class Tbf370Controller extends BaseAspitKintaiController
 
     /**
      * 承認、却下処理。
+     *
+     * TODO: サーバ処理仕様を見る限りでは承認と却下は分けた方が良い。DAOで共通のメソッドを使えば良さげ。
+     * TODO: スペルチェックに引っかかるので、承認：applove、却下：rejectにした方が良い
      *
      * URL:/ASPIT_BASE/food/kintai/tbf370/updateShinsei で呼ばれる。
      */

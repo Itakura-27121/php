@@ -59,12 +59,12 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
-    width: 850px;
+#paginationArea_loadMeisai, #paginationArea_loadMeisai_bottom {
+    width: 950px;
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    width: 950px;
     /*table.detail-table 指定*/
 }
 
@@ -72,44 +72,57 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+#detailTable_loadMeisai tbody tr td.datetime {
+    width: 130px;
+}
+
+#detailTable_loadMeisai tbody tr td.status {
+    width: 68px;
+}
+
+#detailTable_loadMeisai tbody tr td.date {
+    width: 75px;
+}
+
+#detailTable_loadMeisai tbody tr td.kubun {
+    width: 68px;
 }
 
 #detailTable_loadMeisai tbody tr td.name {
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
-}
 
 /*endregion*/
 
 /*region loadLayerDetail用 */
 #layerContainer_loadLayerDetail {
-    width: 600px;
+    width: 900px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerDetail {
+.layer-subtitle {
+    font-size: 12pt;
+    font-weight: bold;
+}
+
+#actualResultArea_loadLayerDetail,
+#applyDataArea_loadLayerDetail,
+#reasonArea_loadLayerDetail,
+#buttonArea_loadLayerDetail {
+    margin: 20px 0;
+}
+
+#actualResultTable_loadLayerDetail .time,
+#applyDataTable_loadLayerDetail .time {
+    width: 40px;
+}
+
+#applyDataTable_loadLayerDetail .different {
+    background-color: yellow;
+}
+
+#buttonArea_loadLayerDetail .command-button {
     width: 80px;
     height: 25px;
     margin: 15px;

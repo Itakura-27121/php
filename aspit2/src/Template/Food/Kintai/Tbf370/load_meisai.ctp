@@ -21,46 +21,82 @@ use App\View\AspitFoodView;
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
+                <td class="datetime">申請日時</td>
+                <td class="status">ステータス</td>
+                <td class="datetime">承認・却下日時</td>
+                <td class="date">日付</td>
+                <td class="name">氏名</td>
                 <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="name">店舗名</td>
+                <td class="name">部署名</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
+                    <?php
+                    //TODO: ベタ打ちから修正
+                    $row['企業CD'] = '44600000';
+                    $row['社員CD'] = '1';
+                    $row['年月日'] = '2021/07/21';
+                    $row['申請日時'] = '2021/07/27 15:00:00';
+                    switch ($key % 3) {
+                        case 1:
+                            $row['承認ステータス名称'] = '未承認';
+                            $row['承認却下日時'] = '';
+                            $row['氏名'] = '社員名称';
+                            $row['従業員区分名称'] = '社員';
+                            break;
+                        case 2:
+                            $row['承認ステータス名称'] = '承認';
+                            $row['承認却下日時'] = '2021/07/27 16:00:00';
+                            $row['氏名'] = 'パート名称';
+                            $row['従業員区分名称'] = 'パート';
+                            break;
+                        default:
+                            $row['承認ステータス名称'] = '却下';
+                            $row['承認却下日時'] = '2021/07/27 16:00:00';
+                            $row['氏名'] = 'アルバイト名称';
+                            $row['従業員区分名称'] = 'アルバイト';
+                            break;
+                    }
+                    $row['店舗名称'] = '店舗名称';
+                    $row['部署名称'] = '部署名称';
+                    ?>
+                    <td class="datetime">
+                        <?= h($row['申請日時']) ?>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                        <?= $this->AspitFood->hidden('kigyoCode_' . $key, ['val' => $row['企業CD']]); ?>
+                        <?= $this->AspitFood->hidden('employeeCode_' . $key, ['val' => $row['社員CD']]); ?>
+                        <?= $this->AspitFood->hidden('targetDate_' . $key, ['val' => $row['年月日']]); ?>
+                        <?= $this->AspitFood->hidden('applyDateTime_' . $key, ['val' => $row['申請日時']]); ?>
+                    </td>
+                    <td class="status">
+                        <?= h($row['承認ステータス名称']) ?>
+                    </td>
+                    <td class="datetime">
+                        <?= h($row['承認却下日時']) ?>
+                    </td>
+                    <td class="date">
+                        <span class="link-text" data-key="<?= h($key) ?>"><?= h($row['年月日']) ?></span>
                     </td>
                     <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                        <?= h($row['氏名']) ?>
                     </td>
                     <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                        <?= h($row['従業員区分名称']) ?>
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="name">
+                        <?= h($row['店舗名称']) ?>
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="name">
+                        <?= h($row['部署名称']) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -81,7 +117,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['kigyoCode_', 'employeeCode_', 'targetDate_', 'applyDateTime_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
@@ -99,6 +135,9 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
+    <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_'); ?>
+    </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 
