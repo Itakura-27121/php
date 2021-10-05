@@ -33,6 +33,7 @@ use Cake\Http\Response;
  * @version  Rev 20.8.11  【保守】No.180 交通費が反映してる日としていない日がある(help-5843) by 松尾
  * @version  Rev 21.7.13 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 class Tmf590Controller extends BaseAspitMasterController
 {
