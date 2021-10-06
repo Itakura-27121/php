@@ -18,11 +18,19 @@
 /**
  * @typedef {Object} searchForm 検索条件フォーム
  * @property {Object} pageLimit 表示件数
+ * @property {Object} status_unapproved 未承認
+ * @property {Object} status_approved 承認済
+ * @property {Object} status_rejected 却下
  * @property {Object} targetRangeKubun 検索条件
  * @property {Object} targetDateRange 対象期間
+ *
  * @typedef {Object} returnToTbf050Form 戻るフォーム
+ *
  * @typedef {Object} gotoTbf050Form 勤怠入力へ遷移フォーム
+ *
  * @typedef {Object} meisaiForm 明細部フォーム
+ * @property {Object} createDateTime ワーク作成日時
+ *
  * @typedef {Object} layerForm_loadLayerDetail レイヤフォーム
  */
 
@@ -189,7 +197,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //明細部フォーム：日付リンク押下時の処理
     $(document).on("click", "#meisaiForm .link-text", function () {
-        asOnClick_loadLayerDetail($(this).data("key"));
+        asOnClick_loadLayerDetail($(this).data("rowNumber"));
     });
 
     return true;
@@ -377,14 +385,11 @@ function asOnClick_loadMeisai() {
  */
 function afValidate_loadMeisai() {
     //ステータス：いずれか必須
-    var $status_unapproved = $("#status_unapproved");
-    var $status_approved = $("#status_approved");
-    var $status_rejected = $("#status_rejected");
-    if (!$status_unapproved.prop("checked") &&
-        !$status_approved.prop("checked") &&
-        !$status_rejected.prop("checked")) {
+    if (!$(searchForm.status_unapproved).prop("checked") &&
+        !$(searchForm.status_approved).prop("checked") &&
+        !$(searchForm.status_rejected).prop("checked")) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ステータスのいずれか"));
-        aspit.setFocus($status_unapproved);
+        aspit.setFocus($(searchForm.status_unapproved));
         return false;
     }
 
@@ -416,12 +421,12 @@ function afValidate_loadMeisai() {
     }
 
     //店舗名：必須チェック
-    if (!aspit.validateSelected($("#tenpo"), "店舗名")) {
+    if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
         return false;
     }
 
     //部署名：必須チェック
-    if (!aspit.validateSelected($("#busho"), "店舗名")) {
+    if (!aspit.validateSelected($("#busho"), "店舗名", [])) {
         return false;
     }
 
@@ -526,16 +531,16 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * loadLayerDetailボタン押下時処理。
  *
- * @param {number} vKey 行特定用のキー
+ * @param {number} vRowNumber [WTB_勤怠承認].[行番号]
  */
-function asOnClick_loadLayerDetail(vKey) {
+function asOnClick_loadLayerDetail(vRowNumber) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: パラメータの見直し
     var xData = [
-        {"name": "key", "value": vKey}
+        {"name": "createDateTime", "value": meisaiForm.createDateTime.value},
+        {"name": "rowNumber", "value": vRowNumber}
     ];
 
     //レイヤ表示

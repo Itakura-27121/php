@@ -8,6 +8,7 @@ namespace App\Controller\Food\Kintai;
 
 //インポート
 use App\Common\Dao\Food\MKigyoDao;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -78,7 +79,7 @@ class Tbf370Controller extends BaseAspitKintaiController
                 'targetYm'       => date_create_immutable()->format('Y/m'),
                 'returnToTbf050' => ($requestData['moveFrom'] === 'pageMoveTBF050'),
                 'moveFrom'       => $requestData['moveFrom'],
-                'fcMode'             => $this->getFCMode(),
+                'fcMode'         => $this->getFCMode(),
                 'criteriaJson'   => $requestData['criteriaJson'],
             ];
             if ($searchFormData['returnToTbf050']) {
@@ -120,7 +121,8 @@ class Tbf370Controller extends BaseAspitKintaiController
             }
 
             //・対象月度の初期値として、決算日を元にした当月度を取得する。
-            $searchFormData['targetYm'] = $dao->selectTargetGetsudo($this->getWorkComCode());
+            $mKigyo = $dao->selectMKigyo($this->getWorkComCode());
+            $searchFormData['targetYm'] = $this->getGetsudo('today', $mKigyo['決算日'], $mKigyo['月度ﾌﾗｸﾞ']);
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbf370', 'loadMeisai');
@@ -145,25 +147,31 @@ class Tbf370Controller extends BaseAspitKintaiController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tbf370Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime'  => '',
-            'protoName'       => '',
-            'protoCodeMethod' => '0',
-        ];
-        if (is_array($requestData['tenpo'])) {
-            $requestData['tenpo'] = implode(',', $requestData['tenpo']);
-        }
-        if (is_array($requestData['busho'])) {
-            $requestData['busho'] = implode(',', $requestData['busho']);
-        }
+        $requestData = $this->request->getData() + [
+                'createDateTime'    => '',
+                'pageLimit'         => '15',
+                'approvalFilter'    => ExistsFilter::ALL,
+                'status_unapproved' => '1',
+                'status_approved'   => '0',
+                'status_rejected'   => '0',
+                'targetRangeKubun'  => '1',
+                'targetDateRange'   => '1',
+                'targetDateFrom'    => '',
+                'targetDateTo'      => '',
+                'targetYmFrom'      => '',
+                'targetYmTo'        => '',
+                'tenpo'             => '',
+                'busho'             => '',
+                'employeeKubun'     => '2',
+                'employeeCode'      => '',
+                'sortOrder'         => '0',
+                'fcmode'            => $this->getFCMode(),
+                'baseDate'          => $this->getBaseDate(),
+            ];
         $dao = new Tbf370Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
@@ -172,39 +180,55 @@ class Tbf370Controller extends BaseAspitKintaiController
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
+                if ($requestData['targetRangeKubun'] == '1') {
+                    //検索条件が月度の場合、日付を求める
+                    $mKigyo = $dao->selectMKigyo($this->getWorkComCode());
+                    $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmFrom'], $mKigyo['決算日'], $mKigyo['月度ﾌﾗｸﾞ']);
+                    $requestData['targetDateFrom'] = $getsudoDateFrom['from'];
+                    if ($requestData['targetDateRange'] == '2') {
+                        $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmTo'], $mKigyo['決算日'], $mKigyo['月度ﾌﾗｸﾞ']);
+                    }
+                    $requestData['targetDateTo'] = $getsudoDateFrom['to'];
+                } else {
+                    if ($requestData['targetDateRange'] == '1') {
+                        //単日の場合、対象期間TO＝対象期間FROM
+                        $requestData['targetDateTo'] = $requestData['targetDateFrom'];
+                    }
+                }
+                if (is_array($requestData['tenpo'])) {
+                    $requestData['tenpo'] = implode(',', $requestData['tenpo']);
+                }
+                if (is_array($requestData['busho'])) {
+                    $requestData['busho'] = implode(',', $requestData['busho']);
+                }
 
                 //・ワークデータを登録
-                $this->logger->debug('Tbf370Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Tbf370Controller->loadMeisai：[WTB_勤怠承認]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tbf370Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                //$dao->updateWorkByRequestData($createDateTime, $requestData);
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tbf370Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Tbf370Controller->loadMeisai：[WTB_勤怠承認]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-        } catch (AspitDatabaseException $e) {
+        } catch (AspitException $e) {
             $this->logger->error('Tbf370Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
