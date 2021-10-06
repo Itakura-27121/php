@@ -235,5 +235,14 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
 <div id="resultContainer">
 </div>
 
-
-
+<?php if ($searchFormData['returnToTbf050']): ?>
+    <?php /*勤怠入力へ「戻る」遷移の為のフォーム*/ ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'returnToTbf050Form', 'type' => 'post', 'url' => $searchFormData['returnToTbf050Url']]); ?>
+    <?= $this->AspitFood->hidden('isReturnToThis', ['val' => '1']); ?>
+    <?= $this->AspitFood->hidden('criteriaJson', ['val' => $searchFormData['criteriaJson']]); ?>
+    <?= $this->AspitFood->hidden('fcmode', ['val' => $searchFormData['fcMode']]); ?>
+    <?= $this->AspitFood->formEnd(); ?>
+<?php else: ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTbf050Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tbf050', '_base' => false])]); ?>
+    <?= $this->AspitFood->formEnd(); ?>
+<?php endif; ?>
