@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kintai;
 
 //インポート
+use App\Common\Dao\Food\MKigyoDao;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -15,42 +17,12 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf370Dao;
-use Cake\Event\Event;
-use Cake\Http\Response;
 
 
 /**
  * 「勤怠承認」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/kintai/tbf370/ と対応。
- *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．説明コメントの基本情報の修正（RevisionのＸＸを修正者名に）
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Tbf370Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を推奨します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
@@ -89,7 +61,6 @@ class Tbf370Controller extends BaseAspitKintaiController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tbf370Controller->index：検索条件画面初期表示');
 
@@ -99,7 +70,6 @@ class Tbf370Controller extends BaseAspitKintaiController
             parent::initializeForIndexPage(2017, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tbf370Dao($this);
             $requestData = $this->request->getData() + ['moveFrom' => '', 'criteriaJson' => '',];
             $searchFormData = [
@@ -108,25 +78,33 @@ class Tbf370Controller extends BaseAspitKintaiController
                 'targetYm'       => date_create_immutable()->format('Y/m'),
                 'returnToTbf050' => ($requestData['moveFrom'] === 'pageMoveTBF050'),
                 'moveFrom'       => $requestData['moveFrom'],
+                'fcMode'             => $this->getFCMode(),
                 'criteriaJson'   => $requestData['criteriaJson'],
             ];
-            // TODO : 以下実装必要
-            //（１）マスタチェック
-            //・勤怠基本マスタが存在するか
-            //・勤怠基本マスタの勤怠申請使用フラグが"1"では無い場合、以下エラーメッセージを表示
-            //
-            //・店舗マスタが存在するか
-            //・部署マスタが存在するか
-            //
-            //（２）初期値取得
-            //・対象月度の初期値として、決算日を元にした当月度を取得する。
+            if ($searchFormData['returnToTbf050']) {
+                $searchFormData['returnToTbf050Url'] = '/food/kintai/tbf050';
+                if ($searchFormData['fcMode'] !== FcMode::NORMAL) {
+                    $searchFormData['returnToTbf050Url'] .= '?fcmode=' . $searchFormData['fcMode'];
+                }
+            }
 
+            //・勤怠基本マスタの存在チェック
+            if (!$dao->selectExistKintaiMasterWithFcMode($this->getFCMode(), $this->getBaseDate(), $this->getWorkComCode())) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
+                return;
+            }
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+            //・勤怠基本マスタの勤怠申請使用フラグをチェック
+            if (!$dao->selectExistKintaiApplicationUse($this->getFCMode(), $this->getBaseDate(), $this->getWorkComCode())) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '勤怠基本マスタで勤怠申請を使用しない設定となっています。本画面は利用できません。');
+                return;
+            }
+
+            //・店舗マスタの存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
                 if (!$dao->selectExistTenpoList($criteria)) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
@@ -134,23 +112,25 @@ class Tbf370Controller extends BaseAspitKintaiController
                 }
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            //・部署マスタの存在チェック
+            if (!$dao->selectExistBushoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '部署'));
+                return;
+            }
+
+            //・対象月度の初期値として、決算日を元にした当月度を取得する。
+            $searchFormData['targetYm'] = $dao->selectTargetGetsudo($this->getWorkComCode());
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbf370', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tbf370', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DETAIL', 'tbf370', 'loadLayerDetail');
-            $this->addJsUrlParameter('URL_UPDATE_SHINSEI', 'tbf370', 'updateShinsei');
-
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+            $this->addJsUrlParameter('URL_APPROVE', 'tbf370', 'approve');
+            $this->addJsUrlParameter('URL_REJECT', 'tbf370', 'reject');
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('searchFormData'));
         } catch (AspitException $e) {
             $this->logger->error('Tbf370Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -315,40 +295,7 @@ class Tbf370Controller extends BaseAspitKintaiController
     }
 
 
-    /**
-     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
-     *
-     * @param Event $event The beforeRender event.
-     * @return Response|null
-     */
-    public function beforeRender(Event $event)
-    {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
-        return parent::beforeRender($event);
-    }
-
-    //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
+    //region 画面の仕様に合わせて実装が必要な３メソッド
 
     /**
      * FCModeの返却。
@@ -362,8 +309,6 @@ class Tbf370Controller extends BaseAspitKintaiController
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: 仕入先ログオンの場合は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -386,14 +331,12 @@ class Tbf370Controller extends BaseAspitKintaiController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
+            $dao = new MKigyoDao($this);
+            try {
+                $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
+            } catch (AspitException $e) {
+                $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            }
         }
         return $this->baseDate;
     }

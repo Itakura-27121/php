@@ -8,14 +8,17 @@ namespace App\Controller\Food\Kintai\Dao;
 
 //インポート
 use App\Common\Dao\AspitStatementForBatch;
-use App\Common\Dao\Food\BaseAspitFoodDao;
+use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -24,6 +27,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxBushoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -43,7 +47,7 @@ use DateTimeImmutable;
  * @category DataAccessObject
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
-class Tbf370Dao extends BaseAspitFoodDao
+class Tbf370Dao extends BaseKintaiDao
 {
     /**
      * コンストラクタ。
@@ -55,23 +59,129 @@ class Tbf370Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index()での利用メソッド群
+
+    /**
+     * [M_勤怠基本]の存在チェック。
+     *
+     * @param string $fcmode    FCMode
+     * @param string $baseDate  閉店基点日
+     * @param string $kigyoCode 企業CD
+     * @return bool 存在する場合trueを返す
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKintaiMasterWithFcMode(string $fcmode, string $baseDate, string $kigyoCode): bool
+    {
+        if (parent::selectExistKintaiMaster($kigyoCode)) {
+            return true;
+        } else {
+            if ($fcmode === FcMode::NORMAL) {
+                return false;
+            }
+        }
+
+        //SVRの場合、管轄の企業に勤怠マスタの存在企業があれば良い
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_勤怠基本] WITH(NOLOCK)
+ WHERE EXISTS
+(SELECT * FROM (SELECT 0 AS 企業CD) AS TMP
+  WHERE TMP.企業CD = [M_勤怠基本].[企業CD]
+)
+SQL;
+        $sql = str_replace('SELECT 0 AS 企業CD', $this->getSelectedTenpoSubQuery($fcmode, TenpoKubun::ALL, $baseDate, 'prefix'), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, $fcmode, TenpoKubun::ALL, $baseDate, 'prefix');
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_勤怠基本].[勤怠申請使用フラグ]の有効存在チェック。
+     *
+     * @param string $fcmode    FCMode
+     * @param string $baseDate  閉店基点日
+     * @param string $kigyoCode 企業CD
+     * @return bool 存在する場合trueを返す
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKintaiApplicationUse(string $fcmode, string $baseDate, string $kigyoCode): bool
+    {
+        if ($fcmode === FcMode::NORMAL) {
+            $sql = <<<SQL
+SELECT * FROM [M_勤怠基本] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [勤怠申請使用フラグ] = 1
+SQL;
+        } else {
+            $sql = <<<SQL
+SELECT * FROM [M_勤怠基本] WITH(NOLOCK)
+ WHERE EXISTS
+(SELECT * FROM (SELECT 0 AS 企業CD) AS TMP
+  WHERE TMP.企業CD = [M_勤怠基本].[企業CD]
+)
+ AND [勤怠申請使用フラグ] = 1
+SQL;
+            $sql = str_replace('SELECT 0 AS 企業CD', $this->getSelectedTenpoSubQuery($fcmode, TenpoKubun::ALL, $baseDate, 'prefix'), $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        if ($fcmode === FcMode::NORMAL) {
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        } else {
+            $this->bindSelectedTenpoValue($stmt, $fcmode, TenpoKubun::ALL, $baseDate, 'prefix');
+        }
+        //存在チェック
+        return $stmt->selectExistData();
+    }
 
     /**
      * 店舗リストの存在チェック処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param array $criteria 検索条件
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistTenpoList(array $criteria)
+    public function selectExistTenpoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }
+
+    /**
+     * 部署リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistBushoList(array $criteria): bool
+    {
+        $dao = new SelectboxBushoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 対象月度初期値の取得処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @return string 対象月度初期値
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException [M_企業]無し時
+     */
+    public function selectTargetGetsudo(string $kigyoCode):string
+    {
+        $dao = new MKigyoDao($this->info);
+        $mKigyo = $dao->selectByKigyoCode($kigyoCode);
+        return $this->getGetsudo('today', $mKigyo['決算日'], $mKigyo['月度ﾌﾗｸﾞ']);
+    }
+    //endregion
+
+    //region index等での利用を想定したサンプルメソッド群
+
 
     /**
      * 設定リストの取得処理。
@@ -871,7 +981,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
