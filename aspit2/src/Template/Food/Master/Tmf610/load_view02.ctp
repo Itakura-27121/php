@@ -154,6 +154,7 @@ use App\View\AspitFoodView;
     <input type="hidden" name="displayOrder" value="<?= h($meisaiFormData['displayOrder']) ?>"/>
     <input type="hidden" name="fcMode" value="<?= h($meisaiFormData['fcMode']) ?>"/>
     <input type="hidden" name="colSpan" value="<?= h($meisaiFormData['colSpan']) ?>"/>
+    <input type="hidden" name="appPassword" value="<?= h($meisaiFormData['appPassword']) ?>"/>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <input type="hidden" name="createDateTime" value="<?= h($meisaiFormData['createDateTime']) ?>"/>

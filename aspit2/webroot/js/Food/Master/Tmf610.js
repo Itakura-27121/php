@@ -36,6 +36,7 @@
  * @property {Object} pageLimit
  * @property {Object} fcMode
  * @property {Object} workUserType
+ * @property {Object} appPassword
  */
 
 /**
@@ -404,6 +405,7 @@ function asInitialize(vResetFlg) {
     $("#approvalresult-" + aspit.loadCookie("approvalResult", 1)).prop("checked", true);
     $("#foreignerdisplay-" + aspit.loadCookie("foreignerDisplay", 3)).prop("checked", true);
     $("#displayorder-" + aspit.loadCookie("displayOrder", $("#hidDisplayOrder").val() - 0)).prop("checked", true);
+    $("#apppassword-" + aspit.loadCookie("appPassword", 2)).prop("checked", true);
 
     //表示制御
     asToggleSearchBlock(true);
@@ -527,6 +529,7 @@ function asOnClickSearchExecute() {
     aspit.saveCookie("approvalResult", $("input[name=approvalResult]:checked").val());
     aspit.saveCookie("foreignerDisplay", $("input[name=foreignerDisplay]:checked").val());
     aspit.saveCookie("displayOrder", $("input[name=displayOrder]:checked").val());
+    aspit.saveCookie("appPassword", $("input[name=appPassword]:checked").val());
 
     //検索実行
     asSearchMeisai(aspit.getFormData(searchForm, null, null));

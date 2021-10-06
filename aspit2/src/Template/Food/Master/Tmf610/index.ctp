@@ -222,6 +222,16 @@ use App\View\AspitFoodView;
                     時点で切れている従業員を表示する
                 </td>
             </tr>
+            <?//php if (TODOアプリ使用かどうか): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    <label>アプリパスワード</label>
+                </td>
+                <td class="cell-criteria-field" colspan="3">
+                    <?= $this->AspitFood->radio('appPassword', ['0' => '未設定のみ', '1' => '設定済のみ', '2' => '全員']); ?>
+                </td>
+            </tr>
+            <?//php endif; ?>
         </table>
     </div>
     <div class="criteria-group-header">
