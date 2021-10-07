@@ -38,6 +38,7 @@ use Exception;
  * @version  Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
  * @version  Rev 20.4.13  【保守】No.137 従業員ダウンロードで項目名しか出力されない件について by 松尾
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 class Tmf610Controller extends BaseAspitMasterController
 {
@@ -353,6 +354,8 @@ class Tmf610Controller extends BaseAspitMasterController
             $searchFormData['承認フラグ'] = FALSE;
             $searchFormData['colSpan'] = '3';
         }
+        //勤怠シフトアプリ使用フラグ取得
+        $searchFormData['勤怠シフトアプリ使用フラグ'] = $dao->kintaiApplicationUseFlag($this->getWorkComCode(), $this->getWorkBrcCode());
         //表示順の初期値をセット
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             //店舗ログオンの場合、表示順：従業員CD

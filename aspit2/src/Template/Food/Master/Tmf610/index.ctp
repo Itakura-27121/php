@@ -24,6 +24,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $searchFormData
  * @version Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 ?>
 
@@ -222,7 +223,7 @@ use App\View\AspitFoodView;
                     時点で切れている従業員を表示する
                 </td>
             </tr>
-            <?//php if (TODOアプリ使用かどうか): ?>
+            <?php if ($searchFormData['勤怠シフトアプリ使用フラグ'] = 1): ?>
             <tr>
                 <td class="criteria-cell-label">
                     <label>アプリパスワード</label>
@@ -231,7 +232,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->radio('appPassword', ['0' => '未設定のみ', '1' => '設定済のみ', '2' => '全員']); ?>
                 </td>
             </tr>
-            <?//php endif; ?>
+            <?php endif; ?>
         </table>
     </div>
     <div class="criteria-group-header">
