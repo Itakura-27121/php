@@ -178,7 +178,7 @@ class Tbf370Controller extends BaseAspitKintaiController
 
         try {
             if ($createDateTime === '') {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
                 if ($requestData['targetRangeKubun'] == '1') {
                     //検索条件が月度の場合、日付を求める
@@ -200,6 +200,9 @@ class Tbf370Controller extends BaseAspitKintaiController
                 }
                 if (is_array($requestData['busho'])) {
                     $requestData['busho'] = implode(',', $requestData['busho']);
+                }
+                if (!$this->isTenpo()) {
+                    $requestData['tenpo'] = sprintf('%08d,%04d', $this->getWorkComCode(), $this->getWorkBrcCode());
                 }
 
                 //・ワークデータを登録
@@ -239,18 +242,44 @@ class Tbf370Controller extends BaseAspitKintaiController
      */
     public function loadLayerDetail()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('詳細情報レイヤHTML読み込み処理');
         $this->logger->debug('Tbf370Controller->loadLayerDetail：詳細情報レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tbf370Dao($this);
-        $settingList = [];
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'rowNumber' => ''];
+        $summary = [];
+        $actualResultList = [];
+        $applyDataList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //申請の概要情報取得
+            $summary = $dao->selectSearchMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
+            //申請の実績情報取得
+            $actualResultList = $dao->selectActualResultList($summary);
+            //申請の詳細情報取得
+            $applyDataList = $dao->selectApplyDataList($summary, $actualResultList);
+            if ($summary['承認ステータス名称'] === '未承認') {
+                $summary['editable'] = true;
+                $summary['却下理由'] = '';
+            } else {
+                $summary['editable'] = false;
+                $summary['却下理由'] = $applyDataList[0]['却下理由'];
+            }
+            if ($summary['editable']) {
+                if ($this->isTenpo()) {
+                    if (!$dao->isEnabledTenpoApprove($summary['企業CD'], $summary['社員CD'])) {
+                        //承認権限無し
+                        $summary['editable'] = false;
+                    }
+                }
+            }
+            if ($summary['editable']) {
+                if ($summary['年月日'] <= $dao->selectKintaiShimeDate($summary['企業CD'], $summary['店舗CD'], $summary['社員区分'])) {
+                    //勤怠締済
+                    $summary['editable'] = false;
+                }
+            }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -259,8 +288,7 @@ class Tbf370Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'summary', 'actualResultList', 'applyDataList'));
     }
 
     /**

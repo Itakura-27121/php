@@ -122,6 +122,10 @@
     background-color: yellow;
 }
 
+#applyDataTable_loadLayerDetail .removed {
+    background-color: gray;
+}
+
 #buttonArea_loadLayerDetail .command-button {
     width: 80px;
     height: 25px;
