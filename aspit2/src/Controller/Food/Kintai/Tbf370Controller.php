@@ -288,7 +288,7 @@ class Tbf370Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'summary', 'actualResultList', 'applyDataList'));
+        $this->set(compact('resultCode', 'requestData', 'summary', 'actualResultList', 'applyDataList'));
     }
 
     /**

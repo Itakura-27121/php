@@ -9,6 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var array         $requestData
  * @var array         $summary
  * @var array         $actualResultList
  * @var array         $applyDataList
@@ -188,6 +189,8 @@ use App\View\AspitFoodView;
                     却下
                 </div>
             </div>
+            <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
+            <input type="hidden" name="rowNumber" value="<?= h($requestData['rowNumber']) ?>"/>
             <?= $this->AspitFood->formEnd(); ?>
         <?php elseif ($summary['承認ステータス名称'] === '却下'): ?>
             <div id="reasonArea_loadLayerDetail">
