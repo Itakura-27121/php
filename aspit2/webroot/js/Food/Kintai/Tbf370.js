@@ -5,8 +5,8 @@
 /*global meisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_LAYER_DETAIL: false */
-/*global URL_APPROVE: false */
-/*global URL_REJECT: false */
+/*global URL_UPDATE_APPROVE: false */
+/*global URL_UPDATE_REJECT: false */
 /*global layerForm_loadLayerDetail: false */
 
 /**
@@ -118,11 +118,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionApprove_loadLayerDetail":
                 //承認（詳細情報レイヤ）
-                asOnClick_approve();
+                asOnClick_updateApprove();
                 break;
             case "actionReject_loadLayerDetail":
                 //却下（詳細情報レイヤ）
-                asOnClick_reject();
+                asOnClick_updateReject();
                 break;
 
         }
@@ -580,14 +580,32 @@ function as_loadLayerDetail(vData) {
     });
 }
 
-//endregion
-
-//region approve用の関数（承認処理）
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowLayerMessage(vMessage) {
+    $("#messageContainer_loadLayerDetail").removeClass("display-none");
+    $("#messageText_loadLayerDetail").html(aspit.lfToBr(vMessage));
+}
 
 /**
- * approveボタン押下時処理。
+ * メッセージ表示ブロックを非表示にする。
  */
-function asOnClick_approve() {
+function asHideLayerMessage() {
+    $("#messageText").empty();
+    $("#messageContainer").addClass("display-none");
+}
+
+//endregion
+
+//region updateApprove用の関数（承認処理）
+
+/**
+ * updateApproveボタン押下時処理。
+ */
+function asOnClick_updateApprove() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -597,36 +615,37 @@ function asOnClick_approve() {
         return;
     }
 
-    //更新実行
-    as_approve(aspit.getFormData(layerForm_loadLayerDetail, null, null));
+    //承認処理実行
+    as_updateApprove(aspit.getFormData(layerForm_loadLayerDetail, null, null));
 }
 
 /**
- * 更新実行処理。
+ * 承認処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_reject(vData) {
+function as_updateApprove(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    //メッセージを非表示
+    asHideLayerMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_approve"
-        , url: URL_REJECT
+        name: "as_updateApprove"
+        , url: URL_UPDATE_APPROVE
         , data: vData
         , success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            $("#mainArea_loadLayerDetail").addClass("display-none");
+            asShowLayerMessage(json.resultMessage);
+            asStartPagination_loadMeisai();
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowLayerMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
@@ -636,29 +655,28 @@ function as_reject(vData) {
         }
     });
 }
-
 //endregion
 
-//region reject用の関数（却下処理）
+//region updateReject用の関数（却下処理）
 
 /**
- * rejectボタン押下時処理。
+ * updateRejectボタン押下時処理。
  */
-function asOnClick_reject() {
+function asOnClick_updateReject() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //入力内容を検証する
-    if (!afValidate_reject()) {
+    if (!afValidate_updateReject()) {
         return;
     }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
 
-    //更新実行
-    as_reject(aspit.getFormData(layerForm_loadLayerDetail, null, null));
+    //却下処理実行
+    as_updateReject(aspit.getFormData(layerForm_loadLayerDetail, null, null));
 }
 
 /**
@@ -666,9 +684,9 @@ function asOnClick_reject() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_reject() {
+function afValidate_updateReject() {
     //却下理由：全角50文字チェック
-    if (!aspit.validateNumericCode1($("#reason"), "却下理由", 8)) {
+    if (!aspit.validateMaxLength($("#reason_loadLayerDetail"), "却下理由", 50)) {
         return false;
     }
 
@@ -676,32 +694,34 @@ function afValidate_reject() {
     return true;
 }
 
+
 /**
- * 更新実行処理。
+ * 却下処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_approve(vData) {
+function as_updateReject(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    //メッセージを非表示
+    asHideLayerMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_approve"
-        , url: URL_APPROVE
+        name: "as_updateReject"
+        , url: URL_UPDATE_REJECT
         , data: vData
         , success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            $("#mainArea_loadLayerDetail").addClass("display-none");
+            asShowLayerMessage(json.resultMessage);
+            asStartPagination_loadMeisai();
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowLayerMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化

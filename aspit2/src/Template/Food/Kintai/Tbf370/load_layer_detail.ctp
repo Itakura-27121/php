@@ -33,41 +33,98 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
-        <table id="summaryTable_loadLayerDetail" class="detail-table">
-            <thead>
-            <tr>
-                <td class="datetime">申請日時</td>
-                <td class="status">ステータス</td>
-                <td class="date">日付</td>
-                <td class="name">氏名</td>
-                <td class="kubun">区分</td>
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-                <td class="datetime">
-                    <?= h($summary['申請日時']) ?>
-                </td>
-                <td class="status">
-                    <?= h($summary['承認ステータス名称']) ?>
-                </td>
-                <td class="date">
-                    <?= h($summary['年月日']) ?>
-                </td>
-                <td class="name">
-                    <?= h($summary['氏名']) ?>
-                </td>
-                <td class="kubun">
-                    <?= h($summary['従業員区分名称']) ?>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+        <div id="mainArea_loadLayerDetail">
+            <table id="summaryTable_loadLayerDetail" class="detail-table">
+                <thead>
+                <tr>
+                    <td class="datetime">申請日時</td>
+                    <td class="status">ステータス</td>
+                    <td class="date">日付</td>
+                    <td class="name">氏名</td>
+                    <td class="kubun">区分</td>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td class="datetime">
+                        <?= h($summary['申請日時']) ?>
+                    </td>
+                    <td class="status">
+                        <?= h($summary['承認ステータス名称']) ?>
+                    </td>
+                    <td class="date">
+                        <?= h($summary['年月日']) ?>
+                    </td>
+                    <td class="name">
+                        <?= h($summary['氏名']) ?>
+                    </td>
+                    <td class="kubun">
+                        <?= h($summary['従業員区分名称']) ?>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
 
-        <?php if ($actualResultList): ?>
-            <div id="actualResultArea_loadLayerDetail">
-                <div class="layer-subtitle">実績情報</div>
-                <table id="actualResultTable_loadLayerDetail" class="detail-table">
+            <?php if ($actualResultList): ?>
+                <div id="actualResultArea_loadLayerDetail">
+                    <div class="layer-subtitle">実績情報</div>
+                    <table id="actualResultTable_loadLayerDetail" class="detail-table">
+                        <thead>
+                        <tr>
+                            <td rowspan="2">店舗名</td>
+                            <td rowspan="2">部署名</td>
+                            <td rowspan="2">出勤</td>
+                            <td rowspan="2">退勤</td>
+                            <td colspan="2">休憩１</td>
+                            <td colspan="2">休憩２</td>
+                            <td colspan="2">休憩３</td>
+                        </tr>
+                        <tr>
+                            <td>開始</td>
+                            <td>終了</td>
+                            <td>開始</td>
+                            <td>終了</td>
+                            <td>開始</td>
+                            <td>終了</td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($actualResultList as $actualResult): ?>
+                            <tr>
+                                <td class="name"><?= h($actualResult['店舗名称']) ?></td>
+                                <td class="name"><?= h($actualResult['部署名称']) ?></td>
+                                <td class="time"><?= h($actualResult['出勤時間']) ?></td>
+                                <td class="time"><?= h($actualResult['退勤時間']) ?></td>
+                                <td class="time"><?= h($actualResult['休憩1開始時間']) ?></td>
+                                <td class="time"><?= h($actualResult['休憩1終了時間']) ?></td>
+                                <td class="time"><?= h($actualResult['休憩2開始時間']) ?></td>
+                                <td class="time"><?= h($actualResult['休憩2終了時間']) ?></td>
+                                <td class="time"><?= h($actualResult['休憩3開始時間']) ?></td>
+                                <td class="time"><?= h($actualResult['休憩3終了時間']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+
+            <div id="applyDataArea_loadLayerDetail">
+                <div class="layer-subtitle">申請情報</div>
+                <table id="applyReasonTable_loadLayerDetail" class="detail-table">
+                    <thead>
+                    <tr>
+                        <td>申請理由</td>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>
+                            <?= h($summary['申請理由']) ?>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <table id="applyDataTable_loadLayerDetail" class="detail-table">
                     <thead>
                     <tr>
                         <td rowspan="2">店舗名</td>
@@ -88,126 +145,70 @@ use App\View\AspitFoodView;
                     </tr>
                     </thead>
                     <tbody>
-                    <?php foreach ($actualResultList as $actualResult): ?>
+                    <?php foreach ($applyDataList as $applyData): ?>
                         <tr>
-                            <td class="name"><?= h($actualResult['店舗名称']) ?></td>
-                            <td class="name"><?= h($actualResult['部署名称']) ?></td>
-                            <td class="time"><?= h($actualResult['出勤時間']) ?></td>
-                            <td class="time"><?= h($actualResult['退勤時間']) ?></td>
-                            <td class="time"><?= h($actualResult['休憩1開始時間']) ?></td>
-                            <td class="time"><?= h($actualResult['休憩1終了時間']) ?></td>
-                            <td class="time"><?= h($actualResult['休憩2開始時間']) ?></td>
-                            <td class="time"><?= h($actualResult['休憩2終了時間']) ?></td>
-                            <td class="time"><?= h($actualResult['休憩3開始時間']) ?></td>
-                            <td class="time"><?= h($actualResult['休憩3終了時間']) ?></td>
+                            <td class="<?= h($applyData['cellClass'][0]) ?>"><?= h($applyData['店舗名称']) ?></td>
+                            <td class="<?= h($applyData['cellClass'][1]) ?>"><?= h($applyData['部署名称']) ?></td>
+                            <td class="<?= h($applyData['cellClass'][2]) ?>"><?= h($applyData['出勤時間']) ?></td>
+                            <td class="<?= h($applyData['cellClass'][3]) ?>"><?= h($applyData['退勤時間']) ?></td>
+                            <td class="<?= h($applyData['cellClass'][4]) ?>"><?= h($applyData['休憩1開始時間']) ?></td>
+                            <td class="<?= h($applyData['cellClass'][5]) ?>"><?= h($applyData['休憩1終了時間']) ?></td>
+                            <td class="<?= h($applyData['cellClass'][6]) ?>"><?= h($applyData['休憩2開始時間']) ?></td>
+                            <td class="<?= h($applyData['cellClass'][7]) ?>"><?= h($applyData['休憩2終了時間']) ?></td>
+                            <td class="<?= h($applyData['cellClass'][8]) ?>"><?= h($applyData['休憩3開始時間']) ?></td>
+                            <td class="<?= h($applyData['cellClass'][9]) ?>"><?= h($applyData['休憩3終了時間']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
-        <?php endif; ?>
 
-        <div id="applyDataArea_loadLayerDetail">
-            <div class="layer-subtitle">申請情報</div>
-            <table id="applyReasonTable_loadLayerDetail" class="detail-table">
-                <thead>
-                <tr>
-                    <td>申請理由</td>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td>
-                        <?= h($summary['申請理由']) ?>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <table id="applyDataTable_loadLayerDetail" class="detail-table">
-                <thead>
-                <tr>
-                    <td rowspan="2">店舗名</td>
-                    <td rowspan="2">部署名</td>
-                    <td rowspan="2">出勤</td>
-                    <td rowspan="2">退勤</td>
-                    <td colspan="2">休憩１</td>
-                    <td colspan="2">休憩２</td>
-                    <td colspan="2">休憩３</td>
-                </tr>
-                <tr>
-                    <td>開始</td>
-                    <td>終了</td>
-                    <td>開始</td>
-                    <td>終了</td>
-                    <td>開始</td>
-                    <td>終了</td>
-                </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($applyDataList as $applyData): ?>
-                    <tr>
-                        <td class="<?= h($applyData['cellClass'][0]) ?>"><?= h($applyData['店舗名称']) ?></td>
-                        <td class="<?= h($applyData['cellClass'][1]) ?>"><?= h($applyData['部署名称']) ?></td>
-                        <td class="<?= h($applyData['cellClass'][2]) ?>"><?= h($applyData['出勤時間']) ?></td>
-                        <td class="<?= h($applyData['cellClass'][3]) ?>"><?= h($applyData['退勤時間']) ?></td>
-                        <td class="<?= h($applyData['cellClass'][4]) ?>"><?= h($applyData['休憩1開始時間']) ?></td>
-                        <td class="<?= h($applyData['cellClass'][5]) ?>"><?= h($applyData['休憩1終了時間']) ?></td>
-                        <td class="<?= h($applyData['cellClass'][6]) ?>"><?= h($applyData['休憩2開始時間']) ?></td>
-                        <td class="<?= h($applyData['cellClass'][7]) ?>"><?= h($applyData['休憩2終了時間']) ?></td>
-                        <td class="<?= h($applyData['cellClass'][8]) ?>"><?= h($applyData['休憩3開始時間']) ?></td>
-                        <td class="<?= h($applyData['cellClass'][9]) ?>"><?= h($applyData['休憩3終了時間']) ?></td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-
-        <?php if ($summary['editable']): ?>
-            <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-            <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerDetail', 'type' => 'post']); ?>
-            <div id="reasonArea_loadLayerDetail">
-                <table id="criteriaTable_loadLayerDetail" class="detail-table">
-                    <thead>
-                    <tr>
-                        <td>却下理由</td>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>
-                            <?= $this->AspitFood->text('reason', 30, ['id' => 'reason_loadLayerDetail', 'class' => 'width-full']); ?>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div id="buttonArea_loadLayerDetail" class="flexbox-center">
-                <div class="text-button command-important command-button" id="actionApprove_loadLayerDetail">
-                    承認
+            <?php if ($summary['editable']): ?>
+                <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
+                <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerDetail', 'type' => 'post']); ?>
+                <div id="reasonArea_loadLayerDetail">
+                    <table id="criteriaTable_loadLayerDetail" class="detail-table">
+                        <thead>
+                        <tr>
+                            <td>却下理由</td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>
+                                <?= $this->AspitFood->text('reason', 30, ['id' => 'reason_loadLayerDetail', 'class' => 'width-full']); ?>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <div class="text-button command-button" id="actionReject_loadLayerDetail">
-                    却下
+                <div id="buttonArea_loadLayerDetail" class="flexbox-center">
+                    <div class="text-button command-important command-button" id="actionApprove_loadLayerDetail">
+                        承認
+                    </div>
+                    <div class="text-button command-button" id="actionReject_loadLayerDetail">
+                        却下
+                    </div>
                 </div>
-            </div>
-            <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
-            <input type="hidden" name="rowNumber" value="<?= h($requestData['rowNumber']) ?>"/>
-            <?= $this->AspitFood->formEnd(); ?>
-        <?php elseif ($summary['承認ステータス名称'] === '却下'): ?>
-            <div id="reasonArea_loadLayerDetail">
-                <table id="criteriaTable_loadLayerDetail" class="detail-table">
-                    <thead>
-                    <tr>
-                        <td>却下理由</td>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td><?= h($summary['却下理由']) ?></td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        <?php endif; ?>
+                <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
+                <input type="hidden" name="rowNumber" value="<?= h($requestData['rowNumber']) ?>"/>
+                <?= $this->AspitFood->formEnd(); ?>
+            <?php elseif ($summary['承認ステータス名称'] === '却下'): ?>
+                <div id="reasonArea_loadLayerDetail">
+                    <table id="criteriaTable_loadLayerDetail" class="detail-table">
+                        <thead>
+                        <tr>
+                            <td>却下理由</td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><?= h($summary['却下理由']) ?></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?></div>
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerDetail" value="<?= h($resultCode) ?>"/>

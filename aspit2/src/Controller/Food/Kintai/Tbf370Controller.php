@@ -128,8 +128,8 @@ class Tbf370Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbf370', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tbf370', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DETAIL', 'tbf370', 'loadLayerDetail');
-            $this->addJsUrlParameter('URL_APPROVE', 'tbf370', 'approve');
-            $this->addJsUrlParameter('URL_REJECT', 'tbf370', 'reject');
+            $this->addJsUrlParameter('URL_UPDATE_APPROVE', 'tbf370', 'updateApprove');
+            $this->addJsUrlParameter('URL_UPDATE_REJECT', 'tbf370', 'updateReject');
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData'));
@@ -201,7 +201,7 @@ class Tbf370Controller extends BaseAspitKintaiController
                 if (is_array($requestData['busho'])) {
                     $requestData['busho'] = implode(',', $requestData['busho']);
                 }
-                if (!$this->isTenpo()) {
+                if ($this->isTenpo()) {
                     $requestData['tenpo'] = sprintf('%08d,%04d', $this->getWorkComCode(), $this->getWorkBrcCode());
                 }
 
@@ -292,60 +292,99 @@ class Tbf370Controller extends BaseAspitKintaiController
     }
 
     /**
-     * 承認、却下処理。
+     * 承認処理。
      *
-     * TODO: サーバ処理仕様を見る限りでは承認と却下は分けた方が良い。DAOで共通のメソッドを使えば良さげ。
-     * TODO: スペルチェックに引っかかるので、承認：applove、却下：rejectにした方が良い
-     *
-     * URL:/ASPIT_BASE/food/kintai/tbf370/updateShinsei で呼ばれる。
+     * URL:/ASPIT_BASE/food/kintai/tbf370/updateApprove で呼ばれる。
      */
-    public function updateShinsei()
+    public function updateApprove()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('承認、却下処理');
-        $this->logger->debug('Tbf370Controller->updateShinsei：承認、却下処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('承認処理');
+        $this->logger->debug('Tbf370Controller->updateApprove：承認処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'rowNumber' => ''];
         $dao = new Tbf370Dao($this);
-        $createDateTime = $requestData['createDateTime'];
 
-        //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tbf370Controller->updateShinsei：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+            $this->transaction(function () use ($dao, $requestData) {
+                $createDateTime = $requestData['createDateTime'];
+                $rowNumber = $requestData['rowNumber'];
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+                //申請の概要情報取得
+                $summary = $dao->selectSearchMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
+                //[B_勤怠実績F]および、[B_応援実績F]のレコードを[B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]に登録
+                $dao->insertHistoryFromActualResult($summary, $updateDateTime);
+
+                //TODO: 準備処理して勤怠共通バッチ起動
+
+
+                //申請情報のステータスを更新
+                $dao->updateApproveStatus($createDateTime, $rowNumber, $summary, $updateDateTime);
+
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Tbf370Controller->updateShinsei：承認、却下処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tbf370Controller->updateShinsei：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $this->logger->debug('Tbf370Controller->updateApprove：承認処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '申請を承認しました。';
         } catch (AspitException $e) {
-            $this->logger->error('Tbf370Controller->updateShinsei：承認、却下処理エラー', $e);
+            $this->logger->error('Tbf370Controller->updateApprove：承認処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
+        $this->response = $this->response->withType('application/json');
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
+
+    /**
+     * 却下処理。
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf370/updateReject で呼ばれる。
+     */
+    public function updateReject()
+    {
+        $this->logger->operation('却下処理');
+        $this->logger->debug('Tbf370Controller->updateReject：却下処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData() + ['createDateTime' => '', 'rowNumber' => '', 'reason' => ''];
+        $dao = new Tbf370Dao($this);
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData) {
+                $createDateTime = $requestData['createDateTime'];
+                $rowNumber = $requestData['rowNumber'];
+                $reason = $requestData['reason'];
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+                //申請の概要情報取得
+                $summary = $dao->selectSearchMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
+                //[B_勤怠実績F]および、[B_応援実績F]のレコードを[B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]に登録
+                $dao->insertHistoryFromActualResult($summary, $updateDateTime);
+
+                //申請情報のステータスを更新
+                $dao->updateRejectStatus($createDateTime, $rowNumber, $summary, $reason, $updateDateTime);
+            }, $dao->getConnectionNo());
+
+            $this->logger->debug('Tbf370Controller->updateReject：却下処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '申請を却下しました。';
+        } catch (AspitException $e) {
+            $this->logger->error('Tbf370Controller->updateReject：却下処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->response = $this->response->withType('application/json');
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
 
     //region 画面の仕様に合わせて実装が必要な３メソッド
 
