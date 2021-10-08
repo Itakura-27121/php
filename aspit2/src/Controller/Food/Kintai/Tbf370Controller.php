@@ -7,12 +7,17 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kintai;
 
 //インポート
+use App\Common\Dao\Food\Kintai\KintaiDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
+use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Item\Food\Kintai\KintaiCommonResult;
+use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -129,6 +134,7 @@ class Tbf370Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tbf370', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DETAIL', 'tbf370', 'loadLayerDetail');
             $this->addJsUrlParameter('URL_UPDATE_APPROVE', 'tbf370', 'updateApprove');
+            $this->addJsUrlParameter('URL_WAIT_APPROVE', 'tbf370', 'waitApprove');
             $this->addJsUrlParameter('URL_UPDATE_REJECT', 'tbf370', 'updateReject');
 
             //・画面固有View変数の初期化
@@ -303,40 +309,133 @@ class Tbf370Controller extends BaseAspitKintaiController
 
         //・変数初期化処理
         $requestData = $this->request->getData() + ['createDateTime' => '', 'rowNumber' => ''];
+        $createDateTime = $requestData['createDateTime'];
+        $rowNumber = $requestData['rowNumber'];
+        $updateKintaiDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         $dao = new Tbf370Dao($this);
 
         try {
-            //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = $requestData['createDateTime'];
-                $rowNumber = $requestData['rowNumber'];
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            //・申請の概要情報取得
+            $summary = $dao->selectSearchMeisaiRow($createDateTime, $rowNumber);
+            //・[B_勤怠実績F]および、[B_応援実績F]のレコードを[WTB_勤怠実績_勤怠申請承認時履歴]および[WTB_応援実績_勤怠申請承認時履歴]に登録
+            $dao->insertWorkHistoryFromActualResult($summary, $updateKintaiDateTime);
 
-                //申請の概要情報取得
-                $summary = $dao->selectSearchMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
-                //[B_勤怠実績F]および、[B_応援実績F]のレコードを[B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]に登録
-                $dao->insertHistoryFromActualResult($summary, $updateDateTime);
+            //・申請情報を[WB_勤怠実績ﾃﾞｰﾀ更新F]へ登録
+            $dao->insertWBKintaiUpdateTable($summary, $updateKintaiDateTime);
 
-                //TODO: 準備処理して勤怠共通バッチ起動
+            //勤怠共通更新処理
+            $kintaiDao = new KintaiDao($this);
+            $criteria = new PersonalCostCriteria([
+                'createDateTime' => $updateKintaiDateTime,
+                'kigyoCode'      => $summary['企業CD'],
+                'shainCode'      => $summary['社員CD'],
+                'nengappi'       => $summary['年月日'],
+                'exeStartKubun'  => PersonalCostCriteria::EXE_START_KUBUN_KINTAI
+            ]);
+            $result = $this->updateKintaiTableBatch($kintaiDao, $criteria);
+            $shoriId = $result['shoriId'];
+            $batchId = $result['batchId'];
 
-
-                //申請情報のステータスを更新
-                $dao->updateApproveStatus($createDateTime, $rowNumber, $summary, $updateDateTime);
-
-            }, $dao->getConnectionNo());
-
-            $this->logger->debug('Tbf370Controller->updateApprove：承認処理成功');
+            $this->logger->debug('Tbf370Controller->updateApprove：承認処理起動成功');
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '申請を承認しました。';
+            $resultMessage = '';
         } catch (AspitException $e) {
             $this->logger->error('Tbf370Controller->updateApprove：承認処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            $shoriId = '';
+            $batchId = '';
         }
 
         //・JSON形式で結果返却
         $this->response = $this->response->withType('application/json');
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'batchId', 'createDateTime', 'rowNumber', 'updateKintaiDateTime'));
+    }
+
+    /**
+     * 承認待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf370/waitApprove で呼ばれる。
+     */
+    public function waitApprove()
+    {
+        $this->logger->operation('承認待ち合わせ処理');
+        $this->logger->debug('Tbf370Controller->waitApprove：承認待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData() + ['shoriId' => '', 'batchId' => '', 'createDateTime' => '', 'rowNumber' => '', 'updateKintaiDateTime' => ''];
+        $dao = new Tbf370Dao($this);
+        $status = LStatusCode::NG;
+
+        //・バッチ処理終了確認
+        $result = $this->waitBatchFinish(new KintaiDao($this), $requestData['shoriId'], $requestData['batchId']);
+        if ($result['finishFlag']) {
+            //処理終了
+            /* @var KintaiCommonResult $kintaiResult */
+            $kintaiResult = $result['kintaiResult'];
+
+            $resultCode = $kintaiResult->getResultCode();
+            switch ($resultCode) {
+                case KintaiCommonResultCode::FINISH:
+                    //正常終了した場合
+                    try {
+                        //・トランザクションテーブルの更新
+                        $this->transaction(function () use ($dao, $requestData) {
+                            //[WTB_勤怠実績_勤怠申請承認時履歴]および、[WTB_応援実績_勤怠申請承認時履歴]のレコードを[B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]に登録
+                            $dao->insertHistoryFromWorkHistory($requestData['updateKintaiDateTime']);
+                            //申請情報のステータスを更新
+                            $dao->updateApproveStatus($requestData['createDateTime'], $requestData['rowNumber'], $requestData['updateKintaiDateTime']);
+                        }, $dao->getConnectionNo());
+
+                        $this->logger->debug('Tbf370Controller->waitApprove：承認処理成功');
+                        $resultCode = CODE_SUCCESSFUL;
+                        $resultMessage = '申請を承認しました。';
+                        $status = LStatusCode::SUCCESSFUL;
+                    } catch (AspitException $e) {
+                        $this->logger->error('Tbf370Controller->waitApprove：承認待ち合わせ処理・正常終了後の後処理エラー', $e);
+                        $resultCode = $e->getCode();
+                        $resultMessage = $e->getMessage();
+                    }
+                    break;
+                case KintaiCommonResultCode::ERROR_KEY_DUPLICATE:
+                    //「同一社員、年月日」でシフトがかぶる場合
+                    $resultMessage = "シフト重複のため処理できません。";
+                    break;
+                case KintaiCommonResultCode::ERROR_SHIME_FINISH:
+                    //勤怠締済みの場合
+                    $resultMessage = "勤怠締済のため、承認できません。";
+                    break;
+                case KintaiCommonResultCode::ERROR_OUEN_TIME_DUPLICATE:
+                    //複数の応援データの時間範囲がかぶる場合
+                    $resultMessage = $this->getMessage(CODE_FOOD_VALIDATE_OVERLAP_OUEN);
+                    break;
+                case KintaiCommonResultCode::ERROR_CHECK_FINISH:
+                    //確認締済みの場合
+                    $resultMessage = "勤怠確認済みのため処理できません。";
+                    break;
+                case KintaiCommonResultCode::ERROR_CAN_NOT_MERGE:
+                    //打刻反映不可（マージできない）の場合
+                    $resultMessage = "打刻マージエラーのため処理できません。";
+                    break;
+                case KintaiCommonResultCode::ERROR_DATABASE:
+                    //DBエラーの場合
+                    $resultMessage = $this->getMessage(CODE_SQL_TIMEOUT);
+                    break;
+                default:
+                    //その他エラー
+                    $resultMessage = $this->getMessage(CODE_DB_ERROR);
+                    break;
+            }
+        } else {
+            //待ち合わせ続行
+            $resultCode = $result['resultCode'];
+            $resultMessage = '';
+            $status = LStatusCode::STATUS_1;
+        }
+
+        //・JSON形式で結果返却
+        $this->response = $this->response->withType('application/json');
+        $this->set($requestData + compact('resultCode', 'resultMessage', 'status'));
     }
 
 

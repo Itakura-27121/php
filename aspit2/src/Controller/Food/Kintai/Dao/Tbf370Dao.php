@@ -1067,6 +1067,297 @@ SQL;
     //region approve()、reject()での利用メソッド群
 
     /**
+     * [WTB_勤怠実績_勤怠申請承認時履歴]および[WTB_応援実績_勤怠申請承認時履歴]の登録処理。
+     *
+     * @param array  $summary              申請の概要情報
+     * @param string $updateKintaiDateTime 勤怠更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkHistoryFromActualResult(array $summary, string $updateKintaiDateTime)
+    {
+        $this->insertWorkKintaiHistoryFromActualResult($summary, $updateKintaiDateTime);
+        $this->insertWorkOuenHistoryFromActualResult($summary, $updateKintaiDateTime);
+    }
+
+    /**
+     * [WTB_勤怠実績_勤怠申請承認時履歴]の登録処理。
+     *
+     * @param array  $summary              申請の概要情報
+     * @param string $updateKintaiDateTime 勤怠更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWorkKintaiHistoryFromActualResult(array $summary, string $updateKintaiDateTime)
+    {
+        //SQL構築
+        /* @noinspection SqlResolve シノニムの警告回避のため */
+        $sql = <<<SQL
+INSERT INTO [WTB_勤怠実績_勤怠申請承認時履歴] (
+ [作成日時]
+,[AspitID]
+,[企業CD]
+,[年月日]
+,[社員CD]
+,[申請日時]
+,[勤務区分]
+,[出勤時間]
+,[退勤時間]
+,[休憩1開始時間]
+,[休憩1終了時間]
+,[休憩2開始時間]
+,[休憩2終了時間]
+,[休憩3開始時間]
+,[休憩3終了時間]
+)
+ SELECT
+ :createDateTime AS 作成日時
+,:aspitId AS AspitID
+,[企業CD]
+,[年月日]
+,[社員CD]
+,:applyDateTime AS 申請日時
+,[勤務区分]
+,[出勤時間]
+,[退勤時間]
+,[休憩1開始時間]
+,[休憩1終了時間]
+,[休憩2開始時間]
+,[休憩2終了時間]
+,[休憩3開始時間]
+,[休憩3終了時間]
+ FROM [B_勤怠実績F]
+ WHERE [企業CD] = :kigyoCode
+ AND [年月日] = :targetDate
+ AND [社員CD] = :employeeCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('applyDateTime', $summary['申請日時']);
+        $stmt->bindIntValue('kigyoCode', $summary['企業CD']);
+        $stmt->bindStrValue('targetDate', $summary['年月日']);
+        $stmt->bindIntValue('employeeCode', $summary['社員CD']);
+        //登録処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WTB_応援実績_勤怠申請承認時履歴]の登録処理。
+     *
+     * @param array  $summary              申請の概要情報
+     * @param string $updateKintaiDateTime 勤怠更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWorkOuenHistoryFromActualResult(array $summary, string $updateKintaiDateTime)
+    {
+        //SQL構築
+        /* @noinspection SqlResolve シノニムの警告回避のため */
+        $sql = <<<SQL
+INSERT INTO [WTB_応援実績_勤怠申請承認時履歴] (
+ [作成日時]
+,[AspitID]
+,[企業CD]
+,[年月日]
+,[社員CD]
+,[申請日時]
+,[店舗CD]
+,[部署CD]
+,[応援開始時間]
+,[応援終了時間]
+)
+ SELECT
+ :createDateTime AS 作成日時
+,:aspitId AS AspitID
+,[企業CD]
+,[年月日]
+,[社員CD]
+,:applyDateTime AS 申請日時
+,[店舗CD]
+,[部署CD]
+,[応援開始時間]
+,[応援終了時間]
+ FROM [B_応援実績F]
+ WHERE [企業CD] = :kigyoCode
+ AND [年月日] = :targetDate
+ AND [社員CD] = :employeeCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('applyDateTime', $summary['申請日時']);
+        $stmt->bindIntValue('kigyoCode', $summary['企業CD']);
+        $stmt->bindStrValue('targetDate', $summary['年月日']);
+        $stmt->bindIntValue('employeeCode', $summary['社員CD']);
+        //登録処理
+        $stmt->executeSql();
+    }
+
+
+    /**
+     * [WB_勤怠実績ﾃﾞｰﾀ更新F]の登録処理。
+     *
+     * @param array  $summary              申請の概要情報
+     * @param string $updateKintaiDateTime 勤怠更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWBKintaiUpdateTable(array $summary, string $updateKintaiDateTime)
+    {
+        //TODO: SQL構築（[B_勤怠実績申請F]を元に登録）
+        $sql = <<<SQL
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $summary['企業CD']);
+        $stmt->bindStrValue('targetDate', $summary['年月日']);
+        $stmt->bindIntValue('employeeCode', $summary['社員CD']);
+        $stmt->bindStrValue('applyDateTime', $summary['申請日時']);
+        //登録処理
+        $stmt->executeSql();
+
+
+        //TODO: SQL構築（[B_応援実績申請F]を元に登録）
+        $sql = <<<SQL
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $summary['企業CD']);
+        $stmt->bindStrValue('targetDate', $summary['年月日']);
+        $stmt->bindIntValue('employeeCode', $summary['社員CD']);
+        $stmt->bindStrValue('applyDateTime', $summary['申請日時']);
+        //登録処理
+        $stmt->executeSql();
+    }
+
+
+    /**
+     * [B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]への登録処理。
+     *
+     * @param string $updateKintaiDateTime 勤怠更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertHistoryFromWorkHistory(string $updateKintaiDateTime)
+    {
+        $this->insertKintaiHistoryFromWorkHistory($updateKintaiDateTime);
+        $this->insertOuenHistoryFromWorkHistory($updateKintaiDateTime);
+    }
+
+    /**
+     * [WTB_勤怠実績_勤怠申請承認時履歴]から[B_勤怠実績_勤怠申請承認時履歴]への登録処理。
+     *
+     * @param string $updateKintaiDateTime 勤怠更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertKintaiHistoryFromWorkHistory(string $updateKintaiDateTime)
+    {
+        //SQL構築
+        /* @noinspection SqlResolve シノニムの警告回避のため */
+        $sql = <<<SQL
+INSERT INTO [B_勤怠実績_勤怠申請承認時履歴] (
+ [企業CD]
+,[年月日]
+,[社員CD]
+,[申請日時]
+,[勤務区分]
+,[出勤時間]
+,[退勤時間]
+,[休憩1開始時間]
+,[休憩1終了時間]
+,[休憩2開始時間]
+,[休憩2終了時間]
+,[休憩3開始時間]
+,[休憩3終了時間]
+,[ユーザID]
+,[更新日付]
+)
+ SELECT
+ [企業CD]
+,[年月日]
+,[社員CD]
+,[申請日時]
+,[勤務区分]
+,[出勤時間]
+,[退勤時間]
+,[休憩1開始時間]
+,[休憩1終了時間]
+,[休憩2開始時間]
+,[休憩2終了時間]
+,[休憩3開始時間]
+,[休憩3終了時間]
+,:userId AS ユーザID
+,[作成日時] AS 更新日付
+ FROM [WTB_勤怠実績_勤怠申請承認時履歴]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        //登録処理
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WTB_応援実績_勤怠申請承認時履歴]から[B_応援実績_勤怠申請承認時履歴]への登録処理。
+     *
+     * @param string $updateKintaiDateTime 勤怠更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertOuenHistoryFromWorkHistory(string $updateKintaiDateTime)
+    {
+        //SQL構築
+        /* @noinspection SqlResolve シノニムの警告回避のため */
+        $sql = <<<SQL
+INSERT INTO [B_応援実績_勤怠申請承認時履歴] (
+ [企業CD]
+,[年月日]
+,[社員CD]
+,[申請日時]
+,[店舗CD]
+,[部署CD]
+,[応援開始時間]
+,[応援終了時間]
+,[ユーザID]
+,[更新日付]
+)
+ SELECT
+ [企業CD]
+,[年月日]
+,[社員CD]
+,[申請日時]
+,[店舗CD]
+,[部署CD]
+,[応援開始時間]
+,[応援終了時間]
+,:userId AS ユーザID
+,[作成日時] AS 更新日付
+ FROM [WTB_応援実績_勤怠申請承認時履歴]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        //登録処理
+        $stmt->executeSql();
+    }
+
+
+    /**
      * [B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]への登録処理。
      *
      * @param array  $summary        申請の概要情報
@@ -1080,7 +1371,7 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績_勤怠申請承認時履歴]への登録処理。
+     * [B_勤怠実績F]から[B_勤怠実績_勤怠申請承認時履歴]への登録処理。
      *
      * @param array  $summary        申請の概要情報
      * @param string $updateDateTime 更新日時
@@ -1143,7 +1434,7 @@ SQL;
     }
 
     /**
-     * [B_応援実績_勤怠申請承認時履歴]への登録処理。
+     * [B_応援実績F]から[B_応援実績_勤怠申請承認時履歴]への登録処理。
      *
      * @param array  $summary        申請の概要情報
      * @param string $updateDateTime 更新日時
@@ -1201,16 +1492,15 @@ SQL;
      *
      * @param string $createDateTime [WTB_勤怠承認].[作成日時]
      * @param string $rowNumber      [WTB_勤怠承認].[行番号]
-     * @param array  $summary        申請の概要情報
      * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateApproveStatus(string $createDateTime, string $rowNumber, array $summary, string $updateDateTime)
+    public function updateApproveStatus(string $createDateTime, string $rowNumber, string $updateDateTime)
     {
+        $summary = $this->selectSearchMeisaiRow($createDateTime, $rowNumber);
         $this->updateKintaiApplyApproveStatus($summary, 1, '', $updateDateTime);
         $this->updateWorkApplyApproveStatus($createDateTime, $rowNumber, 1, $updateDateTime);
     }
-
 
     /**
      * [B_勤怠実績申請F]の更新処理（却下）。

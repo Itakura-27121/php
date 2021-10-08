@@ -6,6 +6,7 @@
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_LAYER_DETAIL: false */
 /*global URL_UPDATE_APPROVE: false */
+/*global URL_WAIT_APPROVE: false */
 /*global URL_UPDATE_REJECT: false */
 /*global layerForm_loadLayerDetail: false */
 
@@ -378,6 +379,7 @@ function asOnClick_loadMeisai() {
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
+
 /**
  * 入力検索条件を検証する。
  *
@@ -635,26 +637,80 @@ function as_updateApprove(vData) {
         , url: URL_UPDATE_APPROVE
         , data: vData
         , success: function (json) { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            $("#mainArea_loadLayerDetail").addClass("display-none");
-            asShowLayerMessage(json.resultMessage);
-            asStartPagination_loadMeisai();
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                // 待ち合わせ（初回は10秒）
+                setTimeout(function () {
+                    as_waitApprove(json);
+                }, 10000);
+            } else {
+                asShowLayerMessage(getAspitMessage(CODE_DB_ERROR));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowLayerMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
     });
 }
+
+//endregion
+
+//region waitApprove用の関数（承認待ち合わせ処理）
+
+/**
+ * waitApproveの処理。
+ *
+ * @param {Object} jsonOfWaiting
+ * @typedef {Object} jsonOfWaiting
+ * @property {number} resultCode
+ * @property {string} resultMessage
+ * @property {string} shoriId
+ * @property {string} batchId
+ * @property {string} createDateTime
+ * @property {string} rowNumber
+ * @property {string} updateKintaiDateTime
+ */
+function as_waitApprove(jsonOfWaiting) {
+    //待ち合わせ
+    var xMergeData = [
+        {"name": "shoriId", "value": jsonOfWaiting.shoriId},
+        {"name": "batchId", "value": jsonOfWaiting.batchId},
+        {"name": "createDateTime", "value": jsonOfWaiting.createDateTime},
+        {"name": "rowNumber", "value": jsonOfWaiting.rowNumber},
+        {"name": "updateKintaiDateTime", "value": jsonOfWaiting.updateKintaiDateTime}
+    ];
+    var xData = aspit.getFormData(null, xMergeData, null);
+    aspit.ajaxJSON({
+        name: "as_waitApprove"
+        , url: URL_WAIT_APPROVE
+        , data: xData
+        , success: function (json) { // 正常系処理
+            if (json.status < 100) {
+                //毎秒更新チェック
+                setTimeout(function () {
+                    as_waitApprove(jsonOfWaiting);
+                }, 1000);
+            } else {
+                //結果表示
+                asShowLayerMessage(json.resultMessage);
+                asStartPagination_loadMeisai();
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowLayerMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
 //endregion
 
 //region updateReject用の関数（却下処理）
