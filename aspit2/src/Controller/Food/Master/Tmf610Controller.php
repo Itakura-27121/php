@@ -355,7 +355,7 @@ class Tmf610Controller extends BaseAspitMasterController
             $searchFormData['colSpan'] = '3';
         }
         //勤怠シフトアプリ使用フラグ取得
-        $searchFormData['勤怠シフトアプリ使用フラグ'] = $dao->kintaiApplicationUseFlag($this->getWorkComCode(), $this->getWorkBrcCode());
+        $searchFormData['勤怠シフトアプリ使用フラグ'] = $dao->kintaiApplicationUseFlag($this->getWorkComCode());
         //表示順の初期値をセット
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             //店舗ログオンの場合、表示順：従業員CD
@@ -457,6 +457,17 @@ class Tmf610Controller extends BaseAspitMasterController
         if ($meisaiFormData['employeeCodeMethod'] === CodeMethod::VALUE) {
             $meisaiFormData['employeeCodeTo'] = '';
         }
+        /**アプリパスワードが非表示の場合、初期値をセット
+        if ($meisaiFormData['appPassword'] === '0') {
+            //アプリパスワード：未設定のみ
+            $meisaiFormData['承認フラグ'] = TRUE;
+        } else if ($meisaiFormData['appPassword'] === '1') {
+            //アプリパスワード：設定済のみ
+            $meisaiFormData['承認フラグ'] = FALSE;
+        } else {
+            //アプリパスワード：全員
+            $meisaiFormData['承認フラグ'] = FALSE;
+        }*/
 
         $dao = new Tmf610Dao($this);
         $pagingData = new PagingItem();

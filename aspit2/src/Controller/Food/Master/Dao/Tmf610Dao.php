@@ -85,6 +85,14 @@ class Tmf610Dao extends BaseKintaiDao
     const ALL_TENPO_SHAIN = 'ALL_SHAIN';
     //endregion
 
+    //検索条件：アプリパスワード
+    /** @var string アプリパスワード：未設定のみ */
+    const APP_SETTEI_NOTSET = '0';
+    /** @var string アプリパスワード：設定済のみ */
+    const APP_SETTEI_SET = '1';
+    /** @var string アプリパスワード：全員 */
+    const APP_SETTEI__ALL = '2';
+
     /**
      * コンストラクタ。
      *
@@ -533,6 +541,24 @@ SQL;
                 . '     WHERE B_勤怠実績F.企業CD = 従業員.企業CD'
                 . '     AND B_勤怠実績F.社員CD = 従業員.社員CD'
                 . '     AND B_勤怠実績F.年月日 >= :targetDate'
+                . '   )';
+        }
+        if ($criteria['appPassword'] === self::APP_SETTEI_NOTSET) {
+            //アプリパスワード：未設定のみ
+            $sql .= ' AND NOT EXISTS ('
+                . '     SELECT *'
+                . '      FROM M_APPパスワード'
+                . '     WHERE M_APPパスワード.企業CD = 従業員.企業CD'
+                . '       AND M_APPパスワード.社員CD = 従業員.社員CD'
+                . '   )';
+        }
+        if ($criteria['appPassword'] === self::APP_SETTEI_SET) {
+            //アプリパスワード：設定済のみ
+            $sql .= ' AND EXISTS ('
+                . '     SELECT *'
+                . '      FROM M_APPパスワード'
+                . '     WHERE M_APPパスワード.企業CD = 従業員.企業CD'
+                . '       AND M_APPパスワード.社員CD = 従業員.社員CD'
                 . '   )';
         }
         if ($criteria['displayOrder'] !== self::DISPLAY_ORDER_TENPO) {
@@ -1315,7 +1341,7 @@ SQL;
      * @throws AspitNoRecordException データ無し時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function kintaiApplicationUseFlag(string $kigyoCode, string $tenpoCode): string
+    public function kintaiApplicationUseFlag(string $kigyoCode): string
     {
         $sql = <<<SQL
 SELECT
@@ -1324,13 +1350,11 @@ FROM
   M_勤怠基本 WITH(NOLOCK)
 WHERE
   M_勤怠基本.企業CD = :kigyoCode
-  AND M_勤怠基本.店舗CD = :tenpoCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
         return $stmt->selectFirstData();
     }
 
