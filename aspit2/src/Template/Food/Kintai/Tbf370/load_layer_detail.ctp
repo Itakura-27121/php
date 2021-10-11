@@ -176,7 +176,7 @@ use App\View\AspitFoodView;
                         <tbody>
                         <tr>
                             <td>
-                                <?= $this->AspitFood->text('reason', 30, ['id' => 'reason_loadLayerDetail', 'class' => 'width-full']); ?>
+                                <?= $this->AspitFood->text('reason', 50, ['id' => 'reason_loadLayerDetail', 'class' => 'width-full']); ?>
                             </td>
                         </tr>
                         </tbody>
