@@ -1107,6 +1107,8 @@ INSERT INTO [WTB_勤怠実績_勤怠申請承認時履歴] (
 ,[休憩2終了時間]
 ,[休憩3開始時間]
 ,[休憩3終了時間]
+,[ユーザID]
+,[更新日付]
 )
  SELECT
  :createDateTime AS 作成日時
@@ -1124,6 +1126,8 @@ INSERT INTO [WTB_勤怠実績_勤怠申請承認時履歴] (
 ,[休憩2終了時間]
 ,[休憩3開始時間]
 ,[休憩3終了時間]
+,[ﾕｰｻﾞID]
+,[更新日付]
  FROM [B_勤怠実績F]
  WHERE [企業CD] = :kigyoCode
  AND [年月日] = :targetDate
@@ -1165,6 +1169,8 @@ INSERT INTO [WTB_応援実績_勤怠申請承認時履歴] (
 ,[部署CD]
 ,[応援開始時間]
 ,[応援終了時間]
+,[ユーザID]
+,[更新日付]
 )
  SELECT
  :createDateTime AS 作成日時
@@ -1177,6 +1183,8 @@ INSERT INTO [WTB_応援実績_勤怠申請承認時履歴] (
 ,[部署CD]
 ,[応援開始時間]
 ,[応援終了時間]
+,[ﾕｰｻﾞID]
+,[更新日付]
  FROM [B_応援実績F]
  WHERE [企業CD] = :kigyoCode
  AND [年月日] = :targetDate
@@ -1292,8 +1300,8 @@ INSERT INTO [B_勤怠実績_勤怠申請承認時履歴] (
 ,[休憩2終了時間]
 ,[休憩3開始時間]
 ,[休憩3終了時間]
-,:userId AS ユーザID
-,[作成日時] AS 更新日付
+,[ユーザID]
+,[更新日付]
  FROM [WTB_勤怠実績_勤怠申請承認時履歴]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -1303,7 +1311,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         //登録処理
         $stmt->executeSql();
     }
@@ -1340,8 +1347,8 @@ INSERT INTO [B_応援実績_勤怠申請承認時履歴] (
 ,[部署CD]
 ,[応援開始時間]
 ,[応援終了時間]
-,:userId AS ユーザID
-,[作成日時] AS 更新日付
+,[ユーザID]
+,[更新日付]
  FROM [WTB_応援実績_勤怠申請承認時履歴]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -1351,7 +1358,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         //登録処理
         $stmt->executeSql();
     }
@@ -1413,8 +1419,8 @@ INSERT INTO [B_勤怠実績_勤怠申請承認時履歴] (
 ,[休憩2終了時間]
 ,[休憩3開始時間]
 ,[休憩3終了時間]
-,:userId AS ユーザID
-,:updateDateTime AS 更新日付
+,[ユーザID]
+,[更新日付]
  FROM [B_勤怠実績F]
  WHERE [企業CD] = :kigyoCode
  AND [年月日] = :targetDate
@@ -1427,8 +1433,6 @@ SQL;
         $stmt->bindStrValue('targetDate', $summary['年月日']);
         $stmt->bindIntValue('employeeCode', $summary['社員CD']);
         $stmt->bindStrValue('applyDateTime', $summary['申請日時']);
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
         $stmt->executeSql();
     }
@@ -1466,8 +1470,8 @@ INSERT INTO [B_応援実績_勤怠申請承認時履歴] (
 ,[部署CD]
 ,[応援開始時間]
 ,[応援終了時間]
-,:userId AS ユーザID
-,:updateDateTime AS 更新日付
+,[ユーザID]
+,[更新日付]
  FROM [B_応援実績F]
  WHERE [企業CD] = :kigyoCode
  AND [年月日] = :targetDate
@@ -1480,8 +1484,6 @@ SQL;
         $stmt->bindStrValue('targetDate', $summary['年月日']);
         $stmt->bindIntValue('employeeCode', $summary['社員CD']);
         $stmt->bindStrValue('applyDateTime', $summary['申請日時']);
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
         $stmt->executeSql();
     }
