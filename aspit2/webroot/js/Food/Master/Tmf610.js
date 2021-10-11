@@ -36,6 +36,7 @@
  * @property {Object} pageLimit
  * @property {Object} fcMode
  * @property {Object} workUserType
+ * @property {Object} appPassword
  */
 
 /**
@@ -52,6 +53,7 @@
  * @version Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
  * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 
 //DateObj
@@ -404,6 +406,7 @@ function asInitialize(vResetFlg) {
     $("#approvalresult-" + aspit.loadCookie("approvalResult", 1)).prop("checked", true);
     $("#foreignerdisplay-" + aspit.loadCookie("foreignerDisplay", 3)).prop("checked", true);
     $("#displayorder-" + aspit.loadCookie("displayOrder", $("#hidDisplayOrder").val() - 0)).prop("checked", true);
+    $("#apppassword-" + aspit.loadCookie("appPassword", 2)).prop("checked", true);
 
     //表示制御
     asToggleSearchBlock(true);
@@ -527,6 +530,7 @@ function asOnClickSearchExecute() {
     aspit.saveCookie("approvalResult", $("input[name=approvalResult]:checked").val());
     aspit.saveCookie("foreignerDisplay", $("input[name=foreignerDisplay]:checked").val());
     aspit.saveCookie("displayOrder", $("input[name=displayOrder]:checked").val());
+    aspit.saveCookie("appPassword", $("input[name=appPassword]:checked").val());
 
     //検索実行
     asSearchMeisai(aspit.getFormData(searchForm, null, null));

@@ -18,6 +18,7 @@ use App\View\AspitFoodView;
  * @version Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 ?>
 
@@ -154,6 +155,7 @@ use App\View\AspitFoodView;
     <input type="hidden" name="displayOrder" value="<?= h($meisaiFormData['displayOrder']) ?>"/>
     <input type="hidden" name="fcMode" value="<?= h($meisaiFormData['fcMode']) ?>"/>
     <input type="hidden" name="colSpan" value="<?= h($meisaiFormData['colSpan']) ?>"/>
+    <input type="hidden" name="appPassword" value="<?= h($meisaiFormData['appPassword']) ?>"/>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <input type="hidden" name="createDateTime" value="<?= h($meisaiFormData['createDateTime']) ?>"/>

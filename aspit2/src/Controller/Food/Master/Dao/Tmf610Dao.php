@@ -29,6 +29,7 @@ use App\Controller\Food\Master\Tmf610Controller;
  * @version  Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version  Rev 18.11.29 No.17_088 勤怠大改修PJ_2次 アップロード、ダウンロード機能追加 by 岩武
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 class Tmf610Dao extends BaseKintaiDao
 {
@@ -83,6 +84,14 @@ class Tmf610Dao extends BaseKintaiDao
     /** @var string 店舗名：全ての店舗（社員） */
     const ALL_TENPO_SHAIN = 'ALL_SHAIN';
     //endregion
+
+    //検索条件：アプリパスワード
+    /** @var string アプリパスワード：未設定のみ */
+    const APP_SETTEI_NOTSET = '0';
+    /** @var string アプリパスワード：設定済のみ */
+    const APP_SETTEI_SET = '1';
+    /** @var string アプリパスワード：全員 */
+    const APP_SETTEI__ALL = '2';
 
     /**
      * コンストラクタ。
@@ -534,6 +543,24 @@ SQL;
                 . '     AND B_勤怠実績F.年月日 >= :targetDate'
                 . '   )';
         }
+        if ($criteria['appPassword'] === self::APP_SETTEI_NOTSET) {
+            //アプリパスワード：未設定のみ
+            $sql .= ' AND NOT EXISTS ('
+                . '     SELECT *'
+                . '      FROM M_APPパスワード'
+                . '     WHERE M_APPパスワード.企業CD = 従業員.企業CD'
+                . '       AND M_APPパスワード.社員CD = 従業員.社員CD'
+                . '   )';
+        }
+        if ($criteria['appPassword'] === self::APP_SETTEI_SET) {
+            //アプリパスワード：設定済のみ
+            $sql .= ' AND EXISTS ('
+                . '     SELECT *'
+                . '      FROM M_APPパスワード'
+                . '     WHERE M_APPパスワード.企業CD = 従業員.企業CD'
+                . '       AND M_APPパスワード.社員CD = 従業員.社員CD'
+                . '   )';
+        }
         if ($criteria['displayOrder'] !== self::DISPLAY_ORDER_TENPO) {
             //表示順：従業員CD または 入社日（降順）
             $sql .= ' GROUP BY'
@@ -834,16 +861,16 @@ SQL;
         $sql = <<<SQL
 SELECT DISTINCT
   M_社員.企業CD
-  , CASE WHEN M_社員.応援区分 = 1 
-    THEN ISNULL(M_従業員別応援先店舗.応援先店舗CD, M_店舗.店舗CD) 
-    ELSE M_社員.店舗CD 
+  , CASE WHEN M_社員.応援区分 = 1
+    THEN ISNULL(M_従業員別応援先店舗.応援先店舗CD, M_店舗.店舗CD)
+    ELSE M_社員.店舗CD
     END AS 店舗CD
 FROM
   M_社員 AS M_社員 WITH(NOLOCK)
   LEFT JOIN M_店舗 AS M_店舗 WITH(NOLOCK)
-    ON M_店舗.企業CD = M_社員.企業CD 
+    ON M_店舗.企業CD = M_社員.企業CD
   LEFT JOIN M_従業員別応援先店舗 AS M_従業員別応援先店舗 WITH(NOLOCK)
-    ON M_従業員別応援先店舗.企業CD = M_社員.企業CD 
+    ON M_従業員別応援先店舗.企業CD = M_社員.企業CD
     AND M_従業員別応援先店舗.社員CD = M_社員.社員CD
 SQL;
         $parameterList = [];
@@ -1088,7 +1115,7 @@ SQL;
 SELECT TOP 1
   店舗CD
 FROM
-  Z_従業員情報更新管理 AS Z_従業員情報更新管理 WITH (NOLOCK) 
+  Z_従業員情報更新管理 AS Z_従業員情報更新管理 WITH (NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
@@ -1263,7 +1290,7 @@ SELECT
 ,ファイル名称
 ,保存先ファイルパス
 ,レコード件数
-FROM L_CSVダウンロード管理F WITH (NOLOCK) 
+FROM L_CSVダウンロード管理F WITH (NOLOCK)
 WHERE 処理ID = :shoriId
 AND 企業CD = :kigyoCode
 SQL;
@@ -1304,4 +1331,31 @@ SQL;
 
         return $stmt;
     }
+
+    /**
+     * 勤怠シフトアプリ使用フラグ取得
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return string 勤怠シフトアプリ使用フラグ
+     * @throws AspitNoRecordException データ無し時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function kintaiApplicationUseFlag(string $kigyoCode): string
+    {
+        $sql = <<<SQL
+SELECT
+  M_勤怠基本.勤怠シフトアプリ使用フラグ
+FROM
+  M_勤怠基本 WITH(NOLOCK)
+WHERE
+  M_勤怠基本.企業CD = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        return $stmt->selectFirstData();
+    }
+
 }
