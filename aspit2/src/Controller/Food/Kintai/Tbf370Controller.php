@@ -150,7 +150,7 @@ class Tbf370Controller extends BaseAspitKintaiController
                 'createDateTime'    => '',
                 'pageLimit'         => '15',
                 'approvalFilter'    => ExistsFilter::ALL,
-                'status_unapproved' => '1',
+                'status_unapproved' => '0',
                 'status_approved'   => '0',
                 'status_rejected'   => '0',
                 'targetRangeKubun'  => '1',
@@ -197,7 +197,7 @@ class Tbf370Controller extends BaseAspitKintaiController
                     $requestData['busho'] = implode(',', $requestData['busho']);
                 }
                 if ($this->isTenpo()) {
-                    $requestData['tenpo'] = sprintf('%08d,%04d', $this->getWorkComCode(), $this->getWorkBrcCode());
+                    $requestData['tenpo'] = sprintf('%08d%04d', $this->getWorkComCode(), $this->getWorkBrcCode());
                 }
 
                 //・ワークデータを登録

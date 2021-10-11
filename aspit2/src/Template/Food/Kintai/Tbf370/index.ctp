@@ -82,7 +82,7 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
                 件
             </td>
         </tr>
-        <?php if ($fcmode === FcMode::NORMAL): ?>
+        <?php if ($isTenpo): ?>
             <tr>
                 <td class="criteria-cell-label">
                     承認担当

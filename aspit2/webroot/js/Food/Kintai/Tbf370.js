@@ -138,10 +138,14 @@ function afOnloadOnce() { // jshint ignore:line
         return {};
     };
     //店舗セレクト用
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", emptyCriteriaFactory, "0", false, [{
-        value: "0",
-        text: "全ての店舗"
-    }]);
+    if (isTenpo) {
+        dfd_tenpo = aspit.createDummyDeferred();
+    } else {
+        dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", emptyCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての店舗"
+        }]);
+    }
     //部署セレクト用
     dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "pkey", "name", emptyCriteriaFactory, "0", false, [{
         value: "0",
@@ -416,8 +420,10 @@ function afValidate_loadMeisai() {
     }
 
     //店舗名：必須チェック
-    if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
-        return false;
+    if (!isTenpo) {
+        if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
+            return false;
+        }
     }
 
     //部署名：必須チェック
@@ -689,6 +695,7 @@ function as_waitApprove(jsonOfWaiting) {
                 }, 1000);
             } else {
                 //結果表示
+                $("#mainArea_loadLayerDetail").addClass("display-none");
                 asShowLayerMessage(json.resultMessage);
                 asStartPagination_loadMeisai();
                 //処理待ち画像非表示化

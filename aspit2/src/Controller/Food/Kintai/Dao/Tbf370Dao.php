@@ -14,6 +14,7 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
@@ -1213,6 +1214,14 @@ SQL;
      */
     public function insertWBKintaiUpdateTable(array $summary, string $updateKintaiDateTime)
     {
+        $dao = new KintaiMasterDao($this->info);
+        $array = $dao->selectTmpKintaiMaster($summary['企業CD'], [$summary['店舗CD']]);
+        $kintaiMaster = $array[$summary['店舗CD']];
+        if ($summary['社員区分'] === '0') {
+            $summary['月度'] = $this->getGetsudo($summary['年月日'], $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+        } else {
+            $summary['月度'] = $this->getGetsudo($summary['年月日'], $kintaiMaster->getByColName('締日PA'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞPA'));
+        }
         $this->insertWBKintaiUpdateTableFromApplyKintai($summary, $updateKintaiDateTime);
         $this->insertWBKintaiUpdateTableFromApplyOuen($summary, $updateKintaiDateTime);
     }
@@ -1250,14 +1259,6 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[業態CD]
 ,[勤務区分]
 ,[出勤ﾌﾗｸﾞ]
-,[打刻出勤時間]
-,[打刻退勤時間]
-,[打刻休憩1開始時間]
-,[打刻休憩1終了時間]
-,[打刻休憩2開始時間]
-,[打刻休憩2終了時間]
-,[打刻休憩3開始時間]
-,[打刻休憩3終了時間]
 ,[出勤時間]
 ,[退勤時間]
 ,[休憩1開始時間]
@@ -1352,19 +1353,11 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[B_勤怠実績申請F].[年月日]
 ,ISNULL([TMP_日別店舗別単価時間設定].[適用区分], 0) AS [適用区分]
 ,CASE WHEN EXISTS (SELECT * FROM [M_祝祭日] WHERE [M_祝祭日].[年月日] = [B_勤怠実績申請F].[年月日]) THEN 1 ELSE 0 END AS [祝祭日ﾌﾗｸﾞ]
-,CASE WHEN [M_社員].[新店舗開始日] >= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END AS [店舗CD]
-,CASE WHEN [M_社員].[新店舗開始日] >= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END AS [部署CD]
+,CASE WHEN [M_社員].[新店舗開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END AS [店舗CD]
+,CASE WHEN [M_社員].[新店舗開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END AS [部署CD]
 ,[M_店舗].[業態CD]
 ,[B_勤怠実績申請F].[勤務区分]
 ,CASE WHEN [VM_勤怠基本勤務区分設定2018].[企業CD] IS NULL THEN 1 ELSE 0 END AS [出勤ﾌﾗｸﾞ]
-,'' AS [打刻出勤時間]
-,'' AS [打刻退勤時間]
-,'' AS [打刻休憩1開始時間]
-,'' AS [打刻休憩1終了時間]
-,'' AS [打刻休憩2開始時間]
-,'' AS [打刻休憩2終了時間]
-,'' AS [打刻休憩3開始時間]
-,'' AS [打刻休憩3終了時間]
 ,[B_勤怠実績申請F].[出勤時間]
 ,[B_勤怠実績申請F].[退勤時間]
 ,[B_勤怠実績申請F].[休憩1開始時間]
@@ -1390,8 +1383,8 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,0 AS [応援ﾃﾞｰﾀﾌﾗｸﾞ]
 ,0 AS [応援先店舗CD]
 ,0 AS [応援先部署CD]
-,[M_店舗].[業態CD] AS [応援先業態CD]
-,[M_店舗].[FCｵｰﾅｰ企業CD] AS [応援先FCｵｰﾅｰ企業CD]
+,0 AS [応援先業態CD]
+,0 AS [応援先FCｵｰﾅｰ企業CD]
 ,0 AS [応援交通費]
 ,0 AS [交通費支払元]
 ,CASE WHEN [B_勤怠実績締集計F].[年月] IS NULL THEN 0 ELSE 1 END AS [勤怠締集計]
@@ -1405,11 +1398,8 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  END AS [勤怠締店舗]
 ,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_企業.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ企業]
 ,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_店舗.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ店舗]
-,[TMP_店舗別勤怠基本].[WEB修正区分] * 0 AS [WEB修正区分]
-,CASE WHEN (CASE WHEN [M_社員].[社員区分] = 0 THEN [B_勤怠実績確認F].[確認日時] ELSE [B_勤怠実績確認F].[確認日時PA] END) IS NULL
- THEN 1
- ELSE 0
- END AS [店舗確認済]
+,[TMP_店舗別勤怠基本].[WEB修正区分] * :isTenpo_1 AS [WEB修正区分]
+,CASE WHEN [B_勤怠実績確認F].[企業CD] IS NULL THEN 0 ELSE 1 END AS [店舗確認済]
 ,0 AS [打刻差異]
 ,[TMP_店舗別勤怠基本].[出勤時間まるめ分] AS [出勤時間まるめ]
 ,[TMP_店舗別勤怠基本].[休憩時間まるめ分] AS [休憩時間まるめ]
@@ -1494,6 +1484,8 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  LEFT JOIN [B_勤怠実績確認F] WITH(NOLOCK)
  ON [B_勤怠実績確認F].[企業CD] = [M_店舗].[企業CD]
  AND [B_勤怠実績確認F].[店舗CD] = [M_店舗].[店舗CD]
+ AND (CASE WHEN [M_社員].[社員区分] = 0 THEN [B_勤怠実績確認F].[月度] ELSE [B_勤怠実績確認F].[月度PA] END) >= :getsudo
+ AND (CASE WHEN [M_社員].[社員区分] = 0 THEN [B_勤怠実績確認F].[確認日時] ELSE [B_勤怠実績確認F].[確認日時PA] END) > ''
  LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
  ON [TMP_店舗別勤怠基本].[企業CD] = [M_店舗].[企業CD]
  AND [TMP_店舗別勤怠基本].[店舗CD] = [M_店舗].[店舗CD]
@@ -1508,10 +1500,13 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 SQL;
 
         //プリペアドステートメント
+        $aspitSession = $this->getAspitSession();
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('isTenpo_1', $aspitSession->workUserType() === UserType::TENPO ? 1 : 0);
+        $stmt->bindStrValue('getsudo', $summary['月度']);
         $stmt->bindIntValue('kigyoCode', $summary['企業CD']);
         $stmt->bindStrValue('targetDate', $summary['年月日']);
         $stmt->bindIntValue('employeeCode', $summary['社員CD']);
@@ -1553,8 +1548,6 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[業態CD]
 ,[勤務区分]
 ,[出勤ﾌﾗｸﾞ]
-,[打刻出勤時間]
-,[打刻退勤時間]
 ,[出勤時間]
 ,[退勤時間]
 ,[実労働時間]
@@ -1640,13 +1633,11 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[B_勤怠実績申請F].[年月日]
 ,ISNULL([TMP_日別店舗別単価時間設定].[適用区分], 0) AS [適用区分]
 ,CASE WHEN EXISTS (SELECT * FROM [M_祝祭日] WHERE [M_祝祭日].[年月日] = [B_勤怠実績申請F].[年月日]) THEN 1 ELSE 0 END AS [祝祭日ﾌﾗｸﾞ]
-,CASE WHEN [M_社員].[新店舗開始日] >= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END AS [店舗CD]
-,CASE WHEN [M_社員].[新店舗開始日] >= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END AS [部署CD]
+,CASE WHEN [M_社員].[新店舗開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END AS [店舗CD]
+,CASE WHEN [M_社員].[新店舗開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END AS [部署CD]
 ,[M_店舗].[業態CD]
 ,[B_勤怠実績申請F].[勤務区分]
 ,CASE WHEN [VM_勤怠基本勤務区分設定2018].[企業CD] IS NULL THEN 1 ELSE 0 END AS [出勤ﾌﾗｸﾞ]
-,'' AS [打刻出勤時間]
-,'' AS [打刻退勤時間]
 ,[B_応援実績申請F].[応援開始時間] AS [出勤時間]
 ,[B_応援実績申請F].[応援終了時間] AS [退勤時間]
 ,0 AS [実労働時間]
@@ -1678,11 +1669,8 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  END AS [勤怠締店舗]
 ,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_企業.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ企業]
 ,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_店舗.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ店舗]
-,[TMP_店舗別勤怠基本].[WEB修正区分] * 0 AS [WEB修正区分]
-,CASE WHEN (CASE WHEN [M_社員].[社員区分] = 0 THEN [B_勤怠実績確認F].[確認日時] ELSE [B_勤怠実績確認F].[確認日時PA] END) IS NULL
- THEN 1
- ELSE 0
- END AS [店舗確認済]
+,[TMP_店舗別勤怠基本].[WEB修正区分] * :isTenpo_1 AS [WEB修正区分]
+,CASE WHEN [B_勤怠実績確認F].[企業CD] IS NULL THEN 0 ELSE 1 END AS [店舗確認済]
 ,0 AS [打刻差異]
 ,[TMP_店舗別勤怠基本].[出勤時間まるめ分] AS [出勤時間まるめ]
 ,[TMP_店舗別勤怠基本].[休憩時間まるめ分] AS [休憩時間まるめ]
@@ -1775,6 +1763,8 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  LEFT JOIN [B_勤怠実績確認F] WITH(NOLOCK)
  ON [B_勤怠実績確認F].[企業CD] = [M_店舗].[企業CD]
  AND [B_勤怠実績確認F].[店舗CD] = [M_店舗].[店舗CD]
+ AND (CASE WHEN [M_社員].[社員区分] = 0 THEN [B_勤怠実績確認F].[月度] ELSE [B_勤怠実績確認F].[月度PA] END) >= :getsudo
+ AND (CASE WHEN [M_社員].[社員区分] = 0 THEN [B_勤怠実績確認F].[確認日時] ELSE [B_勤怠実績確認F].[確認日時PA] END) > ''
  LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
  ON [TMP_店舗別勤怠基本].[企業CD] = [M_店舗].[企業CD]
  AND [TMP_店舗別勤怠基本].[店舗CD] = [M_店舗].[店舗CD]
@@ -1789,10 +1779,13 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 SQL;
 
         //プリペアドステートメント
+        $aspitSession = $this->getAspitSession();
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('isTenpo_1', $aspitSession->workUserType() === UserType::TENPO ? 1 : 0);
+        $stmt->bindStrValue('getsudo', $summary['月度']);
         $stmt->bindIntValue('kigyoCode', $summary['企業CD']);
         $stmt->bindStrValue('targetDate', $summary['年月日']);
         $stmt->bindIntValue('employeeCode', $summary['社員CD']);
