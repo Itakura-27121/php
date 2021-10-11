@@ -465,7 +465,7 @@ class Tbf370Controller extends BaseAspitKintaiController
                 //申請の概要情報取得
                 $summary = $dao->selectSearchMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
                 //[B_勤怠実績F]および、[B_応援実績F]のレコードを[B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]に登録
-                $dao->insertHistoryFromActualResult($summary, $updateDateTime);
+                $dao->insertHistoryFromActualResult($summary);
 
                 //申請情報のステータスを更新
                 $dao->updateRejectStatus($createDateTime, $rowNumber, $summary, $reason, $updateDateTime);

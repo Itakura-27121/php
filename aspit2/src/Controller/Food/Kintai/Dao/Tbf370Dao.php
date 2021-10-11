@@ -1213,30 +1213,586 @@ SQL;
      */
     public function insertWBKintaiUpdateTable(array $summary, string $updateKintaiDateTime)
     {
-        //TODO: SQL構築（[B_勤怠実績申請F]を元に登録）
+        $this->insertWBKintaiUpdateTableFromApplyKintai($summary, $updateKintaiDateTime);
+        $this->insertWBKintaiUpdateTableFromApplyOuen($summary, $updateKintaiDateTime);
+    }
+
+    /**
+     * [WB_勤怠実績ﾃﾞｰﾀ更新F]の登録処理（[B_勤怠実績申請F]より）。
+     *
+     * @param array  $summary              申請の概要情報
+     * @param string $updateKintaiDateTime 勤怠更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWBKintaiUpdateTableFromApplyKintai(array $summary, string $updateKintaiDateTime): void
+    {
+        /* @noinspection SqlResolve シノニムの警告回避のため */
+        //SQL構築（[B_勤怠実績申請F]を元に登録）
         $sql = <<<SQL
+INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
+ [作成日時]
+,[AspitID]
+,[対象ﾌﾗｸﾞ]
+,[応援ﾌﾗｸﾞ]
+,[勤怠ﾁｪｯｸ区分]
+,[確認ﾌﾗｸﾞ]
+,[企業CD]
+,[FCｵｰﾅｰ企業CD]
+,[ＦＣ店舗設定]
+,[社員CD]
+,[氏名]
+,[社員区分]
+,[年月日]
+,[適用区分]
+,[祝祭日ﾌﾗｸﾞ]
+,[店舗CD]
+,[部署CD]
+,[業態CD]
+,[勤務区分]
+,[出勤ﾌﾗｸﾞ]
+,[打刻出勤時間]
+,[打刻退勤時間]
+,[打刻休憩1開始時間]
+,[打刻休憩1終了時間]
+,[打刻休憩2開始時間]
+,[打刻休憩2終了時間]
+,[打刻休憩3開始時間]
+,[打刻休憩3終了時間]
+,[出勤時間]
+,[退勤時間]
+,[休憩1開始時間]
+,[休憩1終了時間]
+,[休憩2開始時間]
+,[休憩2終了時間]
+,[休憩3開始時間]
+,[休憩3終了時間]
+,[実労働時間]
+,[単価1時間]
+,[単価2時間]
+,[単価3時間]
+,[単価4時間]
+,[休憩1時間]
+,[休憩2時間]
+,[休憩3時間]
+,[ｶｳﾝﾄ1]
+,[ｶｳﾝﾄ2]
+,[ｶｳﾝﾄ3]
+,[ｶｳﾝﾄ4]
+,[ｶｳﾝﾄ5]
+,[応援区分]
+,[応援ﾃﾞｰﾀﾌﾗｸﾞ]
+,[応援先店舗CD]
+,[応援先部署CD]
+,[応援先業態CD]
+,[応援先FCｵｰﾅｰ企業CD]
+,[応援交通費]
+,[交通費支払元]
+,[勤怠締集計]
+,[勤怠締企業]
+,[勤怠締店舗]
+,[勤怠ｺﾝﾄﾛｰﾙ企業]
+,[勤怠ｺﾝﾄﾛｰﾙ店舗]
+,[WEB修正区分]
+,[店舗確認済]
+,[打刻差異]
+,[出勤時間まるめ]
+,[休憩時間まるめ]
+,[日付切替時刻]
+,[ｼﾌﾄ反映ﾌﾗｸﾞ]
+,[ｼﾌﾄ反映済]
+,[退勤時間まるめ]
+,[交通費区分]
+,[社員交通費]
+,[自店交通費]
+,[交通費加算区分]
+,[修正ﾌﾗｸﾞ]
+,[部署管理単位]
+,[時間表示方法]
+,[交通費変更フラグ]
+,[応援交通費変更フラグ]
+,[交通費支払元変更フラグ]
+,[打刻なしﾌﾗｸﾞ]
+,[調整処理ﾌﾗｸﾞ]
+,[再計算対象ﾌﾗｸﾞ]
+,[有休残日数]
+,[所定内残業時間]
+,[遅刻早退時間]
+,[調整金額1]
+,[調整金額2]
+,[調整金額3]
+,[備考]
+,[表示用社員CD]
+,[基本単価]
+,[時間帯1単価]
+,[時間帯2単価]
+,[時間帯3単価]
+,[時間帯4単価]
+,[残業単価]
+,[休出単価]
+,[ﾏｽﾀ単価]
+,[ﾏｽﾀ1単価]
+,[ﾏｽﾀ2単価]
+,[ﾏｽﾀ3単価]
+,[ﾏｽﾀ4単価]
+,[ﾕｰｻﾞID]
+)
+ SELECT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,1 AS [対象ﾌﾗｸﾞ]
+,0 AS [応援ﾌﾗｸﾞ]
+,[M_企業修正].[勤怠確認区分] AS [勤怠ﾁｪｯｸ区分]
+,0 AS [確認ﾌﾗｸﾞ]
+,[B_勤怠実績申請F].[企業CD]
+,[M_店舗].[FCｵｰﾅｰ企業CD]
+,[M_企業修正].[ＦＣ店舗設定]
+,[B_勤怠実績申請F].[社員CD]
+,[M_社員].[氏名]
+,[M_社員].[社員区分]
+,[B_勤怠実績申請F].[年月日]
+,ISNULL([TMP_日別店舗別単価時間設定].[適用区分], 0) AS [適用区分]
+,CASE WHEN EXISTS (SELECT * FROM [M_祝祭日] WHERE [M_祝祭日].[年月日] = [B_勤怠実績申請F].[年月日]) THEN 1 ELSE 0 END AS [祝祭日ﾌﾗｸﾞ]
+,CASE WHEN [M_社員].[新店舗開始日] >= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END AS [店舗CD]
+,CASE WHEN [M_社員].[新店舗開始日] >= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END AS [部署CD]
+,[M_店舗].[業態CD]
+,[B_勤怠実績申請F].[勤務区分]
+,CASE WHEN [VM_勤怠基本勤務区分設定2018].[企業CD] IS NULL THEN 1 ELSE 0 END AS [出勤ﾌﾗｸﾞ]
+,'' AS [打刻出勤時間]
+,'' AS [打刻退勤時間]
+,'' AS [打刻休憩1開始時間]
+,'' AS [打刻休憩1終了時間]
+,'' AS [打刻休憩2開始時間]
+,'' AS [打刻休憩2終了時間]
+,'' AS [打刻休憩3開始時間]
+,'' AS [打刻休憩3終了時間]
+,[B_勤怠実績申請F].[出勤時間]
+,[B_勤怠実績申請F].[退勤時間]
+,[B_勤怠実績申請F].[休憩1開始時間]
+,[B_勤怠実績申請F].[休憩1終了時間]
+,[B_勤怠実績申請F].[休憩2開始時間]
+,[B_勤怠実績申請F].[休憩2終了時間]
+,[B_勤怠実績申請F].[休憩3開始時間]
+,[B_勤怠実績申請F].[休憩3終了時間]
+,0 AS [実労働時間]
+,0 AS [単価1時間]
+,0 AS [単価2時間]
+,0 AS [単価3時間]
+,0 AS [単価4時間]
+,0 AS [休憩1時間]
+,0 AS [休憩2時間]
+,0 AS [休憩3時間]
+,0 AS [ｶｳﾝﾄ1]
+,0 AS [ｶｳﾝﾄ2]
+,0 AS [ｶｳﾝﾄ3]
+,0 AS [ｶｳﾝﾄ4]
+,0 AS [ｶｳﾝﾄ5]
+,[M_社員].[応援区分]
+,0 AS [応援ﾃﾞｰﾀﾌﾗｸﾞ]
+,0 AS [応援先店舗CD]
+,0 AS [応援先部署CD]
+,[M_店舗].[業態CD] AS [応援先業態CD]
+,[M_店舗].[FCｵｰﾅｰ企業CD] AS [応援先FCｵｰﾅｰ企業CD]
+,0 AS [応援交通費]
+,0 AS [交通費支払元]
+,CASE WHEN [B_勤怠実績締集計F].[年月] IS NULL THEN 0 ELSE 1 END AS [勤怠締集計]
+,CASE WHEN (CASE WHEN [M_社員].[社員区分] = 0 THEN 勤怠実績締F_企業.[締年月度] ELSE 勤怠実績締F_企業.[締年月度PA] END) IS NULL
+ THEN 0
+ ELSE 1
+ END AS [勤怠締企業]
+,CASE WHEN (CASE WHEN [M_社員].[社員区分] = 0 THEN 勤怠実績締F_店舗.[締年月度] ELSE 勤怠実績締F_店舗.[締年月度PA] END) IS NULL
+ THEN 0
+ ELSE 1
+ END AS [勤怠締店舗]
+,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_企業.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ企業]
+,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_店舗.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ店舗]
+,[TMP_店舗別勤怠基本].[WEB修正区分] * 0 AS [WEB修正区分]
+,CASE WHEN (CASE WHEN [M_社員].[社員区分] = 0 THEN [B_勤怠実績確認F].[確認日時] ELSE [B_勤怠実績確認F].[確認日時PA] END) IS NULL
+ THEN 1
+ ELSE 0
+ END AS [店舗確認済]
+,0 AS [打刻差異]
+,[TMP_店舗別勤怠基本].[出勤時間まるめ分] AS [出勤時間まるめ]
+,[TMP_店舗別勤怠基本].[休憩時間まるめ分] AS [休憩時間まるめ]
+,[TMP_店舗別勤怠基本].[日付切替時刻]
+,[TMP_店舗別勤怠基本].[ｼﾌﾄ反映ﾌﾗｸﾞ]
+,0 AS [ｼﾌﾄ反映済]
+,[TMP_店舗別勤怠基本].[退勤時間まるめ分] AS [退勤時間まるめ]
+,[M_社員].[交通費区分]
+,[M_社員].[交通費] AS [社員交通費]
+,CASE WHEN M_社員.交通費適用区分 = 2
+ THEN CEILING((CASE WHEN [TMP_店舗別勤怠基本].[ﾏｲｶｰ交通費単価切替日] <= [B_勤怠実績申請F].[年月日] THEN [TMP_店舗別勤怠基本].[ﾘｯﾀｰ新単価] ELSE [TMP_店舗別勤怠基本].[ﾘｯﾀｰ旧単価] END) * [M_社員].[通勤距離] / (CASE WHEN [TMP_店舗別勤怠基本].[走行距離] = 0 THEN 1 ELSE [TMP_店舗別勤怠基本].[走行距離] END))
+ ELSE (CASE WHEN [M_社員].[新交通費開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新交通費] ELSE [M_社員].[交通費] END)
+ END AS [自店交通費]
+,[TMP_店舗別勤怠基本].[交通費加算区分]
+,0 AS [修正ﾌﾗｸﾞ]
+,[TMP_店舗別勤怠基本].[部署管理単位]
+,[TMP_店舗別勤怠基本].[時間表示方法]
+,0 AS [交通費変更フラグ]
+,0 AS [応援交通費変更フラグ]
+,0 AS [交通費支払元変更フラグ]
+,1 AS [打刻なしﾌﾗｸﾞ]
+,0 AS [調整処理ﾌﾗｸﾞ]
+,1 AS [再計算対象ﾌﾗｸﾞ]
+,ISNULL(B_期間別有休残F.現在有休残日数, 0) AS [有休残日数]
+,0 AS [所定内残業時間]
+,0 AS [遅刻早退時間]
+,0 AS [調整金額1]
+,0 AS [調整金額2]
+,0 AS [調整金額3]
+,NULL AS [備考]
+,[M_社員].[表示用社員CD]
+,0 AS [基本単価]
+,0 AS [時間帯1単価]
+,0 AS [時間帯2単価]
+,0 AS [時間帯3単価]
+,0 AS [時間帯4単価]
+,0 AS [残業単価]
+,0 AS [休出単価]
+,0 AS [ﾏｽﾀ単価]
+,0 AS [ﾏｽﾀ1単価]
+,0 AS [ﾏｽﾀ2単価]
+,0 AS [ﾏｽﾀ3単価]
+,0 AS [ﾏｽﾀ4単価]
+,:userId AS [ﾕｰｻﾞID]
+ FROM [B_勤怠実績申請F]
+ INNER JOIN [M_社員] WITH(NOLOCK)
+ ON [M_社員].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [M_社員].[社員CD] = [B_勤怠実績申請F].[社員CD]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+ LEFT JOIN [M_企業修正] WITH(NOLOCK)
+ ON [M_企業修正].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ LEFT JOIN [B_勤怠実績締F] AS 勤怠実績締F_企業 WITH(NOLOCK)
+ ON 勤怠実績締F_企業.[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND 勤怠実績締F_企業.[店舗CD] = 0
+ LEFT JOIN [B_勤怠実績締F] AS 勤怠実績締F_店舗 WITH(NOLOCK)
+ ON 勤怠実績締F_店舗.[企業CD] = [M_店舗].[企業CD]
+ AND 勤怠実績締F_店舗.[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_勤怠ｺﾝﾄﾛｰﾙ] AS 勤怠コントロール_企業 WITH(NOLOCK)
+ ON 勤怠コントロール_企業.[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND 勤怠コントロール_企業.[店舗CD] = 0
+ AND 勤怠コントロール_企業.[PA識別ﾌﾗｸﾞ] = CASE WHEN [M_社員].[社員区分] = 0 THEN 0 ELSE 1 END
+ LEFT JOIN [M_勤怠ｺﾝﾄﾛｰﾙ] AS 勤怠コントロール_店舗 WITH(NOLOCK)
+ ON 勤怠コントロール_店舗.[企業CD] = [M_店舗].[企業CD]
+ AND 勤怠コントロール_店舗.[店舗CD] = [M_店舗].[店舗CD]
+ AND 勤怠コントロール_店舗.[PA識別ﾌﾗｸﾞ] = CASE WHEN [M_社員].[社員区分] = 0 THEN 0 ELSE 1 END
+ LEFT JOIN [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK)
+ ON [VM_勤怠基本勤務区分設定2018].[企業CD] = [M_店舗].[企業CD]
+ AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [M_店舗].[店舗CD]
+ AND [VM_勤怠基本勤務区分設定2018].[区分] = [B_勤怠実績申請F].[勤務区分]
+ AND [VM_勤怠基本勤務区分設定2018].[種別] = 0
+ LEFT JOIN [TMP_日別店舗別単価時間設定] WITH(NOLOCK)
+ ON [TMP_日別店舗別単価時間設定].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [TMP_日別店舗別単価時間設定].[店舗CD] = [M_店舗].[店舗CD]
+ AND [TMP_日別店舗別単価時間設定].[年月日] = [B_勤怠実績申請F].[年月日]
+ LEFT JOIN [B_勤怠実績締集計F] WITH(NOLOCK)
+ ON [B_勤怠実績締集計F].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [B_勤怠実績締集計F].[適用区分] = ISNULL(TMP_日別店舗別単価時間設定.[適用区分], 0)
+ AND [B_勤怠実績締集計F].[年月] = LEFT([B_勤怠実績申請F].[年月日],7)
+ AND [B_勤怠実績締集計F].[社員CD] = [B_勤怠実績申請F].[社員CD]
+ LEFT JOIN [B_勤怠実績確認F] WITH(NOLOCK)
+ ON [B_勤怠実績確認F].[企業CD] = [M_店舗].[企業CD]
+ AND [B_勤怠実績確認F].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+ ON [TMP_店舗別勤怠基本].[企業CD] = [M_店舗].[企業CD]
+ AND [TMP_店舗別勤怠基本].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [B_期間別有休残F] WITH(NOLOCK)
+ ON [B_期間別有休残F].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [B_期間別有休残F].[社員CD] = [B_勤怠実績申請F].[社員CD]
+ AND [B_期間別有休残F].[終了日] = '9999/99/99'
+ WHERE [B_勤怠実績申請F].[企業CD] = :kigyoCode
+ AND [B_勤怠実績申請F].[年月日] = :targetDate
+ AND [B_勤怠実績申請F].[社員CD] = :employeeCode
+ AND [B_勤怠実績申請F].[申請日時] = :applyDateTime
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindIntValue('kigyoCode', $summary['企業CD']);
         $stmt->bindStrValue('targetDate', $summary['年月日']);
         $stmt->bindIntValue('employeeCode', $summary['社員CD']);
         $stmt->bindStrValue('applyDateTime', $summary['申請日時']);
         //登録処理
         $stmt->executeSql();
+    }
 
-
-        //TODO: SQL構築（[B_応援実績申請F]を元に登録）
+    /**
+     * [WB_勤怠実績ﾃﾞｰﾀ更新F]の登録処理（[B_応援実績申請F]より）。
+     *
+     * @param array  $summary              申請の概要情報
+     * @param string $updateKintaiDateTime 勤怠更新日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWBKintaiUpdateTableFromApplyOuen(array $summary, string $updateKintaiDateTime): void
+    {
+        /* @noinspection SqlResolve シノニムの警告回避のため */
+        //SQL構築（[B_応援実績申請F]を元に登録）
         $sql = <<<SQL
+INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
+ [作成日時]
+,[AspitID]
+,[対象ﾌﾗｸﾞ]
+,[応援ﾌﾗｸﾞ]
+,[勤怠ﾁｪｯｸ区分]
+,[確認ﾌﾗｸﾞ]
+,[企業CD]
+,[FCｵｰﾅｰ企業CD]
+,[ＦＣ店舗設定]
+,[社員CD]
+,[氏名]
+,[社員区分]
+,[年月日]
+,[適用区分]
+,[祝祭日ﾌﾗｸﾞ]
+,[店舗CD]
+,[部署CD]
+,[業態CD]
+,[勤務区分]
+,[出勤ﾌﾗｸﾞ]
+,[打刻出勤時間]
+,[打刻退勤時間]
+,[出勤時間]
+,[退勤時間]
+,[実労働時間]
+,[単価1時間]
+,[単価2時間]
+,[単価3時間]
+,[単価4時間]
+,[ｶｳﾝﾄ1]
+,[ｶｳﾝﾄ2]
+,[ｶｳﾝﾄ3]
+,[ｶｳﾝﾄ4]
+,[ｶｳﾝﾄ5]
+,[応援区分]
+,[応援ﾃﾞｰﾀﾌﾗｸﾞ]
+,[応援先店舗CD]
+,[応援先部署CD]
+,[応援先業態CD]
+,[応援先FCｵｰﾅｰ企業CD]
+,[応援交通費]
+,[交通費支払元]
+,[勤怠締集計]
+,[勤怠締企業]
+,[勤怠締店舗]
+,[勤怠ｺﾝﾄﾛｰﾙ企業]
+,[勤怠ｺﾝﾄﾛｰﾙ店舗]
+,[WEB修正区分]
+,[店舗確認済]
+,[打刻差異]
+,[出勤時間まるめ]
+,[休憩時間まるめ]
+,[日付切替時刻]
+,[ｼﾌﾄ反映ﾌﾗｸﾞ]
+,[ｼﾌﾄ反映済]
+,[退勤時間まるめ]
+,[交通費区分]
+,[社員交通費]
+,[自店交通費]
+,[交通費加算区分]
+,[修正ﾌﾗｸﾞ]
+,[部署管理単位]
+,[時間表示方法]
+,[交通費変更フラグ]
+,[応援交通費変更フラグ]
+,[交通費支払元変更フラグ]
+,[打刻なしﾌﾗｸﾞ]
+,[調整処理ﾌﾗｸﾞ]
+,[再計算対象ﾌﾗｸﾞ]
+,[有休残日数]
+,[所定内残業時間]
+,[遅刻早退時間]
+,[調整金額1]
+,[調整金額2]
+,[調整金額3]
+,[備考]
+,[表示用社員CD]
+,[基本単価]
+,[時間帯1単価]
+,[時間帯2単価]
+,[時間帯3単価]
+,[時間帯4単価]
+,[残業単価]
+,[休出単価]
+,[ﾏｽﾀ単価]
+,[ﾏｽﾀ1単価]
+,[ﾏｽﾀ2単価]
+,[ﾏｽﾀ3単価]
+,[ﾏｽﾀ4単価]
+,[ﾕｰｻﾞID]
+)
+ SELECT
+ :createDateTime AS [作成日時]
+,:aspitId AS [AspitID]
+,1 AS [対象ﾌﾗｸﾞ]
+,1 AS [応援ﾌﾗｸﾞ]
+,[M_企業修正].[勤怠確認区分] AS [勤怠ﾁｪｯｸ区分]
+,0 AS [確認ﾌﾗｸﾞ]
+,[B_勤怠実績申請F].[企業CD]
+,[M_店舗].[FCｵｰﾅｰ企業CD]
+,[M_企業修正].[ＦＣ店舗設定]
+,[B_勤怠実績申請F].[社員CD]
+,[M_社員].[氏名]
+,[M_社員].[社員区分]
+,[B_勤怠実績申請F].[年月日]
+,ISNULL([TMP_日別店舗別単価時間設定].[適用区分], 0) AS [適用区分]
+,CASE WHEN EXISTS (SELECT * FROM [M_祝祭日] WHERE [M_祝祭日].[年月日] = [B_勤怠実績申請F].[年月日]) THEN 1 ELSE 0 END AS [祝祭日ﾌﾗｸﾞ]
+,CASE WHEN [M_社員].[新店舗開始日] >= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END AS [店舗CD]
+,CASE WHEN [M_社員].[新店舗開始日] >= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END AS [部署CD]
+,[M_店舗].[業態CD]
+,[B_勤怠実績申請F].[勤務区分]
+,CASE WHEN [VM_勤怠基本勤務区分設定2018].[企業CD] IS NULL THEN 1 ELSE 0 END AS [出勤ﾌﾗｸﾞ]
+,'' AS [打刻出勤時間]
+,'' AS [打刻退勤時間]
+,[B_応援実績申請F].[応援開始時間] AS [出勤時間]
+,[B_応援実績申請F].[応援終了時間] AS [退勤時間]
+,0 AS [実労働時間]
+,0 AS [単価1時間]
+,0 AS [単価2時間]
+,0 AS [単価3時間]
+,0 AS [単価4時間]
+,0 AS [ｶｳﾝﾄ1]
+,0 AS [ｶｳﾝﾄ2]
+,0 AS [ｶｳﾝﾄ3]
+,0 AS [ｶｳﾝﾄ4]
+,0 AS [ｶｳﾝﾄ5]
+,[M_社員].[応援区分]
+,0 AS [応援ﾃﾞｰﾀﾌﾗｸﾞ]
+,[B_応援実績申請F].[店舗CD] AS [応援先店舗CD]
+,[B_応援実績申請F].[部署CD] AS [応援先部署CD]
+,応援先店舗.[業態CD] AS [応援先業態CD]
+,応援先店舗.[FCｵｰﾅｰ企業CD] AS [応援先FCｵｰﾅｰ企業CD]
+,0 AS [応援交通費]
+,0 AS [交通費支払元]
+,CASE WHEN [B_勤怠実績締集計F].[年月] IS NULL THEN 0 ELSE 1 END AS [勤怠締集計]
+,CASE WHEN (CASE WHEN [M_社員].[社員区分] = 0 THEN 勤怠実績締F_企業.[締年月度] ELSE 勤怠実績締F_企業.[締年月度PA] END) IS NULL
+ THEN 0
+ ELSE 1
+ END AS [勤怠締企業]
+,CASE WHEN (CASE WHEN [M_社員].[社員区分] = 0 THEN 勤怠実績締F_店舗.[締年月度] ELSE 勤怠実績締F_店舗.[締年月度PA] END) IS NULL
+ THEN 0
+ ELSE 1
+ END AS [勤怠締店舗]
+,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_企業.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ企業]
+,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_店舗.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ店舗]
+,[TMP_店舗別勤怠基本].[WEB修正区分] * 0 AS [WEB修正区分]
+,CASE WHEN (CASE WHEN [M_社員].[社員区分] = 0 THEN [B_勤怠実績確認F].[確認日時] ELSE [B_勤怠実績確認F].[確認日時PA] END) IS NULL
+ THEN 1
+ ELSE 0
+ END AS [店舗確認済]
+,0 AS [打刻差異]
+,[TMP_店舗別勤怠基本].[出勤時間まるめ分] AS [出勤時間まるめ]
+,[TMP_店舗別勤怠基本].[休憩時間まるめ分] AS [休憩時間まるめ]
+,[TMP_店舗別勤怠基本].[日付切替時刻]
+,[TMP_店舗別勤怠基本].[ｼﾌﾄ反映ﾌﾗｸﾞ]
+,0 AS [ｼﾌﾄ反映済]
+,[TMP_店舗別勤怠基本].[退勤時間まるめ分] AS [退勤時間まるめ]
+,[M_社員].[交通費区分]
+,[M_社員].[交通費] AS [社員交通費]
+,CASE WHEN M_社員.交通費適用区分 = 2
+ THEN CEILING((CASE WHEN [TMP_店舗別勤怠基本].[ﾏｲｶｰ交通費単価切替日] <= [B_勤怠実績申請F].[年月日] THEN [TMP_店舗別勤怠基本].[ﾘｯﾀｰ新単価] ELSE [TMP_店舗別勤怠基本].[ﾘｯﾀｰ旧単価] END) * [M_社員].[通勤距離] / (CASE WHEN [TMP_店舗別勤怠基本].[走行距離] = 0 THEN 1 ELSE [TMP_店舗別勤怠基本].[走行距離] END))
+ ELSE (CASE WHEN [M_社員].[新交通費開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新交通費] ELSE [M_社員].[交通費] END)
+ END AS [自店交通費]
+,[TMP_店舗別勤怠基本].[交通費加算区分]
+,0 AS [修正ﾌﾗｸﾞ]
+,[TMP_店舗別勤怠基本].[部署管理単位]
+,[TMP_店舗別勤怠基本].[時間表示方法]
+,0 AS [交通費変更フラグ]
+,0 AS [応援交通費変更フラグ]
+,0 AS [交通費支払元変更フラグ]
+,1 AS [打刻なしﾌﾗｸﾞ]
+,0 AS [調整処理ﾌﾗｸﾞ]
+,1 AS [再計算対象ﾌﾗｸﾞ]
+,ISNULL(B_期間別有休残F.現在有休残日数, 0) AS [有休残日数]
+,0 AS [所定内残業時間]
+,0 AS [遅刻早退時間]
+,0 AS [調整金額1]
+,0 AS [調整金額2]
+,0 AS [調整金額3]
+,NULL AS [備考]
+,[M_社員].[表示用社員CD]
+,0 AS [基本単価]
+,0 AS [時間帯1単価]
+,0 AS [時間帯2単価]
+,0 AS [時間帯3単価]
+,0 AS [時間帯4単価]
+,0 AS [残業単価]
+,0 AS [休出単価]
+,0 AS [ﾏｽﾀ単価]
+,0 AS [ﾏｽﾀ1単価]
+,0 AS [ﾏｽﾀ2単価]
+,0 AS [ﾏｽﾀ3単価]
+,0 AS [ﾏｽﾀ4単価]
+,:userId AS [ﾕｰｻﾞID]
+ FROM [B_勤怠実績申請F]
+ INNER JOIN [B_応援実績申請F]
+ ON [B_応援実績申請F].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [B_応援実績申請F].[年月日] = [B_勤怠実績申請F].[年月日]
+ AND [B_応援実績申請F].[社員CD] = [B_勤怠実績申請F].[社員CD]
+ AND [B_応援実績申請F].[申請日時] = [B_勤怠実績申請F].[申請日時]
+ INNER JOIN [M_社員] WITH(NOLOCK)
+ ON [M_社員].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [M_社員].[社員CD] = [B_勤怠実績申請F].[社員CD]
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+ INNER JOIN [M_店舗] AS 応援先店舗 WITH(NOLOCK)
+ ON 応援先店舗.[企業CD] = [B_応援実績申請F].[企業CD]
+ AND 応援先店舗.[店舗CD] = [B_応援実績申請F].[店舗CD]
+ LEFT JOIN [M_企業修正] WITH(NOLOCK)
+ ON [M_企業修正].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ LEFT JOIN [B_勤怠実績締F] AS 勤怠実績締F_企業 WITH(NOLOCK)
+ ON 勤怠実績締F_企業.[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND 勤怠実績締F_企業.[店舗CD] = 0
+ LEFT JOIN [B_勤怠実績締F] AS 勤怠実績締F_店舗 WITH(NOLOCK)
+ ON 勤怠実績締F_店舗.[企業CD] = [M_店舗].[企業CD]
+ AND 勤怠実績締F_店舗.[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_勤怠ｺﾝﾄﾛｰﾙ] AS 勤怠コントロール_企業 WITH(NOLOCK)
+ ON 勤怠コントロール_企業.[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND 勤怠コントロール_企業.[店舗CD] = 0
+ AND 勤怠コントロール_企業.[PA識別ﾌﾗｸﾞ] = CASE WHEN [M_社員].[社員区分] = 0 THEN 0 ELSE 1 END
+ LEFT JOIN [M_勤怠ｺﾝﾄﾛｰﾙ] AS 勤怠コントロール_店舗 WITH(NOLOCK)
+ ON 勤怠コントロール_店舗.[企業CD] = [M_店舗].[企業CD]
+ AND 勤怠コントロール_店舗.[店舗CD] = [M_店舗].[店舗CD]
+ AND 勤怠コントロール_店舗.[PA識別ﾌﾗｸﾞ] = CASE WHEN [M_社員].[社員区分] = 0 THEN 0 ELSE 1 END
+ LEFT JOIN [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK)
+ ON [VM_勤怠基本勤務区分設定2018].[企業CD] = [M_店舗].[企業CD]
+ AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [M_店舗].[店舗CD]
+ AND [VM_勤怠基本勤務区分設定2018].[区分] = [B_勤怠実績申請F].[勤務区分]
+ AND [VM_勤怠基本勤務区分設定2018].[種別] = 0
+ LEFT JOIN [TMP_日別店舗別単価時間設定] WITH(NOLOCK)
+ ON [TMP_日別店舗別単価時間設定].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [TMP_日別店舗別単価時間設定].[店舗CD] = [M_店舗].[店舗CD]
+ AND [TMP_日別店舗別単価時間設定].[年月日] = [B_勤怠実績申請F].[年月日]
+ LEFT JOIN [B_勤怠実績締集計F] WITH(NOLOCK)
+ ON [B_勤怠実績締集計F].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [B_勤怠実績締集計F].[適用区分] = ISNULL(TMP_日別店舗別単価時間設定.[適用区分], 0)
+ AND [B_勤怠実績締集計F].[年月] = LEFT([B_勤怠実績申請F].[年月日],7)
+ AND [B_勤怠実績締集計F].[社員CD] = [B_勤怠実績申請F].[社員CD]
+ LEFT JOIN [B_勤怠実績確認F] WITH(NOLOCK)
+ ON [B_勤怠実績確認F].[企業CD] = [M_店舗].[企業CD]
+ AND [B_勤怠実績確認F].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+ ON [TMP_店舗別勤怠基本].[企業CD] = [M_店舗].[企業CD]
+ AND [TMP_店舗別勤怠基本].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [B_期間別有休残F] WITH(NOLOCK)
+ ON [B_期間別有休残F].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [B_期間別有休残F].[社員CD] = [B_勤怠実績申請F].[社員CD]
+ AND [B_期間別有休残F].[終了日] = '9999/99/99'
+ WHERE [B_勤怠実績申請F].[企業CD] = :kigyoCode
+ AND [B_勤怠実績申請F].[年月日] = :targetDate
+ AND [B_勤怠実績申請F].[社員CD] = :employeeCode
+ AND [B_勤怠実績申請F].[申請日時] = :applyDateTime
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindIntValue('kigyoCode', $summary['企業CD']);
         $stmt->bindStrValue('targetDate', $summary['年月日']);
         $stmt->bindIntValue('employeeCode', $summary['社員CD']);
@@ -1366,24 +1922,22 @@ SQL;
     /**
      * [B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]への登録処理。
      *
-     * @param array  $summary        申請の概要情報
-     * @param string $updateDateTime 更新日時
+     * @param array $summary 申請の概要情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertHistoryFromActualResult(array $summary, string $updateDateTime)
+    public function insertHistoryFromActualResult(array $summary)
     {
-        $this->insertKintaiHistoryFromActualResult($summary, $updateDateTime);
-        $this->insertOuenHistoryFromActualResult($summary, $updateDateTime);
+        $this->insertKintaiHistoryFromActualResult($summary);
+        $this->insertOuenHistoryFromActualResult($summary);
     }
 
     /**
      * [B_勤怠実績F]から[B_勤怠実績_勤怠申請承認時履歴]への登録処理。
      *
-     * @param array  $summary        申請の概要情報
-     * @param string $updateDateTime 更新日時
+     * @param array $summary 申請の概要情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertKintaiHistoryFromActualResult(array $summary, string $updateDateTime): void
+    private function insertKintaiHistoryFromActualResult(array $summary): void
     {
         //SQL構築
         /* @noinspection SqlResolve シノニムの警告回避のため */
@@ -1440,11 +1994,10 @@ SQL;
     /**
      * [B_応援実績F]から[B_応援実績_勤怠申請承認時履歴]への登録処理。
      *
-     * @param array  $summary        申請の概要情報
-     * @param string $updateDateTime 更新日時
+     * @param array $summary 申請の概要情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertOuenHistoryFromActualResult(array $summary, string $updateDateTime): void
+    private function insertOuenHistoryFromActualResult(array $summary): void
     {
         //SQL構築
         /* @noinspection SqlResolve シノニムの警告回避のため */
