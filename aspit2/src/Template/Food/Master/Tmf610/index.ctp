@@ -223,7 +223,7 @@ use App\View\AspitFoodView;
                     時点で切れている従業員を表示する
                 </td>
             </tr>
-            <?php if ($searchFormData['勤怠シフトアプリ使用フラグ'] = 1): ?>
+            <?php if ($searchFormData['勤怠シフトアプリ使用フラグ'] === '1'): ?>
             <tr>
                 <td class="criteria-cell-label">
                     <label>アプリパスワード</label>
