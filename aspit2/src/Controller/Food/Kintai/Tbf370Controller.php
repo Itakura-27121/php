@@ -10,7 +10,6 @@ namespace App\Controller\Food\Kintai;
 use App\Common\Dao\Food\Kintai\KintaiDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\ExistsFilter;
-use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
@@ -77,22 +76,12 @@ class Tbf370Controller extends BaseAspitKintaiController
 
             //・変数初期化処理
             $dao = new Tbf370Dao($this);
-            $requestData = $this->request->getData() + ['moveFrom' => '', 'criteriaJson' => '',];
             $searchFormData = [
-                'pageLimit'      => self::PAGE_LIMIT_DEFAULT,
-                'targetDate'     => date_create_immutable()->format(DateTimeUtility::DATE),
-                'targetYm'       => date_create_immutable()->format('Y/m'),
-                'returnToTbf050' => ($requestData['moveFrom'] === 'pageMoveTBF050'),
-                'moveFrom'       => $requestData['moveFrom'],
-                'fcMode'         => $this->getFCMode(),
-                'criteriaJson'   => $requestData['criteriaJson'],
+                'pageLimit'  => self::PAGE_LIMIT_DEFAULT,
+                'targetDate' => date_create_immutable()->format(DateTimeUtility::DATE),
+                'targetYm'   => date_create_immutable()->format('Y/m'),
+                'fcMode'     => $this->getFCMode(),
             ];
-            if ($searchFormData['returnToTbf050']) {
-                $searchFormData['returnToTbf050Url'] = '/food/kintai/tbf050';
-                if ($searchFormData['fcMode'] !== FcMode::NORMAL) {
-                    $searchFormData['returnToTbf050Url'] .= '?fcmode=' . $searchFormData['fcMode'];
-                }
-            }
 
             //・勤怠基本マスタの存在チェック
             if (!$dao->selectExistKintaiMasterWithFcMode($this->getFCMode(), $this->getBaseDate(), $this->getWorkComCode())) {
@@ -161,7 +150,7 @@ class Tbf370Controller extends BaseAspitKintaiController
                 'createDateTime'    => '',
                 'pageLimit'         => '15',
                 'approvalFilter'    => ExistsFilter::ALL,
-                'status_unapproved' => '1',
+                'status_unapproved' => '0',
                 'status_approved'   => '0',
                 'status_rejected'   => '0',
                 'targetRangeKubun'  => '1',
@@ -208,7 +197,7 @@ class Tbf370Controller extends BaseAspitKintaiController
                     $requestData['busho'] = implode(',', $requestData['busho']);
                 }
                 if ($this->isTenpo()) {
-                    $requestData['tenpo'] = sprintf('%08d,%04d', $this->getWorkComCode(), $this->getWorkBrcCode());
+                    $requestData['tenpo'] = sprintf('%08d%04d', $this->getWorkComCode(), $this->getWorkBrcCode());
                 }
 
                 //・ワークデータを登録
@@ -465,7 +454,7 @@ class Tbf370Controller extends BaseAspitKintaiController
                 //申請の概要情報取得
                 $summary = $dao->selectSearchMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
                 //[B_勤怠実績F]および、[B_応援実績F]のレコードを[B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]に登録
-                $dao->insertHistoryFromActualResult($summary, $updateDateTime);
+                $dao->insertHistoryFromActualResult($summary);
 
                 //申請情報のステータスを更新
                 $dao->updateRejectStatus($createDateTime, $rowNumber, $summary, $reason, $updateDateTime);

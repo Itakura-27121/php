@@ -31,11 +31,7 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼ */ ?>
 <!--コマンドリスト（右側）-->
-<?php if ($searchFormData['returnToTbf050']): ?>
-    <li id="commandBack" class="text-button command-button">戻る</li>
-<?php else: ?>
-    <li id="commandGotoTbf050" class="text-button command-button">勤怠入力</li>
-<?php endif; ?>
+<li id="commandGotoTbf050" class="text-button command-button">勤怠入力</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -86,7 +82,7 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
                 件
             </td>
         </tr>
-        <?php if ($fcmode === FcMode::NORMAL): ?>
+        <?php if ($isTenpo): ?>
             <tr>
                 <td class="criteria-cell-label">
                     承認担当
@@ -139,19 +135,19 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
         </tr>
         <tr>
             <td colspan="3">
-                    <span id="targetDateFromArea">
-                        <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, h($searchFormData['targetDate']), ['unlimitedYear' => true]); ?>
-                    </span>
+                <span id="targetDateFromArea">
+                    <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, h($searchFormData['targetDate']), ['unlimitedYear' => true]); ?>
+                </span>
                 <span id="targetYmFromArea">
-                        <?= $this->AspitFood->nengetsu('targetYmFrom', $minYear, $maxYear, h($searchFormData['targetYm']), ['unlimitedYear' => true, 'getsudo' => true]); ?>
-                    </span>
+                    <?= $this->AspitFood->nengetsu('targetYmFrom', $minYear, $maxYear, h($searchFormData['targetYm']), ['unlimitedYear' => true, 'getsudo' => true]); ?>
+                </span>
                 <span>～</span>
                 <span id="targetDateToArea">
-                        <?= $this->AspitFood->nengappi('targetDateTo', $minYear, $maxYear, h($searchFormData['targetDate']), ['unlimitedYear' => true]); ?>
-                    </span>
+                    <?= $this->AspitFood->nengappi('targetDateTo', $minYear, $maxYear, h($searchFormData['targetDate']), ['unlimitedYear' => true]); ?>
+                </span>
                 <span id="targetYmToArea">
-                        <?= $this->AspitFood->nengetsu('targetYmTo', $minYear, $maxYear, h($searchFormData['targetYm']), ['unlimitedYear' => true, 'getsudo' => true]); ?>
-                    </span>
+                    <?= $this->AspitFood->nengetsu('targetYmTo', $minYear, $maxYear, h($searchFormData['targetYm']), ['unlimitedYear' => true, 'getsudo' => true]); ?>
+                </span>
             </td>
         </tr>
         <?php if (!$isTenpo): ?>
@@ -235,14 +231,5 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
 <div id="resultContainer">
 </div>
 
-<?php if ($searchFormData['returnToTbf050']): ?>
-    <?php /*勤怠入力へ「戻る」遷移の為のフォーム*/ ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'returnToTbf050Form', 'type' => 'post', 'url' => $searchFormData['returnToTbf050Url']]); ?>
-    <?= $this->AspitFood->hidden('isReturnToThis', ['val' => '1']); ?>
-    <?= $this->AspitFood->hidden('criteriaJson', ['val' => $searchFormData['criteriaJson']]); ?>
-    <?= $this->AspitFood->hidden('fcmode', ['val' => $searchFormData['fcMode']]); ?>
-    <?= $this->AspitFood->formEnd(); ?>
-<?php else: ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTbf050Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tbf050', '_base' => false])]); ?>
-    <?= $this->AspitFood->formEnd(); ?>
-<?php endif; ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTbf050Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tbf050', '_base' => false])]); ?>
+<?= $this->AspitFood->formEnd(); ?>

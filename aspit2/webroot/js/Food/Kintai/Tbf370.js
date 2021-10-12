@@ -1,6 +1,5 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
-/*global returnToTbf050Form: false */
 /*global gotoTbf050Form: false */
 /*global meisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
@@ -24,8 +23,6 @@
  * @property {Object} status_rejected 却下
  * @property {Object} targetRangeKubun 検索条件
  * @property {Object} targetDateRange 対象期間
- *
- * @typedef {Object} returnToTbf050Form 戻るフォーム
  *
  * @typedef {Object} gotoTbf050Form 勤怠入力へ遷移フォーム
  *
@@ -63,10 +60,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandBack":
-                //戻る（コマンドリスト）
-                returnToTbf050Form.submit();
-                break;
             case "commandGotoTbf050":
                 //勤怠入力（コマンドリスト）
                 gotoTbf050Form.submit();
@@ -145,10 +138,14 @@ function afOnloadOnce() { // jshint ignore:line
         return {};
     };
     //店舗セレクト用
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", emptyCriteriaFactory, "0", false, [{
-        value: "0",
-        text: "全ての店舗"
-    }]);
+    if (isTenpo) {
+        dfd_tenpo = aspit.createDummyDeferred();
+    } else {
+        dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", emptyCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての店舗"
+        }]);
+    }
     //部署セレクト用
     dfd_busho = aspit.createSelectboxDeferred("busho", "#busho", "pkey", "name", emptyCriteriaFactory, "0", false, [{
         value: "0",
@@ -423,8 +420,10 @@ function afValidate_loadMeisai() {
     }
 
     //店舗名：必須チェック
-    if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
-        return false;
+    if (!isTenpo) {
+        if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
+            return false;
+        }
     }
 
     //部署名：必須チェック
@@ -608,7 +607,7 @@ function asHideLayerMessage() {
  * updateApproveボタン押下時処理。
  */
 function asOnClick_updateApprove() {
-    asHideMainMessage();
+    asHideLayerMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -696,6 +695,7 @@ function as_waitApprove(jsonOfWaiting) {
                 }, 1000);
             } else {
                 //結果表示
+                $("#mainArea_loadLayerDetail").addClass("display-none");
                 asShowLayerMessage(json.resultMessage);
                 asStartPagination_loadMeisai();
                 //処理待ち画像非表示化
@@ -719,7 +719,7 @@ function as_waitApprove(jsonOfWaiting) {
  * updateRejectボタン押下時処理。
  */
 function asOnClick_updateReject() {
-    asHideMainMessage();
+    asHideLayerMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
