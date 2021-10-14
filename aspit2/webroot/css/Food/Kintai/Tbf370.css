@@ -69,7 +69,7 @@
 }
 
 #detailTable_loadMeisai tbody td {
-    text-align: center;
+    text-align: left;
 }
 
 #detailTable_loadMeisai tbody tr td.datetime {
