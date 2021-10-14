@@ -6,7 +6,7 @@ if (!function_exists('getAspitMessage')) {
      * @param int   $code       メッセージのコード。
      * @param mixed $parameters 置換用のパラメータ。
      * @return string 取得メッセージ。
-     * @version 21.9.16.163431
+     * @version 21.10.14.131411
      */
     function getAspitMessage(int $code, ...$parameters): string
     {
@@ -310,7 +310,7 @@ if (!function_exists('getAspitMessage')) {
                 $message = "メンテナンス中のため、ログオンできません。\nメンテナンスの終了までお待ちください。";
                 break;
             case 5003:
-                $message = "企業コードまたは従業員コードまたはパスワードの入力内容が不正です。";
+                $message = "企業コードまたは従業員コードまたはパスワードの入力内容が不正です。\nパスワードが不明の場合は、お手数ですが店舗までお問合せの上、パスワードの初期化を依頼してください。";
                 break;
             case 5004:
                 $message = "生年月日が設定されていないためログオンできません。\n店舗に問い合わせてください。";
