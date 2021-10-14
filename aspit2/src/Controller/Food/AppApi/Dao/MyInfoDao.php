@@ -69,8 +69,9 @@ class MyInfoDao extends BaseAspitDao
                 }
                 $limitDate = $this->caluculateShiftLimitDate($kintaiMaster, $shiftMailSendHistory['申請依頼期間開始日']);
                 if ($shiftMailSendHistory['申請依頼月度']) {
-                    $shiftLimitMessage = sprintf('%s月度%s締め切り：%s', $shiftMailSendHistory['申請依頼月度'], $name, $limitDate);
-                    $applyShiftSubTitle = sprintf("%s月度の%sをしてください", $shiftMailSendHistory['申請依頼月度'], $name);
+                    $month = date_create($shiftMailSendHistory['申請依頼月度'] . '/01')->format('n');
+                    $shiftLimitMessage = sprintf('%s月度%s締め切り：%s', $month, $name, $limitDate);
+                    $applyShiftSubTitle = sprintf("%s月度の%sをしてください", $month, $name);
                 } else {
                     $shiftLimitMessage = sprintf('%s～%s%s締め切り：%s', $shiftMailSendHistory['申請依頼期間開始日'], $shiftMailSendHistory['申請依頼期間終了日'], $name, $limitDate);
                     $applyShiftSubTitle = sprintf('%s～%sの%sをしてください', $shiftMailSendHistory['申請依頼期間開始日'], $shiftMailSendHistory['申請依頼期間終了日'], $name);
