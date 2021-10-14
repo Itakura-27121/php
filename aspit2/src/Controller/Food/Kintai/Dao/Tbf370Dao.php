@@ -20,6 +20,7 @@ use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxBushoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
@@ -149,17 +150,47 @@ SQL;
     }
 
     /**
-     * [M_企業]の取得処理。
+     * 勤怠マスタの取得処理。
      *
      * @param string $kigyoCode 企業CD
-     * @return array [M_企業]のレコード
+     * @param string $tenpoCode 店舗CD
+     * @return KintaiMaster 勤怠マスタのレコードデータ
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException [M_企業]無し時
      */
-    public function selectMKigyo(string $kigyoCode): array
+    public function selectKintaiMaster(string $kigyoCode, string $tenpoCode): KintaiMaster
     {
-        $dao = new MKigyoDao($this->info);
-        return $dao->selectByKigyoCode($kigyoCode);
+        $dao = new KintaiMasterDao($this->info);
+        $array = $dao->selectTmpKintaiMaster($kigyoCode, [$tenpoCode]);
+        return $array[$tenpoCode];
+    }
+
+    /**
+     * 基準日の取得処理。
+     *
+     * @param KintaiMaster $kintaiMaster 勤怠マスタのレコードデータ
+     * @return string 基準日
+     */
+    public function selectDefaultDateByKintaiMaster(KintaiMaster $kintaiMaster):string
+    {
+        $dateChangeTime = $kintaiMaster->getByColName('日付切替時刻');
+        $dateChangeKubun = $kintaiMaster->getByColName('日付切替区分');
+        if ($dateChangeTime === '00:00') {
+            return date_create()->format('Y/m/d');
+        } else {
+            if ($dateChangeKubun === '0') {
+                if (date_create()->format('H:i') < $dateChangeTime) {
+                    return date_create()->modify('-1 day')->format('Y/m/d');
+                } else {
+                    return date_create()->format('Y/m/d');
+                }
+            } else {
+                if (date_create()->format('H:i') < $dateChangeTime) {
+                    return date_create()->format('Y/m/d');
+                } else {
+                    return date_create()->modify('+1 day')->format('Y/m/d');
+                }
+            }
+        }
     }
     //endregion
 
