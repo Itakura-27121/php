@@ -114,10 +114,9 @@ class Tbf370Controller extends BaseAspitKintaiController
                 return;
             }
 
-            //・対象期間の初期値を取得する。
-            $kintaiMaster = $dao->selectKintaiMaster($this->getWorkComCode(), $this->getWorkBrcCode());
-            $searchFormData['targetDate'] = $dao->selectDefaultDateByKintaiMaster($kintaiMaster);
-            $searchFormData['targetYm'] = $this->getGetsudo($searchFormData['targetDate'], $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+            //・対象月度の初期値として、決算日を元にした当月度を取得する。
+            $mKigyo = $dao->selectMKigyo($this->getWorkComCode());
+            $searchFormData['targetYm'] = $this->getGetsudo('today', $mKigyo['決算日'], $mKigyo['月度ﾌﾗｸﾞ']);
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbf370', 'loadMeisai');
@@ -178,11 +177,11 @@ class Tbf370Controller extends BaseAspitKintaiController
                 $requestData['createDateTime'] = $createDateTime;
                 if ($requestData['targetRangeKubun'] == '1') {
                     //検索条件が月度の場合、日付を求める
-                    $kintaiMaster = $dao->selectKintaiMaster($this->getWorkComCode(), $this->getWorkBrcCode());
-                    $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmFrom'], $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                    $mKigyo = $dao->selectMKigyo($this->getWorkComCode());
+                    $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmFrom'], $mKigyo['決算日'], $mKigyo['月度ﾌﾗｸﾞ']);
                     $requestData['targetDateFrom'] = $getsudoDateFrom['from'];
                     if ($requestData['targetDateRange'] == '2') {
-                        $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmTo'], $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                        $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmTo'], $mKigyo['決算日'], $mKigyo['月度ﾌﾗｸﾞ']);
                     }
                     $requestData['targetDateTo'] = $getsudoDateFrom['to'];
                 } else {

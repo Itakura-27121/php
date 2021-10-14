@@ -29,7 +29,6 @@ use App\View\AspitFoodView;
                 <td class="status">ステータス</td>
                 <td class="datetime">承認・却下日時</td>
                 <td class="date">日付</td>
-                <td class="code">従業員コード</td>
                 <td class="name">氏名</td>
                 <td class="kubun">区分</td>
                 <td class="name">店舗名</td>
@@ -50,9 +49,6 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="date">
                         <span class="link-text" data-row-number="<?= $row['行番号'] ?>"><?= h($row['年月日']) ?></span>
-                    </td>
-                    <td class="code">
-                        <?= h($row['表示用社員CD']) ?>
                     </td>
                     <td class="name">
                         <?= h($row['氏名']) ?>

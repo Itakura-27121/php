@@ -20,7 +20,6 @@ use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
-use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxBushoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
@@ -150,47 +149,17 @@ SQL;
     }
 
     /**
-     * 勤怠マスタの取得処理。
+     * [M_企業]の取得処理。
      *
      * @param string $kigyoCode 企業CD
-     * @param string $tenpoCode 店舗CD
-     * @return KintaiMaster 勤怠マスタのレコードデータ
+     * @return array [M_企業]のレコード
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException [M_企業]無し時
      */
-    public function selectKintaiMaster(string $kigyoCode, string $tenpoCode): KintaiMaster
+    public function selectMKigyo(string $kigyoCode): array
     {
-        $dao = new KintaiMasterDao($this->info);
-        $array = $dao->selectTmpKintaiMaster($kigyoCode, [$tenpoCode]);
-        return $array[$tenpoCode];
-    }
-
-    /**
-     * 基準日の取得処理。
-     *
-     * @param KintaiMaster $kintaiMaster 勤怠マスタのレコードデータ
-     * @return string 基準日
-     */
-    public function selectDefaultDateByKintaiMaster(KintaiMaster $kintaiMaster):string
-    {
-        $dateChangeTime = $kintaiMaster->getByColName('日付切替時刻');
-        $dateChangeKubun = $kintaiMaster->getByColName('日付切替区分');
-        if ($dateChangeTime === '00:00') {
-            return date_create()->format('Y/m/d');
-        } else {
-            if ($dateChangeKubun === '0') {
-                if (date_create()->format('H:i') < $dateChangeTime) {
-                    return date_create()->modify('-1 day')->format('Y/m/d');
-                } else {
-                    return date_create()->format('Y/m/d');
-                }
-            } else {
-                if (date_create()->format('H:i') < $dateChangeTime) {
-                    return date_create()->format('Y/m/d');
-                } else {
-                    return date_create()->modify('+1 day')->format('Y/m/d');
-                }
-            }
-        }
+        $dao = new MKigyoDao($this->info);
+        return $dao->selectByKigyoCode($kigyoCode);
     }
     //endregion
 
@@ -260,7 +229,6 @@ INSERT INTO [WTB_勤怠承認] (
 ,[承認却下日時]
 ,[承認却下ユーザID]
 ,[承認ステータス]
-,[表示用社員CD]
 ,[氏名]
 ,[社員区分]
 ,[店舗CD]
@@ -278,7 +246,6 @@ INSERT INTO [WTB_勤怠承認] (
 ,[B_勤怠実績申請F].[承認却下日時]
 ,[B_勤怠実績申請F].[承認却下ユーザID]
 ,[B_勤怠実績申請F].[承認ステータス]
-,[M_社員].[表示用社員CD]
 ,[M_社員].[氏名]
 ,[M_社員].[社員区分]
 ,[M_店舗].[店舗CD]
@@ -527,7 +494,6 @@ SELECT
 ,[承認却下ユーザID]
 ,[承認ステータス]
 ,CASE [承認ステータス] WHEN 0 THEN '未承認' WHEN 1 THEN '承認済' WHEN 2 THEN '却下' END AS 承認ステータス名称
-,[表示用社員CD]
 ,[氏名]
 ,[社員区分]
 ,CASE [社員区分] WHEN 0 THEN '社員' WHEN 1 THEN 'パート' WHEN 2 THEN 'アルバイト' END AS 従業員区分名称
@@ -847,7 +813,6 @@ SQL;
                                     'cellClass' => ['name', 'name', 'time', 'time', 'time', 'time', 'time', 'time', 'time', 'time'],];
         if ($actualResultList) {
             $actualResult = $actualResultList[0];
-            $usedIndexList[] = 0;
             if ($applyData['出勤時間'] !== $actualResult['出勤時間']) $applyData['cellClass'][2] .= ' different';
             if ($applyData['退勤時間'] !== $actualResult['退勤時間']) $applyData['cellClass'][3] .= ' different';
             if ($applyData['休憩1開始時間'] !== $actualResult['休憩1開始時間']) $applyData['cellClass'][4] .= ' different';

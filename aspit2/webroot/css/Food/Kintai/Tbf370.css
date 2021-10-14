@@ -60,16 +60,16 @@
 /*region loadMeisai用 */
 
 #paginationArea_loadMeisai, #paginationArea_loadMeisai_bottom {
-    width: 1150px;
+    width: 950px;
 }
 
 #detailTable_loadMeisai {
-    width: 1150px;
+    width: 950px;
     /*table.detail-table 指定*/
 }
 
 #detailTable_loadMeisai tbody td {
-    text-align: left;
+    text-align: center;
 }
 
 #detailTable_loadMeisai tbody tr td.datetime {
@@ -84,17 +84,11 @@
     width: 75px;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    text-align: right;
-    width: 75px;
-}
-
 #detailTable_loadMeisai tbody tr td.kubun {
     width: 68px;
 }
 
 #detailTable_loadMeisai tbody tr td.name {
-    text-align: left;
 }
 
 
