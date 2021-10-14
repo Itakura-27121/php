@@ -215,6 +215,7 @@ function asInitialize(vResetFlg) {
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
         searchForm.reset();
+        $("#displayEmployeeName").text("");
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
