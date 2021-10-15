@@ -18,10 +18,12 @@ use App\Common\Exception\AspitException;
 use App\Common\Item\Food\Kintai\KintaiCommonResult;
 use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf370Dao;
+use App\Controller\Food\Kintai\Dao\Tbf370StandardDao;
 
 
 /**
@@ -253,14 +255,39 @@ class Tbf370Controller extends BaseAspitKintaiController
             $summary = $dao->selectSearchMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
             //申請の実績情報取得
             $actualResultList = $dao->selectActualResultList($summary);
+            if ($actualResultList) {
+                $summary['実績_勤務区分'] = $actualResultList[0]['勤務区分'];
+                $summary['実績_勤務区分名称'] = $actualResultList[0]['勤務区分名称'];
+                if ($actualResultList[0]['勤務区分種別'] === '1') {
+                    $actualResultList = [];
+                }
+            } else {
+                $summary['実績_勤務区分'] = '2';
+                $summary['実績_勤務区分名称'] = '公休';
+            }
             //申請の詳細情報取得
             $applyDataList = $dao->selectApplyDataList($summary, $actualResultList);
+            if ($applyDataList) {
+                $summary['申請_勤務区分'] = $applyDataList[0]['勤務区分'];
+                $summary['申請_勤務区分名称'] = $applyDataList[0]['勤務区分名称'];
+                $summary['却下理由'] = $applyDataList[0]['却下理由'];
+                if ($applyDataList[0]['勤務区分種別'] === '1') {
+                    $applyDataList = [];
+                }
+            } else {
+                $summary['申請_勤務区分'] = '2';
+                $summary['申請_勤務区分名称'] = '公休';
+            }
+            $summary['申請_勤務区分class'] = 'cell-criteria-field';
+            if ($summary['実績_勤務区分'] !== $summary['申請_勤務区分']) {
+                $summary['申請_勤務区分class'] .= ' different';
+            }
+
             if ($summary['承認ステータス名称'] === '未承認') {
                 $summary['editable'] = true;
                 $summary['却下理由'] = '';
             } else {
                 $summary['editable'] = false;
-                $summary['却下理由'] = $applyDataList[0]['却下理由'];
             }
             if ($summary['editable']) {
                 if ($this->isTenpo()) {
@@ -370,12 +397,16 @@ class Tbf370Controller extends BaseAspitKintaiController
                     //正常終了した場合
                     try {
                         //・トランザクションテーブルの更新
-                        $this->transaction(function () use ($dao, $requestData) {
+                        $summary = $this->transaction(function () use ($dao, $requestData) {
                             //[WTB_勤怠実績_勤怠申請承認時履歴]および、[WTB_応援実績_勤怠申請承認時履歴]のレコードを[B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]に登録
                             $dao->insertHistoryFromWorkHistory($requestData['updateKintaiDateTime']);
                             //申請情報のステータスを更新
-                            $dao->updateApproveStatus($requestData['createDateTime'], $requestData['rowNumber'], $requestData['updateKintaiDateTime']);
+                            $summary = $dao->selectSearchMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
+                            $dao->updateApproveStatus($requestData['createDateTime'], $requestData['rowNumber'], $summary, $requestData['updateKintaiDateTime']);
+                            return $summary;
                         }, $dao->getConnectionNo());
+
+                        $this->callFcm($summary, 'approve');
 
                         $this->logger->debug('Tbf370Controller->waitApprove：承認処理成功');
                         $resultCode = CODE_SUCCESSFUL;
@@ -446,7 +477,7 @@ class Tbf370Controller extends BaseAspitKintaiController
         //・更新処理
         try {
             //・トランザクションテーブルの更新
-            $this->transaction(function () use ($dao, $requestData) {
+            $summary = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = $requestData['createDateTime'];
                 $rowNumber = $requestData['rowNumber'];
                 $reason = $requestData['reason'];
@@ -459,7 +490,10 @@ class Tbf370Controller extends BaseAspitKintaiController
 
                 //申請情報のステータスを更新
                 $dao->updateRejectStatus($createDateTime, $rowNumber, $summary, $reason, $updateDateTime);
+                return $summary;
             }, $dao->getConnectionNo());
+
+            $this->callFcm($summary, 'reject');
 
             $this->logger->debug('Tbf370Controller->updateReject：却下処理成功');
             $resultCode = CODE_SUCCESSFUL;
@@ -473,6 +507,45 @@ class Tbf370Controller extends BaseAspitKintaiController
         //・JSON形式で結果返却
         $this->response = $this->response->withType('application/json');
         $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * FCMへの通知リクエスト。
+     *
+     * @param array  $summary 申請の概要情報
+     * @param string $type    'approve' or 'reject'
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function callFcm(array $summary, string $type)
+    {
+        $dao = new Tbf370StandardDao($this);
+        $notifyKey = date_create()->format(DateTimeUtility::TIME_STRING_FORMAT) . 'tbf370' . $this->getAspitSession()->aspitId();
+        $fcmToken = $dao->selectFcmToken($summary);
+        if ($fcmToken) {
+            $md = date_create($summary['年月日'])->format('m/d');
+            switch ($type) {
+                case 'approve':
+                    $title = '勤怠申請が承認されました。';
+                    $messageBody = $md . 'の勤怠申請が承認されました。';
+                    break;
+                case 'reject':
+                    $title = '勤怠申請が却下されました。';
+                    $messageBody = $md . 'の勤怠申請が却下されました。';
+                    break;
+                default:
+                    $title = '';
+                    $messageBody = '';
+                    break;
+            }
+            $dao->insertZFcmNotifyMessage($notifyKey, $title, $messageBody, $fcmToken);//バッチ起動 「C:\SRC\BatchFcm\bin\BatchFcm.bat 通知キー」
+            $command = AspitPath::getPathOfBatchFcmBat() . ' ' . $notifyKey;
+            $result = $this->requestBatchCommand($command);
+            if ($result['resultCode'] === CODE_SUCCESSFUL) {
+                $this->logger->debug('Tbf370Controller->callFcm：通知リクエスト送信：' . $type);
+            } else {
+                $this->logger->error('Tbf370Controller->callFcm：通知リクエストエラー：' . $type);
+            }
+        }
     }
 
     //region 画面の仕様に合わせて実装が必要な３メソッド

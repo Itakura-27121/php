@@ -132,6 +132,11 @@ return [
             ],
 
             /**
+             * BatchFcm用のバッチファイルのパス:
+             */
+            'batchFcmBat' => 'C:\SRC\BatchFcm\bin\BatchFcm.bat',
+
+            /**
              * 帳票出力用のバッチファイルのパス(旧):
              */
             'svfBat' => 'C:\SRC\SVF\svf.bat',

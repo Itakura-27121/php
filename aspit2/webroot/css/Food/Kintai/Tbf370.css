@@ -119,16 +119,39 @@
     margin: 20px 0;
 }
 
+#layerContainer_loadLayerDetail .work-type-table .criteria-cell-label {
+    width: 60px;
+}
+
+#layerContainer_loadLayerDetail .work-type-table .cell-criteria-field {
+    width: 240px;
+}
+
 #actualResultTable_loadLayerDetail .time,
 #applyDataTable_loadLayerDetail .time {
     width: 40px;
 }
 
-#applyDataTable_loadLayerDetail .different {
+#guideArea_loadLayerDetail {
+    margin-top: 10px;
+}
+
+#guideArea_loadLayerDetail .different,
+#guideArea_loadLayerDetail .removed {
+    display: inline-block;
+    border: 1px solid #cccccc;
+    width: 40px;
+    margin: 1px;
+}
+
+#applyDataTable_loadLayerDetail .different,
+#guideArea_loadLayerDetail .different,
+#applyDataArea_loadLayerDetail .work-type-table .different {
     background-color: yellow;
 }
 
-#applyDataTable_loadLayerDetail .removed {
+#applyDataTable_loadLayerDetail .removed,
+#guideArea_loadLayerDetail .removed {
     background-color: gray;
 }
 
