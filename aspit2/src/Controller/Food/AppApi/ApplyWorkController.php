@@ -196,6 +196,7 @@ class ApplyWorkController extends BaseAppApiController
                     'rest3TimeF'     => '',
                     'rest3TimeT'     => '',
                     'reason'         => '',
+                    'rejectReason'   => '',
                     'ouen'           => [],
                 ];
             }

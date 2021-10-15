@@ -70,6 +70,7 @@
                 + rest3TimeF: ` ` (string) - 休憩3開始時刻
                 + rest3TimeT: ` ` (string) - 休憩3終了時刻
                 + reason: `理由参肆伍陸質捌玖拾壱弐参肆伍` (string) - 理由
+                + rejectReason: `理由参肆伍陸質捌玖拾壱弐参肆伍` (string) - 却下理由
                 + ouen (array[object], fixed-type) - 応援申請データのリスト
                     + (object)
                         + tenpoCode: 1234 (number) - 応援先店舗CD

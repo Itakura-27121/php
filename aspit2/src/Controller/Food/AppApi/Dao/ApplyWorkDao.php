@@ -357,6 +357,7 @@ SELECT
 ,rest3TimeF
 ,rest3TimeT
 ,reason
+,rejectReason
  FROM
 (SELECT
  [年月日] AS targetDate
@@ -371,6 +372,7 @@ SELECT
 ,[休憩3開始時間] AS rest3TimeF
 ,[休憩3終了時間] AS rest3TimeT
 ,[申請理由] AS reason
+,[却下理由] AS rejectReason
  FROM
 (SELECT
  [企業CD]
@@ -388,6 +390,7 @@ SELECT
 ,[休憩2終了時間]
 ,[休憩3開始時間]
 ,[休憩3終了時間]
+,[却下理由]
 ,ROW_NUMBER() OVER (PARTITION BY [年月日] ORDER BY [申請日時] DESC) AS ランク
  FROM [B_勤怠実績申請F] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode_1
@@ -409,6 +412,7 @@ SELECT
 ,[休憩3開始時間] AS rest3TimeF
 ,[休憩3終了時間] AS rest3TimeT
 ,'' AS reason
+,'' AS rejectReason
  FROM [B_勤怠実績F] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode_2
  AND [年月日] BETWEEN :to_2 AND :from_2
