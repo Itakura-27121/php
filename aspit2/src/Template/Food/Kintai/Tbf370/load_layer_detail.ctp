@@ -65,9 +65,19 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
 
-            <?php if ($actualResultList): ?>
-                <div id="actualResultArea_loadLayerDetail">
-                    <div class="layer-subtitle">実績情報</div>
+            <div id="actualResultArea_loadLayerDetail">
+                <div class="layer-subtitle">実績情報</div>
+                <table class="border-table work-type-table">
+                    <tr>
+                        <td class="criteria-cell-label">
+                            勤務区分
+                        </td>
+                        <td class="cell-criteria-field">
+                            <?= h($summary['実績_勤務区分名称']) ?>
+                        </td>
+                    </tr>
+                </table>
+                <?php if ($actualResultList): ?>
                     <table id="actualResultTable_loadLayerDetail" class="detail-table">
                         <thead>
                         <tr>
@@ -105,11 +115,30 @@ use App\View\AspitFoodView;
                         <?php endforeach; ?>
                         </tbody>
                     </table>
-                </div>
-            <?php endif; ?>
+                <?php endif; ?>
+            </div>
 
             <div id="applyDataArea_loadLayerDetail">
                 <div class="layer-subtitle">申請情報</div>
+                <div class="flexbox-space-between">
+                    <table class="border-table work-type-table">
+                        <tr>
+                            <td class="criteria-cell-label">
+                                勤務区分
+                            </td>
+                            <td class="<?= h($summary['申請_勤務区分class']) ?>">
+                                <?= h($summary['申請_勤務区分名称']) ?>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div id="guideArea_loadLayerDetail">
+                        <span class="different">&nbsp;</span>
+                        <span>：変更された内容</span>
+                        <span class="removed">&nbsp;</span>
+                        <span>：取り消された内容</span>
+                    </div>
+                </div>
                 <table id="applyReasonTable_loadLayerDetail" class="detail-table">
                     <thead>
                     <tr>
@@ -124,43 +153,45 @@ use App\View\AspitFoodView;
                     </tr>
                     </tbody>
                 </table>
-                <table id="applyDataTable_loadLayerDetail" class="detail-table">
-                    <thead>
-                    <tr>
-                        <td rowspan="2">店舗名</td>
-                        <td rowspan="2">部署名</td>
-                        <td rowspan="2">出勤</td>
-                        <td rowspan="2">退勤</td>
-                        <td colspan="2">休憩１</td>
-                        <td colspan="2">休憩２</td>
-                        <td colspan="2">休憩３</td>
-                    </tr>
-                    <tr>
-                        <td>開始</td>
-                        <td>終了</td>
-                        <td>開始</td>
-                        <td>終了</td>
-                        <td>開始</td>
-                        <td>終了</td>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <?php foreach ($applyDataList as $applyData): ?>
+                <?php if ($applyDataList): ?>
+                    <table id="applyDataTable_loadLayerDetail" class="detail-table">
+                        <thead>
                         <tr>
-                            <td class="<?= h($applyData['cellClass'][0]) ?>"><?= h($applyData['店舗名称']) ?></td>
-                            <td class="<?= h($applyData['cellClass'][1]) ?>"><?= h($applyData['部署名称']) ?></td>
-                            <td class="<?= h($applyData['cellClass'][2]) ?>"><?= h($applyData['出勤時間']) ?></td>
-                            <td class="<?= h($applyData['cellClass'][3]) ?>"><?= h($applyData['退勤時間']) ?></td>
-                            <td class="<?= h($applyData['cellClass'][4]) ?>"><?= h($applyData['休憩1開始時間']) ?></td>
-                            <td class="<?= h($applyData['cellClass'][5]) ?>"><?= h($applyData['休憩1終了時間']) ?></td>
-                            <td class="<?= h($applyData['cellClass'][6]) ?>"><?= h($applyData['休憩2開始時間']) ?></td>
-                            <td class="<?= h($applyData['cellClass'][7]) ?>"><?= h($applyData['休憩2終了時間']) ?></td>
-                            <td class="<?= h($applyData['cellClass'][8]) ?>"><?= h($applyData['休憩3開始時間']) ?></td>
-                            <td class="<?= h($applyData['cellClass'][9]) ?>"><?= h($applyData['休憩3終了時間']) ?></td>
+                            <td rowspan="2">店舗名</td>
+                            <td rowspan="2">部署名</td>
+                            <td rowspan="2">出勤</td>
+                            <td rowspan="2">退勤</td>
+                            <td colspan="2">休憩１</td>
+                            <td colspan="2">休憩２</td>
+                            <td colspan="2">休憩３</td>
                         </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
+                        <tr>
+                            <td>開始</td>
+                            <td>終了</td>
+                            <td>開始</td>
+                            <td>終了</td>
+                            <td>開始</td>
+                            <td>終了</td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($applyDataList as $applyData): ?>
+                            <tr>
+                                <td class="<?= h($applyData['cellClass'][0]) ?>"><?= h($applyData['店舗名称']) ?></td>
+                                <td class="<?= h($applyData['cellClass'][1]) ?>"><?= h($applyData['部署名称']) ?></td>
+                                <td class="<?= h($applyData['cellClass'][2]) ?>"><?= h($applyData['出勤時間']) ?></td>
+                                <td class="<?= h($applyData['cellClass'][3]) ?>"><?= h($applyData['退勤時間']) ?></td>
+                                <td class="<?= h($applyData['cellClass'][4]) ?>"><?= h($applyData['休憩1開始時間']) ?></td>
+                                <td class="<?= h($applyData['cellClass'][5]) ?>"><?= h($applyData['休憩1終了時間']) ?></td>
+                                <td class="<?= h($applyData['cellClass'][6]) ?>"><?= h($applyData['休憩2開始時間']) ?></td>
+                                <td class="<?= h($applyData['cellClass'][7]) ?>"><?= h($applyData['休憩2終了時間']) ?></td>
+                                <td class="<?= h($applyData['cellClass'][8]) ?>"><?= h($applyData['休憩3開始時間']) ?></td>
+                                <td class="<?= h($applyData['cellClass'][9]) ?>"><?= h($applyData['休憩3終了時間']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php endif; ?>
             </div>
 
             <?php if ($summary['editable']): ?>

@@ -9,7 +9,6 @@ namespace App\Controller\Food\Kintai\Dao;
 //インポート
 use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Dao\Food\Kintai\KintaiMasterDao;
-use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\FcMode;
@@ -170,7 +169,7 @@ SQL;
      * @param KintaiMaster $kintaiMaster 勤怠マスタのレコードデータ
      * @return string 基準日
      */
-    public function selectDefaultDateByKintaiMaster(KintaiMaster $kintaiMaster):string
+    public function selectDefaultDateByKintaiMaster(KintaiMaster $kintaiMaster): string
     {
         $dateChangeTime = $kintaiMaster->getByColName('日付切替時刻');
         $dateChangeKubun = $kintaiMaster->getByColName('日付切替区分');
@@ -603,7 +602,6 @@ SQL;
         }
     }
 
-
     /**
      * 申請の実績情報取得処理
      *
@@ -659,14 +657,32 @@ SELECT
 ,[休憩2終了時間]
 ,[休憩3開始時間]
 ,[休憩3終了時間]
+,[勤務区分]
+,勤務区分設定.名称 AS 勤務区分名称
+,勤務区分設定.種別 AS 勤務区分種別
  FROM [B_勤怠実績F] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
+ LEFT JOIN (
+SELECT
+ ISNULL(M_勤怠基本勤務区分設定_企業固定.区分, M_勤怠基本勤務区分設定.区分) AS 区分
+,ISNULL(M_勤怠基本勤務区分設定_企業固定.名称, M_勤怠基本勤務区分設定.名称) AS 名称
+,ISNULL(M_勤怠基本勤務区分設定_企業固定.種別, M_勤怠基本勤務区分設定.種別) AS 種別
+ FROM M_勤怠基本勤務区分設定 WITH(NOLOCK)
+ LEFT JOIN M_勤怠基本勤務区分設定_企業固定 WITH(NOLOCK)
+ ON M_勤怠基本勤務区分設定_企業固定.区分 = M_勤怠基本勤務区分設定.区分
+ AND M_勤怠基本勤務区分設定_企業固定.企業CD = :kigyoCode_1
+ WHERE M_勤怠基本勤務区分設定.企業CD IN (0, :kigyoCode_2)
+ AND ISNULL(M_勤怠基本勤務区分設定_企業固定.分類, M_勤怠基本勤務区分設定.分類) <> 0
+) AS 勤務区分設定
+ ON 勤務区分設定.区分 = [勤務区分]
+ WHERE [企業CD] = :kigyoCode_3
  AND [年月日] = :targetDate
  AND [社員CD] = :employeeCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_3', $kigyoCode);
         $stmt->bindStrValue('targetDate', $targetDate);
         $stmt->bindIntValue('employeeCode', $employeeCode);
         //１行の全項目取得
@@ -697,15 +713,33 @@ SELECT
 ,[休憩2終了時間]
 ,[休憩3開始時間]
 ,[休憩3終了時間]
+,[勤務区分]
+,勤務区分設定.名称 AS 勤務区分名称
+,勤務区分設定.種別 AS 勤務区分種別
  FROM [B_勤怠実績_勤怠申請承認時履歴] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
+ LEFT JOIN (
+SELECT
+ ISNULL(M_勤怠基本勤務区分設定_企業固定.区分, M_勤怠基本勤務区分設定.区分) AS 区分
+,ISNULL(M_勤怠基本勤務区分設定_企業固定.名称, M_勤怠基本勤務区分設定.名称) AS 名称
+,ISNULL(M_勤怠基本勤務区分設定_企業固定.種別, M_勤怠基本勤務区分設定.種別) AS 種別
+ FROM M_勤怠基本勤務区分設定 WITH(NOLOCK)
+ LEFT JOIN M_勤怠基本勤務区分設定_企業固定 WITH(NOLOCK)
+ ON M_勤怠基本勤務区分設定_企業固定.区分 = M_勤怠基本勤務区分設定.区分
+ AND M_勤怠基本勤務区分設定_企業固定.企業CD = :kigyoCode_1
+ WHERE M_勤怠基本勤務区分設定.企業CD IN (0, :kigyoCode_2)
+ AND ISNULL(M_勤怠基本勤務区分設定_企業固定.分類, M_勤怠基本勤務区分設定.分類) <> 0
+) AS 勤務区分設定
+ ON 勤務区分設定.区分 = [勤務区分]
+ WHERE [企業CD] = :kigyoCode_3
  AND [年月日] = :targetDate
  AND [社員CD] = :employeeCode
  AND [申請日時] = :applyDateTime
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_3', $kigyoCode);
         $stmt->bindStrValue('targetDate', $targetDate);
         $stmt->bindIntValue('employeeCode', $employeeCode);
         $stmt->bindStrValue('applyDateTime', $applyDateTime);
@@ -937,15 +971,33 @@ SELECT
 ,[休憩3開始時間]
 ,[休憩3終了時間]
 ,[却下理由]
+,[勤務区分]
+,勤務区分設定.名称 AS 勤務区分名称
+,勤務区分設定.種別 AS 勤務区分種別
  FROM [B_勤怠実績申請F] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
+ LEFT JOIN (
+SELECT
+ ISNULL(M_勤怠基本勤務区分設定_企業固定.区分, M_勤怠基本勤務区分設定.区分) AS 区分
+,ISNULL(M_勤怠基本勤務区分設定_企業固定.名称, M_勤怠基本勤務区分設定.名称) AS 名称
+,ISNULL(M_勤怠基本勤務区分設定_企業固定.種別, M_勤怠基本勤務区分設定.種別) AS 種別
+ FROM M_勤怠基本勤務区分設定 WITH(NOLOCK)
+ LEFT JOIN M_勤怠基本勤務区分設定_企業固定 WITH(NOLOCK)
+ ON M_勤怠基本勤務区分設定_企業固定.区分 = M_勤怠基本勤務区分設定.区分
+ AND M_勤怠基本勤務区分設定_企業固定.企業CD = :kigyoCode_1
+ WHERE M_勤怠基本勤務区分設定.企業CD IN (0, :kigyoCode_2)
+ AND ISNULL(M_勤怠基本勤務区分設定_企業固定.分類, M_勤怠基本勤務区分設定.分類) <> 0
+) AS 勤務区分設定
+ ON 勤務区分設定.区分 = [勤務区分]
+ WHERE [企業CD] = :kigyoCode_3
  AND [年月日] = :targetDate
  AND [社員CD] = :employeeCode
  AND [申請日時] = :applyDateTime
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_3', $kigyoCode);
         $stmt->bindStrValue('targetDate', $targetDate);
         $stmt->bindIntValue('employeeCode', $employeeCode);
         $stmt->bindStrValue('applyDateTime', $applyDateTime);
@@ -2075,12 +2127,12 @@ SQL;
      *
      * @param string $createDateTime [WTB_勤怠承認].[作成日時]
      * @param string $rowNumber      [WTB_勤怠承認].[行番号]
+     * @param array  $summary        申請の概要情報
      * @param string $updateDateTime 更新日時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateApproveStatus(string $createDateTime, string $rowNumber, string $updateDateTime)
+    public function updateApproveStatus(string $createDateTime, string $rowNumber, array $summary, string $updateDateTime)
     {
-        $summary = $this->selectSearchMeisaiRow($createDateTime, $rowNumber);
         $this->updateKintaiApplyApproveStatus($summary, 1, '', $updateDateTime);
         $this->updateWorkApplyApproveStatus($createDateTime, $rowNumber, 1, $updateDateTime);
     }
@@ -2146,7 +2198,7 @@ SQL;
      * @param string $rowNumber      [WTB_勤怠承認].[行番号]
      * @param int    $approveStatus  承認ステータス
      * @param string $updateDateTime 更新日時
-     * @throws AspitDatabaseException
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function updateWorkApplyApproveStatus(string $createDateTime, string $rowNumber, int $approveStatus, string $updateDateTime)
     {

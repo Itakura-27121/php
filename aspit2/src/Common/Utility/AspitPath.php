@@ -19,6 +19,7 @@ use Cake\Routing\Router;
  * @version  Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) getBaseUrlOfAsp()、getBaseUrlOfPhp()を追加 by 鈴木
  * @version  Rev 18.11.12 getFullUrlFromMenuLinkUrl()を追加 by 吉村
  * @version  Rev 20.8.17  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） メニュURLをPHP版に切替 by 鈴木
+ * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
 class AspitPath
 {
@@ -84,7 +85,7 @@ class AspitPath
     {
         $targetUrl = self::getBaseUrl() . '/' . self::getBasePathOfAsp() . $targetPath;
         if (array_key_exists('HTTP_REFERER', $_SERVER)) {
-            return boolval(strpos($_SERVER['HTTP_REFERER'], $targetUrl) === 0);
+            return strpos($_SERVER['HTTP_REFERER'], $targetUrl) === 0;
         } else {
             return false;
         }
@@ -100,7 +101,7 @@ class AspitPath
     {
         $targetUrl = self::getBaseUrl() . '/' . self::getBasePathOfPhp() . $targetPath;
         if (array_key_exists('HTTP_REFERER', $_SERVER)) {
-            return boolval(strpos($_SERVER['HTTP_REFERER'], $targetUrl) === 0);
+            return strpos($_SERVER['HTTP_REFERER'], $targetUrl) === 0;
         } else {
             return false;
         }
@@ -158,6 +159,16 @@ class AspitPath
     {
         return Configure::read('Aspit.path.batch.old');
     }
+
+    /**
+     * BatchFcm用のバッチファイルのパスの取得処理。
+     *
+     * @return string BatchFcm用のバッチファイルのパス
+     */
+    public static function getPathOfBatchFcmBat(): string
+    {
+        return Configure::read('Aspit.path.batchFcmBat');
+    }
     //endregion
 
 
@@ -211,7 +222,7 @@ class AspitPath
      * @param string $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
      * @return string ポータルURL
      */
-    public static function getPortalUrl($logonPageType): string
+    public static function getPortalUrl(string $logonPageType): string
     {
         if (!$logonPageType) {
             $logonPageType = self::NORMAL;
@@ -229,7 +240,7 @@ class AspitPath
      * @param string $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
      * @return string ログオンURL
      */
-    public static function getLogonUrl($logonPageType): string
+    public static function getLogonUrl(string $logonPageType): string
     {
         if (!$logonPageType) {
             $logonPageType = self::NORMAL;
@@ -247,7 +258,7 @@ class AspitPath
      * @param string $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
      * @return string ログオン失敗時URL
      */
-    public static function getLogonFailUrl($logonPageType): string
+    public static function getLogonFailUrl(string $logonPageType): string
     {
         if (!$logonPageType) {
             $logonPageType = self::NORMAL;
@@ -304,7 +315,7 @@ class AspitPath
      *
      * @return string ファイルサーバ上の帳票用ベースURL
      */
-    public static function getBaseUrlOfFileServerPdf()
+    public static function getBaseUrlOfFileServerPdf(): string
     {
         return self::getBaseUrl() . Configure::read('Aspit.url.sub.pdf.fileServer');
     }
