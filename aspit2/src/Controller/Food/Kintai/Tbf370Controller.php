@@ -181,10 +181,17 @@ class Tbf370Controller extends BaseAspitKintaiController
                 if ($requestData['targetRangeKubun'] == '1') {
                     //検索条件が月度の場合、日付を求める
                     $kintaiMaster = $dao->selectKintaiMaster($this->getWorkComCode(), $this->getWorkBrcCode());
-                    $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmFrom'], $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                    if ($requestData['employeeKubun'] == '1') {
+                        $shimeDay = $kintaiMaster->getByColName('締日PA');
+                        $getsudoFlag = $kintaiMaster->getByColName('月度ﾌﾗｸﾞPA');
+                    } else {
+                        $shimeDay = $kintaiMaster->getByColName('締日');
+                        $getsudoFlag = $kintaiMaster->getByColName('月度ﾌﾗｸﾞ');
+                    }
+                    $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmFrom'], $shimeDay, $getsudoFlag);
                     $requestData['targetDateFrom'] = $getsudoDateFrom['from'];
                     if ($requestData['targetDateRange'] == '2') {
-                        $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmTo'], $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                        $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmTo'], $shimeDay, $getsudoFlag);
                     }
                     $requestData['targetDateTo'] = $getsudoDateFrom['to'];
                 } else {
