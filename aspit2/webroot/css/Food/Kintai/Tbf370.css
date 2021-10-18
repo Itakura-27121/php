@@ -68,29 +68,38 @@
     /*table.detail-table 指定*/
 }
 
+#detailTable_loadMeisai thead td {
+    white-space: nowrap;
+}
+
 #detailTable_loadMeisai tbody td {
     text-align: left;
 }
 
 #detailTable_loadMeisai tbody tr td.datetime {
     width: 130px;
+    white-space: nowrap;
 }
 
 #detailTable_loadMeisai tbody tr td.status {
     width: 68px;
+    white-space: nowrap;
 }
 
 #detailTable_loadMeisai tbody tr td.date {
     width: 75px;
+    white-space: nowrap;
 }
 
 #detailTable_loadMeisai tbody tr td.code {
     text-align: right;
     width: 75px;
+    white-space: nowrap;
 }
 
 #detailTable_loadMeisai tbody tr td.kubun {
     width: 68px;
+    white-space: nowrap;
 }
 
 #detailTable_loadMeisai tbody tr td.name {
