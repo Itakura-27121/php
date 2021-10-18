@@ -144,6 +144,10 @@
     margin: 1px;
 }
 
+table.work-type-table td.criteria-cell-label {
+    font-weight: bold;
+}
+
 #applyDataTable_loadLayerDetail .different,
 #guideArea_loadLayerDetail .different,
 #applyDataArea_loadLayerDetail .work-type-table .different {
