@@ -104,6 +104,10 @@ class Tbf080Controller extends BaseAspitKintaiController
     private $trainingExistFlg = NULL;
     /** @var string 研修者(PA)が締範囲内にいるかどうか。 */
     private $trainingExistFlgPa = NULL;
+    /** @var bool 未承認(社員)が締範囲内にいるかどうか。 */
+    private $existNotApproved = false;
+    /** @var bool 未承認(PA)が締範囲内にいるかどうか。 */
+    private $existNotApprovedPa = false;
     /** @var string 処理中ﾌﾗｸﾞ。 */
     private $shoriFlg = NULL;
     /** @var string 処理中ﾌﾗｸﾞPA。 */
@@ -351,8 +355,9 @@ class Tbf080Controller extends BaseAspitKintaiController
             $this->kigyoSettingCount = 0;
 
             $html = '<div id="view02Meisai">';
+            $html .= '<div id="trainingExistMessage" style="color:red; padding-left:15px;"></div>';
+            $html .= '<div id="notApprovedExistMessage" style="color:red; padding-left:15px;"></div>';
             $html .= '<table width="100%">';
-            $html .= '<span id="trainingExistMessage" style="color:red; padding-left:15px;"></span>';
             $html .= '<tr valign="middle">';
             $html .= '<td class="cell_center">';
             $html .= '<span class="font_blue">　</span>';
@@ -365,7 +370,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         $count = $idx0;
                     }
                     //勤怠ﾃﾞｰﾀ取得企業を指定
-                    $this->mstKigyoCode = $key;
+                    $this->mstKigyoCode = "$key";
                     if ($count <= count($tenpoKintaiCheck) - 1) {
                         if ($this->mstKigyoCode === $tenpoKintaiCheck[$count]['企業CD']) {
                             if ($tenpoKintaiCheck[$count]['設定対象企業CD'] !== '0') {
@@ -382,7 +387,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                     $this->shimeChkFlgPa = 0;
                     if ($meisaiFormData['shoriKubun'] === '0' && $meisaiFormData['hidKintaiCheckKubunCnt'] !== '0' && $tenpoKintaiCheck[$count]['勤怠確認区分'] !== '0' && $tenpoKintaiCheck) {
                         $idx1 = $count;
-                        $settingKigyoCode = $key;
+                        $settingKigyoCode = "$key";
                         //画面表示企業単位でループ
                         while ($settingKigyoCode === $tenpoKintaiCheck[$idx1]['企業CD']) {
                             $countShain = 0;
@@ -411,7 +416,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                             }
                         }
                     }
-                    if (!$this->makeMeisaiHtml($meisaiFormData, $key, $row, $tenpoKintaiCheck, $count)) {
+                    if (!$this->makeMeisaiHtml($meisaiFormData, "$key", $row, $tenpoKintaiCheck, $count)) {
                         return;
                     }
                     $meisaiHtml .= $this->meisaiHtml;
@@ -1468,6 +1473,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         $html .= '</td>';
         if ($shainDisabled !== 'disabled') {
             $html .= '<input type="hidden" id="hidTrainingExistMeisaiFlgShain_' . $this->kigyoSettingCount . '" value="' . $this->trainingExistFlg . '">';
+            $html .= '<input type="hidden" id="hidNotApprovedExistMeisaiFlgShain_' . $this->kigyoSettingCount . '" value="' . ($this->existNotApproved ? 1 : 0) . '">';
         }
         $html .= '</tr>';
         $html .= '<tr>';
@@ -1538,6 +1544,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         $html .= '</td>';
         if ($paDisabled !== 'disabled') {
             $html .= '<input type="hidden" id="hidTrainingExistMeisaiFlgPa_' . $this->kigyoSettingCount . '" value="' . $this->trainingExistFlgPa . '">';
+            $html .= '<input type="hidden" id="hidNotApprovedExistMeisaiFlgPa_' . $this->kigyoSettingCount . '" value="' . ($this->existNotApprovedPa ? 1 : 0) . '">';
         }
         $html .= '</tr>';
 
@@ -1762,6 +1769,9 @@ class Tbf080Controller extends BaseAspitKintaiController
             //研修者存在判断(社員)
             $this->logger->debug('Tbf080Controller->getShimeData：研修者存在判断(社員)');
             $this->trainingExistFlg = $dao->selectTrainingEmployeeData($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $tenpoList, '0', $criteria);
+            //未承認存在判断(社員)
+            $this->logger->debug('Tbf080Controller->getShimeData：未承認存在判断(社員)');
+            $this->existNotApproved = $dao->selectExistNotApproved($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, false, $criteria);
             //勤怠・応援データ取得(社員)
             if ($this->notEmpty($this->lastShimeGetsudo)) {
                 $this->shimeDataFlg = '1';
@@ -1783,6 +1793,9 @@ class Tbf080Controller extends BaseAspitKintaiController
             //研修者存在判断(PA)
             $this->logger->debug('Tbf080Controller->getShimeData：研修者存在判断(PA)');
             $this->trainingExistFlgPa = $dao->selectTrainingEmployeeData($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $tenpoList, '1', $criteria);
+            //未承認存在判断(PA)
+            $this->logger->debug('Tbf080Controller->getShimeData：未承認存在判断(PA)');
+            $this->existNotApprovedPa = $dao->selectExistNotApproved($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, true, $criteria);
             //勤怠・応援データ取得(PA)
             if ($this->notEmpty($this->lastShimeGetsudoPa)) {
                 $this->shimeDataFlgPa = '1';
@@ -1934,7 +1947,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         switch ($this->shimeTani) {
             case '0': //企業
             case '1': //直営/FC
-                if ($this->shimeTani === '0' && $this->kigyoSettingCount === 1) {
+                if ($this->shimeTani === '0' && $this->kigyoSettingCount == 1) {
                     //締単位【企業】で企業単位が１つの場合（店舗CD=0）
 
                     //B_勤怠実績締Fの存在チェック
