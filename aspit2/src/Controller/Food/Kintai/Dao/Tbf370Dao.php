@@ -298,6 +298,11 @@ SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 所属店舗
  WHERE 所属店舗.企業CD = [M_店舗].[企業CD]
  AND 所属店舗.店舗CD = [M_店舗].[店舗CD]
 )
+ AND (
+ ([M_社員].[社員区分] = 0 AND [B_勤怠実績申請F].[年月日] BETWEEN :targetDateFrom AND :targetDateTo)
+ OR
+ ([M_社員].[社員区分] IN (1,2) AND [B_勤怠実績申請F].[年月日] BETWEEN :targetDatePAFrom AND :targetDatePATo)
+ )
 
 SQL;
         $sql = str_replace('SELECT 0 AS 企業CD, 0 AS 店舗CD', $this->getSelectedTenpoSubQuery($criteria['fcmode'], TenpoKubun::ALL, $criteria['baseDate'], 'prefix'), $sql);
@@ -305,39 +310,15 @@ SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
+        $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
+        $parameterInfoList->addStrValue('targetDatePAFrom', $criteria['targetDatePAFrom']);
+        $parameterInfoList->addStrValue('targetDatePATo', $criteria['targetDatePATo']);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
         // 残りの条件は後述
         //---------------------------------------------------------
-
-        //--------------------
-        // 年月日
-        //--------------------
-        if ($criteria['targetRangeKubun'] === '1' && $criteria['employeeKubun'] === '2') {
-            //月度指定・従業員区分が全て
-            $sql .= <<<'PARTS'
- AND (
- ([M_社員].[社員区分] = 0 AND [B_勤怠実績申請F].[年月日] BETWEEN :targetDateFrom AND :targetDateTo)
- OR
- ([M_社員].[社員区分] IN (1,2) AND [B_勤怠実績申請F].[年月日] BETWEEN :targetDatePAFrom AND :targetDatePATo)
- )
-PARTS;
-            $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
-            $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
-            $parameterInfoList->addStrValue('targetDatePAFrom', $criteria['targetDatePAFrom']);
-            $parameterInfoList->addStrValue('targetDatePATo', $criteria['targetDatePATo']);
-        } else {
-            $sql .= ' AND ([B_勤怠実績申請F].[年月日] BETWEEN :targetDateFrom AND :targetDateTo)';
-            if ($criteria['targetRangeKubun'] === '1' && $criteria['employeeKubun'] === '1') {
-                //月度指定・従業員区分がPA
-                $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDatePAFrom']);
-                $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDatePATo']);
-            } else {
-                $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
-                $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
-            }
-        }
 
         //--------------------
         // 承認担当

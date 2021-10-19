@@ -196,6 +196,8 @@ class Tbf370Controller extends BaseAspitKintaiController
                         //単日の場合、対象期間TO＝対象期間FROM
                         $requestData['targetDateTo'] = $requestData['targetDateFrom'];
                     }
+                    $requestData['targetDatePAFrom'] = $requestData['targetDateFrom'];
+                    $requestData['targetDatePATo'] = $requestData['targetDateTo'];
                 }
                 if (is_array($requestData['tenpo'])) {
                     $requestData['tenpo'] = implode(',', $requestData['tenpo']);
