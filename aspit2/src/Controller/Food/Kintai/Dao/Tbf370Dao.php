@@ -401,7 +401,7 @@ PARTS;
         // 従業員
         //--------------------
         if ($criteria['employeeCode'] > 0) {
-            $sql .= ' AND [M_社員].[社員CD] = :employeeCode';
+            $sql .= ' AND [M_社員].[表示用社員CD] = :employeeCode';
             $parameterInfoList->addIntValue('employeeCode', $criteria['employeeCode']);
         }
 
@@ -436,7 +436,7 @@ SELECT
 ,[年月日]
 ,[社員CD]
 ,[申請日時]
-,ROW_NUMBER() OVER (ORDER BY [承認却下日時] DESC,[店舗CD],[社員CD],[申請日時]) AS 行番号
+,ROW_NUMBER() OVER (ORDER BY [承認却下日時] DESC,[店舗CD],[表示用社員CD],[申請日時]) AS 行番号
  FROM [WTB_勤怠承認]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -448,7 +448,7 @@ SELECT
  AND TMP.[社員CD] = [WTB_勤怠承認].[社員CD]
  AND TMP.[申請日時] = [WTB_勤怠承認].[申請日時]
 SQL;
-        $search = 'ORDER BY [承認却下日時] DESC,[店舗CD],[社員CD],[申請日時]';
+        $search = 'ORDER BY [承認却下日時] DESC,[店舗CD],[表示用社員CD],[申請日時]';
         switch ($sortOrder) {
             case '0':
                 //従業員コード、申請日時
@@ -456,11 +456,11 @@ SQL;
                 break;
             case '1':
                 //従業員コード、申請日時
-                $replace = 'ORDER BY [社員CD],[申請日時]';
+                $replace = 'ORDER BY [表示用社員CD],[申請日時]';
                 break;
             case '2':
                 //店舗コード、従業員コード、申請日時
-                $replace = 'ORDER BY [店舗CD],[社員CD],[申請日時]';
+                $replace = 'ORDER BY [店舗CD],[表示用社員CD],[申請日時]';
                 break;
             case '3':
                 //承認・却下日時（降順）、申請日時
@@ -468,12 +468,12 @@ SQL;
                 break;
             case '4':
                 //承認・却下日時（降順）、従業員コード、申請日時
-                $replace = 'ORDER BY [承認却下日時] DESC,[社員CD],[申請日時]';
+                $replace = 'ORDER BY [承認却下日時] DESC,[表示用社員CD],[申請日時]';
                 break;
             case '5':
             default:
                 //承認・却下日時（降順）、店舗コード、従業員コード、申請日時
-                $replace = 'ORDER BY [承認却下日時] DESC,[店舗CD],[社員CD],[申請日時]';
+                $replace = 'ORDER BY [承認却下日時] DESC,[店舗CD],[表示用社員CD],[申請日時]';
                 break;
 
         }
@@ -945,7 +945,7 @@ SQL;
                     'cellClass' => ['name', 'name', 'time', 'time', 'time', 'time', 'time', 'time', 'time', 'time']
                 ];
                 for ($i = 0; $i < 10; $i++) {
-                    $applyData['cellClass'][$i] .= ' removed';
+                    $removedData['cellClass'][$i] .= ' removed';
                 }
                 $applyDataList[] = $removedData;
             }
