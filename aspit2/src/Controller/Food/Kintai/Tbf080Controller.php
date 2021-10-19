@@ -31,12 +31,14 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
+ * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
  */
 class Tbf080Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '18.6.22';
+    const REVISION = '21.7.29';
 
+    //region 定数
     /** 処理区分 */
     /** 締処理 */
     const SHORI_SHIME = '0';
@@ -50,7 +52,10 @@ class Tbf080Controller extends BaseAspitKintaiController
     const GET_SHIME_DATA_CONTINUE = '8';
     /** 処理失敗(処理終了) */
     const GET_SHIME_DATA_FAIL = '9';
+    //endregion
 
+    //region クラス変数
+    //TODO: そもそもクラス変数を大量に書くのが誤りだがRev 21.7.29では対処しない
     /** @var string FCMode。 */
     private $fcMode = NULL;
     /** @var string 閉店基点日。 */
@@ -67,8 +72,6 @@ class Tbf080Controller extends BaseAspitKintaiController
     private $getsudoFlg = NULL;
     /** @var string 月度ﾌﾗｸﾞPA。 */
     private $getsudoFlgPa = NULL;
-    /** @var string FC企業CD。 */
-    private $fcKigyoCode = NULL;
     /** @var string 本日度。 */
     private $today = NULL;
     /** @var string 今月度。 */
@@ -117,6 +120,7 @@ class Tbf080Controller extends BaseAspitKintaiController
     private $meisaiHtml = NULL;
     /** @var string 処理中が存在するかどうか。 */
     private $shoriExistFlg = NULL;
+    //endregion
 
     /**
      * 共通で呼び出される初期処理。
@@ -243,7 +247,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                 return;
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tbf080Controller->index：データ取得失敗：' . strval($e));
+            $this->logger->error('Tbf080Controller->index：データ取得失敗', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage(CODE_DB_ERROR));
             return;
@@ -279,6 +283,8 @@ class Tbf080Controller extends BaseAspitKintaiController
      * 明細表示処理。
      *
      * URL:/ASPIT_BASE/food/kintai/tbf080/loadView02 で呼ばれる。
+     *
+     * @noinspection HtmlDeprecatedAttribute TODO: そもそもコントローラークラスにHTMLを書くのが誤りだがRev 21.7.29では対処しない
      */
     public function loadView02()
     {
@@ -300,6 +306,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         $idx0 = 0;
         $count = 0;
         $this->shoriExistFlg = '';
+        $meisaiHtml = '';
 
         //締単位(0:企業、1:直営/FC、2:FCｼﾞｰ)
         $this->shimeTani = $meisaiFormData['shimeTani'];
@@ -343,8 +350,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
             $this->kigyoSettingCount = 0;
 
-            $html = '';
-            $html .= '<div id="view02Meisai">';
+            $html = '<div id="view02Meisai">';
             $html .= '<table width="100%">';
             $html .= '<span id="trainingExistMessage" style="color:red; padding-left:15px;"></span>';
             $html .= '<tr valign="middle">';
@@ -359,7 +365,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         $count = $idx0;
                     }
                     //勤怠ﾃﾞｰﾀ取得企業を指定
-                    $this->mstKigyoCode = (string)$key;
+                    $this->mstKigyoCode = $key;
                     if ($count <= count($tenpoKintaiCheck) - 1) {
                         if ($this->mstKigyoCode === $tenpoKintaiCheck[$count]['企業CD']) {
                             if ($tenpoKintaiCheck[$count]['設定対象企業CD'] !== '0') {
@@ -376,7 +382,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                     $this->shimeChkFlgPa = 0;
                     if ($meisaiFormData['shoriKubun'] === '0' && $meisaiFormData['hidKintaiCheckKubunCnt'] !== '0' && $tenpoKintaiCheck[$count]['勤怠確認区分'] !== '0' && $tenpoKintaiCheck) {
                         $idx1 = $count;
-                        $settingKigyoCode = (string)$key;
+                        $settingKigyoCode = $key;
                         //画面表示企業単位でループ
                         while ($settingKigyoCode === $tenpoKintaiCheck[$idx1]['企業CD']) {
                             $countShain = 0;
@@ -405,7 +411,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                             }
                         }
                     }
-                    if (!$this->makeMeisaiHtml($meisaiFormData, (string)$key, $row, $tenpoKintaiCheck, $count)) {
+                    if (!$this->makeMeisaiHtml($meisaiFormData, $key, $row, $tenpoKintaiCheck, $count)) {
                         return;
                     }
                     $meisaiHtml .= $this->meisaiHtml;
@@ -438,7 +444,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         //【勤怠確認区分>0】企業単位の店舗確認状況が全て確認済みであれば締処理可能（ﾁｪｯｸ入力可）
                         $this->shimeChkFlg = 0;
                         $this->shimeChkFlgPa = 0;
-                        if ($meisaiFormData['shoriKubun'] === '0' && $meisaiFormData['hidKintaiCheckKubunCnt'] !== '0' && $tenpoKintaiCheck[$count]['勤怠確認区分'] !== '0' && $tenpoKintaiCheck) {
+                        if ($meisaiFormData['shoriKubun'] === '0' && $meisaiFormData['hidKintaiCheckKubunCnt'] !== '0' && $tenpoKintaiCheck[$count]['勤怠確認区分'] !== '0') {
                             $idx1 = $count;
                             $settingKigyoCode = $tenpoKintaiCheck[$idx1]['設定対象企業CD'];
                             //画面表示企業単位でループ
@@ -504,8 +510,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             }
 
-            $html = '';
-            $html .= '</table>';
+            $html = '</table>';
             $html .= '</td>';
             $html .= '</tr>';
             $html .= '</table>';
@@ -528,7 +533,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $this->logger->error('Tbf080Controller->loadView02：明細データ取得失敗：' . strval($e));
+            $this->logger->error('Tbf080Controller->loadView02：明細データ取得失敗', $e);
         }
 
         //View変数の初期化
@@ -549,6 +554,10 @@ class Tbf080Controller extends BaseAspitKintaiController
         $KintaiMasterDao = new KintaiMasterDao($this);
         $fcmode = $this->request->getData('fcmode');
         $isProcessing = $this->request->getData('isProcessing');
+        $resultCode = CODE_SUCCESSFUL;
+        $minYear = '';
+        $maxYear = '';
+        $defaultYm = '';
 
         try {
             //[TMP_店舗別勤怠基本]データ取得
@@ -574,7 +583,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $this->logger->error('Tbf080Controller->loadView02：明細データ取得失敗：' . strval($e));
+            $this->logger->error('Tbf080Controller->loadView02：明細データ取得失敗', $e);
         }
 
         //View変数の初期化
@@ -595,7 +604,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         $meisaiFormData = $this->request->getData()
             + [
                 'targetYm'       => $this->request->getData('hidTargetYm'),
-                'createDateTime' => date_create('now')->format('Y/m/d H:i:s'),
+                'createDateTime' => date_create()->format('Y/m/d H:i:s'),
             ];
         $dao = new Tbf080Dao($this);
 
@@ -662,11 +671,12 @@ class Tbf080Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tbf080Controller->insertView02Shime：締(解除)処理失敗：' . strval($e));
+            $this->logger->error('Tbf080Controller->insertView02Shime：締(解除)処理失敗', $e);
+            $result = [];
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response = $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'result'));
     }
@@ -687,7 +697,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         $kigyoCode = $meisaiFormData['hidKigyoCode_' . $idx];
         $tenpoCode = $meisaiFormData['hidTenpoCode_' . $idx];
         $getsudo = $meisaiFormData['hidGetsudo_' . $idx];
-        $cancelDateTime = date_create('now')->format('Y/m/d H:i:s');
+        $cancelDateTime = date_create()->format('Y/m/d H:i:s');
         $checkKubun = $meisaiFormData['hidCheckKubun'];
         $dao = new Tbf080Dao($this);
 
@@ -704,11 +714,11 @@ class Tbf080Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tbf080Controller->updateView02CheckCancel：確認解除処理失敗：' . strval($e));
+            $this->logger->error('Tbf080Controller->updateView02CheckCancel：確認解除処理失敗', $e);
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response = $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
@@ -752,11 +762,14 @@ class Tbf080Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tbf080Controller->loadCheckView03：勤怠データ再計算レイヤ表示前処理失敗：' . strval($e));
+            $this->logger->error('Tbf080Controller->loadCheckView03：勤怠データ再計算レイヤ表示前処理失敗', $e);
+            $isProcessing = '';
+            $shoriId = '';
+            $shoriYm = '';
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response = $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'isProcessing', 'shoriId', 'shoriYm'));
     }
@@ -778,7 +791,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         try {
             $data = [
-                'createDateTime' => date_create('now')->format('Y/m/d H:i:s'),
+                'createDateTime' => date_create()->format('Y/m/d H:i:s'),
                 'fcmode'         => $reCalculationFormData['fcmode'],
                 'nengetsu'       => $reCalculationFormData['CalculationYm'],
             ];
@@ -817,11 +830,13 @@ class Tbf080Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tbf080Controller->insertView03：勤怠データ再計算処理失敗：' . strval($e));
+            $this->logger->error('Tbf080Controller->insertView03：勤怠データ再計算処理失敗', $e);
+            $shoriId = '';
+            $result = [];
         }
 
         //返却形式をJSON指定
-        $this->response->type('json');
+        $this->response = $this->response->withType('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'shoriId', 'result'));
     }
@@ -840,6 +855,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         $dao = new Tbf080Dao($this);
         $opeMonitorDao = new WZOperationMonitorHistoryDao($this);
         $shoriId = $this->request->getData('shoriId');
+        $exeStatusFlag = '';
 
         try {
             //L_勤怠データ再計算から処理ステータスを取得
@@ -871,7 +887,9 @@ class Tbf080Controller extends BaseAspitKintaiController
             //取得失敗
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tbf080Controller->updateCheckView03：処理ステータス取得失敗：' . strval($e));
+            $this->logger->error('Tbf080Controller->updateCheckView03：処理ステータス取得失敗', $e);
+            $isRedisplay = false;
+            $shoriStatus = [];
         }
 
         //View変数の初期化
@@ -888,6 +906,7 @@ class Tbf080Controller extends BaseAspitKintaiController
      * @param int    $idx              インデックス(リファレンス渡し)
      * @return bool true:OK、false:NG
      * @throws AspitException DBエラー発生時
+     * @noinspection HtmlDeprecatedAttribute TODO: そもそもコントローラークラスにHTMLを書くのが誤りだがRev 21.7.29では対処しない
      */
     private function makeMeisaiHtml(array $criteria, string $kigyoCode, string $kigyoName, array $tenpoKintaiCheck, int &$idx): bool
     {
@@ -930,7 +949,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //締対象の店舗CDを取得
         $tenpoCodeArray = array();
-        foreach ($tenpoKintaiCheck as $key => $row) {
+        foreach ($tenpoKintaiCheck as $row) {
             if ($criteria['fcmode'] === FcMode::FC_SEE) {
                 if ($displayKigyoCode === $row['企業CD']) {
                     $tenpoCodeArray[] = $row['店舗CD'];
@@ -992,7 +1011,6 @@ class Tbf080Controller extends BaseAspitKintaiController
         }
 
         //社員ﾃﾞｰﾀ初期値(基本)
-        /** @noinspection PhpUnusedLocalVariableInspection */
         $shainText = '「' . substr($criteria['targetYm'], 0, 4) . '年' . substr($criteria['targetYm'], 5, 2) . '月度」の' . $shoriName . 'を行います';
         $shainFontColor = '';
         $shainBackClass = 'cell_field';
@@ -1178,7 +1196,6 @@ class Tbf080Controller extends BaseAspitKintaiController
         }
 
         //PAﾃﾞｰﾀ初期値(基本)
-        /** @noinspection PhpUnusedLocalVariableInspection */
         $paText = '「' . substr($criteria['targetYm'], 0, 4) . '年' . substr($criteria['targetYm'], 5, 2) . '月度」の' . $shoriName . 'を行います';
         $paFontColor = '';
         $paBackClass = 'cell_field';
@@ -1363,6 +1380,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
         }
 
+        /** @noinspection PhpSwitchWithCommonPartsInspection TODO: そもそもコントローラークラスにHTMLを書くのが誤りだがRev 21.7.29では対処しない */
         switch ($this->shimeTani) {
             case '1':
                 $html .= '<tr>';
@@ -1729,12 +1747,13 @@ class Tbf080Controller extends BaseAspitKintaiController
         $this->shoriResult = array_column($shimeData, '結果CD');
         $this->shoriResultPa = array_column($shimeData, '結果CD_PA');
 
+        $this->shimeDataFlg = '0';
+        $this->shimeDataFlgPa = '0';
         if ($criteria['shoriKubun'] === '0') {
             //【締処理】
             //最終締日の取得(勤怠締Fにデータがない場合は、勤怠 Or 応援から締日を判断　最旧データの1月度前を設定)
 
             //* 社員 *
-            $this->shimeDataFlg = '0';
             $criteria = $criteria
                 + [
                     'shimeDateFrom' => $this->shimeDateFrom,
@@ -1759,7 +1778,6 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
 
             //* PA *
-            $this->shimeDataFlgPa = '0';
             $criteria['shimeDateFrom'] = $this->shimeDatePaFrom;
             $criteria['shimeDateTo'] = $this->shimeDatePaTo;
             //研修者存在判断(PA)
@@ -1779,12 +1797,13 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
                 $this->lastShimeGetsudoPa = date_create($temp)->modify('-1 month')->format('Y/m');
             }
+
+            //TODO: 未承認判断
         } else {
             //【締解除】
             //勤怠締Fにﾃﾞｰﾀがない場合、"未締"とするための月度ｾｯﾄ
 
             //* 社員 *
-            $this->shimeDataFlg = '0';
             if ($this->notEmpty($this->lastShimeGetsudo)) {
                 $this->shimeDataFlg = '1';
             } else {
@@ -1793,7 +1812,6 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
 
             //* PA *
-            $this->shimeDataFlgPa = '0';
             if ($this->notEmpty($this->lastShimeGetsudoPa)) {
                 $this->shimeDataFlgPa = '1';
             } else {
@@ -1842,7 +1860,6 @@ class Tbf080Controller extends BaseAspitKintaiController
         $this->getsudoFlg = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
         $this->shimeDayPa = $kintaiMaster_tenpo->getByColName('締日PA');
         $this->getsudoFlgPa = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞPA');
-        $this->fcKigyoCode = $kintaiMaster_tenpo->getByColName('FC企業CD');
 
         //日付切替時刻・区分から本日度を算出
         $this->today = $this->getTodayDate($dateChangeTime, $dateChangeKubun);
@@ -1870,19 +1887,19 @@ class Tbf080Controller extends BaseAspitKintaiController
     private function getTodayDate(string $dateChangeTime, string $dateChangeKubun): string
     {
         if ($dateChangeTime === '00:00') {
-            return date_create('now')->format('Y/m/d');
+            return date_create()->format('Y/m/d');
         } else {
             if ($dateChangeKubun === '0') {
-                if (date_create('now')->format('H:i') < $dateChangeTime) {
-                    return date_create('now')->modify('-1 day')->format('Y/m/d');
+                if (date_create()->format('H:i') < $dateChangeTime) {
+                    return date_create()->modify('-1 day')->format('Y/m/d');
                 } else {
-                    return date_create('now')->format('Y/m/d');
+                    return date_create()->format('Y/m/d');
                 }
             } else {
-                if (date_create('now')->format('H:i') < $dateChangeTime) {
-                    return date_create('now')->format('Y/m/d');
+                if (date_create()->format('H:i') < $dateChangeTime) {
+                    return date_create()->format('Y/m/d');
                 } else {
-                    return date_create('now')->modify('+1 day')->format('Y/m/d');
+                    return date_create()->modify('+1 day')->format('Y/m/d');
                 }
             }
         }
@@ -1917,7 +1934,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         switch ($this->shimeTani) {
             case '0': //企業
             case '1': //直営/FC
-                if ($this->shimeTani === '0' && (int)$this->kigyoSettingCount === 1) {
+                if ($this->shimeTani === '0' && $this->kigyoSettingCount === 1) {
                     //締単位【企業】で企業単位が１つの場合（店舗CD=0）
 
                     //B_勤怠実績締Fの存在チェック
@@ -2104,7 +2121,7 @@ class Tbf080Controller extends BaseAspitKintaiController
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event)
+    public function beforeRender(Event $event): ?Response
     {
         //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);

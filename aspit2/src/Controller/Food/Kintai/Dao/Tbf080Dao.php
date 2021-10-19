@@ -97,8 +97,7 @@ SQL;
     public function selectKigyoInfo(string $fcmode, string $baseDate, string $kigyoCode, string $fcOwnerKigyoCode): array
     {
         //SQL構築
-        $sql = '';
-        $sql .= ' SELECT';
+        $sql = ' SELECT';
         $sql .= '  M_企業.企業CD AS コード';
         $sql .= ' ,M_企業.企業略称 AS 名称';
         $sql .= ' FROM M_企業 WITH(NOLOCK)';
@@ -150,8 +149,7 @@ SQL;
     public function selectKintaiCheckKubun(string $fcmode, string $baseDate): int
     {
         //SQL構築
-        $sql = '';
-        $sql .= ' SELECT';
+        $sql = ' SELECT';
         $sql .= '  SUM(勤怠確認区分)';
         $sql .= ' FROM (';
         $sql .= $this->getKintaiCheckKubunSql($fcmode, $baseDate, '0', '0');
@@ -183,8 +181,7 @@ SQL;
     public function selectTenpoKintaiCheckData(string $fcmode, string $baseDate, string $fcOwnerKigyoCode, string $shimeTani, string $kigyoCode): array
     {
         //SQL構築
-        $sql = '';
-        $sql .= ' SELECT';
+        $sql = ' SELECT';
         $sql .= '  WK_勤怠確認区分.企業CD';
         $sql .= ' ,WK_勤怠確認区分.店舗CD';
         $sql .= ' ,M_店舗.店舗名称';
@@ -258,8 +255,7 @@ SQL;
         }
 
         //SQL構築
-        $sql = '';
-        $sql .= ' SELECT';
+        $sql = ' SELECT';
         $sql .= '  企業CD';
         $sql .= ' ,店舗CD';
         $sql .= ' ,設定対象企業CD';
@@ -431,8 +427,7 @@ SQL;
     private function selectKintaiShimeData2(string $kigyoCode, string $tenpoCode, string $shimeTani, array $criteria): array
     {
         //SQL構築
-        $sql = '';
-        $sql .= ' SELECT';
+        $sql = ' SELECT';
         $sql .= '  MIN(締年月度) AS 締年月度';
         $sql .= ' ,MIN(締年月度PA) AS 締年月度PA';
         $sql .= ' ,WK_最終締.処理中ﾌﾗｸﾞ';
@@ -495,8 +490,7 @@ SQL;
     private function selectKintaiShimeData3(string $kigyoCode, string $tenpoCode): array
     {
         //SQL構築
-        $sql = '';
-        $sql .= ' SELECT';
+        $sql = ' SELECT';
         $sql .= '  MIN(締年月度) AS 締年月度';
         $sql .= ' ,MIN(締年月度PA) AS 締年月度PA';
         $sql .= ' ,WK_最終締.処理中ﾌﾗｸﾞ';
@@ -565,8 +559,7 @@ SQL;
     public function selectTrainingEmployeeData(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, string $tenpoCode, string $employeeKubun, array $criteria): string
     {
         //SQL構築
-        $sql = '';
-        $sql .= ' SELECT';
+        $sql = ' SELECT';
         $sql .= '  COUNT(*) AS 件数';
         $sql .= ' ,CASE WHEN COUNT(社員研修期間) > 0 OR COUNT(ﾊﾟｰﾄ研修期間) > 0 OR COUNT(ｱﾙﾊﾞｲﾄ研修期間) > 0 THEN 1 ELSE 0 END AS 基本M存在ﾌﾗｸﾞ';
         $sql .= ' FROM M_社員 WITH(NOLOCK)';
@@ -647,8 +640,7 @@ SQL;
     public function selectKintaiResultData(string $kigyoCode, string $tenpoCode, string $employeeKubun): string
     {
         //SQL構築
-        $sql = '';
-        $sql .= ' SELECT';
+        $sql = ' SELECT';
         $sql .= '  MIN(年月日) AS 年月日';
         $sql .= ' FROM';
         $sql .= ' (SELECT 年月日';
@@ -716,8 +708,7 @@ SQL;
     private function getKintaiCheckKubunSql(string $fcmode, string $baseDate, string $kigyoCode, string $fcOwnerKigyoCode): string
     {
         //SQL構築
-        $sql = '';
-        $sql .= ' SELECT';
+        $sql = ' SELECT';
         $sql .= '  WK_店舗.企業CD';
         $sql .= ' ,WK_店舗.FCｵｰﾅｰ企業CD';
         $sql .= ' ,WK_店舗.店舗CD';
@@ -843,8 +834,7 @@ SQL;
     public function selectKintaiResultDataForReCalculationFlg(string $kigyoCode, string $tenpoCode, string $getsudoF, string $getsudoT, string $getsudoPaF, string $getsudoPaT): array
     {
         //SQL構築
-        $sql = '';
-        $sql .= ' SELECT';
+        $sql = ' SELECT';
         $sql .= '  (SELECT';
         $sql .= '   CASE WHEN ISNULL(SUM(再計算対象ﾌﾗｸﾞ), 0) > 0 THEN 1 ELSE 0 END';
         $sql .= '   FROM B_勤怠実績F WITH(NOLOCK)';
@@ -892,8 +882,7 @@ SQL;
     public function selectMasterKigyoInfo(string $fcmode, string $baseDate, string $kigyoCode, string $fcOwnerKigyoCode): array
     {
         //SQL構築
-        $sql = '';
-        $sql .= ' SELECT';
+        $sql = ' SELECT';
         $sql .= '  企業CD';
         $sql .= ' ,FC店舗設定';
         $sql .= ' ,設定対象企業CD';
@@ -966,7 +955,7 @@ SQL;
         $stmt->bindIntValue('employeeKbn_1', $employeeKbn);
         $stmt->bindIntValue('employeeKbn_2', $employeeKbn);
         $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate_1', date_create('now')->format('Y/m/d H:i:s'));
+        $stmt->bindStrValue('updateDate_1', date_create()->format('Y/m/d H:i:s'));
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
 
         //UPDATE実行
@@ -1018,7 +1007,7 @@ SQL;
         $stmt->bindIntValue('employeeKbn_1', $employeeKbn);
         $stmt->bindIntValue('employeeKbn_2', $employeeKbn);
         $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate_1', date_create('now')->format('Y/m/d H:i:s'));
+        $stmt->bindStrValue('updateDate_1', date_create()->format('Y/m/d H:i:s'));
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
 
         //INSERT実行
@@ -1045,8 +1034,7 @@ SQL;
     {
         $ctrl = new Tbf080Controller();
         //SQL構築
-        $sql = '';
-        $sql .= ' INSERT INTO';
+        $sql = ' INSERT INTO';
         $sql .= ' B_勤怠実績締F';
         $sql .= ' (企業CD';
         $sql .= ' ,店舗CD';
@@ -1122,8 +1110,7 @@ SQL;
         $aspitSession = $this->getAspitSession();
         $ctrl = new Tbf080Controller();
         //SQL構築
-        $sql = '';
-        $sql .= ' UPDATE B_勤怠実績締F SET';
+        $sql = ' UPDATE B_勤怠実績締F SET';
         $sql .= '  処理中ﾌﾗｸﾞ = (CASE WHEN :employeeKbn_1 = 1 THEN 処理中ﾌﾗｸﾞ ELSE 1 END)';
         $sql .= ' ,処理中ﾌﾗｸﾞPA = (CASE WHEN :employeeKbn_2 = 0 THEN 処理中ﾌﾗｸﾞPA ELSE 1 END)';
         $sql .= ' ,ﾕｰｻﾞID = :userId_1';
@@ -1165,7 +1152,7 @@ SQL;
         $stmt->bindIntValue('employeeKbn_1', $employeeKbn);
         $stmt->bindIntValue('employeeKbn_2', $employeeKbn);
         $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate_1', date_create('now')->format('Y/m/d H:i:s'));
+        $stmt->bindStrValue('updateDate_1', date_create()->format('Y/m/d H:i:s'));
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
         if ($kigyoCode !== '0') {
             $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
@@ -1198,8 +1185,7 @@ SQL;
         $aspitSession = $this->getAspitSession();
         $ctrl = new Tbf080Controller();
         //SQL構築
-        $sql = '';
-        $sql .= ' INSERT INTO';
+        $sql = ' INSERT INTO';
         $sql .= ' B_勤怠実績締F';
         $sql .= ' (企業CD';
         $sql .= ' ,店舗CD';
@@ -1265,8 +1251,7 @@ SQL;
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
-        $sql = '';
-        $sql .= ' UPDATE B_勤怠実績締F SET';
+        $sql = ' UPDATE B_勤怠実績締F SET';
         $sql .= '  処理中ﾌﾗｸﾞ = (CASE WHEN :employeeKbn_1 = 1 THEN 処理中ﾌﾗｸﾞ ELSE 1 END)';
         $sql .= ' ,処理中ﾌﾗｸﾞPA = (CASE WHEN :employeeKbn_2 = 0 THEN 処理中ﾌﾗｸﾞPA ELSE 1 END)';
         $sql .= ' ,ﾕｰｻﾞID = :userId_1';
@@ -1298,7 +1283,7 @@ SQL;
         $stmt->bindIntValue('employeeKbn_1', $employeeKbn);
         $stmt->bindIntValue('employeeKbn_2', $employeeKbn);
         $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate_1', date_create('now')->format('Y/m/d H:i:s'));
+        $stmt->bindStrValue('updateDate_1', date_create()->format('Y/m/d H:i:s'));
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
         if ($kigyoCode !== '0') {
             $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
@@ -1412,7 +1397,7 @@ INSERT INTO L_勤怠データ再計算
 ,処理ｽﾃｰﾀｽ
 ,処理ｽﾃｰﾀｽ名称
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitId
 ,:fcmode
