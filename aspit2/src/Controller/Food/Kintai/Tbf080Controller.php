@@ -1811,7 +1811,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                 $this->lastShimeGetsudoPa = date_create($temp)->modify('-1 month')->format('Y/m');
             }
 
-            //TODO: 未承認判断
         } else {
             //【締解除】
             //勤怠締Fにﾃﾞｰﾀがない場合、"未締"とするための月度ｾｯﾄ

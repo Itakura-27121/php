@@ -653,6 +653,7 @@ SELECT * FROM [B_勤怠実績申請F] WITH(NOLOCK)
  ON [M_社員].[企業CD] = [B_勤怠実績申請F].[企業CD]
  AND [M_社員].[社員CD] = [B_勤怠実績申請F].[社員CD]
  WHERE [B_勤怠実績申請F].[年月日] BETWEEN :dateFrom AND :dateTo
+ AND [B_勤怠実績申請F].[承認ステータス] = 0
 
 SQL;
         $parameterInfoList->addStrValue('dateFrom', $criteria['shimeDateFrom']);
