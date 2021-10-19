@@ -16,6 +16,13 @@
 /*global RETURN_KIGYO_CODE: false */
 
 /**
+ * 「勤怠締」画面用JavaScriptファイル
+ *
+ * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
+ * @version Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
+ */
+
+/**
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
@@ -73,12 +80,6 @@
  * @property {Object} unknown
  */
 
-/**
- * 「勤怠締」画面用JavaScriptファイル
- *
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
- */
-
 //DateObj
 //セレクトボックス用のDeferredインタフェース
 var dfd_kigyoCode;
@@ -96,7 +97,6 @@ var INTERVAL_IMMEDIATE = 1000; //勤怠データ再計算の実行直後
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
@@ -273,7 +273,6 @@ function afOnloadOnce() { // jshint ignore:line
  * ★共通定義の画面上書き★
  *
  * @param vResetFlg リセット時のみtrue
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asInitialize(vResetFlg) {
     var $fcmode = $("#fcmode");
@@ -333,7 +332,6 @@ function asInitialize(vResetFlg) {
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     return true;
@@ -347,7 +345,6 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * @param vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     return true;
@@ -358,7 +355,6 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 /**
  * 検索実行ボタン押下時処理。
  *
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickSearchExecute() {
     asHideMainMessage();
@@ -373,7 +369,6 @@ function asOnClickSearchExecute() {
  * 検索実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asSearchMeisai(vData) {
     //処理待ち画像表示
@@ -419,7 +414,6 @@ function asSearchMeisai(vData) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asSearchMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode").val() - 0) {
@@ -446,7 +440,6 @@ function asSearchMeisai_success(responseText, textStatus, jqXHR) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asSearchMeisai_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
@@ -459,7 +452,6 @@ function asSearchMeisai_error(responseText, textStatus, jqXHR) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
@@ -467,21 +459,38 @@ function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 
-    //研修者存在判断
-    var $hidTrainingExistFlg = $("#hidTrainingExistFlg");
-    for (var xIdx = 0; xIdx < $("#hidKigyoSettingCount").val() - 0; xIdx++) {
+    //研修者存在判断＆未承認存在判断
+    var xCount = $("#hidKigyoSettingCount").val() - 0;
+    var xExistTraining = false;
+    var xExistNotApproved = false;
+    for (var xIdx = 0; xIdx < xCount; xIdx++) {
         if ($("#hidTrainingExistMeisaiFlgShain_" + xIdx).val() === "1") {
-            $hidTrainingExistFlg.val("1");
+            xExistTraining = true;
         }
         if ($("#hidTrainingExistMeisaiFlgPa_" + xIdx).val() === "1") {
-            $hidTrainingExistFlg.val("1");
+            xExistTraining = true;
+        }
+        if ($("#hidNotApprovedExistMeisaiFlgShain_" + xIdx).val() === "1") {
+            xExistNotApproved = true;
+        }
+        if ($("#hidNotApprovedExistMeisaiFlgPa_" + xIdx).val() === "1") {
+            xExistNotApproved = true;
+        }
+        if (xExistTraining && xExistNotApproved) {
+            break;
         }
     }
     // 研修者存在時の警告文表示
-    if ($hidTrainingExistFlg.val() === "1") {
+    if (xExistTraining) {
         $("#trainingExistMessage").text($("#hidTargetYm").val() + "月度の従業員に研修者が存在します。研修者一覧を確認してください。");
     } else {
         $("#trainingExistMessage").text("");
+    }
+    // 未承認存在時の警告文表示
+    if (xExistNotApproved) {
+        $("#notApprovedExistMessage").text($("#hidTargetYm").val() + "月度に未承認の勤怠データが存在します。勤怠承認を確認してください。");
+    } else {
+        $("#notApprovedExistMessage").text("");
     }
 }
 
@@ -505,7 +514,6 @@ function asToggleSearchBlock(vFlg) {
 /**
  * 勤怠データ再計算ボタン押下時処理。
  *
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickReCalculate() {
     asHideMainMessage();
@@ -520,7 +528,6 @@ function asOnClickReCalculate() {
  * 締実行(解除)ボタン押下時処理。
  *
  * @param vKbn 処理区分(0:締処理、1:締解除)
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickShime(vKbn) {
     asHideMainMessage();
@@ -528,24 +535,42 @@ function asOnClickShime(vKbn) {
     aspit.scrollTop();
 
     //研修者存在判断(チェックボックスONが対象)
-    var $hidTrainingExistAndCheckedFlg = $("#hidTrainingExistAndCheckedFlg");
-    $hidTrainingExistAndCheckedFlg.val("0");
-    for (var xIdx = 0; xIdx < $("#hidKigyoSettingCount").val() - 0; xIdx++) {
-        if ($("#hidTrainingExistMeisaiFlgShain_" + xIdx).val() === "1" && $("#chkShain_" + xIdx).prop("checked") === true) {
-            $hidTrainingExistAndCheckedFlg.val("1");
+    var xCount = $("#hidKigyoSettingCount").val() - 0;
+    var xExistTraining = false;
+    var xExistNotApproved = false;
+    for (var xIdx = 0; xIdx < xCount; xIdx++) {
+        if ($("#chkShain_" + xIdx).prop("checked")) {
+            if ($("#hidTrainingExistMeisaiFlgShain_" + xIdx).val() === "1") {
+                xExistTraining = true;
+            }
+            if ($("#hidNotApprovedExistMeisaiFlgShain_" + xIdx).val() === "1") {
+                xExistNotApproved = true;
+            }
         }
-        if ($("#hidTrainingExistMeisaiFlgPa_" + xIdx).val() === "1" && $("#chkPa_" + xIdx).prop("checked") === true) {
-            $hidTrainingExistAndCheckedFlg.val("1");
+        if ($("#chkPa_" + xIdx).prop("checked")) {
+            if ($("#hidTrainingExistMeisaiFlgPa_" + xIdx).val() === "1") {
+                xExistTraining = true;
+            }
+            if ($("#hidNotApprovedExistMeisaiFlgPa_" + xIdx).val() === "1") {
+                xExistNotApproved = true;
+            }
+        }
+        if (xExistTraining && xExistNotApproved) {
+            break;
         }
     }
 
     //確認メッセージ(研修者ﾌﾗｸﾞがONの場合は、その警告も加味)
     var xMessage;
     if (vKbn === "0") {
-        if ($hidTrainingExistAndCheckedFlg.val() === "0") {
-            xMessage = "締処理を実行します。よろしいですか？";
-        } else {
+        if (xExistTraining && xExistNotApproved) {
+            xMessage = "研修者、未承認の勤怠データが存在しますが、締処理を実行してよろしいですか？";
+        } else if (xExistTraining) {
             xMessage = "研修者が存在しますが、締処理を実行してよろしいですか？";
+        } else if (xExistNotApproved) {
+            xMessage = "未承認の勤怠データが存在しますが、締処理を実行してよろしいですか？";
+        } else {
+            xMessage = "締処理を実行します。よろしいですか？";
         }
     } else {
         xMessage = "勤怠締を解除すると、\n従業員マスタの情報が前回の勤怠締処理時の状態に戻ります。\n\n締解除してよろしいですか？";
@@ -564,7 +589,6 @@ function asOnClickShime(vKbn) {
  * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asInsertDataView02_Shime(vData) {
     var xKigyoSettingCount = $("#hidKigyoSettingCount").val();
@@ -626,7 +650,6 @@ function asInsertDataView02_Shime(vData) {
  * 勤怠データ再計算レイヤ表示前処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.9.7  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asCheckPreOpenView03Layer(vData) {
     //処理待ち画像表示
@@ -685,7 +708,6 @@ function asCheckPreOpenView03Layer(vData) {
  * 勤怠データ再計算レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOpenView03Layer(vData) {
     var xLayerLevel = 1;
@@ -718,7 +740,6 @@ function asOpenView03Layer(vData) {
 /**
  * 締単位の変更時処理。
  *
- * @version Rev 18.6.25  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asChangeShimeTani() {
     var $kigyoCode = $("#kigyoCode");
@@ -742,7 +763,6 @@ function asChangeShimeTani() {
  * 企業単位分ﾁｪｯｸﾎﾞｯｸｽを確認し、一つでもﾁｪｯｸがONであれば、締実行、締解除ﾎﾞﾀﾝを表示する。
  *
  * @param vKbn 処理区分(0:締処理、1:締解除)
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asSetShimeDis(vKbn) {
 
@@ -788,7 +808,6 @@ function asSetShimeDis(vKbn) {
 /**
  * 企業名の変更時処理。
  *
- * @version Rev 18.7.6  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asChangeKigyoCode() {
     $("#hidKigyoName").val($("#kigyoCode option:selected").text());
@@ -799,7 +818,6 @@ function asChangeKigyoCode() {
  *
  * @param vKbn 確認区分(0:店舗、1:社員、2:PA)
  * @param vIdx 行インデックス
- * @version Rev 18.7.13  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickCheckCancel(vKbn, vIdx) {
     if (!confirm("勤怠確認の解除処理を行います。よろしいですか？")) {
@@ -817,7 +835,6 @@ function asOnClickCheckCancel(vKbn, vIdx) {
  * 更新処理(確認解除)。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.13  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 
 function asUpdateDataView02_CheckCancel(vData) {
@@ -856,7 +873,6 @@ function asUpdateDataView02_CheckCancel(vData) {
 /**
  * 実行ボタン(勤怠データ再計算)押下時処理。
  *
- * @version Rev 18.7.25  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asOnClickReCalculateExecute() {
     //一番上にスクロールさせる
@@ -883,7 +899,6 @@ function asOnClickReCalculateExecute() {
  * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.25  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asInsertDataView03(vData) {
     //処理待ち画像表示
@@ -938,7 +953,6 @@ function asInsertDataView03(vData) {
  * 処理ステータス更新チェック処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.25  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asUpdateCheckView03(vData) {
     //処理待ち画像表示
@@ -1019,7 +1033,6 @@ function asUpdateCheckView03(vData) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asShowMainMessage(vMessage) {
     $("#messageText").html(aspit.lfToBr(vMessage));
@@ -1029,7 +1042,6 @@ function asShowMainMessage(vMessage) {
 /**
  * メッセージ表示ブロックを非表示にする。
  *
- * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asHideMainMessage() {
     $("#messageText").empty();
@@ -1040,7 +1052,6 @@ function asHideMainMessage() {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.7.25  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asShowMainMessageView03(vMessage) {
     $("#view03MessageText").html(aspit.lfToBr(vMessage));
@@ -1050,7 +1061,6 @@ function asShowMainMessageView03(vMessage) {
 /**
  * メッセージ表示ブロックを非表示にする。
  *
- * @version Rev 18.7.25  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  */
 function asHideMainMessageView03() {
     $("#view03MessageText").empty();
