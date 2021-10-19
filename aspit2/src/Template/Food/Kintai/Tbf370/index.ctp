@@ -209,6 +209,7 @@ $maxYear = date_create_immutable()->modify('+1 year')->format('Y');
         </tr>
     </table>
 </div>
+<input type="hidden" name="fcmode" value="<?= h($fcmode) ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

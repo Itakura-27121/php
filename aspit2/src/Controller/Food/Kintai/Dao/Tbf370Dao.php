@@ -298,7 +298,11 @@ SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 所属店舗
  WHERE 所属店舗.企業CD = [M_店舗].[企業CD]
  AND 所属店舗.店舗CD = [M_店舗].[店舗CD]
 )
- AND [B_勤怠実績申請F].[年月日] BETWEEN :targetDateFrom AND :targetDateTo
+ AND (
+ ([M_社員].[社員区分] = 0 AND [B_勤怠実績申請F].[年月日] BETWEEN :targetDateFrom AND :targetDateTo)
+ OR
+ ([M_社員].[社員区分] IN (1,2) AND [B_勤怠実績申請F].[年月日] BETWEEN :targetDatePAFrom AND :targetDatePATo)
+ )
 
 SQL;
         $sql = str_replace('SELECT 0 AS 企業CD, 0 AS 店舗CD', $this->getSelectedTenpoSubQuery($criteria['fcmode'], TenpoKubun::ALL, $criteria['baseDate'], 'prefix'), $sql);
@@ -308,6 +312,8 @@ SQL;
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
         $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
+        $parameterInfoList->addStrValue('targetDatePAFrom', $criteria['targetDatePAFrom']);
+        $parameterInfoList->addStrValue('targetDatePATo', $criteria['targetDatePATo']);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分

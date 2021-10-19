@@ -181,17 +181,23 @@ class Tbf370Controller extends BaseAspitKintaiController
                 if ($requestData['targetRangeKubun'] == '1') {
                     //検索条件が月度の場合、日付を求める
                     $kintaiMaster = $dao->selectKintaiMaster($this->getWorkComCode(), $this->getWorkBrcCode());
-                    $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmFrom'], $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
-                    $requestData['targetDateFrom'] = $getsudoDateFrom['from'];
+                    $getsudoDate = $this->getGetsudoDate($requestData['targetYmFrom'], $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                    $getsudoDatePA = $this->getGetsudoDate($requestData['targetYmFrom'], $kintaiMaster->getByColName('締日PA'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞPA'));
+                    $requestData['targetDateFrom'] = $getsudoDate['from'];
+                    $requestData['targetDatePAFrom'] = $getsudoDatePA['from'];
                     if ($requestData['targetDateRange'] == '2') {
-                        $getsudoDateFrom = $this->getGetsudoDate($requestData['targetYmTo'], $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                        $getsudoDate = $this->getGetsudoDate($requestData['targetYmTo'], $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ'));
+                        $getsudoDatePA = $this->getGetsudoDate($requestData['targetYmTo'], $kintaiMaster->getByColName('締日PA'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞPA'));
                     }
-                    $requestData['targetDateTo'] = $getsudoDateFrom['to'];
+                    $requestData['targetDateTo'] = $getsudoDate['to'];
+                    $requestData['targetDatePATo'] = $getsudoDatePA['to'];
                 } else {
                     if ($requestData['targetDateRange'] == '1') {
                         //単日の場合、対象期間TO＝対象期間FROM
                         $requestData['targetDateTo'] = $requestData['targetDateFrom'];
                     }
+                    $requestData['targetDatePAFrom'] = $requestData['targetDateFrom'];
+                    $requestData['targetDatePATo'] = $requestData['targetDateTo'];
                 }
                 if (is_array($requestData['tenpo'])) {
                     $requestData['tenpo'] = implode(',', $requestData['tenpo']);
