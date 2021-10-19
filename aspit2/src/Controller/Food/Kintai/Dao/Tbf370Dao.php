@@ -401,7 +401,7 @@ PARTS;
         // 従業員
         //--------------------
         if ($criteria['employeeCode'] > 0) {
-            $sql .= ' AND [M_社員].[社員CD] = :employeeCode';
+            $sql .= ' AND [M_社員].[表示用社員CD] = :employeeCode';
             $parameterInfoList->addIntValue('employeeCode', $criteria['employeeCode']);
         }
 
