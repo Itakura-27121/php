@@ -945,7 +945,7 @@ SQL;
                     'cellClass' => ['name', 'name', 'time', 'time', 'time', 'time', 'time', 'time', 'time', 'time']
                 ];
                 for ($i = 0; $i < 10; $i++) {
-                    $applyData['cellClass'][$i] .= ' removed';
+                    $removedData['cellClass'][$i] .= ' removed';
                 }
                 $applyDataList[] = $removedData;
             }
