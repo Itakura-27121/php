@@ -23,12 +23,15 @@ use App\View\AppView;
         <li>getPathOfBatchDotNet()＝<?= AspitPath::getPathOfBatchDotNet() ?></li>
         <li>getPathOfBatchOld()＝<?= AspitPath::getPathOfBatchOld() ?></li>
         <li>getMenuUrl('3')＝<?= AspitPath::getMenuUrl('3') ?></li>
+        <li>getPortalUrl(null)＝<?= AspitPath::getPortalUrl(null) ?></li>
         <li>getPortalUrl('0')＝<?= AspitPath::getPortalUrl('0') ?></li>
         <li>getPortalUrl('1')＝<?= AspitPath::getPortalUrl('1') ?></li>
         <li>getPortalUrl('2')＝<?= AspitPath::getPortalUrl('2') ?></li>
+        <li>getLogonUrl(null)＝<?= AspitPath::getLogonUrl(null) ?></li>
         <li>getLogonUrl('0')＝<?= AspitPath::getLogonUrl('0') ?></li>
         <li>getLogonUrl('1')＝<?= AspitPath::getLogonUrl('1') ?></li>
         <li>getLogonUrl('2')＝<?= AspitPath::getLogonUrl('2') ?></li>
+        <li>getLogonFailUrl(null)＝<?= AspitPath::getLogonFailUrl(null) ?></li>
         <li>getLogonFailUrl('0')＝<?= AspitPath::getLogonFailUrl('0') ?></li>
         <li>getLogonFailUrl('1')＝<?= AspitPath::getLogonFailUrl('1') ?></li>
         <li>getLogonFailUrl('2')＝<?= AspitPath::getLogonFailUrl('2') ?></li>
