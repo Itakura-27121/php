@@ -219,10 +219,10 @@ class AspitPath
     /**
      * ポータルURLの取得処理。
      *
-     * @param string|null $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
+     * @param mixed $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
      * @return string ポータルURL
      */
-    public static function getPortalUrl(?string $logonPageType): string
+    public static function getPortalUrl($logonPageType): string
     {
         if (!$logonPageType) {
             $logonPageType = self::NORMAL;
@@ -237,10 +237,10 @@ class AspitPath
     /**
      * ログオンURLの取得処理。
      *
-     * @param string|null $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
+     * @param mixed $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
      * @return string ログオンURL
      */
-    public static function getLogonUrl(?string $logonPageType): string
+    public static function getLogonUrl($logonPageType): string
     {
         if (!$logonPageType) {
             $logonPageType = self::NORMAL;
@@ -255,10 +255,10 @@ class AspitPath
     /**
      * ログオン失敗時URLの取得処理。
      *
-     * @param string|null $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
+     * @param mixed $logonPageType ログオンページタイプ（'0':通常、'1':トーホーフードサービス（portal_tfs）向け、'2':ポケットフーズ（portal_p）向け）
      * @return string ログオン失敗時URL
      */
-    public static function getLogonFailUrl(?string $logonPageType): string
+    public static function getLogonFailUrl($logonPageType): string
     {
         if (!$logonPageType) {
             $logonPageType = self::NORMAL;
