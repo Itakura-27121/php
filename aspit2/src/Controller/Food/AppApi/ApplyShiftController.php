@@ -9,7 +9,6 @@ namespace App\Controller\Food\AppApi;
 use App\Common\Enum\ConnectionNo;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\AppApi\Dao\ApplyShiftDao;
 use Cake\Event\Event;
@@ -165,7 +164,18 @@ class ApplyShiftController extends BaseAppApiController
 
         //・シフト申請期限日取得
         $kintaiMaster = $dao->selectKintaiMaster($accessData);
-        $shiftLimitDate = $this->calculateShiftLimitDate($kintaiMaster);
+        $shiftLimitDay = $kintaiMaster->getByColName('ｼﾌﾄ申請締');
+        $shiftLimitKubun = $kintaiMaster->getByColName('ｼﾌﾄ申請締区分');
+        if ($shiftLimitDay == '0') {
+            $calculateShiftBorderDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+        } else {
+            if ($shiftLimitKubun == '1') {
+                $calculateShiftBorderDate = date_create_immutable("today +$shiftLimitDay week")->format(DateTimeUtility::DATE);
+            } else {
+                $calculateShiftBorderDate = date_create_immutable("today +$shiftLimitDay day")->format(DateTimeUtility::DATE);
+            }
+        }
+        $shiftLimitDate = $calculateShiftBorderDate;
 
         //・シフト・休暇申請データ取得
         $shiftDefaultMap = $dao->selectShiftApplyDefault($accessData, $from->format(DateTimeUtility::DATE), $to->format(DateTimeUtility::DATE), $shiftLimitDate);
@@ -236,28 +246,6 @@ class ApplyShiftController extends BaseAppApiController
     }
 
     /**
-     * シフト申請期限日の算出処理。
-     *
-     * @param KintaiMaster $kintaiMaster 勤怠マスタのレコードデータ
-     * @return string シフト申請期限日（※期限なし時はシステム日付）
-     */
-    private function calculateShiftLimitDate(KintaiMaster $kintaiMaster): string
-    {
-        $shiftLimitDay = $kintaiMaster->getByColName('ｼﾌﾄ申請締');
-        $shiftLimitKubun = $kintaiMaster->getByColName('ｼﾌﾄ申請締区分');
-        if ($shiftLimitDay == '0') {
-            return date_create_immutable('today')->format(DateTimeUtility::DATE);
-        } else {
-            if ($shiftLimitKubun == '1') {
-                return date_create_immutable("today +$shiftLimitDay week")->format(DateTimeUtility::DATE);
-            } else {
-                return date_create_immutable("today +$shiftLimitDay day")->format(DateTimeUtility::DATE);
-            }
-        }
-    }
-
-
-    /**
      * シフト・休暇申請
      *
      * URL:/ASPIT_BASE/food/app_api/apply-shift/apply と対応。
@@ -277,14 +265,24 @@ class ApplyShiftController extends BaseAppApiController
 
                 $dao = new ApplyShiftDao($this);
 
-                //・シフト申請期限日取得
+                //・シフト期限日取得
                 $kintaiMaster = $dao->selectKintaiMaster($accessData);
-                $shiftLimitDate = $this->calculateShiftLimitDate($kintaiMaster);
-
+                $shiftLimitDay = $kintaiMaster->getByColName('ｼﾌﾄ申請締');
+                $shiftLimitKubun = $kintaiMaster->getByColName('ｼﾌﾄ申請締区分');
+                $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
                 $targetDate = $requestData['targetDate'];
-                if ($targetDate < $shiftLimitDate) {
-                    //シフト申請期限日を超過
-                    return ['result' => false, 'message' => getAspitMessage(CODE_APP_FAILED_APPLY_SHIFT_LIMIT_OVER, $shiftLimitDate)];
+                if ($shiftLimitDay == '0') {
+                    $shiftLimitDate = date_create_immutable($targetDate)->format(DateTimeUtility::DATE);
+                } else {
+                    if ($shiftLimitKubun == '1') {
+                        $shiftLimitDate = date_create_immutable("$targetDate -$shiftLimitDay week")->format(DateTimeUtility::DATE);
+                    } else {
+                        $shiftLimitDate = date_create_immutable("$targetDate -$shiftLimitDay day")->format(DateTimeUtility::DATE);
+                    }
+                }
+                if ($shiftLimitDate < $today) {
+                    //シフト期限日を超過済
+                    return ['result' => false, 'message' => getAspitMessage(CODE_APP_FAILED_APPLY_SHIFT_LIMIT_OVER, $targetDate, $shiftLimitDate)];
                 }
 
                 //・勤怠申請データ事前削除

@@ -3,7 +3,7 @@
 /**
  * メッセージ定義JavaScriptファイル。
  *
- * @version 21.10.14.131411
+ * @version 21.10.22.114453
  */
 
 var CODE_SUCCESSFUL = 0;
@@ -436,7 +436,7 @@ function getAspitMessage(code)
         message = "この申請は既に承認、または却下されています。";
         break;
     case 5008:
-        message = "シフト申請期限「%1$s」を過ぎているため、申請できません。";
+        message = "%1$sのシフト申請は期限日「%2$s」を過ぎているため、申請できません。";
         break;
     }
     //パラメータ置換処理
