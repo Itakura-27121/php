@@ -6,7 +6,7 @@ if (!function_exists('getAspitMessage')) {
      * @param int   $code       メッセージのコード。
      * @param mixed $parameters 置換用のパラメータ。
      * @return string 取得メッセージ。
-     * @version 21.10.14.131411
+     * @version 21.10.22.114453
      */
     function getAspitMessage(int $code, ...$parameters): string
     {
@@ -325,7 +325,7 @@ if (!function_exists('getAspitMessage')) {
                 $message = "この申請は既に承認、または却下されています。";
                 break;
             case 5008:
-                $message = "シフト申請期限「%1\$s」を過ぎているため、申請できません。";
+                $message = "%1\$sのシフト申請は期限日「%2\$s」を過ぎているため、申請できません。";
                 break;
         }
         return sprintf($message, ...$parameters);

@@ -13,18 +13,11 @@
 + Response 200 (application/json)
     + Attributes
         + result: true (boolean) - 処理成否
-        + message: ` ` (string) - 結果メッセージ
-
-+ Response 403 (application/json)
-    + Attributes
-        + result: false (boolean) - 処理成否
-        + message: `新しいバージョンがあります\nストアからアップデートを行ってください` (string) - メッセージ
 
 ### メモ
 
-- アプリバージョン >= Aspitモバイルアプリの許容最低バージョン の場合：200・処理ＯＫ
-- アプリバージョン < Aspitモバイルアプリの許容最低バージョン の場合：403・処理ＮＧ＆アップデートへ誘導
-- メンテナンス中の場合：503・処理ＮＧ＆メンテナンス中を返却（どう実装？）
+- アプリバージョン >= Aspitモバイルアプリの許容最低バージョン の場合：処理ＯＫ
+- アプリバージョン < Aspitモバイルアプリの許容最低バージョン の場合：処理ＮＧ＆アップデートへ誘導
 
 ## ログオン要求 [POST /app/logon]
 
