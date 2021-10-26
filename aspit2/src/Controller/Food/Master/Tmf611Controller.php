@@ -40,8 +40,8 @@ use Cake\Http\Response;
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.10.29 【保守】No.201 【新勤怠】従業員マスタの「新規登録」押下後の遷移が遅い by 松尾
  * @version  Rev 21.7.12 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
- * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 21.10.22 No.297 【保守】勤怠締できない不具合（help-7171） by 松尾
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
