@@ -39,13 +39,14 @@ use Cake\Http\Response;
  * @version  Rev 19.11.6  N#04792 従業員の新規登録ができない by 力久
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.10.29 【保守】No.201 【新勤怠】従業員マスタの「新規登録」押下後の遷移が遅い by 松尾
- * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
+ * @version  Rev 21.7.12 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 21.10.22 No.297 【保守】勤怠締できない不具合（help-7171） by 松尾
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '20.10.29';
+    const REVISION = '21.9.29';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -226,6 +227,7 @@ class Tmf611Controller extends BaseAspitMasterController
         //社員データ取得
         if ($isInsert) {
             //新規登録
+            $shainData = $dao->selectKintaiShinseiAndKintaiAppUseFlag($this->getWorkComCode());
             if ($searchFormData['fcMode'] === FcMode::FC_SEE) {
                 $kigyoCode = $dao->selectKigyoCode();
                 $shainData['企業CD'] = $kigyoCode;
@@ -322,6 +324,8 @@ class Tmf611Controller extends BaseAspitMasterController
             $shainData['新交通費開始日'] = '';
             $shainData['新交通費'] = '0';
             $shainData['ﾀｲﾑﾚｺｰﾀﾞｰﾊﾟｽﾜｰﾄﾞ'] = '未設定';
+            $shainData['勤怠承認設定'] = 0;
+            $shainData['ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ'] = false;
             $shainData['表示用社員CD'] = '';
             for ($i = 1; $i <= 5; $i++) {
                 $shainData['手当' . $i . '金額'] = '0';
@@ -400,6 +404,14 @@ class Tmf611Controller extends BaseAspitMasterController
             }
             //通勤距離
             $shainData['通勤距離'] = (float)$shainData['通勤距離'];
+            //「M_勤怠申請承認設定].「店舗承認フラグ」取得
+            if($shainData['勤怠申請使用フラグ'] === '1') {
+                $shainData['勤怠承認設定'] = $dao->selectKintaiShinseiApproval($shainData['企業CD'], $shainData['社員CD']);
+            }
+            //「M_APPパスワード」存在チェック
+            if($shainData['勤怠シフトアプリ使用フラグ'] === '1') {
+                $shainData['ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ'] = $dao->selectExistAppPassword($shainData['企業CD'], $shainData['社員CD']);
+            }
         }
         //店舗区分
         $shainData['店舗区分'] = $tenpoKubun;
@@ -1451,6 +1463,15 @@ class Tmf611Controller extends BaseAspitMasterController
                             $dao->insertShainFixedTimeSettings($fixedTime_nextYear, $createDateTime);
                         }
                     }
+                    //[M_勤怠申請承認設定]の登録処理
+                    if ($requestData['kintaiShinseiApproval'] === '0' or $requestData['kintaiShinseiApproval'] === '1'){
+                        $requestData['shoriMode'] = 'insert';
+                        $count = $dao->margeKintaiShinseiApproval($requestData, $createDateTime);
+                        if ($count === 0) {
+                            //想定外のエラー
+                            return 0;
+                        }
+                    }
 
                     //[Z_従業員情報更新管理]の登録処理（[M_社員]のトリガーで実施）
 
@@ -1544,6 +1565,22 @@ class Tmf611Controller extends BaseAspitMasterController
                     if ($result['rowCount'] === 0) {
                         //想定外のエラー
                         return $result;
+                    }
+                    //[M_勤怠申請承認設定]の更新処理
+                    if ($requestData['kintaiShinseiApproval'] === '0' or $requestData['kintaiShinseiApproval'] === '1'){
+                        $count = $dao->margeKintaiShinseiApproval($requestData, $createDateTime);
+                        if ($result['rowCount'] === 0) {
+                            //想定外のエラー
+                            return $result;
+                        }
+                    }
+                    //[M_APPパスワード]の更新処理
+                    if ($requestData['applicationPW']) {
+                        $result['rowCount'] = $dao->updateAppPasswordMaster($requestData, $createDateTime);
+                        if ($result['rowCount'] === 0) {
+                            //想定外のエラー
+                            return $result;
+                        }
                     }
                     if ($requestData['fixedTimeSettingsTab'] === 'push') {
                         //所定時間・日数タブを表示した場合、更新処理を行う

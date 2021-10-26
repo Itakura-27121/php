@@ -20,6 +20,7 @@ use App\Common\Item\Food\Kintai\FixedTimePerMonthInitializeValue;
 use App\Common\Item\Food\Master\ShainMaster;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Master\Tmf611Controller;
+use http\Exception\BadQueryStringException;
 
 /**
  * 「従業員マスタ」画面のDAOクラス。
@@ -29,6 +30,7 @@ use App\Controller\Food\Master\Tmf611Controller;
  * @version  Rev 19.5.22  No.17_089 勤怠大改修PJ_3次（s-682） アップロード時の登録不可対応 by 力久
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 class Tmf611Dao extends Tmf610Dao
 {
@@ -163,13 +165,13 @@ SELECT
   , シフト_残業時間_3ヶ月
   , シフト_残業時間_1年間
   , M_企業変形詳細ﾊﾟﾀｰﾝ.ﾕｰｻﾞID
-  , M_企業変形詳細ﾊﾟﾀｰﾝ.更新日付 
-FROM M_店舗 AS M_店舗 WITH(NOLOCK) 
+  , M_企業変形詳細ﾊﾟﾀｰﾝ.更新日付
+FROM M_店舗 AS M_店舗 WITH(NOLOCK)
   LEFT JOIN M_企業修正 AS FC判定用企業修正 WITH(NOLOCK)
-    ON M_店舗.FCｵｰﾅｰ企業CD = FC判定用企業修正.企業CD 
-    AND FC判定用企業修正.ＦＣ店舗設定 = 1 
-  INNER JOIN M_企業変形詳細ﾊﾟﾀｰﾝ AS M_企業変形詳細ﾊﾟﾀｰﾝ WITH(NOLOCK) 
-    ON IsNull(FC判定用企業修正.企業CD, M_店舗.企業CD) = M_企業変形詳細ﾊﾟﾀｰﾝ.企業CD 
+    ON M_店舗.FCｵｰﾅｰ企業CD = FC判定用企業修正.企業CD
+    AND FC判定用企業修正.ＦＣ店舗設定 = 1
+  INNER JOIN M_企業変形詳細ﾊﾟﾀｰﾝ AS M_企業変形詳細ﾊﾟﾀｰﾝ WITH(NOLOCK)
+    ON IsNull(FC判定用企業修正.企業CD, M_店舗.企業CD) = M_企業変形詳細ﾊﾟﾀｰﾝ.企業CD
 WHERE
   M_店舗.企業CD = :kigyoCode
   AND M_店舗.店舗CD = :tenpoCode
@@ -194,18 +196,18 @@ SQL;
     public function selectTrafficCostPaymentMoto(string $kigyoCode, string $tenpoCode): string
     {
         $sql = <<<SQL
-SELECT 
-  CASE WHEN FC判定用企業修正.ＦＣ店舗設定 = 1 
-  THEN (SELECT TMP_店舗別勤怠基本.交通費支払元 FROM TMP_店舗別勤怠基本 WITH(NOLOCK) WHERE TMP_店舗別勤怠基本.企業CD = M_店舗.FCｵｰﾅｰ企業CD AND TMP_店舗別勤怠基本.店舗CD = :tenpoCode_1) 
-  ELSE (SELECT TMP_店舗別勤怠基本.交通費支払元 FROM TMP_店舗別勤怠基本 WITH(NOLOCK) WHERE TMP_店舗別勤怠基本.企業CD = :kigyoCode_1  AND TMP_店舗別勤怠基本.店舗CD = :tenpoCode_2) 
-  END AS 交通費支払元 
-FROM M_店舗 AS M_店舗 WITH(NOLOCK) 
-  LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK) 
-    ON M_店舗.企業CD = TMP_店舗別勤怠基本.企業CD 
-    AND M_店舗.店舗CD = TMP_店舗別勤怠基本.店舗CD 
+SELECT
+  CASE WHEN FC判定用企業修正.ＦＣ店舗設定 = 1
+  THEN (SELECT TMP_店舗別勤怠基本.交通費支払元 FROM TMP_店舗別勤怠基本 WITH(NOLOCK) WHERE TMP_店舗別勤怠基本.企業CD = M_店舗.FCｵｰﾅｰ企業CD AND TMP_店舗別勤怠基本.店舗CD = :tenpoCode_1)
+  ELSE (SELECT TMP_店舗別勤怠基本.交通費支払元 FROM TMP_店舗別勤怠基本 WITH(NOLOCK) WHERE TMP_店舗別勤怠基本.企業CD = :kigyoCode_1  AND TMP_店舗別勤怠基本.店舗CD = :tenpoCode_2)
+  END AS 交通費支払元
+FROM M_店舗 AS M_店舗 WITH(NOLOCK)
+  LEFT JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
+    ON M_店舗.企業CD = TMP_店舗別勤怠基本.企業CD
+    AND M_店舗.店舗CD = TMP_店舗別勤怠基本.店舗CD
   LEFT JOIN M_企業修正 AS FC判定用企業修正 WITH(NOLOCK)
-    ON M_店舗.FCｵｰﾅｰ企業CD = FC判定用企業修正.企業CD 
-    AND FC判定用企業修正.ＦＣ店舗設定 = 1 
+    ON M_店舗.FCｵｰﾅｰ企業CD = FC判定用企業修正.企業CD
+    AND FC判定用企業修正.ＦＣ店舗設定 = 1
 WHERE
   M_店舗.企業CD = :kigyoCode_2
   AND M_店舗.店舗CD = :tenpoCode_3
@@ -429,7 +431,7 @@ SELECT
   , 締年月度PA
   , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(締年月度, ''), 締日, 月度ﾌﾗｸﾞ), 10), '')   AS 締年月度開始日
   , ISNULL(LEFT(dbo.fn_GetGetsudoHanni2(NULLIF(締年月度PA, ''), 締日PA, 月度ﾌﾗｸﾞPA), 10), '') AS 締年月度開始日PA
-FROM B_勤怠実績締F WITH (NOLOCK) 
+FROM B_勤怠実績締F WITH (NOLOCK)
 INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
 ON TMP_店舗別勤怠基本.企業CD  = B_勤怠実績締F.企業CD
 AND TMP_店舗別勤怠基本.店舗CD = :tenpoCode_1
@@ -457,7 +459,7 @@ SQL;
     {
         $sql = <<<SQL
 SELECT
-  年度ﾌﾗｸﾞ 
+  年度ﾌﾗｸﾞ
 FROM M_企業 WITH(NOLOCK)
 WHERE
   企業CD = :kigyoCode
@@ -482,26 +484,26 @@ SQL;
 SELECT TOP 1
   M_企業.企業CD
 FROM M_企業 WITH(NOLOCK)
-  INNER JOIN ( 
+  INNER JOIN (
     SELECT
       企業CD
-      , FCｵｰﾅｰ企業CD 
+      , FCｵｰﾅｰ企業CD
     FROM M_店舗 WITH(NOLOCK)
     WHERE
       FCｵｰﾅｰ企業CD = :kigyoCode
-  ) FC_店舗 
-    ON M_企業.企業CD = FC_店舗.企業CD 
+  ) FC_店舗
+    ON M_企業.企業CD = FC_店舗.企業CD
   LEFT JOIN M_企業修正 FC企業設定 WITH(NOLOCK)
-    ON FC企業設定.企業CD = FC_店舗.FCｵｰﾅｰ企業CD 
+    ON FC企業設定.企業CD = FC_店舗.FCｵｰﾅｰ企業CD
   INNER JOIN M_勤怠基本 WITH(NOLOCK)
-    ON M_勤怠基本.企業CD = CASE 
-      WHEN FC企業設定.ＦＣ店舗設定 = 1 
-      THEN FC_店舗.FCｵｰﾅｰ企業CD 
-      ELSE FC_店舗.企業CD 
-      END 
+    ON M_勤怠基本.企業CD = CASE
+      WHEN FC企業設定.ＦＣ店舗設定 = 1
+      THEN FC_店舗.FCｵｰﾅｰ企業CD
+      ELSE FC_店舗.企業CD
+      END
 GROUP BY
   M_企業.企業CD
-  , M_企業.企業略称 
+  , M_企業.企業略称
 ORDER BY
   M_企業.企業CD
 SQL;
@@ -524,7 +526,7 @@ SQL;
     {
         $sql = <<<SQL
 SELECT
-  M_企業.企業略称 
+  M_企業.企業略称
 FROM M_企業 WITH(NOLOCK)
 WHERE
   M_企業.企業CD = :kigyoCode
@@ -550,26 +552,26 @@ SQL;
         $sql = <<<SQL
 SELECT
   M_店舗.企業CD
-FROM M_店舗 AS M_店舗 WITH (NOLOCK) 
-  LEFT JOIN M_店舗詳細 AS M_店舗詳細 WITH (NOLOCK) 
-    ON M_店舗.企業CD = M_店舗詳細.企業CD 
-    AND M_店舗.店舗CD = M_店舗詳細.店舗CD 
-  LEFT JOIN M_企業修正 AS M_企業修正 WITH (NOLOCK) 
-    ON M_店舗.企業CD = M_企業修正.企業CD 
+FROM M_店舗 AS M_店舗 WITH (NOLOCK)
+  LEFT JOIN M_店舗詳細 AS M_店舗詳細 WITH (NOLOCK)
+    ON M_店舗.企業CD = M_店舗詳細.企業CD
+    AND M_店舗.店舗CD = M_店舗詳細.店舗CD
+  LEFT JOIN M_企業修正 AS M_企業修正 WITH (NOLOCK)
+    ON M_店舗.企業CD = M_企業修正.企業CD
 WHERE
-  M_店舗.企業CD = :kigyoCode 
-  AND M_店舗.店舗CD = :tenpoCode 
-  AND ( 
-    CASE 
-      WHEN M_店舗詳細.ASPITﾃﾞｰﾀ終了日付 <> '9999/99/99' 
-      THEN CONVERT( 
+  M_店舗.企業CD = :kigyoCode
+  AND M_店舗.店舗CD = :tenpoCode
+  AND (
+    CASE
+      WHEN M_店舗詳細.ASPITﾃﾞｰﾀ終了日付 <> '9999/99/99'
+      THEN CONVERT(
         VARCHAR
         , DATEADD(MONTH, M_企業修正.終了店舗表示期間, M_店舗詳細.ASPITﾃﾞｰﾀ終了日付)
         , 111
-      ) 
-      ELSE '9999/99/99' 
+      )
+      ELSE '9999/99/99'
       END >= :baseDate
-  ) 
+  )
 SQL;
 
         //プリペアドステートメント
@@ -595,10 +597,10 @@ SQL;
         $sql = <<<SQL
 SELECT
   M_店舗.店舗名称
-FROM M_店舗 AS M_店舗 WITH (NOLOCK) 
+FROM M_店舗 AS M_店舗 WITH (NOLOCK)
 WHERE
-  M_店舗.企業CD = :kigyoCode 
-  AND M_店舗.店舗CD = :tenpoCode 
+  M_店舗.企業CD = :kigyoCode
+  AND M_店舗.店舗CD = :tenpoCode
 SQL;
 
         //プリペアドステートメント
@@ -621,7 +623,7 @@ SQL;
     {
         $sql = <<<SQL
 SELECT
-企業CD, 社員CD, 社員区分, ID番号, 氏名, ｶﾅ氏名, 性別
+M_社員.企業CD, 社員CD, 社員区分, ID番号, 氏名, ｶﾅ氏名, 性別
 , 既婚情報, 控除, 応援区分, ｼﾌﾄ用ﾗﾝｸ, 出退勤管理区分
 , CASE WHEN 生年月日 = '9999/99/99' THEN '' ELSE 生年月日 END AS 生年月日
 , 郵便番号, 住所1, 住所2, 電話番号, 携帯電話番号, ﾒｰﾙｱﾄﾞﾚｽ
@@ -658,7 +660,7 @@ SELECT
 , 休憩開始時間5, 休憩終了時間5
 , 休憩開始時間6, 休憩終了時間6
 , 休憩開始時間7, 休憩終了時間7
-, 本部承認区分
+, M_社員.本部承認区分
 , 管理区分
 , 月給
 , 新月給
@@ -720,8 +722,12 @@ SELECT
 , 所定時間
 , 変動単価対象外金額
 , 有休ﾊﾟﾀｰﾝCD
-FROM M_社員 AS M_社員 WITH(NOLOCK) 
-WHERE 企業CD = :kigyoCode
+, 勤怠申請使用フラグ
+, 勤怠シフトアプリ使用フラグ
+FROM M_社員 WITH(NOLOCK)
+LEFT JOIN M_勤怠基本 WITH(NOLOCK)
+ON M_社員.企業CD = M_勤怠基本.企業CD
+WHERE M_社員.企業CD = :kigyoCode
   AND 社員CD = :shainCode
 SQL;
         //プリペアドステートメント
@@ -729,6 +735,95 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
         return $stmt->selectFirstRow();
+    }
+
+    /**
+     * 勤怠申請使用フラグ,勤怠シフトアプリ使用フラグ取得
+     *
+     * @param string $kigyoCode 企業CD
+     * @return array 勤怠申請使用フラグ,勤怠シフトアプリ使用フラグ
+     * @throws AspitNoRecordException データ無し時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectKintaiShinseiAndKintaiAppUseFlag(string $kigyoCode): array
+    {
+        $sql = <<<SQL
+SELECT
+  勤怠申請使用フラグ, 勤怠シフトアプリ使用フラグ
+FROM
+  M_勤怠基本 WITH(NOLOCK)
+WHERE
+  企業CD = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        return $stmt->selectFirstRow();
+    }
+
+    /**
+     * [M_勤怠申請承認設定].[店舗承認フラグ]を取得
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @return string $string 店舗承認フラグ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectKintaiShinseiApproval(string $kigyoCode, string $shainCode): string
+    {
+        $sql = <<<SQL
+SELECT
+  店舗承認フラグ
+FROM
+  M_勤怠申請承認設定 WITH (NOLOCK)
+WHERE
+  企業CD = :kigyoCode
+  AND 社員CD = :shainCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+
+        $KintaiShinseiApprovalList = $stmt->selectArrayData();
+
+        if (!$KintaiShinseiApprovalList) {
+            return  '0';
+        }
+        foreach ($KintaiShinseiApprovalList as &$KintaiShinseiApproval) {
+            return $KintaiShinseiApproval['店舗承認フラグ'];
+        }
+    }
+
+    /**
+     * [M_APPパスワード]の存在チェックを行う
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @return bool レコード有無
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistAppPassword(string $kigyoCode, string $shainCode): bool
+    {
+
+
+        $sql = <<<SQL
+SELECT
+  *
+FROM
+  M_APPパスワード WITH (NOLOCK)
+WHERE
+  企業CD = :kigyoCode
+  AND 社員CD = :shainCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+        //存在チェック
+        return $stmt->selectExistData();
     }
 
     /**
@@ -747,12 +842,12 @@ SELECT
   , M_従業員別応援先店舗.社員CD
   , M_従業員別応援先店舗.応援先店舗CD
   , ISNULL(M_従業員別応援先店舗.応援交通費, 0) AS 応援交通費
-  , M_従業員別応援先店舗.交通費支払元 
-  , M_従業員別応援先店舗.単価UP設定 
-  , M_従業員別応援先店舗.単価UP設定区分 
-FROM M_従業員別応援先店舗 AS M_従業員別応援先店舗 WITH (NOLOCK) 
+  , M_従業員別応援先店舗.交通費支払元
+  , M_従業員別応援先店舗.単価UP設定
+  , M_従業員別応援先店舗.単価UP設定区分
+FROM M_従業員別応援先店舗 AS M_従業員別応援先店舗 WITH (NOLOCK)
 WHERE
-  M_従業員別応援先店舗.企業CD = :kigyoCode 
+  M_従業員別応援先店舗.企業CD = :kigyoCode
   AND M_従業員別応援先店舗.社員CD = :shainCode
 SQL;
 
@@ -939,14 +1034,14 @@ SELECT
   , ISNULL(旧店舗企業修正.ＦＣ店舗設定, 0) AS 旧店舗ＦＣ店舗設定
   , 新店舗.店舗CD AS 新店舗CD
   , 新店舗.FCｵｰﾅｰ企業CD AS 新店舗FCｵｰﾅｰ企業CD
-  , ISNULL(新店舗企業修正.ＦＣ店舗設定, 0) AS 新店舗ＦＣ店舗設定 
+  , ISNULL(新店舗企業修正.ＦＣ店舗設定, 0) AS 新店舗ＦＣ店舗設定
 FROM M_店舗 AS 旧店舗 WITH (NOLOCK)
   LEFT JOIN M_企業修正 AS 旧店舗企業修正 WITH (NOLOCK)
-    ON 旧店舗企業修正.企業CD = 旧店舗.FCｵｰﾅｰ企業CD 
+    ON 旧店舗企業修正.企業CD = 旧店舗.FCｵｰﾅｰ企業CD
   LEFT JOIN M_店舗 AS 新店舗 WITH (NOLOCK)
-    ON 新店舗.企業CD = 旧店舗.企業CD 
+    ON 新店舗.企業CD = 旧店舗.企業CD
   LEFT JOIN M_企業修正 AS 新店舗企業修正 WITH (NOLOCK)
-    ON 新店舗企業修正.企業CD = 新店舗.FCｵｰﾅｰ企業CD 
+    ON 新店舗企業修正.企業CD = 新店舗.FCｵｰﾅｰ企業CD
 WHERE
   旧店舗.企業CD = :kigyoCode
   AND 旧店舗.店舗CD = :oldTenpoCode
@@ -974,10 +1069,10 @@ SQL;
     {
         $sql = <<<SQL
 SELECT
-  部署管理単位 
+  部署管理単位
 FROM TMP_店舗別勤怠基本 WITH (NOLOCK)
 WHERE
-  企業CD = :kigyoCode 
+  企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
 SQL;
 
@@ -1002,7 +1097,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   企業CD
-FROM M_店舗部署設定 AS M_店舗部署設定 WITH (NOLOCK) 
+FROM M_店舗部署設定 AS M_店舗部署設定 WITH (NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 店舗CD = :tenpoCode
@@ -1067,7 +1162,7 @@ SQL;
         $sql = <<<SQL
 SELECT TOP 1
   企業CD
-FROM B_勤怠実績締集計F WITH (NOLOCK) 
+FROM B_勤怠実績締集計F WITH (NOLOCK)
 WHERE
   年月 >= :getsudo
   AND 企業CD = :kigyoCode
@@ -1097,7 +1192,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   企業CD
-FROM B_勤怠実績締集計F WITH (NOLOCK) 
+FROM B_勤怠実績締集計F WITH (NOLOCK)
 WHERE
   年月 = :getsudo
   AND 企業CD = :kigyoCode
@@ -1129,7 +1224,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   ISNULL(SUM(再計算対象区分), 0) AS 再計算対象区分
-FROM B_勤怠実績再計算対象 WITH(NOLOCK) 
+FROM B_勤怠実績再計算対象 WITH(NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 社員CD = :shainCode
@@ -1159,33 +1254,33 @@ SQL;
     {
         $sql = <<<SQL
 SELECT
-  企業CD 
+  企業CD
 FROM
-  ( 
+  (
     SELECT
-      TOP 1 * 
+      TOP 1 *
     FROM TMP_店舗別勤怠基本 WITH (NOLOCK)
     WHERE
-      企業CD = :kigyoCode_1 
+      企業CD = :kigyoCode_1
       AND 店舗CD = :tenpoCode_after
     ORDER BY
       店舗CD DESC
-  ) TMP_店舗別勤怠基本_変更後 
+  ) TMP_店舗別勤怠基本_変更後
 WHERE
-  EXISTS ( 
+  EXISTS (
     SELECT
-      * 
+      *
     FROM
-      ( 
+      (
         SELECT
-          TOP 1 * 
+          TOP 1 *
         FROM TMP_店舗別勤怠基本 WITH (NOLOCK)
         WHERE
-          企業CD = :kigyoCode_2 
-          AND 店舗CD = :tenpoCode_before 
+          企業CD = :kigyoCode_2
+          AND 店舗CD = :tenpoCode_before
         ORDER BY
           店舗CD DESC
-      ) TMP_店舗別勤怠基本_変更前 
+      ) TMP_店舗別勤怠基本_変更前
     WHERE
       TMP_店舗別勤怠基本_変更後.ｶｳﾝﾄ1単価 = TMP_店舗別勤怠基本_変更前.ｶｳﾝﾄ1単価
       AND TMP_店舗別勤怠基本_変更後.ｶｳﾝﾄ2単価 = TMP_店舗別勤怠基本_変更前.ｶｳﾝﾄ2単価
@@ -1193,7 +1288,7 @@ WHERE
       AND TMP_店舗別勤怠基本_変更後.ｶｳﾝﾄ1計上区分 = TMP_店舗別勤怠基本_変更前.ｶｳﾝﾄ1計上区分
       AND TMP_店舗別勤怠基本_変更後.ｶｳﾝﾄ2計上区分 = TMP_店舗別勤怠基本_変更前.ｶｳﾝﾄ2計上区分
       AND TMP_店舗別勤怠基本_変更後.ｶｳﾝﾄ3計上区分 = TMP_店舗別勤怠基本_変更前.ｶｳﾝﾄ3計上区分
-  ) 
+  )
 SQL;
 
         //プリペアドステートメント
@@ -1221,45 +1316,45 @@ SQL;
     {
         $sql = <<<SQL
 SELECT TOP 1
-  * 
+  *
 FROM TMP_日別店舗別単価時間設定 AS TMP_日別店舗別単価時間設定_変更後 WITH (NOLOCK)
 WHERE
-  企業CD = :kigyoCode_1 
+  企業CD = :kigyoCode_1
   AND 店舗CD = :tenpoCode_after
   AND 年月日 BETWEEN :nengappiFrom AND :nengappiTo
-  AND EXISTS ( 
+  AND EXISTS (
     SELECT
-      * 
+      *
     FROM TMP_日別店舗別単価時間設定 AS TMP_日別店舗別単価時間設定_変更前 WITH (NOLOCK)
     WHERE
-      企業CD = :kigyoCode_2 
+      企業CD = :kigyoCode_2
       AND 店舗CD = :tenpoCode_before
       AND TMP_日別店舗別単価時間設定_変更後.年月日 = TMP_日別店舗別単価時間設定_変更前.年月日
-      AND TMP_日別店舗別単価時間設定_変更後.適用区分名称 <> TMP_日別店舗別単価時間設定_変更前.適用区分名称 
-      AND TMP_日別店舗別単価時間設定_変更後.適用区分略称 <> TMP_日別店舗別単価時間設定_変更前.適用区分略称 
-      AND TMP_日別店舗別単価時間設定_変更後.設定単位情報 <> TMP_日別店舗別単価時間設定_変更前.設定単位情報 
-      AND TMP_日別店舗別単価時間設定_変更後.基本単価UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.基本単価UP乗算係数 
-      AND TMP_日別店舗別単価時間設定_変更後.基本単価UP加算係数 <> TMP_日別店舗別単価時間設定_変更前.基本単価UP加算係数 
-      AND TMP_日別店舗別単価時間設定_変更後.特別単価UP適用 <> TMP_日別店舗別単価時間設定_変更前.特別単価UP適用 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯1_開始時間 <> TMP_日別店舗別単価時間設定_変更前.時間帯1_開始時間 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯1_単価UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯1_単価UP乗算係数 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯1_単価UP加算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯1_単価UP加算係数 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯1_深夜区分 <> TMP_日別店舗別単価時間設定_変更前.時間帯1_深夜区分 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯2_開始時間 <> TMP_日別店舗別単価時間設定_変更前.時間帯2_開始時間 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯2_単価UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯2_単価UP乗算係数 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯2_単価UP加算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯2_単価UP加算係数 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯2_深夜区分 <> TMP_日別店舗別単価時間設定_変更前.時間帯2_深夜区分 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯3_開始時間 <> TMP_日別店舗別単価時間設定_変更前.時間帯3_開始時間 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯3_単価UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯3_単価UP乗算係数 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯3_単価UP加算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯3_単価UP加算係数 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯3_深夜区分 <> TMP_日別店舗別単価時間設定_変更前.時間帯3_深夜区分 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯4_開始時間 <> TMP_日別店舗別単価時間設定_変更前.時間帯4_開始時間 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯4_単価UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯4_単価UP乗算係数 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯4_単価UP加算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯4_単価UP加算係数 
-      AND TMP_日別店舗別単価時間設定_変更後.時間帯4_深夜区分 <> TMP_日別店舗別単価時間設定_変更前.時間帯4_深夜区分 
-      AND TMP_日別店舗別単価時間設定_変更後.残業UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.残業UP乗算係数 
+      AND TMP_日別店舗別単価時間設定_変更後.適用区分名称 <> TMP_日別店舗別単価時間設定_変更前.適用区分名称
+      AND TMP_日別店舗別単価時間設定_変更後.適用区分略称 <> TMP_日別店舗別単価時間設定_変更前.適用区分略称
+      AND TMP_日別店舗別単価時間設定_変更後.設定単位情報 <> TMP_日別店舗別単価時間設定_変更前.設定単位情報
+      AND TMP_日別店舗別単価時間設定_変更後.基本単価UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.基本単価UP乗算係数
+      AND TMP_日別店舗別単価時間設定_変更後.基本単価UP加算係数 <> TMP_日別店舗別単価時間設定_変更前.基本単価UP加算係数
+      AND TMP_日別店舗別単価時間設定_変更後.特別単価UP適用 <> TMP_日別店舗別単価時間設定_変更前.特別単価UP適用
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯1_開始時間 <> TMP_日別店舗別単価時間設定_変更前.時間帯1_開始時間
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯1_単価UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯1_単価UP乗算係数
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯1_単価UP加算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯1_単価UP加算係数
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯1_深夜区分 <> TMP_日別店舗別単価時間設定_変更前.時間帯1_深夜区分
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯2_開始時間 <> TMP_日別店舗別単価時間設定_変更前.時間帯2_開始時間
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯2_単価UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯2_単価UP乗算係数
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯2_単価UP加算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯2_単価UP加算係数
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯2_深夜区分 <> TMP_日別店舗別単価時間設定_変更前.時間帯2_深夜区分
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯3_開始時間 <> TMP_日別店舗別単価時間設定_変更前.時間帯3_開始時間
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯3_単価UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯3_単価UP乗算係数
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯3_単価UP加算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯3_単価UP加算係数
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯3_深夜区分 <> TMP_日別店舗別単価時間設定_変更前.時間帯3_深夜区分
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯4_開始時間 <> TMP_日別店舗別単価時間設定_変更前.時間帯4_開始時間
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯4_単価UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯4_単価UP乗算係数
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯4_単価UP加算係数 <> TMP_日別店舗別単価時間設定_変更前.時間帯4_単価UP加算係数
+      AND TMP_日別店舗別単価時間設定_変更後.時間帯4_深夜区分 <> TMP_日別店舗別単価時間設定_変更前.時間帯4_深夜区分
+      AND TMP_日別店舗別単価時間設定_変更後.残業UP乗算係数 <> TMP_日別店舗別単価時間設定_変更前.残業UP乗算係数
       AND TMP_日別店舗別単価時間設定_変更後.残業UP加算係数 <> TMP_日別店舗別単価時間設定_変更前.残業UP加算係数
-  ) 
+  )
 SQL;
 
         //プリペアドステートメント
@@ -1287,36 +1382,36 @@ SQL;
     {
         $sql = <<<SQL
 SELECT
-  企業CD 
+  企業CD
 FROM
-  ( 
+  (
     SELECT
-      TOP 1 * 
+      TOP 1 *
     FROM TMP_店舗別勤怠基本 WITH (NOLOCK)
     WHERE
-      企業CD = :kigyoCode_1 
+      企業CD = :kigyoCode_1
       AND 店舗CD = :tenpoCode_after
     ORDER BY
       店舗CD DESC
-  ) TMP_店舗別勤怠基本_変更後 
+  ) TMP_店舗別勤怠基本_変更後
 WHERE
-  EXISTS ( 
+  EXISTS (
     SELECT
-      * 
+      *
     FROM
-      ( 
+      (
         SELECT
-          TOP 1 * 
+          TOP 1 *
         FROM TMP_店舗別勤怠基本 WITH (NOLOCK)
         WHERE
-          企業CD = :kigyoCode_2 
-          AND 店舗CD = :tenpoCode_before 
+          企業CD = :kigyoCode_2
+          AND 店舗CD = :tenpoCode_before
         ORDER BY
           店舗CD DESC
-      ) TMP_店舗別勤怠基本_変更前 
+      ) TMP_店舗別勤怠基本_変更前
     WHERE
       TMP_店舗別勤怠基本_変更後.交通費上限 = TMP_店舗別勤怠基本_変更前.交通費上限
-  ) 
+  )
 SQL;
 
         //プリペアドステートメント
@@ -1344,7 +1439,7 @@ SQL;
         $sql = <<<SQL
 SELECT TOP 1
   企業CD
-FROM B_応援実績F WITH (NOLOCK) 
+FROM B_応援実績F WITH (NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 社員CD = :shainCode
@@ -1473,10 +1568,10 @@ SQL;
     }
 
     /**
-     * [M_企業別_社員情報].[MAX社員CD]を取得する
+     * [M_勤怠基本].[MAX社員CD]を取得する
      *
      * @param string $kigyoCode 企業CD
-     * @return string [M_企業別_社員情報].[MAX社員CD]
+     * @return string [M_勤怠基本].[MAX社員CD]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectKintaiMasterMaxShainCode(string $kigyoCode): string
@@ -1484,7 +1579,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   MAX社員CD AS 社員CD
-FROM M_企業別_社員情報 WITH (NOLOCK)
+FROM M_勤怠基本 WITH (NOLOCK)
 WHERE
   企業CD = :kigyoCode
 SQL;
@@ -1627,7 +1722,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   企業CD
-FROM M_社員 AS M_社員 WITH (NOLOCK) 
+FROM M_社員 AS M_社員 WITH (NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 表示用社員CD = :shainCode
@@ -1654,7 +1749,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   企業CD
-FROM M_社員 AS M_社員 WITH (NOLOCK) 
+FROM M_社員 AS M_社員 WITH (NOLOCK)
 WHERE
   企業CD = :kigyoCode
   AND 社員CD = :shainCode
@@ -2123,6 +2218,81 @@ SQL;
     }
 
     /**
+     * [M_勤怠申請承認設定]の登録・更新処理。
+     *
+     * @param array  $data           登録・更新データ
+     * @param string $createDateTime システム日付
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function margeKintaiShinseiApproval(array $data, string $createDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+MERGE INTO M_勤怠申請承認設定 USING(
+SELECT
+  :sourceKigyoCode AS 企業CD
+, :sourceShainCode AS 社員CD
+)AS TMP
+ON(
+    M_勤怠申請承認設定.企業CD = TMP.企業CD
+AND M_勤怠申請承認設定.社員CD = TMP.社員CD
+)
+WHEN MATCHED THEN
+UPDATE SET
+店舗承認フラグ = :updateTenpoApprovalFlag
+, ﾕｰｻﾞID = :updateUserId
+, 更新日付 = :updateCreateDateTime
+WHEN NOT MATCHED THEN
+INSERT(
+  企業CD
+, 社員CD
+, 店舗承認フラグ
+, ﾕｰｻﾞID
+, 更新日付
+)
+VALUES(
+  :kigyoCode
+, :shainCode
+, :insertTenpoApprovalFlag
+, :insertUserId
+, :insertCreateDateTime
+);
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //企業CD,社員CD
+        if ($data['shoriMode'] === 'insert') {
+        //登録
+            $stmt->bindIntValue('sourceKigyoCode', $data['kigyo']);
+            $stmt->bindIntValue('kigyoCode', $data['kigyo']);
+            $stmt->bindIntValue('sourceShainCode', $data['masterMaxShainCode']);
+            $stmt->bindIntValue('shainCode', $data['masterMaxShainCode']);
+        } else {
+        //更新
+            $stmt->bindIntValue('sourceKigyoCode', $data['argument_kigyoCode']);
+            $stmt->bindIntValue('kigyoCode', $data['argument_kigyoCode']);
+            $stmt->bindIntValue('sourceShainCode', $data['argument_shainCode']);
+            $stmt->bindIntValue('shainCode', $data['argument_shainCode']);
+        }
+        //店舗承認フラグ
+        $stmt->bindIntValue('updateTenpoApprovalFlag', $data['kintaiShinseiApproval']);
+        $stmt->bindIntValue('insertTenpoApprovalFlag', $data['kintaiShinseiApproval']);
+        //ﾕｰｻﾞID
+        $stmt->bindStrValue('updateUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('insertUserId', $this->getAspitSession()->logonUserId());
+        //更新日付
+        $stmt->bindStrValue('updateCreateDateTime', $createDateTime);
+        $stmt->bindStrValue('insertCreateDateTime', $createDateTime);
+
+        //INSERT実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+
+    /**
      * [M_社員]の更新処理。
      *
      * @param array  $data           更新データ
@@ -2365,6 +2535,35 @@ SQL;
     }
 
     /**
+     * [M_APPパスワード]の更新処理。
+     *
+     * @param array  $data           更新データ
+     * @param string $createDateTime システム日付
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    public function updateAppPasswordMaster(array $data, string $createDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM M_APPパスワード
+WHERE M_APPパスワード.企業CD = :kigyoCode
+AND M_APPパスワード.社員CD = :shainCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //企業CD
+        $stmt->bindIntValue('kigyoCode', $data['argument_kigyoCode']);
+        //社員CD
+        $stmt->bindIntValue('shainCode', $data['argument_shainCode']);
+
+        //DELETE実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+    /**
      * 社員データのステートメントを作成する
      *
      * @param string $sql            SQL文
@@ -2575,7 +2774,7 @@ SQL;
     public function selectShiftUseKubun(): string
     {
         $sql = <<<SQL
-SELECT 
+SELECT
   M_勤怠基本.ｼﾌﾄ使用区分
 FROM M_勤怠基本 WITH(NOLOCK)
 WHERE M_勤怠基本.企業CD = :kigyoCode
@@ -2611,8 +2810,8 @@ SELECT TOP 1
   , 有休.今回付与回数
   , 有休.開始日
   , 有休.更新日付
-FROM B_期間別有休残F AS 有休 WITH(NOLOCK) 
-LEFT JOIN (SELECT 企業CD, 社員CD, SUM(CASE WHEN 付与区分 IN (1, 3) THEN -1 * 消化日 ELSE 消化日 END) AS 消化日 
+FROM B_期間別有休残F AS 有休 WITH(NOLOCK)
+LEFT JOIN (SELECT 企業CD, 社員CD, SUM(CASE WHEN 付与区分 IN (1, 3) THEN -1 * 消化日 ELSE 消化日 END) AS 消化日
               FROM B_日別有休消化F AS 消化 WITH(NOLOCK)
              WHERE 消化.企業CD = :kigyoCode1
                AND 消化.社員CD = :shainCode1
@@ -2904,7 +3103,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT TOP 1 * 
+SELECT TOP 1 *
 FROM B_期間別有休残F WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
 AND 社員CD = :shainCode
@@ -3256,10 +3455,10 @@ SELECT TOP 2
   , lTRIM(STR(失効日数, 4, 1)) AS 失効
   , lTRIM(STR(今期繰越日数, 4, 1)) AS 今期繰越日数
   , 更新日付
-  , CASE WHEN 開始日 = ( 
-      SELECT MIN(開始日) 
+  , CASE WHEN 開始日 = (
+      SELECT MIN(開始日)
       FROM B_期間別有休残F WITH(NOLOCK)
-      WHERE 企業CD = :kigyoCode_1 
+      WHERE 企業CD = :kigyoCode_1
       AND 社員CD = :shainCode_1
     ) THEN '開始' ELSE '付与' END AS ステータス
 FROM B_期間別有休残F WITH(NOLOCK)
@@ -3506,7 +3705,7 @@ SELECT [日数]
   , '' [月所定時間]
   , '' [月所定日数]
   , '' [月所定時間限度]
-  , '' [月所定日数限度] 
+  , '' [月所定日数限度]
 FROM [MNT_月別所定時間所定日数初期値] WITH(NOLOCK)
 ORDER BY [日数]
 SQL;

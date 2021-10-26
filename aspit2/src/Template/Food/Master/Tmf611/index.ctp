@@ -36,6 +36,7 @@ use App\View\AspitFoodView;
  * @version Rev 18.4.9   No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version Rev 19.2.1   No.17_089 勤怠大改修PJ_3次（s-682） 有休対応 by 吉村み
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 ?>
 
@@ -385,6 +386,48 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         <?php endif; ?>
+
+        <tr>
+            <?php if ((h($shainData['勤怠申請使用フラグ']) === '1') and (h($searchFormData['fcMode']) <> FcMode::FC_SEE)): ?>
+                <td class="criteria-cell-label">
+                    <label>勤怠承認設定</label>
+                </td>
+                <?php if ((h($shainData['勤怠シフトアプリ使用フラグ']) === '1') and (h($searchFormData['fcMode']) <> FcMode::FC_SEE)): ?>
+                    <td>
+                <?php else: ?>
+                    <td colspan="3">
+                <?php endif; ?>
+                <?php if ($isTenpo): ?>
+                <?php /*店舗ユーザでログオンの場合*/ ?>
+                    <?php if (h($shainData['勤怠承認設定']) === '1'): ?>
+                        <label>店舗ユーザによる承認を許可</label>
+                    <?php else: ?>
+                        <label>店舗ユーザによる承認不可</label>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <?= $this->AspitFood->radio("kintaiShinseiApproval", ['1' => '店舗ユーザによる承認を許可', '0' => '店舗ユーザによる承認不可'], ['val' => h($shainData['勤怠承認設定'])]); ?>
+                <?php endif; ?>
+                </td>
+            <?php endif; ?>
+            <?php if ((h($shainData['勤怠シフトアプリ使用フラグ']) === '1') and (h($searchFormData['fcMode']) <> FcMode::FC_SEE)): ?>
+                <td class="criteria-cell-label">
+                    <label>ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ</label>
+                </td>
+                <td colspan="3">
+                    <?php if ($shainData['ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ']): ?>
+                        <span id="appPassword">設定済</span>
+                        <?php if (!$isTenpo): ?>
+                            <label for="applicationPW">
+                                <?= $this->Form->checkbox("applicationPW", ["value" => "1", "checked" => false, 'id' => 'applicationPW']); ?>
+                                <span id="lblApplicationPW">ﾊﾟｽﾜｰﾄﾞを初期化する</span>
+                            </label>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <span id="appPassword">未設定</span>
+                    <?php endif; ?>
+                </td>
+            <?php endif; ?>
+        </tr>
     </table>
     <input type="hidden" id="hidShainHireDateEditFlag" value="1">
 </div>
