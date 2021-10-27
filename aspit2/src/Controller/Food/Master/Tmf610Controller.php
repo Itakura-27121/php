@@ -43,7 +43,7 @@ use Exception;
 class Tmf610Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '20.4.13';
+    const REVISION = '21.9.29';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** プログラムID */
@@ -355,7 +355,7 @@ class Tmf610Controller extends BaseAspitMasterController
             $searchFormData['colSpan'] = '3';
         }
         //勤怠シフトアプリ使用フラグ取得
-        $searchFormData['勤怠シフトアプリ使用フラグ'] = $dao->kintaiApplicationUseFlag($this->getWorkComCode());
+        $searchFormData['勤怠シフトアプリ使用フラグ'] = $dao->selectKintaiApplicationUseFlag($this->getWorkComCode());
         //表示順の初期値をセット
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             //店舗ログオンの場合、表示順：従業員CD
@@ -457,17 +457,6 @@ class Tmf610Controller extends BaseAspitMasterController
         if ($meisaiFormData['employeeCodeMethod'] === CodeMethod::VALUE) {
             $meisaiFormData['employeeCodeTo'] = '';
         }
-        /**アプリパスワードが非表示の場合、初期値をセット
-        if ($meisaiFormData['appPassword'] === '0') {
-            //アプリパスワード：未設定のみ
-            $meisaiFormData['承認フラグ'] = TRUE;
-        } else if ($meisaiFormData['appPassword'] === '1') {
-            //アプリパスワード：設定済のみ
-            $meisaiFormData['承認フラグ'] = FALSE;
-        } else {
-            //アプリパスワード：全員
-            $meisaiFormData['承認フラグ'] = FALSE;
-        }*/
 
         $dao = new Tmf610Dao($this);
         $pagingData = new PagingItem();
@@ -652,6 +641,12 @@ class Tmf610Controller extends BaseAspitMasterController
                 //[M_社員]の削除処理
                 $this->logger->debug('Tmf610Controller->delete：[M_社員]の削除処理。');
                 $deleteCount += $dao->deleteShainMaster($keys);
+                //[M_勤怠申請承認設定]の削除処理
+                $this->logger->debug('Tmf610Controller->delete：[M_勤怠申請承認設定]の削除処理。');
+                $deleteCount += $dao->deleteKintaiShinseiApprovalMaster($keys);
+                //[M_APPパスワード]の削除処理
+                $this->logger->debug('Tmf610Controller->delete：[M_APPパスワード]の削除処理。');
+                $deleteCount += $dao->deleteAppPasswordMaster($keys);
                 //[M_従業員別月別所定時間所定日数設定]の削除処理
                 $this->logger->debug('Tmf610Controller->delete：[M_従業員別月別所定時間所定日数設定]の削除処理。');
                 $deleteCount += $dao->deleteShainFixedTimeSettings($keys, []);

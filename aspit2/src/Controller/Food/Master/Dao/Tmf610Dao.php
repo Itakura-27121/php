@@ -159,6 +159,32 @@ SQL;
     }
 
     /**
+     * 勤怠シフトアプリ使用フラグ取得
+     *
+     * @param string $kigyoCode 企業CD
+     * @return string 勤怠シフトアプリ使用フラグ
+     * @throws AspitNoRecordException データ無し時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectKintaiApplicationUseFlag(string $kigyoCode): string
+    {
+        $sql = <<<SQL
+SELECT
+  勤怠シフトアプリ使用フラグ
+FROM
+  M_勤怠基本 WITH(NOLOCK)
+WHERE
+  企業CD = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        return $stmt->selectFirstData();
+    }
+
+
+    /**
      * 従業員データリストを取得するSQL作成
      *
      * @param array $criteria 検索条件
@@ -615,6 +641,7 @@ SQL;
         return $stmt->selectPageData($pagingData);
     }
 
+
     /**
      * 「createSqlTargetEmployeeInfo」のパラメータバインド
      *
@@ -1009,6 +1036,68 @@ SQL;
     }
 
     /**
+     * [M_勤怠申請承認設定]の削除処理。
+     *
+     * @param array $kigyoCodeShainCode 企業CD社員CD
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteKintaiShinseiApprovalMaster(array $kigyoCodeShainCode): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM dbo.M_勤怠申請承認設定
+SQL;
+        $parameterList = [];
+        for ($idx = 0; $idx < count($kigyoCodeShainCode); $idx++) {
+            $parameterList[] = ':kigyoCodeShainCode_' . $idx;
+        }
+        $sql .= ' WHERE RIGHT(\'00000000\' + CONVERT(VARCHAR,企業CD),8) + RIGHT(\'00000000\' + CONVERT(VARCHAR,社員CD),8) IN (' . implode(',', $parameterList) . ')';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        for ($idx = 0; $idx < count($kigyoCodeShainCode); $idx++) {
+            $parameter = ':kigyoCodeShainCode_' . $idx;
+            $stmt->bindStrValue($parameter, $kigyoCodeShainCode[$idx]);
+        }
+        //DELETE実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+    /**
+     * [M_APPパスワード]の削除処理。
+     *
+     * @param array $kigyoCodeShainCode 企業CD社員CD
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteAppPasswordMaster(array $kigyoCodeShainCode): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM dbo.M_APPパスワード
+SQL;
+        $parameterList = [];
+        for ($idx = 0; $idx < count($kigyoCodeShainCode); $idx++) {
+            $parameterList[] = ':kigyoCodeShainCode_' . $idx;
+        }
+        $sql .= ' WHERE RIGHT(\'00000000\' + CONVERT(VARCHAR,企業CD),8) + RIGHT(\'00000000\' + CONVERT(VARCHAR,社員CD),8) IN (' . implode(',', $parameterList) . ')';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        for ($idx = 0; $idx < count($kigyoCodeShainCode); $idx++) {
+            $parameter = ':kigyoCodeShainCode_' . $idx;
+            $stmt->bindStrValue($parameter, $kigyoCodeShainCode[$idx]);
+        }
+        //DELETE実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+    /**
      * [M_従業員別月別所定時間所定日数設定]の削除処理。
      *
      * @param array $kigyoCodeShainCode 企業CD社員CD
@@ -1330,32 +1419,6 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
 
         return $stmt;
-    }
-
-    /**
-     * 勤怠シフトアプリ使用フラグ取得
-     *
-     * @param string $kigyoCode 企業CD
-     * @param string $tenpoCode 店舗CD
-     * @return string 勤怠シフトアプリ使用フラグ
-     * @throws AspitNoRecordException データ無し時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function kintaiApplicationUseFlag(string $kigyoCode): string
-    {
-        $sql = <<<SQL
-SELECT
-  M_勤怠基本.勤怠シフトアプリ使用フラグ
-FROM
-  M_勤怠基本 WITH(NOLOCK)
-WHERE
-  M_勤怠基本.企業CD = :kigyoCode
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        return $stmt->selectFirstData();
     }
 
 }
