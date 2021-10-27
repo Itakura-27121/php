@@ -1315,6 +1315,15 @@ SQL;
         } else {
             $summary['月度'] = $this->getGetsudo($summary['年月日'], $kintaiMaster->getByColName('締日PA'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞPA'));
         }
+
+        //[WB_勤怠実績ﾃﾞｰﾀ更新F]事前削除
+        $sql = 'DELETE FROM [WB_勤怠実績ﾃﾞｰﾀ更新F] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId';
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $updateKintaiDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->executeSql();
+
+        //[B_勤怠実績申請F]と[B_応援実績申請F]より、[WB_勤怠実績ﾃﾞｰﾀ更新F]登録
         $this->insertWBKintaiUpdateTableFromApplyKintai($summary, $updateKintaiDateTime);
         $this->insertWBKintaiUpdateTableFromApplyOuen($summary, $updateKintaiDateTime);
     }
@@ -1517,10 +1526,17 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,0 AS [ｼﾌﾄ反映済]
 ,[TMP_店舗別勤怠基本].[退勤時間まるめ分] AS [退勤時間まるめ]
 ,[M_社員].[交通費区分]
-,[M_社員].[交通費] AS [社員交通費]
-,CASE WHEN M_社員.交通費適用区分 = 2
+,CASE WHEN [M_社員].[交通費適用区分] = 2
  THEN CEILING((CASE WHEN [TMP_店舗別勤怠基本].[ﾏｲｶｰ交通費単価切替日] <= [B_勤怠実績申請F].[年月日] THEN [TMP_店舗別勤怠基本].[ﾘｯﾀｰ新単価] ELSE [TMP_店舗別勤怠基本].[ﾘｯﾀｰ旧単価] END) * [M_社員].[通勤距離] / (CASE WHEN [TMP_店舗別勤怠基本].[走行距離] = 0 THEN 1 ELSE [TMP_店舗別勤怠基本].[走行距離] END))
  ELSE (CASE WHEN [M_社員].[新交通費開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新交通費] ELSE [M_社員].[交通費] END)
+ END AS [社員交通費]
+,CASE WHEN [B_勤怠実績F].[交通費] IS NULL OR ([B_勤怠実績F].[交通費] = 0 AND ISNULL([B_勤怠実績F].[交通費変更フラグ], 0) = 0)
+ THEN
+  CASE WHEN [M_社員].[交通費適用区分] = 2
+  THEN CEILING((CASE WHEN [TMP_店舗別勤怠基本].[ﾏｲｶｰ交通費単価切替日] <= [B_勤怠実績申請F].[年月日] THEN [TMP_店舗別勤怠基本].[ﾘｯﾀｰ新単価] ELSE [TMP_店舗別勤怠基本].[ﾘｯﾀｰ旧単価] END) * [M_社員].[通勤距離] / (CASE WHEN [TMP_店舗別勤怠基本].[走行距離] = 0 THEN 1 ELSE [TMP_店舗別勤怠基本].[走行距離] END))
+  ELSE (CASE WHEN [M_社員].[新交通費開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新交通費] ELSE [M_社員].[交通費] END)
+  END
+ ELSE [B_勤怠実績F].[交通費]
  END AS [自店交通費]
 ,[TMP_店舗別勤怠基本].[交通費加算区分]
 ,0 AS [修正ﾌﾗｸﾞ]
@@ -1733,27 +1749,27 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[ﾕｰｻﾞID]
 )
  SELECT
- :createDateTime AS [作成日時]
-,:aspitId AS [AspitID]
+ [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[AspitID]
 ,1 AS [対象ﾌﾗｸﾞ]
 ,1 AS [応援ﾌﾗｸﾞ]
 ,[M_企業修正].[勤怠確認区分] AS [勤怠ﾁｪｯｸ区分]
 ,0 AS [確認ﾌﾗｸﾞ]
-,[B_勤怠実績申請F].[企業CD]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[企業CD]
 ,[M_店舗].[FCｵｰﾅｰ企業CD]
 ,[M_企業修正].[ＦＣ店舗設定]
-,[B_勤怠実績申請F].[社員CD]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[社員CD]
 ,[M_社員].[氏名]
-,[M_社員].[社員区分]
-,[B_勤怠実績申請F].[年月日]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[社員区分]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[年月日]
 ,ISNULL([TMP_日別店舗別単価時間設定].[適用区分], 0) AS [適用区分]
 ,CASE WHEN EXISTS (SELECT * FROM [M_祝祭日] WHERE [M_祝祭日].[年月日] = [B_勤怠実績申請F].[年月日]) THEN 1 ELSE 0 END AS [祝祭日ﾌﾗｸﾞ]
-,CASE WHEN [M_社員].[新店舗開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END AS [店舗CD]
-,CASE WHEN [M_社員].[新店舗開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END AS [部署CD]
-,[M_店舗].[業態CD]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[店舗CD]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[部署CD]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[業態CD]
 ,[B_勤怠実績申請F].[勤務区分]
 ,CASE WHEN [VM_勤怠基本勤務区分設定2018].[企業CD] IS NULL THEN 1 ELSE 0 END AS [出勤ﾌﾗｸﾞ]
-,[B_応援実績F].[打刻応援開始時間] AS [打刻出勤時間]
+,ISNULL([B_応援実績F].[打刻応援開始時間], '') AS [打刻出勤時間]
 ,[B_応援実績F].[打刻応援終了時間] AS [打刻退勤時間]
 ,[B_応援実績申請F].[応援開始時間] AS [出勤時間]
 ,[B_応援実績申請F].[応援終了時間] AS [退勤時間]
@@ -1767,7 +1783,7 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[B_応援実績F].[ｶｳﾝﾄ3]
 ,[B_応援実績F].[ｶｳﾝﾄ4]
 ,[B_応援実績F].[ｶｳﾝﾄ5]
-,[M_社員].[応援区分]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[応援区分]
 ,0 AS [応援ﾃﾞｰﾀﾌﾗｸﾞ]
 ,[B_応援実績申請F].[店舗CD] AS [応援先店舗CD]
 ,[B_応援実績申請F].[部署CD] AS [応援先部署CD]
@@ -1795,22 +1811,19 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[TMP_店舗別勤怠基本].[ｼﾌﾄ反映ﾌﾗｸﾞ]
 ,0 AS [ｼﾌﾄ反映済]
 ,[TMP_店舗別勤怠基本].[退勤時間まるめ分] AS [退勤時間まるめ]
-,[M_社員].[交通費区分]
-,[M_社員].[交通費] AS [社員交通費]
-,CASE WHEN M_社員.交通費適用区分 = 2
- THEN CEILING((CASE WHEN [TMP_店舗別勤怠基本].[ﾏｲｶｰ交通費単価切替日] <= [B_勤怠実績申請F].[年月日] THEN [TMP_店舗別勤怠基本].[ﾘｯﾀｰ新単価] ELSE [TMP_店舗別勤怠基本].[ﾘｯﾀｰ旧単価] END) * [M_社員].[通勤距離] / (CASE WHEN [TMP_店舗別勤怠基本].[走行距離] = 0 THEN 1 ELSE [TMP_店舗別勤怠基本].[走行距離] END))
- ELSE (CASE WHEN [M_社員].[新交通費開始日] <= [B_勤怠実績申請F].[年月日] THEN [M_社員].[新交通費] ELSE [M_社員].[交通費] END)
- END AS [自店交通費]
-,[TMP_店舗別勤怠基本].[交通費加算区分]
-,0 AS [修正ﾌﾗｸﾞ]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[交通費区分]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[社員交通費]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[自店交通費]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[交通費加算区分]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[修正ﾌﾗｸﾞ]
 ,[TMP_店舗別勤怠基本].[部署管理単位]
 ,[TMP_店舗別勤怠基本].[時間表示方法]
 ,0 AS [交通費変更フラグ]
 ,ISNULL([B_応援実績F].[応援交通費変更フラグ], 0) AS [応援交通費変更フラグ]
 ,ISNULL([B_応援実績F].[交通費支払元変更フラグ], 0) AS [交通費支払元変更フラグ]
-,1 AS [打刻なしﾌﾗｸﾞ]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[打刻なしﾌﾗｸﾞ]
 ,0 AS [調整処理ﾌﾗｸﾞ]
-,1 AS [再計算対象ﾌﾗｸﾞ]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[再計算対象ﾌﾗｸﾞ]
 ,ISNULL(B_期間別有休残F.現在有休残日数, 0) AS [有休残日数]
 ,0 AS [所定内残業時間]
 ,0 AS [遅刻早退時間]
@@ -1818,21 +1831,25 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,0 AS [調整金額2]
 ,0 AS [調整金額3]
 ,NULL AS [備考]
-,[M_社員].[表示用社員CD]
-,0 AS [基本単価]
-,0 AS [時間帯1単価]
-,0 AS [時間帯2単価]
-,0 AS [時間帯3単価]
-,0 AS [時間帯4単価]
-,0 AS [残業単価]
-,0 AS [休出単価]
-,0 AS [ﾏｽﾀ単価]
-,0 AS [ﾏｽﾀ1単価]
-,0 AS [ﾏｽﾀ2単価]
-,0 AS [ﾏｽﾀ3単価]
-,0 AS [ﾏｽﾀ4単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[表示用社員CD]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[基本単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[時間帯1単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[時間帯2単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[時間帯3単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[時間帯4単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[残業単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[休出単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[ﾏｽﾀ単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[ﾏｽﾀ1単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[ﾏｽﾀ2単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[ﾏｽﾀ3単価]
+,[WB_勤怠実績ﾃﾞｰﾀ更新F].[ﾏｽﾀ4単価]
 ,:userId AS [ﾕｰｻﾞID]
- FROM [B_勤怠実績申請F]
+ FROM [WB_勤怠実績ﾃﾞｰﾀ更新F]
+ INNER JOIN [B_勤怠実績申請F]
+ ON [B_勤怠実績申請F].[企業CD] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[企業CD]
+ AND [B_勤怠実績申請F].[年月日] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[年月日]
+ AND [B_勤怠実績申請F].[社員CD] = [WB_勤怠実績ﾃﾞｰﾀ更新F].[社員CD]
  INNER JOIN [B_応援実績申請F]
  ON [B_応援実績申請F].[企業CD] = [B_勤怠実績申請F].[企業CD]
  AND [B_応援実績申請F].[年月日] = [B_勤怠実績申請F].[年月日]
@@ -1895,7 +1912,9 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  ON [B_期間別有休残F].[企業CD] = [B_勤怠実績申請F].[企業CD]
  AND [B_期間別有休残F].[社員CD] = [B_勤怠実績申請F].[社員CD]
  AND [B_期間別有休残F].[終了日] = '9999/99/99'
- WHERE [B_勤怠実績申請F].[企業CD] = :kigyoCode
+ WHERE [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時] = :createDateTime
+ AND [WB_勤怠実績ﾃﾞｰﾀ更新F].[AspitID] = :aspitId
+ AND [B_勤怠実績申請F].[企業CD] = :kigyoCode
  AND [B_勤怠実績申請F].[年月日] = :targetDate
  AND [B_勤怠実績申請F].[社員CD] = :employeeCode
  AND [B_勤怠実績申請F].[申請日時] = :applyDateTime
