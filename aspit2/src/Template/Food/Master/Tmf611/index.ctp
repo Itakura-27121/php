@@ -410,8 +410,8 @@ use App\View\AspitFoodView;
                 </td>
             <?php endif; ?>
             <?php if ((h($shainData['勤怠シフトアプリ使用フラグ']) === '1') and (h($searchFormData['fcMode']) <> FcMode::FC_SEE)): ?>
-                <td class="criteria-cell-label">
-                    <label>ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ</label>
+                <td class="criteria-cell-label" nowrap>
+                    <label>アプリパスワード</label>
                 </td>
                 <td colspan="3">
                     <?php if ($shainData['ｱﾌﾟﾘﾊﾟｽﾜｰﾄﾞ']): ?>
