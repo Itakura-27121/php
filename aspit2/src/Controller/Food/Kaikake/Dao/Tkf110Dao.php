@@ -22,7 +22,8 @@ use App\Common\Dao\Food\MControlDao;
  *
  * @category DataAccessObject
  * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
- *            Rev 19.5.27  No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 新規作成 by 松尾み
+ * @version  Rev 19.5.27  No.18_015 軽減税率対応(s-57) - ②受発注：入力機能 新規作成 by 松尾み
+ * @version  Rev 21.10.28 No.299 【保守対応】不参加仕入先に違算が発生している不具合 by 松尾
  */
 class Tkf110Dao extends BaseAspitFoodDao
 {
@@ -120,7 +121,7 @@ INSERT INTO [WK_買掛締仕入先明細]
 	   ,CASE WHEN ([パラメータ].[締年月] + '/' + RIGHT('0'+CONVERT(VARCHAR, [M_企業仕入先].[締日]),2)) < :ReducedTaxRateStartDay  THEN
 	      CASE WHEN ISNULL([仕入伝票].[仕入金額], 0) <> ISNULL([売上伝票].[売上金額], 0) AND NOT [M_仕入先].[発注区分] IN (3, 4) THEN 1 ELSE 0 END 
 	    ELSE 
-	      CASE WHEN ISNULL([仕入伝票].[違算フラグ],0) = 0 AND ISNULL([売上伝票].[違算フラグ],0) = 0 THEN 0 ELSE 1 END
+	      CASE WHEN (ISNULL([仕入伝票].[違算フラグ],0) = 0 AND ISNULL([売上伝票].[違算フラグ],0) = 0) OR [M_仕入先].[発注区分] IN (3, 4) THEN 0 ELSE 1 END
 	    END AS 違算区分
 	   ,CASE CONVERT(VARCHAR, [パラメータ].[締区分]) + CONVERT(VARCHAR, [パラメータ].[処理区分])
         WHEN '00' THEN CASE WHEN CONVERT(VARCHAR, GETDATE(), 111) <= [パラメータ].[締年月] + '/' + RIGHT('0'+CONVERT(VARCHAR, [M_企業仕入先].[締日]),2) THEN 2

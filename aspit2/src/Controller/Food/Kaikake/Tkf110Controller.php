@@ -27,11 +27,12 @@ use Cake\Event\Event;
  * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  * @version  Rev 18.6.1   月度判定不具合対応・初期値を修正 by 吉村
  * @version  Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
+ * @version  Rev 21.10.28 No.299 【保守対応】不参加仕入先に違算が発生している不具合 by 松尾
  */
 class Tkf110Controller extends BaseAspitKaikakeController
 {
     /** 画面Revision。 */
-    const REVISION = '20.8.27';
+    const REVISION = '21.10.28';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
