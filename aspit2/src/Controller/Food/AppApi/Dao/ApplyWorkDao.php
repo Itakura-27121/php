@@ -201,7 +201,7 @@ SQL;
     public function selectOuenSakiBushoList(string $kigyoCode, array $tenpoList): array
     {
         //SQL構築
-        /** @noinspection SqlResolve */
+        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 
 SELECT
@@ -337,12 +337,12 @@ SQL;
     public function selectWorkApplyList(AspitAppAccessData $accessData, string $from, string $to, string $kintaiShimeDate): array
     {
         //まず勤怠申請データ取得
-        /** @noinspection SqlResolve */
+        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<'SQL'
 SELECT
  targetDate
 ,CASE WHEN targetDate > :kintaiShimeDate THEN 1 ELSE 0 END AS editable
-,1 AS applyStatus
+,applyStatus
 ,approvalStatus
 ,勤務区分.workState
 ,勤務区分.workTypeCode
@@ -361,6 +361,7 @@ SELECT
  FROM
 (SELECT
  [年月日] AS targetDate
+,1 AS applyStatus
 ,[承認ステータス] AS approvalStatus
 ,[勤務区分] AS workTypeCode
 ,[出勤時間] AS workTimeF
@@ -401,6 +402,7 @@ SELECT
  UNION ALL
 SELECT
  [年月日] AS targetDate
+,0 AS applyStatus
 ,0 AS approvalStatus
 ,[勤務区分] AS workTypeCode
 ,[出勤時間] AS workTimeF
@@ -482,7 +484,7 @@ SQL;
      */
     public function selectOuenApplyList(AspitAppAccessData $accessData, string $from, string $to): array
     {
-        /** @noinspection SqlResolve */
+        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<'SQL'
 SELECT
  targetDate
@@ -492,6 +494,7 @@ SELECT
 ,[M_部署].[部署名称] AS bushoName
 ,ouenTimeF
 ,ouenTimeT
+,ISNULL(sourceOuenTimeF, '') AS sourceOuenTimeF
  FROM
 (SELECT
  [年月日] AS targetDate
@@ -499,6 +502,7 @@ SELECT
 ,[部署CD] AS bushoCode
 ,[応援開始時間] AS ouenTimeF
 ,[応援終了時間] AS ouenTimeT
+,[実績応援開始時間] AS sourceOuenTimeF
  FROM [B_応援実績申請F] WITH(NOLOCK)
  WHERE EXISTS
 (SELECT * FROM
@@ -520,6 +524,7 @@ SELECT
 ,[部署CD] AS bushoCode
 ,[応援開始時間] AS ouenTimeF
 ,[応援終了時間] AS ouenTimeF
+,[応援開始時間] AS sourceOuenTimeF
  FROM [B_応援実績F] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode_2
  AND [年月日] BETWEEN :to_2 AND :from_2
@@ -732,14 +737,15 @@ INSERT INTO [B_応援実績申請F]
 ,[部署CD]
 ,[応援開始時間]
 ,[応援終了時間]
+,[実績応援開始時間]
 ,[ユーザID]
 ,[更新日付]
 )
  VALUES
-(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))
+(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:sourceOuenTimeF,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))
 SQL;
         //SQLのVALUE部は置き換えを行う
-        $search = "(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))";
+        $search = "(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:sourceOuenTimeF,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))";
         $suffixList = [];
         $sqlValueList = [];
         foreach ($applyData['ouen'] as $index => $ouen) {
@@ -754,6 +760,7 @@ SQL;
 ,:bushoCode_$suffix
 ,:ouenTimeF_$suffix
 ,:ouenTimeT_$suffix
+,:sourceOuenTimeF_$suffix
 ,:userId_$suffix
 ,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
 )
@@ -774,6 +781,7 @@ VALUES;
             $stmt->bindIntValue("bushoCode_$suffix", $ouenData['bushoCode']);
             $stmt->bindStrValue("ouenTimeF_$suffix", $ouenData['ouenTimeF']);
             $stmt->bindStrValue("ouenTimeT_$suffix", $ouenData['ouenTimeT']);
+            $stmt->bindStrValue("sourceOuenTimeF_$suffix", $ouenData['sourceOuenTimeF']);
             $stmt->bindStrValue("userId_$suffix", $accessData->employeeCode());
             $orderNumber++;
         }
