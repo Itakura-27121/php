@@ -223,9 +223,9 @@ use App\View\AspitFoodView;
                     時点で切れている従業員を表示する
                 </td>
             </tr>
-            <?php if ($searchFormData['勤怠シフトアプリ使用フラグ'] === '1'): ?>
+            <?php if ((h($searchFormData['勤怠シフトアプリ使用フラグ']) === '1') and (h($searchFormData['fcMode']) <> FcMode::FC_SEE)): ?>
             <tr>
-                <td class="criteria-cell-label">
+                <td class="criteria-cell-label" nowrap>
                     <label>アプリパスワード</label>
                 </td>
                 <td class="cell-criteria-field" colspan="3">
