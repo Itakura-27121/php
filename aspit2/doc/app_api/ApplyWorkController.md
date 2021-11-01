@@ -79,6 +79,7 @@
                         + bushoName: `部署名称伍陸質捌玖拾壱弐参肆伍` (string) - 応援先部署名称
                         + ouenTimeF: `15:00` (string) - 応援開始時刻
                         + ouenTimeT: `18:00` (string) - 応援終了時刻
+                        + sourceOuenTimeF: `15:00` (string) - 実績応援開始時刻
 
 ### メモ
 
@@ -142,6 +143,7 @@
                 + bushoCode: 1234 (number) - 応援先部署CD
                 + ouenTimeF: `15:00` (string) - 応援開始時刻
                 + ouenTimeT: `18:00` (string) - 応援終了時刻
+                + sourceOuenTimeF: `15:00` (string) - 実績応援開始時刻
 + Response 200 (application/json)
     + Attributes
         + result: true (boolean) - 処理成否
