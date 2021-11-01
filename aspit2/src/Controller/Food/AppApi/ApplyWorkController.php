@@ -342,6 +342,11 @@ class ApplyWorkController extends BaseAppApiController
 
                 return ['result' => true, 'message' => ''];
             });
+            $date = date_create_immutable($requestData['targetDate']);
+            $list = $this->getListLogic($date, $date);
+            if ($list) {
+                $data['data'] = $list[0];
+            }
         } catch (AspitNoRecordException $e) {
             $this->logger->debug('ApplyWorkController->cancel()：承認または却下済');
             $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_FAILED_CANCEL_ALREADY_CONFIRMED)];

@@ -169,6 +169,34 @@
     + Attributes
         + result: true (boolean) - 処理成否
         + message: ` ` (string) - 結果メッセージ
+        + data (object) - 取消後データ
+          + targetDate: `2021/08/17` (number) - 対象日付
+          + editable: true (boolean) - 編集可否（勤怠締済の場合false）
+          + applyStatus: 0 (number) - 申請ステータス（0:未申請、1:申請済）
+          + approvalStatus: 0 (number) - 承認ステータス（0:未承認、1:承認、2:却下）
+          + workState: 0 (number) - 勤務状況（0:出勤、1:休暇）
+          + workTypeCode: 0 (number) - 勤務区分
+          + workTypeName: `通常` (number) - 勤務区分名称
+          + workTypeAbbr: `通常` (number) - 勤務区分略称
+          + workTimeF: `10:00` (string) - 出勤時刻
+          + workTimeT: `18:00` (string) - 退勤時刻
+          + rest1TimeF: `12:00` (string) - 休憩1開始時刻
+          + rest1TimeT: `13:00` (string) - 休憩1終了時刻
+          + rest2TimeF: ` ` (string) - 休憩2開始時刻
+          + rest2TimeT: ` ` (string) - 休憩2終了時刻
+          + rest3TimeF: ` ` (string) - 休憩3開始時刻
+          + rest3TimeT: ` ` (string) - 休憩3終了時刻
+          + reason: `理由参肆伍陸質捌玖拾壱弐参肆伍` (string) - 理由
+          + rejectReason: `理由参肆伍陸質捌玖拾壱弐参肆伍` (string) - 却下理由
+          + ouen (array[object], fixed-type) - 応援申請データのリスト
+            + (object)
+              + tenpoCode: 1234 (number) - 応援先店舗CD
+              + tenpoName: `店舗名称伍陸質捌玖拾壱弐参肆伍` (string) - 応援先店舗名称
+              + bushoCode: 1234 (number) - 応援先部署CD
+              + bushoName: `部署名称伍陸質捌玖拾壱弐参肆伍` (string) - 応援先部署名称
+              + ouenTimeF: `15:00` (string) - 応援開始時刻
+              + ouenTimeT: `18:00` (string) - 応援終了時刻
+              + sourceOuenTimeF: `15:00` (string) - 実績応援開始時刻
 
 ### メモ
 
