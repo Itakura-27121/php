@@ -342,7 +342,7 @@ SQL;
 SELECT
  targetDate
 ,CASE WHEN targetDate > :kintaiShimeDate THEN 1 ELSE 0 END AS editable
-,1 AS applyStatus
+,applyStatus
 ,approvalStatus
 ,勤務区分.workState
 ,勤務区分.workTypeCode
@@ -361,6 +361,7 @@ SELECT
  FROM
 (SELECT
  [年月日] AS targetDate
+,1 AS applyStatus
 ,[承認ステータス] AS approvalStatus
 ,[勤務区分] AS workTypeCode
 ,[出勤時間] AS workTimeF
@@ -401,6 +402,7 @@ SELECT
  UNION ALL
 SELECT
  [年月日] AS targetDate
+,0 AS applyStatus
 ,0 AS approvalStatus
 ,[勤務区分] AS workTypeCode
 ,[出勤時間] AS workTimeF
