@@ -643,7 +643,7 @@ function as_updateApprove(vData) {
                     as_waitApprove(json);
                 }, 10000);
             } else {
-                asShowLayerMessage(getAspitMessage(CODE_DB_ERROR));
+                asShowLayerMessage(json.resultMessage ? json.resultMessage : getAspitMessage(CODE_DB_ERROR));
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }

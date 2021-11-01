@@ -907,14 +907,18 @@ SQL;
         foreach ($ouenDataList as $ouenData) {
             $applyData = $ouenData + ['cellClass' => ['name', 'name', 'time', 'time', 'time', 'time', 'time', 'time', 'time', 'time']];
             $actualResult = null;
-            for ($index = 0; $index < $actualResultCount; $index++) {
-                if ($ouenData['店舗CD'] == $actualResultList[$index]['店舗CD'] && $ouenData['部署CD'] == $actualResultList[$index]['部署CD'] && !in_array($index, $usedIndexList)) {
-                    $actualResult = $actualResultList[$index];
-                    $usedIndexList[] = $index;
-                    break;
+            if ($ouenData['実績応援開始時間']) {
+                for ($index = 0; $index < $actualResultCount; $index++) {
+                    if ($ouenData['実績応援開始時間'] == $actualResultList[$index]['出勤時間'] && !in_array($index, $usedIndexList)) {
+                        $actualResult = $actualResultList[$index];
+                        $usedIndexList[] = $index;
+                        break;
+                    }
                 }
             }
             if ($actualResult) {
+                if ($applyData['店舗CD'] !== $actualResult['店舗CD']) $applyData['cellClass'][0] .= ' different';
+                if ($applyData['部署CD'] !== $actualResult['部署CD']) $applyData['cellClass'][1] .= ' different';
                 if ($applyData['出勤時間'] !== $actualResult['出勤時間']) $applyData['cellClass'][2] .= ' different';
                 if ($applyData['退勤時間'] !== $actualResult['退勤時間']) $applyData['cellClass'][3] .= ' different';
             } else {
@@ -1043,6 +1047,7 @@ SELECT
 ,'' AS 休憩2終了時間
 ,'' AS 休憩3開始時間
 ,'' AS 休憩3終了時間
+,[B_応援実績申請F].[実績応援開始時間]
  FROM [B_応援実績申請F] WITH(NOLOCK)
  LEFT JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [B_応援実績申請F].[企業CD]
@@ -1055,7 +1060,9 @@ SELECT
  AND [B_応援実績申請F].[社員CD] = :employeeCode
  AND [B_応援実績申請F].[申請日時] = :applyDateTime
  ORDER BY
- CASE WHEN [B_応援実績申請F].[応援開始時間] < :workTimeF THEN 1 ELSE 0 END
+ CASE WHEN [B_応援実績申請F].[実績応援開始時間] < :workTimeF_1 THEN 1 ELSE 0 END
+,[B_応援実績申請F].[実績応援開始時間]
+,CASE WHEN [B_応援実績申請F].[応援開始時間] < :workTimeF_2 THEN 1 ELSE 0 END
 ,[B_応援実績申請F].[応援開始時間]
 SQL;
         //プリペアドステートメント
@@ -1064,7 +1071,8 @@ SQL;
         $stmt->bindStrValue('targetDate', $targetDate);
         $stmt->bindIntValue('employeeCode', $employeeCode);
         $stmt->bindStrValue('applyDateTime', $applyDateTime);
-        $stmt->bindStrValue('workTimeF', $workTimeF);
+        $stmt->bindStrValue('workTimeF_1', $workTimeF);
+        $stmt->bindStrValue('workTimeF_2', $workTimeF);
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -1159,6 +1167,56 @@ SQL;
     //endregion
 
     //region approve()、reject()での利用メソッド群
+
+    /**
+     * [B_応援実績申請F].[実績応援開始時間]に紐づけ可能な[B_応援実績F]の存在チェック処理。
+     *
+     * 全て紐づく場合にtrueのため、[B_応援実績F]に結びつかない非nullの[実績応援開始時間]が一つでもあればfalse。
+     * ※勤怠実績が紐づかない場合はtrueを返す（紐づけ可能な実績応援開始時間が無いのでALLOK扱い）。
+     *
+     * @param array $summary 申請の概要情報
+     * @return bool [実績応援開始時間]に全て[B_応援実績F]が紐づく場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistAllApplyOuenSource(array $summary): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [B_勤怠実績申請F]
+ INNER JOIN [B_応援実績申請F]
+ ON [B_応援実績申請F].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [B_応援実績申請F].[年月日] = [B_勤怠実績申請F].[年月日]
+ AND [B_応援実績申請F].[社員CD] = [B_勤怠実績申請F].[社員CD]
+ AND [B_応援実績申請F].[申請日時] = [B_勤怠実績申請F].[申請日時]
+ WHERE [B_勤怠実績申請F].[企業CD] = :kigyoCode
+ AND [B_勤怠実績申請F].[年月日] = :targetDate
+ AND [B_勤怠実績申請F].[社員CD] = :employeeCode
+ AND [B_勤怠実績申請F].[申請日時] = :applyDateTime
+ AND [B_応援実績申請F].[実績応援開始時間] > ''
+ AND EXISTS (
+SELECT * FROM [B_勤怠実績F] WITH(NOLOCK)
+ WHERE [B_勤怠実績F].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [B_勤怠実績F].[年月日] = [B_勤怠実績申請F].[年月日]
+ AND [B_勤怠実績F].[社員CD] = [B_勤怠実績申請F].[社員CD]
+)
+ AND NOT EXISTS (
+SELECT * FROM [B_応援実績F]
+ WHERE [B_応援実績F].[企業CD] = [B_応援実績申請F].[企業CD]
+ AND [B_応援実績F].[年月日] = [B_応援実績申請F].[年月日]
+ AND [B_応援実績F].[社員CD] = [B_応援実績申請F].[社員CD]
+ AND [B_応援実績F].[店舗CD] = [B_応援実績申請F].[店舗CD]
+ AND [B_応援実績F].[応援開始時間] = [B_応援実績申請F].[実績応援開始時間]
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $summary['企業CD']);
+        $stmt->bindStrValue('targetDate', $summary['年月日']);
+        $stmt->bindIntValue('employeeCode', $summary['社員CD']);
+        $stmt->bindStrValue('applyDateTime', $summary['申請日時']);
+        //１件でも紐づかないものがあればfalseなの反転
+        return !$stmt->selectExistData();
+    }
 
     /**
      * [WTB_勤怠実績_勤怠申請承認時履歴]および[WTB_応援実績_勤怠申請承認時履歴]の登録処理。
@@ -1870,8 +1928,7 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  ON [B_応援実績F].[企業CD] = [B_応援実績申請F].[企業CD]
  AND [B_応援実績F].[年月日] = [B_応援実績申請F].[年月日]
  AND [B_応援実績F].[社員CD] = [B_応援実績申請F].[社員CD]
- AND [B_応援実績F].[店舗CD] = [B_応援実績申請F].[店舗CD]
- AND [B_応援実績F].[応援開始時間] = [B_応援実績申請F].[応援開始時間]
+ AND [B_応援実績F].[応援開始時間] = [B_応援実績申請F].[実績応援開始時間]
  LEFT JOIN [B_勤怠実績締F] AS 勤怠実績締F_企業 WITH(NOLOCK)
  ON 勤怠実績締F_企業.[企業CD] = [B_勤怠実績申請F].[企業CD]
  AND 勤怠実績締F_企業.[店舗CD] = 0

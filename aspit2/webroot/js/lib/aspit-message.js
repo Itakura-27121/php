@@ -3,7 +3,7 @@
 /**
  * メッセージ定義JavaScriptファイル。
  *
- * @version 21.10.22.114453
+ * @version 21.11.1.141632
  */
 
 var CODE_SUCCESSFUL = 0;
@@ -103,6 +103,7 @@ var CODE_FOOD_REQUIRED_BUTTON_FOR_EDIT = 4019;
 var CODE_FOOD_REQUIRED_SELECT_COLUMNS_FOR_FIXED = 4020;
 var CODE_FOOD_FIXED_ITEM_CAN_NOT_RELEASE = 4021;
 var CODE_FOOD_VALIDATE_SELECTION_REQUIRED_DELETE_SHOKUZAI = 4022;
+var CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED = 4023;
 var CODE_APP_AUTHENTICATION_ERROR = 5001;
 var CODE_APP_UNDER_MAINTENANCE = 5002;
 var CODE_APP_INVALID_PASSWORD = 5003;
@@ -413,6 +414,9 @@ function getAspitMessage(code)
         break;
     case 4022:
         message = "対象が選択されていません。\n検索結果より、削除予定を解除する食材を選択してください。\n（複数選択可）";
+        break;
+    case 4023:
+        message = "勤怠申請以降に応援情報が更新されているため承認できません。\n必要な場合は、勤怠申請からやりなおしてください。";
         break;
     case 5001:
         message = "認証エラーです。";
