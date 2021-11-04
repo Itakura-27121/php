@@ -428,6 +428,10 @@ class Tbf370Controller extends BaseAspitKintaiController
                         $resultMessage = $e->getMessage();
                     }
                     break;
+                case KintaiCommonResultCode::ERROR_LACK_PAID_VACATION:
+                    //有休残日数不足
+                    $resultMessage = "有休日数が不足しているため、承認できません。";
+                    break;
                 case KintaiCommonResultCode::ERROR_KEY_DUPLICATE:
                     //「同一社員、年月日」でシフトがかぶる場合
                     $resultMessage = "シフト重複のため処理できません。";
