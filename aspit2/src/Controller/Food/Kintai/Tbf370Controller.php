@@ -334,40 +334,44 @@ class Tbf370Controller extends BaseAspitKintaiController
         $requestData = $this->request->getData() + ['createDateTime' => '', 'rowNumber' => ''];
         $createDateTime = $requestData['createDateTime'];
         $rowNumber = $requestData['rowNumber'];
+        $shoriId = '';
+        $batchId = '';
         $updateKintaiDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         $dao = new Tbf370Dao($this);
 
         try {
             //・申請の概要情報取得
             $summary = $dao->selectSearchMeisaiRow($createDateTime, $rowNumber);
-            //・[B_勤怠実績F]および、[B_応援実績F]のレコードを[WTB_勤怠実績_勤怠申請承認時履歴]および[WTB_応援実績_勤怠申請承認時履歴]に登録
-            $dao->insertWorkHistoryFromActualResult($summary, $updateKintaiDateTime);
 
-            //・申請情報を[WB_勤怠実績ﾃﾞｰﾀ更新F]へ登録
-            $dao->insertWBKintaiUpdateTable($summary, $updateKintaiDateTime);
-
-            //勤怠共通更新処理
-            $kintaiDao = new KintaiDao($this);
-            $criteria = new PersonalCostCriteria([
-                'createDateTime' => $updateKintaiDateTime,
-                'kigyoCode'      => $summary['企業CD'],
-                'shainCode'      => $summary['社員CD'],
-                'nengappi'       => $summary['年月日'],
-                'exeStartKubun'  => PersonalCostCriteria::EXE_START_KUBUN_KINTAI
-            ]);
-            $result = $this->updateKintaiTableBatch($kintaiDao, $criteria);
-            $shoriId = $result['shoriId'];
-            $batchId = $result['batchId'];
-
-            $this->logger->debug('Tbf370Controller->updateApprove：承認処理起動成功');
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '';
+            //・承認可否チェック
+            if ($dao->selectExistAllApplyOuenSource($summary)) {
+                //・[B_勤怠実績F]および、[B_応援実績F]のレコードを[WTB_勤怠実績_勤怠申請承認時履歴]および[WTB_応援実績_勤怠申請承認時履歴]に登録
+                $dao->insertWorkHistoryFromActualResult($summary, $updateKintaiDateTime);
+                //・申請情報を[WB_勤怠実績ﾃﾞｰﾀ更新F]へ登録
+                $dao->insertWBKintaiUpdateTable($summary, $updateKintaiDateTime);
+                //勤怠共通更新処理
+                $kintaiDao = new KintaiDao($this);
+                $criteria = new PersonalCostCriteria([
+                    'createDateTime' => $updateKintaiDateTime,
+                    'kigyoCode'      => $summary['企業CD'],
+                    'shainCode'      => $summary['社員CD'],
+                    'nengappi'       => $summary['年月日'],
+                    'exeStartKubun'  => PersonalCostCriteria::EXE_START_KUBUN_KINTAI
+                ]);
+                $result = $this->updateKintaiTableBatch($kintaiDao, $criteria);
+                $shoriId = $result['shoriId'];
+                $batchId = $result['batchId'];
+                $this->logger->debug('Tbf370Controller->updateApprove：承認処理起動成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '';
+            } else {
+                $resultCode = CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED;
+                $resultMessage = getAspitMessage(CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED);
+            }
         } catch (AspitException $e) {
             $this->logger->error('Tbf370Controller->updateApprove：承認処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $shoriId = '';
-            $batchId = '';
         }
 
         //・JSON形式で結果返却
@@ -423,6 +427,10 @@ class Tbf370Controller extends BaseAspitKintaiController
                         $resultCode = $e->getCode();
                         $resultMessage = $e->getMessage();
                     }
+                    break;
+                case KintaiCommonResultCode::ERROR_LACK_PAID_VACATION:
+                    //有休残日数不足
+                    $resultMessage = "有休日数が不足しているため、承認できません。";
                     break;
                 case KintaiCommonResultCode::ERROR_KEY_DUPLICATE:
                     //「同一社員、年月日」でシフトがかぶる場合
