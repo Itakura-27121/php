@@ -174,6 +174,9 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandGotoTbf370":
                 //勤怠承認一覧（コマンドリスト）
+                if (aspit.isFunction(afConfirmForPageClosing) && !afConfirmForPageClosing()) {
+                    break;
+                }
                 gotoTbf370Form.submit();
                 break;
             case "commandBack":

@@ -389,8 +389,6 @@ use App\View\AspitFoodView;
     <?php $urlAdd = ''; ?>
 <?php endif; ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTbf370Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tbf370', '_base' => false])]); ?>
-
 <?php if ($searchFormData['returnToTbr020']): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'returnToTbr020Form', 'type' => 'post', 'url' => '/food/kintai/tbr020' . $urlAdd]); ?>
     <?= $this->AspitFood->hidden('isReturnToThis', ['val' => '1']); ?>
@@ -414,3 +412,6 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTbf370Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tbf370', '_base' => false])]); ?>
+<?= $this->AspitFood->formEnd(); ?>
