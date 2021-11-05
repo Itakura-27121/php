@@ -49,11 +49,12 @@ use Exception;
  * @version  Rev 20.8.17  【保守対応】勤怠入力がエラーになって開けない(help-5878) by tamura
  * @version  Rev 20.8.26  【保守対応】反映されている交通費がおかしい(help-5805) by 西野
  * @version  Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 class Tbf050Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.8.27';
+    const REVISION = '21.9.29';
     /** 表示件数初期値。 */
     const SEARCHED_RECORD_LIMIT_OVER = 1000;
 
@@ -111,6 +112,9 @@ class Tbf050Controller extends BaseAspitKintaiController
             $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
             return;
         }
+
+        //[M_勤怠基本]から勤怠申請使用フラグ,勤怠シフトアプリ使用フラグ取得
+        $KintaiShinseiAndKintaiAppUseFlag = $dao->selectKintaiShinseiAndKintaiAppUseFlag($this->getWorkComCode());
 
         //[TMP_店舗別勤怠基本]データ作成(全店舗分)
         $this->logger->debug('Tbf050Controller->index：[TMP_店舗別勤怠基本]データ作成(全店舗分)');
@@ -275,7 +279,7 @@ class Tbf050Controller extends BaseAspitKintaiController
         }
 
         //画面固有View変数の初期化
-        $this->set(compact('minYear', 'maxYear', 'searchFormData', 'defaultDate', 'defaultGetsudo', 'defaultDatePrev', 'isTenpoCheck', 'bushoKanriUnit'));
+        $this->set(compact('minYear', 'maxYear', 'searchFormData', 'defaultDate', 'defaultGetsudo', 'defaultDatePrev', 'isTenpoCheck', 'bushoKanriUnit', 'KintaiShinseiAndKintaiAppUseFlag'));
     }
 
     /**
