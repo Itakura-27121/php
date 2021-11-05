@@ -1405,7 +1405,9 @@ SQL;
         //SQL構築
         $sql = '';
         $sql .= ' SELECT ';
-        $sql .= str_replace('社員CD', '表示用社員CD AS 社員CD', $itemList);
+        $sql .= str_replace('企業CD', 'M_社員.企業CD', $itemList);
+        $sql  = str_replace('社員CD', '表示用社員CD AS 社員CD', $sql);
+        $sql  = str_replace('勤怠申請店舗承認フラグ', 'ISNULL( 店舗承認フラグ , 0) AS 勤怠申請店舗承認フラグ', $sql);
         $sql .= ' FROM M_社員 WITH(NOLOCK)';
         $sql .= ' LEFT JOIN M_勤怠申請承認設定 WITH (NOLOCK)';
         $sql .= '    ON M_勤怠申請承認設定.企業CD = M_社員.企業CD ';

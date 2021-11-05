@@ -64,7 +64,7 @@ class Tmf610Controller extends BaseAspitMasterController
 
     /** @var array 社員マスタ項目リスト。 */
     private $employeeMasterItemList = [
-        'M_社員.企業CD',
+        '企業CD',
         '社員CD',
         '社員区分',
         '氏名',
@@ -249,7 +249,7 @@ class Tmf610Controller extends BaseAspitMasterController
         '変形労働ﾊﾟﾀｰﾝCD',
         '所定時間',
         '有休ﾊﾟﾀｰﾝCD',
-        'isnull( 店舗承認フラグ , 0) as 勤怠申請店舗承認フラグ',
+        '勤怠申請店舗承認フラグ',
     ];
 
     /**
