@@ -1,5 +1,6 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
+/*global gotoTbf370Form: false */
 /*global meisaiForm: false */
 /*global insertForm: false */
 /*global tenpoCheckForm: false */
@@ -124,6 +125,11 @@ var WORK_TYPE_LEGAL_HOLIDAY = "02111"; //公休
  * @version Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） 部署セレクトに「ignoreWorkTenpo」オプションの追加 by 吉村
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ */
+
+/**
+ * @typedef {Object} gotoTbf370Form 勤怠承認一覧へ遷移フォーム
  */
 
 //DateObj
@@ -165,6 +171,13 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandCheckTenpo":
                 //店舗確認（コマンドリスト）
                 asOnClickCheckTenpo();
+                break;
+            case "commandGotoTbf370":
+                //勤怠承認一覧（コマンドリスト）
+                if (aspit.isFunction(afConfirmForPageClosing) && !afConfirmForPageClosing()) {
+                    break;
+                }
+                gotoTbf370Form.submit();
                 break;
             case "commandBack":
                 //戻る（コマンドリスト）

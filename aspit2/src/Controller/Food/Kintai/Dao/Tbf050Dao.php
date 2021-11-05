@@ -30,6 +30,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 20.8.17  【保守対応】勤怠入力がエラーになって開けない(help-5878) by tamura
  * @version  Rev 20.8.26  【保守対応】反映されている交通費がおかしい(help-5805) by 西野
  * @version  Rev 21.6.4   【保守対応】勤怠実績の修正データ検索(help-6766) by 鈴木
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -75,6 +76,31 @@ class Tbf050Dao extends BaseKintaiDao
     public function __construct(AspitItem $info)
     {
         parent::__construct($info);
+    }
+
+    /**
+     * 勤怠申請使用フラグ,勤怠シフトアプリ使用フラグ取得
+     *
+     * @param string $kigyoCode 企業CD
+     * @return array 勤怠申請使用フラグ,勤怠シフトアプリ使用フラグ
+     * @throws AspitNoRecordException データ無し時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectKintaiShinseiAndKintaiAppUseFlag($kigyoCode): array
+    {
+        $sql = <<<SQL
+SELECT
+  勤怠申請使用フラグ, 勤怠シフトアプリ使用フラグ
+FROM
+  M_勤怠基本 WITH(NOLOCK)
+WHERE
+  企業CD = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        return $stmt->selectFirstRow();
     }
 
     /**
@@ -5602,7 +5628,7 @@ SQL;
 UPDATE WB_勤怠実績ﾃﾞｰﾀ更新F SET
 対象ﾌﾗｸﾞ = 1
 FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
-INNER JOIN 
+INNER JOIN
 (SELECT
   WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID
  ,WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時
@@ -6850,7 +6876,7 @@ SQL;
         $sql = <<<SQL
 SELECT TMP.店舗CD, TMP.店舗名称
 FROM (
-SELECT DISTINCT 
+SELECT DISTINCT
  WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD
 ,店舗名称
 FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
@@ -6860,7 +6886,7 @@ AND WB_勤怠実績ﾃﾞｰﾀ更新F.店舗CD = M_店舗.店舗CD
 WHERE 作成日時 = :createDateTime_1
 AND AspitID = :aspitId_1
 UNION
-SELECT DISTINCT 
+SELECT DISTINCT
  WB_勤怠実績ﾃﾞｰﾀ更新F.応援先店舗CD AS 店舗CD
 ,店舗名称
 FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
@@ -7185,7 +7211,7 @@ ON WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = 更新元.AspitID
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = 更新元.作成日時
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = 更新元.企業CD
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = 更新元.社員CD
-AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = 更新元.年月日 
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = 更新元.年月日
 WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_3
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_3
 AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 0

@@ -27,9 +27,11 @@ use App\View\AspitFoodView;
  * @var string        $defaultDatePrev
  * @var string        $isTenpoCheck
  * @var string        $bushoKanriUnit
+ * @var string        $KintaiShinseiAndKintaiAppUseFlag
  * @version  18.2.15  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  * @version  19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
+ * @version  21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 ?>
 
@@ -40,6 +42,9 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
+<?php if (($KintaiShinseiAndKintaiAppUseFlag['勤怠申請使用フラグ'] === '1') && ($KintaiShinseiAndKintaiAppUseFlag['勤怠シフトアプリ使用フラグ'] === '1')): ?>
+    <li id="commandGotoTbf370" class="text-button command-button">勤怠承認<br>一覧</li>
+<?php endif; ?>
 <?php if ($searchFormData['returnToTbr020'] || $searchFormData['returnToTbf080']): ?>
     <li id="commandBack" class="text-button command-button">戻る</li>
 <?php endif; ?>
@@ -407,3 +412,6 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('fcmode', ['val' => '1']); ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
+
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTbf370Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tbf370', '_base' => false])]); ?>
+<?= $this->AspitFood->formEnd(); ?>
