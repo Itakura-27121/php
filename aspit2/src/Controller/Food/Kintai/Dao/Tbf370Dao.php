@@ -1458,9 +1458,6 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[交通費支払元]
 ,[勤怠締集計]
 ,[勤怠締企業]
-,[勤怠締店舗]
-,[勤怠ｺﾝﾄﾛｰﾙ企業]
-,[勤怠ｺﾝﾄﾛｰﾙ店舗]
 ,[WEB修正区分]
 ,[店舗確認済]
 ,[打刻差異]
@@ -1511,7 +1508,7 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,1 AS [対象ﾌﾗｸﾞ]
 ,0 AS [応援ﾌﾗｸﾞ]
 ,[M_企業修正].[勤怠確認区分] AS [勤怠ﾁｪｯｸ区分]
-,0 AS [確認ﾌﾗｸﾞ]
+,CASE WHEN [B_勤怠実績F].[確認ﾌﾗｸﾞ] IS NULL THEN 0 ELSE [B_勤怠実績F].[確認ﾌﾗｸﾞ] END AS [確認ﾌﾗｸﾞ]
 ,[B_勤怠実績申請F].[企業CD]
 ,[M_店舗].[FCｵｰﾅｰ企業CD]
 ,[M_企業修正].[ＦＣ店舗設定]
@@ -1568,12 +1565,6 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  THEN 0
  ELSE 1
  END AS [勤怠締企業]
-,CASE WHEN (CASE WHEN [M_社員].[社員区分] = 0 THEN 勤怠実績締F_店舗.[締年月度] ELSE 勤怠実績締F_店舗.[締年月度PA] END) IS NULL
- THEN 0
- ELSE 1
- END AS [勤怠締店舗]
-,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_企業.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ企業]
-,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_店舗.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ店舗]
 ,[TMP_店舗別勤怠基本].[WEB修正区分] * :isTenpo_1 AS [WEB修正区分]
 ,CASE WHEN [B_勤怠実績確認F].[企業CD] IS NULL THEN 0 ELSE 1 END AS [店舗確認済]
 ,0 AS [打刻差異]
@@ -1643,17 +1634,6 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  LEFT JOIN [B_勤怠実績締F] AS 勤怠実績締F_企業 WITH(NOLOCK)
  ON 勤怠実績締F_企業.[企業CD] = [B_勤怠実績申請F].[企業CD]
  AND 勤怠実績締F_企業.[店舗CD] = 0
- LEFT JOIN [B_勤怠実績締F] AS 勤怠実績締F_店舗 WITH(NOLOCK)
- ON 勤怠実績締F_店舗.[企業CD] = [M_店舗].[企業CD]
- AND 勤怠実績締F_店舗.[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_勤怠ｺﾝﾄﾛｰﾙ] AS 勤怠コントロール_企業 WITH(NOLOCK)
- ON 勤怠コントロール_企業.[企業CD] = [B_勤怠実績申請F].[企業CD]
- AND 勤怠コントロール_企業.[店舗CD] = 0
- AND 勤怠コントロール_企業.[PA識別ﾌﾗｸﾞ] = CASE WHEN [M_社員].[社員区分] = 0 THEN 0 ELSE 1 END
- LEFT JOIN [M_勤怠ｺﾝﾄﾛｰﾙ] AS 勤怠コントロール_店舗 WITH(NOLOCK)
- ON 勤怠コントロール_店舗.[企業CD] = [M_店舗].[企業CD]
- AND 勤怠コントロール_店舗.[店舗CD] = [M_店舗].[店舗CD]
- AND 勤怠コントロール_店舗.[PA識別ﾌﾗｸﾞ] = CASE WHEN [M_社員].[社員区分] = 0 THEN 0 ELSE 1 END
  LEFT JOIN [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK)
  ON [VM_勤怠基本勤務区分設定2018].[企業CD] = [M_店舗].[企業CD]
  AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [M_店舗].[店舗CD]
@@ -1720,7 +1700,6 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[対象ﾌﾗｸﾞ]
 ,[応援ﾌﾗｸﾞ]
 ,[勤怠ﾁｪｯｸ区分]
-,[確認ﾌﾗｸﾞ]
 ,[企業CD]
 ,[FCｵｰﾅｰ企業CD]
 ,[ＦＣ店舗設定]
@@ -1759,9 +1738,6 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[交通費支払元]
 ,[勤怠締集計]
 ,[勤怠締企業]
-,[勤怠締店舗]
-,[勤怠ｺﾝﾄﾛｰﾙ企業]
-,[勤怠ｺﾝﾄﾛｰﾙ店舗]
 ,[WEB修正区分]
 ,[店舗確認済]
 ,[打刻差異]
@@ -1812,7 +1788,6 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,1 AS [対象ﾌﾗｸﾞ]
 ,1 AS [応援ﾌﾗｸﾞ]
 ,[M_企業修正].[勤怠確認区分] AS [勤怠ﾁｪｯｸ区分]
-,0 AS [確認ﾌﾗｸﾞ]
 ,[WB_勤怠実績ﾃﾞｰﾀ更新F].[企業CD]
 ,[M_店舗].[FCｵｰﾅｰ企業CD]
 ,[M_企業修正].[ＦＣ店舗設定]
@@ -1854,12 +1829,6 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  THEN 0
  ELSE 1
  END AS [勤怠締企業]
-,CASE WHEN (CASE WHEN [M_社員].[社員区分] = 0 THEN 勤怠実績締F_店舗.[締年月度] ELSE 勤怠実績締F_店舗.[締年月度PA] END) IS NULL
- THEN 0
- ELSE 1
- END AS [勤怠締店舗]
-,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_企業.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ企業]
-,CASE WHEN [B_勤怠実績申請F].[年月日] <= 勤怠コントロール_店舗.[日付] THEN 0 ELSE 1 END AS [勤怠ｺﾝﾄﾛｰﾙ店舗]
 ,[TMP_店舗別勤怠基本].[WEB修正区分] * :isTenpo_1 AS [WEB修正区分]
 ,CASE WHEN [B_勤怠実績確認F].[企業CD] IS NULL THEN 0 ELSE 1 END AS [店舗確認済]
 ,0 AS [打刻差異]
@@ -1932,17 +1901,6 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  LEFT JOIN [B_勤怠実績締F] AS 勤怠実績締F_企業 WITH(NOLOCK)
  ON 勤怠実績締F_企業.[企業CD] = [B_勤怠実績申請F].[企業CD]
  AND 勤怠実績締F_企業.[店舗CD] = 0
- LEFT JOIN [B_勤怠実績締F] AS 勤怠実績締F_店舗 WITH(NOLOCK)
- ON 勤怠実績締F_店舗.[企業CD] = [M_店舗].[企業CD]
- AND 勤怠実績締F_店舗.[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_勤怠ｺﾝﾄﾛｰﾙ] AS 勤怠コントロール_企業 WITH(NOLOCK)
- ON 勤怠コントロール_企業.[企業CD] = [B_勤怠実績申請F].[企業CD]
- AND 勤怠コントロール_企業.[店舗CD] = 0
- AND 勤怠コントロール_企業.[PA識別ﾌﾗｸﾞ] = CASE WHEN [M_社員].[社員区分] = 0 THEN 0 ELSE 1 END
- LEFT JOIN [M_勤怠ｺﾝﾄﾛｰﾙ] AS 勤怠コントロール_店舗 WITH(NOLOCK)
- ON 勤怠コントロール_店舗.[企業CD] = [M_店舗].[企業CD]
- AND 勤怠コントロール_店舗.[店舗CD] = [M_店舗].[店舗CD]
- AND 勤怠コントロール_店舗.[PA識別ﾌﾗｸﾞ] = CASE WHEN [M_社員].[社員区分] = 0 THEN 0 ELSE 1 END
  LEFT JOIN [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK)
  ON [VM_勤怠基本勤務区分設定2018].[企業CD] = [M_店舗].[企業CD]
  AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [M_店舗].[店舗CD]
