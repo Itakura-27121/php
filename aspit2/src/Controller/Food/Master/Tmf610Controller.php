@@ -705,6 +705,7 @@ class Tmf610Controller extends BaseAspitMasterController
         //・変数初期化処理
         $employeeMasterItemList = $this->employeeMasterItemList;
         if($this->getFCMode() === FcMode::FC_SEE){
+            //ジー機能の場合は”勤怠申請店舗承認フラグ”の項目を削除
             $result = array_search('勤怠申請店舗承認フラグ', $employeeMasterItemList);
             unset($employeeMasterItemList[$result]);
         }
