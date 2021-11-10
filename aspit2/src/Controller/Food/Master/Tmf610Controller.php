@@ -436,7 +436,7 @@ class Tmf610Controller extends BaseAspitMasterController
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             //店舗ログオン
             $meisaiFormData['colSpan'] = '5';
-        } elseif ($meisaiFormData['fcMode'] === FcMode::FC_SEE) {
+        } elseif ($meisaiFormData['fcmode'] === FcMode::FC_SEE) {
             //ジーログオン
             $meisaiFormData['colSpan'] = '8';
         } else {
@@ -464,7 +464,7 @@ class Tmf610Controller extends BaseAspitMasterController
 
         try {
             //[TMP_店舗別勤怠基本]を生成
-            $criteria = ['fcmode' => $meisaiFormData['fcMode'], 'tenpoKubun' => $this->getTenpoKubun()];
+            $criteria = ['fcmode' => $meisaiFormData['fcmode'], 'tenpoKubun' => $this->getTenpoKubun()];
             $selectboxTenpoDao = new SelectboxTenpoDao($this);
             $KintaiMasterDao = new KintaiMasterDao($this);
             $temp = $selectboxTenpoDao->selectList($criteria);
@@ -703,9 +703,14 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->logger->access('従業員マスタ(ダウンロード)');
 
         //・変数初期化処理
+        $employeeMasterItemList = $this->employeeMasterItemList;
+        if($this->getFCMode() === FcMode::FC_SEE){
+            $result = array_search('勤怠申請店舗承認フラグ', $employeeMasterItemList);
+            unset($employeeMasterItemList[$result]);
+        }
         $searchFormData = $this->request->getData() + [
                 'createDateTime' => '',
-                'headerItem'     => implode(',', $this->employeeMasterItemList),
+                'headerItem'     => implode(',', $employeeMasterItemList),
             ];
         $searchFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
         $dao = new Tmf610Dao($this);

@@ -34,7 +34,7 @@
  * @property {Object} kanriKubunConditions
  * @property {Object} displayOrder
  * @property {Object} pageLimit
- * @property {Object} fcMode
+ * @property {Object} fcmode
  * @property {Object} workUserType
  * @property {Object} appPassword
  */
@@ -102,7 +102,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "commandUpload":
                 //アップロード（コマンドリスト）
-                if ($("#fcMode").val() === "0") {
+                if ($("#fcmode").val() === "0") {
                     pageMoveToTmf670Form.submit();
                 } else {
                     pageMoveToTmf671Form.submit();
@@ -423,7 +423,7 @@ function asInitialize(vResetFlg) {
     //セレクトボックス全部クリア
     $("#kigyo, #tenpo, #busho, #kanriKubun").empty();
     //セレクトボックス初期化処理
-    if ($(searchForm.fcMode).val() === "1") {
+    if ($(searchForm.fcmode).val() === "1") {
         //企業初期化
         //->店舗＆管理区分初期化
         //->部署初期化
