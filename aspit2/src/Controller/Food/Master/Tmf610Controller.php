@@ -266,7 +266,7 @@ class Tmf610Controller extends BaseAspitMasterController
         }
         if($this->getFCMode() <> FcMode::FC_SEE) {
             //ジー機能でない場合は”勤怠申請店舗承認フラグ”の項目を追加
-            $this->employeeMasterItemList[] = ['勤怠申請店舗承認フラグ'];
+            $this->employeeMasterItemList[] = '勤怠申請店舗承認フラグ';
         }
     }
 
