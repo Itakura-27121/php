@@ -249,7 +249,6 @@ class Tmf610Controller extends BaseAspitMasterController
         '変形労働ﾊﾟﾀｰﾝCD',
         '所定時間',
         '有休ﾊﾟﾀｰﾝCD',
-        '勤怠申請店舗承認フラグ',
     ];
 
     /**
@@ -264,6 +263,10 @@ class Tmf610Controller extends BaseAspitMasterController
         if ($this->isPopupRequest()) {
             //「popup=1」が指定された場合、ポップアップ画面として扱う
             $this->setIsPopup();
+        }
+        if($this->getFCMode() <> FcMode::FC_SEE) {
+            //ジー機能でない場合は”勤怠申請店舗承認フラグ”の項目を追加
+            $this->employeeMasterItemList[] = ['勤怠申請店舗承認フラグ'];
         }
     }
 
@@ -703,15 +706,9 @@ class Tmf610Controller extends BaseAspitMasterController
         $this->logger->access('従業員マスタ(ダウンロード)');
 
         //・変数初期化処理
-        $employeeMasterItemList = $this->employeeMasterItemList;
-        if($this->getFCMode() === FcMode::FC_SEE){
-            //ジー機能の場合は”勤怠申請店舗承認フラグ”の項目を削除
-            $result = array_search('勤怠申請店舗承認フラグ', $employeeMasterItemList);
-            unset($employeeMasterItemList[$result]);
-        }
         $searchFormData = $this->request->getData() + [
                 'createDateTime' => '',
-                'headerItem'     => implode(',', $employeeMasterItemList),
+                'headerItem'     => implode(',', $this->employeeMasterItemList),
             ];
         $searchFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
         $dao = new Tmf610Dao($this);
