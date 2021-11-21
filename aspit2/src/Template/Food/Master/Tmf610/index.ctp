@@ -259,7 +259,7 @@ use App\View\AspitFoodView;
         </table>
     </div>
 </div>
-<?= $this->AspitFood->hidden('fcMode', ['val' => h($searchFormData['fcMode'])]); ?>
+<?= $this->AspitFood->hidden('fcmode', ['val' => h($searchFormData['fcMode'])]); ?>
 <?= $this->AspitFood->hidden('workUserType', ['val' => $this->getAspitSession()->workUserType()]); ?>
 <?= $this->AspitFood->hidden('retryCount', ['val' => '0']); ?>
 <?= $this->AspitFood->formEnd(); ?>

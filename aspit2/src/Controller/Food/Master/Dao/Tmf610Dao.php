@@ -391,7 +391,7 @@ SQL;
             . '   ON 勤怠実績.企業CD = 従業員.企業CD'
             . '   AND 勤怠実績.社員CD = 従業員.社員CD';
 
-        if ($criteria['fcMode'] === FcMode::FC_SEE) {
+        if ($criteria['fcmode'] === FcMode::FC_SEE) {
             $sql .= ' WHERE M_店舗.FCｵｰﾅｰ企業CD = :kigyoCode_1';
             if ($criteria['kigyo'] !== '0' || ($criteria['tenpoPkey'] !== self::ALL_TENPO_ALL && $criteria['tenpoPkey'] !== self::ALL_TENPO_SHAIN)) {
                 $sql .= ' AND 従業員.企業CD = :kigyoCode_2';
@@ -678,7 +678,7 @@ SQL;
                 }
             }
         }
-        if ($criteria['fcMode'] === FcMode::FC_SEE) {
+        if ($criteria['fcmode'] === FcMode::FC_SEE) {
             $stmtTemp->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
             if ($criteria['kigyo'] !== '0') {
                 $stmtTemp->bindIntValue('kigyoCode_2', $criteria['kigyo']);
@@ -1405,13 +1405,17 @@ SQL;
         //SQL構築
         $sql = '';
         $sql .= ' SELECT ';
-        $sql .= str_replace('企業CD', 'M_社員.企業CD', $itemList);
-        $sql  = str_replace('社員CD', '表示用社員CD AS 社員CD', $sql);
-        $sql  = str_replace('勤怠申請店舗承認フラグ', 'isnull(Convert(int, 店舗承認フラグ), 0) as 勤怠申請店舗承認フラグ', $sql);
+        $sql .= str_replace('社員CD', '表示用社員CD AS 社員CD', $itemList);
+        if($criteria['fcmode'] <> FcMode::FC_SEE) {
+            $sql = str_replace('企業CD', 'M_社員.企業CD', $sql);
+            $sql = str_replace('勤怠申請店舗承認フラグ', 'ISNULL( CONVERT( INT, 店舗承認フラグ), 0) AS 勤怠申請店舗承認フラグ', $sql);
+        }
         $sql .= ' FROM M_社員 WITH(NOLOCK)';
-        $sql .= ' LEFT JOIN M_勤怠申請承認設定 WITH (NOLOCK)';
-        $sql .= '    ON M_勤怠申請承認設定.企業CD = M_社員.企業CD ';
-        $sql .= '   AND M_勤怠申請承認設定.社員CD = M_社員.社員CD ';
+        if($criteria['fcmode'] <> FcMode::FC_SEE) {
+            $sql .= ' LEFT JOIN M_勤怠申請承認設定 WITH (NOLOCK)';
+            $sql .= '    ON M_勤怠申請承認設定.企業CD = M_社員.企業CD ';
+            $sql .= '   AND M_勤怠申請承認設定.社員CD = M_社員.社員CD ';
+        }
         $sql .= ' INNER JOIN W_抽出条件_選択社員 WITH(NOLOCK)';
         $sql .= '    ON W_抽出条件_選択社員.作成日時 = :createDataTime ';
         $sql .= '   AND W_抽出条件_選択社員.AspitID = :aspitId ';

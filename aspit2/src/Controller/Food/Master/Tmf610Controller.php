@@ -249,7 +249,6 @@ class Tmf610Controller extends BaseAspitMasterController
         '変形労働ﾊﾟﾀｰﾝCD',
         '所定時間',
         '有休ﾊﾟﾀｰﾝCD',
-        '勤怠申請店舗承認フラグ',
     ];
 
     /**
@@ -264,6 +263,10 @@ class Tmf610Controller extends BaseAspitMasterController
         if ($this->isPopupRequest()) {
             //「popup=1」が指定された場合、ポップアップ画面として扱う
             $this->setIsPopup();
+        }
+        if($this->getFCMode() <> FcMode::FC_SEE) {
+            //ジー機能でない場合は”勤怠申請店舗承認フラグ”の項目を追加
+            $this->employeeMasterItemList[] = '勤怠申請店舗承認フラグ';
         }
     }
 
@@ -436,7 +439,7 @@ class Tmf610Controller extends BaseAspitMasterController
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             //店舗ログオン
             $meisaiFormData['colSpan'] = '5';
-        } elseif ($meisaiFormData['fcMode'] === FcMode::FC_SEE) {
+        } elseif ($meisaiFormData['fcmode'] === FcMode::FC_SEE) {
             //ジーログオン
             $meisaiFormData['colSpan'] = '8';
         } else {
@@ -464,7 +467,7 @@ class Tmf610Controller extends BaseAspitMasterController
 
         try {
             //[TMP_店舗別勤怠基本]を生成
-            $criteria = ['fcmode' => $meisaiFormData['fcMode'], 'tenpoKubun' => $this->getTenpoKubun()];
+            $criteria = ['fcmode' => $meisaiFormData['fcmode'], 'tenpoKubun' => $this->getTenpoKubun()];
             $selectboxTenpoDao = new SelectboxTenpoDao($this);
             $KintaiMasterDao = new KintaiMasterDao($this);
             $temp = $selectboxTenpoDao->selectList($criteria);

@@ -34,7 +34,7 @@ use App\View\AspitFoodView;
                 <td>従業員コード</td>
                 <td>氏名</td>
                 <td>区分</td>
-                <?php if ($meisaiFormData['fcMode'] === FcMode::FC_SEE): ?>
+                <?php if ($meisaiFormData['fcmode'] === FcMode::FC_SEE): ?>
                     <td>企業名</td>
                 <?php endif; ?>
                 <?php if ($this->getAspitSession()->workUserType() !== UserType::TENPO): ?>
@@ -55,7 +55,7 @@ use App\View\AspitFoodView;
             <?php $beforeHeader = 'beforeHeader'; ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?php if ($meisaiFormData['showGroupHeader']): ?>
-                    <?php if ($meisaiFormData['fcMode'] === FcMode::FC_SEE): ?>
+                    <?php if ($meisaiFormData['fcmode'] === FcMode::FC_SEE): ?>
                         <?php if ($beforeKigyoCode !== h($row['企業CD'])): ?>
                             <?php $beforeKigyoCode = h($row['企業CD']); ?>
                             <?php $beforeHeader = 'beforeHeader'; ?>
@@ -93,7 +93,7 @@ use App\View\AspitFoodView;
                     <td class="shain-kubun">
                         <span><?= h($row['区分']) ?></span>
                     </td>
-                    <?php if ($meisaiFormData['fcMode'] === FcMode::FC_SEE): ?>
+                    <?php if ($meisaiFormData['fcmode'] === FcMode::FC_SEE): ?>
                         <td class="table-cell-left">
                             <span><?= h($row['企業名']) ?></span>
                         </td>
@@ -153,7 +153,7 @@ use App\View\AspitFoodView;
     <input type="hidden" name="foreignerDisplay" value="<?= h($meisaiFormData['foreignerDisplay']) ?>"/>
     <input type="hidden" name="expirationDate" value="<?= h($meisaiFormData['expirationDate']) ?>"/>
     <input type="hidden" name="displayOrder" value="<?= h($meisaiFormData['displayOrder']) ?>"/>
-    <input type="hidden" name="fcMode" value="<?= h($meisaiFormData['fcMode']) ?>"/>
+    <input type="hidden" name="fcmode" value="<?= h($meisaiFormData['fcmode']) ?>"/>
     <input type="hidden" name="colSpan" value="<?= h($meisaiFormData['colSpan']) ?>"/>
     <input type="hidden" name="appPassword" value="<?= h($meisaiFormData['appPassword']) ?>"/>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
