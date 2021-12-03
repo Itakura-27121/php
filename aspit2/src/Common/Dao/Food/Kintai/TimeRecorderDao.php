@@ -379,7 +379,7 @@ PARTS;
         }
 
         //・区分：「99:すべて」、「0:社員」、「1:パート」、「2:アルバイト」、「3:応援」
-        if ($criteria) {
+        if ($criteria && $criteria["hidEmployeeKubun"] !== "" && $criteria["hidEmployeeKubun"] !== "99") {
             switch ($criteria["hidEmployeeKubun"]) {
                 case 0:
                 case 1:
@@ -395,7 +395,7 @@ PARTS;
         }
 
         //・カナ名：「99:全て」、「0:あ」、「1:か」、…、「9:わ」、「10:その他」
-        if ($criteria && $criteria["hidEmployeeKana"] && $criteria["hidEmployeeKana"] !== (string)self::KANA_KEY_ALL) {
+        if ($criteria && $criteria["hidEmployeeKana"] !== "" && $criteria["hidEmployeeKana"] !== (string)self::KANA_KEY_ALL) {
             switch ($criteria["hidEmployeeKana"]) {
                 case 0: //あ
                     $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) IN ('ｱ', 'ｲ', 'ｳ', 'ｴ', 'ｵ')";
