@@ -8,6 +8,7 @@ namespace App\Common\Dao\Food\Kintai;
 
 
 //インポート
+use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
 use App\Common\Enum\Food\Kintai\WorkKubunType;
@@ -36,6 +37,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 20.1.23  【保守対応】出勤打刻をせずに退勤を打刻しようとするとエラーメッセージが表示される不具合を修正（help-5139） by 末永
  * @version  Rev 20.3.19  No.58  【保守】タイムレコーダー2018打刻チェック追加およびタイムレコーダー気になる所再テスト(help-4545) by 力久
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  Rev 21.12.3  No.309 タイムレコーダーレスポンス対応 by 吉村
  */
 class TimeRecorderDao extends KintaiDao
 {
@@ -192,9 +194,9 @@ SELECT
      ,TMP_店舗別勤怠基本.休憩ﾎﾞﾀﾝ表示区分
      ,ISNULL(TMP_店舗別勤怠基本.休憩設定時間1 ,0) AS 休憩設定時間1
      ,ISNULL(TMP_店舗別勤怠基本.休憩設定時間2 ,0) AS 休憩設定時間2
-     ,CASE WHEN ISNULL(TMP_店舗別勤怠基本.ｶｳﾝﾄ1名称, '') <> '' THEN TMP_店舗別勤怠基本.ｶｳﾝﾄ1名称 ELSE 'ｶｳﾝﾄ1' END AS ｶｳﾝﾄ1名称 
-     ,CASE WHEN ISNULL(TMP_店舗別勤怠基本.ｶｳﾝﾄ2名称, '') <> '' THEN TMP_店舗別勤怠基本.ｶｳﾝﾄ2名称 ELSE 'ｶｳﾝﾄ2' END AS ｶｳﾝﾄ2名称 
-     ,CASE WHEN ISNULL(TMP_店舗別勤怠基本.ｶｳﾝﾄ3名称, '') <> '' THEN TMP_店舗別勤怠基本.ｶｳﾝﾄ3名称 ELSE 'ｶｳﾝﾄ3' END AS ｶｳﾝﾄ3名称 
+     ,CASE WHEN ISNULL(TMP_店舗別勤怠基本.ｶｳﾝﾄ1名称, '') <> '' THEN TMP_店舗別勤怠基本.ｶｳﾝﾄ1名称 ELSE 'ｶｳﾝﾄ1' END AS ｶｳﾝﾄ1名称
+     ,CASE WHEN ISNULL(TMP_店舗別勤怠基本.ｶｳﾝﾄ2名称, '') <> '' THEN TMP_店舗別勤怠基本.ｶｳﾝﾄ2名称 ELSE 'ｶｳﾝﾄ2' END AS ｶｳﾝﾄ2名称
+     ,CASE WHEN ISNULL(TMP_店舗別勤怠基本.ｶｳﾝﾄ3名称, '') <> '' THEN TMP_店舗別勤怠基本.ｶｳﾝﾄ3名称 ELSE 'ｶｳﾝﾄ3' END AS ｶｳﾝﾄ3名称
      ,CASE WHEN TMP_店舗別勤怠基本.カウント使用数 > 3 THEN 3 ELSE TMP_店舗別勤怠基本.カウント使用数 END AS カウント使用数
      ,TMP_店舗別勤怠基本.出勤時間まるめ分
      ,TMP_店舗別勤怠基本.休憩時間まるめ分
@@ -236,7 +238,7 @@ SQL;
     {
         // SQL構築
         $sql = <<<SQL
-SELECT 
+SELECT
      ISNULL(VM_ﾀｲﾑﾚｺｰﾀﾞｰ.従業員表示区分, 0) AS 従業員表示区分
     ,ISNULL(VM_ﾀｲﾑﾚｺｰﾀﾞｰ.個人認証方式ﾌﾗｸﾞ, 0) AS 個人認証方式ﾌﾗｸﾞ
     ,CASE WHEN ISNULL(VM_ﾀｲﾑﾚｺｰﾀﾞｰ.入店ﾎﾞﾀﾝ名称, '') <> '' THEN VM_ﾀｲﾑﾚｺｰﾀﾞｰ.入店ﾎﾞﾀﾝ名称 ELSE '入店' END AS 入店ﾎﾞﾀﾝ名称
@@ -274,8 +276,8 @@ SQL;
      *
      * memo:ASP FROM cfGetJugyouinMaster_Ichiran()
      *
-     * getSelectedOuenTenpoSubQuery()について、TimeRecorderApiDao.selectEmployeeList()
-     * も同様の取得の仕方をしているので、改修にあたってはそちらも参照すること
+     * Rev 21.12.3で大幅にSQLを改造。
+     * TimeRecorderApiDao.selectCurrentEmployeeList()をベースに再構築
      *
      * @param string     $kigyoCode  企業CD
      * @param string     $tenpoCode  店舗CD
@@ -287,166 +289,180 @@ SQL;
     public function selectEmployeeList(string $kigyoCode, string $tenpoCode, string $targetDate, array $criteria = null): array
     {
         // SQL構築
-        $sql = "";
-        $sql .= " SELECT ";
-        $sql .= "      M_社員.社員CD AS employeeCode ";
-        $sql .= "     ,M_社員.表示用社員CD AS displayEmployeeCode ";
-        $sql .= "     ,M_社員.氏名 AS name ";
-        $sql .= " FROM ( ";
-        $sql .= "     SELECT ";
-        $sql .= "         DISTINCT TMP_社員.* ";
-        $sql .= "     FROM ( ";
-        // 応援可能な従業員の取得
-        $sql .= "         SELECT ";
-        $sql .= "             M_社員.* ";
-        $sql .= "         FROM [M_社員] AS M_社員 WITH(NOLOCK) ";
-        $sql .= "         INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)  ";
-        $sql .= "         ON ";
-        $sql .= "             TMP_店舗別勤怠基本.企業CD = M_社員.企業CD ";
-        $sql .= "         INNER JOIN ( ";
-        $sql .= $this->getSelectedOuenTenpoSubQuery("prefix");
-        $sql .= "             ) AS 従業員別応援先店舗 ";
-        $sql .= "         ON  ";
-        $sql .= "             M_社員.企業CD = 従業員別応援先店舗.企業CD ";
-        $sql .= "         AND M_社員.社員CD = 従業員別応援先店舗.社員CD ";
-        $sql .= "         AND 従業員別応援先店舗.応援先店舗CD = :tenpoCode_01 ";
-        $sql .= "         WHERE ";
-        $sql .= "             M_社員.企業CD = :kigyoCode_01 ";
-        $sql .= "         AND M_社員.応援区分 = 1 ";
-        $sql .= "         AND DATEADD(DAY , -1 * TMP_店舗別勤怠基本.入社前猶予期間 ,CONVERT(DATETIME ,M_社員.入社年月日 ,120)) <= CONVERT(DATETIME, :targetDate_01 ,120) ";
-        $sql .= "         AND (   ";
-        $sql .= "                 CASE WHEN (ISNULL(M_社員.退社年月日, '') = '' OR M_社員.退社年月日 = '9999/99/99') THEN CONVERT(DATETIME, :targetDate_02 ,120) ";
-        $sql .= "                 ELSE DATEADD(DAY ,TMP_店舗別勤怠基本.退社後猶予期間 ,CONVERT(DATETIME ,M_社員.退社年月日 ,120))  ";
-        $sql .= "                 END >= CONVERT(DATETIME, :targetDate_03 ,120) ";
-        $sql .= "             ) ";
+        $sql = <<<SQL
+SELECT
+     [M_社員].社員CD AS employeeCode
+    ,[M_社員].表示用社員CD AS displayEmployeeCode
+    ,[M_社員].氏名 AS name
+    FROM [M_社員] WITH(NOLOCK)
+   INNER JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+      ON [TMP_店舗別勤怠基本].[企業CD] = [M_社員].[企業CD]
+     AND CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_11 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END = [TMP_店舗別勤怠基本].[店舗CD]
+   INNER JOIN [TMP_店舗別勤怠基本]
+      AS TMP_店舗別勤怠基本_ログオン店舗 WITH(NOLOCK)
+      ON TMP_店舗別勤怠基本_ログオン店舗.[企業CD] = :kigyoCode_11
+     AND TMP_店舗別勤怠基本_ログオン店舗.[店舗CD] = :tenpoCode_11
+   WHERE [M_社員].[企業CD] = :kigyoCode_21
+     AND [M_社員].[入社年月日] <= CONVERT(VARCHAR, DATEADD(DAY, [TMP_店舗別勤怠基本].[入社前猶予期間], CONVERT(DATETIME, :targetDate_21)), 111)
+     AND ISNULL([M_社員].[退社年月日], '9999/99/99') >= CONVERT(VARCHAR, DATEADD(DAY, -1 * [TMP_店舗別勤怠基本].[退社後猶予期間], CONVERT(DATETIME, :targetDate_22)), 111)
+     AND
+    (
+        CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_23 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END = :tenpoCode_21
+         OR
+        (
+            [M_社員].[応援区分] = 1
+             AND
+            (
+                EXISTS
+                (SELECT * FROM [M_従業員別応援先店舗] WITH(NOLOCK)
+                  WHERE [M_従業員別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                    AND [M_従業員別応援先店舗].[社員CD] = [M_社員].[社員CD]
+                    AND [M_従業員別応援先店舗].[応援先店舗CD] = :tenpoCode_22
+                )
+                 OR
+                EXISTS
+                (SELECT * FROM [M_店舗別応援先店舗] WITH(NOLOCK)
+                  WHERE [M_店舗別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                    AND [M_店舗別応援先店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_24 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+                    AND [M_店舗別応援先店舗].[応援先店舗CD] = :tenpoCode_23
+                    AND NOT EXISTS
+                        (SELECT * FROM [M_従業員別応援先店舗] WITH(NOLOCK)
+                          WHERE [M_従業員別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                            AND [M_従業員別応援先店舗].[社員CD] = [M_社員].[社員CD]
+                        )
+                )
+                 OR
+                (
+                    NOT EXISTS
+                        (SELECT * FROM [M_従業員別応援先店舗] WITH(NOLOCK)
+                          WHERE [M_従業員別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                            AND [M_従業員別応援先店舗].[社員CD] = [M_社員].[社員CD]
+                        )
+                        AND
+                    NOT EXISTS
+                        (SELECT * FROM [M_店舗別応援先店舗] WITH(NOLOCK)
+                          WHERE [M_店舗別応援先店舗].[企業CD] = [M_社員].[企業CD]
+                            AND [M_店舗別応援先店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_25 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+                        )
+                )
+            )
+        )
+    )
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('kigyoCode_11', $kigyoCode);
+        $parameterInfoList->addStrValue('kigyoCode_21', $kigyoCode);
+        $parameterInfoList->addStrValue('tenpoCode_11', $tenpoCode);
+        $parameterInfoList->addStrValue('tenpoCode_21', $tenpoCode);
+        $parameterInfoList->addStrValue('tenpoCode_22', $tenpoCode);
+        $parameterInfoList->addStrValue('tenpoCode_23', $tenpoCode);
+        $parameterInfoList->addStrValue('targetDate_11', $targetDate);
+        $parameterInfoList->addStrValue('targetDate_21', $targetDate);
+        $parameterInfoList->addStrValue('targetDate_22', $targetDate);
+        $parameterInfoList->addStrValue('targetDate_23', $targetDate);
+        $parameterInfoList->addStrValue('targetDate_24', $targetDate);
+        $parameterInfoList->addStrValue('targetDate_25', $targetDate);
 
-        $sql .= "         UNION ALL ";
-        // 自店舗の従業員の取得
-        $sql .= "         SELECT ";
-        $sql .= "             M_社員.* ";
-        $sql .= "         FROM [M_社員] AS M_社員 WITH(NOLOCK) ";
-        $sql .= "         INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)  ";
-        $sql .= "         ON ";
-        $sql .= "             TMP_店舗別勤怠基本.企業CD = M_社員.企業CD ";
-        $sql .= "         WHERE ";
-        $sql .= "             M_社員.企業CD = :kigyoCode_02 ";
-        $sql .= "         AND DATEADD(DAY , -1 * TMP_店舗別勤怠基本.入社前猶予期間 ,CONVERT(DATETIME ,M_社員.入社年月日 ,120)) <= CONVERT(DATETIME, :targetDate_04 ,120) ";
-        $sql .= "         AND (   ";
-        $sql .= "                 CASE WHEN (ISNULL(M_社員.退社年月日, '') = '' OR M_社員.退社年月日 = '9999/99/99') THEN CONVERT(DATETIME, :targetDate_05 ,120) ";
-        $sql .= "                 ELSE DATEADD(DAY ,TMP_店舗別勤怠基本.退社後猶予期間 ,CONVERT(DATETIME ,M_社員.退社年月日 ,120))  ";
-        $sql .= "                 END >= CONVERT(DATETIME, :targetDate_06 ,120) ";
-        $sql .= "             ) ";
-        $sql .= "         AND CASE WHEN M_社員.新店舗開始日 > :targetDate_07 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = :tenpoCode_02 ";
-        $sql .= "     ) TMP_社員 ";
-        $sql .= " ) M_社員 ";
+        //・従業員コード・氏名・カナ氏名で絞り込み
+        if ($criteria && $criteria["squeezedEmployeeInputText"]) {
+            $sql .= <<<PARTS
+AND ([M_社員].[表示用社員CD] LIKE :employeeInputText_1
+  OR [M_社員].[氏名] LIKE :employeeInputText_2
+  OR [M_社員].[ｶﾅ氏名] LIKE :employeeInputText_3
+)
+PARTS;
+            //あいまい検索では formatToFuzzySearch() を使うこと
+            $squeezedEmployeeInputTextLike = $this->formatToFuzzySearch($criteria['squeezedEmployeeInputText']);
+            $parameterInfoList->addStrValue('employeeInputText_1', $squeezedEmployeeInputTextLike);
+            $parameterInfoList->addStrValue('employeeInputText_2', $squeezedEmployeeInputTextLike);
+            $parameterInfoList->addStrValue('employeeInputText_3', $squeezedEmployeeInputTextLike);
+        }
 
-        // 区分・カナ名・従業員CDでの絞込条件追加
-        $sqlCriteria = "";
-        $useEmployeeInputText = false;
-        $useEmployeeKubun = false;
-        $useOuen = false;
-        $useOrderAll = false;
-        if (!is_null($criteria)) {
-
-            if ($criteria["squeezedEmployeeInputText"] !== "") {
-                $sqlCriteria .= " (M_社員.表示用社員CD Like :employeeInputText_1 ";
-                $sqlCriteria .= "  OR M_社員.氏名 Like :employeeInputText_2 ";
-                $sqlCriteria .= "  OR M_社員.ｶﾅ氏名 Like :employeeInputText_3) ";
-                $useEmployeeInputText = true;
-            } else {
-                if ($criteria["hidEmployeeKubun"] !== "") {
-                    switch ($criteria["hidEmployeeKubun"]) {
-                        case 0:
-                        case 1:
-                        case 2:
-                            // 社員/パート/アルバイト
-                            $sqlCriteria .= " M_社員.社員区分 = :employeeKubun ";
-                            $useEmployeeKubun = true;
-                            break;
-                        case 3:
-                            // 応援者
-                            $sqlCriteria .= " M_社員.店舗CD <> :tenpoCode_03 ";
-                            $useOuen = true;
-                            break;
-                        default:
-                            break;
-                    }
-                }
-                if ($criteria["hidEmployeeKana"] !== "" && $criteria["hidEmployeeKana"] !== (string)self::KANA_KEY_ALL) {
-                    if ($sqlCriteria !== "") {
-                        $sqlCriteria .= " AND ";
-                    }
-                    $kanaSql = "";
-                    if ($criteria["hidEmployeeKana"] !== (string)self::KANA_KEY_OTHER) {
-                        foreach ($this->kanaList[$criteria["hidEmployeeKana"]] as $kana) {
-                            $kanaSql .= "'" . $kana . "',";
-                        }
-                        $kanaSql = rtrim($kanaSql, ',');
-                        $sqlCriteria .= " SUBSTRING(M_社員.ｶﾅ氏名,1,1) IN (" . $kanaSql . ") \n";
-                    } else {
-                        foreach ($this->kanaList as $kanaColumn) {
-                            foreach ($kanaColumn as $kana) {
-                                $kanaSql .= "'" . $kana . "',";
-                            }
-                        }
-                        $kanaSql = rtrim($kanaSql, ',');
-                        $sqlCriteria .= " SUBSTRING(M_社員.ｶﾅ氏名,1,1) NOT IN (" . $kanaSql . ") \n";
-                    }
-                }
+        //・区分：「99:すべて」、「0:社員」、「1:パート」、「2:アルバイト」、「3:応援」
+        if ($criteria) {
+            switch ($criteria["hidEmployeeKubun"]) {
+                case 0:
+                case 1:
+                case 2:
+                    $sql .= " AND [M_社員].[社員区分] = :employeeKubun";
+                    $parameterInfoList->addStrValue('employeeKubun', $criteria["hidEmployeeKubun"]);
+                    break;
+                case 3:
+                    $sql .= " AND [M_社員].[店舗CD] <> :tenpoCode_31";
+                    $parameterInfoList->addStrValue('tenpoCode_31', $tenpoCode);
+                    break;
             }
-            if ($sqlCriteria !== "") {
-                $sqlCriteria = " WHERE " . $sqlCriteria;
+        }
+
+        //・カナ名：「99:全て」、「0:あ」、「1:か」、…、「9:わ」、「10:その他」
+        if ($criteria && $criteria["hidEmployeeKana"] && $criteria["hidEmployeeKana"] !== (string)self::KANA_KEY_ALL) {
+            switch ($criteria["hidEmployeeKana"]) {
+                case 0: //あ
+                    $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) IN ('ｱ', 'ｲ', 'ｳ', 'ｴ', 'ｵ')";
+                    break;
+                case 1: //か
+                    $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) IN ('ｶ', 'ｷ', 'ｸ', 'ｹ', 'ｺ')";
+                    break;
+                case 2: //さ
+                    $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) IN ('ｻ', 'ｼ', 'ｽ', 'ｾ', 'ｿ')";
+                    break;
+                case 3: //た
+                    $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) IN ('ﾀ', 'ﾁ', 'ﾂ', 'ﾃ', 'ﾄ')";
+                    break;
+                case 4: //な
+                    $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) IN ('ﾅ', 'ﾆ', 'ﾇ', 'ﾈ', 'ﾉ')";
+                    break;
+                case 5: //は
+                    $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) IN ('ﾊ', 'ﾋ', 'ﾌ', 'ﾍ', 'ﾎ')";
+                    break;
+                case 6: //ま
+                    $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) IN ('ﾏ', 'ﾐ', 'ﾑ', 'ﾒ', 'ﾓ')";
+                    break;
+                case 7: //や
+                    $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) IN ('ﾔ', 'ﾕ', 'ﾖ')";
+                    break;
+                case 8: //ら
+                    $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) IN ('ﾗ', 'ﾘ', 'ﾙ', 'ﾚ', 'ﾛ')";
+                    break;
+                case 9: //わ
+                    $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) IN ('ﾜ', 'ｦ', 'ﾝ')";
+                    break;
+                case self::KANA_KEY_OTHER: //その他
+                    $sql .= " AND SUBSTRING([M_社員].[ｶﾅ氏名],1,1) NOT IN
+ ('ｱ', 'ｲ', 'ｳ', 'ｴ', 'ｵ'
+, 'ｶ', 'ｷ', 'ｸ', 'ｹ', 'ｺ'
+, 'ｻ', 'ｼ', 'ｽ', 'ｾ', 'ｿ'
+, 'ﾀ', 'ﾁ', 'ﾂ', 'ﾃ', 'ﾄ'
+, 'ﾅ', 'ﾆ', 'ﾇ', 'ﾈ', 'ﾉ'
+, 'ﾊ', 'ﾋ', 'ﾌ', 'ﾍ', 'ﾎ'
+, 'ﾏ', 'ﾐ', 'ﾑ', 'ﾒ', 'ﾓ'
+, 'ﾔ', 'ﾕ', 'ﾖ'
+, 'ﾗ', 'ﾘ', 'ﾙ', 'ﾚ', 'ﾛ'
+, 'ﾜ', 'ｦ', 'ﾝ')";
+                    break;
+
             }
         }
 
         // 並び順追加
-        $sqlOrder = " ORDER BY ";
+        $sql .= " ORDER BY ";
         if (empty($criteria) ||
             $criteria["hidEmployeeKubun"] === "" || $criteria["hidEmployeeKubun"] == "99" ||
             $criteria["hidEmployeeKana"] === "" || $criteria["hidEmployeeKana"] == "99"
         ) {
-            $sqlOrder .= " CASE WHEN M_社員.店舗CD = :tenpoCode_04 THEN 0 ELSE 1 END , ";
+            $sql .= " CASE WHEN [M_社員].[店舗CD] = :tenpoCode_32 THEN 0 ELSE 1 END,";
+            $parameterInfoList->addStrValue('tenpoCode_32', $tenpoCode);
             $useOrderAll = true;
         }
         if ($criteria["hidEmployeeOrder"] === "2") {
-            $sqlOrder .= " M_社員.表示用社員CD ,M_社員.ｶﾅ氏名";
+            $sql .= " [M_社員].[表示用社員CD], [M_社員].[ｶﾅ氏名]";
         } else {
-            $sqlOrder .= " M_社員.ｶﾅ氏名 ,M_社員.表示用社員CD";
+            $sql .= " [M_社員].[ｶﾅ氏名], [M_社員].[表示用社員CD]";
         }
-
-        // SQL結合
-        $sql .= $sqlCriteria;
-        $sql .= $sqlOrder;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $this->bindSelectedOuenTenpoSubQueryValue($stmt, "prefix", $kigyoCode, $targetDate);
-        $stmt->bindStrValue('kigyoCode_01', $kigyoCode);
-        $stmt->bindStrValue('kigyoCode_02', $kigyoCode);
-        $stmt->bindStrValue('tenpoCode_01', $tenpoCode);
-        $stmt->bindStrValue('tenpoCode_02', $tenpoCode);
-        $stmt->bindStrValue('targetDate_01', $targetDate);
-        $stmt->bindStrValue('targetDate_02', $targetDate);
-        $stmt->bindStrValue('targetDate_03', $targetDate);
-        $stmt->bindStrValue('targetDate_04', $targetDate);
-        $stmt->bindStrValue('targetDate_05', $targetDate);
-        $stmt->bindStrValue('targetDate_06', $targetDate);
-        $stmt->bindStrValue('targetDate_07', $targetDate);
-
-        if ($useEmployeeInputText) {
-            $stmt->bindStrValue('employeeInputText_1', "%" . $criteria["squeezedEmployeeInputText"] . "%");
-            $stmt->bindStrValue('employeeInputText_2', "%" . $criteria["squeezedEmployeeInputText"] . "%");
-            $stmt->bindStrValue('employeeInputText_3', "%" . $criteria["squeezedEmployeeInputText"] . "%");
-        }
-        if ($useEmployeeKubun) {
-            $stmt->bindStrValue('employeeKubun', $criteria["hidEmployeeKubun"]);
-        }
-        if ($useOuen) {
-            $stmt->bindStrValue('tenpoCode_03', $tenpoCode);
-        }
-        if ($useOrderAll) {
-            $stmt->bindStrValue('tenpoCode_04', $tenpoCode);
-        }
+        $stmt->bindParameterInfoList($parameterInfoList);
 
         //SQL実行
         return $stmt->selectArrayData();
@@ -677,7 +693,7 @@ SELECT
     ,ISNULL(ISNULL(B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力部署CD ,M_部署_社員.部署CD), M_社員.部署CD) AS 入力部署CD
     ,ISNULL(ISNULL(M_部署.部署名称 ,M_部署_社員.部署名称), '部署不明') AS 部署名称
     ,ISNULL(B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.処理ステータス ,0) AS 処理ｽﾃｰﾀｽ
-FROM [M_社員] AS M_社員 WITH(NOLOCK) 
+FROM [M_社員] AS M_社員 WITH(NOLOCK)
 LEFT JOIN (
     SELECT
         *
@@ -689,14 +705,14 @@ LEFT JOIN (
 ON
     M_社員.企業CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD
 AND M_社員.社員CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD
-LEFT JOIN [M_部署] AS M_部署 WITH(NOLOCK) 
-ON 
+LEFT JOIN [M_部署] AS M_部署 WITH(NOLOCK)
+ON
     B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力部署CD = M_部署.部署CD
-AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = M_部署.企業CD 
-LEFT JOIN [M_部署] AS M_部署_社員 WITH(NOLOCK) 
-ON 
+AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = M_部署.企業CD
+LEFT JOIN [M_部署] AS M_部署_社員 WITH(NOLOCK)
+ON
     M_部署_社員.企業CD = M_社員.企業CD
-AND M_部署_社員.部署CD = CASE WHEN M_社員.新店舗開始日 > :targetDate_2 THEN M_社員.部署CD ELSE M_社員.新部署CD END 
+AND M_部署_社員.部署CD = CASE WHEN M_社員.新店舗開始日 > :targetDate_2 THEN M_社員.部署CD ELSE M_社員.新部署CD END
 WHERE
     M_社員.企業CD = :kigyoCode_2
 AND M_社員.社員CD = :employeeCode
@@ -1045,7 +1061,7 @@ WHERE
     M_店舗.企業CD = :kigyoCode
 AND NOT EXISTS (
 	SELECT
-		* 
+		*
 	FROM [M_店舗詳細] WITH(NOLOCK)
 	LEFT JOIN [M_企業修正] WITH(NOLOCK)
 	ON
@@ -1165,7 +1181,7 @@ SQL;
         $sql = <<<SQL
 SELECT
     TOP(1)*
-FROM [M_社員] AS M_社員 WITH(NOLOCK) 
+FROM [M_社員] AS M_社員 WITH(NOLOCK)
 WHERE
     M_社員.企業CD = :kigyoCode
 AND M_社員.社員CD = :employeeCode
@@ -1194,7 +1210,7 @@ SQL;
         $sql = <<<SQL
 SELECT
     TOP(1)ﾊﾟｽﾜｰﾄﾞ
-FROM [M_GPS範囲設定] AS M_GPS範囲設定 WITH(NOLOCK) 
+FROM [M_GPS範囲設定] AS M_GPS範囲設定 WITH(NOLOCK)
 WHERE
     M_GPS範囲設定.企業CD = :kigyoCode
 AND M_GPS範囲設定.店舗CD = :tenpoCode
@@ -1226,14 +1242,14 @@ SQL;
     private function updateEmployeePassword(string $kigyoCode, string $employeeCode, string $password, string $serverDate)
     {
         $sql = <<<SQL
-UPDATE [M_社員] 
-SET 
+UPDATE [M_社員]
+SET
      ﾀｲﾑﾚｺｰﾀﾞｰﾊﾟｽﾜｰﾄﾞ = :password
     ,ﾕｰｻﾞID = :userId
     ,更新日付 = :updateDate
 WHERE
     企業CD = :kigyoCode
-AND 社員CD = :employeeCode 
+AND 社員CD = :employeeCode
 SQL;
 
         $stmt = $this->prepare($sql);
@@ -1298,7 +1314,7 @@ UNION
 SELECT
      M_従業員別応援先店舗.応援先店舗CD AS 店舗CD
 FROM [M_社員] AS M_社員 WITH(NOLOCK)
-LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH(NOLOCK) 
+LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH(NOLOCK)
 ON
     M_社員.企業CD = M_従業員別応援先店舗.企業CD
 AND M_社員.社員CD = M_従業員別応援先店舗.社員CD
@@ -1313,17 +1329,17 @@ UNION
 SELECT
      M_店舗別応援先店舗.応援先店舗CD AS 店舗CD
 FROM [M_社員] AS M_社員 WITH(NOLOCK)
-LEFT JOIN [M_店舗別応援先店舗] AS M_店舗別応援先店舗 WITH(NOLOCK) 
+LEFT JOIN [M_店舗別応援先店舗] AS M_店舗別応援先店舗 WITH(NOLOCK)
 ON
     M_社員.企業CD = M_店舗別応援先店舗.企業CD
-AND CASE WHEN M_社員.新店舗開始日 > :serverDate_2 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = M_店舗別応援先店舗.店舗CD 
+AND CASE WHEN M_社員.新店舗開始日 > :serverDate_2 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = M_店舗別応援先店舗.店舗CD
 WHERE
     M_社員.企業CD = :kigyoCode_4
 AND M_社員.社員CD = :employeeCode_5
 AND M_社員.応援区分 = 1
 AND M_店舗別応援先店舗.企業CD IS NOT NULL
 AND NOT EXISTS (
-SELECT *  FROM [M_従業員別応援先店舗] WITH(NOLOCK) 
+SELECT *  FROM [M_従業員別応援先店舗] WITH(NOLOCK)
 WHERE M_社員.企業CD = M_従業員別応援先店舗.企業CD
 AND  M_社員.社員CD = M_従業員別応援先店舗.社員CD
 )
@@ -1332,8 +1348,8 @@ UNION
 
 SELECT
      M_店舗.店舗CD AS 店舗CD
-FROM [M_店舗] AS M_店舗 WITH(NOLOCK) 
-LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH(NOLOCK) 
+FROM [M_店舗] AS M_店舗 WITH(NOLOCK)
+LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH(NOLOCK)
 ON
     M_店舗.企業CD = M_従業員別応援先店舗.企業CD
 AND M_従業員別応援先店舗.社員CD = :employeeCode_3
@@ -1341,10 +1357,10 @@ LEFT JOIN [M_社員] AS M_社員 WITH(NOLOCK)
 ON
     M_店舗.企業CD = M_社員.企業CD
 AND M_社員.社員CD = :employeeCode_4
-LEFT JOIN [M_店舗別応援先店舗] AS M_店舗別応援先店舗 WITH(NOLOCK) 
+LEFT JOIN [M_店舗別応援先店舗] AS M_店舗別応援先店舗 WITH(NOLOCK)
 ON
     M_社員.企業CD = M_店舗別応援先店舗.企業CD
-AND CASE WHEN M_社員.新店舗開始日 > :serverDate_3 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = M_店舗別応援先店舗.店舗CD 
+AND CASE WHEN M_社員.新店舗開始日 > :serverDate_3 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = M_店舗別応援先店舗.店舗CD
 WHERE
     M_店舗.企業CD = :kigyoCode_3
 AND M_社員.応援区分 = 1
@@ -1447,13 +1463,13 @@ SQL;
     {
         $sql = <<<SQL
 UPDATE [M_GPS範囲設定]
-SET 
+SET
      ﾊﾟｽﾜｰﾄﾞ = :password
     ,ﾕｰｻﾞID = :userId
     ,更新日付 = :updateDate
 WHERE
     企業CD = :kigyoCode
-AND 店舗CD = :tenpoCode 
+AND 店舗CD = :tenpoCode
 SQL;
 
         $stmt = $this->prepare($sql);
@@ -1789,7 +1805,7 @@ SELECT
      M_GPS範囲設定.緯度
     ,M_GPS範囲設定.経度
     ,M_GPS範囲設定.使用許可範囲
-FROM [M_GPS範囲設定] AS M_GPS範囲設定 WITH(NOLOCK) 
+FROM [M_GPS範囲設定] AS M_GPS範囲設定 WITH(NOLOCK)
 WHERE
     M_GPS範囲設定.企業CD = :kigyoCode
 AND M_GPS範囲設定.店舗CD = :tenpoCode
@@ -2077,11 +2093,11 @@ SELECT TOP 1 B_勤怠実績締集計F.*
 									, CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ ELSE TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA END) AS 年月
           FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018
           INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
-          ON 
+          ON
               M_社員.企業CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD
           AND M_社員.社員CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD
           INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
-          ON 
+          ON
               M_社員.企業CD = TMP_店舗別勤怠基本.企業CD
           AND CASE WHEN M_社員.新店舗開始日 > B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = TMP_店舗別勤怠基本.店舗CD
          WHERE B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = :kigyoCode
@@ -2118,12 +2134,12 @@ SELECT TOP 1 B_勤怠実績締F.*
 									, CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.締日 ELSE TMP_店舗別勤怠基本.締日PA END
 									, CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ ELSE TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA END) AS 年月
           FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018
-          INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK) 
-          ON 
+          INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
+          ON
               M_社員.企業CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD
           AND M_社員.社員CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD
-          INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK) 
-          ON 
+          INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
+          ON
               M_社員.企業CD = TMP_店舗別勤怠基本.企業CD
           AND CASE WHEN M_社員.新店舗開始日 > B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = TMP_店舗別勤怠基本.店舗CD
          WHERE B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = :kigyoCode
@@ -2167,12 +2183,12 @@ SQL;
 									, CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ ELSE TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA END) AS 年月
              , M_社員.社員区分
           FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018
-          INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK) 
-          ON 
+          INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
+          ON
               M_社員.企業CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD
           AND M_社員.社員CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD
-          INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK) 
-          ON 
+          INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
+          ON
               M_社員.企業CD = TMP_店舗別勤怠基本.企業CD
           AND CASE WHEN M_社員.新店舗開始日 > B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = TMP_店舗別勤怠基本.店舗CD
          WHERE B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = :kigyoCode
@@ -2514,251 +2530,251 @@ SQL;
 
         // ワーク登録
         $sql = <<<sql
- INSERT INTO WB_勤怠実績ﾃﾞｰﾀ更新F 
-      ( 作成日時 
-      , AspitID 
-      , 対象ﾌﾗｸﾞ 
-      , 応援ﾌﾗｸﾞ 
-      , 企業CD 
-      , FCｵｰﾅｰ企業CD 
-      , 社員CD 
-      , 年月日 
-      , 祝祭日ﾌﾗｸﾞ 
-      , 店舗CD 
-      , 部署CD 
-      , 業態CD 
-      , 勤務区分 
-      , 打刻出勤時間 
-      , 打刻退勤時間 
-      , 打刻休憩1開始時間 
-      , 打刻休憩1終了時間 
-      , 打刻休憩2開始時間 
-      , 打刻休憩2終了時間 
-      , 打刻休憩3開始時間 
-      , 打刻休憩3終了時間 
-      , 出勤時間 
-      , 退勤時間 
-      , 休憩1開始時間 
-      , 休憩1終了時間 
-      , 休憩2開始時間 
-      , 休憩2終了時間 
-      , 休憩3開始時間 
-      , 休憩3終了時間 
-      , ｶｳﾝﾄ1 
-      , ｶｳﾝﾄ2 
-      , ｶｳﾝﾄ3 
-      , ｶｳﾝﾄ4 
-      , ｶｳﾝﾄ5 
-      , 応援先店舗CD 
-      , 応援先部署CD 
-      , 応援先業態CD 
-      , 応援先FCｵｰﾅｰ企業CD 
-      , 応援交通費 
-      , 交通費支払元 
-      , ﾕｰｻﾞID 
-      , 社員区分 
-      , 修正ﾌﾗｸﾞ 
-      , 打刻なしﾌﾗｸﾞ 
-      , 再計算対象ﾌﾗｸﾞ 
-      , 適用区分 
-      , 交通費加算区分 
-      , 交通費変更フラグ 
-      , 自店交通費 
+ INSERT INTO WB_勤怠実績ﾃﾞｰﾀ更新F
+      ( 作成日時
+      , AspitID
+      , 対象ﾌﾗｸﾞ
+      , 応援ﾌﾗｸﾞ
+      , 企業CD
+      , FCｵｰﾅｰ企業CD
+      , 社員CD
+      , 年月日
+      , 祝祭日ﾌﾗｸﾞ
+      , 店舗CD
+      , 部署CD
+      , 業態CD
+      , 勤務区分
+      , 打刻出勤時間
+      , 打刻退勤時間
+      , 打刻休憩1開始時間
+      , 打刻休憩1終了時間
+      , 打刻休憩2開始時間
+      , 打刻休憩2終了時間
+      , 打刻休憩3開始時間
+      , 打刻休憩3終了時間
+      , 出勤時間
+      , 退勤時間
+      , 休憩1開始時間
+      , 休憩1終了時間
+      , 休憩2開始時間
+      , 休憩2終了時間
+      , 休憩3開始時間
+      , 休憩3終了時間
+      , ｶｳﾝﾄ1
+      , ｶｳﾝﾄ2
+      , ｶｳﾝﾄ3
+      , ｶｳﾝﾄ4
+      , ｶｳﾝﾄ5
+      , 応援先店舗CD
+      , 応援先部署CD
+      , 応援先業態CD
+      , 応援先FCｵｰﾅｰ企業CD
+      , 応援交通費
+      , 交通費支払元
+      , ﾕｰｻﾞID
+      , 社員区分
+      , 修正ﾌﾗｸﾞ
+      , 打刻なしﾌﾗｸﾞ
+      , 再計算対象ﾌﾗｸﾞ
+      , 適用区分
+      , 交通費加算区分
+      , 交通費変更フラグ
+      , 自店交通費
       , 遅刻早退時間
- )  
- SELECT 
-        :createDate_01 
-      , :aspitId_01 
-      , 1 
-      , 0 
-      , B_勤怠実績F.企業CD 
-      , M_店舗.FCｵｰﾅｰ企業CD 
-      , B_勤怠実績F.社員CD 
-      , B_勤怠実績F.年月日 
-      , CASE WHEN M_祝祭日.年月日 IS NULL THEN 0 ELSE 1 END 
-      , B_勤怠実績F.店舗CD 
-      , B_勤怠実績F.部署CD 
-      , M_店舗.業態CD 
-      , B_勤怠実績F.勤務区分 
-      , B_勤怠実績F.打刻出勤時間 
-      , B_勤怠実績F.打刻退勤時間 
-      , B_勤怠実績F.打刻休憩1開始時間 
-      , B_勤怠実績F.打刻休憩1終了時間 
-      , B_勤怠実績F.打刻休憩2開始時間 
-      , B_勤怠実績F.打刻休憩2終了時間 
-      , B_勤怠実績F.打刻休憩3開始時間 
-      , B_勤怠実績F.打刻休憩3終了時間 
-      , IsNull(B_勤怠実績F.出勤時間, '') 
-      , IsNull(B_勤怠実績F.退勤時間, '') 
-      , B_勤怠実績F.休憩1開始時間 
-      , B_勤怠実績F.休憩1終了時間 
-      , B_勤怠実績F.休憩2開始時間 
-      , B_勤怠実績F.休憩2終了時間 
-      , B_勤怠実績F.休憩3開始時間 
-      , B_勤怠実績F.休憩3終了時間 
-      , B_勤怠実績F.ｶｳﾝﾄ1 
-      , B_勤怠実績F.ｶｳﾝﾄ2 
-      , B_勤怠実績F.ｶｳﾝﾄ3 
-      , B_勤怠実績F.ｶｳﾝﾄ4 
-      , B_勤怠実績F.ｶｳﾝﾄ5 
-      , 0 
-      , 0 
-      , 0 
-      , 0 
-      , ISNULL(従業員別応援先店舗.応援交通費, 0) 
-      , 0 AS 交通費支払元 
-      , B_勤怠実績F.ﾕｰｻﾞID 
-      , M_社員.社員区分 
-      , B_勤怠実績F.修正ﾌﾗｸﾞ 
-      , 0 
-      , 1 
-      , ISNULL(TMP_日別店舗別単価時間設定.適用区分, 0) AS 適用区分 
-      , TMP_店舗別勤怠基本.交通費加算区分 AS 交通費加算区分 
-      , CASE WHEN ISNULL(応援存在確認.他店応援数, 0) > 0 AND TMP_店舗別勤怠基本.交通費加算区分 = 0 THEN 1 ELSE 0 END AS 交通費変更ﾌﾗｸﾞ 
-      , CASE WHEN ISNULL(応援存在確認.他店応援数, 0) > 0 AND TMP_店舗別勤怠基本.交通費加算区分 = 0  
-             THEN 0 
-             ELSE CASE WHEN ISNULL(B_勤怠実績F.交通費変更ﾌﾗｸﾞ, 0) > 0  
-                       THEN ISNULL(B_勤怠実績F.交通費, 0) 
-                       ELSE CASE WHEN M_社員.交通費適用区分 = 1  
-                                 THEN CASE WHEN M_社員.新交通費開始日 < B_勤怠実績F.年月日 THEN M_社員.新交通費 ELSE M_社員.交通費 END 
+ )
+ SELECT
+        :createDate_01
+      , :aspitId_01
+      , 1
+      , 0
+      , B_勤怠実績F.企業CD
+      , M_店舗.FCｵｰﾅｰ企業CD
+      , B_勤怠実績F.社員CD
+      , B_勤怠実績F.年月日
+      , CASE WHEN M_祝祭日.年月日 IS NULL THEN 0 ELSE 1 END
+      , B_勤怠実績F.店舗CD
+      , B_勤怠実績F.部署CD
+      , M_店舗.業態CD
+      , B_勤怠実績F.勤務区分
+      , B_勤怠実績F.打刻出勤時間
+      , B_勤怠実績F.打刻退勤時間
+      , B_勤怠実績F.打刻休憩1開始時間
+      , B_勤怠実績F.打刻休憩1終了時間
+      , B_勤怠実績F.打刻休憩2開始時間
+      , B_勤怠実績F.打刻休憩2終了時間
+      , B_勤怠実績F.打刻休憩3開始時間
+      , B_勤怠実績F.打刻休憩3終了時間
+      , IsNull(B_勤怠実績F.出勤時間, '')
+      , IsNull(B_勤怠実績F.退勤時間, '')
+      , B_勤怠実績F.休憩1開始時間
+      , B_勤怠実績F.休憩1終了時間
+      , B_勤怠実績F.休憩2開始時間
+      , B_勤怠実績F.休憩2終了時間
+      , B_勤怠実績F.休憩3開始時間
+      , B_勤怠実績F.休憩3終了時間
+      , B_勤怠実績F.ｶｳﾝﾄ1
+      , B_勤怠実績F.ｶｳﾝﾄ2
+      , B_勤怠実績F.ｶｳﾝﾄ3
+      , B_勤怠実績F.ｶｳﾝﾄ4
+      , B_勤怠実績F.ｶｳﾝﾄ5
+      , 0
+      , 0
+      , 0
+      , 0
+      , ISNULL(従業員別応援先店舗.応援交通費, 0)
+      , 0 AS 交通費支払元
+      , B_勤怠実績F.ﾕｰｻﾞID
+      , M_社員.社員区分
+      , B_勤怠実績F.修正ﾌﾗｸﾞ
+      , 0
+      , 1
+      , ISNULL(TMP_日別店舗別単価時間設定.適用区分, 0) AS 適用区分
+      , TMP_店舗別勤怠基本.交通費加算区分 AS 交通費加算区分
+      , CASE WHEN ISNULL(応援存在確認.他店応援数, 0) > 0 AND TMP_店舗別勤怠基本.交通費加算区分 = 0 THEN 1 ELSE 0 END AS 交通費変更ﾌﾗｸﾞ
+      , CASE WHEN ISNULL(応援存在確認.他店応援数, 0) > 0 AND TMP_店舗別勤怠基本.交通費加算区分 = 0
+             THEN 0
+             ELSE CASE WHEN ISNULL(B_勤怠実績F.交通費変更ﾌﾗｸﾞ, 0) > 0
+                       THEN ISNULL(B_勤怠実績F.交通費, 0)
+                       ELSE CASE WHEN M_社員.交通費適用区分 = 1
+                                 THEN CASE WHEN M_社員.新交通費開始日 < B_勤怠実績F.年月日 THEN M_社員.新交通費 ELSE M_社員.交通費 END
                                  ELSE CEILING(
                                       (
-                                      CASE WHEN TMP_店舗別勤怠基本.ﾏｲｶｰ交通費単価切替日 < B_勤怠実績F.年月日 
-                                                 THEN TMP_店舗別勤怠基本.ﾘｯﾀｰ新単価 
-                                                 ELSE TMP_店舗別勤怠基本.ﾘｯﾀｰ旧単価 
+                                      CASE WHEN TMP_店舗別勤怠基本.ﾏｲｶｰ交通費単価切替日 < B_勤怠実績F.年月日
+                                                 THEN TMP_店舗別勤怠基本.ﾘｯﾀｰ新単価
+                                                 ELSE TMP_店舗別勤怠基本.ﾘｯﾀｰ旧単価
                                             END
                                       ) * M_社員.通勤距離 / (
-                                                          CASE WHEN ISNULL(TMP_店舗別勤怠基本.走行距離, 0) = 0 
-                                                                    THEN 1 
-                                                                    ELSE TMP_店舗別勤怠基本.走行距離 
+                                                          CASE WHEN ISNULL(TMP_店舗別勤怠基本.走行距離, 0) = 0
+                                                                    THEN 1
+                                                                    ELSE TMP_店舗別勤怠基本.走行距離
                                                           END
                                                           )
-                                 ) 
-                            END 
-                  END 
-        END AS 自店交通費 
+                                 )
+                            END
+                  END
+        END AS 自店交通費
       , B_勤怠実績F.遅刻早退時間
-   FROM B_勤怠実績F 
-  INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)  
-     ON B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD 
-    AND B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD 
-  INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)  
-     ON B_勤怠実績F.企業CD = M_社員.企業CD 
-    AND B_勤怠実績F.社員CD = M_社員.社員CD 
-   LEFT JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)  
-     ON B_勤怠実績F.企業CD = M_店舗.企業CD 
-    AND B_勤怠実績F.店舗CD = M_店舗.店舗CD 
-   LEFT JOIN [M_祝祭日] AS M_祝祭日 WITH(NOLOCK)  
-     ON B_勤怠実績F.年月日 = M_祝祭日.年月日 
-   LEFT JOIN (M_従業員別応援先店舗 AS 従業員別応援先店舗_1) AS 従業員別応援先店舗  
-     ON 従業員別応援先店舗.企業CD = B_勤怠実績F.企業CD 
-    AND 従業員別応援先店舗.社員CD = B_勤怠実績F.社員CD 
-    AND 従業員別応援先店舗.応援先店舗CD = B_勤怠実績F.店舗CD 
-   LEFT JOIN TMP_日別店舗別単価時間設定 WITH(NOLOCK)  
-     ON TMP_日別店舗別単価時間設定.企業CD = B_勤怠実績F.企業CD 
-    AND TMP_日別店舗別単価時間設定.店舗CD = B_勤怠実績F.店舗CD 
-    AND TMP_日別店舗別単価時間設定.年月日 = B_勤怠実績F.年月日 
-   LEFT JOIN ( 
-       SELECT 
-            企業CD 
-           ,社員CD 
-           ,年月日 
-           ,count(1) AS 他店応援数 
-       FROM 
-           B_応援実績F WITH(NOLOCK)  
-       WHERE 
-           B_応援実績F.企業CD = :kigyoCode_03 
-       AND B_応援実績F.社員CD = :employeeCode_03 
-       AND B_応援実績F.年月日 = :nengappi_03 
-       AND B_応援実績F.店舗CD <> :belongTenpoCode_02 
-       GROUP BY 
-            企業CD 
-           ,社員CD 
-           ,年月日 
-   ) 応援存在確認 
-     ON 応援存在確認.企業CD = B_勤怠実績F.企業CD 
-    AND 応援存在確認.社員CD = B_勤怠実績F.社員CD 
-    AND 応援存在確認.年月日 = B_勤怠実績F.年月日 
-  WHERE B_勤怠実績F.企業CD = :kigyoCode_01 
-    AND B_勤怠実績F.社員CD = :employeeCode_01 
-    AND B_勤怠実績F.年月日 = :nengappi_01 
-  UNION ALL  
- SELECT  
-        :createDate_02 
-      , :aspitId_02 
-      , 1 
-      , 1 
-      , B_応援実績F.企業CD 
-      , 0 
-      , B_応援実績F.社員CD 
-      , B_応援実績F.年月日 
-      , 0 
-      , :belongTenpoCode 
-      , :belongBushoCode 
-      , 0 
-      , 0 
-      , B_応援実績F.打刻応援開始時間 
-      , B_応援実績F.打刻応援終了時間 
-      , '' 
-      , '' 
-      , '' 
-      , '' 
-      , '' 
-      , '' 
-      , B_応援実績F.応援開始時間 
-      , B_応援実績F.応援終了時間 
-      , '' 
-      , '' 
-      , '' 
-      , '' 
-      , '' 
-      , '' 
-      , B_応援実績F.ｶｳﾝﾄ1 
-      , B_応援実績F.ｶｳﾝﾄ2 
-      , B_応援実績F.ｶｳﾝﾄ3 
-      , B_応援実績F.ｶｳﾝﾄ4 
-      , B_応援実績F.ｶｳﾝﾄ5 
-      , B_応援実績F.店舗CD 
-      , B_応援実績F.部署CD 
-      , M_店舗.業態CD 
-      , M_店舗.FCｵｰﾅｰ企業CD 
-      , CASE WHEN B_応援実績F.年月日 IS NOT NULL THEN B_応援実績F.応援交通費 ELSE ISNULL(従業員別応援先店舗.応援交通費, 0) END 
-      , CASE WHEN B_応援実績F.年月日 IS NOT NULL THEN B_応援実績F.交通費支払元 ELSE 従業員別応援先店舗.交通費支払元 END 
-      , B_応援実績F.ﾕｰｻﾞID 
-      , M_社員.社員区分 
-      , 0 
-      , 0 
-      , 1 
-      , ISNULL(TMP_日別店舗別単価時間設定.適用区分, 0) AS 適用区分 
-      , 0 AS 交通費加算区分 
-      , 0 AS 交通費変更ﾌﾗｸﾞ 
-      , 0 AS 自店交通費 
-      , 0 AS 遅刻早退時間 
-   FROM B_応援実績F 
-  INNER JOIN B_勤怠実績F 
-     ON B_応援実績F.企業CD = B_勤怠実績F.企業CD 
-    AND B_応援実績F.社員CD = B_勤怠実績F.社員CD 
-    AND B_応援実績F.年月日 = B_勤怠実績F.年月日 
-  INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)  
-     ON B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD 
-    AND B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD 
-  INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)  
-     ON B_応援実績F.企業CD = M_社員.企業CD 
-    AND B_応援実績F.社員CD = M_社員.社員CD 
-   LEFT JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)  
-     ON B_応援実績F.企業CD = M_店舗.企業CD 
-    AND B_応援実績F.店舗CD = M_店舗.店舗CD 
-   LEFT JOIN (M_従業員別応援先店舗 AS 従業員別応援先店舗_2) AS 従業員別応援先店舗 
-     ON 従業員別応援先店舗.企業CD = B_応援実績F.企業CD 
-    AND 従業員別応援先店舗.社員CD = B_応援実績F.社員CD 
-    AND 従業員別応援先店舗.応援先店舗CD = B_応援実績F.店舗CD 
-   LEFT JOIN TMP_日別店舗別単価時間設定 WITH(NOLOCK)  
-     ON TMP_日別店舗別単価時間設定.企業CD = B_応援実績F.企業CD 
-    AND TMP_日別店舗別単価時間設定.店舗CD = B_応援実績F.店舗CD 
-    AND TMP_日別店舗別単価時間設定.年月日 = B_応援実績F.年月日 
-  WHERE B_応援実績F.企業CD = :kigyoCode_02 
-    AND B_応援実績F.社員CD = :employeeCode_02 
-    AND B_応援実績F.年月日 = :nengappi_02 
+   FROM B_勤怠実績F
+  INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)
+     ON B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD
+    AND B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD
+  INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
+     ON B_勤怠実績F.企業CD = M_社員.企業CD
+    AND B_勤怠実績F.社員CD = M_社員.社員CD
+   LEFT JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
+     ON B_勤怠実績F.企業CD = M_店舗.企業CD
+    AND B_勤怠実績F.店舗CD = M_店舗.店舗CD
+   LEFT JOIN [M_祝祭日] AS M_祝祭日 WITH(NOLOCK)
+     ON B_勤怠実績F.年月日 = M_祝祭日.年月日
+   LEFT JOIN (M_従業員別応援先店舗 AS 従業員別応援先店舗_1) AS 従業員別応援先店舗
+     ON 従業員別応援先店舗.企業CD = B_勤怠実績F.企業CD
+    AND 従業員別応援先店舗.社員CD = B_勤怠実績F.社員CD
+    AND 従業員別応援先店舗.応援先店舗CD = B_勤怠実績F.店舗CD
+   LEFT JOIN TMP_日別店舗別単価時間設定 WITH(NOLOCK)
+     ON TMP_日別店舗別単価時間設定.企業CD = B_勤怠実績F.企業CD
+    AND TMP_日別店舗別単価時間設定.店舗CD = B_勤怠実績F.店舗CD
+    AND TMP_日別店舗別単価時間設定.年月日 = B_勤怠実績F.年月日
+   LEFT JOIN (
+       SELECT
+            企業CD
+           ,社員CD
+           ,年月日
+           ,count(1) AS 他店応援数
+       FROM
+           B_応援実績F WITH(NOLOCK)
+       WHERE
+           B_応援実績F.企業CD = :kigyoCode_03
+       AND B_応援実績F.社員CD = :employeeCode_03
+       AND B_応援実績F.年月日 = :nengappi_03
+       AND B_応援実績F.店舗CD <> :belongTenpoCode_02
+       GROUP BY
+            企業CD
+           ,社員CD
+           ,年月日
+   ) 応援存在確認
+     ON 応援存在確認.企業CD = B_勤怠実績F.企業CD
+    AND 応援存在確認.社員CD = B_勤怠実績F.社員CD
+    AND 応援存在確認.年月日 = B_勤怠実績F.年月日
+  WHERE B_勤怠実績F.企業CD = :kigyoCode_01
+    AND B_勤怠実績F.社員CD = :employeeCode_01
+    AND B_勤怠実績F.年月日 = :nengappi_01
+  UNION ALL
+ SELECT
+        :createDate_02
+      , :aspitId_02
+      , 1
+      , 1
+      , B_応援実績F.企業CD
+      , 0
+      , B_応援実績F.社員CD
+      , B_応援実績F.年月日
+      , 0
+      , :belongTenpoCode
+      , :belongBushoCode
+      , 0
+      , 0
+      , B_応援実績F.打刻応援開始時間
+      , B_応援実績F.打刻応援終了時間
+      , ''
+      , ''
+      , ''
+      , ''
+      , ''
+      , ''
+      , B_応援実績F.応援開始時間
+      , B_応援実績F.応援終了時間
+      , ''
+      , ''
+      , ''
+      , ''
+      , ''
+      , ''
+      , B_応援実績F.ｶｳﾝﾄ1
+      , B_応援実績F.ｶｳﾝﾄ2
+      , B_応援実績F.ｶｳﾝﾄ3
+      , B_応援実績F.ｶｳﾝﾄ4
+      , B_応援実績F.ｶｳﾝﾄ5
+      , B_応援実績F.店舗CD
+      , B_応援実績F.部署CD
+      , M_店舗.業態CD
+      , M_店舗.FCｵｰﾅｰ企業CD
+      , CASE WHEN B_応援実績F.年月日 IS NOT NULL THEN B_応援実績F.応援交通費 ELSE ISNULL(従業員別応援先店舗.応援交通費, 0) END
+      , CASE WHEN B_応援実績F.年月日 IS NOT NULL THEN B_応援実績F.交通費支払元 ELSE 従業員別応援先店舗.交通費支払元 END
+      , B_応援実績F.ﾕｰｻﾞID
+      , M_社員.社員区分
+      , 0
+      , 0
+      , 1
+      , ISNULL(TMP_日別店舗別単価時間設定.適用区分, 0) AS 適用区分
+      , 0 AS 交通費加算区分
+      , 0 AS 交通費変更ﾌﾗｸﾞ
+      , 0 AS 自店交通費
+      , 0 AS 遅刻早退時間
+   FROM B_応援実績F
+  INNER JOIN B_勤怠実績F
+     ON B_応援実績F.企業CD = B_勤怠実績F.企業CD
+    AND B_応援実績F.社員CD = B_勤怠実績F.社員CD
+    AND B_応援実績F.年月日 = B_勤怠実績F.年月日
+  INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)
+     ON B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD
+    AND B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD
+  INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
+     ON B_応援実績F.企業CD = M_社員.企業CD
+    AND B_応援実績F.社員CD = M_社員.社員CD
+   LEFT JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
+     ON B_応援実績F.企業CD = M_店舗.企業CD
+    AND B_応援実績F.店舗CD = M_店舗.店舗CD
+   LEFT JOIN (M_従業員別応援先店舗 AS 従業員別応援先店舗_2) AS 従業員別応援先店舗
+     ON 従業員別応援先店舗.企業CD = B_応援実績F.企業CD
+    AND 従業員別応援先店舗.社員CD = B_応援実績F.社員CD
+    AND 従業員別応援先店舗.応援先店舗CD = B_応援実績F.店舗CD
+   LEFT JOIN TMP_日別店舗別単価時間設定 WITH(NOLOCK)
+     ON TMP_日別店舗別単価時間設定.企業CD = B_応援実績F.企業CD
+    AND TMP_日別店舗別単価時間設定.店舗CD = B_応援実績F.店舗CD
+    AND TMP_日別店舗別単価時間設定.年月日 = B_応援実績F.年月日
+  WHERE B_応援実績F.企業CD = :kigyoCode_02
+    AND B_応援実績F.社員CD = :employeeCode_02
+    AND B_応援実績F.年月日 = :nengappi_02
 sql;
         $sql = str_replace("M_従業員別応援先店舗 AS 従業員別応援先店舗_1", $this->getSelectedOuenTenpoSubQuery("prefix_tm_1", "1"), $sql);
         $sql = str_replace("M_従業員別応援先店舗 AS 従業員別応援先店舗_2", $this->getSelectedOuenTenpoSubQuery("prefix_tm_2", "1"), $sql);
@@ -2960,7 +2976,7 @@ sql;
         //カウントは除く
         $sql = <<<sql
 SELECT * FROM (
-    SELECT TOP 1 * 
+    SELECT TOP 1 *
     FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018 WITH(NOLOCK)
     WHERE 企業CD = :kigyoCode
       AND 社員CD = :employeeCode
@@ -2993,7 +3009,7 @@ sql;
         //カウントは除く
         $sql = <<<sql
 SELECT * FROM (
-    SELECT TOP 2 * 
+    SELECT TOP 2 *
     FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018 WITH(NOLOCK)
     WHERE 企業CD = :kigyoCode
       AND 社員CD = :employeeCode
@@ -3859,28 +3875,28 @@ sql;
         }
 
         $sql = <<<sql
- INSERT INTO B_勤怠実績F ( 
-       企業CD 
-     , 社員CD 
-     , 年月日 
-     , 店舗CD 
-     , 部署CD 
-     , 勤務区分 
-     , 入力店舗CD 
-     , ﾕｰｻﾞID 
-     , 更新日付 
-     , 打刻出勤時間 
-     , 出勤時間 
-     , 打刻退勤時間 
-     , 退勤時間 
-     , ｶｳﾝﾄ1 
-     , ｶｳﾝﾄ2 
-     , ｶｳﾝﾄ3 
-     , 遅刻早退時間 
-     , 表示用社員CD 
-     , 社員区分 
-     , 氏名 
-     , 備考 
+ INSERT INTO B_勤怠実績F (
+       企業CD
+     , 社員CD
+     , 年月日
+     , 店舗CD
+     , 部署CD
+     , 勤務区分
+     , 入力店舗CD
+     , ﾕｰｻﾞID
+     , 更新日付
+     , 打刻出勤時間
+     , 出勤時間
+     , 打刻退勤時間
+     , 退勤時間
+     , ｶｳﾝﾄ1
+     , ｶｳﾝﾄ2
+     , ｶｳﾝﾄ3
+     , 遅刻早退時間
+     , 表示用社員CD
+     , 社員区分
+     , 氏名
+     , 備考
 ) VALUES (
        :kigyoCode
      , :employeeCode
@@ -4137,23 +4153,23 @@ SELECT TOP 1
      , B_応援実績F.応援終了時間
      , IsNull(B_応援実績F.打刻応援終了時間, '') AS 打刻応援終了時間
      , 応援開始時間
-     , CASE WHEN ISNULL(B_勤怠実績F.出勤時間,'') <> '' 
-            THEN B_勤怠実績F.出勤時間 
-            ELSE :switchTime_1 END AS 開始時間 
+     , CASE WHEN ISNULL(B_勤怠実績F.出勤時間,'') <> ''
+            THEN B_勤怠実績F.出勤時間
+            ELSE :switchTime_1 END AS 開始時間
   FROM B_応援実績F WITH (ROWLOCK, UPDLOCK)
   LEFT JOIN B_勤怠実績F
-    ON B_応援実績F.企業CD = B_勤怠実績F.企業CD 
-   AND B_応援実績F.社員CD = B_勤怠実績F.社員CD 
-   AND B_応援実績F.年月日 = B_勤怠実績F.年月日 
+    ON B_応援実績F.企業CD = B_勤怠実績F.企業CD
+   AND B_応援実績F.社員CD = B_勤怠実績F.社員CD
+   AND B_応援実績F.年月日 = B_勤怠実績F.年月日
  WHERE B_応援実績F.企業CD = :kigyoCode
    AND B_応援実績F.社員CD = :employeeCode
    AND B_応援実績F.年月日 = :nengappi
    AND B_応援実績F.応援開始時間 <> ''
  ORDER BY
-       CASE WHEN 応援開始時間 
-                 < CASE WHEN ISNULL(B_勤怠実績F.出勤時間,'') <> '' 
-                        THEN B_勤怠実績F.出勤時間 
-                        ELSE :switchTime_2 END 
+       CASE WHEN 応援開始時間
+                 < CASE WHEN ISNULL(B_勤怠実績F.出勤時間,'') <> ''
+                        THEN B_勤怠実績F.出勤時間
+                        ELSE :switchTime_2 END
             THEN 'a' + 応援開始時間
             ELSE 応援開始時間
         END DESC
@@ -4250,47 +4266,47 @@ sql;
     private function insertBOuenData(string $tenpoCode, string $bushoCode, string $dakokuStartTime, string $startTime, string $dakokuEndTime, string $endTime, string $count1 = "0", string $count2 = "0", string $count3 = "0")
     {
         $sql = <<<sql
- INSERT INTO B_応援実績F 
-      ( 企業CD 
-      , 社員CD 
-      , 年月日 
-      , 店舗CD 
-      , 部署CD 
-      , 打刻応援開始時間 
-      , 打刻応援終了時間 
-      , 応援開始時間 
-      , 応援終了時間 
-      , ｶｳﾝﾄ1 
-      , ｶｳﾝﾄ2 
-      , ｶｳﾝﾄ3 
-      , 応援交通費 
-      , 交通費支払元 
-      , ﾕｰｻﾞID 
-      , 更新日付 
- )  
- SELECT  
-        :kigyoCode 
-      , :employeeCode 
-      , :nengappi 
-      , :tenpoCode 
-      , :bushoCode 
-      , :dakokuStartTime 
-      , :dakokuEndTime 
-      , :startTime 
-      , :endTime 
-      , :count1 
-      , :count2 
-      , :count3 
-      , ISNULL(従業員別応援先店舗.応援交通費, 0) AS 応援交通費 
-      , 従業員別応援先店舗.交通費支払元 
-      , :userId 
-      , :createDate 
- FROM  
-     M_従業員別応援先店舗 AS 従業員別応援先店舗 
- WHERE 
-     従業員別応援先店舗.企業CD = :kigyoCode_02 
- AND 従業員別応援先店舗.社員CD = :employeeCode_02 
- AND 従業員別応援先店舗.応援先店舗CD = :tenpoCode_02 
+ INSERT INTO B_応援実績F
+      ( 企業CD
+      , 社員CD
+      , 年月日
+      , 店舗CD
+      , 部署CD
+      , 打刻応援開始時間
+      , 打刻応援終了時間
+      , 応援開始時間
+      , 応援終了時間
+      , ｶｳﾝﾄ1
+      , ｶｳﾝﾄ2
+      , ｶｳﾝﾄ3
+      , 応援交通費
+      , 交通費支払元
+      , ﾕｰｻﾞID
+      , 更新日付
+ )
+ SELECT
+        :kigyoCode
+      , :employeeCode
+      , :nengappi
+      , :tenpoCode
+      , :bushoCode
+      , :dakokuStartTime
+      , :dakokuEndTime
+      , :startTime
+      , :endTime
+      , :count1
+      , :count2
+      , :count3
+      , ISNULL(従業員別応援先店舗.応援交通費, 0) AS 応援交通費
+      , 従業員別応援先店舗.交通費支払元
+      , :userId
+      , :createDate
+ FROM
+     M_従業員別応援先店舗 AS 従業員別応援先店舗
+ WHERE
+     従業員別応援先店舗.企業CD = :kigyoCode_02
+ AND 従業員別応援先店舗.社員CD = :employeeCode_02
+ AND 従業員別応援先店舗.応援先店舗CD = :tenpoCode_02
 sql;
 
         $sql = str_replace("M_従業員別応援先店舗", "( " . $this->getSelectedOuenTenpoSubQuery("prefix_tm_1", "1") . " ) ", $sql);
@@ -4336,15 +4352,15 @@ SET
      , ｶｳﾝﾄ3 = ｶｳﾝﾄ3 + :count3
      , ﾕｰｻﾞID = :userId
      , 更新日付 = :createDate
-FROM B_応援実績F 
+FROM B_応援実績F
  WHERE 企業CD  = :kigyoCode_1
    AND 社員CD  = :employeeCode_1
    AND 年月日  = :nengappi_1
    AND 店舗CD  = :dakokuTenpoCode_1
    AND 部署CD = :bushoCode_1
    AND 応援開始時間 = (
-              SELECT MAX(応援開始時間) 
-              FROM B_応援実績F 
+              SELECT MAX(応援開始時間)
+              FROM B_応援実績F
               WHERE 企業CD  = :kigyoCode_2
                 AND 社員CD  = :employeeCode_2
                 AND 年月日  = :nengappi_2
@@ -4782,47 +4798,47 @@ sql;
 
         $sql = <<<sql
 INSERT INTO B_勤怠実績F (
-       企業CD 
-     , 社員CD 
-     , 年月日 
-     , 店舗CD 
-     , 部署CD 
-     , 勤務区分 
-     , 打刻休憩1開始時間 
-     , 休憩1開始時間 
-     , 打刻休憩1終了時間 
-     , 休憩1終了時間 
+       企業CD
+     , 社員CD
+     , 年月日
+     , 店舗CD
+     , 部署CD
+     , 勤務区分
+     , 打刻休憩1開始時間
+     , 休憩1開始時間
+     , 打刻休憩1終了時間
+     , 休憩1終了時間
      , ｶｳﾝﾄ1
      , ｶｳﾝﾄ2
      , ｶｳﾝﾄ3
-     , 入力店舗CD 
-     , 表示用社員CD 
-     , 社員区分 
-     , 氏名 
-     , 備考 
-     , ﾕｰｻﾞID 
-     , 更新日付 
-) VALUES ( 
-       :kigyoCode 
-     , :employeeCode 
-     , :nengappi 
-     , :tenpoCode 
-     , :bushoCode 
-     , 0 
-     , :dakokuStartTime 
-     , :startTime 
-     , :dakokuEndTime 
-     , :endTime 
-     , :count1 
-     , :count2 
-     , :count3 
-     , :inputTenpoCode 
+     , 入力店舗CD
+     , 表示用社員CD
+     , 社員区分
+     , 氏名
+     , 備考
+     , ﾕｰｻﾞID
+     , 更新日付
+) VALUES (
+       :kigyoCode
+     , :employeeCode
+     , :nengappi
+     , :tenpoCode
+     , :bushoCode
+     , 0
+     , :dakokuStartTime
+     , :startTime
+     , :dakokuEndTime
+     , :endTime
+     , :count1
+     , :count2
+     , :count3
+     , :inputTenpoCode
      , :displayEmployeeCode
      , :employeeKubun
      , :employeeName
-     , '' 
-     , :userId 
-     , :createDate 
+     , ''
+     , :userId
+     , :createDate
 )
 sql;
 
@@ -4868,19 +4884,19 @@ sql;
     private function updateOldBushoOuenData(array $oldDakokuData, string $storeOutDakokuTime = "", string $storeOutTime = "")
     {
         $sql = <<<sql
-UPDATE B_応援実績F 
+UPDATE B_応援実績F
 SET
   打刻応援終了時間 = :dakokuEndTime
   , 応援終了時間 = :endTime
   , ﾕｰｻﾞID = :userId
-  , 更新日付 = :updateDate 
+  , 更新日付 = :updateDate
 FROM
-  B_応援実績F WITH (NOLOCK) 
-  INNER JOIN ( 
-    SELECT TOP 1 * 
-    FROM B_応援実績F WITH (NOLOCK) 
-    WHERE 企業CD = :kigyoCode1 
-      AND 社員CD = :employeeCode1 
+  B_応援実績F WITH (NOLOCK)
+  INNER JOIN (
+    SELECT TOP 1 *
+    FROM B_応援実績F WITH (NOLOCK)
+    WHERE 企業CD = :kigyoCode1
+      AND 社員CD = :employeeCode1
       AND 年月日 = :nengappi1
       AND 店舗CD = :tenpoCode1
       AND 部署CD = :bushoCode1
@@ -4934,47 +4950,47 @@ sql;
     private function insertNewBushoOuenData()
     {
         $sql = <<<sql
- INSERT INTO B_応援実績F 
-      ( 企業CD 
-      , 社員CD 
-      , 年月日 
-      , 店舗CD 
-      , 部署CD 
-      , 打刻応援開始時間 
-      , 打刻応援終了時間 
-      , 応援開始時間 
-      , 応援終了時間 
-      , ｶｳﾝﾄ1 
-      , ｶｳﾝﾄ2 
-      , ｶｳﾝﾄ3 
-      , 応援交通費 
-      , 交通費支払元 
-      , ﾕｰｻﾞID 
-      , 更新日付 
- )  
- SELECT  
-        :kigyoCode 
-      , :employeeCode 
-      , :nengappi 
-      , :tenpoCode 
-      , :bushoCode 
-      , :dakokuStartTime 
-      , '' 
-      , :startTime 
-      , '' 
-      , :count1 
-      , :count2 
-      , :count3 
-      , ISNULL(従業員別応援先店舗.応援交通費, 0) AS 応援交通費 
-      , 従業員別応援先店舗.交通費支払元 
-      , :userId 
-      , :createDate 
- FROM  
+ INSERT INTO B_応援実績F
+      ( 企業CD
+      , 社員CD
+      , 年月日
+      , 店舗CD
+      , 部署CD
+      , 打刻応援開始時間
+      , 打刻応援終了時間
+      , 応援開始時間
+      , 応援終了時間
+      , ｶｳﾝﾄ1
+      , ｶｳﾝﾄ2
+      , ｶｳﾝﾄ3
+      , 応援交通費
+      , 交通費支払元
+      , ﾕｰｻﾞID
+      , 更新日付
+ )
+ SELECT
+        :kigyoCode
+      , :employeeCode
+      , :nengappi
+      , :tenpoCode
+      , :bushoCode
+      , :dakokuStartTime
+      , ''
+      , :startTime
+      , ''
+      , :count1
+      , :count2
+      , :count3
+      , ISNULL(従業員別応援先店舗.応援交通費, 0) AS 応援交通費
+      , 従業員別応援先店舗.交通費支払元
+      , :userId
+      , :createDate
+ FROM
      M_従業員別応援先店舗 AS 従業員別応援先店舗
- WHERE 
-     従業員別応援先店舗.企業CD = :kigyoCode_02 
- AND 従業員別応援先店舗.社員CD = :employeeCode_02 
- AND 従業員別応援先店舗.応援先店舗CD = :tenpoCode_02 
+ WHERE
+     従業員別応援先店舗.企業CD = :kigyoCode_02
+ AND 従業員別応援先店舗.社員CD = :employeeCode_02
+ AND 従業員別応援先店舗.応援先店舗CD = :tenpoCode_02
 sql;
         $sql = str_replace("M_従業員別応援先店舗", "( " . $this->getSelectedOuenTenpoSubQuery("prefix_tm_1", "1") . " ) ", $sql);
 
