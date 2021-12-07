@@ -298,10 +298,6 @@ SELECT
    INNER JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
       ON [TMP_店舗別勤怠基本].[企業CD] = [M_社員].[企業CD]
      AND CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_11 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END = [TMP_店舗別勤怠基本].[店舗CD]
-   INNER JOIN [TMP_店舗別勤怠基本]
-      AS TMP_店舗別勤怠基本_ログオン店舗 WITH(NOLOCK)
-      ON TMP_店舗別勤怠基本_ログオン店舗.[企業CD] = :kigyoCode_11
-     AND TMP_店舗別勤怠基本_ログオン店舗.[店舗CD] = :tenpoCode_11
    WHERE [M_社員].[企業CD] = :kigyoCode_21
      AND [M_社員].[入社年月日] <= CONVERT(VARCHAR, DATEADD(DAY, [TMP_店舗別勤怠基本].[入社前猶予期間], CONVERT(DATETIME, :targetDate_21)), 111)
      AND ISNULL([M_社員].[退社年月日], '9999/99/99') >= CONVERT(VARCHAR, DATEADD(DAY, -1 * [TMP_店舗別勤怠基本].[退社後猶予期間], CONVERT(DATETIME, :targetDate_22)), 111)
@@ -350,9 +346,7 @@ SELECT
     )
 SQL;
         $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('kigyoCode_11', $kigyoCode);
         $parameterInfoList->addStrValue('kigyoCode_21', $kigyoCode);
-        $parameterInfoList->addStrValue('tenpoCode_11', $tenpoCode);
         $parameterInfoList->addStrValue('tenpoCode_21', $tenpoCode);
         $parameterInfoList->addStrValue('tenpoCode_22', $tenpoCode);
         $parameterInfoList->addStrValue('tenpoCode_23', $tenpoCode);
