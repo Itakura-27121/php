@@ -28,11 +28,12 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @version  Rev 21.12.7  No.310 【保守】単価時間帯設定で「データの取得に失敗しました」となる(help-7303) by 松尾
  */
 class Tmf591Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '18.8.9-8';
+    const REVISION = '21.12.7';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
