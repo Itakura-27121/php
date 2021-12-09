@@ -18,6 +18,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 2018.3.5 No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
+ * @version  Rev 21.12.9 【保守対応】 No.311 タイムレコーダー B_履歴_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018 キー違反対応(help-7219) by tamura
  */
 class Tbf230Dao extends TimeRecorderDao
 {
@@ -198,7 +199,7 @@ INSERT INTO B_履歴_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018
 , 経度 
 , GrobalIP ) 
 SELECT
-      CONVERT(VARCHAR, GETDATE(), 111) + ' ' + CONVERT(VARCHAR, GETDATE(), 8) AS 変更日時 
+      replace(CONVERT([varchar],getdate(),(121)),'-','/') AS 変更日時 
     , B_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018.認証ID
     , B_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018.企業CD
     , B_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018.店舗CD
