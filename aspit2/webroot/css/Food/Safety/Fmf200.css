@@ -1,0 +1,75 @@
+@charset "utf-8";
+/**
+ * 「商品情報アップロード比較確認」画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 19.12.10 No.19_040  食の安心項目アップロード(s-980) 新規作成 by 川村
+ */
+
+/* 全体のレイアウトを固定 */
+body {
+    width: 1053px;
+}
+
+/*region ≪操作情報部≫ */
+#criteriaTable {
+    width: auto;
+}
+
+/*各幅指定*/
+#criteriaTable tr td:nth-child(2n+1) {
+    width: 100px;
+}
+
+#criteriaTable tr td:nth-child(2) {
+    width: 70px;
+}
+
+#criteriaTable tr td:nth-child(4) {
+    width: 170px;
+}
+
+#criteriaTable tr td:nth-child(6) {
+    width: 100px;
+}
+
+/*endregion*/
+
+/*region ≪アップロード商品情報部≫ */
+/*絞り込み設定ラジオボタン*/
+#filterMethodArea {
+    padding: 10px;
+}
+
+#filterMethodArea label {
+    padding-right: 18px;
+}
+
+/*列の幅・高さ*/
+#detailArea table.criteria-table tr td:nth-child(1) {
+    width: 346px;
+}
+
+#detailArea table.criteria-table tr td:nth-child(2),
+#detailArea table.criteria-table tr td:nth-child(3) {
+    width: 279px;
+}
+
+#detailArea table.criteria-table tbody tr td {
+    height: 20px;
+}
+
+/*差異有り時の背景色*/
+#detailArea table.criteria-table tbody tr.background-color-diff td:nth-child(2),
+#detailArea table.criteria-table tbody tr.background-color-diff td:nth-child(3) {
+    background-color: #fff2cc;
+}
+
+/*endregion*/
+
+/*region ≪メインコンテンツ外≫ */
+/*メッセージ領域*/
+#messageThinContainer {
+    margin-top: 50px;
+}
+
+/*endregion*/
