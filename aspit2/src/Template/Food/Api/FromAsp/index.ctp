@@ -7,6 +7,7 @@ use App\View\AppView;
  * @var AppView $this
  * ・コントローラーで設定したView変数
  * @var array   $data
+ * @version  Rev 22.1.14  No.266 ASPIT食の安心・FC・その他機能のマルチブラウザ対応（優先度：低）（s-1138） by 吉村
  */
 ?>
 <html>
