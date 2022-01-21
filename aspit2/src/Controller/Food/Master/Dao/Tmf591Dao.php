@@ -27,7 +27,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  * @version  Rev 21.12.7  No.310 【保守】単価時間帯設定で「データの取得に失敗しました」となる(help-7303) by 松尾
- * @version  Rev 22.1.21  No.310 【保守】単価時間帯設定を新規登録しようとするとエラーとなる不具合(help-7438) by 松尾
+ * @version  Rev 22.1.21  No.324 【保守】単価時間帯設定を新規登録しようとするとエラーとなる不具合(help-7438) by 松尾
  */
 class Tmf591Dao extends BaseAspitFoodDao
 {
