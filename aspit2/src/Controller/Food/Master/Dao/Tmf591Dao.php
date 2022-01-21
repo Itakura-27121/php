@@ -27,6 +27,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  * @version  Rev 21.12.7  No.310 【保守】単価時間帯設定で「データの取得に失敗しました」となる(help-7303) by 松尾
+ * @version  Rev 22.1.21  No.310 【保守】単価時間帯設定を新規登録しようとするとエラーとなる不具合(help-7438) by 松尾
  */
 class Tmf591Dao extends BaseAspitFoodDao
 {
@@ -1191,7 +1192,7 @@ SQL;
     /**
      * [M_単価時間設定適用期間]削除処理
      *
-     * @param array  $dataList 更新用データ
+     * @param array $dataList 更新用データ
      * @return int 削除数
      * @return string $mode 1:登録時 2:削除時
      * @throws AspitDatabaseException
@@ -1219,7 +1220,7 @@ SQL;
     /**
      * [M_単価時間設定適用期間]削除処理
      *
-     * @param array  $dataList 更新用データ
+     * @param array $dataList 更新用データ
      * @return int 削除数
      * @return string $mode 1:登録時 2:削除時
      * @throws AspitDatabaseException
@@ -1693,48 +1694,48 @@ AND NOT EXISTS(
 
 SQL;
 
-        if($dataList['tenpo'] === '0'){
+        if ($dataList['tenpo'] === '0') {
             //企業設定もしくは業態設定の場合、店舗設定がない
-            $sql .=' AND NOT EXISTS( ';
-            $sql .=' SELECT * ';
-            $sql .=' FROM M_単価時間設定 WITH (NOLOCK) ';
-            $sql .=' WHERE M_単価時間設定.企業CD = [TMP_社員].企業CD ';
-            $sql .='  AND M_単価時間設定.業態CD = 0 ';
-            $sql .='  AND M_単価時間設定.店舗CD = [TMP_社員].現店舗CD ';
-            $sql .='  AND M_単価時間設定.適用区分 = 0 ';
-            $sql .='  ) ';
+            $sql .= ' AND NOT EXISTS( ';
+            $sql .= ' SELECT * ';
+            $sql .= ' FROM M_単価時間設定 WITH (NOLOCK) ';
+            $sql .= ' WHERE M_単価時間設定.企業CD = [TMP_社員].企業CD ';
+            $sql .= '  AND M_単価時間設定.業態CD = 0 ';
+            $sql .= '  AND M_単価時間設定.店舗CD = [TMP_社員].現店舗CD ';
+            $sql .= '  AND M_単価時間設定.適用区分 = 0 ';
+            $sql .= '  ) ';
 
-            if($dataList['gyotai'] === '0'){
+            if ($dataList['gyotai'] === '0') {
                 //企業設定の場合、業態設定がない※FC店舗はのぞく(企業CD=参照企業CDのみ)
-                $sql .=' AND NOT EXISTS( ';
-                $sql .=' SELECT * ';
-                $sql .=' FROM M_単価時間設定 WITH (NOLOCK) ';
-                $sql .=' WHERE M_単価時間設定.企業CD = [TMP_社員].企業CD ';
-                $sql .='  AND M_単価時間設定.企業CD = [TMP_社員].参照企業CD ';
-                $sql .='  AND M_単価時間設定.業態CD = [TMP_社員].業態CD ';
-                $sql .='  AND M_単価時間設定.店舗CD = 0 ';
-                $sql .='  AND M_単価時間設定.適用区分 = 0 ';
-                $sql .='  ) ';
-            }else{
+                $sql .= ' AND NOT EXISTS( ';
+                $sql .= ' SELECT * ';
+                $sql .= ' FROM M_単価時間設定 WITH (NOLOCK) ';
+                $sql .= ' WHERE M_単価時間設定.企業CD = [TMP_社員].企業CD ';
+                $sql .= '  AND M_単価時間設定.企業CD = [TMP_社員].参照企業CD ';
+                $sql .= '  AND M_単価時間設定.業態CD = [TMP_社員].業態CD ';
+                $sql .= '  AND M_単価時間設定.店舗CD = 0 ';
+                $sql .= '  AND M_単価時間設定.適用区分 = 0 ';
+                $sql .= '  ) ';
+            } else {
                 //業態設定の場合
                 //FC設定がない
-                $sql .=' AND NOT EXISTS( ';
-                $sql .=' SELECT * ';
-                $sql .=' FROM M_単価時間設定 WITH (NOLOCK) ';
-                $sql .=' WHERE M_単価時間設定.企業CD = [TMP_社員].企業CD ';
-                $sql .='  AND M_単価時間設定.企業CD <> [TMP_社員].参照企業CD ';
-                $sql .='  AND M_単価時間設定.業態CD = 0 ';
-                $sql .='  AND M_単価時間設定.店舗CD = 0 ';
-                $sql .='  AND M_単価時間設定.適用区分 = 0 ';
-                $sql .='  ) ';
+                $sql .= ' AND NOT EXISTS( ';
+                $sql .= ' SELECT * ';
+                $sql .= ' FROM M_単価時間設定 WITH (NOLOCK) ';
+                $sql .= ' WHERE M_単価時間設定.企業CD = [TMP_社員].企業CD ';
+                $sql .= '  AND M_単価時間設定.企業CD <> [TMP_社員].参照企業CD ';
+                $sql .= '  AND M_単価時間設定.業態CD = 0 ';
+                $sql .= '  AND M_単価時間設定.店舗CD = 0 ';
+                $sql .= '  AND M_単価時間設定.適用区分 = 0 ';
+                $sql .= '  ) ';
 
-                $sql .=' AND [TMP_社員].[企業CD] = :kigyoCode2 ';
-                $sql .=' AND [TMP_社員].[業態CD] = :gyotaiCode ';
+                $sql .= ' AND [TMP_社員].[企業CD] = :kigyoCode2 ';
+                $sql .= ' AND [TMP_社員].[業態CD] = :gyotaiCode ';
             }
-        }else{
+        } else {
             //店舗設定の場合
-            $sql .=' AND [TMP_社員].[企業CD] = :kigyoCode3 ';
-            $sql .=' AND [TMP_社員].[現店舗CD] = :tenpoCode ';
+            $sql .= ' AND [TMP_社員].[企業CD] = :kigyoCode3 ';
+            $sql .= ' AND [TMP_社員].[現店舗CD] = :tenpoCode ';
         }
 
 
@@ -1758,11 +1759,11 @@ SQL;
         $stmt->bindDecValue('timeRoundReCalculateFlag1', '0');
         $stmt->bindDecValue('timeRoundReCalculateFlag2', '0');
 
-        if($dataList['gyotai'] !== '0'){
+        if ($dataList['gyotai'] !== '0') {
             $stmt->bindStrValue('kigyoCode2', $this->getAspitSession()->workComCode());
             $stmt->bindDecValue('gyotaiCode', $dataList['gyotai']);
         }
-        if($dataList['tenpo'] !== '0'){
+        if ($dataList['tenpo'] !== '0') {
             $stmt->bindStrValue('kigyoCode3', $this->getAspitSession()->workComCode());
             $stmt->bindDecValue('tenpoCode', $dataList['tenpo']);
         }
@@ -1889,6 +1890,7 @@ SQL;
 
     /**
      * [B_勤怠実績再計算対象]登録処理 人件費
+     * ※タイムアウト回避のため、[WM_勤怠実績再計算対象社員]から対象企業リストを抽出して企業ごとに登録する。
      *
      * @param string $createDatetime 作成日時
      * @return int 登録数
@@ -1896,7 +1898,22 @@ SQL;
      */
     public function insertKintaiReCalculatePersonalCost(string $createDatetime)
     {
-        /** @noinspection SqlResolve */
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT [企業CD]
+  FROM [WM_勤怠実績再計算対象社員] WITH(NOLOCK)
+ WHERE 作成日時 = :createDateTime
+   AND AspitID  = :aspitId
+   AND [入力元区分] = 1
+   AND [再計算対象区分] = :reCalculateTargetKubun
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDatetime);
+        $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
+        $stmt->bindDecValue('reCalculateTargetKubun', self::RE_CALCULATE_KUBUN_PERSONAL_COST);
+        $targetKigyoList = $stmt->selectFirstCol();
+
         $sql = <<<SQL
 INSERT INTO [B_勤怠実績再計算対象]
 ([企業CD]
@@ -1905,45 +1922,55 @@ INSERT INTO [B_勤怠実績再計算対象]
 ,[入力元区分]
 ,[再計算対象区分]
 ,[時間まるめ再計算ﾌﾗｸﾞ])
- SELECT DISTINCT
-  [B_勤怠実績F].[企業CD]
-, [B_勤怠実績F].[社員CD]
+ SELECT
+  [WM_勤怠実績再計算対象社員].[企業CD]
+, [WM_勤怠実績再計算対象社員].[社員CD]
 , [WM_勤怠実績再計算対象社員].[対象月度]
 , [WM_勤怠実績再計算対象社員].[入力元区分]
 , [WM_勤怠実績再計算対象社員].[再計算対象区分]
 , [WM_勤怠実績再計算対象社員].[時間まるめ再計算ﾌﾗｸﾞ]
- FROM [B_勤怠実績F] WITH(NOLOCK)
- INNER JOIN [WM_勤怠実績再計算対象社員] WITH(NOLOCK)
- ON [WM_勤怠実績再計算対象社員].[AspitID] = :aspitId
- AND [WM_勤怠実績再計算対象社員].[作成日時] = :updateDatetime
+ FROM [WM_勤怠実績再計算対象社員] WITH(NOLOCK)
+ WHERE [WM_勤怠実績再計算対象社員].[AspitID] = :aspitId
+ AND [WM_勤怠実績再計算対象社員].[作成日時] = :createDateTime
+ AND [WM_勤怠実績再計算対象社員].[企業CD] = :targetKigyoCode
  AND [WM_勤怠実績再計算対象社員].[入力元区分] = 1 --勤怠基本マスタ
  AND [WM_勤怠実績再計算対象社員].[再計算対象区分] = :reCalculateTargetKubun
- AND [B_勤怠実績F].[企業CD]  = [WM_勤怠実績再計算対象社員].[企業CD] 
- AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
- AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
- INNER JOIN [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK)
- ON [VM_勤怠基本勤務区分設定2018].[企業CD]  = [B_勤怠実績F].[企業CD]
- AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [B_勤怠実績F].[店舗CD]
- AND [VM_勤怠基本勤務区分設定2018].[区分]   = [B_勤怠実績F].[勤務区分]
- WHERE ([B_勤怠実績F].[実労働時間] > 0 OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6))
- AND NOT EXISTS (
-     SELECT *
-     FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
-     WHERE [B_勤怠実績再計算対象].[企業CD]  = [WM_勤怠実績再計算対象社員].[企業CD] 
-     AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
-     AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度] 
-     AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分] 
-     AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分] 
-    )
+ AND
+  EXISTS (
+    SELECT *
+    FROM [B_勤怠実績F] WITH(NOLOCK)
+    INNER JOIN [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK)
+    ON [VM_勤怠基本勤務区分設定2018].[企業CD]  = [B_勤怠実績F].[企業CD]
+    AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [B_勤怠実績F].[店舗CD]
+    AND [VM_勤怠基本勤務区分設定2018].[区分]   = [B_勤怠実績F].[勤務区分]
+    WHERE [B_勤怠実績F].[企業CD]  = [WM_勤怠実績再計算対象社員].[企業CD] 
+    AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
+    AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
+    AND ([B_勤怠実績F].[実労働時間] > 0
+         OR [VM_勤怠基本勤務区分設定2018].[分類] IN (5, 6))
+  )
+ AND
+  NOT EXISTS (
+    SELECT *
+    FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
+    WHERE [B_勤怠実績再計算対象].[企業CD]  = [WM_勤怠実績再計算対象社員].[企業CD] 
+    AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
+    AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度] 
+    AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分] 
+    AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分] 
+  )
 SQL;
-
+        $result = 0;
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('updateDatetime', $createDatetime);
+        $stmt->bindStrValue('createDateTime', $createDatetime);
         $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
         $stmt->bindDecValue('reCalculateTargetKubun', self::RE_CALCULATE_KUBUN_PERSONAL_COST);
-
-        //SQL実行
-        return $stmt->executeSql();
+        foreach ($targetKigyoList as $targetKigyoCode) {
+            $stmt->bindIntValue('targetKigyoCode', $targetKigyoCode);
+            //SQL実行
+            $result += $stmt->executeSql();
+        }
+        return $result;
     }
 
 #endregion
