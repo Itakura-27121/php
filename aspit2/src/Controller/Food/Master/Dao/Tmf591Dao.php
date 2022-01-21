@@ -1898,7 +1898,22 @@ SQL;
      */
     public function insertKintaiReCalculatePersonalCost(string $createDatetime)
     {
-        /** @noinspection SqlResolve */
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT [企業CD]
+  FROM [WM_勤怠実績再計算対象社員] WITH(NOLOCK)
+ WHERE 作成日時 = :createDateTime
+   AND AspitID  = :aspitId
+   AND [入力元区分] = 1
+   AND [再計算対象区分] = :reCalculateTargetKubun
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDatetime);
+        $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
+        $stmt->bindDecValue('reCalculateTargetKubun', self::RE_CALCULATE_KUBUN_PERSONAL_COST);
+        $targetKigyoList = $stmt->selectFirstCol();
+
         $sql = <<<SQL
 INSERT INTO [B_勤怠実績再計算対象]
 ([企業CD]
@@ -1916,7 +1931,8 @@ INSERT INTO [B_勤怠実績再計算対象]
 , [WM_勤怠実績再計算対象社員].[時間まるめ再計算ﾌﾗｸﾞ]
  FROM [WM_勤怠実績再計算対象社員] WITH(NOLOCK)
  WHERE [WM_勤怠実績再計算対象社員].[AspitID] = :aspitId
- AND [WM_勤怠実績再計算対象社員].[作成日時] = :updateDatetime
+ AND [WM_勤怠実績再計算対象社員].[作成日時] = :createDateTime
+ AND [WM_勤怠実績再計算対象社員].[企業CD] = :targetKigyoCode
  AND [WM_勤怠実績再計算対象社員].[入力元区分] = 1 --勤怠基本マスタ
  AND [WM_勤怠実績再計算対象社員].[再計算対象区分] = :reCalculateTargetKubun
  AND
@@ -1927,7 +1943,7 @@ INSERT INTO [B_勤怠実績再計算対象]
     ON [VM_勤怠基本勤務区分設定2018].[企業CD]  = [B_勤怠実績F].[企業CD]
     AND [VM_勤怠基本勤務区分設定2018].[店舗CD] = [B_勤怠実績F].[店舗CD]
     AND [VM_勤怠基本勤務区分設定2018].[区分]   = [B_勤怠実績F].[勤務区分]
-    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
+    WHERE [B_勤怠実績F].[企業CD]  = [WM_勤怠実績再計算対象社員].[企業CD] 
     AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
     AND ([B_勤怠実績F].[実労働時間] > 0
@@ -1937,21 +1953,24 @@ INSERT INTO [B_勤怠実績再計算対象]
   NOT EXISTS (
     SELECT *
     FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
-    WHERE [B_勤怠実績再計算対象].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD] 
+    WHERE [B_勤怠実績再計算対象].[企業CD]  = [WM_勤怠実績再計算対象社員].[企業CD] 
     AND [B_勤怠実績再計算対象].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD] 
     AND [B_勤怠実績再計算対象].[対象月度] = [WM_勤怠実績再計算対象社員].[対象月度] 
     AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計算対象社員].[入力元区分] 
     AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分] 
   )
 SQL;
-
+        $result = 0;
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('updateDatetime', $createDatetime);
+        $stmt->bindStrValue('createDateTime', $createDatetime);
         $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
         $stmt->bindDecValue('reCalculateTargetKubun', self::RE_CALCULATE_KUBUN_PERSONAL_COST);
-
-        //SQL実行
-        return $stmt->executeSql();
+        foreach ($targetKigyoList as $targetKigyoCode) {
+            $stmt->bindIntValue('targetKigyoCode', $targetKigyoCode);
+            //SQL実行
+            $result += $stmt->executeSql();
+        }
+        return $result;
     }
 
 #endregion
