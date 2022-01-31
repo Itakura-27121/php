@@ -644,7 +644,11 @@ SQL;
      */
     public function selectExistNotApproved(string $fcmode, string $baseDate, string $kigyoCode, string $tenpoCode, bool $isPa, array $criteria): bool
     {
-        $tenpoList = explode(',', $tenpoCode);
+        if ($this->notEmpty($tenpoCode)) {
+            $tenpoList = explode(',', $tenpoCode);
+        } else {
+            $tenpoList = [];
+        }
         $parameterInfoList = new ParameterInfoList();
 
         $sql = <<<'SQL'
