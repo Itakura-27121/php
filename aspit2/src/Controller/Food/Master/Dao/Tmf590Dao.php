@@ -3643,12 +3643,6 @@ INSERT INTO [B_勤怠実績再計算対象]
   )
 SQL;
 
-        if ($kigyoCode === '0') {
-            //企業ループ処理ではない場合、削除
-            $search = 'AND [WM_勤怠実績再計算対象社員].[企業CD]   = :kigyoCode';
-            $replace = '';
-            $sql = str_replace($search, $replace, $sql);
-        }
         if ($tenpoCode === '0') {
             //店舗設定ではない場合、削除
             $search = 'AND [B_勤怠実績F].[店舗CD] = :tenpoCode';
@@ -3660,9 +3654,7 @@ SQL;
         $stmt->bindStrValue('updateDatetime', $baseInformationDataList['updateDatetime']);
         $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
         $stmt->bindDecValue('reCalculateTargetKubun', self::RE_CALCULATE_KUBUN_TRAFFIC_COST);
-        if ($kigyoCode !== '0') {
-            $stmt->bindDecValue('kigyoCode', $kigyoCode);
-        }
+        $stmt->bindDecValue('kigyoCode', $kigyoCode);
         if ($tenpoCode !== '0') {
             $stmt->bindDecValue('tenpoCode', $tenpoCode);
         }

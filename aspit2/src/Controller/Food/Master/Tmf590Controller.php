@@ -1143,7 +1143,7 @@ class Tmf590Controller extends BaseAspitMasterController
 
                 //再計算対象を実テーブルに登録
                 $count = $count + $dao->insertKintaiReCalculatePersonalCostByTenpo($reCalculateDataList['updateDatetime'], $updateDataList['tenpoCode']);
-                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, '0', $updateDataList['tenpoCode']);
+                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, $this->getAspitSession()->workComCode(), $updateDataList['tenpoCode']);
 
                 //[TMP_店舗別勤怠基本]削除
                 $dao->deleteTmpKintaiMasterByTenpo();
@@ -1494,7 +1494,7 @@ class Tmf590Controller extends BaseAspitMasterController
 
                 //再計算対象を実テーブルに登録
                 $count = $count + $dao->insertKintaiReCalculatePersonalCostByTenpo($reCalculateDataList['updateDatetime'], $updateDataList['tenpoCode']);
-                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, '0', $updateDataList['tenpoCode']);
+                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, $this->getAspitSession()->workComCode(), $updateDataList['tenpoCode']);
 
                 //[TMP_店舗別勤怠基本]削除
                 $dao->deleteTmpKintaiMasterByTenpo();
