@@ -28,7 +28,6 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
- * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 class Tmf590Dao extends BaseAspitFoodDao
 {
@@ -233,15 +232,6 @@ SELECT
 , ISNULL(M_ｼﾌﾄ基本.ﾒｰﾙﾊﾟｽﾜｰﾄﾞ,0) AS ﾒｰﾙﾊﾟｽﾜｰﾄﾞ
 
 , ISNULL(M_勤怠基本.ｼﾌﾄ使用区分,0) AS シフト使用区分
-
-  --***********************************
-  --             アプリ
-  --***********************************
-, ISNULL(M_勤怠基本.勤怠シフトアプリ使用フラグ,0) AS 勤怠シフトアプリ使用フラグ
-, ISNULL(M_勤怠基本.概算給与表示フラグ,0) AS 概算給与表示フラグ
-, ISNULL(M_勤怠基本.勤怠申請使用フラグ,0) AS 勤怠申請使用フラグ
-, ISNULL(M_勤怠基本.シフト申請使用フラグ,0) AS シフト申請使用フラグ
-, ISNULL(M_勤怠基本.休暇申請使用フラグ,0) AS 休暇申請使用フラグ
 
  FROM M_企業 WITH(NOLOCK)
  LEFT JOIN M_勤怠基本 WITH(NOLOCK)
@@ -470,16 +460,6 @@ SET
   , ｼﾌﾄ反映ﾌﾗｸﾞ = :shiftDataKintaiReflect
 
   , ｼﾌﾄ使用区分 = :shiftUseKubun
-
-  --***********************************
-  --             アプリ
-  --***********************************
-
-  , 概算給与表示フラグ = :gaisanKyuyoHyoji
-  , 勤怠申請使用フラグ = :kintaiShinsei
-  , シフト申請使用フラグ = :shiftShinsei
-  , 休暇申請使用フラグ = :kyukaShinsei
-
 WHERE 企業CD = :kigyoCode
 
 SQL;
@@ -662,15 +642,6 @@ INSERT INTO M_勤怠基本
 
 , ｼﾌﾄ使用区分
 
-  --***********************************
-  --            　アプリ
-  --***********************************
-
-, 概算給与表示フラグ
-, 勤怠申請使用フラグ
-, シフト申請使用フラグ
-, 休暇申請使用フラグ
-
 )
 VALUES(
 :kigyoCode
@@ -832,15 +803,6 @@ VALUES(
   , :shiftDataKintaiReflect
 
   , :shiftUseKubun
-
-  --***********************************
-  --             アプリ
-  --***********************************
-
-  , :gaisanKyuyoHyoji
-  , :kintaiShinsei
-  , :shiftShinsei
-  , :kyukaShinsei
 
 )
 SQL;
@@ -1048,16 +1010,6 @@ SQL;
 
         $stmt->bindDecValue('shiftDataKintaiReflect', $dataList['shiftDataKintaiReflect']);
         $stmt->bindIntValue('shiftUseKubun', $dataList['shiftUseKubun']);
-
-        //***********************************
-        //              アプリ
-        //***********************************
-
-        $stmt->bindDecValue('gaisanKyuyoHyoji', $dataList['gaisanKyuyoHyoji']);
-        $stmt->bindIntValue('kintaiShinsei', $dataList['kintaiShinsei']);
-        $stmt->bindDecValue('shiftShinsei', $dataList['shiftShinsei']);
-        $stmt->bindIntValue('kyukaShinsei', $dataList['kyukaShinsei']);
-
 
         return $stmt;
     }
@@ -2861,9 +2813,9 @@ SQL;
             $kintaiMasterDataList['交通費計上'] === $baseInformationDataList['trafficCostCalculateMethod'] &&
             number_format((double)$kintaiMasterDataList['交通費上限'], 4) === number_format((double)$baseInformationDataList['trafficCostKigyoLimitSetting'], 4) &&
             ($kintaiMasterDataList['ﾏｲｶｰ交通費単価切替日'] !== $baseInformationDataList['myCarTankaChangeDate'] ||
-            (double)$kintaiMasterDataList['ﾘｯﾀｰ旧単価'] !== (double)$baseInformationDataList['myCarLitterTanka'] ||
-            (double)$kintaiMasterDataList['ﾘｯﾀｰ新単価'] !== (double)$baseInformationDataList['myCarLitterNewTanka'] ||
-            (double)$kintaiMasterDataList['走行距離'] !== (double)$baseInformationDataList['mileagePerLiter'])) {
+                (double)$kintaiMasterDataList['ﾘｯﾀｰ旧単価'] !== (double)$baseInformationDataList['myCarLitterTanka'] ||
+                (double)$kintaiMasterDataList['ﾘｯﾀｰ新単価'] !== (double)$baseInformationDataList['myCarLitterNewTanka'] ||
+                (double)$kintaiMasterDataList['走行距離'] !== (double)$baseInformationDataList['mileagePerLiter'])) {
             $myCarTrafficCostChangeFlag = '1';
         }
 
