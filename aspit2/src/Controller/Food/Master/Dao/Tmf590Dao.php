@@ -28,6 +28,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
+ * @version  Rev 22.2.2   No.332 勤怠基本マスタ画面で更新時にエラー（help-7474） by 松尾
  */
 class Tmf590Dao extends BaseAspitFoodDao
 {
@@ -2125,6 +2126,29 @@ SQL;
 #region 再計算対象
 
     /**
+     * 再計算対象企業取得処理。
+     * @param string $createDateTime 作成日時
+     * @return array 再計算対象企業リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectWorkReCalculateTargetKigyo(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT [企業CD]
+FROM [WM_勤怠実績再計算対象社員] WITH(NOLOCK)
+WHERE [AspitID]  = :aspitId
+  AND [作成日時] = :createDateTime
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        //存在チェック
+        return $stmt->selectFirstCol();
+    }
+
+    /**
      * [WM_勤怠実績再計算対象勤怠実績]削除処理
      *
      * @param array $dataList 更新値
@@ -3310,13 +3334,15 @@ SQL;
     /**
      * [B_勤怠実績再計算対象]登録処理 人件費
      *
-     * @param array $baseInformationDataList 更新値
-     * @param array $kintaiMasterDataList    マスタ値
+     * @param array  $baseInformationDataList 更新値
+     * @param array  $kintaiMasterDataList    マスタ値
+     * @param string $kigyoCode               企業CD
      * @return int 登録数
      * @throws AspitDatabaseException
      */
     public function insertKintaiReCalculatePersonalCost(array $baseInformationDataList,
-                                                        array $kintaiMasterDataList)
+                                                        array $kintaiMasterDataList,
+                                                        string $kigyoCode)
     {
         /** @noinspection SqlResolve */
         $sql = <<<SQL
@@ -3337,6 +3363,7 @@ INSERT INTO [B_勤怠実績再計算対象]
  FROM [WM_勤怠実績再計算対象社員] WITH(NOLOCK)
  WHERE [WM_勤怠実績再計算対象社員].[AspitID] = :aspitId
  AND [WM_勤怠実績再計算対象社員].[作成日時] = :updateDatetime
+ AND [WM_勤怠実績再計算対象社員].[企業CD]   = :kigyoCode
  AND [WM_勤怠実績再計算対象社員].[入力元区分] = 1 --勤怠基本マスタ
  AND [WM_勤怠実績再計算対象社員].[再計算対象区分] = :reCalculateTargetKubun
  AND
@@ -3426,6 +3453,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('updateDatetime', $baseInformationDataList['updateDatetime']);
         $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
+        $stmt->bindDecValue('kigyoCode', $kigyoCode);
         $stmt->bindDecValue('reCalculateTargetKubun', self::RE_CALCULATE_KUBUN_PERSONAL_COST);
 
         if (($kintaiMasterDataList['人件費端数'] !== $baseInformationDataList['personalCostHasu'] ||
@@ -3456,11 +3484,13 @@ SQL;
     /**
      * [B_勤怠実績再計算対象]更新処理 人件費
      *
-     * @param array $baseInformationDataList 更新値
+     * @param array  $baseInformationDataList 更新値
+     * @param string $kigyoCode               企業CD
      * @return int 登録数
      * @throws AspitDatabaseException
      */
-    public function updateKintaiReCalculatePersonalCost(array $baseInformationDataList)
+    public function updateKintaiReCalculatePersonalCost(array $baseInformationDataList,
+                                                        string $kigyoCode)
     {
         /** @noinspection SqlResolve */
         $sql = <<<SQL
@@ -3475,6 +3505,7 @@ AND [B_勤怠実績再計算対象].[入力元区分] = [WM_勤怠実績再計�
 AND [B_勤怠実績再計算対象].[再計算対象区分] = [WM_勤怠実績再計算対象社員].[再計算対象区分]
  WHERE [WM_勤怠実績再計算対象社員].[AspitID] = :aspitId
  AND [WM_勤怠実績再計算対象社員].[作成日時] = :updateDatetime
+ AND [WM_勤怠実績再計算対象社員].[企業CD]   = :kigyoCode
  AND [WM_勤怠実績再計算対象社員].[入力元区分] = 1 --勤怠基本マスタ
  AND [WM_勤怠実績再計算対象社員].[再計算対象区分] = :reCalculateTargetKubun
  AND
@@ -3495,6 +3526,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('updateDatetime', $baseInformationDataList['updateDatetime']);
         $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
+        $stmt->bindDecValue('kigyoCode', $kigyoCode);
         $stmt->bindDecValue('reCalculateTargetKubun', self::RE_CALCULATE_KUBUN_PERSONAL_COST);
 
         //SQL実行
@@ -3574,10 +3606,11 @@ SQL;
      *
      * @param array  $baseInformationDataList 更新値
      * @param string $tenpoCode               店舗CD
+     * @param string $kigyoCode               企業CD
      * @return int 登録数
      * @throws AspitDatabaseException
      */
-    public function insertKintaiReCalculateTrafficCost(array $baseInformationDataList, string $tenpoCode)
+    public function insertKintaiReCalculateTrafficCost(array $baseInformationDataList, string $tenpoCode, string $kigyoCode)
     {
         /** @noinspection SqlResolve */
         $sql = <<<SQL
@@ -3596,6 +3629,7 @@ INSERT INTO [B_勤怠実績再計算対象]
  FROM [WM_勤怠実績再計算対象社員] WITH(NOLOCK)
  WHERE [WM_勤怠実績再計算対象社員].[AspitID] = :aspitId
  AND [WM_勤怠実績再計算対象社員].[作成日時] = :updateDatetime
+ AND [WM_勤怠実績再計算対象社員].[企業CD]   = :kigyoCode
  AND [WM_勤怠実績再計算対象社員].[入力元区分] = 1 --勤怠基本マスタ
  AND [WM_勤怠実績再計算対象社員].[再計算対象区分] = :reCalculateTargetKubun
  AND EXISTS (
@@ -3615,6 +3649,12 @@ SQL;
             $replace = '';
             $sql = str_replace($search, $replace, $sql);
         }
+        if ($kigyoCode === '0') {
+            //企業ループ処理ではない場合、削除
+            $search = 'AND [WM_勤怠実績再計算対象社員].[企業CD]   = :kigyoCode';
+            $replace = '';
+            $sql = str_replace($search, $replace, $sql);
+        }
 
 
         $stmt = $this->prepare($sql);
@@ -3623,6 +3663,9 @@ SQL;
         $stmt->bindDecValue('reCalculateTargetKubun', self::RE_CALCULATE_KUBUN_TRAFFIC_COST);
         if ($tenpoCode !== '0') {
             $stmt->bindDecValue('tenpoCode', $tenpoCode);
+        }
+        if ($kigyoCode !== '0') {
+            $stmt->bindDecValue('kigyoCode', $kigyoCode);
         }
 
         //SQL実行
