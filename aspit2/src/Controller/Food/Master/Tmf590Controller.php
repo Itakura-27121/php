@@ -33,12 +33,12 @@ use Cake\Http\Response;
  * @version  Rev 20.8.11  【保守】No.180 交通費が反映してる日としていない日がある(help-5843) by 松尾
  * @version  Rev 21.7.13 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
- * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 22.2.2   No.332 勤怠基本マスタ画面で更新時にエラー（help-7474） by 松尾
  */
 class Tmf590Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '21.8.12';
+    const REVISION = '22.2.2';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -287,10 +287,13 @@ class Tmf590Controller extends BaseAspitMasterController
 
                 $dao->insertEmployeeInformationUpdateControl($baseInformationDataList);
 
-                //再計算対象を実テーブルに登録
-                $count = $count + $dao->insertKintaiReCalculatePersonalCost($baseInformationDataList, $kintaiMasterDataList);
-                $count = $count + $dao->updateKintaiReCalculatePersonalCost($baseInformationDataList);
-                $count = $count + $dao->insertKintaiReCalculateTrafficCost($baseInformationDataList, '0');
+                //再計算対象を実テーブルに登録（タイムアウト回避のため、企業単位でループ処理）
+                $reCalculateKigyoList = $dao->selectWorkReCalculateTargetKigyo($baseInformationDataList['updateDatetime']);
+                foreach ($reCalculateKigyoList as $kigyoCode) {
+                    $count = $count + $dao->insertKintaiReCalculatePersonalCost($baseInformationDataList, $kintaiMasterDataList, $kigyoCode);
+                    $count = $count + $dao->updateKintaiReCalculatePersonalCost($baseInformationDataList, $kigyoCode);
+                    $count = $count + $dao->insertKintaiReCalculateTrafficCost($baseInformationDataList, '0', $kigyoCode);
+                }
 
                 //[TMP_店舗別勤怠基本]削除
                 $dao->deleteTmpKintaiMasterByTenpo();
@@ -1140,7 +1143,7 @@ class Tmf590Controller extends BaseAspitMasterController
 
                 //再計算対象を実テーブルに登録
                 $count = $count + $dao->insertKintaiReCalculatePersonalCostByTenpo($reCalculateDataList['updateDatetime'], $updateDataList['tenpoCode']);
-                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, $updateDataList['tenpoCode']);
+                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, $updateDataList['tenpoCode'], '0');
 
                 //[TMP_店舗別勤怠基本]削除
                 $dao->deleteTmpKintaiMasterByTenpo();
@@ -1491,7 +1494,7 @@ class Tmf590Controller extends BaseAspitMasterController
 
                 //再計算対象を実テーブルに登録
                 $count = $count + $dao->insertKintaiReCalculatePersonalCostByTenpo($reCalculateDataList['updateDatetime'], $updateDataList['tenpoCode']);
-                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, $updateDataList['tenpoCode']);
+                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, $updateDataList['tenpoCode'], '0');
 
                 //[TMP_店舗別勤怠基本]削除
                 $dao->deleteTmpKintaiMasterByTenpo();

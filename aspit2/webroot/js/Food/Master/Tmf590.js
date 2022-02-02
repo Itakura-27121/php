@@ -124,7 +124,6 @@ var TENPO_SETTING_DELETE = 2;
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 function afOnloadOnce() { // jshint ignore:line
 
@@ -194,10 +193,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "loadTabShift":
                 //タブ移動
                 asOnClick_loadTabShift();
-                break;
-            case "loadTabApp":
-                //タブ移動
-                asOnClick_loadTabApp();
                 break;
             case "tenpoSettingDateChangeSetting":
                 //検索レイヤ呼び出し
@@ -1004,7 +999,6 @@ function asHideMainMessage() {
  * loadTabBaseMethodボタン押下時処理。
  *
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 function asOnClick_loadTabBaseMethod() {
 
@@ -1012,13 +1006,11 @@ function asOnClick_loadTabBaseMethod() {
     $("#loadTabPersonalCostTrain").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
     $("#loadTabTimeRecorder").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
     $("#loadTabShift").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-    $("#loadTabApp").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
 
     $("#criteriaTabContent_1").removeClass("display-none");
     $("#criteriaTabContent_2").addClass("display-none");
     $("#criteriaTabContent_3").addClass("display-none");
     $("#criteriaTabContent_4").addClass("display-none");
-    $("#criteriaTabContent_5").addClass("display-none");
 }
 
 /**
@@ -1137,7 +1129,6 @@ function as_loadTabBaseMethod_complete(responseText, textStatus, jqXHR) {
  * loadTabPersonalCostTrainボタン押下時処理。
  *
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 function asOnClick_loadTabPersonalCostTrain() {
 
@@ -1145,13 +1136,11 @@ function asOnClick_loadTabPersonalCostTrain() {
     $("#loadTabPersonalCostTrain").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
     $("#loadTabTimeRecorder").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
     $("#loadTabShift").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-    $("#loadTabApp").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
 
     $("#criteriaTabContent_1").addClass("display-none");
     $("#criteriaTabContent_2").removeClass("display-none");
     $("#criteriaTabContent_3").addClass("display-none");
     $("#criteriaTabContent_4").addClass("display-none");
-    $("#criteriaTabContent_5").addClass("display-none");
 }
 
 //endregion
@@ -1162,7 +1151,6 @@ function asOnClick_loadTabPersonalCostTrain() {
  * loadTabTimeRecorderボタン押下時処理。
  *
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 function asOnClick_loadTabTimeRecorder() {
 
@@ -1170,13 +1158,11 @@ function asOnClick_loadTabTimeRecorder() {
     $("#loadTabPersonalCostTrain").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
     $("#loadTabTimeRecorder").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
     $("#loadTabShift").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-    $("#loadTabApp").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
 
     $("#criteriaTabContent_1").addClass("display-none");
     $("#criteriaTabContent_2").addClass("display-none");
     $("#criteriaTabContent_3").removeClass("display-none");
     $("#criteriaTabContent_4").addClass("display-none");
-    $("#criteriaTabContent_5").addClass("display-none");
 }
 
 //endregion
@@ -1187,7 +1173,6 @@ function asOnClick_loadTabTimeRecorder() {
  * loadTabShiftボタン押下時処理。
  *
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 function asOnClick_loadTabShift() {
 
@@ -1195,37 +1180,11 @@ function asOnClick_loadTabShift() {
     $("#loadTabPersonalCostTrain").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
     $("#loadTabTimeRecorder").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
     $("#loadTabShift").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-    $("#loadTabApp").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
 
     $("#criteriaTabContent_1").addClass("display-none");
     $("#criteriaTabContent_2").addClass("display-none");
     $("#criteriaTabContent_3").addClass("display-none");
     $("#criteriaTabContent_4").removeClass("display-none");
-    $("#criteriaTabContent_5").addClass("display-none");
-}
-
-//endregion
-
-//region loadTabApp用の関数
-
-/**
- * loadTabAppボタン押下時処理。
- *
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ 新規作成　by 川上
- */
-function asOnClick_loadTabApp() {
-
-    $("#loadTabBaseMethod").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-    $("#loadTabPersonalCostTrain").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-    $("#loadTabTimeRecorder").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-    $("#loadTabShift").addClass("criteria-tab-item-off").removeClass("criteria-tab-item-on");
-    $("#loadTabApp").addClass("criteria-tab-item-on").removeClass("criteria-tab-item-off");
-
-    $("#criteriaTabContent_1").addClass("display-none");
-    $("#criteriaTabContent_2").addClass("display-none");
-    $("#criteriaTabContent_3").addClass("display-none");
-    $("#criteriaTabContent_4").addClass("display-none");
-    $("#criteriaTabContent_5").removeClass("display-none");
 }
 
 //endregion
