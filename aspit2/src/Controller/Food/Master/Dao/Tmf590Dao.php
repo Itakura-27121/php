@@ -933,10 +933,10 @@ SQL;
         $stmt->bindDecValue('trafficCostOuenPayer', $dataList['trafficCostOuenPayer']);
         $stmt->bindStrValue('myCarTankaChangeDate', $dataList['myCarTankaChangeDate'] !== '' ? $dataList['myCarTankaChangeDate'] : '9999/99/99');
         $stmt->bindDecValue('myCarLitterTanka', $dataList['myCarLitterTanka'] !== '' ? $dataList['myCarLitterTanka'] : '0');
-        if(isset($dataList['myCarLitterNewTanka'])){
+        if (isset($dataList['myCarLitterNewTanka'])) {
             $stmt->bindDecValue('myCarLitterNewTanka', $dataList['myCarLitterNewTanka'] !== '' ? $dataList['myCarLitterNewTanka'] : '0');
-        }else{
-            $stmt->bindDecValue('myCarLitterNewTanka',  '0');
+        } else {
+            $stmt->bindDecValue('myCarLitterNewTanka', '0');
         }
         $stmt->bindDecValue('mileagePerLiter', $dataList['mileagePerLiter'] !== '' ? $dataList['mileagePerLiter'] : '0');
 
@@ -2738,7 +2738,7 @@ SQL;
         if ($trainingShainFlag === true or $trainingPartFlag === true or $trainingArbeitFlag === true) {
             $sql .= 'AND [TMP_社員].[研修単価区分] > 1 ';
             $sql .= 'AND [TMP_社員].[研修期間設定区分] = 0 ';
-            $shainKubunList = array() ;
+            $shainKubunList = array();
             if ($trainingShainFlag === true) {
                 $shainKubunList[] = '[TMP_社員].[社員区分] = 0 ';
             }
@@ -2748,7 +2748,7 @@ SQL;
             if ($trainingArbeitFlag === true) {
                 $shainKubunList[] = '[TMP_社員].[社員区分] = 2 ';
             }
-            $shainKubun = implode(' OR ', $shainKubunList) ;
+            $shainKubun = implode(' OR ', $shainKubunList);
 
             $sql .= 'AND ( ';
             $sql .= $shainKubun;
@@ -3605,12 +3605,12 @@ SQL;
      * [B_勤怠実績再計算対象]登録処理 交通費
      *
      * @param array  $baseInformationDataList 更新値
-     * @param string $tenpoCode               店舗CD
      * @param string $kigyoCode               企業CD
+     * @param string $tenpoCode               店舗CD
      * @return int 登録数
      * @throws AspitDatabaseException
      */
-    public function insertKintaiReCalculateTrafficCost(array $baseInformationDataList, string $tenpoCode, string $kigyoCode)
+    public function insertKintaiReCalculateTrafficCost(array $baseInformationDataList, string $kigyoCode, string $tenpoCode)
     {
         /** @noinspection SqlResolve */
         $sql = <<<SQL
@@ -3643,29 +3643,28 @@ INSERT INTO [B_勤怠実績再計算対象]
   )
 SQL;
 
-        if ($tenpoCode === '0') {
-            //店舗設定ではない場合、削除
-            $search = 'AND [B_勤怠実績F].[店舗CD] = :tenpoCode';
-            $replace = '';
-            $sql = str_replace($search, $replace, $sql);
-        }
         if ($kigyoCode === '0') {
             //企業ループ処理ではない場合、削除
             $search = 'AND [WM_勤怠実績再計算対象社員].[企業CD]   = :kigyoCode';
             $replace = '';
             $sql = str_replace($search, $replace, $sql);
         }
-
+        if ($tenpoCode === '0') {
+            //店舗設定ではない場合、削除
+            $search = 'AND [B_勤怠実績F].[店舗CD] = :tenpoCode';
+            $replace = '';
+            $sql = str_replace($search, $replace, $sql);
+        }
 
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('updateDatetime', $baseInformationDataList['updateDatetime']);
         $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
         $stmt->bindDecValue('reCalculateTargetKubun', self::RE_CALCULATE_KUBUN_TRAFFIC_COST);
-        if ($tenpoCode !== '0') {
-            $stmt->bindDecValue('tenpoCode', $tenpoCode);
-        }
         if ($kigyoCode !== '0') {
             $stmt->bindDecValue('kigyoCode', $kigyoCode);
+        }
+        if ($tenpoCode !== '0') {
+            $stmt->bindDecValue('tenpoCode', $tenpoCode);
         }
 
         //SQL実行

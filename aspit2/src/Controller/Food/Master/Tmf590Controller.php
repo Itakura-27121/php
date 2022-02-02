@@ -195,9 +195,9 @@ class Tmf590Controller extends BaseAspitMasterController
             //マスタ値取得
             $kintaiMasterDataList = $dao->selectKintaiMasterBaseInformation();
 
-            if($this->getAspitSession()->logonUserType() === UserType::ASPIT AND $baseInformationDataList['shiftUseKubun'] === '1' ){
+            if ($this->getAspitSession()->logonUserType() === UserType::ASPIT AND $baseInformationDataList['shiftUseKubun'] === '1') {
                 $DifferentDisplayShainCode = $dao->selectExistSyainMasterDifferentDisplayShainCode();
-                if($DifferentDisplayShainCode) {
+                if ($DifferentDisplayShainCode) {
                     $this->set('resultMessage', 'シフト使用区分を「する(表示用社員CD使用しない)」には変更できません');
                     return null;
                 }
@@ -292,7 +292,7 @@ class Tmf590Controller extends BaseAspitMasterController
                 foreach ($reCalculateKigyoList as $kigyoCode) {
                     $count = $count + $dao->insertKintaiReCalculatePersonalCost($baseInformationDataList, $kintaiMasterDataList, $kigyoCode);
                     $count = $count + $dao->updateKintaiReCalculatePersonalCost($baseInformationDataList, $kigyoCode);
-                    $count = $count + $dao->insertKintaiReCalculateTrafficCost($baseInformationDataList, '0', $kigyoCode);
+                    $count = $count + $dao->insertKintaiReCalculateTrafficCost($baseInformationDataList, $kigyoCode, '0');
                 }
 
                 //[TMP_店舗別勤怠基本]削除
@@ -407,7 +407,7 @@ class Tmf590Controller extends BaseAspitMasterController
                 $kintaiMasterDataList['月給変動単価算出区分'] !== $baseInformationDataList['salaryOfMonthTankaCalculate'] ||
                 $kintaiMasterDataList['社員研修期間区分'] !== $baseInformationDataList['trainTermKubunShain'] ||
                 $kintaiMasterDataList['社員研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitShain'] ||
-                $kintaiMasterDataList['社員研修期間'] !== $baseInformationDataList['trainTermValueShain']){
+                $kintaiMasterDataList['社員研修期間'] !== $baseInformationDataList['trainTermValueShain']) {
 
                 //----人件費
                 $dao->insertKintaiReCalculatePersonalCost_Work($baseInformationDataList, $kintaiMasterDataList, $getsudo, $getsudoDate, true);
@@ -454,7 +454,7 @@ class Tmf590Controller extends BaseAspitMasterController
                 $kintaiMasterDataList['パート研修期間'] !== $baseInformationDataList['trainTermValuePart'] ||
                 $kintaiMasterDataList['アルバイト研修期間区分'] !== $baseInformationDataList['trainTermKubunArbeit'] ||
                 $kintaiMasterDataList['アルバイト研修在籍期間月日区分'] !== $baseInformationDataList['trainTermUnitArbeit'] ||
-                $kintaiMasterDataList['アルバイト研修期間'] !== $baseInformationDataList['trainTermValueArbeit']){
+                $kintaiMasterDataList['アルバイト研修期間'] !== $baseInformationDataList['trainTermValueArbeit']) {
 
                 //----人件費
                 $dao->insertKintaiReCalculatePersonalCost_Work($baseInformationDataList, $kintaiMasterDataList, $getsudoPa, $getsudoDatePa, false);
@@ -1143,7 +1143,7 @@ class Tmf590Controller extends BaseAspitMasterController
 
                 //再計算対象を実テーブルに登録
                 $count = $count + $dao->insertKintaiReCalculatePersonalCostByTenpo($reCalculateDataList['updateDatetime'], $updateDataList['tenpoCode']);
-                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, $updateDataList['tenpoCode'], '0');
+                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, '0', $updateDataList['tenpoCode']);
 
                 //[TMP_店舗別勤怠基本]削除
                 $dao->deleteTmpKintaiMasterByTenpo();
@@ -1494,7 +1494,7 @@ class Tmf590Controller extends BaseAspitMasterController
 
                 //再計算対象を実テーブルに登録
                 $count = $count + $dao->insertKintaiReCalculatePersonalCostByTenpo($reCalculateDataList['updateDatetime'], $updateDataList['tenpoCode']);
-                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, $updateDataList['tenpoCode'], '0');
+                $count = $count + $dao->insertKintaiReCalculateTrafficCost($updateDataList, '0', $updateDataList['tenpoCode']);
 
                 //[TMP_店舗別勤怠基本]削除
                 $dao->deleteTmpKintaiMasterByTenpo();
