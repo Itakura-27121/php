@@ -17,6 +17,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ * @version  Rev 22.2.3  No.298 従業員ごとに変形労働(週・月)を設定したい（s-1137） 新規作成 by 松尾
  */
 class Tmfl20Dao extends BaseKintaiDao
 {
@@ -47,6 +48,7 @@ SELECT
   , 月開始日
   , 月変形適用開始日
   , 月変形適用終了日
+  , 月所定時間設定区分
   , 留学生管理区分
   , ISNULL(週初曜日, -1) 週初曜日
   , 変形労働ﾊﾟﾀｰﾝ件数.件数 AS 変形労働ﾊﾟﾀｰﾝ件数
@@ -137,6 +139,7 @@ INSERT INTO M_変形労働基本設定 (
 , 月開始日
 , 月変形適用開始日
 , 月変形適用終了日
+, 月所定時間設定区分
 , 留学生管理区分
 , ﾕｰｻﾞID
 , 更新日付
@@ -147,6 +150,7 @@ INSERT INTO M_変形労働基本設定 (
 , :monthStartDay
 , :changeApplyDateFrom
 , :changeApplyDateTo
+, :MonthlyLimitTimeSettingKubun
 , :kanriKubun
 , :userId
 , :updateDate
@@ -161,6 +165,7 @@ SQL;
         $stmt->bindIntValue('monthStartDay', $data['monthStartDay']);
         $stmt->bindStrValue('changeApplyDateFrom', $data['changeApplyDateFrom']);
         $stmt->bindStrValue('changeApplyDateTo', $data['changeApplyDateTo']);
+        $stmt->bindStrValue('MonthlyLimitTimeSettingKubun', $data['MonthlyLimitTimeSettingKubun']);
         $stmt->bindIntValue('kanriKubun', $data['kanriKubun']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDate', $updateDate);
@@ -187,11 +192,18 @@ UPDATE M_変形労働基本設定 SET
 , 月開始日 = :monthStartDay
 , 月変形適用開始日 = :changeApplyDateFrom
 , 月変形適用終了日 = :changeApplyDateTo
+, 月所定時間設定区分 = :MonthlyLimitTimeSettingKubun
 , 留学生管理区分 = :kanriKubun
 , ﾕｰｻﾞID = :userId
 , 更新日付 = :updateDate
 WHERE 企業CD = :kigyoCode
 SQL;
+        //月所定時間設定区分の更新は、変形労働種別が月変形の場合のみ
+        if ($data['changeWorkType'] !== '3') {
+            $search = ', 月所定時間設定区分 = :MonthlyLimitTimeSettingKubun';
+            $replace = '';
+            $sql = str_replace($search, $replace, $sql);
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -201,6 +213,9 @@ SQL;
         $stmt->bindIntValue('monthStartDay', $data['monthStartDay']);
         $stmt->bindStrValue('changeApplyDateFrom', $data['changeApplyDateFrom']);
         $stmt->bindStrValue('changeApplyDateTo', $data['changeApplyDateTo']);
+        if ($data['changeWorkType'] === '3') {
+            $stmt->bindIntValue('MonthlyLimitTimeSettingKubun', $data['MonthlyLimitTimeSettingKubun']);
+        }
         $stmt->bindIntValue('kanriKubun', $data['kanriKubun']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDate', $updateDate);

@@ -15,6 +15,7 @@
  * 「変形労働基本設定」画面用JavaScriptファイル
  *
  * @version Rev 19.1.4  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 吉村み
+ * @version Rev 22.2.3  No.298 従業員ごとに変形労働(週・月)を設定したい（s-1137） 新規作成 by 松尾
  */
 
 //DateObj
@@ -167,6 +168,8 @@ function asInitialize(vResetFlg) {
         .always(function () {
             aspit.closeLoadingWait();
         });
+    //活性制御
+    asSetDisabledForMonthlyLimitTimeSettingKubun($("input[name=changeWorkType]:checked").val());
 }
 
 /**
@@ -192,13 +195,25 @@ function afConfirmForPageClosing() { // jshint ignore:line
  */
 function asCheckChangeWorkType() {
     var $hidBeforeWorkType = $("#hidBeforeWorkType");
+    var $changeWorkType = $("input[name=changeWorkType]");
     if ($("#hidChangeWorkPatternCount").val() - 0 > 0 && $("input[name='changeWorkType']:checked").val() !== $hidBeforeWorkType.val()) {
         //[M_変形労働ﾊﾟﾀｰﾝ]が1件以上あって、なおかつ変更された値がDB上に登録されている値と違うとき
         if (!confirm("変形労働の種別を変更してもよろしいですか？")) {
-            $("input[name='changeWorkType']").val([$hidBeforeWorkType.val()]);
-            return false;
+            $changeWorkType.val([$hidBeforeWorkType.val()]);
         }
     }
+    asSetDisabledForMonthlyLimitTimeSettingKubun($changeWorkType.filter(":checked").val());
+}
+
+/**
+ * 月所定時間設定区分の活性制御
+ * @param vChangeWorkType 変形労働種別（1:変形労働なし、2:週変形、3:月変形）
+ * @returns {boolean}
+ *
+ */
+function asSetDisabledForMonthlyLimitTimeSettingKubun(vChangeWorkType) {
+    //月所定時間設定区分の活性制御（月変形の場合のみ活性化）
+    $("input[name=MonthlyLimitTimeSettingKubun]").prop("disabled", vChangeWorkType !== "3");
 }
 
 /**
