@@ -31,8 +31,9 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 20.8.11  【保守】No.180 交通費が反映してる日としていない日がある(help-5843) by 松尾
- * @version  Rev 21.7.13 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
+ * @version  Rev 21.7.13  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 22.2.2   No.332 勤怠基本マスタ画面で更新時にエラー（help-7474） by 松尾
  */
 class Tmf590Controller extends BaseAspitMasterController
@@ -305,7 +306,6 @@ class Tmf590Controller extends BaseAspitMasterController
         }
 
         $hidPaidHolidayKubun = $baseInformationDataList['gainfulControlSettingFlag'];
-
 
         $this->set(compact('resultCode',
             'resultMessage', 'count', 'hidPaidHolidayKubun'));

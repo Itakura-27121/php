@@ -16,18 +16,26 @@ use App\View\AspitFoodView;
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
  * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
+ * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
 <div class="width-1050px" id="content_full">
-    <div class="criteria-tab-area flexbox-space-between width-600px">
-        <div id="loadTabBaseMethod" class="criteria-tab-item criteria-tab-item-on">基本情報</div>
-        <div id="loadTabPersonalCostTrain" class="criteria-tab-item criteria-tab-item-off">人件費・研修</div>
-        <div id="loadTabTimeRecorder" class="criteria-tab-item criteria-tab-item-off">タイムレコーダー</div>
-        <div id="loadTabShift" class="criteria-tab-item criteria-tab-item-off">シフト</div>
+    <?php if ($baseInformationDataList['勤怠シフトアプリ使用フラグ'] == 0): ?>
+        <div class="criteria-tab-area flexbox-space-between width-600px">
+    <?php else: ?>
+        <div class="criteria-tab-area flexbox-space-between width-750px">
+    <?php endif; ?>
+            <div id="loadTabBaseMethod" class="criteria-tab-item criteria-tab-item-on">基本情報</div>
+            <div id="loadTabPersonalCostTrain" class="criteria-tab-item criteria-tab-item-off">人件費・研修</div>
+            <div id="loadTabTimeRecorder" class="criteria-tab-item criteria-tab-item-off">タイムレコーダー</div>
+            <div id="loadTabShift" class="criteria-tab-item criteria-tab-item-off">シフト</div>
+            <?php if ($baseInformationDataList['勤怠シフトアプリ使用フラグ'] == 1): ?>
+                <div id="loadTabApp" class="criteria-tab-item criteria-tab-item-off">アプリ</div>
+            <?php endif; ?>
 
-    </div>
+        </div>
 
     <?php /***********************************************************/ ?>
     <?php /*                       基本情報                          */ ?>
@@ -1296,6 +1304,56 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
             <?php } ?>
+
+        </table>
+    </div>
+
+    <?php /***********************************************************/ ?>
+    <?php /*                   アプリ                     */ ?>
+    <?php /***********************************************************/ ?>
+    <div class="criteria-tab-content display-none" id="criteriaTabContent_5">
+        <table id="detailTable_loadTabShift" class="criteria-table">
+            <?php /*▼▼▼ 概算給与表示 ▼▼▼*/ ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    概算給与表示
+                </td>
+                <td colspan="4">
+                    <?= $this->AspitFood->radio('gaisanKyuyoHyoji', ['1' => '表示する', '0' => '表示しない'], ['val' => $baseInformationDataList['概算給与表示フラグ']]); ?>
+                </td>
+            </tr>
+
+            <?php /*▼▼▼ 勤怠申請 ▼▼▼*/ ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    勤怠申請
+                </td>
+                <td colspan="4">
+                    <?= $this->AspitFood->radio('kintaiShinsei', ['1' => '使用する', '0' => '使用しない'], ['val' => $baseInformationDataList['勤怠申請使用フラグ']]); ?>
+                </td>
+            </tr>
+
+            <?php /*▼▼▼ シフト・休暇申請 ▼▼▼*/ ?>
+            <tr>
+                <td class="criteria-cell-label" rowspan="2">
+                    シフト・休暇申請
+                </td>
+                <td class="criteria-cell-label center-text">
+                    シフト申請
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('shiftShinsei', ['1' => '使用する', '0' => '使用しない'], ['val' => $baseInformationDataList['シフト申請使用フラグ']]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label center-text">
+                    休暇申請
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('kyukaShinsei', ['1' => '使用する', '0' => '使用しない'], ['val' => $baseInformationDataList['休暇申請使用フラグ']]); ?>
+                </td>
+            </tr>
+
 
         </table>
     </div>
