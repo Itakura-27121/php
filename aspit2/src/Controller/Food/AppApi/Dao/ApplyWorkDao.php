@@ -193,12 +193,12 @@ SQL;
     /**
      * 応援先部署リスト取得処理。
      *
-     * @param string $kigyoCode 企業CD
+     * @param AspitAppAccessData $accessData ユーザ情報
      * @param array  $tenpoList 応援先店舗リスト
      * @return array 応援先部署リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOuenSakiBushoList(string $kigyoCode, array $tenpoList): array
+    public function selectOuenSakiBushoList(AspitAppAccessData $accessData, array $tenpoList): array
     {
         //SQL構築
         /** @noinspection SqlResolve シノニムの警告回避のため */
@@ -234,6 +234,7 @@ SELECT
 ,[M_部署].[部署名称]
 ,抽出店舗.店舗CD
 ) AS TMP
+ WHERE NOT EXISTS (SELECT * WHERE TMP.店舗CD = :tenpoCode AND TMP.部署CD = :bushoCode)
  ORDER BY
  TMP.[店舗CD]
 ,TMP.部署表示順
@@ -249,7 +250,9 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindIntValue('tenpoCode', $accessData->tenpoCode());
+        $stmt->bindIntValue('bushoCode', $accessData->bushoCode());
         foreach ($tenpoList as $tenpo) {
             $list[] = ':tenpoCode_' . $tenpo['tenpoCode'];
             $stmt->bindIntValue('tenpoCode_' . $tenpo['tenpoCode'], $tenpo['tenpoCode']);
