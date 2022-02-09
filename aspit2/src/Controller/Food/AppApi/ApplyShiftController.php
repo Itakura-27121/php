@@ -100,7 +100,7 @@ class ApplyShiftController extends BaseAppApiController
      * シフト・休暇申請データリスト取得
      *
      * URL:/ASPIT_BASE/food/app_api/apply-shift/list?baseDate={baseDate} と対応。
-     * 最古日：システム日付の翌日
+     * 最古日：システム日付
      * 最新日：システム日付＋３か月の月末日
      *
      * @return Response
@@ -112,7 +112,7 @@ class ApplyShiftController extends BaseAppApiController
         $this->logger->debug('ApplyShiftController->list : baseDate＝' . $baseDate->format(DateTimeUtility::DATE));
 
         //日付範囲を算出
-        $fromLimit = date_create_immutable('tomorrow');
+        $fromLimit = date_create_immutable('today');
         $toLimit = date_create_immutable('today + 3 month')->modify('last day of');
         $to = $baseDate->modify('-' . $baseDate->format('w') . ' day')->modify('+34 day');
         //$this->logger->debug('ApplyShiftController->list : to＝' . $to->format(DateTimeUtility::DATE));
