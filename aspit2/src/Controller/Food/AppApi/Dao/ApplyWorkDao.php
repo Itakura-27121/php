@@ -492,9 +492,9 @@ SQL;
 SELECT
  targetDate
 ,tenpoCode
-,[M_店舗].[店舗名称] AS tenpoName
+,ISNULL([M_店舗].[店舗名称], '') AS tenpoName
 ,bushoCode
-,[M_部署].[部署名称] AS bushoName
+,ISNULL([M_部署].[部署名称], '') AS bushoName
 ,ouenTimeF
 ,ouenTimeT
 ,ISNULL(sourceOuenTimeF, '') AS sourceOuenTimeF
