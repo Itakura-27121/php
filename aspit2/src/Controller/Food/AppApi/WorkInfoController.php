@@ -169,7 +169,7 @@ class WorkInfoController extends BaseAppApiController
                         $count = count($shiftApplyItem);
                         for ($idx = 0; $idx < $count; $idx++) {
                             if (($shiftApplyItem[$idx]['店舗CD'] !== $staffingItem[$idx]['店舗CD']) ||
-                                ($shiftApplyItem[$idx]['勤務区分'] !== $staffingItem[$idx]['勤務区分']) ||
+                                ($shiftApplyItem[$idx]['勤務区分'] != $staffingItem[$idx]['勤務区分']) ||
                                 ($shiftApplyItem[$idx]['出勤時間'] !== $staffingItem[$idx]['出勤時間']) ||
                                 ($shiftApplyItem[$idx]['退勤時間'] !== $staffingItem[$idx]['退勤時間'])) {
                                 $changeShiftFlg = true;

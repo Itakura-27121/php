@@ -189,12 +189,12 @@ SQL;
 
         return array_map(function ($item) use ($tenpoCode) {
             $list = [];
-            if ($item['rest1TimeF'] == '' || $item['rest1TimeT']) {
+            if ($item['rest1TimeF'] == '' || $item['rest1TimeT'] == '') {
                 $list[] = ['年月日' => $item['targetDate'], '店舗CD' => $tenpoCode, '勤務区分' => $item['workTypeCode'], '出勤時間' => $item['workTimeF'], '退勤時間' => $item['workTimeT']];
-            } else if ($item['rest2TimeF'] == '' || $item['rest2TimeT']) {
+            } else if ($item['rest2TimeF'] == '' || $item['rest2TimeT'] == '') {
                 $list[] = ['年月日' => $item['targetDate'], '店舗CD' => $tenpoCode, '勤務区分' => $item['workTypeCode'], '出勤時間' => $item['workTimeF'], '退勤時間' => $item['rest1TimeF']];
                 $list[] = ['年月日' => $item['targetDate'], '店舗CD' => $tenpoCode, '勤務区分' => $item['workTypeCode'], '出勤時間' => $item['rest1TimeT'], '退勤時間' => $item['workTimeT']];
-            } else if ($item['rest3TimeF'] == '' || $item['rest3TimeT']) {
+            } else if ($item['rest3TimeF'] == '' || $item['rest3TimeT'] == '') {
                 $list[] = ['年月日' => $item['targetDate'], '店舗CD' => $tenpoCode, '勤務区分' => $item['workTypeCode'], '出勤時間' => $item['workTimeF'], '退勤時間' => $item['rest1TimeF']];
                 $list[] = ['年月日' => $item['targetDate'], '店舗CD' => $tenpoCode, '勤務区分' => $item['workTypeCode'], '出勤時間' => $item['rest1TimeT'], '退勤時間' => $item['rest2TimeF']];
                 $list[] = ['年月日' => $item['targetDate'], '店舗CD' => $tenpoCode, '勤務区分' => $item['workTypeCode'], '出勤時間' => $item['rest2TimeT'], '退勤時間' => $item['workTimeT']];
