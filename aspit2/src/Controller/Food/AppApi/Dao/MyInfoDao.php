@@ -169,7 +169,10 @@ SQL;
         $enableApplyWork = $kintaiMaster->getByColName('勤怠申請使用フラグ');
         $applyWorkSubTitle = '';
         if ($enableApplyWork) {
-            $applyWorkSubTitle = sprintf('エラーデータが%s件あります', $this->selectErrorDataCount($accessData, $kintaiMaster));
+            $errorDataCount = $this->selectErrorDataCount($accessData, $kintaiMaster);
+            if ($errorDataCount > 0) {
+                $applyWorkSubTitle = sprintf('エラーデータが%s件あります', $errorDataCount);
+            }
         }
 
         return $applyWorkSubTitle;
