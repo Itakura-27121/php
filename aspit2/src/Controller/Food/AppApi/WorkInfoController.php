@@ -136,7 +136,7 @@ class WorkInfoController extends BaseAppApiController
                     if ($shiftKintai['休憩3開始時間'] || $shiftKintai['休憩3終了時間']) {
                         $shiftBreak[] = sprintf('%s～%s', $shiftKintai['休憩3開始時間'], $shiftKintai['休憩3終了時間']);
                     }
-                    $shiftHour = sprintf('%s時間', $shiftKintai['実労働時間']);
+                    $shiftHour = sprintf('%s時間', strval(doubleval($shiftKintai['実労働時間'])));
 
                     if (array_key_exists($targetYmd, $shiftOuenData)) {
                         $shiftOuenList = $shiftOuenData[$targetYmd];
