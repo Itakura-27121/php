@@ -19,7 +19,7 @@ use Exception;
  * URL:/ASPIT_BASE/food/app_api/app/ と対応。
  *
  * @category Controller
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
 class AppController extends BaseAppApiController
 {

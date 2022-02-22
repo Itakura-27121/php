@@ -20,7 +20,7 @@ use App\Common\Item\Food\Kintai\KintaiMaster;
  * WorkInfoControllerから呼ばれる想定
  *
  * @category DataAccessObject
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
 abstract class BaseAppKintaiDao extends BaseAspitDao
 {
