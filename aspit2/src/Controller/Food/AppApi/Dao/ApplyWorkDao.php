@@ -21,7 +21,7 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
  * ApplyWorkControllerから呼ばれる想定
  *
  * @category DataAccessObject
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
 class ApplyWorkDao extends BaseAppKintaiDao
 {

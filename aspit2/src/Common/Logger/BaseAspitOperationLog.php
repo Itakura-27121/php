@@ -17,7 +17,7 @@ use Cake\Core\Configure;
  *
  * @category Logger
  * @version  Rev 18.1.9   No.17_034 PHP共通処理 新規作成 by 鈴木
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 アプリの場合固定文言を変えるように修正 by 吉村
+ * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 アプリの場合固定文言を変えるように修正 by 吉村
  */
 abstract class BaseAspitOperationLog extends BaseAspitFileLog
 {

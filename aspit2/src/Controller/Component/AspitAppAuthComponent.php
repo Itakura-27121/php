@@ -17,7 +17,7 @@ use Cake\Http\Response;
  *
  * @property AspitAppAuthComponent $AspitAppAuth
  * @category Controller
- * @version  Rev 21.7.29  V2A9-243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  */
 class AspitAppAuthComponent extends Component
 {
