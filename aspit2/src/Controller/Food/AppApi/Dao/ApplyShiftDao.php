@@ -453,6 +453,8 @@ INSERT INTO [E_ｼﾌﾄ申請F]
 ,[出勤時間]
 ,[退勤時間]
 ,[理由]
+,[応援元店舗CD]
+,[応援元部署CD]
 ,[出勤OKﾌﾗｸﾞ]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
@@ -466,6 +468,8 @@ INSERT INTO [E_ｼﾌﾄ申請F]
 ,''
 ,''
 ,''
+,:motoTenpoCode
+,:motoBushoCode
 ,1
 ,:userId
 ,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
@@ -479,6 +483,8 @@ SQL;
         $stmt->bindStrValue('targetDate', $applyData['targetDate']);
         $stmt->bindIntValue('tenpoCode', $accessData->tenpoCode());
         $stmt->bindIntValue('bushoCode', $accessData->bushoCode());
+        $stmt->bindIntValue('motoTenpoCode', $accessData->tenpoCode());
+        $stmt->bindIntValue('motoBushoCode', $accessData->bushoCode());
         $stmt->bindStrValue('userId', $accessData->employeeCode());
         //登録処理
         return $stmt->executeSql();
@@ -506,6 +512,8 @@ INSERT INTO [E_ｼﾌﾄ申請F]
 ,[出勤時間]
 ,[退勤時間]
 ,[理由]
+,[応援元店舗CD]
+,[応援元部署CD]
 ,[出勤OKﾌﾗｸﾞ]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
@@ -519,6 +527,8 @@ INSERT INTO [E_ｼﾌﾄ申請F]
 ,''
 ,''
 ,:reason
+,:motoTenpoCode
+,:motoBushoCode
 ,0
 ,:userId
 ,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
@@ -534,6 +544,8 @@ SQL;
         $stmt->bindIntValue('bushoCode', $accessData->bushoCode());
         $stmt->bindIntValue('workTypeCode', $applyData['workTypeCode']);
         $stmt->bindStrValue('reason', $applyData['reason']);
+        $stmt->bindIntValue('motoTenpoCode', $accessData->tenpoCode());
+        $stmt->bindIntValue('motoBushoCode', $accessData->bushoCode());
         $stmt->bindStrValue('userId', $accessData->employeeCode());
         //登録処理
         return $stmt->executeSql();
@@ -561,6 +573,8 @@ INSERT INTO [E_ｼﾌﾄ申請F]
 ,[出勤時間]
 ,[退勤時間]
 ,[理由]
+,[応援元店舗CD]
+,[応援元部署CD]
 ,[出勤OKﾌﾗｸﾞ]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
@@ -574,6 +588,8 @@ INSERT INTO [E_ｼﾌﾄ申請F]
 ,:workTimeF
 ,:workTimeT
 ,:reason
+,:motoTenpoCode
+,:motoBushoCode
 ,0
 ,:userId
 ,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
@@ -619,6 +635,8 @@ SQL;
             $stmt->bindStrValue('workTimeF', $workData['workTimeF']);
             $stmt->bindStrValue('workTimeT', $workData['workTimeT']);
             $stmt->bindStrValue('reason', $applyData['reason']);
+            $stmt->bindIntValue('motoTenpoCode', $accessData->tenpoCode());
+            $stmt->bindIntValue('motoBushoCode', $accessData->bushoCode());
             $stmt->bindStrValue('userId', $accessData->employeeCode());
             //登録処理
             $count += $stmt->executeSql();
