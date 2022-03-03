@@ -53,6 +53,7 @@ class AppAuthDao extends BaseAspitDao
 SELECT
  [M_社員].[企業CD]
 ,[M_社員].[社員CD]
+,[M_社員].[表示用社員CD]
 ,[M_社員].[社員区分]
 ,[M_社員].[氏名]
 ,[M_社員].[生年月日]
@@ -65,7 +66,7 @@ SELECT
  LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = [M_社員].[企業CD]
  WHERE [M_社員].[企業CD] = :kigyoCode
- AND [M_社員].[社員CD] = :employeeCode
+ AND [M_社員].[表示用社員CD] = :employeeCode
  AND [M_社員].[退社年月日] >= CONVERT(VARCHAR, GETDATE(), 111)
  AND EXISTS
 (SELECT * FROM [M_勤怠基本] WITH(NOLOCK)
@@ -113,6 +114,7 @@ MERGE INTO [Z_APPログオン情報] USING
 ,DATEADD(DAY, 30, GETDATE()) AS [有効期限日時]
 ,:kigyoCode AS [企業CD]
 ,:employeeCode AS [社員CD]
+,:viewEmployeeCode AS [表示用社員CD]
 ,:kigyoName AS [企業略称]
 ,:employeeName AS [社員名称]
 ,:fcmToken AS [FCMトークン]
@@ -126,6 +128,7 @@ MERGE INTO [Z_APPログオン情報] USING
 ,[有効期限日時]
 ,[企業CD]
 ,[社員CD]
+,[表示用社員CD]
 ,[企業略称]
 ,[社員名称]
 ,[FCMトークン]
@@ -136,6 +139,7 @@ MERGE INTO [Z_APPログオン情報] USING
 ,TMP.[有効期限日時]
 ,TMP.[企業CD]
 ,TMP.[社員CD]
+,TMP.[表示用社員CD]
 ,TMP.[企業略称]
 ,TMP.[社員名称]
 ,TMP.[FCMトークン]
@@ -148,6 +152,7 @@ SQL;
             $stmt->bindStrValue('token', $token);
             $stmt->bindIntValue('kigyoCode', $employee['企業CD']);
             $stmt->bindIntValue('employeeCode', $employee['社員CD']);
+            $stmt->bindIntValue('viewEmployeeCode', $employee['表示用社員CD']);
             $stmt->bindStrValue('kigyoName', $employee['企業略称']);
             $stmt->bindStrValue('employeeName', $employee['氏名']);
             $stmt->bindStrValue('fcmToken', $fcmToken);
@@ -199,6 +204,7 @@ SELECT
  [アクセストークン]
 ,[M_社員].[企業CD]
 ,[M_社員].[社員CD]
+,[M_社員].[表示用社員CD]
 ,CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END AS 店舗CD
 ,CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新部署CD] ELSE [M_社員].[部署CD] END AS 部署CD
 ,[M_社員].[社員区分]
