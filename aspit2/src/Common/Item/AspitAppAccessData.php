@@ -55,6 +55,7 @@ class AspitAppAccessData extends AspitSession
                 'アクセストークン'     => '',
                 '企業CD'         => '',
                 '社員CD'         => '',
+                '表示用社員CD'      => '',
                 '店舗CD'         => '',
                 '部署CD'         => '',
                 '社員区分'         => '',
