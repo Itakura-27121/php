@@ -59,6 +59,7 @@ class AspitAppAuthComponent extends Component
                 return null;
             } catch (AspitNoRecordException $e) {
                 //無効なアクセストークンor期限切れ
+                $dao->deleteZAPPLogonInformation($token);
             } catch (AspitDatabaseException $e) {
                 //DBエラー
                 $logger->error('アクセストークン認証エラー', $e);
