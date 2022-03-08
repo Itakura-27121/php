@@ -194,11 +194,12 @@ SQL;
      * 応援先部署リスト取得処理。
      *
      * @param AspitAppAccessData $accessData ユーザ情報
+     * @param string $baseDate  基準日
      * @param array  $tenpoList 応援先店舗リスト
      * @return array 応援先部署リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOuenSakiBushoList(AspitAppAccessData $accessData, array $tenpoList): array
+    public function selectOuenSakiBushoList(AspitAppAccessData $accessData, string $baseDate, array $tenpoList): array
     {
         //SQL構築
         /** @noinspection SqlResolve シノニムの警告回避のため */
@@ -234,7 +235,15 @@ SELECT
 ,[M_部署].[部署名称]
 ,抽出店舗.店舗CD
 ) AS TMP
- WHERE NOT EXISTS (SELECT * WHERE TMP.店舗CD = :tenpoCode AND TMP.部署CD = :bushoCode)
+ WHERE NOT EXISTS (
+SELECT
+ *
+ FROM M_社員
+ WHERE M_社員.企業CD = :kigyoCode
+   AND CASE WHEN M_社員.新店舗開始日 <= CONVERT(VARCHAR, :baseDate, 111) THEN M_社員.新店舗CD ELSE M_社員.店舗CD END = TMP.店舗CD
+   AND CASE WHEN M_社員.新店舗開始日 <= CONVERT(VARCHAR, :baseDate, 111) THEN M_社員.新部署CD ELSE M_社員.部署CD END = TMP.部署CD
+   AND M_社員.社員CD = :employeeCode
+)
  ORDER BY
  TMP.[店舗CD]
 ,TMP.部署表示順
@@ -252,7 +261,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
         $stmt->bindIntValue('tenpoCode', $accessData->tenpoCode());
-        $stmt->bindIntValue('bushoCode', $accessData->bushoCode());
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        $stmt->bindIntValue('baseDate', $baseDate);
         foreach ($tenpoList as $tenpo) {
             $list[] = ':tenpoCode_' . $tenpo['tenpoCode'];
             $stmt->bindIntValue('tenpoCode_' . $tenpo['tenpoCode'], $tenpo['tenpoCode']);
