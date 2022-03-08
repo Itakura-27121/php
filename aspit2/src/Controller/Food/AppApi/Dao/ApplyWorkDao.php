@@ -194,8 +194,8 @@ SQL;
      * 応援先部署リスト取得処理。
      *
      * @param AspitAppAccessData $accessData ユーザ情報
-     * @param string $baseDate  基準日
-     * @param array  $tenpoList 応援先店舗リスト
+     * @param string             $baseDate   基準日
+     * @param array              $tenpoList  応援先店舗リスト
      * @return array 応援先部署リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -220,7 +220,7 @@ SELECT
  END) AS 部署表示順
  FROM [M_部署] WITH(NOLOCK)
  INNER JOIN
- (SELECT [企業CD],[店舗CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode AND [店舗CD] IN (:tenpoCode)) AS 抽出店舗
+ (SELECT [企業CD],[店舗CD] FROM [M_店舗] WHERE [企業CD] = :kigyoCode_1 AND [店舗CD] IN (:tenpoCode)) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_部署].[企業CD]
  LEFT JOIN [TMP_店舗別勤怠基本] WITH (NOLOCK)
    ON [TMP_店舗別勤怠基本].[企業CD] = 抽出店舗.企業CD
@@ -239,9 +239,9 @@ SELECT
 SELECT
  *
  FROM M_社員
- WHERE M_社員.企業CD = :kigyoCode
-   AND CASE WHEN M_社員.新店舗開始日 <= CONVERT(VARCHAR, :baseDate, 111) THEN M_社員.新店舗CD ELSE M_社員.店舗CD END = TMP.店舗CD
-   AND CASE WHEN M_社員.新店舗開始日 <= CONVERT(VARCHAR, :baseDate, 111) THEN M_社員.新部署CD ELSE M_社員.部署CD END = TMP.部署CD
+ WHERE M_社員.企業CD = :kigyoCode_2
+   AND CASE WHEN M_社員.新店舗開始日 <= CONVERT(VARCHAR, :baseDate_1, 111) THEN M_社員.新店舗CD ELSE M_社員.店舗CD END = TMP.店舗CD
+   AND CASE WHEN M_社員.新店舗開始日 <= CONVERT(VARCHAR, :baseDate_2, 111) THEN M_社員.新部署CD ELSE M_社員.部署CD END = TMP.部署CD
    AND M_社員.社員CD = :employeeCode
 )
  ORDER BY
@@ -259,10 +259,11 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
-        $stmt->bindIntValue('tenpoCode', $accessData->tenpoCode());
+        $stmt->bindIntValue('kigyoCode_1', $accessData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_2', $accessData->kigyoCode());
         $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
-        $stmt->bindIntValue('baseDate', $baseDate);
+        $stmt->bindStrValue('baseDate_1', $baseDate);
+        $stmt->bindStrValue('baseDate_2', $baseDate);
         foreach ($tenpoList as $tenpo) {
             $list[] = ':tenpoCode_' . $tenpo['tenpoCode'];
             $stmt->bindIntValue('tenpoCode_' . $tenpo['tenpoCode'], $tenpo['tenpoCode']);
