@@ -231,7 +231,7 @@ class ApplyWorkController extends BaseAppApiController
             $tenpoList = $dao->selectOuenSakiTenpoList($accessData->kigyoCode(), $accessData->employeeCode(), $baseDate);
 
             //・応援先部署リストの取得
-            $bushoList = $dao->selectOuenSakiBushoList($accessData, $tenpoList);
+            $bushoList = $dao->selectOuenSakiBushoList($accessData, $baseDate, $tenpoList);
 
             //※応援先部署にない店舗を応援先店舗から除去
             $tmpTenpoList = array_values(array_unique(array_map(function ($busho) {
