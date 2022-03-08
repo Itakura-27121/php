@@ -24,6 +24,29 @@ use App\Common\Item\Food\Kintai\KintaiMaster;
 class ApplyShiftDao extends BaseAppKintaiDao
 {
     /**
+     * 新店舗開始日の取得処理。
+     *
+     * @param AspitAppAccessData $accessData   アクセスデータ
+     * @return string 新店舗開始日
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectNewTenpoStartDate(AspitAppAccessData $accessData): string
+    {
+        $sql = 'SELECT [新店舗開始日] FROM [M_社員] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [社員CD] = :employeeCode';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '9999/99/99';
+        }
+    }
+
+    /**
      * シフト開始時間の取得処理。
      *
      * @param AspitAppAccessData $accessData   アクセスデータ
@@ -73,8 +96,7 @@ class ApplyShiftDao extends BaseAppKintaiDao
 
         //シフトパターン取得
         $dao = new KintaiDao($this->info);
-        $list = $dao->getShiftPatternList($accessData->kigyoCode(), "1", $employee['店舗CD'], $employee['新店舗CD']);
-        return array_map(function ($item) {
+        $oldList = array_map(function ($item) {
             return [
                 'patternCode' => intVal($item['ﾊﾟﾀｰﾝｺｰﾄﾞ']),
                 'patternName' => $item['ﾊﾟﾀｰﾝ名称'],
@@ -87,7 +109,24 @@ class ApplyShiftDao extends BaseAppKintaiDao
                 'rest3TimeF'  => $item['休憩開始時刻3'],
                 'rest3TimeT'  => $item['休憩終了時刻3'],
             ];
-        }, $list);
+        }, $dao->getShiftPatternList($accessData->kigyoCode(), "1", $employee['店舗CD'], '0'));
+
+        $newList = array_map(function ($item) {
+            return [
+                'patternCode' => intVal($item['ﾊﾟﾀｰﾝｺｰﾄﾞ']),
+                'patternName' => $item['ﾊﾟﾀｰﾝ名称'],
+                'workTimeF'   => $item['開始時刻'],
+                'workTimeT'   => $item['終了時刻'],
+                'rest1TimeF'  => $item['休憩開始時刻1'],
+                'rest1TimeT'  => $item['休憩終了時刻1'],
+                'rest2TimeF'  => $item['休憩開始時刻2'],
+                'rest2TimeT'  => $item['休憩終了時刻2'],
+                'rest3TimeF'  => $item['休憩開始時刻3'],
+                'rest3TimeT'  => $item['休憩終了時刻3'],
+            ];
+        }, $dao->getShiftPatternList($accessData->kigyoCode(), "1", $employee['新店舗CD'], '0'));
+
+        return ['old' => $oldList, 'new' =>  $newList];
     }
 
     /**

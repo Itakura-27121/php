@@ -62,6 +62,7 @@ class ApplyShiftController extends BaseAppApiController
 
             //・マスタ設定情報取得
             $kintaiMaster = $dao->selectKintaiMaster($accessData);
+            $newTenpoStartDate = $dao->selectNewTenpoStartDate($accessData);
             $shiftStartTime = $dao->selectShiftStartTime($accessData, $kintaiMaster);
 
             //・勤務区分の取得
@@ -69,16 +70,20 @@ class ApplyShiftController extends BaseAppApiController
 
             //・シフトパターン取得
             $shiftPatternList = $dao->selectShiftPatternList($accessData);
+            $oldTenpoShiftPatternList = $shiftPatternList['old'];
+            $newTenpoShiftPatternList = $shiftPatternList['new'];
 
             $data = [
-                'result'              => true,
-                'message'             => '',
-                'enableApplyShift'    => boolval($kintaiMaster->getByColName('シフト申請使用フラグ')),
-                'enableApplyRest'     => boolval($kintaiMaster->getByColName('休暇申請使用フラグ')),
-                'shiftStartTime'      => $shiftStartTime,
-                'workTypeWorkList'    => $workTypeWorkList,
-                'workTypeHolidayList' => $workTypeHolidayList,
-                'shiftPatternList'    => $shiftPatternList,
+                'result'                   => true,
+                'message'                  => '',
+                'newTenpoStartDate'        => $newTenpoStartDate,
+                'enableApplyShift'         => boolval($kintaiMaster->getByColName('シフト申請使用フラグ')),
+                'enableApplyRest'          => boolval($kintaiMaster->getByColName('休暇申請使用フラグ')),
+                'shiftStartTime'           => $shiftStartTime,
+                'workTypeWorkList'         => $workTypeWorkList,
+                'workTypeHolidayList'      => $workTypeHolidayList,
+                'oldTenpoShiftPatternList' => $oldTenpoShiftPatternList,
+                'newTenpoShiftPatternList' => $newTenpoShiftPatternList,
             ];
         } catch (AspitDatabaseException $e) {
             $this->logger->error('ApplyWorkController->masters()：サーバ処理エラー', $e);
