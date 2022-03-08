@@ -570,6 +570,10 @@ function as_loadLayerDetail(vData) {
         , success: function () {
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
+            var xResultMessage = $("#resultMessage_loadLayerDetail").val();
+            if (xResultMessage) {
+                asShowLayerMessage(xResultMessage);
+            }
         }
         , error: function () {
             //Ajaxエラー
@@ -644,6 +648,10 @@ function as_updateApprove(vData) {
                 }, 10000);
             } else {
                 asShowLayerMessage(json.resultMessage ? json.resultMessage : getAspitMessage(CODE_DB_ERROR));
+                if (json.resultCode === CODE_NO_RECORD) {
+                    //申請が取り消されている場合は詳細情報を非表示化する
+                    $("#mainArea_loadLayerDetail").addClass("display-none");
+                }
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
             }

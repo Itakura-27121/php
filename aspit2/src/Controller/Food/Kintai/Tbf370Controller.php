@@ -38,7 +38,7 @@ class Tbf370Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '21.10.4';
+    const REVISION = '21.10.4a';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -259,65 +259,72 @@ class Tbf370Controller extends BaseAspitKintaiController
         try {
             //申請の概要情報取得
             $summary = $dao->selectSearchMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
-            //申請の実績情報取得
-            $actualResultList = $dao->selectActualResultList($summary);
-            if ($actualResultList) {
-                $summary['実績_勤務区分'] = $actualResultList[0]['勤務区分'];
-                $summary['実績_勤務区分名称'] = $actualResultList[0]['勤務区分名称'];
-                if ($actualResultList[0]['勤務区分種別'] === '1') {
-                    $actualResultList = [];
-                }
+            if (!$summary) {
+                //・申請データが存在しない場合
+                $resultCode = CODE_NO_RECORD;
+                $resultMessage = 'この申請は既に取り消されています。';
             } else {
-                $summary['実績_勤務区分'] = '2';
-                $summary['実績_勤務区分名称'] = '公休';
-            }
-            //申請の詳細情報取得
-            $applyDataList = $dao->selectApplyDataList($summary, $actualResultList);
-            if ($applyDataList) {
-                $summary['申請_勤務区分'] = $applyDataList[0]['勤務区分'];
-                $summary['申請_勤務区分名称'] = $applyDataList[0]['勤務区分名称'];
-                $summary['却下理由'] = $applyDataList[0]['却下理由'];
-                if ($applyDataList[0]['勤務区分種別'] === '1') {
-                    $applyDataList = [];
+                //申請の実績情報取得
+                $actualResultList = $dao->selectActualResultList($summary);
+                if ($actualResultList) {
+                    $summary['実績_勤務区分'] = $actualResultList[0]['勤務区分'];
+                    $summary['実績_勤務区分名称'] = $actualResultList[0]['勤務区分名称'];
+                    if ($actualResultList[0]['勤務区分種別'] === '1') {
+                        $actualResultList = [];
+                    }
+                } else {
+                    $summary['実績_勤務区分'] = '2';
+                    $summary['実績_勤務区分名称'] = '公休';
                 }
-            } else {
-                $summary['申請_勤務区分'] = '2';
-                $summary['申請_勤務区分名称'] = '公休';
-            }
-            $summary['申請_勤務区分class'] = 'cell-criteria-field';
-            if ($summary['実績_勤務区分'] !== $summary['申請_勤務区分']) {
-                $summary['申請_勤務区分class'] .= ' different';
-            }
+                //申請の詳細情報取得
+                $applyDataList = $dao->selectApplyDataList($summary, $actualResultList);
+                if ($applyDataList) {
+                    $summary['申請_勤務区分'] = $applyDataList[0]['勤務区分'];
+                    $summary['申請_勤務区分名称'] = $applyDataList[0]['勤務区分名称'];
+                    $summary['却下理由'] = $applyDataList[0]['却下理由'];
+                    if ($applyDataList[0]['勤務区分種別'] === '1') {
+                        $applyDataList = [];
+                    }
+                } else {
+                    $summary['申請_勤務区分'] = '2';
+                    $summary['申請_勤務区分名称'] = '公休';
+                }
+                $summary['申請_勤務区分class'] = 'cell-criteria-field';
+                if ($summary['実績_勤務区分'] !== $summary['申請_勤務区分']) {
+                    $summary['申請_勤務区分class'] .= ' different';
+                }
 
-            if ($summary['承認ステータス名称'] === '未承認') {
-                $summary['editable'] = true;
-                $summary['却下理由'] = '';
-            } else {
-                $summary['editable'] = false;
-            }
-            if ($summary['editable']) {
-                if ($this->isTenpo()) {
-                    if (!$dao->isEnabledTenpoApprove($summary['企業CD'], $summary['社員CD'])) {
-                        //承認権限無し
+                if ($summary['承認ステータス名称'] === '未承認') {
+                    $summary['editable'] = true;
+                    $summary['却下理由'] = '';
+                } else {
+                    $summary['editable'] = false;
+                }
+                if ($summary['editable']) {
+                    if ($this->isTenpo()) {
+                        if (!$dao->isEnabledTenpoApprove($summary['企業CD'], $summary['社員CD'])) {
+                            //承認権限無し
+                            $summary['editable'] = false;
+                        }
+                    }
+                }
+                if ($summary['editable']) {
+                    if ($summary['年月日'] <= $dao->selectKintaiShimeDate($summary['企業CD'], $summary['店舗CD'], $summary['社員区分'])) {
+                        //勤怠締済
                         $summary['editable'] = false;
                     }
                 }
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '';
             }
-            if ($summary['editable']) {
-                if ($summary['年月日'] <= $dao->selectKintaiShimeDate($summary['企業CD'], $summary['店舗CD'], $summary['社員区分'])) {
-                    //勤怠締済
-                    $summary['editable'] = false;
-                }
-            }
-
-            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tbf370Controller->loadLayerDetail：詳細情報レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $e->getMessage();
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'summary', 'actualResultList', 'applyDataList'));
+        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'summary', 'actualResultList', 'applyDataList'));
     }
 
     /**
@@ -342,31 +349,36 @@ class Tbf370Controller extends BaseAspitKintaiController
         try {
             //・申請の概要情報取得
             $summary = $dao->selectSearchMeisaiRow($createDateTime, $rowNumber);
-
-            //・承認可否チェック
-            if ($dao->selectExistAllApplyOuenSource($summary)) {
-                //・[B_勤怠実績F]および、[B_応援実績F]のレコードを[WTB_勤怠実績_勤怠申請承認時履歴]および[WTB_応援実績_勤怠申請承認時履歴]に登録
-                $dao->insertWorkHistoryFromActualResult($summary, $updateKintaiDateTime);
-                //・申請情報を[WB_勤怠実績ﾃﾞｰﾀ更新F]へ登録
-                $dao->insertWBKintaiUpdateTable($summary, $updateKintaiDateTime);
-                //勤怠共通更新処理
-                $kintaiDao = new KintaiDao($this);
-                $criteria = new PersonalCostCriteria([
-                    'createDateTime' => $updateKintaiDateTime,
-                    'kigyoCode'      => $summary['企業CD'],
-                    'shainCode'      => $summary['社員CD'],
-                    'nengappi'       => $summary['年月日'],
-                    'exeStartKubun'  => PersonalCostCriteria::EXE_START_KUBUN_KINTAI
-                ]);
-                $result = $this->updateKintaiTableBatch($kintaiDao, $criteria);
-                $shoriId = $result['shoriId'];
-                $batchId = $result['batchId'];
-                $this->logger->debug('Tbf370Controller->updateApprove：承認処理起動成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = '';
+            if (!$summary) {
+                //・申請データが存在しない場合
+                $resultCode = CODE_NO_RECORD;
+                $resultMessage = 'この申請は既に取り消されています。';
             } else {
-                $resultCode = CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED;
-                $resultMessage = getAspitMessage(CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED);
+                //・承認可否チェック
+                if ($dao->selectExistAllApplyOuenSource($summary)) {
+                    //・[B_勤怠実績F]および、[B_応援実績F]のレコードを[WTB_勤怠実績_勤怠申請承認時履歴]および[WTB_応援実績_勤怠申請承認時履歴]に登録
+                    $dao->insertWorkHistoryFromActualResult($summary, $updateKintaiDateTime);
+                    //・申請情報を[WB_勤怠実績ﾃﾞｰﾀ更新F]へ登録
+                    $dao->insertWBKintaiUpdateTable($summary, $updateKintaiDateTime);
+                    //勤怠共通更新処理
+                    $kintaiDao = new KintaiDao($this);
+                    $criteria = new PersonalCostCriteria([
+                        'createDateTime' => $updateKintaiDateTime,
+                        'kigyoCode'      => $summary['企業CD'],
+                        'shainCode'      => $summary['社員CD'],
+                        'nengappi'       => $summary['年月日'],
+                        'exeStartKubun'  => PersonalCostCriteria::EXE_START_KUBUN_KINTAI
+                    ]);
+                    $result = $this->updateKintaiTableBatch($kintaiDao, $criteria);
+                    $shoriId = $result['shoriId'];
+                    $batchId = $result['batchId'];
+                    $this->logger->debug('Tbf370Controller->updateApprove：承認処理起動成功');
+                    $resultCode = CODE_SUCCESSFUL;
+                    $resultMessage = '';
+                } else {
+                    $resultCode = CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED;
+                    $resultMessage = getAspitMessage(CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED);
+                }
             }
         } catch (AspitException $e) {
             $this->logger->error('Tbf370Controller->updateApprove：承認処理エラー', $e);
@@ -490,28 +502,33 @@ class Tbf370Controller extends BaseAspitKintaiController
 
         //・更新処理
         try {
-            //・トランザクションテーブルの更新
-            $summary = $this->transaction(function () use ($dao, $requestData) {
-                $createDateTime = $requestData['createDateTime'];
-                $rowNumber = $requestData['rowNumber'];
-                $reason = $requestData['reason'];
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            //申請の概要情報取得
+            $summary = $dao->selectSearchMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
+            if (!$summary) {
+                //・申請データが存在しない場合
+                $resultCode = CODE_NO_RECORD;
+                $resultMessage = 'この申請は既に取り消されています。';
+            } else {
+                //・トランザクションテーブルの更新
+                $this->transaction(function () use ($dao, $requestData, $summary) {
+                    $createDateTime = $requestData['createDateTime'];
+                    $rowNumber = $requestData['rowNumber'];
+                    $reason = $requestData['reason'];
+                    $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
-                //申請の概要情報取得
-                $summary = $dao->selectSearchMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
-                //[B_勤怠実績F]および、[B_応援実績F]のレコードを[B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]に登録
-                $dao->insertHistoryFromActualResult($summary);
+                    //[B_勤怠実績F]および、[B_応援実績F]のレコードを[B_勤怠実績_勤怠申請承認時履歴]および[B_応援実績_勤怠申請承認時履歴]に登録
+                    $dao->insertHistoryFromActualResult($summary);
 
-                //申請情報のステータスを更新
-                $dao->updateRejectStatus($createDateTime, $rowNumber, $summary, $reason, $updateDateTime);
-                return $summary;
-            }, $dao->getConnectionNo());
+                    //申請情報のステータスを更新
+                    $dao->updateRejectStatus($createDateTime, $rowNumber, $summary, $reason, $updateDateTime);
+                }, $dao->getConnectionNo());
 
-            $this->callFcm($summary, 'reject');
+                $this->callFcm($summary, 'reject');
 
-            $this->logger->debug('Tbf370Controller->updateReject：却下処理成功');
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '申請を却下しました。';
+                $this->logger->debug('Tbf370Controller->updateReject：却下処理成功');
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '申請を却下しました。';
+            }
         } catch (AspitException $e) {
             $this->logger->error('Tbf370Controller->updateReject：却下処理エラー', $e);
             $resultCode = $e->getCode();
