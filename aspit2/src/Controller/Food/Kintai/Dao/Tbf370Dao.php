@@ -563,6 +563,7 @@ SQL;
 
     /**
      * [WTB_勤怠承認]レコード取得処理（行番号指定）。
+     * ※申請取消により実績申請Fが存在しなくなっている場合、レコードを取得しない。
      *
      * @param string $createDateTime [WTB_勤怠承認].[作成日時]
      * @param string $rowNumber      [WTB_勤怠承認].[行番号]
@@ -574,26 +575,31 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [企業CD]
-,[年月日]
-,[社員CD]
-,[申請日時]
-,[申請理由]
-,[承認却下日時]
-,[承認却下ユーザID]
-,[承認ステータス]
-,CASE [承認ステータス] WHEN 0 THEN '未承認' WHEN 1 THEN '承認済' WHEN 2 THEN '却下' END AS 承認ステータス名称
-,[氏名]
-,[社員区分]
-,CASE [社員区分] WHEN 0 THEN '社員' WHEN 1 THEN 'パート' WHEN 2 THEN 'アルバイト' END AS 従業員区分名称
-,[店舗CD]
-,[店舗名称]
-,[部署名称]
-,[行番号]
+ [WTB_勤怠承認].[企業CD]
+,[WTB_勤怠承認].[年月日]
+,[WTB_勤怠承認].[社員CD]
+,[WTB_勤怠承認].[申請日時]
+,[WTB_勤怠承認].[申請理由]
+,[WTB_勤怠承認].[承認却下日時]
+,[WTB_勤怠承認].[承認却下ユーザID]
+,[WTB_勤怠承認].[承認ステータス]
+,CASE [WTB_勤怠承認].[承認ステータス] WHEN 0 THEN '未承認' WHEN 1 THEN '承認済' WHEN 2 THEN '却下' END AS 承認ステータス名称
+,[WTB_勤怠承認].[氏名]
+,[WTB_勤怠承認].[社員区分]
+,CASE [WTB_勤怠承認].[社員区分] WHEN 0 THEN '社員' WHEN 1 THEN 'パート' WHEN 2 THEN 'アルバイト' END AS 従業員区分名称
+,[WTB_勤怠承認].[店舗CD]
+,[WTB_勤怠承認].[店舗名称]
+,[WTB_勤怠承認].[部署名称]
+,[WTB_勤怠承認].[行番号]
  FROM [WTB_勤怠承認] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [行番号] = :rowNumber
+INNER JOIN [B_勤怠実績申請F] WITH(NOLOCK)
+ ON [B_勤怠実績申請F].[企業CD] = [WTB_勤怠承認].[企業CD]
+ AND [B_勤怠実績申請F].[年月日] = [WTB_勤怠承認].[年月日]
+ AND [B_勤怠実績申請F].[社員CD] = [WTB_勤怠承認].[社員CD]
+ AND [B_勤怠実績申請F].[申請日時] = [WTB_勤怠承認].[申請日時]
+ WHERE [WTB_勤怠承認].[作成日時] = :createDateTime
+ AND [WTB_勤怠承認].[AspitID] = :aspitId
+ AND [WTB_勤怠承認].[行番号] = :rowNumber
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -603,8 +609,8 @@ SQL;
         try {
             //１行の全項目取得
             return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
+        } catch (AspitNoRecordException $ignore) {
+            return [];
         }
     }
 
