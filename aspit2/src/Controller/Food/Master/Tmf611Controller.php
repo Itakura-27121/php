@@ -42,11 +42,12 @@ use Cake\Http\Response;
  * @version  Rev 21.7.12 No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
  * @version  Rev 21.10.22 No.297 【保守】勤怠締できない不具合（help-7171） by 松尾
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 22.3.10  No.349 【保守】有給管理機能 残日数について（help-7463） by 松尾
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '21.9.29';
+    const REVISION = '22.3.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
