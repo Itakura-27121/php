@@ -49,11 +49,12 @@ use App\Controller\Food\Hacchu\Item\Thf020ItemForLogger;
  * @version  Rev 20.11.30 No.212 【保守対応】発注入力画面更新対象なしについて（help-6168） by 松尾
  * @version  Rev 21.2.3   No.228 【保守対応】発注入力特定食材の誤作動（help-6288） by 鈴木
  * @version  Rev 21.9.3   No.261 発注支援機能の強化（s-1122） by 鈴木
+ * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  */
 class Thf020Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '21.9.3';
+    const REVISION = '22.3.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -680,6 +681,9 @@ class Thf020Controller extends BaseAspitHacchuController
                     //発注支援機能を使用する場合、発注支援関連項目の更新
                     $thf020Dao->updateWorkForSupportData($meisaiFormData, $createDateTime, (string)$this->loadSessionCache('発注支援方式_発注点発注方式_小数以下切上フラグ'));
                 }
+                //[WH_発注入力更新2018_サブクエリ] の再作成
+                $thf020Dao->insertWorkSubQuery($createDateTime);
+
                 //合計金額を取得
                 $result = $thf020Dao->selectTotalKingaku($meisaiFormData, $createDateTime);
                 $meisaiFormData += [
@@ -742,6 +746,9 @@ class Thf020Controller extends BaseAspitHacchuController
                         $thf020Dao->updateAdditionalRowNumber($createDateTime);
                     }
                 }
+                //[WH_発注入力更新2018_サブクエリ] の再作成
+                $thf020Dao->insertWorkSubQuery($createDateTime);
+
                 //使用日変更/追加後の再読み込み処理時
                 if ($meisaiFormData['reloadFlag'] === 'true') {
                     //合計金額を取得

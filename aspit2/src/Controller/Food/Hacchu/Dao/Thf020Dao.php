@@ -30,6 +30,7 @@ use App\Common\Utility\NumberUtility;
  * @version  Rev 18.5.15  No.18_027 【ウオクニ】小分け可否設定、発注入力画面のPHP対応(s-845、s-857) 新規作成 by 松尾
  * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
  * @version  Rev 21.9.3   No.261 発注支援機能の強化（s-1122） by 鈴木
+ * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  */
 class Thf020Dao extends HacchuDao
 {
@@ -2733,7 +2734,7 @@ SQL;
      *
      * @param array  $formData
      * @param string $createDateTime [WH_発注入力_入力更新].[作成日時]
-     * @param string $ceilFlag [M_発注ｺﾝﾄﾛｰﾙ].[発注支援方式_発注点発注方式_小数以下切上フラグ]
+     * @param string $ceilFlag       [M_発注ｺﾝﾄﾛｰﾙ].[発注支援方式_発注点発注方式_小数以下切上フラグ]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
@@ -3099,7 +3100,7 @@ PARTS;
         $sqlFrom = '';
         if ($formData['isRegistered'] !== '1') {
             //通常検索の場合、単純に小分け行１行目のデータを取得
-            $sqlFrom .= ' FROM ' . $this->getQueryByWorkData() . ' AS [WORK] ';
+            $sqlFrom .= ' FROM [WH_発注入力更新2018_サブクエリ] AS [WORK] ';
             $sqlFrom .= 'WHERE [WORK].[AspitID] = :aspitID ';
             $sqlFrom .= '  AND [WORK].[作成日時] = :createDateTime ';
             $sqlFrom .= '  AND [WORK].[企業CD] = :kigyoCode ';
@@ -3144,7 +3145,7 @@ PARTS;
             $sqlFrom .= '             ,[配送部門CD] ';
             $sqlFrom .= '             ,[配送ﾊﾟﾀｰﾝCD] ';
             $sqlFrom .= '             ,[使用日] ';
-            $sqlFrom .= '         FROM ' . $this->getQueryByWorkData() . ' AS [WORK_SUB] ';
+            $sqlFrom .= '         FROM [WH_発注入力更新2018_サブクエリ] AS [WORK_SUB] ';
             $sqlFrom .= '        WHERE [AspitID] = :aspitID ';
             $sqlFrom .= '          AND [作成日時] = :createDateTime ';
             $sqlFrom .= '          AND [企業CD] = :kigyoCode ';
@@ -3155,7 +3156,7 @@ PARTS;
             }
             $sqlFrom .= '          AND ([検索時発注量] > 0 OR [使用日] <> [検索時使用日])';
             $sqlFrom .= '      ) AS [WORK_REGISTERED] ';
-            $sqlFrom .= ' LEFT JOIN ' . $this->getQueryByWorkData() . ' AS [WORK] ';
+            $sqlFrom .= ' LEFT JOIN [WH_発注入力更新2018_サブクエリ] AS [WORK] ';
             $sqlFrom .= '   ON [WORK_REGISTERED].[AspitID] = [WORK].[AspitID] ';
             $sqlFrom .= '  AND [WORK_REGISTERED].[作成日時] = [WORK].[作成日時] ';
             $sqlFrom .= '  AND [WORK_REGISTERED].[企業CD] = [WORK].[企業CD] ';
@@ -3274,7 +3275,7 @@ PARTS;
     {
         //SQL構築
         $sql = ' SELECT TOP 1 * ';
-        $sql .= '  FROM ' . $this->getQueryByWorkData() . ' AS [WORK] ';
+        $sql .= '  FROM [WH_発注入力更新2018_サブクエリ] AS [WORK] ';
         $sql .= ' WHERE [WORK].[作成日時] = :createDateTime ';
         $sql .= '   AND [WORK].[AspitID]  = :aspitID ';
         $sql .= '   AND [WORK].[更新ﾌﾗｸﾞ] = 1 ';
@@ -3286,176 +3287,257 @@ PARTS;
     }
 
     /**
-     * [WH_発注入力更新2018] と [WH_発注入力更新2018_実績] と [WH_発注入力更新2018_小分け追加行] を結合したクエリを返す
+     * [WH_発注入力更新2018_サブクエリ] を作り直してテーブル名を返す
+     * （[WH_発注入力更新2018] と [WH_発注入力更新2018_実績] と [WH_発注入力更新2018_小分け追加行] を結合した結果を格納する）
      *
-     * @return string [WH_発注入力更新2018] と [WH_発注入力更新2018_実績] と [WH_発注入力更新2018_小分け追加行] を結合したクエリ
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    private
-    function getQueryByWorkData(): string
+    public function insertWorkSubQuery(string $createDateTime)
     {
-        $query = '';
-        $query .= ' ( ';
-        $query .= '  SELECT [WH].[作成日時] ';
-        $query .= '        ,[WH].[AspitID] ';
-        $query .= '        ,[WH].[企業CD] ';
-        $query .= '        ,[WH].[店舗CD] ';
-        $query .= '        ,[WH].[部門CD] ';
-        $query .= '        ,[WH].[納品日] ';
-        $query .= '        ,[WH].[指定科目CD] ';
-        $query .= '        ,[WH].[企業食材CD] ';
-        $query .= '        ,[WH].[仕入先CD] ';
-        $query .= '        ,[WH].[配送部門CD] ';
-        $query .= '        ,[WH].[配送ﾊﾟﾀｰﾝCD] ';
-        $query .= '        ,[実績].[使用日] ';
-        $query .= '        ,[実績].[検索時使用日] ';
-        $query .= '        ,[WH].[業者食材CD] ';
-        $query .= '        ,[WH].[食材名] ';
-        $query .= '        ,[WH].[食材ｶﾅ名] ';
-        $query .= '        ,[WH].[規格] ';
-        $query .= '        ,[WH].[入数] ';
-        $query .= '        ,[WH].[仕入先名] ';
-        $query .= '        ,[WH].[営業所CD] ';
-        $query .= '        ,[WH].[配送ﾊﾟﾀｰﾝ名称] ';
-        $query .= '        ,[WH].[発注量制限数] ';
-        $query .= '        ,[WH].[小数発注ﾌﾗｸﾞ_ﾃｷｽﾄﾎﾞｯｸｽ] ';
-        $query .= '        ,[WH].[小数発注ﾌﾗｸﾞ_部門集計] ';
-        $query .= '        ,[WH].[発注単位] ';
-        $query .= '        ,[WH].[単価単位] ';
-        $query .= '        ,[WH].[発注単価] ';
-        $query .= '        ,[WH].[単価] ';
-        $query .= '        ,[WH].[科目CD] ';
-        $query .= '        ,[WH].[大分類CD] ';
-        $query .= '        ,[WH].[大分類名] ';
-        $query .= '        ,[WH].[中分類CD] ';
-        $query .= '        ,[WH].[中分類名] ';
-        $query .= '        ,[WH].[発注分類CD] ';
-        $query .= '        ,[WH].[優先順位] ';
-        $query .= '        ,[WH].[食材表示指定色] ';
-        $query .= '        ,[WH].[発注日] ';
-        $query .= '        ,[WH].[自動計算分] ';
-        $query .= '        ,[WH].[在庫数] ';
-        $query .= '        ,[WH].[発注方法] ';
-        $query .= '        ,[WH].[発注点] ';
-        $query .= '        ,[WH].[適正在庫] ';
-        $query .= '        ,[WH].[定量数] ';
-        $query .= '        ,[実績].[発注ID] ';
-        $query .= '        ,[実績].[発注締済量] ';
-        $query .= '        ,[実績].[検索時発注量] ';
-        $query .= '        ,[実績].[発注量] ';
-        $query .= '        ,[実績].[金額] ';
-        $query .= '        ,[実績].[締済金額] ';
-        $query .= '        ,[実績].[前週実績] ';
-        $query .= '        ,[実績].[前回発注日] ';
-        $query .= '        ,[実績].[前回実績] ';
-        $query .= '        ,[実績].[摘要区分] ';
-        $query .= '        ,[実績].[摘要CD] ';
-        $query .= '        ,[実績].[摘要文言] ';
-        $query .= '        ,[実績].[更新ﾌﾗｸﾞ] ';
-        $query .= '        ,[実績].[行番号] ';
-        $query .= '        ,[WH].[小分け入力ﾌﾗｸﾞ] ';
-        $query .= '        ,1 AS [小分け行番号] ';
-        $query .= '    FROM [WH_発注入力更新2018] AS [WH] WITH(NOLOCK) ';
-        $query .= '   INNER JOIN [WH_発注入力更新2018_実績] AS [実績] WITH(NOLOCK) ';
-        $query .= '      ON [WH].[作成日時] = [実績].[作成日時] ';
-        $query .= '     AND [WH].[AspitID] = [実績].[AspitID] ';
-        $query .= '     AND [WH].[企業CD] = [実績].[企業CD] ';
-        $query .= '     AND [WH].[店舗CD] = [実績].[店舗CD] ';
-        $query .= '     AND [WH].[部門CD] = [実績].[部門CD] ';
-        $query .= '     AND [WH].[納品日] = [実績].[納品日] ';
-        $query .= '     AND [WH].[指定科目CD] = [実績].[指定科目CD] ';
-        $query .= '     AND [WH].[企業食材CD] = [実績].[企業食材CD] ';
-        $query .= '     AND [WH].[仕入先CD] = [実績].[仕入先CD] ';
-        $query .= '     AND [WH].[配送部門CD] = [実績].[配送部門CD] ';
-        $query .= '     AND [WH].[配送ﾊﾟﾀｰﾝCD] = [実績].[配送ﾊﾟﾀｰﾝCD] ';
-        $query .= '   UNION ';
-        $query .= '  SELECT [WH].[作成日時] ';
-        $query .= '        ,[WH].[AspitID] ';
-        $query .= '        ,[WH].[企業CD] ';
-        $query .= '        ,[WH].[店舗CD] ';
-        $query .= '        ,[WH].[部門CD] ';
-        $query .= '        ,[WH].[納品日] ';
-        $query .= '        ,[WH].[指定科目CD] ';
-        $query .= '        ,[WH].[企業食材CD] ';
-        $query .= '        ,[WH].[仕入先CD] ';
-        $query .= '        ,[WH].[配送部門CD] ';
-        $query .= '        ,[WH].[配送ﾊﾟﾀｰﾝCD] ';
-        $query .= '        ,[追加行].[使用日] ';
-        $query .= '        ,[追加行].[検索時使用日] ';
-        $query .= '        ,[WH].[業者食材CD] ';
-        $query .= '        ,[WH].[食材名] ';
-        $query .= '        ,[WH].[食材ｶﾅ名] ';
-        $query .= '        ,[WH].[規格] ';
-        $query .= '        ,[WH].[入数] ';
-        $query .= '        ,[WH].[仕入先名] ';
-        $query .= '        ,[WH].[営業所CD] ';
-        $query .= '        ,[WH].[配送ﾊﾟﾀｰﾝ名称] ';
-        $query .= '        ,[WH].[発注量制限数] ';
-        $query .= '        ,[WH].[小数発注ﾌﾗｸﾞ_ﾃｷｽﾄﾎﾞｯｸｽ] ';
-        $query .= '        ,[WH].[小数発注ﾌﾗｸﾞ_部門集計] ';
-        $query .= '        ,[WH].[発注単位] ';
-        $query .= '        ,[WH].[単価単位] ';
-        $query .= '        ,[WH].[発注単価] ';
-        $query .= '        ,[WH].[単価] ';
-        $query .= '        ,[WH].[科目CD] ';
-        $query .= '        ,[WH].[大分類CD] ';
-        $query .= '        ,[WH].[大分類名] ';
-        $query .= '        ,[WH].[中分類CD] ';
-        $query .= '        ,[WH].[中分類名] ';
-        $query .= '        ,[WH].[発注分類CD] ';
-        $query .= '        ,[WH].[優先順位] ';
-        $query .= '        ,[WH].[食材表示指定色] ';
-        $query .= '        ,[WH].[発注日] ';
-        $query .= '        ,[WH].[自動計算分] ';
-        $query .= '        ,[WH].[在庫数] ';
-        $query .= '        ,[WH].[発注方法] ';
-        $query .= '        ,[WH].[発注点] ';
-        $query .= '        ,[WH].[適正在庫] ';
-        $query .= '        ,[WH].[定量数] ';
-        $query .= '        ,[追加行].[発注ID] ';
-        $query .= '        ,[実績].[発注締済量] ';
-        $query .= '        ,[追加行].[検索時発注量] ';
-        $query .= '        ,[追加行].[発注量] ';
-        $query .= '        ,[実績].[金額] ';
-        $query .= '        ,[実績].[締済金額] ';
-        $query .= '        ,[実績].[前週実績] ';
-        $query .= '        ,[実績].[前回発注日] ';
-        $query .= '        ,[実績].[前回実績] ';
-        $query .= '        ,[実績].[摘要区分] ';
-        $query .= '        ,[追加行].[摘要CD] ';
-        $query .= '        ,[追加行].[摘要文言] ';
-        $query .= '        ,[追加行].[更新ﾌﾗｸﾞ] ';
-        $query .= '        ,[実績].[行番号] ';
-        $query .= '        ,[WH].[小分け入力ﾌﾗｸﾞ] ';
-        $query .= '        ,[追加行].[小分け行番号] ';
-        $query .= '    FROM [WH_発注入力更新2018] AS [WH] WITH(NOLOCK) ';
-        $query .= '   INNER JOIN [WH_発注入力更新2018_実績] AS [実績] WITH(NOLOCK) ';
-        $query .= '      ON [WH].[作成日時] = [実績].[作成日時] ';
-        $query .= '     AND [WH].[AspitID] = [実績].[AspitID] ';
-        $query .= '     AND [WH].[企業CD] = [実績].[企業CD] ';
-        $query .= '     AND [WH].[店舗CD] = [実績].[店舗CD] ';
-        $query .= '     AND [WH].[部門CD] = [実績].[部門CD] ';
-        $query .= '     AND [WH].[納品日] = [実績].[納品日] ';
-        $query .= '     AND [WH].[指定科目CD] = [実績].[指定科目CD] ';
-        $query .= '     AND [WH].[企業食材CD] = [実績].[企業食材CD] ';
-        $query .= '     AND [WH].[仕入先CD] = [実績].[仕入先CD] ';
-        $query .= '     AND [WH].[配送部門CD] = [実績].[配送部門CD] ';
-        $query .= '     AND [WH].[配送ﾊﾟﾀｰﾝCD] = [実績].[配送ﾊﾟﾀｰﾝCD] ';
-        $query .= '   INNER JOIN [WH_発注入力更新2018_小分け追加行] AS [追加行] WITH(NOLOCK) ';
-        $query .= '      ON [実績].[作成日時] = [追加行].[作成日時] ';
-        $query .= '     AND [実績].[AspitID] = [追加行].[AspitID] ';
-        $query .= '     AND [実績].[企業CD] = [追加行].[企業CD] ';
-        $query .= '     AND [実績].[店舗CD] = [追加行].[店舗CD] ';
-        $query .= '     AND [実績].[部門CD] = [追加行].[部門CD] ';
-        $query .= '     AND [実績].[納品日] = [追加行].[納品日] ';
-        $query .= '     AND [実績].[指定科目CD] = [追加行].[指定科目CD] ';
-        $query .= '     AND [実績].[企業食材CD] = [追加行].[企業食材CD] ';
-        $query .= '     AND [実績].[仕入先CD] = [追加行].[仕入先CD] ';
-        $query .= '     AND [実績].[配送部門CD] = [追加行].[配送部門CD] ';
-        $query .= '     AND [実績].[配送ﾊﾟﾀｰﾝCD] = [追加行].[配送ﾊﾟﾀｰﾝCD] ';
-        $query .= '     AND [実績].[使用日] = [追加行].[使用日] ';
-        $query .= ' ) ';
+        //SQL構築（DELETE）
+        $sql = <<<SQL
+DELETE FROM [WH_発注入力更新2018_サブクエリ]
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID] = :aspitId
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->executeSql();
 
-        return $query;
+        //SQL構築（INSERT）
+        $sql = <<<SQL
+INSERT INTO [WH_発注入力更新2018_サブクエリ] (
+       [作成日時]
+      ,[AspitID]
+      ,[企業CD]
+      ,[店舗CD]
+      ,[部門CD]
+      ,[納品日]
+      ,[指定科目CD]
+      ,[企業食材CD]
+      ,[仕入先CD]
+      ,[配送部門CD]
+      ,[配送ﾊﾟﾀｰﾝCD]
+      ,[使用日]
+      ,[検索時使用日]
+      ,[業者食材CD]
+      ,[食材名]
+      ,[食材ｶﾅ名]
+      ,[規格]
+      ,[入数]
+      ,[仕入先名]
+      ,[営業所CD]
+      ,[配送ﾊﾟﾀｰﾝ名称]
+      ,[発注量制限数]
+      ,[小数発注ﾌﾗｸﾞ_ﾃｷｽﾄﾎﾞｯｸｽ]
+      ,[小数発注ﾌﾗｸﾞ_部門集計]
+      ,[発注単位]
+      ,[単価単位]
+      ,[発注単価]
+      ,[単価]
+      ,[科目CD]
+      ,[大分類CD]
+      ,[大分類名]
+      ,[中分類CD]
+      ,[中分類名]
+      ,[発注分類CD]
+      ,[優先順位]
+      ,[食材表示指定色]
+      ,[発注日]
+      ,[自動計算分]
+      ,[在庫数]
+      ,[発注方法]
+      ,[発注点]
+      ,[適正在庫]
+      ,[定量数]
+      ,[発注ID]
+      ,[発注締済量]
+      ,[検索時発注量]
+      ,[発注量]
+      ,[金額]
+      ,[締済金額]
+      ,[前週実績]
+      ,[前回発注日]
+      ,[前回実績]
+      ,[摘要区分]
+      ,[摘要CD]
+      ,[摘要文言]
+      ,[更新ﾌﾗｸﾞ]
+      ,[行番号]
+      ,[小分け入力ﾌﾗｸﾞ]
+      ,[小分け行番号]
+      )
+SELECT WH.[作成日時]
+      ,WH.[AspitID]
+      ,WH.[企業CD]
+      ,WH.[店舗CD]
+      ,WH.[部門CD]
+      ,WH.[納品日]
+      ,WH.[指定科目CD]
+      ,WH.[企業食材CD]
+      ,WH.[仕入先CD]
+      ,WH.[配送部門CD]
+      ,WH.[配送ﾊﾟﾀｰﾝCD]
+      ,実績.[使用日]
+      ,実績.[検索時使用日]
+      ,WH.[業者食材CD]
+      ,WH.[食材名]
+      ,WH.[食材ｶﾅ名]
+      ,WH.[規格]
+      ,WH.[入数]
+      ,WH.[仕入先名]
+      ,WH.[営業所CD]
+      ,WH.[配送ﾊﾟﾀｰﾝ名称]
+      ,WH.[発注量制限数]
+      ,WH.[小数発注ﾌﾗｸﾞ_ﾃｷｽﾄﾎﾞｯｸｽ]
+      ,WH.[小数発注ﾌﾗｸﾞ_部門集計]
+      ,WH.[発注単位]
+      ,WH.[単価単位]
+      ,WH.[発注単価]
+      ,WH.[単価]
+      ,WH.[科目CD]
+      ,WH.[大分類CD]
+      ,WH.[大分類名]
+      ,WH.[中分類CD]
+      ,WH.[中分類名]
+      ,WH.[発注分類CD]
+      ,WH.[優先順位]
+      ,WH.[食材表示指定色]
+      ,WH.[発注日]
+      ,WH.[自動計算分]
+      ,WH.[在庫数]
+      ,WH.[発注方法]
+      ,WH.[発注点]
+      ,WH.[適正在庫]
+      ,WH.[定量数]
+      ,実績.[発注ID]
+      ,実績.[発注締済量]
+      ,実績.[検索時発注量]
+      ,実績.[発注量]
+      ,実績.[金額]
+      ,実績.[締済金額]
+      ,実績.[前週実績]
+      ,実績.[前回発注日]
+      ,実績.[前回実績]
+      ,実績.[摘要区分]
+      ,実績.[摘要CD]
+      ,実績.[摘要文言]
+      ,実績.[更新ﾌﾗｸﾞ]
+      ,実績.[行番号]
+      ,WH.[小分け入力ﾌﾗｸﾞ]
+      ,1 AS [小分け行番号]
+  FROM [WH_発注入力更新2018] AS WH WITH(NOLOCK)
+ INNER JOIN [WH_発注入力更新2018_実績] AS 実績 WITH(NOLOCK)
+    ON WH.[作成日時] = 実績.[作成日時]
+   AND WH.[AspitID] = 実績.[AspitID]
+   AND WH.[企業CD] = 実績.[企業CD]
+   AND WH.[店舗CD] = 実績.[店舗CD]
+   AND WH.[部門CD] = 実績.[部門CD]
+   AND WH.[納品日] = 実績.[納品日]
+   AND WH.[指定科目CD] = 実績.[指定科目CD]
+   AND WH.[企業食材CD] = 実績.[企業食材CD]
+   AND WH.[仕入先CD] = 実績.[仕入先CD]
+   AND WH.[配送部門CD] = 実績.[配送部門CD]
+   AND WH.[配送ﾊﾟﾀｰﾝCD] = 実績.[配送ﾊﾟﾀｰﾝCD]
+ WHERE WH.作成日時 = :createDateTime_1
+   AND WH.AspitID  = :aspitId_1
+ UNION
+SELECT WH.[作成日時]
+      ,WH.[AspitID]
+      ,WH.[企業CD]
+      ,WH.[店舗CD]
+      ,WH.[部門CD]
+      ,WH.[納品日]
+      ,WH.[指定科目CD]
+      ,WH.[企業食材CD]
+      ,WH.[仕入先CD]
+      ,WH.[配送部門CD]
+      ,WH.[配送ﾊﾟﾀｰﾝCD]
+      ,[追加行].[使用日]
+      ,[追加行].[検索時使用日]
+      ,WH.[業者食材CD]
+      ,WH.[食材名]
+      ,WH.[食材ｶﾅ名]
+      ,WH.[規格]
+      ,WH.[入数]
+      ,WH.[仕入先名]
+      ,WH.[営業所CD]
+      ,WH.[配送ﾊﾟﾀｰﾝ名称]
+      ,WH.[発注量制限数]
+      ,WH.[小数発注ﾌﾗｸﾞ_ﾃｷｽﾄﾎﾞｯｸｽ]
+      ,WH.[小数発注ﾌﾗｸﾞ_部門集計]
+      ,WH.[発注単位]
+      ,WH.[単価単位]
+      ,WH.[発注単価]
+      ,WH.[単価]
+      ,WH.[科目CD]
+      ,WH.[大分類CD]
+      ,WH.[大分類名]
+      ,WH.[中分類CD]
+      ,WH.[中分類名]
+      ,WH.[発注分類CD]
+      ,WH.[優先順位]
+      ,WH.[食材表示指定色]
+      ,WH.[発注日]
+      ,WH.[自動計算分]
+      ,WH.[在庫数]
+      ,WH.[発注方法]
+      ,WH.[発注点]
+      ,WH.[適正在庫]
+      ,WH.[定量数]
+      ,[追加行].[発注ID]
+      ,実績.[発注締済量]
+      ,[追加行].[検索時発注量]
+      ,[追加行].[発注量]
+      ,実績.[金額]
+      ,実績.[締済金額]
+      ,実績.[前週実績]
+      ,実績.[前回発注日]
+      ,実績.[前回実績]
+      ,実績.[摘要区分]
+      ,[追加行].[摘要CD]
+      ,[追加行].[摘要文言]
+      ,[追加行].[更新ﾌﾗｸﾞ]
+      ,実績.[行番号]
+      ,WH.[小分け入力ﾌﾗｸﾞ]
+      ,[追加行].[小分け行番号]
+  FROM [WH_発注入力更新2018] AS WH WITH(NOLOCK)
+ INNER JOIN [WH_発注入力更新2018_実績] AS 実績 WITH(NOLOCK)
+    ON WH.[作成日時] = 実績.[作成日時]
+   AND WH.[AspitID] = 実績.[AspitID]
+   AND WH.[企業CD] = 実績.[企業CD]
+   AND WH.[店舗CD] = 実績.[店舗CD]
+   AND WH.[部門CD] = 実績.[部門CD]
+   AND WH.[納品日] = 実績.[納品日]
+   AND WH.[指定科目CD] = 実績.[指定科目CD]
+   AND WH.[企業食材CD] = 実績.[企業食材CD]
+   AND WH.[仕入先CD] = 実績.[仕入先CD]
+   AND WH.[配送部門CD] = 実績.[配送部門CD]
+   AND WH.[配送ﾊﾟﾀｰﾝCD] = 実績.[配送ﾊﾟﾀｰﾝCD]
+ INNER JOIN [WH_発注入力更新2018_小分け追加行] AS [追加行] WITH(NOLOCK)
+    ON 実績.[作成日時] = [追加行].[作成日時]
+   AND 実績.[AspitID] = [追加行].[AspitID]
+   AND 実績.[企業CD] = [追加行].[企業CD]
+   AND 実績.[店舗CD] = [追加行].[店舗CD]
+   AND 実績.[部門CD] = [追加行].[部門CD]
+   AND 実績.[納品日] = [追加行].[納品日]
+   AND 実績.[指定科目CD] = [追加行].[指定科目CD]
+   AND 実績.[企業食材CD] = [追加行].[企業食材CD]
+   AND 実績.[仕入先CD] = [追加行].[仕入先CD]
+   AND 実績.[配送部門CD] = [追加行].[配送部門CD]
+   AND 実績.[配送ﾊﾟﾀｰﾝCD] = [追加行].[配送ﾊﾟﾀｰﾝCD]
+   AND 実績.[使用日] = [追加行].[使用日]
+ WHERE WH.作成日時 = :createDateTime_2
+   AND WH.AspitID  = :aspitId_2
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->executeSql();
     }
 
     /**
@@ -3536,7 +3618,7 @@ PARTS;
         $sqlFrom = '';
         if ($formData['isRegistered'] !== '1') {
             //通常検索の場合、対象行番号の全データを取得
-            $sqlFrom .= ' FROM ' . $this->getQueryByWorkData() . ' AS [WORK] ';
+            $sqlFrom .= ' FROM [WH_発注入力更新2018_サブクエリ] AS [WORK] ';
             $sqlFrom .= 'WHERE [WORK].[AspitID] = :aspitID ';
             $sqlFrom .= '  AND [WORK].[作成日時] = :createDateTime ';
             $sqlFrom .= '  AND [WORK].[企業CD] = :kigyoCode ';
@@ -3558,7 +3640,7 @@ PARTS;
             $sqlFrom .= '             ,[配送ﾊﾟﾀｰﾝCD] ';
             $sqlFrom .= '             ,[使用日] ';
             $sqlFrom .= '             ,[行番号] ';
-            $sqlFrom .= '         FROM ' . $this->getQueryByWorkData() . ' AS [WORK_SUB] ';
+            $sqlFrom .= '         FROM [WH_発注入力更新2018_サブクエリ] AS [WORK_SUB] ';
             $sqlFrom .= '        WHERE [AspitID] = :aspitID ';
             $sqlFrom .= '          AND [作成日時] = :createDateTime ';
             $sqlFrom .= '          AND [企業CD] = :kigyoCode ';
@@ -3566,7 +3648,7 @@ PARTS;
             $sqlFrom .= '          AND [行番号] BETWEEN :minRowNumber AND :maxRowNumber ';
             $sqlFrom .= '          AND ([検索時発注量] > 0 OR [使用日] <> [検索時使用日])';
             $sqlFrom .= '      ) AS [WORK_REGISTERED] ';
-            $sqlFrom .= ' LEFT JOIN ' . $this->getQueryByWorkData() . ' AS [WORK] ';
+            $sqlFrom .= ' LEFT JOIN [WH_発注入力更新2018_サブクエリ] AS [WORK] ';
             $sqlFrom .= '   ON [WORK_REGISTERED].[AspitID] = [WORK].[AspitID] ';
             $sqlFrom .= '  AND [WORK_REGISTERED].[作成日時] = [WORK].[作成日時] ';
             $sqlFrom .= '  AND [WORK_REGISTERED].[企業CD] = [WORK].[企業CD] ';
@@ -3944,7 +4026,7 @@ PARTS;
         $sqlFrom = '';
         if ($formData['isRegistered'] !== '1') {
             //通常検索の場合
-            $sqlFrom .= ' FROM ' . $this->getQueryByWorkData() . ' AS [WORK] ';
+            $sqlFrom .= ' FROM [WH_発注入力更新2018_サブクエリ] AS [WORK] ';
             $sqlFrom .= 'WHERE [WORK].[AspitID] = :aspitID ';
             $sqlFrom .= '  AND [WORK].[作成日時] = :createDateTime ';
             $sqlFrom .= '  AND [WORK].[企業CD] = :kigyoCode ';
@@ -3968,7 +4050,7 @@ PARTS;
             $sqlFrom .= '             ,[配送部門CD] ';
             $sqlFrom .= '             ,[配送ﾊﾟﾀｰﾝCD] ';
             $sqlFrom .= '             ,[使用日] ';
-            $sqlFrom .= '         FROM ' . $this->getQueryByWorkData() . ' AS [WORK_SUB] ';
+            $sqlFrom .= '         FROM [WH_発注入力更新2018_サブクエリ] AS [WORK_SUB] ';
             $sqlFrom .= '        WHERE [AspitID] = :aspitID ';
             $sqlFrom .= '          AND [作成日時] = :createDateTime ';
             $sqlFrom .= '          AND [企業CD] = :kigyoCode ';
@@ -3978,7 +4060,7 @@ PARTS;
             }
             $sqlFrom .= '          AND ([検索時発注量] > 0 OR [使用日] <> [検索時使用日])';
             $sqlFrom .= '      ) AS [WORK_REGISTERED] ';
-            $sqlFrom .= ' LEFT JOIN ' . $this->getQueryByWorkData() . ' AS [WORK] ';
+            $sqlFrom .= ' LEFT JOIN [WH_発注入力更新2018_サブクエリ] AS [WORK] ';
             $sqlFrom .= '   ON [WORK_REGISTERED].[AspitID] = [WORK].[AspitID] ';
             $sqlFrom .= '  AND [WORK_REGISTERED].[作成日時] = [WORK].[作成日時] ';
             $sqlFrom .= '  AND [WORK_REGISTERED].[企業CD] = [WORK].[企業CD] ';
