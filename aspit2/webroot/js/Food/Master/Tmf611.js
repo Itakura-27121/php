@@ -70,6 +70,7 @@
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version Rev 20.10.29 【保守】No.201 【新勤怠】従業員マスタの「新規登録」押下後の遷移が遅い by 松尾
  * @version Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
+ * @version Rev 22.3.10  No.349 【保守】有給管理機能 残日数について（help-7463） by 松尾
  */
 
 //DateObj
@@ -3372,15 +3373,25 @@ function asjOnchangeWorkStartKubun(xId) {
  *
  */
 function asChangePaidHolidayAddCount() {
-    if ($("#automaticAddFlag").val() === "1" && $("#paidHolidayAddCount").val() === "0") {
-        //「自動付与する」かつ選択値が「付与前」の場合、「有休残日数」、「今期付与日数」、「前期からの繰越日数」を非活性化する
-        $("#paidHolidayHaveDayCount").prop("disabled", true);
-        $("#paidHolidayAddDayCount").prop("disabled", true);
-        $("#paidHolidayTransferDayCount").prop("disabled", true);
-    } else {
-        $("#paidHolidayHaveDayCount").prop("disabled", false);
-        $("#paidHolidayAddDayCount").prop("disabled", false);
-        $("#paidHolidayTransferDayCount").prop("disabled", false);
+    var $paidHolidayHaveDayCount = $("#paidHolidayHaveDayCount");
+    var $paidHolidayAddDayCount = $("#paidHolidayAddDayCount");
+    var $paidHolidayTransferDayCount = $("#paidHolidayTransferDayCount");
+    var paidHolidayAddCount = $("#paidHolidayAddCount").val();
+
+    //いったんすべて表示
+    $paidHolidayHaveDayCount.prop("disabled", false);
+    $paidHolidayAddDayCount.prop("disabled", false);
+    $paidHolidayTransferDayCount.prop("disabled", false);
+    if ($("#automaticAddFlag").val() === "1") {
+        if (paidHolidayAddCount === "0") {
+            //「自動付与する」かつ選択値が「付与前」の場合、「有休残日数」、「今期付与日数」、「前期からの繰越日数」を非活性化する
+            $paidHolidayHaveDayCount.prop("disabled", true);
+            $paidHolidayAddDayCount.prop("disabled", true);
+            $paidHolidayTransferDayCount.prop("disabled", true);
+        } else if (paidHolidayAddCount === "1") {
+            //「自動付与する」かつ選択値が「初回」の場合、「前期からの繰越日数」のみ非活性化する
+            $paidHolidayTransferDayCount.prop("disabled", true);
+        }
     }
 }
 
@@ -4998,15 +5009,23 @@ function afValidatePaidHolidayKanriForm() {
             if (!afValidatePaidHolidayKanriForm_decimal($paidHolidayTransferDayCount, "前期からの繰越日数")) {
                 return false;
             }
-            //有休残日数は、今期付与日数と前期からの繰越日数の合計値より少ない日数とする
-            if (!$paidHolidayHaveDayCount.is(":disabled") && !$paidHolidayAddDayCount.is(":disabled") && !$paidHolidayTransferDayCount.is(":disabled")) {
-                var paidHolidayHaveDayCount;
+        }
+        //有休残日数は、今期付与日数と前期からの繰越日数の合計値より少ない日数とする
+        if (!$paidHolidayHaveDayCount.is(":disabled") && !$paidHolidayAddDayCount.is(":disabled")) {
+            var paidHolidayHaveDayCount;
+            var alertMessage;
+            if (!$paidHolidayTransferDayCount.is(":disabled")) {
                 paidHolidayHaveDayCount = parseFloat($paidHolidayAddDayCount.val()) + parseFloat($paidHolidayTransferDayCount.val());
-                if (parseFloat($paidHolidayHaveDayCount.val()) > paidHolidayHaveDayCount) {
-                    alert("有休残日数は、今期付与日数と前期からの繰越日数の合計値より少ない日数を入力してください。");
-                    aspit.setFocus($paidHolidayHaveDayCount);
-                    return false;
-                }
+                alertMessage = "有休残日数は、今期付与日数と前期からの繰越日数の合計値より少ない日数を入力してください。";
+            } else {
+                //付与回数が「初回」のとき、前期からの繰越日数は非活性化状態
+                paidHolidayHaveDayCount = parseFloat($paidHolidayAddDayCount.val());
+                alertMessage = "有休残日数は、今期付与日数より少ない日数を入力してください。";
+            }
+            if (parseFloat($paidHolidayHaveDayCount.val()) > paidHolidayHaveDayCount) {
+                alert(alertMessage);
+                aspit.setFocus($paidHolidayHaveDayCount);
+                return false;
             }
         }
     } else {
