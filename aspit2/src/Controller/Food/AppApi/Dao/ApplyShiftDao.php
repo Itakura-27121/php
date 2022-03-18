@@ -26,7 +26,7 @@ class ApplyShiftDao extends BaseAppKintaiDao
     /**
      * 新店舗開始日の取得処理。
      *
-     * @param AspitAppAccessData $accessData   アクセスデータ
+     * @param AspitAppAccessData $accessData アクセスデータ
      * @return string 新店舗開始日
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -126,7 +126,7 @@ class ApplyShiftDao extends BaseAppKintaiDao
             ];
         }, $dao->getShiftPatternList($accessData->kigyoCode(), "1", $employee['新店舗CD'], '0'));
 
-        return ['old' => $oldList, 'new' =>  $newList];
+        return ['old' => $oldList, 'new' => $newList];
     }
 
     /**
@@ -451,16 +451,17 @@ SQL;
     /**
      * [E_ｼﾌﾄ申請F]の登録処理
      *
-     * @param AspitAppAccessData $accessData アクセスデータ
-     * @param array              $applyData  申請データ
+     * @param AspitAppAccessData $accessData   アクセスデータ
+     * @param array              $applyData    申請データ
+     * @param KintaiMaster       $kintaiMaster 勤怠マスタのレコードデータ
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertShiftApply(AspitAppAccessData $accessData, array $applyData): int
+    public function insertShiftApply(AspitAppAccessData $accessData, array $applyData, $kintaiMaster): int
     {
         switch ($applyData['shiftType']) {
             case 0:
-                return $this->insertShiftApply_entrust($accessData, $applyData);
+                return $this->insertShiftApply_entrust($accessData, $applyData, $kintaiMaster);
             case 2:
                 return $this->insertShiftApply_rest($accessData, $applyData);
             case 1:
@@ -472,12 +473,13 @@ SQL;
     /**
      * [E_ｼﾌﾄ申請F]の登録処理（おまかせ）
      *
-     * @param AspitAppAccessData $accessData アクセスデータ
-     * @param array              $applyData  申請データ
+     * @param AspitAppAccessData $accessData   アクセスデータ
+     * @param array              $applyData    申請データ
+     * @param KintaiMaster       $kintaiMaster 勤怠マスタのレコードデータ
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertShiftApply_entrust(AspitAppAccessData $accessData, array $applyData): int
+    private function insertShiftApply_entrust(AspitAppAccessData $accessData, array $applyData, $kintaiMaster): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -497,27 +499,41 @@ INSERT INTO [E_ｼﾌﾄ申請F]
 ,[出勤OKﾌﾗｸﾞ]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
-) VALUES
-(:kigyoCode
-,:employeeCode
-,:targetDate
-,:tenpoCode
-,:bushoCode
-,0
-,''
-,''
-,''
-,:motoTenpoCode
-,:motoBushoCode
-,1
-,:userId
-,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
 )
+SELECT WORK_入力値.企業CD
+      ,WORK_入力値.社員CD
+      ,WORK_入力値.年月日
+      ,WORK_入力値.店舗CD
+      ,WORK_入力値.部署CD
+      ,WORK_入力値.勤務区分
+      ,ISNULL([M_ｼﾌﾄ基本].[開始時間], '00:00')
+      ,ISNULL([M_ｼﾌﾄ基本].[終了時間], '00:00')
+      ,WORK_入力値.理由
+      ,WORK_入力値.応援元店舗CD
+      ,WORK_入力値.応援元部署CD
+      ,WORK_入力値.出勤OKﾌﾗｸﾞ
+      ,WORK_入力値.ﾕｰｻﾞID
+      ,WORK_入力値.更新日付
+FROM (SELECT :kigyoCode_1   AS 企業CD
+            ,:employeeCode  AS 社員CD
+            ,:targetDate    AS 年月日
+            ,:tenpoCode     AS 店舗CD
+            ,:bushoCode     AS 部署CD
+            ,0              AS 勤務区分
+            ,''             AS 理由
+            ,:motoTenpoCode AS 応援元店舗CD
+            ,:motoBushoCode AS 応援元部署CD
+            ,1              AS 出勤OKﾌﾗｸﾞ
+            ,:userId        AS ﾕｰｻﾞID
+            ,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/') AS 更新日付
+     ) AS WORK_入力値
+LEFT JOIN [M_ｼﾌﾄ基本] WITH(NOLOCK)
+ON [M_ｼﾌﾄ基本].[企業CD] = :kigyoCode_2
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindIntValue('kigyoCode_1', $accessData->kigyoCode());
         $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
         $stmt->bindStrValue('targetDate', $applyData['targetDate']);
         $stmt->bindIntValue('tenpoCode', $accessData->tenpoCode());
@@ -525,6 +541,12 @@ SQL;
         $stmt->bindIntValue('motoTenpoCode', $accessData->tenpoCode());
         $stmt->bindIntValue('motoBushoCode', $accessData->bushoCode());
         $stmt->bindStrValue('userId', $accessData->employeeCode());
+        //M_ｼﾌﾄ基本の結合条件
+        if ($kintaiMaster->getByColName('FC企業CD')) {
+            $stmt->bindIntValue('kigyoCode_2', $kintaiMaster->getByColName('FC企業CD'));
+        } else {
+            $stmt->bindIntValue('kigyoCode_2', $accessData->kigyoCode());
+        }
         //登録処理
         return $stmt->executeSql();
     }
@@ -563,8 +585,8 @@ INSERT INTO [E_ｼﾌﾄ申請F]
 ,:tenpoCode
 ,:bushoCode
 ,:workTypeCode
-,''
-,''
+,'99:99'
+,'99:99'
 ,:reason
 ,:motoTenpoCode
 ,:motoBushoCode
