@@ -293,7 +293,7 @@ class ApplyShiftController extends BaseAppApiController
                 //・勤怠申請データ事前削除
                 $dao->deleteShiftApply($accessData, $targetDate);
                 //・勤怠申請データ登録
-                $dao->insertShiftApply($accessData, $requestData);
+                $dao->insertShiftApply($accessData, $requestData, $kintaiMaster);
 
                 return ['result' => true, 'message' => ''];
             });
