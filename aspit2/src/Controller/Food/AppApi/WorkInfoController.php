@@ -226,10 +226,13 @@ class WorkInfoController extends BaseAppApiController
                     }
                     $workSalaryValue = (int)$workKintai['人件費'];
 
-                    $workDayValue += 1;
-                    $workHourValue += $workKintai['実労働時間'];
-                    $actualSalaryValue += $workSalaryValue;
-                    $plannedSalaryValue += $workSalaryValue;
+                    if ($tmpDate <= $today) {
+                        //当日までの勤怠実績のみ
+                        $workDayValue += $workKintai['実労働時間'] - 0 > 0 ? 1 : 0;
+                        $workHourValue += $workKintai['実労働時間'];
+                        $actualSalaryValue += $workSalaryValue;
+                        $plannedSalaryValue += $workSalaryValue;
+                    }
                 }
 
                 $targetDate = $tmpDate->format('n/j');

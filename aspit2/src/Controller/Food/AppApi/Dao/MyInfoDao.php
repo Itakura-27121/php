@@ -249,6 +249,7 @@ SELECT TOP 1
  WHERE [E_人員配置F].[企業CD] = :kigyoCode
  AND [E_人員配置F].[社員CD] = :employeeCode
  AND [E_人員配置F].[年月日] > CONVERT(VARCHAR, GETDATE(), 111)
+ AND [E_人員配置F].[出勤時間] <> ''
  ORDER BY
  [E_人員配置F].[年月日]
 ,[E_人員配置F].[出勤時間]
@@ -284,7 +285,7 @@ SQL;
         /** @noinspection SqlResolve */
         $sql = <<<'SQL'
 SELECT
- COUNT(*) AS days
+ SUM(CASE WHEN ISNULL([実労働時間], 0) > 0 THEN 1 ELSE 0 END) AS days
 ,ISNULL(SUM([実労働時間]), 0) AS hours
 ,ISNULL(SUM([人件費]), 0) AS salary
  FROM [B_勤怠実績F] WITH(NOLOCK)
