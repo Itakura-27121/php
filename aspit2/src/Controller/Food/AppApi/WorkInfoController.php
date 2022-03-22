@@ -236,6 +236,7 @@ class WorkInfoController extends BaseAppApiController
                 }
 
                 $targetDate = $tmpDate->format('n/j');
+                $weekDay = DateTimeUtility::WEEKDAYS_SHORT[$tmpDate->format('w') - 0];
                 if ($kintaiMaster->getByColName('概算給与表示フラグ')) {
                     $shiftSalary = sprintf('%s円', number_format($shiftSalaryValue));
                     $workSalary = sprintf('%s円', number_format($workSalaryValue));
@@ -243,14 +244,14 @@ class WorkInfoController extends BaseAppApiController
                     $shiftSalary = '';
                     $workSalary = '';
                 }
-                $data['workDataList'][] = compact('targetDate', 'workType', 'anotherTenpoFlg', 'changeShiftFlg', 'shiftTenpoTime', 'shiftOuenTenpoTime', 'shiftBreak', 'shiftHour', 'shiftSalary', 'workTenpoTime', 'workOuenTenpoTime', 'workBreak', 'workHour', 'workSalary');
+                $data['workDataList'][] = compact('targetDate', 'weekDay', 'workType', 'anotherTenpoFlg', 'changeShiftFlg', 'shiftTenpoTime', 'shiftOuenTenpoTime', 'shiftBreak', 'shiftHour', 'shiftSalary', 'workTenpoTime', 'workOuenTenpoTime', 'workBreak', 'workHour', 'workSalary');
 
                 //翌日へ
                 $tmpDate = $tmpDate->modify('+1 day');
             }
             $data += [
-                'workDay'       => sprintf('%s日', $workDayValue),
-                'workHour'      => sprintf('%s時間', $workHourValue),
+                'workDay'  => sprintf('%s日', $workDayValue),
+                'workHour' => sprintf('%s時間', $workHourValue),
             ];
             if ($kintaiMaster->getByColName('概算給与表示フラグ')) {
                 $data += [
