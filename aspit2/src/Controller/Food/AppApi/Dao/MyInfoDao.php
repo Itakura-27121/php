@@ -242,6 +242,7 @@ SELECT TOP 1
  [E_人員配置F].[年月日]
 ,[E_人員配置F].[出勤時間]
 ,[M_店舗].[店舗名称]
+,[M_店舗].[店舗CD]
  FROM [E_人員配置F] WITH(NOLOCK)
  LEFT JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [E_人員配置F].[企業CD]
@@ -264,7 +265,12 @@ SQL;
             $data = $stmt->selectFirstRow();
             $date = date_create_immutable($data['年月日']);
             $weekdayAbbr = DateTimeUtility::getWeekdayAbbr($date);
-            return sprintf('次回は%s(%s)の%sより%sで勤務予定です', $date->format('n/j'), $weekdayAbbr, $data['出勤時間'], $data['店舗名称']);
+            if ($data['店舗CD'] === $accessData->tenpoCode()) {
+                //勤務開始が所属店舗の場合、店舗名は表示不要
+                return sprintf('次回は%s(%s)の%sより勤務予定です', $date->format('n/j'), $weekdayAbbr, $data['出勤時間']);
+            } else {
+                return sprintf('次回は%s(%s)の%sより%sで勤務予定です', $date->format('n/j'), $weekdayAbbr, $data['出勤時間'], $data['店舗名称']);
+            }
         } catch (AspitNoRecordException $e) {
             return '';
         }
