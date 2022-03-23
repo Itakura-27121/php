@@ -37,6 +37,7 @@ use App\Controller\Food\Juchu\Item\Tjf060RequestData;
  * @version  Rev 19.11.1  明細取得処理レスポンス改善 by 川村
  * @version  Rev 19.12.3  売上伝票表示時のレスポンス対応 by 川村
  * @version  Rev 20.8.12  No.156 イートアンド様ホールディングス化に伴う分社化対応（s-1067） by 松尾
+ * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  */
 class Tjf060Dao extends JuchuDao
 {
@@ -1624,20 +1625,12 @@ SQL;
      */
     private function selectShokuzaiDataList(Tjf060RequestData $requestData): array
     {
-        //参照するテーブル名の決定
-        if ($requestData->fromTjf040()) {
-            //未出荷伝票一覧(tjf040)からの遷移時
-            $tableName = '[S_入出荷予定伝票MF]';
-            $tenpoTankaColName = '[店舗仕入単価]';
-            $tankaColName = '[仕入単価]';
-        } else {
-            //それ以外からの遷移時
-            $tableName = '[S_売上伝票MF]';
-            $tenpoTankaColName = '[店舗売上単価]';
-            $tankaColName = '[売上単価]';
-        }
-        $parameterInfoList = new ParameterInfoList();
+        //WJ_売上伝票_明細単価情報の登録
+        $createDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $this->insertTankaInformation($requestData, $createDateTime);
+
         //SQL構築
+        $parameterInfoList = new ParameterInfoList();
         $sql = <<<PARTS
 SELECT 店舗使用食材.[業者食材CD]
       ,店舗使用食材.[企業食材CD]
@@ -1661,23 +1654,23 @@ PARTS;
 
         if ($requestData->isIsanClearing()) {
             $sql .= <<<PARTS
-      ,ISNULL([S_仕入伝票MF].[仕入単価], 
+      ,ISNULL([WJ_売上伝票_明細単価情報].[仕入伝票_仕入単価], 
               CASE WHEN 店舗使用食材.[新単価開始日] <= :nouhinDate_03
                    THEN 店舗使用食材.[本部新売価]
                    ELSE 店舗使用食材.[本部旧売価]
               END
        ) AS 仕入_本部単価 
-      ,ISNULL([S_仕入伝票MF].[店舗仕入単価], 店舗使用食材.[店舗売価]) AS 仕入_店舗単価
+      ,ISNULL([WJ_売上伝票_明細単価情報].[仕入伝票_店舗仕入単価], 店舗使用食材.[店舗売価]) AS 仕入_店舗単価
 PARTS;
             $parameterInfoList->addStrValue('nouhinDate_03', $requestData->nouhinDate());
         }
 
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
-      ,伝票MF.{$tenpoTankaColName} AS 店舗売上仕入単価
-      ,伝票MF.{$tankaColName} AS 売上仕入単価
-      ,[S_入出荷予定伝票MF].[店舗仕入単価] AS 入出荷_店舗仕入単価
-      ,[S_入出荷予定伝票MF].[仕入単価] AS 入出荷_仕入単価
+      ,ISNULL([WJ_売上伝票_明細単価情報].[売上伝票_店舗売上単価], [WJ_売上伝票_明細単価情報].[入出荷予定伝票_店舗仕入単価]) AS 店舗売上仕入単価
+      ,ISNULL([WJ_売上伝票_明細単価情報].[売上伝票_売上単価], [WJ_売上伝票_明細単価情報].[入出荷予定伝票_仕入単価]) AS 売上仕入単価
+      ,[WJ_売上伝票_明細単価情報].[入出荷予定伝票_店舗仕入単価] AS 入出荷_店舗仕入単価
+      ,[WJ_売上伝票_明細単価情報].[入出荷予定伝票_仕入単価] AS 入出荷_仕入単価
 PARTS;
         } else {
             $sql .= <<<PARTS
@@ -1699,58 +1692,32 @@ PARTS;
   LEFT JOIN [M_大分類] WITH(NOLOCK)
     ON [M_大分類].[企業CD]   = 店舗使用食材.[企業CD]
    AND [M_大分類].[大分類CD] = 店舗使用食材.[大分類CD]
-  LEFT JOIN (SELECT 0 AS 店舗売上仕入単価, 0 AS 売上仕入単価) AS 伝票MF
-  LEFT JOIN (SELECT 0 AS 店舗仕入単価, 0 AS 仕入単価) AS [S_仕入伝票MF]
+  LEFT JOIN [WJ_売上伝票_明細単価情報] WITH(NOLOCK)
+    ON [WJ_売上伝票_明細単価情報].[作成日時] = :createDateTime
+   AND [WJ_売上伝票_明細単価情報].[AspitID] = :aspitId
+   AND [WJ_売上伝票_明細単価情報].[企業CD] = 店舗使用食材.[企業CD]
+   AND [WJ_売上伝票_明細単価情報].[企業伝票番号] = :denpyoNumber
+   AND [WJ_売上伝票_明細単価情報].[業者食材CD] = 店舗使用食材.[業者食材CD]
  WHERE 店舗使用食材.[企業CD]   = :kigyoCode
    AND 店舗使用食材.[店舗CD]   = :tenpoCode
    AND 店舗使用食材.[仕入先CD] = :shiiresakiCode
    AND 店舗使用食材.[開始日]  <= :nouhinDate_04
    AND 店舗使用食材.[終了日]   > :nouhinDate_05
 PARTS;
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        if ($requestData->isReturnOrDiffer()) {
+            //差分伝票作成、または返品伝票作成の場合、返品元伝票番号
+            $parameterInfoList->addIntValue('denpyoNumber', $requestData->motoDenpyoNumber());
+        } else {
+            //上記以外の場合、企業伝票番号
+            $parameterInfoList->addIntValue('denpyoNumber', $requestData->denpyoNumber());
+        }
         $parameterInfoList->addIntValue('kigyoCode', $requestData->kigyoCode());
         $parameterInfoList->addIntValue('tenpoCode', $requestData->tenpoCode());
         $parameterInfoList->addIntValue('shiiresakiCode', $requestData->shiiresakiCode());
         $parameterInfoList->addStrValue('nouhinDate_04', $requestData->nouhinDate());
         $parameterInfoList->addStrValue('nouhinDate_05', $requestData->nouhinDate());
-
-        $search = "LEFT JOIN (SELECT 0 AS 店舗売上仕入単価, 0 AS 売上仕入単価) AS 伝票MF";
-        if ($requestData->isModify()) {
-            $replace = <<<PARTS
-  LEFT JOIN {$tableName} AS 伝票MF WITH(NOLOCK)
-    ON 伝票MF.[企業CD]       = 店舗使用食材.[企業CD]
-   AND 伝票MF.[企業伝票番号] = :denpyoNumber_01
-   AND 伝票MF.[業者食材CD]   = 店舗使用食材.[業者食材CD]
-  LEFT JOIN [S_入出荷予定伝票MF] WITH(NOLOCK)
-    ON [S_入出荷予定伝票MF].[企業CD]       = 店舗使用食材.[企業CD]
-   AND [S_入出荷予定伝票MF].[企業伝票番号] = :denpyoNumber_02
-   AND [S_入出荷予定伝票MF].[行番号]       = 伝票MF.[行番号]
-PARTS;
-            $sql = str_replace($search, $replace, $sql);
-            if ($requestData->isReturnOrDiffer()) {
-                //差分伝票作成、または返品伝票作成の場合、返品元伝票番号
-                $parameterInfoList->addIntValue('denpyoNumber_01', $requestData->motoDenpyoNumber());
-                $parameterInfoList->addIntValue('denpyoNumber_02', $requestData->motoDenpyoNumber());
-            } else {
-                //上記以外の場合、企業伝票番号
-                $parameterInfoList->addIntValue('denpyoNumber_01', $requestData->denpyoNumber());
-                $parameterInfoList->addIntValue('denpyoNumber_02', $requestData->denpyoNumber());
-            }
-        } else {
-            $sql = str_replace($search, '', $sql);
-        }
-
-        $search = "LEFT JOIN (SELECT 0 AS 店舗仕入単価, 0 AS 仕入単価) AS [S_仕入伝票MF]";
-        if ($requestData->isIsanClearing()) {
-            $replace = <<<PARTS
-  LEFT JOIN [S_仕入伝票MF] WITH(NOLOCK)
-    ON [S_仕入伝票MF].[企業CD]       = 伝票MF.[企業CD]
-   AND [S_仕入伝票MF].[企業伝票番号] = 伝票MF.[企業伝票番号]
-   AND [S_仕入伝票MF].[行番号]       = 伝票MF.[行番号]
-PARTS;
-            $sql = str_replace($search, $replace, $sql);
-        } else {
-            $sql = str_replace($search, '', $sql);
-        }
 
         $temp = [];
         foreach ($requestData->meisaiDataList() as $rowNumber => $meisaiData) {
@@ -1768,7 +1735,7 @@ PARTS;
 
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
- ORDER BY 伝票MF.[行番号]
+ ORDER BY [WJ_売上伝票_明細単価情報].[行番号]
 PARTS;
         }
 
@@ -1776,6 +1743,113 @@ PARTS;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->selectArrayData();
+    }
+
+    /**
+     * WJ_売上伝票_明細単価情報 の登録（DELETE - INSERT）
+     *
+     * @param Tjf060RequestData $requestData    画面引継値
+     * @param string            $createDateTime 作成日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    private function insertTankaInformation(Tjf060RequestData $requestData, string $createDateTime): int
+    {
+        //SQL構築（DELETE）
+        $sql = <<<SQL
+DELETE FROM [WJ_売上伝票_明細単価情報]
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID]  = :aspitId
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->executeSql();
+
+        //SQL構築（INSERT）
+        $sql = 'INSERT INTO' . ' ';
+        $sql .= <<<PARTS
+ [WJ_売上伝票_明細単価情報]
+     ( 作成日時
+      ,AspitID
+      ,企業CD
+      ,企業伝票番号
+      ,行番号
+      ,業者食材CD
+      ,入出荷予定伝票_店舗仕入単価
+      ,入出荷予定伝票_仕入単価
+      ,売上伝票_店舗売上単価
+      ,売上伝票_売上単価
+      ,仕入伝票_店舗仕入単価
+      ,仕入伝票_仕入単価
+     )
+SELECT :createDateTime
+      ,:aspitId
+      ,[S_入出荷予定伝票MF].[企業CD]
+      ,[S_入出荷予定伝票MF].[企業伝票番号]
+      ,[S_入出荷予定伝票MF].[行番号]
+      ,[S_入出荷予定伝票MF].[業者食材CD]
+      ,[S_入出荷予定伝票MF].[店舗仕入単価] AS 入出荷予定伝票_店舗仕入単価
+      ,[S_入出荷予定伝票MF].[仕入単価] AS 入出荷予定伝票_仕入単価
+PARTS;
+        if (!$requestData->fromTjf040()) {
+            $sql .= <<<PARTS
+      ,[S_売上伝票MF].[店舗売上単価] AS 売上伝票_店舗売上単価
+      ,[S_売上伝票MF].[売上単価] AS 売上伝票_売上単価
+PARTS;
+        } else {
+            $sql .= <<<PARTS
+      ,NULL AS 売上伝票_店舗売上単価
+      ,NULL AS 売上伝票_売上単価
+PARTS;
+        }
+        if ($requestData->isIsanClearing()) {
+            $sql .= <<<PARTS
+      ,[S_仕入伝票MF].[店舗仕入単価] AS 仕入伝票_店舗仕入単価
+      ,[S_仕入伝票MF].[仕入単価] AS 仕入伝票_仕入単価
+PARTS;
+        } else {
+            $sql .= <<<PARTS
+      ,NULL AS 仕入伝票_店舗仕入単価
+      ,NULL AS 仕入伝票_仕入単価
+PARTS;
+        }
+        $sql .= <<<PARTS
+  FROM [S_入出荷予定伝票MF] WITH(NOLOCK)
+PARTS;
+        if (!$requestData->fromTjf040()) {
+            $sql .= <<<PARTS
+  LEFT JOIN [S_売上伝票MF] WITH(NOLOCK)
+    ON [S_売上伝票MF].[企業CD] = [S_入出荷予定伝票MF].[企業CD]
+   AND [S_売上伝票MF].[企業伝票番号] = [S_入出荷予定伝票MF].[企業伝票番号]
+   AND [S_売上伝票MF].[行番号] = [S_入出荷予定伝票MF].[行番号]
+PARTS;
+        }
+        if ($requestData->isIsanClearing()) {
+            $sql .= <<<PARTS
+  LEFT JOIN [S_仕入伝票MF] WITH(NOLOCK)
+    ON [S_仕入伝票MF].[企業CD] = [S_入出荷予定伝票MF].[企業CD]
+   AND [S_仕入伝票MF].[企業伝票番号] = [S_入出荷予定伝票MF].[企業伝票番号]
+   AND [S_仕入伝票MF].[行番号] = [S_入出荷予定伝票MF].[行番号]
+PARTS;
+        }
+        $sql .= <<<PARTS
+ WHERE [S_入出荷予定伝票MF].[企業CD] = :kigyoCode
+   AND [S_入出荷予定伝票MF].[企業伝票番号] = :denpyoNumber
+PARTS;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $requestData->kigyoCode());
+        if ($requestData->isReturnOrDiffer()) {
+            //差分伝票作成、または返品伝票作成の場合、返品元伝票番号
+            $stmt->bindIntValue('denpyoNumber', $requestData->motoDenpyoNumber());
+        } else {
+            //上記以外の場合、企業伝票番号
+            $stmt->bindIntValue('denpyoNumber', $requestData->denpyoNumber());
+        }
+        return $stmt->executeSql();
     }
 
     /**

@@ -34,11 +34,12 @@ use Cake\Http\Response;
  * @version  Rev 19.9.10  No.18_015 軽減税率対応 s-57 食材選択レイヤのパラメータに"cookiePrefix"追加 by 吉村
  * @version  Rev 20.1.22  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  * @version  Rev 20.8.12  No.156 イートアンド様ホールディングス化に伴う分社化対応（s-1067） by 松尾
+ * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  */
 class Tjf060Controller extends BaseAspitJuchuController
 {
     /** 画面Revision。 */
-    const REVISION = '20.8.12';
+    const REVISION = '22.3.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
