@@ -1789,13 +1789,13 @@ SELECT :createDateTime
       ,[S_入出荷予定伝票MF].[企業伝票番号]
       ,[S_入出荷予定伝票MF].[行番号]
       ,[S_入出荷予定伝票MF].[業者食材CD]
-      ,[S_入出荷予定伝票MF].[店舗仕入単価]
-      ,[S_入出荷予定伝票MF].[仕入単価]
+      ,[S_入出荷予定伝票MF].[店舗仕入単価] AS 入出荷予定伝票_店舗仕入単価
+      ,[S_入出荷予定伝票MF].[仕入単価] AS 入出荷予定伝票_仕入単価
 PARTS;
         if (!$requestData->fromTjf040()) {
             $sql .= <<<PARTS
-      ,[S_売上伝票MF].[店舗売上単価]
-      ,[S_売上伝票MF].[売上単価]
+      ,[S_売上伝票MF].[店舗売上単価] AS 売上伝票_店舗売上単価
+      ,[S_売上伝票MF].[売上単価] AS 売上伝票_売上単価
 PARTS;
         } else {
             $sql .= <<<PARTS
@@ -1805,8 +1805,8 @@ PARTS;
         }
         if ($requestData->isIsanClearing()) {
             $sql .= <<<PARTS
-      ,[S_仕入伝票MF].[店舗仕入単価]
-      ,[S_仕入伝票MF].[仕入単価]
+      ,[S_仕入伝票MF].[店舗仕入単価] AS 仕入伝票_店舗仕入単価
+      ,[S_仕入伝票MF].[仕入単価] AS 仕入伝票_仕入単価
 PARTS;
         } else {
             $sql .= <<<PARTS
