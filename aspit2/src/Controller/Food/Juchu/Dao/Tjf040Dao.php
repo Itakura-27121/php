@@ -36,6 +36,7 @@ use App\Controller\Food\Juchu\Tjf040Controller;
  * @version  Rev 19.3.25  No.18_015 軽減税率対応 s-57 新規作成(ロジック未実装) by 白水
  * @version  Rev 19.3.25  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version  Rev 19.3.25  No.18_015 軽減税率対応(s-57) ロジック実装　by 川村
+ * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
  */
 class Tjf040Dao extends JuchuDao
 {
