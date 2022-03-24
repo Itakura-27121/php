@@ -32,6 +32,7 @@ use App\Controller\Food\Shiire\Tsf030Controller;
  *
  * @category DataAccessObject
  * @version  Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 村井
+ * @version  Rev 22.3.24  No.318 レスポンス改善対応（s-1144） by 鈴木
  */
 class Tsf030Dao extends BaseAspitFoodDao
 {
@@ -1170,6 +1171,9 @@ SQL_PARTS;
      */
     private function updateHacchuDifferenceFlag_normal(string $createDateTime, array $criteria)
     {
+        //----------------------------------------------------------
+        // ワーク登録
+        //----------------------------------------------------------
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [WTS_未検品一覧_発注差異判定]
@@ -1209,38 +1213,67 @@ SQL;
         //SQL実行
         $stmt->executeSql();
 
-        //SQL構築
+        //----------------------------------------------------------
+        // 入数取得（一括処理は負荷が高いので店舗毎に実行）
+        //----------------------------------------------------------
+        //SQL構築（企業店舗リスト取得）
         $sql = <<<SQL
+
+SELECT DISTINCT 企業CD, 店舗CD
+  FROM [WTS_未検品一覧_発注差異判定] WITH(NOLOCK)
+ WHERE [WTS_未検品一覧_発注差異判定].[作成日時] = :createDateTime
+   AND [WTS_未検品一覧_発注差異判定].[AspitID] = :aspitId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行（企業店舗リスト取得）
+        $arrayData = $stmt->selectArrayData();
+        
+        //企業店舗毎ループ
+        foreach ($arrayData as $kigyotenpo) {
+            
+            //SQL構築（企業店舗毎に入数を更新）
+            $sql = <<<SQL
 UPDATE [WTS_未検品一覧_発注差異判定]
    SET 入数 = ISNULL([WK_企業店舗食材].[発注入数], 1)
   FROM [WTS_未検品一覧_発注差異判定] WITH(NOLOCK)
   LEFT JOIN ( SELECT 0 AS 企業CD,0 AS 店舗CD,'' AS 企業食材CD,'' AS 業者食材CD,'' AS 開始日,'' AS 終了日,0 AS 発注入数 ) AS [WK_企業店舗食材]
     ON [WK_企業店舗食材].[企業CD] = [WTS_未検品一覧_発注差異判定].[企業CD]
-   AND [WK_企業店舗食材].[企業CD] = :kigyoCode
    AND [WK_企業店舗食材].[店舗CD] = [WTS_未検品一覧_発注差異判定].[店舗CD]
    AND [WK_企業店舗食材].[企業食材CD] = [WTS_未検品一覧_発注差異判定].[企業食材CD]
    AND [WK_企業店舗食材].[開始日] <= [WTS_未検品一覧_発注差異判定].[仕入日]
    AND [WK_企業店舗食材].[終了日] > [WTS_未検品一覧_発注差異判定].[仕入日]
  WHERE [WTS_未検品一覧_発注差異判定].[作成日時] = :createDateTime
    AND [WTS_未検品一覧_発注差異判定].[AspitID] = :aspitId
+   AND [WTS_未検品一覧_発注差異判定].[企業CD] = :kigyoCode
+   AND [WTS_未検品一覧_発注差異判定].[店舗CD] = :tenpoCode
 SQL;
-
-        $aspitSession = $this->getAspitSession();
-        //店舗使用食材サブクエリ
-        $search = "SELECT 0 AS 企業CD,0 AS 店舗CD,'' AS 企業食材CD,'' AS 業者食材CD,'' AS 開始日,'' AS 終了日,0 AS 発注入数";
-        $tenpoUsableShokuzaiSubQuery = $this->getTenpoUsableShokuzaiSubQuery($aspitSession->workComCode(), $criteria['tenpo'], [
-            'kigyo'      => true,
-            'shiiresaki' => true,
-        ]);
-        $sql = str_replace($search, $tenpoUsableShokuzaiSubQuery, $sql);
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //SQL実行
-        $stmt->executeSql();
-
+            
+            $aspitSession = $this->getAspitSession();
+            //店舗使用食材サブクエリ
+            $search = "SELECT 0 AS 企業CD,0 AS 店舗CD,'' AS 企業食材CD,'' AS 業者食材CD,'' AS 開始日,'' AS 終了日,0 AS 発注入数";
+            $tenpoUsableShokuzaiSubQuery = $this->getTenpoUsableShokuzaiSubQuery($kigyotenpo['企業CD'], $kigyotenpo['店舗CD'], [
+                'kigyo'      => true,
+                'shiiresaki' => true,
+            ]);
+            $sql = str_replace($search, $tenpoUsableShokuzaiSubQuery, $sql);
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('kigyoCode', $kigyotenpo['企業CD']);
+            $stmt->bindIntValue('tenpoCode', $kigyotenpo['店舗CD']);
+            //SQL実行（更新実行）
+            $stmt->executeSql();
+            
+        }
+        
+        //----------------------------------------------------------
+        // 発注差異ﾌﾗｸﾞ更新
+        //----------------------------------------------------------
         //SQL構築
         $sql = <<<SQL
 UPDATE [WTS_未検品一覧]
