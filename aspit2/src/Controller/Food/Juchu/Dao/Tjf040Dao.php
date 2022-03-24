@@ -520,6 +520,10 @@ PARTS;
             //企業CDが選択無し以外の場合
             $sql .= "  AND [S_入出荷予定伝票HF].[企業CD] = :kigyoCode ";
             $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
+        } elseif ($aspitSession->workUserType() === UserType::SHIIRE) {
+            //企業CDが選択無し かつ 仕入先ログオンの場合、レスポンス改善のため対象企業で絞り込む
+            $kigyoCodeList = implode(',', $this->selectTargetKigyoCodeList($workComCode));
+            $sql .= "  AND [S_入出荷予定伝票HF].[企業CD] IN ({$kigyoCodeList}) ";
         }
         if ($criteria['tenpo'] !== '0') {
             //店舗CDが選択無し以外の場合
@@ -667,6 +671,29 @@ PARTS;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
+    }
+
+    /**
+     * WTJ_未出荷一覧の登録処理用に対象企業CDを抽出する
+     *
+     * @param string $shiiresakiCode 仕入先CD
+     * @return array 対象企業CDリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectTargetKigyoCodeList(string $shiiresakiCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT [企業CD]
+  FROM [S_入出荷予定伝票HF] WITH(NOLOCK)
+ WHERE [仕入先CD] = :shiiresakiCode
+   AND [出荷確定ﾌﾗｸﾞ] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+        //SQL実行
+        return $stmt->selectFirstCol();
     }
 
     /**
