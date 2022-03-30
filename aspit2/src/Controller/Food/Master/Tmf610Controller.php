@@ -43,7 +43,7 @@ use Exception;
 class Tmf610Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '21.9.29';
+    const REVISION = '22.3.30';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** プログラムID */
