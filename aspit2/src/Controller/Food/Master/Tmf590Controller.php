@@ -39,7 +39,7 @@ use Cake\Http\Response;
 class Tmf590Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '22.2.2';
+    const REVISION = '22.3.30';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 

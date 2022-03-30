@@ -54,7 +54,7 @@ use Exception;
 class Tbf050Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '21.9.29';
+    const REVISION = '22.3.30';
     /** 表示件数初期値。 */
     const SEARCHED_RECORD_LIMIT_OVER = 1000;
 
