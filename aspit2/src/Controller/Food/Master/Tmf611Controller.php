@@ -1343,14 +1343,14 @@ class Tmf611Controller extends BaseAspitMasterController
         if (!array_key_exists('kigyo', $requestData)) {
             $requestData['kigyo'] = $this->getWorkComCode();
         }
-        //[M_勤怠基本].[MAX社員CD]を取得する
+        //[M_企業別_社員情報].[MAX社員CD]を取得する
         $maxShainCodeUpdateFlag = false;
         $requestData['masterMaxShainCode'] = $dao->selectKintaiMasterMaxShainCode($requestData['kigyo']);
         $requestData['masterMaxShainCode'] = (string)((int)$requestData['masterMaxShainCode'] + 1);
         if ($requestData['masterMaxShainCode'] === '1') {
             $maxShainCodeUpdateFlag = true;
             try {
-                //[M_勤怠基本].[MAX社員CD]が既定値のままの場合、[M_社員].MAX(社員CD)を取得する
+                //[M_企業別_社員情報].[MAX社員CD]が既定値のままの場合、[M_社員].MAX(社員CD)を取得する
                 $requestData['masterMaxShainCode'] = $dao->selectShainMasterMaxShainCode($requestData['kigyo']);
             } catch (AspitNoRecordException $e) {
                 //[M_社員]にレコードが無い場合、社員CDは1とする
@@ -1439,7 +1439,7 @@ class Tmf611Controller extends BaseAspitMasterController
                     }
                     //TODO: シフト実装まで
                     if ($maxShainCodeUpdateFlag) {
-                        //[M_勤怠基本].[MAX社員CD]を更新する
+                        //[M_企業別_社員情報].[MAX社員CD]を更新する
                         if ($dao->selectExistMaxShainCode($requestData['kigyo'])) {
                             $dao->updateMaxShainCode($requestData['kigyo'], $maxShainCodeForUpdate);
                         } else {
