@@ -99,30 +99,30 @@ class ApplyShiftDao extends BaseAppKintaiDao
         $oldList = array_map(function ($item) {
             return [
                 'patternCode' => intVal($item['ﾊﾟﾀｰﾝｺｰﾄﾞ']),
-                'patternName' => $item['ﾊﾟﾀｰﾝ名称'],
-                'workTimeF'   => $item['開始時刻'],
-                'workTimeT'   => $item['終了時刻'],
-                'rest1TimeF'  => $item['休憩開始時刻1'],
-                'rest1TimeT'  => $item['休憩終了時刻1'],
-                'rest2TimeF'  => $item['休憩開始時刻2'],
-                'rest2TimeT'  => $item['休憩終了時刻2'],
-                'rest3TimeF'  => $item['休憩開始時刻3'],
-                'rest3TimeT'  => $item['休憩終了時刻3'],
+                'patternName' => is_null($item['ﾊﾟﾀｰﾝ名称']) ? '' : $item['ﾊﾟﾀｰﾝ名称'],
+                'workTimeF'   => is_null($item['開始時刻']) ? '' : $item['開始時刻'],
+                'workTimeT'   => is_null($item['終了時刻']) ? '' : $item['終了時刻'],
+                'rest1TimeF'  => is_null($item['休憩開始時刻1']) ? '' : $item['休憩開始時刻1'],
+                'rest1TimeT'  => is_null($item['休憩終了時刻1']) ? '' : $item['休憩終了時刻1'],
+                'rest2TimeF'  => is_null($item['休憩開始時刻2']) ? '' : $item['休憩開始時刻2'],
+                'rest2TimeT'  => is_null($item['休憩終了時刻2']) ? '' : $item['休憩終了時刻2'],
+                'rest3TimeF'  => is_null($item['休憩開始時刻3']) ? '' : $item['休憩開始時刻3'],
+                'rest3TimeT'  => is_null($item['休憩終了時刻3']) ? '' : $item['休憩終了時刻3'],
             ];
         }, $dao->getShiftPatternList($accessData->kigyoCode(), "1", $employee['店舗CD'], '0'));
 
         $newList = array_map(function ($item) {
             return [
                 'patternCode' => intVal($item['ﾊﾟﾀｰﾝｺｰﾄﾞ']),
-                'patternName' => $item['ﾊﾟﾀｰﾝ名称'],
-                'workTimeF'   => $item['開始時刻'],
-                'workTimeT'   => $item['終了時刻'],
-                'rest1TimeF'  => $item['休憩開始時刻1'],
-                'rest1TimeT'  => $item['休憩終了時刻1'],
-                'rest2TimeF'  => $item['休憩開始時刻2'],
-                'rest2TimeT'  => $item['休憩終了時刻2'],
-                'rest3TimeF'  => $item['休憩開始時刻3'],
-                'rest3TimeT'  => $item['休憩終了時刻3'],
+                'patternName' => is_null($item['ﾊﾟﾀｰﾝ名称']) ? '' : $item['ﾊﾟﾀｰﾝ名称'],
+                'workTimeF'   => is_null($item['開始時刻']) ? '' : $item['開始時刻'],
+                'workTimeT'   => is_null($item['終了時刻']) ? '' : $item['終了時刻'],
+                'rest1TimeF'  => is_null($item['休憩開始時刻1']) ? '' : $item['休憩開始時刻1'],
+                'rest1TimeT'  => is_null($item['休憩終了時刻1']) ? '' : $item['休憩終了時刻1'],
+                'rest2TimeF'  => is_null($item['休憩開始時刻2']) ? '' : $item['休憩開始時刻2'],
+                'rest2TimeT'  => is_null($item['休憩終了時刻2']) ? '' : $item['休憩終了時刻2'],
+                'rest3TimeF'  => is_null($item['休憩開始時刻3']) ? '' : $item['休憩開始時刻3'],
+                'rest3TimeT'  => is_null($item['休憩終了時刻3']) ? '' : $item['休憩終了時刻3'],
             ];
         }, $dao->getShiftPatternList($accessData->kigyoCode(), "1", $employee['新店舗CD'], '0'));
 
