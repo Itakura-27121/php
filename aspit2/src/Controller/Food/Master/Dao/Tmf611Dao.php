@@ -20,7 +20,6 @@ use App\Common\Item\Food\Kintai\FixedTimePerMonthInitializeValue;
 use App\Common\Item\Food\Master\ShainMaster;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Master\Tmf611Controller;
-use http\Exception\BadQueryStringException;
 
 /**
  * 「従業員マスタ」画面のDAOクラス。
@@ -789,7 +788,7 @@ SQL;
         $KintaiShinseiApprovalList = $stmt->selectArrayData();
 
         if (!$KintaiShinseiApprovalList) {
-            return  '0';
+            return '0';
         }
         foreach ($KintaiShinseiApprovalList as &$KintaiShinseiApproval) {
             return $KintaiShinseiApproval['店舗承認フラグ'];
@@ -1568,10 +1567,10 @@ SQL;
     }
 
     /**
-     * [M_勤怠基本].[MAX社員CD]を取得する
+     * [M_企業別_社員情報].[MAX社員CD]を取得する
      *
      * @param string $kigyoCode 企業CD
-     * @return string [M_勤怠基本].[MAX社員CD]
+     * @return string [M_企業別_社員情報].[MAX社員CD]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectKintaiMasterMaxShainCode(string $kigyoCode): string
@@ -1579,7 +1578,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   MAX社員CD AS 社員CD
-FROM M_勤怠基本 WITH (NOLOCK)
+FROM M_企業別_社員情報 WITH (NOLOCK)
 WHERE
   企業CD = :kigyoCode
 SQL;
@@ -2263,13 +2262,13 @@ SQL;
         $stmt = $this->prepare($sql);
         //企業CD,社員CD
         if ($data['shoriMode'] === 'insert') {
-        //登録
+            //登録
             $stmt->bindIntValue('sourceKigyoCode', $data['kigyo']);
             $stmt->bindIntValue('kigyoCode', $data['kigyo']);
             $stmt->bindIntValue('sourceShainCode', $data['masterMaxShainCode']);
             $stmt->bindIntValue('shainCode', $data['masterMaxShainCode']);
         } else {
-        //更新
+            //更新
             $stmt->bindIntValue('sourceKigyoCode', $data['argument_kigyoCode']);
             $stmt->bindIntValue('kigyoCode', $data['argument_kigyoCode']);
             $stmt->bindIntValue('sourceShainCode', $data['argument_shainCode']);
