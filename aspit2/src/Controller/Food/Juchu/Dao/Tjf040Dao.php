@@ -217,6 +217,16 @@ SQL;
         $workComCode = $aspitSession->workComCode();
         $workBrcCode = $aspitSession->workBrcCode();
 
+        //仕入先ログオン時、対象企業リストの取得
+        $kigyoCodeList = [];
+        if ($aspitSession->workUserType() === UserType::SHIIRE) {
+            $kigyoCodeList = $this->selectTargetKigyoCodeList($workComCode);
+            if (count($kigyoCodeList) === 0) {
+                //対象企業が存在しなければ処理を抜ける
+                return 0;
+            }
+        }
+
         //軽減税率施行月度の取得
         $dao = new MControlDao($this->info);
         $result = $dao->selectData();
@@ -523,8 +533,10 @@ PARTS;
             $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         } elseif ($aspitSession->workUserType() === UserType::SHIIRE) {
             //企業CDが選択無し かつ 仕入先ログオンの場合、レスポンス改善のため対象企業で絞り込む
-            $kigyoCodeList = implode(',', $this->selectTargetKigyoCodeList($workComCode));
-            $sql .= "  AND [S_入出荷予定伝票HF].[企業CD] IN ({$kigyoCodeList}) ";
+            $kigyoCodeString = implode(',', $kigyoCodeList);
+            if ($kigyoCodeString !== '') {
+                $sql .= "  AND [S_入出荷予定伝票HF].[企業CD] IN ({$kigyoCodeString}) ";
+            }
         }
         if ($criteria['tenpo'] !== '0') {
             //店舗CDが選択無し以外の場合
