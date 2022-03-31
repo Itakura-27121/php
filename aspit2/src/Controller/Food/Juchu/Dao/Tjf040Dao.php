@@ -524,7 +524,9 @@ PARTS;
         } elseif ($aspitSession->workUserType() === UserType::SHIIRE) {
             //企業CDが選択無し かつ 仕入先ログオンの場合、レスポンス改善のため対象企業で絞り込む
             $kigyoCodeList = implode(',', $this->selectTargetKigyoCodeList($workComCode));
-            $sql .= "  AND [S_入出荷予定伝票HF].[企業CD] IN ({$kigyoCodeList}) ";
+            if ($kigyoCodeList !== '') {
+                $sql .= "  AND [S_入出荷予定伝票HF].[企業CD] IN ({$kigyoCodeList}) ";
+            }
         }
         if ($criteria['tenpo'] !== '0') {
             //店舗CDが選択無し以外の場合
