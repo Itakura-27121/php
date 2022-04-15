@@ -709,7 +709,7 @@ SQL;
         $stmt->bindStrValue('targetDate', $applyData['targetDate']);
         $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
         $stmt->bindStrValue('applyDateTime', $applyDateTime);
-        $stmt->bindStrValue('reason', $applyData['reason']);
+        $stmt->bindStrValue('reason', str_replace(',', '，', $applyData['reason']));
         $stmt->bindIntValue('workTypeCode', $applyData['workTypeCode']);
         $stmt->bindStrValue('workTimeF', $applyData['workTimeF']);
         $stmt->bindStrValue('workTimeT', $applyData['workTimeT']);
