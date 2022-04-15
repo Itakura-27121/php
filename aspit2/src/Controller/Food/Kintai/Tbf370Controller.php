@@ -354,8 +354,19 @@ class Tbf370Controller extends BaseAspitKintaiController
                 $resultCode = CODE_NO_RECORD;
                 $resultMessage = 'この申請は既に取り消されています。';
             } else {
+                $resultCode = CODE_SUCCESSFUL;
+                $resultMessage = '';
                 //・承認可否チェック
-                if ($dao->selectExistAllApplyOuenSource($summary)) {
+                if (!$dao->selectExistShainBelongToKigyo($summary)) {
+                    //・猶予期間を考慮して日付が入社前、または退社後である場合ＮＧ
+                    $resultCode = CODE_FOOD_DISABLED_TO_APPROVE_NOT_SHAIN;
+                    $resultMessage = getAspitMessage(CODE_FOOD_DISABLED_TO_APPROVE_NOT_SHAIN);
+                } elseif (!$dao->selectExistAllApplyOuenSource($summary)) {
+                    //・申請後に応援情報が更新されている場合ＮＧ
+                    $resultCode = CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED;
+                    $resultMessage = getAspitMessage(CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED);
+                }
+                if ($resultCode === CODE_SUCCESSFUL) {
                     //・[B_勤怠実績F]および、[B_応援実績F]のレコードを[WTB_勤怠実績_勤怠申請承認時履歴]および[WTB_応援実績_勤怠申請承認時履歴]に登録
                     $dao->insertWorkHistoryFromActualResult($summary, $updateKintaiDateTime);
                     //・申請情報を[WB_勤怠実績ﾃﾞｰﾀ更新F]へ登録
@@ -373,11 +384,6 @@ class Tbf370Controller extends BaseAspitKintaiController
                     $shoriId = $result['shoriId'];
                     $batchId = $result['batchId'];
                     $this->logger->debug('Tbf370Controller->updateApprove：承認処理起動成功');
-                    $resultCode = CODE_SUCCESSFUL;
-                    $resultMessage = '';
-                } else {
-                    $resultCode = CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED;
-                    $resultMessage = getAspitMessage(CODE_FOOD_DISABLED_TO_APPROVE_OUEN_UPDATED);
                 }
             }
         } catch (AspitException $e) {

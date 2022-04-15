@@ -6,7 +6,7 @@ if (!function_exists('getAspitMessage')) {
      * @param int   $code       メッセージのコード。
      * @param mixed $parameters 置換用のパラメータ。
      * @return string 取得メッセージ。
-     * @version 21.11.1.141632
+     * @version 22.4.15.152113
      */
     function getAspitMessage(int $code, ...$parameters): string
     {
@@ -305,6 +305,9 @@ if (!function_exists('getAspitMessage')) {
                 break;
             case 4023:
                 $message = "勤怠申請以降に応援情報が更新されているため承認できません。\n必要な場合は、勤怠申請からやりなおしてください。";
+                break;
+            case 4024:
+                $message = "従業員が入社前、または退社後の実績のため承認できません。";
                 break;
             case 5001:
                 $message = "認証エラーです。";
