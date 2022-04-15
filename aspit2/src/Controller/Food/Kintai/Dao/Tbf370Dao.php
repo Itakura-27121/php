@@ -1175,6 +1175,34 @@ SQL;
     //region approve()、reject()での利用メソッド群
 
     /**
+     * 申請者が実績申請の日付時点で企業に所属しているかのチェック処理。
+     *
+     * @param array $summary 申請の概要情報
+     * @return bool 実績申請の日付時点で企業に所属している場合True
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistShainBelongToKigyo(array $summary): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_社員] WITH(NOLOCK)
+ INNER JOIN [M_勤怠基本] WITH(NOLOCK)
+    ON [M_勤怠基本].[企業CD] = [M_社員].[企業CD]
+ WHERE [M_社員].[企業CD] = :kigyoCode
+   AND [M_社員].[社員CD] = :shainCode
+   AND FORMAT(DATEADD(DAY, -1 * [M_勤怠基本].[入社前猶予期間], [M_社員].[入社年月日]), 'yyyy/MM/dd') <= :targetDate_1
+   AND FORMAT(DATEADD(DAY, [M_勤怠基本].[退社後猶予期間], [M_社員].[退社年月日]), 'yyyy/MM/dd') >= :targetDate_2
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $summary['企業CD']);
+        $stmt->bindIntValue('shainCode', $summary['社員CD']);
+        $stmt->bindStrValue('targetDate_1', $summary['年月日']);
+        $stmt->bindStrValue('targetDate_2', $summary['年月日']);
+        return $stmt->selectExistData();
+    }
+
+    /**
      * [B_応援実績申請F].[実績応援開始時間]に紐づけ可能な[B_応援実績F]の存在チェック処理。
      *
      * 全て紐づく場合にtrueのため、[B_応援実績F]に結びつかない非nullの[実績応援開始時間]が一つでもあればfalse。
