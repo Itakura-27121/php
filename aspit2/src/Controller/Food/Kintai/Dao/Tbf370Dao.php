@@ -1191,7 +1191,10 @@ SELECT * FROM [M_社員] WITH(NOLOCK)
  WHERE [M_社員].[企業CD] = :kigyoCode
    AND [M_社員].[社員CD] = :shainCode
    AND FORMAT(DATEADD(DAY, -1 * [M_勤怠基本].[入社前猶予期間], [M_社員].[入社年月日]), 'yyyy/MM/dd') <= :targetDate_1
-   AND FORMAT(DATEADD(DAY, [M_勤怠基本].[退社後猶予期間], [M_社員].[退社年月日]), 'yyyy/MM/dd') >= :targetDate_2
+   AND CASE WHEN [M_社員].[退社年月日] = '9999/99/99'
+            THEN [M_社員].[退社年月日]
+            ELSE FORMAT(DATEADD(DAY, [M_勤怠基本].[退社後猶予期間], [M_社員].[退社年月日]), 'yyyy/MM/dd')
+       END >= :targetDate_2
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

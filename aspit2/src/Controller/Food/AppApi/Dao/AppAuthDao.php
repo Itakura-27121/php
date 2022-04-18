@@ -65,14 +65,15 @@ SELECT
  AND [M_APPパスワード].[社員CD] = [M_社員].[社員CD]
  LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = [M_社員].[企業CD]
+ INNER JOIN [M_勤怠基本] WITH(NOLOCK)
+ ON [M_勤怠基本].[企業CD] = [M_社員].[企業CD]
  WHERE [M_社員].[企業CD] = :kigyoCode
  AND [M_社員].[表示用社員CD] = :employeeCode
- AND [M_社員].[退社年月日] >= CONVERT(VARCHAR, GETDATE(), 111)
- AND EXISTS
-(SELECT * FROM [M_勤怠基本] WITH(NOLOCK)
- WHERE [M_勤怠基本].[企業CD] = [M_社員].[企業CD]
+ AND CASE WHEN [M_社員].[退社年月日] = '9999/99/99'
+          THEN [M_社員].[退社年月日]
+          ELSE FORMAT(DATEADD(DAY, [M_勤怠基本].[退社後猶予期間], [M_社員].[退社年月日]), 'yyyy/MM/dd')
+     END >= FORMAT(GETDATE(), 'yyyy/MM/dd')
  AND [M_勤怠基本].[勤怠シフトアプリ使用フラグ] = 1
-)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
