@@ -1,0 +1,297 @@
+@charset "utf-8";
+/**
+ * 「サンプル画面(明細あり)」スマートフォン向け画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev YY.M.D   No.YY_nnn ＸＸＸＸＸ 新規作成 by ＸＸ
+ */
+
+/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
+
+
+/*region index用 */
+
+#criteriaTable {
+    width: 100%;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    min-width: 90px;
+}
+
+/*発注必要数レイヤー*/
+#layerContainer_loadLayerInsert {
+    width: 600px;
+    height: auto;
+    padding: 10px;
+}
+
+/*レイヤーラベル列*/
+#criteriaTableLoadLayerInsert td:nth-child(1) {
+    width: 20px;
+}
+
+#criteriaTableLoadLayerInsert td:nth-child(2) {
+    width: 60px;
+}
+
+#criteriaTableLoadLayerInsert td:nth-child(3) {
+    width: 60px;
+}
+
+#criteriaTableLoadLayerInsert td:nth-child(4) {
+    width: 60px;
+}
+
+#criteriaTableLoadLayerInsert td:nth-child(5) {
+    width: 60px;
+}
+
+#criteriaTableLoadLayerInsert td:nth-child(6) {
+    width: 60px;
+}
+
+/*三角ボタン*/
+.arrow-button {
+    width: 20px;
+}
+
+/*!*発注数反映ボタン*!*/
+.reflection-only-this-page {
+    width: 180px;
+    height: 17px;
+    margin: 5px;
+    border: 1px solid #000000;
+    border-radius: 3px;
+    font-size: 10.5pt;
+    font-weight: bold;
+    padding: 3px;
+    color: #000000;
+    background-color: white;
+    text-decoration: none;
+    text-align: right;
+}
+
+/*!*次ページボタン*!*/
+.next-page {
+    width: 75px;
+    height: 17px;
+    margin: 5px;
+    border: 1px solid #000000;
+    border-radius: 3px;
+    font-size: 10.5pt;
+    font-weight: bold;
+    padding: 3px;
+    color: #000000;
+    background-color: white;
+    text-decoration: none;
+    text-align: right;
+}
+
+.tenpo-name {
+    text-align: left;
+    padding-bottom: 10px;
+}
+
+div.number9 {
+    width: 65px;
+}
+
+div.number11 {
+    width: 75px;
+}
+
+.tanaoroshi {
+    width: 5px;
+}
+
+.criteria-selectbox{
+    width:95%
+}
+
+#shokuzaiCodeRangeArea {
+    width: auto;
+}
+
+#shokuzaiCodeRangeArea input {
+    width: 100px;
+}
+
+#shokuzaiCodeMethodArea {
+    display: flex;
+    flex-flow: column;
+}
+
+#shokuzaiName {
+    width: auto;
+}
+
+#RowInputWayRangeArea {
+    display: flex;
+    flex-flow: column;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+/*検索ボタン*/
+#requestAdditionFlexContainer {
+    margin: 0 0 20px auto;
+}
+
+/*検索ボタン*/
+.request-action-button {
+    width: 80px;
+    height: 20px;
+    padding: 3px;
+}
+
+/*検索ボタン*/
+.request-action-hacchu-button {
+    width: 250px;
+    height: 20px;
+    padding: 3px;
+    margin-left: 5px;
+}
+
+/*検索結果ラベル列*/
+.denpyo-meisai-table tr td:nth-child(1) {
+    min-width: 100px;
+}
+
+
+/*endregion*/
+
+
+/*region loadMeisai用 */
+
+#buttonAreaContainer_loadMeisai {
+    height: 40px;
+}
+
+/*ボタンエリア*/
+#buttonArea_loadMeisai {
+    width: auto;
+    padding: 5px;
+    margin-bottom: 5px;
+}
+
+#buttonArea_loadMeisai.bottom-fixed {
+    position: fixed;
+    bottom: 10px;
+    z-index: 10;
+    background-color: white;
+    opacity: 0.9;
+}
+
+#buttonArea_loadMeisai div.text-button {
+    display: inline-block;
+    width: 120px;
+    margin: 2px;
+    padding: 4px;
+    border-radius: 2px;
+}
+
+/*明細テーブル*/
+table.denpyo-meisai-table {
+    width: 100%;
+}
+
+table.denpyo-meisai-table tr td {
+    height: 22px;
+
+}
+
+.criteria-cell-label {
+    width: 15px;
+}
+
+
+/*明細部処理待ち画像*/
+#loadingWait_loadMeisai {
+    margin-bottom: 80px;
+}
+
+
+#protoCodeMethodArea label {
+    display: block;
+}
+
+.AmountModifyMark {
+    color: red;
+    font-weight: bold;
+}
+
+/*※同一発注日で複数納品日の食材が存在します。*/
+#handling-end-mark-description,
+#messageOfMultipleNouhinDate {
+    margin-top: 2px;
+    margin-left: 1em;
+    text-indent: -1em;
+    color: red;
+}
+
+/*「売上予測金額が入力されていない日があります。」メッセージ*/
+#messageNotInputEstimatedKingaku_View03 {
+    color: red;
+    font-weight: normal;
+    text-align: left;
+}
+
+/*※現在表示されているXXX件の食材が対象となります*/
+#shokuzaiTotalCountArea {
+    color: red;
+}
+
+/*「合計必要数」ラベルは右寄せ*/
+.td-total-necessary-amount-view03 {
+    padding-top: 5px;
+    text-align: right;
+}
+
+/*region loadMeisai用 */
+div.denpyo-number-container {
+    margin: auto 0;
+}
+
+* html div.result-container {
+    overflow: auto;
+}
+
+.footer {
+    position: fixed !important;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 35px;
+    background-color: black;
+}
+
+.push {
+    height: 35px;
+}
+
+.pageContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    bottom: 0;
+    text-align: center;
+    vertical-align: center;
+
+
+}
+
+.page {
+    text-align: center;
+    color: white;
+}
+
+#pageNumber {
+    font-color: white;
+    color: white;
+}
+
+/*endregion*/

@@ -93,7 +93,11 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                aspit.toggleSearchBlock();
+                if (aspit.isSmartphone()) {
+                    asToggleSearchBlock(false);
+                } else {
+                    asToggleSearchBlock();
+                }
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -647,6 +651,25 @@ function asInitialize(vResetFlg) {
                 });
         }
     }
+}
+
+/**
+ * 検索条件の表示切替処理。
+ *
+ * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
+ */
+function asToggleSearchBlock(vFlg) {
+    if (aspit.isSmartphone()) {
+        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
+        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
+        if (vFlg) {
+            aspit.scrollTop();
+        }
+    } else {
+        aspit.toggleSearchBlock(vFlg);
+    }
+    //固定見出しを再作成
+    FixedMidashi.create();
 }
 
 /**

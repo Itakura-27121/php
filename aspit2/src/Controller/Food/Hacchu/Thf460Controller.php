@@ -24,6 +24,7 @@ use App\Controller\Food\Api\Dao\SelectboxShiiresakiAndDeliveryBumonDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitHacchuController;
 use App\Controller\Food\Hacchu\Dao\Thf460Dao;
+use Cake\Event\Event;
 
 
 /**
@@ -57,8 +58,7 @@ class Thf460Controller extends BaseAspitHacchuController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        $this->AspitAuth->disableTablet();
-        $this->AspitAuth->disableSmartphone();
+
     }
 
     /**
@@ -642,5 +642,23 @@ class Thf460Controller extends BaseAspitHacchuController
             $this->baseDate = $thf460dao->selectHacchuSouteiDate();
         }
         return $this->baseDate;
+    }
+    /**
+     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
+     *
+     * @param Event $event The beforeRender event.
+     * @return Response|null
+     */
+    public function beforeRender(Event $event)
+    {
+        //・テーマを指定
+        if ($this->isSmartphone()) {
+            $this->viewTheme = 'Smartphone';
+        }
+        if ($this->isTablet()) {
+       		$this->viewTheme = 'Tablet';
+    	}
+        //・BaseAspitFoodController.phpの処理を呼ぶ
+        return parent::beforeRender($event);
     }
 }
