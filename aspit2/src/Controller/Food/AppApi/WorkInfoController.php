@@ -44,6 +44,7 @@ class WorkInfoController extends BaseAppApiController
 
     /**
      * シフト・実績データリスト取得API
+     * 当月度を基準として、3ヵ月前の月度～3ヵ月後の月度まで参照可能とする。
      *
      * URL:/ASPIT_BASE/food/app_api/work-info/ と対応。
      *
@@ -53,6 +54,7 @@ class WorkInfoController extends BaseAppApiController
     {
         $this->request->allowMethod(['get']);
         $this->logger->debug('MyInfoController->index()');
+        $targetGetsudoDistance = $this->getRequest()->getQuery('targetGetsudoDistance', '0');
 
         $accessData = $this->getAspitAppAccessData();
 
@@ -70,7 +72,8 @@ class WorkInfoController extends BaseAppApiController
             }
 
             //・月度、月度開始日、月度終了日(yyyy/MM/dd)の取得
-            $getsudo = $this->getGetsudo('today', $shimeDay, $getsudoFlag);
+            $baseDate = DateTimeUtility::modifySameDay('today', ($targetGetsudoDistance > 0 ? '+' : '') . $targetGetsudoDistance . ' month');
+            $getsudo = $this->getGetsudo($baseDate->format(DateTimeUtility::DATE), $shimeDay, $getsudoFlag);
             $getsudoDate = $this->getGetsudoDate($getsudo, $shimeDay, $getsudoFlag);
 
             //・シフト予定データ取得
