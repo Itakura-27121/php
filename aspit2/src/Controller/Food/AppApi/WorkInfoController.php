@@ -262,7 +262,7 @@ class WorkInfoController extends BaseAppApiController
             }
             $data += [
                 'workDay'  => sprintf('%s日', $workDayValue),
-                'workHour' => sprintf('%s時間', $workHourValue),
+                'workHour' => sprintf('%s時間', round($workHourValue, 2)),
             ];
             if ($kintaiMaster->getByColName('概算給与表示フラグ')) {
                 $data += [
