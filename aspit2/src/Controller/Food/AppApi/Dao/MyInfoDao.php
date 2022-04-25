@@ -269,7 +269,7 @@ SQL;
                 //勤務開始が所属店舗の場合、店舗名は表示不要
                 return sprintf('次回は%s(%s)の%sより勤務予定です', $date->format('n/j'), $weekdayAbbr, $data['出勤時間']);
             } else {
-                return sprintf('次回は%s(%s)の%sより%sで勤務予定です', $date->format('n/j'), $weekdayAbbr, $data['出勤時間'], $data['店舗名称']);
+                return sprintf('次回は%s(%s)の%sより勤務予定です\n（応援先店舗：%s）', $date->format('n/j'), $weekdayAbbr, $data['出勤時間'], $data['店舗名称']);
             }
         } catch (AspitNoRecordException $e) {
             return '';

@@ -307,6 +307,7 @@ SELECT
 ,[B_勤怠実績F].[店舗CD]
 ,[M_店舗].[店舗名称]
 ,[B_勤怠実績F].[勤務区分]
+,[VM_勤怠基本勤務区分設定].略称 AS 勤務区分名称
 ,[B_勤怠実績F].[出勤時間]
 ,[B_勤怠実績F].[退勤時間]
 ,[B_勤怠実績F].[休憩1開始時間]
@@ -321,6 +322,10 @@ SELECT
  LEFT JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [B_勤怠実績F].[企業CD]
  AND [M_店舗].[店舗CD] = [B_勤怠実績F].[店舗CD]
+ LEFT JOIN [VM_勤怠基本勤務区分設定] WITH(NOLOCK)
+ ON [VM_勤怠基本勤務区分設定].[企業CD] = [B_勤怠実績F].[企業CD]
+ AND [VM_勤怠基本勤務区分設定].[店舗CD] = [B_勤怠実績F].[店舗CD]
+ AND [VM_勤怠基本勤務区分設定].[区分] = [B_勤怠実績F].[勤務区分]
  WHERE [B_勤怠実績F].[企業CD] = :kigyoCode
  AND [B_勤怠実績F].[社員CD] = :employeeCode
  AND [B_勤怠実績F].[年月日] BETWEEN :from AND :to
