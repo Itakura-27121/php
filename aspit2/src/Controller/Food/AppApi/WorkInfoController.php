@@ -107,6 +107,7 @@ class WorkInfoController extends BaseAppApiController
 
             while ($tmpDate <= $toDate) {
                 $targetYmd = $tmpDate->format(DateTimeUtility::DATE);
+                $isFuture = $tmpDate > $today;
 
                 $workType = '公休';
                 $anotherTenpoFlg = false;
@@ -125,7 +126,10 @@ class WorkInfoController extends BaseAppApiController
                 //[E_勤怠F]、[E_応援F]のデータより
                 if (array_key_exists($targetYmd, $shiftKintaiData)) {
                     $shiftKintai = $shiftKintaiData[$targetYmd];
-                    $workType = $shiftKintai['勤務区分名称'];
+                    if ($isFuture) {
+                        //シフトの勤務区分は未来日のみ参照する
+                        $workType = $shiftKintai['勤務区分名称'];
+                    }
                     $shiftTenpoTime['tenpo'] = $shiftKintai['店舗名称'];
                     if ($shiftKintai['出勤時間'] || $shiftKintai['退勤時間']) {
                         $shiftTenpoTime['time'] = sprintf('%s～%s', $shiftKintai['出勤時間'], $shiftKintai['退勤時間']);
@@ -205,6 +209,10 @@ class WorkInfoController extends BaseAppApiController
                 //[B_勤怠実績F]、[B_応援実績F]のデータより
                 if (array_key_exists($targetYmd, $workKintaiData)) {
                     $workKintai = $workKintaiData[$targetYmd];
+                    if (!$isFuture) {
+                        //勤怠実績の勤務区分は未来日でなければセット
+                        $workType = $workKintai['勤務区分名称'];
+                    }
                     $workTenpoTime['tenpo'] = $workKintai['店舗名称'];
                     if ($workKintai['出勤時間'] || $workKintai['退勤時間']) {
                         $workTenpoTime['time'] = sprintf('%s～%s', $workKintai['出勤時間'], $workKintai['退勤時間']);
@@ -229,7 +237,7 @@ class WorkInfoController extends BaseAppApiController
                     }
                     $workSalaryValue = (int)$workKintai['人件費'];
 
-                    if ($tmpDate <= $today) {
+                    if (!$isFuture) {
                         //当日までの勤怠実績のみ
                         $workDayValue += $workKintai['実労働時間'] - 0 > 0 ? 1 : 0;
                         $workHourValue += $workKintai['実労働時間'];
@@ -247,14 +255,14 @@ class WorkInfoController extends BaseAppApiController
                     $shiftSalary = '';
                     $workSalary = '';
                 }
-                $data['workDataList'][] = compact('targetDate', 'weekDay', 'workType', 'anotherTenpoFlg', 'changeShiftFlg', 'shiftTenpoTime', 'shiftOuenTenpoTime', 'shiftBreak', 'shiftHour', 'shiftSalary', 'workTenpoTime', 'workOuenTenpoTime', 'workBreak', 'workHour', 'workSalary');
+                $data['workDataList'][] = compact('targetDate', 'weekDay', 'workType', 'anotherTenpoFlg', 'changeShiftFlg', 'isFuture', 'shiftTenpoTime', 'shiftOuenTenpoTime', 'shiftBreak', 'shiftHour', 'shiftSalary', 'workTenpoTime', 'workOuenTenpoTime', 'workBreak', 'workHour', 'workSalary');
 
                 //翌日へ
                 $tmpDate = $tmpDate->modify('+1 day');
             }
             $data += [
                 'workDay'  => sprintf('%s日', $workDayValue),
-                'workHour' => sprintf('%s時間', $workHourValue),
+                'workHour' => sprintf('%s時間', round($workHourValue, 2)),
             ];
             if ($kintaiMaster->getByColName('概算給与表示フラグ')) {
                 $data += [

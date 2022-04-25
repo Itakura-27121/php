@@ -269,7 +269,7 @@ SQL;
                 //勤務開始が所属店舗の場合、店舗名は表示不要
                 return sprintf('次回は%s(%s)の%sより勤務予定です', $date->format('n/j'), $weekdayAbbr, $data['出勤時間']);
             } else {
-                return sprintf('次回は%s(%s)の%sより%sで勤務予定です', $date->format('n/j'), $weekdayAbbr, $data['出勤時間'], $data['店舗名称']);
+                return sprintf('次回は%s(%s)の%sより勤務予定です\n（応援先店舗：%s）', $date->format('n/j'), $weekdayAbbr, $data['出勤時間'], $data['店舗名称']);
             }
         } catch (AspitNoRecordException $e) {
             return '';
@@ -292,7 +292,7 @@ SQL;
         $sql = <<<'SQL'
 SELECT
  SUM(CASE WHEN ISNULL([実労働時間], 0) > 0 THEN 1 ELSE 0 END) AS days
-,ISNULL(SUM([実労働時間]), 0) AS hours
+,ISNULL(ROUND(SUM([実労働時間]), 2), 0) AS hours
 ,ISNULL(SUM([人件費]), 0) AS salary
  FROM [B_勤怠実績F] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
