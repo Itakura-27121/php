@@ -7282,6 +7282,7 @@ UPDATE WB_勤怠実績ﾃﾞｰﾀ更新F SET
 ,休憩3終了時間 = :rest3EndTime
 ,応援時間 = :ouenTime
 ,ｼﾌﾄ反映済 = 1
+,対象ﾌﾗｸﾞ = 1 //TO-DO
 WHERE AspitID = :aspitId
 AND 作成日時 = :createDateTime
 AND 企業CD = :kigyoCode
