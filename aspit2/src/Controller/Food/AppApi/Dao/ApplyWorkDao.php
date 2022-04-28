@@ -698,7 +698,7 @@ INSERT INTO [B_勤怠実績申請F]
 ,:rest2TimeT
 ,:rest3TimeF
 ,:rest3TimeT
-,:userId
+,LEFT(:userId, 8)
 ,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
 )
 SQL;
@@ -775,7 +775,7 @@ SQL;
 ,:ouenTimeF_$suffix
 ,:ouenTimeT_$suffix
 ,:sourceOuenTimeF_$suffix
-,:userId_$suffix
+,LEFT(:userId_$suffix, 8)
 ,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
 )
 VALUES;
