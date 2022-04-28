@@ -31,6 +31,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @version  Rev 20.8.26  【保守対応】反映されている交通費がおかしい(help-5805) by 西野
  * @version  Rev 21.6.4   【保守対応】勤怠実績の修正データ検索(help-6766) by 鈴木
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version  Rev 22.4.28  【保守対応】勤怠入力でシフト反映がされない不具合対応(help-7762) by 西野 
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -7282,7 +7283,7 @@ UPDATE WB_勤怠実績ﾃﾞｰﾀ更新F SET
 ,休憩3終了時間 = :rest3EndTime
 ,応援時間 = :ouenTime
 ,ｼﾌﾄ反映済 = 1
-,対象ﾌﾗｸﾞ = 1 //TO-DO
+,対象ﾌﾗｸﾞ = 1 
 WHERE AspitID = :aspitId
 AND 作成日時 = :createDateTime
 AND 企業CD = :kigyoCode
