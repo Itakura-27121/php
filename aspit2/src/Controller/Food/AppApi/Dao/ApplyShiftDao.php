@@ -512,7 +512,7 @@ SELECT WORK_入力値.企業CD
       ,WORK_入力値.応援元店舗CD
       ,WORK_入力値.応援元部署CD
       ,WORK_入力値.出勤OKﾌﾗｸﾞ
-      ,WORK_入力値.ﾕｰｻﾞID
+      ,LEFT(WORK_入力値.ﾕｰｻﾞID, 8)
       ,WORK_入力値.更新日付
 FROM (SELECT :kigyoCode_1   AS 企業CD
             ,:employeeCode  AS 社員CD
@@ -591,7 +591,7 @@ INSERT INTO [E_ｼﾌﾄ申請F]
 ,:motoTenpoCode
 ,:motoBushoCode
 ,0
-,:userId
+,LEFT(:userId, 8)
 ,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
 )
 SQL;
@@ -652,7 +652,7 @@ INSERT INTO [E_ｼﾌﾄ申請F]
 ,:motoTenpoCode
 ,:motoBushoCode
 ,0
-,:userId
+,LEFT(:userId, 8)
 ,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
 )
 SQL;

@@ -261,7 +261,7 @@ MERGE INTO [M_APPパスワード] USING
  WHEN MATCHED THEN
  UPDATE SET
  [パスワードハッシュ] = TMP.[パスワードハッシュ]
-,[ユーザID] = TMP.[社員CD]
+,[ユーザID] = LEFT(TMP.[社員CD], 8)
 ,[更新日付] = TMP.[更新日付]
  WHEN NOT MATCHED THEN
  INSERT
@@ -274,7 +274,7 @@ MERGE INTO [M_APPパスワード] USING
 (TMP.[企業CD]
 ,TMP.[社員CD]
 ,TMP.[パスワードハッシュ]
-,TMP.[社員CD]
+,LEFT(TMP.[社員CD], 8)
 ,TMP.[更新日付]
 );
 SQL;
