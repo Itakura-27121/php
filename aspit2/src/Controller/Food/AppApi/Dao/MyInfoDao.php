@@ -291,7 +291,7 @@ SQL;
         /** @noinspection SqlResolve */
         $sql = <<<'SQL'
 SELECT
- SUM(CASE WHEN ISNULL([実労働時間], 0) > 0 THEN 1 ELSE 0 END) AS days
+ ISNULL(SUM(CASE WHEN ISNULL([実労働時間], 0) > 0 THEN 1 ELSE 0 END), 0) AS days
 ,ISNULL(ROUND(SUM([実労働時間]), 2), 0) AS hours
 ,ISNULL(SUM([人件費]), 0) AS salary
  FROM [B_勤怠実績F] WITH(NOLOCK)
