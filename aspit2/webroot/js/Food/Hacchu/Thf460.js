@@ -7,6 +7,7 @@
 /*global BASE_DATE: false */
 /*global URL_LOAD_VIEW02: false */
 /*global URL_LOAD_VIEW03: false */
+/*global URL_LOAD_MEISAI: false */
 /*global URL_GET_DB_TIME: false */
 /*global URL_UPDATE: false */
 /*global URL_UPDATE_TANAOROSHI_AMOUNT: false */
@@ -157,6 +158,18 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandUpdate":
                 //更新（コマンドリスト）
                 asOnClickUpdateData();
+                break;
+            case "commandToggleCriteria":
+                //条件表示（コマンドリスト・※スマートフォン画面）
+                asToggleSearchBlock(true);
+                break;
+            case "loadMeisai_prev":
+                //ページネーション処理（明細部）
+                asStartPagination_loadMeisai("prev");
+                break;
+            case "loadMeisai_next":
+                //ページネーション処理（明細部）
+                asStartPagination_loadMeisai("next");
                 break;
         }
         window.setTimeout(function () {
@@ -357,8 +370,8 @@ function afOnloadOnce() { // jshint ignore:line
             if (isModified_meisaiForm) {
                 var xPrevValue = this.prevValue;
                 if (!confirm("入力途中のデータが存在する場合、「更新」を押下してから部門を変更してください。\n" +
-                        "このまま部門を切り替えると入力中のデータがクリアされます。\n" +
-                        "部門を変更しますか？")) {
+                    "このまま部門を切り替えると入力中のデータがクリアされます。\n" +
+                    "部門を変更しますか？")) {
                     this.value = xPrevValue;
                     return;
                 }
@@ -439,6 +452,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#meisaiForm input, #meisaiForm select", function () {
         isModified_meisaiForm = true;
     });
+    //明細部：ページ<select>の変更イベント
+    $(document).on("change", "#loadMeisai_page", function () {
+        asStartPagination_loadMeisai("page");
+    });
 
     //明細テキスト要素のキーボード処理
     $(document).on("keydown", ".tanaoroshi-amount", function (keyboardEvent) {
@@ -513,6 +530,17 @@ function afOnloadOnce() { // jshint ignore:line
             $("#view03HacchuAmount").focus();
         }
     });
+
+    /*--------------------
+ * 三角アイコン押下による伝票情報表示切替イベント割り当て
+ */
+    var xGetToggleTarget = function (vObj) {
+        var xKey = $(vObj).data("key");
+        return $("#criteriaTable_" + xKey).find("tbody tr.detail-item-row");
+    };
+    aspit.addArrowButtonClickEvent(xGetToggleTarget);
+
+    return true;
 
     return true;
 }
@@ -669,7 +697,7 @@ function asToggleSearchBlock(vFlg) {
         aspit.toggleSearchBlock(vFlg);
     }
     //固定見出しを再作成
-    FixedMidashi.create();
+   // FixedMidashi.create();
 }
 
 /**
@@ -775,6 +803,109 @@ function asOnClickSearchExecute(vIsRegistered) {
 }
 
 /**
+ * loadMeisai用のページネーション開始処理。
+ *
+ * @param vPaginatorName ページネーションのname
+ */
+function asStartPagination_loadMeisai(vPaginatorName) {
+    var $page = $("#loadMeisai_page");
+    var xMergeData = [];
+    switch (vPaginatorName) {
+        case "prev":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:selected").prev().val()});
+            break;
+        case "next":
+            xMergeData.push({"name": "pageCode", "value": $page.find("option:selected").next().val()});
+            break;
+        case "page":
+            xMergeData.push({"name": "pageCode", "value": $page.val()});
+            break;
+    }
+    //検索実行
+    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData));
+}
+
+/**
+ * 検索実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadMeisai(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#resultContainer"
+        , name: "as_loadMeisai"
+        , url: URL_LOAD_MEISAI
+        , data: vData
+        , success: as_loadMeisai_success
+        , error: as_loadMeisai_error
+        , complete: as_loadMeisai_complete
+    });
+}
+
+/**
+ * as_loadMeisaiの成功時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_loadMeisai_success(responseText, textStatus, jqXHR) {
+    switch ($("#resultCode_loadMeisai").val() - 0) {
+        case CODE_SUCCESSFUL:
+            //テーブルの縦横固定が必要なため、固定見出しを作成
+            //FixedMidashi.create();
+            if (aspit.isSmartphone()) {
+                $("#detailTable_loadMeisai .toggle-triangle-icon-on").removeClass("display-none");
+            }
+            //明細Divを表示
+            aspit.log("明細表示", "as_loadMeisai_success");
+            $("#resultContainer").show();
+            break;
+        case CODE_NO_RECORD:
+            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            break;
+        case CODE_SQL_TIMEOUT:
+            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            break;
+        default: //CODE_DB_ERROR
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            break;
+    }
+}
+
+/**
+ * as_loadMeisaiのエラー時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_loadMeisai_error(responseText, textStatus, jqXHR) {
+    //Ajaxエラー
+    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+}
+
+/**
+ * as_loadMeisaiの完了時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
+    //検索条件入力部非表示化
+    asToggleSearchBlock(false);
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
+}
+
+/**
  * 「発注合計金額」の金額合計計算＋表示処理
  *
  * @version Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 藤本
@@ -801,8 +932,8 @@ function asReflectionHacchuAmountOnlyThisPage() {
 
     //表示ページ内の発注数テキストに値が入っているものがないかチェックし、存在している場合は、確認メッセージを表示する。
     if ($(".hacchu-amount-group1").filter(function () {
-            return ($(this).val() !== "");
-        }).length > 0) {
+        return ($(this).val() !== "");
+    }).length > 0) {
         if (!confirm("入力済みの発注数が存在します。上書きしてよろしいですか？")) {
             return true;
         }
@@ -1325,7 +1456,7 @@ function asSearchMeisai(vData, vFirstSearchFlg) {
     aspit.load({
         selector: "#resultContainer"
         , name: "asSearchMeisai"
-        , url: URL_LOAD_VIEW02
+        , url: URL_LOAD_MEISAI
         , data: vData
         , success: asSearchMeisai_success(vFirstSearchFlg)
         , error: asSearchMeisai_error
@@ -1410,6 +1541,8 @@ function asSearchMeisai_error(responseText, textStatus, jqXHR) {
  * @version Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 藤本
  */
 function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
+
+    console.log("☆complete");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }

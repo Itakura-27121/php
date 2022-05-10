@@ -1,0 +1,228 @@
+<?php
+//インポート
+use App\Common\Item\PagingItem;
+use App\View\AspitFoodView;
+
+/**
+ * ・Viewクラス
+ * @var AspitFoodView $this
+ * ・コントローラーで設定したView変数
+ * @var PagingItem    $pagingData
+ * @var int           $resultCode
+ * @var string        $nouhinDateLabel
+ * @var mixed[]       $meisaiFormData
+ * @var mixed[]       $hacchuKingakuData
+ * @var int           $limit
+ * @var bool          $existTanaoroshiNotInputOutOfPage
+ * @var bool          $existMultipleNouhinDate
+ */
+
+/**
+ * 前日在庫数などをフォーマットする。
+ *
+ * @param mixed $val      フォーマットしたい値
+ * @param int   $decimals 小数部桁数
+ * @return string フォーマット結果
+ */
+$formatFunc = function ($val, int $decimals): string {
+    return is_null($val) ? '' : h(number_format($val, $decimals, '.', ''));
+}
+?>
+
+<?php if ($pagingData->total > 0): ?>
+    <?= $this->Form->create(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div id="hacchuInformationArea">
+        <div id="hacchuTotalKingakuArea" class="base-color-text font-bold">
+            棚卸日：<?= h(date_create($meisaiFormData["tanaoroshiDate"])->format('m/d')) ?>
+        </div>
+        <div id="hacchuTotalKingakuArea" class="base-color-text font-bold">
+            発注合計金額：<span id="hacchuTotalKingakuText"><?= $hacchuKingakuData["total"] ?></span>円
+        </div>
+        <div id="shokuzaiTotalCountArea">
+            検索結果<span id="shokuzaiTotalCountText"><?= number_format($pagingData->total) ?></span>件の食材が対象となります。
+            <?= $this->AspitFood->hidden("recordTotal", ["value" => $pagingData->total]) ?>
+        </div>
+        <span class="handling-end-mark-description">★：このマークが付いている食材は、使用想定期間内に取扱いが終了となります。発注数にはご注意ください。</span>
+        <div class="amount-modify-description-area">
+            <span class="AmountModifyMark">＊</span>マークは未更新を表しています。
+        </div>
+        <!--        --><?php //if ($existMultipleNouhinDate): ?>
+        <div id="messageOfMultipleNouhinDate">
+            ※同一発注日で複数納品日の食材が存在します。<br>
+            直近納品日以外では必要数の計算が行われませんので、手入力を行ってください。
+        </div>
+        <!--        --><?php //endif; ?>
+        <div class="reflection-hacchu-amount-area">
+            <div id="actionReflectionHacchuAmountOnlyThisPage"
+                 class="request-action-button text-button reflection-only-this-page-smartphone">
+                このページのみ発注数に反映
+            </div>
+        </div>
+    </div>
+
+    <div class="flexbox-space-between pagination-area-main">
+        <?= $this->AspitPaginator->create($pagingData, 'meisaiUnder_'); ?>
+    </div>
+    <div id="detailArea">
+        <?php foreach ($pagingData->data as $key => $row): ?>
+
+            <table id="criteriaTable_<?= $key ?>" class="criteria-table">
+                <tbody>
+                <tr>
+                    <td class="criteria-cell-label" colspan="4">
+                        <div class="flexbox-space-between">
+                            <div class="denpyo-number-container flexbox-flex-start">
+                                <div>
+                                    <div class="arrow-button arrow-right" data-key="<?= $key ?>"></div>
+                                </div>
+                                <span class="nowrap">食材名【規格】：</span>
+                                <span class="AmountModifyMark　td-handling-end-shokuzai-mark"><?php /* ★マーク */ ?></span>
+                                <span><?= h($row['企業食材名'] . ($row["規格"] !== "" ? "【" . $row['規格'] . "】" : "")) ?></span>
+                                <input type="hidden" class="kigyo-shokuzai-name" value="<?= h($row['企業食材名']) ?>"/>
+                                <input type="hidden" class="kikaku-name" value="<?= h($row['規格']) ?>"/>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr class="detail-item-row display-none">
+                    <td class="criteria-cell-label">使用想定期間</td>
+                    <td class="cell-plain" colspan="3"><span><?= h(($row["使用想定期間開始日"] === $row["使用想定期間終了日"]
+                                ? date_create($row["使用想定期間開始日"])->format('m/d')
+                                : date_create($row["使用想定期間開始日"])->format('m/d') . "～" . date_create($row["使用想定期間終了日"])->format('m/d'))) ?></span>
+                    </td>
+                </tr>
+                <tr class="detail-item-row display-none">
+                    <td class="td-nouhin-date-tanka criteria-cell-label">単価</td>
+                    <td class="cell-plain table-cell-right" colspan="3"><span
+                            class="nouhin-date-tanka"><?= h(number_format_trim_zero($row["納品日の単価"], 2, true)) ?></span>
+                        <?php /* 以下の「nouhinDateTanka」はJavaScriptのasCalculateHacchuAmountTextChange() (発注数テキスト変更時 自動計算処理)用のhidden値 */ ?>
+                        <?= $this->AspitFood->hidden("nouhinDateTanka_" . $key, ["class" => "nouhinDateTanka", "value" => $row["納品日の単価"]]) ?>
+                    </td>
+                </tr>
+                <tr class="detail-item-row display-none">
+                    <td class="criteria-cell-label">金額</td>
+                    <td class="td-hacchu-kingaku cell-plain table-cell-right" colspan="3">
+                        <span class="hacchu-kingaku-text"><?= h(number_format($row["発注金額"])) ?></span>
+                        <?php /* 以下の「hacchuKingaku」はJavaScriptのasCalculateHacchuAmountTextChange() (発注数テキスト変更時 自動計算処理)用のhidden値 */ ?>
+                        <?= $this->AspitFood->hidden("hacchuKingaku_" . $key, ["class" => "hacchuKingaku", "value" => $row["発注金額"]]) ?>
+                    </td>
+                </tr>
+                <tr class="td-shiiresaki-name detail-item-row display-none">
+                    <td class="criteria-cell-label">仕入先名</td>
+                    <td class="cell-plain" colspan="3"><span><?= h($row["仕入先配送部門名"]) ?></span></td>
+                </tr>
+                <tr class="td-daibunrui-name detail-item-row display-none">
+                    <td class="criteria-cell-label">大分類名</td>
+                    <td class="cell-plain" colspan="3"><span><?= h($row["大分類名"]) ?></span></td>
+                </tr>
+                <tr class="td-shokuzai-code detail-item-row display-none">
+                    <td class="criteria-cell-label">食材コード</td>
+                    <td class="cell-plain" colspan="3"><span><?= h($row["企業食材CD"]) ?></span></td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">納品日</td>
+                    <td class="cell-plain table-cell-left" colspan="3">
+                        <?= h($row["納品日"]) ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label nowrap">
+                        <label class="description">
+                            棚卸数
+                            <input type="hidden" class="id" value="description_tanaoroshiAmount">
+                        </label>
+                    </td>
+                    <td class="td-tanaoroshi-amount cell-plain table-cell-left">
+                        <?php if ($row["使用予測期間ｸﾞﾙｰﾌﾟ"] === '1'): ?>
+                            <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
+                                  class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "")) ?></span>
+                            <?= $this->AspitFood->text("tanaoroshiAmount_" . $key, 11,
+                                ["class" => "numeric-11 tanaoroshi-amount", "value" => (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "")]) ?>
+                        <?php else: ?>
+                            <input type="hidden" name="tanaoroshiAmount_<?= h($key) ?>" class="tanaoroshi-amount"
+                                   value="">
+                        <?php endif; ?>
+                        <input type="hidden" class="focus-control-key" value="<?= h($key) ?>">
+                        <input type="hidden" class="workTableKeepValue"
+                               value="<?= h((!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "")) ?>">
+                        <input type="hidden" class="tanaoroshi-amount-when-search" value="<?= h($row['検索時棚卸数']) ?>">
+                        <input type="hidden" class="tanaoroshi-date-tanka" value="<?= h($row['棚卸日の単価']) ?>">
+                        <input type="hidden" class="tanaoroshi-kingaku" value="<?= h($row['棚卸金額']) ?>">
+                        <input type="hidden" class="tanaoroshi-unit" value="<?= h($row['棚卸単位']) ?>">
+                        <input type="hidden" class="base-uriage-kingaku" value="<?= h($row['基準売上金額']) ?>">
+                        <input type="hidden" class="tanka-unit-necessary-amount" value="<?= h($row['単価単位必要数']) ?>">
+                        <input type="hidden" class="tanka-unit" value="<?= h($row['単価単位']) ?>">
+                        <input type="hidden" class="hacchu-unit-necessary-amount" value="<?= h($row['発注単位必要数']) ?>">
+                        <input type="hidden" class="hacchu-unit" value="<?= h($row['発注単位']) ?>">
+                        <input type="hidden" class="flg-tanaoroshi-loading-ajax" value="0"/>
+                    </td>
+                    <td class="criteria-cell-label nowrap">発注数</td>
+                    <td class="cell-plain td-hacchu-amount table-cell-left">
+                        <div id="hacchuAmountModifyMark_<?= h($key) ?>"
+                             class="hacchuAmountModifyMark AmountModifyMark"><?= h(($row['発注更新フラグ'] ? "＊" : "")) ?></div>
+                        <?php if ($meisaiFormData["inputWay"] === "0"): ?>
+                            <?= $this->AspitFood->text("hacchuAmount_" . $key, 9,
+                                [
+                                    "class" => (($row["使用予測期間ｸﾞﾙｰﾌﾟ"] === '1') ? 'numeric-9 hacchu-amount hacchu-amount-group1' : 'numeric-9 hacchu-amount'),
+                                    "value" => (!is_null($row['発注数']) ? (float)$row['発注数'] : ""),
+                                ]) ?>
+                            <input type="hidden" class="focus-control-key" value="<?= h($key) ?>">
+                        <?php else: ?>
+                            <span id="hacchuAmountText_<?= h($key) ?>" class="hacchu-amount-text">
+                                <?= h((!is_null($row['発注数']) ? (float)$row['発注数'] : "")) ?>
+                            </span>
+                            <?= $this->AspitFood->hidden("hacchuAmount_" . $key, ["class" => "hacchu-amount", "value" => (!is_null($row['発注数']) ? (float)$row['発注数'] : "")]) ?>
+                        <?php endif; ?>
+                        <input type="hidden" class="workTableKeepValue"
+                               value="<?= h((!is_null($row['発注数']) ? (float)$row['発注数'] : "")) ?>">
+                        <?= $this->AspitFood->hidden("decimalHacchu_" . $key, ["class" => "decimalHacchu", "value" => $row['小数発注']]) ?>
+                        <span><?= h($row["発注単位"]) ?></span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        <?php endforeach; ?>
+
+        <div class="push"></div>
+    </div>
+
+    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
+    <input type="hidden" name="shokuzaiCodeFrom" value="<?= h($meisaiFormData['shokuzaiCodeFrom']) ?>"/>
+    <input type="hidden" name="shokuzaiCodeTo" value="<?= h($meisaiFormData['shokuzaiCodeTo']) ?>"/>
+    <input type="hidden" name="shokuzaiCodeList" value="<?= h($meisaiFormData['shokuzaiCodeList']) ?>"/>
+    <input type="hidden" name="shokuzaiCodeMethod" value="<?= h($meisaiFormData['shokuzaiCodeMethod']) ?>"/>
+    <input type="hidden" name="shokuzaiName" value="<?= h($meisaiFormData['shokuzaiName']) ?>"/>
+    <input type="hidden" name="hacchuDate" value="<?= h($meisaiFormData['hacchuDate']) ?>"/>
+    <input type="hidden" name="pageLimit" value="<?= h($meisaiFormData['pageLimit']) ?>"/>
+    <input type="hidden" name="inputWay" value="<?= h($meisaiFormData['inputWay']) ?>"/>
+    <input type="hidden" name="tanaoroshiNotInputCheck" value="<?= h($meisaiFormData['tanaoroshiNotInputCheck']) ?>"/>
+    <input type="hidden" name="tenpoCode" value="<?= h($meisaiFormData['tenpoCode']) ?>"/>
+    <input type="hidden" name="bumonCode" value="<?= h($meisaiFormData['bumonCode']) ?>"/>
+    <input type="hidden" name="tanaoroshiDate" value="<?= h($meisaiFormData['tanaoroshiDate']) ?>"/>
+    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
+    <input type="hidden" name="createDateTime" value="<?= h($meisaiFormData['createDateTime']) ?>"/>
+    <?= $this->AspitFood->hidden('totalHacchuKingakuHidPage', ['val' => $hacchuKingakuData["diff"]]); ?>
+    <?= $this->AspitFood->hidden('existTanaoroshiNotInputOutOfPage', ['val' => $existTanaoroshiNotInputOutOfPage]); ?>
+
+    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->Form->end(); ?>
+
+    <div class="footer">
+        <div class="pageContainer">
+            <div id="meisai_first" class="next-page text-button">
+                前のページ
+            </div>
+            <div id="pageNumber"><?= $pagingData->page ?> / <?= $pagingData->maxpage ?></div>
+            <div id="meisai_next" class="next-page text-button">
+                次のページ
+            </div>
+        </div>
+
+    </div>
+<?php endif; ?>
+<?php if ($resultCode === CODE_SEARCHED_RECORD_LIMIT_OVER) : ?>
+    <input type="hidden" id="searchRecordLimitNumber" value="<?= h($limit) ?>"/>
+<?php endif; ?>
+<input type="hidden" id="resultCode" value="<?= h($resultCode) ?>"/>
+                                                                            

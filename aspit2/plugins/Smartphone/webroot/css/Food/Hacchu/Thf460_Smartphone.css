@@ -51,13 +51,18 @@
     width: 60px;
 }
 
+.criteria-cell-label {
+!important;
+    background-color: #387ec3;
+}
+
 /*三角ボタン*/
 .arrow-button {
     width: 20px;
 }
 
 /*!*発注数反映ボタン*!*/
-.reflection-only-this-page {
+.reflection-only-this-page-smartphone {
     width: 180px;
     height: 17px;
     margin: 5px;
@@ -105,8 +110,8 @@ div.number11 {
     width: 5px;
 }
 
-.criteria-selectbox{
-    width:95%
+.criteria-selectbox {
+    width: 95%
 }
 
 #shokuzaiCodeRangeArea {
@@ -142,22 +147,24 @@ div.number11 {
 
 /*検索ボタン*/
 .request-action-button {
-    width: 80px;
+    width: 150px;
     height: 20px;
     padding: 3px;
 }
 
-/*検索ボタン*/
+/*発注入力済検索ボタン*/
 .request-action-hacchu-button {
-    width: 250px;
+    width: 400px;
     height: 20px;
     padding: 3px;
     margin-left: 5px;
 }
 
 /*検索結果ラベル列*/
-.denpyo-meisai-table tr td:nth-child(1) {
+.detail-table tr td:nth-child(1) {
     min-width: 100px;
+    background-color: #387ec3;
+
 }
 
 
@@ -194,12 +201,13 @@ div.number11 {
 }
 
 /*明細テーブル*/
-table.denpyo-meisai-table {
+table.detail-table {
     width: 100%;
 }
 
-table.denpyo-meisai-table tr td {
+table.detail-table tr td {
     height: 22px;
+    background-color: #387ec3;
 
 }
 
@@ -242,6 +250,7 @@ table.denpyo-meisai-table tr td {
 /*※現在表示されているXXX件の食材が対象となります*/
 #shokuzaiTotalCountArea {
     color: red;
+    padding-left: 0px;
 }
 
 /*「合計必要数」ラベルは右寄せ*/
