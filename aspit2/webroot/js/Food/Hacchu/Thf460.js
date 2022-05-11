@@ -92,14 +92,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "actionToggleCriteria":
-                //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
-                break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 var resetMessage = getAspitMessage(CODE_CONFIRM_RESET);
@@ -162,6 +154,14 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト・※スマートフォン画面）
                 asToggleSearchBlock(true);
+                break;
+            case "actionToggleCriteria":
+                //検索条件の開閉（タイトルコンテンツ）
+                if (aspit.isSmartphone()) {
+                    asToggleSearchBlock(false);
+                } else {
+                    asToggleSearchBlock();
+                }
                 break;
             case "loadMeisai_prev":
                 //ページネーション処理（明細部）
@@ -542,7 +542,6 @@ function afOnloadOnce() { // jshint ignore:line
 
     return true;
 
-    return true;
 }
 
 /**
@@ -572,7 +571,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.inputWay).val([aspit.loadCookie("inputWay", 0)]);
     $(searchForm.tanaoroshiNotInputCheck).prop("checked", aspit.loadCookie("tanaoroshiNotInputCheck", false));
     //表示制御
-    aspit.toggleSearchBlock(true);
+    asToggleSearchBlock(true);
     asChangeShokuzaiCodeMethod();
     dateHacchuDate.setWeekName();
 
@@ -697,7 +696,7 @@ function asToggleSearchBlock(vFlg) {
         aspit.toggleSearchBlock(vFlg);
     }
     //固定見出しを再作成
-   // FixedMidashi.create();
+    // FixedMidashi.create();
 }
 
 /**
@@ -901,6 +900,8 @@ function as_loadMeisai_error(responseText, textStatus, jqXHR) {
 function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
+    //条件表示活性
+    // $("#commandToggleCriteria").removeClass("display-none");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
@@ -1541,8 +1542,8 @@ function asSearchMeisai_error(responseText, textStatus, jqXHR) {
  * @version Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 藤本
  */
 function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
-
-    console.log("☆complete");
+    //検索条件入力部非表示化
+    asToggleSearchBlock(false);
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }

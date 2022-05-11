@@ -147,7 +147,7 @@ div.number11 {
 
 /*検索ボタン*/
 .request-action-button {
-    width: 150px;
+    width: 200px;
     height: 20px;
     padding: 3px;
 }
@@ -201,26 +201,23 @@ div.number11 {
 }
 
 /*明細テーブル*/
-table.detail-table {
+table.border-table {
     width: 100%;
 }
 
-table.detail-table tr td {
+table.border-table tr td {
     height: 22px;
-    background-color: #387ec3;
 
 }
-
-.criteria-cell-label {
-    width: 15px;
-}
-
 
 /*明細部処理待ち画像*/
 #loadingWait_loadMeisai {
     margin-bottom: 80px;
 }
 
+.criteria-cell-label {
+    width: 80px;
+}
 
 #protoCodeMethodArea label {
     display: block;
@@ -231,6 +228,12 @@ table.detail-table tr td {
     font-weight: bold;
 }
 
+input.numeric-11[type='text'] {
+    width: 75px;
+}
+input.numeric-9[type='text'] {
+    width: 65px;
+}
 /*※同一発注日で複数納品日の食材が存在します。*/
 #handling-end-mark-description,
 #messageOfMultipleNouhinDate {

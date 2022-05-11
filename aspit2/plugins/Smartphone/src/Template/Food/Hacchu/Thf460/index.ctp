@@ -41,7 +41,7 @@ use App\View\AspitFoodView;
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 <li id="commandToggleCriteria" class="text-button command-button">条件表示</li>
-<li id="commandToggleUpdate" class="text-button command-button command-important">更新</li>
+<li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
@@ -94,7 +94,7 @@ use App\View\AspitFoodView;
             <?= $this->AspitFood->nengappi('hacchuDate', $minYear, $maxYear, h($searchFormData['hacchuDate'])); ?>
             <br/>
             <div>
-                <span class="tanaoroshi-date-header">棚卸日：</span>
+                <span>棚卸日：</span>
                 <span class="tanaoroshi-date-main"></span>
                 <span class="tanaoroshi-date-footer">(営業終了時点)</span>
                 <?= $this->AspitFood->hidden("tanaoroshiDate") ?>

@@ -52,21 +52,18 @@ $formatFunc = function ($val, int $decimals): string {
             直近納品日以外では必要数の計算が行われませんので、手入力を行ってください。
         </div>
         <!--        --><?php //endif; ?>
-        <div class="reflection-hacchu-amount-area">
-            <div id="actionReflectionHacchuAmountOnlyThisPage"
-                 class="request-action-button text-button reflection-only-this-page-smartphone">
-                このページのみ発注数に反映
-            </div>
+        <div id="actionReflectionHacchuAmountOnlyThisPage"
+             class="request-action-button text-button reflection-only-this-page-smartphone">
+            このページのみ発注数に反映
         </div>
     </div>
-
-    <div class="flexbox-space-between pagination-area-main">
+    <div class="flexbox-space-between pagination-area-main display-none">
         <?= $this->AspitPaginator->create($pagingData, 'meisaiUnder_'); ?>
     </div>
     <div id="detailArea">
         <?php foreach ($pagingData->data as $key => $row): ?>
 
-            <table id="criteriaTable_<?= $key ?>" class="criteria-table">
+            <table id="criteriaTable_<?= $key ?>" class="border-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label" colspan="4">
@@ -134,15 +131,10 @@ $formatFunc = function ($val, int $decimals): string {
                         </label>
                     </td>
                     <td class="td-tanaoroshi-amount cell-plain table-cell-left">
-                        <?php if ($row["使用予測期間ｸﾞﾙｰﾌﾟ"] === '1'): ?>
-                            <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
-                                  class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "")) ?></span>
-                            <?= $this->AspitFood->text("tanaoroshiAmount_" . $key, 11,
-                                ["class" => "numeric-11 tanaoroshi-amount", "value" => (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "")]) ?>
-                        <?php else: ?>
-                            <input type="hidden" name="tanaoroshiAmount_<?= h($key) ?>" class="tanaoroshi-amount"
-                                   value="">
-                        <?php endif; ?>
+                        <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
+                        </span>
+                        <?= $this->AspitFood->text("tanaoroshiAmount_" . $key, 11,
+                            ["class" => "number11 numeric-11 tanaoroshi-amount", "value" => (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "")]) ?>
                         <input type="hidden" class="focus-control-key" value="<?= h($key) ?>">
                         <input type="hidden" class="workTableKeepValue"
                                value="<?= h((!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "")) ?>">
@@ -156,6 +148,10 @@ $formatFunc = function ($val, int $decimals): string {
                         <input type="hidden" class="hacchu-unit-necessary-amount" value="<?= h($row['発注単位必要数']) ?>">
                         <input type="hidden" class="hacchu-unit" value="<?= h($row['発注単位']) ?>">
                         <input type="hidden" class="flg-tanaoroshi-loading-ajax" value="0"/>
+                        <input type="hidden" class="workTableKeepValue"
+                               value="<?= h((!is_null($row['発注数']) ? (float)$row['発注数'] : "")) ?>">
+                        <?= $this->AspitFood->hidden("decimalHacchu_" . $key, ["class" => "decimalHacchu", "value" => $row['小数発注']]) ?>
+                        <span><?= h($row["発注単位"]) ?></span>
                     </td>
                     <td class="criteria-cell-label nowrap">発注数</td>
                     <td class="cell-plain td-hacchu-amount table-cell-left">
@@ -210,15 +206,28 @@ $formatFunc = function ($val, int $decimals): string {
 
     <div class="footer">
         <div class="pageContainer">
-            <div id="meisai_first" class="next-page text-button">
-                前のページ
-            </div>
-            <div id="pageNumber"><?= $pagingData->page ?> / <?= $pagingData->maxpage ?></div>
-            <div id="meisai_next" class="next-page text-button">
-                次のページ
-            </div>
-        </div>
+            <?php if ($pagingData->page == 1): ?>
+                <div id="meisai_prev" class="next-page text-button visibility-hidden">
+                    前のページ
+                </div>
+            <?php else: ?>
+                <div id="meisai_prev" class="next-page text-button">
+                    前のページ
+                </div>
+            <?php endif; ?>
 
+            <div id="pageNumber"><?= $pagingData->page ?> / <?= $pagingData->maxpage ?></div>
+
+            <?php if ($pagingData->page == $pagingData->maxpage): ?>
+                <div id="meisai_next" class="next-page text-button visibility-hidden">
+                    次のページ
+                </div>
+            <?php else: ?>
+                <div id="meisai_next" class="next-page text-button">
+                    次のページ
+                </div>
+            <?php endif; ?>
+        </div>
     </div>
 <?php endif; ?>
 <?php if ($resultCode === CODE_SEARCHED_RECORD_LIMIT_OVER) : ?>
