@@ -43,15 +43,13 @@ $formatFunc = function ($val, int $decimals): string {
             <?= $this->AspitFood->hidden("recordTotal", ["value" => $pagingData->total]) ?>
         </div>
         <span class="handling-end-mark-description">★：このマークが付いている食材は、使用想定期間内に取扱いが終了となります。発注数にはご注意ください。</span>
-        <div class="amount-modify-description-area">
-            <span class="AmountModifyMark">＊</span>マークは未更新を表しています。
-        </div>
-        <!--        --><?php //if ($existMultipleNouhinDate): ?>
-        <div id="messageOfMultipleNouhinDate">
-            ※同一発注日で複数納品日の食材が存在します。<br>
-            直近納品日以外では必要数の計算が行われませんので、手入力を行ってください。
-        </div>
-        <!--        --><?php //endif; ?>
+        <span class="AmountModifyMark">＊</span>マークは未更新を表しています。
+        <?php if ($existMultipleNouhinDate): ?>
+            <div id="messageOfMultipleNouhinDate">
+                ※同一発注日で複数納品日の食材が存在します。<br>
+                直近納品日以外では必要数の計算が行われませんので、手入力を行ってください。
+            </div>
+        <?php endif; ?>
         <div id="actionReflectionHacchuAmountOnlyThisPage"
              class="request-action-button text-button reflection-only-this-page-smartphone">
             このページのみ発注数に反映
@@ -131,10 +129,17 @@ $formatFunc = function ($val, int $decimals): string {
                         </label>
                     </td>
                     <td class="td-tanaoroshi-amount cell-plain table-cell-left">
-                        <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
-                        </span>
-                        <?= $this->AspitFood->text("tanaoroshiAmount_" . $key, 11,
-                            ["class" => "number11 numeric-11 tanaoroshi-amount", "value" => (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "")]) ?>
+
+                            <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
+                                  class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "　")) ?></span>
+                        <div id="tanaoroshiAmountNo_<?= h($key) ?>"
+                             class="number-text number11"><?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?></div>
+                        <input type="hidden" id="tanaoroshiAmount_<?= h($key) ?>"
+                               value="<?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?>"/>
+
+
+                        <input type="hidden" name="rowIndex_<?= h($key) ?>" class="row-index"
+                               value="<?= h($row["行番号"]) ?>"/>
                         <input type="hidden" class="focus-control-key" value="<?= h($key) ?>">
                         <input type="hidden" class="workTableKeepValue"
                                value="<?= h((!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "")) ?>">
@@ -153,16 +158,18 @@ $formatFunc = function ($val, int $decimals): string {
                         <?= $this->AspitFood->hidden("decimalHacchu_" . $key, ["class" => "decimalHacchu", "value" => $row['小数発注']]) ?>
                         <span><?= h($row["発注単位"]) ?></span>
                     </td>
-                    <td class="criteria-cell-label nowrap">発注数</td>
+                    <td class="td-hacchu-label criteria-cell-label nowrap">発注数</td>
                     <td class="cell-plain td-hacchu-amount table-cell-left">
                         <div id="hacchuAmountModifyMark_<?= h($key) ?>"
-                             class="hacchuAmountModifyMark AmountModifyMark"><?= h(($row['発注更新フラグ'] ? "＊" : "")) ?></div>
+                             class="hacchuAmountModifyMark AmountModifyMark"><?= h(($row['発注更新フラグ'] ? "＊" : "　")) ?></div>
                         <?php if ($meisaiFormData["inputWay"] === "0"): ?>
-                            <?= $this->AspitFood->text("hacchuAmount_" . $key, 9,
-                                [
-                                    "class" => (($row["使用予測期間ｸﾞﾙｰﾌﾟ"] === '1') ? 'numeric-9 hacchu-amount hacchu-amount-group1' : 'numeric-9 hacchu-amount'),
-                                    "value" => (!is_null($row['発注数']) ? (float)$row['発注数'] : ""),
-                                ]) ?>
+
+                            <div id="hacchuAmountNo_<?= h($key) ?>"
+                                 class="number-text number9"><?= (!is_null($row['発注数']) ? (float)$row['発注数'] : "") ?></div>
+                            <input type="hidden" id="hacchuAmount_<?= h($key) ?>"
+                                   value="<?= (!is_null($row['発注数']) ? (float)$row['発注数'] : "") ?>"/>
+
+
                             <input type="hidden" class="focus-control-key" value="<?= h($key) ?>">
                         <?php else: ?>
                             <span id="hacchuAmountText_<?= h($key) ?>" class="hacchu-amount-text">
@@ -175,6 +182,7 @@ $formatFunc = function ($val, int $decimals): string {
                         <?= $this->AspitFood->hidden("decimalHacchu_" . $key, ["class" => "decimalHacchu", "value" => $row['小数発注']]) ?>
                         <span><?= h($row["発注単位"]) ?></span>
                     </td>
+                    <?= $this->AspitFood->hidden("necessaryAmount_" . $key, ["class" => "necessary-amount", "value" => $formatFunc($row['使用想定期間の必要数'], $row['小数発注'])]) ?>
                 </tr>
                 </tbody>
             </table>

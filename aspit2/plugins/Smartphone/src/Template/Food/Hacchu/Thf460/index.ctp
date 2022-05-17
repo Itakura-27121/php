@@ -53,15 +53,6 @@ use App\View\AspitFoodView;
         <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
     </div>
 </div>
-<div class="flexbox-flex-end">
-    <div>
-        <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
-            <span id="actionToggleCriteriaText">検索条件を閉じる</span>
-            <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
-        </div>
-    </div>
-</div>
-</div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('criteriaContents'); /*▼▼▼ 抽出条件コンテンツの開始 ▼▼▼*/ ?>
@@ -75,11 +66,12 @@ use App\View\AspitFoodView;
 <div class="criteria-none-tab">
     <div class="criteria-group-header flexbox-space-between">
         <div class="flexbox-flex-start">抽出条件</div>
-        <div class="flexbox-flex-end"></div>
-        <div>
-            <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
-                <span id="actionToggleCriteriaText">抽出条件を閉じる</span>
-                <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
+        <div class="flexbox-flex-end">
+            <div>
+                <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
+                    <span id="actionToggleCriteriaText">抽出条件を閉じる</span>
+                    <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
+                </div>
             </div>
         </div>
     </div>

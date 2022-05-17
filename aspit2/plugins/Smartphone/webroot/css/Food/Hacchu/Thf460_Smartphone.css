@@ -100,10 +100,13 @@
 
 div.number9 {
     width: 65px;
+    vertical-align: middle;
 }
 
 div.number11 {
     width: 75px;
+    vertical-align: middle;
+
 }
 
 .tanaoroshi {
@@ -231,9 +234,11 @@ table.border-table tr td {
 input.numeric-11[type='text'] {
     width: 75px;
 }
+
 input.numeric-9[type='text'] {
     width: 65px;
 }
+
 /*※同一発注日で複数納品日の食材が存在します。*/
 #handling-end-mark-description,
 #messageOfMultipleNouhinDate {
@@ -242,6 +247,11 @@ input.numeric-9[type='text'] {
     text-indent: -1em;
     color: red;
 }
+
+td.td-hacchu-label {
+    width: 15px;
+}
+
 
 /*「売上予測金額が入力されていない日があります。」メッセージ*/
 #messageNotInputEstimatedKingaku_View03 {

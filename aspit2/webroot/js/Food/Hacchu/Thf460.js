@@ -163,14 +163,6 @@ function afOnloadOnce() { // jshint ignore:line
                     asToggleSearchBlock();
                 }
                 break;
-            case "loadMeisai_prev":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai("prev");
-                break;
-            case "loadMeisai_next":
-                //ページネーション処理（明細部）
-                asStartPagination_loadMeisai("next");
-                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -452,10 +444,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#meisaiForm input, #meisaiForm select", function () {
         isModified_meisaiForm = true;
     });
-    //明細部：ページ<select>の変更イベント
-    $(document).on("change", "#loadMeisai_page", function () {
-        asStartPagination_loadMeisai("page");
-    });
 
     //明細テキスト要素のキーボード処理
     $(document).on("keydown", ".tanaoroshi-amount", function (keyboardEvent) {
@@ -530,6 +518,7 @@ function afOnloadOnce() { // jshint ignore:line
             $("#view03HacchuAmount").focus();
         }
     });
+
 
     /*--------------------
  * 三角アイコン押下による伝票情報表示切替イベント割り当て
@@ -694,9 +683,10 @@ function asToggleSearchBlock(vFlg) {
         }
     } else {
         aspit.toggleSearchBlock(vFlg);
+        //固定見出しを再作成
+        FixedMidashi.create();
     }
-    //固定見出しを再作成
-    // FixedMidashi.create();
+
 }
 
 /**
@@ -799,111 +789,6 @@ function asOnClickSearchExecute(vIsRegistered) {
 
     //検索実行
     asSearchMeisai(aspit.getFormData(searchForm, [{"name": "isRegistered", "value": vIsRegistered}], null), true);
-}
-
-/**
- * loadMeisai用のページネーション開始処理。
- *
- * @param vPaginatorName ページネーションのname
- */
-function asStartPagination_loadMeisai(vPaginatorName) {
-    var $page = $("#loadMeisai_page");
-    var xMergeData = [];
-    switch (vPaginatorName) {
-        case "prev":
-            xMergeData.push({"name": "pageCode", "value": $page.find("option:selected").prev().val()});
-            break;
-        case "next":
-            xMergeData.push({"name": "pageCode", "value": $page.find("option:selected").next().val()});
-            break;
-        case "page":
-            xMergeData.push({"name": "pageCode", "value": $page.val()});
-            break;
-    }
-    //検索実行
-    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData));
-}
-
-/**
- * 検索実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadMeisai"
-        , url: URL_LOAD_MEISAI
-        , data: vData
-        , success: as_loadMeisai_success
-        , error: as_loadMeisai_error
-        , complete: as_loadMeisai_complete
-    });
-}
-
-/**
- * as_loadMeisaiの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadMeisai").val() - 0) {
-        case CODE_SUCCESSFUL:
-            //テーブルの縦横固定が必要なため、固定見出しを作成
-            //FixedMidashi.create();
-            if (aspit.isSmartphone()) {
-                $("#detailTable_loadMeisai .toggle-triangle-icon-on").removeClass("display-none");
-            }
-            //明細Divを表示
-            aspit.log("明細表示", "as_loadMeisai_success");
-            $("#resultContainer").show();
-            break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-            break;
-        default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            break;
-    }
-}
-
-/**
- * as_loadMeisaiのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_error(responseText, textStatus, jqXHR) {
-    //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-}
-
-/**
- * as_loadMeisaiの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
-    //検索条件入力部非表示化
-    asToggleSearchBlock(false);
-    //条件表示活性
-    // $("#commandToggleCriteria").removeClass("display-none");
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
 }
 
 /**
@@ -1453,11 +1338,17 @@ function asSearchMeisai(vData, vFirstSearchFlg) {
     $("#commandUpdate").addClass("display-none");
     asHideMainMessage();
 
+    var xurl;
+    if (aspit.isSmartphone()) {
+        xurl = URL_LOAD_MEISAI;
+    } else {
+        xurl = URL_LOAD_VIEW02;
+    }
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
         , name: "asSearchMeisai"
-        , url: URL_LOAD_MEISAI
+        , url: xurl
         , data: vData
         , success: asSearchMeisai_success(vFirstSearchFlg)
         , error: asSearchMeisai_error
@@ -1485,7 +1376,25 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                 }
                 //入力方法=[棚卸数のみ入力する]だった場合、「このページのみ発注数に反映」ボタンを非表示
                 if ($(meisaiForm.inputWay).val() === "1") {
-                    $(".reflection-only-this-page").addClass("display-none");
+                    if (aspit.isSmartphone()) {
+                        $(".reflection-only-this-page-smartphone").addClass("display-none");
+
+                    } else {
+                        $(".reflection-only-this-page").addClass("display-none");
+                    }
+                }
+                //ソフトウェアキーボード紐付け
+                if (aspit.isSmartphone()) {
+
+                    for (var key = 0; key < $(searchForm.pageLimit).val(); key++) {
+                        if (!aspit.bindInputNumber($("#tanaoroshiAmountNo_" + key), $("#tanaoroshiAmount_" + key), "棚卸数", 11)) {
+                            aspit.log("棚卸数の紐づけ失敗");
+                        }
+                        if (!aspit.bindInputNumber($("#hacchuAmountNo_" + key), $("#hacchuAmount_" + key), "発注数", 9)) {
+                            aspit.log("発注数の紐づけ失敗");
+                        }
+                    }
+
                 }
                 break;
             case CODE_NO_RECORD:
@@ -1542,8 +1451,11 @@ function asSearchMeisai_error(responseText, textStatus, jqXHR) {
  * @version Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 藤本
  */
 function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
-    //検索条件入力部非表示化
-    asToggleSearchBlock(false);
+    if (aspit.isSmartphone()) {
+        //検索条件入力部非表示化
+        asToggleSearchBlock(false);
+    }
+    $("#actionToggleCriteriaText").val("抽出条件を閉じる");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }
