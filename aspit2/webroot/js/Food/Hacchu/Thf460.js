@@ -7,6 +7,7 @@
 /*global BASE_DATE: false */
 /*global URL_LOAD_VIEW02: false */
 /*global URL_LOAD_VIEW03: false */
+/*global URL_LOAD_MEISAI: false */
 /*global URL_GET_DB_TIME: false */
 /*global URL_UPDATE: false */
 /*global URL_UPDATE_TANAOROSHI_AMOUNT: false */
@@ -55,6 +56,7 @@
  *
  * @version Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 藤本
  * @version Rev 18.4.23  No.18_011  棚卸数の原価への反映と食材管理マスタの改修(s-833) 同一発注日・複数納品日に対応 by 吉村
+ * @version Rev 22.5.17  V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） by 横尾
  */
 
 //DateObj
@@ -91,10 +93,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "actionToggleCriteria":
-                //検索条件の開閉（タイトルコンテンツ）
-                aspit.toggleSearchBlock();
-                break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 var resetMessage = getAspitMessage(CODE_CONFIRM_RESET);
@@ -153,6 +151,18 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandUpdate":
                 //更新（コマンドリスト）
                 asOnClickUpdateData();
+                break;
+            case "commandToggleCriteria":
+                //条件表示（コマンドリスト・※スマートフォン画面）
+                asToggleSearchBlock(true);
+                break;
+            case "actionToggleCriteria":
+                //検索条件の開閉（タイトルコンテンツ）
+                if (aspit.isSmartphone()) {
+                    asToggleSearchBlock(false);
+                } else {
+                    asToggleSearchBlock();
+                }
                 break;
         }
         window.setTimeout(function () {
@@ -353,8 +363,8 @@ function afOnloadOnce() { // jshint ignore:line
             if (isModified_meisaiForm) {
                 var xPrevValue = this.prevValue;
                 if (!confirm("入力途中のデータが存在する場合、「更新」を押下してから部門を変更してください。\n" +
-                        "このまま部門を切り替えると入力中のデータがクリアされます。\n" +
-                        "部門を変更しますか？")) {
+                    "このまま部門を切り替えると入力中のデータがクリアされます。\n" +
+                    "部門を変更しますか？")) {
                     this.value = xPrevValue;
                     return;
                 }
@@ -510,7 +520,18 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
 
+
+    /*--------------------
+ * 三角アイコン押下による伝票情報表示切替イベント割り当て
+ */
+    var xGetToggleTarget = function (vObj) {
+        var xKey = $(vObj).data("key");
+        return $("#criteriaTable_" + xKey).find("tbody tr.detail-item-row");
+    };
+    aspit.addArrowButtonClickEvent(xGetToggleTarget);
+
     return true;
+
 }
 
 /**
@@ -540,7 +561,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.inputWay).val([aspit.loadCookie("inputWay", 0)]);
     $(searchForm.tanaoroshiNotInputCheck).prop("checked", aspit.loadCookie("tanaoroshiNotInputCheck", false));
     //表示制御
-    aspit.toggleSearchBlock(true);
+    asToggleSearchBlock(true);
     asChangeShokuzaiCodeMethod();
     dateHacchuDate.setWeekName();
 
@@ -647,6 +668,26 @@ function asInitialize(vResetFlg) {
                 });
         }
     }
+}
+
+/**
+ * 検索条件の表示切替処理。
+ *
+ * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
+ */
+function asToggleSearchBlock(vFlg) {
+    if (aspit.isSmartphone()) {
+        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
+        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
+        if (vFlg) {
+            aspit.scrollTop();
+        }
+    } else {
+        aspit.toggleSearchBlock(vFlg);
+        //固定見出しを再作成
+        FixedMidashi.create();
+    }
+
 }
 
 /**
@@ -778,8 +819,8 @@ function asReflectionHacchuAmountOnlyThisPage() {
 
     //表示ページ内の発注数テキストに値が入っているものがないかチェックし、存在している場合は、確認メッセージを表示する。
     if ($(".hacchu-amount-group1").filter(function () {
-            return ($(this).val() !== "");
-        }).length > 0) {
+        return ($(this).val() !== "");
+    }).length > 0) {
         if (!confirm("入力済みの発注数が存在します。上書きしてよろしいですか？")) {
             return true;
         }
@@ -1298,11 +1339,17 @@ function asSearchMeisai(vData, vFirstSearchFlg) {
     $("#commandUpdate").addClass("display-none");
     asHideMainMessage();
 
+    var xurl;
+    if (aspit.isSmartphone()) {
+        xurl = URL_LOAD_MEISAI;
+    } else {
+        xurl = URL_LOAD_VIEW02;
+    }
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
         , name: "asSearchMeisai"
-        , url: URL_LOAD_VIEW02
+        , url: xurl
         , data: vData
         , success: asSearchMeisai_success(vFirstSearchFlg)
         , error: asSearchMeisai_error
@@ -1330,7 +1377,25 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                 }
                 //入力方法=[棚卸数のみ入力する]だった場合、「このページのみ発注数に反映」ボタンを非表示
                 if ($(meisaiForm.inputWay).val() === "1") {
-                    $(".reflection-only-this-page").addClass("display-none");
+                    if (aspit.isSmartphone()) {
+                        $(".reflection-only-this-page-smartphone").addClass("display-none");
+
+                    } else {
+                        $(".reflection-only-this-page").addClass("display-none");
+                    }
+                }
+                //ソフトウェアキーボード紐付け
+                if (aspit.isSmartphone()) {
+
+                    for (var key = 0; key < $(searchForm.pageLimit).val(); key++) {
+                        if (!aspit.bindInputNumber($("#tanaoroshiAmountNo_" + key), $("#tanaoroshiAmount_" + key), "棚卸数", 11)) {
+                            aspit.log("棚卸数の紐づけ失敗");
+                        }
+                        if (!aspit.bindInputNumber($("#hacchuAmountNo_" + key), $("#hacchuAmount_" + key), "発注数", 9)) {
+                            aspit.log("発注数の紐づけ失敗");
+                        }
+                    }
+
                 }
                 break;
             case CODE_NO_RECORD:
@@ -1387,6 +1452,11 @@ function asSearchMeisai_error(responseText, textStatus, jqXHR) {
  * @version Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 藤本
  */
 function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
+    if (aspit.isSmartphone()) {
+        //検索条件入力部非表示化
+        asToggleSearchBlock(false);
+    }
+    $("#actionToggleCriteriaText").val("抽出条件を閉じる");
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 }

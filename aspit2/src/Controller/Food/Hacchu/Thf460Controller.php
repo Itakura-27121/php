@@ -24,6 +24,7 @@ use App\Controller\Food\Api\Dao\SelectboxShiiresakiAndDeliveryBumonDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitHacchuController;
 use App\Controller\Food\Hacchu\Dao\Thf460Dao;
+use Cake\Event\Event;
 
 
 /**
@@ -57,8 +58,7 @@ class Thf460Controller extends BaseAspitHacchuController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        $this->AspitAuth->disableTablet();
-        $this->AspitAuth->disableSmartphone();
+
     }
 
     /**
@@ -201,6 +201,7 @@ class Thf460Controller extends BaseAspitHacchuController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_VIEW02', 'thf460', 'loadView02');
             $this->addJsUrlParameter('URL_LOAD_VIEW03', 'thf460', 'loadView03');
+            $this->addJsUrlParameter('URL_LOAD_MEISAI', 'thf460', 'loadMeisai');
             $this->addJsUrlParameter('URL_GET_DB_TIME', 'thf460', 'getDatabaseTime');
             $this->addJsUrlParameter('URL_UPDATE_TANAOROSHI_AMOUNT', 'thf460', 'updateWorkByTanaoroshiAmount');
             $this->addJsUrlParameter('URL_UPDATE', 'thf460', 'update');
@@ -243,6 +244,125 @@ class Thf460Controller extends BaseAspitHacchuController
     {
         $this->logger->operation('明細表示処理');
         $this->logger->debug('Thf460Controller->loadView02：明細表示処理：' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $meisaiFormData = $this->request->getData()
+            + [
+                'hacchuDate'                 => '',
+                'tenpoCode'                  => '0',
+                'pageLimit'                  => '10',
+                'bumonCode'                  => '0',
+                'hacchuBunrui'               => '0',
+                'shiiresakiAndDeliveryBumon' => '0',
+                'deliveryPatternCode'        => '',
+                'daiBunruiCode'              => '0',
+                'chuBunruiCode'              => '0',
+                'shokuzaiCodeFrom'           => '',
+                'shokuzaiCodeTo'             => '',
+                'shokuzaiCodeList'           => '',
+                'shokuzaiCodeMethod'         => CodeMethod::VALUE,
+                'shokuzaiName'               => '',
+                'displayOrder'               => '0',
+                'inputWay'                   => '0',
+                'tanaoroshiNotInputCheck'    => '0',
+                'isRegistered'               => '0',
+                'createDateTime'             => '',
+            ];
+        $operationMonitorHistoryDao = null;
+        $dao = new Thf460Dao($this);
+        $pagingData = new PagingItem();
+
+        $createDateTime = $meisaiFormData['createDateTime'];
+        try {
+            $hacchuSouteiDate = $dao->selectHacchuSouteiDate();
+            if ($meisaiFormData['hacchuDate'] < $hacchuSouteiDate) {
+                //入力した発注日を過ぎました。発注条件設定からやり直してください。
+                $resultCode = CODE_FOOD_HACCHU_DATE_OVER;
+                $this->set(compact('pagingData', 'resultCode'));
+                return;
+            }
+
+            $nouhinDateLabel = $dao->selectNouhinDateLabel();
+
+            if ($meisaiFormData['createDateTime'] === '') {
+                $meisaiFormData['createDateTime'] = date_create('now')->format('Y/m/d H:i:s');
+                $createDateTime = $meisaiFormData['createDateTime'];
+                // 操作監視開始
+                $operationMonitorHistoryDao = new WZOperationMonitorHistoryDao($this);
+                $operationMonitorHistoryDao->insertForBegin($createDateTime);
+
+                //抽出最大件数を取得
+                $limit = $dao->selectShokuzaiLimit();
+
+                // [WH_売上予測発注_入力更新]ワークデータを作成
+                $this->logger->debug('Thf460Controller->loadView02：[WH_売上予測発注_入力更新]ワークデータを作成');
+                $resultCode = $dao->insertWorkBySearchCriteria($createDateTime, $meisaiFormData, $limit);
+                if ($resultCode !== CODE_SUCCESSFUL) {
+                    //処理中断
+                    $this->set(compact('pagingData', 'resultCode', 'limit'));
+                    return;
+                }
+                //初回は１ページ目を表示
+                $pagingData->limit = (int)$meisaiFormData['pageLimit'];
+                $pagingData->page = 1;
+            } else {
+                if ($meisaiFormData['inputWay'] === '0') {
+                    //[WH_売上予測発注_入力更新]ワークデータ更新
+                    $this->logger->debug('Thf460Controller->loadView02：[WH_売上予測発注_入力更新]ワークデータ更新');
+                    $dao->updateWorkByMeisaiData($createDateTime, $meisaiFormData);
+                }
+                //指定ページへのページネーション
+                $pagingData->limit = (int)$meisaiFormData['limit'];
+                $pagingData->page = (int)$meisaiFormData['page'];
+            }
+            //[WH_売上予測発注_入力更新]ワークデータのレコードを取得
+            $this->logger->debug('Thf460Controller->loadView02：[WH_売上予測発注_入力更新]ワークデータのレコードを取得');
+            $pagingData = $dao->selectWorkPagingItem($createDateTime, $pagingData);
+            if ($pagingData->total === 0) {
+                $resultCode = CODE_NO_RECORD;
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+                //発注合計金額を取得
+                $total = $dao->selectHacchuTotalKingaku($createDateTime);
+                //発注ページ内合計金額を算出
+                $page = array_sum(array_column($pagingData->data, '発注金額'));
+                //差分
+                $diff = $total - $page;
+                $hacchuKingakuData = compact('total', 'page', 'diff');
+
+                //ページ外の棚卸未入力有無を取得
+                $existTanaoroshiNotInputOutOfPage = $dao->selectExistTanaoroshiNotInputOutOfPage($createDateTime, $pagingData->rowNumberFrom(), $pagingData->rowNumberTo());
+
+                //複数納品日の食材データ有無を取得
+                $existMultipleNouhinDate = $dao->selectExistMultipleNouhinDate($createDateTime);
+            }
+        } catch (AspitException $e) {
+            $this->logger->error('Thf460Controller->loadView02：ワーク操作処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } finally {
+            if ($operationMonitorHistoryDao) {
+                //操作監視終了
+                try {
+                    $operationMonitorHistoryDao->updateForEnd($createDateTime);
+                } catch (AspitException $e) {
+                    $this->logger->error('Thf460Controller->loadView02：操作監視終了エラー', $e);
+                }
+            }
+        }
+
+        //View変数の初期化
+        $this->set(compact('pagingData', 'nouhinDateLabel', 'hacchuKingakuData', 'resultCode', 'meisaiFormData', 'existTanaoroshiNotInputOutOfPage', 'existMultipleNouhinDate'));
+    }
+
+    /**
+     * 明細表示処理。
+     *
+     * URL:/ASPIT_BASE/food/hacchu/thf460/loadMeisai で呼ばれる。
+     */
+    public function loadMeisai()
+    {
+        $this->logger->operation('明細表示処理');
+        $this->logger->debug('Thf460Controller->loadMeisai：明細表示処理：' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $meisaiFormData = $this->request->getData()
@@ -642,5 +762,24 @@ class Thf460Controller extends BaseAspitHacchuController
             $this->baseDate = $thf460dao->selectHacchuSouteiDate();
         }
         return $this->baseDate;
+    }
+
+    /**
+     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
+     *
+     * @param Event $event The beforeRender event.
+     * @return Response|null
+     */
+    public function beforeRender(Event $event)
+    {
+        //・テーマを指定
+        if ($this->isSmartphone()) {
+            $this->viewTheme = 'Smartphone';
+        }
+        if ($this->isTablet()) {
+            $this->viewTheme = 'Tablet';
+        }
+        //・BaseAspitFoodController.phpの処理を呼ぶ
+        return parent::beforeRender($event);
     }
 }
