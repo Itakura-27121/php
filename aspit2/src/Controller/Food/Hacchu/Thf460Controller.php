@@ -202,7 +202,6 @@ class Thf460Controller extends BaseAspitHacchuController
             $this->addJsUrlParameter('URL_LOAD_VIEW02', 'thf460', 'loadView02');
             $this->addJsUrlParameter('URL_LOAD_VIEW03', 'thf460', 'loadView03');
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'thf460', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'thf460', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_GET_DB_TIME', 'thf460', 'getDatabaseTime');
             $this->addJsUrlParameter('URL_UPDATE_TANAOROSHI_AMOUNT', 'thf460', 'updateWorkByTanaoroshiAmount');
             $this->addJsUrlParameter('URL_UPDATE', 'thf460', 'update');
