@@ -69,7 +69,7 @@ use App\View\AspitFoodView;
         <div class="flexbox-flex-end">
             <div>
                 <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
-                    <span id="actionToggleCriteriaText">抽出条件を閉じる</span>
+                    <span>抽出条件を閉じる</span>
                     <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
                 </div>
             </div>
@@ -229,15 +229,12 @@ use App\View\AspitFoodView;
     【店舗名】 ： <?= h($searchFormData["tenpoName"]) ?>
 </div>
 <div id="requestAdditionFlexContainer" class="flexbox-space-between">
-    <div id="requestAdditionFlexLeft">
-    </div>
     <div id="actionSearch" class="request-action-button text-button">
         検索
     </div>
     <div id="commandSearchExecute_Registered" class="request-action-button request-action-hacchu-button text-button">
         発注入力済検索
     </div>
-    <div id="requestAdditionFlexRight">&nbsp;</div>
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 

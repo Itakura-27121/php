@@ -130,11 +130,11 @@ $formatFunc = function ($val, int $decimals): string {
                     </td>
                     <td class="td-tanaoroshi-amount cell-plain table-cell-left">
 
-                            <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
-                                  class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "　")) ?></span>
+                        <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
+                              class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "　")) ?></span>
                         <div id="tanaoroshiAmountNo_<?= h($key) ?>"
                              class="number-text number11"><?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?></div>
-                        <input type="hidden" id="tanaoroshiAmount_<?= h($key) ?>"
+                        <input type="hidden" id="tanaoroshiAmount_<?= h($key) ?>" class="tanaoroshi-amount"
                                value="<?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?>"/>
 
 
@@ -166,9 +166,12 @@ $formatFunc = function ($val, int $decimals): string {
 
                             <div id="hacchuAmountNo_<?= h($key) ?>"
                                  class="number-text number9"><?= (!is_null($row['発注数']) ? (float)$row['発注数'] : "") ?></div>
-                            <input type="hidden" id="hacchuAmount_<?= h($key) ?>"
-                                   value="<?= (!is_null($row['発注数']) ? (float)$row['発注数'] : "") ?>"/>
-
+                            <?= $this->AspitFood->hidden("hacchuAmount_" . $key,
+                            [
+                                "id"    => "hacchuAmount_" . $key,
+                                "class" => (($row["使用予測期間ｸﾞﾙｰﾌﾟ"] === '1') ? 'numeric-9 hacchu-amount hacchu-amount-group1' : 'numeric-9 hacchu-amount'),
+                                "value" => (!is_null($row['発注数']) ? (float)$row['発注数'] : ""),
+                            ]) ?>
 
                             <input type="hidden" class="focus-control-key" value="<?= h($key) ?>">
                         <?php else: ?>
