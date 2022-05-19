@@ -36,6 +36,7 @@ use Cake\Event\Event;
  * @version  Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 藤本
  * @version  Rev 18.4.23  No.18_011  棚卸数の原価への反映と食材管理マスタの改修(s-833) 同一発注日・複数納品日に対応 by 吉村
  * @version  Rev 18.12.18 保守対応・「isRegistered：発注入力済み検索かどうか」の取り扱いを修正 by 吉村
+ * @version  Rev 22.5.17　V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） by 横尾
  */
 class Thf460Controller extends BaseAspitHacchuController
 {

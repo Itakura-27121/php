@@ -269,6 +269,11 @@ td.td-hacchu-label {
     text-align: right;
 }
 
+.handling-end-mark-description {
+    color: red;
+    padding-left: 0px;
+}
+
 /*region loadMeisai用 */
 div.denpyo-number-container {
     margin: auto 0;
