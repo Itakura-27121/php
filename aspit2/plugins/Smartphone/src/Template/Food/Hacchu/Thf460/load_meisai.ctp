@@ -42,7 +42,7 @@ $formatFunc = function ($val, int $decimals): string {
             検索結果<span id="shokuzaiTotalCountText"><?= number_format($pagingData->total) ?></span>件の食材が対象となります。
             <?= $this->AspitFood->hidden("recordTotal", ["value" => $pagingData->total]) ?>
         </div>
-        <span class="handling-end-mark-description">★：このマークが付いている食材は、使用想定期間内に取扱いが終了となります。発注数にはご注意ください。</span>
+        <div class="handling-end-mark-description">★：このマークが付いている食材は、使用想定期間内に取扱いが終了となります。発注数にはご注意ください。</div>
         <span class="AmountModifyMark">＊</span>マークは未更新を表しています。
         <?php if ($existMultipleNouhinDate): ?>
             <div id="messageOfMultipleNouhinDate">
@@ -71,7 +71,10 @@ $formatFunc = function ($val, int $decimals): string {
                                     <div class="arrow-button arrow-right" data-key="<?= $key ?>"></div>
                                 </div>
                                 <span class="nowrap">食材名【規格】：</span>
-                                <span class="AmountModifyMark　td-handling-end-shokuzai-mark"><?php /* ★マーク */ ?></span>
+                                <span
+                                    class="AmountModifyMark handling-end-mark"><?= h(($row["取扱終了有無"] === "1" ? "★" : "")) ?></span>
+                                <?= $this->AspitFood->hidden("handlingEndShokuzaiFlg_" . $key, ["class" => "handling-end-shokuzai-flg", "value" => $row["取扱終了有無"]]) ?>
+                                </span>
                                 <span><?= h($row['企業食材名'] . ($row["規格"] !== "" ? "【" . $row['規格'] . "】" : "")) ?></span>
                                 <input type="hidden" class="kigyo-shokuzai-name" value="<?= h($row['企業食材名']) ?>"/>
                                 <input type="hidden" class="kikaku-name" value="<?= h($row['規格']) ?>"/>
