@@ -41,7 +41,7 @@ use Cake\Event\Event;
 class Thf460Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '18.12.18';
+    const REVISION = '22.5.17';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
