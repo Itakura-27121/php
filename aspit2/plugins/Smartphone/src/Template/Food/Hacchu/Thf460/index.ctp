@@ -23,6 +23,7 @@ use App\View\AspitFoodView;
  * @var string        $maxYear
  * @var mixed[]       $searchFormData
  * @var mixed[]       $mHacchuControl
+ * @version  Rev 22.5.17  V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） 新規作成 by 横尾
  */
 ?>
 
