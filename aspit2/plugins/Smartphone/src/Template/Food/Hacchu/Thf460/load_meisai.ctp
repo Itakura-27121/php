@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var int           $limit
  * @var bool          $existTanaoroshiNotInputOutOfPage
  * @var bool          $existMultipleNouhinDate
+ * @version  Rev 22.5.17  V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） 新規作成 by 横尾
  */
 
 /**
