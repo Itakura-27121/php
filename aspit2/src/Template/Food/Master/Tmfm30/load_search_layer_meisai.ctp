@@ -33,28 +33,13 @@ $this->loadHelper('AspitPaginator');
         <tbody>
         <?php foreach ($pagingData->data as $key => $row): ?>
             <tr>
-                <?php if ($requestData['multiple']): ?>
-                    <td class="table-cell-center searchLayerTableCodeCol">
-                        <input type="checkbox" class="checkbox" title="選択"
-                            <?= (in_array($row['code'], $currentSelected) ? 'checked' : ''); ?>
-                        />
-                    </td>
-                    <td class="table-cell-right">
-                        <span><?= h($row['code']) ?></span>
-                        <input type="hidden" class="record-value" value="<?= h($row['code']); ?>">
-                    </td>
-                    <td class="table-cell-left">
-                        <span><?= h($row['name']) ?></span>
-                    </td>
-                <?php else: ?>
-                    <td class="table-cell-right searchLayerTableCodeCol">
-                        <span class="link-text"><?= h($row['code']) ?></span>
-                        <input type="hidden" class="record-value" value="<?= h($row['code']); ?>">
-                    </td>
-                    <td class="table-cell-left">
-                        <span class="link-text"><?= h($row['name']) ?></span>
-                    </td>
-                <?php endif; ?>
+                <td class="table-cell-right searchLayerTableCodeCol">
+                    <span class="link-text"><?= h($row['code']) ?></span>
+                    <input type="hidden" class="record-value" value="<?= h($row['code']); ?>">
+                </td>
+                <td class="table-cell-left">
+                    <span class="link-text"><?= h($row['name']) ?></span>
+                </td>
             </tr>
         <?php endforeach; ?>
         </tbody>

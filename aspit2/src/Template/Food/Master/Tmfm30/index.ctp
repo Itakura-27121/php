@@ -2,6 +2,8 @@
 //インポート
 use App\Common\Enum\Food\CodeMethod;
 use App\View\AspitFoodView;
+use App\Common\Enum\PageLimit;
+
 
 /**
  * 「原価分析設定マスタ」の検索条件画面のCTPファイル。
@@ -29,7 +31,6 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandOpenWindowTmfm21" class="text-button command-button display-none">新規登録</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -78,17 +79,16 @@ use App\View\AspitFoodView;
             表示件数
         </td>
         <td>
-
+            <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
+            件
         </td>
     </tr>
     <tr>
-        <td class="criteria-cell-label-search" id="idTargetLabel">
+        <td class="criteria-cell-label-search" id="kigyoLabel">
             <label for="kigyoCode">企業名<?= $this->AspitFood->loupeIcon(); ?></label>
-            <input type="hidden" name="kigyoOrShiiresakiRowName" id="idKigyoOrShiiresakiRowName" value="企業名">
-
         </td>
         <td>
-            <?= $this->AspitFood->select('targetKigyoCode', $targetList, ['id' => 'idTargetSelectBox']) ?>
+            <?= $this->AspitFood->select('kigyoSelectBox', $targetList, ['id' => 'kigyoSelectBox']) ?>
             <input type="hidden" name="targetKigyoName" id="idTargetKigyoName" value="">
         </td>
     </tr>

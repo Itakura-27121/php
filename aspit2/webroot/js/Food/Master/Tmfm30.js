@@ -82,6 +82,26 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索ボタン（企業検索レイヤ）
                 asOnClickSearchTarget();
                 break;
+            case "meisai_first":
+            case "meisaiUnder_first":
+                //ページネーション処理（明細部）
+                asStartMeisaiPagination(this, "first");
+                break;
+            case "meisai_prev":
+            case "meisaiUnder_prev":
+                //ページネーション処理（明細部）
+                asStartMeisaiPagination(this, "prev");
+                break;
+            case "meisai_next":
+            case "meisaiUnder_next":
+                //ページネーション処理（明細部）
+                asStartMeisaiPagination(this, "next");
+                break;
+            case "meisai_last":
+            case "meisaiUnder_last":
+                //ページネーション処理（明細部）
+                asStartMeisaiPagination(this, "last");
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -98,10 +118,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 明細部イベント割り当て
      */
-    //ポップアップ（リンクテキスト）
-    $(document).on("click", "span.link-text", function () {
-        openWindowTmfm21($(this).data("code"));
-    });
+    //
+
 
     //TMFM20の画面を閉じるときにTMFM21の画面も閉じる
     $(window).on("unload", function () {
@@ -125,15 +143,15 @@ function afOnloadOnce() { // jshint ignore:line
         * イベントの割り当て
         */
     //企業検索レイヤ表示
-    $(document).on("click", "#idTargetLabel", function () {
-        aspit.openSearchLayerSpecial(1, URL_LOAD_SEARCH_LAYER, "#idTargetSelectBox");
+    $(document).on("click", "#kigyoLabel", function () {
+        aspit.openSearchLayerSpecial(1, URL_LOAD_SEARCH_LAYER, "#kigyoSelectBox");
     });
     //企業検索レイヤのページ移動
     $(document).on("change", "#searchTarget_meisai_page", function () {
         asSearchTargetMeisai(aspit.getFormData(searchTarget_meisaiForm, null, "page"));
     });
     //企業検索レイヤのリンク押下時処理
-    var $selectbox = $("#idTargetSelectBox");
+    var $selectbox = $("#kigyoSelectBox");
     $(document).on("click", "#searchTarget_meisaiContainer span.link-text", function () {
         var xValue = $(this).parent().parent().find("input.record-value").val();
         $selectbox.val(xValue).trigger("change");
@@ -141,7 +159,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //仕入先セレクト用
     var bushoCriteriaFactory = function () {
-        var kigyoCode = $("#idTargetSelectBox").val();
+        var kigyoCode = $("#kigyoSelectBox").val();
         return {
             "kigyoCode": 0,
         };
@@ -151,7 +169,7 @@ function afOnloadOnce() { // jshint ignore:line
         text: "全ての仕入先"
     }]);
     //企業セレクトの変更イベント
-    $(document).on("change", "#idTargetSelectBox", function () {
+    $(document).on("change", "#kigyoSelectBox", function () {
         dfd_shiiresaki();
     });
 
@@ -214,7 +232,25 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 function asToggleSearchBlock(vFlg) {
     aspit.toggleSearchBlock(vFlg);
 }
-
+/**
+ * 明細部のページネーション開始処理。
+ *
+ * @param vObj           押下ボタン<img> or 選択変更<select>
+ * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
+ */
+function asStartMeisaiPagination(vObj, vPaginatorName) {
+    var xPrevValue = vObj.prevValue;
+    //入力明細データを検証する
+    if (!afValidateMeisaiForm()) {
+        if (vObj.tagName.toLowerCase() === "select") {
+            vObj.value = xPrevValue;
+            vObj.prevValue = xPrevValue;
+        }
+        return;
+    }
+    //検索実行
+    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+}
 /**
  * コード・指定方法の変更時処理。
  */
@@ -266,17 +302,10 @@ function asOnClick_loadMeisai() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //分析グループCDを半角に変換
-    aspit.modifyZenkakuToHankaku($(searchForm.groupCodeFrom));
-    aspit.modifyZenkakuToHankaku($(searchForm.groupCodeTo));
-
     //入力検索条件を検証する
     if (!afValidate_loadMeisai()) {
         return;
     }
-
-    //クッキー値保存
-    aspit.saveCookie("groupCodeMethod", $(searchForm.groupCodeMethod).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -435,7 +464,7 @@ function asOnClickSearchTarget() {
     if (!afValidateSearchTarget()) {
         return;
     }
-    var xMergeData = [{"name": "currentSelected", "value": $("#idTargetLabel").val()}];
+    var xMergeData = [{"name": "currentSelected", "value": $("#kigyoLabel").val()}];
     asSearchTargetMeisai(aspit.getFormData(searchTarget_criteriaForm, xMergeData, null));
 }
 
