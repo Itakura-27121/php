@@ -88,18 +88,16 @@ use App\Common\Enum\PageLimit;
             <label for="kigyoCode">企業名<?= $this->AspitFood->loupeIcon(); ?></label>
         </td>
         <td>
-            <?= $this->AspitFood->select('kigyoSelectBox', $targetList, ['id' => 'kigyoSelectBox']) ?>
-            <input type="hidden" name="targetKigyoName" id="idTargetKigyoName" value="">
+            <?= $this->AspitFood->select('kigyoSelectBox', $targetList, ['id' => 'kigyoSelectBox', 'class' => 'width-full']) ?>
         </td>
     </tr>
 
     <tr>
-        <td class="criteria-cell-label-search" id="idKigyoSearch">
-            <label>仕入先</label>
-            <?php $this->addSearchLayerList('shiiresaki'); ?>
+        <td class="criteria-cell-label-search" id="shiiresakiLabel">
+            <label>仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
         </td>
         <td>
-            <?= $this->AspitFood->select('', $targetShiiresakiList, ['id' => 'shiiresaki', 'multiple' => true]) ?>
+            <?= $this->AspitFood->select('shiiresakiSelectBox', $targetShiiresakiList, ['id' => 'shiiresakiSelectBox', 'class' => 'width-full', 'multiple' => true]) ?>
         </td>
     </tr>
     <tr>

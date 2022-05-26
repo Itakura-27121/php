@@ -32,20 +32,30 @@ use App\Common\Item\PagingItem;
             <tbody>
             <?php foreach ($pagingData->data as $row): ?>
                 <tr>
+                    <?php if ($row['仕入先CD'] == 0): ?>
+                        <td colspan="2">
+                            <span class="link-text link-text-setting-layer">企業基本設定（<?= h($row['企業CD']) ?>：<?= h($row['企業略称']) ?>）</span>
+                            <input type="hidden" class="record-value" value="<?= implode(",", $row) ?>">
+                        </td>
+                    <?php else :?>
+                        <td>
+                            <span class="link-text link-text-setting-layer"><?= h($row['仕入先CD']) ?></span>
+                            <input type="hidden" class="record-value" value="<?= implode(",", $row) ?>">
+                        </td>
+                        <td>
+                            <span class="link-text link-text-setting-layer"><?= h($row['仕入先略称']) ?></span>
+                            <input type="hidden" class="record-value" value="<?= implode(",", $row) ?>">
+                        </td>
+                    <?php endif; ?>
+
                     <td>
-                        <?= h($row['仕入先CD']) ?>
+                        <?= h($row['削除予定猶予月数_取扱終了日']) ?><?= is_numeric(h($row['削除予定猶予月数_取扱終了日'])) == true ? "ヶ月" : "" ?>
                     </td>
                     <td>
-                        <?= h($row['仕入先略称']) ?>
+                        <?= h($row['削除予定猶予月数_最終更新日']) ?><?= is_numeric(h($row['削除予定猶予月数_最終更新日'])) == true ? "ヶ月" : "" ?>
                     </td>
                     <td>
-                        <?= h($row['削除予定猶予月数_取扱終了日']) ?>
-                    </td>
-                    <td>
-                        <?= h($row['削除予定猶予月数_最終更新日']) ?>
-                    </td>
-                    <td>
-                        <?= h($row['削除実行猶予月数']) ?>
+                        <?= h($row['削除実行猶予月数']) ?><?= is_numeric(h($row['削除実行猶予月数'])) == true ? "ヶ月" : "" ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

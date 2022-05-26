@@ -1,9 +1,12 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
+/*global URL_LOAD_INDEX_REDISPLAY: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_SEARCH_LAYER: false */
-/*global URL_LOAD_SEARCH_LAYER_MEISAI: false */
-/*global searchForm: false */
+/*global URL_LOAD_SEARCH_LAYER_KIGYO: false */
+/*global URL_LOAD_SEARCH_LAYER_MEISAI_KIGYO: false */
+/*global URL_LOAD_SEARCH_LAYER_SHIIRESAKI: false */
+/*global URL_LOAD_SEARCH_LAYER_MEISAI_SHIIRESAKI: false */
+/*global URL_LOAD_LAYER_DELETE_SETTING: false */
 /*global searchTarget_criteriaForm: false */
 /*global searchTarget_meisaiForm: false */
 
@@ -18,20 +21,17 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} groupCodeFrom
- * @property {Object} groupCodeTo
- * @property {Object} groupCodeMethod
- * @property {Object} groupName
  * @property {Object} pageLimit
+ * @property {Object} kigyoCode
+ * @property {Object} shiiresakiCode
+ * @property {Object} settei
  */
 
 // ポップアップウィンドウ
-var windowTmfm21;
 
 //region 共通定義の上書き関数
 //セレクトボックス用のDeferredインタフェース
-var dfd_kigyoPkey;
-var dfd_shiiresaki;
+
 
 /**
  * 画面個別の画面ロード時処理。１回だけ読み込まれる。
@@ -80,7 +80,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "searchTarget_actionSearch":
                 //検索ボタン（企業検索レイヤ）
-                asOnClickSearchTarget();
+                asOnClickSearchTargetKigyo();
+                break;
+            case "searchTarget_actionSearch_shiiresaki":
+                //検索ボタン（仕入先検索レイヤ）
+                asOnClickSearchTargetShiiresaki();
                 break;
             case "meisai_first":
             case "meisaiUnder_first":
@@ -120,35 +124,16 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //
 
-
-    //TMFM20の画面を閉じるときにTMFM21の画面も閉じる
-    $(window).on("unload", function () {
-        if (windowTmfm21) {
-            windowTmfm21.close();
-        }
-    });
-//店舗セレクト用
-    var tenpoCriteriaFactory = function () {
-        return {"kigyoCode": 0};
-    };
-    dfd_kigyoPkey = aspit.createSelectboxDeferred("tenpo", "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
-        value: "0",
-        text: "全ての店舗"
-    }]);
-    /*--------------------
-        * 検索レイヤ表示用
-        */
-    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyoPkey", "pkey", "name", tenpoCriteriaFactory);
     /*--------------------
         * イベントの割り当て
         */
     //企業検索レイヤ表示
     $(document).on("click", "#kigyoLabel", function () {
-        aspit.openSearchLayerSpecial(1, URL_LOAD_SEARCH_LAYER, "#kigyoSelectBox");
+        aspit.openSearchLayerSpecial(1, URL_LOAD_SEARCH_LAYER_KIGYO, "#kigyoSelectBox");
     });
     //企業検索レイヤのページ移動
     $(document).on("change", "#searchTarget_meisai_page", function () {
-        asSearchTargetMeisai(aspit.getFormData(searchTarget_meisaiForm, null, "page"));
+        asSearchTargetMeisaiKigyo(aspit.getFormData(searchTarget_meisaiForm, null, "page"));
     });
     //企業検索レイヤのリンク押下時処理
     var $selectbox = $("#kigyoSelectBox");
@@ -157,20 +142,37 @@ function afOnloadOnce() { // jshint ignore:line
         $selectbox.val(xValue).trigger("change");
         aspit.closeLayer(1);
     });
-    //仕入先セレクト用
-    var bushoCriteriaFactory = function () {
-        var kigyoCode = $("#kigyoSelectBox").val();
-        return {
-            "kigyoCode": 0,
-        };
-    };
-    dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "pkey", "name", bushoCriteriaFactory, "0", false, [{
-        value: "0",
-        text: "全ての仕入先"
-    }]);
     //企業セレクトの変更イベント
     $(document).on("change", "#kigyoSelectBox", function () {
-        dfd_shiiresaki();
+        var xMergeData = [{"name": "currentSelected", "value": $("#kigyoLabel").val()}];
+      //  asChangeShiiresaki(aspit.getFormData(searchForm, xMergeData, null));
+    });
+
+    //仕入先検索レイヤ表示
+    $(document).on("click", "#shiiresakiLabel", function () {
+        aspit.openSearchLayerSpecial(1, URL_LOAD_SEARCH_LAYER_SHIIRESAKI, "#shiiresakiSelectBox");
+    });
+    //仕入先検索レイヤのページ移動
+    $(document).on("change", "#searchTarget_meisai_page", function () {
+        var xMergeData = [{"name": "currentSelected", "value": $("#shiiresakiLabel").val()}];
+        asSearchTargetMeisaiShiiresaki(aspit.getFormData(searchForm, xMergeData, "page"));
+    });
+    //仕入検索レイヤのチェックボックス選択時処理
+    var $checkbox = $("#shiiresakiSelectBox");
+    $(document).on("change", "#searchTarget_meisaiContainer input.checkbox", function () {
+        var xValue = [];
+        $("#searchTarget_meisaiContainer input.checkbox").filter(":checked").each(function() {
+             xValue.push($(this).parent().parent().find("input.record-value").val());
+        });
+        $checkbox.val(xValue).trigger("change");
+    });
+
+    //明細リンク押下時処理
+    $(document).on("click", ".link-text-setting-layer", function () {
+        //仕入先CD取得
+        var str = $(this).parent().parent().find("input.record-value").val();
+        var xValue = str.split(",");
+        asOnClick_loadLayerDeleteSetting(xValue);
     });
 
     return true;
@@ -192,7 +194,9 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
-    $("input[name=groupCodeMethod]").val([aspit.loadCookie("groupCodeMethod", 4)]);
+    $("#shiiresakiSelectBox").val(0).trigger("change");
+
+    // $("input[name=groupCodeMethod]").val([aspit.loadCookie("groupCodeMethod", 4)]);
     //表示制御
     asToggleSearchBlock(true);
     asChangeGroupCodeMethod();
@@ -232,6 +236,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 function asToggleSearchBlock(vFlg) {
     aspit.toggleSearchBlock(vFlg);
 }
+
 /**
  * 明細部のページネーション開始処理。
  *
@@ -251,6 +256,7 @@ function asStartMeisaiPagination(vObj, vPaginatorName) {
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
+
 /**
  * コード・指定方法の変更時処理。
  */
@@ -308,6 +314,7 @@ function asOnClick_loadMeisai() {
     }
 
     //検索実行
+
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
 
@@ -436,36 +443,30 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 //endregion
 
-//region openWindowTmfm21用の関数（tmfm21のポップアップ）
-
-/**
- * 原価分析グループ登録画面表示処理。
- *
- * @param groupCode 登録画面に渡す分析グループコード情報
- */
-function openWindowTmfm21(groupCode) {
-    if (windowTmfm21 != null && !windowTmfm21.closed) {
-        windowTmfm21.close();
-    }
-
-    $(openWindowTmfm21Form.groupCode).val(groupCode);
-
-    windowTmfm21 = aspit.openWindow("", "windowTmfm21", 1100, 600);
-
-    openWindowTmfm21Form.submit();
-}
-
 /**
  * 検索ボタン（企業検索レイヤ）押下時処理。
  */
-function asOnClickSearchTarget() {
+function asOnClickSearchTargetKigyo() {
 
     //入力検索条件を検証する
     if (!afValidateSearchTarget()) {
         return;
     }
     var xMergeData = [{"name": "currentSelected", "value": $("#kigyoLabel").val()}];
-    asSearchTargetMeisai(aspit.getFormData(searchTarget_criteriaForm, xMergeData, null));
+    asSearchTargetMeisaiKigyo(aspit.getFormData(searchTarget_criteriaForm, xMergeData, null));
+}
+
+/**
+ * 検索ボタン（仕入先検索レイヤ）押下時処理。
+ */
+function asOnClickSearchTargetShiiresaki() {
+
+    //入力検索条件を検証する
+    if (!afValidateSearchTarget()) {
+        return;
+    }
+    var xMergeData = [{"name": "currentSelected", "value": $("#shiiresakiLabel").val()}];
+    asSearchTargetMeisaiShiiresaki(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 /**
@@ -502,7 +503,7 @@ function afValidateSearchTarget() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function asSearchTargetMeisai(vData) {
+function asSearchTargetMeisaiKigyo(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細部をクリア
@@ -510,8 +511,8 @@ function asSearchTargetMeisai(vData) {
     //Ajax呼び出し
     aspit.load({
         selector: "#searchTarget_meisaiContainer"
-        , name: "asSearchTargetMeisai"
-        , url: URL_LOAD_SEARCH_LAYER_MEISAI
+        , name: "asSearchTargetMeisaiKigyo"
+        , url: URL_LOAD_SEARCH_LAYER_MEISAI_KIGYO
         , data: vData
         , success: function () {
             //明細表示＆縦位置調整
@@ -529,4 +530,114 @@ function asSearchTargetMeisai(vData) {
     });
 }
 
+/**
+ * 検索ボタン（仕入先検索レイヤ）押下時処理（入力条件検証済）。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function asSearchTargetMeisaiShiiresaki(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細部をクリア
+    $("#searchTarget_meisaiContainer").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#searchTarget_meisaiContainer"
+        , name: "asSearchTargetMeisaiShiiresaki"
+        , url: URL_LOAD_SEARCH_LAYER_MEISAI_SHIIRESAKI
+        , data: vData
+        , success: function () {
+            //明細表示＆縦位置調整
+            var $xLayerContainer = $("#layerLevel1Container");
+            aspit.adjustLayerVerticalPosition($xLayerContainer, vData["layerTop"]);
+
+        }
+        , error: function (responseText) {
+            //Ajaxエラー
+            $("body").empty().append(responseText);
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 企業変更時、仕入先再表示。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function asChangeShiiresaki(vData) {
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asChangeShiiresaki"
+        , url: URL_LOAD_INDEX_REDISPLAY
+        , data: vData
+        , success: function (json) {
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //正常時
+                $("#idPreviewShoriId").val(json.previewShoriId);
+                asSearchHistory(aspit.getFormData(searchForm, null, null));
+            } else {
+                //異常時
+                asShowMainMessage(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+/**
+ * 削除条件設定レイヤー表示
+ *
+ */
+function asOnClick_loadLayerDeleteSetting(vValue) {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    var xMergeData = [];
+    xMergeData.push({"name": "kigyoCode", "value": vValue[0]});
+    xMergeData.push({"name": "kigyoName", "value": vValue[1]});
+    xMergeData.push({"name": "shiiresakiCode", "value": vValue[2]});
+    xMergeData.push({"name": "shiiresakiName", "value": vValue[3]});
+    xMergeData.push({"name": "toriatsukaiEndDay", "value": vValue[4]});
+    xMergeData.push({"name": "lastUpdateDay", "value": vValue[5]});
+    xMergeData.push({"name": "yuuyoKikan", "value": vValue[6]});
+
+    var vData = aspit.getFormData(null, xMergeData, null);
+
+    //レイヤ表示
+    var xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "asOnClick_loadLayerDeleteSetting"
+        , url: URL_LOAD_LAYER_DELETE_SETTING
+        , data: vData
+        , success: function () {
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel);
+        }
+        , error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
 //endregion

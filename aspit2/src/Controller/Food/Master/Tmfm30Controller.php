@@ -15,8 +15,12 @@ use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
+use App\Controller\Food\Master\Dao\Tmf610Dao;
 use App\Controller\Food\Master\Dao\Tmfm10Dao;
 use App\Controller\Food\Master\Dao\Tmfm30Dao;
+use Cake\Http\Response;
+use Exception;
+
 
 /**
  * 「原価分析設定マスタ」画面の業務画面コントローラー。
@@ -75,13 +79,14 @@ class tmfm30Controller extends BaseAspitMasterController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(13073, 0);
+            parent::initializeForIndexPage(13075, 0);
 
             //企業データの抽出
             $targetList = $dao->selectKigyoDataList();
 
             //仕入先データの抽出
-            $targetShiiresakiList = $dao->selectShiiresakiDataList((int)'52526');
+            $targetShiiresakiList = array(0 => '全ての仕入先');
+            $targetShiiresakiList += $dao->selectShiiresakiDataList((int)array_keys($targetList)[0]);
 
 
         } catch (AspitException $e) {
@@ -91,23 +96,28 @@ class tmfm30Controller extends BaseAspitMasterController
         }
 
         $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfm30', 'loadMeisai');
-        $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER', 'tmfm30', 'loadSearchLayer');
-        $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER_MEISAI', 'tmfm30', 'loadSearchLayerMeisai');
+        $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER_KIGYO', 'tmfm30', 'loadSearchLayerKigyo');
+        $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER_MEISAI_KIGYO', 'tmfm30', 'loadSearchLayerMeisaiKigyo');
+        $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER_SHIIRESAKI', 'tmfm30', 'loadSearchLayerShiiresaki');
+        $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER_MEISAI_SHIIRESAKI', 'tmfm30', 'loadSearchLayerMeisaiShiiresaki');
+        $this->addJsUrlParameter('URL_LOAD_INDEX_REDISPLAY', 'tmfm30', 'indexRedisplay');
+        $this->addJsUrlParameter('URL_LOAD_LAYER_DELETE_SETTING', 'tmfm30', 'loadLayerDeleteSetting');
+
+
         //View変数の初期化
         $this->set(compact('searchFormData', 'targetList', 'targetShiiresakiList'));
     }
 
-
     /**
-     * 明細画面HTML読み込み処理。
+     * 検索条件画面初期表示。
      *
-     * URL:/ASPIT_BASE/food/master/tmfm30/loadMeisai で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmfm30/indexRedisplay で呼ばれる。
      */
-    public function loadMeisai()
+    public function indexRedisplay()
     {
         $this->logger->debug('Tmfm30Controller->loadMeisai：企業の検索レイヤ明細表示');
         $requestData = $this->request->getData() + ['limit' => '', 'page' => '1'];
-       // $currentSelected = explode(',', $requestData['currentSelected']);
+        $currentSelected = explode(',', $requestData['currentSelected']);
         $resultMessage = '';
         $dao = new Tmfm30Dao($this);
         // リストデータ取得処理
@@ -123,7 +133,47 @@ class tmfm30Controller extends BaseAspitMasterController
                 $pagingData->page = (int)$requestData['page'];
             }
             //pagingDataの取得
-                $pagingData = $dao->selectMeisai($pagingData);
+            $pagingData = $dao->selectShiiresakiData((int)'52526');
+
+            $this->logger->debug('SearchlayerController->loadLayerMeisai：pagingData：' . var_export($pagingData, TRUE));
+            if ($pagingData->total === 0) {
+                $resultMessage = $this->getMessage(CODE_NO_RECORD);
+            }
+            $this->set(compact('requestData', 'pagingData', 'resultMessage', 'currentSelected'));
+        } catch (AspitException $e) {
+            $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
+            $this->viewBuilder()->setTemplate("error");
+            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
+            $this->set(compact('resultMessage'));
+        }
+    }
+
+    /**
+     * 明細画面HTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfm30/loadMeisai で呼ばれる。
+     */
+    public function loadMeisai()
+    {
+        $this->logger->debug('Tmfm30Controller->loadMeisai：企業の検索レイヤ明細表示');
+        $requestData = $this->request->getData() + ['limit' => '', 'page' => '1'];
+        // $currentSelected = explode(',', $requestData['currentSelected']);
+        $resultMessage = '';
+        $dao = new Tmfm30Dao($this);
+        // リストデータ取得処理
+        try {
+            $pagingData1 = new PagingItem();
+            if (!($requestData['limit'])) {
+                //初回は１ページ目を表示
+                $pagingData1->limit = (int)$requestData['pageLimit'];
+                $pagingData1->page = 1;
+            } else {
+                //指定ページへのページネーション
+                $pagingData1->limit = (int)$requestData['limit'];
+                $pagingData1->page = (int)$requestData['page'];
+            }
+            //pagingDataの取得
+            $pagingData = $dao->selectMeisai($requestData, $pagingData1);
 
             $this->logger->debug('SearchlayerController->loadLayerMeisai：pagingData：' . var_export($pagingData, TRUE));
             if ($pagingData->total === 0) {
@@ -184,7 +234,7 @@ class tmfm30Controller extends BaseAspitMasterController
      *
      * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer で呼ばれる。
      */
-    public function loadSearchLayer()
+    public function loadSearchLayerKigyo()
     {
         $this->logger->debug('Tmfm30Controller->loadSearchLayer：企業の検索レイヤ表示');
         $requestData = $this->request->getData();
@@ -197,7 +247,7 @@ class tmfm30Controller extends BaseAspitMasterController
      *
      * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer-meisai で呼ばれる。
      */
-    public function loadSearchLayerMeisai()
+    public function loadSearchLayerMeisaiKigyo()
     {
         $this->logger->debug('Tmfm30Controller->loadMeisai：企業の検索レイヤ明細表示');
         $requestData = $this->request->getData() + ['limit' => '', 'page' => '1'];
@@ -230,6 +280,109 @@ class tmfm30Controller extends BaseAspitMasterController
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->set(compact('resultMessage'));
         }
+    }
+
+    /**
+     * 仕入先検索レイヤ表示
+     *
+     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer で呼ばれる。
+     */
+    public function loadSearchLayerShiiresaki()
+    {
+        $this->logger->debug('Tmfm30Controller->loadSearchLayer：仕入先検索レイヤ表示');
+        $requestData = $this->request->getData();
+        $workUserType = $this->getAspitSession()->workUserType();
+        $this->set(compact('requestData', 'workUserType'));
+    }
+
+    /**
+     * 仕入先検索レイヤ明細表示
+     *
+     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer-meisai で呼ばれる。
+     */
+    public function loadSearchLayerMeisaiShiiresaki()
+    {
+        $this->logger->debug('Tmfm30Controller->loadMeisai：企業の検索レイヤ明細表示');
+        $requestData = $this->request->getData() + ['limit' => '', 'page' => '1'];
+
+        $resultMessage = '';
+        $dao = new Tmfm30Dao($this);
+        // リストデータ取得処理
+        try {
+            $pagingData = new PagingItem();
+            if (!($requestData['limit'])) {
+                //初回は１ページ目を表示
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
+            } else {
+                //指定ページへのページネーション
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
+            }
+
+            //pagingDataの取得
+            $pagingData = $dao->selectShiiresakiDataListPaging((int)$requestData['kigyoSelectBox'], $pagingData);
+
+            $this->logger->debug('SearchlayerController->loadLayerMeisai：pagingData：' . var_export($pagingData, TRUE));
+            if ($pagingData->total === 0) {
+                $resultMessage = $this->getMessage(CODE_NO_RECORD);
+            }
+            $this->set(compact('requestData', 'pagingData', 'resultMessage'));
+        } catch (AspitException $e) {
+            $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
+            $this->viewBuilder()->setTemplate("error");
+            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
+            $this->set(compact('resultMessage'));
+        }
+    }
+
+    /**
+     * 削除条件設定レイヤ表示
+     *
+     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer で呼ばれる。
+     */
+    public function loadLayerDeleteSetting()
+    {
+        $this->logger->debug('Tmfm30Controller->loadSearchLayer：削除条件設定レイヤ表示');
+        $requestData = $this->request->getData();
+
+        $resultMessage = '';
+        $deletePeriodList = [
+            0  => '使用しない',
+            1  => '1ヶ月',
+            2  => '2ヶ月',
+            3  => '3ヶ月',
+            4  => '4ヶ月',
+            5  => '5ヶ月',
+            6  => '6ヶ月',
+            7  => '7ヶ月',
+            8  => '8ヶ月',
+            9  => '9ヶ月',
+            10 => '10ヶ月',
+            11 => '11ヶ月',
+            12 => '12ヶ月',
+            24 => '24ヶ月',
+            36 => '36ヶ月',
+            48 => '48ヶ月',
+            60 => '60ヶ月',
+        ];
+        $deleteYuyoList = [
+            1  => '1ヶ月',
+            2  => '2ヶ月',
+            3  => '3ヶ月',
+            4  => '4ヶ月',
+            5  => '5ヶ月',
+            6  => '6ヶ月',
+            7  => '7ヶ月',
+            8  => '8ヶ月',
+            9  => '9ヶ月',
+            10 => '10ヶ月',
+            11 => '11ヶ月',
+            12 => '12ヶ月',
+            0  => '無し',
+        ];
+
+        $this->set(compact('requestData', 'resultMessage', 'deletePeriodList', 'deleteYuyoList'));
     }
     //endregion
 }
