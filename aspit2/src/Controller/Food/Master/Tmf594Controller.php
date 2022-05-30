@@ -28,11 +28,12 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @version  Rev 22.5.30   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加(s-1083) by 川上
  */
 class Tmf594Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '18.8.3-6';
+    const REVISION = '22.5.30';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 

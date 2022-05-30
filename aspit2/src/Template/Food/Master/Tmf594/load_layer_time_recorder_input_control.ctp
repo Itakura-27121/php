@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * @var int           $usingCount
  * @var array         $resultList
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @version  Rev 22.5.30   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加(s-1083) by 川上
  */
 ?>
 
@@ -65,7 +66,7 @@ use App\View\AspitFoodView;
                         個人認証方式
                     </td>
                     <td colspan="2">
-                        <?= $this->AspitFood->radio('ownerCertificationMethod', ['0' => 'なし', '1' => 'パスワード', '2' => '静紋', '3' => '静紋（常時）'], ['val' => $resultList['個人認証方式ﾌﾗｸﾞ']]); ?>
+                        <?= $this->AspitFood->radio('ownerCertificationMethod', ['0' => 'なし', '1' => 'パスワード', '2' => '静紋', '3' => '静紋（常時）', '4' => '顔認証', '5' => '顔認証（常時）'], ['val' => $resultList['個人認証方式ﾌﾗｸﾞ']]); ?>
                     </td>
                 </tr>
                 <tr>
