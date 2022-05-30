@@ -105,7 +105,7 @@ use App\Common\Enum\PageLimit;
             設定
         </td>
         <td>
-            <?= $this->AspitFood->radio('settei', ['0' => '設定済み', '1' => '未設定', '2' => '全て']); ?>
+            <?= $this->AspitFood->radio('setting', ['0' => '設定済み', '1' => '未設定', '2' => '全て'],['id' => 'setting','val' =>'2']); ?>
         </td>
     </tr>
 </table>

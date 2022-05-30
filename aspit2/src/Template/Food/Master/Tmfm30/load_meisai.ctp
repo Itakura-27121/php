@@ -30,17 +30,20 @@ use App\Common\Item\PagingItem;
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($pagingData->data as $row): ?>
-                <tr>
+            <?php foreach ($pagingData->data as $key => $row): ?>
+                <tr id="detailTr_<?= $key ?>">
                     <?php if ($row['仕入先CD'] == 0): ?>
                         <td colspan="2">
-                            <span class="link-text link-text-setting-layer">企業基本設定（<?= h($row['企業CD']) ?>：<?= h($row['企業略称']) ?>）</span>
-                            <input type="hidden" class="record-value" value="<?= implode(",", $row) ?>">
+                            <span class="link-text link-text-setting-layer" id="link-text-setting-layer_<?= $key ?>">企業基本設定（<?= h($row['企業CD']) ?>：<?= h($row['企業略称']) ?>）</span>
+                            <input type="hidden" class="record-value" id="record-value_<?= $key ?>" value="<?= implode(",", $row) ?>">
+                            <input type="hidden" id="shiiresakiCode_<?= $key ?>" value="<?= h($row['仕入先CD']) ?>">
                         </td>
                     <?php else :?>
                         <td>
                             <span class="link-text link-text-setting-layer"><?= h($row['仕入先CD']) ?></span>
-                            <input type="hidden" class="record-value" value="<?= implode(",", $row) ?>">
+                            <input type="hidden" class="record-value" id="record-value_<?= $key ?>" value="<?= implode(",", $row) ?>">
+                            <input type="hidden" id="shiiresakiCode_<?= $key ?>" value="<?= h($row['仕入先CD']) ?>">
+
                         </td>
                         <td>
                             <span class="link-text link-text-setting-layer"><?= h($row['仕入先略称']) ?></span>

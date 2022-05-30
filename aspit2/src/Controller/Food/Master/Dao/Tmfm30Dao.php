@@ -160,67 +160,205 @@ SQL;
      * 明細検索処理
      *
      * @param array      $criteria
-     * @param PagingItem $pagingData1
+     * @param PagingItem $pagingData
      * @return PagingItem
      * @throws AspitException DBエラー発生時
      */
-    public function selectMeisai(array $criteria, PagingItem $pagingData1): PagingItem
+    public function selectMeisai(array $criteria, PagingItem $pagingData): PagingItem
     {
+        $shiiresakiCode = implode(",", $criteria['shiiresakiSelectBox']);
 
         //SQL構築
-        $sql = <<<SQL
-        SELECT
- M_企業食材削除条件.企業CD
-,M_企業.企業略称
-,M_企業食材削除条件.仕入先CD
-,M_企業仕入先.仕入先略称
-,M_企業食材削除条件.削除予定猶予月数_取扱終了日
-,M_企業食材削除条件.削除予定猶予月数_最終更新日
-,M_企業食材削除条件.削除実行猶予月数
- FROM M_企業食材削除条件 WITH(NOLOCK)
- LEFT JOIN M_企業仕入先 WITH(NOLOCK)
- ON M_企業仕入先.仕入先CD=M_企業食材削除条件.仕入先CD
-    AND M_企業仕入先.企業CD=M_企業食材削除条件.企業CD
- LEFT JOIN M_企業 WITH(NOLOCK)
- ON M_企業.企業CD=M_企業食材削除条件.企業CD
- WHERE M_企業食材削除条件.企業CD = :kigyoCode1
-    AND M_企業食材削除条件.仕入先CD in( :shiiresakiCode1
-)
-UNION All
+        $sql = "";
 
-SELECT
- M_企業.企業CD
-,M_企業.企業略称
-,M_企業仕入先.仕入先CD
-,M_企業仕入先.仕入先略称
-,M_企業食材削除条件.削除予定猶予月数_取扱終了日
-,M_企業食材削除条件.削除予定猶予月数_最終更新日
-,M_企業食材削除条件.削除実行猶予月数
- FROM M_企業 WITH(NOLOCK)
- LEFT JOIN M_企業仕入先 WITH(NOLOCK)
- ON M_企業仕入先.企業CD=M_企業.企業CD
+        $sql .= " SELECT * FROM( ";
 
- LEFT JOIN M_企業食材削除条件 WITH(NOLOCK)
- ON M_企業食材削除条件.企業CD=M_企業.企業CD
-    AND M_企業食材削除条件.仕入先CD=M_企業仕入先.仕入先CD
+        $sql .= " SELECT ";
+        $sql .= " M_企業.企業CD ";
+        $sql .= " ,M_企業.企業略称 ";
+        $sql .= " ,0 AS 仕入先CD ";
+        $sql .= " ,NULL AS 仕入先略称 ";
+        $sql .= " ,M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 ";
+        $sql .= " ,M_企業食材削除条件 . 削除予定猶予月数_最終更新日 ";
+        $sql .= " ,M_企業食材削除条件 . 削除実行猶予月数 ";
+        $sql .= " FROM M_企業 WITH(NOLOCK) ";
+        $sql .= " LEFT JOIN M_企業食材削除条件 WITH(NOLOCK) ";
+        $sql .= " ON M_企業食材削除条件 . 企業CD = M_企業 . 企業CD ";
+        if ($criteria['shiiresakiSelectBox'][0] != '0') {
+            $sql .= " AND M_企業食材削除条件 . 仕入先CD in( :shiiresakiCode0 ";
+            $sql .= " ) ";
+        } else {
+            $sql .= " AND M_企業食材削除条件 . 仕入先CD = 0 ";
+        }
+//        $sql .= " WHERE(M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 IS NOT NULL ";
+//        $sql .= " AND M_企業食材削除条件 . 削除予定猶予月数_最終更新日 IS NOT NULL ";
+//        $sql .= " AND M_企業食材削除条件 . 削除実行猶予月数 IS NOT NULL ) ";
+        $sql .= " WHERE M_企業 . 企業CD = :kigyoCode0 ";
 
- where M_企業.企業CD = :kigyoCode2
-    AND M_企業仕入先.仕入先CD in(:shiiresakiCode2
-)
-SQL;
+
+        $sql .= " UNION ";
+
+
+        $sql .= " SELECT ";
+        $sql .= " M_企業食材削除条件 . 企業CD ";
+        $sql .= " ,M_企業 . 企業略称 ";
+        $sql .= " ,M_企業食材削除条件 . 仕入先CD ";
+        $sql .= " ,M_企業仕入先 . 仕入先略称 ";
+        $sql .= " ,M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 ";
+        $sql .= " ,M_企業食材削除条件 . 削除予定猶予月数_最終更新日 ";
+        $sql .= " ,M_企業食材削除条件 . 削除実行猶予月数 ";
+        $sql .= " FROM M_企業食材削除条件 WITH(NOLOCK) ";
+        $sql .= " LEFT JOIN M_企業仕入先 WITH(NOLOCK) ";
+        $sql .= " ON M_企業仕入先 . 仕入先CD = M_企業食材削除条件 . 仕入先CD ";
+        $sql .= " AND M_企業仕入先 . 企業CD = M_企業食材削除条件 . 企業CD ";
+        $sql .= " LEFT JOIN M_企業 WITH(NOLOCK) ";
+        $sql .= " ON M_企業 . 企業CD = M_企業食材削除条件 . 企業CD ";
+        $sql .= " WHERE M_企業食材削除条件 . 企業CD = :kigyoCode1 ";
+        if ($criteria['shiiresakiSelectBox'][0] != '0') {
+            $sql .= " AND M_企業食材削除条件 . 仕入先CD in( :shiiresakiCode1 ";
+            $sql .= " ) ";
+        }
+//        if ($criteria['setting'] == '0') {
+//            $sql .= " AND (M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 IS NOT NULL ";
+//            $sql .= " AND M_企業食材削除条件 . 削除予定猶予月数_最終更新日 IS NOT NULL ";
+//            $sql .= " AND M_企業食材削除条件 . 削除実行猶予月数 IS NOT NULL ) ";
+//        }
+//        if ($criteria['setting'] == '1') {
+//            $sql .= " AND (M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 IS NULL ";
+//            $sql .= " OR M_企業食材削除条件 . 削除予定猶予月数_最終更新日 IS NULL ";
+//            $sql .= " OR M_企業食材削除条件 . 削除実行猶予月数 IS NULL ) ";
+//        }
+        $sql .= " UNION ";
+
+        $sql .= " SELECT ";
+        $sql .= " M_企業 . 企業CD ";
+        $sql .= " ,M_企業 . 企業略称 ";
+        $sql .= " ,M_企業仕入先 . 仕入先CD ";
+        $sql .= " ,M_企業仕入先 . 仕入先略称 ";
+        $sql .= " ,M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 ";
+        $sql .= " ,M_企業食材削除条件 . 削除予定猶予月数_最終更新日 ";
+        $sql .= " ,M_企業食材削除条件 . 削除実行猶予月数 ";
+        $sql .= " FROM M_企業 WITH(NOLOCK) ";
+        $sql .= " LEFT JOIN M_企業仕入先 WITH(NOLOCK) ";
+        $sql .= " ON M_企業仕入先 . 企業CD = M_企業 . 企業CD ";
+
+        $sql .= " LEFT JOIN M_企業食材削除条件 WITH(NOLOCK) ";
+        $sql .= " ON M_企業食材削除条件 . 企業CD = M_企業 . 企業CD ";
+        $sql .= " AND M_企業食材削除条件 . 仕入先CD = M_企業仕入先 . 仕入先CD ";
+
+        $sql .= " where M_企業 . 企業CD = :kigyoCode2 ";
+        if ($criteria['shiiresakiSelectBox'][0] != '0') {
+            $sql .= " AND M_企業仕入先 . 仕入先CD in(:shiiresakiCode2 ";
+            $sql .= " ) ";
+        }
+//        if ($criteria['setting'] == '0') {
+//            $sql .= " AND (M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 IS NOT NULL ";
+//            $sql .= " AND M_企業食材削除条件 . 削除予定猶予月数_最終更新日 IS NOT NULL ";
+//            $sql .= " AND M_企業食材削除条件 . 削除実行猶予月数 IS NOT NULL ) ";
+//        }
+//        if ($criteria['setting'] == '1') {
+//            $sql .= " AND (M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 IS NULL ";
+//            $sql .= " OR M_企業食材削除条件 . 削除予定猶予月数_最終更新日 IS NULL ";
+//            $sql .= " OR M_企業食材削除条件 . 削除実行猶予月数 IS NULL ) ";
+//        }
+
+        $sql .= " ) AS 検索対象 ";
+        if ($criteria['setting'] == '0') {
+            $sql .= " WHERE(検索対象 . 削除予定猶予月数_取扱終了日 IS NOT NULL ";
+            $sql .= " AND 検索対象 . 削除予定猶予月数_最終更新日 IS NOT NULL ";
+            $sql .= " AND 検索対象 . 削除実行猶予月数 IS NOT NULL ) ";
+        }
+        if ($criteria['setting'] == '1') {
+            $sql .= " WHERE(検索対象 . 削除予定猶予月数_取扱終了日 IS NULL ";
+            $sql .= " OR 検索対象 . 削除予定猶予月数_最終更新日 IS NULL ";
+            $sql .= " OR 検索対象 . 削除実行猶予月数 IS NULL ) ";
+        }
+
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode0', $criteria['kigyoSelectBox']);
         $stmt->bindIntValue('kigyoCode1', $criteria['kigyoSelectBox']);
         $stmt->bindIntValue('kigyoCode2', $criteria['kigyoSelectBox']);
-        $stmt->bindStrValue('shiiresakiCode1', implode(",", $criteria['shiiresakiSelectBox']));
-        $stmt->bindStrValue('shiiresakiCode2', implode(",", $criteria['shiiresakiSelectBox']));
-
+        if ($criteria['shiiresakiSelectBox'][0] != '0') {
+            $stmt->bindStrValue('shiiresakiCode0', $shiiresakiCode);
+            $stmt->bindStrValue('shiiresakiCode1', $shiiresakiCode);
+            $stmt->bindStrValue('shiiresakiCode2', $shiiresakiCode);
+        }
 
         //データ抽出
-        $pagingData2 = $stmt->selectPageData($pagingData1);
+        $pagingData = $stmt->selectPageData($pagingData);
         $stmt = NULL;
 
-        return $pagingData2;
+        return $pagingData;
+    }
+
+    /**
+     * [M_企業食材削除条件]削除処理
+     *
+     * @param array $dataList 更新値
+     * @return int 削除数
+     * @throws AspitDatabaseException
+     */
+    public function deleteDeleteSetting(array $dataList): int
+    {
+        $sql = <<<SQL
+DELETE FROM M_企業食材削除条件
+WHERE M_企業食材削除条件.企業CD = :kigyoCode
+  AND M_企業食材削除条件.仕入先CD = :shiiresakiCode
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $dataList['kigyoCode']);
+        $stmt->bindIntValue('shiiresakiCode', $dataList['shiiresakiCode']);
+        //SQL実行
+        $rowCount = $stmt->executeSql();
+        return $rowCount;
+    }
+
+    /**
+     * [M_企業食材削除条件]登録処理
+     *
+     * @param array $dataList 登録用データ
+     * @return int 登録数
+     * @throws AspitDatabaseException
+     */
+    public function insertDeleteSetting(array $dataList): int
+    {
+        $sql = <<<SQL
+INSERT INTO M_企業食材削除条件 (
+  企業CD
+  ,仕入先CD
+  ,削除予定猶予月数_取扱終了日
+  ,削除予定猶予月数_最終更新日
+  ,削除実行猶予月数
+  ,ﾕｰｻﾞID
+  ,更新日付
+)
+VALUES (
+  :kigyoCode
+  , :shiiresakiCode
+  , :toriatsukaiEndDay
+  , :lastUpdateDay
+  , :yuuyoKikan
+  , :userId
+  , :updateDatetime
+)
+
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $dataList['kigyoCode']);
+        $stmt->bindIntValue('shiiresakiCode', $dataList['shiiresakiCode']);
+        $stmt->bindStrValue('toriatsukaiEndDay', $dataList['toriatsukaiEndDay']);
+        $stmt->bindStrValue('lastUpdateDay', $dataList['lastUpdateDay']);
+        $stmt->bindStrValue('yuuyoKikan', $dataList['yuuyoKikan']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDatetime', $dataList['updateDatetime']);
+
+        //SQL実行
+        $rowCount = $stmt->executeSql();
+        return $rowCount;
     }
 
 }

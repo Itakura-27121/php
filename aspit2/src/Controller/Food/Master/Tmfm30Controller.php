@@ -15,6 +15,7 @@ use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
+use App\Controller\Food\Master\Dao\Tmf594Dao;
 use App\Controller\Food\Master\Dao\Tmf610Dao;
 use App\Controller\Food\Master\Dao\Tmfm10Dao;
 use App\Controller\Food\Master\Dao\Tmfm30Dao;
@@ -102,6 +103,8 @@ class tmfm30Controller extends BaseAspitMasterController
         $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER_MEISAI_SHIIRESAKI', 'tmfm30', 'loadSearchLayerMeisaiShiiresaki');
         $this->addJsUrlParameter('URL_LOAD_INDEX_REDISPLAY', 'tmfm30', 'indexRedisplay');
         $this->addJsUrlParameter('URL_LOAD_LAYER_DELETE_SETTING', 'tmfm30', 'loadLayerDeleteSetting');
+        $this->addJsUrlParameter('URL_INSERT_UPDATE', 'tmfm30', 'insertUpdateDeleteSetting');
+        $this->addJsUrlParameter('URL_DELETE', 'tmfm30', 'deleteDeleteSetting');
 
 
         //View変数の初期化
@@ -162,23 +165,24 @@ class tmfm30Controller extends BaseAspitMasterController
         $dao = new Tmfm30Dao($this);
         // リストデータ取得処理
         try {
-            $pagingData1 = new PagingItem();
+            $pagingData = new PagingItem();
             if (!($requestData['limit'])) {
                 //初回は１ページ目を表示
-                $pagingData1->limit = (int)$requestData['pageLimit'];
-                $pagingData1->page = 1;
+                $pagingData->limit = (int)$requestData['pageLimit'];
+                $pagingData->page = 1;
             } else {
                 //指定ページへのページネーション
-                $pagingData1->limit = (int)$requestData['limit'];
-                $pagingData1->page = (int)$requestData['page'];
+                $pagingData->limit = (int)$requestData['limit'];
+                $pagingData->page = (int)$requestData['page'];
             }
-            //pagingDataの取得
-            $pagingData = $dao->selectMeisai($requestData, $pagingData1);
 
-            $this->logger->debug('SearchlayerController->loadLayerMeisai：pagingData：' . var_export($pagingData, TRUE));
+            $this->logger->debug('SearchlayerController->loadLayerMeisai：★：' . var_export($requestData, TRUE));
+            $pagingData = $dao->selectMeisai($requestData, $pagingData);
+
             if ($pagingData->total === 0) {
                 $resultMessage = $this->getMessage(CODE_NO_RECORD);
             }
+
             $this->set(compact('requestData', 'pagingData', 'resultMessage'));
         } catch (AspitException $e) {
             $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
@@ -269,10 +273,11 @@ class tmfm30Controller extends BaseAspitMasterController
             //pagingDataの取得
             $pagingData = $dao->selectKigyoDataListPaging($pagingData);
 
-            $this->logger->debug('SearchlayerController->loadLayerMeisai：pagingData：' . var_export($pagingData, TRUE));
             if ($pagingData->total === 0) {
                 $resultMessage = $this->getMessage(CODE_NO_RECORD);
             }
+
+
             $this->set(compact('requestData', 'pagingData', 'resultMessage'));
         } catch (AspitException $e) {
             $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
@@ -384,5 +389,64 @@ class tmfm30Controller extends BaseAspitMasterController
 
         $this->set(compact('requestData', 'resultMessage', 'deletePeriodList', 'deleteYuyoList'));
     }
-    //endregion
+
+    /**
+     * [M_企業食材削除条件]登録処理
+     */
+    public function insertUpdateDeleteSetting()
+    {
+        $this->getLogger()->operation('M_企業食材削除条件 更新処理');
+
+        $updateDataList = $this->request->getData();
+        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+
+        $dao = new Tmfm30Dao($this);
+
+        try {
+            $this->transaction(function () use ($dao, $updateDataList) {
+
+                $dao->deleteDeleteSetting($updateDataList);
+
+                $dao->insertDeleteSetting($updateDataList);
+
+            }, $dao->getConnectionNo());
+            $resultMessage = '';
+        } catch (AspitException $e) {
+            $this->logger->error('tmfm30Controller->insertUpdateDeleteSetting：[M_企業食材削除条件]登録処理エラー', $e);
+            $resultMessage = $this->getMessage(CODE_DB_ERROR);
+        }
+
+        $this->set(compact('resultCode',
+            'resultMessage'));
+
+    }
+
+    /**
+     * [M_企業食材削除条件]削除処理
+     */
+    public function deleteDeleteSetting()
+    {
+        $this->getLogger()->operation('M_企業食材削除条件 削除処理');
+
+        $updateDataList = $this->request->getData();
+        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+
+        $dao = new Tmfm30Dao($this);
+
+        try {
+            $this->transaction(function () use ($dao, $updateDataList) {
+
+                $dao->deleteDeleteSetting($updateDataList);
+
+            }, $dao->getConnectionNo());
+            $resultMessage = '';
+        } catch (AspitException $e) {
+            $this->logger->error('tmfm30Controller->insertUpdateDeleteSetting：[M_企業食材削除条件]削除処理エラー', $e);
+            $resultMessage = $this->getMessage(CODE_DB_ERROR);
+        }
+
+        $this->set(compact('resultCode',
+            'resultMessage'));
+
+    }
 }

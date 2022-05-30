@@ -7,6 +7,8 @@
 /*global URL_LOAD_SEARCH_LAYER_SHIIRESAKI: false */
 /*global URL_LOAD_SEARCH_LAYER_MEISAI_SHIIRESAKI: false */
 /*global URL_LOAD_LAYER_DELETE_SETTING: false */
+/*global URL_INSERT_UPDATE: false */
+/*global URL_DELETE: false */
 /*global searchTarget_criteriaForm: false */
 /*global searchTarget_meisaiForm: false */
 
@@ -24,14 +26,14 @@
  * @property {Object} pageLimit
  * @property {Object} kigyoCode
  * @property {Object} shiiresakiCode
- * @property {Object} settei
+ * @property {Object} setting
  */
 
 // ポップアップウィンドウ
 
 //region 共通定義の上書き関数
 //セレクトボックス用のDeferredインタフェース
-
+var isModified_insertForm;
 
 /**
  * 画面個別の画面ロード時処理。１回だけ読み込まれる。
@@ -106,6 +108,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartMeisaiPagination(this, "last");
                 break;
+            case "loadLayer_update":
+                //削除条件設定レイヤ　更新
+                asOnClickUpdateData();
+                break;
+            case "loadLayer_delete":
+                //削除条件設定レイヤ　削除
+                asOnClickDeleteData();
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -145,7 +155,7 @@ function afOnloadOnce() { // jshint ignore:line
     //企業セレクトの変更イベント
     $(document).on("change", "#kigyoSelectBox", function () {
         var xMergeData = [{"name": "currentSelected", "value": $("#kigyoLabel").val()}];
-      //  asChangeShiiresaki(aspit.getFormData(searchForm, xMergeData, null));
+        //  asChangeShiiresaki(aspit.getFormData(searchForm, xMergeData, null));
     });
 
     //仕入先検索レイヤ表示
@@ -161,8 +171,8 @@ function afOnloadOnce() { // jshint ignore:line
     var $checkbox = $("#shiiresakiSelectBox");
     $(document).on("change", "#searchTarget_meisaiContainer input.checkbox", function () {
         var xValue = [];
-        $("#searchTarget_meisaiContainer input.checkbox").filter(":checked").each(function() {
-             xValue.push($(this).parent().parent().find("input.record-value").val());
+        $("#searchTarget_meisaiContainer input.checkbox").filter(":checked").each(function () {
+            xValue.push($(this).parent().parent().find("input.record-value").val());
         });
         $checkbox.val(xValue).trigger("change");
     });
@@ -253,8 +263,9 @@ function asStartMeisaiPagination(vObj, vPaginatorName) {
         }
         return;
     }
+    var xMergeData = [{"name": "setting", "value": $("#setting").val()}];
     //検索実行
-    as_loadMeisai(aspit.getFormData(searchForm, null, null));
+    as_loadMeisai(aspit.getFormData(searchForm, xMergeData, null));
 }
 
 /**
@@ -435,6 +446,14 @@ function as_loadMeisai_error(responseText, textStatus, jqXHR) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
+
+    // if ($("#shiiresakiCode_1").val() == 0) {
+    //     $("#detailTr_0").addClass("display-none");
+    // } else {
+    //     var rowData = $("#record-value_1").val().split(",");
+    //     $("#link-text-setting-layer_0").text("企業基本設定（" + rowData[0] + "：" + rowData[1] + ")");
+    //     $("#record-value_0").val(rowData[0] + "," + rowData[1] + ",0," + ",,,,");
+    // }
     //検索条件入力部非表示化
     asToggleSearchBlock(false);
     //処理待ち画像非表示化
@@ -557,6 +576,7 @@ function asSearchTargetMeisaiShiiresaki(vData) {
             $("body").empty().append(responseText);
         }
         , complete: function () {
+
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -594,6 +614,7 @@ function asChangeShiiresaki(vData) {
         }
     });
 }
+
 /**
  * 削除条件設定レイヤー表示
  *
@@ -640,4 +661,146 @@ function asOnClick_loadLayerDeleteSetting(vValue) {
         }
     });
 }
+
+/**
+ * 更新ボタン押下時処理。
+ *
+ */
+function asOnClickUpdateData() {
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+
+    //編集ﾌﾗｸﾞ false
+    isModified_insertForm = false;
+
+    var xKigyoCode = $("#layerFormDeleteSetting_kigyoCode").val();
+    var xShiiresakiCode = $("#layerFormDeleteSetting_shiiresakiCode").val();
+    var xMergeData = [];
+    xMergeData.push({"name": "kigyoCode", "value": xKigyoCode}, {"name": "shiiresakiCode", "value": xShiiresakiCode});
+    var xUpdateData = aspit.getFormData(layerFormDeleteSetting, xMergeData, null);
+
+    asUpdateData(xUpdateData);
+}
+
+/**
+ * 削除ボタン押下時処理。
+ *
+ */
+function asOnClickDeleteData() {
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
+
+    //編集ﾌﾗｸﾞ false
+    isModified_insertForm = false;
+
+    var xKigyoCode = $("#layerFormDeleteSetting_kigyoCode").val();
+    var xShiiresakiCode = $("#layerFormDeleteSetting_shiiresakiCode").val();
+    var xMergeData = [];
+    xMergeData.push({"name": "kigyoCode", "value": xKigyoCode}, {"name": "shiiresakiCode", "value": xShiiresakiCode});
+    var xUpdateData = aspit.getFormData(layerFormDeleteSetting, xMergeData, null);
+
+    asDeleteData(xUpdateData);
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function asUpdateData(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・コマンドボタン・メッセージを非表示
+    $("#loadLayerTimeRecorderInputControl_update").addClass("display-none");
+    $("#loadLayerTimeRecorderInputControl_delete").addClass("display-none");
+    asHideMainMessage();
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asUpdateData"
+        , url: URL_INSERT_UPDATE
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            if (json.resultMessage === "") {
+                //asStartPagination_loadTimeRecorderInputControl($("#kintaiInput_meisai_page"), "page"); //勤怠入力制御一覧画面を更新
+                asShowMainMessage_messageText_loadLayerTimeRecorderInputControl(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+            } else {
+                asShowMainMessage_messageText_loadLayerTimeRecorderInputControl(json.resultMessage);
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            //asShowMainMessage_messageText_loadLayerTimeRecorderInputControl(getAspitMessage(CODE_DB_ERROR));
+            //検索条件入力部非表示化
+        }
+        , complete: function () { // 共通後処理
+            $("#layerFormDeleteSetting").empty().hide();
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function asDeleteData(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・コマンドボタン・メッセージを非表示
+    $("#loadLayerTimeRecorderInputControl_update").addClass("display-none");
+    $("#loadLayerTimeRecorderInputControl_delete").addClass("display-none");
+    asHideMainMessage();
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asDeleteData"
+        , url: URL_DELETE
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            if (json.resultMessage === "") {
+                //asStartPagination_loadTimeRecorderInputControl($("#kintaiInput_meisai_page"), "page"); //勤怠入力制御一覧画面を更新
+                asShowMainMessage_messageText_loadLayerTimeRecorderInputControl(getAspitMessage(CODE_DELETE_SUCCESSFUL));
+            } else {
+                asShowMainMessage_messageText_loadLayerTimeRecorderInputControl(json.resultMessage);
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            //asShowMainMessage_messageText_loadLayerTimeRecorderInputControl(getAspitMessage(CODE_DB_ERROR));
+            //検索条件入力部非表示化
+        }
+        , complete: function () { // 共通後処理
+            $("#layerFormDeleteSetting").empty().hide();
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する(勤怠入力制御レイヤ用)。
+ *
+ * @param vMessage 指定メッセージ
+ * @version Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ */
+function asShowMainMessage_messageText_loadLayerTimeRecorderInputControl(vMessage) {
+    $("#messageText_loadLayerTimeRecorderInputControl").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerTimeRecorderInputControl").removeClass("display-none");
+}
+
 //endregion

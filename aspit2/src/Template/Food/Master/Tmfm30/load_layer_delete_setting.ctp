@@ -6,6 +6,7 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
+ * @var int           $resultCode
  * @var String        $resultMessage
  * @var int           $usingCount
  * @var array         $resultList
@@ -34,7 +35,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerTimeRecorderInputControl', 'type' => 'post']); ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerFormDeleteSetting', 'type' => 'post']); ?>
 
     <div id="detailArea_loadLayerTimeRecorderInputControl">
 
@@ -54,6 +55,8 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <?= h($requestData['kigyoCode']) ?>
+                    <input type="hidden" id="layerFormDeleteSetting_kigyoCode"
+                           value="<?= h($requestData['kigyoCode']) ?>"/>
                 </td>
             </tr>
             <tr>
@@ -71,6 +74,8 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <?= h($requestData['shiiresakiCode']) ?>
+                    <input type="hidden" id="layerFormDeleteSetting_shiiresakiCode"
+                           value="<?= h($requestData['shiiresakiCode']) ?>"/>
                 </td>
             </tr>
             <tr>
@@ -91,7 +96,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <?= $this->AspitFood->select('toriatsukaiEndDay', $deletePeriodList,
-                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['toriatsukaiEndDay'])==''?60:h($requestData['toriatsukaiEndDay'])]) ?>
+                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['toriatsukaiEndDay']) == '' ? 60 : h($requestData['toriatsukaiEndDay'])]) ?>
 
                 </td>
             </tr>
@@ -101,7 +106,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td colspan="2">
                     <?= $this->AspitFood->select('lastUpdateDay', $deletePeriodList,
-                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['lastUpdateDay'])==''?60:h($requestData['lastUpdateDay'])]) ?>
+                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['lastUpdateDay']) == '' ? 60 : h($requestData['lastUpdateDay'])]) ?>
                 </td>
             </tr>
             <tr>
@@ -109,8 +114,8 @@ use App\View\AspitFoodView;
                     削除猶予期間
                 </td>
                 <td colspan="2">
-                    <?= $this->AspitFood->select('lastUpdateDay', $deleteYuyoList,
-                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['yuuyoKikan'])==''?1:h($requestData['yuuyoKikan'])]) ?>
+                    <?= $this->AspitFood->select('yuuyoKikan', $deleteYuyoList,
+                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['yuuyoKikan']) == '' ? 1 : h($requestData['yuuyoKikan'])]) ?>
 
                 </td>
             </tr>
@@ -118,14 +123,15 @@ use App\View\AspitFoodView;
         <div class="flexbox-flex-end">
             <?php if (h($requestData['toriatsukaiEndDay']) != '' || h($requestData['lastUpdateDay']) != '' || h($requestData['yuuyoKikan']) != '') { ?>
                 <div class="text-button command-important command-button"
-                     id="loadLayerTimeRecorderInputControl_delete">
+                     id="loadLayer_delete">
                     削除
                 </div>
             <?php } ?>
-            <div class="text-button command-important command-button" id="loadLayerTimeRecorderInputControl_update">
+            <div class="text-button command-important command-button" id="loadLayer_update">
                 更新
             </div>
         </div>
     </div>
     <?= $this->AspitFood->formEnd(); ?>
     <input type="hidden" id="resultCode_loadLayerTimeRecorderInputControl" value="<?= h($resultMessage) ?>"/>
+
