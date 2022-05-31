@@ -73,6 +73,7 @@ use App\Common\Enum\PageLimit;
         <?= $this->AspitFood->resetIcon(); ?>入力リセット
     </div>
 </div>
+<?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
 <table id="criteriaTable" class="criteria-table">
     <tr>
         <td class="criteria-cell-label">
@@ -133,7 +134,4 @@ use App\Common\Enum\PageLimit;
 <div id="resultContainer">
 </div>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowTmfm21Form', 'type' => 'post', 'target' => 'windowTmfm21', 'url' => $this->Url->build(['controller' => 'Tmfm21', '_base' => false])]); ?>
-<input type="hidden" name="popup" value="1">
-<input type="hidden" name="groupCode" value="0">
 <?= $this->AspitFood->formEnd(); ?>

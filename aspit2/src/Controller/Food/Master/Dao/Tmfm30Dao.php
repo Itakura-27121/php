@@ -64,11 +64,11 @@ SQL;
     /**
      * 仕入先リストボックスの要素を抽出する。
      *
-     * @param $kigyocode
+     * @param int $kigyoCode
      * @return array 抽出データリスト
      * @throws AspitDatabaseException DBエラー時
      */
-    public function selectShiiresakiDataList(int $kigyocode): array
+    public function selectShiiresakiDataList(int $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -80,7 +80,7 @@ SELECT
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyocode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         //データ抽出
         $result = $stmt->selectKeyValueData();
         $stmt = NULL;
@@ -89,11 +89,12 @@ SQL;
 
     /**
      *  企業リストボックスの要素を抽出する。（企業検索レイヤ）
+     * @param array      $criteria
      * @param PagingItem $pagingData
      * @return PagingItem
      * @throws AspitException DBエラー発生時
      */
-    public function selectKigyoDataListPaging(PagingItem $pagingData): PagingItem
+    public function selectKigyoDataListPaging(array $criteria, PagingItem $pagingData): PagingItem
     {
 
         //SQL構築
@@ -105,19 +106,27 @@ M_企業.企業CD AS code
 INNER JOIN M_企業 WITH(NOLOCK)
  ON M_企業.企業CD=M_企業修正.企業CD
  WHERE M_企業修正.不要食材削除ﾌﾗｸﾞ=1
- ORDER BY
-M_企業修正.企業CD ASC
 SQL;
-        try {
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            //データ抽出
-            $pagingData = $stmt->selectPageData($pagingData);
-            $stmt = NULL;
-
-        } catch (AspitException $ex) {
-            throw $ex;
+        if ($criteria['codeFrom'] != '') {
+            $sql .= " AND M_企業.企業CD >= :codeFrom ";
         }
+        if ($criteria['codeTo'] != '') {
+            $sql .= " AND M_企業.企業CD <= :codeTo ";
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        if ($criteria['codeFrom'] != '') {
+            $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
+        }
+        if ($criteria['codeTo'] != '') {
+            $stmt->bindIntValue('codeTo', $criteria['codeTo']);
+        }
+
+        //データ抽出
+        $pagingData = $stmt->selectPageData($pagingData);
+        $stmt = NULL;
+
 
 //複数項目取得
         return $pagingData;
@@ -140,17 +149,14 @@ SELECT
   FROM [M_企業仕入先] WITH (NOLOCK)
  WHERE [M_企業仕入先].[企業CD] = :kigyoCode
 SQL;
-        try {
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $kigyocode);
-            //データ抽出
-            $pagingData = $stmt->selectPageData($pagingData);
-            $stmt = NULL;
 
-        } catch (AspitException $ex) {
-            throw $ex;
-        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyocode);
+        //データ抽出
+        $pagingData = $stmt->selectPageData($pagingData);
+        $stmt = NULL;
+
 
 //複数項目取得
         return $pagingData;
@@ -166,7 +172,7 @@ SQL;
      */
     public function selectMeisai(array $criteria, PagingItem $pagingData): PagingItem
     {
-        $shiiresakiCode = implode(",", $criteria['shiiresakiSelectBox']);
+        //  $shiiresakiCode = "'".join("','", $criteria['shiiresakiSelectBox'])."'";
 
         //SQL構築
         $sql = "";
@@ -185,19 +191,12 @@ SQL;
         $sql .= " LEFT JOIN M_企業食材削除条件 WITH(NOLOCK) ";
         $sql .= " ON M_企業食材削除条件 . 企業CD = M_企業 . 企業CD ";
         if ($criteria['shiiresakiSelectBox'][0] != '0') {
-            $sql .= " AND M_企業食材削除条件 . 仕入先CD in( :shiiresakiCode0 ";
-            $sql .= " ) ";
+            $sql .= " AND M_企業食材削除条件 . 仕入先CD IN (" . implode(',', $criteria['shiiresakiSelectBox']) . ") ";
         } else {
             $sql .= " AND M_企業食材削除条件 . 仕入先CD = 0 ";
         }
-//        $sql .= " WHERE(M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 IS NOT NULL ";
-//        $sql .= " AND M_企業食材削除条件 . 削除予定猶予月数_最終更新日 IS NOT NULL ";
-//        $sql .= " AND M_企業食材削除条件 . 削除実行猶予月数 IS NOT NULL ) ";
-        $sql .= " WHERE M_企業 . 企業CD = :kigyoCode0 ";
-
 
         $sql .= " UNION ";
-
 
         $sql .= " SELECT ";
         $sql .= " M_企業食材削除条件 . 企業CD ";
@@ -213,21 +212,7 @@ SQL;
         $sql .= " AND M_企業仕入先 . 企業CD = M_企業食材削除条件 . 企業CD ";
         $sql .= " LEFT JOIN M_企業 WITH(NOLOCK) ";
         $sql .= " ON M_企業 . 企業CD = M_企業食材削除条件 . 企業CD ";
-        $sql .= " WHERE M_企業食材削除条件 . 企業CD = :kigyoCode1 ";
-        if ($criteria['shiiresakiSelectBox'][0] != '0') {
-            $sql .= " AND M_企業食材削除条件 . 仕入先CD in( :shiiresakiCode1 ";
-            $sql .= " ) ";
-        }
-//        if ($criteria['setting'] == '0') {
-//            $sql .= " AND (M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 IS NOT NULL ";
-//            $sql .= " AND M_企業食材削除条件 . 削除予定猶予月数_最終更新日 IS NOT NULL ";
-//            $sql .= " AND M_企業食材削除条件 . 削除実行猶予月数 IS NOT NULL ) ";
-//        }
-//        if ($criteria['setting'] == '1') {
-//            $sql .= " AND (M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 IS NULL ";
-//            $sql .= " OR M_企業食材削除条件 . 削除予定猶予月数_最終更新日 IS NULL ";
-//            $sql .= " OR M_企業食材削除条件 . 削除実行猶予月数 IS NULL ) ";
-//        }
+
         $sql .= " UNION ";
 
         $sql .= " SELECT ";
@@ -241,35 +226,23 @@ SQL;
         $sql .= " FROM M_企業 WITH(NOLOCK) ";
         $sql .= " LEFT JOIN M_企業仕入先 WITH(NOLOCK) ";
         $sql .= " ON M_企業仕入先 . 企業CD = M_企業 . 企業CD ";
-
         $sql .= " LEFT JOIN M_企業食材削除条件 WITH(NOLOCK) ";
         $sql .= " ON M_企業食材削除条件 . 企業CD = M_企業 . 企業CD ";
         $sql .= " AND M_企業食材削除条件 . 仕入先CD = M_企業仕入先 . 仕入先CD ";
 
-        $sql .= " where M_企業 . 企業CD = :kigyoCode2 ";
-        if ($criteria['shiiresakiSelectBox'][0] != '0') {
-            $sql .= " AND M_企業仕入先 . 仕入先CD in(:shiiresakiCode2 ";
-            $sql .= " ) ";
-        }
-//        if ($criteria['setting'] == '0') {
-//            $sql .= " AND (M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 IS NOT NULL ";
-//            $sql .= " AND M_企業食材削除条件 . 削除予定猶予月数_最終更新日 IS NOT NULL ";
-//            $sql .= " AND M_企業食材削除条件 . 削除実行猶予月数 IS NOT NULL ) ";
-//        }
-//        if ($criteria['setting'] == '1') {
-//            $sql .= " AND (M_企業食材削除条件 . 削除予定猶予月数_取扱終了日 IS NULL ";
-//            $sql .= " OR M_企業食材削除条件 . 削除予定猶予月数_最終更新日 IS NULL ";
-//            $sql .= " OR M_企業食材削除条件 . 削除実行猶予月数 IS NULL ) ";
-//        }
-
         $sql .= " ) AS 検索対象 ";
+
+        $sql .= " WHERE 検索対象.企業CD= :kigyoCode ";
+        if ($criteria['shiiresakiSelectBox'][0] != '0') {
+            $sql .= " AND 検索対象 . 仕入先CD IN (" . implode(',', $criteria['shiiresakiSelectBox']) . ") ";
+        }
         if ($criteria['setting'] == '0') {
-            $sql .= " WHERE(検索対象 . 削除予定猶予月数_取扱終了日 IS NOT NULL ";
+            $sql .= " AND(検索対象 . 削除予定猶予月数_取扱終了日 IS NOT NULL ";
             $sql .= " AND 検索対象 . 削除予定猶予月数_最終更新日 IS NOT NULL ";
             $sql .= " AND 検索対象 . 削除実行猶予月数 IS NOT NULL ) ";
         }
         if ($criteria['setting'] == '1') {
-            $sql .= " WHERE(検索対象 . 削除予定猶予月数_取扱終了日 IS NULL ";
+            $sql .= " AND(検索対象 . 削除予定猶予月数_取扱終了日 IS NULL ";
             $sql .= " OR 検索対象 . 削除予定猶予月数_最終更新日 IS NULL ";
             $sql .= " OR 検索対象 . 削除実行猶予月数 IS NULL ) ";
         }
@@ -277,14 +250,8 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode0', $criteria['kigyoSelectBox']);
-        $stmt->bindIntValue('kigyoCode1', $criteria['kigyoSelectBox']);
-        $stmt->bindIntValue('kigyoCode2', $criteria['kigyoSelectBox']);
-        if ($criteria['shiiresakiSelectBox'][0] != '0') {
-            $stmt->bindStrValue('shiiresakiCode0', $shiiresakiCode);
-            $stmt->bindStrValue('shiiresakiCode1', $shiiresakiCode);
-            $stmt->bindStrValue('shiiresakiCode2', $shiiresakiCode);
-        }
+        $stmt->bindIntValue('kigyoCode', $criteria['kigyoSelectBox']);
+
 
         //データ抽出
         $pagingData = $stmt->selectPageData($pagingData);

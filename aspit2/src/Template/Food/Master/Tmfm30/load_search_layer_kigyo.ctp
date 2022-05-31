@@ -30,7 +30,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
             <span id="searchTarget_messageText" class="notice-message"></span>
         </div>
     </div>
-    <?= $this->Form->create(NULL, ['id' => 'searchTarget_criteriaForm', 'type' => 'post']); ?>
+    <?= $this->Form->create(NULL, ['id' => 'kigyo_criteriaForm', 'type' => 'post']); ?>
     <table id="searchTarget_criteriaTable" class="search-layer-criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -70,7 +70,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
         <div id="searchTarget_actionClearCriteria" class="clear-layer-criteria-button text-button">
             クリア
         </div>
-        <div id="searchTarget_actionSearch" class="request-layer-action-button text-button">
+        <div id="kigyo_actionSearch" class="request-layer-action-button text-button">
             検索
         </div>
     </div>

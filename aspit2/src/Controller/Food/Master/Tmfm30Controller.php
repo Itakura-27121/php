@@ -101,7 +101,7 @@ class tmfm30Controller extends BaseAspitMasterController
         $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER_MEISAI_KIGYO', 'tmfm30', 'loadSearchLayerMeisaiKigyo');
         $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER_SHIIRESAKI', 'tmfm30', 'loadSearchLayerShiiresaki');
         $this->addJsUrlParameter('URL_LOAD_SEARCH_LAYER_MEISAI_SHIIRESAKI', 'tmfm30', 'loadSearchLayerMeisaiShiiresaki');
-        $this->addJsUrlParameter('URL_LOAD_INDEX_REDISPLAY', 'tmfm30', 'indexRedisplay');
+        $this->addJsUrlParameter('URL_INDEX_REDISPLAY', 'tmfm30', 'loadMeisai');
         $this->addJsUrlParameter('URL_LOAD_LAYER_DELETE_SETTING', 'tmfm30', 'loadLayerDeleteSetting');
         $this->addJsUrlParameter('URL_INSERT_UPDATE', 'tmfm30', 'insertUpdateDeleteSetting');
         $this->addJsUrlParameter('URL_DELETE', 'tmfm30', 'deleteDeleteSetting');
@@ -118,37 +118,27 @@ class tmfm30Controller extends BaseAspitMasterController
      */
     public function indexRedisplay()
     {
-        $this->logger->debug('Tmfm30Controller->loadMeisai：企業の検索レイヤ明細表示');
-        $requestData = $this->request->getData() + ['limit' => '', 'page' => '1'];
-        $currentSelected = explode(',', $requestData['currentSelected']);
-        $resultMessage = '';
-        $dao = new Tmfm30Dao($this);
-        // リストデータ取得処理
-        try {
-            $pagingData = new PagingItem();
-            if (!($requestData['limit'])) {
-                //初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
-            }
-            //pagingDataの取得
-            $pagingData = $dao->selectShiiresakiData((int)'52526');
+        $this->getLogger()->operation('仕入先検索レイヤ再表示');
 
-            $this->logger->debug('SearchlayerController->loadLayerMeisai：pagingData：' . var_export($pagingData, TRUE));
-            if ($pagingData->total === 0) {
-                $resultMessage = $this->getMessage(CODE_NO_RECORD);
-            }
-            $this->set(compact('requestData', 'pagingData', 'resultMessage', 'currentSelected'));
+        $requestData = $this->request->getData();
+
+        $dao = new Tmfm30Dao($this);
+        $this->logger->debug('SearchlayerController->loadLayerMeisai：' . var_export($requestData, TRUE));
+
+        try {
+            //仕入先データの抽出
+            $targetShiiresakiList = array(0 => '全ての仕入先');
+            $targetShiiresakiList += $dao->selectShiiresakiDataList((int)$requestData['kigyoCode']);
+
+            $resultMessage = '';
         } catch (AspitException $e) {
-            $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
-            $this->viewBuilder()->setTemplate("error");
-            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
-            $this->set(compact('resultMessage'));
+            $this->logger->error('tmfm30Controller->insertUpdateDeleteSetting：[M_企業食材削除条件]削除処理エラー', $e);
+            $resultMessage = $this->getMessage(CODE_DB_ERROR);
         }
+
+        $this->set(compact('resultCode',
+            'resultMessage', 'targetShiiresakiList'));
+
     }
 
     /**
@@ -160,35 +150,45 @@ class tmfm30Controller extends BaseAspitMasterController
     {
         $this->logger->debug('Tmfm30Controller->loadMeisai：企業の検索レイヤ明細表示');
         $requestData = $this->request->getData() + ['limit' => '', 'page' => '1'];
-        // $currentSelected = explode(',', $requestData['currentSelected']);
-        $resultMessage = '';
+        $this->logger->debug('SearchlayerController->loadLayerMeisai：★：' . var_export($requestData, TRUE));
+
         $dao = new Tmfm30Dao($this);
+        $resultCode = '';
         // リストデータ取得処理
         try {
+
             $pagingData = new PagingItem();
-            if (!($requestData['limit'])) {
-                //初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
+            $targetShiiresakiList = [];
+            //仕入先データの抽出
+            if ($requestData['shiiresakiFlg'] == 1) {
+                $targetShiiresakiList = array(0 => '全ての仕入先');
+                $targetShiiresakiList += $dao->selectShiiresakiDataList((int)$requestData['kigyoSelectBox']);
             } else {
-                //指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
+                if (!($requestData['limit'])) {
+                    //初回は１ページ目を表示
+                    $pagingData->limit = (int)$requestData['pageLimit'];
+                    $pagingData->page = 1;
+                } else {
+                    //指定ページへのページネーション
+                    $pagingData->limit = (int)$requestData['limit'];
+                    $pagingData->page = (int)$requestData['page'];
+                }
+                $pagingData = $dao->selectMeisai($requestData, $pagingData);
+
+                if ($pagingData->total === 0) {
+                    $resultCode = CODE_NO_RECORD;
+                } else {
+                    $resultCode = CODE_SUCCESSFUL;
+                }
             }
 
-            $this->logger->debug('SearchlayerController->loadLayerMeisai：★：' . var_export($requestData, TRUE));
-            $pagingData = $dao->selectMeisai($requestData, $pagingData);
-
-            if ($pagingData->total === 0) {
-                $resultMessage = $this->getMessage(CODE_NO_RECORD);
-            }
-
-            $this->set(compact('requestData', 'pagingData', 'resultMessage'));
+            $this->set(compact('requestData', 'pagingData', 'resultCode', 'targetShiiresakiList'));
         } catch (AspitException $e) {
             $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
             $this->viewBuilder()->setTemplate("error");
-            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
-            $this->set(compact('resultMessage'));
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $this->set(compact('resultCode'));
+
         }
     }
 
@@ -255,7 +255,6 @@ class tmfm30Controller extends BaseAspitMasterController
     {
         $this->logger->debug('Tmfm30Controller->loadMeisai：企業の検索レイヤ明細表示');
         $requestData = $this->request->getData() + ['limit' => '', 'page' => '1'];
-        // $currentSelected = explode(',', $requestData['currentSelected']);
         $resultMessage = '';
         $dao = new Tmfm30Dao($this);
         // リストデータ取得処理
@@ -271,7 +270,7 @@ class tmfm30Controller extends BaseAspitMasterController
                 $pagingData->page = (int)$requestData['page'];
             }
             //pagingDataの取得
-            $pagingData = $dao->selectKigyoDataListPaging($pagingData);
+            $pagingData = $dao->selectKigyoDataListPaging($requestData,$pagingData);
 
             if ($pagingData->total === 0) {
                 $resultMessage = $this->getMessage(CODE_NO_RECORD);

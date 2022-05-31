@@ -16,9 +16,9 @@ $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
 ?>
 <?php if ($pagingData->total > 0): ?>
-    <?= $this->Form->create(NULL, ['id' => 'searchTarget_meisaiForm', 'type' => 'post']); ?>
+    <?= $this->Form->create(NULL, ['id' => 'kigyo_meisaiForm', 'type' => 'post']); ?>
     <div id="searchTarget_paginationArea" class="flexbox-space-between">
-        <?= $this->AspitPaginator->createMini($pagingData, 'searchTarget_meisai_'); ?>
+        <?= $this->AspitPaginator->createMini($pagingData, 'kigyo_meisai_'); ?>
     </div>
     <table class="search-layer-detail-table">
         <thead>
