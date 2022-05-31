@@ -24,6 +24,7 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category DataAccessObject
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @version  Rev 22.5.30   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加(s-1083) by 川上
  */
 class Tmf594Dao extends BaseAspitFoodDao
 {
@@ -194,7 +195,7 @@ SELECT
   , [ｼﾌﾄ使用区分]
  FROM M_勤怠基本 WITH(NOLOCK)
  WHERE M_勤怠基本.企業CD = :kigyoCode
- 
+
 SQL;
 
         //プリペアドステートメント
@@ -259,7 +260,9 @@ SQL;
             $sql .= '         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[個人認証方式ﾌﾗｸﾞ] = 0 THEN \'なし\' ';
             $sql .= '         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[個人認証方式ﾌﾗｸﾞ] = 1 THEN \'パスワード\' ';
             $sql .= '         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[個人認証方式ﾌﾗｸﾞ] = 2 THEN \'静紋\' ';
-            $sql .= '         ELSE \'静紋（常時）\' ';
+            $sql .= '         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[個人認証方式ﾌﾗｸﾞ] = 3 THEN \'静紋（常時）\' ';
+            $sql .= '         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[個人認証方式ﾌﾗｸﾞ] = 4 THEN \'顔認証\' ';
+            $sql .= '         ELSE \'顔認証（常時）\' ';
             $sql .= '   END AS 個人認証方式ﾌﾗｸﾞ ';
             $sql .= ' , CASE WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[入店ﾎﾞﾀﾝ名称] IS NULL THEN \'入店：\' ';
             $sql .= '         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[入店ﾎﾞﾀﾝ名称] = \'\' THEN \'入店：\' ';
@@ -331,29 +334,31 @@ SELECT
 ,[M_店舗].[店舗名称] AS 設定名称
 , CASE WHEN ISNULL(CONVERT(VARCHAR,M_ﾀｲﾑﾚｺｰﾀﾞｰ.[従業員表示区分]), '') = '' THEN  ''
         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[従業員表示区分] = 0 THEN '入力'
-        ELSE '一覧' 
+        ELSE '一覧'
   END AS 従業員表示区分
 , CASE WHEN ISNULL(CONVERT(VARCHAR,M_ﾀｲﾑﾚｺｰﾀﾞｰ.[個人認証方式ﾌﾗｸﾞ]), '') = '' THEN  ''
         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[個人認証方式ﾌﾗｸﾞ] = 0 THEN 'なし'
         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[個人認証方式ﾌﾗｸﾞ] = 1 THEN 'パスワード'
         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[個人認証方式ﾌﾗｸﾞ] = 2 THEN '静紋'
-        ELSE '静紋（常時）' 
+        WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[個人認証方式ﾌﾗｸﾞ] = 3 THEN '静紋（常時）'
+        WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[個人認証方式ﾌﾗｸﾞ] = 4 THEN '顔認証'
+        ELSE '顔認証（常時）'
   END AS 個人認証方式ﾌﾗｸﾞ
-, CASE WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[入店ﾎﾞﾀﾝ名称] IS NULL THEN '' 
-        WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[入店ﾎﾞﾀﾝ名称] = '' THEN '入店：' 
-        ELSE '入店：' + M_ﾀｲﾑﾚｺｰﾀﾞｰ.[入店ﾎﾞﾀﾝ名称] + '／' 
+, CASE WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[入店ﾎﾞﾀﾝ名称] IS NULL THEN ''
+        WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[入店ﾎﾞﾀﾝ名称] = '' THEN '入店：'
+        ELSE '入店：' + M_ﾀｲﾑﾚｺｰﾀﾞｰ.[入店ﾎﾞﾀﾝ名称] + '／'
   END AS 入店ﾎﾞﾀﾝ名称
-, CASE WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[退店ﾎﾞﾀﾝ名称] IS NULL THEN '' 
-        WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[退店ﾎﾞﾀﾝ名称] = '' THEN '退店：' 
-        ELSE '退店：' + M_ﾀｲﾑﾚｺｰﾀﾞｰ.[退店ﾎﾞﾀﾝ名称] + '／' 
+, CASE WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[退店ﾎﾞﾀﾝ名称] IS NULL THEN ''
+        WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[退店ﾎﾞﾀﾝ名称] = '' THEN '退店：'
+        ELSE '退店：' + M_ﾀｲﾑﾚｺｰﾀﾞｰ.[退店ﾎﾞﾀﾝ名称] + '／'
   END AS 退店ﾎﾞﾀﾝ名称
 , CASE WHEN ISNULL(CONVERT(VARCHAR,M_ﾀｲﾑﾚｺｰﾀﾞｰ.[入店ﾎﾞﾀﾝ表示区分]), '') = '' THEN ''
         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[入店ﾎﾞﾀﾝ表示区分] = 0 THEN '非表示'
-        ELSE '表示' 
+        ELSE '表示'
   END AS 入店ﾎﾞﾀﾝ表示区分
 , CASE WHEN ISNULL(CONVERT(VARCHAR,M_ﾀｲﾑﾚｺｰﾀﾞｰ.[退店ﾎﾞﾀﾝ表示区分]), '') = '' THEN  ''
         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[退店ﾎﾞﾀﾝ表示区分] = 0 THEN '非表示'
-        ELSE '表示' 
+        ELSE '表示'
   END AS 退店ﾎﾞﾀﾝ表示区分
 , CASE WHEN ISNULL(CONVERT(VARCHAR,M_ﾀｲﾑﾚｺｰﾀﾞｰ.[ｶｳﾝﾄ1表示区分]), '') = '' THEN ''
         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[ｶｳﾝﾄ1表示区分] = 0 THEN '非表示'
@@ -370,7 +375,7 @@ SELECT
 , CASE WHEN ISNULL(CONVERT(VARCHAR,M_ﾀｲﾑﾚｺｰﾀﾞｰ.[利用ﾓｰﾄﾞ区分]), '') = '' THEN ''
         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[利用ﾓｰﾄﾞ区分] = 1 THEN '通常モード'
         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[利用ﾓｰﾄﾞ区分] = 2 THEN '簡易ﾓｰﾄﾞ（確定ボタンあり）'
-        ELSE '簡易ﾓｰﾄﾞ（確定ボタンなし）' 
+        ELSE '簡易ﾓｰﾄﾞ（確定ボタンなし）'
   END AS タイムレコーダーパターン
 , CASE WHEN ISNULL(CONVERT(VARCHAR,M_ﾀｲﾑﾚｺｰﾀﾞｰ.[部署移動区分]), '') = '' THEN ''
         WHEN M_ﾀｲﾑﾚｺｰﾀﾞｰ.[部署移動区分] = 1 THEN '使用しない'
@@ -392,20 +397,20 @@ SELECT
         ELSE M_静紋ﾊﾟｽﾜｰﾄﾞ.[ﾊﾟｽﾜｰﾄﾞ]
   END AS 静紋ﾊﾟｽﾜｰﾄﾞ
 , 3 AS 企業業態店舗区分
- FROM [M_店舗] WITH(NOLOCK) 
- INNER JOIN  
+ FROM [M_店舗] WITH(NOLOCK)
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
  LEFT JOIN M_静紋ﾊﾟｽﾜｰﾄﾞ WITH(NOLOCK)
- ON M_静紋ﾊﾟｽﾜｰﾄﾞ.企業CD = M_店舗.企業CD 
- AND M_静紋ﾊﾟｽﾜｰﾄﾞ.店舗CD = M_店舗.店舗CD 
-LEFT JOIN M_ﾀｲﾑﾚｺｰﾀﾞｰ WITH(NOLOCK) 
-ON M_ﾀｲﾑﾚｺｰﾀﾞｰ.企業CD = M_店舗.企業CD 
-AND M_ﾀｲﾑﾚｺｰﾀﾞｰ.店舗CD = M_店舗.店舗CD 
+ ON M_静紋ﾊﾟｽﾜｰﾄﾞ.企業CD = M_店舗.企業CD
+ AND M_静紋ﾊﾟｽﾜｰﾄﾞ.店舗CD = M_店舗.店舗CD
+LEFT JOIN M_ﾀｲﾑﾚｺｰﾀﾞｰ WITH(NOLOCK)
+ON M_ﾀｲﾑﾚｺｰﾀﾞｰ.企業CD = M_店舗.企業CD
+AND M_ﾀｲﾑﾚｺｰﾀﾞｰ.店舗CD = M_店舗.店舗CD
  WHERE [M_店舗].[店舗CD] BETWEEN :tenpoSearchCodeFrom3 AND :tenpoSearchCodeTo3
  AND [M_店舗].[企業CD] = :tenpoSearchKigyoCode3
- 
+
 SQL;
         $sql .= ' ) AS 全検索設定 ';
         $sql .= ' WHERE 1 = 1 ';
@@ -520,7 +525,7 @@ SQL;
     public function insertTimeRecorderInputControl(array $dataList): int
     {
         $sql = <<<SQL
-INSERT INTO [M_ﾀｲﾑﾚｺｰﾀﾞｰ] ( 
+INSERT INTO [M_ﾀｲﾑﾚｺｰﾀﾞｰ] (
   企業CD
   , [店舗CD]
   , [従業員表示区分]
@@ -538,8 +543,8 @@ INSERT INTO [M_ﾀｲﾑﾚｺｰﾀﾞｰ] (
   --, [勤怠申請区分]
   , [ﾕｰｻﾞID]
   , [更新日付]
-) 
-VALUES ( 
+)
+VALUES (
   :kigyoCode
   , :tenpoCode
   , :employeeSelect
@@ -557,7 +562,7 @@ VALUES (
   --, :勤怠申請区分
   , :userId
   , :updateDatetime
-) 
+)
 
 
 SQL;
@@ -674,8 +679,8 @@ SELECT
 ,ISNULL([M_地区].[地区名称], '') AS 地区名称
 ,ISNULL(対象設定.設定フラグ, 0) AS 設定フラグ
 , 3 AS 企業業態店舗区分
- FROM [M_店舗] WITH(NOLOCK) 
- INNER JOIN  
+ FROM [M_店舗] WITH(NOLOCK)
+ INNER JOIN
  (SELECT 0 AS 企業CD, 0 AS 店舗CD, 0 AS 店舗区分, '' AS 店舗名称, 0 AS ソート用企業) AS 抽出店舗
  ON 抽出店舗.[企業CD] = [M_店舗].[企業CD]
  AND 抽出店舗.[店舗CD] = [M_店舗].[店舗CD]
@@ -688,11 +693,11 @@ SELECT
  LEFT JOIN
   (SELECT 0 AS 設定フラグ, 0 AS 企業CD, 0 AS 業態CD, 0 AS 店舗CD) AS 対象設定
  ON 対象設定.企業CD = [M_店舗].企業CD
- AND 対象設定.店舗CD = [M_店舗].店舗CD 
+ AND 対象設定.店舗CD = [M_店舗].店舗CD
  WHERE [M_店舗].[店舗CD] BETWEEN :tenpoSearchCodeFrom3 AND :tenpoSearchCodeTo3
  AND [M_店舗].[店舗名称] LIKE :tenpoSearchNameLike3
  AND [M_店舗].[企業CD] = :tenpoSearchKigyoCode3
- 
+
 SQL;
         $sql .= ' ) AS 全検索設定 ';
         $sql .= ' WHERE 1 = 1 ';
