@@ -1,14 +1,15 @@
 <?php
 //インポート
-use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
+ * 「食材マスタ削除条件設定」の企業検索レイヤ　検索条件画面のCTPファイル。
+ *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var mixed[]       $requestData
- * @var integer       $workUserType
+ * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 $this->loadHelper('AspitFood');
 
@@ -67,7 +68,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
         <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
     <?php endforeach; ?>
     <div class="flexbox-space-between">
-        <div id="searchTarget_actionClearCriteria" class="clear-layer-criteria-button text-button">
+        <div id="kigyo_actionClearCriteria" class="clear-layer-criteria-button text-button">
             クリア
         </div>
         <div id="kigyo_actionSearch" class="request-layer-action-button text-button">

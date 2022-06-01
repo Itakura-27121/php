@@ -14,10 +14,10 @@ use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 
 /**
- * 「原価分析設定マスタ」画面のDAOクラス。
+ * 「食材マスタ削除条件設定」画面のDAOクラス。
  *
  * @category DataAccessObject
- * @version  Rev 19.7.5   No.19_010 営業日報売上と、メニューグループの差異解消(s-891) 新規作成 by 廣瀬
+ * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 class Tmfm30Dao extends BaseAspitFoodDao
 {
@@ -113,6 +113,9 @@ SQL;
         if ($criteria['codeTo'] != '') {
             $sql .= " AND M_企業.企業CD <= :codeTo ";
         }
+        if ($criteria['name'] != '') {
+            $sql .= " AND M_企業.企業略称 LIKE :fuzzyKigyoName ";
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -122,7 +125,10 @@ SQL;
         if ($criteria['codeTo'] != '') {
             $stmt->bindIntValue('codeTo', $criteria['codeTo']);
         }
-
+        if ($criteria['name'] != '') {
+            $fuzzyKigyoName = $this->formatToFuzzySearch($criteria['name']);
+            $stmt->bindStrValue('fuzzyKigyoName', $fuzzyKigyoName);
+        }
         //データ抽出
         $pagingData = $stmt->selectPageData($pagingData);
         $stmt = NULL;
@@ -133,12 +139,13 @@ SQL;
     }
 
     /**
-     *  企業リストボックスの要素を抽出する。（企業検索レイヤ）
+     *  仕入先リストボックスの要素を抽出する。（仕入先検索レイヤ）
+     * @param array      $criteria
      * @param PagingItem $pagingData
      * @return PagingItem
      * @throws AspitException DBエラー発生時
      */
-    public function selectShiiresakiDataListPaging(int $kigyocode, PagingItem $pagingData): PagingItem
+    public function selectShiiresakiDataListPaging(array $criteria, PagingItem $pagingData): PagingItem
     {
 
         //SQL構築
@@ -150,13 +157,33 @@ SELECT
  WHERE [M_企業仕入先].[企業CD] = :kigyoCode
 SQL;
 
+        if ($criteria['codeFrom'] != '') {
+            $sql .= " AND [M_企業仕入先].[仕入先CD] >= :codeFrom ";
+        }
+        if ($criteria['codeTo'] != '') {
+            $sql .= " AND [M_企業仕入先].[仕入先CD] <= :codeTo ";
+        }
+        if ($criteria['name'] != '') {
+            $sql .= " AND [M_企業仕入先].[仕入先略称] LIKE :fuzzyShiiresakiName ";
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyocode);
+        $stmt->bindIntValue('kigyoCode', (int)$criteria['kigyoSelectBox']);
+
+        if ($criteria['codeFrom'] != '') {
+            $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
+        }
+        if ($criteria['codeTo'] != '') {
+            $stmt->bindIntValue('codeTo', $criteria['codeTo']);
+        }
+        if ($criteria['name'] != '') {
+            $fuzzyShiiresakiName = $this->formatToFuzzySearch($criteria['name']);
+            $stmt->bindStrValue('fuzzyShiiresakiName', $fuzzyShiiresakiName);
+        }
         //データ抽出
         $pagingData = $stmt->selectPageData($pagingData);
         $stmt = NULL;
-
 
 //複数項目取得
         return $pagingData;
@@ -172,8 +199,6 @@ SQL;
      */
     public function selectMeisai(array $criteria, PagingItem $pagingData): PagingItem
     {
-        //  $shiiresakiCode = "'".join("','", $criteria['shiiresakiSelectBox'])."'";
-
         //SQL構築
         $sql = "";
 

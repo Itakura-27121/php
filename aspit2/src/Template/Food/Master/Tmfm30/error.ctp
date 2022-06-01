@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「原価分析設定マスタ」のエラー画面のCTPファイル。
+ * 「食材マスタ削除条件設定」のエラー画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var string        $resultMessage
- * @version Rev 19.7.5   No.19_010 営業日報売上と、メニューグループの差異解消(s-891) 新規作成 by 廣瀬
+ * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 ?>
 

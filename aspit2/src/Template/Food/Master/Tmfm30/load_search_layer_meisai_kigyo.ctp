@@ -4,6 +4,8 @@ use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
+ * 「食材マスタ削除条件設定」の企業検索レイヤ　明細画面のCTPファイル。
+ *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
@@ -11,6 +13,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var string[]      $currentSelected
  * @var string        $resultMessage
+ * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');

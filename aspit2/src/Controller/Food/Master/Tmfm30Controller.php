@@ -8,19 +8,12 @@ namespace App\Controller\Food\Master;
 
 //インポート
 use App\Common\Enum\Food\TenpoKubun;
-use App\Common\Enum\UserType;
-use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
-use App\Controller\Food\Master\Dao\Tmf594Dao;
-use App\Controller\Food\Master\Dao\Tmf610Dao;
-use App\Controller\Food\Master\Dao\Tmfm10Dao;
 use App\Controller\Food\Master\Dao\Tmfm30Dao;
-use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -29,13 +22,13 @@ use Exception;
  * URL:/ASPIT_BASE/food/master/tmfm30/ と対応。
  *
  * @category Controller
- * @version  Rev 19.7.5   No.19_010 営業日報売上と、メニューグループの差異解消(s-891) 新規作成 by 廣瀬
+ * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 class tmfm30Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '19.7.5';
+    const REVISION = '22.6.1';
     //endregion
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
@@ -84,6 +77,12 @@ class tmfm30Controller extends BaseAspitMasterController
 
             //企業データの抽出
             $targetList = $dao->selectKigyoDataList();
+            //企業リストの存在チェック
+            if ($targetList == null) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '企業修正マスタより、削除条件設定可能な企業を登録してください。');
+                return;
+            }
 
             //仕入先データの抽出
             $targetShiiresakiList = array(0 => '全ての仕入先');
@@ -112,36 +111,6 @@ class tmfm30Controller extends BaseAspitMasterController
     }
 
     /**
-     * 検索条件画面初期表示。
-     *
-     * URL:/ASPIT_BASE/food/master/tmfm30/indexRedisplay で呼ばれる。
-     */
-    public function indexRedisplay()
-    {
-        $this->getLogger()->operation('仕入先検索レイヤ再表示');
-
-        $requestData = $this->request->getData();
-
-        $dao = new Tmfm30Dao($this);
-        $this->logger->debug('SearchlayerController->loadLayerMeisai：' . var_export($requestData, TRUE));
-
-        try {
-            //仕入先データの抽出
-            $targetShiiresakiList = array(0 => '全ての仕入先');
-            $targetShiiresakiList += $dao->selectShiiresakiDataList((int)$requestData['kigyoCode']);
-
-            $resultMessage = '';
-        } catch (AspitException $e) {
-            $this->logger->error('tmfm30Controller->insertUpdateDeleteSetting：[M_企業食材削除条件]削除処理エラー', $e);
-            $resultMessage = $this->getMessage(CODE_DB_ERROR);
-        }
-
-        $this->set(compact('resultCode',
-            'resultMessage', 'targetShiiresakiList'));
-
-    }
-
-    /**
      * 明細画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm30/loadMeisai で呼ばれる。
@@ -150,7 +119,6 @@ class tmfm30Controller extends BaseAspitMasterController
     {
         $this->logger->debug('Tmfm30Controller->loadMeisai：企業の検索レイヤ明細表示');
         $requestData = $this->request->getData() + ['limit' => '', 'page' => '1'];
-        $this->logger->debug('SearchlayerController->loadLayerMeisai：★：' . var_export($requestData, TRUE));
 
         $dao = new Tmfm30Dao($this);
         $resultCode = '';
@@ -236,25 +204,25 @@ class tmfm30Controller extends BaseAspitMasterController
     /**
      * 企業の検索レイヤ表示
      *
-     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer で呼ばれる。
+     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer-kigyo で呼ばれる。
      */
     public function loadSearchLayerKigyo()
     {
         $this->logger->debug('Tmfm30Controller->loadSearchLayer：企業の検索レイヤ表示');
         $requestData = $this->request->getData();
-        $workUserType = $this->getAspitSession()->workUserType();
-        $this->set(compact('requestData', 'workUserType'));
+        $this->set(compact('requestData'));
     }
 
     /**
      * 企業の検索レイヤ明細表示
      *
-     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer-meisai で呼ばれる。
+     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer-meisai-kigyo で呼ばれる。
      */
     public function loadSearchLayerMeisaiKigyo()
     {
         $this->logger->debug('Tmfm30Controller->loadMeisai：企業の検索レイヤ明細表示');
         $requestData = $this->request->getData() + ['limit' => '', 'page' => '1'];
+
         $resultMessage = '';
         $dao = new Tmfm30Dao($this);
         // リストデータ取得処理
@@ -270,7 +238,7 @@ class tmfm30Controller extends BaseAspitMasterController
                 $pagingData->page = (int)$requestData['page'];
             }
             //pagingDataの取得
-            $pagingData = $dao->selectKigyoDataListPaging($requestData,$pagingData);
+            $pagingData = $dao->selectKigyoDataListPaging($requestData, $pagingData);
 
             if ($pagingData->total === 0) {
                 $resultMessage = $this->getMessage(CODE_NO_RECORD);
@@ -289,20 +257,19 @@ class tmfm30Controller extends BaseAspitMasterController
     /**
      * 仕入先検索レイヤ表示
      *
-     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer で呼ばれる。
+     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer-shiiresaki で呼ばれる。
      */
     public function loadSearchLayerShiiresaki()
     {
         $this->logger->debug('Tmfm30Controller->loadSearchLayer：仕入先検索レイヤ表示');
         $requestData = $this->request->getData();
-        $workUserType = $this->getAspitSession()->workUserType();
-        $this->set(compact('requestData', 'workUserType'));
+        $this->set(compact('requestData'));
     }
 
     /**
      * 仕入先検索レイヤ明細表示
      *
-     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer-meisai で呼ばれる。
+     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer-meisai-shiiresaki で呼ばれる。
      */
     public function loadSearchLayerMeisaiShiiresaki()
     {
@@ -325,7 +292,7 @@ class tmfm30Controller extends BaseAspitMasterController
             }
 
             //pagingDataの取得
-            $pagingData = $dao->selectShiiresakiDataListPaging((int)$requestData['kigyoSelectBox'], $pagingData);
+            $pagingData = $dao->selectShiiresakiDataListPaging($requestData, $pagingData);
 
             $this->logger->debug('SearchlayerController->loadLayerMeisai：pagingData：' . var_export($pagingData, TRUE));
             if ($pagingData->total === 0) {
@@ -343,7 +310,7 @@ class tmfm30Controller extends BaseAspitMasterController
     /**
      * 削除条件設定レイヤ表示
      *
-     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-search-layer で呼ばれる。
+     * URL:/ASPIT_BASE/food/shiire/Tmfm30/load-layer-delete-setting で呼ばれる。
      */
     public function loadLayerDeleteSetting()
     {

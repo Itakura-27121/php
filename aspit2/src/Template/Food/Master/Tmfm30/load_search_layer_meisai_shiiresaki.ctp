@@ -4,20 +4,23 @@ use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
+ * 「食材マスタ削除条件設定」の仕入先検索レイヤ　明細画面のCTPファイル。
+ *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var mixed[]       $requestData
  * @var PagingItem    $pagingData
  * @var string        $resultMessage
+ * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
 ?>
 <?php if ($pagingData->total > 0): ?>
-    <?= $this->Form->create(NULL, ['id' => 'searchTarget_meisaiForm', 'type' => 'post']); ?>
+    <?= $this->Form->create(NULL, ['id' => 'shiiresaki_meisaiForm', 'type' => 'post']); ?>
     <div id="searchTarget_paginationArea" class="flexbox-space-between">
-        <?= $this->AspitPaginator->createMini($pagingData, 'searchTarget_meisai_'); ?>
+        <?= $this->AspitPaginator->createMini($pagingData, 'shiiresaki_meisai_'); ?>
     </div>
     <table class="search-layer-detail-table">
         <thead>
@@ -47,6 +50,10 @@ $this->loadHelper('AspitPaginator');
         <?php endforeach; ?>
         </tbody>
     </table>
+
+    <input type="hidden" name="kigyoSelectBox" value="<?= h($requestData['kigyoSelectBox']) ?>"/>
+    <?= $this->AspitFood->hidden('shiiresakiSelectBox', ['val' => is_array($requestData['shiiresakiSelectBox']) ? implode(',', $requestData['shiiresakiSelectBox']) : $requestData['shiiresakiSelectBox']]); ?>
+
     <?= $this->Form->end(); ?>
 <?php endif; ?>
 <div id="messageContainer_SearchLayer" <?php if ($resultMessage === ''): ?>class="display-none"<?php endif; ?>>

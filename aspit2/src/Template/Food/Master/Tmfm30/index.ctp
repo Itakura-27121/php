@@ -1,12 +1,11 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
 use App\View\AspitFoodView;
 use App\Common\Enum\PageLimit;
 
 
 /**
- * 「原価分析設定マスタ」の検索条件画面のCTPファイル。
+ * 「食材マスタ削除条件設定」の検索条件画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -25,7 +24,7 @@ use App\Common\Enum\PageLimit;
  * @var mixed[]       $pagingData
  * @var mixed[]       $targetList
  * @var mixed[]       $targetShiiresakiList
- * @version Rev 19.7.5   No.19_010 営業日報売上と、メニューグループの差異解消(s-891) 新規作成 by 廣瀬
+ * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 ?>
 
@@ -106,7 +105,7 @@ use App\Common\Enum\PageLimit;
             設定
         </td>
         <td>
-            <?= $this->AspitFood->radio('setting', ['0' => '設定済み', '1' => '未設定', '2' => '全て'],['id' => 'setting','val' =>'2']); ?>
+            <?= $this->AspitFood->radio('setting', ['0' => '設定済み', '1' => '未設定', '2' => '全て'], ['id' => 'setting']); ?>
         </td>
     </tr>
 </table>
