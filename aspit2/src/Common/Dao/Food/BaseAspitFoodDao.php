@@ -37,6 +37,7 @@ use App\Common\Item\AspitItem;
  *                                  「bindSelectedKigyoValue_shiiresaki()」「bindSelectedTenpoValue_shiiresaki()」 を追加 by 吉村
  * @version  Rev 19.12.10 保守対応・No56 PM_食材中間データ作成エラー時自動再作成・「executeReCreateProcedure()」を追加 by 吉村
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 真FC区分を絞り込み条件に含めるかオプションで指定できるように変更 by 松尾
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築 企業項目に削除予定日付を追加・仕入先項目に業者削除予定日付を追加 by 吉村
  */
 abstract class BaseAspitFoodDao extends BaseAspitDao
 {
@@ -72,6 +73,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      *                           ’eigyoshoCode’     => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）
      *                           ]
      * @return string 表示対象企業セレクトのサブクエリ
+     * @noinspection PhpMissingParamTypeInspection
      */
     protected function getSelectedKigyoSubQuery(string $fcmode, string $tenpoKubun, string $baseDate, string $prefix, $option = []): string
     {
@@ -108,8 +110,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
             'checkTrueFcKubun' => 1,
         ];
         //・SQL構築
-        $sql = "";
-        $sql .= "SELECT";
+        $sql = "SELECT";
         $sql .= " [M_企業].[企業CD]";
         $sql .= ",[M_企業].[企業名称]";
         $sql .= ",[M_企業].[企業略称]";
@@ -272,8 +273,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         }
 
         //・SQL構築
-        $sql = "";
-        $sql .= "SELECT";
+        $sql = "SELECT";
         $sql .= " [M_企業].[企業CD]";
         $sql .= ",[M_企業].[企業名称]";
         $sql .= ",[M_企業].[企業略称]";
@@ -409,9 +409,10 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $baseDate   閉店基点日(yyyy/MM/dd)。
      * @param string         $prefix     パラメータプレフィックス。getSelectedKigyoSubQuery()と同じ値を設定する事。
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
+     * @noinspection PhpSwitchWithCommonPartsInspection
      */
     protected function bindSelectedKigyoValue(AspitStatement $stmt, string $fcmode, /** @noinspection PhpUnusedParameterInspection パターン化の為 */
-                                              string $tenpoKubun, string $baseDate, string $prefix)
+                                              string         $tenpoKubun, string $baseDate, string $prefix)
     {
         //・ログオン情報
         $aspitSession = $this->info->getAspitSession();
@@ -526,6 +527,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      *                           ’eigyoshoCode’     => (指定営業所CD。'':デフォルト（ログオン情報依存)、0:営業所未設定。※「全ての営業所」という指定はない）
      *                           ]
      * @return string 表示対象店舗セレクトのサブクエリ
+     * @noinspection PhpMissingParamTypeInspection
      */
     protected function getSelectedTenpoSubQuery(string $fcmode, string $tenpoKubun, string $baseDate, string $prefix, $option = []): string
     {
@@ -554,6 +556,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      *                           'checkTrueFcKubun' => 0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）
      *                           ]
      * @return string 表示対象店舗セレクトのサブクエリ
+     * @noinspection PhpIfWithCommonPartsInspection
      */
     protected function getSelectedTenpoSubQuery_kigyo(string $fcmode, string $tenpoKubun, string $baseDate, string $prefix, array $option = []): string
     {
@@ -754,8 +757,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
         }
 
         //・SQL構築
-        $sql = "";
-        $sql .= "SELECT";
+        $sql = "SELECT";
         $sql .= " [M_店舗].[企業CD]";
         $sql .= ",[M_店舗].[店舗CD]";
         $sql .= ",[M_店舗].[店舗区分]";
@@ -880,9 +882,10 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      * @param string         $baseDate   閉店基点日(yyyy/MM/dd)。
      * @param string         $prefix     パラメータプレフィックス。getSelectedTenpoSubQuery()と同じ値を設定する事。
      * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
+     * @noinspection PhpSwitchWithCommonPartsInspection
      */
     protected function bindSelectedTenpoValue(AspitStatement $stmt, string $fcmode, /** @noinspection PhpUnusedParameterInspection パターン化の為 */
-                                              string $tenpoKubun, string $baseDate, string $prefix)
+                                              string         $tenpoKubun, string $baseDate, string $prefix)
     {
         //・ログオン情報
         $aspitSession = $this->info->getAspitSession();
@@ -975,8 +978,9 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
      *                              ]
      * @return string 店舗使用食材のサブクエリ
      * @throws AspitDatabaseException DBエラー発生時
+     * @noinspection PhpIfWithCommonPartsInspection
      */
-    protected function getTenpoUsableShokuzaiSubQuery(string $kigyoCode, string $tenpoCode, array $option)
+    protected function getTenpoUsableShokuzaiSubQuery(string $kigyoCode, string $tenpoCode, array $option): string
     {
         $option += [
             'kigyo'                => false,
@@ -1097,6 +1101,7 @@ PARTS;
             // ・半製品取扱終了日
             // ・自社管理項目
             // ・小分け対象ﾌﾗｸﾞ
+            // ・削除予定日付
             //-------------------------------//
             $sql .= <<<PARTS
 , ISNULL(M_企業.企業名称, '') AS 企業名称
@@ -1131,6 +1136,7 @@ PARTS;
 , ISNULL(M_企業食材.半製品取扱終了日, '9999/99/99') AS 半製品取扱終了日
 , ISNULL(M_企業食材.自社管理項目, '') AS 自社管理項目
 , M_企業食材.小分け対象ﾌﾗｸﾞ
+, ISNULL(M_企業食材.削除予定日付, '9999/99/99') AS 削除予定日付
 PARTS;
         }
 
@@ -1189,6 +1195,7 @@ PARTS;
             // ・店舗単価適用ﾌﾗｸﾞ
             // ・不定貫対象区分
             // ・伝票明細入力対象区分
+            // ・業者削除予定日付
             //-------------------------------//
             $sql .= <<<PARTS
 , WK_企業店舗食材.食材ID
@@ -1377,6 +1384,7 @@ PARTS;
   END AS 店舗単価適用ﾌﾗｸﾞ
 , M_業者企業食材.不定貫対象区分
 , M_業者企業食材.伝票明細入力対象区分
+, ISNULL(M_業者企業食材.削除予定日付, '9999/99/99') AS 業者削除予定日付
 PARTS;
             //-------------------------------//
             // 仕入先項目・ココマデ
@@ -2122,6 +2130,7 @@ PARTS;
      * @param string $varchar3 SQL項目名
      * @param string $default  NULL時のデフォルト値（例："'9999/99/99'"）
      * @return string SQL部分文字列
+     * @noinspection PhpSameParameterValueInspection
      */
     private function getMinVarchar3(string $varchar1, string $varchar2, string $varchar3, string $default): string
     {
@@ -2140,6 +2149,7 @@ PARTS;
      * @param string $varchar2 SQL項目名
      * @param string $default  NULL時のデフォルト値（例："'9999/99/99'"）
      * @return string SQL部分文字列
+     * @noinspection PhpSameParameterValueInspection
      */
     private function getMinVarchar2(string $varchar1, string $varchar2, string $default): string
     {
@@ -2510,6 +2520,7 @@ REPLACE;
      *
      * @param array $existsList 各テーブルのレコード有無などの情報。
      * @return string $sql WK_食材単価サブクエリ
+     * @noinspection PhpUnnecessaryCurlyVarSyntaxInspection
      */
     private function getSqlOfWorkShokuzaiTanka(array $existsList): string
     {
