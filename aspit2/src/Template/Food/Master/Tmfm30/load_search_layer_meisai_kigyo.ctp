@@ -9,11 +9,11 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var mixed[]       $requestData
+ * @var array         $requestData
  * @var PagingItem    $pagingData
  * @var string[]      $currentSelected
  * @var string        $resultMessage
- * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
@@ -37,11 +37,11 @@ $this->loadHelper('AspitPaginator');
         <?php foreach ($pagingData->data as $key => $row): ?>
             <tr>
                 <td class="table-cell-right searchLayerTableCodeCol">
-                    <span class="link-text"><?= h($row['code']) ?></span>
-                    <input type="hidden" class="record-value" value="<?= h($row['code']); ?>">
+                    <span class="link-text"><?= h($row['企業CD']) ?></span>
+                    <input type="hidden" class="record-value" value="<?= h($row['企業CD']); ?>">
                 </td>
                 <td class="table-cell-left">
-                    <span class="link-text"><?= h($row['name']) ?></span>
+                    <span class="link-text"><?= h($row['企業略称']) ?></span>
                 </td>
             </tr>
         <?php endforeach; ?>

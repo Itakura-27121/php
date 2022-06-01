@@ -12,9 +12,10 @@ use App\View\AspitFoodView;
  * @var String        $resultMessage
  * @var int           $usingCount
  * @var array         $resultList
- * @var mixed[]       $deletePeriodList
- * @var mixed[]       $deleteYuyoList
- * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ * @var array         $requestData
+ * @var array         $deletePlanMonthCountList
+ * @var array         $deleteReprieveMonthCountList
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 ?>
 
@@ -98,8 +99,8 @@ use App\View\AspitFoodView;
                     削除期間（取扱終了日）
                 </td>
                 <td colspan="2">
-                    <?= $this->AspitFood->select('toriatsukaiEndDay', $deletePeriodList,
-                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['toriatsukaiEndDay']) == '' ? 60 : h($requestData['toriatsukaiEndDay'])]) ?>
+                    <?= $this->AspitFood->select('deletePlanMonthCountUsableDateTo', $deletePlanMonthCountList,
+                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['deletePlanMonthCountUsableDateTo']) == '' ? 60 : h($requestData['deletePlanMonthCountUsableDateTo'])]) ?>
 
                 </td>
             </tr>
@@ -108,8 +109,8 @@ use App\View\AspitFoodView;
                     削除期間（最終更新日）
                 </td>
                 <td colspan="2">
-                    <?= $this->AspitFood->select('lastUpdateDay', $deletePeriodList,
-                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['lastUpdateDay']) == '' ? 60 : h($requestData['lastUpdateDay'])]) ?>
+                    <?= $this->AspitFood->select('deletePlanMonthCountLastUpdateDate', $deletePlanMonthCountList,
+                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['deletePlanMonthCountLastUpdateDate']) == '' ? 60 : h($requestData['deletePlanMonthCountLastUpdateDate'])]) ?>
                 </td>
             </tr>
             <tr>
@@ -117,8 +118,8 @@ use App\View\AspitFoodView;
                     削除猶予期間
                 </td>
                 <td colspan="2">
-                    <?= $this->AspitFood->select('yuuyoKikan', $deleteYuyoList,
-                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['yuuyoKikan']) == '' ? 1 : h($requestData['yuuyoKikan'])]) ?>
+                    <?= $this->AspitFood->select('deleteReprieveMonthCount', $deleteReprieveMonthCountList,
+                        ['id' => '', 'class' => 'width-full', 'value' => h($requestData['deleteReprieveMonthCount']) == '' ? 1 : h($requestData['deleteReprieveMonthCount'])]) ?>
 
                 </td>
             </tr>
@@ -127,7 +128,7 @@ use App\View\AspitFoodView;
             <div class="text-button command-important command-button" id="loadLayer_update">
                 更新
             </div>
-            <?php if (h($requestData['toriatsukaiEndDay']) != '' || h($requestData['lastUpdateDay']) != '' || h($requestData['yuuyoKikan']) != '') { ?>
+            <?php if (h($requestData['deletePlanMonthCountUsableDateTo']) != '' || h($requestData['deletePlanMonthCountLastUpdateDate']) != '' || h($requestData['deleteReprieveMonthCount']) != '') { ?>
                 <div class="text-button command-button"
                      id="loadLayer_delete">
                     削除

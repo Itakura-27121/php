@@ -1,7 +1,7 @@
 <?php
 //インポート
-use App\View\AspitFoodView;
 use App\Common\Enum\PageLimit;
+use App\View\AspitFoodView;
 
 
 /**
@@ -20,11 +20,11 @@ use App\Common\Enum\PageLimit;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
- * @var mixed[]       $searchFormData
- * @var mixed[]       $pagingData
- * @var mixed[]       $targetList
- * @var mixed[]       $targetShiiresakiList
- * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ * @var array         $searchFormData
+ * @var array         $pagingData
+ * @var array         $targetList
+ * @var array         $targetShiiresakiList
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 ?>
 
@@ -85,7 +85,7 @@ use App\Common\Enum\PageLimit;
     </tr>
     <tr>
         <td class="criteria-cell-label-search" id="kigyoLabel">
-            <label for="kigyoCode">企業名<?= $this->AspitFood->loupeIcon(); ?></label>
+            企業名<?= $this->AspitFood->loupeIcon(); ?>
         </td>
         <td>
             <?= $this->AspitFood->select('kigyoSelectBox', $targetList, ['id' => 'kigyoSelectBox', 'class' => 'width-full']) ?>
@@ -94,7 +94,7 @@ use App\Common\Enum\PageLimit;
 
     <tr>
         <td class="criteria-cell-label-search" id="shiiresakiLabel">
-            <label>仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
+            仕入先<?= $this->AspitFood->loupeIcon(); ?>
         </td>
         <td>
             <?= $this->AspitFood->select('shiiresakiSelectBox', $targetShiiresakiList, ['id' => 'shiiresakiSelectBox', 'class' => 'width-full', 'multiple' => true]) ?>

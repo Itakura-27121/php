@@ -1,7 +1,7 @@
 <?php
 //インポート
-use App\View\AspitFoodView;
 use App\Common\Item\PagingItem;
+use App\View\AspitFoodView;
 
 /**
  * 「食材マスタ削除条件設定」の明細画面のCTPファイル。
@@ -9,12 +9,12 @@ use App\Common\Item\PagingItem;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var mixed[]       $requestData
+ * @var array         $requestData
  * @var PagingItem    $pagingData
  * @var string[]      $currentSelected
  * @var int           $resultCode
- * @var mixed[]       $targetShiiresakiList
- * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ * @var array         $targetShiiresakiList
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 ?>
 <?php if ($pagingData->total > 0): ?>
@@ -61,21 +61,21 @@ use App\Common\Item\PagingItem;
                         <?php if (h($row['削除予定猶予月数_取扱終了日']) == 0 && (h($row['削除予定猶予月数_取扱終了日']) != null)) : ?>
                             使用しない
                         <?php else : ?>
-                            <?= h($row['削除予定猶予月数_取扱終了日']) ?><?= is_numeric(h($row['削除予定猶予月数_取扱終了日'])) == true ? "ヶ月" : "" ?>
+                            <?= h($row['削除予定猶予月数_取扱終了日']) ?><?= is_numeric(h($row['削除予定猶予月数_取扱終了日'])) ? "ヶ月" : "" ?>
                         <?php endif; ?>
                     </td>
                     <td class="table-cell-center">
                         <?php if (h($row['削除予定猶予月数_最終更新日']) == 0 && (h($row['削除予定猶予月数_最終更新日']) != null)) : ?>
                             使用しない
                         <?php else : ?>
-                            <?= h($row['削除予定猶予月数_最終更新日']) ?><?= is_numeric(h($row['削除予定猶予月数_最終更新日'])) == true ? "ヶ月" : "" ?>
+                            <?= h($row['削除予定猶予月数_最終更新日']) ?><?= is_numeric(h($row['削除予定猶予月数_最終更新日'])) ? "ヶ月" : "" ?>
                         <?php endif; ?>
                     </td>
                     <td class="table-cell-center">
                         <?php if (h($row['削除実行猶予月数']) == 0 && (h($row['削除実行猶予月数']) != null)) : ?>
                             無し
                         <?php else : ?>
-                            <?= h($row['削除実行猶予月数']) ?><?= is_numeric(h($row['削除実行猶予月数'])) == true ? "ヶ月" : "" ?>
+                            <?= h($row['削除実行猶予月数']) ?><?= is_numeric(h($row['削除実行猶予月数'])) ? "ヶ月" : "" ?>
                         <?php endif; ?>
                     </td>
                 </tr>

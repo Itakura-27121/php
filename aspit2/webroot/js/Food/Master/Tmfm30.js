@@ -16,8 +16,7 @@
 /**
  * 「食材マスタ削除条件設定」画面用JavaScriptファイル
  *
- * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
- */
+ * * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾 */
 
 /**
  * 検索条件フォームの要素定義
@@ -420,7 +419,7 @@ function as_loadMeisai(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
-    var showMeisaiFlag = false; //明細表示フラグ
+    var showMeisaiFlag; //明細表示フラグ
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
@@ -500,7 +499,7 @@ function asOnClickSearchTargetShiiresaki(vObj, vPaginatorName) {
 
 /**
  * 入力検索条件（オリジナルの検索レイヤ）を検証する。
- * @param {string}shiiresaki_criteriaForm フォーム名称
+ * @param {string} vFormName フォーム名称
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateSearchTarget(vFormName) {
@@ -607,9 +606,9 @@ function asOnClick_loadLayerDeleteSetting(vValue) {
     xMergeData.push({"name": "kigyoName", "value": vValue[1]});
     xMergeData.push({"name": "shiiresakiCode", "value": vValue[2]});
     xMergeData.push({"name": "shiiresakiName", "value": vValue[3]});
-    xMergeData.push({"name": "toriatsukaiEndDay", "value": vValue[4]});
-    xMergeData.push({"name": "lastUpdateDay", "value": vValue[5]});
-    xMergeData.push({"name": "yuuyoKikan", "value": vValue[6]});
+    xMergeData.push({"name": "deletePlanMonthCountUsableDateTo", "value": vValue[4]});
+    xMergeData.push({"name": "deletePlanMonthCountLastUpdateDate", "value": vValue[5]});
+    xMergeData.push({"name": "deleteReprieveMonthCount", "value": vValue[6]});
 
     var vData = aspit.getFormData(null, xMergeData, null);
 
@@ -789,14 +788,14 @@ function asChangeShiiresaki(vData) {
                 var plist = $("<option>").html(json.targetShiiresakiList[key]).val(key);
                 $("#shiiresakiSelectBox").append(plist);
             }
-            $("#shiiresakiSelectBox option[value='0']").prop('selected', true);
+            $("#shiiresakiSelectBox option[value='0']").prop("selected", true);
 
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage_messageText_loadLayerDeleteSettingControl(getAspitMessage(CODE_DB_ERROR));
         }
-        , complete: function (json) { // 共通後処理
+        , complete: function () { // 共通後処理
             aspit.closeLoadingWait();
         }
     });

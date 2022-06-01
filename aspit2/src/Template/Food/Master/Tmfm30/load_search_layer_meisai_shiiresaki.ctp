@@ -9,10 +9,10 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var mixed[]       $requestData
+ * @var array         $requestData
  * @var PagingItem    $pagingData
  * @var string        $resultMessage
- * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
@@ -35,15 +35,15 @@ $this->loadHelper('AspitPaginator');
             <tr>
                 <td class="table-cell-center searchLayerTableCodeCol">
                     <input type="checkbox" class="checkbox" title="選択"
-                           <?= (in_array($row['code'], $requestData['shiiresakiSelectBox']) ? 'checked' : ''); ?>
+                        <?= (in_array($row['仕入先CD'], $requestData['shiiresakiSelectBox']) ? 'checked' : ''); ?>
                     />
                 </td>
                 <td class="table-cell-right">
-                    <span><?= h($row['code']) ?></span>
-                    <input type="hidden" class="record-value" value="<?= h($row['code']); ?>">
+                    <span><?= h($row['仕入先CD']) ?></span>
+                    <input type="hidden" class="record-value" value="<?= h($row['仕入先CD']); ?>">
                 </td>
                 <td class="table-cell-left">
-                    <span><?= h($row['name']) ?></span>
+                    <span><?= h($row['仕入先略称']) ?></span>
                 </td>
 
             </tr>

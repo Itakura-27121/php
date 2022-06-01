@@ -17,7 +17,7 @@ use App\Common\Item\PagingItem;
  * 「食材マスタ削除条件設定」画面のDAOクラス。
  *
  * @category DataAccessObject
- * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
 class Tmfm30Dao extends BaseAspitFoodDao
 {
@@ -44,12 +44,12 @@ class Tmfm30Dao extends BaseAspitFoodDao
         //SQL構築
         $sql = <<<SQL
 SELECT
-M_企業.企業CD AS code
-,M_企業.企業略称 AS name
+M_企業.企業CD
+,M_企業.企業略称
  FROM M_企業修正 WITH(NOLOCK)
 INNER JOIN M_企業 WITH(NOLOCK)
  ON M_企業.企業CD=M_企業修正.企業CD
- WHERE M_企業修正.不要食材削除ﾌﾗｸﾞ=1
+ WHERE M_企業修正.不要食材削除フラグ=1
  ORDER BY
 M_企業修正.企業CD ASC
 SQL;
@@ -73,8 +73,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [M_企業仕入先].[仕入先CD] AS code
-, [M_企業仕入先].[仕入先略称] AS name
+ [M_企業仕入先].[仕入先CD]
+, [M_企業仕入先].[仕入先略称]
   FROM [M_企業仕入先] WITH (NOLOCK)
  WHERE [M_企業仕入先].[企業CD] = :kigyoCode
 SQL;
@@ -100,12 +100,12 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
-M_企業.企業CD AS code
-,M_企業.企業略称 AS name
+M_企業.企業CD
+,M_企業.企業略称
  FROM M_企業修正 WITH(NOLOCK)
 INNER JOIN M_企業 WITH(NOLOCK)
  ON M_企業.企業CD=M_企業修正.企業CD
- WHERE M_企業修正.不要食材削除ﾌﾗｸﾞ=1
+ WHERE M_企業修正.不要食材削除フラグ=1
 SQL;
         if ($criteria['codeFrom'] != '') {
             $sql .= " AND M_企業.企業CD >= :codeFrom ";
@@ -151,8 +151,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [M_企業仕入先].[仕入先CD] AS code
-, [M_企業仕入先].[仕入先略称] AS name
+ [M_企業仕入先].[仕入先CD]
+, [M_企業仕入先].[仕入先略称]
   FROM [M_企業仕入先] WITH (NOLOCK)
  WHERE [M_企業仕入先].[企業CD] = :kigyoCode
 SQL;
@@ -200,9 +200,7 @@ SQL;
     public function selectMeisai(array $criteria, PagingItem $pagingData): PagingItem
     {
         //SQL構築
-        $sql = "";
-
-        $sql .= " SELECT * FROM( ";
+        $sql = " SELECT * FROM　( ";
 
         $sql .= " SELECT ";
         $sql .= " M_企業.企業CD ";
@@ -216,7 +214,7 @@ SQL;
         $sql .= " LEFT JOIN M_企業食材削除条件 WITH(NOLOCK) ";
         $sql .= " ON M_企業食材削除条件 . 企業CD = M_企業 . 企業CD ";
         if ($criteria['shiiresakiSelectBox'][0] != '0') {
-            $sql .= " AND M_企業食材削除条件 . 仕入先CD IN (" . implode(',', $criteria['shiiresakiSelectBox']) . ") ";
+            $sql .= ' AND M_企業食材削除条件 . 仕入先CD IN ( :shiiresakiCode1 ) ';
         } else {
             $sql .= " AND M_企業食材削除条件 . 仕入先CD = 0 ";
         }
@@ -259,7 +257,7 @@ SQL;
 
         $sql .= " WHERE 検索対象.企業CD= :kigyoCode ";
         if ($criteria['shiiresakiSelectBox'][0] != '0') {
-            $sql .= " AND 検索対象 . 仕入先CD IN (" . implode(',', $criteria['shiiresakiSelectBox']) . ") ";
+            $sql .= " AND 検索対象 . 仕入先CD IN ( :shiiresakiCode2 ) ";
         }
         if ($criteria['setting'] == '0') {
             $sql .= " AND(検索対象 . 削除予定猶予月数_取扱終了日 IS NOT NULL ";
@@ -272,11 +270,13 @@ SQL;
             $sql .= " OR 検索対象 . 削除実行猶予月数 IS NULL ) ";
         }
 
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $criteria['kigyoSelectBox']);
-
+        if ($criteria['shiiresakiSelectBox'][0] != '0') {
+            $stmt->bindStrValue('shiiresakiCode1', implode(',', $criteria['shiiresakiSelectBox']));
+            $stmt->bindStrValue('shiiresakiCode2', implode(',', $criteria['shiiresakiSelectBox']));
+        }
 
         //データ抽出
         $pagingData = $stmt->selectPageData($pagingData);
@@ -304,8 +304,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $dataList['kigyoCode']);
         $stmt->bindIntValue('shiiresakiCode', $dataList['shiiresakiCode']);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -330,9 +329,9 @@ INSERT INTO M_企業食材削除条件 (
 VALUES (
   :kigyoCode
   , :shiiresakiCode
-  , :toriatsukaiEndDay
-  , :lastUpdateDay
-  , :yuuyoKikan
+  , :deletePlanMonthCountUsableDateTo
+  , :deletePlanMonthCountLastUpdateDate
+  , :deleteReprieveMonthCount
   , :userId
   , :updateDatetime
 )
@@ -342,15 +341,14 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $dataList['kigyoCode']);
         $stmt->bindIntValue('shiiresakiCode', $dataList['shiiresakiCode']);
-        $stmt->bindStrValue('toriatsukaiEndDay', $dataList['toriatsukaiEndDay']);
-        $stmt->bindStrValue('lastUpdateDay', $dataList['lastUpdateDay']);
-        $stmt->bindStrValue('yuuyoKikan', $dataList['yuuyoKikan']);
+        $stmt->bindStrValue('deletePlanMonthCountUsableDateTo', $dataList['deletePlanMonthCountUsableDateTo']);
+        $stmt->bindStrValue('deletePlanMonthCountLastUpdateDate', $dataList['deletePlanMonthCountLastUpdateDate']);
+        $stmt->bindStrValue('deleteReprieveMonthCount', $dataList['deleteReprieveMonthCount']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDatetime', $dataList['updateDatetime']);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
 }

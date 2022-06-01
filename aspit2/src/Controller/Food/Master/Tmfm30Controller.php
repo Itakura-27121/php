@@ -22,9 +22,9 @@ use App\Controller\Food\Master\Dao\Tmfm30Dao;
  * URL:/ASPIT_BASE/food/master/tmfm30/ と対応。
  *
  * @category Controller
- * @version  Rev 22.6.1　V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
  */
-class tmfm30Controller extends BaseAspitMasterController
+class Tmfm30Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
@@ -87,7 +87,8 @@ class tmfm30Controller extends BaseAspitMasterController
             //仕入先データの抽出
             $targetShiiresakiList = array(0 => '全ての仕入先');
             $targetShiiresakiList += $dao->selectShiiresakiDataList((int)array_keys($targetList)[0]);
-
+            //View変数の初期化
+            $this->set(compact('searchFormData', 'targetList', 'targetShiiresakiList'));
 
         } catch (AspitException $e) {
             $this->logger->error('tmfm30Controller->index：検索条件画面初期表示エラー', $e);
@@ -105,9 +106,6 @@ class tmfm30Controller extends BaseAspitMasterController
         $this->addJsUrlParameter('URL_INSERT_UPDATE', 'tmfm30', 'insertUpdateDeleteSetting');
         $this->addJsUrlParameter('URL_DELETE', 'tmfm30', 'deleteDeleteSetting');
 
-
-        //View変数の初期化
-        $this->set(compact('searchFormData', 'targetList', 'targetShiiresakiList'));
     }
 
     /**
@@ -117,7 +115,7 @@ class tmfm30Controller extends BaseAspitMasterController
      */
     public function loadMeisai()
     {
-        $this->logger->debug('Tmfm30Controller->loadMeisai：企業の検索レイヤ明細表示');
+        $this->logger->debug('Tmfm30Controller->loadMeisai：明細表示');
         $requestData = $this->request->getData() + ['limit' => '', 'page' => '1'];
 
         $dao = new Tmfm30Dao($this);
@@ -152,7 +150,7 @@ class tmfm30Controller extends BaseAspitMasterController
 
             $this->set(compact('requestData', 'pagingData', 'resultCode', 'targetShiiresakiList'));
         } catch (AspitException $e) {
-            $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
+            $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), $e, var_export($requestData, TRUE)));
             $this->viewBuilder()->setTemplate("error");
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $this->set(compact('resultCode'));
@@ -160,46 +158,6 @@ class tmfm30Controller extends BaseAspitMasterController
         }
     }
 
-    //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-    /**
-     * FCModeの返却。
-     *
-     * @return string FCMode。
-     * @see BaseAspitFoodController
-     */
-    public function getFCMode(): string
-    {
-        if ($this->fcMode === NULL) {
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
-    }
-
-    /**
-     * 抽出店舗区分の返却。
-     *
-     * @return string 抽出店舗区分。
-     * @see BaseAspitFoodController
-     */
-    public function getTenpoKubun(): string
-    {
-        return TenpoKubun::ALL;
-    }
-
-    /**
-     * 閉店基点日の返却。
-     *
-     * @return string 閉店基点日。
-     * @see BaseAspitFoodController
-     */
-    public function getBaseDate(): string
-    {
-        if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
-        }
-        return $this->baseDate;
-    }
 
     /**
      * 企業の検索レイヤ表示
@@ -247,7 +205,7 @@ class tmfm30Controller extends BaseAspitMasterController
 
             $this->set(compact('requestData', 'pagingData', 'resultMessage'));
         } catch (AspitException $e) {
-            $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
+            $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), $e, var_export($requestData, TRUE)));
             $this->viewBuilder()->setTemplate("error");
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->set(compact('resultMessage'));
@@ -300,7 +258,7 @@ class tmfm30Controller extends BaseAspitMasterController
             }
             $this->set(compact('requestData', 'pagingData', 'resultMessage'));
         } catch (AspitException $e) {
-            $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
+            $this->logger->error(sprintf("SearchlayerController->loadMeisai：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), $e, var_export($requestData, TRUE)));
             $this->viewBuilder()->setTemplate("error");
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->set(compact('resultMessage'));
@@ -318,7 +276,7 @@ class tmfm30Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
 
         $resultMessage = '';
-        $deletePeriodList = [
+        $deletePlanMonthCountList = [
             0  => '使用しない',
             1  => '1ヶ月',
             2  => '2ヶ月',
@@ -337,7 +295,7 @@ class tmfm30Controller extends BaseAspitMasterController
             48 => '48ヶ月',
             60 => '60ヶ月',
         ];
-        $deleteYuyoList = [
+        $deleteReprieveMonthCountList = [
             1  => '1ヶ月',
             2  => '2ヶ月',
             3  => '3ヶ月',
@@ -353,7 +311,7 @@ class tmfm30Controller extends BaseAspitMasterController
             0  => '無し',
         ];
 
-        $this->set(compact('requestData', 'resultMessage', 'deletePeriodList', 'deleteYuyoList'));
+        $this->set(compact('requestData', 'resultMessage', 'deletePlanMonthCountList', 'deleteReprieveMonthCountList'));
     }
 
     /**
@@ -364,7 +322,7 @@ class tmfm30Controller extends BaseAspitMasterController
         $this->getLogger()->operation('M_企業食材削除条件 更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
 
         $dao = new Tmfm30Dao($this);
 
@@ -382,8 +340,7 @@ class tmfm30Controller extends BaseAspitMasterController
             $resultMessage = $this->getMessage(CODE_DB_ERROR);
         }
 
-        $this->set(compact('resultCode',
-            'resultMessage'));
+        $this->set(compact('resultMessage'));
 
     }
 
@@ -395,7 +352,7 @@ class tmfm30Controller extends BaseAspitMasterController
         $this->getLogger()->operation('M_企業食材削除条件 削除処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
 
         $dao = new Tmfm30Dao($this);
 
@@ -411,8 +368,50 @@ class tmfm30Controller extends BaseAspitMasterController
             $resultMessage = $this->getMessage(CODE_DB_ERROR);
         }
 
-        $this->set(compact('resultCode',
-            'resultMessage'));
+        $this->set(compact('resultMessage'));
 
     }
+
+    //region 画面の仕様に合わせて実装が必要な３～４メソッド
+
+    /**
+     * FCModeの返却。
+     *
+     * @return string FCMode。
+     * @see BaseAspitFoodController
+     */
+    public function getFCMode(): string
+    {
+        if ($this->fcMode === NULL) {
+            $this->fcMode = $this->getFCModeByRequest();
+        }
+        return $this->fcMode;
+    }
+
+    /**
+     * 抽出店舗区分の返却。
+     *
+     * @return string 抽出店舗区分。
+     * @see BaseAspitFoodController
+     */
+    public function getTenpoKubun(): string
+    {
+        return TenpoKubun::ALL;
+    }
+
+    /**
+     * 閉店基点日の返却。
+     *
+     * @return string 閉店基点日。
+     * @see BaseAspitFoodController
+     */
+    public function getBaseDate(): string
+    {
+        if ($this->baseDate === NULL) {
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+        }
+        return $this->baseDate;
+    }
+
+    //endregion
 }
