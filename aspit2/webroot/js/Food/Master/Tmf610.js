@@ -275,7 +275,7 @@ function afOnloadOnce() { // jshint ignore:line
         });
     }
     //店舗セレクトの変更イベント
-    $(document).on("change", "#idTargetLabel", function () {
+    $(document).on("change", "#tenpo", function () {
         dfd_busho();
     });
 
