@@ -199,6 +199,10 @@ SQL;
      */
     public function selectMeisai(array $criteria, PagingItem $pagingData): PagingItem
     {
+        $parameterList1 = [];
+        $parameterList2 = [];
+        $shiiresakiCodeList = $criteria['shiiresakiSelectBox'];
+
         //SQL構築
         $sql = " SELECT * FROM　( ";
 
@@ -213,8 +217,12 @@ SQL;
         $sql .= " FROM M_企業 WITH(NOLOCK) ";
         $sql .= " LEFT JOIN M_企業食材削除条件 WITH(NOLOCK) ";
         $sql .= " ON M_企業食材削除条件 . 企業CD = M_企業 . 企業CD ";
-        if ($criteria['shiiresakiSelectBox'][0] != '0') {
-            $sql .= ' AND M_企業食材削除条件 . 仕入先CD IN ( :shiiresakiCode1 ) ';
+        if ($shiiresakiCodeList[0] != '0') {
+            for ($idx = 0; $idx < count($shiiresakiCodeList); $idx++) {
+                $parameter1 = 'shiiresakiCode1_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameterList1[] = ':' . $parameter1;
+            }
+            $sql .= ' AND M_企業食材削除条件 . 仕入先CD IN ( ' . implode(',', $parameterList1) . ') ';
         } else {
             $sql .= " AND M_企業食材削除条件 . 仕入先CD = 0 ";
         }
@@ -256,9 +264,14 @@ SQL;
         $sql .= " ) AS 検索対象 ";
 
         $sql .= " WHERE 検索対象.企業CD= :kigyoCode ";
-        if ($criteria['shiiresakiSelectBox'][0] != '0') {
-            $sql .= " AND 検索対象 . 仕入先CD IN ( :shiiresakiCode2 ) ";
+        if ($shiiresakiCodeList[0] != '0') {
+            for ($idx = 0; $idx < count($shiiresakiCodeList); $idx++) {
+                $parameter2 = 'shiiresakiCode2_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $parameterList2[] = ':' . $parameter2;
+            }
+            $sql .= ' AND 検索対象 . 仕入先CD IN ( ' . implode(',', $parameterList2) . ') ';
         }
+
         if ($criteria['setting'] == '0') {
             $sql .= " AND(検索対象 . 削除予定猶予月数_取扱終了日 IS NOT NULL ";
             $sql .= " AND 検索対象 . 削除予定猶予月数_最終更新日 IS NOT NULL ";
@@ -270,12 +283,13 @@ SQL;
             $sql .= " OR 検索対象 . 削除実行猶予月数 IS NULL ) ";
         }
 
-        //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $criteria['kigyoSelectBox']);
-        if ($criteria['shiiresakiSelectBox'][0] != '0') {
-            $stmt->bindStrValue('shiiresakiCode1', implode(',', $criteria['shiiresakiSelectBox']));
-            $stmt->bindStrValue('shiiresakiCode2', implode(',', $criteria['shiiresakiSelectBox']));
+        if ($shiiresakiCodeList[0] != '0') {
+            for ($idx = 0; $idx < count($shiiresakiCodeList); $idx++) {
+                $stmt->bindIntValue($parameterList1[$idx], $shiiresakiCodeList[$idx]);
+                $stmt->bindIntValue($parameterList2[$idx], $shiiresakiCodeList[$idx]);
+            }
         }
 
         //データ抽出

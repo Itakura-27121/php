@@ -70,6 +70,9 @@ class Tmfm30Controller extends BaseAspitMasterController
         $searchFormData = [
             'pageLimit' => self::PAGE_LIMIT_DEFAULT,
         ];
+        $targetList = [];
+        $targetShiiresakiList = [];
+
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
@@ -87,8 +90,7 @@ class Tmfm30Controller extends BaseAspitMasterController
             //仕入先データの抽出
             $targetShiiresakiList = array(0 => '全ての仕入先');
             $targetShiiresakiList += $dao->selectShiiresakiDataList((int)array_keys($targetList)[0]);
-            //View変数の初期化
-            $this->set(compact('searchFormData', 'targetList', 'targetShiiresakiList'));
+
 
         } catch (AspitException $e) {
             $this->logger->error('tmfm30Controller->index：検索条件画面初期表示エラー', $e);
@@ -106,6 +108,8 @@ class Tmfm30Controller extends BaseAspitMasterController
         $this->addJsUrlParameter('URL_INSERT_UPDATE', 'tmfm30', 'insertUpdateDeleteSetting');
         $this->addJsUrlParameter('URL_DELETE', 'tmfm30', 'deleteDeleteSetting');
 
+        //View変数の初期化
+        $this->set(compact('searchFormData', 'targetList', 'targetShiiresakiList'));
     }
 
     /**
