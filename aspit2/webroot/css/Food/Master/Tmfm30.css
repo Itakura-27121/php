@@ -1,0 +1,48 @@
+@charset "utf-8";
+/**
+ * 「食材マスタ削除条件設定」画面用レイアウト調整用スタイルシート
+ *
+ * @version  Rev 22.6.1   V2A9-104 食材マスタ自動削除プログラム構築（s-859） by 横尾
+ */
+
+/*region index用 */
+
+#criteriaTable {
+    width: 95%;
+    margin: 0 auto;
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 120px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#detailTable_loadMeisai {
+    width: 100%;
+}
+
+
+/*endregion*/
