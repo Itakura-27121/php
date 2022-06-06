@@ -22,6 +22,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 19.1.8   No.17_089 勤怠大改修PJ_3次 打刻差異(抽出条件)追加 by 岩武
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.6.22  No.162 勤怠一覧表の出力履歴の表示件数制御(help-5655)  by 吉村み
+ * @version  Rev 22.6.3  V2A9-383 勤怠一覧表の従業員CDの表示順修正対応  by 川上
  */
 class Tbr020Dao extends BaseKintaiDao
 {
@@ -359,7 +360,7 @@ INSERT INTO SVB_勤怠実績一覧表_検索条件
 ,実績0表示ﾌﾗｸﾞ
 ,打刻差異
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitId
 ,:fcmode
@@ -479,7 +480,7 @@ INSERT INTO SVB_勤怠実績一覧表_検索条件
 ,企業CD
 ,表示用社員CD
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitId
 ,:fcmode
@@ -549,7 +550,7 @@ INSERT INTO W_抽出条件_選択店舗
 ,選択企業CD
 ,選択店舗CD
 )
- VALUES 
+ VALUES
 (:createDateTime_1
 ,:aspitId_1
 ,:kigyoCode_1
@@ -608,7 +609,7 @@ INSERT INTO W_抽出条件_選択部署
 ,選択企業CD
 ,選択部署CD
 )
- VALUES 
+ VALUES
 (:createDateTime_1
 ,:aspitId_1
 ,:kigyoCode_1
@@ -667,7 +668,7 @@ INSERT INTO W_抽出条件_選択管理区分
 ,選択企業CD
 ,選択管理区分
 )
- VALUES 
+ VALUES
 (:createDateTime_1
 ,:aspitId_1
 ,:kigyoCode_1
@@ -990,7 +991,7 @@ INSERT INTO L_勤怠実績一覧表_履歴ログ
 ,出力形式_日付
 ,出力形式_時刻
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitId
 ,'TBR020'
@@ -1024,7 +1025,7 @@ INSERT INTO L_勤怠実績一覧表_履歴ログ
 ,処理ｽﾃｰﾀｽ名称
 ,実行区分
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitId
 ,'TBR020'
@@ -1137,7 +1138,7 @@ INSERT INTO L_出力履歴ログ_検索条件F
 ,検索条件値
 ,作成日時
 )
- VALUES 
+ VALUES
 (:shoriId
 ,:programId
 ,:displayOrder
@@ -1361,12 +1362,12 @@ SELECT * FROM (
   企業CD
  ,店舗CD1
  ,社員CD
- ,表示用社員CD
  ,氏名
+ ,表示順用表示用社員CD
  FROM SVB_勤怠実績一覧表 WITH(NOLOCK)
  WHERE 作成日時 = :createDateTime
  AND AspitID = :aspitId) AS TMP
-ORDER BY CASE WHEN 企業CD = :kigyoCode THEN 0 ELSE 企業CD END, 店舗CD1, 表示用社員CD
+ORDER BY CASE WHEN 企業CD = :kigyoCode THEN 0 ELSE 企業CD END, 店舗CD1, 表示順用表示用社員CD
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1396,14 +1397,14 @@ SELECT * FROM (
   企業CD
  ,店舗CD1
  ,社員CD
- ,表示用社員CD
  ,氏名
+ ,表示順用表示用社員CD
  FROM SVB_勤怠実績一覧表 WITH(NOLOCK)
  WHERE 作成日時 = :createDateTime_1
  AND AspitID = :aspitId_1
  AND 企業CD = :kigyoCode_1
  AND 店舗CD1 = :tenpoCode_1) AS TMP
-ORDER BY CASE WHEN 企業CD = :kigyoCode_2 THEN 0 ELSE 企業CD END, 店舗CD1, 表示用社員CD
+ORDER BY CASE WHEN 企業CD = :kigyoCode_2 THEN 0 ELSE 企業CD END, 店舗CD1, 表示順用表示用社員CD
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1539,6 +1540,7 @@ SQL;
         $sql .= '       WHEN :dakokuDifferenceDisplay_3 = 1 AND 修正ﾌﾗｸﾞ = 1 AND :includeAutoCreation_3 = 0 THEN \'★\'';
         $sql .= '       WHEN :dakokuDifferenceDisplay_4 = 1 AND 修正ﾌﾗｸﾞ = 0 AND :includeAutoCreation_4 = 1 AND 打刻なしﾌﾗｸﾞ = 1 THEN \'☆\'';
         $sql .= '       ELSE \'\' END AS 打刻差異';
+        $sql .= ' ,表示順用表示用社員CD';
         $sql .= ' FROM SVB_勤怠実績一覧表 WITH(NOLOCK)';
         $sql .= ' LEFT JOIN M_企業 WITH(NOLOCK)';
         $sql .= ' ON M_企業.企業CD = SVB_勤怠実績一覧表.企業CD';
@@ -1557,7 +1559,7 @@ SQL;
         if ($kanriKubunUnit === self::FLG_ON) {
             $sql .= ' , 管理区分CD';
         }
-        $sql .= ' , 応援ﾌﾗｸﾞ, 社員区分, 表示用社員CD, 店舗CD2, 応援開始時間';
+        $sql .= ' , 応援ﾌﾗｸﾞ, 社員区分, 表示順用表示用社員CD, 店舗CD2, 応援開始時間';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -1657,6 +1659,7 @@ SQL;
         $sql .= ' ,部署CD';
         $sql .= ' ,部署名称';
         $sql .= ' ,社員CD';
+        $sql .= ' ,表示順用表示用社員CD';
         $sql .= ' FROM SVB_勤怠実績一覧表 WITH(NOLOCK)';
         $sql .= ' LEFT JOIN M_企業 WITH(NOLOCK)';
         $sql .= ' ON M_企業.企業CD = SVB_勤怠実績一覧表.企業CD';
@@ -1674,7 +1677,7 @@ SQL;
         if ($kanriKubunUnit === self::FLG_ON) {
             $sql .= ' , 管理区分CD';
         }
-        $sql .= ' , 応援ﾌﾗｸﾞ, 社員区分, 表示用社員CD, 店舗CD2, 応援開始時間';
+        $sql .= ' , 応援ﾌﾗｸﾞ, 社員区分, 表示順用表示用社員CD, 店舗CD2, 応援開始時間';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -1813,6 +1816,7 @@ SQL;
         $sql .= '       WHEN :dakokuDifferenceDisplay_3 = 1 AND 修正ﾌﾗｸﾞ = 1 AND :includeAutoCreation_3 = 0 THEN \'★\'';
         $sql .= '       WHEN :dakokuDifferenceDisplay_4 = 1 AND 修正ﾌﾗｸﾞ = 0 AND :includeAutoCreation_4 = 1 AND 打刻なしﾌﾗｸﾞ = 1 THEN \'☆\'';
         $sql .= '       ELSE \'\' END AS 打刻差異';
+        $sql .= ' ,表示順用表示用社員CD';
         $sql .= ' FROM SVB_勤怠実績一覧表 WITH(NOLOCK)';
         $sql .= ' LEFT JOIN M_企業 WITH(NOLOCK)';
         $sql .= ' ON M_企業.企業CD = SVB_勤怠実績一覧表.企業CD';
@@ -1824,7 +1828,7 @@ SQL;
         if ($this->notEmpty($tenpoCode)) {
             $sql .= ' AND 店舗CD1 = :tenpoCode';
         }
-        $sql .= ' ORDER BY CASE WHEN SVB_勤怠実績一覧表.企業CD = :kigyoCode THEN 0 ELSE SVB_勤怠実績一覧表.企業CD END, 店舗CD1, 表示用社員CD, SVB_勤怠実績一覧表.年月日';
+        $sql .= ' ORDER BY CASE WHEN SVB_勤怠実績一覧表.企業CD = :kigyoCode THEN 0 ELSE SVB_勤怠実績一覧表.企業CD END, 店舗CD1, 表示順用表示用社員CD, SVB_勤怠実績一覧表.年月日';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
