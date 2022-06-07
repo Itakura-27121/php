@@ -6,9 +6,12 @@ use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Api\Dao\AizeDao;
 use App\Controller\Food\BaseAspitKintaiController;
 use Cake\Event\Event;
+use CURLFile;
 
 /**
  * 顔認証で使用するAIZE連携用APIコントローラー。
@@ -26,6 +29,8 @@ class AizeController extends BaseAspitKintaiController
     private const REVISION = '22.6.7';
     /** @var string 制限ログオンキー */
     private const RESTRICTED_LOGON_KEY = 'timeRecorderId';
+    /** @var string AIZE API用のベースURL */
+    private const URL_BASE_AIZE_API = 'https://api.aize.jp/face-v1.0';
     //endregion
 
     //region 前処理メソッド
@@ -82,16 +87,75 @@ class AizeController extends BaseAspitKintaiController
     {
         $this->request->allowMethod(['post']);
         $this->logger->operation('認証');
-        $this->logger->debug('AizeController->identify：認証：' . self::dataTo1Line($this->request->getData()));
+        $requestData = $this->request->getData() + ['kigyoCode' => '', 'shainCode' => ''];
+        $this->logger->debug('AizeController->identify：認証：' . self::dataTo1Line($requestData));
 
-
-        $result = true;
-        $resultMessage = 'TEST';
-        $shainCode = 99999999;
-        $identificationId = '';
+        try {
+            $responseData = $this->identifyMain($requestData);
+        } catch (AspitException $e) {
+            $responseData = ['result' => false, 'resultMessage' => $e->getMessage(), 'shainCode' => '', 'identificationId' => ''];
+        }
 
         //結果返却
-        $this->setResponseAsJson(compact('result', 'resultMessage', 'shainCode', 'identificationId'));
+        $this->setResponseAsJson($responseData);
+    }
+
+    /**
+     * 認証のメイン処理
+     *
+     * @param array $requestData リクエストデータ
+     * @return array 認証結果（正常時のみ）
+     * @throws AspitException エラー時
+     */
+    private function identifyMain(array $requestData): array
+    {
+        //パラメータチェック
+        if (!array_key_exists('face', $requestData) ||
+            !array_key_exists('size', $requestData['face']) ||
+            $requestData['face']['size'] === 0 ||
+            empty($requestData['kigyoCode'])) {
+            throw new AspitException('パラメータが不正です。');
+        }
+        $dao = new AizeDao($this);
+
+        //ApiKeyの取得
+        try {
+            $apiData = $dao->selectAizeApiData($requestData['kigyoCode']);
+        } catch (AspitNoRecordException $e) {
+            throw new AspitException('ApiKeyの取得に失敗しました。');
+        }
+
+        //AIZE APIの呼び出し
+        $params = [
+            'file' => new CURLFile($_FILES['face']['tmp_name'], 'image/jpeg', 'api_image.jpg'),
+            'data' => '{"confidence_threshold":0.5}',
+        ];
+        try {
+            $apiResponse = $this->callAizeApi('/identify', 'POST', $apiData['ApiKey'], $params);
+        } catch (AspitException $e) {
+            $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], '');
+            throw $e;
+        }
+        if (!array_key_exists('person_id', $apiResponse) && !array_key_exists('identification_id', $apiResponse)) {
+            $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], '');
+            throw new AspitException('認証に失敗しました。');
+        }
+
+        //マスタ顔画像マスタと比較
+        try {
+            $shainCode = $dao->selectShainCodeByMasterFaceImages($requestData, $apiResponse['person_id']);
+        } catch (AspitNoRecordException $e) {
+            $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $apiResponse['identification_id']);
+            throw new AspitException('認証に失敗しました。');
+        }
+        $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $shainCode, $apiResponse['identification_id']);
+
+        return [
+            'result'           => true,
+            'resultMessage'    => '',
+            'shainCode'        => $shainCode,
+            'identificationId' => $apiResponse['identification_id'],
+        ];
     }
 
     /**
@@ -190,6 +254,48 @@ class AizeController extends BaseAspitKintaiController
     private static function dataTo1Line($data): string
     {
         return str_replace(["\r\n", "\r", "\n"], '', var_export($data, TRUE));
+    }
+
+    /**
+     * AIZE APIの呼び出し処理
+     *
+     * @param string $apiUrl    呼び出すAPIのURLのBASEより後の部分
+     * @param string $apiMethod 呼び出すAPIのHTTPメソッド種別
+     * @param string $apiKey    AIZE API用のApiKey
+     * @param array  $params    POSTの場合のパラメータ
+     * @return array
+     * @throws AspitException API呼び出し失敗時
+     */
+    private function callAizeApi(string $apiUrl, string $apiMethod, string $apiKey, array $params = []): array
+    {
+        $curl = curl_init();
+        try {
+            $url = self::URL_BASE_AIZE_API . $apiUrl;
+            $header = [
+                'Content-Type: multipart/form-data',
+                'x-api-key: ' . $apiKey,
+            ];
+            $options = [
+                CURLOPT_URL            => $url,
+                CURLOPT_CUSTOMREQUEST  => $apiMethod,
+                CURLOPT_SSL_VERIFYPEER => false,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_HTTPHEADER     => $header,
+            ];
+            if ($params) {
+                $options += [CURLOPT_POSTFIELDS => $params];
+            }
+            curl_setopt_array($curl, $options);
+            $apiResult = curl_exec($curl);
+
+            if ($apiResult === false) {
+                //API呼び出し失敗
+                throw new AspitException(curl_error($curl));
+            }
+            return json_decode($apiResult, true);
+        } finally {
+            curl_close($curl);
+        }
     }
 
     /**
