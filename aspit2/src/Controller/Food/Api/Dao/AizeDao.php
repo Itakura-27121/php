@@ -133,6 +133,36 @@ SQL;
     }
 
     /**
+     * [M_マスタ顔画像].[person_id]の取得処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @param string $patternId パターンID
+     * @return string person_id
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなしの場合
+     */
+    public function selectPersonId(string $kigyoCode, string $shainCode, string $patternId): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [person_id]
+ FROM [M_マスタ顔画像] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :shainCode
+ AND [パターンID] = :patternId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+        $stmt->bindIntValue('patternId', $patternId);
+        //単一項目取得
+        return $stmt->selectFirstData();
+    }
+
+    /**
      * [M_マスタ顔画像]への登録処理。
      *
      * @param string $kigyoCode 企業CD
@@ -165,6 +195,33 @@ SQL;
         $stmt->bindIntValue('patternId', $patternId);
         $stmt->bindStrValue('personId', $personId);
         //INSERT実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_マスタ顔画像]のレコード削除処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @param int    $patternId パターンID
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteMasterFaceImages(string $kigyoCode, string $shainCode, int $patternId): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_マスタ顔画像]
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :shainCode
+ AND [パターンID] = :patternId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+        $stmt->bindIntValue('patternId', $patternId);
+        //DELETE実行
         return $stmt->executeSql();
     }
 

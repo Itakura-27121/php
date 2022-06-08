@@ -95,7 +95,8 @@ class AizeController extends BaseAspitKintaiController
             if (!array_key_exists('face', $requestData) ||
                 !array_key_exists('size', $requestData['face']) ||
                 $requestData['face']['size'] === 0 ||
-                empty($requestData['kigyoCode'])) {
+                empty($requestData['kigyoCode']) ||
+                !is_numeric($requestData['kigyoCode'])) {
                 throw new AspitException('パラメータが不正です。');
             }
             $dao = new AizeDao($this);
@@ -168,7 +169,9 @@ class AizeController extends BaseAspitKintaiController
                 !array_key_exists('size', $requestData['face']) ||
                 $requestData['face']['size'] === 0 ||
                 empty($requestData['kigyoCode']) ||
-                empty($requestData['shainCode'])) {
+                !is_numeric($requestData['kigyoCode']) ||
+                empty($requestData['shainCode']) ||
+                !is_numeric($requestData['shainCode'])) {
                 throw new AspitException('パラメータが不正です。');
             }
             $dao = new AizeDao($this);
@@ -229,14 +232,62 @@ class AizeController extends BaseAspitKintaiController
     {
         $this->request->allowMethod(['delete', 'post']);
         $this->logger->operation('マスタ顔画像削除');
-        $this->logger->debug('AizeController->deletePerson：マスタ顔画像削除：' . self::dataTo1Line($this->request->getData()));
+        $requestData = $this->request->getData();
+        $this->logger->debug('AizeController->deletePerson：マスタ顔画像削除：' . self::dataTo1Line($requestData));
 
+        try {
+            //パラメータチェック
+            if (empty($requestData['kigyoCode']) ||
+                !is_numeric($requestData['kigyoCode']) ||
+                empty($requestData['shainCode']) ||
+                !is_numeric($requestData['shainCode']) ||
+                empty($requestData['patternId']) ||
+                !is_numeric($requestData['patternId'])) {
+                throw new AspitException('パラメータが不正です。');
+            }
+            $dao = new AizeDao($this);
 
-        $result = true;
-        $resultMessage = 'TEST';
+            //ApiKeyの取得
+            try {
+                $apiData = $dao->selectAizeApiData($requestData['kigyoCode']);
+            } catch (AspitNoRecordException $e) {
+                throw new AspitException('ApiKeyの取得に失敗しました。');
+            }
+
+            //person_idの取得
+            try {
+                $personId = $dao->selectPersonId($requestData['kigyoCode'], $requestData['shainCode'], $requestData['patternId']);
+            } catch (AspitNoRecordException $e) {
+                throw new AspitException('削除対象が存在しません。');
+            }
+
+            //AIZE APIの呼び出し
+            $logId = $dao->insertLAizeApiCallLog(AizeDao::EXEC_KUBUN_DELETE, $requestData['kigyoCode'], $requestData['shainCode']);
+            try {
+                $apiResponse = $this->callAizeApi(sprintf('/persons/%s', $personId), 'DELETE', $apiData['ApiKey']);
+            } catch (AspitException $e) {
+                $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId);
+                throw $e;
+            }
+            if (array_key_exists('message', $apiResponse)) {
+                //TODO: 削除済みで404 Not Foundの時にもこのルートに入るので要検討
+                $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId);
+                throw new AspitException($apiResponse['message']);
+            }
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_SUCCESS, $personId);
+
+            //マスタ顔画像マスタのレコード削除
+            $dao->deleteMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $requestData['patternId']);
+
+            //正常終了
+            $responseData = ['result' => true, 'resultMessage' => ''];
+        } catch (AspitException $e) {
+            //異常終了
+            $responseData = ['result' => false, 'resultMessage' => $e->getMessage()];
+        }
 
         //結果返却
-        $this->setResponseAsJson(compact('result', 'resultMessage'));
+        $this->setResponseAsJson($responseData);
     }
 
     /**
@@ -310,10 +361,10 @@ class AizeController extends BaseAspitKintaiController
         $curl = curl_init();
         try {
             $url = self::URL_BASE_AIZE_API . $apiUrl;
-            $header = [
-                'Content-Type: multipart/form-data',
-                sprintf('x-api-key: %s', $apiKey),
-            ];
+            $header = [sprintf('x-api-key: %s', $apiKey)];
+            if ($params) {
+                $header += ['Content-Type: multipart/form-data'];
+            }
             $options = [
                 CURLOPT_URL            => $url,
                 CURLOPT_CUSTOMREQUEST  => $apiMethod,
@@ -331,7 +382,11 @@ class AizeController extends BaseAspitKintaiController
                 //API呼び出し失敗
                 throw new AspitException(curl_error($curl));
             }
-            return json_decode($apiResult, true);
+            if ($apiResult) {
+                return json_decode($apiResult, true);
+            } else {
+                return [];
+            }
         } finally {
             curl_close($curl);
         }
