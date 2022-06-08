@@ -9,6 +9,7 @@ namespace App\Controller\Food\Api\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Enum\ConnectionNo;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
@@ -21,6 +22,17 @@ use App\Common\Utility\DateTimeUtility;
  */
 class AizeDao extends BaseAspitFoodDao
 {
+    //region 定数
+    /** @var int 処理区分：マスタ顔画像登録 */
+    public const EXEC_KUBUN_INSERT = 1;
+    /** @var int 処理区分：マスタ顔画像削除 */
+    public const EXEC_KUBUN_DELETE = 2;
+    /** @var int 処理ステータス：正常終了 */
+    public const EXEC_STATUS_SUCCESS = 100;
+    /** @var int 処理ステータス：異常終了 */
+    public const EXEC_STATUS_FAILED = 999;
+    //endregion
+
     /**
      * コンストラクタ。
      *
@@ -59,13 +71,14 @@ SQL;
     /**
      * [M_マスタ顔画像]からの[社員CD]取得処理
      *
-     * @param array  $requestData リクエストデータ
-     * @param string $personId    AIZE APIから取得したperson_id
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @param string $personId  person_id
      * @return string 社員CD
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコードなしの場合
      */
-    public function selectShainCodeByMasterFaceImages(array $requestData, string $personId): string
+    public function selectShainCodeFromMasterFaceImages(string $kigyoCode, string $shainCode, string $personId): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -75,18 +88,84 @@ SELECT
  WHERE [企業CD] = :kigyoCode
  AND [person_id] = :personId
 SQL;
-        if ($requestData['shainCode']) {
+        if ($shainCode) {
             $sql .= ' AND [社員CD] = :shainCode';
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
-        if ($requestData['shainCode']) {
-            $stmt->bindIntValue('shainCode', $requestData['shainCode']);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        if ($shainCode) {
+            $stmt->bindIntValue('shainCode', $shainCode);
         }
         $stmt->bindStrValue('personId', $personId);
         //単一項目取得
         return $stmt->selectFirstData();
+    }
+
+    /**
+     * [M_マスタ顔画像]への次登録用の[パターンID]取得処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @return int 次登録用の[パターンID]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectNextPatternId(string $kigyoCode, string $shainCode): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [パターンID]
+ FROM [M_マスタ顔画像] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :shainCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+        try {
+            //数値型単一項目取得
+            return $stmt->selectCaluculateFirst() + 1;
+        } catch (AspitNoRecordException $e) {
+            return 1;
+        }
+    }
+
+    /**
+     * [M_マスタ顔画像]への登録処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @param int    $patternId パターンID
+     * @param string $personId  person_id
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertMasterFaceImages(string $kigyoCode, string $shainCode, int $patternId, string $personId): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_マスタ顔画像] (
+ [企業CD]
+,[社員CD]
+,[パターンID]
+,[person_id]
+) VALUES (
+ :kigyoCode
+,:shainCode
+,:patternId
+,:personId
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+        $stmt->bindIntValue('patternId', $patternId);
+        $stmt->bindStrValue('personId', $personId);
+        //INSERT実行
+        return $stmt->executeSql();
     }
 
     /**
@@ -119,11 +198,86 @@ SQL;
             $stmt->bindIntValue('kigyoCode', $kigyoCode);
             $stmt->bindIntValue('shainCode', $shainCode ?: 0);
             $stmt->bindStrValue('nowTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS));
-            $stmt->bindStrValue('personId', $identificationId);
-            //更新系SQL実行
+            $stmt->bindStrValue('identificationId', $identificationId);
+            //INSERT実行
             $stmt->executeSql();
         } catch (AspitDatabaseException $ignore) {
         }
+    }
+
+    /**
+     * [L_AIZE_API処理ログF]の登録処理。
+     *
+     * @param int    $execKubun 処理区分
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @return string 処理ID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertLAizeApiCallLog(int $execKubun, string $kigyoCode, string $shainCode): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_AIZE_API処理ログF] (
+ [処理区分]
+,[企業CD]
+,[社員CD]
+,[処理開始日時]
+) VALUES (
+ :execKubun
+,:kigyoCode
+,:shainCode
+,:nowTime
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('execKubun', $execKubun);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+        $stmt->bindStrValue('nowTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        //INSERT実行
+        $rowCount = $stmt->executeSql();
+        if ($rowCount > 0) {
+            //処理IDの取得
+            $shoriId = $this->conn->lastInsertId();
+            if (is_numeric($shoriId)) {
+                return $shoriId;
+            } else {
+                throw new AspitDatabaseUnexpectedException();
+            }
+        } else {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * [L_AIZE_API処理ログF]の更新処理。
+     *
+     * @param string $execId     処理ID
+     * @param int    $execStatus 処理ステータス
+     * @param string $personId   person_id
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateLAizeApiCallLog(string $execId, int $execStatus, string $personId): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [L_AIZE_API処理ログF] SET
+ [処理ステータス] = :execStatus
+,[person_id] = :personId
+,[処理完了日時] = :nowTime
+ WHERE [処理ID] = :execId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('execId', $execId);
+        $stmt->bindIntValue('execStatus', $execStatus);
+        $stmt->bindStrValue('personId', $personId);
+        $stmt->bindStrValue('nowTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        //UPDATE実行
+        return $stmt->executeSql();
     }
 
 }
