@@ -254,6 +254,11 @@ return [
                     'local'      => '/temprdf/',
                     'fileServer' => '/AspFileBackup_Kaihatsu/temprdf/',
                 ],
+
+                /**
+                 * ファイルサーバURLベース
+                 */
+                'fileServer' => '/AspFileBackup_Kaihatsu/',
             ],
         ],
 
