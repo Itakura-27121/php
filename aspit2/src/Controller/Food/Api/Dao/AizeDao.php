@@ -225,6 +225,37 @@ SQL;
         return $stmt->executeSql();
     }
 
+
+    /**
+     * [L_認証時顔画像].[identification_id]の取得処理。
+     *
+     * @param string $kigyoCode              企業CD
+     * @param string $shainCode              社員CD
+     * @param string $identificationDateTime 認証日時
+     * @return string identification_id
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなしの場合
+     */
+    public function selectIdentificationId(string $kigyoCode, string $shainCode, string $identificationDateTime): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [identification_id]
+ FROM [L_認証時顔画像] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :shainCode
+ AND [認証日時] = :identificationDateTime
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+        $stmt->bindStrValue('identificationDateTime', $identificationDateTime);
+        //単一項目取得
+        return $stmt->selectFirstData();
+    }
+
     /**
      * [L_認証時顔画像]への登録処理。
      *
@@ -336,5 +367,4 @@ SQL;
         //UPDATE実行
         return $stmt->executeSql();
     }
-
 }

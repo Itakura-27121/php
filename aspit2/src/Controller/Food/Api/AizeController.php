@@ -371,15 +371,59 @@ class AizeController extends BaseAspitKintaiController
     {
         $this->request->allowMethod(['get']);
         $this->logger->operation('打刻時顔画像取得');
-        $this->logger->debug('AizeController->getIdentifyImage：打刻時顔画像取得：' . self::dataTo1Line($this->request->getQuery()));
+        $requestData = $this->request->getQuery();
+        $this->logger->debug('AizeController->getIdentifyImage：打刻時顔画像取得：' . self::dataTo1Line($requestData));
 
+        try {
+            //パラメータチェック
+            if (empty($requestData['kigyoCode']) ||
+                !is_numeric($requestData['kigyoCode']) ||
+                empty($requestData['shainCode']) ||
+                !is_numeric($requestData['shainCode']) ||
+                empty($requestData['identificationDateTime'])) {
+                throw new AspitException('パラメータが不正です。');
+            }
+            $dao = new AizeDao($this);
 
-        $result = true;
-        $resultMessage = 'TEST';
-        $url = 'http://cos1151/AspFileBackup_Kaihatsu/TEMP/logo_aspit.png';
+            //ApiKeyの取得
+            try {
+                $apiData = $dao->selectAizeApiData($requestData['kigyoCode']);
+            } catch (AspitNoRecordException $e) {
+                throw new AspitException('ApiKeyの取得に失敗しました。');
+            }
+
+            //identification_idの取得
+            try {
+                $identificationId = $dao->selectIdentificationId($requestData['kigyoCode'], $requestData['shainCode'], $requestData['identificationDateTime']);
+            } catch (AspitNoRecordException $e) {
+                throw new AspitException('取得対象が存在しません。');
+            }
+
+            //ファイル存在チェック
+            $folderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TBF380' . DS . $requestData['kigyoCode'] . DS . 'identification';
+            $fileName = $identificationId . '.jpeg';
+            $filePath = $folderPath . DS . $fileName;
+            if (!file_exists($filePath)) {
+                //AIZE APIの呼び出し
+                $apiResult = $this->callAizeApi(sprintf('/image/identify/%s', $identificationId), 'GET', $apiData['ApiKey']);
+                if (!file_exists($folderPath)) {
+                    mkdir($folderPath, 0777, true);
+                }
+                if (file_put_contents($filePath, $apiResult) === false) {
+                    throw new AspitException('取得に失敗しました。');
+                }
+            }
+            $fileUrl = AspitPath::getBaseUrlOfFileServer() . 'TBF380/' . $requestData['kigyoCode'] . '/identification/' . $fileName;
+
+            //正常終了;
+            $responseData = ['result' => true, 'resultMessage' => '', 'fileUrl' => $fileUrl];
+        } catch (AspitException $e) {
+            //異常終了
+            $responseData = ['result' => false, 'resultMessage' => $e->getMessage(), 'fileUrl' => ''];
+        }
 
         //結果返却
-        $this->setResponseAsJson(compact('result', 'resultMessage', 'url'));
+        $this->setResponseAsJson($responseData);
     }
     //endregion
 
