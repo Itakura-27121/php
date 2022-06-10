@@ -46,9 +46,11 @@ class AizeController extends BaseAspitKintaiController
         $this->revision = self::REVISION;
         //画面利用可否チェック無効
         $this->AspitAuth->disableAuthorizeValidator();
-        //・タイムレコーダーからのアクセスのみなので、ログオンチェック無効・制限ログオンチェック有効（timeRecorderId）
-        $this->AspitAuth->disableLogonValidator();
-        $this->setRestrictedLogonKey(self::RESTRICTED_LOGON_KEY);
+        if ($this->request->getCookie(self::RESTRICTED_LOGON_KEY)) {
+            //・タイムレコーダーからのアクセスの場合、ログオンチェック無効・制限ログオンチェック有効（timeRecorderId）
+            $this->AspitAuth->disableLogonValidator();
+            $this->setRestrictedLogonKey(self::RESTRICTED_LOGON_KEY);
+        }
     }
 
     /**
