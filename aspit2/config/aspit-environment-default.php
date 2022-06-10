@@ -254,6 +254,11 @@ return [
                     'local'      => '/temprdf/',
                     'fileServer' => '/AspFileBackup_Kaihatsu/temprdf/',
                 ],
+
+                /**
+                 * ファイルサーバURLベース
+                 */
+                'fileServer' => '/AspFileBackup_Kaihatsu/',
             ],
         ],
 
@@ -355,6 +360,7 @@ return [
             'disableControllerCsrfValidator' => [
                 'App\Controller\LogonController',
                 'App\Controller\Api\AuthController',
+                'App\Controller\Food\Api\AizeController',
                 'App\Controller\Food\Kintai\TimeRecorderApiController',
                 'App\Controller\Food\Kintai\JomonApiController',
                 'App\Controller\Food\Kintai\Tbr241Controller',
