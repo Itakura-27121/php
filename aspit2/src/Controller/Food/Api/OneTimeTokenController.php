@@ -41,10 +41,12 @@ class OneTimeTokenController extends BaseAspitController
     /**
      * ワンタイムトークンの取得処理。
      *
-     * URL:/ASPIT_BASE/food/one-time-token で呼ばれる。
+     * URL:/ASPIT_BASE/food/api/one-time-token で呼ばれる。
      */
     public function index()
     {
+        $this->request->allowMethod(['post']);
+        $this->logger->debug('OneTimeTokenController->index：' . var_export($this->request->getData(), true));
         $result = [
             'Code'       => '0',
             'Detail'     => '',
@@ -96,28 +98,37 @@ class OneTimeTokenController extends BaseAspitController
     /**
      * ワンタイムトークンを使用した画面遷移のための処理。
      *
-     * URL:/ASPIT_BASE/food/one-time-token/load?token=xxxxx で呼ばれる。
+     * URL:/ASPIT_BASE/food/api/one-time-token/load?token=xxxxx で呼ばれる。
      */
     public function load()
     {
+        $this->logger->debug('OneTimeTokenController->load：' . var_export($this->request->getQuery(), true));
         try {
             //トークンを元にログオンチェック
             $token = $this->request->getQuery('token', '');
             $dao = new OneTimeTokenDao($this);
             $tokenData = $dao->selectTokenData($token);
             $restrictedLogonKey = $tokenData['制限ログオンキー'];
-            $restrictedAspitId = $tokenData['宛先URL'];
+            $restrictedAspitId = $tokenData['AspitID'];
             $rowCount = $dao->updateLastAccessTimeLogonRestrictedTable($restrictedAspitId, $restrictedLogonKey);
             if ($rowCount == 0) {
                 throw new SessionTimeoutException(AspitPath::getLogonUrl(AspitPath::NORMAL));
             }
 
             //・ログオン情報取得→SESSIONに設定
-            $sessionUpdate = date_create()->format('YmdHis');
+            $session = $this->request->getSession();
             $logonInfo = $dao->selectLogonInfoByRestrictedAspitId($restrictedAspitId);
-            $aspitSession = new AspitSession($this->request->getSession());
+            $logonInfo['AspitID'] = $restrictedLogonKey;
+            $sessionUpdate = date_create()->format('YmdHis');
+            $aspitSession = new AspitSession($session);
             $aspitSession->writeByLogonTable($logonInfo, $sessionUpdate);
-            $this->request->getSession()->write($restrictedLogonKey, $restrictedAspitId);
+            $session->write($restrictedLogonKey, $restrictedAspitId);
+            //$this->logger->debug('OneTimeTokenController->load：$session：' . var_export($session, TRUE));
+
+            //・ドメインクッキーへの制限ログオン用AspitID登録
+            $this->setRestrictedLogonKey($restrictedLogonKey);
+            //$this->logger->debug('OneTimeTokenController->load：$restrictedAspitId：' . $restrictedAspitId);
+            $this->Cookie->write($restrictedLogonKey, $restrictedAspitId);
             $this->Cookie->write(AspitAuthComponent::COOKIE_SESSION_UPDATE, $sessionUpdate);
         } catch (AspitException $e) {
             throw new SessionTimeoutException(AspitPath::getLogonUrl(AspitPath::NORMAL));
