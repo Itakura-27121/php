@@ -20,6 +20,7 @@ use Cake\Routing\Router;
  * @version  Rev 18.11.12 getFullUrlFromMenuLinkUrl()を追加 by 吉村
  * @version  Rev 20.8.17  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） メニュURLをPHP版に切替 by 鈴木
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 22.6.7   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 getBaseUrlOfFileServer()を追加 by 吉村
  */
 class AspitPath
 {
@@ -318,6 +319,16 @@ class AspitPath
     public static function getBaseUrlOfFileServerPdf(): string
     {
         return self::getBaseUrl() . Configure::read('Aspit.url.sub.pdf.fileServer');
+    }
+
+    /**
+     * ファイルサーバ上のベースURLの取得処理。
+     *
+     * @return string ファイルサーバ上のベースURL
+     */
+    public static function getBaseUrlOfFileServer(): string
+    {
+        return self::getBaseUrl() . Configure::read('Aspit.url.sub.fileServer');
     }
     //endregion
 
