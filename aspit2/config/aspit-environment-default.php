@@ -361,6 +361,7 @@ return [
                 'App\Controller\LogonController',
                 'App\Controller\Api\AuthController',
                 'App\Controller\Food\Api\AizeController',
+                'App\Controller\Food\Api\OneTimeTokenController',
                 'App\Controller\Food\Kintai\TimeRecorderApiController',
                 'App\Controller\Food\Kintai\JomonApiController',
                 'App\Controller\Food\Kintai\Tbr241Controller',
