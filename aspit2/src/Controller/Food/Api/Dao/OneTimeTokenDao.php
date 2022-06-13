@@ -153,4 +153,23 @@ SQL;
         //１行を[項目名 => 値]形式の１次元配列で読み込む
         return $stmt->selectFirstRow();
     }
+
+    /**
+     * [Z_ワンタイムトークン]の削除処理。
+     *
+     * @param string $token トークン
+     * @return void
+     */
+    public function deleteTokenData(string $token)
+    {
+        try {
+            //SQL構築
+            $sql = 'DELETE [Z_ワンタイムトークン] WHERE [トークン] = :token';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('token', $token);//DELETE実行
+            $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+        }
+    }
 }

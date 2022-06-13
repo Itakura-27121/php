@@ -115,6 +115,9 @@ class OneTimeTokenController extends BaseAspitController
                 throw new SessionTimeoutException(AspitPath::getLogonUrl(AspitPath::NORMAL));
             }
 
+            //使用済みワンタイムトークンの削除
+            $dao->deleteTokenData($token);
+
             //・ログオン情報取得→SESSIONに設定
             $session = $this->request->getSession();
             $logonInfo = $dao->selectLogonInfoByRestrictedAspitId($restrictedAspitId);
