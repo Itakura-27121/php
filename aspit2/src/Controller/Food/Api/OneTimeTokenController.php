@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Api;
 
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Exception\SessionTimeoutException;
 use App\Common\Item\AspitSession;
 use App\Common\Utility\AspitPath;
@@ -14,6 +15,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\BaseAspitController;
 use App\Controller\Component\AspitAuthComponent;
 use App\Controller\Food\Api\Dao\OneTimeTokenDao;
+use Throwable;
 
 /**
  * ワンタイムトークンの生成等に利用するAPIコントローラー。
@@ -59,8 +61,8 @@ class OneTimeTokenController extends BaseAspitController
 
         try {
             //ログオンチェック
-            $restrictedLogonKey = $this->request->getData('restrictedLogonKey');
-            $restrictedAspitId = $this->request->getData($restrictedLogonKey);
+            $restrictedLogonKey = $this->request->getData('restrictedLogonKey', '');
+            $restrictedAspitId = $this->request->getData($restrictedLogonKey, '');
             $dao = new OneTimeTokenDao($this);
             $rowCount = $dao->updateLastAccessTimeLogonRestrictedTable($restrictedAspitId, $restrictedLogonKey);
             if ($rowCount == 0) {
@@ -80,6 +82,11 @@ class OneTimeTokenController extends BaseAspitController
                 $result['Token'] = $dao->insertAndGetOneTimeToken($restrictedAspitId, $restrictedLogonKey, $destUrl, $data);
             }
         } catch (AspitException $e) {
+            $this->logger->error('OneTimeTokenController->index：', $e);
+            $result['Code'] = '9999';
+            $result['Detail'] = $e->getMessage();
+        } catch (Throwable $e) {
+            $this->logger->error('OneTimeTokenController->index：'. $e->getMessage());
             $result['Code'] = '9999';
             $result['Detail'] = $e->getMessage();
         }
@@ -134,6 +141,7 @@ class OneTimeTokenController extends BaseAspitController
             $this->Cookie->write($restrictedLogonKey, $restrictedAspitId);
             $this->Cookie->write(AspitAuthComponent::COOKIE_SESSION_UPDATE, $sessionUpdate);
         } catch (AspitException $e) {
+            $this->logger->error('OneTimeTokenController->load：', $e);
             throw new SessionTimeoutException(AspitPath::getLogonUrl(AspitPath::NORMAL));
         }
 
