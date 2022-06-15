@@ -1,11 +1,10 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
- * 「マスタ／打刻時画像照会」の明細画面のCTPファイル。
+ * 「マスタ／認証時画像照会」の明細画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -15,25 +14,21 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 22.6.14  No.196 (株)トリプルアイズ顔認証システム連携機能追加（s-1083） 新規作成 by 吉村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
                 <td class="code">コード</td>
-                <td class="name">名称</td>
+                <td class="name">氏名</td>
                 <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="name">店舗名</td>
             </tr>
             </thead>
             <tbody>
@@ -41,26 +36,16 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="code">
                         <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
                     </td>
                     <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                        <span class="link-text"
+                              data-employee="<?= h($row['プロトタイプCD']) ?>"><?= h($row['プロトタイプ名称']) ?></span>
                     </td>
                     <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                        <span><?= h(['0' => '社員', '1' => 'パート', '9' => 'アルバイト'][$row['プロトタイプ区分']]) ?></span>
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="name">
+                        <span><?= h($row['プロトタイプ名称']) ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -81,12 +66,6 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
-        }
         return false;
     };
     ?>
@@ -99,6 +78,9 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
+    <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_'); ?>
+    </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 

@@ -1,12 +1,9 @@
 @charset "utf-8";
 /**
- * 「マスタ／打刻時画像照会」画面用レイアウト調整用スタイルシート
+ * 「マスタ／認証時画像照会」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 22.6.14  No.196 (株)トリプルアイズ顔認証システム連携機能追加（s-1083） 新規作成 by 吉村
  */
-
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
 
 /*region index用 */
 #criteriaTable {
@@ -23,23 +20,6 @@
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2) {
     width: 750px;
-}
-
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
 }
 
 #requestAdditionFlexContainer {
@@ -59,7 +39,7 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
+#paginationArea_loadMeisai, #paginationArea_loadMeisai_bottom {
     width: 850px;
 }
 
@@ -69,7 +49,6 @@
 }
 
 #detailTable_loadMeisai tbody td {
-    text-align: center;
 }
 
 #detailTable_loadMeisai tbody tr td.code {
@@ -81,38 +60,57 @@
 }
 
 #detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+    width: 80px;
+    text-align: center;
 }
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
-}
-
 /*endregion*/
 
 /*region loadLayerFaceImage用 */
 #layerContainer_loadLayerFaceImage {
-    width: 600px;
+    width: auto;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerFaceImage {
+#detailTable_loadLayerFaceImage tbody td {
+}
+
+#detailTable_loadLayerFaceImage tbody tr td.datetime {
+    width: 130px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+#detailTable_loadLayerFaceImage tbody tr td.code {
+    width: 54px;
+    text-align: right;
+}
+
+#detailTable_loadLayerFaceImage tbody tr td.name {
+}
+
+#detailTable_loadLayerFaceImage tbody tr td.kubun {
+    width: 80px;
+    text-align: center;
+}
+
+#dakokuMessage {
+    padding: 5px;
+    margin-top: 5px;
+}
+
+#detailArea_loadLayerFaceImage {
+    margin: 0 auto
+}
+
+div.face-image-container {
+    padding: 10px;
+}
+
+div.delete-master-face-image {
     width: 80px;
     height: 25px;
-    margin: 15px;
+    margin: 5px auto;
 }
 
 /*endregion*/
