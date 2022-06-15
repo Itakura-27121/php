@@ -56,23 +56,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandLoadLayerFaceImage":
-                //レイヤ表示（コマンドリスト）
-                asOnClick_loadLayerFaceImage();
-                break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
-                break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
                 if (aspit.isSmartphone()) {
@@ -92,28 +75,24 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_loadMeisai();
                 break;
             case "loadMeisai_first":
+            case "loadMeisai_bottom_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "first");
                 break;
             case "loadMeisai_prev":
+            case "loadMeisai_bottom_prev":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "prev");
                 break;
             case "loadMeisai_next":
+            case "loadMeisai_bottom_next":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "next");
                 break;
             case "loadMeisai_last":
+            case "loadMeisai_bottom_last":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
-                break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
             case "img_targetDateFrom_calender":
                 //対象期間(From)（抽出条件コンテンツ・カレンダー）
@@ -163,20 +142,27 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：コード・指定方法
+    //検索フォーム：検索対象
     $(document).on("change", "#searchForm input.image-type", asChangeImageType);
+    //検索フォーム：対象期間
     $(document).on("change", "#searchForm input.target-date-range", asChangeTargetDateRange);
+    //検索フォーム：対象期間・From～To
+    $(document).on("change", "#targetDateFrom_Y, #targetDateFrom_M, #targetDateFrom_D", dateTargetDateFrom.setWeekName);
+    $(document).on("change", "#targetDateTo_Y, #targetDateTo_M, #targetDateTo_D", dateTargetDateTo.setWeekName);
 
     /*--------------------
      * 明細部イベント割り当て
      */
     //明細部：ページ指定・表示件数変更<select>の変更イベント
     $(document).on("change", "#loadMeisai_page, #loadMeisai_limit", function () {
+        $("#loadMeisai_bottom_page").val($("#loadMeisai_page").val());
+        $("#loadMeisai_bottom_limit").val($("#loadMeisai_limit").val());
         asStartPagination_loadMeisai(this, this.name);
     });
-    //明細部：ページ指定・表示件数変更<select>のフォーカス取得時イベント
-    $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
-        this.prevValue = this.value;
+    $(document).on("change", "#loadMeisai_bottom_page, #loadMeisai_bottom_limit", function () {
+        $("#loadMeisai_page").val($("#loadMeisai_bottom_page").val());
+        $("#loadMeisai_limit").val($("#loadMeisai_bottom_limit").val());
+        asStartPagination_loadMeisai(this, this.name);
     });
 
     //明細部フォーム：編集フラグの有効可
@@ -368,6 +354,9 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
+    if (1>0) {
+        return true; //TODO: チェックは後で実装
+    }
     //コード：コードチェック(最大8桁)・大小比較チェック
     var protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
     var $protoCodeFrom = $(searchForm.protoCodeFrom);
@@ -455,62 +444,8 @@ function afValidate_loadMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    var xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    var $obj;
-    var detailCount = $("#detailCount").val() - 0;
-    var xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**

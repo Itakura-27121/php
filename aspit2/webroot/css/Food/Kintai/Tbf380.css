@@ -59,7 +59,7 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
+#paginationArea_loadMeisai, #paginationArea_loadMeisai_bottom {
     width: 850px;
 }
 
@@ -69,7 +69,6 @@
 }
 
 #detailTable_loadMeisai tbody td {
-    text-align: center;
 }
 
 #detailTable_loadMeisai tbody tr td.code {
@@ -81,24 +80,10 @@
 }
 
 #detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+    width: 80px;
+    text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
-}
 
 /*endregion*/
 
