@@ -89,15 +89,50 @@
 
 /*region loadLayerFaceImage用 */
 #layerContainer_loadLayerFaceImage {
-    width: 600px;
+    width: auto;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerFaceImage {
+#detailTable_loadLayerFaceImage tbody td {
+}
+
+#detailTable_loadLayerFaceImage tbody tr td.datetime {
+    width: 130px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+#detailTable_loadLayerFaceImage tbody tr td.code {
+    width: 54px;
+    text-align: right;
+}
+
+#detailTable_loadLayerFaceImage tbody tr td.name {
+}
+
+#detailTable_loadLayerFaceImage tbody tr td.kubun {
+    width: 80px;
+    text-align: center;
+}
+
+#dakokuMessage {
+    padding: 5px;
+    margin-top: 5px;
+}
+
+#detailArea_loadLayerFaceImage {
+    margin: 0 auto
+}
+
+div.face-image-container {
+    padding: 10px;
+}
+
+div.delete-master-face-image {
     width: 80px;
     height: 25px;
-    margin: 15px;
+    margin: 5px auto;
 }
 
 /*endregion*/

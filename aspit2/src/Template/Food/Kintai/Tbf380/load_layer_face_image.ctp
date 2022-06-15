@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -13,12 +12,11 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @version  Rev 22.6.14  No.196 (株)トリプルアイズ顔認証システム連携機能追加（s-1083） 新規作成 by 吉村
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerFaceImage" class="base-color-border">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerFaceImage）</div>
+        <div class="title-main">マスタ顔画像（または、認証時顔画像）</div>
         <div>
             <div id="actionCloseLayer_loadLayerFaceImage" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -32,58 +30,69 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
-        <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerFaceImage', 'type' => 'post']); ?>
+        <table id="detailTable_loadLayerFaceImage" class="detail-table">
+            <thead>
+            <tr>
+                <?php if ('認証時顔画像'): ?>
+                    <td class="datetime">認証日時</td>
+                <?php endif; ?>
+                <td class="code">コード</td>
+                <td class="name">氏名</td>
+                <td class="kubun">区分</td>
+                <td class="name">店舗名</td>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <?php if ('認証時顔画像'): ?>
+                    <td class="datetime">
+                        <span><?= h('2022/06/15 00:00:00') ?></span>
+                    </td>
+                <?php endif; ?>
+                <td class="code">
+                    <span><?= h('4141') ?></span>
+                </td>
+                <td class="name">
+                    <span><?= h('社員Ａ') ?></span>
+                </td>
+                <td class="kubun">
+                    <span><?= h('社員') ?></span>
+                </td>
+                <td class="name">
+                    <span><?= h('店舗Ａ') ?></span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <?php if ('認証時顔画像'): ?>
+            <div id="dakokuMessage">この認証後、2099/12/31 23:59:59に打刻を行っています。</div>
+        <?php endif; ?>
         <div id="detailArea_loadLayerFaceImage">
-            <table id="criteriaTable_loadLayerFaceImage" class="criteria-table">
-                <tbody>
-                <tr>
-                    <td class="criteria-cell-label">コード</td>
-                    <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerFaceImage', 'class' => 'numeric-8']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">名称</td>
-                    <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerFaceImage', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">区分</td>
-                    <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerFaceImage', 'class' => 'numeric-8', 'val' => '0']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerFaceImage', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerFaceImage', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerFaceImage">
-                    登録
+            <div class="flexbox-space-between">
+                <div class="face-image-container">
+                    <img
+                        src="http://cos1151/AspFileBackup_Kaihatsu/TBF380/44600000/person/bf2aa053-7fe3-4a5a-9b3a-c4573e4ea4d5.jpeg"
+                        alt="">
+                    <?php if ('マスタ顔画像'): ?>
+                        <div class="text-button command-important command-button delete-master-face-image"
+                             data-shain-code="99" data-person-id="abc">
+                            削除
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <div class="face-image-container">
+                    <img
+                        src="http://cos1151/AspFileBackup_Kaihatsu/TBF380/44600000/person/bf2aa053-7fe3-4a5a-9b3a-c4573e4ea4d5.jpeg"
+                        alt="">
+                    <?php if ('マスタ顔画像'): ?>
+                        <div class="text-button command-important command-button delete-master-face-image"
+                             data-shain-code="99" data-person-id="abc">
+                            削除
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
-        <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerFaceImage" value="<?= h($resultCode) ?>"/>

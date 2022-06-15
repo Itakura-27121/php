@@ -46,7 +46,6 @@ var dfd_tenpo;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -164,10 +163,15 @@ function afOnloadOnce() { // jshint ignore:line
         $("#loadMeisai_limit").val($("#loadMeisai_bottom_limit").val());
         asStartPagination_loadMeisai(this, this.name);
     });
+    $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
+        asOnClick_loadLayerFaceImage($(this).data("employee"));
+    });
 
-    //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", function () {
-        isModified_meisaiForm = true;
+    /*--------------------
+     * レイヤイベント割り当て
+     */
+    $(document).on("click", "#layerContainer_loadLayerFaceImage div.delete-master-face-image", function () {
+        asOnClick_deleteMasterFaceImage($(this).data("shainCode"), $(this).data("personId"));
     });
 
 
@@ -558,14 +562,9 @@ function asOnClick_loadLayerFaceImage() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerFaceImage(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     var xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -577,7 +576,7 @@ function as_loadLayerFaceImage(vData) {
         , data: vData
         , success: function () {
             //レイヤを初期化して表示
-            aspit.openLayer(xLayerLevel);
+            aspit.openLayer(xLayerLevel, 50);
         }
         , error: function () {
             //Ajaxエラー
