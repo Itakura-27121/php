@@ -8,6 +8,8 @@ namespace App\Controller\Food\Kintai;
 
 //インポート
 use App\Common\Dao\Food\MKigyoDao;
+use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -132,17 +134,21 @@ class Tbf380Controller extends BaseAspitKintaiController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tbf380Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'  => '',
+            'pageLimit'       => self::PAGE_LIMIT_DEFAULT,
+            'imageType'       => 'person',
+            'tenpo'           => '',
+            'employeeCode'    => '',
+            'targetDateRange' => CodeMethod::VALUE,
+            'targetDateFrom'  => '',
+            'targetDateTo'    => '',
+            'identifyResult'  => EnableFilter::ENABLE,
         ];
         $dao = new Tbf380Dao($this);
         $pagingData = new PagingItem();
@@ -154,24 +160,20 @@ class Tbf380Controller extends BaseAspitKintaiController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Tbf380Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Tbf380Controller->loadMeisai：[WB_マスタ認証時画像照会]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tbf380Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tbf380Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Tbf380Controller->loadMeisai：[WB_マスタ認証時画像照会]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -184,7 +186,6 @@ class Tbf380Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 

@@ -25,28 +25,43 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
+                <?php if ($requestData['imageType'] === 'identify'): ?>
+                    <td class="datetime">認証日時</td>
+                <?php endif; ?>
                 <td class="code">コード</td>
                 <td class="name">氏名</td>
                 <td class="kubun">区分</td>
                 <td class="name">店舗名</td>
+                <?php if ($requestData['imageType'] === 'identify'): ?>
+                    <td class="kubun">認証成否</td>
+                <?php endif; ?>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
+                    <?php if ($requestData['imageType'] === 'identify'): ?>
+                        <td class="datetime">
+                            <span><?= h(substr($row['認証日時'], 0, 19)) ?></span>
+                        </td>
+                    <?php endif; ?>
                     <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
+                        <span><?= h($row['表示用社員CD']) ?></span>
                     </td>
                     <td class="name">
-                        <span class="link-text"
-                              data-employee="<?= h($row['プロトタイプCD']) ?>"><?= h($row['プロトタイプ名称']) ?></span>
+                        <span class="link-text" data-employee="<?= h($row['社員CD']) ?>"><?= h($row['氏名']) ?></span>
                     </td>
                     <td class="kubun">
-                        <span><?= h(['0' => '社員', '1' => 'パート', '9' => 'アルバイト'][$row['プロトタイプ区分']]) ?></span>
+                        <span><?= h($row['社員区分名']) ?></span>
                     </td>
                     <td class="name">
-                        <span><?= h($row['プロトタイプ名称']) ?></span>
+                        <span><?= h($row['店舗名称']) ?></span>
                     </td>
+                    <?php if ($requestData['imageType'] === 'identify'): ?>
+                        <td class="kubun">
+                            <span><?= h($row['認証成否']) ?></span>
+                        </td>
+                    <?php endif; ?>
                 </tr>
             <?php endforeach; ?>
             </tbody>
