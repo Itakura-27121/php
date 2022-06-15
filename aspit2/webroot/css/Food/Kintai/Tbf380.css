@@ -1,12 +1,9 @@
 @charset "utf-8";
 /**
- * 「マスタ／打刻時画像照会」画面用レイアウト調整用スタイルシート
+ * 「マスタ／認証時画像照会」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 22.6.14  No.196 (株)トリプルアイズ顔認証システム連携機能追加（s-1083） 新規作成 by 吉村
  */
-
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
 
 /*region index用 */
 #criteriaTable {
@@ -23,23 +20,6 @@
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2) {
     width: 750px;
-}
-
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
 }
 
 #requestAdditionFlexContainer {
@@ -83,8 +63,6 @@
     width: 80px;
     text-align: center;
 }
-
-
 /*endregion*/
 
 /*region loadLayerFaceImage用 */

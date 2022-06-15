@@ -6,7 +6,7 @@ use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
 /**
- * 「マスタ／打刻時画像照会」の検索条件画面のCTPファイル。
+ * 「マスタ／認証時画像照会」の検索条件画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

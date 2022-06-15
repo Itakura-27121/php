@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「マスタ／打刻時画像照会」の顔画像照会レイヤのCTPファイル。
+ * 「マスタ／認証時画像照会」の顔画像照会レイヤのCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

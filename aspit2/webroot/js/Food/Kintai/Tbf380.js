@@ -10,7 +10,7 @@
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
- * 「マスタ／打刻時画像照会」画面用JavaScriptファイル
+ * 「マスタ／認証時画像照会」画面用JavaScriptファイル
  *
  * @version  Rev 22.6.14  No.196 (株)トリプルアイズ顔認証システム連携機能追加（s-1083） 新規作成 by 吉村
  */
@@ -223,7 +223,7 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "マスタ／打刻時画像照会"))) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "マスタ／認証時画像照会"))) {
             return false;
         }
     }

@@ -4,7 +4,7 @@ use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
- * 「マスタ／打刻時画像照会」の明細画面のCTPファイル。
+ * 「マスタ／認証時画像照会」の明細画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
