@@ -8,14 +8,10 @@ namespace App\Controller\Food\Kintai\Dao;
 
 //インポート
 use App\Common\Dao\AspitStatementForBatch;
-use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LDownloadLogDao;
-use App\Common\Dao\Food\LPreviewLogDao;
+use App\Common\Dao\Food\Kintai\BaseKintaiDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -23,9 +19,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
 
 
 /**
@@ -34,7 +28,7 @@ use DateTimeImmutable;
  * @category DataAccessObject
  * @version  Rev 22.6.14  No.196 (株)トリプルアイズ顔認証システム連携機能追加（s-1083） 新規作成 by 吉村
  */
-class Tbf380Dao extends BaseAspitFoodDao
+class Tbf380Dao extends BaseKintaiDao
 {
     /**
      * コンストラクタ。
@@ -49,17 +43,55 @@ class Tbf380Dao extends BaseAspitFoodDao
     //region index等での利用を想定したサンプルメソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
+     * [M_ﾀｲﾑﾚｺｰﾀﾞｰ]の存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * @param string $kigyoCode 企業CD
+     * @return bool レコード有無
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistTimeRecorderMaster(string $kigyoCode): bool
+    {
+        $sql = <<<SQL
+SELECT * FROM [M_ﾀｲﾑﾚｺｰﾀﾞｰ] WITH (NOLOCK)
+WHERE [企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_ﾀｲﾑﾚｺｰﾀﾞｰ]の顔認証のレコード存在チェック処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @return bool 顔認証のレコード有無
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistFaceIdentify(string $kigyoCode): bool
+    {
+        $sql = <<<SQL
+SELECT * FROM [M_ﾀｲﾑﾚｺｰﾀﾞｰ] WITH (NOLOCK)
+WHERE [企業CD] = :kigyoCode
+AND [個人認証方式ﾌﾗｸﾞ] IN (4, 5)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 店舗リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistTenpoList(array $criteria)
+    public function selectExistTenpoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }

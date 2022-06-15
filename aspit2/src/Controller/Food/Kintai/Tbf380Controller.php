@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kintai;
 
 //インポート
+use App\Common\Dao\Food\MKigyoDao;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -15,7 +17,6 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf380Dao;
-use Cake\I18n\Date;
 
 
 /**
@@ -35,8 +36,6 @@ class Tbf380Controller extends BaseAspitKintaiController
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
 
-    /** @var string FCMode。 */
-    private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
@@ -73,15 +72,32 @@ class Tbf380Controller extends BaseAspitKintaiController
             $dao = new Tbf380Dao($this);
             $today = date_create_immutable('today');
             $searchFormData = [
-                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
-                'minYear' => $today->modify('-1 year')->format('Y'),
-                'maxYear' => $today->modify('+1 year')->format('Y'),
+                'pageLimit'      => self::PAGE_LIMIT_DEFAULT,
+                'minYear'        => $today->modify('-1 year')->format('Y'),
+                'maxYear'        => $today->modify('+1 year')->format('Y'),
                 'targetDateFrom' => $today->format(DateTimeUtility::DATE),
-                'targetDateTo' => $today->format(DateTimeUtility::DATE),
+                'targetDateTo'   => $today->format(DateTimeUtility::DATE),
             ];
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+            //->勤怠基本マスタ
+            if (!$dao->selectExistKintaiMaster($this->getWorkComCode())) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '勤怠基本'));
+                return;
+            }
+            //->[M_ﾀｲﾑﾚｺｰﾀﾞｰ]
+            if (!$dao->selectExistTimeRecorderMaster($this->getWorkComCode())) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'タイムレコーダー'));
+                return;
+            }
+            if (!$dao->selectExistFaceIdentify($this->getWorkComCode())) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '勤怠基本マスタで顔認証を使用しない設定となっています。本画面は利用できません。');
+                return;
+            }
+            //->店舗マスタ
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             if (!$this->isTenpo()) {
                 //-->店舗リストの存在チェック
@@ -92,12 +108,7 @@ class Tbf380Controller extends BaseAspitKintaiController
                 }
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbf380', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tbf380', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FACE_IMAGE', 'tbf380', 'loadLayerFaceImage');
@@ -106,8 +117,7 @@ class Tbf380Controller extends BaseAspitKintaiController
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('searchFormData'));
         } catch (AspitException $e) {
             $this->logger->error('Tbf380Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -251,10 +261,7 @@ class Tbf380Controller extends BaseAspitKintaiController
      */
     public function getFCMode(): string
     {
-        if ($this->fcMode === NULL) {
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
+        return FCMode::NORMAL;
     }
 
     /**
@@ -277,7 +284,12 @@ class Tbf380Controller extends BaseAspitKintaiController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            try {
+                $dao = new MKigyoDao($this);
+                $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
+            } catch (AspitException $e) {
+                $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            }
         }
         return $this->baseDate;
     }
