@@ -89,7 +89,7 @@ use App\View\AspitFoodView;
                     <?php $this->addSearchLayerList('tenpo'); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false, 'size' => 5]) ?>
+                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => 5]) ?>
                 </td>
             </tr>
             <tr>

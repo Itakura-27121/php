@@ -42,14 +42,20 @@ use App\View\AspitFoodView;
                 <tr>
                     <?php if ($requestData['imageType'] === 'identify'): ?>
                         <td class="datetime">
-                            <span><?= h(substr($row['認証日時'], 0, 19)) ?></span>
+                            <span class="link-text" data-row-index="<?= h($row['行番号']) ?>">
+                                <?= h(substr($row['認証日時'], 0, 19)) ?>
+                            </span>
                         </td>
                     <?php endif; ?>
                     <td class="code">
                         <span><?= h($row['表示用社員CD']) ?></span>
                     </td>
                     <td class="name">
-                        <span class="link-text" data-employee="<?= h($row['社員CD']) ?>"><?= h($row['氏名']) ?></span>
+                        <?php if ($requestData['imageType'] === 'identify'): ?>
+                            <?= h($row['氏名']) ?>
+                        <?php else: ?>
+                            <span class="link-text" data-row-index="<?= h($row['行番号']) ?>"><?= h($row['氏名']) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="kubun">
                         <span><?= h($row['社員区分名']) ?></span>

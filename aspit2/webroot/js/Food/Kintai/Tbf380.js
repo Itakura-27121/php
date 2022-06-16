@@ -4,10 +4,9 @@
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_LAYER_FACE_IMAGE: false */
 /*global URL_DELETE_MASTER_FACE_IMAGE: false */
-/*global layerForm_loadLayerFaceImage: false */
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
  * 「マスタ／認証時画像照会」画面用JavaScriptファイル
@@ -19,18 +18,13 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
+ * @property {Object} identifyResult
  */
 
 //DateObj
 var dateTargetDateFrom;
 var dateTargetDateTo;
-//編集フラグ
-var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 var dfd_tenpo;
 
@@ -164,7 +158,7 @@ function afOnloadOnce() { // jshint ignore:line
         asStartPagination_loadMeisai(this, this.name);
     });
     $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
-        asOnClick_loadLayerFaceImage($(this).data("employee"));
+        asOnClick_loadLayerFaceImage($(this).data("rowIndex"));
     });
 
     /*--------------------
@@ -195,6 +189,7 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.identifyResult).val([aspit.loadCookie("identifyResult", 1)]);
     //表示制御
     asToggleSearchBlock(true);
     asChangeImageType();
@@ -222,11 +217,6 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "マスタ／認証時画像照会"))) {
-            return false;
-        }
-    }
     return true;
 }
 
@@ -255,15 +245,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
 }
 
 /**
@@ -330,7 +312,6 @@ function asHideMainMessage() {
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -338,15 +319,10 @@ function asOnClick_loadMeisai() {
     if (!afValidate_loadMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("identifyResult", $(searchForm.identifyResult).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -358,83 +334,28 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    if (1>0) {
-        return true; //TODO: チェックは後で実装
+    //店舗名：必須チェック
+    if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
+        return false;
     }
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    var protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    var $protoCodeFrom = $(searchForm.protoCodeFrom);
-    var $protoCodeTo = $(searchForm.protoCodeTo);
-    var $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            var protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            var xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
-            xArray = _.filter(xArray, function (str) {
-                return (str !== "");
-            });
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (var xIdx = 0; xIdx < xArray.length; xIdx++) {
-                var xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
+
+    //従業員：コードチェック(最大8桁)
+    if (!aspit.validateNumericCode1($("#employeeCode"), "コード", 8)) {
+        return false;
     }
-    var $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
+
+    if ($("#searchForm input.image-type").filter(":checked").val() === "identify") {
+        //対象期間：日付チェック・大小チェック
+        if (!aspit.validateDateByPrefix("targetDateFrom", "対象期間(開始)", true, false, MIN_YEAR, MAX_YEAR)) {
             return false;
+        }
+        if ($("#searchForm .target-date-range").filter(":checked").val() === "4") {
+            if (!aspit.validateDateByPrefix("targetDateTo", "対象期間(終了)", true, false, MIN_YEAR, MAX_YEAR)) {
+                return false;
+            }
+            if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "対象期間")) {
+                return false;
+            }
         }
     }
     //チェックOK
@@ -539,21 +460,13 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * loadLayerFaceImageボタン押下時処理。
  */
-function asOnClick_loadLayerFaceImage() {
+function asOnClick_loadLayerFaceImage(rowIndex) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
     //レイヤ表示
-    as_loadLayerFaceImage(aspit.getFormData(null, null, null));
+    as_loadLayerFaceImage(aspit.getFormData(meisaiForm, [{"name":"rowIndex", "value":rowIndex}]));
 }
 
 /**
@@ -609,7 +522,6 @@ function asOnClick_deleteMasterFaceImage() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_meisaiForm = false;
 
     //削除実行
     //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等

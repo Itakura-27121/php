@@ -199,7 +199,7 @@ SQL;
         // 店舗名
         //--------------------
         if ($this->notEmpty($criteria['tenpo'])) {
-            $tenpoList = explode(",", $criteria['tenpo']);
+            $tenpoList = $criteria['tenpo'];
             if ($tenpoList && !in_array('0', $tenpoList)) {
                 $parameterList = [];
                 for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
@@ -257,17 +257,17 @@ SELECT
 ,[L_認証時顔画像].[企業CD]
 ,[L_認証時顔画像].[認証日時]
 ,[L_認証時顔画像].[社員CD]
-,[M_社員].[表示用社員CD]
-,[M_社員].[氏名]
-,[M_社員].[社員区分]
-,[M_店舗].[店舗CD]
-,[M_店舗].[店舗名称]
+,ISNULL([M_社員].[表示用社員CD], 0) AS 表示用社員CD
+,ISNULL([M_社員].[氏名], '') AS 氏名
+,ISNULL([M_社員].[社員区分], -1) AS 社員区分
+,ISNULL([M_店舗].[店舗CD], 0) AS 店舗CD
+,ISNULL([M_店舗].[店舗名称], '') AS 店舗名称
 ,[L_認証時顔画像].[認証成否フラグ]
  FROM [L_認証時顔画像] WITH(NOLOCK)
- INNER JOIN [M_社員] WITH(NOLOCK)
+ LEFT JOIN [M_社員] WITH(NOLOCK)
  ON [M_社員].[企業CD] = [L_認証時顔画像].[企業CD]
  AND [M_社員].[社員CD] = [L_認証時顔画像].[社員CD]
- INNER JOIN [M_店舗] WITH(NOLOCK)
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [M_社員].[企業CD]
  AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= CONVERT(VARCHAR, GETDATE(), 111) THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
  WHERE [L_認証時顔画像].[企業CD] = :kigyoCode
@@ -289,7 +289,7 @@ SQL;
         // 店舗名
         //--------------------
         if ($this->notEmpty($criteria['tenpo'])) {
-            $tenpoList = explode(",", $criteria['tenpo']);
+            $tenpoList = $criteria['tenpo'];
             if ($tenpoList && !in_array('0', $tenpoList)) {
                 $parameterList = [];
                 for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
