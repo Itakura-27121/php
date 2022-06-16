@@ -250,6 +250,7 @@ INSERT INTO [WB_マスタ認証時画像照会] (
 ,[店舗CD]
 ,[店舗名称]
 ,[認証成否フラグ]
+,[打刻日時]
 )
 SELECT
  :createDateTime AS [作成日時]
@@ -263,6 +264,7 @@ SELECT
 ,ISNULL([M_店舗].[店舗CD], 0) AS 店舗CD
 ,ISNULL([M_店舗].[店舗名称], '') AS 店舗名称
 ,[L_認証時顔画像].[認証成否フラグ]
+,[L_認証時顔画像].[打刻日時]
  FROM [L_認証時顔画像] WITH(NOLOCK)
  LEFT JOIN [M_社員] WITH(NOLOCK)
  ON [M_社員].[企業CD] = [L_認証時顔画像].[企業CD]
@@ -431,6 +433,7 @@ SELECT
 ,[店舗名称]
 ,[認証成否フラグ]
 ,CASE [認証成否フラグ] WHEN 0 THEN '失敗' WHEN 1 THEN '成功' ELSE '' END AS 認証成否
+,[打刻日時]
 ,[行番号]
  FROM [WB_マスタ認証時画像照会] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
@@ -447,6 +450,77 @@ SQL;
         //複数項目取得
         $pagingData->data = $stmt->selectArrayData();
         return $pagingData;
+    }
+
+    /**
+     * [WB_マスタ認証時画像照会]の行レコード取得処理。
+     *
+     * @param string $createDateTime [WB_マスタ認証時画像照会].[作成日時]
+     * @param string $rowNumber      [WB_マスタ認証時画像照会].[行番号]
+     * @return array [WB_マスタ認証時画像照会]の行レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMeisaiRow(string $createDateTime, string $rowNumber): array
+    {
+        //SQL構築(表示用リスト取得)
+        $sql = <<<SQL
+SELECT
+ [企業CD]
+,[認証日時]
+,[社員CD]
+,[店舗CD]
+,[表示用社員CD]
+,[氏名]
+,[社員区分]
+,CASE [社員区分] WHEN 0 THEN '社員' WHEN 1 THEN 'パート' WHEN 2 THEN 'アルバイト' END AS 社員区分名
+,[店舗名称]
+,[認証成否フラグ]
+,CASE [認証成否フラグ] WHEN 0 THEN '失敗' WHEN 1 THEN '成功' ELSE '' END AS 認証成否
+,[打刻日時]
+,[行番号]
+ FROM [WB_マスタ認証時画像照会] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [行番号] = :rowNumber
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumber', $rowNumber);
+        //１行の全項目取得
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException('', $e);
+        }
+    }
+
+    /**
+     * [M_マスタ顔画像].[パターンID]のリスト取得処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @return array パターンIDリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPatternIdList(string $kigyoCode, string $shainCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [パターンID]
+ FROM [M_マスタ顔画像] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :shainCode
+ ORDER BY [パターンID]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+        //単一項目取得
+        return $stmt->selectFirstCol();
     }
     //endregion
 }

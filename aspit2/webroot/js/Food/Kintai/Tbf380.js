@@ -158,14 +158,14 @@ function afOnloadOnce() { // jshint ignore:line
         asStartPagination_loadMeisai(this, this.name);
     });
     $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
-        asOnClick_loadLayerFaceImage($(this).data("rowIndex"));
+        asOnClick_loadLayerFaceImage($(this).data("rowNumber"));
     });
 
     /*--------------------
      * レイヤイベント割り当て
      */
     $(document).on("click", "#layerContainer_loadLayerFaceImage div.delete-master-face-image", function () {
-        asOnClick_deleteMasterFaceImage($(this).data("shainCode"), $(this).data("personId"));
+        asOnClick_deleteMasterFaceImage($(this).data("kigyoCode"), $(this).data("shainCode"), $(this).data("patternId"));
     });
 
 
@@ -381,8 +381,6 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -412,8 +410,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -459,14 +455,16 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 /**
  * loadLayerFaceImageボタン押下時処理。
+ *
+ * @param {int} rowNumber 行番号
  */
-function asOnClick_loadLayerFaceImage(rowIndex) {
+function asOnClick_loadLayerFaceImage(rowNumber) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //レイヤ表示
-    as_loadLayerFaceImage(aspit.getFormData(meisaiForm, [{"name":"rowIndex", "value":rowIndex}]));
+    as_loadLayerFaceImage(aspit.getFormData(meisaiForm, [{"name": "rowNumber", "value": rowNumber}]));
 }
 
 /**
@@ -508,58 +506,57 @@ function as_loadLayerFaceImage(vData) {
 
 /**
  * deleteMasterFaceImageボタン押下時処理。
+ *
+ * @param kigyoCode 企業CD
+ * @param shainCode 社員CD
+ * @param patternId パターンID
  */
-function asOnClick_deleteMasterFaceImage() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_deleteMasterFaceImage() の実行順は設計に合わせて変更してもよい
+function asOnClick_deleteMasterFaceImage(kigyoCode, shainCode, patternId) {
+    $("#messageText_loadLayerFaceImage").empty();
+    $("#messageContainer_loadLayerFaceImage").addClass("display-none");
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deleteMasterFaceImage()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+    if (!confirm(getAspitMessage("マスタ顔画像を削除してよいですか？"))) {
         return;
     }
 
     //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteMasterFaceImage(aspit.getFormData(layerForm_loadLayerFaceImage, null, null));
+    var xMergeData = [
+        {"name": "kigyoCode", "value": kigyoCode},
+        {"name": "shainCode", "value": shainCode},
+        {"name": "patternId", "value": patternId}
+    ];
+    as_deleteMasterFaceImage(aspit.getFormData(null, xMergeData), patternId);
 }
 
 /**
  * 削除実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param patternId パターンID
  */
-function as_deleteMasterFaceImage(vData) {
+function as_deleteMasterFaceImage(vData, patternId) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deleteMasterFaceImage"
         , url: URL_DELETE_MASTER_FACE_IMAGE
         , data: vData
-        , success: function (json) { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultMessage
-             */
-            asShowMainMessage(json.resultMessage);
+        , success: function () { // 正常系処理
+            $("#faceImageContainer_" + patternId).remove();
+            if ($("#detailArea_loadLayerFaceImage > div.face-image-container").length === 0) {
+                $("#messageText_loadLayerFaceImage").html("マスタ顔画像が登録されていません");
+                $("#messageContainer_loadLayerFaceImage").removeClass("display-none");
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            $("#messageText_loadLayerFaceImage").html(aspit.lfToBr(getAspitMessage(CODE_DB_ERROR)));
+            $("#messageContainer_loadLayerFaceImage").removeClass("display-none");
         }
         , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

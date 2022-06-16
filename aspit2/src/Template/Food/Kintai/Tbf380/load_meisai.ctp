@@ -42,7 +42,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <?php if ($requestData['imageType'] === 'identify'): ?>
                         <td class="datetime">
-                            <span class="link-text" data-row-index="<?= h($row['行番号']) ?>">
+                            <span class="link-text" data-row-number="<?= h($row['行番号']) ?>">
                                 <?= h(substr($row['認証日時'], 0, 19)) ?>
                             </span>
                         </td>
@@ -54,7 +54,7 @@ use App\View\AspitFoodView;
                         <?php if ($requestData['imageType'] === 'identify'): ?>
                             <?= h($row['氏名']) ?>
                         <?php else: ?>
-                            <span class="link-text" data-row-index="<?= h($row['行番号']) ?>"><?= h($row['氏名']) ?></span>
+                            <span class="link-text" data-row-number="<?= h($row['行番号']) ?>"><?= h($row['氏名']) ?></span>
                         <?php endif; ?>
                     </td>
                     <td class="kubun">
@@ -74,28 +74,11 @@ use App\View\AspitFoodView;
         </table>
     </div>
 
-    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
-    <?php
-    /**
-     * meisaiFormに含まれる名称かどうか判定
-     *
-     * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
-     */
-    $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-        if (in_array($name, $nameList)) {
-            return true;
-        }
-        return false;
-    };
-    ?>
-    <?php foreach ($requestData as $name => $value): ?>
-        <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
-        <?php endif; ?>
-    <?php endforeach; ?>
-    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
+    <?php /*▼▼▼ 引継リクエストパラメータ ▼▼▼*/ ?>
+    <input type="hidden" name="pageLimit" value="<?= h($requestData['pageLimit']) ?>"/>
+    <input type="hidden" name="imageType" value="<?= h($requestData['imageType']) ?>"/>
+    <input type="hidden" name="createDateTime" value="<?= h($requestData['createDateTime']) ?>"/>
+    <?php /*▲▲▲ 引継リクエストパラメータ ▲▲▲*/ ?>
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>

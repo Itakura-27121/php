@@ -112,7 +112,6 @@ class Tbf380Controller extends BaseAspitKintaiController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbf380', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tbf380', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FACE_IMAGE', 'tbf380', 'loadLayerFaceImage');
             $this->addJsUrlParameter('URL_DELETE_MASTER_FACE_IMAGE', 'tbf380', 'deleteMasterFaceImage');
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
@@ -196,18 +195,40 @@ class Tbf380Controller extends BaseAspitKintaiController
      */
     public function loadLayerFaceImage()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('顔画像照会レイヤHTML読み込み処理');
         $this->logger->debug('Tbf380Controller->loadLayerFaceImage：顔画像照会レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $requestData += [
+            'imageType'      => 'person',
+            'createDateTime' => '',
+            'rowNumber'      => '0',
+        ];
         $dao = new Tbf380Dao($this);
-        $settingList = [];
+        $row = [];
+        $faceImageList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //選択行情報の取得
+            $row = $dao->selectMeisaiRow($requestData['createDateTime'], $requestData['rowNumber']);
+            switch ($requestData['imageType']) {
+                case 'person':
+                    $patternIdList = $dao->selectPatternIdList($row['企業CD'], $row['社員CD']);
+                    foreach ($patternIdList as $patternId) {
+                        $faceImageList[] = [
+                            'patternId' => $patternId,
+                            'fileUrl'   => $this->getPersonImage($row['企業CD'], $row['社員CD'], $patternId),
+                        ];
+                    }
+                    break;
+                case 'identify':
+                    $faceImageList[] = [
+                        'patternId' => '',
+                        'fileUrl'   => $this->getIdentityImage($row['企業CD'], $row['社員CD'], $row['認証日時']),
+                    ];
+                    break;
+            }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -216,8 +237,35 @@ class Tbf380Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'row', 'faceImageList'));
+    }
+
+    /**
+     * 登録されたマスタ顔画像を取得する。
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @param string $patternId パターンID
+     * @return string 画像URL
+     */
+    private function getPersonImage(string $kigyoCode, string $shainCode, string $patternId): string
+    {
+        //TODO API呼んで結果を返す
+        return 'http://cos1151/AspFileBackup_Kaihatsu/TBF380/44600000/person/bf2aa053-7fe3-4a5a-9b3a-c4573e4ea4d5.jpeg';
+    }
+
+    /**
+     * 登録された打刻時顔画像を取得する。
+     *
+     * @param string $kigyoCode        企業CD
+     * @param string $shainCode        社員CD
+     * @param string $identifyDateTime 認証日時
+     * @return string 画像URL
+     */
+    private function getIdentityImage(string $kigyoCode, string $shainCode, string $identifyDateTime): string
+    {
+        //TODO API呼んで結果を返す
+        return 'http://cos1151/AspFileBackup_Kaihatsu/TBF380/44600000/person/bf2aa053-7fe3-4a5a-9b3a-c4573e4ea4d5.jpeg';
     }
 
     /**

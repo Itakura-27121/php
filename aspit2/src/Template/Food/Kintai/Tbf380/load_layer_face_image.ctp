@@ -9,14 +9,29 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $requestData
+ * @var array         $row
+ * @var array         $faceImageList
  * @version  Rev 22.6.14  No.196 (株)トリプルアイズ顔認証システム連携機能追加（s-1083） 新規作成 by 吉村
  */
+if ($row['打刻日時']) {
+    $dakokuMessage = sprintf('この認証後%sに打刻を行っています。', $requestData['打刻日時']);
+} else {
+    if ($row['認証成否フラグ']) {
+        $dakokuMessage = 'この認証後、打刻は行われていません。';
+    } else {
+        $dakokuMessage = 'この認証は失敗しています。';
+    }
+}
 ?>
 
 <div id="layerContainer_loadLayerFaceImage" class="base-color-border">
     <div class="flexbox-space-between">
-        <div class="title-main">マスタ顔画像（または、認証時顔画像）</div>
+        <?php if ($requestData['imageType'] === 'identify'): ?>
+            <div class="title-main">認証時顔画像</div>
+        <?php else: ?>
+            <div class="title-main">マスタ顔画像</div>
+        <?php endif; ?>
         <div>
             <div id="actionCloseLayer_loadLayerFaceImage" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -33,7 +48,7 @@ use App\View\AspitFoodView;
         <table id="detailTable_loadLayerFaceImage" class="detail-table">
             <thead>
             <tr>
-                <?php if ('認証時顔画像'): ?>
+                <?php if ($requestData['imageType'] === 'identify'): ?>
                     <td class="datetime">認証日時</td>
                 <?php endif; ?>
                 <td class="code">コード</td>
@@ -44,53 +59,43 @@ use App\View\AspitFoodView;
             </thead>
             <tbody>
             <tr>
-                <?php if ('認証時顔画像'): ?>
+                <?php if ($requestData['imageType'] === 'identify'): ?>
                     <td class="datetime">
-                        <span><?= h('2022/06/15 00:00:00') ?></span>
+                        <span><?= h(substr($row['認証日時'], 0, 19)) ?></span>
                     </td>
                 <?php endif; ?>
                 <td class="code">
-                    <span><?= h('4141') ?></span>
+                    <span><?= h($row['表示用社員CD']) ?></span>
                 </td>
                 <td class="name">
-                    <span><?= h('社員Ａ') ?></span>
+                    <span><?= h($row['氏名']) ?></span>
                 </td>
                 <td class="kubun">
-                    <span><?= h('社員') ?></span>
+                    <span><?= h($row['社員区分名']) ?></span>
                 </td>
                 <td class="name">
-                    <span><?= h('店舗Ａ') ?></span>
+                    <span><?= h($row['店舗名称']) ?></span>
                 </td>
             </tr>
             </tbody>
         </table>
-        <?php if ('認証時顔画像'): ?>
-            <div id="dakokuMessage">この認証後、2099/12/31 23:59:59に打刻を行っています。</div>
+        <?php if ($requestData['imageType'] === 'identify'): ?>
+            <div id="dakokuMessage"><?= h($dakokuMessage) ?></div>
         <?php endif; ?>
         <div id="detailArea_loadLayerFaceImage">
             <div class="flexbox-space-between">
-                <div class="face-image-container">
-                    <img
-                        src="http://cos1151/AspFileBackup_Kaihatsu/TBF380/44600000/person/bf2aa053-7fe3-4a5a-9b3a-c4573e4ea4d5.jpeg"
-                        alt="">
-                    <?php if ('マスタ顔画像'): ?>
-                        <div class="text-button command-important command-button delete-master-face-image"
-                             data-shain-code="99" data-person-id="abc">
-                            削除
-                        </div>
-                    <?php endif; ?>
-                </div>
-                <div class="face-image-container">
-                    <img
-                        src="http://cos1151/AspFileBackup_Kaihatsu/TBF380/44600000/person/bf2aa053-7fe3-4a5a-9b3a-c4573e4ea4d5.jpeg"
-                        alt="">
-                    <?php if ('マスタ顔画像'): ?>
-                        <div class="text-button command-important command-button delete-master-face-image"
-                             data-shain-code="99" data-person-id="abc">
-                            削除
-                        </div>
-                    <?php endif; ?>
-                </div>
+                <?php foreach ($faceImageList as $faceImage): ?>
+                    <div class="face-image-container" id="faceImageContainer_<?= h($faceImage['patternId']) ?>">
+                        <img src="<?= h($faceImage['fileUrl']) ?>" alt="<?= h($row['氏名']) ?>">
+                        <?php if ($requestData['imageType'] === 'person'): ?>
+                            <div class="text-button command-important command-button delete-master-face-image"
+                                 data-kigyo-code="<?= h($row['企業CD']) ?>" data-shain-code="<?= h($row['社員CD']) ?>"
+                                 data-pattern-id="<?= h($faceImage['patternId']) ?>">
+                                削除
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
             </div>
         </div>
     <?php endif; ?>
