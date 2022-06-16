@@ -39,9 +39,9 @@ if ($row['打刻日時']) {
         </div>
     </div>
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
-    <div id="messageContainer_loadLayerFaceImage" class="display-none">
+    <div id="messageContainer_loadLayerFaceImage" class="<?= $faceImageList ? 'display-none' : '' ?>">
         <div class="flexbox-center">
-            <span id="messageText_loadLayerFaceImage" class="notice-message"></span>
+            <span id="messageText_loadLayerFaceImage" class="notice-message"><?= $faceImageList ? '' : 'マスタ顔画像が登録されていません' ?></span>
         </div>
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>

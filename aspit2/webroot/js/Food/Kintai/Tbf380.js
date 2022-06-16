@@ -517,7 +517,7 @@ function asOnClick_deleteMasterFaceImage(kigyoCode, shainCode, patternId) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    if (!confirm(getAspitMessage("マスタ顔画像を削除してよいですか？"))) {
+    if (!confirm("マスタ顔画像を削除してよいですか？")) {
         return;
     }
 
@@ -544,10 +544,17 @@ function as_deleteMasterFaceImage(vData, patternId) {
         name: "as_deleteMasterFaceImage"
         , url: URL_DELETE_MASTER_FACE_IMAGE
         , data: vData
-        , success: function () { // 正常系処理
-            $("#faceImageContainer_" + patternId).remove();
-            if ($("#detailArea_loadLayerFaceImage > div.face-image-container").length === 0) {
-                $("#messageText_loadLayerFaceImage").html("マスタ顔画像が登録されていません");
+        , success: function (json) { // 正常系処理
+            if (json["result"]) {
+                //削除成功
+                $("#faceImageContainer_" + patternId).remove();
+                if ($("#detailArea_loadLayerFaceImage > div.face-image-container").length === 0) {
+                    $("#messageText_loadLayerFaceImage").html("マスタ顔画像が登録されていません");
+                    $("#messageContainer_loadLayerFaceImage").removeClass("display-none");
+                }
+            } else {
+                //削除エラー
+                $("#messageText_loadLayerFaceImage").html(json["resultMessage"]);
                 $("#messageContainer_loadLayerFaceImage").removeClass("display-none");
             }
         }

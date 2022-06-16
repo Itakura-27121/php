@@ -15,7 +15,9 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Component\AspitAuthComponent;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf380Dao;
@@ -113,7 +115,7 @@ class Tbf380Controller extends BaseAspitKintaiController
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tbf380', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FACE_IMAGE', 'tbf380', 'loadLayerFaceImage');
-            $this->addJsUrlParameter('URL_DELETE_MASTER_FACE_IMAGE', 'tbf380', 'deleteMasterFaceImage');
+            $this->addJsUrlParameter('URL_DELETE_MASTER_FACE_IMAGE', 'aize', 'deletePerson', 'food/api');
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
@@ -231,7 +233,7 @@ class Tbf380Controller extends BaseAspitKintaiController
             }
 
             $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitDatabaseException $e) {
+        } catch (AspitException $e) {
             $this->logger->error('Tbf380Controller->loadLayerFaceImage：顔画像照会レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
@@ -247,57 +249,72 @@ class Tbf380Controller extends BaseAspitKintaiController
      * @param string $shainCode 社員CD
      * @param string $patternId パターンID
      * @return string 画像URL
+     * @throws AspitException API呼び出し失敗時
      */
     private function getPersonImage(string $kigyoCode, string $shainCode, string $patternId): string
     {
-        //TODO API呼んで結果を返す
-        return 'http://cos1151/AspFileBackup_Kaihatsu/TBF380/44600000/person/bf2aa053-7fe3-4a5a-9b3a-c4573e4ea4d5.jpeg';
+        return $this->getImageUrl(AspitPath::getBaseUrlOfPhp() . '/food/api/aize/get-person-image?kigyoCode=' . $kigyoCode . '&shainCode=' . $shainCode . '&patternId=' . $patternId);
     }
 
     /**
      * 登録された打刻時顔画像を取得する。
      *
-     * @param string $kigyoCode        企業CD
-     * @param string $shainCode        社員CD
-     * @param string $identifyDateTime 認証日時
+     * @param string $kigyoCode              企業CD
+     * @param string $shainCode              社員CD
+     * @param string $identificationDateTime 認証日時
      * @return string 画像URL
+     * @throws AspitException API呼び出し失敗時
      */
-    private function getIdentityImage(string $kigyoCode, string $shainCode, string $identifyDateTime): string
+    private function getIdentityImage(string $kigyoCode, string $shainCode, string $identificationDateTime): string
     {
-        //TODO API呼んで結果を返す
-        return 'http://cos1151/AspFileBackup_Kaihatsu/TBF380/44600000/person/bf2aa053-7fe3-4a5a-9b3a-c4573e4ea4d5.jpeg';
+        return $this->getImageUrl(AspitPath::getBaseUrlOfPhp() . '/food/api/aize/get-identify-image?kigyoCode=' . $kigyoCode . '&shainCode=' . $shainCode . '&identificationDateTime=' . $identificationDateTime);
     }
 
     /**
-     * 削除処理。
+     * 画像取得APIの呼び出し処理。
      *
-     * URL:/ASPIT_BASE/food/kintai/tbf380/deleteMasterFaceImage で呼ばれる。
+     * @param string $url URL
+     * @return string 画像URL
+     * @throws AspitException API呼び出し失敗時
      */
-    public function deleteMasterFaceImage()
+    private function getImageUrl(string $url): string
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('削除処理');
-        $this->logger->debug('Tbf380Controller->deleteMasterFaceImage：削除処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
-        $dao = new Tbf380Dao($this);
-
-        //・削除処理
-        //TODO: 業務要件に応じて実装してください。
+        $curl = curl_init();
         try {
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
-        } catch (AspitException $e) {
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-            $this->logger->error('Tbf380Controller->deleteMasterFaceImage：削除処理', $e);
-        }
+            $cookie = [];
+            $cookie[] = AspitAuthComponent::COOKIE_ASPIT_ID . '=' . $this->Cookie->read(AspitAuthComponent::COOKIE_ASPIT_ID) . ';';
+            $cookie[] = AspitAuthComponent::COOKIE_SESSION_UPDATE . '=' . $this->Cookie->read(AspitAuthComponent::COOKIE_SESSION_UPDATE) . ';';
+            $cookie[] = AspitAuthComponent::COOKIE_MENU_ID . '=' . $this->Cookie->read(AspitAuthComponent::COOKIE_MENU_ID) . ';';
+            $header = ['Cookie: ' . implode(' ', $cookie)];
+            $options = [
+                CURLOPT_URL            => $url,
+                CURLOPT_CUSTOMREQUEST  => 'GET',
+                CURLOPT_SSL_VERIFYPEER => false,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_HTTPHEADER     => $header,
+            ];
+            curl_setopt_array($curl, $options);
+            $apiResult = curl_exec($curl);
 
-        //返却形式をJSON指定
-        $this->response->type('json');
-        //結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+            if ($apiResult === false) {
+                //API呼び出し失敗
+                throw new AspitException(curl_error($curl));
+            }
+            $responseCode = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+            //$this->logger->debug('AizeController->callAizeApi：RESPONSE_CODE=' . $responseCode);
+            if ($responseCode >= 200 && $responseCode < 400) {
+                $apiResponse = json_decode($apiResult, true);
+                if ($apiResponse['result']) {
+                    return $apiResponse['fileUrl'];
+                } else {
+                    throw new AspitException($apiResponse['resultMessage']);
+                }
+            } else {
+                throw new AspitException($apiResult);
+            }
+        } finally {
+            curl_close($curl);
+        }
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
