@@ -262,9 +262,10 @@ SQL;
      * @param string $kigyoCode        企業CD
      * @param string $shainCode        社員CD
      * @param string $identificationId identification_id
+     * @param bool   $identifyFlag     認証成否
      * @return void
      */
-    public function insertLIdentifyFaceImage(string $kigyoCode, string $shainCode, string $identificationId)
+    public function insertLIdentifyFaceImage(string $kigyoCode, string $shainCode, string $identificationId, bool $identifyFlag)
     {
         //SQL構築
         $sql = <<<SQL
@@ -273,11 +274,13 @@ INSERT INTO [L_認証時顔画像] (
 ,[社員CD]
 ,[認証日時]
 ,[identification_id]
+,[認証成否フラグ]
 ) VALUES (
  :kigyoCode
 ,:shainCode
 ,:nowTime
 ,:identificationId
+,:identifyFlag
 )
 SQL;
         try {
@@ -287,6 +290,7 @@ SQL;
             $stmt->bindIntValue('shainCode', $shainCode ?: 0);
             $stmt->bindStrValue('nowTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS));
             $stmt->bindStrValue('identificationId', $identificationId);
+            $stmt->bindIntValue('identifyFlag', $identifyFlag ? 1 : 0);
             //INSERT実行
             $stmt->executeSql();
         } catch (AspitDatabaseException $ignore) {

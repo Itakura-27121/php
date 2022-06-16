@@ -116,11 +116,11 @@ class AizeController extends BaseAspitKintaiController
                 $apiResult = $this->callAizeApi('/identify', 'POST', $apiData['ApiKey'], $params);
                 $apiResponse = json_decode($apiResult, true);
             } catch (AspitException $e) {
-                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], '');
+                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], '', false);
                 throw $e;
             }
             if (!array_key_exists('person_id', $apiResponse) || !array_key_exists('identification_id', $apiResponse)) {
-                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], '');
+                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], '', false);
                 throw new AspitException('認証に失敗しました。');
             }
 
@@ -128,10 +128,10 @@ class AizeController extends BaseAspitKintaiController
             try {
                 $shainCode = $dao->selectShainCodeFromMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $apiResponse['person_id']);
             } catch (AspitNoRecordException $e) {
-                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $apiResponse['identification_id']);
+                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $apiResponse['identification_id'], false);
                 throw new AspitException('認証に失敗しました。');
             }
-            $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $shainCode, $apiResponse['identification_id']);
+            $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $shainCode, $apiResponse['identification_id'], true);
 
             //正常終了
             $responseData = [
@@ -496,7 +496,7 @@ class AizeController extends BaseAspitKintaiController
         $this->response = $this->getResponse()->withType('application/json')->withStringBody(json_encode($responseData));
     }
 
-    //region 継承に伴い実装が必要な３メソッド（個のコントローラーでは使用無し）
+    //region 継承に伴い実装が必要な３メソッド（このコントローラーでは使用無し）
 
     /**
      * FCModeの返却。
