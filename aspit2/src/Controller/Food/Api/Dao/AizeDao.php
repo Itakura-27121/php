@@ -103,14 +103,14 @@ SQL;
     }
 
     /**
-     * [M_マスタ顔画像]への次登録用の[パターンID]取得処理。
+     * [M_マスタ顔画像].[パターンID]のリスト取得処理。
      *
      * @param string $kigyoCode 企業CD
      * @param string $shainCode 社員CD
-     * @return int 次登録用の[パターンID]
+     * @return array パターンIDリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectNextPatternId(string $kigyoCode, string $shainCode): int
+    public function selectPatternIdList(string $kigyoCode, string $shainCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -119,17 +119,14 @@ SELECT
  FROM [M_マスタ顔画像] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
  AND [社員CD] = :shainCode
+ ORDER BY [パターンID]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shainCode', $shainCode);
-        try {
-            //数値型単一項目取得
-            return $stmt->selectCaluculateFirst() + 1;
-        } catch (AspitNoRecordException $e) {
-            return 1;
-        }
+        //単一項目取得
+        return $stmt->selectFirstCol();
     }
 
     /**
