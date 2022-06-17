@@ -89,12 +89,13 @@ class AizeController extends BaseAspitKintaiController
         $requestData = $this->request->getData() + ['kigyoCode' => '', 'shainCode' => ''];
         $this->logger->debug('AizeController->identify：認証：' . self::dataTo1Line($requestData));
 
+        $identificationId = '';
         try {
             //パラメータチェック
             if (!array_key_exists('face', $requestData) ||
                 !array_key_exists('size', $requestData['face']) ||
                 $requestData['face']['size'] === 0 ||
-                empty($requestData['kigyoCode']) ||
+                !$this->notEmpty($requestData['kigyoCode']) ||
                 !is_numeric($requestData['kigyoCode'])) {
                 throw new AspitException('パラメータが不正です。');
             }
@@ -113,36 +114,44 @@ class AizeController extends BaseAspitKintaiController
                 'data' => '{"confidence_threshold":0.6}',
             ];
             try {
-                $apiResult = $this->callAizeApi('/identify', 'POST', $apiData['ApiKey'], $params);
+                [$responseCode, $apiResult] = $this->callAizeApi('/identify', 'POST', $apiData['ApiKey'], $params);
                 $apiResponse = json_decode($apiResult, true);
+                if (array_key_exists('identification_id', $apiResponse)) {
+                    $identificationId = $apiResponse['identification_id'];
+                }
+                if ($responseCode < 200 || $responseCode >= 400) {
+                    throw new AspitException($apiResponse['message']);
+                }
             } catch (AspitException $e) {
-                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], '', false);
+                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
                 throw $e;
             }
-            if (!array_key_exists('person_id', $apiResponse) || !array_key_exists('identification_id', $apiResponse)) {
-                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], '', false);
+            if (array_key_exists('person_id', $apiResponse)) {
+                $personId = $apiResponse['person_id'];
+            } else {
+                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
                 throw new AspitException('認証に失敗しました。');
             }
 
             //マスタ顔画像マスタと比較
             try {
-                $shainCode = $dao->selectShainCodeFromMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $apiResponse['person_id']);
+                $shainCode = $dao->selectShainCodeFromMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $personId);
             } catch (AspitNoRecordException $e) {
-                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $apiResponse['identification_id'], false);
+                $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
                 throw new AspitException('認証に失敗しました。');
             }
-            $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $shainCode, $apiResponse['identification_id'], true);
+            $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $shainCode, $identificationId, true);
 
             //正常終了
             $responseData = [
                 'result'           => true,
                 'resultMessage'    => '',
                 'shainCode'        => $shainCode,
-                'identificationId' => $apiResponse['identification_id'],
+                'identificationId' => $identificationId,
             ];
         } catch (AspitException $e) {
             //異常終了
-            $responseData = ['result' => false, 'resultMessage' => $e->getMessage(), 'shainCode' => '', 'identificationId' => ''];
+            $responseData = ['result' => false, 'resultMessage' => $e->getMessage(), 'shainCode' => '', 'identificationId' => $identificationId];
         }
 
         //結果返却
@@ -168,9 +177,9 @@ class AizeController extends BaseAspitKintaiController
             if (!array_key_exists('face', $requestData) ||
                 !array_key_exists('size', $requestData['face']) ||
                 $requestData['face']['size'] === 0 ||
-                empty($requestData['kigyoCode']) ||
+                !$this->notEmpty($requestData['kigyoCode']) ||
                 !is_numeric($requestData['kigyoCode']) ||
-                empty($requestData['shainCode']) ||
+                !$this->notEmpty($requestData['shainCode']) ||
                 !is_numeric($requestData['shainCode'])) {
                 throw new AspitException('パラメータが不正です。');
             }
@@ -196,8 +205,11 @@ class AizeController extends BaseAspitKintaiController
             ];
             $logId = $dao->insertLAizeApiCallLog(AizeDao::EXEC_KUBUN_INSERT, $requestData['kigyoCode'], $requestData['shainCode']);
             try {
-                $apiResult = $this->callAizeApi('/persons', 'POST', $apiData['ApiKey'], $params);
+                [$responseCode, $apiResult] = $this->callAizeApi('/persons', 'POST', $apiData['ApiKey'], $params);
                 $apiResponse = json_decode($apiResult, true);
+                if ($responseCode < 200 || $responseCode >= 400) {
+                    throw new AspitException($apiResponse['message']);
+                }
             } catch (AspitException $e) {
                 $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '');
                 throw $e;
@@ -238,11 +250,11 @@ class AizeController extends BaseAspitKintaiController
 
         try {
             //パラメータチェック
-            if (empty($requestData['kigyoCode']) ||
+            if (!$this->notEmpty($requestData['kigyoCode']) ||
                 !is_numeric($requestData['kigyoCode']) ||
-                empty($requestData['shainCode']) ||
+                !$this->notEmpty($requestData['shainCode']) ||
                 !is_numeric($requestData['shainCode']) ||
-                empty($requestData['patternId']) ||
+                !$this->notEmpty($requestData['patternId']) ||
                 !is_numeric($requestData['patternId'])) {
                 throw new AspitException('パラメータが不正です。');
             }
@@ -265,7 +277,11 @@ class AizeController extends BaseAspitKintaiController
             //AIZE APIの呼び出し
             $logId = $dao->insertLAizeApiCallLog(AizeDao::EXEC_KUBUN_DELETE, $requestData['kigyoCode'], $requestData['shainCode']);
             try {
-                $apiResult = $this->callAizeApi(sprintf('/persons/%s', $personId), 'DELETE', $apiData['ApiKey']);
+                [$responseCode, $apiResult] = $this->callAizeApi(sprintf('/persons/%s', $personId), 'DELETE', $apiData['ApiKey']);
+                if ($responseCode < 200 || $responseCode >= 400) {
+                    $apiResponse = json_decode($apiResult, true);
+                    throw new AspitException($apiResponse['message']);
+                }
             } catch (AspitException $e) {
                 $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId);
                 throw $e;
@@ -307,11 +323,11 @@ class AizeController extends BaseAspitKintaiController
 
         try {
             //パラメータチェック
-            if (empty($requestData['kigyoCode']) ||
+            if (!$this->notEmpty($requestData['kigyoCode']) ||
                 !is_numeric($requestData['kigyoCode']) ||
-                empty($requestData['shainCode']) ||
+                !$this->notEmpty($requestData['shainCode']) ||
                 !is_numeric($requestData['shainCode']) ||
-                empty($requestData['patternId']) ||
+                !$this->notEmpty($requestData['patternId']) ||
                 !is_numeric($requestData['patternId'])) {
                 throw new AspitException('パラメータが不正です。');
             }
@@ -337,7 +353,11 @@ class AizeController extends BaseAspitKintaiController
             $filePath = $folderPath . DS . $fileName;
             if (!file_exists($filePath)) {
                 //AIZE APIの呼び出し
-                $apiResult = $this->callAizeApi(sprintf('/image/%s', $personId), 'GET', $apiData['ApiKey']);
+                [$responseCode, $apiResult] = $this->callAizeApi(sprintf('/image/%s', $personId), 'GET', $apiData['ApiKey']);
+                if ($responseCode < 200 || $responseCode >= 400) {
+                    $apiResponse = json_decode($apiResult, true);
+                    throw new AspitException($apiResponse['message']);
+                }
                 if (!file_exists($folderPath)) {
                     mkdir($folderPath, 0777, true);
                 }
@@ -374,11 +394,11 @@ class AizeController extends BaseAspitKintaiController
 
         try {
             //パラメータチェック
-            if (empty($requestData['kigyoCode']) ||
+            if (!$this->notEmpty($requestData['kigyoCode']) ||
                 !is_numeric($requestData['kigyoCode']) ||
-                empty($requestData['shainCode']) ||
+                !$this->notEmpty($requestData['shainCode']) ||
                 !is_numeric($requestData['shainCode']) ||
-                empty($requestData['identificationDateTime'])) {
+                !$this->notEmpty($requestData['identificationDateTime'])) {
                 throw new AspitException('パラメータが不正です。');
             }
             $dao = new AizeDao($this);
@@ -396,6 +416,9 @@ class AizeController extends BaseAspitKintaiController
             } catch (AspitNoRecordException $e) {
                 throw new AspitException('取得対象が存在しません。');
             }
+            if (!$this->notEmpty($identificationId)) {
+                throw new AspitException('取得対象が存在しません。');
+            }
 
             //ファイル存在チェック
             $folderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TBF380' . DS . $requestData['kigyoCode'] . DS . 'identification';
@@ -403,7 +426,11 @@ class AizeController extends BaseAspitKintaiController
             $filePath = $folderPath . DS . $fileName;
             if (!file_exists($filePath)) {
                 //AIZE APIの呼び出し
-                $apiResult = $this->callAizeApi(sprintf('/image/identify/%s', $identificationId), 'GET', $apiData['ApiKey']);
+                [$responseCode, $apiResult] = $this->callAizeApi(sprintf('/image/identify/%s', $identificationId), 'GET', $apiData['ApiKey']);
+                if ($responseCode < 200 || $responseCode >= 400) {
+                    $apiResponse = json_decode($apiResult, true);
+                    throw new AspitException($apiResponse['message']);
+                }
                 if (!file_exists($folderPath)) {
                     mkdir($folderPath, 0777, true);
                 }
@@ -443,10 +470,10 @@ class AizeController extends BaseAspitKintaiController
      * @param string $apiMethod 呼び出すAPIのHTTPメソッド種別
      * @param string $apiKey    AIZE API用のApiKey
      * @param array  $params    POSTの場合のパラメータ
-     * @return string
+     * @return array [レスポンスコード, 実行結果文字列]
      * @throws AspitException API呼び出し失敗時
      */
-    private function callAizeApi(string $apiUrl, string $apiMethod, string $apiKey, array $params = []): string
+    private function callAizeApi(string $apiUrl, string $apiMethod, string $apiKey, array $params = []): array
     {
         $curl = curl_init();
         try {
@@ -474,12 +501,7 @@ class AizeController extends BaseAspitKintaiController
             }
             $responseCode = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
             //$this->logger->debug('AizeController->callAizeApi：RESPONSE_CODE=' . $responseCode);
-            if ($responseCode >= 200 && $responseCode < 400) {
-                return $apiResult;
-            } else {
-                $apiResponse = json_decode($apiResult, true);
-                throw new AspitException($apiResponse['message']);
-            }
+            return [$responseCode, $apiResult];
         } finally {
             curl_close($curl);
         }

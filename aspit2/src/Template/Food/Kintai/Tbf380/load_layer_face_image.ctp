@@ -12,17 +12,10 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $row
  * @var array         $faceImageList
+ * @var string        $message
+ * @var string        $dakokuMessage
  * @version  Rev 22.6.14  No.196 (株)トリプルアイズ顔認証システム連携機能追加（s-1083） 新規作成 by 吉村
  */
-if ($row['打刻日時']) {
-    $dakokuMessage = sprintf('この認証後%sに打刻を行っています。', $requestData['打刻日時']);
-} else {
-    if ($row['認証成否フラグ']) {
-        $dakokuMessage = 'この認証後、打刻は行われていません。';
-    } else {
-        $dakokuMessage = 'この認証は失敗しています。';
-    }
-}
 ?>
 
 <div id="layerContainer_loadLayerFaceImage" class="base-color-border">
@@ -39,9 +32,9 @@ if ($row['打刻日時']) {
         </div>
     </div>
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
-    <div id="messageContainer_loadLayerFaceImage" class="<?= $faceImageList ? 'display-none' : '' ?>">
+    <div id="messageContainer_loadLayerFaceImage" class="<?= $message ? '' : 'display-none' ?>">
         <div class="flexbox-center">
-            <span id="messageText_loadLayerFaceImage" class="notice-message"><?= $faceImageList ? '' : 'マスタ顔画像が登録されていません' ?></span>
+            <span id="messageText_loadLayerFaceImage" class="notice-message"><?= $message ?></span>
         </div>
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>

@@ -210,6 +210,8 @@ class Tbf380Controller extends BaseAspitKintaiController
         $dao = new Tbf380Dao($this);
         $row = [];
         $faceImageList = [];
+        $message = '';
+        $dakokuMessage = '';
 
         try {
             //選択行情報の取得
@@ -218,17 +220,38 @@ class Tbf380Controller extends BaseAspitKintaiController
                 case 'person':
                     $patternIdList = $dao->selectPatternIdList($row['企業CD'], $row['社員CD']);
                     foreach ($patternIdList as $patternId) {
-                        $faceImageList[] = [
-                            'patternId' => $patternId,
-                            'fileUrl'   => $this->getPersonImage($row['企業CD'], $row['社員CD'], $patternId),
-                        ];
+                        try {
+                            $faceImageList[] = [
+                                'patternId' => $patternId,
+                                'fileUrl'   => $this->getPersonImage($row['企業CD'], $row['社員CD'], $patternId),
+                            ];
+                        } catch (AspitException $e) {
+                            $this->logger->error('Tbf380Controller->loadLayerFaceImage：マスタ顔画像取得エラー', $e);
+                        }
+                    }
+                    if (empty($faceImageList)) {
+                        $message = 'マスタ顔画像が登録されていません';
                     }
                     break;
                 case 'identify':
-                    $faceImageList[] = [
-                        'patternId' => '',
-                        'fileUrl'   => $this->getIdentityImage($row['企業CD'], $row['社員CD'], $row['認証日時']),
-                    ];
+                    if ($row['打刻日時']) {
+                        $dakokuMessage = sprintf('この認証後%sに打刻を行っています。', $requestData['打刻日時']);
+                    } else {
+                        if ($row['認証成否フラグ']) {
+                            $dakokuMessage = 'この認証後、打刻は行われていません。';
+                        } else {
+                            $dakokuMessage = 'この認証は失敗しています。';
+                        }
+                    }
+                    try {
+                        $faceImageList[] = [
+                            'patternId' => '',
+                            'fileUrl'   => $this->getIdentityImage($row['企業CD'], $row['社員CD'], $row['認証日時']),
+                        ];
+                    } catch (AspitException $e) {
+                        $this->logger->error('Tbf380Controller->loadLayerFaceImage：認証時顔画像取得エラー', $e);
+                        $message = '認証時顔画像が登録されていません';
+                    }
                     break;
             }
 
@@ -239,7 +262,7 @@ class Tbf380Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'row', 'faceImageList'));
+        $this->set(compact('resultCode', 'requestData', 'row', 'faceImageList', 'message', 'dakokuMessage'));
     }
 
     /**
@@ -253,7 +276,7 @@ class Tbf380Controller extends BaseAspitKintaiController
      */
     private function getPersonImage(string $kigyoCode, string $shainCode, string $patternId): string
     {
-        return $this->getImageUrl(AspitPath::getBaseUrlOfPhp() . '/food/api/aize/get-person-image?kigyoCode=' . $kigyoCode . '&shainCode=' . $shainCode . '&patternId=' . $patternId);
+        return $this->getImageUrl(AspitPath::getBaseUrlOfPhp() . '/food/api/aize/get-person-image?kigyoCode=' . urlencode($kigyoCode) . '&shainCode=' . urlencode($shainCode) . '&patternId=' . urlencode($patternId));
     }
 
     /**
@@ -267,7 +290,7 @@ class Tbf380Controller extends BaseAspitKintaiController
      */
     private function getIdentityImage(string $kigyoCode, string $shainCode, string $identificationDateTime): string
     {
-        return $this->getImageUrl(AspitPath::getBaseUrlOfPhp() . '/food/api/aize/get-identify-image?kigyoCode=' . $kigyoCode . '&shainCode=' . $shainCode . '&identificationDateTime=' . $identificationDateTime);
+        return $this->getImageUrl(AspitPath::getBaseUrlOfPhp() . '/food/api/aize/get-identify-image?kigyoCode=' . urlencode($kigyoCode) . '&shainCode=' . urlencode($shainCode) . '&identificationDateTime=' . urlencode($identificationDateTime));
     }
 
     /**
@@ -279,6 +302,7 @@ class Tbf380Controller extends BaseAspitKintaiController
      */
     private function getImageUrl(string $url): string
     {
+        $this->logger->debug('Tbf380Controller->getImageUrl()：' . $url);
         $curl = curl_init();
         try {
             $cookie = [];

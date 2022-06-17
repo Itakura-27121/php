@@ -157,6 +157,7 @@ function afOnloadOnce() { // jshint ignore:line
         $("#loadMeisai_limit").val($("#loadMeisai_bottom_limit").val());
         asStartPagination_loadMeisai(this, this.name);
     });
+    //明細部：リンクテキストの押下イベント
     $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
         asOnClick_loadLayerFaceImage($(this).data("rowNumber"));
     });
@@ -164,10 +165,10 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * レイヤイベント割り当て
      */
+    //削除ボタン押下イベント
     $(document).on("click", "#layerContainer_loadLayerFaceImage div.delete-master-face-image", function () {
         asOnClick_deleteMasterFaceImage($(this).data("kigyoCode"), $(this).data("shainCode"), $(this).data("patternId"));
     });
-
 
     return true;
 }
@@ -197,10 +198,6 @@ function asInitialize(vResetFlg) {
     dateTargetDateFrom.setWeekName();
     dateTargetDateTo.setWeekName();
 
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandLoadLayerFaceImage,#commandDummy").removeClass("display-none");
-    }
     //セレクトボックス初期化処理
     dfd_tenpo()
         .fail(function () {
@@ -345,7 +342,7 @@ function afValidate_loadMeisai() {
     }
 
     if ($("#searchForm input.image-type").filter(":checked").val() === "identify") {
-        //対象期間：日付チェック・大小チェック
+        //対象期間：日付チェック・大小チェック・１か月以内
         if (!aspit.validateDateByPrefix("targetDateFrom", "対象期間(開始)", true, false, MIN_YEAR, MAX_YEAR)) {
             return false;
         }
@@ -354,6 +351,12 @@ function afValidate_loadMeisai() {
                 return false;
             }
             if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "対象期間")) {
+                return false;
+            }
+            var borderDate = moment(aspit.getDateByPrefix("targetDateFrom")).add(1, "months").format("YYYY/MM/DD");
+            if (borderDate <= aspit.getDateByPrefix("targetDateTo")) {
+                alert("対象期間は１か月以内で入力してください。");
+                aspit.setFocus($("#targetDateFrom_Y"));
                 return false;
             }
         }
@@ -384,8 +387,6 @@ function as_loadMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"

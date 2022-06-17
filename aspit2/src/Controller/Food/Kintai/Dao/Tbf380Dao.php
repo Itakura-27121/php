@@ -39,7 +39,7 @@ class Tbf380Dao extends BaseKintaiDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用メソッド群
 
     /**
      * [M_ﾀｲﾑﾚｺｰﾀﾞｰ]の存在チェック処理。
@@ -96,11 +96,9 @@ SQL;
     }
     //endregion
 
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region ワークテーブルの操作関連のメソッド群
     /**
      * ワークテーブル登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
@@ -495,7 +493,9 @@ SQL;
             throw new AspitDatabaseUnexpectedException('', $e);
         }
     }
+    //endregion
 
+    //region loadLayerFaceImage()での利用メソッド
     /**
      * [M_マスタ顔画像].[パターンID]のリスト取得処理。
      *
