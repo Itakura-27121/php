@@ -91,12 +91,13 @@ class Tbf380Controller extends BaseAspitKintaiController
                 return;
             }
             //->[M_ﾀｲﾑﾚｺｰﾀﾞｰ]
-            if (!$dao->selectExistTimeRecorderMaster($this->getWorkComCode())) {
+            $authenticationMethodFlags = $dao->selectAuthenticationMethodFlagsFromTimeRecorderMaster($this->getWorkComCode());
+            if (!$this->notEmpty($authenticationMethodFlags)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'タイムレコーダー'));
                 return;
             }
-            if (!$dao->selectExistFaceIdentify($this->getWorkComCode())) {
+            if (!in_array('4', $authenticationMethodFlags) && !in_array('5', $authenticationMethodFlags)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '勤怠基本マスタで顔認証を使用しない設定となっています。本画面は利用できません。');
                 return;

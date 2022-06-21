@@ -42,44 +42,23 @@ class Tbf380Dao extends BaseKintaiDao
     //region index等での利用メソッド群
 
     /**
-     * [M_ﾀｲﾑﾚｺｰﾀﾞｰ]の存在チェック処理。
+     * [M_ﾀｲﾑﾚｺｰﾀﾞｰ].[個人認証方式ﾌﾗｸﾞ]のリスト取得処理。
      *
      * @param string $kigyoCode 企業CD
-     * @return bool レコード有無
+     * @return array [M_ﾀｲﾑﾚｺｰﾀﾞｰ].[個人認証方式ﾌﾗｸﾞ]のリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistTimeRecorderMaster(string $kigyoCode): bool
+    public function selectAuthenticationMethodFlagsFromTimeRecorderMaster(string $kigyoCode): array
     {
         $sql = <<<SQL
-SELECT * FROM [M_ﾀｲﾑﾚｺｰﾀﾞｰ] WITH (NOLOCK)
+SELECT [個人認証方式ﾌﾗｸﾞ] FROM [M_ﾀｲﾑﾚｺｰﾀﾞｰ] WITH (NOLOCK)
 WHERE [企業CD] = :kigyoCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        //存在チェック
-        return $stmt->selectExistData();
-    }
-
-    /**
-     * [M_ﾀｲﾑﾚｺｰﾀﾞｰ]の顔認証のレコード存在チェック処理。
-     *
-     * @param string $kigyoCode 企業CD
-     * @return bool 顔認証のレコード有無
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectExistFaceIdentify(string $kigyoCode): bool
-    {
-        $sql = <<<SQL
-SELECT * FROM [M_ﾀｲﾑﾚｺｰﾀﾞｰ] WITH (NOLOCK)
-WHERE [企業CD] = :kigyoCode
-AND [個人認証方式ﾌﾗｸﾞ] IN (4, 5)
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        //存在チェック
-        return $stmt->selectExistData();
+        //１項目の全行取得
+        return $stmt->selectFirstCol();
     }
 
     /**
