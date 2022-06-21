@@ -51,6 +51,11 @@
 #detailTable_loadMeisai tbody td {
 }
 
+#detailTable_loadMeisai tbody tr td.datetime {
+    width: 130px;
+    text-align: center;
+    white-space: nowrap;
+}
 #detailTable_loadMeisai tbody tr td.code {
     width: 54px;
     text-align: right;
