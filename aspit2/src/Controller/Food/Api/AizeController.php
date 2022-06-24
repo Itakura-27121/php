@@ -77,7 +77,72 @@ class AizeController extends BaseAspitKintaiController
 
     //region ＡＰＩのアクションメソッド
     /**
+     * 最大パターン登録数を取得する。
+     *
+     * リクエストクエリパラメータ
+     * ・kigyoCode:企業CD
+     *
+     * URL:/ASPIT_BASE/food/api/aize/get-max-number-of-pattern で呼ばれる。
+     */
+    public function getMaxNumberOfPattern()
+    {
+        $this->request->allowMethod(['get']);
+        $this->logger->operation('最大パターン登録数取得');
+        $requestData = $this->request->getQuery();
+        $this->logger->debug('AizeController->getMaxNumberOfPattern：最大パターン登録数取得：' . self::dataTo1Line($requestData));
+
+        try {
+            $responseData = $this->getMaxNumberOfPatternLogic($requestData);
+        } catch (AspitException $e) {
+            //異常終了
+            $responseData = ['result' => false, 'resultMessage' => $e->getMessage(), 'maxNumberOfPattern' => ''];
+        }
+
+        //結果返却
+        $this->setResponseAsJson($responseData);
+
+    }
+
+    /**
+     * getMaxNumberOfPattern()の処理実装。
+     *
+     * @param array $requestData リクエストデータ
+     * @return array レスポンスデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function getMaxNumberOfPatternLogic(array $requestData): array
+    {
+        //パラメータチェック
+        if (!$this->notEmpty($requestData['kigyoCode']) ||
+            !is_numeric($requestData['kigyoCode'])) {
+            return ['result' => false, 'errorCode' => 2, 'resultMessage' => 'パラメータが不正です。', 'maxNumberOfPattern' => ''];
+        }
+
+        $dao = new AizeDao($this);
+
+        //最大パターン登録数の取得
+        try {
+            $apiData = $dao->selectAizeApiData($requestData['kigyoCode']);
+        } catch (AspitNoRecordException $e) {
+            return ['result' => false, 'errorCode' => 3, 'resultMessage' => '最大パターン登録数の取得に失敗しました。', 'maxNumberOfPattern' => ''];
+        }
+
+        //正常終了
+        return [
+            'result'             => true,
+            'resultMessage'      => '',
+            'maxNumberOfPattern' => $apiData['最大パターン登録数'],
+        ];
+    }
+
+
+    /**
      * 撮影した顔画像での顔認証を試みる。
+     *
+     * リクエストボディパラメータ
+     * ・kigyoCode:企業CD
+     * ・shainCode:社員CD
+     * ・face:顔画像
      *
      * 認証結果を返却。
      *
@@ -179,6 +244,11 @@ class AizeController extends BaseAspitKintaiController
     /**
      * マスタ顔画像の新規登録を要求する。
      *
+     * リクエストボディパラメータ
+     * ・kigyoCode:企業CD
+     * ・shainCode:社員CD
+     * ・face:顔画像
+     *
      * 処理結果を返却。
      *
      * URL:/ASPIT_BASE/food/api/aize/create-person で呼ばれる。
@@ -272,6 +342,11 @@ class AizeController extends BaseAspitKintaiController
     /**
      * 登録されたマスタ顔画像の削除を要求する。
      *
+     * リクエストボディパラメータ
+     * ・kigyoCode:企業CD
+     * ・shainCode:社員CD
+     * ・patternId:パターンID
+     *
      * 処理結果を返却。
      *
      * URL:/ASPIT_BASE/food/api/aize/delete-person で呼ばれる。
@@ -353,6 +428,11 @@ class AizeController extends BaseAspitKintaiController
 
     /**
      * 登録されたマスタ顔画像を取得する。
+     *
+     * リクエストクエリパラメータ
+     * ・kigyoCode:企業CD
+     * ・shainCode:社員CD
+     * ・patternId:パターンID
      *
      * アスピットファイルサーバ上のファイルを指すURLを返却。
      *
@@ -437,6 +517,11 @@ class AizeController extends BaseAspitKintaiController
 
     /**
      * 登録された打刻時顔画像を取得する。
+     *
+     * リクエストクエリパラメータ
+     * ・kigyoCode:企業CD
+     * ・shainCode:社員CD
+     * ・identificationDateTime:認証日時
      *
      * 処理結果を返却。
      *
