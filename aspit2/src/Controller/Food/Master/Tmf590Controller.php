@@ -35,6 +35,7 @@ use Cake\Http\Response;
  * @version  Rev 21.8.12  No.230 シフト管理表示用社員CD使用可能対応（s-1101） by 倉元
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 22.2.2   No.332 勤怠基本マスタ画面で更新時にエラー（help-7474） by 松尾
+ *           Rev 22.6.27  V2A9-400 勤怠基本マスタにて内部エラーが発生する不具合 by 大隈
  */
 class Tmf590Controller extends BaseAspitMasterController
 {
@@ -900,6 +901,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->request->allowMethod(['post']);
         $this->logger->debug('SearchlayerController->loadLayerMeisai：明細表示処理：' . var_export($this->request->getData(), TRUE));
         $requestData = $this->request->getData() + ['limit' => '', 'page' => '1'];
+        $resultCode = CODE_SUCCESSFUL;
         //$currentSelected = explode(',', $requestData['currentSelected']);
         // リストデータ取得処理
         try {
@@ -943,17 +945,18 @@ class Tmf590Controller extends BaseAspitMasterController
             $pagingData = $dao->selectSearchLayerPageData($criteria, $pagingData, $requestData['mode']);
             $this->logger->debug('SearchlayerController->loadLayerMeisai：pagingData：' . var_export($pagingData, TRUE));
             if ($pagingData->total > 0) {
-                $this->set(compact('requestData', 'pagingData', 'currentSelected'));
+                $this->set(compact('requestData', 'pagingData', 'currentSelected', 'resultCode'));
             } else {
-                $this->viewBuilder()->setTemplate("error");
+                $this->viewBuilder()->setTemplate("load_layer_search_meisai");
                 $resultMessage = $this->getMessage(CODE_NO_RECORD);
-                $this->set(compact('resultMessage'));
+                $resultCode = CODE_NO_RECORD;
+                $this->set(compact('resultCode'));
             }
         } catch (AspitException $e) {
             $this->logger->error(sprintf("SearchlayerController->loadLayerMeisai失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
             $this->viewBuilder()->setTemplate("error");
-            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
-            $this->set(compact('resultMessage'));
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $this->set(compact('resultCode'));
         }
     }
 
@@ -1056,6 +1059,7 @@ class Tmf590Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
+        $this->set(compact('resultCode', 'resultList', 'requestData'));
         $this->set(compact('resultCode', 'resultList', 'requestData'));
     }
 

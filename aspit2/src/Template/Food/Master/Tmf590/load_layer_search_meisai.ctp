@@ -7,11 +7,13 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
+ * @var int           $resultCode
  * @var mixed[]       $requestData
  * @var PagingItem    $pagingData
  * @var string[]      $currentSelected
  * @var string        $mode
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ *           Rev 22.6.27  V2A9-400 勤怠基本マスタにて内部エラーが発生する不具合 by大隈
  */
 
 $this->loadHelper('AspitFood');
@@ -91,3 +93,4 @@ const RECORD_TYPE_TENPO = '3';
     <?php endforeach; ?>
     <?= $this->Form->end(); ?>
 <?php endif; ?>
+<?= $this->AspitFood->hidden('', ['id' => 'resultCode', 'val' => h($resultCode)]); ?>

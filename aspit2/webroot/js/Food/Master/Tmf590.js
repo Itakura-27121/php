@@ -55,6 +55,7 @@
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
  * @version  Rev 20.8.11  【保守】No.180 交通費が反映してる日としていない日がある(help-5843) by 松尾
  * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
+ *           Rev 22.6.27  V2A9-400 勤怠基本マスタにて内部エラーが発生する不具合 by 大隈
  */
 
 var urlString = "";
@@ -986,6 +987,11 @@ function asShowMainMessage(vMessage) {
     $("#messageContainer").removeClass("display-none");
 }
 
+function asShowMeisaiMessage(vMessage) {
+    $("#result").html(aspit.lfToBr(vMessage));
+    $("#resultCodeContainer").removeClass("display-none");
+}
+
 /**
  * メッセージ表示ブロックを非表示にする。
  *
@@ -1299,10 +1305,15 @@ function as_searchLayerSearch(vData) {
         , url: URL_LOAD_LAYER_SEARCH_MEISAI
         , data: vData
         , success: function () {
-            //明細表示＆縦位置調整
-            var $xLayerContainer = $("#layerLevel1Container");
-            aspit.adjustLayerVerticalPosition($xLayerContainer, vData["layerTop"]);
-            $("#searchTenpoKintaiMaster_meisaiContainer").show();
+            var resultCode = ($("#resultCode").val() - 0);
+            if (resultCode === CODE_SUCCESSFUL) {
+                //明細表示＆縦位置調整
+                var $xLayerContainer = $("#layerLevel1Container");
+                aspit.adjustLayerVerticalPosition($xLayerContainer, vData["layerTop"]);
+                $("#searchTenpoKintaiMaster_meisaiContainer").show();
+            } else {
+                asShowMeisaiMessage(getAspitMessage(resultCode));
+            }
         }
         , error: function (responseText) {
             //Ajaxエラー
