@@ -3,6 +3,20 @@
 株式会社トリプルアイズがサービスを展開するAIZEのAPIとの連携用API  
 AIZE APIの仕様については別途資料を参照（他社提供ファイル）
 
+## 最大パターン登録数の取得 [GET /api/aize/get-max-number-of-pattern?kigyoCode={kigyoCode}]
+
+企業ごとのマスタ顔画像最大パターン登録数を取得する。
+
++ Parameters
+    + kigyoCode: 99999999 (number, required) - 企業コード
+
++ Response 200 (application/json)
+    + Attributes
+        + result: true (boolean) - 処理成否
+        + errorCode: 1 (number) - エラーコード（異常時のみ）
+        + resultMessage: ` ` (string) - 結果メッセージ
+        + maxNumberOfPattern: 1 (number) - 最大パターン登録数（正常時のみ）
+
 ## 認証 [POST /api/aize/identify]
 
 撮影した顔画像での顔認証を試みる。認証結果を返却
@@ -16,6 +30,7 @@ AIZE APIの仕様については別途資料を参照（他社提供ファイル
 + Response 200 (application/json)
     + Attributes
         + result: true (boolean) - 処理成否
+        + errorCode: 1 (number) - エラーコード（異常時のみ）
         + resultMessage: ` ` (string) - 結果メッセージ
         + shainCode: 99999999 (number) - 社員コード（正常時のみ）
         + identificationId: ` ` (string) - 認証ID（正常時のみ）
@@ -33,6 +48,7 @@ AIZE APIの仕様については別途資料を参照（他社提供ファイル
 + Response 200 (application/json)
     + Attributes
         + result: true (boolean) - 処理成否
+        + errorCode: 1 (number) - エラーコード（異常時のみ）
         + resultMessage: ` ` (string) - 結果メッセージ
 
 ## マスタ顔画像削除 [POST /api/aize/delete-person]
@@ -48,6 +64,7 @@ AIZE APIの仕様については別途資料を参照（他社提供ファイル
 + Response 200 (application/json)
     + Attributes
         + result: true (boolean) - 処理成否
+        + errorCode: 1 (number) - エラーコード（異常時のみ）
         + resultMessage: ` ` (string) - 結果メッセージ
 
 ## マスタ顔画像取得 [GET /api/aize/get-person-image?kigyoCode={kigyoCode}&shainCode={shainCode}&patternId={patternId}]
@@ -62,6 +79,7 @@ AIZE APIの仕様については別途資料を参照（他社提供ファイル
 + Response 200 (application/json)
     + Attributes
         + result: true (boolean) - 処理成否
+        + errorCode: 1 (number) - エラーコード（異常時のみ）
         + resultMessage: ` ` (string) - 結果メッセージ
         + fileUrl: http://aspitapdev2012/AspFileBackup/TBF380/99999999/person/9c3c134f-7eb8-454d-94c9-c8b56d7dd43b.jpeg (string) - ファイルパス
 
@@ -77,5 +95,6 @@ AIZE APIの仕様については別途資料を参照（他社提供ファイル
 + Response 200 (application/json)
     + Attributes
         + result: true (boolean) - 処理成否
+        + errorCode: 1 (number) - エラーコード（異常時のみ）
         + resultMessage: ` ` (string) - 結果メッセージ
         + fileUrl: http://aspitapdev2012/AspFileBackup/TBF380/99999999/identification/9c3c134f-7eb8-454d-94c9-c8b56d7dd43b.jpeg (string) - ファイルパス
