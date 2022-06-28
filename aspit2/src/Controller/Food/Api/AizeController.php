@@ -301,7 +301,7 @@ class AizeController extends BaseAspitKintaiController
 
         //パターンIDの取得
         $patternIdList = $dao->selectPatternIdList($requestData['kigyoCode'], $requestData['shainCode']);
-        if ($patternIdList >= $apiData['最大パターン登録数']) {
+        if (count($patternIdList) >= $apiData['最大パターン登録数']) {
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => '既にパターン数上限まで登録済みのため、これ以上登録できません。'];
         }
         foreach (range(1, $apiData['最大パターン登録数']) as $patternId) {
