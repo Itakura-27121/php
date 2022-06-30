@@ -53,7 +53,7 @@
 
 /**
  * 「タイムレコーダー」画面用JavaScriptファイル
- * 
+ *
  * @version Rev 2018.3.5  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version Rev 19.1.11   No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応 by 益田
  * @version Rev 19.3.11   No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
@@ -636,7 +636,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 
     // 部署選択レイヤで部署ボタン以外を押下してレイヤを閉じる場合は打刻情報をリセットする
     // 部署選択レイヤが表示されているとき
-    $hidBushoFlag = $("#hidBushoLayerContinueFlag");
+    var $hidBushoFlag = $("#hidBushoLayerContinueFlag");
     if ($("#view03LayerContainer").is(":visible")) {
         // 部署移動が強制の場合
         var $hidDakokuKubun = $("#hidDakokuKubun");
@@ -646,6 +646,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
             ($("#hidUseMode").val() === USE_MODE_SIMPLE_B &&
                 ($hidDakokuKubun.val() !== DAKOKU_KUBUN_BUSHO))) {
             // 部署選択のボタン以外を押下して閉じた場合
+            // noinspection JSDeprecatedSymbols 「event」は非推奨だが書き換えはリスクがあるため警告抑止
             if ((event.target.className.indexOf("c-button_name") < 0 &&
                 event.target.className.indexOf("c-button_cell") < 0 &&
                 event.target.className.indexOf("c-button_box") < 0) &&
@@ -1335,7 +1336,9 @@ function asOverwriteDakokuInfo($obj) {
                 var restMinCount2 = $("#restMinuteLabel2").text() - 0;
                 addMinutes = restMin1 * restMinCount1 + restMin2 * restMinCount2;
                 minuteEndTime = afTimeAdd("n", addMinutes, dakokuTime);
+                // noinspection JSDeprecatedSymbols 「substr」は非推奨だが書き換えはリスクがあるため警告抑止
                 $("#timeRestStartLabel").text(dakokuTime.substr(11, 5));
+                // noinspection JSDeprecatedSymbols 「substr」は非推奨だが書き換えはリスクがあるため警告抑止
                 $("#timeRestEndLabel").text(minuteEndTime.substr(11, 5));
             }
             break;
@@ -1670,6 +1673,7 @@ function afValidateBeforeCommit() {
         if ($hidDakokuKubun.val() === DAKOKU_KUBUN_OUT) {
             var storeInTime = $("#hidCheckTimeStoreIn").val();
             var storeOutTime = $("#hidDakokuTime").val();
+            // noinspection JSDeprecatedSymbols 「substr」は非推奨だが書き換えはリスクがあるため警告抑止
             storeOutTime = storeOutTime.substr(0, 10);
             storeOutTime = storeOutTime + " " + $("#hidRoundTime").val();
             if (storeInTime > storeOutTime) {
@@ -2345,7 +2349,9 @@ function afValidInputPassword() {
  * @returns {boolean}
  */
 function asCheckStringPassWord(password) {
+    // noinspection SpellCheckingInspection
     var lowerString = "qwertyuiopasdfghjklzxcvbnm";
+    // noinspection SpellCheckingInspection
     var upperString = "QWERTYUIOPASDFGHJKLZXCVBNM";
     var numberString = "1234567890";
     var signString = "-^;.!#$=+_";
@@ -2892,6 +2898,7 @@ function afGetRoundTime(time, roundTime, roundFlg) {
     }
     hourMin["hour"] = "0" + String(hourMin["hour"]);
     hourMin["minute"] = "0" + String(hourMin["minute"]);
+    // noinspection JSDeprecatedSymbols 「substr」は非推奨だが書き換えはリスクがあるため警告抑止
     return hourMin["hour"].substr(hourMin["hour"].length - 2, 2) + ":" + hourMin["minute"].substr(hourMin["minute"].length - 2, 2);
 }
 
