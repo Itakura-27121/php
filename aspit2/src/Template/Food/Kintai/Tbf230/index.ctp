@@ -59,6 +59,16 @@ use App\View\AspitFoodView;
 
                     <div class="g-header-nav">
                         <ul class="g-header-nav_items">
+                            <?php if (in_array($timeRecorderData['個人認証方式ﾌﾗｸﾞ'], ['4', '5'], true)): ?>
+                                <li id="commandFaceRegister" class="g-header-nav_item time-recorder-command-button">
+                                <span class="g-header-nav_box">
+                                    <span class="g-header-nav_icon">
+                                        <img src="../../img/Food/TimeRecorder/button_nav_09.png" alt="">
+                                    </span>
+                                    <span class="g-header-nav_name">顔登録</span>
+                                </span>
+                                </li>
+                            <?php endif; ?>
                             <li id="commandKintaiList" class="g-header-nav_item time-recorder-command-button">
                                 <span class="g-header-nav_box">
                                     <span class="g-header-nav_icon">

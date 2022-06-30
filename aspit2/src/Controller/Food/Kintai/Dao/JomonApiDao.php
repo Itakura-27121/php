@@ -17,6 +17,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.7.23 No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 益田
+ * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  */
 class JomonApiDao extends TimeRecorderDao
 {
@@ -120,6 +121,29 @@ SQL;
     }
 
     /**
+     * 静紋ﾊﾟｽﾜｰﾄﾞの参照
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return string
+     * @throws AspitDatabaseException
+     */
+    public function selectMJomonPassword(string $kigyoCode, string $tenpoCode): string
+    {
+        //SQL構築
+        $sql = 'SELECT [ﾊﾟｽﾜｰﾄﾞ] FROM [M_静紋ﾊﾟｽﾜｰﾄﾞ] WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '';
+        }
+    }
+
+    /**
      * 静紋ﾊﾟｽﾜｰﾄﾞの削除
      *
      * @param string $kigyoCode 企業CD
@@ -127,7 +151,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException
      */
-    public function deleteMJomonPassword(string $kigyoCode, string $tenpoCode)
+    public function deleteMJomonPassword(string $kigyoCode, string $tenpoCode): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -152,7 +176,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException
      */
-    public function insertMJomonPassword(array $request, string $tenpoCode, string $serverDate)
+    public function insertMJomonPassword(array $request, string $tenpoCode, string $serverDate): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -189,7 +213,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException
      */
-    public function deleteMJomon(string $kigyoCode, string $employeeCode, string $keyCode)
+    public function deleteMJomon(string $kigyoCode, string $employeeCode, string $keyCode): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -216,7 +240,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException
      */
-    public function insertMJomon(array $request, string $employeeCode, string $serverDate)
+    public function insertMJomon(array $request, string $employeeCode, string $serverDate): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -253,7 +277,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException
      */
-    public function updateMJomon(array $request, string $employeeCode, string $serverDate)
+    public function updateMJomon(array $request, string $employeeCode, string $serverDate): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -314,8 +338,7 @@ SQL;
     private function selectEmployeeJomonData(string $kigyoCode, string $tenpoCode, string $employeeCode, string $today): array
     {
         //SQL構築
-        $sql = "";
-        $sql .= " SELECT ";
+        $sql = " SELECT ";
         $sql .= " 	   M_社員.表示用社員CD ";
         $sql .= "     ,M_社員.氏名 ";
         $sql .= "     ,ISNULL(M_静紋.KeyCD, 0) AS KeyCD ";
@@ -395,13 +418,11 @@ SQL;
     {
         // ユーザ情報取得
         $data = $this->selectEmployeeData($request["KigyoCode"], $request["EmployeeCode"]);
-        $result = [
+        return [
             'EmployeeCode'        => $data["社員CD"],
             'DisplayEmployeeCode' => $data["表示用社員CD"],
             'EmployeeName'        => $data["氏名"],
         ];
-
-        return $result;
     }
 
     /**

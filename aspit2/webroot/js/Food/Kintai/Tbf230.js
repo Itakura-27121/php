@@ -3,6 +3,8 @@
 /*global URL_LOAD_VIEW03: false */
 /*global URL_LOAD_VIEW04: false */
 /*global URL_LOAD_VIEW05: false */
+/*global URL_LOAD_VIEW06_LAYER: false */
+/*global URL_LOAD_VIEW07_LAYER: false */
 /*global URL_UPDATE_DAKOKU_DATA: false */
 /*global URL_GET_EMPLOYEE_JSON_LIST: false */
 /*global URL_GET_TIME_RECORDER_DISPLAY_JSON_DATA: false */
@@ -14,6 +16,8 @@
 /*global URL_UPDATE_GPS: false */
 /*global URL_INSERT_LOGON_HISTORY: false */
 /*global URL_GET_TIME_RECORDER_MESSAGE_JSON_DATA: false */
+/*global URL_GET_VALIDATE_JOMON_PASSWORD: false */
+/*global URL_UPDATE_JOMON_PASSWORD: false */
 /*global restrictedLogoffForm: false */
 
 /*global IS_ERROR_PAGE: false */
@@ -59,6 +63,7 @@
  * @version Rev 19.3.11   No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
  * @version Rev 19.9.26 【保守対応】前日判断フラグがクリアされない不具合修正(help-4585) by tamura
  * @version Rev 19.11.12 No.17_089 勤怠大改修PJ_3次（s-682） 打刻時に締済、確認済の場合、エラーメッセージ表示する修正 by 力久
+ * @version Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  */
 
 //編集フラグ
@@ -145,6 +150,10 @@ function afOnloadOnce() { // jshint ignore:line
         var $formChangeGps = $("#formChangeGps");
 
         switch (this.id) {
+            case "commandFaceRegister":
+                //顔登録コマンド
+                as_loadView06Layer(aspit.getFormData());
+                break;
             case "commandKintaiList":
                 //勤怠一覧コマンド
                 var $formTbf231 = $("#formTbf231");
@@ -257,6 +266,18 @@ function afOnloadOnce() { // jshint ignore:line
             case "squeezedEmployeeInputButton":
                 // 従業員一覧-絞り込み（テキスト入力）
                 squeezedEmployeeSearch();
+                break;
+            case "actionSendPassword":
+                //顔登録（パスワード入力）レイヤ・確定
+                asSendPassword();
+                break;
+            case "actionModifyPassword":
+                //顔登録（パスワード入力）レイヤ・パスワード変更
+                asModifyPassword();
+                break;
+            case "actionUpdatePassword":
+                //顔登録（パスワード変更）レイヤ・登録
+                as_updateJomonPassword();
                 break;
 
         }
@@ -2756,6 +2777,179 @@ var setClock = function () {
     }
 };
 
+
+//region 「顔登録（パスワード入力・パスワード変更）」レイヤ関連メソッド
+/**
+ * 顔登録（パスワード入力・パスワード変更）レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadView06Layer(vData) {
+    var xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //レイヤラッパーをクリア
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadView06Layer"
+        , url: URL_LOAD_VIEW06_LAYER
+        , data: vData
+        , success: function () {
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel, 100);
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 確定ボタン押下時処理
+ */
+function asSendPassword() {
+    asValidateJomonPassword(as_loadView07Layer);
+}
+
+/**
+ * パスワード変更ボタン押下時処理
+ */
+function asModifyPassword() {
+    asValidateJomonPassword(function() {
+        //パスワード変更画面表示
+        $("#view06LayerTitle").text("パスワード変更");
+        $("#view06Input").addClass("display-none").removeClass("c-popup-form");
+        $("#view06Change").addClass("c-popup-form").removeClass("display-none");
+    });
+}
+
+
+/**
+ * パスワード検証処理
+ *
+ * @param {callback} vFuncSuccessFul 成功時処理
+ */
+function asValidateJomonPassword(vFuncSuccessFul) {
+    var $password = $("#view06Password");
+    if (!aspit.validateNotEmpty($password, "パスワード")) {
+        return;
+    }
+    var xData = aspit.getFormData(formView06);
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asSendPassword"
+        , url: URL_GET_VALIDATE_JOMON_PASSWORD
+        , data: xData
+        , success: function (json) { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //OK
+                vFuncSuccessFul();
+            } else {
+                //NG
+                alert("パスワードが正しくありません。");
+                $password.val("");
+                aspit.setFocus($password);
+            }
+        }
+        , complete: function () { // 共通後処理
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 登録ボタン押下時処理
+ */
+function as_updateJomonPassword() {
+    var $newPassword = $("#view06NewPassword");
+    if (!aspit.validateNotEmpty($newPassword, "新しいパスワード")) {
+        return;
+    }
+    if (!validateCharacter($newPassword.val())) {
+        alert("パスワードには、英数字および -^;.!#$=+_ しか使用できません。");
+        aspit.setFocus($newPassword);
+        return;
+    }
+    if ($newPassword.val() !== $("#view06NewPasswordConfirm").val()) {
+        alert("パスワードが一致しません。再度入力してください。");
+        aspit.setFocus($newPassword);
+        return;
+    }
+    var xData = aspit.getFormData(formView06);
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asSendPassword"
+        , url: URL_UPDATE_JOMON_PASSWORD
+        , data: xData
+        , success: function (json) { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //OK
+                as_loadView07Layer();
+            } else {
+                //NG
+                alert(json.resultMessage);
+            }
+        }
+        , complete: function () { // 共通後処理
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * パスワード文字列のテスト
+ *
+ * @param {string} value テストする文字列
+ * @returns {boolean}
+ */
+function validateCharacter(value) {
+//    if (/[^A-Za-z\d\-^;.!#$=+_]+/.test(value)) {
+    if (/[^qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM1234567890\-^;.!#$=+_]+/.test(value)) {
+        //「英数字と -^;.!#$=+_ 」以外の文字列が含まれていたらＮＧ
+        return false;
+    }
+    //OK
+    return true;
+}
+//endregion
+
+//region 顔登録レイヤ関連メソッド
+/**
+ * 顔登録レイヤ表示処理。
+ */
+function as_loadView07Layer() {
+    var xData = aspit.getFormData();
+    var xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //レイヤラッパーをクリア
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadView07Layer"
+        , url: URL_LOAD_VIEW07_LAYER
+        , data: xData
+        , success: function () {
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel, 100);
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+//endregion
 
 //----- 汎用処理
 

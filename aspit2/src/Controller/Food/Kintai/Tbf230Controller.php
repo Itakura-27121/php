@@ -20,9 +20,11 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\Food\Kintai\KintaiCommonResult;
 use App\Common\Item\Food\Kintai\PersonalCostCriteria;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxBushoDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
+use App\Controller\Food\Kintai\Dao\JomonApiDao;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
@@ -45,6 +47,7 @@ use Cake\Http\Response;
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
+    //region 定数
     /** 画面Revision。 */
     const REVISION = '22.6.30';
     /** 表示件数初期値。 */
@@ -69,6 +72,7 @@ class Tbf230Controller extends BaseAspitKintaiController
     /** タイムレコーダーメッセージ表示制御ミリ秒 */
     const MESSAGE_SHOW_SPAN = 5000; // 表示ミリ秒
     const MESSAGE_HIDE_SPAN = 500; // 非表示ミリ秒
+    //endregion
 
     /** @var string 制限ログオンキー */
     protected $_restrictedLogonKey = 'timeRecorderId';
@@ -226,6 +230,8 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_LOAD_VIEW03', 'tbf230', 'loadView03');
         $this->addJsUrlParameter('URL_LOAD_VIEW04', 'tbf230', 'loadView04');
         $this->addJsUrlParameter('URL_LOAD_VIEW05', 'tbf230', 'loadView05');
+        $this->addJsUrlParameter('URL_LOAD_VIEW06_LAYER', 'tbf230', 'loadView06Layer');
+        $this->addJsUrlParameter('URL_LOAD_VIEW07_LAYER', 'tbf230', 'loadView07Layer');
         $this->addJsUrlParameter('URL_GET_EMPLOYEE_JSON_LIST', 'tbf230', 'getEmployeeJsonList');
         $this->addJsUrlParameter('URL_GET_TIME_RECORDER_DISPLAY_JSON_DATA', 'tbf230', 'getTimeRecorderDisplayJsonData');
         $this->addJsUrlParameter('URL_GET_BEFORE_GET_TIME_RECORDER_DISPLAY_INFO', 'tbf230', 'getBeforeGetTimeRecorderDisplayInfo');
@@ -237,6 +243,8 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_UPDATE_GPS', 'tbf230', 'updateGps');
         $this->addJsUrlParameter('URL_INSERT_LOGON_HISTORY', 'tbf230', 'insertTimeRecorderLogonHistory');
         $this->addJsUrlParameter('URL_GET_TIME_RECORDER_MESSAGE_JSON_DATA', 'tbf230', 'getTimeRecorderMessageJsonData');
+        $this->addJsUrlParameter('URL_GET_VALIDATE_JOMON_PASSWORD', 'tbf230', 'getValidateJomonPassword');
+        $this->addJsUrlParameter('URL_UPDATE_JOMON_PASSWORD', 'tbf230', 'updateJomonPassword');
 
         $this->addJsStringParameter('COOKIE_VALUE', $nowCookieId);
         $this->addJsStringParameter('DAKOKU_KUBUN_IN', $dakokuKubunList["in"]);
@@ -1072,6 +1080,107 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->set(compact('list', 'request', 'errorInfo'));
     }
 
+
+    /**
+     * 「顔登録（パスワード入力・パスワード変更）」レイヤ表示
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/load-view06-layer で呼ばれる。
+     */
+    public function loadView06Layer()
+    {
+        $this->logger->operation('顔登録（パスワード入力・パスワード変更）レイヤ表示');
+        $this->logger->debug('Tbf230Controller->loadView06Layer：顔登録（パスワード入力・パスワード変更）レイヤ表示処理');
+
+        $dao = new JomonApiDao($this);
+        $aspitSession = $this->getAspitSession();
+
+        try {
+            $isInput = $dao->selectMJomonPassword($aspitSession->workComCode(), $aspitSession->workBrcCode()) > '';
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tbf230Controller->loadView06Layer', $e);
+            $isInput = false;
+        }
+
+        //View変数の初期化
+        $this->set(compact('isInput'));
+    }
+
+    /**
+     * 「顔登録（パスワード入力）」レイヤの静紋パスワード検証処理
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/get-validate-jomon-password で呼ばれる。
+     */
+    public function getValidateJomonPassword()
+    {
+        $this->logger->operation('静紋パスワード検証');
+        $this->logger->debug('Tbf230Controller->getValidateJomonPassword：静紋パスワード検証処理' . var_export($this->request->getData(), TRUE));
+
+        $dao = new JomonApiDao($this);
+        $aspitSession = $this->getAspitSession();
+
+        try {
+            $password = $this->request->getData('password');
+            if ($dao->selectMJomonPassword($aspitSession->workComCode(), $aspitSession->workBrcCode()) === $password) {
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_DB_ERROR;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tbf230Controller->getValidateJomonPassword', $e);
+            $resultCode = CODE_DB_ERROR;
+        }
+
+        //View変数の初期化
+        $this->set(compact('resultCode'));
+    }
+
+    /**
+     * 「顔登録（パスワード変更）」レイヤの静紋パスワード更新処理
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/update-jomon-password で呼ばれる。
+     */
+    public function updateJomonPassword()
+    {
+        $this->logger->operation('静紋パスワード更新');
+        $this->logger->debug('Tbf230Controller->updateJomonPassword：静紋パスワード更新処理' . var_export($this->request->getData(), TRUE));
+
+        $dao = new JomonApiDao($this);
+        $aspitSession = $this->getAspitSession();
+
+        try {
+            $password = $this->request->getData('newPassword');
+            $this->transaction(function () use ($dao, $aspitSession, $password) {
+                $kigyoCode = $aspitSession->workComCode();
+                $tenpoCode = $aspitSession->workBrcCode();
+                $request = ['KigyoCode' => $kigyoCode, 'JomonCode' => $password, 'UserId' => $aspitSession->logonUserId()];
+                $updateDate = date_create()->format(DateTimeUtility::DATE_TIME);
+                $dao->deleteMJomonPassword($kigyoCode, $tenpoCode);
+                $dao->insertMJomonPassword($request, $tenpoCode, $updateDate);
+            });
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Tbf230Controller->updateJomonPassword', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //View変数の初期化
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+
+    /**
+     * 顔登録レイヤ表示
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/load-view07-layer で呼ばれる。
+     */
+    public function loadView07Layer()
+    {
+        $this->logger->operation('顔登録レイヤ表示');
+        $this->logger->debug('Tbf230Controller->loadView07Layer：顔登録レイヤ表示処理');
+    }
+
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
      *
@@ -1084,7 +1193,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         return parent::beforeRender($event);
     }
 
-    //↓以下の３つは各画面で個別に実装する事。
+    //region 画面の仕様に合わせて実装が必要な３メソッド
 
     /**
      * FCModeの返却。
@@ -1127,4 +1236,5 @@ class Tbf230Controller extends BaseAspitKintaiController
         }
         return $this->baseDate;
     }
+    //endregion
 }
