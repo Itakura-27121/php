@@ -18,6 +18,8 @@
 /*global URL_GET_TIME_RECORDER_MESSAGE_JSON_DATA: false */
 /*global URL_GET_VALIDATE_JOMON_PASSWORD: false */
 /*global URL_UPDATE_JOMON_PASSWORD: false */
+/*global URL_GET_SEARCH_EMPLOYEE: false */
+/*global URL_GET_PERSON_IMAGE: false */
 /*global restrictedLogoffForm: false */
 
 /*global IS_ERROR_PAGE: false */
@@ -278,6 +280,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionUpdatePassword":
                 //顔登録（パスワード変更）レイヤ・登録
                 as_updateJomonPassword();
+                break;
+            case "view07SearchEmployeeButton":
+                //顔登録レイヤ・従業員検索
+                as_SearchEmployeeView07();
                 break;
 
         }
@@ -669,8 +675,8 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
             // 部署選択のボタン以外を押下して閉じた場合
             // noinspection JSDeprecatedSymbols 「event」は非推奨だが書き換えはリスクがあるため警告抑止
             if ((event.target.className.indexOf("c-button_name") < 0 &&
-                event.target.className.indexOf("c-button_cell") < 0 &&
-                event.target.className.indexOf("c-button_box") < 0) &&
+                    event.target.className.indexOf("c-button_cell") < 0 &&
+                    event.target.className.indexOf("c-button_box") < 0) &&
                 $hidBushoFlag.val() === "0") {
                 asResetInput();
             }
@@ -749,7 +755,7 @@ function asAfterSelectedEmployee(vData) {
 
     // 前日打刻・パスワード判定
     afCheckTimeRecorderDisplay(vData)
-    // 従業員のタイムレコーダー情報の取得
+        // 従業員のタイムレコーダー情報の取得
         .then(function () {
             var retouchData = aspit.getFormData($("#formTimeRecorder"), null, null);
             asGetTimeRecorderData(retouchData);
@@ -1303,7 +1309,7 @@ function asOverwriteDakokuInfo($obj) {
     var $bushoMoveTimeLabel = $("#bushoMoveTimeLabel");
     switch (dakokuKubun) {
         case DAKOKU_KUBUN_COUNT1:
-            if($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO){
+            if ($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO) {
                 break;
             }
             count = $hidCount1.val() - 0 + 1;
@@ -1316,7 +1322,7 @@ function asOverwriteDakokuInfo($obj) {
             $hidCount1.val(count);
             break;
         case DAKOKU_KUBUN_COUNT2:
-            if($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO){
+            if ($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO) {
                 break;
             }
             count = $hidCount2.val() - 0 + 1;
@@ -1329,7 +1335,7 @@ function asOverwriteDakokuInfo($obj) {
             $hidCount2.val(count);
             break;
         case DAKOKU_KUBUN_COUNT3:
-            if($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO){
+            if ($obj.data("dakoku").toString() === DAKOKU_KUBUN_BUSHO) {
                 break;
             }
             count = $hidCount3.val() - 0 + 1;
@@ -1409,11 +1415,11 @@ function asOverwriteDakokuInfo($obj) {
         } else {
             // 確定ボタンが基本タブ、部署レイヤにない場合、確定処理まで実行
             var dakokuButtonCommitNotExistFlag;
-            if(mode === USE_MODE_BASIC){
+            if (mode === USE_MODE_BASIC) {
                 //基本の場合、確定があるので、割愛
                 dakokuButtonCommitNotExistFlag = false;
-            }else{
-                dakokuButtonCommitNotExistFlag =$("#simpleButtonTable .dakoku-button-commit").css("display") === undefined;
+            } else {
+                dakokuButtonCommitNotExistFlag = $("#simpleButtonTable .dakoku-button-commit").css("display") === undefined;
             }
             var bushoChangeActionButtonArea = $("#bushoChangeActionButtonArea");
             if (dakokuButtonCommitNotExistFlag &&
@@ -1541,7 +1547,7 @@ function asUpdateDakokuData(vData) {
                 //画面リセット
                 asLoadCommonFunctionKintaiBatch_Success();
                 var $notCriticalErrorMessage = $("#notCriticalErrorMessage");
-                if(jsonData["errorInfo"]["message"]){
+                if (jsonData["errorInfo"]["message"]) {
                     $notCriticalErrorMessage.html(jsonData["errorInfo"]["message"]);
                     $notCriticalErrorMessage.show();
                 }
@@ -2818,7 +2824,7 @@ function asSendPassword() {
  * パスワード変更ボタン押下時処理
  */
 function asModifyPassword() {
-    asValidateJomonPassword(function() {
+    asValidateJomonPassword(function () {
         //パスワード変更画面表示
         $("#view06LayerTitle").text("パスワード変更");
         $("#view06Input").addClass("display-none").removeClass("c-popup-form");
@@ -2920,6 +2926,7 @@ function validateCharacter(value) {
     //OK
     return true;
 }
+
 //endregion
 
 //region 顔登録レイヤ関連メソッド
@@ -2949,6 +2956,74 @@ function as_loadView07Layer() {
         }
     });
 }
+
+/**
+ * 従業員検索処理。
+ */
+function as_SearchEmployeeView07() {
+    var xData = aspit.getFormData(formView07);
+    $("#view07Picture1Container, #view07Picture2Container, #view07Picture1, #view07Picture2").addClass("display-none");
+    $("#actionShoot1Text, #actionShoot2Text").text("新規撮影");
+    $("#view07EmployeeName").text("");
+
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_SearchEmployeeView07"
+        , url: URL_GET_SEARCH_EMPLOYEE
+        , data: xData
+        , success: function (json) { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                //OK
+                $("#view07EmployeeName").text(json.shainName);
+                for (var patternId = 1; patternId <= json.maxNumberOfPattern; patternId++) {
+                    as_getPersonImage(json.kigyoCode, json.shainCode, patternId);
+                }
+            } else {
+                //NG
+                alert(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+    });
+}
+
+/**
+ * マスタ顔画像の取得
+ *
+ * @param {number} kigyoCode 企業CD
+ * @param {number} shainCode 社員CD
+ * @param {number} patternId パターンID
+ */
+function as_getPersonImage(kigyoCode, shainCode, patternId) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getPersonImage"
+        , url: URL_GET_PERSON_IMAGE + "?kigyoCode=" + kigyoCode + "&shainCode=" + shainCode + "&patternId=" + patternId
+        , type: "GET"
+        , success: function (json) { // 正常系処理
+            if (json.result) {
+                //OK
+                $("#view07Picture" + patternId).attr("src", json.fileUrl).removeClass("display-none");
+                $("#actionShoot" + patternId + "Text").text("再撮影");
+            } else {
+                //NG
+                $("#view07Picture" + patternId).addClass("display-none");
+                $("#actionShoot" + patternId + "Text").text("新規撮影");
+            }
+            $("#view07Picture" + patternId + "Container").removeClass("display-none");
+        }
+        , complete: function () { // 共通後処理
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
 //endregion
 
 //----- 汎用処理

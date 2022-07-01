@@ -12,6 +12,7 @@ use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Controller\Food\Api\Dao\AizeDao;
 
 /**
  * 「タイムレコーダー」画面のDAOクラス。
@@ -160,7 +161,7 @@ WHERE
     B_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018.企業CD = :kigyoCode
 AND B_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018.店舗CD = :tenpoCode
 AND B_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018.認証ID <> :cookieId
-AND B_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018.開始日時 > CONVERT(VARCHAR, DateAdd(HOUR, -1* :shiftValidateTime_1 , GETDATE()), 111)+' '+CONVERT(VARCHAR, DateAdd(HOUR, -1* :shiftValidateTime_2 , GETDATE()), 8) 
+AND B_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018.開始日時 > CONVERT(VARCHAR, DateAdd(HOUR, -1* :shiftValidateTime_1 , GETDATE()), 111)+' '+CONVERT(VARCHAR, DateAdd(HOUR, -1* :shiftValidateTime_2 , GETDATE()), 8)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -187,19 +188,19 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-INSERT INTO B_履歴_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018 
-( 変更日付 
-, 認証ID 
-, 企業CD        
-, 店舗CD 
-, 開始日時 
-, 終了日時 
-, ﾕｰｻﾞID 
-, 緯度 
-, 経度 
-, GrobalIP ) 
+INSERT INTO B_履歴_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018
+( 変更日付
+, 認証ID
+, 企業CD
+, 店舗CD
+, 開始日時
+, 終了日時
+, ﾕｰｻﾞID
+, 緯度
+, 経度
+, GrobalIP )
 SELECT
-      replace(CONVERT([varchar],getdate(),(121)),'-','/') AS 変更日時 
+      replace(CONVERT([varchar],getdate(),(121)),'-','/') AS 変更日時
     , B_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018.認証ID
     , B_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018.企業CD
     , B_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018.店舗CD
@@ -526,5 +527,52 @@ SQL;
     }
 
 #endregion
+
+    //region 顔認証関連
+    /**
+     * 従業員情報の取得処理
+     *
+     * @param string $kigyoCode        企業CD
+     * @param string $displayShainCode 表示用社員CD
+     * @return array 従業員情報
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなしの場合
+     */
+    public function selectEmployee(string $kigyoCode, string $displayShainCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [企業CD]
+,[社員CD]
+,[氏名]
+,[表示用社員CD]
+ FROM [M_社員] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [表示用社員CD] = :displayShainCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('displayShainCode', $displayShainCode);
+        //１行の全項目取得
+        return $stmt->selectFirstRow();
+    }
+
+
+    /**
+     * [M_ユーザ別画面別帳票表示設定].[最大パターン登録数]の取得処理。
+     * @param string $kigyoCode 企業CD
+     * @return int [最大パターン登録数]
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなしの場合
+     */
+    public function selectMaxNumberOfPattern(string $kigyoCode): int
+    {
+        $dao = new AizeDao($this->info);
+        $apiData = $dao->selectAizeApiData($kigyoCode);
+        return (int)$apiData['最大パターン登録数'];
+    }
+    //endregion
 
 }

@@ -245,6 +245,8 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_GET_TIME_RECORDER_MESSAGE_JSON_DATA', 'tbf230', 'getTimeRecorderMessageJsonData');
         $this->addJsUrlParameter('URL_GET_VALIDATE_JOMON_PASSWORD', 'tbf230', 'getValidateJomonPassword');
         $this->addJsUrlParameter('URL_UPDATE_JOMON_PASSWORD', 'tbf230', 'updateJomonPassword');
+        $this->addJsUrlParameter('URL_GET_SEARCH_EMPLOYEE', 'tbf230', 'getSearchEmployee');
+        $this->addJsUrlParameter('URL_GET_PERSON_IMAGE', 'aize', 'getPersonImage', 'food/api');
 
         $this->addJsStringParameter('COOKIE_VALUE', $nowCookieId);
         $this->addJsStringParameter('DAKOKU_KUBUN_IN', $dakokuKubunList["in"]);
@@ -1081,6 +1083,8 @@ class Tbf230Controller extends BaseAspitKintaiController
     }
 
 
+    //region 顔登録関連
+
     /**
      * 「顔登録（パスワード入力・パスワード変更）」レイヤ表示
      *
@@ -1180,6 +1184,45 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->logger->operation('顔登録レイヤ表示');
         $this->logger->debug('Tbf230Controller->loadView07Layer：顔登録レイヤ表示処理');
     }
+
+    /**
+     * 従業員検索
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/get-search-employee で呼ばれる。
+     */
+    public function getSearchEmployee()
+    {
+        $this->logger->operation('従業員検索');
+        $this->logger->debug('Tbf230Controller->getSearchEmployee：従業員検索処理' . var_export($this->request->getData(), TRUE));
+
+        $dao = new Tbf230Dao($this);
+        $aspitSession = $this->getAspitSession();
+
+        try {
+            //まず従業員検索
+            $kigyoCode = $aspitSession->workComCode();
+            $employee = $dao->selectEmployee($kigyoCode, $this->request->getData('displayShainCode'));
+            $maxNumberOfPattern = $dao->selectMaxNumberOfPattern($kigyoCode);
+            $result = [
+                'resultCode'         => CODE_SUCCESSFUL,
+                'kigyoCode'          => $employee['企業CD'],
+                'shainCode'          => $employee['社員CD'],
+                'shainName'          => $employee['氏名'],
+                'displayShainCode'   => $employee['表示用社員CD'],
+                'maxNumberOfPattern' => $maxNumberOfPattern,
+            ];
+        } catch (AspitNoRecordException $e) {
+            $result = ['resultCode' => CODE_NO_RECORD, 'resultMessage' => $e->getMessage()];
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tbf230Controller->getSearchEmployee', $e);
+            $result = ['resultCode' => CODE_DB_ERROR, 'resultMessage' => $e->getMessage()];
+        }
+
+        //View変数の初期化
+        $this->set($result);
+
+    }
+    //endregion
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。

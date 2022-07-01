@@ -46,7 +46,7 @@ use App\View\AspitFoodView;
         <div id="view06Input" class="<?= $isInput ? 'c-popup-form' : 'display-none' ?>">
             <div class="c-popup-form_block flexbox-space-between">
                 <div class="flexbox-space-between">
-                    <div class="font-bold" style="min-width: 80px; line-height: 35px;">パスワード</div>
+                    <div id="view06LabelPassword">パスワード</div>
                     <input type="password" name="password" id="view06Password" maxlength="8" value=""
                            class="c-popup-form_input">
                 </div>
@@ -54,19 +54,18 @@ use App\View\AspitFoodView;
             <div class="c-popup-form_block">
                 <div class="c-popup-form-button">
                     <ul class="c-popup-form-button_items">
+                        <li class="c-popup-form-button_item" id="actionModifyPasswordContainer">
+                            <button type="button" id="actionModifyPassword" class="request-action-button text-button">
+                                <span class="c-popup-button_cell">
+                                    <span class="c-popup-button_name">パスワード変更</span>
+                                </span>
+                            </button>
+                        </li>
                         <li class="c-popup-form-button_item">
                             <button type="button" id="actionSendPassword"
                                     class="request-action-button text-button c-popup-button c-popup-button--type_submit">
                                 <span class="c-popup-button_cell">
                                     <span class="c-popup-button_name">確　定</span>
-                                </span>
-                            </button>
-                        </li>
-                        <li class="c-popup-form-button_item">
-                            <button type="button" id="actionModifyPassword"
-                                    class="request-action-button text-button c-popup-button">
-                                <span class="c-popup-button_cell">
-                                    <span class="c-popup-button_name">パスワード変更</span>
                                 </span>
                             </button>
                         </li>
