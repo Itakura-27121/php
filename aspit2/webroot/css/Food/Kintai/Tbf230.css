@@ -3297,6 +3297,38 @@ table#changePasswordTable .td-button {
 
 
 /***************************************
+ 顔撮影レイヤ
+ */
+#view08LayerContainer .picture-container {
+    padding: 20px 20px 0;
+    margin-top: 20px;
+}
+
+#view08LayerContainer .face-image-container {
+    min-width: 320px;
+    min-height: 240px;
+    background: white;
+}
+
+#actionShoot, #actionRetry, #actionRegister {
+    margin: 15px auto 0;
+}
+
+#actionShoot, #actionRegister {
+    color: white;
+}
+
+#actionRetry {
+    border: 1px solid #32ab38;
+    color: black;
+    background: white;
+}
+
+#actionRetry:hover {
+    background-color: #ebf7eb;
+}
+
+/***************************************
  ソフトウェアキーボード
  */
 #softwareKeyboardBottom {

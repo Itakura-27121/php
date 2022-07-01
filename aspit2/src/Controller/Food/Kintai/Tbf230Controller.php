@@ -232,6 +232,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_LOAD_VIEW05', 'tbf230', 'loadView05');
         $this->addJsUrlParameter('URL_LOAD_VIEW06_LAYER', 'tbf230', 'loadView06Layer');
         $this->addJsUrlParameter('URL_LOAD_VIEW07_LAYER', 'tbf230', 'loadView07Layer');
+        $this->addJsUrlParameter('URL_LOAD_VIEW08_LAYER', 'tbf230', 'loadView08Layer');
         $this->addJsUrlParameter('URL_GET_EMPLOYEE_JSON_LIST', 'tbf230', 'getEmployeeJsonList');
         $this->addJsUrlParameter('URL_GET_TIME_RECORDER_DISPLAY_JSON_DATA', 'tbf230', 'getTimeRecorderDisplayJsonData');
         $this->addJsUrlParameter('URL_GET_BEFORE_GET_TIME_RECORDER_DISPLAY_INFO', 'tbf230', 'getBeforeGetTimeRecorderDisplayInfo');
@@ -247,6 +248,8 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_UPDATE_JOMON_PASSWORD', 'tbf230', 'updateJomonPassword');
         $this->addJsUrlParameter('URL_GET_SEARCH_EMPLOYEE', 'tbf230', 'getSearchEmployee');
         $this->addJsUrlParameter('URL_GET_PERSON_IMAGE', 'aize', 'getPersonImage', 'food/api');
+        $this->addJsUrlParameter('URL_DELETE_PERSON', 'aize', 'deletePerson', 'food/api');
+        $this->addJsUrlParameter('URL_CREATE_PERSON', 'aize', 'createPerson', 'food/api');
 
         $this->addJsStringParameter('COOKIE_VALUE', $nowCookieId);
         $this->addJsStringParameter('DAKOKU_KUBUN_IN', $dakokuKubunList["in"]);
@@ -1220,7 +1223,21 @@ class Tbf230Controller extends BaseAspitKintaiController
 
         //View変数の初期化
         $this->set($result);
+    }
 
+
+    /**
+     * 顔撮影レイヤ表示
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/load-view08-layer で呼ばれる。
+     */
+    public function loadView08Layer()
+    {
+        $this->logger->operation('顔撮影レイヤ表示');
+        $requestData = $this->request->getData();
+        $this->logger->debug('Tbf230Controller->loadView08Layer：顔撮影レイヤ表示処理' . var_export($requestData, TRUE));
+        //View変数の初期化
+        $this->set($requestData);
     }
     //endregion
 

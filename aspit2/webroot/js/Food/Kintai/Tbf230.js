@@ -5,6 +5,7 @@
 /*global URL_LOAD_VIEW05: false */
 /*global URL_LOAD_VIEW06_LAYER: false */
 /*global URL_LOAD_VIEW07_LAYER: false */
+/*global URL_LOAD_VIEW08_LAYER: false */
 /*global URL_UPDATE_DAKOKU_DATA: false */
 /*global URL_GET_EMPLOYEE_JSON_LIST: false */
 /*global URL_GET_TIME_RECORDER_DISPLAY_JSON_DATA: false */
@@ -20,6 +21,8 @@
 /*global URL_UPDATE_JOMON_PASSWORD: false */
 /*global URL_GET_SEARCH_EMPLOYEE: false */
 /*global URL_GET_PERSON_IMAGE: false */
+/*global URL_DELETE_PERSON: false */
+/*global URL_CREATE_PERSON: false */
 /*global restrictedLogoffForm: false */
 
 /*global IS_ERROR_PAGE: false */
@@ -283,7 +286,24 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "view07SearchEmployeeButton":
                 //顔登録レイヤ・従業員検索
-                as_SearchEmployeeView07();
+                as_SearchEmployeeView07(aspit.getFormData(formView07));
+                break;
+            case "actionShoot1":
+            case "actionShoot2":
+                //顔登録レイヤ・新規撮影/再撮影ボタン
+                as_loadView08Layer($(this).data());
+                break;
+            case "actionShoot":
+                //顔撮影レイヤ・撮影するボタン
+                asShootView08();
+                break;
+            case "actionRetry":
+                //顔撮影レイヤ・撮り直すボタン
+                asRetryView08();
+                break;
+            case "actionRegister":
+                //顔撮影レイヤ・登録するボタン
+                asUpdateView08($(this).data());
                 break;
 
         }
@@ -2959,9 +2979,10 @@ function as_loadView07Layer() {
 
 /**
  * 従業員検索処理。
+ *
+ * @param {object} vData 表示用社員CDを含むデータ
  */
-function as_SearchEmployeeView07() {
-    var xData = aspit.getFormData(formView07);
+function as_SearchEmployeeView07(vData) {
     $("#view07Picture1Container, #view07Picture2Container, #view07Picture1, #view07Picture2").addClass("display-none");
     $("#actionShoot1Text, #actionShoot2Text").text("新規撮影");
     $("#view07EmployeeName").text("");
@@ -2972,13 +2993,13 @@ function as_SearchEmployeeView07() {
     aspit.ajaxJSON({
         name: "as_SearchEmployeeView07"
         , url: URL_GET_SEARCH_EMPLOYEE
-        , data: xData
+        , data: vData
         , success: function (json) { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //OK
                 $("#view07EmployeeName").text(json.shainName);
                 for (var patternId = 1; patternId <= json.maxNumberOfPattern; patternId++) {
-                    as_getPersonImage(json.kigyoCode, json.shainCode, patternId);
+                    as_getPersonImage(json.kigyoCode, json.shainCode, json.displayShainCode, patternId);
                 }
             } else {
                 //NG
@@ -2995,9 +3016,10 @@ function as_SearchEmployeeView07() {
  *
  * @param {number} kigyoCode 企業CD
  * @param {number} shainCode 社員CD
+ * @param {number} displayShainCode 表示用社員CD
  * @param {number} patternId パターンID
  */
-function as_getPersonImage(kigyoCode, shainCode, patternId) {
+function as_getPersonImage(kigyoCode, shainCode, displayShainCode, patternId) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
@@ -3006,6 +3028,7 @@ function as_getPersonImage(kigyoCode, shainCode, patternId) {
         , url: URL_GET_PERSON_IMAGE + "?kigyoCode=" + kigyoCode + "&shainCode=" + shainCode + "&patternId=" + patternId
         , type: "GET"
         , success: function (json) { // 正常系処理
+            $("#actionShoot" + patternId).data("kigyoCode", kigyoCode).data("shainCode", shainCode).data("displayShainCode", displayShainCode).data("patternId", patternId).data("isUpdate", json.result);
             if (json.result) {
                 //OK
                 $("#view07Picture" + patternId).attr("src", json.fileUrl).removeClass("display-none");
@@ -3021,6 +3044,210 @@ function as_getPersonImage(kigyoCode, shainCode, patternId) {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
+    });
+}
+
+//endregion
+
+//region 顔撮影レイヤ関連メソッド
+/**
+ * 顔撮影レイヤ表示処理。
+ *
+ * @param {object} data データ
+ */
+function as_loadView08Layer(data) {
+    var xMergeData = [
+        {"name": "kigyoCode", "value": data.kigyoCode},
+        {"name": "shainCode", "value": data.shainCode},
+        {"name": "displayShainCode", "value": data.displayShainCode},
+        {"name": "patternId", "value": data.patternId},
+        {"name": "isUpdate", "value": data.isUpdate}
+    ];
+    var xData = aspit.getFormData(null, xMergeData);
+    var xLayerLevel = 2;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //レイヤラッパーをクリア
+    $("#layerLevel2Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel2Container"
+        , name: "as_loadView08Layer"
+        , url: URL_LOAD_VIEW08_LAYER
+        , data: xData
+        , success: function () {
+            //レイヤを初期化して表示
+            try {
+                var video = document.querySelector("#view08Camera");
+                var constraints = {
+                    audio: false,
+                    video: {
+                        width: 320,
+                        height: 240,
+                        facingMode: "user"
+                    }
+                };
+                navigator.mediaDevices.getUserMedia(constraints)
+                    .then(function (stream) {
+                        video.srcObject = stream;
+                        video.onloadedmetadata = function () {
+                            video.play();
+                        };
+                    })
+                    .catch(function (err) {
+                        aspit.log(err.name + " : " + err.message, "as_loadView08Layer");
+                    });
+                aspit.openLayer(xLayerLevel, 100);
+            } catch (e) {
+                alert("カメラが使用できません");
+            }
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 撮影するボタン押下時処理
+ */
+function asShootView08() {
+    var video = document.querySelector("#view08Camera");
+    var canvas = document.querySelector("#view08Picture");
+    var ctx = canvas.getContext("2d");
+    video.pause();
+    window.setTimeout(function () {
+        video.play();
+    }, 500);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    video.classList.add("display-none");
+    canvas.classList.remove("display-none");
+    $("#actionShoot, #view08Camera").addClass("display-none");
+    $("#actionRetry, #actionRegister, #view08Picture").removeClass("display-none");
+}
+
+/**
+ * 撮り直すボタン押下時処理
+ */
+function asRetryView08() {
+    $("#actionShoot, #view08Camera").removeClass("display-none");
+    $("#actionRetry, #actionRegister, #view08Picture").addClass("display-none");
+}
+
+/**
+ * 登録するボタン押下時処理
+ *
+ * @param {object} data データ
+ */
+function asUpdateView08(data) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    if (data.isUpdate) {
+        asDeletePerson(data.kigyoCode, data.shainCode, data.displayShainCode, data.patternId);
+    } else {
+        asCreatePerson(data.kigyoCode, data.shainCode, data.displayShainCode);
+    }
+}
+
+/**
+ * マスタ顔画像の削除
+ *
+ * @param {number} kigyoCode 企業CD
+ * @param {number} shainCode 社員CD
+ * @param {number} displayShainCode 表示用社員CD
+ * @param {number} patternId パターンID
+ */
+function asDeletePerson(kigyoCode, shainCode, displayShainCode, patternId) {
+    var xMergeData = [
+        {"name": "kigyoCode", "value": kigyoCode},
+        {"name": "shainCode", "value": shainCode},
+        {"name": "patternId", "value": patternId}
+    ];
+    var xData = aspit.getFormData(null, xMergeData);
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asDeletePerson"
+        , url: URL_DELETE_PERSON
+        , data: xData
+        , success: function (json) { // 正常系処理
+            if (json.result) {
+                //OK
+                asCreatePerson(data.kigyoCode, data.shainCode, displayShainCode);
+            } else {
+                //NG
+                switch (json.errorCode) {
+                    case 2:
+                        alert("サーバ処理エラーが発生しました。時間をおいて再度実行してください。");
+                        break;
+                    default:
+                        alert("サーバ処理エラーが発生しました。問題が解決しない場合は、お手数ですがアスピットまでお問い合わせください。");
+                        break;
+                }
+                //レイヤを閉じて親画面再検索
+                aspit.closeLayer(2);
+                as_SearchEmployeeView07(aspit.getFormData(null, [{
+                    "name": "displayShainCode",
+                    "value": displayShainCode
+                }]));
+            }
+        }
+        , error: function () { // 共通後処理
+            //レイヤを閉じて親画面再検索
+            aspit.closeLayer(2);
+            as_SearchEmployeeView07(aspit.getFormData(null, [{"name": "displayShainCode", "value": displayShainCode}]));
+        }
+    });
+}
+
+/**
+ * マスタ顔画像の新規登録
+ *
+ * @param {number} kigyoCode        企業CD
+ * @param {number} shainCode        社員CD
+ * @param {number} displayShainCode 表示用社員CD
+ */
+function asCreatePerson(kigyoCode, shainCode, displayShainCode) {
+    //Ajax呼び出し(※マルチパートで送信のため、aspit共通関数でなくJS標準関数)
+    var canvas = document.querySelector("#view08Picture");
+    canvas.toBlob(function (blob) {
+        var formData = new FormData();
+        formData.append("kigyoCode", kigyoCode);
+        formData.append("shainCode", shainCode);
+        formData.append("face", blob);
+        var options = {
+            method: "POST",
+            body: formData,
+            headers: {"Content-Type": "multipart/form-data"}
+        };
+        delete options.headers["Content-Type"];
+        fetch(URL_CREATE_PERSON, options)
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (data) {
+                aspit.log(data, "asCreatePerson");
+                if (data.result) {
+                    //OK
+                } else {
+                    switch (data.errorCode) {
+                        case 2:
+                            alert("サーバ処理エラーが発生しました。時間をおいて再度実行してください。");
+                            break;
+                        default:
+                            alert("サーバ処理エラーが発生しました。問題が解決しない場合は、お手数ですがアスピットまでお問い合わせください。");
+                            break;
+                    }
+                }
+            })
+            .catch(function (error) {
+                aspit.log(error, "asCreatePerson");
+            })
+            .finally(function () {
+                //レイヤを閉じて親画面再検索
+                aspit.closeLayer(2);
+                as_SearchEmployeeView07(aspit.getFormData(null, [{"name": "displayShainCode", "value": displayShainCode}]));
+            });
     });
 }
 
