@@ -400,6 +400,9 @@ use App\View\AspitFoodView;
         <input type="hidden" id="hidGpsMasterLongitude" name="hidGpsMasterLongitude" value="<?= h($gps['経度']) ?>">
         <?php /*マスタの許可範囲(半径○m)*/ ?>
         <input type="hidden" id="hidGpsMasterRange" name="hidGpsMasterRange" value="<?= h($gps['使用許可範囲']) ?>">
+        <?php if (in_array($timeRecorderData['個人認証方式ﾌﾗｸﾞ'], ['4', '5'], true)): ?>
+            <input type="hidden" id="hidIdentificationId" name="identificationId" value="">
+        <?php endif; ?>
 
         <?= $this->Form->end(); ?>
     </div><!--container-->

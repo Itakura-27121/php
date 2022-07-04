@@ -3329,6 +3329,24 @@ table#changePasswordTable .td-button {
 }
 
 /***************************************
+ 顔認証レイヤ
+ */
+#view09LayerContainer .picture-container {
+    padding: 20px 20px 0;
+    margin-top: 20px;
+}
+
+#view09LayerContainer .face-image-container {
+    min-width: 320px;
+    min-height: 240px;
+    background: white;
+}
+
+#actionAuthenticate {
+    margin: 15px auto 0;
+}
+
+/***************************************
  ソフトウェアキーボード
  */
 #softwareKeyboardBottom {

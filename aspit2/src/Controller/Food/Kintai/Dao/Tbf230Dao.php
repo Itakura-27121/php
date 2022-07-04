@@ -533,12 +533,13 @@ SQL;
      * 従業員情報の取得処理
      *
      * @param string $kigyoCode        企業CD
+     * @param string $shainCode        社員CD
      * @param string $displayShainCode 表示用社員CD
      * @return array 従業員情報
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコードなしの場合
      */
-    public function selectEmployee(string $kigyoCode, string $displayShainCode): array
+    public function selectEmployee(string $kigyoCode, string $shainCode, string $displayShainCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -549,12 +550,22 @@ SELECT
 ,[表示用社員CD]
  FROM [M_社員] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
- AND [表示用社員CD] = :displayShainCode
 SQL;
+        if ($shainCode > '') {
+            $sql .= ' AND [社員CD] = :shainCode';
+        }
+        if ($displayShainCode > '') {
+            $sql .= ' AND [表示用社員CD] = :displayShainCode';
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindStrValue('displayShainCode', $displayShainCode);
+        if ($shainCode > '') {
+            $stmt->bindIntValue('shainCode', $shainCode);
+        }
+        if ($displayShainCode > '') {
+            $stmt->bindIntValue('displayShainCode', $displayShainCode);
+        }
         //１行の全項目取得
         return $stmt->selectFirstRow();
     }
