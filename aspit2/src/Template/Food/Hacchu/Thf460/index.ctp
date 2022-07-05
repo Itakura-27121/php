@@ -22,6 +22,8 @@ use App\View\AspitFoodView;
  * @var string        $maxYear
  * @var mixed[]       $searchFormData
  * @var mixed[]       $mHacchuControl
+ *
+ * @version  Rev 22.7.5  V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） by 横尾
  */
 ?>
 
@@ -55,7 +57,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="table-cell-center"><span
-                                id="nowDateDisplayArea"><?= date_create($mHacchuControl['現在日時'])->format('H:i') ?></span>
+                            id="nowDateDisplayArea"><?= date_create($mHacchuControl['現在日時'])->format('H:i') ?></span>
                     </td>
                 </tr>
             </table>
@@ -249,14 +251,14 @@ use App\View\AspitFoodView;
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
 <div class="layer-description" id="description_tanaoroshiAmount">
     <div class="flexbox-space-between">
-        <div class="title-main">「棚卸数」の説明</div>
+        <div class="title-main nowrap">「棚卸数」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
             </div>
         </div>
     </div>
-    <div class="description-text">
+    <div class="description-text nowrap">
         表示されている棚卸日の "営業終了時点の在庫数" を入力します。<br/>
         <br/>
         ＜入力値エラー判断について＞<br/>
@@ -272,14 +274,14 @@ use App\View\AspitFoodView;
 </div>
 <div class="layer-description" id="description_zaikoAmountDateBefore">
     <div class="flexbox-space-between">
-        <div class="title-main">「前日在庫数」の説明</div>
+        <div class="title-main nowrap">「前日在庫数」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
             </div>
         </div>
     </div>
-    <div class="description-text">
+    <div class="description-text nowrap">
         使用想定期間開始日の前日の在庫数です。<br/>
         棚卸入力された値をもとに計算した理論在庫数となります。<br/>
         （数量の単位は、発注単位です）
@@ -287,56 +289,56 @@ use App\View\AspitFoodView;
 </div>
 <div class="layer-description" id="description_NyuukaYotei">
     <div class="flexbox-space-between">
-        <div class="title-main">「入荷予定数」の説明</div>
+        <div class="title-main nowrap">「入荷予定数」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
             </div>
         </div>
     </div>
-    <div class="description-text">
+    <div class="description-text nowrap">
         使用想定期間内に入荷予定となる合計数量です。<br/>
         （数量の単位は、発注単位です）
     </div>
 </div>
 <div class="layer-description" id="description_planToUseAmount">
     <div class="flexbox-space-between">
-        <div class="title-main">「使用予測数」の説明</div>
+        <div class="title-main nowrap">「使用予測数」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
             </div>
         </div>
     </div>
-    <div class="description-text">
+    <div class="description-text nowrap">
         使用想定期間の売上予測金額に対する使用予測数です。<br/>
         （数量の単位は、発注単位です）
     </div>
 </div>
 <div class="layer-description" id="description_requiredAmount">
     <div class="flexbox-space-between">
-        <div class="title-main">「必要数」の説明</div>
+        <div class="title-main nowrap">「必要数」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
             </div>
         </div>
     </div>
-    <div class="description-text">
+    <div class="description-text nowrap">
         在庫数、入荷予定数、使用予測数の情報をもとに計算された、今回の発注で必要な数量になります。<br/>
         （数量の単位は、発注単位です）
     </div>
 </div>
 <div class="layer-description" id="description_consumeSouteiRangeDate">
     <div class="flexbox-space-between">
-        <div class="title-main">「使用想定期間」の説明</div>
+        <div class="title-main nowrap">「使用想定期間」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
             </div>
         </div>
     </div>
-    <div class="description-text">
+    <div class="description-text nowrap">
         今回発注したものを使用する期間です。<br/>
         （「今回の納品日～次回納品日の前日」 までを使用想定期間とみなします）
     </div>
