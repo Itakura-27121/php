@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Kintai\Tbf230Controller;
 use App\View\AspitFoodView;
 
 /**
@@ -180,7 +181,7 @@ use App\View\AspitFoodView;
                                            class="g-account_code g-account_input">
                                 </div>
                             </div>
-                            <?php if ($timeRecorderData["個人認証方式ﾌﾗｸﾞ"] === "1"): ?>
+                            <?php if ($timeRecorderData["個人認証方式ﾌﾗｸﾞ"] === Tbf230Controller::USE_PASSWORD): ?>
                                 <div id="employeePasswordInputForm"
                                      class="employee-code-input display-none g-account_block2">
                                     <input type="password" id="inputEmployeePassword" name="inputEmployeePassword"
@@ -197,15 +198,36 @@ use App\View\AspitFoodView;
 
                         </div>
                     </div><!--account-->
-                    <div id="employeeSelectButton" class="g-selection display-none">
-                        <p class="g-selection_item">
-                            <button type="button" id="employeeSelectButton" class="g-selection_box image-button">
+                    <?php if ($timeRecorderData["個人認証方式ﾌﾗｸﾞ"] === Tbf230Controller::ALWAYS_FACE): ?>
+                        <div id="faceAuthenticationArea">
+                            <div class="flexbox-space-between">
+                                <div id="faceImageContainer" class="face-image-container">
+                                    <video id="indexCamera"></video>
+                                    <canvas id="indexPicture" width="200" height="150" class="display-none"></canvas>
+                                </div>
+                                <div>
+                                    <p id="labelFaceAuthenticate">常時認証中</p>
+                                    <button type="button" id="faceAuthenticateButton" disabled class="c-button_box c-button--size_3">
+                                        <span class="c-button_cells">
+                                            <span class="c-button_cell">
+                                                <span class="c-button_name">認証<br>する</span>
+                                            </span>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    <?php else: ?>
+                        <div id="employeeSelectButton" class="g-selection display-none">
+                            <p class="g-selection_item">
+                                <button type="button" id="employeeSelectButton" class="g-selection_box image-button">
                                 <span class="g-selection_cell">
                                     <span id="employeeSelectButtonLabel" class="g-selection_name">打刻者選択</span>
                                 </span>
-                            </button>
-                        </p>
-                    </div><!--selection-->
+                                </button>
+                            </p>
+                        </div><!--selection-->
+                    <?php endif; ?>
                 </div><!--center-->
 
                 <div class="g-main-right">

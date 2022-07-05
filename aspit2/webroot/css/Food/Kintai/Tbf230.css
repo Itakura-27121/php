@@ -3174,6 +3174,36 @@ body {
     margin-left: 0;
 }
 
+
+/***************************************
+ 顔認証(常時)領域
+ */
+#faceImageContainer {
+    width: 200px;
+    height: 150px;
+    background: white;
+    border: 1px solid black;
+}
+
+#labelFaceAuthenticate {
+    display: inline-block;
+    padding: 5px;
+    background: #fff;
+    color: #dc0012;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: .05em;
+    border: solid 1px #dc0012;
+    border-radius: 4px;
+    margin: 0 0 10px 21px;
+}
+
+#faceAuthenticateButton {
+    width: 80px;
+    height: 110px;
+    margin: auto 0 auto 20px;
+}
+
 /***************************************
  従業員一覧レイヤ
  */

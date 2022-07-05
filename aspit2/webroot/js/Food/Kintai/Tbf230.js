@@ -318,7 +318,6 @@ function afOnloadOnce() { // jshint ignore:line
                 var xData = $(this).data();
                 asIdentifyView09(xData.kigyoCode, xData.shainCode);
                 break;
-
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -628,6 +627,28 @@ function afOnloadOnce() { // jshint ignore:line
     // タイムレコーダーメッセージ読み込み
     asGetTimeRecorderMessageList(aspit.getFormData($("#formTimeRecorder"), null, null));
 
+    if (PERSONAL_AUTH_METHOD_FLG === ALWAYS_FACE) {
+        /*--------------------
+         * 顔認証(常時)用・認証するボタンイベント割り当て
+         */
+        $(document).on("click", "#faceAuthenticateButton", function () {
+            if ($(this).prop("disabled")) {
+                return;
+            }
+            $(".text-button, .image-button, .time-recorder-tab-item, .time-recorder-command-button #faceAuthenticateButton").prop("disabled", true);
+            asIdentifyAlways();
+            window.setTimeout(function () {
+                //100ミリ秒後にdisabledを解除
+                $(".text-button, .image-button, .time-recorder-tab-item, .time-recorder-command-button #faceAuthenticateButton").prop("disabled", false);
+            }, 100);
+        });
+        //Webカメラの初期化
+        if (!as_initializeAuthenticationCamera()) {
+            alert("カメラが使用できません");
+        }
+    }
+
+
     return true;
 
 }
@@ -654,14 +675,18 @@ function asInitialize(vResetFlg) {
     setClock();
 
     // 従業員選択方式
-    if ($("#hidEmployeeDisplayKubun").val() === EMPLOYEE_DISPLAY_CODE) {
-        $(".employee-select-button").addClass("display-none");
-        $(".employee-code-input").removeClass("display-none");
-        if (PERSONAL_AUTH_METHOD_FLG === USE_PASSWORD) {
-            $("#employeePasswordInputForm").removeClass("display-none");
-        }
+    if (PERSONAL_AUTH_METHOD_FLG === ALWAYS_FACE) {
+        $(".employee-select-button, .employee-code-input, #employeeSelectButton").addClass("display-none");
     } else {
-        $("#employeeSelectButton").show();
+        if ($("#hidEmployeeDisplayKubun").val() === EMPLOYEE_DISPLAY_CODE) {
+            $(".employee-select-button").addClass("display-none");
+            $(".employee-code-input").removeClass("display-none");
+            if (PERSONAL_AUTH_METHOD_FLG === USE_PASSWORD) {
+                $("#employeePasswordInputForm").removeClass("display-none");
+            }
+        } else {
+            $("#employeeSelectButton").show();
+        }
     }
 
     // GPS読み込み
@@ -3373,7 +3398,7 @@ function asIdentifyView09(kigyoCode, shainCode) {
                 return response.json();
             })
             .then(function (data) {
-                aspit.log(data, "asIdentify");
+                aspit.log(data, "asIdentifyView09");
                 if (data.result) {
                     //OK=> 従業員のタイムレコーダー情報の取得
                     asGetTimeRecorderData(aspit.getFormData($("#formTimeRecorder")));
@@ -3394,7 +3419,7 @@ function asIdentifyView09(kigyoCode, shainCode) {
                 }
             })
             .catch(function (error) {
-                aspit.log(error, "asIdentify");
+                aspit.log(error, "asIdentifyView09");
             })
             .finally(function () {
                 //処理待ち画像非表示化
@@ -3403,6 +3428,114 @@ function asIdentifyView09(kigyoCode, shainCode) {
                 aspit.closeLayer(2);
             });
     });
+}
+
+//endregion
+
+//region 顔認証(常時)関連メソッド
+
+/**
+ * 顔認証(常時)用の認証映像初期化
+ */
+function as_initializeAuthenticationCamera() {
+    var $faceAuthenticateButton = $("#faceAuthenticateButton");
+    if (!$faceAuthenticateButton.prop("disabled")) {
+        return;
+    }
+    try {
+        var video = document.querySelector("#indexCamera");
+        var constraints = {
+            audio: false,
+            video: {
+                width: 200,
+                height: 150,
+                facingMode: "user"
+            }
+        };
+        if (typeof navigator.mediaDevices === "undefined") {
+            aspit.log("navigator.mediaDevicesが未定義のためカメラが使用できません", "as_initializeAuthenticationCamera");
+            return false;
+        }
+        navigator.mediaDevices.getUserMedia(constraints)
+            .then(function (stream) {
+                video.srcObject = stream;
+                video.onloadedmetadata = function () {
+                    video.play();
+                };
+            })
+            .catch(function (err) {
+                aspit.log(err.name + " : " + err.message, "as_initializeAuthenticationCamera");
+            });
+        $faceAuthenticateButton.prop("disabled", false);
+        return true;
+    } catch (e) {
+        aspit.log(e, "as_initializeAuthenticationCamera");
+        window.setTimeout(as_initializeAuthenticationCamera, 5000);
+        return false;
+    }
+}
+
+/**
+ * 顔認証(常時)用の認証処理
+ */
+function asIdentifyAlways() {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し(※マルチパートで送信のため、aspit共通関数でなくJS標準関数)
+    var video = document.querySelector("#indexCamera");
+    var canvas = document.querySelector("#indexPicture");
+    var ctx = canvas.getContext("2d");
+    video.pause();
+    window.setTimeout(function () {
+        video.play();
+    }, 500);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(function (blob) {
+        var formData = new FormData();
+        formData.append("kigyoCode", $("#hidKigyoCode").val());
+        formData.append("shainCode", 0);
+        formData.append("face", blob);
+        var options = {
+            method: "POST",
+            body: formData,
+            headers: {"Content-Type": "multipart/form-data"}
+        };
+        delete options.headers["Content-Type"];
+        fetch(URL_IDENTIFY, options)
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (data) {
+                aspit.log(data, "asIdentifyAlways");
+                if (data.result) {
+                    //OK=> 従業員のタイムレコーダー情報の取得
+                    $("#hidEmployeeCode").val(data.shainCode);
+                    $("#hidIdentificationId").val(data.identificationId);
+                    asGetTimeRecorderData(aspit.getFormData($("#formTimeRecorder")));
+                    faceLimitTimeStamp = moment().add(120, "seconds").unix();
+                } else {
+                    switch (data.errorCode) {
+                        case 1:
+                            alert("認証に失敗しました。");
+                            break;
+                        case 2:
+                            alert("サーバ処理エラーが発生しました。時間をおいて再度実行してください。");
+                            break;
+                        default:
+                            alert("サーバ処理エラーが発生しました。問題が解決しない場合は、お手数ですがアスピットまでお問い合わせください。");
+                            break;
+                    }
+                }
+            })
+            .catch(function (error) {
+                aspit.log(error, "asIdentifyAlways");
+            })
+            .finally(function () {
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            });
+    });
+
 }
 
 //endregion
