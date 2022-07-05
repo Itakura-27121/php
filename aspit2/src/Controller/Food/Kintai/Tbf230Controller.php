@@ -407,7 +407,6 @@ class Tbf230Controller extends BaseAspitKintaiController
                         'dakokuTime'        => $request["hidDakokuTime"],
                         'roundTime'         => $request["hidRoundTime"],
                         'exeStartKubun'     => "2",
-                        'identification_id' => $request["identificationId"],
                     ]); //TODO:$request["hidToday"]ではなく、$request["targetDate"]では？ 一応変換済み
 
                     $result = $this->updateKintaiTableBatch($dao, $criteria);
