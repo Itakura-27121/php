@@ -94,3 +94,9 @@ const RECORD_TYPE_TENPO = '3';
     <?= $this->Form->end(); ?>
 <?php endif; ?>
 <?= $this->AspitFood->hidden('', ['id' => 'resultCode', 'val' => h($resultCode)]); ?>
+
+<div id="resultCodeContainer" class="display-none">
+    <div class="flexbox-center">
+        <span id="result" class="notice-message"></span>
+    </div>
+</div>

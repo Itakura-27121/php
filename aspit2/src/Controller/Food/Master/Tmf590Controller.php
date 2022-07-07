@@ -947,14 +947,11 @@ class Tmf590Controller extends BaseAspitMasterController
             if ($pagingData->total > 0) {
                 $this->set(compact('requestData', 'pagingData', 'currentSelected', 'resultCode'));
             } else {
-                $this->viewBuilder()->setTemplate("load_layer_search_meisai");
-                $resultMessage = $this->getMessage(CODE_NO_RECORD);
                 $resultCode = CODE_NO_RECORD;
                 $this->set(compact('resultCode'));
             }
         } catch (AspitException $e) {
             $this->logger->error(sprintf("SearchlayerController->loadLayerMeisai失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
-            $this->viewBuilder()->setTemplate("error");
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $this->set(compact('resultCode'));
         }

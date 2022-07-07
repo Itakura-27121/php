@@ -127,9 +127,4 @@ $formUrl = $this->Url->build(['controller' => 'searchlayer', 'action' => 'loadLa
     <?php /*▼▼▼ 明細ブロック ▼▼▼*/ ?>
     <div id="searchTenpoKintaiMaster_meisaiContainer">
     </div>
-    <div id="resultCodeContainer" class="display-none">
-        <div class="flexbox-center">
-            <span id="result" class="notice-message"></span>
-        </div>
-    </div>
 </div>
