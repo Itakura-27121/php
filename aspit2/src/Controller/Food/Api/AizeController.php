@@ -241,10 +241,11 @@ class AizeController extends BaseAspitKintaiController
 
         //正常終了
         return [
-            'result'           => true,
-            'resultMessage'    => '',
-            'shainCode'        => $shainCode,
-            'identificationId' => $identificationId,
+            'result'             => true,
+            'resultMessage'      => '',
+            'shainCode'          => $shainCode,
+            'identificationId'   => $identificationId,
+            'faceLimitTimeStamp' => date_create('+120 second')->getTimestamp(),
         ];
     }
 

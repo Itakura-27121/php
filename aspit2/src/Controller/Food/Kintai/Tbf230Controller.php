@@ -252,6 +252,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_GET_VALIDATE_JOMON_PASSWORD', 'tbf230', 'getValidateJomonPassword');
         $this->addJsUrlParameter('URL_UPDATE_JOMON_PASSWORD', 'tbf230', 'updateJomonPassword');
         $this->addJsUrlParameter('URL_GET_SEARCH_EMPLOYEE', 'tbf230', 'getSearchEmployee');
+        $this->addJsUrlParameter('URL_GET_TIMESTAMP', 'tbf230', 'getTimestamp');
         $this->addJsUrlParameter('URL_GET_PERSON_IMAGE', 'aize', 'getPersonImage', 'food/api');
         $this->addJsUrlParameter('URL_DELETE_PERSON', 'aize', 'deletePerson', 'food/api');
         $this->addJsUrlParameter('URL_CREATE_PERSON', 'aize', 'createPerson', 'food/api');
@@ -1279,6 +1280,20 @@ class Tbf230Controller extends BaseAspitKintaiController
         }
         //View変数の初期化
         $this->set(compact('kigyoCode', 'shainCode', 'shainName', 'resultCode', 'resultMessage'));
+    }
+
+    /**
+     * タイムスタンプ取得
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/get-timestamp で呼ばれる。
+     */
+    public function getTimestamp()
+    {
+        $this->logger->operation('タイムスタンプ取得');
+        $this->logger->debug('Tbf230Controller->getTimestamp：タイムスタンプ取得');
+        $timeStamp = date_create()->getTimestamp();
+        //View変数の初期化
+        $this->set(compact('timeStamp'));
     }
     //endregion
 
