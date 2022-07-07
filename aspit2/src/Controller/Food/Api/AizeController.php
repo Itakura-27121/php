@@ -211,7 +211,14 @@ class AizeController extends BaseAspitKintaiController
             $identificationId = '';
         }
         if ($responseCode < 200 || $responseCode >= 400) {
-            return ['result' => false, 'errorCode' => 2, 'resultMessage' => $apiResponse['message'], 'shainCode' => '', 'identificationId' => $identificationId];
+            $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
+            /** @noinspection SpellCheckingInspection */
+            if ($apiResponse['code'] === 'faile_no_detect_face') {
+                $errorCode = 1;
+            } else {
+                $errorCode = 2;
+            }
+            return ['result' => false, 'errorCode' => $errorCode, 'resultMessage' => $apiResponse['message'], 'shainCode' => '', 'identificationId' => $identificationId];
         }
         if (array_key_exists('person_id', $apiResponse)) {
             $personId = $apiResponse['person_id'];

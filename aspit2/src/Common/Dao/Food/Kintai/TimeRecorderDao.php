@@ -12,6 +12,7 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
 use App\Common\Enum\Food\Kintai\WorkKubunType;
+use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
@@ -19,6 +20,8 @@ use App\Common\Item\Food\Kintai\DakokuData;
 use App\Common\Item\Food\Kintai\ShainSetting;
 use App\Common\Item\Food\Master\ShainMaster;
 use App\Common\Utility\DateTimeUtility;
+use DateTime;
+use Exception;
 
 /**
  * 勤怠機能共通用のDAOクラス。
@@ -38,6 +41,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 20.3.19  No.58  【保守】タイムレコーダー2018打刻チェック追加およびタイムレコーダー気になる所再テスト(help-4545) by 力久
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 21.12.3  No.309 タイムレコーダーレスポンス対応 by 吉村
+ * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  */
 class TimeRecorderDao extends KintaiDao
 {
@@ -137,8 +141,8 @@ SQL;
      * 勤怠基本マスタの日付切替設定から本日日付を取得
      * @param array $masterData 勤怠基本マスタ情報（店舗考慮）
      * @return string 本日日付（yyyy/mm/dd）
-     * @throws \App\Common\Exception\AspitDatabaseException
-     * @throws \App\Common\Exception\AspitNoRecordException
+     * @throws AspitDatabaseException
+     * @throws AspitNoRecordException
      *
      * memo:FROM : cfGetKintaiToday2
      */
@@ -252,8 +256,8 @@ SELECT
     ,ISNULL(VM_ﾀｲﾑﾚｺｰﾀﾞｰ.利用ﾓｰﾄﾞ区分, 1) AS 利用ﾓｰﾄﾞ区分
     ,ISNULL(VM_ﾀｲﾑﾚｺｰﾀﾞｰ.部署移動区分, 1) AS 部署移動区分
     ,ISNULL(VM_ﾀｲﾑﾚｺｰﾀﾞｰ.勤怠一覧出力区分, 1) AS 勤怠一覧出力区分
-FROM [M_店舗] AS M_店舗 WITH(NOLOCK)
-LEFT JOIN [VM_ﾀｲﾑﾚｺｰﾀﾞｰ] AS VM_ﾀｲﾑﾚｺｰﾀﾞｰ WITH(NOLOCK)
+FROM [M_店舗] WITH(NOLOCK)
+LEFT JOIN [VM_ﾀｲﾑﾚｺｰﾀﾞｰ] WITH(NOLOCK)
 ON
     M_店舗.企業CD = VM_ﾀｲﾑﾚｺｰﾀﾞｰ.企業CD
 AND M_店舗.店舗CD = VM_ﾀｲﾑﾚｺｰﾀﾞｰ.店舗CD
@@ -289,6 +293,7 @@ SQL;
     public function selectEmployeeList(string $kigyoCode, string $tenpoCode, string $targetDate, array $criteria = null): array
     {
         // SQL構築
+        /** @noinspection SqlResolve */
         $sql = <<<SQL
 SELECT
      [M_社員].社員CD AS employeeCode
@@ -478,8 +483,7 @@ PARTS;
     public function selectTimeRecorderDisplayData(string $kigyoCode, string $tenpoCode, string $employeeCode, string $targetDate): array
     {
         // SQL構築
-        $sql = "";
-        $sql .= " SELECT ";
+        $sql = " SELECT ";
         $sql .= " 	 M_社員.社員CD ";
         $sql .= "     ,M_社員.氏名 ";
         $sql .= "     ,TMP_店舗別勤怠基本_ログオン店舗.休憩ﾎﾞﾀﾝ表示区分 AS 休憩ﾎﾞﾀﾝ表示区分 ";
@@ -687,7 +691,7 @@ SELECT
     ,ISNULL(ISNULL(B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力部署CD ,M_部署_社員.部署CD), M_社員.部署CD) AS 入力部署CD
     ,ISNULL(ISNULL(M_部署.部署名称 ,M_部署_社員.部署名称), '部署不明') AS 部署名称
     ,ISNULL(B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.処理ステータス ,0) AS 処理ｽﾃｰﾀｽ
-FROM [M_社員] AS M_社員 WITH(NOLOCK)
+FROM [M_社員] WITH(NOLOCK)
 LEFT JOIN (
     SELECT
         *
@@ -699,7 +703,7 @@ LEFT JOIN (
 ON
     M_社員.企業CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD
 AND M_社員.社員CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD
-LEFT JOIN [M_部署] AS M_部署 WITH(NOLOCK)
+LEFT JOIN [M_部署] WITH(NOLOCK)
 ON
     B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力部署CD = M_部署.部署CD
 AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = M_部署.企業CD
@@ -892,8 +896,7 @@ SQL;
      */
     public function isExistEmployee(string $kigyoCode, string $tenpoCode, string $employeeCode, string $targetDate)
     {
-        $sql = "";
-        $sql .= " SELECT ";
+        $sql = " SELECT ";
         $sql .= "     TOP(1)* ";
         $sql .= " FROM [M_社員] AS M_社員 WITH(NOLOCK)  ";
         $sql .= " INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)  ";
@@ -1085,7 +1088,7 @@ SQL;
      * @param bool   $isLocal   ローカルフラグ
      * @return array
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
+     * @throws AspitDatabaseArgumentException
      */
     public function selectTimeRecorderMessageList(string $kigyoCode, string $tenpoCode, bool $isLocal = false): array
     {
@@ -1116,7 +1119,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindStrValue('serverDate', date_create_immutable('now')->format(DateTimeUtility::DATE));
+        $stmt->bindStrValue('serverDate', date_create_immutable()->format(DateTimeUtility::DATE));
 
         return $stmt->selectArrayData();
     }
@@ -1175,7 +1178,7 @@ SQL;
         $sql = <<<SQL
 SELECT
     TOP(1)*
-FROM [M_社員] AS M_社員 WITH(NOLOCK)
+FROM [M_社員] WITH(NOLOCK)
 WHERE
     M_社員.企業CD = :kigyoCode
 AND M_社員.社員CD = :employeeCode
@@ -1197,14 +1200,14 @@ SQL;
      * @param string $tenpoCode 店舗CD
      * @param string $password  パスワード
      * @return bool
-     * @throws \App\Common\Exception\AspitDatabaseException
+     * @throws AspitDatabaseException
      */
     public function isValidGpsPassword(string $kigyoCode, string $tenpoCode, string $password)
     {
         $sql = <<<SQL
 SELECT
     TOP(1)ﾊﾟｽﾜｰﾄﾞ
-FROM [M_GPS範囲設定] AS M_GPS範囲設定 WITH(NOLOCK)
+FROM [M_GPS範囲設定] WITH(NOLOCK)
 WHERE
     M_GPS範囲設定.企業CD = :kigyoCode
 AND M_GPS範囲設定.店舗CD = :tenpoCode
@@ -1292,13 +1295,15 @@ SQL;
      */
     private function selectTenpoDataEmployeeInfoManagement(string $kigyoCode, string $employeeCode, string $serverDate)
     {
+        /** @noinspection SqlConstantExpression */
         $sql = <<<SQL
+
 SELECT
      CASE WHEN M_社員.新店舗開始日 > :serverDate
           THEN M_社員.店舗CD
           ELSE M_社員.新店舗CD
      END AS 店舗CD
-FROM [M_社員] AS M_社員 WITH(NOLOCK)
+FROM [M_社員] WITH(NOLOCK)
 WHERE
     M_社員.企業CD = :kigyoCode_1
 AND M_社員.社員CD = :employeeCode_1
@@ -1307,8 +1312,8 @@ UNION
 
 SELECT
      M_従業員別応援先店舗.応援先店舗CD AS 店舗CD
-FROM [M_社員] AS M_社員 WITH(NOLOCK)
-LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH(NOLOCK)
+FROM [M_社員] WITH(NOLOCK)
+LEFT JOIN [M_従業員別応援先店舗] WITH(NOLOCK)
 ON
     M_社員.企業CD = M_従業員別応援先店舗.企業CD
 AND M_社員.社員CD = M_従業員別応援先店舗.社員CD
@@ -1322,7 +1327,7 @@ UNION
 
 SELECT
      M_店舗別応援先店舗.応援先店舗CD AS 店舗CD
-FROM [M_社員] AS M_社員 WITH(NOLOCK)
+FROM [M_社員] WITH(NOLOCK)
 LEFT JOIN [M_店舗別応援先店舗] AS M_店舗別応援先店舗 WITH(NOLOCK)
 ON
     M_社員.企業CD = M_店舗別応援先店舗.企業CD
@@ -1342,12 +1347,12 @@ UNION
 
 SELECT
      M_店舗.店舗CD AS 店舗CD
-FROM [M_店舗] AS M_店舗 WITH(NOLOCK)
-LEFT JOIN [M_従業員別応援先店舗] AS M_従業員別応援先店舗 WITH(NOLOCK)
+FROM [M_店舗] WITH(NOLOCK)
+LEFT JOIN [M_従業員別応援先店舗] WITH(NOLOCK)
 ON
     M_店舗.企業CD = M_従業員別応援先店舗.企業CD
 AND M_従業員別応援先店舗.社員CD = :employeeCode_3
-LEFT JOIN [M_社員] AS M_社員 WITH(NOLOCK)
+LEFT JOIN [M_社員] WITH(NOLOCK)
 ON
     M_店舗.企業CD = M_社員.企業CD
 AND M_社員.社員CD = :employeeCode_4
@@ -1471,7 +1476,7 @@ SQL;
         $stmt->bindStrValue('kigyoCode', $kigyoCode);
         $stmt->bindStrValue('tenpoCode', $tenpoCode);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDate', date_create("now")->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('updateDate', date_create()->format(DateTimeUtility::DATE_TIME));
 
         $stmt->executeSql();
     }
@@ -1568,8 +1573,7 @@ SQL;
      */
     private function deleteB_TimeRecorder_F(array $requestData)
     {
-        $sql = "";
-        $sql .= " DELETE FROM [dbo].[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] ";
+        $sql = " DELETE FROM [dbo].[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] ";
         $sql .= " WHERE ";
         $sql .= "     企業CD = :kigyoCode ";
         $sql .= " AND 社員CD = :employeeCode ";
@@ -1701,6 +1705,43 @@ SQL;
 
             $stmt = NULL;
         }
+        if ($requestData['identificationId'] > '') {
+            //ついでに[L_認証時顔画像]も更新
+            $sql = <<<'SQL'
+UPDATE [L_認証時顔画像] SET
+ [打刻日時] = TMP.打刻日時
+,[打刻区分] = TMP.打刻区分
+ FROM (
+SELECT
+ [打刻日時]
+,[企業CD]
+,[社員CD]
+,[年月日]
+,MIN([打刻区分]) AS 打刻区分
+ FROM [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]
+ WHERE [打刻日時] = :dakokuTime
+ AND [企業CD] = :kigyoCode
+ AND [社員CD] = :shainCode
+ AND [年月日] = :targetDate
+ GROUP BY
+ [打刻日時]
+,[企業CD]
+,[社員CD]
+,[年月日]
+) AS TMP
+ WHERE [L_認証時顔画像].[企業CD] = TMP.企業CD
+ AND [L_認証時顔画像].[社員CD] = TMP.社員CD
+ AND [L_認証時顔画像].[identification_id] = :identificationId
+SQL;
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('dakokuTime', $requestData["hidDakokuTime"]);
+            $stmt->bindStrValue('kigyoCode', $requestData["hidKigyoCode"]);
+            $stmt->bindStrValue('shainCode', $requestData["hidEmployeeCode"]);
+            $stmt->bindStrValue('targetDate', $requestData["targetDate"]);
+            $stmt->bindStrValue('identificationId', $requestData["identificationId"]);
+            //SQL実行
+            $stmt->executeSql();
+        }
     }
 
     /**
@@ -1732,7 +1773,7 @@ SELECT
     ,0 AS 状態
     ,:userId AS ﾕｰｻﾞID
     ,:updateDateTime AS 更新日付
-FROM [M_社員] AS M_社員 WITH(NOLOCK)
+FROM [M_社員] WITH(NOLOCK)
 WHERE
     M_社員.企業CD = :kigyoCode_2
 AND M_社員.社員CD = :employeeCode_2
@@ -1799,7 +1840,7 @@ SELECT
      M_GPS範囲設定.緯度
     ,M_GPS範囲設定.経度
     ,M_GPS範囲設定.使用許可範囲
-FROM [M_GPS範囲設定] AS M_GPS範囲設定 WITH(NOLOCK)
+FROM [M_GPS範囲設定] WITH(NOLOCK)
 WHERE
     M_GPS範囲設定.企業CD = :kigyoCode
 AND M_GPS範囲設定.店舗CD = :tenpoCode
@@ -1871,7 +1912,7 @@ SQL;
         $stmt->bindStrValue('longitude', $longitude);
         $stmt->bindStrValue('range', $range);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDate', date_create("now")->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('updateDate', date_create()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('kigyoCode', $kigyoCode);
         $stmt->bindStrValue('tenpoCode', $tenpoCode);
 
@@ -1921,7 +1962,7 @@ SQL;
         $stmt->bindStrValue('range', $range);
         $stmt->bindStrValue('password', $password);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDate', date_create("now")->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('updateDate', date_create()->format(DateTimeUtility::DATE_TIME));
 
         $stmt->executeSql();
     }
@@ -1935,8 +1976,7 @@ SQL;
      */
     public function deleteGpsMasterData(string $kigyoCode, string $tenpoCode)
     {
-        $sql = "";
-        $sql .= " DELETE FROM [dbo].[M_GPS範囲設定] ";
+        $sql = " DELETE FROM [dbo].[M_GPS範囲設定] ";
         $sql .= " WHERE ";
         $sql .= "     [dbo].[M_GPS範囲設定].[企業CD] = :kigyoCode ";
         $sql .= " AND [dbo].[M_GPS範囲設定].[店舗CD] = :tenpoCode ";
@@ -2075,6 +2115,7 @@ SQL;
     private function isNotShimeFinished()
     {
         // B_勤怠実績締集計Fにデータが存在するかどうかチェック
+        /** @noinspection SqlResolve */
         $sql = <<<SQL
 SELECT TOP 1 B_勤怠実績締集計F.*
   FROM B_勤怠実績締集計F
@@ -2115,6 +2156,7 @@ SQL;
         }
 
         // B_勤怠実績締Fにデータが存在するかどうかチェック
+        /** @noinspection SqlResolve */
         $sql = <<<SQL
 SELECT TOP 1 B_勤怠実績締F.*
   FROM B_勤怠実績締F
@@ -2167,6 +2209,7 @@ SQL;
      */
     private function isNotCheckFinished()
     {
+        /** @noinspection SqlResolve */
         $sqlSub = <<<SQL
        SELECT DISTINCT
                B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD
@@ -2177,7 +2220,7 @@ SQL;
 									, CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ ELSE TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA END) AS 年月
              , M_社員.社員区分
           FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018
-          INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
+          INNER JOIN [M_社員] WITH(NOLOCK)
           ON
               M_社員.企業CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD
           AND M_社員.社員CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD
@@ -2276,9 +2319,9 @@ SQL;
             case DakokuKubun::COUNT3:
             case DakokuKubun::BUSHO:
                 return true;
-                break;
         }
 
+        /** @noinspection SqlResolve */
         $sql = <<<SQL
 SELECT B_勤怠実績F.企業CD
      , B_勤怠実績F.社員CD
@@ -2438,14 +2481,17 @@ SQL;
      * @param string $restEndTime    休憩終了時間(hh:nn)
      * @param string $restRoundTime  休憩時間まるめ分
      * @param string $restRoundKubun 休憩時間まるめ区分(0:前後 1:前 2:後)
-     * @return mixed
+     * @return array
+     * @throws Exception
      */
     private function getRestRoundTime(string $restStartTime, string $restEndTime, string $restRoundTime, string $restRoundKubun)
     {
         if ($restStartTime === "") {
+            /** @noinspection PhpArrayIndexImmediatelyRewrittenInspection */
             $resultRestRoundTime["start"] = "";
         }
         if ($restEndTime === "") {
+            /** @noinspection PhpArrayIndexImmediatelyRewrittenInspection */
             $resultRestRoundTime["end"] = "";
         }
 
@@ -2460,8 +2506,8 @@ SQL;
             }
 
             // 実休憩時間を取得(丸め分で切上げ)
-            $dateStartDateTime = new \DateTime($dateStart . ":00");
-            $dateEndDateTime = new \DateTime($dateEnd . ":00");
+            $dateStartDateTime = new DateTime($dateStart . ":00");
+            $dateEndDateTime = new DateTime($dateEnd . ":00");
             $restTimeMin = $dateEndDateTime->diff($dateStartDateTime)->i;
             $restTimeHour = $dateEndDateTime->diff($dateStartDateTime)->h;
             $restTime = $restTimeMin + ($restTimeHour * 60);
@@ -2474,14 +2520,14 @@ SQL;
                 // 終了時間 ⇒ 切上
                 $resultRestRoundTime["end"] = $this->getRoundTime($restEndTime, $restRoundTime, "0");
                 // 開始時間 ⇒ 終了時間 - 実休憩時間
-                $tmpDateTime = new \DateTime($now . " " . $resultRestRoundTime["end"] . ":00");
+                $tmpDateTime = new DateTime($now . " " . $resultRestRoundTime["end"] . ":00");
                 $resultRestRoundTime["start"] = $tmpDateTime->modify("-" . $restTime . " min")->format("H:i");
             } else {
                 // 前にまるめる(開始時間から終了時間を計算する)
                 // 開始時間 ⇒ 切捨
                 $resultRestRoundTime["start"] = $this->getRoundTime($restStartTime, $restRoundTime, "1");
                 // 終了時間 ⇒ 開始時間 + 実休憩時間
-                $tmpDateTime = new \DateTime($now . " " . $resultRestRoundTime["start"] . ":00");
+                $tmpDateTime = new DateTime($now . " " . $resultRestRoundTime["start"] . ":00");
                 $resultRestRoundTime["end"] = $tmpDateTime->modify($restTime . " min")->format("H:i");
             }
         } else {
@@ -2512,8 +2558,7 @@ SQL;
     public function calcPersonalCostFromTimeRecorder()
     {
         // ワーク削除
-        $sql = "";
-        $sql .= " DELETE FROM [dbo].[WB_勤怠実績ﾃﾞｰﾀ更新F] ";
+        $sql = " DELETE FROM [dbo].[WB_勤怠実績ﾃﾞｰﾀ更新F] ";
         $sql .= "  WHERE AspitID = :aspitId ";
         $sql .= "    AND 作成日時 = :createDate ";
 
@@ -2523,6 +2568,7 @@ SQL;
         $stmt->executeSql();
 
         // ワーク登録
+        /** @noinspection SqlResolve */
         $sql = <<<sql
  INSERT INTO WB_勤怠実績ﾃﾞｰﾀ更新F
       ( 作成日時
@@ -2652,13 +2698,13 @@ SQL;
   INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)
      ON B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD
     AND B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD
-  INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
+  INNER JOIN [M_社員] WITH(NOLOCK)
      ON B_勤怠実績F.企業CD = M_社員.企業CD
     AND B_勤怠実績F.社員CD = M_社員.社員CD
-   LEFT JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
+   LEFT JOIN [M_店舗] WITH(NOLOCK)
      ON B_勤怠実績F.企業CD = M_店舗.企業CD
     AND B_勤怠実績F.店舗CD = M_店舗.店舗CD
-   LEFT JOIN [M_祝祭日] AS M_祝祭日 WITH(NOLOCK)
+   LEFT JOIN [M_祝祭日] WITH(NOLOCK)
      ON B_勤怠実績F.年月日 = M_祝祭日.年月日
    LEFT JOIN (M_従業員別応援先店舗 AS 従業員別応援先店舗_1) AS 従業員別応援先店舗
      ON 従業員別応援先店舗.企業CD = B_勤怠実績F.企業CD
@@ -2752,10 +2798,10 @@ SQL;
   INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)
      ON B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD
     AND B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD
-  INNER JOIN [M_社員] AS M_社員 WITH(NOLOCK)
+  INNER JOIN [M_社員] WITH(NOLOCK)
      ON B_応援実績F.企業CD = M_社員.企業CD
     AND B_応援実績F.社員CD = M_社員.社員CD
-   LEFT JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
+   LEFT JOIN [M_店舗] WITH(NOLOCK)
      ON B_応援実績F.企業CD = M_店舗.企業CD
     AND B_応援実績F.店舗CD = M_店舗.店舗CD
    LEFT JOIN (M_従業員別応援先店舗 AS 従業員別応援先店舗_2) AS 従業員別応援先店舗
@@ -2802,6 +2848,7 @@ sql;
      * 打刻データ登録処理
      *
      * @return bool
+     * @throws Exception
      */
     private function updateDakokuData()
     {
@@ -3062,10 +3109,10 @@ sql;
                     $bushoCode = $this->_dakokuData->getChangeBushoCode();
                 }
                 // 所属店舗以外での打刻の場合 ⇒ 応援開始データ登録
-                $this->registerBOuenStartData($this->_dakokuData->getDakokuTenpoCode(), $bushoCode, $this->_dakokuData->getDakokuTimeWithoutSec(), $this->_dakokuData->getRoundTime(), true);
+                $this->registerBOuenStartData($this->_dakokuData->getDakokuTenpoCode(), $bushoCode, $this->_dakokuData->getDakokuTimeWithoutSec(), $this->_dakokuData->getRoundTime());
             } else if ($this->_dakokuData->getChangeBushoCode() !== $this->_dakokuData->getBushoCode()) {
                 // 所属部署以外での打刻の場合 ⇒ 応援開始データ登録
-                $this->registerBOuenStartData($this->_dakokuData->getDakokuTenpoCode(), $this->_dakokuData->getChangeBushoCode(), $this->_dakokuData->getDakokuTimeWithoutSec(), $this->_dakokuData->getRoundTime(), true);
+                $this->registerBOuenStartData($this->_dakokuData->getDakokuTenpoCode(), $this->_dakokuData->getChangeBushoCode(), $this->_dakokuData->getDakokuTimeWithoutSec(), $this->_dakokuData->getRoundTime());
             }
 
             $result = KintaiCommonResultCode::FINISH;
@@ -3103,7 +3150,7 @@ sql;
 
                 // 遅刻早退時間の取得
                 $earlyDelayTime = $this->getEarlyDelayTimeByDakokuOut($kintaiDakokuData);
-                $isRestDay = (bool)($kintaiDakokuData["勤務種別"] === WorkKubunType::REST || $kintaiDakokuData["勤務種別"] === WorkKubunType::HOLIDAY);
+                $isRestDay = $kintaiDakokuData["勤務種別"] === WorkKubunType::REST || $kintaiDakokuData["勤務種別"] === WorkKubunType::HOLIDAY;
                 $this->updateBKintaiData($isRestDay, $earlyDelayTime);
                 switch ($this->_dakokuData->getDakokuKubun()) {
                     Case DakokuKubun::OUT :
@@ -3144,6 +3191,7 @@ sql;
      * 入店打刻処理
      *
      * @return string
+     * @throws Exception
      */
     private function registerDakokuStoreIn()
     {
@@ -3320,7 +3368,7 @@ sql;
                 } else {
                     // 応援終了データ登録
                     if ($storeOutTime !== "") {
-                        $this->registerBOuenEndData($data["入力店舗CD"], $storeOutDakokuTime, $storeOutTime, true);
+                        $this->registerBOuenEndData($data["入力店舗CD"], $storeOutDakokuTime, $storeOutTime);
                     }
 
                 }
@@ -3331,7 +3379,7 @@ sql;
                     if ($this->_dakokuData->getChangeBushoCode() !== $this->_dakokuData->getBushoCode()) {
                         $bushoCode = $this->_dakokuData->getChangeBushoCode();
                     }
-                    $this->registerBOuenStartData($this->_dakokuData->getDakokuTenpoCode(), $bushoCode, $storeInDakokuTime, $storeInTime, true);
+                    $this->registerBOuenStartData($this->_dakokuData->getDakokuTenpoCode(), $bushoCode, $storeInDakokuTime, $storeInTime);
                 }
             } catch (AspitDatabaseException $e) {
                 $this->logger->error('TimeRecorderDao->registerDakokuStoreIn：DBエラー。従業員【' . $this->_dakokuData->getEmployeeCode() . '】企業【' . $this->_dakokuData->getKigyoCode() . '】打刻時刻【' . $this->_dakokuData->getDakokuTime() . '】' . 'エラー内容：' . $e->getMessage());
@@ -3368,6 +3416,7 @@ sql;
      * @param boolean $isSotreIn       入店からの呼び出しﾌﾗｸﾞ
      *
      * @return string 結果CD
+     * @throws Exception
      */
     private function registerDakokuRest(string $dakokuStartTime, string $dakokuEndTime, string $startTime, string $endTime, bool $isSotreIn = false)
     {
@@ -3437,8 +3486,7 @@ sql;
             }
 
             // 休憩時間登録処理実行
-            $sql = "";
-            $sql .= " UPDATE B_勤怠実績F ";
+            $sql = " UPDATE B_勤怠実績F ";
             $sql .= " SET ﾕｰｻﾞID = :userId ";
             $sql .= "   , 更新日付 = :updateDate ";
             // データが存在するので更新（勤務区分が"休暇"・"休日"の場合のみ）
@@ -3582,6 +3630,7 @@ sql;
      *
      * @param string $minutes 休憩分数
      * @return string
+     * @throws Exception
      */
     private function registerDakokuRestMinutes(string $minutes)
     {
@@ -4071,6 +4120,7 @@ sql;
      */
     private function registerBOuenStartData(string $ouenTenpoCode, string $ouenBushoCode, string $dakokuStartTime, string $startTime, bool $lockFlg = true)
     {
+        /** @noinspection SqlResolve */
         $sql = <<<sql
 SELECT TOP 1
        応援開始時間
@@ -4141,6 +4191,7 @@ sql;
      */
     private function registerBOuenEndData(string $ouenTenpoCode, string $dakokuEndTime, string $endTime, bool $lockFlg = true)
     {
+        /** @noinspection SqlResolve */
         $sql = <<<sql
 SELECT TOP 1
        B_応援実績F.店舗CD
@@ -4390,6 +4441,7 @@ sql;
      */
     private function selectExistsIrregularCountBOuenData()
     {
+        /** @noinspection SqlResolve */
         $sql = <<<sql
 SELECT * FROM B_応援実績F WITH(NOLOCK)
  WHERE 企業CD   = :kigyoCode
@@ -4877,6 +4929,7 @@ sql;
      */
     private function updateOldBushoOuenData(array $oldDakokuData, string $storeOutDakokuTime = "", string $storeOutTime = "")
     {
+        /** @noinspection SqlResolve */
         $sql = <<<sql
 UPDATE B_応援実績F
 SET
@@ -5070,6 +5123,7 @@ sql;
      */
     public function isOutFinished()
     {
+        /** @noinspection SqlResolve */
         $sql = <<<sql
 SELECT 退勤時間
   FROM B_勤怠実績F
@@ -5110,7 +5164,7 @@ sql;
      */
     private function selectKintaiData(string $kigyoCode, string $employeeCode, string $nengappi, bool $lockFlg = true)
     {
-
+        /** @noinspection SqlResolve */
         $sql = <<<sql
 SELECT B_勤怠実績F.企業CD
      , B_勤怠実績F.社員CD
@@ -5279,7 +5333,7 @@ sql;
      */
     private function selectOuenData(string $kigyoCode, string $employeeCode, string $nengappi, string $tenpoCode = "", string $bushoCode = "", bool $lockFlg = true)
     {
-
+        /** @noinspection SqlResolve */
         $sql = <<<sql
 SELECT 企業CD
      , 年月日
@@ -5585,7 +5639,7 @@ SQL;
      */
     private function selectEarlyDelayCalcSetting(string $kigyoCode, string $tenpoCode): string
     {
-
+        /** @noinspection SqlResolve */
         $sql = <<<sql
 SELECT
       遅刻早退計算区分
@@ -5668,6 +5722,7 @@ sql;
      */
     private function selectEarlyDelayWorkKubun(string $kigyoCode, string $tenpoCode): string
     {
+        /** @noinspection SqlResolve */
         $sql = <<<sql
 SELECT
       区分

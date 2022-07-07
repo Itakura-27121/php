@@ -20,9 +20,11 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\Food\Kintai\KintaiCommonResult;
 use App\Common\Item\Food\Kintai\PersonalCostCriteria;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxBushoDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
+use App\Controller\Food\Kintai\Dao\JomonApiDao;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
@@ -41,11 +43,13 @@ use Cake\Http\Response;
  * @version  Rev 19.11.12 No.17_089 勤怠大改修PJ_3次（s-682） 打刻時に締済、確認済の場合、エラーメッセージ表示する修正 by 力久
  * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  * @version  Rev 21.7.27  【保守対応】 No.263 打刻がされない（help-6879） by 鈴木
+ * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
+    //region 定数
     /** 画面Revision。 */
-    const REVISION = '21.7.20';
+    const REVISION = '22.6.30';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
@@ -59,15 +63,20 @@ class Tbf230Controller extends BaseAspitKintaiController
     /** 従業員選択方法 */
     const EMPLOYEE_DISPLAY_CODE = "0";
     const EMPLOYEE_DISPLAY_LIST = "1";
-    /** パスワード使用区分 */
-    const NOT_USE_PASSWORD = "0";
-    const USE_PASSWORD     = "1";
+    /** 個人認証方式ﾌﾗｸﾞ */
+    const NOT_USE_PASSWORD = "0"; //なし
+    const USE_PASSWORD     = "1"; //パスワード
+    const JOMON            = "2"; //非対応:静紋
+    const ALWAYS_JOMON     = "3"; //非対応:静紋（常時）
+    const FACE             = "4"; //顔認証
+    const ALWAYS_FACE      = "5"; //顔認証（常時）
     /** パスワード/GPS変更処理区分 */
     const ACTION_UPDATE = "1";
     const ACTION_DELETE = "2";
     /** タイムレコーダーメッセージ表示制御ミリ秒 */
     const MESSAGE_SHOW_SPAN = 5000; // 表示ミリ秒
     const MESSAGE_HIDE_SPAN = 500; // 非表示ミリ秒
+    //endregion
 
     /** @var string 制限ログオンキー */
     protected $_restrictedLogonKey = 'timeRecorderId';
@@ -147,7 +156,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             $kintaiMasterDataList = $kintaiMasterDao->selectTmpKintaiMaster($kigyoCode, $tenpoCodeList);
 
             // 打刻可能な従業員の存在チェック
-            $employeeList = $dao->selectEmployeeList($kigyoCode, $tenpoCode, date_create("now")->format("Y/m/d"));
+            $employeeList = $dao->selectEmployeeList($kigyoCode, $tenpoCode, date_create()->format("Y/m/d"));
             if (count($employeeList) <= 0) {
                 $resultMessage = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "従業員");
                 $this->addJsStringParameter('IS_ERROR_PAGE', "1");
@@ -165,7 +174,7 @@ class Tbf230Controller extends BaseAspitKintaiController
 
             //B_WEBタイムレコーダーログイン情報から保持情報取得
             $beforeCookieId = $this->Cookie->read('CookieTimeRecorderId');
-            $timeRecorderLoginInfo = $dao->selectTimeRecorderLoginInfo((string)$beforeCookieId);
+            $timeRecorderLoginInfo = $dao->selectTimeRecorderLoginInfo($beforeCookieId);
             $nowCookieId = $timeRecorderLoginInfo["cookie_id"];
             if ($timeRecorderLoginInfo["exist_data"]) {
                 // 過去の情報を履歴へ移動
@@ -208,10 +217,10 @@ class Tbf230Controller extends BaseAspitKintaiController
                 // 簡易モード
                 $bottomElementFile = $elementPath . "load_simple_view";
             }
-            $now = date_create("now")->format("Y/m/d H:i:s");
+            $now = date_create()->format("Y/m/d H:i:s");
 
         } catch (AspitException $e) {
-            $this->logger->error('Tbf230Controller：' . strval($e));
+            $this->logger->error('Tbf230Controller：' . $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
             $this->addJsStringParameter('IS_ERROR_PAGE', "1");
@@ -225,6 +234,10 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_LOAD_VIEW03', 'tbf230', 'loadView03');
         $this->addJsUrlParameter('URL_LOAD_VIEW04', 'tbf230', 'loadView04');
         $this->addJsUrlParameter('URL_LOAD_VIEW05', 'tbf230', 'loadView05');
+        $this->addJsUrlParameter('URL_LOAD_VIEW06_LAYER', 'tbf230', 'loadView06Layer');
+        $this->addJsUrlParameter('URL_LOAD_VIEW07_LAYER', 'tbf230', 'loadView07Layer');
+        $this->addJsUrlParameter('URL_LOAD_VIEW08_LAYER', 'tbf230', 'loadView08Layer');
+        $this->addJsUrlParameter('URL_LOAD_VIEW09_LAYER', 'tbf230', 'loadView09Layer');
         $this->addJsUrlParameter('URL_GET_EMPLOYEE_JSON_LIST', 'tbf230', 'getEmployeeJsonList');
         $this->addJsUrlParameter('URL_GET_TIME_RECORDER_DISPLAY_JSON_DATA', 'tbf230', 'getTimeRecorderDisplayJsonData');
         $this->addJsUrlParameter('URL_GET_BEFORE_GET_TIME_RECORDER_DISPLAY_INFO', 'tbf230', 'getBeforeGetTimeRecorderDisplayInfo');
@@ -236,6 +249,13 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsUrlParameter('URL_UPDATE_GPS', 'tbf230', 'updateGps');
         $this->addJsUrlParameter('URL_INSERT_LOGON_HISTORY', 'tbf230', 'insertTimeRecorderLogonHistory');
         $this->addJsUrlParameter('URL_GET_TIME_RECORDER_MESSAGE_JSON_DATA', 'tbf230', 'getTimeRecorderMessageJsonData');
+        $this->addJsUrlParameter('URL_GET_VALIDATE_JOMON_PASSWORD', 'tbf230', 'getValidateJomonPassword');
+        $this->addJsUrlParameter('URL_UPDATE_JOMON_PASSWORD', 'tbf230', 'updateJomonPassword');
+        $this->addJsUrlParameter('URL_GET_SEARCH_EMPLOYEE', 'tbf230', 'getSearchEmployee');
+        $this->addJsUrlParameter('URL_GET_PERSON_IMAGE', 'aize', 'getPersonImage', 'food/api');
+        $this->addJsUrlParameter('URL_DELETE_PERSON', 'aize', 'deletePerson', 'food/api');
+        $this->addJsUrlParameter('URL_CREATE_PERSON', 'aize', 'createPerson', 'food/api');
+        $this->addJsUrlParameter('URL_IDENTIFY', 'aize', 'identify', 'food/api');
 
         $this->addJsStringParameter('COOKIE_VALUE', $nowCookieId);
         $this->addJsStringParameter('DAKOKU_KUBUN_IN', $dakokuKubunList["in"]);
@@ -257,8 +277,11 @@ class Tbf230Controller extends BaseAspitKintaiController
         $this->addJsStringParameter('BUSHO_CHANGE_OPTIONAL', self::BUSHO_CHANGE_OPTIONAL);
         $this->addJsStringParameter('EMPLOYEE_DISPLAY_LIST', self::EMPLOYEE_DISPLAY_LIST);
         $this->addJsStringParameter('EMPLOYEE_DISPLAY_CODE', self::EMPLOYEE_DISPLAY_CODE);
+        $this->addJsStringParameter('PERSONAL_AUTH_METHOD_FLG', $timeRecorderData['個人認証方式ﾌﾗｸﾞ']);
         $this->addJsStringParameter('USE_PASSWORD', self::USE_PASSWORD);
         $this->addJsStringParameter('NOT_USE_PASSWORD', self::NOT_USE_PASSWORD);
+        $this->addJsStringParameter('FACE', self::FACE);
+        $this->addJsStringParameter('ALWAYS_FACE', self::ALWAYS_FACE);
         $this->addJsStringParameter('CHANGE_PASSWORD_GPS', TimeRecorderDao::CHANGE_PASSWORD_GPS);
         $this->addJsStringParameter('CHANGE_PASSWORD_EMPLOYEE', TimeRecorderDao::CHANGE_PASSWORD_EMPLOYEE);
         $this->addJsStringParameter('ACTION_UPDATE', self::ACTION_UPDATE);
@@ -277,7 +300,6 @@ class Tbf230Controller extends BaseAspitKintaiController
             , 'kintaiMasterData'
             , 'kintaiMasterDataList'
             , 'timeRecorderData'
-            , 'timeRecorderMessageList'
             , 'duplicateMessage'
             , 'bottomElementFile'
             , 'elementPath'
@@ -285,7 +307,6 @@ class Tbf230Controller extends BaseAspitKintaiController
             , 'dakokuKubunList'
             , 'userId'
             , 'gps'
-            , 'isPc'
         ));
 
     }
@@ -304,7 +325,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         //Dao
         $dao = new Tbf230Dao($this);
         $dao->setRestrictedLogonKey($this->_restrictedLogonKey);
-        $request = $this->request->getData() + ["isLocal" => false];
+        $request = $this->request->getData() + ["isLocal" => false, "identificationId" => ''];
 
         // 打刻処理
         $errorInfo = ["errorType" => "0", "message" => ""];
@@ -313,9 +334,10 @@ class Tbf230Controller extends BaseAspitKintaiController
         $shoriId = "";
         $batchId = "";
 
+        $kintaiMasterData = [];
         try {
             //サーバー時間取得
-            $now = date_create("now")->format("Y/m/d H:i:s");
+            $now = date_create()->format("Y/m/d H:i:s");
             $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
             //年月日まるめ処理を行う (まるめによる年月日繰り越し対応)
             $kintaiMasterData["本日日付"] = $dao->getRoundDay("", "", $kintaiMasterData);
@@ -377,14 +399,14 @@ class Tbf230Controller extends BaseAspitKintaiController
 
                     // 人件費計算処理呼び出し
                     $criteria = new PersonalCostCriteria([
-                        'createDateTime' => $request["hidDakokuTime"],
-                        'kigyoCode'      => $request["hidKigyoCode"],
-                        'shainCode'      => $request["hidEmployeeCode"],
-                        'nengappi'       => $request["targetDate"],
-                        'dakokuKubun'    => $request["hidDakokuKubun"],
-                        'dakokuTime'     => $request["hidDakokuTime"],
-                        'roundTime'      => $request["hidRoundTime"],
-                        'exeStartKubun'  => "2",
+                        'createDateTime'    => $request["hidDakokuTime"],
+                        'kigyoCode'         => $request["hidKigyoCode"],
+                        'shainCode'         => $request["hidEmployeeCode"],
+                        'nengappi'          => $request["targetDate"],
+                        'dakokuKubun'       => $request["hidDakokuKubun"],
+                        'dakokuTime'        => $request["hidDakokuTime"],
+                        'roundTime'         => $request["hidRoundTime"],
+                        'exeStartKubun'     => "2",
                     ]); //TODO:$request["hidToday"]ではなく、$request["targetDate"]では？ 一応変換済み
 
                     $result = $this->updateKintaiTableBatch($dao, $criteria);
@@ -397,7 +419,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
-            $this->logger->error('Tbf230Controller->updateDakokuData：$dao->executeDakoku失敗：' . strval($e));
+            $this->logger->error('Tbf230Controller->updateDakokuData：$dao->executeDakoku失敗：' . $e);
         }
 
         switch ($resultCode) {
@@ -436,6 +458,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         }
 
         //返却形式をJSON指定
+        /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */
         $this->response->type('json');
 
         //結果返却
@@ -466,6 +489,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             //処理終了していない場合
 
             //返却形式をJSON指定
+            /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */
             $this->response->type('json');
             $this->set([
                 'resultCode'    => $result['resultCode'],
@@ -518,6 +542,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $resultMessage = $message;
 
         //返却形式をJSON指定
+        /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */
         $this->response->type('json');
         //結果返却
         $this->set(compact('resultCode', 'resultMessage', 'errorType'));
@@ -552,7 +577,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             // error
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
-            $this->logger->error('Tbf230Controller->loadView02：dao->selectEmployeeList：' . strval($e));
+            $this->logger->error('Tbf230Controller->loadView02：dao->selectEmployeeList：' . $e);
         }
 
         // 従業員一覧件数が0件の場合にエラー画面表示
@@ -579,6 +604,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $dao = new Tbf230Dao($this);
         $request = $this->request->getData();
 
+        $employeeList = [];
         $errorInfo = ["isError" => "0", "message" => ""];
         try { //TODO:$request["hidToday"]ではなく、新しく本日日付を取ったほうがいいかも？
             // 従業員一覧取得
@@ -587,10 +613,11 @@ class Tbf230Controller extends BaseAspitKintaiController
             // error
             $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
             $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
-            $this->logger->error('Tbf230Controller->getEmployeeJsonList：dao->selectEmployeeList：' . strval($e));
+            $this->logger->error('Tbf230Controller->getEmployeeJsonList：dao->selectEmployeeList：' . $e);
         }
 
         //返却形式をJSON指定
+        /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */
         $this->response->type('json');
 
         //結果返却
@@ -613,6 +640,7 @@ class Tbf230Controller extends BaseAspitKintaiController
         $password = $request["inputEmployeePassword"];
         $errorInfo = ["isError" => "0", "message" => ""];
 
+        $kintaiMasterData = [];
         try {
             //マスタ・日付の取得
             $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
@@ -672,10 +700,11 @@ class Tbf230Controller extends BaseAspitKintaiController
             // error
             $errorInfo["isError"] = "1";
             $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
-            $this->logger->error('Tbf230Controller->getBeforeGetTimeRecorderDisplayInfo：' . strval($e));
+            $this->logger->error('Tbf230Controller->getBeforeGetTimeRecorderDisplayInfo：' . $e);
         }
 
         //返却形式をJSON指定
+        /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */
         $this->response->type('json');
 
         //結果返却
@@ -695,16 +724,20 @@ class Tbf230Controller extends BaseAspitKintaiController
         $request = $this->request->getData();
         $errorInfo = ["errorType" => "0", "message" => ""];
 
+        //サーバー時間取得
+        $now = date_create()->format("Y/m/d H:i:s");
+
         // タイムレコーダー情報取得
+        $kintaiMasterData = [];
+        $displayData = [];
+        $existsBusho = '';
         try {
-            if ($request["hidEmployeeDisplayKubun"] === self::EMPLOYEE_DISPLAY_CODE) {
+            if ($request["hidEmployeeDisplayKubun"] === self::EMPLOYEE_DISPLAY_CODE && $request["hidUsePasswordFlg"] !== self::ALWAYS_FACE) {
                 $realEmployeeCode = $dao->selectRealEmployeeCode($request["hidKigyoCode"], $request["inputEmployeeCode"]);
             } else {
                 $realEmployeeCode = $request["hidEmployeeCode"];
             }
 
-            //サーバー時間取得
-            $now = date_create("now")->format("Y/m/d H:i:s");
             $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
             //年月日まるめ処理を行う (まるめによる年月日繰り越し対応)
             $kintaiMasterData["本日日付"] = $dao->getRoundDay("", "", $kintaiMasterData);
@@ -737,10 +770,11 @@ class Tbf230Controller extends BaseAspitKintaiController
             // error
             $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
             $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
-            $this->logger->error('Tbf230Controller->getTimeRecorderDisplayJsonData：dao->selectTimeRecorderDisplayData：' . strval($e));
+            $this->logger->error('Tbf230Controller->getTimeRecorderDisplayJsonData：dao->selectTimeRecorderDisplayData：' . $e);
         }
 
         //返却形式をJSON指定
+        /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */
         $this->response->type('json');
 
         //結果返却
@@ -771,6 +805,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             $layerTitle = "勤務する部署を選択してください";
         }
 
+        $bushoList = [];
         try {
             // 打刻区分の取得
             $dakokuKubunList = $dao->getDakokuKubun();
@@ -787,7 +822,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             // error
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
-            $this->logger->error('Tbf230Controller->loadView03：dao->selectBushoList：' . strval($e));
+            $this->logger->error('Tbf230Controller->loadView03：dao->selectBushoList：' . $e);
         }
 
         //View変数の初期化
@@ -854,7 +889,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             // error
             $errorInfo["isError"] = "1";
             $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
-            $this->logger->error('Tbf230Controller->getBeforeLoadView04：' . strval($e));
+            $this->logger->error('Tbf230Controller->getBeforeLoadView04：' . $e);
         }
 
         //View変数の初期化
@@ -892,7 +927,7 @@ class Tbf230Controller extends BaseAspitKintaiController
 
         try {
             // パスワード変更処理
-            if ($request["hidView04ChangePasswordKubun"] === Tbf230Dao::CHANGE_PASSWORD_EMPLOYEE) {
+            if ($request["hidView04ChangePasswordKubun"] === TimeRecorderDao::CHANGE_PASSWORD_EMPLOYEE) {
                 $realEmployeeCode = $dao->selectRealEmployeeCode($request["hidView04KigyoCode"], $request["hidView04EmployeeCode"]);
             } else {
                 $realEmployeeCode = "";
@@ -906,12 +941,12 @@ class Tbf230Controller extends BaseAspitKintaiController
         } catch (AspitNoRecordException $e) {
             $errorInfo["errorType"] = "1";
             $errorInfo["message"] = $this->getMessage(CODE_NO_RECORD);
-            $this->logger->error('Tbf230Controller->updatePassword：' . strval($e));
+            $this->logger->error('Tbf230Controller->updatePassword：' . $e);
         } catch (AspitException $e) {
             // error
             $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
             $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
-            $this->logger->error('Tbf230Controller->updatePassword：' . strval($e));
+            $this->logger->error('Tbf230Controller->updatePassword：' . $e);
         }
 
         //View変数の初期化
@@ -991,7 +1026,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             // error
             $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
             $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
-            $this->logger->error('Tbf230Controller->updateGps：' . strval($e));
+            $this->logger->error('Tbf230Controller->updateGps：' . $e);
         }
 
         //View変数の初期化
@@ -1020,7 +1055,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             // error
             $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
             $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
-            $this->logger->error('Tbf230Controller->updateGps：' . strval($e));
+            $this->logger->error('Tbf230Controller->updateGps：' . $e);
         }
 
         //View変数の初期化
@@ -1041,21 +1076,211 @@ class Tbf230Controller extends BaseAspitKintaiController
         $errorInfo = ["errorType" => "0", "message" => ""];
 
         // タイムレコーダー情報取得
+        $list = [];
         try {
             $list = $dao->selectTimeRecorderMessageList($request["hidKigyoCode"], $request["hidTenpoCode"]);
         } catch (AspitException $e) {
             // error
             $errorInfo["errorType"] = $e->isSystemRetryPossible() ? "1" : "2";
             $errorInfo["message"] = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
-            $this->logger->error('Tbf230Controller->getTimeRecorderMessageJsonData：dao->selectTimeRecorderMessageList：' . strval($e));
+            $this->logger->error('Tbf230Controller->getTimeRecorderMessageJsonData：dao->selectTimeRecorderMessageList：' . $e);
         }
 
         //返却形式をJSON指定
+        /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */
         $this->response->type('json');
 
         //結果返却
         $this->set(compact('list', 'request', 'errorInfo'));
     }
+
+
+    //region 顔登録関連
+
+    /**
+     * 「顔登録（パスワード入力・パスワード変更）」レイヤ表示
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/load-view06-layer で呼ばれる。
+     */
+    public function loadView06Layer()
+    {
+        $this->logger->operation('顔登録（パスワード入力・パスワード変更）レイヤ表示');
+        $this->logger->debug('Tbf230Controller->loadView06Layer：顔登録（パスワード入力・パスワード変更）レイヤ表示処理');
+
+        $dao = new JomonApiDao($this);
+        $aspitSession = $this->getAspitSession();
+
+        try {
+            $isInput = $dao->selectMJomonPassword($aspitSession->workComCode(), $aspitSession->workBrcCode()) > '';
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tbf230Controller->loadView06Layer', $e);
+            $isInput = false;
+        }
+
+        //View変数の初期化
+        $this->set(compact('isInput'));
+    }
+
+    /**
+     * 「顔登録（パスワード入力）」レイヤの静紋パスワード検証処理
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/get-validate-jomon-password で呼ばれる。
+     */
+    public function getValidateJomonPassword()
+    {
+        $this->logger->operation('静紋パスワード検証');
+        $this->logger->debug('Tbf230Controller->getValidateJomonPassword：静紋パスワード検証処理' . var_export($this->request->getData(), TRUE));
+
+        $dao = new JomonApiDao($this);
+        $aspitSession = $this->getAspitSession();
+
+        try {
+            $password = $this->request->getData('password');
+            if ($dao->selectMJomonPassword($aspitSession->workComCode(), $aspitSession->workBrcCode()) === $password) {
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_DB_ERROR;
+            }
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tbf230Controller->getValidateJomonPassword', $e);
+            $resultCode = CODE_DB_ERROR;
+        }
+
+        //View変数の初期化
+        $this->set(compact('resultCode'));
+    }
+
+    /**
+     * 「顔登録（パスワード変更）」レイヤの静紋パスワード更新処理
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/update-jomon-password で呼ばれる。
+     */
+    public function updateJomonPassword()
+    {
+        $this->logger->operation('静紋パスワード更新');
+        $this->logger->debug('Tbf230Controller->updateJomonPassword：静紋パスワード更新処理' . var_export($this->request->getData(), TRUE));
+
+        $dao = new JomonApiDao($this);
+        $aspitSession = $this->getAspitSession();
+
+        try {
+            $password = $this->request->getData('newPassword');
+            $this->transaction(function () use ($dao, $aspitSession, $password) {
+                $kigyoCode = $aspitSession->workComCode();
+                $tenpoCode = $aspitSession->workBrcCode();
+                $request = ['KigyoCode' => $kigyoCode, 'JomonCode' => $password, 'UserId' => $aspitSession->logonUserId()];
+                $updateDate = date_create()->format(DateTimeUtility::DATE_TIME);
+                $dao->deleteMJomonPassword($kigyoCode, $tenpoCode);
+                $dao->insertMJomonPassword($request, $tenpoCode, $updateDate);
+            });
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+        } catch (AspitException $e) {
+            $this->logger->error('Tbf230Controller->updateJomonPassword', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //View変数の初期化
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+
+    /**
+     * 顔登録レイヤ表示
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/load-view07-layer で呼ばれる。
+     */
+    public function loadView07Layer()
+    {
+        $this->logger->operation('顔登録レイヤ表示');
+        $this->logger->debug('Tbf230Controller->loadView07Layer：顔登録レイヤ表示処理');
+    }
+
+    /**
+     * 従業員検索
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/get-search-employee で呼ばれる。
+     */
+    public function getSearchEmployee()
+    {
+        $this->logger->operation('従業員検索');
+        $this->logger->debug('Tbf230Controller->getSearchEmployee：従業員検索処理' . var_export($this->request->getData(), TRUE));
+
+        $dao = new Tbf230Dao($this);
+        $aspitSession = $this->getAspitSession();
+
+        try {
+            //まず従業員検索
+            $kigyoCode = $aspitSession->workComCode();
+            $employee = $dao->selectEmployee($kigyoCode, '', $this->request->getData('displayShainCode'));
+            $maxNumberOfPattern = $dao->selectMaxNumberOfPattern($kigyoCode);
+            $result = [
+                'resultCode'         => CODE_SUCCESSFUL,
+                'kigyoCode'          => $employee['企業CD'],
+                'shainCode'          => $employee['社員CD'],
+                'shainName'          => $employee['氏名'],
+                'displayShainCode'   => $employee['表示用社員CD'],
+                'maxNumberOfPattern' => $maxNumberOfPattern,
+            ];
+        } catch (AspitNoRecordException $e) {
+            $result = ['resultCode' => CODE_NO_RECORD, 'resultMessage' => $e->getMessage()];
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tbf230Controller->getSearchEmployee', $e);
+            $result = ['resultCode' => CODE_DB_ERROR, 'resultMessage' => $e->getMessage()];
+        }
+
+        //View変数の初期化
+        $this->set($result);
+    }
+
+
+    /**
+     * 顔撮影レイヤ表示
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/load-view08-layer で呼ばれる。
+     */
+    public function loadView08Layer()
+    {
+        $this->logger->operation('顔撮影レイヤ表示');
+        $requestData = $this->request->getData();
+        $this->logger->debug('Tbf230Controller->loadView08Layer：顔撮影レイヤ表示処理' . var_export($requestData, TRUE));
+        //View変数の初期化
+        $this->set($requestData);
+    }
+
+
+    /**
+     * 顔認証レイヤ表示
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/load-view09-layer で呼ばれる。
+     */
+    public function loadView09Layer()
+    {
+        $this->logger->operation('顔撮影レイヤ表示');
+        $requestData = $this->request->getData() + ['hidEmployeeCode' => '', 'inputEmployeeCode' => ''];
+        $this->logger->debug('Tbf230Controller->loadView09Layer：顔撮影レイヤ表示処理：' . $requestData["hidEmployeeCode"] . '：' . $requestData["inputEmployeeCode"]);
+
+        $dao = new Tbf230Dao($this);
+        $kigyoCode = $this->getWorkComCode();
+        $shainCode = 0;
+        $shainName = '';
+
+        // 社員CD取得
+        try {
+            $employee = $dao->selectEmployee($kigyoCode, $requestData["hidEmployeeCode"], $requestData["inputEmployeeCode"]);
+            $shainCode = $employee["社員CD"];
+            $shainName = $employee["氏名"];
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+        //View変数の初期化
+        $this->set(compact('kigyoCode', 'shainCode', 'shainName', 'resultCode', 'resultMessage'));
+    }
+    //endregion
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
@@ -1063,13 +1288,13 @@ class Tbf230Controller extends BaseAspitKintaiController
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event)
+    public function beforeRender(Event $event): ?Response
     {
         //BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
-    //↓以下の３つは各画面で個別に実装する事。
+    //region 画面の仕様に合わせて実装が必要な３メソッド
 
     /**
      * FCModeの返却。
@@ -1112,4 +1337,5 @@ class Tbf230Controller extends BaseAspitKintaiController
         }
         return $this->baseDate;
     }
+    //endregion
 }
