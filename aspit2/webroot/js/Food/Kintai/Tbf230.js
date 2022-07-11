@@ -21,6 +21,7 @@
 /*global URL_GET_VALIDATE_JOMON_PASSWORD: false */
 /*global URL_UPDATE_JOMON_PASSWORD: false */
 /*global URL_GET_SEARCH_EMPLOYEE: false */
+/*global URL_GET_TIMESTAMP: false */
 /*global URL_GET_PERSON_IMAGE: false */
 /*global URL_DELETE_PERSON: false */
 /*global URL_CREATE_PERSON: false */
@@ -1580,19 +1581,28 @@ function asExecuteDakoku() {
     switch (PERSONAL_AUTH_METHOD_FLG) {
         case FACE:
         case ALWAYS_FACE:
-            if (moment().unix() >= faceLimitTimeStamp) {
-                alert("認証から120秒以上が経過しました。再度認証し直してください。");
-                // 従業員情報・ボタン情報・打刻情報リセット
-                asResetEmployeeInfo(false);
-                asResetButtonInfo();
-                asResetHiddenDakokuInfo();
-                return;
-            }
+            aspit.ajaxJSON({
+                name: "asExecuteDakoku"
+                , url: URL_GET_TIMESTAMP
+                , success: function (jsonData) { // 正常系処理
+                    if (jsonData.timeStamp <= faceLimitTimeStamp) {
+                        //更新実行
+                        asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null));
+                    } else {
+                        alert("認証から120秒以上が経過しました。再度認証し直してください。");
+                        // 従業員情報・ボタン情報・打刻情報リセット
+                        asResetEmployeeInfo(false);
+                        asResetButtonInfo();
+                        asResetHiddenDakokuInfo();
+                    }
+                }
+            });
+            break;
+        default:
+            //更新実行
+            asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null));
             break;
     }
-
-    //更新実行
-    asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null));
 }
 
 /**
@@ -3403,7 +3413,7 @@ function asIdentifyView09(kigyoCode, shainCode) {
                     //OK=> 従業員のタイムレコーダー情報の取得
                     asGetTimeRecorderData(aspit.getFormData($("#formTimeRecorder")));
                     $("#hidIdentificationId").val(data.identificationId);
-                    faceLimitTimeStamp = moment().add(120, "seconds").unix();
+                    faceLimitTimeStamp = data.faceLimitTimeStamp;
                 } else {
                     switch (data.errorCode) {
                         case 1:
@@ -3512,7 +3522,7 @@ function asIdentifyAlways() {
                     $("#hidEmployeeCode").val(data.shainCode);
                     $("#hidIdentificationId").val(data.identificationId);
                     asGetTimeRecorderData(aspit.getFormData($("#formTimeRecorder")));
-                    faceLimitTimeStamp = moment().add(120, "seconds").unix();
+                    faceLimitTimeStamp = data.faceLimitTimeStamp;
                 } else {
                     switch (data.errorCode) {
                         case 1:
