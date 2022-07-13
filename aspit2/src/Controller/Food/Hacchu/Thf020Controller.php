@@ -50,11 +50,12 @@ use App\Controller\Food\Hacchu\Item\Thf020ItemForLogger;
  * @version  Rev 21.2.3   No.228 【保守対応】発注入力特定食材の誤作動（help-6288） by 鈴木
  * @version  Rev 21.9.3   No.261 発注支援機能の強化（s-1122） by 鈴木
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
+ * @version  Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by 中間
  */
 class Thf020Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '22.3.10';
+    const REVISION = '22.7.7';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
