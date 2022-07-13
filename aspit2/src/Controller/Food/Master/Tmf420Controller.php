@@ -45,12 +45,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version  Rev 19.6.11  JS入力チェック処理の修正 by 吉村
  * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version  Rev 22.7.7   V2A9-301 iOS15・iPadOS15対応(s-1139) by 中間
  */
 class Tmf420Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '20.1.20';
+    const REVISION = '22.7.7';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。 */
