@@ -1336,7 +1336,6 @@ table.search-layer-file-table tbody tr:nth-child(1) td:nth-child(2) {
 
 table.search-layer-detail-table {
     width: 100%;
-    table-layout: fixed;
     border-radius: 5px;
     box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
 }
@@ -1359,7 +1358,6 @@ table.search-layer-detail-table tbody tr td {
     background-color: white;
     border: 1px solid #cccccc;
     vertical-align: middle;
-    word-wrap: break-word;
 }
 
 /*明細表示テーブルの明細行の奇数行のセル*/
