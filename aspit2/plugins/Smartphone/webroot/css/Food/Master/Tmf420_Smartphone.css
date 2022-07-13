@@ -5,6 +5,7 @@
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version Rev 22.7.7   V2A9-301 iOS15・iPadOS15対応(s-1139) by 中間
  */
 
 body {
@@ -79,9 +80,17 @@ div.nengappi-container {
 }
 
 #shokuzaiCodeRangeArea input {
+    width: 100%;
     max-width: 120px;
     margin-top: 5px;
     margin-right: 16px;
+    box-sizing: border-box;
+}
+
+#shokuzaiCodeListArea textarea {
+    resize: none;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 #noSelectDateBaseDate {
