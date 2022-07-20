@@ -173,7 +173,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             $gps = $dao->selectGpsMasterData($kigyoCode, $tenpoCode, $isPc);
 
             //B_WEBタイムレコーダーログイン情報から保持情報取得
-            $beforeCookieId = $this->Cookie->read('CookieTimeRecorderId');
+            $beforeCookieId = $this->Cookie->read('CookieTimeRecorderId') ?? '';
             $timeRecorderLoginInfo = $dao->selectTimeRecorderLoginInfo($beforeCookieId);
             $nowCookieId = $timeRecorderLoginInfo["cookie_id"];
             if ($timeRecorderLoginInfo["exist_data"]) {
