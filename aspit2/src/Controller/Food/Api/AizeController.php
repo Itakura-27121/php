@@ -357,6 +357,8 @@ class AizeController extends BaseAspitKintaiController
 
         //マスタ顔画像マスタに登録
         $dao->insertMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $patternId, $apiResponse['person_id']);
+        //[L_マスタ顔画像変更履歴]に登録
+        $dao->insertLMasterFaceImageChangeHistory($requestData['kigyoCode'], $requestData['shainCode'], $patternId, AizeDao::EXEC_KUBUN_INSERT);
 
         //正常終了
         return ['result' => true, 'resultMessage' => ''];
@@ -449,6 +451,8 @@ class AizeController extends BaseAspitKintaiController
 
         //マスタ顔画像マスタのレコード削除
         $dao->deleteMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $requestData['patternId']);
+        //[L_マスタ顔画像変更履歴]に登録
+        $dao->insertLMasterFaceImageChangeHistory($requestData['kigyoCode'], $requestData['shainCode'], $requestData['patternId'], AizeDao::EXEC_KUBUN_DELETE);
 
         //正常終了
         return ['result' => true, 'resultMessage' => ''];

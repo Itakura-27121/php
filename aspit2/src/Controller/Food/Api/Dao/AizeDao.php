@@ -222,6 +222,46 @@ SQL;
         return $stmt->executeSql();
     }
 
+    /**
+     * [L_マスタ顔画像変更履歴]への登録処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @param int    $patternId パターンID
+     * @param int    $execKubun 処理区分
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertLMasterFaceImageChangeHistory(string $kigyoCode, string $shainCode, int $patternId, int $execKubun): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_マスタ顔画像変更履歴]
+([企業CD]
+,[社員CD]
+,[パターンID]
+,[変更日時]
+,[変更区分]
+,[変更ユーザID])
+VALUES
+(:kigyoCode
+,:shainCode
+,:patternId
+,FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss')
+,:execKubun
+,:userId
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+        $stmt->bindIntValue('patternId', $patternId);
+        $stmt->bindIntValue('execKubun', $execKubun);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        //DELETE実行
+        return $stmt->executeSql();
+    }
 
     /**
      * [L_認証時顔画像].[identification_id]の取得処理。
