@@ -1587,6 +1587,7 @@ function asExecuteDakoku() {
             aspit.ajaxJSON({
                 name: "asExecuteDakoku"
                 , url: URL_GET_TIMESTAMP
+                , data: aspit.getFormData()
                 , success: function (jsonData) { // 正常系処理
                     if (jsonData.timeStamp <= faceLimitTimeStamp) {
                         //更新実行
