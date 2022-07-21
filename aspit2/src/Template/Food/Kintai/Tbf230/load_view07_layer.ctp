@@ -33,6 +33,7 @@ use App\View\AspitFoodView;
                 <?= $this->Form->create(NULL, ['id' => 'formView07', 'type' => 'post']); ?>
                 <div class="c-member-search_label">
                     <input type="text" id="view07EmployeeCode" name="displayShainCode" value="" placeholder="従業員コード" class="c-member-search_input" style="width: 300px; height: 35px">
+                    <input type="text" name="dummy" class="display-none">
                     <button type="button" id="view07SearchEmployeeButton" class="c-member-search_submit text-button">検索</button>
                 </div>
                 <?= $this->Form->end(); ?>
