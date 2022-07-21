@@ -295,6 +295,9 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "view07SearchEmployeeButton":
                 //顔登録レイヤ・従業員検索
+                if (!aspit.validateNotEmpty($("#view07EmployeeCode"), "従業員コード")) {
+                    break;
+                }
                 as_SearchEmployeeView07(aspit.getFormData(formView07));
                 break;
             case "actionShoot1":
