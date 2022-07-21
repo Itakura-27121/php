@@ -17,7 +17,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Component\AspitAuthComponent;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf380Dao;
@@ -221,14 +220,10 @@ class Tbf380Controller extends BaseAspitKintaiController
                 case 'person':
                     $patternIdList = $dao->selectPatternIdList($row['企業CD'], $row['社員CD']);
                     foreach ($patternIdList as $patternId) {
-                        try {
-                            $faceImageList[] = [
-                                'patternId' => $patternId,
-                                'fileUrl'   => $this->getPersonImage($row['企業CD'], $row['社員CD'], $patternId),
-                            ];
-                        } catch (AspitException $e) {
-                            $this->logger->error('Tbf380Controller->loadLayerFaceImage：マスタ顔画像取得エラー', $e);
-                        }
+                        $faceImageList[] = [
+                            'patternId' => $patternId,
+                            'apiUrl'    => $this->getPersonImageUrl($row['企業CD'], $row['社員CD'], $patternId),
+                        ];
                     }
                     if (empty($faceImageList)) {
                         $message = 'マスタ顔画像が登録されていません';
@@ -244,15 +239,10 @@ class Tbf380Controller extends BaseAspitKintaiController
                             $dakokuMessage = 'この認証は失敗しています。';
                         }
                     }
-                    try {
-                        $faceImageList[] = [
-                            'patternId' => '',
-                            'fileUrl'   => $this->getIdentityImage($row['企業CD'], $row['社員CD'], $row['認証日時']),
-                        ];
-                    } catch (AspitException $e) {
-                        $this->logger->error('Tbf380Controller->loadLayerFaceImage：認証時顔画像取得エラー', $e);
-                        $message = '認証時顔画像が登録されていません';
-                    }
+                    $faceImageList[] = [
+                        'patternId' => '',
+                        'apiUrl'    => $this->getIdentityImageUrl($row['企業CD'], $row['社員CD'], $row['認証日時']),
+                    ];
                     break;
             }
 
@@ -267,79 +257,29 @@ class Tbf380Controller extends BaseAspitKintaiController
     }
 
     /**
-     * 登録されたマスタ顔画像を取得する。
+     * 登録されたマスタ顔画像取得用のAPIURLを取得する。
      *
      * @param string $kigyoCode 企業CD
      * @param string $shainCode 社員CD
      * @param string $patternId パターンID
-     * @return string 画像URL
-     * @throws AspitException API呼び出し失敗時
+     * @return string APIURL
      */
-    private function getPersonImage(string $kigyoCode, string $shainCode, string $patternId): string
+    private function getPersonImageUrl(string $kigyoCode, string $shainCode, string $patternId): string
     {
-        return $this->getImageUrl(AspitPath::getBaseUrlOfPhp() . '/food/api/aize/get-person-image?kigyoCode=' . urlencode($kigyoCode) . '&shainCode=' . urlencode($shainCode) . '&patternId=' . urlencode($patternId));
+        return (AspitPath::getBaseUrlOfPhp() . '/food/api/aize/get-person-image?kigyoCode=' . urlencode($kigyoCode) . '&shainCode=' . urlencode($shainCode) . '&patternId=' . urlencode($patternId));
     }
 
     /**
-     * 登録された打刻時顔画像を取得する。
+     * 登録された打刻時顔画像取得用のAPIURLを取得する。
      *
      * @param string $kigyoCode              企業CD
      * @param string $shainCode              社員CD
      * @param string $identificationDateTime 認証日時
-     * @return string 画像URL
-     * @throws AspitException API呼び出し失敗時
+     * @return string APIURL
      */
-    private function getIdentityImage(string $kigyoCode, string $shainCode, string $identificationDateTime): string
+    private function getIdentityImageUrl(string $kigyoCode, string $shainCode, string $identificationDateTime): string
     {
-        return $this->getImageUrl(AspitPath::getBaseUrlOfPhp() . '/food/api/aize/get-identify-image?kigyoCode=' . urlencode($kigyoCode) . '&shainCode=' . urlencode($shainCode) . '&identificationDateTime=' . urlencode($identificationDateTime));
-    }
-
-    /**
-     * 画像取得APIの呼び出し処理。
-     *
-     * @param string $url URL
-     * @return string 画像URL
-     * @throws AspitException API呼び出し失敗時
-     */
-    private function getImageUrl(string $url): string
-    {
-        $this->logger->debug('Tbf380Controller->getImageUrl()：' . $url);
-        $curl = curl_init();
-        try {
-            $cookie = [];
-            $cookie[] = AspitAuthComponent::COOKIE_ASPIT_ID . '=' . $this->Cookie->read(AspitAuthComponent::COOKIE_ASPIT_ID) . ';';
-            $cookie[] = AspitAuthComponent::COOKIE_SESSION_UPDATE . '=' . $this->Cookie->read(AspitAuthComponent::COOKIE_SESSION_UPDATE) . ';';
-            $cookie[] = AspitAuthComponent::COOKIE_MENU_ID . '=' . $this->Cookie->read(AspitAuthComponent::COOKIE_MENU_ID) . ';';
-            $header = ['Cookie: ' . implode(' ', $cookie)];
-            $options = [
-                CURLOPT_URL            => $url,
-                CURLOPT_CUSTOMREQUEST  => 'GET',
-                CURLOPT_SSL_VERIFYPEER => false,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_HTTPHEADER     => $header,
-            ];
-            curl_setopt_array($curl, $options);
-            $apiResult = curl_exec($curl);
-
-            if ($apiResult === false) {
-                //API呼び出し失敗
-                throw new AspitException(curl_error($curl));
-            }
-            $responseCode = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-            //$this->logger->debug('AizeController->callAizeApi：RESPONSE_CODE=' . $responseCode);
-            if ($responseCode >= 200 && $responseCode < 400) {
-                $apiResponse = json_decode($apiResult, true);
-                if ($apiResponse['result']) {
-                    return $apiResponse['fileUrl'];
-                } else {
-                    throw new AspitException($apiResponse['resultMessage']);
-                }
-            } else {
-                throw new AspitException($apiResult);
-            }
-        } finally {
-            curl_close($curl);
-        }
+        return (AspitPath::getBaseUrlOfPhp() . '/food/api/aize/get-identify-image?kigyoCode=' . urlencode($kigyoCode) . '&shainCode=' . urlencode($shainCode) . '&identificationDateTime=' . urlencode($identificationDateTime));
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド

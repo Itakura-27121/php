@@ -487,6 +487,22 @@ function as_loadLayerFaceImage(vData) {
         , url: URL_LOAD_LAYER_FACE_IMAGE
         , data: vData
         , success: function () {
+            $("#detailArea_loadLayerFaceImage img").each(function() {
+                var $img = $(this);
+                aspit.ajaxJSON({
+                    name: "as_loadLayerFaceImage_loadImage"
+                    , url: $img.data("url")
+                    , type: "GET"
+                    , success: function (json) {
+                        if (json["result"]) {
+                            $img.attr("src", json["fileUrl"]);
+                        } else {
+                            $img.after(json["resultMessage"]);
+                            $img.remove();
+                        }
+                    }
+                });
+            });
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel, 50);
         }

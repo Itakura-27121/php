@@ -79,7 +79,7 @@ use App\View\AspitFoodView;
             <div class="flexbox-space-between">
                 <?php foreach ($faceImageList as $faceImage): ?>
                     <div class="face-image-container" id="faceImageContainer_<?= h($faceImage['patternId']) ?>">
-                        <img src="<?= h($faceImage['fileUrl']) ?>" alt="<?= h($row['氏名']) ?>">
+                        <?= $this->Html->image('icon/LoadingWait.gif', ['alt' => h($row['氏名']), 'data-url' => $faceImage['apiUrl']]); ?>
                         <?php if ($requestData['imageType'] === 'person'): ?>
                             <div class="text-button command-important command-button delete-master-face-image"
                                  data-kigyo-code="<?= h($row['企業CD']) ?>" data-shain-code="<?= h($row['社員CD']) ?>"
