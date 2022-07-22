@@ -160,8 +160,8 @@ class AizeController extends BaseAspitKintaiController
         try {
             $responseData = $this->identifyLogic($requestData);
         } catch (AspitException $e) {
-            $this->logger->error('AizeController->identify：', $e);
             //異常終了
+            $this->logger->error('AizeController->identify：', $e);
             $responseData = ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage(), 'shainCode' => '', 'identificationId' => ''];
         }
 
@@ -282,7 +282,7 @@ class AizeController extends BaseAspitKintaiController
         } catch (AspitException $e) {
             //異常終了
             $this->logger->error('AizeController->createPerson：', $e);
-            $responseData = ['result' => false, 'resultMessage' => $e->getMessage()];
+            $responseData = ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage()];
         }
 
         //結果返却
@@ -388,7 +388,7 @@ class AizeController extends BaseAspitKintaiController
         } catch (AspitException $e) {
             //異常終了
             $this->logger->error('AizeController->deletePerson：', $e);
-            $responseData = ['result' => false, 'resultMessage' => $e->getMessage()];
+            $responseData = ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage()];
         }
 
         //結果返却
@@ -438,13 +438,18 @@ class AizeController extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $this->logger->error('AizeController->deletePersonLogic：', $e);
             $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId);
-            return ['result' => false, 'errorCode' => 3, 'resultMessage' => $e->getMessage()];
+            return ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage()];
         }
         if ($responseCode < 200 || $responseCode >= 400) {
             $apiResponse = json_decode($apiResult, true);
             $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId);
             $this->logger->error('AizeController->deletePersonLogic：' . $apiResponse['message']);
-            return ['result' => false, 'errorCode' => 3, 'resultMessage' => $apiResponse['message']];
+            if ($apiResponse['code'] === 'not_found_person_id') {
+                $errorCode = 3;
+            } else {
+                $errorCode = 2;
+            }
+            return ['result' => false, 'errorCode' => $errorCode, 'resultMessage' => $apiResponse['message']];
         }
 
         $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_SUCCESS, $personId);
@@ -482,7 +487,7 @@ class AizeController extends BaseAspitKintaiController
         } catch (AspitException $e) {
             //異常終了
             $this->logger->error('AizeController->getPersonImage：', $e);
-            $responseData = ['result' => false, 'resultMessage' => $e->getMessage(), 'fileUrl' => ''];
+            $responseData = ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage(), 'fileUrl' => ''];
         }
 
         //結果返却
@@ -576,7 +581,7 @@ class AizeController extends BaseAspitKintaiController
         } catch (AspitException $e) {
             //異常終了
             $this->logger->error('AizeController->getIdentifyImage：', $e);
-            $responseData = ['result' => false, 'resultMessage' => $e->getMessage(), 'fileUrl' => ''];
+            $responseData = ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage(), 'fileUrl' => ''];
         }
 
         //結果返却
