@@ -11,6 +11,8 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var bool          $isInput
+ * @var int           $resultCode
+ * @var string        $resultMessage
  *
  * @version Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  */
@@ -100,5 +102,5 @@ use App\View\AspitFoodView;
     </div><!--content-->
 </div><!--popup-->
 
-
-
+<input type="hidden" id="view06Layer_resultCode" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="view06Layer_resultMessage" value="<?= h($resultMessage) ?>"/>
