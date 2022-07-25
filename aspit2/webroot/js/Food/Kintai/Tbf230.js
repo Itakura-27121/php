@@ -3248,7 +3248,7 @@ function asDeletePerson(kigyoCode, shainCode, displayShainCode, patternId) {
         , success: function (json) { // 正常系処理
             if (json.result) {
                 //OK
-                asCreatePerson(data.kigyoCode, data.shainCode, displayShainCode);
+                asCreatePerson(kigyoCode, shainCode, displayShainCode);
             } else {
                 //NG
                 switch (json.errorCode) {
