@@ -2895,6 +2895,10 @@ function as_loadView06Layer(vData) {
         , data: vData
         , success: function () {
             //レイヤを初期化して表示
+            if (+$("#view06Layer_resultCode").val() !== CODE_SUCCESSFUL) {
+                alert($("#view06Layer_resultMessage").val());
+                return;
+            }
             aspit.openLayer(xLayerLevel, 100);
         }
         , complete: function () {
@@ -3346,6 +3350,10 @@ function as_loadView09Layer() {
         , data: xData
         , success: function () {
             //レイヤを初期化して表示
+            if (+$("#view09Layer_resultCode").val() !== CODE_SUCCESSFUL) {
+                alert($("#view09Layer_resultMessage").val());
+                return;
+            }
             try {
                 var video = document.querySelector("#view09Camera");
                 var constraints = {

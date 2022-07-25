@@ -1113,13 +1113,17 @@ class Tbf230Controller extends BaseAspitKintaiController
 
         try {
             $isInput = $dao->selectMJomonPassword($aspitSession->workComCode(), $aspitSession->workBrcCode()) > '';
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tbf230Controller->loadView06Layer', $e);
             $isInput = false;
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
         }
 
         //View変数の初期化
-        $this->set(compact('isInput'));
+        $this->set(compact('isInput', 'resultCode', 'resultMessage'));
     }
 
     /**
