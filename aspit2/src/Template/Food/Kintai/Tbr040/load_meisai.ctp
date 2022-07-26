@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
  * @var array         $meisaiDataListTotal
  * @var array         $meisaiOuenDataListTotal
  * @var string        $newPageKey
- * @version  Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
+ * @version Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
  * @version  Rev 22.7.5   V2A9-285 勤怠集計表（従業員）における所属店舗表示の仕様変更 by 大隈
  */
 ?>
@@ -156,8 +156,18 @@ use App\View\AspitFoodView;
             <tr>
                 <td rowspan="2" nowrap style="height: 65px;">従業員<br>コード</td>
                 <td rowspan="2" nowrap>氏名</td>
-                <td rowspan="2" nowrap>所属<br>店舗名</td>
                 <td rowspan="2" nowrap>区<br>分</td>
+                <td class="show-item tenpoName" rowspan="2" nowrap>
+                    <table class="noDisplayButton-table">
+                        <thead>
+                        <tr>
+                            <td>
+                                所属<br>店舗名
+                            </td>
+                        </tr>
+                        </thead>
+                    </table>
+                </td>
                 <td rowspan="2" nowrap>実労働<br>時間</td>
                 <td rowspan="2" nowrap>
                     <div id="showAllItem" class="reset-criteria-button text-button">
@@ -444,23 +454,23 @@ use App\View\AspitFoodView;
                                     <?= $this->AspitFood->hidden('fcMode', ['val' => h($meisaiFormData['fcMode']), 'class' => 'kintai-result-list-info']); ?>
                                 </div>
                             </td>
-                            <td class="show-item tenpoName tenpo-name" nowrap rowspan=<?= h($row['rowSpan_社員']) ?>>
-                                <span><?= h($row['所属店舗名称']) ?></span>
-                            </td>
                             <td class="shain-kubun" rowspan=<?= h($row['rowSpan_社員']) ?>>
                                 <span><?= h($row['社員区分名']) ?></span></td>
                         <?php endif; ?>
                         <?php if (h($row['適用区分']) === Tbr040Controller::APPLY_KUBUN_BASE || h($row['適用区分']) === Tbr040Controller::APPLY_KUBUN_OUEN): ?>
-                            <?php if (h($row['適用区分']) === Tbr040Controller::APPLY_KUBUN_BASE): ?>
-                                <?php /*適用区分：基本*/ ?>
-                                <?php $rowSpan = h($row['rowSpan_適用区分']); ?>
-                            <?php else: ?>
-                                <?php /*適用区分：応援*/ ?>
-                                <?php $rowSpan = '1'; ?>
-                            <?php endif; ?>
-                            <td class="work-time" rowspan=<?= h($rowSpan) ?>>
-                                <span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['実労働時間応援']) : h($row['実労働時間']) ?></span>
-                            </td>
+                        <?php if (h($row['適用区分']) === Tbr040Controller::APPLY_KUBUN_BASE): ?>
+                        <?php /*適用区分：基本*/ ?>
+                        <?php $rowSpan = h($row['rowSpan_適用区分']); ?>
+                        <?php else: ?>
+                        <?php /*適用区分：応援*/ ?>
+                        <?php $rowSpan = '1'; ?>
+                        <?php endif; ?>
+                        <td class="show-item tenpoName tenpo-name" nowrap rowspan=<?= h($rowSpan) ?>>
+                            <span><?= h($row['所属店舗名称']) ?></span>
+                        </td>
+                        <td class="work-time" rowspan=<?= h($rowSpan) ?>>
+                            <span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['実労働時間応援']) : h($row['実労働時間']) ?></span>
+                        </td>
                         <?php endif; ?>
                         <td class="apply-kubun"><span><?= h($row['適用区分名']) ?></span></td>
                         <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
@@ -559,9 +569,9 @@ use App\View\AspitFoodView;
                                 <?= $this->AspitFood->hidden('ouenKubun', ['val' => h($row['応援区分']), 'class' => 'kintai-result-list-info']); ?>
                             </div>
                         </td>
+                        <td class="record-cell-dakoku-time shain-kubun"><span><?= h($row['社員区分名']) ?></span></td>
                         <td class="record-cell-dakoku-time show-item tenpoName tenpo-name" nowrap>
                             <span><?= h($row['所属店舗名称']) ?></span></td>
-                        <td class="record-cell-dakoku-time shain-kubun"><span><?= h($row['社員区分名']) ?></span></td>
                         <td class="record-cell-dakoku-time work-time"><span><?= h($row['実労働時間応援']) ?></span></td>
                         <td class="record-cell-dakoku-time apply-kubun"><span><?= h($row['適用区分名']) ?></span></td>
                         <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
