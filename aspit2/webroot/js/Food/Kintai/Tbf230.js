@@ -3083,6 +3083,12 @@ function as_SearchEmployeeView07(vData) {
                 aspit.closeLoadingWait();
             }
         }
+        , error: function () {
+            //NG
+            alert(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
     });
 }
 
@@ -3162,17 +3168,23 @@ function as_loadView08Layer(data) {
                         facingMode: "user"
                     }
                 };
+                if (typeof navigator.mediaDevices === "undefined") {
+                    aspit.log("navigator.mediaDevicesが未定義のためカメラが使用できません", "as_loadView08Layer");
+                    alert("カメラが使用できません");
+                    return;
+                }
                 navigator.mediaDevices.getUserMedia(constraints)
                     .then(function (stream) {
                         video.srcObject = stream;
                         video.onloadedmetadata = function () {
                             video.play();
                         };
+                        aspit.openLayer(xLayerLevel, 100);
                     })
                     .catch(function (err) {
                         aspit.log(err.name + " : " + err.message, "as_loadView08Layer");
+                        alert("カメラが使用できません");
                     });
-                aspit.openLayer(xLayerLevel, 100);
             } catch (e) {
                 alert("カメラが使用できません");
             }
@@ -3364,17 +3376,23 @@ function as_loadView09Layer() {
                         facingMode: "user"
                     }
                 };
+                if (typeof navigator.mediaDevices === "undefined") {
+                    aspit.log("navigator.mediaDevicesが未定義のためカメラが使用できません", "as_loadView09Layer");
+                    alert("カメラが使用できません");
+                    return;
+                }
                 navigator.mediaDevices.getUserMedia(constraints)
                     .then(function (stream) {
                         video.srcObject = stream;
                         video.onloadedmetadata = function () {
                             video.play();
                         };
+                        aspit.openLayer(xLayerLevel, 100);
                     })
                     .catch(function (err) {
                         aspit.log(err.name + " : " + err.message, "as_loadView09Layer");
+                        alert("カメラが使用できません");
                     });
-                aspit.openLayer(xLayerLevel, 100);
             } catch (e) {
                 alert("カメラが使用できません");
             }
@@ -3487,6 +3505,7 @@ function as_initializeAuthenticationCamera() {
             })
             .catch(function (err) {
                 aspit.log(err.name + " : " + err.message, "as_initializeAuthenticationCamera");
+                alert("カメラが使用できません");
             });
         $faceAuthenticateButton.prop("disabled", false);
         return true;
