@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\View\AspitFoodView;
+use App\Common\Enum\UserType;
 
 /**
  * ・Viewクラス
@@ -66,9 +67,25 @@ use App\View\AspitFoodView;
                         個人認証方式
                     </td>
                     <td colspan="2">
-                        <?= $this->AspitFood->radio('ownerCertificationMethod', ['0' => 'なし', '1' => 'パスワード', '2' => '静紋', '3' => '静紋（常時）', '4' => '顔認証', '5' => '顔認証（常時）'], ['val' => $resultList['個人認証方式ﾌﾗｸﾞ']]); ?>
+                        <?php if ($resultList['MNT_AIZE_API管理'] == true) { ?>
+                            <?= $this->AspitFood->radio('ownerCertificationMethod', ['0' => 'なし', '1' => 'パスワード', '2' => '静紋', '3' => '静紋（常時）', '4' => '顔認証', '5' => '顔認証（常時）'], ['val' => $resultList['個人認証方式ﾌﾗｸﾞ']]); ?>
+                        <?php } else{ ?>
+                            <?= $this->AspitFood->radio('ownerCertificationMethod', ['0' => 'なし', '1' => 'パスワード', '2' => '静紋', '3' => '静紋（常時）'], ['val' => $resultList['個人認証方式ﾌﾗｸﾞ']]); ?>
+                        <?php } ?>
                     </td>
                 </tr>
+                <?php if ($resultList['設定対象'] == '企業基本設定' and $this->getAspitSession()->logonUserType() === UserType::ASPIT and $resultList['MNT_AIZE_API管理'] == true) { ?>
+                    <input type="hidden" id="mntAizeApiKanri" value="<?= h($resultList['MNT_AIZE_API管理']) ?>"/>
+                    <input type="hidden" id="beforeMaxPatternCount" value="<?= h($resultList['最大パターン登録数']) ?>"/>
+                    <tr>
+                        <td class="criteria-cell-label">
+                            最大パターン登録数
+                        </td>
+                        <td colspan="2">
+                            <?= $this->AspitFood->numberselect('maxPatternCount',  [1, 2], ['val' => $resultList['最大パターン登録数']]); ?>
+                        </td>
+                    </tr>
+                <?php } ?>
                 <tr>
                     <td rowspan="2" class="criteria-cell-label">
                         ボタン名称／表示
