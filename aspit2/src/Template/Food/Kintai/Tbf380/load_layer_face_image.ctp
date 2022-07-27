@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
  */
 ?>
 
-<div id="layerContainer_loadLayerFaceImage" class="base-color-border">
+<div id="layerContainer_loadLayerFaceImage">
     <div class="flexbox-space-between">
         <?php if ($requestData['imageType'] === 'identify'): ?>
             <div class="title-main">認証時顔画像</div>
