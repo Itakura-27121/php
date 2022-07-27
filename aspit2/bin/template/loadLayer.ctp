@@ -16,7 +16,7 @@ use App\View\AspitFoodView;
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
-<div id="layerContainer_{methodName}" class="base-color-border">
+<div id="layerContainer_{methodName}">
     <div class="flexbox-space-between">
         <div class="title-main">レイヤのサンプル（{methodName}）</div>
         <div>

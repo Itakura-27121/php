@@ -566,10 +566,12 @@ function as_deleteMasterFaceImage(vData, patternId) {
             if (json["result"]) {
                 //削除成功
                 $("#faceImageContainer_" + patternId).remove();
-                if ($("#detailArea_loadLayerFaceImage > div.face-image-container").length === 0) {
+                if ($("#detailArea_loadLayerFaceImage div.face-image-container").length === 0) {
                     $("#messageText_loadLayerFaceImage").html("マスタ顔画像が登録されていません");
-                    $("#messageContainer_loadLayerFaceImage").removeClass("display-none");
+                } else {
+                    $("#messageText_loadLayerFaceImage").html(getAspitMessage(CODE_DELETE_SUCCESSFUL));
                 }
+                $("#messageContainer_loadLayerFaceImage").removeClass("display-none");
             } else {
                 //削除エラー
                 $("#messageText_loadLayerFaceImage").html(json["resultMessage"]);
