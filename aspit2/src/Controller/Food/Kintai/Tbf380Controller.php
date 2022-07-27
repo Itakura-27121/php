@@ -76,7 +76,7 @@ class Tbf380Controller extends BaseAspitKintaiController
             $today = date_create_immutable('today');
             $searchFormData = [
                 'pageLimit'      => self::PAGE_LIMIT_DEFAULT,
-                'minYear'        => $today->modify('-1 year')->format('Y'),
+                'minYear'        => $today->modify('-2 year')->format('Y'),
                 'maxYear'        => $today->modify('+1 year')->format('Y'),
                 'targetDateFrom' => $today->format(DateTimeUtility::DATE),
                 'targetDateTo'   => $today->format(DateTimeUtility::DATE),
