@@ -188,6 +188,7 @@ function asInitialize(vResetFlg) {
         //フォームコンポーネントの初期化
         searchForm.reset();
     }
+    $("#employeeName").text("");
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     $(searchForm.identifyResult).val([aspit.loadCookie("identifyResult", 1)]);
