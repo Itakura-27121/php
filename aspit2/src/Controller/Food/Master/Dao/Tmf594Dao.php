@@ -529,7 +529,7 @@ SQL;
         //SQL構築
 
         $sql = <<<SQL
-  SELECT MAX(count)
+  SELECT ISNULL(MAX(count),0)
     FROM (  SELECT COUNT(*) AS count
               FROM M_マスタ顔画像 WITH(NOLOCK)
              WHERE 企業CD = :kigyoCode
