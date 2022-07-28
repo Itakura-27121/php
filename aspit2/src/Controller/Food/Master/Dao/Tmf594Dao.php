@@ -471,6 +471,7 @@ SELECT
 , ISNULL(M_ﾀｲﾑﾚｺｰﾀﾞｰ.[部署移動区分], 1) AS 部署移動区分
 , ISNULL(M_ﾀｲﾑﾚｺｰﾀﾞｰ.[勤怠一覧出力区分], 1) AS 勤怠一覧出力区分
 , ISNULL(M_ﾀｲﾑﾚｺｰﾀﾞｰ.[勤怠申請区分], 1) AS 勤怠申請区分
+, ISNULL(MNT_AIZE_API管理.[最大パターン登録数], 1) AS 最大パターン登録数
 FROM [M_企業] WITH(NOLOCK)
 LEFT JOIN M_店舗 WITH(NOLOCK)
 ON M_店舗.企業CD = M_企業.企業CD
@@ -478,6 +479,8 @@ AND M_店舗.店舗CD = :tenpoCode
 LEFT JOIN M_ﾀｲﾑﾚｺｰﾀﾞｰ  WITH(NOLOCK)
 ON M_ﾀｲﾑﾚｺｰﾀﾞｰ.企業CD = M_企業.企業CD
 AND M_ﾀｲﾑﾚｺｰﾀﾞｰ.店舗CD = ISNULL(M_店舗.店舗CD, 0)
+LEFT JOIN MNT_AIZE_API管理  WITH(NOLOCK)
+ON MNT_AIZE_API管理.企業CD = M_企業.企業CD
 WHERE M_企業.企業CD = :kigyoCode
 SQL;
 
@@ -490,6 +493,55 @@ SQL;
         } catch (AspitNoRecordException $e) {
             Throw new AspitDatabaseException($this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
         }
+    }
+
+    /**
+     * [MNT_AIZE_API管理]存在チェック
+     *
+     * @return bool 存在する場合、true
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectExistMntAizeApiKanri(): bool
+    {
+        //SQL構築
+
+        $sql = <<<SQL
+SELECT *
+FROM MNT_AIZE_API管理 WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_マスタ顔画像]登録数取得
+     *
+     * @return int マックス値
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectPatternCount(): int
+    {
+        //SQL構築
+
+        $sql = <<<SQL
+  SELECT MAX(count)
+    FROM (  SELECT COUNT(*) AS count
+              FROM M_マスタ顔画像 WITH(NOLOCK)
+             WHERE 企業CD = :kigyoCode
+          GROUP BY 企業CD,社員CD
+         )maxCount
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectCaluculateFirst();
     }
 
     /**
@@ -589,6 +641,51 @@ SQL;
         //SQL実行
         $rowCount = $stmt->executeSql();
         return $rowCount;
+    }
+
+    /**
+     * [MNT_AIZE_API管理]更新処理
+     *
+     * @param array  $dataList      更新用データ
+     * @return int 更新数
+     * @throws AspitDatabaseException
+     */
+    public function updateMntAizeApiKanri(array $dataList): int
+    {
+        $sql = <<<SQL
+UPDATE [MNT_AIZE_API管理]
+   SET [最大パターン登録数] = :maxPatternCount
+ WHERE [企業CD] = :kigyoCode
+
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('maxPatternCount', $dataList['maxPatternCount']);
+
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_マスタ顔画像]更新処理
+     *
+     * @throws AspitDatabaseException
+     */
+    public function updateKaoGazouMaster()
+    {
+        $sql = <<<SQL
+UPDATE [M_マスタ顔画像]
+   SET [person_id] = '1'
+ WHERE [企業CD] = :kigyoCode
+
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        //SQL実行
+        $stmt->executeSql();
     }
 
     /**
