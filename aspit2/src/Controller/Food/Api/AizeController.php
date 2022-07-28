@@ -14,6 +14,8 @@ use App\Controller\Food\Api\Dao\AizeDao;
 use App\Controller\Food\BaseAspitKintaiController;
 use Cake\Event\Event;
 use CURLFile;
+use ReflectionClass;
+use ReflectionException;
 
 /**
  * 顔認証で使用するAIZE連携用APIコントローラー。
@@ -340,7 +342,7 @@ class AizeController extends BaseAspitKintaiController
             [$responseCode, $apiResult] = $this->callAizeApi('/persons', 'POST', $apiData['ApiKey'], $params);
         } catch (AspitException $e) {
             $this->logger->error('AizeController->createPersonLogic：', $e);
-            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '');
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '', $this->getSimpleName($e), $e->getMessage());
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage()];
         }
         $apiResponse = json_decode($apiResult, true);
@@ -349,7 +351,7 @@ class AizeController extends BaseAspitKintaiController
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $apiResponse['message']];
         }
         if (!array_key_exists('person_id', $apiResponse)) {
-            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '');
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '', $apiResponse['code'], $apiResponse['message']);
             $this->logger->error('AizeController->createPersonLogic：' . $apiResponse['message']);
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $apiResponse['message']];
         }
@@ -437,12 +439,12 @@ class AizeController extends BaseAspitKintaiController
             [$responseCode, $apiResult] = $this->callAizeApi(sprintf('/persons/%s', $personId), 'DELETE', $apiData['ApiKey']);
         } catch (AspitException $e) {
             $this->logger->error('AizeController->deletePersonLogic：', $e);
-            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId);
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId, $this->getSimpleName($e), $e->getMessage());
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage()];
         }
         if ($responseCode < 200 || $responseCode >= 400) {
             $apiResponse = json_decode($apiResult, true);
-            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId);
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId, $apiResponse['code'], $apiResponse['message']);
             $this->logger->error('AizeController->deletePersonLogic：' . $apiResponse['message']);
             if ($apiResponse['code'] === 'not_found_person_id') {
                 $errorCode = 3;
@@ -719,6 +721,21 @@ class AizeController extends BaseAspitKintaiController
     private function setResponseAsJson($responseData)
     {
         $this->response = $this->getResponse()->withType('application/json')->withStringBody(json_encode($responseData));
+    }
+
+    /**
+     * 短いクラス名の取得
+     *
+     * @param mixed $obj 調べるオブジェクト
+     * @return string クラス名
+     */
+    private function getSimpleName($obj): string
+    {
+        try {
+            return (new ReflectionClass($obj))->getShortName();
+        } catch (ReflectionException $e) {
+            return get_class($obj);
+        }
     }
 
     //region 継承に伴い実装が必要な３メソッド（このコントローラーでは使用無し）
