@@ -220,7 +220,7 @@ class Tmf594Controller extends BaseAspitMasterController
 
             $resultList = $dao->selectTimeRecorderInputControl($requestData['tenpoCode']);
 
-            if ($this->getAspitSession()->logonUserType() === UserType::ASPIT ) {
+            if ($this->isAspit() and $resultList['設定対象'] === '企業基本設定') {
                 $resultList['MNT_AIZE_API管理'] = $dao->selectExistMntAizeApiKanri();
                 if($resultList['MNT_AIZE_API管理']){
                     $resultList['パターン登録数'] = $dao->selectPatternCount();
@@ -355,7 +355,7 @@ class Tmf594Controller extends BaseAspitMasterController
 
                 $dao->insertTimeRecorderInputControl($updateDataList);
 
-                if ($this->getAspitSession()->logonUserType() === UserType::ASPIT and $updateDataList['tenpoCode'] === '0' and $updateDataList['mntAizeApiKanri'] === '1') {
+                if ($this->isAspit() and $updateDataList['tenpoCode'] === '0' and $updateDataList['mntAizeApiKanri'] === '1') {
                     //[MNT_AIZE_API管理]更新処理
                     $dao->updateMntAizeApiKanri($updateDataList);
                     if ($updateDataList['beforeMaxPatternCount'] === '2' and $updateDataList['maxPatternCount'] === '1'){

@@ -529,11 +529,11 @@ SQL;
         //SQL構築
 
         $sql = <<<SQL
-  select max(count)
-    from (  select COUNT(社員CD) as count
-              from M_マスタ顔画像 WITH(NOLOCK)
-             where 企業CD = :kigyoCode
-          group by 企業CD,社員CD
+  SELECT MAX(count)
+    FROM (  SELECT COUNT(*) AS count
+              FROM M_マスタ顔画像 WITH(NOLOCK)
+             WHERE 企業CD = :kigyoCode
+          GROUP BY 企業CD,社員CD
          )maxCount
 SQL;
 

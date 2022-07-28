@@ -67,19 +67,19 @@ use App\Common\Enum\UserType;
                         個人認証方式
                     </td>
                     <td colspan="2">
-                        <?php if ($resultList['MNT_AIZE_API管理'] == true) { ?>
+                        <?php if ($resultList['MNT_AIZE_API管理']) { ?>
                             <?= $this->AspitFood->radio('ownerCertificationMethod', ['0' => 'なし', '1' => 'パスワード', '2' => '静紋', '3' => '静紋（常時）', '4' => '顔認証', '5' => '顔認証（常時）'], ['val' => $resultList['個人認証方式ﾌﾗｸﾞ']]); ?>
                         <?php } else{ ?>
                             <?= $this->AspitFood->radio('ownerCertificationMethod', ['0' => 'なし', '1' => 'パスワード', '2' => '静紋', '3' => '静紋（常時）'], ['val' => $resultList['個人認証方式ﾌﾗｸﾞ']]); ?>
                         <?php } ?>
                     </td>
                 </tr>
-                <?php if ($this->getAspitSession()->logonUserType() === UserType::ASPIT and $resultList['設定対象'] == '企業基本設定' and $resultList['MNT_AIZE_API管理'] == true) { ?>
-                    <input type="hidden" id="logonUserType" value="<?= h($this->getAspitSession()->logonUserType()) ?>"/>
-                    <input type="hidden" id="settingTarget" value="<?= h($resultList['設定対象']) ?>"/>
-                    <input type="hidden" name="mntAizeApiKanri" id="mntAizeApiKanri" value="<?= h($resultList['MNT_AIZE_API管理']) ?>"/>
-                    <input type="hidden" id="patternCount" value="<?= h($resultList['パターン登録数']) ?>"/>
-                    <input type="hidden" name="beforeMaxPatternCount" value="<?= h($resultList['最大パターン登録数']) ?>"/>
+                <?php if ($this->getAspitSession()->logonUserType() === UserType::ASPIT and $resultList['設定対象'] == '企業基本設定' and $resultList['MNT_AIZE_API管理']) { ?>
+                    <?= $this->AspitFood->hidden('logonUserType', ['value' => $this->getAspitSession()->logonUserType()]) ?>
+                    <?= $this->AspitFood->hidden('settingTarget', ['value' => $resultList['設定対象']]) ?>
+                    <?= $this->AspitFood->hidden('mntAizeApiKanri', ['value' => $resultList['MNT_AIZE_API管理']]) ?>
+                    <?= $this->AspitFood->hidden('patternCount', ['value' => $resultList['パターン登録数']]) ?>
+                    <?= $this->AspitFood->hidden('beforeMaxPatternCount', ['value' => $resultList['最大パターン登録数']]) ?>
                     <tr>
                         <td class="criteria-cell-label">
                             最大パターン登録数
