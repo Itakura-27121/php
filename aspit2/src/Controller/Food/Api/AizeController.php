@@ -348,11 +348,12 @@ class AizeController extends BaseAspitKintaiController
         $apiResponse = json_decode($apiResult, true);
         if ($responseCode < 200 || $responseCode >= 400) {
             $this->logger->error('AizeController->createPersonLogic：' . $apiResponse['message']);
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '', $apiResponse['code'], $apiResponse['message']);
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $apiResponse['message']];
         }
         if (!array_key_exists('person_id', $apiResponse)) {
-            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '', $apiResponse['code'], $apiResponse['message']);
             $this->logger->error('AizeController->createPersonLogic：' . $apiResponse['message']);
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '', $apiResponse['code'], $apiResponse['message']);
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $apiResponse['message']];
         }
         $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_SUCCESS, $apiResponse['person_id']);
@@ -444,8 +445,8 @@ class AizeController extends BaseAspitKintaiController
         }
         if ($responseCode < 200 || $responseCode >= 400) {
             $apiResponse = json_decode($apiResult, true);
-            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId, $apiResponse['code'], $apiResponse['message']);
             $this->logger->error('AizeController->deletePersonLogic：' . $apiResponse['message']);
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId, $apiResponse['code'], $apiResponse['message']);
             if ($apiResponse['code'] === 'not_found_person_id') {
                 $errorCode = 3;
             } else {
