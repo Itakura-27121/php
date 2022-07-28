@@ -220,12 +220,11 @@ class Tmf594Controller extends BaseAspitMasterController
 
             $resultList = $dao->selectTimeRecorderInputControl($requestData['tenpoCode']);
 
-            if ($this->isAspit() and $resultList['設定対象'] === '企業基本設定') {
-                $resultList['MNT_AIZE_API管理'] = $dao->selectExistMntAizeApiKanri();
-                if($resultList['MNT_AIZE_API管理']){
-                    $resultList['パターン登録数'] = $dao->selectPatternCount();
-                }
+            $resultList['MNT_AIZE_API管理'] = $dao->selectExistMntAizeApiKanri();
+            if($this->isAspit() and $resultList['設定対象'] === '企業基本設定' and $resultList['MNT_AIZE_API管理']){
+                $resultList['パターン登録数'] = $dao->selectPatternCount();
             }
+
 
             //TMP_店舗別勤怠基本作成処理
             $kintaiMasterDao = new KintaiMasterDao($this);
