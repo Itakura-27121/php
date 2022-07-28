@@ -574,8 +574,15 @@ function as_deleteMasterFaceImage(vData, patternId) {
                 $("#messageContainer_loadLayerFaceImage").removeClass("display-none");
             } else {
                 //削除エラー
-                $("#messageText_loadLayerFaceImage").html(json["resultMessage"]);
-                $("#messageContainer_loadLayerFaceImage").removeClass("display-none");
+                switch (json.errorCode) {
+                    case 2:
+                        alert("サーバ処理エラーが発生しました。時間をおいて再度実行してください。");
+                        break;
+                    default:
+                        alert("サーバ処理エラーが発生しました。問題が解決しない場合は、お手数ですがアスピットまでお問い合わせください。");
+                        break;
+                }
+                aspit.log(json["resultMessage"], "as_deleteMasterFaceImage");
             }
         }
         , error: function () { // Ajaxエラー時処理
