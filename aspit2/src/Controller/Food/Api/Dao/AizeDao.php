@@ -383,13 +383,15 @@ SQL;
     /**
      * [L_AIZE_API処理ログF]の更新処理。
      *
-     * @param string $execId     処理ID
-     * @param int    $execStatus 処理ステータス
-     * @param string $personId   person_id
+     * @param string $execId       処理ID
+     * @param int    $execStatus   処理ステータス
+     * @param string $personId     person_id
+     * @param string $errorCode    エラーコード
+     * @param string $errorMessage エラーメッセージ
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateLAizeApiCallLog(string $execId, int $execStatus, string $personId): int
+    public function updateLAizeApiCallLog(string $execId, int $execStatus, string $personId, string $errorCode = '', string $errorMessage = ''): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -397,6 +399,8 @@ UPDATE [L_AIZE_API処理ログF] SET
  [処理ステータス] = :execStatus
 ,[person_id] = :personId
 ,[処理完了日時] = :nowTime
+,[エラーコード] = :errorCode
+,[エラーメッセージ] = :errorMessage
  WHERE [処理ID] = :execId
 SQL;
         //プリペアドステートメント
@@ -405,6 +409,8 @@ SQL;
         $stmt->bindIntValue('execStatus', $execStatus);
         $stmt->bindStrValue('personId', $personId);
         $stmt->bindStrValue('nowTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('errorCode', $errorCode);
+        $stmt->bindStrValue('errorMessage', $errorMessage);
         //UPDATE実行
         return $stmt->executeSql();
     }
