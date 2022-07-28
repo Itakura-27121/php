@@ -74,9 +74,12 @@ use App\Common\Enum\UserType;
                         <?php } ?>
                     </td>
                 </tr>
-                <?php if ($resultList['設定対象'] == '企業基本設定' and $this->getAspitSession()->logonUserType() === UserType::ASPIT and $resultList['MNT_AIZE_API管理'] == true) { ?>
-                    <input type="hidden" id="mntAizeApiKanri" value="<?= h($resultList['MNT_AIZE_API管理']) ?>"/>
-                    <input type="hidden" id="beforeMaxPatternCount" value="<?= h($resultList['最大パターン登録数']) ?>"/>
+                <?php if ($this->getAspitSession()->logonUserType() === UserType::ASPIT and $resultList['設定対象'] == '企業基本設定' and $resultList['MNT_AIZE_API管理'] == true) { ?>
+                    <input type="hidden" id="logonUserType" value="<?= h($this->getAspitSession()->logonUserType()) ?>"/>
+                    <input type="hidden" id="settingTarget" value="<?= h($resultList['設定対象']) ?>"/>
+                    <input type="hidden" name="mntAizeApiKanri" id="mntAizeApiKanri" value="<?= h($resultList['MNT_AIZE_API管理']) ?>"/>
+                    <input type="hidden" id="patternCount" value="<?= h($resultList['パターン登録数']) ?>"/>
+                    <input type="hidden" name="beforeMaxPatternCount" value="<?= h($resultList['最大パターン登録数']) ?>"/>
                     <tr>
                         <td class="criteria-cell-label">
                             最大パターン登録数

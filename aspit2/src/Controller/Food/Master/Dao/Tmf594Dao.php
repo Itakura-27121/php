@@ -506,7 +506,7 @@ SQL;
         //SQL構築
 
         $sql = <<<SQL
-SELECT 企業CD
+SELECT *
 FROM MNT_AIZE_API管理 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode
 SQL;
@@ -516,6 +516,32 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         //存在チェック
         return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_マスタ顔画像]登録数取得
+     *
+     * @return int マックス値
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectPatternCount(): int
+    {
+        //SQL構築
+
+        $sql = <<<SQL
+  select max(count)
+    from (  select COUNT(社員CD) as count
+              from M_マスタ顔画像 WITH(NOLOCK)
+             where 企業CD = :kigyoCode
+          group by 企業CD,社員CD
+         )maxCount
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //存在チェック
+        return $stmt->selectCaluculateFirst();
     }
 
     /**
@@ -638,8 +664,7 @@ SQL;
         $stmt->bindIntValue('maxPatternCount', $dataList['maxPatternCount']);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
