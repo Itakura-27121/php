@@ -676,7 +676,7 @@ SQL;
     {
         $sql = <<<SQL
 UPDATE [M_マスタ顔画像]
-   SET [person_id] = '1'
+   SET [パターンID] = '1'
  WHERE [企業CD] = :kigyoCode
 
 SQL;
