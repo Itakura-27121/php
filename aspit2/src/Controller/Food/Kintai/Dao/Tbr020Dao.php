@@ -23,6 +23,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.6.22  No.162 勤怠一覧表の出力履歴の表示件数制御(help-5655)  by 吉村み
  * @version  Rev 22.6.3  V2A9-383 勤怠一覧表の従業員CDの表示順修正対応  by 川上
+ * @version  Rev 22.8.1  V2A9-412 勤怠一覧表の帳票設定・勤怠集計表検索画面での表示設定修正 by大隈
  */
 class Tbr020Dao extends BaseKintaiDao
 {
@@ -972,7 +973,6 @@ SQL;
         }
 
         //SQL構築
-        if ($execKubun === self::EXEC_PREVIEW && $array) {
             $sql = <<<SQL
 INSERT INTO L_勤怠実績一覧表_履歴ログ
 (作成日時
@@ -1009,38 +1009,7 @@ INSERT INTO L_勤怠実績一覧表_履歴ログ
 ,:outputTime
 )
 SQL;
-        } else {
-            $sql = <<<SQL
-INSERT INTO L_勤怠実績一覧表_履歴ログ
-(作成日時
-,AspitID
-,ProgramId
-,実行ﾕｰｻﾞID
-,起動元
-,ComType
-,WkComType
-,WkComCD
-,WkBrcCD
-,処理ｽﾃｰﾀｽ
-,処理ｽﾃｰﾀｽ名称
-,実行区分
-)
- VALUES
-(:createDateTime
-,:aspitId
-,'TBR020'
-,:userId
-,:fcmode
-,:comType
-,:wkComType
-,:wkComCD
-,:wkBrcCD
-,0
-,'処理開始'
-,:execKubun
-)
-SQL;
-        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
@@ -1052,11 +1021,10 @@ SQL;
         $stmt->bindIntValue('wkComCD', $aspitSession->workComCode());
         $stmt->bindIntValue('wkBrcCD', $aspitSession->workBrcCode());
         $stmt->bindIntValue('execKubun', $execKubun);
-        if ($execKubun === self::EXEC_PREVIEW && $array) {
-            $stmt->bindIntValue('outputPageNumber', $array['出力形式_ページ番号']);
-            $stmt->bindIntValue('outputDate', $array['出力形式_日付']);
-            $stmt->bindIntValue('outputTime', $array['出力形式_時刻']);
-        }
+        $stmt->bindIntValue('outputPageNumber', $array['出力形式_ページ番号']);
+        $stmt->bindIntValue('outputDate', $array['出力形式_日付']);
+        $stmt->bindIntValue('outputTime', $array['出力形式_時刻']);
+
         //INSERT実行
         $stmt->executeSql();
         //処理ID取得
