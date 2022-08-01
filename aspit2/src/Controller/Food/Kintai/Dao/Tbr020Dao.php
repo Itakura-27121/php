@@ -1009,7 +1009,6 @@ INSERT INTO L_勤怠実績一覧表_履歴ログ
 ,:outputTime
 )
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
