@@ -973,6 +973,7 @@ SQL;
         }
 
         //SQL構築
+        if (($execKubun === self::EXEC_PREVIEW or $execKubun === self::EXEC_OUTPUT_TBF050 or $execKubun === self::EXEC_OUTPUT) && $array){
             $sql = <<<SQL
 INSERT INTO L_勤怠実績一覧表_履歴ログ
 (作成日時
@@ -1009,6 +1010,38 @@ INSERT INTO L_勤怠実績一覧表_履歴ログ
 ,:outputTime
 )
 SQL;
+        } else {
+            $sql = <<<SQL
+INSERT INTO L_勤怠実績一覧表_履歴ログ
+(作成日時
+,AspitID
+,ProgramId
+,実行ﾕｰｻﾞID
+,起動元
+,ComType
+,WkComType
+,WkComCD
+,WkBrcCD
+,処理ｽﾃｰﾀｽ
+,処理ｽﾃｰﾀｽ名称
+,実行区分
+)
+ VALUES
+(:createDateTime
+,:aspitId
+,'TBR020'
+,:userId
+,:fcmode
+,:comType
+,:wkComType
+,:wkComCD
+,:wkBrcCD
+,0
+,'処理開始'
+,:execKubun
+)
+SQL;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
@@ -1020,10 +1053,11 @@ SQL;
         $stmt->bindIntValue('wkComCD', $aspitSession->workComCode());
         $stmt->bindIntValue('wkBrcCD', $aspitSession->workBrcCode());
         $stmt->bindIntValue('execKubun', $execKubun);
-        $stmt->bindIntValue('outputPageNumber', $array['出力形式_ページ番号']);
-        $stmt->bindIntValue('outputDate', $array['出力形式_日付']);
-        $stmt->bindIntValue('outputTime', $array['出力形式_時刻']);
-
+        if (($execKubun === self::EXEC_PREVIEW or $execKubun === self::EXEC_OUTPUT_TBF050 or $execKubun === self::EXEC_OUTPUT) && $array) {
+            $stmt->bindIntValue('outputPageNumber', $array['出力形式_ページ番号']);
+            $stmt->bindIntValue('outputDate', $array['出力形式_日付']);
+            $stmt->bindIntValue('outputTime', $array['出力形式_時刻']);
+        }
         //INSERT実行
         $stmt->executeSql();
         //処理ID取得
