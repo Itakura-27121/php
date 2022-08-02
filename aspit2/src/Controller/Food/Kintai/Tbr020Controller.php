@@ -44,7 +44,7 @@ use Exception;
 class Tbr020Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '22.6.3';
+    const REVISION = '22.8.1';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
