@@ -376,6 +376,10 @@ return [
                 'timeRecorderId',
             ],
 
+            /**
+             * AIZE APIの顔認証用閾値パラメータ
+             */
+            'aize.confidence_threshold' => 0.6,
         ]
     ],
 ];

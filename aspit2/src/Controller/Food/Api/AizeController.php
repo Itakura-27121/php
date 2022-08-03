@@ -12,6 +12,7 @@ use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\AizeDao;
 use App\Controller\Food\BaseAspitKintaiController;
+use Cake\Core\Configure;
 use Cake\Event\Event;
 use CURLFile;
 use ReflectionClass;
@@ -200,9 +201,10 @@ class AizeController extends BaseAspitKintaiController
         }
 
         //AIZE APIの呼び出し
+        $confidence_threshold = Configure::read('Aspit.inner.aize.confidence_threshold', 0.6);
         $params = [
             'file' => new CURLFile($_FILES['face']['tmp_name'], 'image/jpeg', 'api_image.jpg'),
-            'data' => '{"confidence_threshold":0.6}',
+            'data' => '{"confidence_threshold":' . $confidence_threshold . '}',
         ];
         try {
             [$responseCode, $apiResult] = $this->callAizeApi('/identify', 'POST', $apiData['ApiKey'], $params);
