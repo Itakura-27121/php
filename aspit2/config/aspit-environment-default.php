@@ -10,7 +10,7 @@ return [
          * 1 や trueを指定すると、app.phpの'debug'設定を上書きしてデバッグモードとして動作する。
          * 本番環境では、0 や false を指定すること。
          */
-        'debug' => true,
+        'debug'     => true,
 
         /**
          * https接続とするポート番号の配列:
@@ -18,7 +18,7 @@ return [
          * このポート番号でアクセスされた場合、AspitIDのCookieのsecure属性を設定する。
          * https接続となるテスト環境・本番環境では[8080]、のように設定すること。
          */
-        'https' => [],
+        'https'     => [],
 
         /**
          * サーバの表示名:
@@ -37,7 +37,7 @@ return [
          *            'trace': ローカル開発環境向け。'debug'に、SQL出力内容の詳細デバッグログの'debug'を追加する。
          * - (プログラムID) ： プログラムID別の出力ログレベル設定が可能。
          */
-        'log'   => [
+        'log'       => [
             'level'       => 'trace',
             'logon'       => [
                 'level' => 'info',
@@ -48,7 +48,7 @@ return [
             'top'         => [
                 'level' => 'info',
             ],
-            'header'         => [
+            'header'      => [
                 'level' => 'info',
             ],
             'tjf370'      => [
@@ -65,14 +65,14 @@ return [
         /**
          * パス設定:
          */
-        'path'  => [
+        'path'      => [
             /**
              * ベースフォルダ設定:
              *
              * - 'asp' => 'aspit',  //ASP用
              * - 'php' => 'aspit2', //PHP用
              */
-            'base'   => [
+            'base'        => [
                 'asp' => 'aspit',
                 'php' => 'aspit2',
             ],
@@ -88,7 +88,7 @@ return [
              *
              * ※行末の「\」は厳禁
              */
-            'log'    => [
+            'log'         => [
                 'fileLog'     => 'D:\aspit\log',
                 'action'      => 'D:\aspit\actionlog',
                 'operation'   => '\\\\aspitfsdev2012\\operationlog_kaihatsu',
@@ -104,7 +104,7 @@ return [
              *
              * ※行末の「\」は厳禁
              */
-            'pdf'    => [
+            'pdf'         => [
                 'local'      => 'd:\aspit\food\rdf',
                 'fileServer' => '\\\\ASPITFSDEV2012\AspFileBackup_Kaihatsu\temprdf',
             ],
@@ -117,7 +117,7 @@ return [
              *
              * ※行末の「\」は厳禁
              */
-            'upload' => [
+            'upload'      => [
                 'fileServer' => '\\\\ASPITFSDEV2012\AspFileBackup_Kaihatsu',
             ],
 
@@ -126,7 +126,7 @@ return [
              *
              * ※行末の「\」は厳禁
              */
-            'batch'  => [
+            'batch'       => [
                 'dotNet' => 'C:\SRC\BATCH',
                 'old'    => 'C:\SRC',
             ],
@@ -139,7 +139,7 @@ return [
             /**
              * 帳票出力用のバッチファイルのパス(旧):
              */
-            'svfBat' => 'C:\SRC\SVF\svf.bat',
+            'svfBat'      => 'C:\SRC\SVF\svf.bat',
 
             /**
              * 帳票出力用のバッチファイルのパス:
@@ -147,7 +147,7 @@ return [
              * - 'Extend'   => 'C:\SRC\SVF2nd\svf.bat',    //国分機能用接続
              * - 'Kintai'   => 'C:\SRC\SVFKintai\svf.bat', //勤怠用接続
              */
-            'svfBatPath' => [
+            'svfBatPath'  => [
                 'Standard' => 'C:\SRC\SVF\svf.bat',
                 'Extend'   => 'C:\SRC\SVF2nd\svf.bat',
                 'Kintai'   => 'C:\SRC\SVFKintai\svf.bat',
@@ -157,7 +157,7 @@ return [
         /**
          * URL設定:
          */
-        'url'   => [
+        'url'       => [
             /**
              * ログオン画面の戻るボタン押下時のリダイレクト先:
              */
@@ -258,7 +258,7 @@ return [
                 /**
                  * ファイルサーバURLベース
                  */
-                'fileServer' => '/AspFileBackup_Kaihatsu/',
+                'fileServer'  => '/AspFileBackup_Kaihatsu/',
             ],
         ],
 
@@ -267,7 +267,7 @@ return [
          *
          * src\Enum\ConnectionNo.phpも参照。
          */
-        'db'    => [
+        'db'        => [
             /**
              * 通常接続の接続先設定:
              *
@@ -276,9 +276,9 @@ return [
              * - pass     ： データソースのパスワード。
              */
             'Standard' => [
-                'dsn'      => 'sqlsrv:server=ASPITDBDEV2012;database=aspit',
-                'user'     => 'sa',
-                'pass'     => 'sa',
+                'dsn'  => 'sqlsrv:server=ASPITDBDEV2012;database=aspit',
+                'user' => 'sa',
+                'pass' => 'sa',
             ],
             /**
              * 国分機能用接続の接続先設定:
@@ -288,9 +288,9 @@ return [
              * - pass     ： データソースのパスワード。
              */
             'Extend'   => [
-                'dsn'      => 'sqlsrv:server=ASPITDBEXT2012;database=aspitdb',
-                'user'     => 'sa',
-                'pass'     => 'sa',
+                'dsn'  => 'sqlsrv:server=ASPITDBEXT2012;database=aspitdb',
+                'user' => 'sa',
+                'pass' => 'sa',
             ],
             /**
              * 勤怠用接続の接続先設定:
@@ -300,9 +300,9 @@ return [
              * - pass     ： データソースのパスワード。
              */
             'Kintai'   => [
-                'dsn'      => 'sqlsrv:server=ASPITDBDEV2012;database=aspit_kintai',
-                'user'     => 'sa',
-                'pass'     => 'sa',
+                'dsn'  => 'sqlsrv:server=ASPITDBDEV2012;database=aspit_kintai',
+                'user' => 'sa',
+                'pass' => 'sa',
             ],
             /**
              * 受発注用接続の接続先設定（当面無効）:
@@ -324,14 +324,14 @@ return [
          *
          * - from ： 標準の送信元アドレス。
          */
-        'Email' => [
+        'Email'     => [
             'from' => 'aspit@cosmicb.co.jp',
         ],
 
         /**
          * バッチ関連の設定:
          */
-        'batch' => [
+        'batch'     => [
             /**
              * バッチ起動サービスの設定:
              *
@@ -350,7 +350,7 @@ return [
          *
          * 環境非依存の外部化してある設定
          */
-        'inner' => [
+        'inner'     => [
             /**
              * CSRFチェックを無効化するコントローラクラス:
              *
@@ -372,14 +372,18 @@ return [
              *
              * 'timeRecorderId' ： タイムレコーダー（Tbf230）用。
              */
-            'restrictedLogonKey' => [
+            'restrictedLogonKey'             => [
                 'timeRecorderId',
             ],
 
             /**
-             * AIZE APIの顔認証用閾値パラメータ
+             * AIZE API設定:
+             *
+             * - confidence_threshold ： 顔認証用閾値パラメータ
              */
-            'aize.confidence_threshold' => 0.6,
+            'aize'                           => [
+                'confidence_threshold' => 0.6,
+            ],
         ]
     ],
 ];
