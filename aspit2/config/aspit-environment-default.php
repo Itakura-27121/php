@@ -382,7 +382,7 @@ return [
              * - confidence_threshold ： 顔認証用閾値パラメータ
              */
             'aize'                           => [
-                'confidence_threshold' => 1.0,
+                'confidence_threshold' => 0.6,
             ],
         ]
     ],
