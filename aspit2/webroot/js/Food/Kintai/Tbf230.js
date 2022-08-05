@@ -3487,8 +3487,8 @@ function as_initializeAuthenticationCamera() {
         var constraints = {
             audio: false,
             video: {
-                width: 200,
-                height: 150,
+                width: 320,
+                height: 240,
                 facingMode: "user"
             }
         };

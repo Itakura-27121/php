@@ -203,7 +203,7 @@ use App\View\AspitFoodView;
                             <div class="flexbox-space-between">
                                 <div id="faceImageContainer" class="face-image-container">
                                     <video id="indexCamera"></video>
-                                    <canvas id="indexPicture" width="200" height="150" class="display-none"></canvas>
+                                    <canvas id="indexPicture" width="320" height="240" class="display-none"></canvas>
                                 </div>
                                 <div>
                                     <p id="labelFaceAuthenticate">常時認証中</p>
