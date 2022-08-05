@@ -3179,8 +3179,8 @@ body {
  顔認証(常時)領域
  */
 #faceImageContainer {
-    width: 200px;
-    height: 150px;
+    width: 320px;
+    height: 240px;
     background: white;
     border: 1px solid black;
 }
