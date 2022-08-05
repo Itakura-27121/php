@@ -3337,7 +3337,7 @@ table#changePasswordTable .td-button {
 #view08LayerContainer .face-image-container {
     min-width: 320px;
     min-height: 240px;
-    background: white;
+    background: transparent;
 }
 
 #actionShoot, #actionRetry, #actionRegister {
@@ -3369,7 +3369,7 @@ table#changePasswordTable .td-button {
 #view09LayerContainer .face-image-container {
     min-width: 320px;
     min-height: 240px;
-    background: white;
+    background: transparent;
 }
 
 #actionAuthenticate {
