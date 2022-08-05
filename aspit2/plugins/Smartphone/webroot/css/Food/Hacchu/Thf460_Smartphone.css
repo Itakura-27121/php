@@ -7,10 +7,6 @@
 
 /*region index用 */
 
-#criteriaTable {
-    width: 100%;
-}
-
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
     min-width: 90px;
@@ -208,6 +204,10 @@ table.border-table {
 table.border-table tr td {
     height: 22px;
 
+}
+
+.cell-error-red-marker {
+    background-color: lightcoral;
 }
 
 /*明細部処理待ち画像*/

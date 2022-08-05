@@ -177,18 +177,18 @@ function afOnloadOnce() { // jshint ignore:line
     //Ajaxにてサーバー時刻を取得しセットする
     (function () {
         aspit.ajaxJSON({
-            name: "asGetDBServerTimeAjax"
-            , url: URL_GET_DB_TIME
-            , data: aspit.getFormData(null, null, null)
-            , success: function (json) {
+            name: "asGetDBServerTimeAjax",
+            url: URL_GET_DB_TIME,
+            data: aspit.getFormData(null, null, null),
+            success: function (json) {
                 var xMoment = moment(json["databaseTime"]);
                 // 現在時刻カウント処理(1秒ごと)
                 setInterval(function () {
                     xMoment.add(1, "seconds");
                     $("#nowDateDisplayArea").text(xMoment.format("HH:mm"));
                 }, 1000);
-            }
-            , error: function () {
+            },
+            error: function () {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             }
         });
@@ -238,8 +238,7 @@ function afOnloadOnce() { // jshint ignore:line
             return {"tenpoCode": TENPO_CODE};
         };
         dfd_bumon = aspit.createSelectboxDeferred("bumon", "#bumonCode", "code", "name", bumonCriteriaFactory, DEFAULT_SAVED_BUMON, false, [{
-            value: "0",
-            text: "部門を選択してください"
+            value: "0", text: "部門を選択してください"
         }]);
     } else {
         dfd_bumon = function () {
@@ -274,14 +273,11 @@ function afOnloadOnce() { // jshint ignore:line
     //・仕入先（配送部門を含む）
     var shiiresakiCriteriaFactory = function () {
         return {
-            "tenpoCode": TENPO_CODE,
-            "deliveryType": 9,
-            "createDateTimeOfThf100": ""
+            "tenpoCode": TENPO_CODE, "deliveryType": 9, "createDateTimeOfThf100": ""
         };
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresakiAndDeliveryBumon", "#shiiresakiAndDeliveryBumon", "value", "name", shiiresakiCriteriaFactory, "0", false, [{
-        value: "0",
-        text: "全ての仕入先"
+        value: "0", text: "全ての仕入先"
     }]);
     //・配送パターン
     var deliveryPatternCriteriaFactory = function () {
@@ -315,16 +311,14 @@ function afOnloadOnce() { // jshint ignore:line
         };
     };
     dfd_deliveryPattern = aspit.createSelectboxDeferred("deliveryPattern", "#deliveryPatternCode", "code", "name", deliveryPatternCriteriaFactory, "0", false, [{
-        value: "",
-        text: "全ての配送パターン"
+        value: "", text: "全ての配送パターン"
     }]);
     //・食材大分類
     var daibunruiCriteriaFactory = function () {
         return {};
     };
     dfd_daibunrui = aspit.createSelectboxDeferred("daibunrui", "#daiBunruiCode", "code", "name", daibunruiCriteriaFactory, "0", false, [{
-        value: "0",
-        text: "全ての大分類"
+        value: "0", text: "全ての大分類"
     }]);
     //・食材中分類
     if ($chuBunrui.length) {
@@ -333,8 +327,7 @@ function afOnloadOnce() { // jshint ignore:line
             return {"daibunruiCode": daibunruiCode, "fixOnly": (daibunruiCode === "0")};
         };
         dfd_chubunrui = aspit.createSelectboxDeferred("chubunrui", "#chuBunruiCode", "code", "name", chubunruiCriteriaFactory, "0", false, [{
-            value: "0",
-            text: "全ての中分類"
+            value: "0", text: "全ての中分類"
         }]);
     } else {
         dfd_chubunrui = function () {
@@ -365,9 +358,7 @@ function afOnloadOnce() { // jshint ignore:line
         $(document).on("change", "#bumonCode", function () {
             if (isModified_meisaiForm) {
                 var xPrevValue = this.prevValue;
-                if (!confirm("入力途中のデータが存在する場合、「更新」を押下してから部門を変更してください。\n" +
-                    "このまま部門を切り替えると入力中のデータがクリアされます。\n" +
-                    "部門を変更しますか？")) {
+                if (!confirm("入力途中のデータが存在する場合、「更新」を押下してから部門を変更してください。\n" + "このまま部門を切り替えると入力中のデータがクリアされます。\n" + "部門を変更しますか？")) {
                     this.value = xPrevValue;
                     return;
                 }
@@ -837,7 +828,7 @@ function asReflectionHacchuAmountOnlyThisPage() {
             $hacchuAmountText.text($(this).val());
         }
         //発注数divにも値をセットする
-        var $hacchuAmountDiv = $targetTrObj.find(".number9")
+        var $hacchuAmountDiv = $targetTrObj.find(".number9");
         $hacchuAmountDiv.text($(this).val());
     });
 }
@@ -955,11 +946,11 @@ function asCalculateTanaoroshiTextChange(vObj) {
     //対象の棚卸数テキストのAjaxローディングフラグを立てる
     $(vObj).parent().find(".flg-tanaoroshi-loading-ajax").val("1");
     aspit.ajaxJSON({
-        name: "asCalculateTanaoroshiTextChange"
-        , url: URL_UPDATE_TANAOROSHI_AMOUNT
-        , data: afGetFormData_MeisaiOneRowInfoByTanaoroshiTextObj(vObj)
-        , success: asCalculateTanaoroshiTextChange_success(vObj, meisaiForm)
-        , error: function () {
+        name: "asCalculateTanaoroshiTextChange",
+        url: URL_UPDATE_TANAOROSHI_AMOUNT,
+        data: afGetFormData_MeisaiOneRowInfoByTanaoroshiTextObj(vObj),
+        success: asCalculateTanaoroshiTextChange_success(vObj, meisaiForm),
+        error: function () {
             //明細Div・コマンドボタン・メッセージを非表示
             $("#resultContainer").empty().hide();
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -988,8 +979,7 @@ function afGetFormData_MeisaiOneRowInfoByTanaoroshiTextObj(vTextObj) {
     xFormData.push({"name": "hacchuAmount", "value": $targetObj.find(".hacchu-amount").val()});
     xFormData.push({"name": "tanaoroshiAmount", "value": $targetObj.find(".tanaoroshi-amount").val()});
     xFormData.push({
-        "name": "tanaoroshiAmountWhenSearch",
-        "value": $targetObj.find(".tanaoroshi-amount-when-search").val()
+        "name": "tanaoroshiAmountWhenSearch", "value": $targetObj.find(".tanaoroshi-amount-when-search").val()
     });
     xFormData.push({"name": "inputWay", "value": $(meisaiForm.inputWay).val()});
     xFormData.push({"name": "irisu", "value": $targetObj.find(".irisu").val()});
@@ -1351,13 +1341,13 @@ function asSearchMeisai(vData, vFirstSearchFlg) {
     }
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
-        , name: "asSearchMeisai"
-        , url: xurl
-        , data: vData
-        , success: asSearchMeisai_success(vFirstSearchFlg)
-        , error: asSearchMeisai_error
-        , complete: asSearchMeisai_complete
+        selector: "#resultContainer",
+        name: "asSearchMeisai",
+        url: xurl,
+        data: vData,
+        success: asSearchMeisai_success(vFirstSearchFlg),
+        error: asSearchMeisai_error,
+        complete: asSearchMeisai_complete
     });
 }
 
@@ -1399,9 +1389,11 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                             //棚卸テキストchange時 入力チェック処理（棚卸数テキスト・発注数ラベル）
                             if (!afValidateTanaoroshiTextChange_Tanaoroshi($("#tanaoroshiAmount_" + key))) {
                                 $("#tanaoroshiAmount_" + key).parent().addClass("cell-error-red-marker");
+                                $("#tanaoroshiAmount_" + key).parent().removeClass("cell-plain");
                                 return;
                             }
                             $("#tanaoroshiAmount_" + key).parent().removeClass("cell-error-red-marker");
+                            $("#tanaoroshiAmount_" + key).parent().addClass("cell-plain");
 
                             // 棚卸数入力後の自動計算処理
                             asCalculateTanaoroshiTextChange($("#tanaoroshiAmount_" + key));
@@ -1409,14 +1401,24 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                     };
                     //確定後にする処理
                     var hacchuCallback = function () {
+
+                        var totalKingaku = 0;
+
                         for (var key = 0; key < $(searchForm.pageLimit).val(); key++) {
+                            var kingaku = 0;
                             // [発注数] *マークの表示制御
                             asSetAmountModifyMark($("#hacchuAmount_" + key));
                             // 発注数テキストChange時 自動計算処理
-                            asCalculateHacchuAmountTextChange($("#hacchuAmount_" + key));
-                            // 発注金額(合計)表示ラベル制御
-                            asCalculateHacchuTotalKingaku();
+                            if ($("#nouhinDateTanka_" + key).val() != undefined && $("#hacchuAmount_" + key).val() != "") {
+                                kingaku += $("#nouhinDateTanka_" + key).val() * $("#hacchuAmount_" + key).val() * $("#irisu_" + key).val();
+                                totalKingaku += kingaku;
+                            }
+                            // 発注金額表示ラベル制御
+                            $("#hacchu-kingaku-text_" + key).text(aspit.numberFormat(kingaku));
+
                         }
+                        // 発注金額(合計)表示ラベル制御
+                        $("#hacchuTotalKingakuText").text(aspit.numberFormat(totalKingaku));
                     };
 
                     for (var key = 0; key < $(searchForm.pageLimit).val(); key++) {
@@ -1499,13 +1501,7 @@ function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
  */
 function asControlCriteriaDisplay() {
     //ひとつでも常時表示項目フラグがTrueであれば、検索条件の表示絞り込み制御を行う
-    if (KEEP_DISPLAY_CRITERIA_HACCHU_BUNRUI ||
-        KEEP_DISPLAY_CRITERIA_SHIIRESAKI ||
-        KEEP_DISPLAY_CRITERIA_DELIVERY_PATTERN ||
-        KEEP_DISPLAY_CRITERIA_DAIBUNRUI ||
-        KEEP_DISPLAY_CRITERIA_CHUBUNRUI ||
-        KEEP_DISPLAY_CRITERIA_SHOKUZAI_CODE ||
-        KEEP_DISPLAY_CRITERIA_SHOKUZAI_NAME) {
+    if (KEEP_DISPLAY_CRITERIA_HACCHU_BUNRUI || KEEP_DISPLAY_CRITERIA_SHIIRESAKI || KEEP_DISPLAY_CRITERIA_DELIVERY_PATTERN || KEEP_DISPLAY_CRITERIA_DAIBUNRUI || KEEP_DISPLAY_CRITERIA_CHUBUNRUI || KEEP_DISPLAY_CRITERIA_SHOKUZAI_CODE || KEEP_DISPLAY_CRITERIA_SHOKUZAI_NAME) {
         $("#criteriaTable").addClass("alwaysDisplayRowPartExistMode");
         $("#actionDisplayAllCriteria").removeClass("display-none");
         aspit.toggleSearchBlock(true);
@@ -1618,19 +1614,19 @@ function asOpenView03Layer(vData) {
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container"
-        , name: "asOpenView03Layer"
-        , url: URL_LOAD_VIEW03
-        , data: vData
-        , success: function () {
+        selector: "#layerLevel1Container",
+        name: "asOpenView03Layer",
+        url: URL_LOAD_VIEW03,
+        data: vData,
+        success: function () {
             asInitialize_View03();
             aspit.openLayer(xLayerLevel);
-        }
-        , error: function () {
+        },
+        error: function () {
             //Ajaxエラー
             asShowView03Message(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () {
+        },
+        complete: function () {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1865,10 +1861,10 @@ function asOnClickHacchuNecessaryUpdate() {
     isModified_hacchuNecessaryForm = false;
     // 更新実行
     aspit.ajaxJSON({
-        name: "asCalculateTanaoroshiTextChange"
-        , url: URL_UPDATE_TANAOROSHI_AMOUNT
-        , data: afGetFormData_MeisaiOneRowInfoAtUpdate()
-        , success: function (json) {
+        name: "asCalculateTanaoroshiTextChange",
+        url: URL_UPDATE_TANAOROSHI_AMOUNT,
+        data: afGetFormData_MeisaiOneRowInfoAtUpdate(),
+        success: function (json) {
             var resultCode = json["resultCode"] - 0;
             if (resultCode === CODE_SUCCESSFUL) {
                 // 発注数・棚卸数セット処理
@@ -1894,8 +1890,8 @@ function asOnClickHacchuNecessaryUpdate() {
                 $("#view03Meisai").empty().hide();
                 asShowView03Message(getAspitMessage(resultCode));
             }
-        }
-        , error: function () {
+        },
+        error: function () {
             //明細Div・コマンドボタン・メッセージを非表示
             $("#resultContainer").empty().hide();
             asShowView03Message(getAspitMessage(CODE_DB_ERROR));
@@ -2004,13 +2000,13 @@ function asUpdateData(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
-        , name: "asUpdateData"
-        , url: URL_UPDATE
-        , data: vData
-        , success: asUpdateData_success
-        , error: asUpdateData_error
-        , complete: asUpdateData_complete
+        selector: "#resultContainer",
+        name: "asUpdateData",
+        url: URL_UPDATE,
+        data: vData,
+        success: asUpdateData_success,
+        error: asUpdateData_error,
+        complete: asUpdateData_complete
     });
 }
 
