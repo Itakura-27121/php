@@ -1379,6 +1379,10 @@ body {
     padding: 30px 0 0;
 }
 
+.g-main.g-main-always {
+    height: 270px;
+}
+
 /* line 174, ../../scss/common/_global.scss */
 .g-main_inner {
     display: table;
@@ -1419,6 +1423,10 @@ body {
     width: 1px;
     height: 100px;
     background: #cacaca;
+}
+
+.g-main-right.g-main-always:before {
+    width: 0;
 }
 
 /* line 207, ../../scss/common/_global.scss */

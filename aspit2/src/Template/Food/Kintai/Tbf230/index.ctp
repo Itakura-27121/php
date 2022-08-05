@@ -165,7 +165,7 @@ use App\View\AspitFoodView;
         <?= $this->Form->create(NULL, ['id' => 'formTimeRecorder', 'type' => 'post', 'url' => $this->Url->build(['action'        =>
                                                                                                                      '', '_base' => false])]); ?>
 
-        <div class="g-main">
+        <div class="g-main<?= $timeRecorderData["個人認証方式ﾌﾗｸﾞ"] === Tbf230Controller::ALWAYS_FACE ? ' g-main-always' : '' ?>">
             <div class="g-main_inner u-inner">
                 <div class="g-main-left">
                     <p id="employeeNameLabel" class="g-main_name"></p>
@@ -230,7 +230,7 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                 </div><!--center-->
 
-                <div class="g-main-right">
+                <div class="g-main-right<?= $timeRecorderData["個人認証方式ﾌﾗｸﾞ"] === Tbf230Controller::ALWAYS_FACE ? ' g-main-always' : '' ?>">
                     <div class="g-clock">
                         <?php if ($duplicateMessage !== "") { ?>
                             <p class="g-clock_check"><?= h($duplicateMessage) ?></p>
