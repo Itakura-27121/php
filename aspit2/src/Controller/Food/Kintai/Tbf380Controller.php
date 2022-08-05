@@ -231,7 +231,7 @@ class Tbf380Controller extends BaseAspitKintaiController
                     break;
                 case 'identify':
                     if ($row['打刻日時']) {
-                        $dakokuMessage = sprintf('この認証後%sに打刻を行っています。', $requestData['打刻日時']);
+                        $dakokuMessage = sprintf('この認証後%sに打刻を行っています。', $row['打刻日時']);
                     } else {
                         if ($row['認証成否フラグ']) {
                             $dakokuMessage = 'この認証後、打刻は行われていません。';
