@@ -40,7 +40,7 @@ use App\View\AspitFoodView;
             </div><!--search-->
             <span id="view07EmployeeName"></span>
         </div>
-        <div class="flexbox-flex-start">
+        <div class="flexbox-center">
             <div id="view07Picture1Container" class="picture-container display-none">
                 <div class="face-image-container">
                     <img src="" alt="写真1" id="view07Picture1" class="display-none">
