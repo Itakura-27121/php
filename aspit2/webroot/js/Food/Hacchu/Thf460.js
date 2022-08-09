@@ -1062,6 +1062,9 @@ function asSetAmountModifyMark(vObj) {
     var xAfterValue = $(vObj).val() - 0;
     //ワーク保持値と現在値を比較し、違っていたら＊マークを付ける
     $markObj.text((xBeforeValue !== xAfterValue ? "＊" : "　"));
+    if (xBeforeValue !== xAfterValue) {
+        isModified_meisaiForm = true;
+    }
 }
 
 /**
