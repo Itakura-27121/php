@@ -131,7 +131,7 @@ $formatFunc = function ($val, int $decimals): string {
                 <tr>
                     <td class="criteria-cell-label">納品日</td>
                     <td class="cell-plain table-cell-left" colspan="3">
-                        <?= h($row["納品日"]) ?>
+                        <?= h(date_create($row["納品日"])->format('m/d')) ?>
                     </td>
                 </tr>
                 <tr>
@@ -144,7 +144,7 @@ $formatFunc = function ($val, int $decimals): string {
                     <td class="td-tanaoroshi-amount cell-plain table-cell-left">
                         <?php if ($row["使用予測期間ｸﾞﾙｰﾌﾟ"] === '1'): ?>
                             <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
-                                  class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "　")) ?></span>
+                                  class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "")) ?></span>
                             <div id="tanaoroshiAmountNo_<?= h($key) ?>"
                                  class="number-text number11"><?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?></div>
                             <input type="hidden" id="tanaoroshiAmount_<?= h($key) ?>" class="tanaoroshi-amount"
@@ -177,7 +177,7 @@ $formatFunc = function ($val, int $decimals): string {
                     <td class="td-hacchu-label criteria-cell-label nowrap">発注数</td>
                     <td class="cell-plain td-hacchu-amount table-cell-left">
                         <div id="hacchuAmountModifyMark_<?= h($key) ?>"
-                             class="hacchuAmountModifyMark AmountModifyMark"><?= h(($row['発注更新フラグ'] ? "＊" : "　")) ?></div>
+                             class="hacchuAmountModifyMark AmountModifyMark"><?= h(($row['発注更新フラグ'] ? "＊" : "")) ?></div>
                         <?php if ($meisaiFormData["inputWay"] === "0"): ?>
 
                             <div id="hacchuAmountNo_<?= h($key) ?>"
