@@ -1389,6 +1389,15 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                         for (var key = 0; key < $(searchForm.pageLimit).val(); key++) {
                             // *マークの表示制御
                             asSetAmountModifyMark($("#tanaoroshiAmount_" + key));
+
+                            // 棚卸数が登録されている場合、クリア時に0にする
+                            var xBeforeValue = $("#tanaoroshiAmount_" + key).parent().find(".workTableKeepValue").val() - 0;
+                            var xAfterValue = $("#tanaoroshiAmount_" + key).val() - 0;
+
+                            if (xBeforeValue != 0 && xAfterValue == 0) {
+                                $("#tanaoroshiAmountNo_" + key).text(0);
+                            }
+
                             //棚卸テキストchange時 入力チェック処理（棚卸数テキスト・発注数ラベル）
                             if (!afValidateTanaoroshiTextChange_Tanaoroshi($("#tanaoroshiAmount_" + key))) {
                                 $("#tanaoroshiAmount_" + key).parent().addClass("cell-error-red-marker");
