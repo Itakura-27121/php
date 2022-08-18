@@ -499,7 +499,7 @@ function asInitialize(vResetFlg) {
     var xPersonalCostWarning = aspit.loadCookie("personalCostWarning", 1);
     var xDisplayTargetData = aspit.loadCookie("displayTargetData", 1);
     var xOuen = aspit.loadCookie("ouen", 2);
-    var xTrafficCost = aspit.loadCookie("trafficCost", 2);
+    var xTrafficCost = aspit.loadCookie("trafficCost", 0);
     var xCountKingaku = aspit.loadCookie("countKingaku", 0);
 
     if (INITIALIZE_SEARCH_FLAG && (!vResetFlg || !IS_RETURN_TO_THIS)) {
