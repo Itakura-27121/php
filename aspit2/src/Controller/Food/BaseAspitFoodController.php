@@ -1,6 +1,8 @@
 <?php
 /**
  * Aspit
+ *
+ * @noinspection PhpDeprecationInspection $this->request->session()は非推奨だが既存互換で警告抑止
  */
 declare(strict_types=1);
 
@@ -51,6 +53,7 @@ use Cake\Network\Exception\BadRequestException;
  * @version  Rev 18.10.3  No.18_033  日別メニュー別、時間帯別売上一覧の帳票(s-760) isPopupRequest()を追加 by 吉村
  * @version  Rev 18.11.1  No.17_001 "kickExeXxx"も許可するようにbeforeFilter()を修正 by 吉村
  * @version  Rev 20.8.19  【保守】No.179 勤怠エラーについて socket_writeの戻り値について調査用ログ追加 by 松尾
+ * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） requestPdf()について、請求用接続の追加に対応 by 吉村
  */
 abstract class BaseAspitFoodController extends BaseAspitController
 {
@@ -154,6 +157,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
      * @param Event $event イベントオブジェクト
      * @return Response|null
      * @throws AspitException DBエラー発生時
+     * @noinspection PhpMissingReturnTypeInspection 既存互換のため警告抑止
      */
     public function beforeFilter(Event $event)
     {
@@ -308,10 +312,10 @@ abstract class BaseAspitFoodController extends BaseAspitController
     /**
      * 画面JavaScriptのURL変数初期化用パラメータ追加処理。
      *
-     * @param string $parameterName JavaScript変数名
-     * @param string $controller    コントローラー名
-     * @param string $action        アクション名
-     * @param string $prefix        プレフィックス
+     * @param string      $parameterName JavaScript変数名
+     * @param string      $controller    コントローラー名
+     * @param string      $action        アクション名
+     * @param string|null $prefix        プレフィックス
      */
     protected function addJsUrlParameter(string $parameterName, string $controller, string $action, string $prefix = null)
     {
@@ -372,6 +376,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
             return false;
         }
         //スペース、コンマ、疑問符、引用符はＮＧ
+        /* @noinspection All 既存互換のため警告抑止 */
         if (preg_match('/[\s,\?\'"]/', $parameterName)) {
             return false;
         }
@@ -388,6 +393,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
      *
      * @param Event $event イベントオブジェクト
      * @return Response|null
+     * @noinspection PhpMissingReturnTypeInspection 既存互換のため警告抑止
      */
     public function beforeRender(Event $event)
     {
@@ -590,7 +596,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
      * セッションキャッシュからの情報取得処理。
      *
      * @param string $sessionKey 情報格納用のキー
-     * @return null|mixed 取得した情報
+     * @return array|string|null 取得した情報
      */
     protected function loadSessionCache(string $sessionKey)
     {
@@ -615,17 +621,17 @@ abstract class BaseAspitFoodController extends BaseAspitController
     /**
      * 帳票出力要求処理。
      *
-     * @param string  $layoutFileName 帳票レイアウトファイル名（例：sample_1.xml）
-     * @param string  $pdfSql         帳票SQL文字列
-     * @param string  $formatOfPage   出力形式(ページ数)（※0:無し、1:n、2:n/m(規定値)）
-     * @param string  $formatOfDate   出力形式(日付)（※0:無し、1:yyyy/mm/dd、2:yy/mm/dd、3:yyyy年mm月dd日(規定値)、4:yy年mm月dd日）
-     * @param string  $formatOfTime   出力形式(時間)（※0:無し、1:hh24:mm(規定値)、2:AM/PM hh:mm）
-     * @param mixed[] $itemBreakList  改行項目リスト（※未指定可・一次元配列）
-     * @param mixed[] $itemAssignList 代入項目・値リスト（※未指定可・KEY=VALUE配列）
-     * @param string  $outputDateTime 指定出力日時（※未指定可）
-     * @param string  $pdfFileName    帳票PDFファイル名（※原則指定しない事）
-     * @param int     $connectionNo   接続番号
-     * @return mixed[] ['resultCode'=>結果コード,'resultMessage'=>結果メッセージ,'batchId'=>バッチ処理ID,'fileName'=>ファイル名]
+     * @param string $layoutFileName 帳票レイアウトファイル名（例：sample_1.xml）
+     * @param string $pdfSql         帳票SQL文字列
+     * @param string $formatOfPage   出力形式(ページ数)（※0:無し、1:n、2:n/m(規定値)）
+     * @param string $formatOfDate   出力形式(日付)（※0:無し、1:yyyy/mm/dd、2:yy/mm/dd、3:yyyy年mm月dd日(規定値)、4:yy年mm月dd日）
+     * @param string $formatOfTime   出力形式(時間)（※0:無し、1:hh24:mm(規定値)、2:AM/PM hh:mm）
+     * @param array  $itemBreakList  改行項目リスト（※未指定可・一次元配列）
+     * @param array  $itemAssignList 代入項目・値リスト（※未指定可・KEY=VALUE配列）
+     * @param string $outputDateTime 指定出力日時（※未指定可）
+     * @param string $pdfFileName    帳票PDFファイル名（※原則指定しない事）
+     * @param int    $connectionNo   接続番号
+     * @return array ['resultCode'=>結果コード,'resultMessage'=>結果メッセージ,'batchId'=>バッチ処理ID,'fileName'=>ファイル名]
      */
     protected function requestPdf(string $layoutFileName,
                                   string $pdfSql,
@@ -646,6 +652,9 @@ abstract class BaseAspitFoodController extends BaseAspitController
             case ConnectionNo::KINTAI:
                 $svfBat = Configure::read('Aspit.path.svfBatPath.Kintai');
                 break;
+            case ConnectionNo::SEIKYU:
+                $svfBat = Configure::read('Aspit.path.svfBatPath.Seikyu');
+                break;
             case ConnectionNo::STANDARD:
             default:
                 $svfBat = Configure::read('Aspit.path.svfBatPath.Standard');
@@ -661,10 +670,12 @@ abstract class BaseAspitFoodController extends BaseAspitController
             $pdfFileName = $this->createPdfFileName();
         }
         $itemBreak = implode(':', $itemBreakList);
+        /** @noinspection PhpUnusedLocalVariableInspection 既存互換のため警告抑止 */
         $itemAssign = $result = implode(':', array_map(function ($key, $value) {
             return $key . ';' . $value;
         }, array_keys($itemAssignList), array_values($itemAssignList)));
         $sql = str_replace("\n", ' ', $pdfSql);
+        /** @noinspection PhpUnnecessaryCurlyVarSyntaxInspection 既存互換のため警告抑止 */
         $command = "{$svfBat} {$this->getLogonUserId()} {$this->getProgramId()} \"{$pdfFileName}\" {$layoutFileName} \"{$sql}\" {$formatOfPage} {$formatOfDate} {$formatOfTime} \"{$itemBreak}\" \"{$itemAssign}\" \"{$outputDateTime}\"";
 
         //[Z_バッチ起動サービス管理]にレコード登録＆処理ID取得
@@ -675,7 +686,6 @@ abstract class BaseAspitFoodController extends BaseAspitController
         return $result;
     }
 
-    /** @noinspection SpellCheckingInspection 日付フォーマットの為 */
     /**
      * 帳票PDFファイル名を生成する。
      *
@@ -685,8 +695,9 @@ abstract class BaseAspitFoodController extends BaseAspitController
      */
     protected function createPdfFileName(): string
     {
-        $pdfFileName = 'SVF' . date_create('now')->format(DateTimeUtility::TIME_STRING_FORMAT) . '-' . $this->getAspitSession()->aspitId() . '.pdf';
+        $pdfFileName = 'SVF' . date_create()->format(DateTimeUtility::TIME_STRING_FORMAT) . '-' . $this->getAspitSession()->aspitId() . '.pdf';
         //ファイル名に使用不可の文字「\」「/」「:」「*」「?」「"」「<」「>」「|」を除去する。
+        /** @noinspection PhpUnnecessaryLocalVariableInspection 既存互換のため警告抑止 */
         $pdfFileName = preg_replace('/[\\\\\/:*?"<>|]/', '', $pdfFileName);
         return $pdfFileName;
     }
@@ -697,7 +708,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
      * コマンドに{batchId}が含まれる場合、バッチ処理ID で置換します。
      *
      * @param string $command コマンド
-     * @return mixed[] ['resultCode'=>結果コード,'resultMessage'=>結果メッセージ,'batchId'=>バッチ処理ID]
+     * @return array ['resultCode'=>結果コード,'resultMessage'=>結果メッセージ,'batchId'=>バッチ処理ID]
      */
     protected function requestBatchCommand(string $command): array
     {
@@ -732,7 +743,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
      * バッチ処理IDによるコマンド起動要求処理。
      *
      * @param string $batchId バッチ処理ID
-     * @return mixed[] ['resultCode'=>結果コード,'resultMessage'=>結果メッセージ,'batchId'=>バッチ処理ID]
+     * @return array ['resultCode'=>結果コード,'resultMessage'=>結果メッセージ,'batchId'=>バッチ処理ID]
      */
     protected function requestBatchCommandByBatchId(string $batchId): array
     {
@@ -764,7 +775,9 @@ abstract class BaseAspitFoodController extends BaseAspitController
                     $this->logger->info("【保守対応】処理ID送信に失敗しました。");
                     $this->logger->info(socket_strerror(socket_last_error()));
                 } else {
+                    /** @noinspection PhpUnnecessaryCurlyVarSyntaxInspection 既存互換のため警告抑止 */
                     $this->logger->info("【保守対応】処理ID送信結果  送信サイズ(byte)：{$socket_write}");
+                    /** @noinspection PhpUnnecessaryCurlyVarSyntaxInspection 既存互換のため警告抑止 */
                     $this->logger->info("                                      処理ID：{$batchId}");
                 }
             }
@@ -782,7 +795,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
      * バッチ処理の問い合わせ結果を取得する。
      *
      * @param string $batchId バッチ処理ID
-     * @return mixed[] ['resultCode'=>結果コード,'resultMessage'=>結果メッセージ, 'processingRate'=>バッチ処理進捗率]
+     * @return array ['resultCode'=>結果コード,'resultMessage'=>結果メッセージ, 'processingRate'=>バッチ処理進捗率]
      */
     protected function selectBatchStatus(string $batchId): array
     {
@@ -800,9 +813,11 @@ abstract class BaseAspitFoodController extends BaseAspitController
                 case BatchServiceStatus::EXECUTE_FINISHED:
                     return ['resultCode' => CODE_SUCCESSFUL, 'resultMessage' => '', 'processingRate' => $processingRate];
                 case BatchServiceStatus::PARAMETER_ERROR:
+                    /** @noinspection PhpUnnecessaryCurlyVarSyntaxInspection 既存互換のため警告抑止 */
                     $this->logger->error("selectBatchStatus failed. status={$status}, コマンドエラー");
                     return ['resultCode' => CODE_COMMAND_ERROR, 'resultMessage' => $this->getMessage(CODE_COMMAND_ERROR), 'processingRate' => $processingRate];
                 default:
+                    /** @noinspection PhpUnnecessaryCurlyVarSyntaxInspection 既存互換のため警告抑止 */
                     $this->logger->error("selectBatchStatus failed. status={$status}, 起動失敗");
                     return ['resultCode' => CODE_COMMAND_ERROR, 'resultMessage' => $this->getMessage(CODE_COMMAND_ERROR), 'processingRate' => $processingRate];
             }
@@ -817,7 +832,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
      *
      * @param string $batchId  バッチ処理ID
      * @param string $fileName ファイル名
-     * @return mixed[] ['resultCode'=>結果コード,'resultMessage'=>結果メッセージ]
+     * @return array ['resultCode'=>結果コード,'resultMessage'=>結果メッセージ]
      */
     protected function selectBatchStatusAndCheckPdf(string $batchId, string $fileName): array
     {
@@ -825,6 +840,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
         if ($result['resultCode'] === CODE_SUCCESSFUL) {
             $filePath = AspitPath::getPathOfPdf() . DS . $fileName;
             if (!file_exists($filePath)) {
+                /** @noinspection PhpUnnecessaryCurlyVarSyntaxInspection 既存互換のため警告抑止 */
                 $this->logger->error("帳票作成処理がエラーになりました。ファイル名={$fileName}");
                 return ['resultCode' => CODE_COMMAND_ERROR, 'resultMessage' => $this->getMessage(CODE_COMMAND_ERROR)];
             }

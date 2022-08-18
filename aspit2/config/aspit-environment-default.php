@@ -128,6 +128,7 @@ return [
              */
             'batch'       => [
                 'dotNet' => 'C:\SRC\BATCH',
+                'seikyu' => 'C:\SRC\BATCH_SEIKYU',
                 'old'    => 'C:\SRC',
             ],
 
@@ -146,11 +147,13 @@ return [
              * - 'Standard' => 'C:\SRC\SVF\svf.bat',       //通常接続
              * - 'Extend'   => 'C:\SRC\SVF2nd\svf.bat',    //国分機能用接続
              * - 'Kintai'   => 'C:\SRC\SVFKintai\svf.bat', //勤怠用接続
+             * - 'Seikyu'   => 'C:\SRC\SVFSeikyu\svf.bat', //請求用接続
              */
             'svfBatPath'  => [
                 'Standard' => 'C:\SRC\SVF\svf.bat',
                 'Extend'   => 'C:\SRC\SVF2nd\svf.bat',
                 'Kintai'   => 'C:\SRC\SVFKintai\svf.bat',
+                'Seikyu'   => 'C:\SRC\SVFSeikyu\svf.bat',
             ],
         ],
 
@@ -301,6 +304,18 @@ return [
              */
             'Kintai'   => [
                 'dsn'  => 'sqlsrv:server=ASPITDBDEV2012;database=aspit_kintai',
+                'user' => 'sa',
+                'pass' => 'sa',
+            ],
+            /**
+             * 請求用接続の接続先設定:
+             *
+             * - dsn      ： データソース名(Data Source Name)。データベースに接続するために必要な情報。
+             * - user     ： データソースのユーザー名。
+             * - pass     ： データソースのパスワード。
+             */
+            'Seikyu'   => [
+                'dsn'  => 'sqlsrv:server=ASPITDBEXT2012;database=aspit_seikyu',
                 'user' => 'sa',
                 'pass' => 'sa',
             ],
