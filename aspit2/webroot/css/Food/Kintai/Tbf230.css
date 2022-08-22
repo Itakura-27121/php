@@ -3324,12 +3324,13 @@ table#changePasswordTable .td-button {
 
 #view07LayerContainer .picture-container {
     padding: 20px 20px 0;
+    text-align: center;
 }
 
 #view07LayerContainer .face-image-container {
     min-width: 320px;
     min-height: 240px;
-    background: white;
+    background: transparent;
 }
 
 #actionShoot1, #actionShoot2 {
@@ -3349,6 +3350,7 @@ table#changePasswordTable .td-button {
     min-width: 320px;
     min-height: 240px;
     background: transparent;
+    text-align: center;
 }
 
 #actionShoot, #actionRetry, #actionRegister {
