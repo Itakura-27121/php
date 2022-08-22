@@ -3187,10 +3187,9 @@ body {
  顔認証(常時)領域
  */
 #faceImageContainer {
-    width: 320px;
+    width: 300px;
     height: 240px;
     background: white;
-    border: 1px solid black;
 }
 
 #labelFaceAuthenticate {
@@ -3210,6 +3209,10 @@ body {
     width: 80px;
     height: 110px;
     margin: auto 0 auto 20px;
+}
+#indexCamera {
+    max-width: 300px;
+    max-height: 239px;
 }
 
 /***************************************
