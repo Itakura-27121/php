@@ -17,6 +17,7 @@ use App\View\AspitFoodView;
  * @version  18.11.16 No.17_088 勤怠大改修PJ_2次 ページ機能追加 by 岩武
  * @version  19.1.11  No.17_089 勤怠大改修PJ_3次 明細背景色変更 by 岩武
  * @version  20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version  22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
  */
 ?>
 <div id="view03LayerContainer">
@@ -214,7 +215,7 @@ use App\View\AspitFoodView;
                             </td>
                             <td class="ouen-value-ouenTrafficCost">
                                     <span class="ouenTrafficCost">
-                                        <?= $this->AspitFood->text('ouenTrafficCost_' . $key, 5, ['class' => 'numeric-6', 'val' => number_format($row['応援交通費'], 0)]); ?>
+                                        <div name="ouenTrafficCost_<?= $key ?>" id="ouenTrafficCost_<?= $key ?>" class="numeric-6 number-text number11"><?= h(number_format($row['応援交通費'], 0)) ?></div>
                                         <input type="hidden" name="hidOuenTrafficCost_<?= $key ?>"
                                                id="hidOuenTrafficCost_<?= $key ?>"
                                                value="<?= h(str_replace(',', '', number_format($row['応援交通費'], 0))) ?>"/>
@@ -353,7 +354,7 @@ use App\View\AspitFoodView;
                             </td>
                             <td class="personnelExpenses adjust-value-personnelExpenses">
                                 <?php if ($inputControl === "0"): ?>
-                                    <?= $this->AspitFood->text('personnelExpenses' . $i, 5, ['class' => 'numeric-6 input-personnelExpenses', 'val' => number_format($kintaiDetail[0]['調整金額' . $i], 0)]); ?>
+                                    <div name="personnelExpenses<?= $i ?>" id="personnelExpenses<?= $i ?>" class="numeric-6 input-personnelExpenses number-text number11"><?= h(number_format($kintaiDetail[0]['調整金額' . $i], 0)) ?></div>
                                     <input type="hidden" name="hidPersonnelExpenses<?= $i ?>"
                                            id="hidPersonnelExpenses<?= $i ?>"
                                            value="<?= h($kintaiDetail[0]['調整金額' . $i]) ?>"/>

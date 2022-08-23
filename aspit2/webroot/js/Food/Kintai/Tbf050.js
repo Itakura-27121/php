@@ -126,6 +126,7 @@ var WORK_TYPE_LEGAL_HOLIDAY = "02111"; //公休
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
+ * @version Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
  */
 
 /**
@@ -1473,7 +1474,7 @@ function afValidateInsertForm() {
         var $ouenSakiBusho = $(this).find(".ouenSakiBusho").find("select");
         var $ouenStartTime = $(this).find(".ouenStartTime").find("input[type='text']");
         var $ouenEndTime = $(this).find(".ouenEndTime").find("input[type='text']");
-        var $ouenTrafficCost = $(this).find(".ouenTrafficCost").find("input[type='text']");
+        var $ouenTrafficCost = $(this).find(".ouenTrafficCost").find("div");
         var $hidOuenTrafficCost = $(this).find(".ouenTrafficCost").find("input[type='hidden']");
 
         //所属店舗＆所属部署への応援データはNG
@@ -1485,7 +1486,7 @@ function afValidateInsertForm() {
         }
         //応援先店舗名,応援先部署名,開始時刻,終了時刻,応援交通費：必須チェック（いずれかの入力があれば、応援交通費以外は必須）
         if ($ouenSakiTenpo.val() - 0 === 0 && $ouenSakiBusho.val() - 0 === 0 && $ouenStartTime.val() === "" && $ouenEndTime.val() === "") {
-            if (!($ouenTrafficCost.val() === "" || $ouenTrafficCost.val() - 0 === 0)) {
+            if (!($hidOuenTrafficCost.val() === "" || $hidOuenTrafficCost.val() - 0 === 0)) {
                 alert(getAspitMessage(CODE_FOOD_VALIDATE_ILLEGAL_OUEN));
                 aspit.setFocus($ouenSakiTenpo);
                 checkNG = true;
@@ -1651,7 +1652,7 @@ function afValidateInsertForm() {
 
     //調整人件費チェック
     $insertTable_4.find("tbody").find("tr").each(function () {
-        var $personnelExpenses = $(this).find(".personnelExpenses").find("input[type='text']");
+        var $personnelExpenses = $(this).find(".personnelExpenses").find("div");
         var $hidPersonnelExpenses = $(this).find(".personnelExpenses").find("input[type='hidden']");
 
         if (!aspit.validateNumericCode0($hidPersonnelExpenses, "調整人件費", 5)) {
@@ -2114,14 +2115,17 @@ function asCreateInputNumberLayer(vIdx, vKbn) {
             });
         }
         //応援交通費
-        var $ouenTrafficCost = $("input[name=ouenTrafficCost_" + vIdx + "]");
+        var $ouenTrafficCost = $("div[name=ouenTrafficCost_" + vIdx + "]");
+        var $hidOuenTrafficCost = $("input[name=hidOuenTrafficCost_" + vIdx + "]");
+        var $ouenTrafficCostId = "ouenTrafficCost_" + vIdx;
         if ($ouenTrafficCost.length) {
-            if (!aspit.bindInputNumber($ouenTrafficCost, $ouenTrafficCost, "応援交通費", 5)) {
+            if (!aspit.bindInputNumber($ouenTrafficCost, $hidOuenTrafficCost, "応援交通費", 5, 0, false , function(){
+                document.getElementById($ouenTrafficCostId).innerHTML = aspit.numberFormat(Number(document.getElementById($ouenTrafficCostId).innerHTML));
+            } )) {
                 alert("数値入力の紐づけ失敗");
             }
             $ouenTrafficCost.attr("readonly", true);
-            $ouenTrafficCost.on("focus", function () {
-                $ouenTrafficCost.blur();
+            $ouenTrafficCost.on("click", function () {
                 isSoftwareKeyboard = true;
             });
         }
@@ -2167,17 +2171,17 @@ function asCreateInputNumberLayer(vIdx, vKbn) {
         }
         //調整人件費1～3
         for (var $j = 1; $j <= 3; $j++) {
-            var $personnelExpenses = $("input[name=personnelExpenses" + $j + "]");
+            var $personnelExpenses = $("div[name=personnelExpenses" + $j + "]");
+            var $hidPersonnelExpenses = $("input[name=hidPersonnelExpenses" + $j + "]");
             var $personnelExpensesName = $("#personnelExpensesName" + $j);
             if ($personnelExpenses.length) {
-                if (!aspit.bindInputNumber($personnelExpenses, $personnelExpenses, $personnelExpensesName.val(), 5)) {
+                if (!aspit.bindInputNumber($personnelExpenses, $hidPersonnelExpenses, $personnelExpensesName.val(), 5)) {
                     alert("数値入力の紐づけ失敗");
                 }
                 $personnelExpenses.attr("readonly", true);
             }
         }
-        $(".input-personnelExpenses").on("focus", function () {
-            $(".input-personnelExpenses").blur();
+        $(".input-personnelExpenses").on("click", function () {
             isSoftwareKeyboard = true;
         });
     } else if (vKbn === "3") {
@@ -2213,7 +2217,8 @@ function asGetOuenTrafficCost(vIdx) {
     var ouenSakiTenpoCode = $ouenSakiTenpo.val() - 0;
     if (ouenSakiTenpoCode === 0) {
         //応援先店舗リストが空白の場合、応援交通費は0とする
-        $("input[name=ouenTrafficCost_" + vIdx + "]").val(0);
+        document.getElementById("ouenTrafficCost_" + vIdx).innerHTML = 0;
+        $("input[name=hidOuenTrafficCost_" + vIdx + "]").val(0);
         aspit.closeLoadingWait();
         return true;
     }
@@ -2240,18 +2245,18 @@ function asGetOuenTrafficCost(vIdx) {
             } else {
                 //応援交通費を書き換える
                 //応援交通費
-                var $ouenTrafficCost = $("input[name=ouenTrafficCost_" + vIdx + "]");
+                var $ouenTrafficCostId = "ouenTrafficCost_" + vIdx;
                 var $hidOuenTrafficCost = $("input[name=hidOuenTrafficCost_" + vIdx + "]");
                 var $ouenTrafficCostPayment = $("input[name=ouenTrafficCostPayment_" + vIdx + "]");
                 if (jsonData["isDataExist"]) {
-                    $ouenTrafficCost.val(jsonData["ouenSakiTenpoData"]["応援交通費"] - 0);
+                    document.getElementById($ouenTrafficCostId).innerHTML = jsonData["ouenSakiTenpoData"]["応援交通費"] - 0;
                     $hidOuenTrafficCost.val(jsonData["ouenSakiTenpoData"]["応援交通費"] - 0);
                 } else {
-                    $ouenTrafficCost.val(0);
+                    document.getElementById($ouenTrafficCostId).innerHTML = 0;
                     $hidOuenTrafficCost.val(0);
                 }
                 //応援交通費のカンマフォーマット
-                $ouenTrafficCost.val(aspit.numberFormat($ouenTrafficCost.val()));
+                document.getElementById($ouenTrafficCostId).innerHTML = aspit.numberFormat(document.getElementById($ouenTrafficCostId).innerHTML);
                 //交通費支払元
                 if (ouenSakiTenpoCode !== ouenMotoTenpoCode) {
                     if (jsonData["isDataExist"]) {
