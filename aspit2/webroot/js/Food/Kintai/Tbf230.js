@@ -3529,6 +3529,8 @@ function asIdentifyAlways() {
     //Ajax呼び出し(※マルチパートで送信のため、aspit共通関数でなくJS標準関数)
     var video = document.querySelector("#indexCamera");
     var canvas = document.querySelector("#indexPicture");
+    canvas.width = video.clientWidth;
+    canvas.height = video.clientHeight;
     var ctx = canvas.getContext("2d");
     video.pause();
     window.setTimeout(function () {
