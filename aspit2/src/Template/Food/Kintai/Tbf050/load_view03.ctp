@@ -215,7 +215,7 @@ use App\View\AspitFoodView;
                             </td>
                             <td class="ouen-value-ouenTrafficCost">
                                     <span class="ouenTrafficCost">
-                                        <div name="ouenTrafficCost_<?= $key ?>" id="ouenTrafficCost_<?= $key ?>" class="numeric-6 number-text number11"><?= h(number_format($row['応援交通費'], 0)) ?></div>
+                                        <div id="ouenTrafficCost_<?= $key ?>" class="numeric-6 number-text number11"><?= h(number_format($row['応援交通費'], 0)) ?></div>
                                         <input type="hidden" name="hidOuenTrafficCost_<?= $key ?>"
                                                id="hidOuenTrafficCost_<?= $key ?>"
                                                value="<?= h(str_replace(',', '', number_format($row['応援交通費'], 0))) ?>"/>
@@ -354,7 +354,7 @@ use App\View\AspitFoodView;
                             </td>
                             <td class="personnelExpenses adjust-value-personnelExpenses">
                                 <?php if ($inputControl === "0"): ?>
-                                    <div name="personnelExpenses<?= $i ?>" id="personnelExpenses<?= $i ?>" class="numeric-6 input-personnelExpenses number-text number11"><?= h(number_format($kintaiDetail[0]['調整金額' . $i], 0)) ?></div>
+                                    <div id="personnelExpenses<?= $i ?>" class="numeric-6 input-personnelExpenses number-text number11"><?= h(number_format($kintaiDetail[0]['調整金額' . $i], 0)) ?></div>
                                     <input type="hidden" name="hidPersonnelExpenses<?= $i ?>"
                                            id="hidPersonnelExpenses<?= $i ?>"
                                            value="<?= h($kintaiDetail[0]['調整金額' . $i]) ?>"/>
