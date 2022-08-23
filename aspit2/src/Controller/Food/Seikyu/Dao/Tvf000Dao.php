@@ -23,7 +23,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @category DataAccessObject
  * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） 新規作成 by 吉村
  */
-class Tdf000Dao extends BaseSeikyuDao
+class Tvf000Dao extends BaseSeikyuDao
 {
     /**
      * コンストラクタ。

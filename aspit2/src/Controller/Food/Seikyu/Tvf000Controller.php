@@ -12,19 +12,19 @@ use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitSeikyuController;
-use App\Controller\Food\Seikyu\Dao\Tdf000Dao;
+use App\Controller\Food\Seikyu\Dao\Tvf000Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
 /**
  * 「サンプル画面」のコントローラー。
  *
- * URL:/ASPIT_BASE/food/seikyu/tdf000/ と対応。
+ * URL:/ASPIT_BASE/food/seikyu/tvf000/ と対応。
  *
  * @category Controller
  * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） 新規作成 by 吉村
  */
-class Tdf000Controller extends BaseAspitSeikyuController
+class Tvf000Controller extends BaseAspitSeikyuController
 {
     //region 定数
     /** 画面Revision。 */
@@ -65,13 +65,13 @@ class Tdf000Controller extends BaseAspitSeikyuController
     /**
      * 検索条件画面初期表示。
      *
-     * URL:/ASPIT_BASE/food/seikyu/tdf000/index で呼ばれる。
+     * URL:/ASPIT_BASE/food/seikyu/tvf000/index で呼ばれる。
      */
     public function index()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
-        $this->logger->debug('Tdf000Controller->index：検索条件画面初期表示');
+        $this->logger->debug('Tvf000Controller->index：検索条件画面初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
@@ -82,7 +82,7 @@ class Tdf000Controller extends BaseAspitSeikyuController
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
-            $dao = new Tdf000Dao($this);
+            $dao = new Tvf000Dao($this);
             $searchFormData = [
                 'pageLimit' => self::PAGE_LIMIT_DEFAULT,
             ];
@@ -105,12 +105,12 @@ class Tdf000Controller extends BaseAspitSeikyuController
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
-            $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tdf000', 'loadMeisai');
-            $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tdf000', 'updateRecords');
-            $this->addJsUrlParameter('URL_PREVIEW', 'tdf000', 'preview');
-            $this->addJsUrlParameter('URL_WAIT_PDF', 'tdf000', 'waitPdf');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_INSERT', 'tdf000', 'loadLayerInsert');
-            $this->addJsUrlParameter('URL_INSERT_RECORD', 'tdf000', 'insertRecord');
+            $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tvf000', 'loadMeisai');
+            $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tvf000', 'updateRecords');
+            $this->addJsUrlParameter('URL_PREVIEW', 'tvf000', 'preview');
+            $this->addJsUrlParameter('URL_WAIT_PDF', 'tvf000', 'waitPdf');
+            $this->addJsUrlParameter('URL_LOAD_LAYER_INSERT', 'tvf000', 'loadLayerInsert');
+            $this->addJsUrlParameter('URL_INSERT_RECORD', 'tvf000', 'insertRecord');
 
             $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
@@ -119,7 +119,7 @@ class Tdf000Controller extends BaseAspitSeikyuController
             //TODO: index.ctpに渡す値を指定
             $this->set(compact('searchFormData', 'settingList'));
         } catch (AspitException $e) {
-            $this->logger->error('Tdf000Controller->index：検索条件画面初期表示エラー', $e);
+            $this->logger->error('Tvf000Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', $this->getMessage($e->getCode()));
         }
@@ -128,13 +128,13 @@ class Tdf000Controller extends BaseAspitSeikyuController
     /**
      * サンプル明細画面HTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/seikyu/tdf000/loadMeisai で呼ばれる。
+     * URL:/ASPIT_BASE/food/seikyu/tvf000/loadMeisai で呼ばれる。
      */
     public function loadMeisai()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('サンプル明細画面HTML読み込み処理');
-        $this->logger->debug('Tdf000Controller->loadMeisai：サンプル明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tvf000Controller->loadMeisai：サンプル明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -144,7 +144,7 @@ class Tdf000Controller extends BaseAspitSeikyuController
             'createDateTime' => '',
             'protoName'      => '',
         ];
-        $dao = new Tdf000Dao($this);
+        $dao = new Tvf000Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
 
@@ -154,7 +154,7 @@ class Tdf000Controller extends BaseAspitSeikyuController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Tdf000Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Tvf000Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
@@ -162,7 +162,7 @@ class Tdf000Controller extends BaseAspitSeikyuController
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Tdf000Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $this->logger->debug('Tvf000Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
@@ -171,7 +171,7 @@ class Tdf000Controller extends BaseAspitSeikyuController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tdf000Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Tvf000Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -179,7 +179,7 @@ class Tdf000Controller extends BaseAspitSeikyuController
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tdf000Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Tvf000Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
@@ -191,25 +191,25 @@ class Tdf000Controller extends BaseAspitSeikyuController
     /**
      * 更新処理。
      *
-     * URL:/ASPIT_BASE/food/seikyu/tdf000/updateRecords で呼ばれる。
+     * URL:/ASPIT_BASE/food/seikyu/tvf000/updateRecords で呼ばれる。
      */
     public function updateRecords()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('更新処理');
-        $this->logger->debug('Tdf000Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tvf000Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
-        $dao = new Tdf000Dao($this);
+        $dao = new Tvf000Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tdf000Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $this->logger->debug('Tvf000Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
@@ -221,16 +221,16 @@ class Tdf000Controller extends BaseAspitSeikyuController
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
-                $this->logger->debug('Tdf000Controller->updateRecords：更新処理成功');
+                $this->logger->debug('Tvf000Controller->updateRecords：更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             } else {
-                $this->logger->debug('Tdf000Controller->updateRecords：更新対象データ無し');
+                $this->logger->debug('Tvf000Controller->updateRecords：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
                 $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tdf000Controller->updateRecords：更新処理エラー', $e);
+            $this->logger->error('Tvf000Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -242,16 +242,16 @@ class Tdf000Controller extends BaseAspitSeikyuController
     /**
      * 帳票出力要求処理。
      *
-     * URL:/ASPIT_BASE/food/seikyu/tdf000/preview で呼ばれる。
+     * URL:/ASPIT_BASE/food/seikyu/tvf000/preview で呼ばれる。
      */
     public function preview()
     {
         $this->logger->operation('帳票出力要求処理');
-        $this->logger->debug('Tdf000Controller->preview：帳票出力要求処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tvf000Controller->preview：帳票出力要求処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $dao = new Tdf000Dao($this);
+        $dao = new Tvf000Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
         //・帳票出力要求の送信→処理IDの取得
@@ -264,12 +264,12 @@ class Tdf000Controller extends BaseAspitSeikyuController
     /**
      * 帳票待ち合わせ処理。
      *
-     * URL:/ASPIT_BASE/food/seikyu/tdf000/wait-pdf で呼ばれる。
+     * URL:/ASPIT_BASE/food/seikyu/tvf000/wait-pdf で呼ばれる。
      */
     public function waitPdf()
     {
         $this->logger->operation('帳票待ち合わせ処理');
-        $this->logger->debug('Tdf000Controller->waitPdf：帳票待ち合わせ処理：' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tvf000Controller->waitPdf：帳票待ち合わせ処理：' . var_export($this->request->getData(), TRUE));
 
         //終了判定処理
         $requestData = $this->request->getData();
@@ -282,17 +282,17 @@ class Tdf000Controller extends BaseAspitSeikyuController
     /**
      * 登録用レイヤHTML読み込み処理。
      *
-     * URL:/ASPIT_BASE/food/seikyu/tdf000/loadLayerInsert で呼ばれる。
+     * URL:/ASPIT_BASE/food/seikyu/tvf000/loadLayerInsert で呼ばれる。
      */
     public function loadLayerInsert()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('登録用レイヤHTML読み込み処理');
-        $this->logger->debug('Tdf000Controller->loadLayerInsert：登録用レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tvf000Controller->loadLayerInsert：登録用レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tdf000Dao($this);
+        $dao = new Tvf000Dao($this);
         $settingList = [];
 
         try {
@@ -301,7 +301,7 @@ class Tdf000Controller extends BaseAspitSeikyuController
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tdf000Controller->loadLayerInsert：登録用レイヤHTML読み込み処理エラー', $e);
+            $this->logger->error('Tvf000Controller->loadLayerInsert：登録用レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
@@ -313,18 +313,18 @@ class Tdf000Controller extends BaseAspitSeikyuController
     /**
      * 登録処理。
      *
-     * URL:/ASPIT_BASE/food/seikyu/tdf000/insertRecord で呼ばれる。
+     * URL:/ASPIT_BASE/food/seikyu/tvf000/insertRecord で呼ばれる。
      */
     public function insertRecord()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('登録処理');
-        $this->logger->debug('Tdf000Controller->insertRecord：登録処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tvf000Controller->insertRecord：登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
-        $dao = new Tdf000Dao($this);
+        $dao = new Tvf000Dao($this);
 
         //・登録処理
         //TODO: 業務要件に応じて実装してください。
@@ -337,11 +337,11 @@ class Tdf000Controller extends BaseAspitSeikyuController
                 return $dao->insertRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            $this->logger->debug('Tdf000Controller->insertRecord：登録処理成功');
+            $this->logger->debug('Tvf000Controller->insertRecord：登録処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
         } catch (AspitException $e) {
-            $this->logger->error('Tdf000Controller->insertRecord：登録処理エラー', $e);
+            $this->logger->error('Tvf000Controller->insertRecord：登録処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
