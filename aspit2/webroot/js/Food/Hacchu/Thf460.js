@@ -164,7 +164,7 @@ function afOnloadOnce() { // jshint ignore:line
                 if (aspit.isSmartphone()) {
                     asToggleSearchBlock(false);
                 } else {
-                    asToggleSearchBlock();
+                    aspit.toggleSearchBlock();
                 }
                 break;
         }
@@ -556,6 +556,8 @@ function asInitialize(vResetFlg) {
     $(searchForm.tanaoroshiNotInputCheck).prop("checked", aspit.loadCookie("tanaoroshiNotInputCheck", false));
     //表示制御
     asToggleSearchBlock(true);
+    aspit.toggleSearchBlock(true);
+
     asChangeShokuzaiCodeMethod();
     dateHacchuDate.setWeekName();
 
