@@ -571,8 +571,11 @@ class Thf460Controller extends BaseAspitHacchuController
         $this->logger->operation('明細更新処理');
         $this->logger->debug('Thf460Controller->update：明細更新処理：' . var_export($this->request->getData(), TRUE));
         //画面は「update_view04.ctp」指定
-        $this->viewBuilder()->setTemplate('update_view04');
-
+        if ($this->isSmartphone()) {
+            $this->viewBuilder()->setTemplate('update_view04');
+        } else {
+            $this->viewBuilder()->setTemplate('update_view');
+        }
         //・変数初期化処理
         $requestData = $this->request->getData();
         $createDateTime = $requestData['createDateTime'];

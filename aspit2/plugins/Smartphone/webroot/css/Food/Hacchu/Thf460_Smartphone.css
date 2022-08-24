@@ -321,4 +321,8 @@ div.denpyo-number-container {
     color: white;
 }
 
+table.view04Table {
+    min-width: 0px;
+}
+
 /*endregion*/
