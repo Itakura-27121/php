@@ -78,7 +78,7 @@ use App\View\AspitFoodView;
             <div>
                 <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
                     <span>抽出条件を閉じる</span>
-                    <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
+                    <span class="toggle-symbol">▲</span>
                 </div>
             </div>
         </div>
