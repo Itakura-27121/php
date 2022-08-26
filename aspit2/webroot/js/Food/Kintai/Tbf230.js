@@ -3351,7 +3351,6 @@ function asCreatePerson(kigyoCode, shainCode, displayShainCode) {
  */
 function as_loadView09Layer() {
     var xData = aspit.getFormData($("#formTimeRecorder"));
-    var xLayerLevel = 2;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //レイヤラッパーをクリア
@@ -3369,37 +3368,88 @@ function as_loadView09Layer() {
                 return;
             }
             try {
-                var video = document.querySelector("#view09Camera");
-                var constraints = {
-                    audio: false,
-                    video: {
-                        width: 320,
-                        height: 240,
-                        facingMode: "user"
-                    }
-                };
                 if (typeof navigator.mediaDevices === "undefined") {
                     aspit.log("navigator.mediaDevicesが未定義のためカメラが使用できません", "as_loadView09Layer");
                     alert("カメラが使用できません");
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
                     return;
                 }
-                navigator.mediaDevices.getUserMedia(constraints)
-                    .then(function (stream) {
-                        video.srcObject = stream;
-                        video.onloadedmetadata = function () {
-                            video.play();
-                        };
-                        aspit.openLayer(xLayerLevel, 100);
-                    })
-                    .catch(function (err) {
-                        aspit.log(err.name + " : " + err.message, "as_loadView09Layer");
-                        alert("カメラが使用できません");
-                    });
+                as_loadView09Layer_successValidate(1);
             } catch (e) {
                 alert("カメラが使用できません");
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             }
         }
-        , complete: function () {
+        , error: function () {
+            //NG
+            alert(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 顔認証レイヤ表示処理（成功時処理）。
+ *
+ * @param {number} patternId パターンID
+ */
+function as_loadView09Layer_successValidate(patternId) {
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_loadView09Layer_successValidate"
+        , url: $("#view09Layer_getPersonImageUrl").val() + patternId
+        , type: "GET"
+        , success: function (json) { // 正常系処理
+            if (!json.result) {
+                if (patternId === 1) {
+                    as_loadView09Layer_successValidate(2);
+                } else {
+                    aspit.log("マスタ顔画像が存在しません。顔登録ボタンより登録してください。", "as_loadView09Layer_successValidate");
+                    alert("マスタ顔画像が存在しません。顔登録ボタンより登録してください。");
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                }
+                return;
+            }
+            if (typeof navigator.mediaDevices === "undefined") {
+                aspit.log("navigator.mediaDevicesが未定義のためカメラが使用できません", "as_loadView09Layer_successValidate");
+                alert("カメラが使用できません");
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+                return;
+            }
+            var video = document.querySelector("#view09Camera");
+            var constraints = {
+                audio: false,
+                video: {
+                    width: 320,
+                    height: 240,
+                    facingMode: "user"
+                }
+            };
+            navigator.mediaDevices.getUserMedia(constraints)
+                .then(function (stream) {
+                    video.srcObject = stream;
+                    video.onloadedmetadata = function () {
+                        video.play();
+                    };
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    aspit.openLayer(2, 100);
+                })
+                .catch(function (err) {
+                    aspit.log(err.name + " : " + err.message, "as_loadView09Layer");
+                    alert("カメラが使用できません");
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                });
+        }
+        , error: function () {
+            //NG
+            alert(getAspitMessage(CODE_DB_ERROR));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -3451,7 +3501,7 @@ function asIdentifyView09(kigyoCode, shainCode) {
                 } else {
                     switch (data.errorCode) {
                         case 1:
-                            alert("認証に失敗しました。");
+                            alert("認証に失敗しました。マスタ顔画像と同じ明るさ、距離感で再度認証してください。");
                             break;
                         case 2:
                             alert("サーバ処理エラーが発生しました。時間をおいて再度実行してください。");
@@ -3563,7 +3613,7 @@ function asIdentifyAlways() {
                 } else {
                     switch (data.errorCode) {
                         case 1:
-                            alert("認証に失敗しました。");
+                            alert("認証に失敗しました。マスタ顔画像と同じ明るさ、距離感で再度認証してください。");
                             break;
                         case 2:
                             alert("サーバ処理エラーが発生しました。時間をおいて再度実行してください。");
