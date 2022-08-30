@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\View\AspitFoodView;
+use Cake\Routing\Router;
 
 /**
  * 顔認証レイヤ用のCTPファイル
@@ -55,5 +56,5 @@ use App\View\AspitFoodView;
 
 <input type="hidden" id="view09Layer_resultCode" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="view09Layer_resultMessage" value="<?= h($resultMessage) ?>"/>
-
-
+<input type="hidden" id="view09Layer_getPersonImageUrl"
+       value="<?= Router::url(['controller' => 'aize', 'action' => 'getPersonImage', 'prefix' => 'food/api'], true) . "?kigyoCode=" . $kigyoCode . "&shainCode=" . $shainCode . "&patternId=" ?>"/>
