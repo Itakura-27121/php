@@ -57,4 +57,4 @@ use Cake\Routing\Router;
 <input type="hidden" id="view09Layer_resultCode" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="view09Layer_resultMessage" value="<?= h($resultMessage) ?>"/>
 <input type="hidden" id="view09Layer_getPersonImageUrl"
-       value="<?= Router::url(['controller' => 'aize', 'action' => 'getPersonImage', 'prefix' => 'food/api'], true) . "?kigyoCode=" . $kigyoCode . "&shainCode=" . $shainCode . "&patternId=" ?>"/>
+       value="<?= Router::url(['controller' => 'aize', 'action' => 'getPersonImage', 'prefix' => 'food/api']) . "?kigyoCode=" . $kigyoCode . "&shainCode=" . $shainCode . "&patternId=" ?>"/>
