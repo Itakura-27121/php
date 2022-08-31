@@ -973,7 +973,7 @@ SQL;
         }
 
         //SQL構築
-        if (($execKubun === self::EXEC_PREVIEW or $execKubun === self::EXEC_OUTPUT_TBF050 or $execKubun === self::EXEC_OUTPUT) && $array){
+        if (($execKubun === self::EXEC_PREVIEW or $execKubun === self::EXEC_OUTPUT) && $array){
             $sql = <<<SQL
 INSERT INTO L_勤怠実績一覧表_履歴ログ
 (作成日時
@@ -1053,7 +1053,7 @@ SQL;
         $stmt->bindIntValue('wkComCD', $aspitSession->workComCode());
         $stmt->bindIntValue('wkBrcCD', $aspitSession->workBrcCode());
         $stmt->bindIntValue('execKubun', $execKubun);
-        if (($execKubun === self::EXEC_PREVIEW or $execKubun === self::EXEC_OUTPUT_TBF050 or $execKubun === self::EXEC_OUTPUT) && $array) {
+        if (($execKubun === self::EXEC_PREVIEW or $execKubun === self::EXEC_OUTPUT) && $array) {
             $stmt->bindIntValue('outputPageNumber', $array['出力形式_ページ番号']);
             $stmt->bindIntValue('outputDate', $array['出力形式_日付']);
             $stmt->bindIntValue('outputTime', $array['出力形式_時刻']);
