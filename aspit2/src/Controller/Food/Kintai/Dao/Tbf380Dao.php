@@ -51,7 +51,7 @@ class Tbf380Dao extends BaseKintaiDao
     public function selectAuthenticationMethodFlagsFromTimeRecorderMaster(string $kigyoCode): array
     {
         $sql = <<<SQL
-SELECT [個人認証方式ﾌﾗｸﾞ] FROM [M_ﾀｲﾑﾚｺｰﾀﾞｰ] WITH (NOLOCK)
+SELECT [個人認証方式ﾌﾗｸﾞ] FROM [VM_ﾀｲﾑﾚｺｰﾀﾞｰ] WITH (NOLOCK)
 WHERE [企業CD] = :kigyoCode
 SQL;
         //プリペアドステートメント

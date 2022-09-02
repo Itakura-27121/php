@@ -6,11 +6,10 @@
  */
 
 /*region index用 */
-
 #criteriaTable {
-    width: 100%;
+    width: auto;
+    margin-left: 0px;
 }
-
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
     min-width: 90px;
@@ -210,6 +209,10 @@ table.border-table tr td {
 
 }
 
+.cell-error-red-marker {
+    background-color: lightcoral;
+}
+
 /*明細部処理待ち画像*/
 #loadingWait_loadMeisai {
     margin-bottom: 80px;
@@ -316,6 +319,10 @@ div.denpyo-number-container {
 #pageNumber {
     font-color: white;
     color: white;
+}
+
+table.view04Table {
+    min-width: 0px;
 }
 
 /*endregion*/

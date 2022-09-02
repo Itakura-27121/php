@@ -98,6 +98,8 @@
  * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  * @version Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
  * @version Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） バッチ起動エラー時のリトライ処理修正 by 鈴木
+ * @version Rev 22.7.5   V2A9-285 勤怠集計表（従業員）における所属店舗表示の仕様変更 by 松尾
+ * @version Rev 22.8.1   V2A9-412 勤怠一覧表の帳票設定・勤怠集計表検索画面での表示設定修正 by 大隈
  */
 
 //DateObj
@@ -309,14 +311,14 @@ function afOnloadOnce() { // jshint ignore:line
         text: "全ての部署"
     }]);
     //管理区分セレクト用
-    var kanriKubunCriteriaFactoryAll = function(vMode){
-        return function(){
+    var kanriKubunCriteriaFactoryAll = function (vMode) {
+        return function () {
             var kigyoCode = 0;
             if ($kigyo.length) {
                 kigyoCode = $kigyo.val();
             }
             if (useInitValue) {
-                switch(vMode){
+                switch (vMode) {
                     case 0:
                         defaultKanriCode[vMode] = INIT_VALUE_KANRI_KUBUN.split(",");
                         break;
@@ -330,7 +332,7 @@ function afOnloadOnce() { // jshint ignore:line
                         defaultKanriCode[vMode] = INIT_VALUE_KANRI_KUBUN3;
                         break;
                 }
-            }else{
+            } else {
                 defaultKanriCode[vMode] = "0";
             }
 
@@ -423,7 +425,6 @@ function afOnloadOnce() { // jshint ignore:line
         aspit.saveCookie("trafficCost", "targetNone");
         aspit.saveCookie("personalCost", "targetNone");
         aspit.saveCookie("personalCostTotal", "targetNone");
-        aspit.saveCookie("tenpoName", "targetNone");
         aspit.saveCookie("warning", "targetNone");
     });
     //明細部フォーム：明細閉じるボタン
@@ -498,7 +499,7 @@ function asInitialize(vResetFlg) {
     var xPersonalCostWarning = aspit.loadCookie("personalCostWarning", 1);
     var xDisplayTargetData = aspit.loadCookie("displayTargetData", 1);
     var xOuen = aspit.loadCookie("ouen", 2);
-    var xTrafficCost = aspit.loadCookie("trafficCostDisplay", 2);
+    var xTrafficCost = aspit.loadCookie("trafficCost", 0);
     var xCountKingaku = aspit.loadCookie("countKingaku", 0);
 
     if (INITIALIZE_SEARCH_FLAG && (!vResetFlg || !IS_RETURN_TO_THIS)) {
@@ -556,7 +557,7 @@ function asInitialize(vResetFlg) {
     $("input[name=personalCostWarning]").val([xPersonalCostWarning]);
     $("input[name=displayTargetData]").val([xDisplayTargetData]);
     $("input[name=ouen]").val([xOuen]);
-    $("input[name=trafficCostDisplay]").val([xTrafficCost]);
+    $("input[name=trafficCost]").val([xTrafficCost]);
     $("input[name=countKingaku]").val([xCountKingaku]);
 
     //表示制御
@@ -950,7 +951,7 @@ function asOnClickOutputLog(vOutputType) {
         aspit.saveCookie("personalCostWarning", $("input[name=personalCostWarning]:checked").val());
         aspit.saveCookie("displayTargetData", $("input[name=displayTargetData]:checked").val());
         aspit.saveCookie("ouen", $("input[name=ouen]:checked").val());
-        aspit.saveCookie("trafficCostDisplay", $("input[name=trafficCost]:checked").val());
+        aspit.saveCookie("trafficCost", $("input[name=trafficCost]:checked").val());
         aspit.saveCookie("countKingaku", $("input[name=countKingaku]:checked").val());
     }
 
@@ -1283,7 +1284,7 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("personalCostWarning", $("input[name=personalCostWarning]:checked").val());
     aspit.saveCookie("displayTargetData", $("input[name=displayTargetData]:checked").val());
     aspit.saveCookie("ouen", $("input[name=ouen]:checked").val());
-    aspit.saveCookie("trafficCostDisplay", $("input[name=trafficCost]:checked").val());
+    aspit.saveCookie("trafficCost", $("input[name=trafficCost]:checked").val());
     aspit.saveCookie("countKingaku", $("input[name=countKingaku]:checked").val());
 
     // 押下されたボタン(検索実行)の種類をセット
@@ -1496,7 +1497,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             $detailTableLoadMeisai.find("." + aspit.loadCookie("trafficCost", "targetNone")).addClass("display-none");
             $detailTableLoadMeisai.find("." + aspit.loadCookie("personalCost", "targetNone")).addClass("display-none");
             $detailTableLoadMeisai.find("." + aspit.loadCookie("personalCostTotal", "targetNone")).addClass("display-none");
-            $detailTableLoadMeisai.find("." + aspit.loadCookie("tenpoName", "targetNone")).addClass("display-none");
             $detailTableLoadMeisai.find("." + aspit.loadCookie("warning", "targetNone")).addClass("display-none");
             //明細Divを表示
             $("#resultContainer").show();

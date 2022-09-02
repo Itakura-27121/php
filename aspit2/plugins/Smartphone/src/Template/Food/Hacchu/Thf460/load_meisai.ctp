@@ -83,7 +83,15 @@ $formatFunc = function ($val, int $decimals): string {
                         </div>
                     </td>
                 </tr>
-
+                <tr class="detail-item-row display-none">
+                    <td class="criteria-cell-label">入数</td>
+                    <td class="cell-plain table-cell-right" colspan="3">
+                        <span class="irisu-label"><?= h(number_format_trim_zero($row["入数"], 3)) ?></span>
+                        <?php /* 以下の「irisu」はJavaScriptのasCalculateHacchuAmountTextChange() (発注数テキスト変更時 自動計算処理)用のhidden値 */ ?>
+                        <?= $this->AspitFood->hidden("irisu_" . $key, ["class" => "irisu", "value" => $row["入数"]]) ?>
+                        <?= $this->AspitFood->hidden("unitOfInputTanaoroshi_" . $key, ["class" => "unit-of-input-tanaoroshi", "value" => $row["棚卸入力単位"]]) ?>
+                    </td>
+                </tr>
                 <tr class="detail-item-row display-none">
                     <td class="criteria-cell-label">使用想定期間</td>
                     <td class="cell-plain" colspan="3"><span><?= h(($row["使用想定期間開始日"] === $row["使用想定期間終了日"]
@@ -102,7 +110,8 @@ $formatFunc = function ($val, int $decimals): string {
                 <tr class="detail-item-row display-none">
                     <td class="criteria-cell-label">金額</td>
                     <td class="td-hacchu-kingaku cell-plain table-cell-right" colspan="3">
-                        <span class="hacchu-kingaku-text"><?= h(number_format($row["発注金額"])) ?></span>
+                        <span id="hacchu-kingaku-text_<?= $key ?>"
+                              class="hacchu-kingaku-text"><?= h(number_format($row["発注金額"])) ?></span>
                         <?php /* 以下の「hacchuKingaku」はJavaScriptのasCalculateHacchuAmountTextChange() (発注数テキスト変更時 自動計算処理)用のhidden値 */ ?>
                         <?= $this->AspitFood->hidden("hacchuKingaku_" . $key, ["class" => "hacchuKingaku", "value" => $row["発注金額"]]) ?>
                     </td>
@@ -122,7 +131,7 @@ $formatFunc = function ($val, int $decimals): string {
                 <tr>
                     <td class="criteria-cell-label">納品日</td>
                     <td class="cell-plain table-cell-left" colspan="3">
-                        <?= h($row["納品日"]) ?>
+                        <?= h(date_create($row["納品日"])->format('m/d')) ?>
                     </td>
                 </tr>
                 <tr>
@@ -133,14 +142,17 @@ $formatFunc = function ($val, int $decimals): string {
                         </label>
                     </td>
                     <td class="td-tanaoroshi-amount cell-plain table-cell-left">
-
-                        <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
-                              class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "　")) ?></span>
-                        <div id="tanaoroshiAmountNo_<?= h($key) ?>"
-                             class="number-text number11"><?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?></div>
-                        <input type="hidden" id="tanaoroshiAmount_<?= h($key) ?>" class="tanaoroshi-amount"
-                               value="<?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?>"/>
-
+                        <?php if ($row["使用予測期間ｸﾞﾙｰﾌﾟ"] === '1'): ?>
+                            <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
+                                  class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "　")) ?></span>
+                            <div id="tanaoroshiAmountNo_<?= h($key) ?>"
+                                 class="number-text number11"><?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?></div>
+                            <input type="hidden" id="tanaoroshiAmount_<?= h($key) ?>" class="tanaoroshi-amount"
+                                   value="<?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?>"/>
+                        <?php else: ?>
+                            <input type="hidden" name="tanaoroshiAmount_<?= h($key) ?>" class="tanaoroshi-amount"
+                                   value="">
+                        <?php endif; ?>
 
                         <input type="hidden" name="rowIndex_<?= h($key) ?>" class="row-index"
                                value="<?= h($row["行番号"]) ?>"/>

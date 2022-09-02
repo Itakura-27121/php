@@ -12,8 +12,11 @@ use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\AizeDao;
 use App\Controller\Food\BaseAspitKintaiController;
+use Cake\Core\Configure;
 use Cake\Event\Event;
 use CURLFile;
+use ReflectionClass;
+use ReflectionException;
 
 /**
  * 顔認証で使用するAIZE連携用APIコントローラー。
@@ -95,6 +98,7 @@ class AizeController extends BaseAspitKintaiController
             $responseData = $this->getMaxNumberOfPatternLogic($requestData);
         } catch (AspitException $e) {
             //異常終了
+            $this->logger->error('AizeController->getMaxNumberOfPattern：', $e);
             $responseData = ['result' => false, 'resultMessage' => $e->getMessage(), 'maxNumberOfPattern' => ''];
         }
 
@@ -124,6 +128,7 @@ class AizeController extends BaseAspitKintaiController
         try {
             $apiData = $dao->selectAizeApiData($requestData['kigyoCode']);
         } catch (AspitNoRecordException $e) {
+            $this->logger->error('AizeController->getMaxNumberOfPatternLogic：', $e);
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => '最大パターン登録数の取得に失敗しました。', 'maxNumberOfPattern' => ''];
         }
 
@@ -159,6 +164,7 @@ class AizeController extends BaseAspitKintaiController
             $responseData = $this->identifyLogic($requestData);
         } catch (AspitException $e) {
             //異常終了
+            $this->logger->error('AizeController->identify：', $e);
             $responseData = ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage(), 'shainCode' => '', 'identificationId' => ''];
         }
 
@@ -190,17 +196,20 @@ class AizeController extends BaseAspitKintaiController
         try {
             $apiData = $dao->selectAizeApiData($requestData['kigyoCode']);
         } catch (AspitNoRecordException $e) {
+            $this->logger->error('AizeController->identifyLogic：', $e);
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => 'ApiKeyの取得に失敗しました。', 'shainCode' => '', 'identificationId' => ''];
         }
 
         //AIZE APIの呼び出し
+        $confidence_threshold = Configure::read('Aspit.inner.aize.confidence_threshold', 0.6);
         $params = [
             'file' => new CURLFile($_FILES['face']['tmp_name'], 'image/jpeg', 'api_image.jpg'),
-            'data' => '{"confidence_threshold":0.6}',
+            'data' => '{"confidence_threshold":' . $confidence_threshold . '}',
         ];
         try {
             [$responseCode, $apiResult] = $this->callAizeApi('/identify', 'POST', $apiData['ApiKey'], $params);
         } catch (AspitException $e) {
+            $this->logger->error('AizeController->identifyLogic：', $e);
             $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], '', false);
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage(), 'shainCode' => '', 'identificationId' => ''];
         }
@@ -211,11 +220,20 @@ class AizeController extends BaseAspitKintaiController
             $identificationId = '';
         }
         if ($responseCode < 200 || $responseCode >= 400) {
-            return ['result' => false, 'errorCode' => 2, 'resultMessage' => $apiResponse['message'], 'shainCode' => '', 'identificationId' => $identificationId];
+            $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
+            /** @noinspection SpellCheckingInspection */
+            if ($apiResponse['code'] === 'faile_no_detect_face') {
+                $errorCode = 1;
+            } else {
+                $errorCode = 2;
+            }
+            $this->logger->error('AizeController->identifyLogic：' . $apiResponse['message']);
+            return ['result' => false, 'errorCode' => $errorCode, 'resultMessage' => $apiResponse['message'], 'shainCode' => '', 'identificationId' => $identificationId];
         }
         if (array_key_exists('person_id', $apiResponse)) {
             $personId = $apiResponse['person_id'];
         } else {
+            $this->logger->error('AizeController->identifyLogic：認証に失敗しました');
             $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
             return ['result' => false, 'errorCode' => 1, 'resultMessage' => '認証に失敗しました。', 'shainCode' => '', 'identificationId' => $identificationId];
         }
@@ -224,9 +242,11 @@ class AizeController extends BaseAspitKintaiController
         try {
             $shainCode = $dao->selectShainCodeFromMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $personId);
         } catch (AspitNoRecordException $e) {
+            $this->logger->error('AizeController->identifyLogic：', $e);
             $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
             return ['result' => false, 'errorCode' => 1, 'resultMessage' => '認証に失敗しました。', 'shainCode' => '', 'identificationId' => $identificationId];
         } catch (AspitDatabaseException $e) {
+            $this->logger->error('AizeController->identifyLogic：', $e);
             $dao->insertLIdentifyFaceImage($requestData['kigyoCode'], $requestData['shainCode'], $identificationId, false);
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage(), 'shainCode' => '', 'identificationId' => ''];
         }
@@ -234,10 +254,11 @@ class AizeController extends BaseAspitKintaiController
 
         //正常終了
         return [
-            'result'           => true,
-            'resultMessage'    => '',
-            'shainCode'        => $shainCode,
-            'identificationId' => $identificationId,
+            'result'             => true,
+            'resultMessage'      => '',
+            'shainCode'          => $shainCode,
+            'identificationId'   => $identificationId,
+            'faceLimitTimeStamp' => date_create('+120 second')->getTimestamp(),
         ];
     }
 
@@ -264,7 +285,8 @@ class AizeController extends BaseAspitKintaiController
             $responseData = $this->createPersonLogic($requestData);
         } catch (AspitException $e) {
             //異常終了
-            $responseData = ['result' => false, 'resultMessage' => $e->getMessage()];
+            $this->logger->error('AizeController->createPerson：', $e);
+            $responseData = ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage()];
         }
 
         //結果返却
@@ -296,12 +318,14 @@ class AizeController extends BaseAspitKintaiController
         try {
             $apiData = $dao->selectAizeApiData($requestData['kigyoCode']);
         } catch (AspitNoRecordException $e) {
+            $this->logger->error('AizeController->createPersonLogic：', $e);
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => 'ApiKeyの取得に失敗しました。'];
         }
 
         //パターンIDの取得
         $patternIdList = $dao->selectPatternIdList($requestData['kigyoCode'], $requestData['shainCode']);
         if (count($patternIdList) >= $apiData['最大パターン登録数']) {
+            $this->logger->error('AizeController->createPersonLogic：既にパターン数上限まで登録済みのため、これ以上登録できません。');
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => '既にパターン数上限まで登録済みのため、これ以上登録できません。'];
         }
         foreach (range(1, $apiData['最大パターン登録数']) as $patternId) {
@@ -319,21 +343,27 @@ class AizeController extends BaseAspitKintaiController
         try {
             [$responseCode, $apiResult] = $this->callAizeApi('/persons', 'POST', $apiData['ApiKey'], $params);
         } catch (AspitException $e) {
-            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '');
+            $this->logger->error('AizeController->createPersonLogic：', $e);
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '', $this->getSimpleName($e), $e->getMessage());
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage()];
         }
         $apiResponse = json_decode($apiResult, true);
         if ($responseCode < 200 || $responseCode >= 400) {
+            $this->logger->error('AizeController->createPersonLogic：' . $apiResponse['message']);
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '', $apiResponse['code'], $apiResponse['message']);
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $apiResponse['message']];
         }
         if (!array_key_exists('person_id', $apiResponse)) {
-            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '');
+            $this->logger->error('AizeController->createPersonLogic：' . $apiResponse['message']);
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, '', $apiResponse['code'], $apiResponse['message']);
             return ['result' => false, 'errorCode' => 2, 'resultMessage' => $apiResponse['message']];
         }
         $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_SUCCESS, $apiResponse['person_id']);
 
         //マスタ顔画像マスタに登録
         $dao->insertMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $patternId, $apiResponse['person_id']);
+        //[L_マスタ顔画像変更履歴]に登録
+        $dao->insertLMasterFaceImageChangeHistory($requestData['kigyoCode'], $requestData['shainCode'], $patternId, AizeDao::EXEC_KUBUN_INSERT);
 
         //正常終了
         return ['result' => true, 'resultMessage' => ''];
@@ -362,7 +392,8 @@ class AizeController extends BaseAspitKintaiController
             $responseData = $this->deletePersonLogic($requestData);
         } catch (AspitException $e) {
             //異常終了
-            $responseData = ['result' => false, 'resultMessage' => $e->getMessage()];
+            $this->logger->error('AizeController->deletePerson：', $e);
+            $responseData = ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage()];
         }
 
         //結果返却
@@ -393,6 +424,7 @@ class AizeController extends BaseAspitKintaiController
         try {
             $apiData = $dao->selectAizeApiData($requestData['kigyoCode']);
         } catch (AspitNoRecordException $e) {
+            $this->logger->error('AizeController->deletePersonLogic：', $e);
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => 'ApiKeyの取得に失敗しました。'];
         }
 
@@ -400,6 +432,7 @@ class AizeController extends BaseAspitKintaiController
         try {
             $personId = $dao->selectPersonId($requestData['kigyoCode'], $requestData['shainCode'], $requestData['patternId']);
         } catch (AspitNoRecordException $e) {
+            $this->logger->error('AizeController->deletePersonLogic：', $e);
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => '削除対象が存在しません。'];
         }
 
@@ -408,19 +441,28 @@ class AizeController extends BaseAspitKintaiController
         try {
             [$responseCode, $apiResult] = $this->callAizeApi(sprintf('/persons/%s', $personId), 'DELETE', $apiData['ApiKey']);
         } catch (AspitException $e) {
-            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId);
-            return ['result' => false, 'errorCode' => 3, 'resultMessage' => $e->getMessage()];
+            $this->logger->error('AizeController->deletePersonLogic：', $e);
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId, $this->getSimpleName($e), $e->getMessage());
+            return ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage()];
         }
         if ($responseCode < 200 || $responseCode >= 400) {
             $apiResponse = json_decode($apiResult, true);
-            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId);
-            return ['result' => false, 'errorCode' => 3, 'resultMessage' => $apiResponse['message']];
+            $this->logger->error('AizeController->deletePersonLogic：' . $apiResponse['message']);
+            $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_FAILED, $personId, $apiResponse['code'], $apiResponse['message']);
+            if ($apiResponse['code'] === 'not_found_person_id') {
+                $errorCode = 3;
+            } else {
+                $errorCode = 2;
+            }
+            return ['result' => false, 'errorCode' => $errorCode, 'resultMessage' => $apiResponse['message']];
         }
 
         $dao->updateLAizeApiCallLog($logId, AizeDao::EXEC_STATUS_SUCCESS, $personId);
 
         //マスタ顔画像マスタのレコード削除
         $dao->deleteMasterFaceImages($requestData['kigyoCode'], $requestData['shainCode'], $requestData['patternId']);
+        //[L_マスタ顔画像変更履歴]に登録
+        $dao->insertLMasterFaceImageChangeHistory($requestData['kigyoCode'], $requestData['shainCode'], $requestData['patternId'], AizeDao::EXEC_KUBUN_DELETE);
 
         //正常終了
         return ['result' => true, 'resultMessage' => ''];
@@ -449,7 +491,8 @@ class AizeController extends BaseAspitKintaiController
             $responseData = $this->getPersonImageLogic($requestData);
         } catch (AspitException $e) {
             //異常終了
-            $responseData = ['result' => false, 'resultMessage' => $e->getMessage(), 'fileUrl' => ''];
+            $this->logger->error('AizeController->getPersonImage：', $e);
+            $responseData = ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage(), 'fileUrl' => ''];
         }
 
         //結果返却
@@ -481,6 +524,7 @@ class AizeController extends BaseAspitKintaiController
         try {
             $apiData = $dao->selectAizeApiData($requestData['kigyoCode']);
         } catch (AspitNoRecordException $e) {
+            $this->logger->error('AizeController->getPersonImageLogic：', $e);
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => 'ApiKeyの取得に失敗しました。', 'fileUrl' => ''];
         }
 
@@ -488,6 +532,7 @@ class AizeController extends BaseAspitKintaiController
         try {
             $personId = $dao->selectPersonId($requestData['kigyoCode'], $requestData['shainCode'], $requestData['patternId']);
         } catch (AspitNoRecordException $e) {
+            $this->logger->error('AizeController->getPersonImageLogic：', $e);
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => '取得対象が存在しません。', 'fileUrl' => ''];
         }
 
@@ -500,12 +545,14 @@ class AizeController extends BaseAspitKintaiController
             [$responseCode, $apiResult] = $this->callAizeApi(sprintf('/image/%s', $personId), 'GET', $apiData['ApiKey']);
             if ($responseCode < 200 || $responseCode >= 400) {
                 $apiResponse = json_decode($apiResult, true);
+                $this->logger->error('AizeController->getPersonImageLogic：' . $apiResponse['message']);
                 return ['result' => false, 'errorCode' => 3, 'resultMessage' => $apiResponse['message'], 'fileUrl' => ''];
             }
             if (!file_exists($folderPath)) {
                 mkdir($folderPath, 0777, true);
             }
             if (file_put_contents($filePath, $apiResult) === false) {
+                $this->logger->error('AizeController->getPersonImageLogic：取得に失敗しました。');
                 return ['result' => false, 'errorCode' => 3, 'resultMessage' => '取得に失敗しました。', 'fileUrl' => ''];
             }
         }
@@ -538,7 +585,8 @@ class AizeController extends BaseAspitKintaiController
             $responseData = $this->getIdentifyImageLogic($requestData);
         } catch (AspitException $e) {
             //異常終了
-            $responseData = ['result' => false, 'resultMessage' => $e->getMessage(), 'fileUrl' => ''];
+            $this->logger->error('AizeController->getIdentifyImage：', $e);
+            $responseData = ['result' => false, 'errorCode' => 2, 'resultMessage' => $e->getMessage(), 'fileUrl' => ''];
         }
 
         //結果返却
@@ -569,6 +617,7 @@ class AizeController extends BaseAspitKintaiController
         try {
             $apiData = $dao->selectAizeApiData($requestData['kigyoCode']);
         } catch (AspitNoRecordException $e) {
+            $this->logger->error('AizeController->getIdentifyImageLogic：', $e);
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => 'ApiKeyの取得に失敗しました。', 'fileUrl' => ''];
         }
 
@@ -576,9 +625,11 @@ class AizeController extends BaseAspitKintaiController
         try {
             $identificationId = $dao->selectIdentificationId($requestData['kigyoCode'], $requestData['shainCode'], $requestData['identificationDateTime']);
         } catch (AspitNoRecordException $e) {
+            $this->logger->error('AizeController->getIdentifyImageLogic：', $e);
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => '取得対象が存在しません。', 'fileUrl' => ''];
         }
         if (!$this->notEmpty($identificationId)) {
+            $this->logger->error('AizeController->getIdentifyImageLogic：取得対象が存在しません。');
             return ['result' => false, 'errorCode' => 3, 'resultMessage' => '取得対象が存在しません。', 'fileUrl' => ''];
         }
 
@@ -591,12 +642,14 @@ class AizeController extends BaseAspitKintaiController
             [$responseCode, $apiResult] = $this->callAizeApi(sprintf('/image/identify/%s', $identificationId), 'GET', $apiData['ApiKey']);
             if ($responseCode < 200 || $responseCode >= 400) {
                 $apiResponse = json_decode($apiResult, true);
+                $this->logger->error('AizeController->getIdentifyImageLogic：' . $apiResponse['message']);
                 return ['result' => false, 'errorCode' => 3, 'resultMessage' => $apiResponse['message'], 'fileUrl' => ''];
             }
             if (!file_exists($folderPath)) {
                 mkdir($folderPath, 0777, true);
             }
             if (file_put_contents($filePath, $apiResult) === false) {
+                $this->logger->error('AizeController->getIdentifyImageLogic：取得に失敗しました。');
                 return ['result' => false, 'errorCode' => 3, 'resultMessage' => '取得に失敗しました。', 'fileUrl' => ''];
             }
         }
@@ -671,6 +724,21 @@ class AizeController extends BaseAspitKintaiController
     private function setResponseAsJson($responseData)
     {
         $this->response = $this->getResponse()->withType('application/json')->withStringBody(json_encode($responseData));
+    }
+
+    /**
+     * 短いクラス名の取得
+     *
+     * @param mixed $obj 調べるオブジェクト
+     * @return string クラス名
+     */
+    private function getSimpleName($obj): string
+    {
+        try {
+            return (new ReflectionClass($obj))->getShortName();
+        } catch (ReflectionException $e) {
+            return get_class($obj);
+        }
     }
 
     //region 継承に伴い実装が必要な３メソッド（このコントローラーでは使用無し）

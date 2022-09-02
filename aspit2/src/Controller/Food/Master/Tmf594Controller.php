@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master;
 use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitException;
 use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
@@ -219,6 +220,12 @@ class Tmf594Controller extends BaseAspitMasterController
 
             $resultList = $dao->selectTimeRecorderInputControl($requestData['tenpoCode']);
 
+            $resultList['MNT_AIZE_API管理'] = $dao->selectExistMntAizeApiKanri();
+            if($this->isAspit() and $resultList['設定対象'] === '企業基本設定' and $resultList['MNT_AIZE_API管理']){
+                $resultList['パターン登録数'] = $dao->selectPatternCount();
+            }
+
+
             //TMP_店舗別勤怠基本作成処理
             $kintaiMasterDao = new KintaiMasterDao($this);
             /* @var KintaiMaster $kintaiMaster */
@@ -346,6 +353,15 @@ class Tmf594Controller extends BaseAspitMasterController
                 $dao->deleteTimeRecorderInputControl($updateDataList);
 
                 $dao->insertTimeRecorderInputControl($updateDataList);
+
+                if ($this->isAspit() and $updateDataList['tenpoCode'] === '0' and $updateDataList['mntAizeApiKanri'] === '1') {
+                    //[MNT_AIZE_API管理]更新処理
+                    $dao->updateMntAizeApiKanri($updateDataList);
+                    if ($updateDataList['beforeMaxPatternCount'] === '2' and $updateDataList['maxPatternCount'] === '1'){
+                        //[M_マスタ顔画像]更新処理
+                        $dao->updateKaoGazouMaster($updateDataList);
+                    }
+                }
 
             }, $dao->getConnectionNo());
             $resultMessage = '';

@@ -414,6 +414,15 @@ table.search-layer-criteria-table tbody tr td:nth-child(1) {
     width: 55px;
 }
 
+table.search-layer-detail-table {
+    table-layout: fixed;
+}
+
+/*明細表示テーブルの明細行のセル*/
+table.search-layer-detail-table tbody tr td {
+    word-wrap: break-word;
+}
+
 .search-layer-criteria-name {
     width: 150px;
 }

@@ -59,9 +59,16 @@ use App\View\AspitFoodView;
 <?php $this->start('criteriaContents'); /*▼▼▼ 抽出条件コンテンツの開始 ▼▼▼*/ ?>
 <!--抽出条件コンテンツ-->
 <?= $this->Form->create(NULL, ['id' => 'searchForm', 'type' => 'post']); ?>
-<div class="criteria-none-tab-area">
-    <div id="actionResetCriteria" class="reset-criteria-button text-button">
-        <?= $this->AspitFood->resetIcon(); ?>入力リセット
+<div class="criteria-tab-area flexbox-flex-end">
+    <div>
+        <div id="actionDisplayAllCriteria" class="reset-criteria-button text-button display-none">
+            全項目表示
+        </div>
+    </div>
+    <div>
+        <div id="actionResetCriteria" class="reset-criteria-button text-button">
+            <?= $this->AspitFood->resetIcon(); ?>入力リセット
+        </div>
     </div>
 </div>
 <div class="criteria-none-tab">
@@ -71,7 +78,7 @@ use App\View\AspitFoodView;
             <div>
                 <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
                     <span>抽出条件を閉じる</span>
-                    <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
+                    <span class="toggle-symbol">▲</span>
                 </div>
             </div>
         </div>
@@ -106,7 +113,7 @@ use App\View\AspitFoodView;
     <?php if ($searchFormData['bumonExistFlg']): ?>
         <tr id="criteriaRowBumon">
             <td class="criteria-cell-label">
-                <label for="bumonCode">部門名</label>
+                部門名
             </td>
             <td>
                 <select name="bumonCode" id="bumonCode" class="criteria-selectbox"></select>
@@ -117,7 +124,7 @@ use App\View\AspitFoodView;
     <?php endif; ?>
     <tr id="criteriaRowHacchuBunrui">
         <td class="criteria-cell-label">
-            <label for="hacchuBunrui">発注分類</label>
+            発注分類
         </td>
         <td>
             <select name="hacchuBunrui" id="hacchuBunrui" class="criteria-selectbox"></select>
@@ -125,7 +132,7 @@ use App\View\AspitFoodView;
     </tr>
     <tr id="criteriaRowShiiresaki">
         <td class="criteria-cell-label-search" id="idShiiresakiSearch">
-            <label for="shiiresakiAndDeliveryBumon">仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
+            仕入先<?= $this->AspitFood->loupeIcon(); ?>
             <?php $this->addSearchLayerList('shiiresakiAndDeliveryBumon'); ?>
         </td>
         <td>
@@ -135,7 +142,7 @@ use App\View\AspitFoodView;
     </tr>
     <tr id="criteriaRowDeliveryPattern">
         <td class="criteria-cell-label">
-            <label for="deliveryPatternCode">配送パターン</label>
+            配送パターン
         </td>
         <td>
             <select name="deliveryPatternCode" id="deliveryPatternCode" class="criteria-selectbox">
@@ -144,7 +151,7 @@ use App\View\AspitFoodView;
     </tr>
     <tr id="criteriaRowShokuzaiDaibunrui">
         <td class="criteria-cell-label">
-            <label for="daiBunruiCode">食材大分類</label>
+            食材大分類
         </td>
         <td>
             <select name="daiBunruiCode" id="daiBunruiCode" class="criteria-selectbox"></select>
@@ -153,7 +160,7 @@ use App\View\AspitFoodView;
     <?php if ($mHacchuControl['食材中分類表示'] === "1"): ?>
         <tr id="criteriaRowShokuzaiChubunrui">
             <td class="criteria-cell-label">
-                <label for="chuBunruiCode">食材中分類</label>
+                食材中分類
             </td>
             <td>
                 <select name="chuBunruiCode" id="chuBunruiCode" class="criteria-selectbox"></select>
@@ -193,13 +200,13 @@ use App\View\AspitFoodView;
     </tr>
     <tr>
         <td class="criteria-cell-label">
-            <label for="displayOrder">表示順</label>
+            表示順
         </td>
         <td>
             <?= $this->AspitFood->select("displayOrder", $searchFormData["sortOrderList"], ["class" => "criteria-selectbox", "default" => $searchFormData["sortOrderDefault"]]) ?>
         </td>
     </tr>
-    <tr>
+    <tr id="criteriaRowInputWay">
         <td class="criteria-cell-label">
             入力方法
         </td>
@@ -216,7 +223,7 @@ use App\View\AspitFoodView;
         <td>
             <label>
                 <?= $this->AspitFood->checkbox('tanaoroshiNotInputCheck', ['checked' => ($searchFormData['tanaoroshiNotInputCheck'] == 1)]); ?>
-                棚卸未入力食材が存在する場合、ページ遷移時に確認メッセージを表示する
+                棚卸未入力食材が存在する場合、<br>ページ遷移時に確認メッセージを表示する
             </label>
         </td>
     </tr>

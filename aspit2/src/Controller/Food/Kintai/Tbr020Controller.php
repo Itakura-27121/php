@@ -39,11 +39,12 @@ use Exception;
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 20.6.22  No.162 勤怠一覧表の出力履歴の表示件数制御(help-5655)  by 吉村み
  * @version  Rev 22.6.3  V2A9-383 勤怠一覧表の従業員CDの表示順修正対応  by 川上
+ * @version  Rev 22.8.1  V2A9-412 勤怠一覧表の帳票設定・勤怠集計表検索画面での表示設定修正 by 大隈
  */
 class Tbr020Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '22.6.3';
+    const REVISION = '22.8.1';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 

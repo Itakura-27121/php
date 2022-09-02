@@ -20,7 +20,8 @@ use App\View\AspitFoodView;
  * @var array         $meisaiDataListTotal
  * @var array         $meisaiOuenDataListTotal
  * @var string        $newPageKey
- * @version Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
+ * @version  Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
+ * @version  Rev 22.7.5   V2A9-285 勤怠集計表（従業員）における所属店舗表示の仕様変更 by 大隈
  */
 ?>
 
@@ -155,6 +156,7 @@ use App\View\AspitFoodView;
             <tr>
                 <td rowspan="2" nowrap style="height: 65px;">従業員<br>コード</td>
                 <td rowspan="2" nowrap>氏名</td>
+                <td rowspan="2" nowrap>所属<br>店舗名</td>
                 <td rowspan="2" nowrap>区<br>分</td>
                 <td rowspan="2" nowrap>実労働<br>時間</td>
                 <td rowspan="2" nowrap>
@@ -378,24 +380,6 @@ use App\View\AspitFoodView;
                         </thead>
                     </table>
                 </td>
-                <td class="show-item tenpoName" rowspan="2" nowrap>
-                    <table class="noDisplayButton-table">
-                        <thead>
-                        <tr>
-                            <td class="noDisplayButton-area" nowrap>
-                                <div id="tenpoName" class="text-button noDisplayButton hide-item">
-                                    ×
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                所属<br>店舗名
-                            </td>
-                        </tr>
-                        </thead>
-                    </table>
-                </td>
                 <td class="show-item warning" rowspan="2" nowrap>
                     <table class="noDisplayButton-table">
                         <thead>
@@ -460,6 +444,9 @@ use App\View\AspitFoodView;
                                     <?= $this->AspitFood->hidden('fcMode', ['val' => h($meisaiFormData['fcMode']), 'class' => 'kintai-result-list-info']); ?>
                                 </div>
                             </td>
+                            <td class="show-item tenpoName tenpo-name" nowrap rowspan=<?= h($row['rowSpan_社員']) ?>>
+                                <span><?= h($row['所属店舗名称']) ?></span>
+                            </td>
                             <td class="shain-kubun" rowspan=<?= h($row['rowSpan_社員']) ?>>
                                 <span><?= h($row['社員区分名']) ?></span></td>
                         <?php endif; ?>
@@ -511,8 +498,6 @@ use App\View\AspitFoodView;
                             <td class="show-item personalCostTotal personal-cost-total" rowspan=<?= h($rowSpan) ?>>
                                 <span><?= ($row['適用区分'] === Tbr040Controller::APPLY_KUBUN_OUEN) ? h($row['人件費累計応援']) : h($row['人件費累計']) ?></span>
                             </td>
-                            <td class="show-item tenpoName tenpo-name" nowrap rowspan=<?= h($rowSpan) ?>>
-                                <span><?= h($row['所属店舗名称']) ?></span></td>
                             <td class="show-item warning" rowspan=<?= h($rowSpan) ?>>
                                 <span><?= ($row['警告設定区分'] === '1') ? '*' : '' ?></span></td>
                         <?php endif; ?>
@@ -520,7 +505,7 @@ use App\View\AspitFoodView;
                 <?php endforeach; ?>
                 <?php if ($meisaiFormData['ouen'] > '0'): ?>
                     <tr>
-                        <td class="total total-label" colspan="3">小計</td>
+                        <td class="total total-label" colspan="4">小計</td>
                         <td class="total"><?= h($meisaiDataListTotal['実労働時間']) ?></td>
                         <td class="total"></td>
                         <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
@@ -545,7 +530,6 @@ use App\View\AspitFoodView;
                         <td class="total show-item trafficCost"><?= h($meisaiDataListTotal['交通費_集計用']) ?></td>
                         <td class="total show-item personalCost"><?= h($meisaiDataListTotal['人件費']) ?></td>
                         <td class="total show-item personalCostTotal"><?= h($meisaiDataListTotal['人件費累計']) ?></td>
-                        <td class="total show-item tenpoName"></td>
                         <td class="total show-item warning"></td>
                     </tr>
                 <?php endif; ?>
@@ -575,6 +559,8 @@ use App\View\AspitFoodView;
                                 <?= $this->AspitFood->hidden('ouenKubun', ['val' => h($row['応援区分']), 'class' => 'kintai-result-list-info']); ?>
                             </div>
                         </td>
+                        <td class="record-cell-dakoku-time show-item tenpoName tenpo-name" nowrap>
+                            <span><?= h($row['所属店舗名称']) ?></span></td>
                         <td class="record-cell-dakoku-time shain-kubun"><span><?= h($row['社員区分名']) ?></span></td>
                         <td class="record-cell-dakoku-time work-time"><span><?= h($row['実労働時間応援']) ?></span></td>
                         <td class="record-cell-dakoku-time apply-kubun"><span><?= h($row['適用区分名']) ?></span></td>
@@ -616,14 +602,12 @@ use App\View\AspitFoodView;
                             <span><?= h($row['人件費応援']) ?></span></td>
                         <td class="record-cell-dakoku-time show-item personalCostTotal personal-cost-total">
                             <span><?= h($row['人件費累計応援']) ?></span></td>
-                        <td class="record-cell-dakoku-time show-item tenpoName tenpo-name" nowrap>
-                            <span><?= h($row['所属店舗名称']) ?></span></td>
                         <td class="record-cell-dakoku-time show-item warning">
                             <span><?= ($row['警告設定区分'] === '1') ? '*' : '' ?></span></td>
                     </tr>
                 <?php endforeach; ?>
                 <tr>
-                    <td class="total total-label" colspan="3">小計</td>
+                    <td class="total total-label" colspan="4">小計</td>
                     <td class="total"><?= h($meisaiOuenDataListTotal['実労働時間応援']) ?></td>
                     <td class="total"></td>
                     <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
@@ -648,12 +632,11 @@ use App\View\AspitFoodView;
                     <td class="total show-item trafficCost"><?= h($meisaiOuenDataListTotal['交通費']) ?></td>
                     <td class="total show-item personalCost"><?= h($meisaiOuenDataListTotal['人件費応援']) ?></td>
                     <td class="total show-item personalCostTotal"><?= h($meisaiOuenDataListTotal['人件費累計応援']) ?></td>
-                    <td class="total show-item tenpoName"></td>
                     <td class="total show-item warning"></td>
                 </tr>
             <?php endif; ?>
             <tr>
-                <td class="total total-label" colspan="3">合計</td>
+                <td class="total total-label" colspan="4">合計</td>
                 <td class="total"><?= h($kintaiTotalDataTotal['実労働時間']) ?></td>
                 <td class="total"></td>
                 <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
@@ -678,7 +661,6 @@ use App\View\AspitFoodView;
                 <td class="total show-item trafficCost"><?= h($kintaiTotalDataTotal['交通費_集計用']) ?></td>
                 <td class="total show-item personalCost"><?= h($kintaiTotalDataTotal['人件費']) ?></td>
                 <td class="total show-item personalCostTotal"><?= h($kintaiTotalDataTotal['人件費累計']) ?></td>
-                <td class="total show-item tenpoName"></td>
                 <td class="total show-item warning"></td>
             </tr>
             </tbody>

@@ -222,6 +222,46 @@ SQL;
         return $stmt->executeSql();
     }
 
+    /**
+     * [L_マスタ顔画像変更履歴]への登録処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @param int    $patternId パターンID
+     * @param int    $execKubun 処理区分
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertLMasterFaceImageChangeHistory(string $kigyoCode, string $shainCode, int $patternId, int $execKubun): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_マスタ顔画像変更履歴]
+([企業CD]
+,[社員CD]
+,[パターンID]
+,[変更日時]
+,[変更区分]
+,[変更ユーザID])
+VALUES
+(:kigyoCode
+,:shainCode
+,:patternId
+,FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss')
+,:execKubun
+,:userId
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('shainCode', $shainCode);
+        $stmt->bindIntValue('patternId', $patternId);
+        $stmt->bindIntValue('execKubun', $execKubun);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        //DELETE実行
+        return $stmt->executeSql();
+    }
 
     /**
      * [L_認証時顔画像].[identification_id]の取得処理。
@@ -343,13 +383,15 @@ SQL;
     /**
      * [L_AIZE_API処理ログF]の更新処理。
      *
-     * @param string $execId     処理ID
-     * @param int    $execStatus 処理ステータス
-     * @param string $personId   person_id
+     * @param string $execId       処理ID
+     * @param int    $execStatus   処理ステータス
+     * @param string $personId     person_id
+     * @param string $errorCode    エラーコード
+     * @param string $errorMessage エラーメッセージ
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateLAizeApiCallLog(string $execId, int $execStatus, string $personId): int
+    public function updateLAizeApiCallLog(string $execId, int $execStatus, string $personId, string $errorCode = '', string $errorMessage = ''): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -357,6 +399,8 @@ UPDATE [L_AIZE_API処理ログF] SET
  [処理ステータス] = :execStatus
 ,[person_id] = :personId
 ,[処理完了日時] = :nowTime
+,[エラーコード] = :errorCode
+,[エラーメッセージ] = :errorMessage
  WHERE [処理ID] = :execId
 SQL;
         //プリペアドステートメント
@@ -365,6 +409,8 @@ SQL;
         $stmt->bindIntValue('execStatus', $execStatus);
         $stmt->bindStrValue('personId', $personId);
         $stmt->bindStrValue('nowTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('errorCode', $errorCode);
+        $stmt->bindStrValue('errorMessage', $errorMessage);
         //UPDATE実行
         return $stmt->executeSql();
     }

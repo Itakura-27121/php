@@ -2,9 +2,10 @@
 /************************************************************************
  *  ファイル名  : Thf460.css
  *  機能概要    : 「売上予測発注」画面用レイアウト調整用スタイルシート
- *  備考        : 
+ *  備考        :
  *  更新履歴    : Rev 18.2.6   No.17_086  発注支援機能改修(s-822) 新規作成 by 藤本
- *  更新履歴    : Rev 18.4.23  No.18_011  棚卸数の原価への反映と食材管理マスタの改修(s-833) 同一発注日・複数納品日に対応 by 吉村
+ *             : Rev 18.4.23  No.18_011  棚卸数の原価への反映と食材管理マスタの改修(s-833) 同一発注日・複数納品日に対応 by 吉村
+ *             : Rev 22.7.5   V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） by 横尾
  ************************************************************************/
 
 #commandContainer .command-button {
@@ -63,7 +64,7 @@
 }
 
 #shokuzaiCodeRangeArea {
-    width: 370px;
+    width: 372px;
 }
 
 #shokuzaiCodeListArea {
@@ -201,6 +202,7 @@
 .amount-modify-description-area {
     padding-top: 10px;
     min-width: 200px;
+    white-space: nowrap;
 }
 
 /*★マーク*/
@@ -463,4 +465,8 @@ table.view04Table tr td:nth-child(4) {
 /* 対象件数 */
 table.view04Table tr td:nth-child(5) {
     text-align: right;
+}
+
+.nowrap {
+    white-space: nowrap;
 }

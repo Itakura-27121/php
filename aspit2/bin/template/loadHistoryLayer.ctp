@@ -44,7 +44,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
 };
 ?>
 
-<div id="layerContainer_{methodName}" class="base-color-border">
+<div id="layerContainer_{methodName}">
     <div class="flexbox-space-between">
         <div class="title-main">履歴レイヤのサンプル（{methodName}）</div>
         <div>
@@ -231,7 +231,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
             <?php
             //★アップロード履歴の領域・ココマデ
             ?>
-            
+
             <?php
             //★帳票履歴の領域・ココカラ
             ?>

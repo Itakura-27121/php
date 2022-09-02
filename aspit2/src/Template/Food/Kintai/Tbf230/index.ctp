@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Kintai\Tbf230Controller;
 use App\View\AspitFoodView;
 
 /**
@@ -20,23 +21,28 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * @var bool          $isPc
+ * コントローラーで設定したView変数
  * @var array         $headerData
- * @var array         $timeRecorderData
  * @var array         $kintaiMasterData
- * @var array         $gps
+ * @var array         $kintaiMasterDataList
+ * @var array         $timeRecorderData
  * @var string        $duplicateMessage
  * @var string        $bottomElementFile
+ * @var string        $elementPath
+ * @var string        $now
+ * @var array         $dakokuKubunList
  * @var string        $userId
- * 
+ * @var array         $gps
+ *
  * @version Rev 18.3.5   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version Rev 19.1.11  No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応 by 益田
  * @version Rev 19.3.11  No.17_089 勤怠大改修PJ_3次（s-682） タイムレコーダーメッセージ追加 by 益田
  * @version Rev 19.11.12 No.17_089 勤怠大改修PJ_3次（s-682） 打刻時に締済、確認済の場合、エラーメッセージ表示する修正 by 力久
- * 
- * ・コントローラーで設定したView変数
+ * @version Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  */
 ?>
 
+<!--suppress HtmlUnknownTarget, SpellCheckingInspection -->
 <div id="pagetop" class="g-wrapper">
     <div class="g-container">
 
@@ -54,6 +60,16 @@ use App\View\AspitFoodView;
 
                     <div class="g-header-nav">
                         <ul class="g-header-nav_items">
+                            <?php if (in_array($timeRecorderData['個人認証方式ﾌﾗｸﾞ'], ['4', '5'], true)): ?>
+                                <li id="commandFaceRegister" class="g-header-nav_item time-recorder-command-button">
+                                <span class="g-header-nav_box">
+                                    <span class="g-header-nav_icon">
+                                        <img src="../../img/Food/TimeRecorder/button_nav_09.png" alt="">
+                                    </span>
+                                    <span class="g-header-nav_name">顔登録</span>
+                                </span>
+                                </li>
+                            <?php endif; ?>
                             <li id="commandKintaiList" class="g-header-nav_item time-recorder-command-button">
                                 <span class="g-header-nav_box">
                                     <span class="g-header-nav_icon">
@@ -149,7 +165,7 @@ use App\View\AspitFoodView;
         <?= $this->Form->create(NULL, ['id' => 'formTimeRecorder', 'type' => 'post', 'url' => $this->Url->build(['action'        =>
                                                                                                                      '', '_base' => false])]); ?>
 
-        <div class="g-main">
+        <div class="g-main<?= $timeRecorderData["個人認証方式ﾌﾗｸﾞ"] === Tbf230Controller::ALWAYS_FACE ? ' g-main-always' : '' ?>">
             <div class="g-main_inner u-inner">
                 <div class="g-main-left">
                     <p id="employeeNameLabel" class="g-main_name"></p>
@@ -165,7 +181,7 @@ use App\View\AspitFoodView;
                                            class="g-account_code g-account_input">
                                 </div>
                             </div>
-                            <?php if ($timeRecorderData["個人認証方式ﾌﾗｸﾞ"] === "1"): ?>
+                            <?php if ($timeRecorderData["個人認証方式ﾌﾗｸﾞ"] === Tbf230Controller::USE_PASSWORD): ?>
                                 <div id="employeePasswordInputForm"
                                      class="employee-code-input display-none g-account_block2">
                                     <input type="password" id="inputEmployeePassword" name="inputEmployeePassword"
@@ -182,28 +198,49 @@ use App\View\AspitFoodView;
 
                         </div>
                     </div><!--account-->
-                    <div id="employeeSelectButton" class="g-selection display-none">
-                        <p class="g-selection_item">
-                            <button type="button" id="employeeSelectButton" class="g-selection_box image-button">
-        						<span class="g-selection_cell">
-		        					<span id="employeeSelectButtonLabel" class="g-selection_name">打刻者選択</span>
-					        	</span>
-                            </button>
-                        </p>
-                    </div><!--selection-->
+                    <?php if ($timeRecorderData["個人認証方式ﾌﾗｸﾞ"] === Tbf230Controller::ALWAYS_FACE): ?>
+                        <div id="faceAuthenticationArea">
+                            <div class="flexbox-space-between">
+                                <div id="faceImageContainer" class="face-image-container">
+                                    <video id="indexCamera"></video>
+                                    <canvas id="indexPicture" width="320" height="240" class="display-none"></canvas>
+                                </div>
+                                <div>
+                                    <p id="labelFaceAuthenticate">常時認証中</p>
+                                    <button type="button" id="faceAuthenticateButton" disabled class="c-button_box c-button--size_3">
+                                        <span class="c-button_cells">
+                                            <span class="c-button_cell">
+                                                <span class="c-button_name">認証<br>する</span>
+                                            </span>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    <?php else: ?>
+                        <div id="employeeSelectButton" class="g-selection display-none">
+                            <p class="g-selection_item">
+                                <button type="button" id="employeeSelectButton" class="g-selection_box image-button">
+                                <span class="g-selection_cell">
+                                    <span id="employeeSelectButtonLabel" class="g-selection_name">打刻者選択</span>
+                                </span>
+                                </button>
+                            </p>
+                        </div><!--selection-->
+                    <?php endif; ?>
                 </div><!--center-->
 
-                <div class="g-main-right">
+                <div class="g-main-right<?= $timeRecorderData["個人認証方式ﾌﾗｸﾞ"] === Tbf230Controller::ALWAYS_FACE ? ' g-main-always' : '' ?>">
                     <div class="g-clock">
                         <?php if ($duplicateMessage !== "") { ?>
                             <p class="g-clock_check"><?= h($duplicateMessage) ?></p>
                         <?php } ?>
                         <p class="g-clock_date">
                             <span id="clockYear"></span>年<span id="clockMonth"></span>月<span
-                                    id="clockDate"></span>日<span
-                                    id="clockDay"></span></p>
+                                id="clockDate"></span>日<span
+                                id="clockDay"></span></p>
                         <p class="g-clock-time"><span id="clockHour"></span>:<span id="clockMinute"></span>:<span
-                                    id="clockSecond" class="g-clock-time_small"></span></p>
+                                id="clockSecond" class="g-clock-time_small"></span></p>
                         <p id="commitWaitMessage" class="g-clock_error">確定ボタンを押してください</p>
                         <p id="notCriticalErrorMessage" class="g-clock_error"></p>
                     </div><!--clock-->
@@ -385,6 +422,9 @@ use App\View\AspitFoodView;
         <input type="hidden" id="hidGpsMasterLongitude" name="hidGpsMasterLongitude" value="<?= h($gps['経度']) ?>">
         <?php /*マスタの許可範囲(半径○m)*/ ?>
         <input type="hidden" id="hidGpsMasterRange" name="hidGpsMasterRange" value="<?= h($gps['使用許可範囲']) ?>">
+        <?php if (in_array($timeRecorderData['個人認証方式ﾌﾗｸﾞ'], ['4', '5'], true)): ?>
+            <input type="hidden" id="hidIdentificationId" name="identificationId" value="">
+        <?php endif; ?>
 
         <?= $this->Form->end(); ?>
     </div><!--container-->
@@ -397,11 +437,11 @@ use App\View\AspitFoodView;
         <div class="g-close">
             <p class="g-close_item">
                 <button type="button" class="g-close_box keyboard-button keyboard-close">
-						<span class="g-close_cells">
-							<span class="g-close_cell">
-								<span class="g-close_name">閉じる</span>
-							</span>
-						</span>
+                    <span class="g-close_cells">
+                        <span class="g-close_cell">
+                            <span class="g-close_name">閉じる</span>
+                        </span>
+                    </span>
                 </button>
             </p>
         </div><!--close-->
@@ -411,11 +451,11 @@ use App\View\AspitFoodView;
                 <P class="c-count-button">
                     <button type="button"
                             class="c-count-button_box keyboard-button keyboard-button keyboard-clear">
-							<span class="c-count-button_cells">
-								<span class="c-count-button_cell">
-									<span class="c-count-button_name">全て<br>クリア</span>
-								</span>
-							</span>
+                        <span class="c-count-button_cells">
+                            <span class="c-count-button_cell">
+                                <span class="c-count-button_name">全て<br>クリア</span>
+                            </span>
+                        </span>
                     </button>
                 </P>
             </div><!--clear-->
@@ -427,110 +467,110 @@ use App\View\AspitFoodView;
                             <button type="button"
                                     class="c-count-button_box keyboard-button keyboard-num"
                                     data-num="1">
-									<span class="c-count-button_cells">
-										<span class="c-count-button_cell">
-											<img src="../../img/Food/TimeRecorder/number_1.png" alt="1">
-										</span>
-									</span>
+                                <span class="c-count-button_cells">
+                                    <span class="c-count-button_cell">
+                                        <img src="../../img/Food/TimeRecorder/number_1.png" alt="1">
+                                    </span>
+                                </span>
                             </button>
                         </li>
                         <li class="c-count-number_item c-count-button">
                             <button type="button"
                                     class="c-count-button_box keyboard-button keyboard-num"
                                     data-num="2">
-									<span class="c-count-button_cells">
-										<span class="c-count-button_cell">
-											<img src="../../img/Food/TimeRecorder/number_2.png" alt="2">
-										</span>
-									</span>
+                                <span class="c-count-button_cells">
+                                    <span class="c-count-button_cell">
+                                        <img src="../../img/Food/TimeRecorder/number_2.png" alt="2">
+                                    </span>
+                                </span>
                             </button>
                         </li>
                         <li class="c-count-number_item c-count-button">
                             <button type="button"
                                     class="c-count-button_box keyboard-button keyboard-num"
                                     data-num="3">
-									<span class="c-count-button_cells">
-										<span class="c-count-button_cell">
-											<img src="../../img/Food/TimeRecorder/number_3.png" alt="3">
-										</span>
-									</span>
+                                <span class="c-count-button_cells">
+                                    <span class="c-count-button_cell">
+                                        <img src="../../img/Food/TimeRecorder/number_3.png" alt="3">
+                                    </span>
+                                </span>
                             </button>
                         </li>
                         <li class="c-count-number_item c-count-button">
                             <button type="button"
                                     class="c-count-button_box keyboard-button keyboard-num"
                                     data-num="4">
-									<span class="c-count-button_cells">
-										<span class="c-count-button_cell">
-											<img src="../../img/Food/TimeRecorder/number_4.png" alt="4">
-										</span>
-									</span>
+                                <span class="c-count-button_cells">
+                                    <span class="c-count-button_cell">
+                                        <img src="../../img/Food/TimeRecorder/number_4.png" alt="4">
+                                    </span>
+                                </span>
                             </button>
                         </li>
                         <li class="c-count-number_item c-count-button">
                             <button type="button"
                                     class="c-count-button_box keyboard-button keyboard-num"
                                     data-num="5">
-									<span class="c-count-button_cells">
-										<span class="c-count-button_cell">
-											<img src="../../img/Food/TimeRecorder/number_5.png" alt="5">
-										</span>
-									</span>
+                                <span class="c-count-button_cells">
+                                    <span class="c-count-button_cell">
+                                        <img src="../../img/Food/TimeRecorder/number_5.png" alt="5">
+                                    </span>
+                                </span>
                             </button>
                         </li>
                         <li class="c-count-number_item c-count-button">
                             <button type="button"
                                     class="c-count-button_box keyboard-button keyboard-num"
                                     data-num="6">
-									<span class="c-count-button_cells">
-										<span class="c-count-button_cell">
-											<img src="../../img/Food/TimeRecorder/number_6.png" alt="6">
-										</span>
-									</span>
+                                <span class="c-count-button_cells">
+                                    <span class="c-count-button_cell">
+                                        <img src="../../img/Food/TimeRecorder/number_6.png" alt="6">
+                                    </span>
+                                </span>
                             </button>
                         </li>
                         <li class="c-count-number_item c-count-button">
                             <button type="button"
                                     class="c-count-button_box keyboard-button keyboard-num"
                                     data-num="7">
-									<span class="c-count-button_cells">
-										<span class="c-count-button_cell">
-											<img src="../../img/Food/TimeRecorder/number_7.png" alt="7">
-										</span>
-									</span>
+                                <span class="c-count-button_cells">
+                                    <span class="c-count-button_cell">
+                                        <img src="../../img/Food/TimeRecorder/number_7.png" alt="7">
+                                    </span>
+                                </span>
                             </button>
                         </li>
                         <li class="c-count-number_item c-count-button">
                             <button type="button"
                                     class="c-count-button_box keyboard-button keyboard-num"
                                     data-num="8">
-									<span class="c-count-button_cells">
-										<span class="c-count-button_cell">
-											<img src="../../img/Food/TimeRecorder/number_8.png" alt="8">
-										</span>
-									</span>
+                                <span class="c-count-button_cells">
+                                    <span class="c-count-button_cell">
+                                        <img src="../../img/Food/TimeRecorder/number_8.png" alt="8">
+                                    </span>
+                                </span>
                             </button>
                         </li>
                         <li class="c-count-number_item c-count-button">
                             <button type="button"
                                     class="c-count-button_box keyboard-button keyboard-num"
                                     data-num="9">
-									<span class="c-count-button_cells">
-										<span class="c-count-button_cell">
-											<img src="../../img/Food/TimeRecorder/number_9.png" alt="9">
-										</span>
-									</span>
+                                <span class="c-count-button_cells">
+                                    <span class="c-count-button_cell">
+                                        <img src="../../img/Food/TimeRecorder/number_9.png" alt="9">
+                                    </span>
+                                </span>
                             </button>
                         </li>
                         <li class="c-count-number_item c-count-button">
                             <button type="button"
                                     class="c-count-button_box keyboard-button keyboard-num"
                                     data-num="0">
-									<span class="c-count-button_cells">
-										<span class="c-count-button_cell">
-											<img src="../../img/Food/TimeRecorder/number_0.png" alt="0">
-										</span>
-									</span>
+                                <span class="c-count-button_cells">
+                                    <span class="c-count-button_cell">
+                                        <img src="../../img/Food/TimeRecorder/number_0.png" alt="0">
+                                    </span>
+                                </span>
                             </button>
                         </li>
                     </ol>
@@ -540,11 +580,11 @@ use App\View\AspitFoodView;
             <div class="c-count-submit">
                 <p class="c-count-submit_button c-button c-button--size_5 c-button--color_3">
                     <button type="button" class="c-button_box keyboard-button keyboard-search">
-							<span class="c-button_cells">
-								<span class="c-button_cell">
-									<span class="c-button_name">検 索</span>
-								</span>
-							</span>
+                        <span class="c-button_cells">
+                            <span class="c-button_cell">
+                                <span class="c-button_name">検 索</span>
+                            </span>
+                        </span>
                     </button>
                 </p>
             </div><!--submit-->

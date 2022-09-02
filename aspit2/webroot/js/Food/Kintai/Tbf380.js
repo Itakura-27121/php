@@ -188,6 +188,7 @@ function asInitialize(vResetFlg) {
         //フォームコンポーネントの初期化
         searchForm.reset();
     }
+    $("#employeeName").text("");
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     $(searchForm.identifyResult).val([aspit.loadCookie("identifyResult", 1)]);
@@ -487,6 +488,22 @@ function as_loadLayerFaceImage(vData) {
         , url: URL_LOAD_LAYER_FACE_IMAGE
         , data: vData
         , success: function () {
+            $("#detailArea_loadLayerFaceImage img").each(function() {
+                var $img = $(this);
+                aspit.ajaxJSON({
+                    name: "as_loadLayerFaceImage_loadImage"
+                    , url: $img.data("url")
+                    , type: "GET"
+                    , success: function (json) {
+                        if (json["result"]) {
+                            $img.attr("src", json["fileUrl"]);
+                        } else {
+                            $img.after(json["resultMessage"]);
+                            $img.remove();
+                        }
+                    }
+                });
+            });
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel, 50);
         }
@@ -549,14 +566,23 @@ function as_deleteMasterFaceImage(vData, patternId) {
             if (json["result"]) {
                 //削除成功
                 $("#faceImageContainer_" + patternId).remove();
-                if ($("#detailArea_loadLayerFaceImage > div.face-image-container").length === 0) {
+                if ($("#detailArea_loadLayerFaceImage div.face-image-container").length === 0) {
                     $("#messageText_loadLayerFaceImage").html("マスタ顔画像が登録されていません");
-                    $("#messageContainer_loadLayerFaceImage").removeClass("display-none");
+                } else {
+                    $("#messageText_loadLayerFaceImage").html(getAspitMessage(CODE_DELETE_SUCCESSFUL));
                 }
+                $("#messageContainer_loadLayerFaceImage").removeClass("display-none");
             } else {
                 //削除エラー
-                $("#messageText_loadLayerFaceImage").html(json["resultMessage"]);
-                $("#messageContainer_loadLayerFaceImage").removeClass("display-none");
+                switch (json.errorCode) {
+                    case 2:
+                        alert("サーバ処理エラーが発生しました。時間をおいて再度実行してください。");
+                        break;
+                    default:
+                        alert("サーバ処理エラーが発生しました。問題が解決しない場合は、お手数ですがアスピットまでお問い合わせください。");
+                        break;
+                }
+                aspit.log(json["resultMessage"], "as_deleteMasterFaceImage");
             }
         }
         , error: function () { // Ajaxエラー時処理

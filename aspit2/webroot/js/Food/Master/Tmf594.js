@@ -32,6 +32,7 @@
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
  * @version  Rev 21.7.12  No.222 勤怠データ再計算における人件費処理の改修（s-1096） by 倉元
+ * @version  Rev 22.5.30   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加(s-1083) by 川上
  */
 
 //DateObj
@@ -912,11 +913,16 @@ function openTenpoSettingTargetFunction(vValue, vType) {
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnClickUpdateData() {
-
     // 入力値を検証する
     if (!afValidateUpdateTimeRecorder()) {
         return;
     }
+
+    if ($("#logonUserType").val() === "1" && $("#settingTarget").val() === "企業基本設定"  && $("#mntAizeApiKanri").val() === "1" && $("#patternCount").val() > 1 && $("#maxPatternCount").val() === "1") {
+        alert("マスタ顔画像が複数登録された従業員が存在するため、最大パターン登録数を減らすことはできません。");
+        return;
+    }
+
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }

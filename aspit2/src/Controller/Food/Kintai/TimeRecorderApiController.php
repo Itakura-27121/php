@@ -38,6 +38,7 @@ use Cake\Event\Event;
  * @version  Rev 20.5.28 【保守対応】【新勤怠】タイムレコーダー(静脈使用)にて打刻履歴が反映されていない(help-4696) by 松尾
  * @version  Rev 21.1.27  【保守対応】No.225 タイムレコーダーが起動しない by 松尾
  * @version  Rev 21.3.26  No.200 静脈打刻のセキュリティ強化（s-1079） No.225の対応内容に不足があったため追加対応 by 松尾
+ * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
  */
 class TimeRecorderApiController extends BaseAspitKintaiController
 {
@@ -101,7 +102,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             'Code'       => $resultCode,
             'Detail'     => $resultDetail,
             $keyName     => $data,
-            'ServerTime' => date_create("now")->format("Y/m/d H:i:s"),
+            'ServerTime' => date_create()->format("Y/m/d H:i:s"),
             '_serialize' => ['Code', 'Detail', $keyName, 'ServerTime'],
             '_rootNode'  => 'Result'
         ]);
@@ -152,7 +153,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "企業");
             $resultCode = "99";
         } catch (AspitException $e) {
-            $this->logger->error('TimeRecorderApiController->getKigyoMaster：エラー ：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->getKigyoMaster：エラー ：' . $e);
             $resultCode = "99";
             echo $e;
         } finally {
@@ -182,7 +183,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "店舗");
             $resultCode = "99";
         } catch (AspitException $e) {
-            $this->logger->error('TimeRecorderApiController->getTenpoMaster：エラー ：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->getTenpoMaster：エラー ：' . $e);
             $resultCode = "99";
             echo $e;
         } finally {
@@ -212,7 +213,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "部署");
             $resultCode = "99";
         } catch (AspitException $e) {
-            $this->logger->error('TimeRecorderApiController->getBushoMaster：エラー ：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->getBushoMaster：エラー ：' . $e);
             $resultCode = "99";
             echo $e;
         } finally {
@@ -273,7 +274,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "勤怠基本");
             $resultCode = "99";
         } catch (AspitException $e) {
-            $this->logger->error('TimeRecorderApiController->getTMPKintaiMasterByTenpo：エラー ：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->getTMPKintaiMasterByTenpo：エラー ：' . $e);
             $resultCode = "99";
             echo $e;
         } finally {
@@ -321,7 +322,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "タイムレコーダー");
             $resultCode = "99";
         } catch (AspitException $e) {
-            $this->logger->error('TimeRecorderApiController->getMTimeRecorder：エラー ：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->getMTimeRecorder：エラー ：' . $e);
             $resultCode = "99";
             echo $e;
         } finally {
@@ -350,7 +351,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             $list = $timeRecorderDao->selectTimeRecorderMessageList($request["KigyoCode"], $request["TenpoCode"], true);
             $result = $dao->getTimeRecorderMessageMasterXml($list);
         } catch (AspitException $e) {
-            $this->logger->error('TimeRecorderApiController->getTimeRecorderMessageMaster：エラー ：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->getTimeRecorderMessageMaster：エラー ：' . $e);
             $resultCode = "99";
             echo $e;
         } finally {
@@ -380,7 +381,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             $resultDetail = $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, "従業員");
             $resultCode = "99";
         } catch (AspitException $e) {
-            $this->logger->error('TimeRecorderApiController->getEmployeeList：エラー ：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->getEmployeeList：エラー ：' . $e);
             $resultCode = "99";
             echo $e;
         } finally {
@@ -405,7 +406,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
         try {
             $result = $dao->getJomonMasterXml($request["KigyoCode"], $request["TenpoCode"]);
         } catch (AspitException $e) {
-            $this->logger->error('TimeRecorderApiController->getJomonMaster：エラー ：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->getJomonMaster：エラー ：' . $e);
             $resultCode = "99";
             echo $e;
         } finally {
@@ -445,7 +446,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             }
 
         } catch (AspitException $e) {
-            $this->logger->error('TimeRecorderApiController->getBTimeRecorder2018ResultXml：エラー ：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->getBTimeRecorder2018ResultXml：エラー ：' . $e);
             $resultCode = "99";
             echo $e;
         } finally {
@@ -483,7 +484,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
 
             $result = $this->_getSelectedEmployeeXml($beforeInfo, $data);
         } catch (AspitException $e) {
-            $this->logger->error('TimeRecorderApiController->getSelectEmployee：エラー ：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->getSelectEmployee：エラー ：' . $e);
             $resultCode = "99";
             echo $e;
         } finally {
@@ -606,11 +607,11 @@ class TimeRecorderApiController extends BaseAspitKintaiController
      * @return array
      * @throws AspitDatabaseException
      */
-    private function _getBeforeInfoOfSelectEmployeeData(array $request, string $realEmployeeCode, string $today, string $yesterday)
+    private function _getBeforeInfoOfSelectEmployeeData(array $request, string $realEmployeeCode, string $today, string $yesterday): array
     {
         $timeRecorderDao = new TimeRecorderDao($this);
         $dao = new TimeRecorderApiDao($this);
-        $ret = ["existEmployee" => "0", "needAlertYesterdayOutDakoku" => $request["BeforeDateFlag"]];
+        $ret = [];
 
         // 従業員存在チェック
         $ret["existEmployee"] = $timeRecorderDao->isExistEmployee(
@@ -660,7 +661,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                 $result = ['ResultFlag' => "1"];
             }
         } catch (AspitException $e) {
-            $this->logger->error('TimeRecorderApiController->getChangePassword：エラー ：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->getChangePassword：エラー ：' . $e);
             $resultCode = "99";
             echo $e;
         } finally {
@@ -680,7 +681,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
      */
-    private function _updateDakokuData(array $request)
+    private function _updateDakokuData(array $request): string
     {
         $this->logger->operation('打刻処理');
         $this->logger->debug('TimeRecorderApiController->updateDakokuData：打刻処理：' . var_export($this->request->getData(), TRUE));
@@ -719,7 +720,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                         '　PHP本日：【' . $requestData["hidToday"] . '】' .
                         '　PHP昨日：【' . $requestData["hidYesterday"] . '】' .
                         '　登録打刻日時：【' . $requestData["hidDakokuTime"] . '】' .
-                        '　サーバー時間：【' . date_create_immutable('now')->format(DateTimeUtility::DATE_TIME) . '】' .
+                        '　サーバー時間：【' . date_create_immutable()->format(DateTimeUtility::DATE_TIME) . '】' .
                         '　昨日判定フラグ：【' . $requestData["hidYesterdayFlg"] . '】');
                 }
                 // ▲▲▲▲▲【Rev 20.5.28 保守調査用】▲▲▲▲▲
@@ -770,14 +771,15 @@ class TimeRecorderApiController extends BaseAspitKintaiController
 
                     // 人件費計算処理呼び出し
                     $criteria = new PersonalCostCriteria([
-                        'createDateTime' => $requestData["hidDakokuTime"],
-                        'kigyoCode'      => $requestData["hidKigyoCode"],
-                        'shainCode'      => $requestData["hidEmployeeCode"],
-                        'nengappi'       => $requestData["hidToday"],
-                        'dakokuKubun'    => $requestData["hidDakokuKubun"],
-                        'dakokuTime'     => $requestData["hidDakokuTime"],
-                        'roundTime'      => $requestData["hidRoundTime"],
-                        'exeStartKubun'  => "2",
+                        'createDateTime'    => $requestData["hidDakokuTime"],
+                        'kigyoCode'         => $requestData["hidKigyoCode"],
+                        'shainCode'         => $requestData["hidEmployeeCode"],
+                        'nengappi'          => $requestData["hidToday"],
+                        'dakokuKubun'       => $requestData["hidDakokuKubun"],
+                        'dakokuTime'        => $requestData["hidDakokuTime"],
+                        'roundTime'         => $requestData["hidRoundTime"],
+                        'identification_id' => $request["IdentificationId"],
+                        'exeStartKubun'     => "2",
                     ]);
 
                     // ローカルでは勤怠共通の計算処理を起動した時点でOKとする
@@ -791,7 +793,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
-            $this->logger->error('TimeRecorderApiController->updateDakokuData：$tbf230dao->executeDakoku失敗：' . strval($e));
+            $this->logger->error('TimeRecorderApiController->updateDakokuData：$tbf230dao->executeDakoku失敗：' . $e);
         }
 
         switch ($resultCode) {
@@ -830,7 +832,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
      * @throws AspitDatabaseException
      * @throws AspitNoRecordException
      */
-    private function _getConvertDakokuRequestData(array $request)
+    private function _getConvertDakokuRequestData(array $request): array
     {
         $dao = new TimeRecorderDao($this);
         return [
@@ -854,6 +856,7 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             , "hidCount1"               => $request["Count1"]
             , "hidCount2"               => $request["Count2"]
             , "hidCount3"               => $request["Count3"]
+            , "identificationId"        => $request["IdentificationId"]
         ];
     }
 
