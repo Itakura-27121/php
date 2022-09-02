@@ -1,0 +1,274 @@
+@charset "utf-8";
+/**
+ * 「販売チャネル別利益管理」画面用レイアウト調整用スタイルシート
+ *
+ * @version  Rev 22.8.26  No.293 販売チャネル別利益管理機能の作成について（s-1135） 新規作成 by 白水
+ */
+
+/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
+
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#protoCodeRangeArea {
+    width: 180px;
+}
+
+#protoCodeListArea {
+    width: 180px;
+}
+
+#protoCodeList {
+    width: 85px;
+    height: 75px;
+}
+
+#protoName {
+    width: 450px;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft {
+    width: 400px;
+}
+
+#requestAdditionFlexRight {
+    width: 400px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#paginationArea_loadMeisai {
+    width: 850px;
+}
+
+#detailTable_loadMeisai {
+    width: 850px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tbody td {
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.code {
+    width: 54px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.name {
+}
+
+#detailTable_loadMeisai tbody tr td.kubun {
+    width: 180px;
+}
+
+#detailTable_loadMeisai tbody tr td.amount {
+    width: 70px;
+}
+
+#detailTable_loadMeisai tbody tr td.rate {
+    width: 70px;
+}
+
+#detailTable_loadMeisai tbody tr td.file {
+    width: 180px;
+}
+
+#detailTable_loadMeisai tbody tr td.delete {
+    width: 40px;
+}
+
+/*endregion*/
+
+/*region loadHistoryLayer用 */
+#layerContainer_loadHistoryLayer {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+#progressMessage_loadHistoryLayer {
+    margin-top: 8px;
+}
+
+#tabArea_loadHistoryLayer {
+    margin-top: 8px;
+}
+
+#criteriaTabContent_download, #criteriaTabContent_upload, #criteriaTabContent_preview {
+    min-height: 50px;
+}
+
+#detailArea_loadHistoryLayer .table-caption {
+    margin-bottom: 5px;
+    text-align: right;
+}
+
+/* ダウンロードテーブル */
+#downloadTable_loadHistoryLayer > tbody > tr > td {
+    text-align: center;
+}
+
+#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+1) > td,
+#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+2) > td {
+    background-color: white;
+}
+
+#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+3) > td,
+#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
+}
+
+#downloadTable_loadHistoryLayer > tbody td.table-cell-file-name {
+    word-break: break-all;
+    text-align: left;
+}
+
+#downloadTable_loadHistoryLayer > tbody td.table-cell-create-time {
+    width: 130px;
+}
+
+#downloadTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
+    width: 100px;
+}
+
+#downloadTable_loadHistoryLayer > tbody td.table-cell-process-status {
+    width: 170px;
+}
+
+#downloadTable_loadHistoryLayer > tbody td.table-cell-detail-information {
+    width: 100px;
+}
+
+/* 帳票テーブル */
+#previewTable_loadHistoryLayer > tbody > tr > td {
+    text-align: center;
+}
+
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+1) > td,
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+2) > td {
+    background-color: white;
+}
+
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+3) > td,
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-file-name {
+    word-break: break-all;
+    text-align: left;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-create-time {
+    width: 130px;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
+    width: 100px;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-process-status {
+    width: 170px;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-detail-information {
+    width: 100px;
+}
+
+/* 検索設定のテーブル */
+table.search-condition-table {
+    width: 450px;
+}
+
+table.search-condition-table td:nth-child(1) {
+    width: 150px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table td:nth-child(2) {
+    width: 300px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n+1) > td {
+    background-color: white;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n) > td {
+    background-color: #f5f9fc;
+}
+
+/* アップロードテーブル */
+#uploadTable_loadHistoryLayer > tbody td {
+    text-align: center;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-file-name {
+    word-break: break-all;
+    text-align: left;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-create-time {
+    width: 130px;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
+    width: 100px;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-process-status {
+    width: 170px;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-target-count,
+#uploadTable_loadHistoryLayer > tbody td.table-cell-processed-count,
+#uploadTable_loadHistoryLayer > tbody td.table-cell-error-count {
+    width: 75px;
+    text-align: right;
+}
+
+#uploadTable_loadHistoryLayer > tbody td.table-cell-target-detail {
+    width: 75px;
+}
+
+/* ステータスカラー */
+#downloadTable_loadHistoryLayer td.status-processing,
+#uploadTable_loadHistoryLayer td.status-processing,
+#previewTable_loadHistoryLayer td.status-processing {
+    color: blue;
+}
+
+#downloadTable_loadHistoryLayer td.status-processing-error,
+#uploadTable_loadHistoryLayer td.status-processing-error,
+#previewTable_loadHistoryLayer td.status-processing-error {
+    color: red;
+}
+
+/*endregion*/
