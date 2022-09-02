@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Uriage;
 
 //インポート
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -64,7 +65,7 @@ class Tafd00Controller extends BaseAspitUriageController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = 'YY.M.D';
+    const REVISION = '22.8.6';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //TODO: 不要な場合は削除してください
@@ -92,18 +93,6 @@ class Tafd00Controller extends BaseAspitUriageController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
     }
 
 
@@ -128,8 +117,22 @@ class Tafd00Controller extends BaseAspitUriageController
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tafd00Dao($this);
+            $today = date_create_immutable('today');
+            $kigyoDao = new MKigyoDao($this);
+            $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
+            $getsudo = $this->getGetsudo($today->format(DateTimeUtility::DATE), $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
+            $getGetsudoDateFrom = $this->getGetsudoDate($getsudo, $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ'])['from'];
+            $getGetsudoDateTo = $this->getGetsudoDate($getsudo, $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ'])['to'];
+            $nendo = $this->getNendoByGetsudo($getsudo, $itemKigyo['決算月'], $itemKigyo['年度ﾌﾗｸﾞ']);
+
             $searchFormData = [
                 'pageLimit' => self::PAGE_LIMIT_DEFAULT,
+                'nowYear'             => $nendo,
+                'nowGetsudo'          => $getsudo,
+                'minYear'             => (string)((int)$nendo - 3),
+                'maxYear'             => (string)((int)$nendo + 1),
+                'targetDateFrom'      => $getGetsudoDateFrom,
+                'targetDateTo'        => $getGetsudoDateTo,
             ];
 
             //・必須マスタ存在チェック
@@ -156,6 +159,8 @@ class Tafd00Controller extends BaseAspitUriageController
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'tafd00', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tafd00', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tafd00', 'loadHistoryLayer');
+            $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
             $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
