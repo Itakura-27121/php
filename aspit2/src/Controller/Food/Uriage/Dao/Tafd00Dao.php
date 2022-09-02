@@ -56,6 +56,46 @@ class Tafd00Dao extends BaseAspitFoodDao
     }
 
     //region index等での利用を想定したサンプルメソッド群
+    /**
+     * [M_損益基本]の存在チェック処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @return bool
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectExistIncomeBase(string $kigyoCode): bool
+    {
+        //SQL構築
+        $sql =
+            <<<SQL
+SELECT * FROM [M_損益基本] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+    /**
+     * [M_販売チャネル]の存在チェック処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @return bool
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectExistSalesChannel(string $kigyoCode): bool
+    {
+        //SQL構築
+        $sql =
+            <<<SQL
+SELECT * FROM [M_販売チャネル] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
 
     /**
      * 店舗リストの存在チェック処理。
@@ -871,7 +911,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

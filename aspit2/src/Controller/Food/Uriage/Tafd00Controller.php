@@ -137,7 +137,19 @@ class Tafd00Controller extends BaseAspitUriageController
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(),'kigyoCode' => $this->getAspitSession()->workComCode()];
+            //-->損益基本マスタの存在チェック
+            if (!$dao->selectExistIncomeBase($criteria['kigyoCode'])) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '損益基本マスタ'));
+                return;
+            }
+            //-->販売チャネルマスタの存在チェック
+            if (!$dao->selectExistSalesChannel($criteria['kigyoCode'])) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '販売チャネルマスタ'));
+                return;
+            }
             if (!$this->isTenpo()) {
                 //-->店舗リストの存在チェック
                 if (!$dao->selectExistTenpoList($criteria)) {
