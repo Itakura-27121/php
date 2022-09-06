@@ -99,7 +99,7 @@
  * @version Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
  * @version Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） バッチ起動エラー時のリトライ処理修正 by 鈴木
  * @version Rev 22.7.5   V2A9-285 勤怠集計表（従業員）における所属店舗表示の仕様変更 by 松尾
- * @version Rev 22.8.1   V2A9-412 勤怠一覧表の帳票設定・勤怠集計表検索画面での表示設定修正 by 大隈
+ * @version Rev 22.8.1   V2A9-412 勤怠一覧表の帳票設定・勤怠集計表検索画面での表示設定修正 by 大隈 & 吉村
  */
 
 //DateObj
@@ -499,7 +499,7 @@ function asInitialize(vResetFlg) {
     var xPersonalCostWarning = aspit.loadCookie("personalCostWarning", 1);
     var xDisplayTargetData = aspit.loadCookie("displayTargetData", 1);
     var xOuen = aspit.loadCookie("ouen", 2);
-    var xTrafficCost = aspit.loadCookie("trafficCost", 0);
+    var xIncludeTrafficCost = aspit.loadCookie("includeTrafficCost", 0);
     var xCountKingaku = aspit.loadCookie("countKingaku", 0);
 
     if (INITIALIZE_SEARCH_FLAG && (!vResetFlg || !IS_RETURN_TO_THIS)) {
@@ -535,7 +535,7 @@ function asInitialize(vResetFlg) {
         //応援
         xOuen = INIT_VALUE_OUEN;
         //交通費
-        xTrafficCost = INIT_VALUE_TRAFFIC_COST;
+        xIncludeTrafficCost = INIT_VALUE_TRAFFIC_COST;
         //カウント金額
         xCountKingaku = INIT_VALUE_COUNT_KINGAKU;
 
@@ -557,7 +557,7 @@ function asInitialize(vResetFlg) {
     $("input[name=personalCostWarning]").val([xPersonalCostWarning]);
     $("input[name=displayTargetData]").val([xDisplayTargetData]);
     $("input[name=ouen]").val([xOuen]);
-    $("input[name=trafficCost]").val([xTrafficCost]);
+    $("input[name=trafficCost]").val([xIncludeTrafficCost]);
     $("input[name=countKingaku]").val([xCountKingaku]);
 
     //表示制御
@@ -951,7 +951,7 @@ function asOnClickOutputLog(vOutputType) {
         aspit.saveCookie("personalCostWarning", $("input[name=personalCostWarning]:checked").val());
         aspit.saveCookie("displayTargetData", $("input[name=displayTargetData]:checked").val());
         aspit.saveCookie("ouen", $("input[name=ouen]:checked").val());
-        aspit.saveCookie("trafficCost", $("input[name=trafficCost]:checked").val());
+        aspit.saveCookie("includeTrafficCost", $("input[name=trafficCost]:checked").val());
         aspit.saveCookie("countKingaku", $("input[name=countKingaku]:checked").val());
     }
 
@@ -1284,7 +1284,7 @@ function asOnClick_loadMeisai() {
     aspit.saveCookie("personalCostWarning", $("input[name=personalCostWarning]:checked").val());
     aspit.saveCookie("displayTargetData", $("input[name=displayTargetData]:checked").val());
     aspit.saveCookie("ouen", $("input[name=ouen]:checked").val());
-    aspit.saveCookie("trafficCost", $("input[name=trafficCost]:checked").val());
+    aspit.saveCookie("includeTrafficCost", $("input[name=trafficCost]:checked").val());
     aspit.saveCookie("countKingaku", $("input[name=countKingaku]:checked").val());
 
     // 押下されたボタン(検索実行)の種類をセット
