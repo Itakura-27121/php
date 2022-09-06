@@ -43,7 +43,7 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
 class Tbf010Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.7.7';
+    const REVISION = '22.7.7';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */
