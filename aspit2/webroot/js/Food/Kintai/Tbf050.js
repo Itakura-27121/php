@@ -2115,7 +2115,7 @@ function asCreateInputNumberLayer(vIdx, vKbn) {
             });
         }
         //応援交通費
-        var $ouenTrafficCost = $("div[id=ouenTrafficCost_" + vIdx + "]");
+        var $ouenTrafficCost = $("#ouenTrafficCost_" + vIdx);
         var $hidOuenTrafficCost = $("input[name=hidOuenTrafficCost_" + vIdx + "]");
         var $ouenTrafficCostId = "ouenTrafficCost_" + vIdx;
         if ($ouenTrafficCost.length) {
@@ -2171,7 +2171,7 @@ function asCreateInputNumberLayer(vIdx, vKbn) {
         }
         //調整人件費1～3
         for (var $j = 1; $j <= 3; $j++) {
-            var $personnelExpenses = $("div[id=personnelExpenses" + $j + "]");
+            var $personnelExpenses = $("#personnelExpenses" + $j);
             var $hidPersonnelExpenses = $("input[name=hidPersonnelExpenses" + $j + "]");
             var $personnelExpensesName = $("#personnelExpensesName" + $j);
             if ($personnelExpenses.length) {
