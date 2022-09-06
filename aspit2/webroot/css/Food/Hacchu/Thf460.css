@@ -466,3 +466,7 @@ table.view04Table tr td:nth-child(5) {
 .nowrap {
     white-space: nowrap;
 }
+
+.layer-description {
+    width: 600px;
+}
