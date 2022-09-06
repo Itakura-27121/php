@@ -1193,7 +1193,7 @@ function asCreateInputNumberLayer(vIdx) {
         });
     }
     //応援交通費
-    var $ouenTrafficCost = $("div[id=displayOuenTrafficCost_" + vIdx + "]");
+    var $ouenTrafficCost = $("#displayOuenTrafficCost_" + vIdx);
     var $hidOuenTrafficCost = $("input[name=ouenTrafficCost_" + vIdx + "]");
     var $ouenTrafficCostId = "displayOuenTrafficCost_" + vIdx;
     if (!aspit.bindInputNumber($ouenTrafficCost, $hidOuenTrafficCost, "応援交通費", 5, 0, false , function(){

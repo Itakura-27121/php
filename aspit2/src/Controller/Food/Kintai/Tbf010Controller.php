@@ -38,11 +38,12 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
  * @version  Rev 20.4.8   No.113 応援用部署セレクト修正（s-1050） メソッドの実装箇所移動 by 吉村
  * @version  Rev 20.4.10  No.113 店舗ログオン時応援先店舗に紐付く部署が表示されるようにする改修 店舗ログオンかつ入力店舗が応援先の場合、エラーになる不具合解消 by 力久
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
+ * @version Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
  */
 class Tbf010Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '20.6.3';
+    const REVISION = '20.7.7';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */
