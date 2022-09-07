@@ -64,8 +64,8 @@ function afOnloadOnce() { // jshint ignore:line
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
             case "commandKickExePreview":
-                //プレビューEXE起動（コマンドリスト）
-                asOnClick_kickExePreview();
+                //プレビュー（コマンドリスト）
+                asOnClick_kickExe("preview");
                 break;
             case "commandGotoTafd01":
                 //画面遷移（コマンドリスト）
@@ -108,7 +108,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionSearch":
                 //検索（要求部その他）
-                asOnClick_loadMeisai();
+                asOnClick_kickExe("createWork");
                 break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
@@ -471,7 +471,7 @@ function asOnClick_loadMeisai() {
 }
 
 /**
- * 入力検索条件を検証する。
+ * 入力検索条件を検証する。(削除予定)
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
@@ -553,6 +553,55 @@ function afValidate_loadMeisai() {
         }
     }
     //チェックOK
+    return true;
+}
+/**
+ * 入力検索条件を検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidateSearchForm() {
+    //変数初期化
+    var targetdateFromPrefix = "";
+    var targetdateToPrefix = "";
+
+    //対象期間：日付妥当性チェック・大小比較チェック
+    var targetdateMethod = $(searchForm.dateMethod).filter(":checked").val();
+    switch (targetdateMethod) {
+        case "1":
+            //月度指定
+            targetdateFromPrefix = "targetMonthFrom";
+            targetdateToPrefix = "targetMonthTo";
+            if (!aspit.validateCompareDateByPrefix(targetdateFromPrefix, targetdateToPrefix, "対象期間")) {
+                return false;
+            }
+            break;
+        case "2":
+            //範囲指定
+            targetdateFromPrefix = "targetDateFrom";
+            targetdateToPrefix = "targetDateTo";
+
+            if (!aspit.validateDateByPrefix(targetdateFromPrefix, "対象期間(開始)")) {
+                return false;
+            }
+            if (!aspit.validateDateByPrefix(targetdateToPrefix, "対象期間(終了)")) {
+                return false;
+            }
+            if (!aspit.validateCompareDateByPrefix(targetdateFromPrefix, targetdateToPrefix, "対象期間")) {
+                return false;
+            }
+            break;
+    }
+    //対象期間：範囲チェック
+    if(targetdateMethod == "1" || targetdateMethod == "2"){
+        var momentFrom = moment(aspit.getDateByPrefix(targetdateFromPrefix));
+        var momentTo = moment(aspit.getDateByPrefix(targetdateToPrefix));
+        if (momentTo.diff(momentFrom, "years", true) > 1) {
+            alert("対象期間は1年以内で入力してください。");
+            return false;
+        }
+    }
+
     return true;
 }
 
@@ -876,35 +925,128 @@ function as_updateRecords(vData) {
 
 //endregion
 
-//region kickExePreview用の関数（帳票生成処理）
-
+//region kickExe用の関数
 /**
- * kickExePreviewボタン押下時処理。
+ * 検索ボタン or プレビューボタン押下時処理。
+ *
+ * @param {string} vExec "createWork" or "preview"
  */
-function asOnClick_kickExePreview() {
-    //入力内容を検証する
-    if (!afValidate_kickExePreview()) {
+function asOnClick_kickExe(vExec) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //入力検索条件を検証する
+    if (!afValidateSearchForm()) {
         return;
     }
 
-    //TODO: 必要な場合は検索条件の名称を<input type="hidden">に埋め込むと良い
+    //クッキー値保存
+    asSaveCookie();
 
-    //プレビュー用Exe起動処理要求
-    as_kickExePreview(aspit.getFormData(searchForm, null, null));
+    //明細Div・メッセージを非表示
+    $("#resultContainer").empty().hide();
+
+    switch (vExec) {
+        case "createWork":
+            //検索実行
+            as_kickExeCreateWork(aspit.getFormData(searchForm, null, null));
+            break;
+        case "preview":
+            //プレビュー用Exe起動処理要求
+            as_kickExePreview(aspit.getFormData(searchForm, null, null));
+            break;
+    }
+}
+//endregion
+
+//region kickExeCreateWork用の関数（ワーク生成用Exe起動）
+
+/**
+ * ワーク生成用Exe起動処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_kickExeCreateWork(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //検索条件入力部非表示化
+    asToggleSearchBlock(false);
+    //メッセージを非表示
+    asHideMainMessage();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_kickExeCreateWork"
+        , url: URL_KICK_EXE_CREATE_WORK
+        , data: vData
+        , success: function (json) { // 正常系処理
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                // 待ち合わせ（初回は2秒）
+                setTimeout(function () {
+                    as_waitCreateWork(json, vData);
+                }, 2000);
+            } else {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 /**
- * プレビュー用の条件を検証する。
+ * waitCreateWorkの処理。
  *
- * @returns {boolean} true:チェックOK、false:チェックNG
+ * @param {Object} jsonOfWaiting
+ * @param {array}  vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @typedef {Object} jsonOfWaiting
+ * @property {number} resultCode
+ * @property {string} shoriId
+ * @property {string} batchId
  */
-function afValidate_kickExePreview() {
-    if (!afValidate_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
+function as_waitCreateWork(jsonOfWaiting, vData) {
+    //待ち合わせ
+    var xMergeData = [{"name": "batchId", "value": jsonOfWaiting.batchId}];
+    var xData = aspit.getFormData(null, xMergeData, null);
+    aspit.ajaxJSON({
+        name: "as_waitCreateWork"
+        , url: URL_WAIT_CREATE_WORK
+        , data: xData
+        , success: function (json) { // 正常系処理
+            if (json.status < 100 || json.resultCode === CODE_PROCESSING) {
+                //毎秒更新チェック
+                setTimeout(function () {
+                    as_waitCreateWork(jsonOfWaiting, vData);
+                }, 1000);
+            } else if (json.status === 100) {
+                //成功
+                vData.push({"name": "createDateTime", "value": jsonOfWaiting.createDateTime});
+                as_loadMeisai(vData);
+            } else {
+                //エラー
+                asShowMainMessage(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_COMMAND_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
+
+//endregion
+
+//region kickExePreview用の関数（帳票生成処理）
 
 /**
  * プレビュー用Exe起動処理。
