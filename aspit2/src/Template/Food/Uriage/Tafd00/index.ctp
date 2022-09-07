@@ -106,6 +106,8 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->nengetsu('targetMonthFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['nowGetsudo'], ['getsudo' => 'true']); ?>
                         ～
                         <?= $this->AspitFood->nengetsu('targetMonthTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['nowGetsudo'], ['getsudo' => 'true']); ?>
+                        <input type="hidden" name="targetMonthFrom_D" id="targetMonthFrom_D" value="01">
+                        <input type="hidden" name="targetMonthTo_D" id="targetMonthTo_D" value="01">
                     </div>
                     <div id="targetRangeDate" class="display-none">
                         <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], h($searchFormData['targetDateFrom'])); ?>
