@@ -1427,7 +1427,8 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                                 totalKingaku += kingaku;
                             }
                             // 発注金額表示ラベル制御
-                            $("#hacchu-kingaku-text_" + key).text(aspit.numberFormat(kingaku));
+                            $("#hacchuKingaku_" + key).val(aspit.numberFormat(kingaku));
+                            $("#hacchuKingakuLabel_" + key).text(aspit.numberFormat(kingaku));
 
                         }
                         // 発注金額(合計)表示ラベル制御
