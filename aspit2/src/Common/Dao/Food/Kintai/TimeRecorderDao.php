@@ -42,6 +42,7 @@ use Exception;
  * @version  Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version  Rev 21.12.3  No.309 タイムレコーダーレスポンス対応 by 吉村
  * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
+ * @version  Rev 22.9.6   【保守対応】V2A9-430 応援先で打刻したカウントが反映しない不具合 by 松尾
  */
 class TimeRecorderDao extends KintaiDao
 {
@@ -4255,6 +4256,9 @@ sql;
 UPDATE B_応援実績F WITH (ROWLOCK, UPDLOCK)
    SET 応援終了時間     = :endTime
      , 打刻応援終了時間 = :dakokuEndTime
+     , ｶｳﾝﾄ1    = ｶｳﾝﾄ1 + :count1
+     , ｶｳﾝﾄ2    = ｶｳﾝﾄ2 + :count2
+     , ｶｳﾝﾄ3    = ｶｳﾝﾄ3 + :count3
      , ﾕｰｻﾞID           = :userId
      , 更新日付         = :updateDate
  WHERE 企業CD      = :kigyoCode
@@ -4270,6 +4274,9 @@ sql;
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('endTime', $endTime);
             $stmt->bindStrValue('dakokuEndTime', $dakokuEndTime);
+            $stmt->bindStrValue('count1', $this->_dakokuData->getCount1());
+            $stmt->bindStrValue('count2', $this->_dakokuData->getCount2());
+            $stmt->bindStrValue('count3', $this->_dakokuData->getCount3());
             $stmt->bindStrValue('userId', $this->_dakokuData->getUserId());
             $stmt->bindStrValue('updateDate', $this->_dakokuData->getDakokuTime());
             $stmt->bindStrValue('kigyoCode', $this->_dakokuData->getKigyoCode());
