@@ -168,6 +168,8 @@ class Tafd00Controller extends BaseAspitUriageController
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tafd00', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tafd00', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tafd00', 'updateRecords');
+            $this->addJsUrlParameter('URL_KICK_EXE_CREATE_WORK', 'tafd00', 'kickExeCreateWork');
+            $this->addJsUrlParameter('URL_WAIT_CREATE_WORK', 'tafd00', 'waitCreateWork');
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'tafd00', 'kickExePreview');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tafd00', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tafd00', 'loadHistoryLayer');
@@ -350,6 +352,130 @@ class Tafd00Controller extends BaseAspitUriageController
         //・JSON形式で結果返却
         $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage'));
+    }
+    /**
+     * ワーク生成用Exe起動。
+     *
+     * URL:/ASPIT_BASE/food/hacchu/tafd00/kickExeCreateWork で呼ばれる。
+     */
+    public function kickExeCreateWork()
+    {
+        $this->logger->operation('ワーク生成用Exe起動');
+        $this->logger->debug('Tafd00Controller->kickExeCreateWork：ワーク生成用Exe起動' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $targetDateText = "";
+        $targetDateFromTo = [];
+        $kigyoDao = new MKigyoDao($this);
+        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
+
+        $requestData = $this->request->getData();
+        switch ($requestData['dateMethod']){
+            case "0":
+                $targetDateText = $requestData['targetYear']."年度";
+                //選択年度を年月日に変換し、対象期間を出す
+                $targetDateFromTo = $this->getNendoDateByNendo($requestData['targetYear'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                break;
+            case "1":
+                $targetDateText = $requestData['targetMonthFrom_Y']."年" . $requestData['targetMonthFrom_M']. "月度～" . $requestData['targetMonthTo_Y']."年" . $requestData['targetMonthTo_M']. "月度";
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $getsudoDateFrom = $this->getGetsudoDate($requestData['targetMonthFrom'],  $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $getsudoDateTo = $this->getGetsudoDate($requestData['targetMonthTo'],  $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $targetDateFromTo = [
+                    'from'        => $getsudoDateFrom['from'],
+                    'to'          => $getsudoDateTo['to'],
+                ];
+                break;
+            case "2":
+                $targetDateFromText = date('Y年m月d日',  strtotime($requestData['targetDateFrom']));
+                $targetDateToText = date('Y年m月d日',  strtotime($requestData['targetDateTo']));
+                $targetDateText = $targetDateFromText . "～" . $targetDateToText;
+                //選択日
+                $targetDateFromTo = [
+                    'from'        => $requestData['targetDateFrom'],
+                    'to'          => $requestData['targetDateTo'],
+                ];
+                break;
+        }
+        $requestData += [
+            'targetDateText'          => $targetDateText,
+            'targetDateFrom'          => $targetDateFromTo['from'],
+            'targetDateTo'            => $targetDateFromTo['to'],
+            'fcmode'                  => $this->getFCMode(),
+            'tenpoKubun'              => $this->getTenpoKubun(),
+            'baseDate'                => $this->getBaseDate(),
+        ];
+        $dao = new Tafd00Dao($this);
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
+        $batchId = '';
+
+        try {
+            //・トランザクション処理
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
+                $dao->insertWBatchCriteria($createDateTime, $requestData);
+                //・プレビューログテーブルに保存（確認するため仮設置）
+                return $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
+            }, $dao->getConnectionNo());
+
+            //・販売チャネル別利益管理作成バッチを起動： TAPD40/TAPD40.exe バッチ処理ID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TAPD40' . DS . 'TAPD40.exe '  . $shoriId;
+            $this->logger->debug('Tafd00Controller->kickExeCreateWork：バッチ起動：' . $command);
+            $result = $this->requestBatchCommand($command);
+            $batchId = $result['batchId'];
+            if ($batchId === '') {
+                $resultCode = $result['resultCode'];
+            } else {
+                $resultCode = CODE_SUCCESSFUL;
+            }
+
+        } catch (AspitException $e) {
+            $this->logger->error('Tafd00Controller->kickExeCreateWork：Exe起動処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+
+        //返却形式をJSON指定
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'batchId', 'createDateTime'));
+    }
+
+    /**
+     * ワーク生成待ち合わせ処理。
+     *
+     * URL:/ASPIT_BASE/food/hacchu/thr190/waitCreateWork で呼ばれる。
+     */
+    public function waitCreateWork()
+    {
+        $this->logger->operation('ワーク生成待ち合わせ処理');
+        $this->logger->debug('Thr190Controller->waitCreateWork：ワーク生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $batchId = $this->request->getData('batchId', '');
+        $createDateTime = $this->request->getData('createDateTime', '');
+
+        //・バッチ
+        $batchStatus = $this->selectBatchStatus($batchId);
+        $resultCode = $batchStatus['resultCode'];
+        $resultMessage = $batchStatus['resultMessage'];
+        if ($resultCode === CODE_COMMAND_ERROR) {
+            $status = (int)LStatusCode::NG;
+        } else {
+            $status = (int)$batchStatus['processingRate'];
+            if (!$resultMessage) {
+                switch ($batchStatus['processingRate']) {
+                    case LStatusCode::NO_DATA:
+                        $resultMessage = $this->getMessage(CODE_NO_RECORD);
+                        break;
+                    case LStatusCode::NG:
+                        $resultMessage = $this->getMessage(CODE_COMMAND_ERROR);
+                        break;
+                }
+            }
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'createDateTime', 'status'));
     }
 
     /**

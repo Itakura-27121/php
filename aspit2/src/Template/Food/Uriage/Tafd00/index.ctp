@@ -125,6 +125,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
+                    <?= $this->AspitFood->hidden('tenpoSelected', ['val' => '', 'id' => 'tenpoSelected']); ?>
                 </td>
             </tr>
             <?php endif; ?>

@@ -941,6 +941,16 @@ function asOnClick_kickExe(vExec) {
         return;
     }
 
+    //セレクトボックスの選択値のテキストを取得しhidden値のセット
+    var selectTenpoNames =[];
+    $("#tenpo option:selected").each(function() {
+
+        // セレクトボックスで選択したテキストを1つずつ配列に格納
+        selectTenpoNames.push($(this).text());
+
+    });
+    $("#tenpoSelected").val(selectTenpoNames);
+
     //クッキー値保存
     asSaveCookie();
 
