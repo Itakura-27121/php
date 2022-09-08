@@ -821,16 +821,41 @@ function asReflectionHacchuAmountOnlyThisPage() {
 
     $(".necessary-amount").each(function () {
         var $targetTrObj = $(this).parent().parent();
-        //表示ページ内の発注数テキストに、必要数ラベルの値をセットし、Changeのイベント発火まで行う
-        $targetTrObj.find(".hacchu-amount").val($(this).val()).change();
-        var $hacchuAmountText = $targetTrObj.find(".hacchu-amount-text");
-        //発注数ラベルがある場合は発注数テキストにも値をセットする
-        if ($hacchuAmountText.length > 0) {
-            $hacchuAmountText.text($(this).val());
+
+        if (aspit.isSmartphone()) {
+            //発注数divにも値をセットする
+            var $hacchuAmountDiv = $targetTrObj.find(".hacchu-amount-no-group1");
+            if ($hacchuAmountDiv.length > 0) {
+                $hacchuAmountDiv.text($(this).val());
+            }
+            var totalKingaku = 0;
+
+            for (var key = 0; key < $(searchForm.pageLimit).val(); key++) {
+                var kingaku = 0;
+                // 発注数テキストChange時 自動計算処理
+                if ($("#nouhinDateTanka_" + key).val() != undefined && $("#hacchuAmount_" + key).val() != "") {
+                    kingaku += aspit.calculateHasuByDigit($("#nouhinDateTanka_" + key).val() * $("#hacchuAmount_" + key).val() * $("#irisu_" + key).val(), 0, HASU_SHORI_METHOD_CEILING);
+                    totalKingaku += kingaku;
+                }
+                // 発注金額表示ラベル制御
+                $("#hacchuKingaku_" + key).val(aspit.numberFormat(kingaku));
+                $("#hacchuKingakuLabel_" + key).text(aspit.numberFormat(kingaku));
+
+            }
+            //表示ページ内の発注数テキストに、必要数ラベルの値をセット
+            $targetTrObj.find(".hacchu-amount").val($(this).val());
+            // 発注金額(合計)表示ラベル制御
+            $("#hacchuTotalKingakuText").text(aspit.numberFormat(totalKingaku));
+        } else {
+
+            //表示ページ内の発注数テキストに、必要数ラベルの値をセットし、Changeのイベント発火まで行う
+            $targetTrObj.find(".hacchu-amount").val($(this).val()).change();
+            var $hacchuAmountText = $targetTrObj.find(".hacchu-amount-text");
+            //発注数ラベルがある場合は発注数テキストにも値をセットする
+            if ($hacchuAmountText.length > 0) {
+                $hacchuAmountText.text($(this).val());
+            }
         }
-        //発注数divにも値をセットする
-        var $hacchuAmountDiv = $targetTrObj.find(".number9");
-        $hacchuAmountDiv.text($(this).val());
     });
 }
 
@@ -1427,7 +1452,7 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                                 totalKingaku += kingaku;
                             }
                             // 発注金額表示ラベル制御
-                            $("#hacchuKingaku_" + key).val(aspit.numberFormat(kingaku));
+                            $("#hacchuKingaku_" + key).val(kingaku);
                             $("#hacchuKingakuLabel_" + key).text(aspit.numberFormat(kingaku));
 
                         }
