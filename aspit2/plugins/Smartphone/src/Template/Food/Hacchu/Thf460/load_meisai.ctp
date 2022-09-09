@@ -175,9 +175,14 @@ $formatFunc = function ($val, int $decimals): string {
                         <div id="hacchuAmountModifyMark_<?= h($key) ?>"
                              class="hacchuAmountModifyMark AmountModifyMark"><?= h(($row['発注更新フラグ'] ? "＊" : "　")) ?></div>
                         <?php if ($meisaiFormData["inputWay"] === "0"): ?>
+                            <?php if ($row["使用予測期間ｸﾞﾙｰﾌﾟ"] === '1'): ?>
+                                <div id="hacchuAmountNo_<?= h($key) ?>"
+                                     class="number-text number9 hacchu-amount-no-group1"><?= (!is_null($row['発注数']) ? (float)$row['発注数'] : "") ?></div>
+                            <?php else: ?>
+                                <div id="hacchuAmountNo_<?= h($key) ?>"
+                                     class="number-text number9"><?= (!is_null($row['発注数']) ? (float)$row['発注数'] : "") ?></div>
+                            <?php endif; ?>
 
-                            <div id="hacchuAmountNo_<?= h($key) ?>"
-                                 class="number-text number9"><?= (!is_null($row['発注数']) ? (float)$row['発注数'] : "") ?></div>
                             <?= $this->AspitFood->hidden("hacchuAmount_" . $key,
                             [
                                 "id"    => "hacchuAmount_" . $key,
