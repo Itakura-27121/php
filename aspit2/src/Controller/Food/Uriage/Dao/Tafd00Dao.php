@@ -57,6 +57,7 @@ class Tafd00Dao extends BaseAspitFoodDao
     }
 
     //region index等での利用を想定したサンプルメソッド群
+
     /**
      * [M_損益基本]の存在チェック処理。
      *
@@ -77,6 +78,7 @@ SQL;
         //存在チェック
         return $stmt->selectExistData();
     }
+
     /**
      * [M_販売チャネル]の存在チェック処理。
      *
