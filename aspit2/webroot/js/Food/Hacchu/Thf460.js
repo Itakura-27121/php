@@ -831,6 +831,8 @@ function asReflectionHacchuAmountOnlyThisPage() {
             var totalKingaku = 0;
 
             for (var key = 0; key < $(searchForm.pageLimit).val(); key++) {
+                // [発注数] *マークの表示制御
+                asSetAmountModifyMark($("#hacchuAmount_" + key));
                 var kingaku = 0;
                 // 発注数テキストChange時 自動計算処理
                 if ($("#nouhinDateTanka_" + key).val() != undefined && $("#hacchuAmount_" + key).val() != "") {
