@@ -841,7 +841,7 @@ function asReflectionHacchuAmountOnlyThisPage() {
                     totalKingaku += kingaku;
                 }
                 // 発注金額表示ラベル制御
-                $("#hacchuKingaku_" + key).val(aspit.numberFormat(kingaku));
+                $("#hacchuKingaku_" + key).val(kingaku);
                 $("#hacchuKingakuLabel_" + key).text(aspit.numberFormat(kingaku));
 
             }
