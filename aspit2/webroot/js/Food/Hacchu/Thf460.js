@@ -831,6 +831,7 @@ function asReflectionHacchuAmountOnlyThisPage() {
             var totalKingaku = 0;
 
             for (var key = 0; key < $(searchForm.pageLimit).val(); key++) {
+                $("#hacchuAmount_" + key).val($("#hacchuAmountNo_" + key).text());
                 // [発注数] *マークの表示制御
                 asSetAmountModifyMark($("#hacchuAmount_" + key));
                 var kingaku = 0;
@@ -844,8 +845,7 @@ function asReflectionHacchuAmountOnlyThisPage() {
                 $("#hacchuKingakuLabel_" + key).text(aspit.numberFormat(kingaku));
 
             }
-            //表示ページ内の発注数テキストに、必要数ラベルの値をセット
-            $targetTrObj.find(".hacchu-amount").val($(this).val());
+
             // 発注金額(合計)表示ラベル制御
             $("#hacchuTotalKingakuText").text(aspit.numberFormat(totalKingaku));
         } else {
