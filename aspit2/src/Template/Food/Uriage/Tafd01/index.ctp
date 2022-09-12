@@ -19,7 +19,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $saleChanelHyo
+ * @var array         $saleChannelHyo
  * @version  Rev 22.8.26  No.293 販売チャネル別利益管理機能の作成について（s-1135） 新規作成 by 白水
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -59,26 +59,26 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
 
 <div id="criteria-group-content">
-    <table id="saleChanelSettingTable" class="detail-table">
+    <table id="saleChannelSettingTable" class="detail-table">
         <thead>
         <tr>
-            <td class="col-saleChanel-code">販売チャネルコード</td>
-            <td class="col-saleChanel-name">販売チャネル名</td>
+            <td class="col-saleChannel-code">販売チャネルコード</td>
+            <td class="col-saleChannel-name">販売チャネル名</td>
             <td class="col-provisional-sales-commission-rate">暫定販売手数料率</td>
             <td class="col-delete-checkbox">削除</td>
         </tr>
         </thead>
         <tbody>
-        <?php if (count($saleChanelHyo) == 0): ?>
+        <?php if (count($saleChannelHyo) == 0): ?>
             <tr>
                 <td>
-                    <?= $this->AspitFood->text('addSaleChanelCode_0', 4, ['id' => 'addSaleChanelCode_0', 'class' => 'sub-saleChanelCode text-width-saleChanel-code']); ?>
+                    <?= $this->AspitFood->text('addSaleChannelCode_0', 4, ['id' => 'addSaleChannelCode_0', 'class' => 'sub-saleChannelCode saleChannelHyo-text-width text-align-left']); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->text('addSaleChanelName_0', 10, ['id' => 'addSaleChanelName_0', 'class' => 'sub-saleChanelName text-width-saleChanelName']); ?>
+                    <?= $this->AspitFood->text('addSaleChannelName_0', 10, ['id' => 'addSaleChannelName_0', 'class' => 'sub-saleChannelName saleChannelHyo-text-width']); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->text(' addProvisionalSalesCommissionRate_0', 6, ['id' => 'addProvisionalSalesCommissionRate_0', 'class' => ' sub-provisionalSalesCommissionRate text-width-rate', 'val' => '0.00']); ?>
+                    <?= $this->AspitFood->text(' addProvisionalSalesCommissionRate_0', 6, ['id' => 'addProvisionalSalesCommissionRate_0', 'class' => 'sub-provisionalSalesCommissionRate saleChannelHyo-text-width text-align-right', 'val' => '0.00']); ?>
                 </td>
                 <td class="delete-checkbox">
                     <?= $this->Form->checkbox('addDeleteCheckbox_0', ['class' => 'sub-deleteCheckbox', 'checked' => false]); ?>
@@ -86,17 +86,17 @@ use App\View\AspitFoodView;
             </tr>
         <?php else: ?>
 
-            <?php foreach ($saleChanelHyo as $key => $row): ?>
+            <?php foreach ($saleChannelHyo as $key => $row): ?>
                 <tr>
                     <td>
                         <span><?= h($row['販売チャネルCD']) ?></span>
-                        <?= $this->AspitFood->hidden('saleChanelCode_' . $key, ['val' => $row['販売チャネルCD'], 'id' => 'saleChanelCode_' . $key]); ?>
+                        <?= $this->AspitFood->hidden('saleChannelCode_' . $key, ['val' => $row['販売チャネルCD'], 'id' => 'saleChannelCode_' . $key]); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('saleChanelName_' . $key, 10, ['id' => 'saleChanelName_' . $key, 'class' => 'text-width-saleChanelName', 'val' => $row['販売チャネル名称']]); ?>
+                        <?= $this->AspitFood->text('saleChannelName_' . $key, 10, ['id' => 'saleChannelName_' . $key, 'class' => 'saleChannelHyo-text-width', 'val' => $row['販売チャネル名称']]); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('provisionalSalesCommissionRate_' . $key, 6, ['id' => 'provisionalSalesCommissionRate_' . $key, 'class' => 'text-width-rate', 'val' => $row['暫定販売手数料率'] == NULL ? '0.00' : $row['暫定販売手数料率']]); ?>
+                        <?= $this->AspitFood->text('provisionalSalesCommissionRate_' . $key, 6, ['id' => 'provisionalSalesCommissionRate_' . $key, 'class' => 'saleChannelHyo-text-width text-align-right', 'val' => $row['暫定販売手数料率'] == NULL ? '0.00' : $row['暫定販売手数料率']]); ?>
                     </td>
                     <td class="delete-checkbox">
                         <?= $this->Form->checkbox('deleteCheckbox_' . $key, ['checked' => false]); ?>
@@ -107,19 +107,19 @@ use App\View\AspitFoodView;
 
         </tbody>
     </table>
-
 </div>
+<?= $this->AspitFood->hidden('addRowCount', ['val' => '0']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /*行追加処理でclone()元になる空テーブル*/ ?>
-<table id="saleChanelSettingSubTable" class="display-none">
+<table id="saleChannelSettingSubTable" class="display-none">
     <tbody>
     <tr>
         <td>
-            <?= $this->AspitFood->text('', 4, ['class' => 'sub-saleChanelCode']); ?>
+            <?= $this->AspitFood->text('', 4, ['class' => 'sub-saleChannelCode']); ?>
         </td>
         <td>
-            <?= $this->AspitFood->text('', 10, ['class' => 'sub-saleChanelName']); ?>
+            <?= $this->AspitFood->text('', 10, ['class' => 'sub-saleChannelName']); ?>
         </td>
         <td>
             <?= $this->AspitFood->text('', 6, ['class' => 'sub-provisionalSalesCommissionRate']); ?>

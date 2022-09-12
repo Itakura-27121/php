@@ -35,7 +35,7 @@ var isModified_dataForm;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
-    if (!$("#saleChanelSettingTable").length) {
+    if (!$("#saleChannelSettingTable").length) {
         //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
@@ -180,37 +180,36 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 /**
  * 行追加ボタン押下時処理(メイン画面用)
  *
- * @version Rev 18.3.15  No.17_016 売上データアップロード(s-582) 新規作成 by 矢俣
  */
 function asOnClickCommandAddRow() {
     asHideMainMessage();
     //行追加処理
-    var $saleChanelSettingTable = $("#saleChanelSettingTable");
-    var $tr = $("#saleChanelSettingSubTable").find("tbody").find("tr").clone();
-    var $addCount = $saleChanelSettingTable.find(".sub-saleChanelCode").length;
+    var $saleChannelSettingTable = $("#saleChannelSettingTable");
+    var $tr = $("#saleChannelSettingSubTable").find("tbody").find("tr").clone();
+    var $addCount = $saleChannelSettingTable.find(".sub-saleChannelCode").length;
 
     //行追加するtrのname、idにindexを付与
-    $tr.find(".sub-saleChanelCode").attr({
-        "name": "addSaleChanelCode_" + $addCount,
-        "id": "addSaleChanelCode_" + $addCount,
-        "class": "text-width-saleChanel-code"
+    $tr.find(".sub-saleChannelCode").attr({
+        "name": "addSaleChannelCode_" + $addCount,
+        "id": "addSaleChannelCode_" + $addCount,
+        "class": "saleChannelHyo-text-width text-align-left"
     });
-    $tr.find(".sub-saleChanelName").attr({
-        "name": "addSaleChanelName_" + $addCount,
-        "id": "addSaleChanelName_" + $addCount,
-        "class": "text-width-saleChanelName"
+    $tr.find(".sub-saleChannelName").attr({
+        "name": "addSaleChannelName_" + $addCount,
+        "id": "addSaleChannelName_" + $addCount,
+        "class": "saleChannelHyo-text-width"
     });
     $tr.find(".sub-provisionalSalesCommissionRate").attr({
         "name": " addProvisionalSalesCommissionRate_" + $addCount,
         "id": "addProvisionalSalesCommissionRate_" + $addCount,
-        "class": "text-width-rate",
+        "class": "saleChannelHyo-text-width text-align-right",
         "value": "0.00"
     });
     $tr.find(".sub-deleteCheckbox").attr({
         "name": "addDeleteCheckbox_" + $addCount,
         "id": "addDeleteCheckbox_" + $addCount
     });
-    $saleChanelSettingTable.find("tbody").append($tr);
+    $saleChannelSettingTable.find("tbody").append($tr);
 }
 
 

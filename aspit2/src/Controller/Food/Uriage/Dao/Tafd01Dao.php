@@ -80,24 +80,22 @@ class Tafd01Dao extends BaseAspitFoodDao
      * @return array 販売チャネルリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectsSaleChanelHyo(string $kigyoCode): array
+    public function selectsSaleChannelHyo(string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
-[販売チャネルCD],
-[販売チャネル名称],
-[暫定販売手数料率]
+ [販売チャネルCD]
+,[販売チャネル名称]
+,[暫定販売手数料率]
   FROM [M_販売チャネル] WITH(NOLOCK)
-WHERE [企業CD] = :kigyoCode
+  WHERE [企業CD] = :kigyoCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $array = $stmt->selectArrayData();
-        $stmt = NULL;
-        return $array;
+        return $stmt->selectArrayData();
     }
 
     /**

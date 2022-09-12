@@ -106,10 +106,10 @@ class Tafd01Controller extends BaseAspitUriageController
             $dao = new Tafd01Dao($this);
 
             //販売チャネルデータ取得
-            $saleChanelHyo = $dao->selectsSaleChanelHyo($this->getWorkComCode());
+            $saleChannelHyo = $dao->selectsSaleChannelHyo($this->getWorkComCode());
 
             //・画面固有View変数の初期化
-            $this->set(compact('saleChanelHyo'));
+            $this->set(compact('saleChannelHyo'));
         } catch (AspitException $e) {
             $this->logger->error('Tafd01Controller->index：販売チャネル別利益管理　販売チャネル設定初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
