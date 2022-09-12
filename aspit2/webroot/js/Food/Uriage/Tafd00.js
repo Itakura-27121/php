@@ -319,6 +319,7 @@ function asInitialize(vResetFlg) {
     //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     aspit.closeLoadingWait();
 }
+
 /**
  * クッキーを保存する。
  *
@@ -555,6 +556,7 @@ function afValidate_loadMeisai() {
     //チェックOK
     return true;
 }
+
 /**
  * 入力検索条件を検証する。
  *
@@ -593,7 +595,7 @@ function afValidateSearchForm() {
             break;
     }
     //対象期間：範囲チェック
-    if(targetdateMethod == "1" || targetdateMethod == "2"){
+    if (targetdateMethod == "1" || targetdateMethod == "2") {
         var momentFrom = moment(aspit.getDateByPrefix(targetdateFromPrefix));
         var momentTo = moment(aspit.getDateByPrefix(targetdateToPrefix));
         if (momentTo.diff(momentFrom, "years", true) > 1) {
@@ -941,6 +943,16 @@ function asOnClick_kickExe(vExec) {
         return;
     }
 
+    //セレクトボックスの選択値のテキストを取得しhidden値のセット
+    var selectTenpoNames = [];
+    $("#tenpo option:selected").each(function () {
+
+        // セレクトボックスで選択したテキストを1つずつ配列に格納
+        selectTenpoNames.push($(this).text());
+
+    });
+    $("#tenpoSelected").val(selectTenpoNames);
+
     //クッキー値保存
     asSaveCookie();
 
@@ -958,6 +970,7 @@ function asOnClick_kickExe(vExec) {
             break;
     }
 }
+
 //endregion
 
 //region kickExeCreateWork用の関数（ワーク生成用Exe起動）

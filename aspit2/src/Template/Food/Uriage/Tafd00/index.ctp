@@ -1,8 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -125,6 +122,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
+                    <?= $this->AspitFood->hidden('tenpoSelected', ['val' => '', 'id' => 'tenpoSelected']); ?>
                 </td>
             </tr>
             <?php endif; ?>

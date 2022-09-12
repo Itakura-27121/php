@@ -74,6 +74,33 @@ class Tafd01Dao extends BaseAspitFoodDao
     }
 
     /**
+     * 販売チャネルリストの取得処理。
+     *
+     * @param string $kigyoCode ﾛｸﾞｵﾝ企業CD
+     * @return array 販売チャネルリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectsSaleChanelHyo(string $kigyoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[販売チャネルCD],
+[販売チャネル名称],
+[暫定販売手数料率]
+  FROM [M_販売チャネル] WITH(NOLOCK)
+WHERE [企業CD] = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $array = $stmt->selectArrayData();
+        $stmt = NULL;
+        return $array;
+    }
+
+    /**
      * 設定リストの取得処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
@@ -871,7 +898,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

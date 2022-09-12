@@ -25,4 +25,76 @@
     width: 750px;
 }
 
+
+#criteria-group-content {
+    width: 700px;
+    margin: 0 10px;
+}
+
+#saleChanelSettingTable {
+    margin: 15px 0;
+    padding: 0 10px;
+
+}
+
+/*販売チャネルコード(ヘッダー部)*/
+.col-saleChanel-code {
+    width: 120px;
+    text-align: center;
+}
+
+/*販売チャネル名(ヘッダー部)*/
+.col-saleChanel-name {
+    width: 300px;
+    text-align: center;
+}
+
+/*暫定販売手数料率(ヘッダー部)*/
+.col-provisional-sales-commission-rate {
+    width: 160px;
+    text-align: center;
+}
+
+/*削除(ヘッダー部)*/
+.col-delete-checkbox {
+    text-align: center;
+}
+
+/*販売チャネル名、 暫定販売手数料率(テキスト幅指定)*/
+.text-width-saleChanelName, .text-width-rate {
+    width: 98%;
+}
+
+/*販売チャネルコード(明細部)*/
+.text-width-saleChanel-code {
+    text-align: left;
+}
+
+/*暫定販売手数料率(明細部)*/
+.text-width-rate {
+    text-align: right;
+}
+
+#saleChanelSettingTable tbody tr td:nth-child(4) {
+    text-align: center;
+}
+
+/*行追加ボタン*/
+#commandAddRow {
+    width: 110px;
+    height: 25px;
+    font-weight: normal;
+    font-size: 10pt;
+}
+
+/***********************************************************************
+ 要求部追加コンテンツ
+  #requestAdditionFlexContainer : 要求部追加領域のフレックスボックス外枠
+*/
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    width: 700px;
+    /* .flexbox-space-between も指定*/
+}
+
 /*endregion*/

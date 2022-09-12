@@ -11,6 +11,7 @@ use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
+use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
@@ -56,6 +57,7 @@ class Tafd00Dao extends BaseAspitFoodDao
     }
 
     //region index等での利用を想定したサンプルメソッド群
+
     /**
      * [M_損益基本]の存在チェック処理。
      *
@@ -76,6 +78,7 @@ SQL;
         //存在チェック
         return $stmt->selectExistData();
     }
+
     /**
      * [M_販売チャネル]の存在チェック処理。
      *
@@ -911,83 +914,88 @@ SQL;
         }
     }
     //endregion
+    //region Exe起動関連のメソッド群
+    /**
+     * 抽出条件ワークテーブルの登録処理。
+     *
+     * @param string $createDateTime   抽出条件ワークテーブルの[作成日時]
+     * @param array  $requestData      画面からのリクエストデータ
+     * @param array  $configurePdfData 帳票出力形式の設定値
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWBatchCriteria(string $createDateTime, array $requestData, array $configurePdfData = [])
+    {
+        $aspitSession = $this->getAspitSession();
+        $dao = new WBatchCriteriaDao($this->info);
+        //[W_バッチ連携抽出条件]への登録
+        $optionCriteria = [
+            'logonUserId'       => $aspitSession->logonUserId(),
+            'workUserType'      => $aspitSession->workUserType(),
+            'WorkKigyoCode'     => $aspitSession->workComCode(),
+            'WorkTenpoCode'     => $aspitSession->workBrcCode(),
+            'TargetDateText'    => $requestData['targetDateText'],
+            'OutputTarget'      => $requestData['reportType'],
+            'UseHiwari'         => $requestData['hiwariType'],
+            'SelectedKigyoCode' => '0',
+            'SelectedTenpoCode' => '0',
+        ];
+        if ($configurePdfData) {
+            $optionCriteria += [
+                'formatPage' => $configurePdfData['formatPage'],
+                'formatDate' => $configurePdfData['formatDate'],
+                'formatTime' => $configurePdfData['formatTime'],
+            ];
+        }
+
+        $dao->insertCriteria($createDateTime, $requestData['targetDateFrom'], $requestData['targetDateTo'], $optionCriteria);
+
+        if (is_array($requestData['tenpo'])) {
+            $requestData['tenpo'] = implode(',', $requestData['tenpo']);
+        }
+        //[W_バッチ連携抽出条件_選択店舗]への登録
+        if ($aspitSession->workUserType() === UserType::TENPO) {
+            $tenpoPkeyList = [sprintf('%08d%04d', $aspitSession->workComCode(), $aspitSession->workBrcCode())];
+        } else {
+            $tenpoPkeyList = explode(',', $requestData['tenpo']);
+        }
+        $dao->insertCriteria_Tenpo($createDateTime, $requestData['fcmode'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList, $aspitSession->workComCode());
+    }
+
+    //endregion
 
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $settingList    設定リスト
      * @param string $programId      プログラムID
      * @return string [L_プレビューログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertPreviewLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
+    public function insertPreviewLogTables(string $createDateTime, array $requestData, string $programId): string
     {
         $criteriaList = [];
-        $criteria = '';
 
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
-                    } else {
-                        $criteria = '指定無し';
-                    }
-                }
-                break;
-        }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
+        //対象期間
+        $criteriaList[] = ['name' => '対象期間', 'value' => $requestData['targetDateText']];
 
-        if ($settingList['名称検索可否']) {
-            if ($this->notEmpty($requestData['protoName'])) {
-                $criteria = $requestData['protoName'];
-            } else {
-                $criteria = '指定無し';
-            }
-            $criteriaList[] = ['name' => '名称', 'value' => $criteria];
-        }
+        //選択店舗
+        $criteriaList[] = ['name' => '選択店舗', 'value' => $requestData['tenpoSelected']];
 
+        //出力対象
+        $reportTypeList = ['0' => '店舗明細', '1' => '総合計', '2' => '店舗明細＋総合計'];
+        $criteriaList[] = [
+            'name'  => '出力対象',
+            'value' => $reportTypeList[$requestData['reportType']]
+        ];
+
+        //固定費日割
+        $hiwariTypeList = ['0' => 'しない', '1' => 'する'];
+        $criteriaList[] = [
+            'name'  => '固定費日割',
+            'value' => $hiwariTypeList[$requestData['hiwariType']]
+        ];
 
         $dao = new LPreviewLogDao($this->info);
         $shoriId = $dao->insertPreviewLog($createDateTime, $programId, '');
