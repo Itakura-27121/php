@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -20,7 +19,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var array         $saleChanelHyo
  * @version  Rev 22.8.26  No.293 販売チャネル別利益管理機能の作成について（s-1135） 新規作成 by 白水
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -28,13 +27,14 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandGotoTafd00" class="text-button command-button display-none">画面遷移</li>
+<li id="commandGotoTafd00" class="text-button command-button display-none">検索<br>に戻る</li>
+<li id="commandGotoTafd02" class="text-button command-button display-none">科目<br>設定</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-
+<li id="commandUpdate" class="text-button command-button command-important display-none">更新</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
@@ -56,6 +56,87 @@ use App\View\AspitFoodView;
 </div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
+
+<div id="criteria-group-content">
+    <table id="saleChanelSettingTable" class="detail-table">
+        <thead>
+        <tr>
+            <td class="col-saleChanel-code">販売チャネルコード</td>
+            <td class="col-saleChanel-name">販売チャネル名</td>
+            <td class="col-provisional-sales-commission-rate">暫定販売手数料率</td>
+            <td class="col-delete-checkbox">削除</td>
+        </tr>
+        </thead>
+        <tbody>
+        <?php if (count($saleChanelHyo) == 0): ?>
+            <tr>
+                <td>
+                    <?= $this->AspitFood->text('addSaleChanelCode_0', 4, ['id' => 'addSaleChanelCode_0', 'class' => 'sub-saleChanelCode text-width-saleChanel-code']); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->text('addSaleChanelName_0', 10, ['id' => 'addSaleChanelName_0', 'class' => 'sub-saleChanelName text-width-saleChanelName']); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->text(' addProvisionalSalesCommissionRate_0', 6, ['id' => 'addProvisionalSalesCommissionRate_0', 'class' => ' sub-provisionalSalesCommissionRate text-width-rate', 'val' => '0.00']); ?>
+                </td>
+                <td class="delete-checkbox">
+                    <?= $this->Form->checkbox('addDeleteCheckbox_0', ['class' => 'sub-deleteCheckbox', 'checked' => false]); ?>
+                </td>
+            </tr>
+        <?php else: ?>
+
+            <?php foreach ($saleChanelHyo as $key => $row): ?>
+                <tr>
+                    <td>
+                        <span><?= h($row['販売チャネルCD']) ?></span>
+                        <?= $this->AspitFood->hidden('saleChanelCode_' . $key, ['val' => $row['販売チャネルCD'], 'id' => 'saleChanelCode_' . $key]); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('saleChanelName_' . $key, 10, ['id' => 'saleChanelName_' . $key, 'class' => 'text-width-saleChanelName', 'val' => $row['販売チャネル名称']]); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('provisionalSalesCommissionRate_' . $key, 6, ['id' => 'provisionalSalesCommissionRate_' . $key, 'class' => 'text-width-rate', 'val' => $row['暫定販売手数料率'] == NULL ? '0.00' : $row['暫定販売手数料率']]); ?>
+                    </td>
+                    <td class="delete-checkbox">
+                        <?= $this->Form->checkbox('deleteCheckbox_' . $key, ['checked' => false]); ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        <?php endif; ?>
+
+        </tbody>
+    </table>
+
+</div>
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php /*行追加処理でclone()元になる空テーブル*/ ?>
+<table id="saleChanelSettingSubTable" class="display-none">
+    <tbody>
+    <tr>
+        <td>
+            <?= $this->AspitFood->text('', 4, ['class' => 'sub-saleChanelCode']); ?>
+        </td>
+        <td>
+            <?= $this->AspitFood->text('', 10, ['class' => 'sub-saleChanelName']); ?>
+        </td>
+        <td>
+            <?= $this->AspitFood->text('', 6, ['class' => 'sub-provisionalSalesCommissionRate']); ?>
+        </td>
+        <td><?= $this->Form->checkbox('sub-deleteCheckbox', ['checked' => false]); ?></td>
+    </tr>
+    </tbody>
+</table>
+
+<div id="requestAdditionFlexContainer" class="flexbox-space-between">
+    <div id="requestAdditionFlexLeft"></div>
+    <div id="commandAddRow" class="request-action-button text-button">
+        行追加
+    </div>
+    <div id="requestAdditionFlexRight"></div>
+</div>
+
 <?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
 <!--メインコンテンツ-->
 <div id="messageThinContainer" class="display-none">
@@ -63,58 +144,8 @@ use App\View\AspitFoodView;
         <span id="messageText" class="notice-message"></span>
     </div>
 </div>
-
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
-
-<div class="criteria-none-tab-area">
-    <div id="actionResetCriteria" class="reset-criteria-button text-button">
-        <?= $this->AspitFood->resetIcon(); ?>入力リセット
-    </div>
-</div>
-<div class="criteria-none-tab">
-    <div id="dataArea" class="criteria-group-content">
-        <table id="criteriaTable" class="criteria-table">
-            <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        名称検索可否
-                        <input type="hidden" class="id" value="description_enableSearchName">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-                </td>
-                <td>
-                    <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        数量最小値
-                        <input type="hidden" class="id" value="description_minAmount">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-                </td>
-                <td>
-                    <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        数量最大値
-                        <input type="hidden" class="id" value="description_maxAmount">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-                </td>
-                <td>
-                    <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
-                </td>
-            </tr>
-        </table>
-    </div>
-</div>
-<?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
+
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
@@ -125,56 +156,6 @@ use App\View\AspitFoodView;
 
 </div>
 <?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
-
-<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを「$this->element('名称')」で取り込むか、下記のように直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- */
-?>
-<div class="layer-description" id="description_enableSearchName">
-    <div class="flexbox-space-between">
-        <div class="title-main">「名称検索可否」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で名称検索を有効にするかどうかを設定します
-    </div>
-</div>
-<div class="layer-description" id="description_minAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最小値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最小値を設定します
-    </div>
-</div>
-<div class="layer-description" id="description_maxAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最大値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最大値を設定します
-    </div>
-</div>
-<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 

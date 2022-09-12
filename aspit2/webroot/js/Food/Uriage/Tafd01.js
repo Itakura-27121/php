@@ -35,7 +35,7 @@ var isModified_dataForm;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
-    if (!$("#criteriaTable").length) {
+    if (!$("#saleChanelSettingTable").length) {
         //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
@@ -51,11 +51,9 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_gotoTafd00();
                 break;
 
-            case "actionResetCriteria":
-                //入力リセット（抽出条件コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize(true);
-                }
+            case "commandAddRow":
+                //行追加処理（要求部その他）
+                asOnClickCommandAddRow();
                 break;
         }
         window.setTimeout(function () {
@@ -115,7 +113,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandGotoTafd00,#commandDummy").removeClass("display-none");
+        $("#commandGotoTafd00,#commandGotoTafd02,#commandUpdate").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
@@ -178,6 +176,43 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 }
 
 //endregion
+
+/**
+ * 行追加ボタン押下時処理(メイン画面用)
+ *
+ * @version Rev 18.3.15  No.17_016 売上データアップロード(s-582) 新規作成 by 矢俣
+ */
+function asOnClickCommandAddRow() {
+    asHideMainMessage();
+    //行追加処理
+    var $saleChanelSettingTable = $("#saleChanelSettingTable");
+    var $tr = $("#saleChanelSettingSubTable").find("tbody").find("tr").clone();
+    var $addCount = $saleChanelSettingTable.find(".sub-saleChanelCode").length;
+
+    //行追加するtrのname、idにindexを付与
+    $tr.find(".sub-saleChanelCode").attr({
+        "name": "addSaleChanelCode_" + $addCount,
+        "id": "addSaleChanelCode_" + $addCount,
+        "class": "text-width-saleChanel-code"
+    });
+    $tr.find(".sub-saleChanelName").attr({
+        "name": "addSaleChanelName_" + $addCount,
+        "id": "addSaleChanelName_" + $addCount,
+        "class": "text-width-saleChanelName"
+    });
+    $tr.find(".sub-provisionalSalesCommissionRate").attr({
+        "name": " addProvisionalSalesCommissionRate_" + $addCount,
+        "id": "addProvisionalSalesCommissionRate_" + $addCount,
+        "class": "text-width-rate",
+        "value": "0.00"
+    });
+    $tr.find(".sub-deleteCheckbox").attr({
+        "name": "addDeleteCheckbox_" + $addCount,
+        "id": "addDeleteCheckbox_" + $addCount
+    });
+    $saleChanelSettingTable.find("tbody").append($tr);
+}
+
 
 //----- 以下、画面固有関数
 
