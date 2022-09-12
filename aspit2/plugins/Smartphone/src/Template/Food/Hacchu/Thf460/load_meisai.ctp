@@ -146,7 +146,7 @@ $formatFunc = function ($val, int $decimals): string {
                             <span id="tanaoroshiAmountModifyMark_<?= h($key) ?>"
                                   class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "　")) ?></span>
                             <div id="tanaoroshiAmountNo_<?= h($key) ?>"
-                                 class="number-text number11"><?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?></div>
+                                 class="number-text tanaoroshi-amount-no number11"><?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?></div>
                         <?php endif; ?>
                         <input type="hidden" id="tanaoroshiAmount_<?= h($key) ?>" class="tanaoroshi-amount"
                                value="<?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?>"/>
@@ -177,10 +177,10 @@ $formatFunc = function ($val, int $decimals): string {
                         <?php if ($meisaiFormData["inputWay"] === "0"): ?>
                             <?php if ($row["使用予測期間ｸﾞﾙｰﾌﾟ"] === '1'): ?>
                                 <div id="hacchuAmountNo_<?= h($key) ?>"
-                                     class="number-text number9 hacchu-amount-no-group1"><?= (!is_null($row['発注数']) ? (float)$row['発注数'] : "") ?></div>
+                                     class="number-text number9 hacchu-amount-no hacchu-amount-no-group1"><?= (!is_null($row['発注数']) ? (float)$row['発注数'] : "") ?></div>
                             <?php else: ?>
                                 <div id="hacchuAmountNo_<?= h($key) ?>"
-                                     class="number-text number9"><?= (!is_null($row['発注数']) ? (float)$row['発注数'] : "") ?></div>
+                                     class="number-text hacchu-amount-no number9"><?= (!is_null($row['発注数']) ? (float)$row['発注数'] : "") ?></div>
                             <?php endif; ?>
 
                             <?= $this->AspitFood->hidden("hacchuAmount_" . $key,

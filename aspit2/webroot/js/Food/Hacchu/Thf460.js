@@ -485,6 +485,73 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClickOpenLayerHacchuRequiredAmount(this);
     });
 
+    //明細部フォーム：ソフトウェアキーボード設定
+    $(document).on("click", ".hacchu-amount-no", function () {
+        var id = $(this).prop("id");
+        var key = id.replace("hacchuAmountNo_", "");
+        //確定後にする処理
+        var hacchuCallback = function () {
+
+            var totalKingaku = 0;
+            var kingaku = 0;
+            // [発注数] *マークの表示制御
+            asSetAmountModifyMark($("#hacchuAmount_" + key));
+            // 発注数テキストChange時 自動計算処理
+            if ($("#nouhinDateTanka_" + key).val() != undefined && $("#hacchuAmount_" + key).val() != "") {
+                kingaku += aspit.calculateHasuByDigit($("#nouhinDateTanka_" + key).val() * $("#hacchuAmount_" + key).val() * $("#irisu_" + key).val(), 0, HASU_SHORI_METHOD_CEILING);
+                totalKingaku += kingaku;
+            }
+            // 発注金額表示ラベル制御
+            $("#hacchuKingaku_" + key).val(kingaku);
+            $("#hacchuKingakuLabel_" + key).text(aspit.numberFormat(kingaku));
+
+            // 発注金額(合計)表示ラベル制御
+            $("#hacchuTotalKingakuText").text(aspit.numberFormat(totalKingaku));
+        };
+
+        if (!aspit.bindInputNumber($("#hacchuAmountNo_" + key), $("#hacchuAmount_" + key), "発注数", 9, 1, null, hacchuCallback, null, null, null)) {
+            aspit.log("発注数の紐づけ失敗");
+        }
+
+    });
+
+    //明細部フォーム：ソフトウェアキーボード設定
+    $(document).on("click", ".tanaoroshi-amount-no", function () {
+        var id = $(this).prop("id");
+        var key = id.replace("tanaoroshiAmountNo_", "");
+        //確定後にする処理
+        var tanaoroshiCallback = function () {
+            // *マークの表示制御
+            asSetAmountModifyMark($("#tanaoroshiAmount_" + key));
+
+            // 棚卸数が登録されている場合、クリア時に0にする
+            var xBeforeValue = $("#tanaoroshiAmount_" + key).parent().find(".workTableKeepValue").val() - 0;
+            var xAfterValue = $("#tanaoroshiAmount_" + key).val() - 0;
+
+            if (xBeforeValue != 0 && xAfterValue == 0) {
+                $("#tanaoroshiAmountNo_" + key).text(0);
+            }
+
+            //棚卸テキストchange時 入力チェック処理（棚卸数テキスト・発注数ラベル）
+            if (!afValidateTanaoroshiTextChange_Tanaoroshi($("#tanaoroshiAmount_" + key))) {
+                $("#tanaoroshiAmount_" + key).parent().addClass("cell-error-red-marker");
+                $("#tanaoroshiAmount_" + key).parent().removeClass("cell-plain");
+                return;
+            }
+            $("#tanaoroshiAmount_" + key).parent().removeClass("cell-error-red-marker");
+            $("#tanaoroshiAmount_" + key).parent().addClass("cell-plain");
+
+            // 棚卸数入力後の自動計算処理
+            asCalculateTanaoroshiTextChange($("#tanaoroshiAmount_" + key));
+
+        };
+
+        if (!aspit.bindInputNumber($("#tanaoroshiAmountNo_" + key), $("#tanaoroshiAmount_" + key), "棚卸数", 11, 3, null, tanaoroshiCallback, null, null, null)) {
+            aspit.log("棚卸数の紐づけ失敗");
+        }
+
+
+    });
     /*--------------------
      * loadView03(発注必要数レイヤ)イベント割り当て
      */
@@ -1409,69 +1476,7 @@ function asSearchMeisai_success(vFirstSearchFlg) {
                         $(".reflection-only-this-page").addClass("display-none");
                     }
                 }
-                //ソフトウェアキーボード紐付け
-                if (aspit.isSmartphone()) {
 
-                    //確定後にする処理
-                    var tanaoroshiCallback = function () {
-                        for (var key = 0; key < $(searchForm.pageLimit).val(); key++) {
-                            // *マークの表示制御
-                            asSetAmountModifyMark($("#tanaoroshiAmount_" + key));
-
-                            // 棚卸数が登録されている場合、クリア時に0にする
-                            var xBeforeValue = $("#tanaoroshiAmount_" + key).parent().find(".workTableKeepValue").val() - 0;
-                            var xAfterValue = $("#tanaoroshiAmount_" + key).val() - 0;
-
-                            if (xBeforeValue != 0 && xAfterValue == 0) {
-                                $("#tanaoroshiAmountNo_" + key).text(0);
-                            }
-
-                            //棚卸テキストchange時 入力チェック処理（棚卸数テキスト・発注数ラベル）
-                            if (!afValidateTanaoroshiTextChange_Tanaoroshi($("#tanaoroshiAmount_" + key))) {
-                                $("#tanaoroshiAmount_" + key).parent().addClass("cell-error-red-marker");
-                                $("#tanaoroshiAmount_" + key).parent().removeClass("cell-plain");
-                                return;
-                            }
-                            $("#tanaoroshiAmount_" + key).parent().removeClass("cell-error-red-marker");
-                            $("#tanaoroshiAmount_" + key).parent().addClass("cell-plain");
-
-                            // 棚卸数入力後の自動計算処理
-                            asCalculateTanaoroshiTextChange($("#tanaoroshiAmount_" + key));
-                        }
-                    };
-                    //確定後にする処理
-                    var hacchuCallback = function () {
-
-                        var totalKingaku = 0;
-
-                        for (var key = 0; key < $(searchForm.pageLimit).val(); key++) {
-                            var kingaku = 0;
-                            // [発注数] *マークの表示制御
-                            asSetAmountModifyMark($("#hacchuAmount_" + key));
-                            // 発注数テキストChange時 自動計算処理
-                            if ($("#nouhinDateTanka_" + key).val() != undefined && $("#hacchuAmount_" + key).val() != "") {
-                                kingaku += aspit.calculateHasuByDigit($("#nouhinDateTanka_" + key).val() * $("#hacchuAmount_" + key).val() * $("#irisu_" + key).val(), 0, HASU_SHORI_METHOD_CEILING);
-                                totalKingaku += kingaku;
-                            }
-                            // 発注金額表示ラベル制御
-                            $("#hacchuKingaku_" + key).val(kingaku);
-                            $("#hacchuKingakuLabel_" + key).text(aspit.numberFormat(kingaku));
-
-                        }
-                        // 発注金額(合計)表示ラベル制御
-                        $("#hacchuTotalKingakuText").text(aspit.numberFormat(totalKingaku));
-                    };
-
-                    for (var key = 0; key < $(searchForm.pageLimit).val(); key++) {
-                        if (!aspit.bindInputNumber($("#tanaoroshiAmountNo_" + key), $("#tanaoroshiAmount_" + key), "棚卸数", 11, 3, null, tanaoroshiCallback, null, null, null)) {
-                            aspit.log("棚卸数の紐づけ失敗");
-                        }
-                        if (!aspit.bindInputNumber($("#hacchuAmountNo_" + key), $("#hacchuAmount_" + key), "発注数", 9, 1, null, hacchuCallback, null, null, null)) {
-                            aspit.log("発注数の紐づけ失敗");
-                        }
-                    }
-
-                }
                 break;
             case CODE_NO_RECORD:
                 asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
