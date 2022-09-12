@@ -506,7 +506,7 @@ function afOnloadOnce() { // jshint ignore:line
             $("#hacchuKingakuLabel_" + key).text(aspit.numberFormat(kingaku));
 
             // 発注金額(合計)表示ラベル制御
-            $("#hacchuTotalKingakuText").text(aspit.numberFormat(totalKingaku));
+            asCalculateHacchuTotalKingaku();
         };
 
         if (!aspit.bindInputNumber($("#hacchuAmountNo_" + key), $("#hacchuAmount_" + key), "発注数", 9, 1, null, hacchuCallback, null, null, null)) {
@@ -914,7 +914,7 @@ function asReflectionHacchuAmountOnlyThisPage() {
             }
 
             // 発注金額(合計)表示ラベル制御
-            $("#hacchuTotalKingakuText").text(aspit.numberFormat(totalKingaku));
+            asCalculateHacchuTotalKingaku();
         } else {
 
             //表示ページ内の発注数テキストに、必要数ラベルの値をセットし、Changeのイベント発火まで行う
