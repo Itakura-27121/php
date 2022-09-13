@@ -108,6 +108,9 @@ class Tafd01Controller extends BaseAspitUriageController
             //販売チャネルデータ取得
             $saleChannelHyo = $dao->selectsSaleChannelHyo($this->getWorkComCode());
 
+            //・画面JavaScriptの変数初期化用配列への追加
+            $this->addJsUrlParameter('URL_UPDATE', 'tafd01', 'update');
+
             //・画面固有View変数の初期化
             $this->set(compact('saleChannelHyo'));
         } catch (AspitException $e) {
@@ -117,6 +120,63 @@ class Tafd01Controller extends BaseAspitUriageController
         }
     }
 
+    /**
+     * 明細更新処理。
+     *
+     * URL:/ASPIT_BASE/food/uriage/tafd01/update で呼ばれる。
+     *
+     */
+    public function update()
+    {
+        $this->logger->operation('変換表更新');
+        $this->logger->debug('Tafd01Controller->update：更新処理実行：' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Tafd01Dao($this);
+        $data = $this->request->getData();
+        $data['userId'] = $this->getLogonUserId();
+        $data['updateDateTime'] = date_create('now')->format('Y/m/d H:i:s');
+        $data['kigyoCode'] = $this->getWorkComCode();
+        //[M_売上ﾃﾞｰﾀUL変換区分表]データ更新
+        try {
+            $this->transaction(function () use ($dao, $data) {
+                //☆行追加された個数(行数)分ループ
+                for ($i = 0; $i < (int)$data['addRowCount']; $i++) {
+                    $data['addSaleChannelCode'] = $data['addSaleChannelCode_' . $i];
+                    $data['addSaleChannelName'] = $data['addSaleChannelName_' . $i];
+                    $data['addProvisionalSalesCommissionRate'] = $data['addProvisionalSalesCommissionRate_' . $i];
+                    $data['addDeleteCheckbox'] = $data['addDeleteCheckbox_' . $i];
+                    //削除にチェックしたものは無視する
+                    if ($data['addDeleteCheckbox'] !== "1") {
+                        //行追加分の存在チェック→登録処理をする
+                        $dao->selectExistAndInsertSaleChannel($data);
+                    }
+                }
+
+                //☆元々登録されていたデータの個数(行数)分ループ
+                for ($i = 0; $i < (int)$data['selectCount']; $i++) {
+                    $data['selectSaleChannelCode'] = $data['saleChannelCode_' . $i];
+                    $data['selectSaleChannelName'] = $data['saleChannelName_' . $i];
+                    $data['selectProvisionalSalesCommissionRate'] = $data['provisionalSalesCommissionRate_' . $i];
+                    $data['selectDeleteCheckbox'] = $data['deleteCheckbox_' . $i];
+                    //元々登録されていたデータのDELETE→INSERT処理
+                    $dao->deleteInsertSaleChannelHyo($data);
+                }
+            }, $dao->getConnectionNo());
+            //更新成功
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);;
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+            $this->logger->error('Tafd01Controller->update：dao->失敗：' . strval($e));
+        }
+
+        //返却形式をJSON指定
+        $this->response->type('json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。

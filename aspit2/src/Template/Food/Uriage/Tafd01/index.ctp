@@ -56,7 +56,7 @@ use App\View\AspitFoodView;
 </div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiSaleChannelHyo', 'type' => 'post']); ?>
 
 <div id="criteria-group-content">
     <table id="saleChannelSettingTable" class="detail-table">
@@ -104,10 +104,10 @@ use App\View\AspitFoodView;
                 </tr>
             <?php endforeach; ?>
         <?php endif; ?>
-
         </tbody>
     </table>
 </div>
+<?= $this->AspitFood->hidden('selectCount', ['val' => count($saleChannelHyo)]); ?>
 <?= $this->AspitFood->hidden('addRowCount', ['val' => '0']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
@@ -124,7 +124,7 @@ use App\View\AspitFoodView;
         <td>
             <?= $this->AspitFood->text('', 6, ['class' => 'sub-provisionalSalesCommissionRate']); ?>
         </td>
-        <td><?= $this->Form->checkbox('sub-deleteCheckbox', ['checked' => false]); ?></td>
+        <td><?= $this->Form->checkbox('', ['class' => 'sub-deleteCheckbox', 'checked' => false]); ?></td>
     </tr>
     </tbody>
 </table>
@@ -137,14 +137,12 @@ use App\View\AspitFoodView;
     <div id="requestAdditionFlexRight"></div>
 </div>
 
-<?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
 <!--メインコンテンツ-->
 <div id="messageThinContainer" class="display-none">
     <div class="flexbox-center">
         <span id="messageText" class="notice-message"></span>
     </div>
 </div>
-<?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
