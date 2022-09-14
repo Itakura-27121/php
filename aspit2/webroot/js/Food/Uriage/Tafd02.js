@@ -35,7 +35,7 @@ var isModified_dataForm;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
-    if (!$("#criteriaTable").length) {
+    if (!$("#saleChannelKamokuSettingTable").length) {
         //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
@@ -49,6 +49,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandGotoTafd00":
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTafd00();
+                break;
+            case "commandGotoTafd01":
+                //販売チャネル設定（コマンドリスト）
+                asOnClick_gotoTafd01();
                 break;
 
             case "actionResetCriteria":
@@ -115,7 +119,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandGotoTafd00,#commandDummy").removeClass("display-none");
+        $("#commandGotoTafd00,#commandGotoTafd01,#commandUpdate").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
