@@ -126,11 +126,9 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
         $stmt->bindStrValue('saleChannelCode', $data['addSaleChannelCode']);
         //存在チェック処理
-        $rowCount = $stmt->selectExistData();
-        if ($rowCount) {
+        if ($stmt->selectExistData()) {
             throw new AspitException('販売チャネル「' . $data['addSaleChannelCode'] . '」は既に登録済みです', CODE_UPDATED);
         }
-        $stmt = NULL;
 
         $sql = <<<SQL
 INSERT INTO [M_販売チャネル]
