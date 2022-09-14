@@ -26,7 +26,7 @@
 }
 
 
-#criteria-group-content {
+#criteriaGroupContent {
     width: 700px;
     margin: 0 10px;
 }
@@ -38,37 +38,37 @@
 }
 
 /*販売チャネルコード(ヘッダー部)*/
-.col-saleChannel-code {
+#saleChannelSettingTable .col-saleChannel-code {
     width: 120px;
 }
 
 /*販売チャネル名(ヘッダー部)*/
-.col-saleChannel-name {
+#saleChannelSettingTable .col-saleChannel-name {
     width: 300px;
 }
 
 /*暫定販売手数料率(ヘッダー部)*/
-.col-provisional-sales-commission-rate {
+#saleChannelSettingTable .col-provisional-sales-commission-rate {
     width: 160px;
 }
 
 /*削除(ヘッダー部)*/
-.col-delete-checkbox {
+#saleChannelSettingTable .col-delete-checkbox {
     width: 30px;
 }
 
 /*販売チャネル設定(明細部のテキスト幅指定)*/
-.saleChannelHyo-text-width {
+.text-saleChannelHyo {
     width: 97%;
 }
 
-/*文字：左揃え*/
-.text-align-left {
+/*販売チャネルコード(テキスト部)*/
+#saleChannelSettingTable .text-sale-channel-code {
     text-align: left;
 }
 
-/*文字：右揃え*/
-.text-align-right {
+/*暫定販売手数料率(テキスト部)*/
+#saleChannelSettingTable .text-provisional-sales-commission-rate {
     text-align: right;
 }
 

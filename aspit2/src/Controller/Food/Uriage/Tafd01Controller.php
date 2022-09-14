@@ -140,8 +140,10 @@ class Tafd01Controller extends BaseAspitUriageController
         //[M_売上ﾃﾞｰﾀUL変換区分表]データ更新
         try {
             $this->transaction(function () use ($dao, $data) {
+                $addRowCount = (int)$data['addRowCount'];
+                $selectCount = (int)$data['selectCount'];
                 //☆行追加された個数(行数)分ループ
-                for ($i = 0; $i < (int)$data['addRowCount']; $i++) {
+                for ($i = 0; $i < $addRowCount; $i++) {
                     $data['addSaleChannelCode'] = $data['addSaleChannelCode_' . $i];
                     $data['addSaleChannelName'] = $data['addSaleChannelName_' . $i];
                     $data['addProvisionalSalesCommissionRate'] = $data['addProvisionalSalesCommissionRate_' . $i];
@@ -154,7 +156,7 @@ class Tafd01Controller extends BaseAspitUriageController
                 }
 
                 //☆元々登録されていたデータの個数(行数)分ループ
-                for ($i = 0; $i < (int)$data['selectCount']; $i++) {
+                for ($i = 0; $i < $selectCount; $i++) {
                     $data['selectSaleChannelCode'] = $data['saleChannelCode_' . $i];
                     $data['selectSaleChannelName'] = $data['saleChannelName_' . $i];
                     $data['selectProvisionalSalesCommissionRate'] = $data['provisionalSalesCommissionRate_' . $i];

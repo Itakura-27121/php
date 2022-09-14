@@ -202,17 +202,14 @@ function asOnClickCommandAddRow() {
     $tr.find(".sub-saleChannelCode").attr({
         "name": "addSaleChannelCode_" + $addCount,
         "id": "addSaleChannelCode_" + $addCount,
-        "class": "sub-saleChannelCode saleChannelHyo-text-width text-align-left"
     });
     $tr.find(".sub-saleChannelName").attr({
         "name": "addSaleChannelName_" + $addCount,
         "id": "addSaleChannelName_" + $addCount,
-        "class": "saleChannelHyo-text-width"
     });
     $tr.find(".sub-provisionalSalesCommissionRate").attr({
         "name": " addProvisionalSalesCommissionRate_" + $addCount,
         "id": "addProvisionalSalesCommissionRate_" + $addCount,
-        "class": "saleChannelHyo-text-width text-align-right",
         "value": "0.00"
     });
     $tr.find(".sub-deleteCheckbox").attr({
@@ -305,26 +302,22 @@ function asOnClickUpdateData() {
  */
 function afValidateMeisaiSaleChannelHyoForm() {
     //SELECTされた元々登録済みだったデータの入力チェック
-    var $dataCount = parseInt($("#selectCount").val());
-    var $arraySaleChannelCode = []; //重複チェック用 行番号配列
+    var dataCount = $("#selectCount").val() - 0;
+    var arraySaleChannelCode = []; //重複チェック用 行番号配列
 
-    for (var xIdx = 0; xIdx < $dataCount; xIdx++) {
+    for (var xIdx = 0; xIdx < dataCount; xIdx++) {
         var $saleChannelCode = $("#saleChannelCode_" + xIdx);
         var $saleChannelName = $("#saleChannelName_" + xIdx);
         var $provisionalSalesCommissionRate = $("#provisionalSalesCommissionRate_" + xIdx);
         var $provisionalSalesCommissionRateValue = $provisionalSalesCommissionRate.val();
 
         //販売チャネル名
-        //   ::必須チェック
-        if (!aspit.validateNotEmpty($saleChannelName, "販売チャネル名")) {
+        //   ::禁則文字チェック,カンマ除去,必須チェック
+        if (!aspit.validateNotEmpty($saleChannelName, "販売チャネル名", {"removeComma": true})) {
             return false;
         }
-        //   ::禁則文字チェック,カンマ除去,全角文字数チェック
-        if (!aspit.validateMaxLength($saleChannelName, "販売チャネル名", 20, {
-            "trim": true,
-            "removeQuote": true,
-            "removeComma": true
-        })) {
+        //   ::全角文字数チェック
+        if (!aspit.validateMaxLength($saleChannelName, "販売チャネル名", 20)) {
             return false;
         }
 
@@ -333,20 +326,13 @@ function afValidateMeisaiSaleChannelHyoForm() {
         if (!aspit.validateNotEmpty($provisionalSalesCommissionRate, "暫定販売手数料率")) {
             return false;
         }
-        //   ::数値チェック(整数チェック,正数チェック,桁数チェック)
-        if (!aspit.validateNumeric($provisionalSalesCommissionRate, "暫定販売手数料率", 3, 2, 0)) {
-            return false;
-        }
-        //   ::範囲チェック、空チェック
-        if (!($provisionalSalesCommissionRateValue >= 0 && $provisionalSalesCommissionRateValue <= 100) ||
-            $provisionalSalesCommissionRateValue === "") {
-            alert("0.00～100.00を入力してください。");
-            aspit.setFocus($provisionalSalesCommissionRate);
+        //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
+        if (!aspit.validateNumeric($provisionalSalesCommissionRate, "暫定販売手数料率", 3, 2, 0, 100)) {
             return false;
         }
 
         //重複チェックのために行追加されたデータを保持
-        $arraySaleChannelCode.push($saleChannelCode.val());
+        arraySaleChannelCode.push($saleChannelCode.val());
     }
 
     //行追加されたデータの入力チェック
@@ -368,42 +354,33 @@ function afValidateMeisaiSaleChannelHyoForm() {
         }
 
         //  ::重複チェック（同一販売チャネルコードが存在する場合NG）
-        if ($.inArray($addSaleChannelCode.val(), $arraySaleChannelCode) > -1 && $addSaleChannelCode.val() !== "") {
+        if ($.inArray($addSaleChannelCode.val(), arraySaleChannelCode) > -1 && $addSaleChannelCode.val() !== "") {
             alert("販売チャネルコードが重複しています。");
             $addSaleChannelCode.focus();
             return false;
         }
         //  販売チャネルコードの値を重複検査用Arrayに追加
-        $arraySaleChannelCode.push($addSaleChannelCode.val());
+        arraySaleChannelCode.push($addSaleChannelCode.val());
 
         //販売チャネル名
-        //   ::必須チェック
-        if (!aspit.validateNotEmpty($addSaleChannelName, "販売チャネル名")) {
+        //   ::禁則文字チェック,カンマ除去,必須チェック
+        if (!aspit.validateNotEmpty($addSaleChannelName, "販売チャネル名", {"removeComma": true})) {
             return false;
         }
         //   ::禁則文字チェック,カンマ除去,全角文字数チェック
-        if (!aspit.validateMaxLength($addSaleChannelName, "販売チャネル名", 20, {
-            "trim": true,
-            "removeQuote": true,
-            "removeComma": true
-        })) {
+        if (!aspit.validateMaxLength($addSaleChannelName, "販売チャネル名", 20)) {
             return false;
         }
 
         //暫定販売手数料率
-        //   ::数値チェック(整数チェック,小数点チェック,桁数チェック)
-        if (!aspit.validateNumeric($addProvisionalSalesCommissionRate, "暫定販売手数料率", 3, 2, 0)) {
+        //   ::必須チェック
+        if (!aspit.validateNotEmpty($addProvisionalSalesCommissionRate, "暫定販売手数料率")) {
             return false;
         }
-
-        //   ::範囲チェック、空チェック
-        if (!($addProvisionalSalesCommissionRateValue >= 0 && $addProvisionalSalesCommissionRateValue <= 100) ||
-            $addProvisionalSalesCommissionRateValue === "") {
-            alert("0.00～100.00を入力してください。");
-            aspit.setFocus($addProvisionalSalesCommissionRate);
+        //   ::数値チェック(整数チェック,正数チェック,桁数チェック,範囲チェック)
+        if (!aspit.validateNumeric($addProvisionalSalesCommissionRate, "暫定販売手数料率", 3, 2, 0, 100)) {
             return false;
         }
-
     }
     //チェックOK
     return true;
@@ -418,7 +395,7 @@ function asUpdateData(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・コマンドボタン・メッセージを非表示
-    $("#commandUpdate,#commandAddRow,#criteria-group-content").addClass("display-none");
+    $("#commandUpdate,#commandAddRow,#criteriaGroupContent").addClass("display-none");
     //メッセージをクリア
     asHideMainMessage();
 

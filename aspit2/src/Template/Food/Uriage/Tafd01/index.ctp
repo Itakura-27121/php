@@ -58,7 +58,7 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiSaleChannelHyo', 'type' => 'post']); ?>
 
-<div id="criteria-group-content">
+<div id="criteriaGroupContent">
     <table id="saleChannelSettingTable" class="detail-table">
         <thead>
         <tr>
@@ -72,13 +72,13 @@ use App\View\AspitFoodView;
         <?php if (count($saleChannelHyo) == 0): ?>
             <tr>
                 <td>
-                    <?= $this->AspitFood->text('addSaleChannelCode_0', 4, ['id' => 'addSaleChannelCode_0', 'class' => 'sub-saleChannelCode saleChannelHyo-text-width text-align-left']); ?>
+                    <?= $this->AspitFood->text('addSaleChannelCode_0', 4, ['id' => 'addSaleChannelCode_0', 'class' => 'sub-saleChannelCode text-saleChannelHyo .text-sale-channel-code']); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->text('addSaleChannelName_0', 10, ['id' => 'addSaleChannelName_0', 'class' => 'sub-saleChannelName saleChannelHyo-text-width']); ?>
+                    <?= $this->AspitFood->text('addSaleChannelName_0', 10, ['id' => 'addSaleChannelName_0', 'class' => 'sub-saleChannelName text-saleChannelHyo']); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->text(' addProvisionalSalesCommissionRate_0', 6, ['id' => 'addProvisionalSalesCommissionRate_0', 'class' => 'sub-provisionalSalesCommissionRate saleChannelHyo-text-width text-align-right', 'val' => '0.00']); ?>
+                    <?= $this->AspitFood->text(' addProvisionalSalesCommissionRate_0', 6, ['id' => 'addProvisionalSalesCommissionRate_0', 'class' => 'sub-provisionalSalesCommissionRate text-saleChannelHyo text-provisional-sales-commission-rate', 'val' => '0.00']); ?>
                 </td>
                 <td class="delete-checkbox">
                     <?= $this->Form->checkbox('addDeleteCheckbox_0', ['class' => 'sub-deleteCheckbox', 'checked' => false]); ?>
@@ -93,10 +93,10 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('saleChannelCode_' . $key, ['val' => $row['販売チャネルCD'], 'id' => 'saleChannelCode_' . $key]); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('saleChannelName_' . $key, 10, ['id' => 'saleChannelName_' . $key, 'class' => 'saleChannelHyo-text-width', 'val' => $row['販売チャネル名称']]); ?>
+                        <?= $this->AspitFood->text('saleChannelName_' . $key, 10, ['id' => 'saleChannelName_' . $key, 'class' => 'text-saleChannelHyo', 'val' => $row['販売チャネル名称']]); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('provisionalSalesCommissionRate_' . $key, 6, ['id' => 'provisionalSalesCommissionRate_' . $key, 'class' => 'saleChannelHyo-text-width text-align-right', 'val' => $row['暫定販売手数料率'] == NULL ? '0.00' : $row['暫定販売手数料率']]); ?>
+                        <?= $this->AspitFood->text('provisionalSalesCommissionRate_' . $key, 6, ['id' => 'provisionalSalesCommissionRate_' . $key, 'class' => 'text-saleChannelHyo text-provisional-sales-commission-rate', 'val' => $row['暫定販売手数料率'] == NULL ? '0.00' : $row['暫定販売手数料率']]); ?>
                     </td>
                     <td class="delete-checkbox">
                         <?= $this->Form->checkbox('deleteCheckbox_' . $key, ['checked' => false]); ?>
@@ -116,13 +116,13 @@ use App\View\AspitFoodView;
     <tbody>
     <tr>
         <td>
-            <?= $this->AspitFood->text('', 4, ['class' => 'sub-saleChannelCode']); ?>
+            <?= $this->AspitFood->text('', 4, ['class' => 'sub-saleChannelCode text-saleChannelHyo text-sale-channel-code']); ?>
         </td>
         <td>
-            <?= $this->AspitFood->text('', 10, ['class' => 'sub-saleChannelName']); ?>
+            <?= $this->AspitFood->text('', 10, ['class' => 'sub-saleChannelName text-saleChannelHyo']); ?>
         </td>
         <td>
-            <?= $this->AspitFood->text('', 6, ['class' => 'sub-provisionalSalesCommissionRate']); ?>
+            <?= $this->AspitFood->text('', 6, ['class' => 'sub-provisionalSalesCommissionRate text-saleChannelHyo text-provisional-sales-commission-rate']); ?>
         </td>
         <td><?= $this->Form->checkbox('', ['class' => 'sub-deleteCheckbox', 'checked' => false]); ?></td>
     </tr>
