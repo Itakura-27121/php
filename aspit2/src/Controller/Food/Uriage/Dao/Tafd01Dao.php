@@ -80,24 +80,157 @@ class Tafd01Dao extends BaseAspitFoodDao
      * @return array 販売チャネルリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectsSaleChanelHyo(string $kigyoCode): array
+    public function selectsSaleChannelHyo(string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
-[販売チャネルCD],
-[販売チャネル名称],
-[暫定販売手数料率]
+ [販売チャネルCD]
+,[販売チャネル名称]
+,[暫定販売手数料率]
   FROM [M_販売チャネル] WITH(NOLOCK)
-WHERE [企業CD] = :kigyoCode
+  WHERE [企業CD] = :kigyoCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $array = $stmt->selectArrayData();
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 販売チャネル設定表へ変更追加処理(存在チェック)
+     *
+     * @param array $data [
+     *                    kigyoCode = ﾛｸﾞｵﾝ企業CD
+     *                    addSaleChannelCode = 販売チャネルCD
+     *                    addSaleChannelName = 販売チャネル名称
+     *                    addProvisionalSalesCommissionRate = 暫定販売手数料率
+     *                    userId = ﾕｰｻﾞID
+     *                    updateDateTime = 更新日付
+     *                    ]
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistAndInsertSaleChannel(array $data): int
+    {
+        $sql = <<<SQL
+SELECT
+ [企業CD]
+ FROM [M_販売チャネル]
+ WHERE [企業CD] = :kigyoCode
+ AND [販売チャネルCD] = :saleChannelCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
+        $stmt->bindStrValue('saleChannelCode', $data['addSaleChannelCode']);
+        //存在チェック処理
+        $rowCount = $stmt->selectExistData();
+        if ($rowCount) {
+            throw new AspitException('販売チャネル「' . $data['addSaleChannelCode'] . '」は既に登録済みです', CODE_UPDATED);
+        }
         $stmt = NULL;
-        return $array;
+
+        $sql = <<<SQL
+INSERT INTO [M_販売チャネル]
+(
+[企業CD]
+,[販売チャネルCD]
+,[販売チャネル名称]
+,[暫定販売手数料率]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ :kigyoCode AS [企業CD]
+,:saleChannelCode AS [販売チャネルCD]
+,:saleChannelName AS [販売チャネル名称]
+,:provisionalSalesCommissionRate AS [暫定販売手数料率]
+,:userId AS [ﾕｰｻﾞID]
+,:updateDateTime AS [更新日付]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
+        $stmt->bindStrValue('saleChannelCode', $data['addSaleChannelCode']);
+        $stmt->bindStrValue('saleChannelName', $data['addSaleChannelName']);
+        $stmt->bindStrValue('provisionalSalesCommissionRate', $data['addProvisionalSalesCommissionRate']);
+        $stmt->bindStrValue('userId', $data['userId']);
+        $stmt->bindStrValue('updateDateTime', $data['updateDateTime']);
+
+        //登録処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * 販売チャネル設定表へ登録処理(DELETE-INSERT)
+     *
+     * @param array $data [
+     *                    kigyoCode             = ﾛｸﾞｵﾝ企業CD
+     *                    selectSaleChannelCode = 販売チャネルCD
+     *                    selectSaleChannelName = 販売チャネル名称
+     *                    selectProvisionalSalesCommissionRate = 暫定販売手数料率
+     *                    userId                = ユーザID
+     *                    updateDateTime        = 更新日付
+     *                    ]
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    public function deleteInsertSaleChannelHyo(array $data): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[M_販売チャネル]
+ WHERE [dbo].[M_販売チャネル].[企業CD] = :kigyoCode
+ AND [dbo].[M_販売チャネル].[販売チャネルCD] = :saleChannelCode
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
+        $stmt->bindStrValue('saleChannelCode', $data['selectSaleChannelCode']);
+        //DELETE実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        //レコード更新処理
+        $this->logger->debug('Tafd01Dao->deleteInsertSaleChannelHyo：[M_販売チャネル]レコード削除処理完了');
+
+        //削除にチェックしたものは無視する
+        if ($data['selectDeleteCheckbox'] !== "1") {
+
+            //SQL構築
+            $sql = <<<SQL
+INSERT INTO [M_販売チャネル]
+(
+[企業CD]
+,[販売チャネルCD]
+,[販売チャネル名称]
+,[暫定販売手数料率]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ :kigyoCode AS [企業CD]
+,:saleChannelCode AS [販売チャネルCD]
+,:saleChannelName AS [販売チャネル名称]
+,:provisionalSalesCommissionRate AS [暫定販売手数料率]
+,:userId AS [ﾕｰｻﾞID]
+,:updateDateTime AS [更新日付]
+SQL;
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
+            $stmt->bindStrValue('saleChannelCode', $data['selectSaleChannelCode']);
+            $stmt->bindStrValue('saleChannelName', $data['selectSaleChannelName']);
+            $stmt->bindStrValue('provisionalSalesCommissionRate', $data['selectProvisionalSalesCommissionRate']);
+            $stmt->bindStrValue('userId', $data['userId']);
+            $stmt->bindStrValue('updateDateTime', $data['updateDateTime']);
+            $rowCount += $stmt->executeSql();
+            $stmt = NULL;
+        }
+        return $rowCount;
     }
 
     /**

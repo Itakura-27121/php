@@ -930,22 +930,18 @@ SQL;
         //[W_バッチ連携抽出条件]への登録
         $optionCriteria = [
             'logonUserId'       => $aspitSession->logonUserId(),
-            'workUserType'      => $aspitSession->workUserType(),
-            'WorkKigyoCode'     => $aspitSession->workComCode(),
+            'workUserKubun'      => $aspitSession->workUserType(),
+            'workKigyoCode'     => $aspitSession->workComCode(),
             'WorkTenpoCode'     => $aspitSession->workBrcCode(),
-            'TargetDateText'    => $requestData['targetDateText'],
-            'OutputTarget'      => $requestData['reportType'],
-            'UseHiwari'         => $requestData['hiwariType'],
-            'SelectedKigyoCode' => '0',
-            'SelectedTenpoCode' => '0',
+            'targetDateText'    => $requestData['targetDateText'],
+            'outputTarget'      => $requestData['reportType'],
+            'useHiwari'         => $requestData['hiwariType'],
+            'selectedKigyoCode' => '0',
+            'selectedTenpoCode' => '0',
+            'formatPage' => $configurePdfData['formatPage'],
+            'formatDate' => $configurePdfData['formatDate'],
+            'formatTime' => $configurePdfData['formatTime'],
         ];
-        if ($configurePdfData) {
-            $optionCriteria += [
-                'formatPage' => $configurePdfData['formatPage'],
-                'formatDate' => $configurePdfData['formatDate'],
-                'formatTime' => $configurePdfData['formatTime'],
-            ];
-        }
 
         $dao->insertCriteria($createDateTime, $requestData['targetDateFrom'], $requestData['targetDateTo'], $optionCriteria);
 
