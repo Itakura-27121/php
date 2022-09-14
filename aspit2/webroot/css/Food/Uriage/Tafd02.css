@@ -25,4 +25,35 @@
     width: 750px;
 }
 
+#criteriaGroupContent {
+    width: 650px;
+    margin: 0 10px;
+}
+
+#saleChannelKamokuSettingTable {
+    margin: 15px 0;
+    padding: 0 10px;
+
+}
+
+/*科目コード(ヘッダー部)*/
+#saleChannelKamokuSettingTable .col-saleChannel-kamoku-code {
+    width: 80px;
+}
+
+/*科目名称(ヘッダー部)*/
+#saleChannelKamokuSettingTable .col-saleChannel-kamoku-name {
+    width: 300px;
+}
+
+/*分析帳票出力項目(ヘッダー部)*/
+#saleChannelKamokuSettingTable .col-analysis-report-output-item {
+    width: 230px;
+}
+
+/*分析帳票出力項目(セレクト部)*/
+#saleChannelKamokuSettingTable .select-analysis-report-output-item {
+    width: 99%;
+}
+
 /*endregion*/

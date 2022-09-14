@@ -7,21 +7,14 @@ declare(strict_types=1);
 namespace App\Controller\Food\Uriage;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
-use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
-use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitUriageController;
 use App\Controller\Food\Uriage\Dao\Tafd02Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -67,15 +60,6 @@ class Tafd02Controller extends BaseAspitUriageController
     const REVISION = 'YY.M.D';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
     //endregion
 
     /** @var string FCMode。 */
@@ -93,17 +77,9 @@ class Tafd02Controller extends BaseAspitUriageController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
+        $this->AspitAuth->disableSmartphone();
         //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
         //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
     }
 
 
@@ -126,24 +102,30 @@ class Tafd02Controller extends BaseAspitUriageController
             $this->mainTitle = '販売チャネル別利益管理　科目設定';
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tafd02Dao($this);
+            $kigyoCode = $this->getWorkComCode();
+            //販売チャネル　科目データ取得
+            $saleChannelKamokuHyo = $dao->selectsSaleChannelKamokuHyo($kigyoCode);
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            //販売チャネル　データ取得
+            $saleChannelList = $dao->selectsSaleChannelData($kigyoCode);
+
+            //分析帳票出力項目　データ作成(セレクトボックス用)
+            $analysisReportOutputItems = [
+                '0' => '選択なし',
+            ];
+            foreach ($saleChannelList as $item) {
+                $id = '1' . sprintf('%04d', $item['販売チャネルCD']);
+                $value = $item['販売チャネル名称'] . ' 販売手数料';
+                $analysisReportOutputItems += [
+                    $id => $value,
+                ];
             }
-
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            $analysisReportOutputItems += [
+                '20000' => '固定費',
+                '30000' => '減価償却費',
+                '40000' => '諸経費',
+            ];
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -151,7 +133,7 @@ class Tafd02Controller extends BaseAspitUriageController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList'));
+            $this->set(compact('saleChannelKamokuHyo', 'analysisReportOutputItems'));
         } catch (AspitException $e) {
             $this->logger->error('Tafd02Controller->index：販売チャネル別利益管理　科目設定初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

@@ -55,6 +55,61 @@ class Tafd02Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
+    /**
+     * 科目リストの取得処理。
+     *
+     * @param string $kigyoCode ﾛｸﾞｵﾝ企業CD
+     * @return array 科目リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectsSaleChannelKamokuHyo(string $kigyoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_科目].[科目CD]
+,[M_科目].[科目名称]
+,ISNULL([M_科目_販売チャネル別損益管理設定].[出力項目区分],0) AS 出力項目区分
+,ISNULL([M_科目_販売チャネル別損益管理設定].[販売チャネルCD],0) AS 販売チャネルCD
+  FROM [M_科目] WITH(NOLOCK)
+  LEFT JOIN [M_科目_販売チャネル別損益管理設定] WITH(NOLOCK)
+  ON [M_科目].[企業CD] = [M_科目_販売チャネル別損益管理設定].[企業CD]
+  AND  [M_科目].[科目CD] = [M_科目_販売チャネル別損益管理設定].[科目CD]
+  WHERE [M_科目].[企業CD] = :kigyoCode
+  AND [M_科目].[集計区分] = 0
+  AND [M_科目].[経費区分] = 1
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * [M_販売チャネル]　レコード取得処理
+     *
+     * @param string $kigyoCode ﾛｸﾞｵﾝ企業CD
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectsSaleChannelData(string $kigyoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [販売チャネルCD]
+,[販売チャネル名称]
+  FROM [M_販売チャネル] WITH(NOLOCK)
+  WHERE [企業CD] = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        return $stmt->selectArrayData();
+    }
+
     //region index等での利用を想定したサンプルメソッド群
 
     /**
@@ -871,7 +926,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

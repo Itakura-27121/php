@@ -72,7 +72,7 @@ use App\View\AspitFoodView;
         <?php if (count($saleChannelHyo) == 0): ?>
             <tr>
                 <td>
-                    <?= $this->AspitFood->text('addSaleChannelCode_0', 4, ['id' => 'addSaleChannelCode_0', 'class' => 'sub-saleChannelCode text-saleChannelHyo .text-sale-channel-code']); ?>
+                    <?= $this->AspitFood->text('addSaleChannelCode_0', 4, ['id' => 'addSaleChannelCode_0', 'class' => 'sub-saleChannelCode text-saleChannelHyo text-sale-channel-code']); ?>
                 </td>
                 <td>
                     <?= $this->AspitFood->text('addSaleChannelName_0', 10, ['id' => 'addSaleChannelName_0', 'class' => 'sub-saleChannelName text-saleChannelHyo']); ?>
