@@ -128,7 +128,7 @@ class Tafd02Controller extends BaseAspitUriageController
             ];
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
+            $this->addJsUrlParameter('URL_UPDATE', 'tafd02', 'update');
 
 
             //・画面固有View変数の初期化
@@ -141,6 +141,63 @@ class Tafd02Controller extends BaseAspitUriageController
         }
     }
 
+    /**
+     * 明細更新処理。
+     *
+     * URL:/ASPIT_BASE/food/uriage/tafd02/update で呼ばれる。
+     *
+     */
+    public function update()
+    {
+        $this->logger->operation('変換表更新');
+        $this->logger->debug('Tafd02Controller->update：更新処理実行：' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $dao = new Tafd02Dao($this);
+        $data = $this->request->getData();
+        $data['userId'] = $this->getLogonUserId();
+        $data['updateDateTime'] = date_create('now')->format('Y/m/d H:i:s');
+        $data['kigyoCode'] = $this->getWorkComCode();
+        //[M_科目_販売チャネル別損益管理設定]データ更新
+        try {
+            $this->transaction(function () use ($dao, $data) {
+                $selectCount = (int)$data['selectCount'];
+
+                //☆登録されているデータの個数(行数)分ループ
+                for ($i = 0; $i < $selectCount; $i++) {
+                    $data['selectKamokuCode'] = $data['saleChannelKamokuCode_' . $i];
+                    //分析帳票出力項目セレクトボックスを値を分割（頭1文字:出力項目区分、後4文字：販売チャネルCD）
+                    $data['analysisReportOutputItem'] = $data['analysisReportOutputItem_' . $i];
+                    $data['OutputItemKubun'] = substr($data['analysisReportOutputItem'], 0, 1);
+                    $data['selectSaleChannelCode'] = substr($data['analysisReportOutputItem'], 1, 4) - 0;
+
+                    //データの存在チェック
+                    $this->logger->debug('Tafd02Controller->update：存在チェック');
+                    if ($dao->selectExistSaleChannelKamoku($data)) {                        //元々登録されていたデータのupdate処理
+                        //更新処理
+                        $this->logger->debug('Tafd02Controller->update：更新');
+                        $dao->updateSaleChannelKamokuHyo($data);
+                    } else {
+                        //登録処理
+                        $this->logger->debug('Tafd02Controller->update：登録');
+                        $dao->insertSaleChannelKamokuHyo($data);
+                    }
+                }
+            }, $dao->getConnectionNo());
+            //更新成功
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);;
+        } catch (AspitException $e) {
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+            $this->logger->error('Tafd02Controller->update：dao->失敗：' . strval($e));
+        }
+
+        //返却形式をJSON指定
+        $this->response->type('json');
+        //結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。

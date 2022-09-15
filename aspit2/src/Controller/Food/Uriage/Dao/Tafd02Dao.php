@@ -110,6 +110,118 @@ SQL;
         return $stmt->selectArrayData();
     }
 
+    /**
+     * M_科目_販売チャネル別損益管理設定(存在チェック)
+     *
+     * @param array $data [
+     *                    kigyoCode = ﾛｸﾞｵﾝ企業CD
+     *                    selectKamokuCode = 科目CD
+     *                    ]
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistSaleChannelKamoku(array $data): bool
+    {
+        $sql = <<<SQL
+SELECT
+ [企業CD]
+ FROM [M_科目_販売チャネル別損益管理設定]
+ WHERE [企業CD] = :kigyoCode
+ AND [科目CD] = :kamokuCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
+        $stmt->bindIntValue('kamokuCode', $data['selectKamokuCode']);
+
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * M_科目_販売チャネル別損益管理設定(登録処理)
+     *
+     * @param array $data [
+     *                    kigyoCode = ﾛｸﾞｵﾝ企業CD
+     *                    selectKamokuCode = 科目CD
+     *                    OutputItemKubun = 出力項目区分
+     *                    selectSaleChannelCode = 販売チャネルCD
+     *                    userId = ﾕｰｻﾞID
+     *                    updateDateTime = 更新日付
+     *                    ]
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    public function insertSaleChannelKamokuHyo(array $data): int
+    {
+        $sql = <<<SQL
+INSERT INTO [M_科目_販売チャネル別損益管理設定]
+(
+[企業CD]
+,[科目CD]
+,[出力項目区分]
+,[販売チャネルCD]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ :kigyoCode AS [企業CD]
+,:saleChannelKamokuCode AS [科目CD]
+,:OutputItemKubun AS [出力項目区分]
+,:saleChannelCode AS [販売チャネルCD]
+,:userId AS [ﾕｰｻﾞID]
+,:updateDateTime AS [更新日付]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
+        $stmt->bindIntValue('saleChannelKamokuCode', $data['selectKamokuCode']);
+        $stmt->bindIntValue('OutputItemKubun', $data['OutputItemKubun']);
+        $stmt->bindIntValue('saleChannelCode', $data['selectSaleChannelCode']);
+        $stmt->bindStrValue('userId', $data['userId']);
+        $stmt->bindStrValue('updateDateTime', $data['updateDateTime']);
+
+        //登録処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * M_科目_販売チャネル別損益管理設定(更新処理)
+     *
+     * @param array $data [
+     *                    kigyoCode = ﾛｸﾞｵﾝ企業CD
+     *                    selectKamokuCode = 科目CD
+     *                    OutputItemKubun = 出力項目区分
+     *                    selectSaleChannelCode = 販売チャネルCD
+     *                    userId = ﾕｰｻﾞID
+     *                    updateDateTime = 更新日付
+     *                    ]
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    public function updateSaleChannelKamokuHyo(array $data): int
+    {
+        $sql = <<<SQL
+UPDATE [M_科目_販売チャネル別損益管理設定] SET
+ [出力項目区分]= :OutputItemKubun
+,[販売チャネルCD]= :saleChannelCode
+,[更新日付]= :updateDateTime
+,[ﾕｰｻﾞID]= :userId
+ WHERE [企業CD] = :kigyoCode
+ AND [科目CD] = :saleChannelKamokuCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('OutputItemKubun', $data['OutputItemKubun']);
+        $stmt->bindIntValue('saleChannelCode', $data['selectSaleChannelCode']);
+        $stmt->bindStrValue('updateDateTime', $data['updateDateTime']);
+        $stmt->bindStrValue('userId', $data['userId']);
+        $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
+        $stmt->bindIntValue('saleChannelKamokuCode', $data['selectKamokuCode']);
+
+        //登録処理
+        return $stmt->executeSql();
+    }
+
     //region index等での利用を想定したサンプルメソッド群
 
     /**

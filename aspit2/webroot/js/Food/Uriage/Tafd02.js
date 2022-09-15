@@ -1,5 +1,6 @@
 /*以下、グローバル変数定義 */
 /*global dataForm: false */
+/*global meisaiSaleChannelKamokuHyo: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -14,6 +15,7 @@
  * データフォームの要素定義
  *
  * @typedef {Object} dataForm
+ * @typedef {Object} meisaiSaleChannelKamokuHyo
  * @property {Object} enableSearchName
  * @property {Object} minAmount
  * @property {Object} maxAmount
@@ -22,6 +24,7 @@
 //DateObj
 //編集フラグ
 var isModified_dataForm;
+var isModified_meisaiSaleChannelKamokuHyoForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -53,6 +56,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandGotoTafd01":
                 //販売チャネル設定（コマンドリスト）
                 asOnClick_gotoTafd01();
+                break;
+            case "commandUpdate":
+                //更新ボタン(コマンドリスト)
+                asOnClickUpdateData();
                 break;
 
             case "actionResetCriteria":
@@ -229,6 +236,69 @@ function asOnClick_gotoTafd01() {
     if (afConfirmForPageClosing()) {
         gotoTafd01Form.submit();
     }
+}
+
+//endregion
+
+//region 更新用の関数
+
+/**
+ * 更新ボタン押下時処理。
+ *
+ */
+function asOnClickUpdateData() {
+
+    //更新してよろしいですか？
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    isModified_meisaiSaleChannelKamokuHyoForm = false;
+
+    //更新実行
+    asUpdateData(aspit.getFormData(meisaiSaleChannelKamokuHyo, null, null));
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function asUpdateData(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・コマンドボタン・メッセージを非表示
+    $("#commandUpdate,#commandAddRow,#criteriaGroupContent").addClass("display-none");
+    //メッセージをクリア
+    asHideMainMessage();
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asUpdateData"
+        , url: URL_UPDATE
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            //検索条件入力部非表示化
+            aspit.toggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
 }
 
 //endregion
