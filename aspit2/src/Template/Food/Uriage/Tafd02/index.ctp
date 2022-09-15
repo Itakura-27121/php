@@ -57,6 +57,29 @@ use App\View\AspitFoodView;
 </div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
+
+<?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
+<!--メインコンテンツ-->
+<div id="messageThinContainer" class="display-none">
+    <div class="flexbox-center">
+        <span id="messageText" class="notice-message"></span>
+    </div>
+</div>
+
+<?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
+
+<?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
+<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
+<div id="dummyButtonArea">
+    アクションメソッド呼び出し用領域
+    <input type="button" id="dummy_gotoTafd00" value="gotoTafd00">
+    <input type="button" id="dummy_gotoTafd01" value="gotoTafd01">
+
+</div>
+<?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
+
+<?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
+
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiSaleChannelKamokuHyo', 'type' => 'post']); ?>
 
 <div id="criteriaGroupContent">
@@ -89,28 +112,6 @@ use App\View\AspitFoodView;
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
-
-<?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
-<!--メインコンテンツ-->
-<div id="messageThinContainer" class="display-none">
-    <div class="flexbox-center">
-        <span id="messageText" class="notice-message"></span>
-    </div>
-</div>
-
-<?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
-
-<?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_gotoTafd00" value="gotoTafd00">
-    <input type="button" id="dummy_gotoTafd01" value="gotoTafd01">
-
-</div>
-<?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
-
-<?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTafd00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tafd00', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>

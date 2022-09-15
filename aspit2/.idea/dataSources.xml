@@ -6,27 +6,18 @@
       <synchronize>true</synchronize>
       <jdbc-driver>com.microsoft.sqlserver.jdbc.SQLServerDriver</jdbc-driver>
       <jdbc-url>jdbc:sqlserver://ASPITDBDEV2012;database=aspit</jdbc-url>
-      <driver-properties>
-        <property name="applicationName" value="DataGrip" />
-      </driver-properties>
     </data-source>
     <data-source source="LOCAL" name="aspit_kintai@ASPITDBDEV2012" uuid="ca7aec91-b05c-46ea-a8e6-34db9a823f5a">
       <driver-ref>sqlserver.ms</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>com.microsoft.sqlserver.jdbc.SQLServerDriver</jdbc-driver>
       <jdbc-url>jdbc:sqlserver://ASPITDBDEV2012;database=aspit_kintai</jdbc-url>
-      <driver-properties>
-        <property name="applicationName" value="DataGrip" />
-      </driver-properties>
     </data-source>
     <data-source source="LOCAL" name="aspitdb@ASPITDBEXT2012" uuid="af4b0070-8358-4065-bf1a-c49da7c343a3">
       <driver-ref>sqlserver.ms</driver-ref>
       <synchronize>true</synchronize>
       <jdbc-driver>com.microsoft.sqlserver.jdbc.SQLServerDriver</jdbc-driver>
       <jdbc-url>jdbc:sqlserver://ASPITDBEXT2012;database=aspitdb</jdbc-url>
-      <driver-properties>
-        <property name="applicationName" value="DataGrip" />
-      </driver-properties>
     </data-source>
   </component>
 </project>
