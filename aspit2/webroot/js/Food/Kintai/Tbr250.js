@@ -38,6 +38,7 @@
  * 「警告者一覧」画面用JavaScriptファイル
  *
  * @version Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
+ * @version Rev 22.9.20  V2A9-417 連続労働日数警告処理のタイムアウトエラーの対応・誤記バグ修正 by 吉村
  */
 
 /**
@@ -1416,7 +1417,7 @@ function as_kickExeTbp280(vData) {
             // 待ち合わせ（初回は5秒）
             setTimeout(function () {
                 as_waitTbp280(json);
-            }, 5);
+            }, 5000);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
