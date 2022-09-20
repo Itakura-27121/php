@@ -147,6 +147,7 @@ $formatFunc = function ($val, int $decimals): string {
                                   class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "　")) ?></span>
                             <div id="tanaoroshiAmountNo_<?= h($key) ?>"
                                  class="number-text tanaoroshi-amount-no number11"><?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?></div>
+                            <span><?= h($row["棚卸単位"]) ?></span>
                         <?php endif; ?>
                         <input type="hidden" id="tanaoroshiAmount_<?= h($key) ?>" class="tanaoroshi-amount"
                                value="<?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?>"/>
@@ -168,7 +169,7 @@ $formatFunc = function ($val, int $decimals): string {
                         <input type="hidden" class="workTableKeepValue"
                                value="<?= h((!is_null($row['発注数']) ? (float)$row['発注数'] : "")) ?>">
                         <?= $this->AspitFood->hidden("decimalHacchu_" . $key, ["class" => "decimalHacchu", "value" => $row['小数発注']]) ?>
-                        <span><?= h($row["発注単位"]) ?></span>
+
                     </td>
                     <td class="td-hacchu-label criteria-cell-label nowrap">発注数</td>
                     <td class="cell-plain td-hacchu-amount table-cell-left">
