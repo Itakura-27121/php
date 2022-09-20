@@ -30,12 +30,13 @@ use Exception;
  *
  * @category Controller
  * @version  Rev 19.12.4  No.19_017 警告機能追加(s-939、s-1006) 新規作成 by 廣瀬
+ * @version  Rev 22.9.20  V2A9-417 連続労働日数警告処理のタイムアウトエラーの対応・誤記バグ修正 by 吉村
  */
 class Tbr250Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '19.12.4.1';
+    const REVISION = '22.9.20';
     /** ダウンロード履歴表示日数　直近3日 */
     const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
 
