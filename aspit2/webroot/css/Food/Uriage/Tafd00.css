@@ -63,13 +63,12 @@
     background-color: #FFFFFF;
 }
 
-#paginationArea_loadMeisai #loadMeisai_page {
-    margin: 5px;
+#pageInfoArea_loadMeisai tbody td {
+    text-align: center;
 }
 
-#detailTable_loadMeisai #loadMeisai_page {
-    width: 120px;
-    text-align: right;
+#loadMeisai_page {
+    margin: 5px;
 }
 
 .col-saleChannel {
@@ -85,22 +84,23 @@
     background-color: #6fa6d7 !important;
 }
 
-.col-uriage,
-.col-genka,
-.col-labor-cost,
-.col-packing-material-fee,
-.col-sales-commission,
-.col-marginal-profit,
-.text-money-rate {
-    text-align: right !important;
+#detailTable_loadMeisai .col-uriage,
+#detailTable_loadMeisai .col-genka,
+#detailTable_loadMeisai .col-labor-cost,
+#detailTable_loadMeisai .col-packing-material-fee,
+#detailTable_loadMeisai .col-sales-commission,
+#detailTable_loadMeisai .col-marginal-profit,
+#detailTable_loadMeisai .text-money-rate {
+    text-align: right;
 }
 
-.text-saleChannel {
-    text-align: left !important;
+#detailTable_loadMeisai .text-saleChannel {
+    text-align: left;
 }
 
 #paginationArea_loadMeisai {
     width: 1440px;
+    margin-top: 12px;
 }
 
 #detailArea_loadMeisai {
