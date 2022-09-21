@@ -68,15 +68,23 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_kickExe("preview");
                 break;
             case "commandGotoTafd01":
-                //画面遷移（コマンドリスト）
+                //販売チャネル設定（コマンドリスト）
                 asOnClick_gotoTafd01();
+                break;
+            case "commandGotoTafd02":
+                //科目設定（コマンドリスト）
+                asOnClick_gotoTafd02();
+                break;
+            case "commandConfigurePdf":
+                //帳票設定（コマンドリスト）
+                aspit.openConfigurePdfLayer();
                 break;
             case "commandUpdateRecords":
                 //更新（コマンドリスト）
                 asOnClick_updateRecords();
                 break;
             case "commandLoadHistoryLayer":
-                //履歴レイヤ（コマンドリスト）
+                //出力履歴（コマンドリスト）
                 asOnClick_loadHistoryLayer();
                 break;
 
@@ -944,14 +952,7 @@ function asOnClick_kickExe(vExec) {
     }
 
     //セレクトボックスの選択値のテキストを取得しhidden値のセット
-    var selectTenpoNames = [];
-    $("#tenpo option:selected").each(function () {
-
-        // セレクトボックスで選択したテキストを1つずつ配列に格納
-        selectTenpoNames.push($(this).text());
-
-    });
-    $("#tenpoSelected").val(selectTenpoNames);
+    $("#tenpoFirstSelected").val($("#tenpo").find("option:selected:first").text());
 
     //クッキー値保存
     asSaveCookie();

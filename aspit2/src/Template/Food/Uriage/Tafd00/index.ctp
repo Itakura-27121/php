@@ -31,18 +31,16 @@ use App\View\AspitFoodView;
 <!--コマンドリスト（左側）-->
 <li id="commandKickExePreview" class="text-button command-button display-none">プレビュー</li>
 <?php if (!$isTenpo): ?>
-<li id="commandGotoTafd01" class="text-button command-button display-none">販売チャネル<br>設定</li>
-<li id="commandGotoTafd02" class="text-button command-button display-none">科目<br>設定</li>
+    <li id="commandGotoTafd01" class="text-button command-button display-none">販売チャネル<br>設定</li>
+    <li id="commandGotoTafd02" class="text-button command-button display-none">科目<br>設定</li>
 <?php endif; ?>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<?php if (!$isTenpo): ?>
 <li id="commandLoadHistoryLayer" class="text-button command-button display-none">出力履歴</li>
 <li id="commandConfigurePdf" class="text-button command-button display-none">帳票設定</li>
-<?php endif; ?>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -115,16 +113,16 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
             <?php if (!$isTenpo): ?>
-            <tr>
-                <td class="criteria-cell-label-search" id="idTenpoSearch">
-                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('tenpo'); ?>
-                </td>
-                <td>
-                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
-                    <?= $this->AspitFood->hidden('tenpoSelected', ['val' => '', 'id' => 'tenpoSelected']); ?>
-                </td>
-            </tr>
+                <tr>
+                    <td class="criteria-cell-label-search" id="idTenpoSearch">
+                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('tenpo'); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => '5']); ?>
+                        <?= $this->AspitFood->hidden('tenpoFirstSelected', ['val' => '', 'id' => 'tenpoFirstSelected']); ?>
+                    </td>
+                </tr>
             <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label">

@@ -930,7 +930,7 @@ SQL;
         //[W_バッチ連携抽出条件]への登録
         $optionCriteria = [
             'logonUserId'       => $aspitSession->logonUserId(),
-            'workUserKubun'      => $aspitSession->workUserType(),
+            'workUserKubun'     => $aspitSession->workUserType(),
             'workKigyoCode'     => $aspitSession->workComCode(),
             'WorkTenpoCode'     => $aspitSession->workBrcCode(),
             'targetDateText'    => $requestData['targetDateText'],
@@ -938,9 +938,9 @@ SQL;
             'useHiwari'         => $requestData['hiwariType'],
             'selectedKigyoCode' => '0',
             'selectedTenpoCode' => '0',
-            'formatPage' => $configurePdfData['formatPage'],
-            'formatDate' => $configurePdfData['formatDate'],
-            'formatTime' => $configurePdfData['formatTime'],
+            'formatPage'        => $configurePdfData['formatPage'],
+            'formatDate'        => $configurePdfData['formatDate'],
+            'formatTime'        => $configurePdfData['formatTime'],
         ];
 
         $dao->insertCriteria($createDateTime, $requestData['targetDateFrom'], $requestData['targetDateTo'], $optionCriteria);
@@ -976,9 +976,18 @@ SQL;
         //対象期間
         $criteriaList[] = ['name' => '対象期間', 'value' => $requestData['targetDateText']];
 
-        //選択店舗
-        $criteriaList[] = ['name' => '選択店舗', 'value' => $requestData['tenpoSelected']];
+        if (!$requestData['isTenpo']) {
+            //選択店舗
+            $dataCount = count($requestData['tenpo']);
 
+            if ($dataCount === 1) {
+                $tenpoOutputText = $requestData['tenpoFirstSelected'];
+            } else {
+                $tenpoOutputText = $requestData['tenpoFirstSelected'] . ' 他' . ($dataCount - 1) . '店舗';
+            }
+
+            $criteriaList[] = ['name' => '選択店舗', 'value' => $tenpoOutputText];
+        }
         //出力対象
         $reportTypeList = ['0' => '店舗明細', '1' => '総合計', '2' => '店舗明細＋総合計'];
         $criteriaList[] = [
@@ -1545,4 +1554,78 @@ SQL;
         return [$fileName, $filePath];
     }
     //endregion
+
+    //region ワークテーブルの操作関連のメソッド群
+    /**
+     * ページセレクトのリスト取得処理。
+     **
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array ページセレクトのリスト（key-value形式）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPageList(array $requestData): array
+    {
+
+        //SQL構築
+        //店舗セレクト
+        $sql = <<<SQL
+SELECT DISTINCT
+ [店舗CD] AS CODE
+,[店舗名称] AS NAME
+ FROM [SVA_販売チャネル別損益管理]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ GROUP BY
+ [企業CD]
+,[店舗CD]
+,[店舗名称]
+ ORDER BY
+ [店舗CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //key-value取得
+        return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * 明細の詳細情報リストを取得する。
+     *
+     * @param array  $requestData 画面からのリクエストデータ
+     * @param string $pageCode    ページセレクトの選択値（企業CD or 企業CD+店舗CD）
+     * @return array 明細の詳細情報リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDetailList(array $requestData, string $pageCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ *
+ FROM [SVA_販売チャネル別損益管理]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ ORDER BY
+ [企業CD]
+,[店舗CD]
+,[販売チャネルCD]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('tenpoCode', $pageCode);
+
+        //複数項目取得
+        return $stmt->selectArrayData();;
+    }
+
+    //endregion
+
 }
