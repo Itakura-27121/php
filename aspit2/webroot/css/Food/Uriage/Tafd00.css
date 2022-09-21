@@ -58,13 +58,53 @@
 /*endregion*/
 
 /*region loadMeisai用 */
-
-#paginationArea_loadMeisai {
-    width: 850px;
+#pageInfoArea_loadMeisai {
+    width: 390px;
+    background-color: #FFFFFF;
 }
 
-#detailTable_loadMeisai {
-    width: 850px;
+#paginationArea_loadMeisai #loadMeisai_page {
+    margin: 5px;
+}
+
+#detailTable_loadMeisai #loadMeisai_page {
+    width: 120px;
+    text-align: right;
+}
+
+.col-saleChannel {
+    width: 140px;
+}
+
+.col-money-rate {
+    width: 117px;
+}
+
+.col-marginal-profit,
+.col-Operating-income {
+    background-color: #6fa6d7 !important;
+}
+
+.col-uriage,
+.col-genka,
+.col-labor-cost,
+.col-packing-material-fee,
+.col-sales-commission,
+.col-marginal-profit,
+.text-money-rate {
+    text-align: right !important;
+}
+
+.text-saleChannel {
+    text-align: left !important;
+}
+
+#paginationArea_loadMeisai {
+    width: 1440px;
+}
+
+#detailArea_loadMeisai {
+    width: 1440px;
     /*table.detail-table 指定*/
 }
 

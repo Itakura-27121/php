@@ -65,13 +65,6 @@ class Tafd00Controller extends BaseAspitUriageController
     const REVISION = '22.8.6';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
     /** 帳票履歴表示日数　直近7日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 7;
     //endregion
@@ -204,40 +197,41 @@ class Tafd00Controller extends BaseAspitUriageController
         $requestData += [
             'createDateTime' => '',
             'protoName'      => '',
+            'kigyoCode'      => $this->getAspitSession()->workComCode(),
+            'pageCode'       => '',
         ];
         $dao = new Tafd00Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $pageCode = '';
+        $detailList = [];
+        $pageList = [];
 
         try {
-            if ($createDateTime === '') {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                $requestData['createDateTime'] = $createDateTime;
+            //・ワークデータのレコードを取得
+            $this->logger->debug('Tafd00Controller->loadMeisai：ワークデータのレコードを取得');
+            $pageList = $dao->selectPageList($requestData);
 
-                //・ワークデータを登録
-                $this->logger->debug('Tafd00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
-                //・初回は１ページ目を表示
-                $pagingData->limit = (int)$requestData['pageLimit'];
-                $pagingData->page = 1;
-            } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tafd00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-                //・指定ページへのページネーション
-                $pagingData->limit = (int)$requestData['limit'];
-                $pagingData->page = (int)$requestData['page'];
+            //「総合計」→「★総合計★」に変更
+            if ($pageList['99999']) {
+                $pageList['99999'] = '★' . $pageList['99999'] . '★';
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tafd00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if ($pagingData->total === 0) {
-                $resultCode = CODE_NO_RECORD;
+            if ($requestData['pageCode']) {
+                $pageCode = $requestData['pageCode'];
             } else {
+                if ($pageList) {
+                    $pageCode = (string)array_keys($pageList)[0];
+                }
+            }
+
+            $detailList = $dao->selectDetailList($requestData, $pageCode);
+            if ($detailList) {
+                //・レコード取得ＯＫ
                 $resultCode = CODE_SUCCESSFUL;
+                $this->logger->debug('Tafd00Controller->loadMeisai：$detailList=' . var_export($pageList, TRUE));
+            } else {
+                $resultCode = CODE_NO_RECORD;
             }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tafd00Controller->loadMeisai：ワーク操作処理エラー', $e);
@@ -246,7 +240,7 @@ class Tafd00Controller extends BaseAspitUriageController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'detailList', 'pageList', 'pageCode'));
     }
 
     /**
@@ -402,6 +396,7 @@ class Tafd00Controller extends BaseAspitUriageController
             'fcmode'         => $this->getFCMode(),
             'tenpoKubun'     => $this->getTenpoKubun(),
             'baseDate'       => $this->getBaseDate(),
+            'isTenpo'        => $this->isTenpo(),
         ];
         $dao = new Tafd00Dao($this);
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
@@ -614,24 +609,11 @@ class Tafd00Controller extends BaseAspitUriageController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tafd00Dao($this);
-        $downloadKeepDays = Tafd00Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
-        $limitCount = Tafd00Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $previewKeepDays = Tafd00Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable('now')->getTimestamp();
         $existsProcessing = false;
 
         try {
-            //・ダウンロードログテーブルのレコード取得
-            $this->logger->debug('Tafd00Controller->loadHistoryLayer：ダウンロードログテーブルのレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $downloadKeepDays);
-            if ($downloadLogList) {
-                $this->logger->debug('Tafd00Controller->loadHistoryLayer：ダウンロード検索条件テーブルのレコード取得');
-                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $downloadKeepDays);
-            }
-
-            //・アップロードログテーブルのレコード取得
-            $this->logger->debug('Tafd00Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
-            $uploadLogList = $dao->selectUploadHistory($limitCount);
 
             //・プレビューログテーブルのレコード取得
             $this->logger->debug('Tafd00Controller->loadHistoryLayer：プレビューログテーブルのレコード取得');
@@ -643,26 +625,10 @@ class Tafd00Controller extends BaseAspitUriageController
 
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
-            foreach ($downloadLogList as $downloadLog) {
-                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
+            foreach ($previewLogList as $previewLog) {
+                if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
                     $existsProcessing = true;
                     break;
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($uploadLogList as $uploadLog) {
-                    if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($previewLogList as $previewLog) {
-                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
                 }
             }
 
@@ -676,7 +642,7 @@ class Tafd00Controller extends BaseAspitUriageController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
+        $this->set(compact('resultCode', 'resultMessage', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'previewKeepDays'));
     }
 
 
