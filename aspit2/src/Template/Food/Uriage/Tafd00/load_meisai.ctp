@@ -52,14 +52,13 @@ $count = 0;
     ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
         <div id="paginationAreaLeft" class="flexbox-flex-start">
-            <?= $this->AspitPaginator->first($dummyPagingData, 'loadMeisai_'); ?>
-            <?= $this->AspitPaginator->prev($dummyPagingData, 'loadMeisai_'); ?>
             <?php if ($this->getAspitSession()->workUserType() !== UserType::TENPO): ?>
+                <?= $this->AspitPaginator->first($dummyPagingData, 'loadMeisai_'); ?>
+                <?= $this->AspitPaginator->prev($dummyPagingData, 'loadMeisai_'); ?>
                 <?= $this->AspitFood->select('loadMeisai_page', $pageList, ['id' => 'loadMeisai_page', 'val' => $pageCode]); ?>
+                <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
+                <?= $this->AspitPaginator->last($dummyPagingData, 'loadMeisai_'); ?>
             <?php endif; ?>
-            <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
-            <?= $this->AspitPaginator->last($dummyPagingData, 'loadMeisai_'); ?>
-
         </div>
         <div id="paginationAreaRight" class="flexbox-flex-end">
             <?php if ($dummyPagingData->maxpage > 1): ?>
