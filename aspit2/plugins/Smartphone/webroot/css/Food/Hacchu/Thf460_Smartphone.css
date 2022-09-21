@@ -206,7 +206,7 @@ table.border-table {
 
 table.border-table tr td {
     height: 22px;
-
+    font-size: 11px;
 }
 
 .cell-error-red-marker {
@@ -219,7 +219,7 @@ table.border-table tr td {
 }
 
 .criteria-cell-label {
-    width: 80px;
+    width: 70px;
 }
 
 #protoCodeMethodArea label {
