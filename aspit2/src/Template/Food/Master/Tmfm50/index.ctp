@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @var array         $settingList
- * @version  Rev 2022.9.2 V2A9-306 売上日報入力の機能追加 新規作成 by 川上
+ * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
 //TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。

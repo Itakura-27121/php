@@ -58,13 +58,13 @@ use Exception;
  * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
- * @version  Rev 2022.9.2 V2A9-306 売上日報入力の機能追加 新規作成 by 川上
+ * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
  */
 class Tmfm50Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '2022.9.2';
+    const REVISION = '22.9.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //TODO: 不要な場合は削除してください

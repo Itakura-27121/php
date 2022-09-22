@@ -41,7 +41,7 @@ use DateTimeImmutable;
  * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
  *
  * @category DataAccessObject
- * @version  Rev 2022.9.2 V2A9-306 売上日報入力の機能追加 新規作成 by 川上
+ * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
  */
 class Tmfm50Dao extends BaseAspitFoodDao
 {
