@@ -20,6 +20,7 @@ use Cake\Core\Configure;
  * @category Enum
  * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
  * @version  Rev 18.4.3   No.17_001 勤怠大改修PJ（s-682） 勤怠用接続を追加 by 吉村
+ * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） 請求用接続を追加 by 吉村
  */
 final class ConnectionNo
 {
@@ -29,6 +30,8 @@ final class ConnectionNo
     const EXTEND = 2;
     /** 勤怠用接続 */
     const KINTAI = 3;
+    /** 請求用接続 */
+    const SEIKYU = 4;
 
     /**
      * 「値 => テキスト」の一覧の返却。
@@ -43,6 +46,7 @@ final class ConnectionNo
             self::STANDARD => '通常接続',
             self::EXTEND   => '国分機能用接続',
             self::KINTAI   => '勤怠用接続',
+            self::SEIKYU   => '請求用接続',
         ];
     }
 
@@ -75,6 +79,12 @@ final class ConnectionNo
                     'dsn'  => Configure::read('Aspit.db.Kintai.dsn'),
                     'user' => Configure::read('Aspit.db.Kintai.user'),
                     'pass' => Configure::read('Aspit.db.Kintai.pass'),
+                ];
+            case ConnectionNo::SEIKYU:
+                return [
+                    'dsn'  => Configure::read('Aspit.db.Seikyu.dsn'),
+                    'user' => Configure::read('Aspit.db.Seikyu.user'),
+                    'pass' => Configure::read('Aspit.db.Seikyu.pass'),
                 ];
             default:
                 throw new AspitUnexpectedException('Unknown connectionNo：' . $connectionNo);

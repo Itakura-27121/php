@@ -21,6 +21,7 @@ use Cake\Routing\Router;
  * @version  Rev 20.8.17  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） メニュURLをPHP版に切替 by 鈴木
  * @version  Rev 21.10.4  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 22.6.7   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 getBaseUrlOfFileServer()を追加 by 吉村
+ * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） getPathOfBatchSeikyu()を追加 by 吉村
  */
 class AspitPath
 {
@@ -144,7 +145,7 @@ class AspitPath
     /**
      * バッチEXE配置フォルダ（.Net用）パスの取得処理。
      *
-     * @return string 帳票PDF出力先のパス
+     * @return string バッチEXE配置フォルダ（.Net用）パス
      */
     public static function getPathOfBatchDotNet(): string
     {
@@ -152,9 +153,19 @@ class AspitPath
     }
 
     /**
+     * バッチEXE配置フォルダ（請求用）パスの取得処理。
+     *
+     * @return string バッチEXE配置フォルダ（請求用）パス
+     */
+    public static function getPathOfBatchSeikyu(): string
+    {
+        return Configure::read('Aspit.path.batch.seikyu');
+    }
+
+    /**
      * バッチEXE配置フォルダ（旧：VB6用）パスの取得処理。
      *
-     * @return string 帳票PDF出力先のパス
+     * @return string バッチEXE配置フォルダ（旧：VB6用）パス
      */
     public static function getPathOfBatchOld(): string
     {
