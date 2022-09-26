@@ -149,10 +149,6 @@ class Tafd00Controller extends BaseAspitUriageController
                 }
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tafd00', 'loadMeisai');
@@ -166,12 +162,10 @@ class Tafd00Controller extends BaseAspitUriageController
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('searchFormData'));
         } catch (AspitException $e) {
             $this->logger->error('Tafd00Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -211,33 +205,40 @@ class Tafd00Controller extends BaseAspitUriageController
             //・ワークデータのレコードを取得
             $this->logger->debug('Tafd00Controller->loadMeisai：ワークデータのレコードを取得');
             $pageList = $dao->selectPageList($requestData);
-
-            //「総合計」→「★総合計★」に変更
-            if ($pageList['99999']) {
-                $pageList['99999'] = '★' . $pageList['99999'] . '★';
-            }
-
-            if ($requestData['pageCode']) {
-                $pageCode = $requestData['pageCode'];
+            if (empty($pageList)) {
+                $resultCode = CODE_NO_RECORD;
             } else {
-                if ($pageList) {
-                    $pageCode = (string)array_keys($pageList)[0];
+                //「総合計」→「★総合計★」に変更
+                if (!empty($pageList[99999])) {
+                    $pageList[99999] = '★' . $pageList[99999] . '★';
+                }
+
+                if ($requestData['pageCode']) {
+                    $pageCode = $requestData['pageCode'];
+                } else {
+                    if ($pageList) {
+                        $pageCode = (string)array_keys($pageList)[0];
+                    }
+                }
+
+                $detailList = $dao->selectDetailList($requestData, $pageCode);
+                $this->logger->debug('Tafd00Controller->loadMeisai：$detailList=' . var_export($detailList, TRUE));
+                if ($detailList) {
+                    //・レコード取得ＯＫ
+                    $resultCode = CODE_SUCCESSFUL;
+                } else {
+                    $resultCode = CODE_NO_RECORD;
                 }
             }
 
-            $detailList = $dao->selectDetailList($requestData, $pageCode);
-            if ($detailList) {
-                //・レコード取得ＯＫ
-                $resultCode = CODE_SUCCESSFUL;
-                $this->logger->debug('Tafd00Controller->loadMeisai：$detailList=' . var_export($pageList, TRUE));
-            } else {
-                $resultCode = CODE_NO_RECORD;
-            }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tafd00Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
-
+        //hidden値用に配列を文字列にする
+        if (is_array($requestData['tenpo'])) {
+            $requestData['tenpo'] = implode(',', $requestData['tenpo']);
+        }
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData', 'detailList', 'pageList', 'pageCode'));
@@ -348,7 +349,7 @@ class Tafd00Controller extends BaseAspitUriageController
     /**
      * ワーク生成用Exe起動。
      *
-     * URL:/ASPIT_BASE/food/hacchu/tafd00/kickExeCreateWork で呼ばれる。
+     * URL:/ASPIT_BASE/food/uriage/tafd00/kickExeCreateWork で呼ばれる。
      */
     public function kickExeCreateWork()
     {
@@ -356,41 +357,11 @@ class Tafd00Controller extends BaseAspitUriageController
         $this->logger->debug('Tafd00Controller->kickExeCreateWork：ワーク生成用Exe起動' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $targetDateText = "";
-        $targetDateFromTo = [];
-        $kigyoDao = new MKigyoDao($this);
-        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
-
         $requestData = $this->request->getData();
-        switch ($requestData['dateMethod']) {
-            case "0":
-                $targetDateText = $requestData['targetYear'] . "年度";
-                //選択年度を年月日に変換し、対象期間を出す
-                $targetDateFromTo = $this->getNendoDateByNendo($requestData['targetYear'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                break;
-            case "1":
-                $targetDateText = $requestData['targetMonthFrom_Y'] . "年" . $requestData['targetMonthFrom_M'] . "月度～" . $requestData['targetMonthTo_Y'] . "年" . $requestData['targetMonthTo_M'] . "月度";
-                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
-                $getsudoDateFrom = $this->getGetsudoDate($requestData['targetMonthFrom'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $getsudoDateTo = $this->getGetsudoDate($requestData['targetMonthTo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $targetDateFromTo = [
-                    'from' => $getsudoDateFrom['from'],
-                    'to'   => $getsudoDateTo['to'],
-                ];
-                break;
-            case "2":
-                $targetDateFromText = date('Y年m月d日', strtotime($requestData['targetDateFrom']));
-                $targetDateToText = date('Y年m月d日', strtotime($requestData['targetDateTo']));
-                $targetDateText = $targetDateFromText . "～" . $targetDateToText;
-                //選択日
-                $targetDateFromTo = [
-                    'from' => $requestData['targetDateFrom'],
-                    'to'   => $requestData['targetDateTo'],
-                ];
-                break;
-        }
+        $targetDateFromTo = $this->getTargetDateFromTo($requestData);
+
         $requestData += [
-            'targetDateText' => $targetDateText,
+            'targetDateText' => $targetDateFromTo['targetDateText'],
             'targetDateFrom' => $targetDateFromTo['from'],
             'targetDateTo'   => $targetDateFromTo['to'],
             'fcmode'         => $this->getFCMode(),
@@ -436,12 +407,12 @@ class Tafd00Controller extends BaseAspitUriageController
     /**
      * ワーク生成待ち合わせ処理。
      *
-     * URL:/ASPIT_BASE/food/hacchu/thr190/waitCreateWork で呼ばれる。
+     * URL:/ASPIT_BASE/food/uriage/tafd00/waitCreateWork で呼ばれる。
      */
     public function waitCreateWork()
     {
         $this->logger->operation('ワーク生成待ち合わせ処理');
-        $this->logger->debug('Thr190Controller->waitCreateWork：ワーク生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tafd00Controller->waitCreateWork：ワーク生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $batchId = $this->request->getData('batchId', '');
@@ -728,6 +699,51 @@ class Tafd00Controller extends BaseAspitUriageController
         }
         return $this->baseDate;
     }
+
+    /**
+     * 閉店基点日の返却。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array  [対象期間（年月日）,対象期間テキスト]
+     */
+    public function getTargetDateFromTo($requestData): array
+    {
+        $targetDateFromTo = [];
+        $kigyoDao = new MKigyoDao($this);
+        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
+        switch ($requestData['dateMethod']) {
+            case "0":
+                $targetDateText = $requestData['targetYear'] . "年度";
+                //選択年度を年月日に変換し、対象期間を出す
+                $targetDateFromTo = $this->getNendoDateByNendo($requestData['targetYear'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $targetDateFromTo += ['targetDateText' => $targetDateText,];
+                break;
+            case "1":
+                $targetDateText = $requestData['targetMonthFrom_Y'] . "年" . $requestData['targetMonthFrom_M'] . "月度～" . $requestData['targetMonthTo_Y'] . "年" . $requestData['targetMonthTo_M'] . "月度";
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $getsudoDateFrom = $this->getGetsudoDate($requestData['targetMonthFrom'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $getsudoDateTo = $this->getGetsudoDate($requestData['targetMonthTo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $targetDateFromTo = [
+                    'from'           => $getsudoDateFrom['from'],
+                    'to'             => $getsudoDateTo['to'],
+                    'targetDateText' => $targetDateText,
+                ];
+                break;
+            case "2":
+                $targetDateFromText = date('Y年m月d日', strtotime($requestData['targetDateFrom']));
+                $targetDateToText = date('Y年m月d日', strtotime($requestData['targetDateTo']));
+                $targetDateText = $targetDateFromText . "～" . $targetDateToText;
+                //選択日
+                $targetDateFromTo = [
+                    'from'           => $requestData['targetDateFrom'],
+                    'to'             => $requestData['targetDateTo'],
+                    'targetDateText' => $targetDateText,
+                ];
+                break;
+        }
+        return $targetDateFromTo;
+    }
+
 
     //endregion
 }

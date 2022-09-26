@@ -932,27 +932,29 @@ SQL;
             'logonUserId'       => $aspitSession->logonUserId(),
             'workUserKubun'     => $aspitSession->workUserType(),
             'workKigyoCode'     => $aspitSession->workComCode(),
-            'WorkTenpoCode'     => $aspitSession->workBrcCode(),
+            'workTenpoCode'     => $aspitSession->workBrcCode(),
             'targetDateText'    => $requestData['targetDateText'],
             'outputTarget'      => $requestData['reportType'],
             'useHiwari'         => $requestData['hiwariType'],
             'selectedKigyoCode' => '0',
             'selectedTenpoCode' => '0',
-            'formatPage'        => $configurePdfData['formatPage'],
-            'formatDate'        => $configurePdfData['formatDate'],
-            'formatTime'        => $configurePdfData['formatTime'],
+            'formatPage'        => $configurePdfData['formatPage'] !== NULL ? $configurePdfData['formatPage'] : '0',
+            'formatDate'        => $configurePdfData['formatDate'] !== NULL ? $configurePdfData['formatDate'] : '0',
+            'formatTime'        => $configurePdfData['formatTime'] !== NULL ? $configurePdfData['formatTime'] : '0',
         ];
 
         $dao->insertCriteria($createDateTime, $requestData['targetDateFrom'], $requestData['targetDateTo'], $optionCriteria);
 
-        if (is_array($requestData['tenpo'])) {
-            $requestData['tenpo'] = implode(',', $requestData['tenpo']);
-        }
         //[W_バッチ連携抽出条件_選択店舗]への登録
-        if ($aspitSession->workUserType() === UserType::TENPO) {
-            $tenpoPkeyList = [sprintf('%08d%04d', $aspitSession->workComCode(), $aspitSession->workBrcCode())];
-        } else {
-            $tenpoPkeyList = explode(',', $requestData['tenpo']);
+        $tenpoPkeyList = [];
+        foreach ($requestData['tenpo'] as $code) {
+            if ($code !== '0') {
+                $kigyoCode = str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
+                $tenpoCode = str_pad($code, 4, '0', STR_PAD_LEFT);
+                $tenpoPkeyList[] = $kigyoCode . $tenpoCode;
+            } else {
+                $tenpoPkeyList[] = '0';
+            }
         }
         $dao->insertCriteria_Tenpo($createDateTime, $requestData['fcmode'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList, $aspitSession->workComCode());
     }
@@ -989,7 +991,7 @@ SQL;
             $criteriaList[] = ['name' => '選択店舗', 'value' => $tenpoOutputText];
         }
         //出力対象
-        $reportTypeList = ['0' => '店舗明細', '1' => '総合計', '2' => '店舗明細＋総合計'];
+        $reportTypeList = ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'];
         $criteriaList[] = [
             'name'  => '出力対象',
             'value' => $reportTypeList[$requestData['reportType']]

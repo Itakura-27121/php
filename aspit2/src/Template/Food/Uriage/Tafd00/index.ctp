@@ -123,6 +123,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('tenpoFirstSelected', ['val' => '', 'id' => 'tenpoFirstSelected']); ?>
                     </td>
                 </tr>
+            <?php else: ?>
+                <?php
+                $session = $this->getAspitSession();
+                $tenpoPkey = str_pad($session->workComCode(), 8, '0', STR_PAD_LEFT) . str_pad($session->workBrcCode(), 4, '0', STR_PAD_LEFT);
+                ?>
+                <?= $this->AspitFood->hidden('tenpo', ['value' => $tenpoPkey]); ?>
             <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label">
@@ -130,7 +136,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?= $this->AspitFood->radio('reportType',
-                        ['0' => '店舗明細', '1' => '総合計', '2' => '店舗明細＋総合計'], ['val' => '2']); ?>
+                        ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'], ['val' => '2']); ?>
                 </td>
             </tr>
             <tr>
@@ -156,16 +162,6 @@ use App\View\AspitFoodView;
         検索
     </div>
     <div id="requestAdditionFlexRight"></div>
-</div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_kickExePreview" value="kickExePreview">
-    <input type="button" id="dummy_loadHistoryLayer" value="loadHistoryLayer">
-    <input type="button" id="dummy_gotoTafd01" value="gotoTafd01">
-    <input type="button" id="dummy_gotoTafd02" value="gotoTafd02">
-
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
