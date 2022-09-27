@@ -947,13 +947,15 @@ SQL;
 
         //[W_バッチ連携抽出条件_選択店舗]への登録
         $tenpoPkeyList = [];
-        foreach ($requestData['tenpo'] as $code) {
-            if ($code !== '0') {
-                $kigyoCode = str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
-                $tenpoCode = str_pad($code, 4, '0', STR_PAD_LEFT);
-                $tenpoPkeyList[] = $kigyoCode . $tenpoCode;
-            } else {
-                $tenpoPkeyList[] = '0';
+        if (!$requestData['isTenpo']) {
+            foreach ($requestData['tenpo'] as $code) {
+                if ($code !== '0') {
+                    $kigyoCode = str_pad($aspitSession->workComCode(), 8, '0', STR_PAD_LEFT);
+                    $tenpoCode = str_pad($code, 4, '0', STR_PAD_LEFT);
+                    $tenpoPkeyList[] = $kigyoCode . $tenpoCode;
+                } else {
+                    $tenpoPkeyList[] = '0';
+                }
             }
         }
         $dao->insertCriteria_Tenpo($createDateTime, $requestData['fcmode'], $requestData['tenpoKubun'], $requestData['baseDate'], $tenpoPkeyList, $aspitSession->workComCode());

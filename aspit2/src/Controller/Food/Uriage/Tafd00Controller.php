@@ -192,6 +192,7 @@ class Tafd00Controller extends BaseAspitUriageController
             'createDateTime' => '',
             'protoName'      => '',
             'kigyoCode'      => $this->getAspitSession()->workComCode(),
+            'tenpo'          => $this->getAspitSession()->workBrcCode(),
             'pageCode'       => '',
         ];
         $dao = new Tafd00Dao($this);
@@ -455,39 +456,39 @@ class Tafd00Controller extends BaseAspitUriageController
         $this->logger->debug('Tafd00Controller->kickExePreview：帳票生成処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+
         $requestData = $this->request->getData();
+        $targetDateFromTo = $this->getTargetDateFromTo($requestData);
         $requestData += [
-            'protoName' => '',
+            'targetDateText' => $targetDateFromTo['targetDateText'],
+            'targetDateFrom' => $targetDateFromTo['from'],
+            'targetDateTo'   => $targetDateFromTo['to'],
+            'fcmode'         => $this->getFCMode(),
+            'tenpoKubun'     => $this->getTenpoKubun(),
+            'baseDate'       => $this->getBaseDate(),
+            'isTenpo'        => $this->isTenpo(),
         ];
         $dao = new Tafd00Dao($this);
+        $execKubun = $requestData['createDateTime'] ? '2' : '3';
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
+        $aspitId = $this->getAspitSession()->aspitId();
         $shoriId = '';
         $batchId = '';
 
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-
             //・トランザクション処理
-            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData, $settingList) {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-
-                //・ワークデータの登録SQLを[Z_バッチ実行SQL]に登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData);
-                //・プレビューログテーブルに保存
-                $shoriId = $dao->insertPreviewLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
-
-                return [$batchSqlId, $shoriId];
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //・帳票出力形式の設定値取得
+                $configurePdfData = $dao->selectConfigurePdfData();
+                //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
+                $dao->insertWBatchCriteria($createDateTime, $requestData, $configurePdfData);
+                //・プレビューログテーブルに保存（確認するため仮設置）
+                return $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
-            //帳票出力形式の設定値取得
-            list($formatPage, $formatDate, $formatTime) = $dao->selectConfigurePdfData();
-
-            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 帳票出力モード 処理ID バッチSQLID 出力形式(ページ番号) 出力形式(出力日付) 出力形式(出力時間)
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe 2 ' . $shoriId . ' ' . $batchSqlId . ' ' . $formatPage . ' ' . $formatDate . ' ' . $formatTime;
-            $this->logger->debug('Tafd00Controller->kickExePreview：バッチ起動：' . $command);
+            //・販売チャネル別利益管理作成バッチを起動： TAPD40/TAPD40.exe 実行区分 [Z_バッチ起動サービス管理].[処理ID] [L_プレビューログF].[処理ID] ワーク作成日時 AspitId
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TAPD40' . DS . 'TAPD40.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $createDateTime . '" "' . $aspitId . '"';
+            $this->logger->debug('Tafd00Controller->kickExeCreateWork：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
             if ($batchId === '') {
