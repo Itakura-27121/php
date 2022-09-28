@@ -1,8 +1,5 @@
 /*以下、グローバル変数定義 */
-/*global dataForm: false */
-
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
+/*global meisaiSaleChannelKamokuHyo: false */
 
 /**
  * 「販売チャネル別利益管理　科目設定」画面用JavaScriptファイル
@@ -13,7 +10,7 @@
 /**
  * データフォームの要素定義
  *
- * @typedef {Object} dataForm
+ * @typedef {Object} meisaiSaleChannelKamokuHyo
  * @property {Object} enableSearchName
  * @property {Object} minAmount
  * @property {Object} maxAmount
@@ -21,7 +18,7 @@
 
 //DateObj
 //編集フラグ
-var isModified_dataForm;
+var isModified_meisaiSaleChannelKamokuHyoForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -36,7 +33,6 @@ var isModified_dataForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#saleChannelKamokuSettingTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -54,7 +50,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //販売チャネル設定（コマンドリスト）
                 asOnClick_gotoTafd01();
                 break;
-
+            case "commandUpdate":
+                //更新ボタン(コマンドリスト)
+                asOnClickUpdateData();
+                break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
@@ -67,17 +66,7 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
     });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_gotoTafd00").click(function () {
-        asOnClick_gotoTafd00();
-    });
-    $("#dummy_gotoTafd01").click(function () {
-        asOnClick_gotoTafd01();
-    });
-
+    
 
     /*--------------------
      * DateObj取得
@@ -93,8 +82,8 @@ function afOnloadOnce() { // jshint ignore:line
      * データフォームイベント割り当て
      */
     //データフォーム：編集フラグの有効可
-    $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true;
+    $(document).on("change", "#meisaiSaleChannelKamokuHyo select", function () {
+        isModified_meisaiSaleChannelKamokuHyoForm = true;
     });
 
     return true;
@@ -121,35 +110,6 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandGotoTafd00,#commandGotoTafd01,#commandUpdate").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     aspit.closeLoadingWait();
 }
 
@@ -161,7 +121,7 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_dataForm) {
+    if (isModified_meisaiSaleChannelKamokuHyoForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "販売チャネル別利益管理　科目設定"))) {
             return false;
         }
@@ -232,3 +192,64 @@ function asOnClick_gotoTafd01() {
 }
 
 //endregion
+
+//region 更新用の関数
+
+/**
+ * 更新ボタン押下時処理。
+ *
+ */
+function asOnClickUpdateData() {
+
+    //更新してよろしいですか？
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    isModified_meisaiSaleChannelKamokuHyoForm = false;
+
+    //更新実行
+    asUpdateData(aspit.getFormData(meisaiSaleChannelKamokuHyo, null, null));
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function asUpdateData(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・コマンドボタン・メッセージを非表示
+    $("#commandUpdate,#commandAddRow,#criteriaGroupContent").addClass("display-none");
+    //メッセージをクリア
+    asHideMainMessage();
+
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "asUpdateData"
+        , url: URL_UPDATE
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            asShowMainMessage(json.resultMessage);
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () { // 共通後処理
+            //検索条件入力部非表示化
+            aspit.toggleSearchBlock(false);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
