@@ -7,25 +7,10 @@ declare(strict_types=1);
 namespace App\Controller\Food\Uriage\Dao;
 
 //インポート
-use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LDownloadLogDao;
-use App\Common\Dao\Food\LPreviewLogDao;
-use App\Common\Dao\Food\ZBatchSqlDao;
-use App\Common\Dao\ParameterInfoList;
-use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
-use App\Common\Enum\Food\LStatusCode;
-use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
-use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
-use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
 
 
 /**
@@ -104,26 +89,25 @@ SQL;
     /**
      * M_科目_販売チャネル別損益管理設定(存在チェック)
      *
-     * @param array $data [
-     *                    kigyoCode = ﾛｸﾞｵﾝ企業CD
-     *                    selectKamokuCode = 科目CD
-     *                    ]
+     * @param string $kigyoCode
+     * @param string $kamokuCode
+     *
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistSaleChannelKamoku(array $data): bool
+    public function selectExistSaleChannelKamoku(string $kigyoCode, string $kamokuCode): bool
     {
         $sql = <<<SQL
 SELECT
- [企業CD]
+ *
  FROM [M_科目_販売チャネル別損益管理設定]
  WHERE [企業CD] = :kigyoCode
  AND [科目CD] = :kamokuCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
-        $stmt->bindIntValue('kamokuCode', $data['selectKamokuCode']);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('kamokuCode', $kamokuCode);
 
         return $stmt->selectExistData();
     }
@@ -134,7 +118,7 @@ SQL;
      * @param array $data [
      *                    kigyoCode = ﾛｸﾞｵﾝ企業CD
      *                    selectKamokuCode = 科目CD
-     *                    OutputItemKubun = 出力項目区分
+     *                    outputItemKubun = 出力項目区分
      *                    selectSaleChannelCode = 販売チャネルCD
      *                    userId = ﾕｰｻﾞID
      *                    updateDateTime = 更新日付
@@ -157,7 +141,7 @@ INSERT INTO [M_科目_販売チャネル別損益管理設定]
 SELECT
  :kigyoCode AS [企業CD]
 ,:saleChannelKamokuCode AS [科目CD]
-,:OutputItemKubun AS [出力項目区分]
+,:outputItemKubun AS [出力項目区分]
 ,:saleChannelCode AS [販売チャネルCD]
 ,:userId AS [ﾕｰｻﾞID]
 ,:updateDateTime AS [更新日付]
@@ -166,7 +150,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $data['kigyoCode']);
         $stmt->bindIntValue('saleChannelKamokuCode', $data['selectKamokuCode']);
-        $stmt->bindIntValue('OutputItemKubun', $data['OutputItemKubun']);
+        $stmt->bindIntValue('outputItemKubun', $data['outputItemKubun']);
         $stmt->bindIntValue('saleChannelCode', $data['selectSaleChannelCode']);
         $stmt->bindStrValue('userId', $data['userId']);
         $stmt->bindStrValue('updateDateTime', $data['updateDateTime']);
@@ -181,7 +165,7 @@ SQL;
      * @param array $data [
      *                    kigyoCode = ﾛｸﾞｵﾝ企業CD
      *                    selectKamokuCode = 科目CD
-     *                    OutputItemKubun = 出力項目区分
+     *                    outputItemKubun = 出力項目区分
      *                    selectSaleChannelCode = 販売チャネルCD
      *                    userId = ﾕｰｻﾞID
      *                    updateDateTime = 更新日付
@@ -193,7 +177,7 @@ SQL;
     {
         $sql = <<<SQL
 UPDATE [M_科目_販売チャネル別損益管理設定] SET
- [出力項目区分]= :OutputItemKubun
+ [出力項目区分]= :outputItemKubun
 ,[販売チャネルCD]= :saleChannelCode
 ,[更新日付]= :updateDateTime
 ,[ﾕｰｻﾞID]= :userId
@@ -202,7 +186,7 @@ UPDATE [M_科目_販売チャネル別損益管理設定] SET
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('OutputItemKubun', $data['OutputItemKubun']);
+        $stmt->bindIntValue('outputItemKubun', $data['outputItemKubun']);
         $stmt->bindIntValue('saleChannelCode', $data['selectSaleChannelCode']);
         $stmt->bindStrValue('updateDateTime', $data['updateDateTime']);
         $stmt->bindStrValue('userId', $data['userId']);
