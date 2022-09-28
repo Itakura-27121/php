@@ -239,6 +239,10 @@ function asOnClickUpdateData() {
     if (!afValidateMeisaiSaleChannelHyoForm()) {
         return;
     }
+    //更新してよろしいですか？
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
 
     isModified_meisaiSaleChannelHyoForm = false;
 
