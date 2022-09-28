@@ -22,7 +22,6 @@ use App\View\AspitFoodView;
  * @var array         $saleChannelHyo
  * @version  Rev 22.8.26  No.293 販売チャネル別利益管理機能の作成について（s-1135） 新規作成 by 白水
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -96,7 +95,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('saleChannelName_' . $key, 10, ['id' => 'saleChannelName_' . $key, 'class' => 'text-saleChannelHyo', 'val' => $row['販売チャネル名称']]); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('provisionalSalesCommissionRate_' . $key, 6, ['id' => 'provisionalSalesCommissionRate_' . $key, 'class' => 'text-saleChannelHyo text-provisional-sales-commission-rate', 'val' => $row['暫定販売手数料率'] == NULL ? '0.00' : $row['暫定販売手数料率']]); ?>
+                        <?= $this->AspitFood->text('provisionalSalesCommissionRate_' . $key, 6, ['id' => 'provisionalSalesCommissionRate_' . $key, 'class' => 'text-saleChannelHyo text-provisional-sales-commission-rate', 'val' => $row['暫定販売手数料率'] == NULL ? '0.00' : number_format($row['暫定販売手数料率'], 2)]); ?>
                     </td>
                     <td class="delete-checkbox">
                         <?= $this->Form->checkbox('deleteCheckbox_' . $key, ['checked' => false]); ?>
@@ -143,17 +142,6 @@ use App\View\AspitFoodView;
         <span id="messageText" class="notice-message"></span>
     </div>
 </div>
-
-
-<?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_gotoTafd00" value="gotoTafd00">
-    <input type="button" id="dummy_gotoTafd02" value="gotoTafd02">
-
-</div>
-<?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 
