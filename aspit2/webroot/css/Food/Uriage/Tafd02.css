@@ -56,4 +56,9 @@
     width: 99%;
 }
 
+/*分析帳票出力項目(セレクト部)*/
+#messageThinContainer {
+    margin-top: 40px;
+}
+
 /*endregion*/
