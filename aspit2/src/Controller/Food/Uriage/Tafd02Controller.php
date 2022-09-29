@@ -120,26 +120,31 @@ class Tafd02Controller extends BaseAspitUriageController
 
         //・変数初期化処理
         $dao = new Tafd02Dao($this);
-        $data = $this->request->getData();
-        $data['userId'] = $this->getLogonUserId();
-        $data['updateDateTime'] = date_create('now')->format('Y/m/d H:i:s');
-        $data['kigyoCode'] = $this->getWorkComCode();
+        $requestData = $this->request->getData();
         //[M_科目_販売チャネル別損益管理設定]データ更新
         try {
-            $this->transaction(function () use ($dao, $data) {
-                $selectCount = (int)$data['selectCount'];
+            $this->transaction(function () use ($dao, $requestData) {
+                $kigyoCode = $this->getWorkComCode();
+                $userId = $this->getLogonUserId();
+                $updateDateTime = date_create('now')->format(DateTimeUtility::DATE_TIME);
+                $selectCount = (int)$requestData['selectCount'];
 
                 //☆登録されているデータの個数(行数)分ループ
                 for ($i = 0; $i < $selectCount; $i++) {
-                    $data['selectKamokuCode'] = $data['saleChannelKamokuCode_' . $i];
                     //分析帳票出力項目セレクトボックスを値を分割（頭1文字:出力項目区分、後4文字：販売チャネルCD）
-                    $data['analysisReportOutputItem'] = $data['analysisReportOutputItem_' . $i];
-                    $data['OutputItemKubun'] = substr($data['analysisReportOutputItem'], 0, 1);
-                    $data['selectSaleChannelCode'] = substr($data['analysisReportOutputItem'], 1, 4) - 0;
+                    $analysisReportOutputItem = $requestData['analysisReportOutputItem_' . $i];
+                    $data = [
+                        'kigyoCode'             => $kigyoCode,
+                        'selectKamokuCode'      => $requestData['saleChannelKamokuCode_' . $i],
+                        'outputItemKubun'       => substr($analysisReportOutputItem, 0, 1),
+                        'selectSaleChannelCode' => substr($analysisReportOutputItem, 1, 4) - 0,
+                        'userId'                => $userId,
+                        'updateDateTime'        => $updateDateTime,
+                    ];
 
                     //データの存在チェック
                     $this->logger->debug('Tafd02Controller->update：存在チェック');
-                    if ($dao->selectExistSaleChannelKamoku($data)) {                        //元々登録されていたデータのupdate処理
+                    if ($dao->selectExistSaleChannelKamoku($data['kigyoCode'], $data['selectKamokuCode'])) {                        //元々登録されていたデータのupdate処理
                         //更新処理
                         $this->logger->debug('Tafd02Controller->update：更新');
                         $dao->updateSaleChannelKamokuHyo($data);

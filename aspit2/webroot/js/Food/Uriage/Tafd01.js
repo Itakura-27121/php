@@ -1,9 +1,5 @@
 /*以下、グローバル変数定義 */
-/*global dataForm: false */
 /*global meisaiSaleChannelHyo: false */
-
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
  * 「販売チャネル別利益管理　販売チャネル設定」画面用JavaScriptファイル
@@ -14,7 +10,6 @@
 /**
  * データフォームの要素定義
  *
- * @typedef {Object} dataForm
  * @typedef {Object} meisaiSaleChannelHyo
  * @property {Object} enableSearchName
  * @property {Object} minAmount
@@ -23,7 +18,6 @@
 
 //DateObj
 //編集フラグ
-var isModified_dataForm;
 var isModified_meisaiSaleChannelHyoForm;
 //セレクトボックス用のDeferredインタフェース
 
@@ -39,7 +33,6 @@ var isModified_meisaiSaleChannelHyoForm;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#saleChannelSettingTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -72,16 +65,6 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_gotoTafd00").click(function () {
-        asOnClick_gotoTafd00();
-    });
-    $("#dummy_gotoTafd02").click(function () {
-        asOnClick_gotoTafd02();
-    });
-
 
     /*--------------------
      * DateObj取得
@@ -97,8 +80,8 @@ function afOnloadOnce() { // jshint ignore:line
      * データフォームイベント割り当て
      */
     //データフォーム：編集フラグの有効可
-    $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true;
+    $(document).on("change", "#meisaiSaleChannelHyo input", function () {
+        isModified_meisaiSaleChannelHyoForm = true;
     });
 
     return true;
@@ -125,35 +108,6 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandGotoTafd00,#commandGotoTafd02,#commandUpdate").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     aspit.closeLoadingWait();
 }
 
@@ -165,7 +119,7 @@ function asInitialize(vResetFlg) {
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_dataForm) {
+    if (isModified_meisaiSaleChannelHyoForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "販売チャネル別利益管理　販売チャネル設定"))) {
             return false;
         }
@@ -285,6 +239,10 @@ function asOnClickUpdateData() {
     if (!afValidateMeisaiSaleChannelHyoForm()) {
         return;
     }
+    //更新してよろしいですか？
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
 
     isModified_meisaiSaleChannelHyoForm = false;
 
@@ -309,7 +267,6 @@ function afValidateMeisaiSaleChannelHyoForm() {
         var $saleChannelCode = $("#saleChannelCode_" + xIdx);
         var $saleChannelName = $("#saleChannelName_" + xIdx);
         var $provisionalSalesCommissionRate = $("#provisionalSalesCommissionRate_" + xIdx);
-        var $provisionalSalesCommissionRateValue = $provisionalSalesCommissionRate.val();
 
         //販売チャネル名
         //   ::禁則文字チェック,カンマ除去,必須チェック
@@ -341,7 +298,6 @@ function afValidateMeisaiSaleChannelHyoForm() {
         var $addSaleChannelCode = $("#addSaleChannelCode_" + addIdx);
         var $addSaleChannelName = $("#addSaleChannelName_" + addIdx);
         var $addProvisionalSalesCommissionRate = $("#addProvisionalSalesCommissionRate_" + addIdx);
-        var $addProvisionalSalesCommissionRateValue = $addProvisionalSalesCommissionRate.val();
 
         //販売チャネルコード
         //   ::必須チェック
