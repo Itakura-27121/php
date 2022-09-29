@@ -27,34 +27,6 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/uriage/tafd00/ と対応。
  *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．説明コメントの基本情報の修正（RevisionのＸＸを修正者名に）
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Tafd00Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を推奨します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
- *
  * @category Controller
  * @version  Rev 22.8.26  No.293 販売チャネル別利益管理機能の作成について（s-1135） 新規作成 by 白水
  */
@@ -93,19 +65,15 @@ class Tafd00Controller extends BaseAspitUriageController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tafd00Controller->index：検索条件画面初期表示');
 
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '販売チャネル別利益管理';
+            parent::initializeForIndexPage(1013, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tafd00Dao($this);
             $today = date_create_immutable('today');
             $kigyoDao = new MKigyoDao($this);
@@ -126,7 +94,6 @@ class Tafd00Controller extends BaseAspitUriageController
             ];
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate(), 'kigyoCode' => $this->getAspitSession()->workComCode()];
             //-->損益基本マスタの存在チェック
             if (!$dao->selectExistIncomeBase($criteria['kigyoCode'])) {
@@ -150,10 +117,8 @@ class Tafd00Controller extends BaseAspitUriageController
             }
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tafd00', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tafd00', 'loadMeisaiForAppend');
-            $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tafd00', 'updateRecords');
             $this->addJsUrlParameter('URL_KICK_EXE_CREATE_WORK', 'tafd00', 'kickExeCreateWork');
             $this->addJsUrlParameter('URL_WAIT_CREATE_WORK', 'tafd00', 'waitCreateWork');
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'tafd00', 'kickExePreview');
@@ -164,7 +129,6 @@ class Tafd00Controller extends BaseAspitUriageController
 
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
             $this->set(compact('searchFormData'));
         } catch (AspitException $e) {
             $this->logger->error('Tafd00Controller->index：検索条件画面初期表示エラー', $e);
@@ -180,13 +144,10 @@ class Tafd00Controller extends BaseAspitUriageController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tafd00Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
@@ -197,7 +158,6 @@ class Tafd00Controller extends BaseAspitUriageController
         ];
         $dao = new Tafd00Dao($this);
         $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
         $pageCode = '';
         $detailList = [];
         $pageList = [];
@@ -241,7 +201,6 @@ class Tafd00Controller extends BaseAspitUriageController
             $requestData['tenpo'] = implode(',', $requestData['tenpo']);
         }
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData', 'detailList', 'pageList', 'pageCode'));
     }
 
@@ -296,58 +255,6 @@ class Tafd00Controller extends BaseAspitUriageController
     }
 
     /**
-     * 更新処理。
-     *
-     * URL:/ASPIT_BASE/food/uriage/tafd00/updateRecords で呼ばれる。
-     */
-    public function updateRecords()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('更新処理');
-        $this->logger->debug('Tafd00Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
-        $dao = new Tafd00Dao($this);
-        $createDateTime = $requestData['createDateTime'];
-
-        //・更新処理
-        //TODO: 業務要件に応じて実装してください。
-        try {
-            //・ワークデータ更新
-            $this->logger->debug('Tafd00Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
-            //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
-            }, $dao->getConnectionNo());
-
-            if ($rowCount > 0) {
-                $this->logger->debug('Tafd00Controller->updateRecords：更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tafd00Controller->updateRecords：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
-        } catch (AspitException $e) {
-            $this->logger->error('Tafd00Controller->updateRecords：更新処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
-        }
-
-        //・JSON形式で結果返却
-        $this->response->type('json');
-        $this->set(compact('resultCode', 'resultMessage'));
-    }
-
-    /**
      * ワーク生成用Exe起動。
      *
      * URL:/ASPIT_BASE/food/uriage/tafd00/kickExeCreateWork で呼ばれる。
@@ -362,13 +269,14 @@ class Tafd00Controller extends BaseAspitUriageController
         $targetDateFromTo = $this->getTargetDateFromTo($requestData);
 
         $requestData += [
-            'targetDateText' => $targetDateFromTo['targetDateText'],
-            'targetDateFrom' => $targetDateFromTo['from'],
-            'targetDateTo'   => $targetDateFromTo['to'],
-            'fcmode'         => $this->getFCMode(),
-            'tenpoKubun'     => $this->getTenpoKubun(),
-            'baseDate'       => $this->getBaseDate(),
-            'isTenpo'        => $this->isTenpo(),
+            'targetDateText'    => $targetDateFromTo['targetDateText'],
+            'targetDateFrom'    => $targetDateFromTo['from'],
+            'targetDateTo'      => $targetDateFromTo['to'],
+            'fcmode'            => $this->getFCMode(),
+            'tenpoKubun'        => $this->getTenpoKubun(),
+            'baseDate'          => $this->getBaseDate(),
+            'isTenpo'           => $this->isTenpo(),
+            'selectedTenpoCode' => '0',
         ];
         $dao = new Tafd00Dao($this);
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
@@ -451,7 +359,6 @@ class Tafd00Controller extends BaseAspitUriageController
      */
     public function kickExePreview()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('帳票生成処理');
         $this->logger->debug('Tafd00Controller->kickExePreview：帳票生成処理' . var_export($this->request->getData(), TRUE));
 
@@ -467,6 +374,7 @@ class Tafd00Controller extends BaseAspitUriageController
             'tenpoKubun'     => $this->getTenpoKubun(),
             'baseDate'       => $this->getBaseDate(),
             'isTenpo'        => $this->isTenpo(),
+            'pageCode'       => '',
         ];
         $dao = new Tafd00Dao($this);
         $execKubun = $requestData['createDateTime'] ? '2' : '3';
@@ -475,19 +383,33 @@ class Tafd00Controller extends BaseAspitUriageController
         $shoriId = '';
         $batchId = '';
 
+        if ($execKubun === '2') {
+            $requestData['tenpo'] = explode(',', $requestData['pageCode']);
+            $workCreateDateTime = $requestData['createDateTime'];
+        } else {
+            $workCreateDateTime = $createDateTime;
+        }
         try {
             //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime, $execKubun, $workCreateDateTime) {
                 //・帳票出力形式の設定値取得
                 $configurePdfData = $dao->selectConfigurePdfData();
-                //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
-                $dao->insertWBatchCriteria($createDateTime, $requestData, $configurePdfData);
+                if ($execKubun == '2') {
+                    $selectedKigyoCode = $this->getAspitSession()->workComCode();
+                    $selectedTenpoCode = $requestData['pageCode'];
+
+                    //・[W_バッチ連携抽出条件]のオプション条件を更新
+                    $dao->updateWBatchCriteria($workCreateDateTime, $selectedKigyoCode, $selectedTenpoCode);
+                } else {
+                    //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
+                    $dao->insertWBatchCriteria($createDateTime, $requestData, $configurePdfData);
+                }
                 //・プレビューログテーブルに保存（確認するため仮設置）
                 return $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
             //・販売チャネル別利益管理作成バッチを起動： TAPD40/TAPD40.exe 実行区分 [Z_バッチ起動サービス管理].[処理ID] [L_プレビューログF].[処理ID] ワーク作成日時 AspitId
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TAPD40' . DS . 'TAPD40.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $createDateTime . '" "' . $aspitId . '"';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TAPD40' . DS . 'TAPD40.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $workCreateDateTime . '" "' . $aspitId . '"';
             $this->logger->debug('Tafd00Controller->kickExeCreateWork：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -513,19 +435,14 @@ class Tafd00Controller extends BaseAspitUriageController
     /**
      * 帳票生成待ち合わせ処理。
      *
-     * TODO: 帳票生成待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/uriage/tafd00/waitPreview で呼ばれる。
      */
     public function waitPreview()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('帳票生成待ち合わせ処理');
         $this->logger->debug('Tafd00Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'batchId' => '',
@@ -574,12 +491,10 @@ class Tafd00Controller extends BaseAspitUriageController
      */
     public function loadHistoryLayer()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('履歴レイヤHTML読み込み処理');
         $this->logger->debug('Tafd00Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tafd00Dao($this);
         $previewKeepDays = Tafd00Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable('now')->getTimestamp();
@@ -613,7 +528,6 @@ class Tafd00Controller extends BaseAspitUriageController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'resultMessage', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'previewKeepDays'));
     }
 
@@ -626,32 +540,14 @@ class Tafd00Controller extends BaseAspitUriageController
      */
     public function beforeRender(Event $event)
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
+        //・テーマを指定
         if ($this->isSmartphone()) {
             $this->viewTheme = 'Smartphone';
         }
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
 
     /**
      * FCModeの返却。
@@ -665,8 +561,6 @@ class Tafd00Controller extends BaseAspitUriageController
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: 仕入先ログオンの場合は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -689,20 +583,15 @@ class Tafd00Controller extends BaseAspitUriageController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
+            //・決算日・月度フラグから起点日取得
+            $dao = new MKigyoDao($this);
+            $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
         }
         return $this->baseDate;
     }
 
     /**
-     * 閉店基点日の返却。
+     * 対象期間の返却。
      *
      * @param array $requestData 画面からのリクエストデータ
      * @return array  [対象期間（年月日）,対象期間テキスト]
