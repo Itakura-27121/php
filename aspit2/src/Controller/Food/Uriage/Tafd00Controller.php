@@ -276,7 +276,6 @@ class Tafd00Controller extends BaseAspitUriageController
             'tenpoKubun'        => $this->getTenpoKubun(),
             'baseDate'          => $this->getBaseDate(),
             'isTenpo'           => $this->isTenpo(),
-            'selectedTenpoCode' => '0',
         ];
         $dao = new Tafd00Dao($this);
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);
