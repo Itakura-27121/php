@@ -59,32 +59,43 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
+#detailTable_loadMeisai tbody tr td.inputSettings_0 {
+    width: 100px;
+    text-align: center;
+    background-color: #ea5c52;
+}
+
+#detailTable_loadMeisai tbody tr td.inputSettings {
+    width: 100px;
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.outputSettings_0 {
+    width: 100px;
+    text-align: center;
+    background-color: #ea5c52;
+}
+
+#detailTable_loadMeisai tbody tr td.outputSettings {
+    width: 100px;
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.tenpoCode_0 {
+    width: 270px;
+    text-align: left;
+    background-color: #ea5c52;
+    color: white;
+}
+
+#detailTable_loadMeisai tbody tr td.tenpoCode {
+    width: 70px;
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.tenpoName {
+    width: 200px;
+    text-align: left;
 }
 
 /*endregion*/

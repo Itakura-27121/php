@@ -1,6 +1,8 @@
 <?php
 //インポート
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\NameMethod;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\PageLimit;
 use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
@@ -40,6 +42,7 @@ use App\View\AspitFoodView;
 <div class="flexbox-space-between">
     <div>
         <div class="title-main"><?= h($mainTitle); ?></div>
+        <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
     </div>
     <div class="flexbox-flex-end">
         <div>
@@ -86,12 +89,12 @@ use App\View\AspitFoodView;
                 <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
                 <div class="flexbox-flex-start">
                     <div id="tenpoCodeRangeArea">
-                        <?= $this->AspitFood->text('tenpoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->text('tenpoCodeFrom', 4, ['class' => 'alphabet numeric-8']); ?>
                         ～
-                        <?= $this->AspitFood->text('tenpoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
+                        <?= $this->AspitFood->text('tenpoCodeTo', 4, ['class' => 'alphabet numeric-8']); ?>
                     </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('tenpoCdJouken', ['1' => '値指定', '2' => '範囲指定'], ['val' => '1']); ?>
+                    <div id="tenpoCodeMethodArea">
+                        <?= $this->AspitFood->radio('tenpoCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
             </td>
@@ -107,7 +110,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('tenpoName', 30, []); ?>
                     </div>
                     <div id="tenpoNameMethodArea">
-                        <?= $this->AspitFood->radio('tenpoNameJouken', ['1' => '部分一致', '2' => '完全一致', '3' => '前方一致', '4' => '後方一致'], ['val' => '1']); ?>
+                        <?= $this->AspitFood->radio('employeeNameMethod', NameMethod::getList()); ?>
                     </div>
                 </div>
             </td>
@@ -117,7 +120,14 @@ use App\View\AspitFoodView;
                 入力設定
             </td>
             <td colspan="3" class="cell-criteria-field">
-                <?= $this->AspitFood->radio('inputSettings', ['1' => '設定済', '2' => '未設定', '3' => '全て'], ['val' => '3']); ?>
+                <?php
+                $inputSettingsOptions = [
+                    ExistsFilter::NOT_EXISTS => '未設定',
+                    ExistsFilter::EXISTS     => '設定済',
+                    ExistsFilter::ALL        => '全て',
+                ];
+                ?>
+                <?= $this->AspitFood->radio('inputSettings', $inputSettingsOptions, ['val' => $searchFormData["inputSettings"]]); ?>
             </td>
         </tr>
         <tr>
@@ -125,7 +135,14 @@ use App\View\AspitFoodView;
                 営業日報出力設定
             </td>
             <td colspan="3" class="cell-criteria-field">
-                <?= $this->AspitFood->radio('outputSettings', ['1' => '設定済', '2' => '未設定', '3' => '全て'], ['val' => '3']); ?>
+                <?php
+                $outputSettingsOptions = [
+                    ExistsFilter::NOT_EXISTS => '未設定',
+                    ExistsFilter::EXISTS     => '設定済',
+                    ExistsFilter::ALL        => '全て',
+                ];
+                ?>
+                <?= $this->AspitFood->radio('outputSettings', $outputSettingsOptions, ['val' => $searchFormData["outputSettings"]]); ?>
             </td>
         </tr>
     </table>
