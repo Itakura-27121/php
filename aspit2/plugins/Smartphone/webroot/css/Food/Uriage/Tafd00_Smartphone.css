@@ -1,0 +1,97 @@
+﻿@charset "utf-8";
+/**
+ * 「販売チャネル別利益管理」スマートフォン向け画面用レイアウト調整用スタイルシート
+ *
+ * @version Rev 22.8.26  No.293 販売チャネル別利益管理機能の作成について（s-1135） 新規作成 by 白水
+ */
+
+/*region index用 */
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 250px;
+}
+
+#showHacchuCommentArea {
+    margin-left: 2px;
+}
+
+#requestAdditionFlexLeft {
+    width: 100px;
+}
+
+#resultContainer {
+    min-height: 30px;
+}
+
+#targetGetsudo {
+    margin: 7px 0;
+}
+
+#targetRangeDate {
+    margin-top: 7px;
+}
+
+#targetRangeDate * {
+    margin-bottom: 7px;
+}
+
+.tenpo-select {
+    height: auto;
+}
+
+.report-type label:nth-child(2) {
+    margin-left: 10px;
+}
+
+.report-type label:nth-child(3)::before {
+    content: '\A';
+    white-space: pre;
+}
+
+#criteriaTable input[type="radio"] {
+    position: relative;
+    top: -2px;
+    margin-right: 4px;
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#pageInfoArea_loadMeisai {
+    width: 350px;
+    padding: 5px;
+}
+
+#pageInfoTable_loadMeisai tr td {
+    height: 25px;
+}
+
+
+#detailTable_loadMeisai tbody tr td {
+    height: auto;
+}
+
+#detailTable_loadMeisai tbody tr td.cell-group {
+    background-color: #9dc0df;
+}
+
+#detailTable_loadMeisai tbody tr td.cell-meisai {
+    background-color: #d7e5f2;
+}
+
+#detailTable_loadMeisai tbody tr td.cell-plain {
+    font-size: 8pt;
+}
+
+#detailTable_loadMeisai .shokuzai-detail {
+    margin-left: 20px;
+}
+
+#detailTable_loadMeisai .hacchu-unit {
+    display: inline-block;
+    width: 150px;
+}
+
+/*endregion*/

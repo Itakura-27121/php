@@ -67,9 +67,63 @@ use App\View\AspitFoodView;
     <div class="criteria-group-content">
         <table id="criteriaTable" class="criteria-table">
             <tr>
-                <td class="criteria-cell-label">
+                <td class="criteria-cell-label" rowspan="2">
+                    対象期間
                 </td>
                 <td>
+                    <?= $this->AspitFood->radio('dateMethod', [0 => '年度指定', 1 => '月度指定', 2 => '範囲指定'], ['value' => 1, 'id' => 'idGetsudoOrRange']) ?>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <div id="targetNendo" class="display-none">
+                        <?= $this->AspitFood->numberselect('targetYear', range($searchFormData['minYear'], $searchFormData['maxYear']), ['id' => 'idTargetYear', 'val' => $searchFormData['nowYear']]); ?>
+                        <label for="shimeY_input">年度</label>
+                    </div>
+                    <div id="targetGetsudo">
+                        <?= $this->AspitFood->nengetsu('targetMonthFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['nowGetsudo'], ['getsudo' => 'true']); ?>
+                        <br>～<br>
+                        <?= $this->AspitFood->nengetsu('targetMonthTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['nowGetsudo'], ['getsudo' => 'true']); ?>
+                        <input type="hidden" name="targetMonthFrom_D" id="targetMonthFrom_D" value="01">
+                        <input type="hidden" name="targetMonthTo_D" id="targetMonthTo_D" value="01">
+                    </div>
+                    <div id="targetRangeDate" class="display-none">
+                        <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], h($searchFormData['targetDateFrom'])); ?>
+                        <div>～</div>
+                        <?= $this->AspitFood->nengappi('targetDateTo', $searchFormData['minYear'], $searchFormData['maxYear'], h($searchFormData['targetDateTo'])); ?>
+                    </div>
+                    <input type="hidden" name="stringTargetDate" id="idStringTargetDate" value="">
+                </td>
+            </tr>
+            <?php if (!$isTenpo): ?>
+                <tr>
+                    <td class="criteria-cell-label-search" id="idTenpoSearch">
+                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('tenpo'); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full tenpo-select', 'multiple' => true, 'size' => '5']); ?>
+                        <?= $this->AspitFood->hidden('tenpoFirstSelected', ['val' => '', 'id' => 'tenpoFirstSelected']); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    出力対象
+                </td>
+                <td class="report-type">
+                    <?= $this->AspitFood->radio('reportType',
+                        ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'], ['val' => '2']); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label description">
+                    固定費日割
+                    <input type="hidden" class="id" value="description_koteihihiwariOutputContents">
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('hiwariType',
+                        ['1' => 'する', '0' => 'しない'], ['val' => '1']); ?>
                 </td>
             </tr>
         </table>
@@ -82,7 +136,7 @@ use App\View\AspitFoodView;
 <div id="requestAdditionFlexContainer" class="flexbox-space-between">
     <div id="requestAdditionFlexLeft"></div>
     <div id="actionSearch" class="request-action-button text-button">
-        検索
+        検索実行
     </div>
 </div>
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
@@ -109,7 +163,19 @@ use App\View\AspitFoodView;
  */
 ?>
 <?= $this->element('description_protoCode') ?>
-
+<div class="layer-description" id="description_koteihihiwariOutputContents">
+    <div class="flexbox-space-between">
+        <div class="title-main">「固定費日割」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <div>対象期間が範囲指定の場合に、固定費（家賃、減価償却費、諸経費）を１ヶ月分から該当日数で日割するかを設定します</div>
+    </div>
+</div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
