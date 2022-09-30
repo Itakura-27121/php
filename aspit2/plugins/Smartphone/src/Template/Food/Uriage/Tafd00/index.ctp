@@ -36,11 +36,9 @@ use App\View\AspitFoodView;
 <?php else: ?>
     <li id="commandBackToTop" class="text-button command-button">ＴＯＰ</li>
     <?php if ($urlOfBackToMenu): ?>
-        <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
+        <li id="commandBackToMenu" class="text-button command-button">メニュー</li>
     <?php endif; ?>
 <?php endif; ?>
-<li id="commandKickExePreview" class="text-button command-button display-none">プレビュー<br>EXE起動</li>
-<li id="commandGotoTafd01" class="text-button command-button display-none">画面遷移</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -60,11 +58,11 @@ use App\View\AspitFoodView;
 </div>
 <div class="criteria-none-tab">
     <div class="criteria-group-header flexbox-space-between">
-        <div class="flexbox-flex-start">抽出条件</div>
+        <div class="flexbox-flex-start">検索条件</div>
         <div class="flexbox-flex-end">
             <div>
                 <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
-                    <span id="actionToggleCriteriaText">抽出条件を閉じる</span>
+                    <span id="actionToggleCriteriaText">検索条件を閉じる</span>
                     <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
                 </div>
             </div>
