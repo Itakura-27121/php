@@ -294,6 +294,16 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 //----- 以下、画面固有関数
 
 //region index用の関数（検索条件画面）
+/**
+ * 致命的エラーの表示処理。
+ *
+ * @param vCode エラーコード。
+ */
+function asShowCriticalErrorMessage(vCode) {
+    //各種ボタンを無効化してメッセージを表示する
+    $("#commandKickExePreview,#commandGotoTafd01,#commandGotoTafd02,#commandLoadHistoryLayer,#commandConfigurePdf, #actionToggleCriteria, #criteriaArea, #requestAdditionContainer").addClass("display-none");
+    asShowMainMessage(getAspitMessage(vCode));
+}
 
 /**
  * 検索条件の表示切替処理。

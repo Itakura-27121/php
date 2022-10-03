@@ -1,8 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -23,10 +20,8 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
- * @var array         $settingList
  * @version  Rev 22.8.26  No.293 販売チャネル別利益管理機能の作成について（s-1135） 新規作成 by 白水
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -36,11 +31,9 @@ use App\View\AspitFoodView;
 <?php else: ?>
     <li id="commandBackToTop" class="text-button command-button">ＴＯＰ</li>
     <?php if ($urlOfBackToMenu): ?>
-        <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
+        <li id="commandBackToMenu" class="text-button command-button">メニュー</li>
     <?php endif; ?>
 <?php endif; ?>
-<li id="commandKickExePreview" class="text-button command-button display-none">プレビュー<br>EXE起動</li>
-<li id="commandGotoTafd01" class="text-button command-button display-none">画面遷移</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
@@ -60,11 +53,11 @@ use App\View\AspitFoodView;
 </div>
 <div class="criteria-none-tab">
     <div class="criteria-group-header flexbox-space-between">
-        <div class="flexbox-flex-start">抽出条件</div>
+        <div class="flexbox-flex-start">検索条件</div>
         <div class="flexbox-flex-end">
             <div>
                 <div id="actionToggleCriteria" class="toggle-criteria-button text-button">
-                    <span id="actionToggleCriteriaText">抽出条件を閉じる</span>
+                    <span id="actionToggleCriteriaText">検索条件を閉じる</span>
                     <span id="actionToggleCriteriaSymbol" class="toggle-symbol">▲</span>
                 </div>
             </div>
@@ -73,47 +66,63 @@ use App\View\AspitFoodView;
     <div class="criteria-group-content">
         <table id="criteriaTable" class="criteria-table">
             <tr>
-                <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
+                <td class="criteria-cell-label" rowspan="2">
+                    対象期間
                 </td>
                 <td>
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
+                    <?= $this->AspitFood->radio('dateMethod', [0 => '年度指定', 1 => '月度指定', 2 => '範囲指定'], ['value' => 1, 'id' => 'idGetsudoOrRange']) ?>
                 </td>
             </tr>
-            <?php if ($settingList['名称検索可否']): ?>
+            <tr>
+                <td>
+                    <div id="targetNendo" class="display-none">
+                        <?= $this->AspitFood->numberselect('targetYear', range($searchFormData['minYear'], $searchFormData['maxYear']), ['id' => 'idTargetYear', 'val' => $searchFormData['nowYear']]); ?>
+                        <label for="shimeY_input">年度</label>
+                    </div>
+                    <div id="targetGetsudo">
+                        <?= $this->AspitFood->nengetsu('targetMonthFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['nowGetsudo'], ['getsudo' => 'true']); ?>
+                        <br>～<br>
+                        <?= $this->AspitFood->nengetsu('targetMonthTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['nowGetsudo'], ['getsudo' => 'true']); ?>
+                        <input type="hidden" name="targetMonthFrom_D" id="targetMonthFrom_D" value="01">
+                        <input type="hidden" name="targetMonthTo_D" id="targetMonthTo_D" value="01">
+                    </div>
+                    <div id="targetRangeDate" class="display-none">
+                        <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], h($searchFormData['targetDateFrom'])); ?>
+                        <div>～</div>
+                        <?= $this->AspitFood->nengappi('targetDateTo', $searchFormData['minYear'], $searchFormData['maxYear'], h($searchFormData['targetDateTo'])); ?>
+                    </div>
+                    <input type="hidden" name="stringTargetDate" id="idStringTargetDate" value="">
+                </td>
+            </tr>
+            <?php if (!$isTenpo): ?>
                 <tr>
-                    <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
+                    <td class="criteria-cell-label-search" id="idTenpoSearch">
+                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('tenpo'); ?>
+                    </td>
                     <td>
-                        ＊ <?= $this->AspitFood->text('protoName', 30, []); ?> ＊
+                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full tenpo-select', 'multiple' => true, 'size' => '5']); ?>
+                        <?= $this->AspitFood->hidden('tenpoFirstSelected', ['val' => '', 'id' => 'tenpoFirstSelected']); ?>
                     </td>
                 </tr>
             <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label">
-                    表示件数
+                    出力対象
                 </td>
-                <td class="cell-criteria-field">
-                    <?= $this->AspitFood->select('pageLimit', PageLimit::getLimitedList(), ['val' => h($searchFormData['pageLimit'])]); ?>
-                    件
+                <td class="report-type">
+                    <?= $this->AspitFood->radio('reportType',
+                        ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'], ['val' => '2']); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label description">
+                    固定費日割
+                    <input type="hidden" class="id" value="description_koteihihiwariOutputContents">
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('hiwariType',
+                        ['1' => 'する', '0' => 'しない'], ['val' => '1']); ?>
                 </td>
             </tr>
         </table>
@@ -126,36 +135,16 @@ use App\View\AspitFoodView;
 <div id="requestAdditionFlexContainer" class="flexbox-space-between">
     <div id="requestAdditionFlexLeft"></div>
     <div id="actionSearch" class="request-action-button text-button">
-        検索
+        検索実行
     </div>
-</div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_kickExePreview" value="kickExePreview">
-    <input type="button" id="dummy_loadHistoryLayer" value="loadHistoryLayer">
-    <input type="button" id="dummy_gotoTafd01" value="gotoTafd01">
-    <input type="button" id="dummy_gotoTafd02" value="gotoTafd02">
-
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- * エレメント取り込みの場合は省略することもできます。
- * 省略した場合は、最初の押下時にAjaxで読み込みます。
- */
-?>
 <?= $this->element('description_protoCode') ?>
-<div class="layer-description" id="description_protoName">
+<div class="layer-description" id="description_koteihihiwariOutputContents">
     <div class="flexbox-space-between">
-        <div class="title-main">「名称(サンプル用)」の説明</div>
+        <div class="title-main">「固定費日割」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -163,22 +152,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        LIKE検索用の名称を指定します
-    </div>
-</div>
-<div class="layer-description" id="description_amount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create('now')->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
+        <div>対象期間が範囲指定の場合に、固定費（家賃、減価償却費、諸経費）を１ヶ月分から該当日数で日割するかを設定します</div>
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
