@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -42,7 +41,7 @@ use App\View\AspitFoodView;
                     <td class="<?= $row['プロトタイプCD'] == "1" ? "outputSettings_0" : "outputSettings" ?>">
                         <input type="button" id="dummy_loadLayerView05" value="loadLayerView05">
                     </td>
-                    <?php if($row['プロトタイプCD'] == "1"): ?>
+                    <?php if ($row['プロトタイプCD'] == "1"): ?>
                         <td colspan="2" class="tenpoCode_0">
                             <span>企業基本設定</span>
                             <input type="hidden" name="key" value="<?= h($key) ?>"/>

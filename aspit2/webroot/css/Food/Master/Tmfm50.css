@@ -110,6 +110,7 @@
 #settingTargetArea {
     display: flex;
 }
+
 #settingTarget {
     padding: 10px;
     width: 270px;
@@ -118,43 +119,54 @@
     background-color: #ea5c52;
     color: white;
 }
+
 #copyButton {
     margin-left: 10px;
     height: 60px;
     width: 90px;
 }
+
 #copyFrom {
     width: 270px;
     height: 10px;
 }
+
 #copyArrow {
     padding: 20px;
     font-size: large;
 }
+
 #copyTo {
     width: 270px;
     height: 10px;
 }
+
 #detailArea_loadLayerView03 {
     text-align: center;
 }
-#categoryCode{
+
+#categoryCode {
     width: 80px;
     text-align: left;
 }
-#categoryName{
+
+#categoryName {
     width: 270px;
 }
-#meisaiType{
+
+#meisaiType {
     width: 200px;
 }
-#displayOrder{
+
+#displayOrder {
     width: 55px;
 }
-#displayControl{
+
+#displayControl {
     width: 55px;
 }
-#delete{
+
+#delete {
     width: 55px;
 }
 
@@ -190,15 +202,30 @@
 
 /*region loadLayerView04用 */
 #layerContainer_loadLayerView04 {
-    width: 600px;
+    width: 710px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerView04 {
-    width: 80px;
+#detailArea_loadLayerView04 {
+    text-align: center;
+}
+
+#meisaiCode {
+    text-align: left;
+}
+
+#actionRowInsert_loadLayerView04 {
+    width: 70px;
     height: 25px;
     margin: 15px;
+}
+
+#actionInsert_loadLayerView04 {
+    width: 80px;
+    height: 60px;
+    margin: 15px;
+    background-color: #ff0000;
 }
 
 /*endregion*/

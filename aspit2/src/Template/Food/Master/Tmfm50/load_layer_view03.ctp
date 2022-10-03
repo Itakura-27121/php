@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -36,36 +35,36 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerView03', 'type' => 'post']); ?>
         <div id="settingTargetArea">
             <?php //if(初期表示): ?>
-                <div id="settingTarget">
-                    企業基本設定
-                </div>
-                <div>
-                    <input type="button" id="copyButton" value="複写登録">
-                </div>
+            <div id="settingTarget">
+                企業基本設定
+            </div>
+            <div>
+                <input type="button" id="copyButton" value="複写登録">
+            </div>
             <?php //else: ?>
-                <table id="copyFrom" class="criteria-table">
-                    <tbody>
-                        <tr>
-                            <td class="criteria-cell-label">複写元</td>
-                        </tr>
-                        <tr>
-                            <td>設定単位</td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div id="copyArrow"> → </div>
-                <table id="copyTo" class="criteria-table">
-                    <tbody>
-                        <tr>
-                            <td class="criteria-cell-label">複写先</td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <?= $this->AspitFood->select('copyToTenpo', ['id' => 'name_loadLayerView03', 'class' => 'width-full']); ?>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <table id="copyFrom" class="criteria-table">
+                <tbody>
+                <tr>
+                    <td class="criteria-cell-label">複写元</td>
+                </tr>
+                <tr>
+                    <td>設定単位</td>
+                </tr>
+                </tbody>
+            </table>
+            <div id="copyArrow"> →</div>
+            <table id="copyTo" class="criteria-table">
+                <tbody>
+                <tr>
+                    <td class="criteria-cell-label">複写先</td>
+                </tr>
+                <tr>
+                    <td>
+                        <?= $this->AspitFood->select('copyToTenpo', ['id' => 'name_loadLayerView03', 'class' => 'width-full']); ?>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
             <?php //endif; ?>
         </div>
         <div id="actionResetCriteria" class="reset-criteria-button text-button">
@@ -74,89 +73,89 @@ use App\View\AspitFoodView;
         <div id="detailArea_loadLayerView03">
             <table id="criteriaTable_loadLayerView03" class="criteria-table">
                 <tbody>
-                    <tr>
-                        <td class="criteria-cell-label">カテゴリコード</td>
-                        <td class="criteria-cell-label">カテゴリ名称</td>
-                        <td class="criteria-cell-label">明細種類</td>
-                        <td class="criteria-cell-label">入力項目</td>
-                        <td class="criteria-cell-label">表示順</td>
-                        <td class="criteria-cell-label">表示制御</td>
-                        <td class="criteria-cell-label">削除</td>
-                    </tr>
-                    <?php //foreach ($pagingData->data as $key => $row): ?>
-                        <tr>
-                            <td id="categoryCode">
-                                1
-                            </td>
-                            <td>
-                                <?= $this->AspitFood->text('categoryName', 20, ['id' => 'categoryName_loadLayerView03', 'class' => 'width-full']); ?>
-                            </td>
-                            <td>
-                                <?= $this->AspitFood->select('meisaiType', ['0' => 'meisaiType'], ['class' => 'width-full']); ?>
-                            </td>
-                            <td>
-                                <?= $this->AspitFood->checkbox('displayControl'); ?>名称
-                                <?= $this->AspitFood->checkbox('displayControl'); ?>件数
-                                <?= $this->AspitFood->checkbox('displayControl'); ?>金額
-                            </td>
-                            <td class="displayOrder">
-                                <?= $this->AspitFood->text('displayOrder', 2, ['id' => 'displayOrder_loadLayerView03', 'class' => 'numeric-2']); ?>
-                            </td>
-                            <td class="displayControl">
-                                <?= $this->AspitFood->checkbox('displayControl'); ?>
-                            </td>
-                            <td class="delete">
-                                <?= $this->AspitFood->checkbox('delete'); ?>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td id="categoryCode">
-                                2
-                            </td>
-                            <td>
-                                <?= $this->AspitFood->text('categoryName', 20, ['id' => 'categoryName_loadLayerView03', 'class' => 'width-full']); ?>
-                            </td>
-                            <td>
-                                <?= $this->AspitFood->select('meisaiType', ['1' => 'meisaiType'], ['class' => 'width-full']); ?>
-                            </td>
-                            <td>
+                <tr>
+                    <td class="criteria-cell-label">カテゴリコード</td>
+                    <td class="criteria-cell-label">カテゴリ名称</td>
+                    <td class="criteria-cell-label">明細種類</td>
+                    <td class="criteria-cell-label">入力項目</td>
+                    <td class="criteria-cell-label">表示順</td>
+                    <td class="criteria-cell-label">表示制御</td>
+                    <td class="criteria-cell-label">削除</td>
+                </tr>
+                <?php //foreach ($pagingData->data as $key => $row): ?>
+                <tr>
+                    <td id="categoryCode">
+                        1
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('categoryName', 20, ['id' => 'categoryName_loadLayerView03', 'class' => 'width-full']); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('meisaiType', ['0' => 'meisaiType'], ['class' => 'width-full']); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->checkbox('displayControl'); ?>名称
+                        <?= $this->AspitFood->checkbox('displayControl'); ?>件数
+                        <?= $this->AspitFood->checkbox('displayControl'); ?>金額
+                    </td>
+                    <td class="displayOrder">
+                        <?= $this->AspitFood->text('displayOrder', 2, ['id' => 'displayOrder_loadLayerView03', 'class' => 'numeric-2']); ?>
+                    </td>
+                    <td class="displayControl">
+                        <?= $this->AspitFood->checkbox('displayControl'); ?>
+                    </td>
+                    <td class="delete">
+                        <?= $this->AspitFood->checkbox('delete'); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td id="categoryCode">
+                        2
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('categoryName', 20, ['id' => 'categoryName_loadLayerView03', 'class' => 'width-full']); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('meisaiType', ['1' => 'meisaiType'], ['class' => 'width-full']); ?>
+                    </td>
+                    <td>
 
-                            </td>
-                            <td class="displayOrder">
-                                <?= $this->AspitFood->text('displayOrder', 2, ['id' => 'displayOrder_loadLayerView03', 'class' => 'numeric-2']); ?>
-                            </td>
-                            <td class="displayControl">
-                                <?= $this->AspitFood->checkbox('displayControl'); ?>
-                            </td>
-                            <td class="delete">
-                                <?= $this->AspitFood->checkbox('delete'); ?>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <?= $this->AspitFood->text('categoryCode', 2, ['id' => 'categoryCode_loadLayerView03', 'class' => 'numeric-2']); ?>
-                            </td>
-                            <td>
-                                <?= $this->AspitFood->text('categoryName', 20, ['id' => 'categoryName_loadLayerView03', 'class' => 'width-full']); ?>
-                            </td>
-                            <td>
-                                <?= $this->AspitFood->select('meisaiType', ['1' => 'meisaiType'], ['class' => 'width-full']); ?>
-                            </td>
-                            <td>
-                                2明細
-                                <input type="button" id="dummy_loadLayerView04" value="loadLayerView04">
-                            </td>
-                            <td class="displayOrder">
-                                <?= $this->AspitFood->text('displayOrder', 2, ['id' => 'displayOrder_loadLayerView03', 'class' => 'numeric-2']); ?>
-                            </td>
-                            <td class="displayControl">
-                                <?= $this->AspitFood->checkbox('displayControl'); ?>
-                            </td>
-                            <td class="delete">
-                                <?= $this->AspitFood->checkbox('delete'); ?>
-                            </td>
-                        </tr>
-                    <?php //endforeach; ?>
+                    </td>
+                    <td class="displayOrder">
+                        <?= $this->AspitFood->text('displayOrder', 2, ['id' => 'displayOrder_loadLayerView03', 'class' => 'numeric-2']); ?>
+                    </td>
+                    <td class="displayControl">
+                        <?= $this->AspitFood->checkbox('displayControl'); ?>
+                    </td>
+                    <td class="delete">
+                        <?= $this->AspitFood->checkbox('delete'); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <?= $this->AspitFood->text('categoryCode', 2, ['id' => 'categoryCode_loadLayerView03', 'class' => 'numeric-2']); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('categoryName', 20, ['id' => 'categoryName_loadLayerView03', 'class' => 'width-full']); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('meisaiType', ['1' => 'meisaiType'], ['class' => 'width-full']); ?>
+                    </td>
+                    <td>
+                        2明細
+                        <input type="button" id="dummy_loadLayerView04" value="loadLayerView04">
+                    </td>
+                    <td class="displayOrder">
+                        <?= $this->AspitFood->text('displayOrder', 2, ['id' => 'displayOrder_loadLayerView03', 'class' => 'numeric-2']); ?>
+                    </td>
+                    <td class="displayControl">
+                        <?= $this->AspitFood->checkbox('displayControl'); ?>
+                    </td>
+                    <td class="delete">
+                        <?= $this->AspitFood->checkbox('delete'); ?>
+                    </td>
+                </tr>
+                <?php //endforeach; ?>
                 </tbody>
             </table>
             <div class="flexbox-space-between">
