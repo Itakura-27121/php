@@ -110,7 +110,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('tenpoName', 30, []); ?>
                     </div>
                     <div id="tenpoNameMethodArea">
-                        <?= $this->AspitFood->radio('employeeNameMethod', NameMethod::getList()); ?>
+                        <?= $this->AspitFood->radio('tenpoNameMethod', NameMethod::getList()); ?>
                     </div>
                 </div>
             </td>
@@ -120,14 +120,7 @@ use App\View\AspitFoodView;
                 入力設定
             </td>
             <td colspan="3" class="cell-criteria-field">
-                <?php
-                $inputSettingsOptions = [
-                    ExistsFilter::NOT_EXISTS => '未設定',
-                    ExistsFilter::EXISTS     => '設定済',
-                    ExistsFilter::ALL        => '全て',
-                ];
-                ?>
-                <?= $this->AspitFood->radio('inputSettings', $inputSettingsOptions, ['val' => $searchFormData["inputSettings"]]); ?>
+                <?= $this->AspitFood->radio('inputSettings', ExistsFilter::getList109()); ?>
             </td>
         </tr>
         <tr>
@@ -135,14 +128,7 @@ use App\View\AspitFoodView;
                 営業日報出力設定
             </td>
             <td colspan="3" class="cell-criteria-field">
-                <?php
-                $outputSettingsOptions = [
-                    ExistsFilter::NOT_EXISTS => '未設定',
-                    ExistsFilter::EXISTS     => '設定済',
-                    ExistsFilter::ALL        => '全て',
-                ];
-                ?>
-                <?= $this->AspitFood->radio('outputSettings', $outputSettingsOptions, ['val' => $searchFormData["outputSettings"]]); ?>
+                <?= $this->AspitFood->radio('outputSettings', ExistsFilter::getList109()); ?>
             </td>
         </tr>
     </table>
