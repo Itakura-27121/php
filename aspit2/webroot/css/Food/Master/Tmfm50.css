@@ -17,7 +17,7 @@
 
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
-    width: 105px;
+    width: 110px;
 }
 
 /*抽出条件列*/
@@ -187,15 +187,32 @@
 
 /*region loadLayerView05用 */
 #layerContainer_loadLayerView05 {
-    width: 600px;
+    width: 810px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerView05 {
+#detailArea_loadLayerView05 {
+    text-align: center;
+}
+
+#outputCategoryCode {
     width: 80px;
+    text-align: left;
+}
+
+
+#actionRowInsert_loadLayerView05 {
+    width: 70px;
     height: 25px;
     margin: 15px;
+}
+
+#actionInsert_loadLayerView05 {
+    width: 80px;
+    height: 60px;
+    margin: 15px;
+    background-color: #ff0000;
 }
 
 /*endregion*/
