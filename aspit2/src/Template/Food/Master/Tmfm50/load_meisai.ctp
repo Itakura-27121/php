@@ -36,18 +36,10 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                <?php if($row['プロトタイプCD'] == "1"): ?>
-                    <td class="inputSettings_0">
-                <?php else: ?>
-                    <td class="inputSettings">
-                <?php endif; ?>
+                    <td class="<?= $row['プロトタイプCD'] == "1" ? "inputSettings_0" : "inputSettings" ?>">
                         <input type="button" id="dummy_loadLayerView03" value="loadLayerView03">
                     </td>
-                <?php if($row['プロトタイプCD'] == "1"): ?>
-                    <td class="outputSettings_0">
-                <?php else: ?>
-                    <td class="outputSettings">
-                <?php endif; ?>
+                    <td class="<?= $row['プロトタイプCD'] == "1" ? "outputSettings_0" : "outputSettings" ?>">
                         <input type="button" id="dummy_loadLayerView05" value="loadLayerView05">
                     </td>
                     <?php if($row['プロトタイプCD'] == "1"): ?>
