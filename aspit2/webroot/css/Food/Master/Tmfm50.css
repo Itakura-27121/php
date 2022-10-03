@@ -202,15 +202,30 @@
 
 /*region loadLayerView04用 */
 #layerContainer_loadLayerView04 {
-    width: 600px;
+    width: 710px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerView04 {
-    width: 80px;
+#detailArea_loadLayerView04 {
+    text-align: center;
+}
+
+#meisaiCode {
+    text-align: left;
+}
+
+#actionRowInsert_loadLayerView04 {
+    width: 70px;
     height: 25px;
     margin: 15px;
+}
+
+#actionInsert_loadLayerView04 {
+    width: 80px;
+    height: 60px;
+    margin: 15px;
+    background-color: #ff0000;
 }
 
 /*endregion*/
