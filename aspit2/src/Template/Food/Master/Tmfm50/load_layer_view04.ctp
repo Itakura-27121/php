@@ -88,11 +88,11 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
             <div class="flexbox-space-between">
-                <div class="flexbox-flex-start">
-                    <div id="actionRowInsert_loadLayerView04" class="request-action-button text-button">行追加</div>
+                <div id="actionRowInsert_loadLayerView04" class="request-action-button text-button">
+                    行追加
                 </div>
-                <div class="flexbox-flex-end">
-                    <div id="actionInsert_loadLayerView04" class="request-action-button text-button">一時保存</div>
+                <div id="actionInsert_loadLayerView04" class="request-action-button text-button">
+                    一時保存
                 </div>
             </div>
         </div>
