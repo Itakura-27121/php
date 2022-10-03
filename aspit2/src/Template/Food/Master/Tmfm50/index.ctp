@@ -1,8 +1,8 @@
 <?php
 //インポート
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\NameMethod;
 use App\Common\Enum\PageLimit;
 use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
@@ -34,7 +34,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-    <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
+<li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
