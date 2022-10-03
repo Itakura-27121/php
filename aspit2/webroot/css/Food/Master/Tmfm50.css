@@ -249,15 +249,52 @@
 
 /*region loadLayerView06用 */
 #layerContainer_loadLayerView06 {
-    width: 600px;
+    width: 560px;
     height: auto;
     padding: 10px;
 }
 
+#settingTarget_loadLayerView06 {
+    padding: 10px;
+    margin-bottom: 10px;
+    height: 15px;
+    text-align: left;
+    background-color: #ea5c52;
+    color: white;
+}
+
+#criteriaTable_loadLayerView06 {
+    margin-bottom: 15px;
+}
+
+#detailArea_loadLayerView06 {
+    text-align: center;
+}
+
+#meisaiCode_loadLayerView06 {
+    width: 80px;
+    text-align: left;
+}
+
+#meisaiName_loadLayerView06 {
+    width: 270px;
+}
+
+#categoryName_loadLayerView06 {
+    text-align: left;
+}
+
+#actionGroupInsert_loadLayerView06 {
+    width: 105px;
+    height: 30px;
+    margin: 10px;
+}
+
 #actionInsert_loadLayerView06 {
     width: 80px;
-    height: 25px;
-    margin: 15px;
+    height: 60px;
+    margin: 10px;
+    background-color: #ff0000;
 }
 
 /*endregion*/
