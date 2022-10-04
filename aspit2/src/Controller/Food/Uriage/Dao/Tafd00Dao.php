@@ -366,12 +366,13 @@ SQL;
     /**
      * 明細の詳細情報リストを取得する。
      *
-     * @param array  $requestData 画面からのリクエストデータ
-     * @param string $pageCode    ページセレクトの選択値（企業CD or 企業CD+店舗CD）
+     * @param array  $requestData  画面からのリクエストデータ
+     * @param string $pageCode     ページセレクトの選択値（企業CD or 企業CD+店舗CD）
+     * @param bool   $isSmartphone スマートフォンの場合true
      * @return array 明細の詳細情報リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDetailList(array $requestData, string $pageCode): array
+    public function selectDetailList(array $requestData, string $pageCode, bool $isSmartphone): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -381,19 +382,29 @@ SELECT
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [企業CD] = :kigyoCode
- AND [店舗CD] = :tenpoCode
  ORDER BY
  [企業CD]
 ,[店舗CD]
 ,[販売チャネルCD]
 SQL;
 
+        if (!$isSmartphone) {
+            //スマホ時企業のみで絞込
+            $sql = str_replace(' AND [企業CD] = :kigyoCode', <<<REPLACE
+ AND [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+REPLACE
+                , $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
-        $stmt->bindIntValue('tenpoCode', $pageCode);
+        if (!$isSmartphone) {
+            $stmt->bindIntValue('tenpoCode', $pageCode);
+        }
 
         //複数項目取得
         return $stmt->selectArrayData();;
