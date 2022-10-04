@@ -182,7 +182,7 @@ class Tafd00Controller extends BaseAspitUriageController
                     }
                 }
 
-                $detailList = $dao->selectDetailList($requestData, $pageCode);
+                $detailList = $dao->selectDetailList($requestData, $pageCode, $this->isSmartphone());
                 $this->logger->debug('Tafd00Controller->loadMeisai：$detailList=' . var_export($detailList, TRUE));
                 if ($detailList) {
                     //・レコード取得ＯＫ
@@ -269,13 +269,13 @@ class Tafd00Controller extends BaseAspitUriageController
         $targetDateFromTo = $this->getTargetDateFromTo($requestData);
 
         $requestData += [
-            'targetDateText'    => $targetDateFromTo['targetDateText'],
-            'targetDateFrom'    => $targetDateFromTo['from'],
-            'targetDateTo'      => $targetDateFromTo['to'],
-            'fcmode'            => $this->getFCMode(),
-            'tenpoKubun'        => $this->getTenpoKubun(),
-            'baseDate'          => $this->getBaseDate(),
-            'isTenpo'           => $this->isTenpo(),
+            'targetDateText' => $targetDateFromTo['targetDateText'],
+            'targetDateFrom' => $targetDateFromTo['from'],
+            'targetDateTo'   => $targetDateFromTo['to'],
+            'fcmode'         => $this->getFCMode(),
+            'tenpoKubun'     => $this->getTenpoKubun(),
+            'baseDate'       => $this->getBaseDate(),
+            'isTenpo'        => $this->isTenpo(),
         ];
         $dao = new Tafd00Dao($this);
         $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS);

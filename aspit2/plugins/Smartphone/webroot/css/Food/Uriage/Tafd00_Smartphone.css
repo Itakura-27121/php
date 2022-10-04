@@ -68,9 +68,8 @@
     height: 25px;
 }
 
-
-#detailTable_loadMeisai tbody tr td {
-    height: auto;
+.list-area {
+    height: 55px;
 }
 
 #detailTable_loadMeisai tbody tr td.cell-group {
@@ -92,6 +91,60 @@
 #detailTable_loadMeisai .hacchu-unit {
     display: inline-block;
     width: 150px;
+}
+
+#detailTable_loadMeisai_smartphone {
+    width: 100%;
+}
+
+.criteria-cell-label {
+    width: 100%;
+}
+
+.tenpo-container {
+    font-size: 16px
+}
+
+.sales-uriage-cell {
+    background-color: #ffc1c3;
+}
+
+.sales-channel-name-list::after {
+    content: '\A';
+    white-space: pre;
+}
+
+.tenpo-list-text, .sales-uriage-text {
+    margin-left: 16px;
+}
+
+.arrow-adjustment {
+    top: 9px;
+}
+
+.detail-line td {
+    height: 35px;
+    background-color: #FFFFFF;
+}
+
+.detail-header td {
+    text-align: center;
+    color: white;
+    background-color: #ff7c80;
+}
+
+.detail-text td:nth-child(2),
+.detail-text td:nth-child(3) {
+    text-align: right;
+}
+
+.uriage-text {
+    display: inline-block;
+    width: 80px;
+}
+
+.uriage-ratio {
+    margin-left: 7px;
 }
 
 /*endregion*/
