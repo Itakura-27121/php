@@ -25,12 +25,12 @@ use App\View\AspitFoodView;
 $tenpoDetailList = [];
 $totalAndKoteihiList = [];
 foreach ($pageList as $tenpoCode => $tenpoName) {
-    $tenpoDetailList += [$tenpoName => []];
+    $tenpoDetailList += [$tenpoCode => []];
     $totalAndKoteihiList += [$tenpoName => []];
     $count = 1;
     foreach ($detailList as $row) {
         if ($row['店舗CD'] === (string)$tenpoCode) {
-            $tenpoDetailList[$tenpoName] += [
+            $tenpoDetailList[$tenpoCode] += [
                 $count => $row,
             ];
             if ($count === 1) {
@@ -90,7 +90,7 @@ foreach ($pageList as $tenpoCode => $tenpoName) {
             </tr>
             </thead>
             <tbody class="detail-item-row display-none">
-            <?php foreach ($tenpoDetailList[$tenpoName] as $item): ?>
+            <?php foreach ($tenpoDetailList[$tenpoCode] as $item): ?>
                 <tr>
                     <td class="sales-uriage-cell" colspan="3">
                         <div class="flexbox-space-between">
@@ -167,27 +167,27 @@ foreach ($pageList as $tenpoCode => $tenpoName) {
                 <td>金額</td>
                 <td>売上比</td>
             </tr>
-            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode . '-total') ?> display-none">
+            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode) ?>-total display-none">
                 <td>原価額</td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['合計原価額'], 2, '.', ',')) ?></td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['合計原価率'], 2)) ?>%</td>
             </tr>
-            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode . '-total') ?> display-none">
+            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode) ?>-total display-none">
                 <td>人件費</td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['合計人件費'])) ?></td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['合計人件費率'], 2)) ?>%</td>
             </tr>
-            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode . '-total') ?> display-none">
+            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode) ?>-total display-none">
                 <td>包材代</td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['合計包材代'])) ?></td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['合計包材代率'], 2)) ?>%</td>
             </tr>
-            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode . '-total') ?> display-none">
+            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode) ?>-total display-none">
                 <td>販売手数料</td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['合計販売手数料'])) ?></td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['合計販売手数料率'], 2)) ?>%</td>
             </tr>
-            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode . '-total') ?> display-none">
+            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode) ?>-total display-none">
                 <td>限界利益額</td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['合計限界利益額'])) ?></td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['合計限界利益率'], 2)) ?>%</td>
@@ -208,32 +208,32 @@ foreach ($pageList as $tenpoCode => $tenpoName) {
                     </div>
                 </td>
             </tr>
-            <tr class="detail-line detail-header detail-item-<?= h($tenpoCode . '-other') ?> display-none">
+            <tr class="detail-line detail-header detail-item-<?= h($tenpoCode) ?>-other display-none">
                 <td></td>
                 <td>金額</td>
                 <td>売上比</td>
             </tr>
-            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode . '-other') ?> display-none">
+            <tr class="detail-line detail-text detail-item-detail-item-<?= h($tenpoCode) ?>-other display-none">
                 <td>家賃</td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['家賃'])) ?></td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['家賃率'], 2)) ?>%</td>
             </tr>
-            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode . '-other') ?> display-none">
+            <tr class="detail-line detail-text detail-item-detail-item-<?= h($tenpoCode) ?>-other display-none">
                 <td>減価償却費</td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['減価償却費'])) ?></td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['減価償却費率'], 2)) ?>%</td>
             </tr>
-            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode . '-other') ?> display-none">
+            <tr class="detail-line detail-text detail-item-detail-item-<?= h($tenpoCode) ?>-other display-none">
                 <td>諸経費</td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['諸経費'])) ?></td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['諸経費率'], 2)) ?>%</td>
             </tr>
-            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode . '-other') ?> display-none">
+            <tr class="detail-line detail-text detail-item-detail-item-<?= h($tenpoCode) ?>-other display-none">
                 <td>固定費合計</td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['固定費'])) ?></td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['固定費率'], 2)) ?>%</td>
             </tr>
-            <tr class="detail-line detail-text detail-item-<?= h($tenpoCode . '-other') ?> display-none">
+            <tr class="detail-line detail-text detail-item-detail-item-<?= h($tenpoCode) ?>-other display-none">
                 <td>営業利益</td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['営業利益'])) ?></td>
                 <td><?= h(number_format($totalAndKoteihiList[$tenpoName]['営業利益率'], 2)) ?>%</td>
