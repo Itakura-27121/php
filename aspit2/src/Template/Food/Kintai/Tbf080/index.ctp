@@ -158,6 +158,23 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         <?php endif; ?>
+        <?php if (trim($isAspit) === "1"): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    <label class="description">
+                        従業員マスタ
+                        <input type="hidden" class="id" value="description_jugyoinMaster">
+                    </label>
+                </td>
+                <td>
+                    <?php if (array_key_exists('jugyoinMaster', $searchFormData)): ?>
+                        <?= $this->AspitFood->radio('jugyoinMaster', ['0' => '締解除時に戻す', '1' => '締解除時に戻さない'], ['val' => $searchFormData['jugyoinMaster']]) ?>
+                    <?php else: ?>
+                        <?= $this->AspitFood->radio('jugyoinMaster', ['0' => '締解除時に戻す', '1' => '締解除時に戻さない'], ['val' => '0']) ?>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endif; ?>
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
@@ -181,3 +198,27 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+<div class="layer-description" id="description_jugyoinMaster">
+    <div class="flexbox-space-between">
+        <div class="title-main">「従業員マスタ」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        ■締解除時に戻す
+        <br>
+        締解除を行った時点での従業員マスタの内容に戻ります。
+        <br>
+        ただし、バックアップデータが存在しない場合は現在の従業員マスタのままとなります。
+        <br>
+        ■締解除時に戻さない
+        <br>
+        締解除した際に戻った従業員マスタのままとなります。
+
+    </div>
+</div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
