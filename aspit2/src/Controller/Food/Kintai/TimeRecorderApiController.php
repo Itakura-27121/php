@@ -39,11 +39,12 @@ use Cake\Event\Event;
  * @version  Rev 21.1.27  【保守対応】No.225 タイムレコーダーが起動しない by 松尾
  * @version  Rev 21.3.26  No.200 静脈打刻のセキュリティ強化（s-1079） No.225の対応内容に不足があったため追加対応 by 松尾
  * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
+ * @version  Rev 22.10.5  【保守対応】V2A9-440 7/12に打刻したのに7/11に実績が出来ている件（help-8262） by 松尾
  */
 class TimeRecorderApiController extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '21.1.27';
+    const REVISION = '22.10.5';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -708,22 +709,13 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                     $requestData["targetDate"] = $requestData["hidToday"];
                 }
 
-                // ▼▼▼▼▼【Rev 20.5.28 保守調査用】▼▼▼▼▼
-                if (($requestData["hidKigyoCode"] === '1812004' || $requestData["hidKigyoCode"] === '72817343') &&
-                    $requestData["hidDakokuKubun"] === DakokuKubun::IN &&
+                // ▼▼▼▼▼【Rev 22.10.5 保守調査用】▼▼▼▼▼
+                if ($requestData["hidDakokuKubun"] === DakokuKubun::IN &&
                     $requestData["targetDate"] !== date_create_immutable($requestData["hidDakokuTime"])->format(DateTimeUtility::DATE)) {
-                    //特定企業かつ出勤打刻の際、打刻年月日と打刻日付が異なる場合、ログ出力
-
-                    $this->logger->info('【保守対応】打刻履歴が反映されていない調査用ログ 企業CD：【' . $requestData["hidKigyoCode"] . '】' .
-                        '　社員CD：【' . $requestData["hidEmployeeCode"] . '】' .
-                        '　登録予定年月日：【' . $requestData["targetDate"] . '】' .
-                        '　PHP本日：【' . $requestData["hidToday"] . '】' .
-                        '　PHP昨日：【' . $requestData["hidYesterday"] . '】' .
-                        '　登録打刻日時：【' . $requestData["hidDakokuTime"] . '】' .
-                        '　サーバー時間：【' . date_create_immutable()->format(DateTimeUtility::DATE_TIME) . '】' .
-                        '　昨日判定フラグ：【' . $requestData["hidYesterdayFlg"] . '】');
+                    //打刻年月日と打刻日付が異なる場合、ログ出力
+                    $this->logger->info('【調査用ログ】' . var_export($request, TRUE));
                 }
-                // ▲▲▲▲▲【Rev 20.5.28 保守調査用】▲▲▲▲▲
+                // ▲▲▲▲▲【Rev 22.10.5 保守調査用】▲▲▲▲▲
 
                 // 打刻ファイル登録
                 $tmpResultCode = $this->transaction(function () use ($tbf230Dao, $requestData) {
