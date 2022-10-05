@@ -203,6 +203,24 @@ function afOnloadOnce() { // jshint ignore:line
      * ※スマートフォンの場合のみ有効
      */
     if (aspit.isSmartphone()) {
+        /*--------------------
+         * 三角アイコン押下による詳細情報表示切替イベント割り当て
+         */
+        var xGetToggleTarget = function (vObj) {
+            var xKey = $(vObj).data("key");
+            var xTarget = $(vObj).data("target");
+            var xClass = "";
+            if (xTarget === "tenpo") {
+                xClass = ".detail-item-row";
+            } else {
+                var xid = $(vObj).data("id");
+                xClass = ".detail-item-" + xKey + "-" + xid;
+            }
+
+            return $("#detailTable_loadMeisai_smartphone_" + xKey).find(xClass);
+        };
+        aspit.addArrowButtonClickEvent(xGetToggleTarget);
+
         $(document).scroll(function () {
             asScroll_loadMeisai();
 
