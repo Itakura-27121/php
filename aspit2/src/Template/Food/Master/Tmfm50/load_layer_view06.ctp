@@ -38,16 +38,17 @@ use App\View\AspitFoodView;
             企業基本設定 出力カテゴリコード:4
         </div>
         <div id="detailArea_loadLayerView06">
-            <table id="criteriaTable_loadLayerView06" class="criteria-table">
+            <table id="criteriaTable0_loadLayerView06" class="criteria-table criteriaTable_loadLayerView06">
                 <tbody>
                 <tr>
-                    <td id="meisaiCode_loadLayerView06" class="criteria-cell-label">明細1</td>
+                    <td id="meisaiCode0_loadLayerView06" class="criteria-cell-label categoryCode">明細1</td>
                     <td colspan="2">
                         <div class="flexbox-space-between">
-                            <?= $this->AspitFood->text('meisaiName_loadLayerView06', 20, ['id' => 'meisaiName_loadLayerView06', 'class' => 'width-full']); ?>
-                            <label>削除<?= $this->AspitFood->checkbox('delete'); ?></label>
+                            <?= $this->AspitFood->text('meisaiName0_loadLayerView06', 20, ['id' => 'meisaiName0_loadLayerView06', 'class' => 'meisaiName_loadLayerView06']); ?>
+                            <label>削除<?= $this->AspitFood->checkbox('delete0_loadLayerView06'); ?></label>
                         </div>
                     </td>
+                </tr>
                 <tr>
                     <td class="criteria-cell-label">設定</td>
                     <td class="criteria-cell-label">カテゴリコード</td>
@@ -58,10 +59,10 @@ use App\View\AspitFoodView;
                     <td>
                         <?= $this->AspitFood->checkbox('setting_loadLayerView06'); ?>
                     </td>
-                    <td id="categoryCode">
+                    <td id="categoryCode0_0_loadLayerView06" class="categoryCode">
                         1
                     </td>
-                    <td id="categoryName_loadLayerView06">
+                    <td id="categoryName0_0_loadLayerView06" class="categoryName_loadLayerView06">
                         JCB
                     </td>
                 </tr>
@@ -69,26 +70,27 @@ use App\View\AspitFoodView;
                     <td>
                         <?= $this->AspitFood->checkbox('setting_loadLayerView06'); ?>
                     </td>
-                    <td id="categoryCode">
+                    <td id="categoryCode0_1_loadLayerView06" class="categoryCode">
                         2
                     </td>
-                    <td id="categoryName_loadLayerView06">
+                    <td id="categoryName0_1_loadLayerView06" class="categoryName_loadLayerView06">
                         小口明細
                     </td>
                 </tr>
                 <?php //endforeach; ?>
                 </tbody>
             </table>
-            <table id="criteriaTable_loadLayerView06" class="criteria-table">
+            <table id="criteriaTable1_loadLayerView06" class="criteria-table criteriaTable_loadLayerView06">
                 <tbody>
                 <tr>
-                    <td id="meisaiCode_loadLayerView06" class="criteria-cell-label">明細2</td>
+                    <td id="meisaiCode1_loadLayerView06" class="criteria-cell-label categoryCode">明細2</td>
                     <td colspan="2">
                         <div class="flexbox-space-between">
-                            <?= $this->AspitFood->text('meisaiName_loadLayerView06', 20, ['id' => 'meisaiName_loadLayerView06', 'class' => 'width-full']); ?>
-                            <label>削除<?= $this->AspitFood->checkbox('delete'); ?></label>
+                            <?= $this->AspitFood->text('meisaiName1_loadLayerView06', 20, ['id' => 'meisaiName1_loadLayerView06', 'class' => 'meisaiName_loadLayerView06']); ?>
+                            <label>削除<?= $this->AspitFood->checkbox('delete1_loadLayerView06'); ?></label>
                         </div>
                     </td>
+                </tr>
                 <tr>
                     <td class="criteria-cell-label">設定</td>
                     <td class="criteria-cell-label">カテゴリコード</td>
@@ -99,10 +101,10 @@ use App\View\AspitFoodView;
                     <td>
                         <?= $this->AspitFood->checkbox('setting_loadLayerView06'); ?>
                     </td>
-                    <td id="categoryCode">
+                    <td id="categoryCode1_0_loadLayerView06" class="categoryCode">
                         1
                     </td>
-                    <td id="categoryName_loadLayerView06">
+                    <td id="categoryName1_0_loadLayerView06" class="categoryName_loadLayerView06">
                         JCB
                     </td>
                 </tr>
@@ -110,10 +112,10 @@ use App\View\AspitFoodView;
                     <td>
                         <?= $this->AspitFood->checkbox('setting_loadLayerView06'); ?>
                     </td>
-                    <td id="categoryCode">
+                    <td id="categoryCodecategoryCode1_1_loadLayerView06" class="categoryCode">
                         2
                     </td>
-                    <td id="categoryName_loadLayerView06">
+                    <td id="categoryName1_1_loadLayerView06" class="categoryName_loadLayerView06">
                         小口明細
                     </td>
                 </tr>
@@ -124,7 +126,7 @@ use App\View\AspitFoodView;
                 <div id="actionGroupInsert_loadLayerView06" class="request-action-button text-button">
                     出力明細追加
                 </div>
-                <div id="actionInsert_loadLayerView06" class="request-action-button text-button">
+                <div id="actionInsert_loadLayerView06" class="request-action-button text-button actionInsert">
                     一時保存
                 </div>
             </div>

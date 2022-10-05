@@ -33,7 +33,7 @@ use App\View\AspitFoodView;
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerView04', 'type' => 'post']); ?>
-        <div id="settingTarget">
+        <div class="settingTarget">
             企業基本設定 3:入金
         </div>
         <div id="actionResetCriteria" class="reset-criteria-button text-button">
@@ -51,47 +51,47 @@ use App\View\AspitFoodView;
                 </tr>
                 <?php //foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td id="meisaiCode">
+                    <td id="meisaiCode0_loadLayerView04" class="categoryCode">
                         1
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('meisaiName', 20, ['id' => 'meisaiName_loadLayerView04', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('meisaiName0_loadLayerView04', 20, ['id' => 'meisaiName0_loadLayerView04', 'class' => 'width-full']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('displayOrder', 2, ['id' => 'displayOrder_loadLayerView04', 'class' => 'numeric-2']); ?>
+                        <?= $this->AspitFood->text('displayOrder0_loadLayerView04', 2, ['id' => 'displayOrder0_loadLayerView04', 'class' => 'numeric-2']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('displayControl'); ?>
+                        <?= $this->AspitFood->checkbox('displayControl0_loadLayerView04'); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('delete'); ?>
+                        <?= $this->AspitFood->checkbox('delete0_loadLayerView04'); ?>
                     </td>
                 </tr>
                 <tr>
                     <td>
-                        <?= $this->AspitFood->text('meisaiCode', 2, ['id' => 'meisaiCode_loadLayerView04', 'class' => 'numeric-2']); ?>
+                        <?= $this->AspitFood->text('meisaiCode1_loadLayerView04', 2, ['id' => 'meisaiCode1_loadLayerView04', 'class' => 'numeric-2 categoryCode']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('meisaiName', 20, ['id' => 'meisaiName_loadLayerView04', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('meisaiName1_loadLayerView04', 20, ['id' => 'meisaiName1_loadLayerView04', 'class' => 'width-full']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('displayOrder', 2, ['id' => 'displayOrder_loadLayerView04', 'class' => 'numeric-2']); ?>
+                        <?= $this->AspitFood->text('displayOrder1_loadLayerView04', 2, ['id' => 'displayOrder1_loadLayerView04', 'class' => 'numeric-2']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('displayControl'); ?>
+                        <?= $this->AspitFood->checkbox('displayControl1_loadLayerView04'); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('delete'); ?>
+                        <?= $this->AspitFood->checkbox('delete1_loadLayerView04'); ?>
                     </td>
                 </tr>
                 <?php //endforeach; ?>
                 </tbody>
             </table>
             <div class="flexbox-space-between">
-                <div id="actionRowInsert_loadLayerView04" class="request-action-button text-button">
+                <div id="actionRowInsert_loadLayerView04" class="request-action-button text-button actionRowInsert">
                     行追加
                 </div>
-                <div id="actionInsert_loadLayerView04" class="request-action-button text-button">
+                <div id="actionInsert_loadLayerView04" class="request-action-button text-button actionInsert">
                     一時保存
                 </div>
             </div>

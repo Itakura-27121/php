@@ -15,6 +15,10 @@
     width: calc(100% - 5px);
 }
 
+#requestAdditionFlexContainer {
+    padding-left: -webkit-calc(50% - 75px);
+}
+
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
     width: 110px;
@@ -100,18 +104,12 @@
 
 /*endregion*/
 
-/*region loadLayerView03用 */
-#layerContainer_loadLayerView03 {
-    width: 1000px;
-    height: auto;
-    padding: 10px;
-}
-
-#settingTargetArea {
+/*region loadLayerView--用 */
+.settingTargetArea {
     display: flex;
 }
 
-#settingTarget {
+.settingTarget {
     padding: 10px;
     width: 270px;
     height: 15px;
@@ -120,67 +118,54 @@
     color: white;
 }
 
-#copyButton {
+.copyButton {
     margin-left: 10px;
     height: 60px;
     width: 90px;
 }
 
-#copyFrom {
+.copyFrom {
     width: 270px;
     height: 10px;
 }
 
-#copyArrow {
+.copyArrow {
     padding: 20px;
     font-size: large;
 }
 
-#copyTo {
+.copyTo {
     width: 270px;
     height: 10px;
 }
 
-#detailArea_loadLayerView03 {
-    text-align: center;
-}
-
-#categoryCode {
+.categoryCode {
     width: 80px;
     text-align: left;
 }
 
-#categoryName {
-    width: 270px;
-}
-
-#meisaiType {
-    width: 200px;
-}
-
-#displayOrder {
-    width: 55px;
-}
-
-#displayControl {
-    width: 55px;
-}
-
-#delete {
-    width: 55px;
-}
-
-#actionRowInsert_loadLayerView03 {
+.actionRowInsert {
     width: 70px;
     height: 25px;
     margin: 15px;
 }
 
-#actionInsert_loadLayerView03 {
+.actionInsert {
     width: 80px;
     height: 60px;
     margin: 15px;
     background-color: #ff0000;
+}
+
+/*region loadLayerView03用 */
+#layerContainer_loadLayerView03 {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+#detailArea_loadLayerView03 {
+    text-align: center;
 }
 
 /*endregion*/
@@ -196,25 +181,6 @@
     text-align: center;
 }
 
-#outputCategoryCode {
-    width: 80px;
-    text-align: left;
-}
-
-
-#actionRowInsert_loadLayerView05 {
-    width: 70px;
-    height: 25px;
-    margin: 15px;
-}
-
-#actionInsert_loadLayerView05 {
-    width: 80px;
-    height: 60px;
-    margin: 15px;
-    background-color: #ff0000;
-}
-
 /*endregion*/
 
 /*region loadLayerView04用 */
@@ -226,23 +192,6 @@
 
 #detailArea_loadLayerView04 {
     text-align: center;
-}
-
-#meisaiCode {
-    text-align: left;
-}
-
-#actionRowInsert_loadLayerView04 {
-    width: 70px;
-    height: 25px;
-    margin: 15px;
-}
-
-#actionInsert_loadLayerView04 {
-    width: 80px;
-    height: 60px;
-    margin: 15px;
-    background-color: #ff0000;
 }
 
 /*endregion*/
@@ -263,24 +212,19 @@
     color: white;
 }
 
-#criteriaTable_loadLayerView06 {
-    margin-bottom: 15px;
-}
-
 #detailArea_loadLayerView06 {
     text-align: center;
 }
 
-#meisaiCode_loadLayerView06 {
-    width: 80px;
-    text-align: left;
+.criteriaTable_loadLayerView06 {
+    margin-bottom: 15px;
 }
 
-#meisaiName_loadLayerView06 {
+.meisaiName_loadLayerView06 {
     width: 270px;
 }
 
-#categoryName_loadLayerView06 {
+.categoryName_loadLayerView06 {
     text-align: left;
 }
 
@@ -288,13 +232,6 @@
     width: 105px;
     height: 30px;
     margin: 10px;
-}
-
-#actionInsert_loadLayerView06 {
-    width: 80px;
-    height: 60px;
-    margin: 10px;
-    background-color: #ff0000;
 }
 
 /*endregion*/
