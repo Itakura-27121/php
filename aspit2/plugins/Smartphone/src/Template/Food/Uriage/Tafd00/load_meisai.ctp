@@ -30,7 +30,9 @@ foreach ($pageList as $tenpoCode => $tenpoName) {
     $count = 1;
     foreach ($detailList as $row) {
         if ($row['店舗CD'] === (string)$tenpoCode) {
-            $tenpoDetailList[$tenpoName] += [$row];
+            $tenpoDetailList[$tenpoName] += [
+                $count => $row,
+            ];
             if ($count === 1) {
                 $totalAndKoteihiList[$tenpoName] += [
                     '合計売上'     => $row['合計売上'],
