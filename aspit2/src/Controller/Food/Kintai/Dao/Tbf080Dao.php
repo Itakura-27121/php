@@ -1704,4 +1704,50 @@ SQL;
         return $stmt->selectFirstData();
     }
 
+    /**
+     * [MNT_勤怠締解除可能企業]レコード取得処理。
+     * 内部設定で勤怠締解除を表示する企業の判定用。
+     *
+     * @param string $kigyoCode [MNT_勤怠締解除可能企業].[企業CD]
+     * @return string
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectKintaiShime(string $kigyoCode): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ 企業CD
+FROM MNT_勤怠締解除可能企業 WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode_1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        return $stmt->selectFirstData();
+    }
+
+    /**
+     * [MNT_勤怠締解除日数設定]レコード取得処理。
+     * 内部設定でシステム日付が当月度の勤怠締実施を可能とする判定用。
+     *
+     * @param string $kigyoCode [MNT_勤怠締解除日数設定].[企業CD]
+     * @return string
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectKintaiShimeDay(string $kigyoCode): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ 企業CD
+FROM MNT_勤怠締解除日数設定 WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode_1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        return $stmt->selectFirstData();
+    }
+
 }
