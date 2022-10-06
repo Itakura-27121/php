@@ -24,6 +24,7 @@ use App\Controller\Food\Kintai\Tbf080Controller;
  * @category DataAccessObject
  * @version  Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈
  */
 class Tbf080Dao extends BaseKintaiDao
 {
@@ -1712,7 +1713,7 @@ SQL;
      * @return string
      * @throws AspitException DBエラー発生時
      */
-    public function selectKintaiShime(string $kigyoCode): string
+    public function selectMNTKintaiShime(string $kigyoCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1724,7 +1725,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        return $stmt->selectFirstData();
+        return $stmt->selectExistData();
     }
 
     /**
@@ -1735,7 +1736,7 @@ SQL;
      * @return string
      * @throws AspitException DBエラー発生時
      */
-    public function selectKintaiShimeDay(string $kigyoCode): string
+    public function selectMNTKintaiShimeDay(string $kigyoCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1747,7 +1748,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        return $stmt->selectFirstData();
+        return $stmt->selectExistData();
     }
 
 }

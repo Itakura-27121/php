@@ -24,6 +24,9 @@ use App\View\AspitFoodView;
  * @var int           $kintaiCheckKubunCnt
  * @var mixed[]       $kigyoInfo
  * @var mixed[]       $searchFormData
+ * @var string        $kintaishime
+ * @var string        $kintaishimeday
+ * @version Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈
  */
 ?>
 
