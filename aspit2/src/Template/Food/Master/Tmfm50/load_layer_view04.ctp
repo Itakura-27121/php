@@ -33,7 +33,7 @@ use App\View\AspitFoodView;
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerView04', 'type' => 'post']); ?>
-        <div class="settingTarget">
+        <div id="settingTarget_loadLayerView04">
             企業基本設定 3:入金
         </div>
         <div id="actionResetCriteria" class="reset-criteria-button text-button">
@@ -88,10 +88,10 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
             <div class="flexbox-space-between">
-                <div id="actionRowInsert_loadLayerView04" class="request-action-button text-button actionRowInsert">
+                <div id="actionRowInsert_loadLayerView04" class="request-action-button text-button">
                     行追加
                 </div>
-                <div id="actionInsert_loadLayerView04" class="request-action-button text-button actionInsert">
+                <div id="actionInsert_loadLayerView04" class="request-action-button text-button">
                     一時保存
                 </div>
             </div>

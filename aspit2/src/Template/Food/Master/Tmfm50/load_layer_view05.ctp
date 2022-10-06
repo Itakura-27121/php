@@ -33,16 +33,16 @@ use App\View\AspitFoodView;
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerView05', 'type' => 'post']); ?>
-        <div class="settingTargetArea">
+        <div id="settingTargetArea_loadLayerView05">
             <?php //if(初期表示): ?>
-            <div class="settingTarget">
+            <div id="settingTarget_loadLayerView05">
                 企業基本設定
             </div>
             <div>
-                <input type="button" id="copyButton" class="copyButton" value="複写登録">
+                <input type="button" id="copyButton_loadLayerView05" value="複写登録">
             </div>
             <?php //else: ?>
-            <table id="copyFrom_loadLayerView05" class="criteria-table copyFrom">
+            <table id="copyFrom_loadLayerView05" class="criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">複写元</td>
@@ -52,8 +52,8 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
             </table>
-            <div class="copyArrow"> →</div>
-            <table class="criteria-table copyTo">
+            <div id="copyArrow_loadLayerView05"> →</div>
+            <table id="copyTo_loadLayerView05" class="criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">複写先</td>
@@ -121,10 +121,10 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
             <div class="flexbox-space-between">
-                <div id="actionRowInsert_loadLayerView05" class="request-action-button text-button actionRowInsert">
+                <div id="actionRowInsert_loadLayerView05" class="request-action-button text-button">
                     行追加
                 </div>
-                <div id="actionInsert_loadLayerView05" class="request-action-button text-button actionInsert">
+                <div id="actionInsert_loadLayerView05" class="request-action-button text-button">
                     更新
                 </div>
             </div>

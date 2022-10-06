@@ -105,56 +105,10 @@
 /*endregion*/
 
 /*region loadLayerView--用 */
-.settingTargetArea {
-    display: flex;
-}
-
-.settingTarget {
-    padding: 10px;
-    width: 270px;
-    height: 15px;
-    text-align: left;
-    background-color: #ea5c52;
-    color: white;
-}
-
-.copyButton {
-    margin-left: 10px;
-    height: 60px;
-    width: 90px;
-}
-
-.copyFrom {
-    width: 270px;
-    height: 10px;
-}
-
-.copyArrow {
-    padding: 20px;
-    font-size: large;
-}
-
-.copyTo {
-    width: 270px;
-    height: 10px;
-}
 
 .categoryCode {
     width: 80px;
     text-align: left;
-}
-
-.actionRowInsert {
-    width: 70px;
-    height: 25px;
-    margin: 15px;
-}
-
-.actionInsert {
-    width: 80px;
-    height: 60px;
-    margin: 15px;
-    background-color: #ff0000;
 }
 
 /*region loadLayerView03用 */
@@ -164,8 +118,55 @@
     padding: 10px;
 }
 
+#settingTargetArea_loadLayerView03 {
+    display: flex;
+}
+
+#settingTarget_loadLayerView03 {
+    padding: 10px;
+    width: 270px;
+    height: 15px;
+    text-align: left;
+    background-color: #ea5c52;
+    color: white;
+}
+
+#copyButton_loadLayerView03 {
+    margin-left: 10px;
+    height: 60px;
+    width: 90px;
+}
+
+#copyFrom_loadLayerView03 {
+    width: 270px;
+    height: 10px;
+}
+
+#copyArrow_loadLayerView03 {
+    padding: 20px;
+    font-size: large;
+}
+
+#copyTo_loadLayerView03 {
+    width: 270px;
+    height: 10px;
+}
+
 #detailArea_loadLayerView03 {
     text-align: center;
+}
+
+#actionRowInsert_loadLayerView03 {
+    width: 70px;
+    height: 25px;
+    margin: 15px;
+}
+
+#actionInsert_loadLayerView03 {
+    width: 80px;
+    height: 60px;
+    margin: 15px;
+    background-color: #ff0000;
 }
 
 /*endregion*/
@@ -177,8 +178,55 @@
     padding: 10px;
 }
 
+#settingTargetArea_loadLayerView05 {
+    display: flex;
+}
+
+#settingTarget_loadLayerView05 {
+    padding: 10px;
+    width: 270px;
+    height: 15px;
+    text-align: left;
+    background-color: #ea5c52;
+    color: white;
+}
+
+#copyButton_loadLayerView05 {
+    margin-left: 10px;
+    height: 60px;
+    width: 90px;
+}
+
+#copyFrom_loadLayerView05 {
+    width: 270px;
+    height: 10px;
+}
+
+#copyArrow_loadLayerView05 {
+    padding: 20px;
+    font-size: large;
+}
+
+#copyTo_loadLayerView05 {
+    width: 270px;
+    height: 10px;
+}
+
 #detailArea_loadLayerView05 {
     text-align: center;
+}
+
+#actionRowInsert_loadLayerView05 {
+    width: 70px;
+    height: 25px;
+    margin: 15px;
+}
+
+#actionInsert_loadLayerView05 {
+    width: 80px;
+    height: 60px;
+    margin: 15px;
+    background-color: #ff0000;
 }
 
 /*endregion*/
@@ -190,8 +238,30 @@
     padding: 10px;
 }
 
+#settingTarget_loadLayerView04 {
+    padding: 10px;
+    width: 270px;
+    height: 15px;
+    text-align: left;
+    background-color: #ea5c52;
+    color: white;
+}
+
 #detailArea_loadLayerView04 {
     text-align: center;
+}
+
+#actionRowInsert_loadLayerView04 {
+    width: 70px;
+    height: 25px;
+    margin: 15px;
+}
+
+#actionInsert_loadLayerView04 {
+    width: 80px;
+    height: 60px;
+    margin: 15px;
+    background-color: #ff0000;
 }
 
 /*endregion*/
@@ -232,6 +302,13 @@
     width: 105px;
     height: 30px;
     margin: 10px;
+}
+
+#actionInsert_loadLayerView06 {
+    width: 80px;
+    height: 60px;
+    margin: 15px;
+    background-color: #ff0000;
 }
 
 /*endregion*/
