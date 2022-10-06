@@ -78,7 +78,7 @@ use App\View\AspitFoodView;
                 表示順
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->radio('displayOrder', ['1' => '業態コード', '2' => '地区コード', '3' => '店舗コード'], ['val' => '3']); ?>
+                <?= $this->AspitFood->radio('displayOrder_index', ['1' => '業態コード', '2' => '地区コード', '3' => '店舗コード'], ['val' => '3']); ?>
             </td>
         </tr>
         <tr>
@@ -137,11 +137,8 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>
-<div id="requestAdditionFlexContainer" class="flexbox-space-between">
-    <div id="actionClear" class="clear-layer-criteria-button text-button">
-        クリア
-    </div>
-    <div id="actionSearch" class="request-layer-action-button text-button">
+<div id="requestAdditionFlexContainer">
+    <div id="actionSearch" class="request-action-button text-button">
         検索
     </div>
 </div>
