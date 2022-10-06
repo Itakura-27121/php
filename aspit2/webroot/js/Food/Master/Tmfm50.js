@@ -410,24 +410,24 @@ function asOnClick_loadMeisai() {
 function afValidate_loadMeisai() {
     //コード：コードチェック(最大8桁)・大小比較チェック
     var tenpoCodeMethod = $(searchForm.tenpoCodeMethod).filter(":checked").val();
-    var tenpoCodeFrom = $(searchForm.tenpoCodeFrom);
-    var tenpoCodeTo = $(searchForm.tenpoCodeTo);
+    var $tenpoCodeFrom = $(searchForm.tenpoCodeFrom);
+    var $tenpoCodeTo = $(searchForm.tenpoCodeTo);
     switch (tenpoCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1(tenpoCodeFrom, "店舗コード", 4)) {
+            if (!aspit.validateNumericCode1($tenpoCodeFrom, "店舗コード", 4)) {
                 return false;
             }
             break;
         case "4":
             //範囲指定
-            if (!aspit.validateNumericCode1(tenpoCodeFrom, "店舗コード(開始)", 4)) {
+            if (!aspit.validateNumericCode1($tenpoCodeFrom, "店舗コード(開始)", 4)) {
                 return false;
             }
-            if (!aspit.validateNumericCode1(tenpoCodeTo, "店舗コード(終了)", 4)) {
+            if (!aspit.validateNumericCode1($tenpoCodeTo, "店舗コード(終了)", 4)) {
                 return false;
             }
-            if (!aspit.validateCompareNumeric(tenpoCodeFrom, tenpoCodeTo, "店舗コード")) {
+            if (!aspit.validateCompareNumeric($tenpoCodeFrom, $tenpoCodeTo, "店舗コード")) {
                 return false;
             }
             break;

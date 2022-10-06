@@ -126,7 +126,7 @@ use App\View\AspitFoodView;
                 <div id="actionGroupInsert_loadLayerView06" class="request-action-button text-button">
                     出力明細追加
                 </div>
-                <div id="actionInsert_loadLayerView06" class="request-action-button text-button actionInsert">
+                <div id="actionInsert_loadLayerView06" class="request-action-button text-button">
                     一時保存
                 </div>
             </div>
