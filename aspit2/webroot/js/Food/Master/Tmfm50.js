@@ -64,27 +64,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandLoadLayerView03":
-                //レイヤ表示（コマンドリスト）
-                asOnClick_loadLayerView03();
-                break;
-            case "commandUpdateCategorySettings":
-                //更新（コマンドリスト）
-                asOnClick_updateCategorySettings();
-                break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
-                break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
                 if (aspit.isSmartphone()) {
@@ -118,14 +97,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "loadMeisai_last":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
-                break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
 
         }
@@ -197,7 +168,14 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("focus", "#loadMeisai_page, #loadMeisai_limit", function () {
         this.prevValue = this.value;
     });
-
+    //明細部：入力設定ボタン押下時イベント
+    $(document).on("click", ".loadLayerView03", function () {
+        asOnClick_loadLayerView03();
+    });
+    //明細部：営業日報出力設定ボタン押下時イベント
+    $(document).on("click", ".loadLayerView05", function () {
+        asOnClick_loadLayerView05();
+    });
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", function () {
         isModified_meisaiForm = true;
