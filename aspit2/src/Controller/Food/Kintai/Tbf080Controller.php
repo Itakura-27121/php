@@ -32,6 +32,7 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
+ * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈
  */
 class Tbf080Controller extends BaseAspitKintaiController
 {
