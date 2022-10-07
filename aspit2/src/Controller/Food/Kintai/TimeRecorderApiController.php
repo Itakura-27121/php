@@ -709,10 +709,19 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                     $requestData["targetDate"] = $requestData["hidToday"];
                 }
 
+                $requestData['hidDakokuTime'] = '2022/10/07 19:12:24';
+
                 // ▼▼▼▼▼【Rev 22.10.5 保守調査用】▼▼▼▼▼
-                if ($requestData["hidDakokuKubun"] === DakokuKubun::IN &&
-                    $requestData["targetDate"] !== date_create_immutable($requestData["hidDakokuTime"])->format(DateTimeUtility::DATE)) {
-                    //打刻年月日と打刻日付が異なる場合、ログ出力
+                //【help-8262】打刻年月日と打刻日付が異なる場合、ログ出力
+                $help8262 = $requestData["hidDakokuKubun"] === DakokuKubun::IN &&
+                    $requestData["targetDate"] !== date_create_immutable($requestData["hidDakokuTime"])->format(DateTimeUtility::DATE);
+                //【help-8473】該当企業店舗でのみ、打刻日時とサーバ日時が30分以上ずれている場合にログ出力
+                $help8473 = $requestData["hidKigyoCode"] === '11481112' && $requestData["hidTenpoCode"] === '14';
+                if ($help8473) {
+                    $diff = date_create_immutable($requestData["hidDakokuTime"])->diff(date_create());
+                    $help8473 = ($diff->days * 24 * 60 + $diff->h * 60 + $diff->i) > 30;
+                }
+                if ($help8262 || $help8473) {
                     $this->logger->info('【調査用ログ】' . var_export($request, TRUE));
                 }
                 // ▲▲▲▲▲【Rev 22.10.5 保守調査用】▲▲▲▲▲
