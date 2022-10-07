@@ -15,15 +15,12 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var array         $pageList
  * @var string        $pageCode
- * @var string        $kigyoName
- * @var array         $colList
  * @var array         $detailList
  * @version  Rev 22.8.26  No.293 販売チャネル別利益管理機能の作成について（s-1135） 新規作成 by 白水
  */
 $pageCodeList = array_keys($pageList);
 $rowspan = count($detailList) * 2;
 $count = 0;
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if (count($detailList) > 0): ?>
@@ -46,22 +43,21 @@ $count = 0;
         </tr>
     </table>
     <?php
-    $dummyPagingData = new PagingItem();
-    $dummyPagingData->page = array_search($pageCode, $pageCodeList) + 1;
-    $dummyPagingData->maxpage = count($pageCodeList);
+    $pagingData->page = array_search($pageCode, $pageCodeList) + 1;
+    $pagingData->maxpage = count($pageCodeList);
     ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
         <div id="paginationAreaLeft" class="flexbox-flex-start">
             <?php if ($this->getAspitSession()->workUserType() !== UserType::TENPO): ?>
-                <?= $this->AspitPaginator->first($dummyPagingData, 'loadMeisai_'); ?>
-                <?= $this->AspitPaginator->prev($dummyPagingData, 'loadMeisai_'); ?>
+                <?= $this->AspitPaginator->first($pagingData, 'loadMeisai_'); ?>
+                <?= $this->AspitPaginator->prev($pagingData, 'loadMeisai_'); ?>
                 <?= $this->AspitFood->select('loadMeisai_page', $pageList, ['id' => 'loadMeisai_page', 'val' => $pageCode]); ?>
-                <?= $this->AspitPaginator->next($dummyPagingData, 'loadMeisai_'); ?>
-                <?= $this->AspitPaginator->last($dummyPagingData, 'loadMeisai_'); ?>
+                <?= $this->AspitPaginator->next($pagingData, 'loadMeisai_'); ?>
+                <?= $this->AspitPaginator->last($pagingData, 'loadMeisai_'); ?>
             <?php endif; ?>
         </div>
         <div id="paginationAreaRight" class="flexbox-flex-end">
-            <?php if ($dummyPagingData->maxpage > 1): ?>
+            <?php if ($pagingData->maxpage > 1): ?>
                 <div id="previewAll_loadMeisai" class="toggle-checkbox-button text-button">全データ出力</div>
                 <div id="previewPage_loadMeisai" class="toggle-checkbox-button text-button">選択データ出力</div>
             <?php else: ?>
