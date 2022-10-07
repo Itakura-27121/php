@@ -38,9 +38,7 @@ use App\View\AspitFoodView;
             <div id="settingTarget_loadLayerView03">
                 企業基本設定
             </div>
-            <div>
-                <input type="button" id="copyButton_loadLayerView03" value="複写登録">
-            </div>
+            <div id="copyButton_loadLayerView03" class="command-button text-button">複写登録</div>
             <?php //else: ?>
             <table id="copyFrom_loadLayerView03" class="criteria-table">
                 <tbody>
@@ -67,7 +65,7 @@ use App\View\AspitFoodView;
             </table>
             <?php //endif; ?>
         </div>
-        <div id="actionResetCriteria" class="reset-criteria-button text-button">
+        <div id="actionResetCriteria_loadLayerView03" class="reset-criteria-button text-button">
             <?= $this->AspitFood->resetIcon(); ?>入力リセット
         </div>
         <div id="detailArea_loadLayerView03">
@@ -141,9 +139,9 @@ use App\View\AspitFoodView;
                     <td>
                         <?= $this->AspitFood->select('meisaiType2', ['1' => 'meisaiType'], ['class' => 'width-full']); ?>
                     </td>
-                    <td id="displayItem2_loadLayerView03">
+                    <td id="displayItem2_loadLayerView03"  class="flexbox-space-between">
                         2明細
-                        <input type="button" id="dummy_loadLayerView04" value="loadLayerView04">
+                        <div id="loadLayerView04" class="reset-criteria-button text-button loadLayerView04">設定</div>
                     </td>
                     <td>
                         <?= $this->AspitFood->text('displayOrder2_loadLayerView03', 2, ['id' => 'displayOrder2_loadLayerView03', 'class' => 'numeric-2']); ?>

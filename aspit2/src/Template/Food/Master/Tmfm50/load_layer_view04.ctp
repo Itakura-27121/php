@@ -19,7 +19,7 @@ use App\View\AspitFoodView;
     <div class="flexbox-space-between">
         <div class="title-main">日報内訳・明細入力マスタ_明細設定（POS非連動）</div>
         <div>
-            <div id="actionCloseLayer_loadLayerView04" class="layer-closer-1 layer-close-button text-button">
+            <div id="actionCloseLayer_loadLayerView04" class="layer-closer-2 layer-close-button text-button">
                 閉じる
             </div>
         </div>
@@ -36,7 +36,7 @@ use App\View\AspitFoodView;
         <div id="settingTarget_loadLayerView04">
             企業基本設定 3:入金
         </div>
-        <div id="actionResetCriteria" class="reset-criteria-button text-button">
+        <div id="actionResetCriteria_loadLayerView04" class="reset-criteria-button text-button">
             <?= $this->AspitFood->resetIcon(); ?>入力リセット
         </div>
         <div id="detailArea_loadLayerView04">

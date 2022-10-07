@@ -39,7 +39,7 @@ use App\View\AspitFoodView;
                 企業基本設定
             </div>
             <div>
-                <input type="button" id="copyButton_loadLayerView05" value="複写登録">
+                <div id="copyButton_loadLayerView05" class="command-button text-button">複写登録</div>
             </div>
             <?php //else: ?>
             <table id="copyFrom_loadLayerView05" class="criteria-table">
@@ -67,7 +67,7 @@ use App\View\AspitFoodView;
             </table>
             <?php //endif; ?>
         </div>
-        <div id="actionResetCriteria" class="reset-criteria-button text-button">
+        <div id="actionResetCriteria_loadLayerView05" class="reset-criteria-button text-button">
             <?= $this->AspitFood->resetIcon(); ?>入力リセット
         </div>
         <div id="detailArea_loadLayerView05">
@@ -88,9 +88,9 @@ use App\View\AspitFoodView;
                     <td>
                         <?= $this->AspitFood->select('posData', ['0' => 'posData'], ['class' => 'width-full']); ?>
                     </td>
-                    <td>
+                    <td class="flexbox-space-between">
                         2明細
-                        <input type="button" id="dummy_loadLayerView06" value="loadLayerView06">
+                        <div id="loadLayerView06" class="reset-criteria-button text-button loadLayerView06">設定</div>
                     </td>
                     <td>
                         <?= $this->AspitFood->text('displayOrder0_loadLayerView05', 2, ['id' => 'displayOrder0_loadLayerView05', 'class' => 'numeric-2']); ?>
@@ -106,9 +106,9 @@ use App\View\AspitFoodView;
                     <td>
                         <?= $this->AspitFood->select('posData', ['1' => 'posData'], ['class' => 'width-full']); ?>
                     </td>
-                    <td>
+                    <td class="flexbox-space-between">
                         2明細
-                        <input type="button" id="dummy_loadLayerView06" value="loadLayerView06">
+                        <div id="loadLayerView06" class="reset-criteria-button text-button loadLayerView06">設定</div>
                     </td>
                     <td>
                         <?= $this->AspitFood->text('displayOrder1_loadLayerView05', 2, ['id' => 'displayOrder1_loadLayerView05', 'class' => 'numeric-2']); ?>

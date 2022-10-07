@@ -78,6 +78,21 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "actionResetCriteria_loadLayerView03":
+                //入力リセット（抽出条件コンテンツ）
+                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                }
+                break;
+            case "actionResetCriteria_loadLayerView04":
+                //入力リセット（抽出条件コンテンツ）
+                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                }
+                break;
+            case "actionResetCriteria_loadLayerView05":
+                //入力リセット（抽出条件コンテンツ）
+                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                }
+                break;
             case "actionSearch":
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
@@ -97,6 +112,14 @@ function afOnloadOnce() { // jshint ignore:line
             case "loadMeisai_last":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
+                break;
+            case "copyButton_loadLayerView03":
+                //複写登録ボタン押下時処理
+                asOnClick_copyButton();
+                break;
+            case "copyButton_loadLayerView05":
+                //複写登録ボタン押下時処理
+                asOnClick_copyButton();
                 break;
 
         }
@@ -171,6 +194,18 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：入力設定ボタン押下時イベント
     $(document).on("click", ".loadLayerView03", function () {
         asOnClick_loadLayerView03();
+    });
+    //明細部：入力設定ボタン押下時イベント
+    $(document).on("click", ".loadLayerView05", function () {
+        asOnClick_loadLayerView05();
+    });
+    //明細部：入力設定ボタン押下時イベント
+    $(document).on("click", ".loadLayerView04", function () {
+        asOnClick_loadLayerView04();
+    });
+    //明細部：入力設定ボタン押下時イベント
+    $(document).on("click", ".loadLayerView06", function () {
+        asOnClick_loadLayerView06();
     });
     //明細部：営業日報出力設定ボタン押下時イベント
     $(document).on("click", ".loadLayerView05", function () {
@@ -1164,7 +1199,7 @@ function afValidate_loadLayerView04() {
  */
 function as_loadLayerView04(vData) {
     //TODO: 以下はレイヤレベル１の場合
-    var xLayerLevel = 1;
+    var xLayerLevel = 2;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //TODO: 必要ならば、コマンドボタンを非表示
@@ -1173,10 +1208,10 @@ function as_loadLayerView04(vData) {
     //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
-    $("#layerLevel1Container").empty();
+    $("#layerLevel2Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container"
+        selector: "#layerLevel2Container"
         , name: "as_loadLayerView04"
         , url: URL_LOAD_LAYER_VIEW_04
         , data: vData
@@ -1276,7 +1311,7 @@ function afValidate_loadLayerView06() {
  */
 function as_loadLayerView06(vData) {
     //TODO: 以下はレイヤレベル１の場合
-    var xLayerLevel = 1;
+    var xLayerLevel = 2;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //TODO: 必要ならば、コマンドボタンを非表示
@@ -1285,10 +1320,10 @@ function as_loadLayerView06(vData) {
     //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
-    $("#layerLevel1Container").empty();
+    $("#layerLevel2Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container"
+        selector: "#layerLevel2Container"
         , name: "as_loadLayerView06"
         , url: URL_LOAD_LAYER_VIEW_06
         , data: vData

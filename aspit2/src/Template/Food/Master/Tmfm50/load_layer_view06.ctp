@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
     <div class="flexbox-space-between">
         <div class="title-main">日報内訳・明細入力_営業日報出力<br>-カテゴリ集計設定（POS非連動）</div>
         <div>
-            <div id="actionCloseLayer_loadLayerView06" class="layer-closer-1 layer-close-button text-button">
+            <div id="actionCloseLayer_loadLayerView06" class="layer-closer-2 layer-close-button text-button">
                 閉じる
             </div>
         </div>
