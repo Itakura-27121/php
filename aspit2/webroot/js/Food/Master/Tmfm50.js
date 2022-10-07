@@ -79,18 +79,18 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 break;
             case "actionResetCriteria_loadLayerView03":
-                //入力リセット（抽出条件コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                //入力リセット（loadLayerView03）
+                if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 }
                 break;
             case "actionResetCriteria_loadLayerView04":
-                //入力リセット（抽出条件コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                //入力リセット（loadLayerView04）
+                if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 }
                 break;
             case "actionResetCriteria_loadLayerView05":
-                //入力リセット（抽出条件コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                //入力リセット（loadLayerView05）
+                if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 }
                 break;
             case "actionSearch":
@@ -132,32 +132,17 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * TODO: 動作確認のためのダミーボタン用・後で消してください
      */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
     $("#dummy_getTenpoForCopy").click(function () {
         asOnClick_getTenpoForCopy();
-    });
-    $("#dummy_loadLayerView03").click(function () {
-        asOnClick_loadLayerView03();
     });
     $(document).on("click", "#actionInsert_loadLayerView03", function () {
         asOnClick_insertCategoryMeisai();
     });
-    $("#dummy_loadLayerView05").click(function () {
-        asOnClick_loadLayerView05();
-    });
     $(document).on("click", "#actionInsert_loadLayerView05", function () {
         asOnClick_insertCategoryMeisai();
     });
-    $("#dummy_loadLayerView04").click(function () {
-        asOnClick_loadLayerView04();
-    });
     $(document).on("click", "#actionInsert_loadLayerView04", function () {
         asOnClick_insertCategoryMeisai();
-    });
-    $("#dummy_loadLayerView06").click(function () {
-        asOnClick_loadLayerView06();
     });
     $(document).on("click", "#actionInsert_loadLayerView06", function () {
         asOnClick_insertCategoryMeisai();
