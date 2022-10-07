@@ -709,8 +709,6 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                     $requestData["targetDate"] = $requestData["hidToday"];
                 }
 
-                $requestData['hidDakokuTime'] = '2022/10/07 19:12:24';
-
                 // ▼▼▼▼▼【Rev 22.10.5 保守調査用】▼▼▼▼▼
                 //【help-8262】打刻年月日と打刻日付が異なる場合、ログ出力
                 $help8262 = $requestData["hidDakokuKubun"] === DakokuKubun::IN &&
