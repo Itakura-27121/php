@@ -161,47 +161,63 @@ class Tafd00Controller extends BaseAspitUriageController
         $pageCode = '';
         $detailList = [];
         $pageList = [];
+        $tenpoDetailList = [];
+        $totalAndKoteihiList = [];
 
         try {
             //・ワークデータのレコードを取得
             $this->logger->debug('Tafd00Controller->loadMeisai：ワークデータのレコードを取得');
-            $pageList = $dao->selectPageList($requestData);
-            if (empty($pageList)) {
+            $pagingData = $dao->selectPageList($requestData, $this->isSmartphone(), $pagingData);
+
+            if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
-                //「総合計」→「★総合計★」に変更
-                if (!empty($pageList[99999])) {
-                    $pageList[99999] = '★' . $pageList[99999] . '★';
-                }
-
-                if ($requestData['pageCode']) {
-                    $pageCode = $requestData['pageCode'];
+                if ($this->isSmartphone()) {
+                    //店舗リスト取得
+                    $pageList = $this->getTenpoList($pagingData->data);
                 } else {
-                    if ($pageList) {
-                        $pageCode = (string)array_keys($pageList)[0];
+                    //「総合計」→「★総合計★」に変更
+                    $pageList = $pagingData->data;
+                    if (!empty($pageList[99999])) {
+                        $pageList[99999] = '★' . $pageList[99999] . '★';
+                    }
+
+                    if ($requestData['pageCode']) {
+                        $pageCode = $requestData['pageCode'];
+                    } else {
+                        if ($pageList) {
+                            $pageCode = (string)array_keys($pageList)[0];
+                        }
                     }
                 }
 
-                $detailList = $dao->selectDetailList($requestData, $pageCode, $this->isSmartphone());
-                $this->logger->debug('Tafd00Controller->loadMeisai：$detailList=' . var_export($detailList, TRUE));
-                if ($detailList) {
+                //詳細データ取得
+                $detailList = $dao->selectDetailList($requestData, $pageCode, $this->isSmartphone(), $pagingData);
+                if (count($detailList) > 0) {
                     //・レコード取得ＯＫ
                     $resultCode = CODE_SUCCESSFUL;
                 } else {
                     $resultCode = CODE_NO_RECORD;
                 }
             }
-
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tafd00Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
+
         //hidden値用に配列を文字列にする
         if (is_array($requestData['tenpo'])) {
             $requestData['tenpo'] = implode(',', $requestData['tenpo']);
         }
+
+        if ($this->isSmartphone()) {
+            //スマホ時、店舗ごとに詳細データを持つように配列を作成
+            $tenpoDetailList = $this->getTenpoDetailList($pageList, $detailList);
+            $totalAndKoteihiList = $this->getTenpoDetailTotalAndKoteihilList($pageList, $detailList);
+        }
+
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'detailList', 'pageList', 'pageCode'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'pageList', 'detailList','pageCode', 'tenpoDetailList', 'totalAndKoteihiList'));
     }
 
     /**
@@ -224,34 +240,53 @@ class Tafd00Controller extends BaseAspitUriageController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'protoName'      => '',
+            'kigyoCode'      => $this->getAspitSession()->workComCode(),
+            'tenpo'          => $this->getAspitSession()->workBrcCode(),
+            'pageCode'       => '',
             'limit'          => '',
             'page'           => '',
         ];
         $dao = new Tafd00Dao($this);
         $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
+        $detailList = [];
+        $pageList = [];
+        $tenpoDetailList = [];
+        $totalAndKoteihiList = [];
 
         try {
             $pagingData->limit = (int)$requestData['limit'];
             $pagingData->page = (int)$requestData['page'];
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tafd00Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            $this->logger->debug('Tafd00Controller->loadMeisai：[SVA_販売チャネル別損益管理]ワークデータのレコードを取得');
+            $pagingData = $dao->selectPageList($requestData, $this->isSmartphone(), $pagingData);
             if (count($pagingData->data) === 0) {
-                // 結果0件
                 $resultCode = CODE_NO_RECORD;
             } else {
-                $resultCode = CODE_SUCCESSFUL;
+                //「総合計」→「★総合計★」に変更
+                $pageList = $this->getTenpoList($pagingData->data);
+                //詳細データ取得
+                $detailList = $dao->selectDetailList($requestData, '', $this->isSmartphone(), $pagingData);
+                if (count($detailList) > 0) {
+                    //・レコード取得ＯＫ
+                    $resultCode = CODE_SUCCESSFUL;
+                } else {
+                    $resultCode = CODE_NO_RECORD;
+                }
             }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tafd00Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
+        //スマホ時、店舗ごとに詳細データを持つように配列を作成
+        $tenpoDetailList = $this->getTenpoDetailList($pageList, $detailList);
+        $totalAndKoteihiList = $this->getTenpoDetailTotalAndKoteihilList($pageList, $detailList);
+
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
+        $this->set(compact('requestData', 'resultCode', 'pagingData', 'pageList', 'tenpoDetailList', 'totalAndKoteihiList'));
     }
 
     /**
@@ -633,6 +668,96 @@ class Tafd00Controller extends BaseAspitUriageController
         return $targetDateFromTo;
     }
 
+    /**
+     * 店舗リストの返却。
+     *
+     * @param array $selectTenpoData 店舗リスト
+     * @return array   [店舗リスト]
+     */
+    public function getTenpoList($selectTenpoData): array
+    {
+        $tenpoList = [];
+        //「総合計」→「★総合計★」に変更
+        foreach ($selectTenpoData as $key => $pageLists) {
+            $tenpoList[$key] = $pageLists;
+            if ($pageLists['店舗CD'] === '99999') {
+                $tenpoList[$key]['店舗名称'] = '★' . $pageLists['店舗名称'] . '★';
+            }
+        }
+        return $tenpoList;
+    }
 
-    //endregion
+    /**
+     * 店舗ごとの詳細情報リストの返却。
+     *
+     * @param array $selectTenpoData 画面からのリクエストデータ
+     * @param array $detailList      画面からのリクエストデータ
+     * @return array   [店舗ごとの詳細情報リスト]
+     */
+    public function getTenpoDetailList($selectTenpoData, $detailList): array
+    {
+        $tenpoDetailList = [];
+
+        foreach ($selectTenpoData as $key => $tenpoData) {
+            $tenpoDetailList += [$tenpoData['店舗CD'] => []];
+            foreach ($detailList as $row) {
+                if ($row['店舗CD'] === (string)$tenpoData['店舗CD']) {
+                    $tenpoDetailList[$tenpoData['店舗CD']] += [
+                        $key => $row,
+                    ];
+                }
+            }
+        }
+        return $tenpoDetailList;
+    }
+
+    /**
+     * 店舗ごとの詳細情報リストの返却。
+     *
+     * @param array $selectTenpoData 画面からのリクエストデータ
+     * @param array $detailList      画面からのリクエストデータ
+     * @return array   [店舗ごとの詳細情報リスト]
+     */
+    public function getTenpoDetailTotalAndKoteihilList($selectTenpoData, $detailList): array
+    {
+        $totalAndKoteihiList = [];
+
+        foreach ($selectTenpoData as $tenpoData) {
+            $totalAndKoteihiList += [$tenpoData['店舗名称'] => []];
+            $count = 0;
+            foreach ($detailList as $row) {
+                if ($row['店舗CD'] === (string)$tenpoData['店舗CD']) {
+                    if ($count === 0) {
+                        $totalAndKoteihiList[$tenpoData['店舗名称']] += [
+                            '合計売上'     => $row['合計売上'],
+                            '合計原価額'    => $row['合計原価額'],
+                            '合計原価率'    => $row['合計原価率'],
+                            '合計人件費'    => $row['合計人件費'],
+                            '合計人件費率'   => $row['合計人件費率'],
+                            '合計包材代'    => $row['合計包材代'],
+                            '合計包材代率'   => $row['合計包材代率'],
+                            '合計販売手数料'  => $row['合計販売手数料'],
+                            '合計販売手数料率' => $row['合計販売手数料率'],
+                            '合計限界利益額'  => $row['合計限界利益額'],
+                            '合計限界利益率'  => $row['合計限界利益率'],
+                            '家賃'       => $row['家賃'],
+                            '家賃率'      => $row['家賃率'],
+                            '減価償却費'    => $row['減価償却費'],
+                            '減価償却費率'   => $row['減価償却費率'],
+                            '諸経費'      => $row['諸経費'],
+                            '諸経費率'     => $row['諸経費率'],
+                            '固定費'      => $row['固定費'],
+                            '固定費率'     => $row['固定費率'],
+                            '営業利益'     => $row['営業利益'],
+                            '営業利益率'    => $row['営業利益率'],
+                        ];
+                    }
+                    $count++;
+                }
+            }
+        }
+        return $totalAndKoteihiList;
+    }
+
+//endregion
 }

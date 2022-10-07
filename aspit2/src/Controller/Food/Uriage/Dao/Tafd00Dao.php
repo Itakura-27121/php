@@ -11,11 +11,13 @@ use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-
 
 /**
  * 「販売チャネル別利益管理」画面のDAOクラス。
@@ -332,16 +334,39 @@ SQL;
     /**
      * ページセレクトのリスト取得処理。
      **
-     * @param array $requestData 画面からのリクエストデータ
-     * @return array ページセレクトのリスト（key-value形式）
+     * @param array      $requestData  画面からのリクエストデータ
+     * @param bool       $isSmartphone スマートフォンの場合true
+     * @param PagingItem $pagingData   ページネーション用
+     * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectPageList(array $requestData): array
+    public function selectPageList(array $requestData, bool $isSmartphone, PagingItem $pagingData): PagingItem
     {
-
         //SQL構築
         //店舗セレクト
         $sql = <<<SQL
+SELECT
+ COUNT(distinct [店舗CD]) AS 件数
+ FROM [SVA_販売チャネル別損益管理]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        try {
+            //集約結果取得
+            $pagingData->total = $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+        if ($pagingData->total === 0) {
+            return $pagingData;
+        }
+
+        if (!$isSmartphone) {
+            $sql = <<<SQL
 SELECT DISTINCT
  [店舗CD] AS CODE
 ,[店舗名称] AS NAME
@@ -355,46 +380,101 @@ SELECT DISTINCT
  ORDER BY
  [店舗CD]
 SQL;
+        } else {
+            $sql = <<<SQL
+SELECT
+ 店舗CD
+,店舗名称
+ FROM(
+  SELECT DISTINCT
+   [店舗CD] AS 店舗CD
+  ,[店舗名称] AS 店舗名称
+  ,ROW_NUMBER() OVER
+    ( ORDER BY
+       [企業CD]
+      ,[店舗CD]
+    )  AS 行番号
+  FROM [SVA_販売チャネル別損益管理]
+  WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+  GROUP BY
+  [企業CD]
+ ,[店舗CD]
+ ,[店舗名称]
+ ) AS TMP
+ WHERE TMP.[行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
+ ORDER BY TMP.[行番号]
+
+SQL;
+
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //key-value取得
-        return $stmt->selectKeyValueData();
+        if ($isSmartphone) {
+            $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+            $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+            //複数項目取得
+            $data = $stmt->selectArrayData();
+        } else {
+            //key-value取得
+            $data = $stmt->selectKeyValueData();
+        }
+        $pagingData->data = $data;
+
+        return $pagingData;
+
     }
 
     /**
      * 明細の詳細情報リストを取得する。
      *
-     * @param array  $requestData  画面からのリクエストデータ
-     * @param string $pageCode     ページセレクトの選択値（企業CD or 企業CD+店舗CD）
-     * @param bool   $isSmartphone スマートフォンの場合true
-     * @return array 明細の詳細情報リスト
+     * @param array      $requestData  画面からのリクエストデータ
+     * @param string     $pageCode     ページセレクトの選択値（企業CD or 企業CD+店舗CD）
+     * @param bool       $isSmartphone スマートフォンの場合true
+     * @param PagingItem $pagingData   ページネーション用
+     * @return array 詳細情報リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDetailList(array $requestData, string $pageCode, bool $isSmartphone): array
+    public function selectDetailList(array $requestData, string $pageCode, bool $isSmartphone, PagingItem $pagingData): array
     {
-        //SQL構築
-        $sql = <<<SQL
+
+        if (!$isSmartphone) {
+            //SQL構築(表示用リスト取得)
+            $sql = <<<SQL
 SELECT
  *
- FROM [SVA_販売チャネル別損益管理]
+ FROM [SVA_販売チャネル別損益管理] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
  ORDER BY
  [企業CD]
 ,[店舗CD]
 ,[販売チャネルCD]
 SQL;
-
-        if (!$isSmartphone) {
-            //スマホ時企業のみで絞込
-            $sql = str_replace(' AND [企業CD] = :kigyoCode', <<<REPLACE
- AND [企業CD] = :kigyoCode
- AND [店舗CD] = :tenpoCode
-REPLACE
-                , $sql);
+        } else {
+            $sql = <<<SQL
+SELECT
+ *
+ FROM(
+  SELECT
+   *
+  ,DENSE_RANK() OVER
+  ( ORDER BY
+     [企業CD]
+    ,[店舗CD]
+  )  AS 行番号
+  FROM [SVA_販売チャネル別損益管理] WITH(NOLOCK)
+  WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+  AND [企業CD] = :kigyoCode
+) AS TMP
+ WHERE TMP.[行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
+ ORDER BY TMP.[行番号]
+SQL;
         }
 
         //プリペアドステートメント
@@ -404,10 +484,12 @@ REPLACE
         $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
         if (!$isSmartphone) {
             $stmt->bindIntValue('tenpoCode', $pageCode);
+        } else {
+            $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+            $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         }
-
         //複数項目取得
-        return $stmt->selectArrayData();;
+        return $stmt->selectArrayData();
     }
 
     //endregion
