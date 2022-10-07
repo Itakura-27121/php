@@ -64,24 +64,33 @@
 }
 
 #detailTable_loadMeisai tbody tr td.inputSettings_0 {
-    width: 100px;
+    width: 60px;
     text-align: center;
     background-color: #ea5c52;
 }
 
+.loadLayerView03 {
+    width: 60px;
+    margin: auto;
+}
+
 #detailTable_loadMeisai tbody tr td.inputSettings {
-    width: 100px;
+    width: 60px;
     text-align: center;
 }
 
 #detailTable_loadMeisai tbody tr td.outputSettings_0 {
-    width: 100px;
+    width: 60px;
     text-align: center;
     background-color: #ea5c52;
 }
 
+.loadLayerView05 {
+    width: 60px;
+    margin: auto;
+}
 #detailTable_loadMeisai tbody tr td.outputSettings {
-    width: 100px;
+    width: 60px;
     text-align: center;
 }
 
@@ -113,7 +122,7 @@
 
 /*region loadLayerView03用 */
 #layerContainer_loadLayerView03 {
-    width: 1000px;
+    width: 800px;
     height: auto;
     padding: 10px;
 }
@@ -154,6 +163,10 @@
 
 #detailArea_loadLayerView03 {
     text-align: center;
+}
+
+.loadLayerView04 {
+    width: 70px;
 }
 
 #actionRowInsert_loadLayerView03 {
@@ -214,6 +227,10 @@
 
 #detailArea_loadLayerView05 {
     text-align: center;
+}
+
+.loadLayerView06 {
+    width: 70px;
 }
 
 #actionRowInsert_loadLayerView05 {
