@@ -110,6 +110,7 @@ SQL;
     {
         $aspitSession = $this->getAspitSession();
         $dao = new WBatchCriteriaDao($this->info);
+
         //[W_バッチ連携抽出条件]への登録
         $optionCriteria = [
             'logonUserId'       => $aspitSession->logonUserId(),
@@ -149,9 +150,10 @@ SQL;
      * @param string $workCreateDateTime 抽出条件ワークテーブルの[作成日時]
      * @param string $selectedKigyoCode  企業CD
      * @param string $selectedTenpoCode  画面からの店舗CD
+     * @param array  $configurePdfData   帳票出力形式の設定値
      * @throws AspitException DBエラー発生時
      */
-    public function updateWBatchCriteria(string $workCreateDateTime, string $selectedKigyoCode, string $selectedTenpoCode): int
+    public function updateWBatchCriteria(string $workCreateDateTime, string $selectedKigyoCode, string $selectedTenpoCode, array $configurePdfData): int
     {
 
         //W_バッチ連携抽出条件からオプション条件を取得する
@@ -171,6 +173,9 @@ SQL;
         //オプション条件を上書きする
         $optionCriteria['selectedKigyoCode'] = $selectedKigyoCode;
         $optionCriteria['selectedTenpoCode'] = $selectedTenpoCode;
+        $optionCriteria['formatPage'] = $configurePdfData['formatPage'];
+        $optionCriteria['formatDate'] = $configurePdfData['formatDate'];
+        $optionCriteria['formatTime'] = $configurePdfData['formatTime'];
 
         //W_バッチ連携抽出条件のオプション条件を更新する
         //SQL構築
@@ -263,8 +268,8 @@ SQL;
     public function selectConfigurePdfData(): array
     {
         $dao = new ConfigurePdfDao($this->info);
-        $result = $dao->selectData($this->getAspitSession()->workComCode(), $this->getAspitSession()->logonUserId(), $this->programId);
-        return [$result['formatPage'], $result['formatDate'], $result['formatTime']];
+        $aspitSession = $this->getAspitSession();
+        return $dao->selectData($aspitSession->workComCode(), $aspitSession->logonUserId(), $this->programId);
     }
     //endregion
 

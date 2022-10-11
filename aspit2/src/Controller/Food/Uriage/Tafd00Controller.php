@@ -217,26 +217,22 @@ class Tafd00Controller extends BaseAspitUriageController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'pageList', 'detailList','pageCode', 'tenpoDetailList', 'totalAndKoteihiList'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'pageList', 'detailList', 'pageCode', 'tenpoDetailList', 'totalAndKoteihiList'));
     }
 
     /**
      * 明細画面追加HTML読み込み処理（スマートフォン用）。
      *
      * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
      *
      * URL:/ASPIT_BASE/food/uriage/tafd00/loadMeisaiForAppend で呼ばれる。
      */
     public function loadMeisaiForAppend()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面追加HTML読み込み処理');
         $this->logger->debug('Tafd00Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
@@ -285,7 +281,6 @@ class Tafd00Controller extends BaseAspitUriageController
         $totalAndKoteihiList = $this->getTenpoDetailTotalAndKoteihilList($pageList, $detailList);
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('requestData', 'resultCode', 'pagingData', 'pageList', 'tenpoDetailList', 'totalAndKoteihiList'));
     }
 
@@ -428,12 +423,13 @@ class Tafd00Controller extends BaseAspitUriageController
             $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime, $execKubun, $workCreateDateTime) {
                 //・帳票出力形式の設定値取得
                 $configurePdfData = $dao->selectConfigurePdfData();
+
                 if ($execKubun == '2') {
                     $selectedKigyoCode = $this->getAspitSession()->workComCode();
                     $selectedTenpoCode = $requestData['pageCode'];
 
                     //・[W_バッチ連携抽出条件]のオプション条件を更新
-                    $dao->updateWBatchCriteria($workCreateDateTime, $selectedKigyoCode, $selectedTenpoCode);
+                    $dao->updateWBatchCriteria($workCreateDateTime, $selectedKigyoCode, $selectedTenpoCode, $configurePdfData);
                 } else {
                     //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
                     $dao->insertWBatchCriteria($createDateTime, $requestData, $configurePdfData);
@@ -698,14 +694,16 @@ class Tafd00Controller extends BaseAspitUriageController
     {
         $tenpoDetailList = [];
 
-        foreach ($selectTenpoData as $key => $tenpoData) {
+        foreach ($selectTenpoData as $tenpoData) {
             $tenpoDetailList += [$tenpoData['店舗CD'] => []];
+            $count = 0;
             foreach ($detailList as $row) {
-                if ($row['店舗CD'] === (string)$tenpoData['店舗CD']) {
+                if ($row['店舗CD'] === $tenpoData['店舗CD']) {
                     $tenpoDetailList[$tenpoData['店舗CD']] += [
-                        $key => $row,
+                        $count => $row,
                     ];
                 }
+                $count++;
             }
         }
         return $tenpoDetailList;

@@ -168,6 +168,32 @@ use App\View\AspitFoodView;
         <div>対象期間が範囲指定の場合に、固定費（家賃、減価償却費、諸経費）を１ヶ月分から該当日数で日割するかを設定します</div>
     </div>
 </div>
+<div class="layer-description" id="description_operating_income">
+    <div class="flexbox-space-between">
+        <div class="title-main">「営業利益」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <div>営業利益＝限界利益額－（家賃＋減価償却費＋諸経費）<br>営業利益（売上比）＝営業利益÷売上（合計）×１００</div>
+    </div>
+</div>
+<div class="layer-description" id="description_marginal_profit">
+    <div class="flexbox-space-between">
+        <div class="title-main">「限界利益額」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <div>限界利益額＝売上－（原価額＋人件費＋包材代＋販売手数料）<br>限界利益率（売上比）＝限界利益額÷売上×１００</div>
+    </div>
+</div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
