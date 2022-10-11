@@ -86,7 +86,10 @@ use App\View\AspitFoodView;
             <td><?= h(number_format($item['販売手数料率'], 2)) ?>%</td>
         </tr>
         <tr class="detail-line detail-text detail-item-<?= h($key . '-' . $item['販売チャネルCD']) ?> display-none">
-            <td>限界利益額</td>
+            <td class="description">
+                限界利益額
+                <input type="hidden" class="id" value="description_marginal_profit">
+            </td>
             <td><?= h(number_format($item['限界利益額'])) ?></td>
             <td><?= h(number_format($item['限界利益率'], 2)) ?>%</td>
         </tr>
@@ -136,7 +139,10 @@ use App\View\AspitFoodView;
         <td><?= h(number_format($totalAndKoteihiList[$tenpoData['店舗名称']]['合計販売手数料率'], 2)) ?>%</td>
     </tr>
     <tr class="detail-line detail-text detail-item-<?= h($key) ?>-total display-none">
-        <td>限界利益額</td>
+        <td class="description">
+            限界利益額
+            <input type="hidden" class="id" value="description_marginal_profit">
+        </td>
         <td><?= h(number_format($totalAndKoteihiList[$tenpoData['店舗名称']]['合計限界利益額'])) ?></td>
         <td><?= h(number_format($totalAndKoteihiList[$tenpoData['店舗名称']]['合計限界利益率'], 2)) ?>%</td>
     </tr>
@@ -182,7 +188,10 @@ use App\View\AspitFoodView;
         <td><?= h(number_format($totalAndKoteihiList[$tenpoData['店舗名称']]['固定費率'], 2)) ?>%</td>
     </tr>
     <tr class="detail-line detail-text detail-item-<?= h($key) ?>-other display-none">
-        <td>営業利益</td>
+        <td class="description">
+            営業利益
+            <input type="hidden" class="id" value="description_operating_income">
+        </td>
         <td><?= h(number_format($totalAndKoteihiList[$tenpoData['店舗名称']]['営業利益'])) ?></td>
         <td><?= h(number_format($totalAndKoteihiList[$tenpoData['店舗名称']]['営業利益率'], 2)) ?>%</td>
     </tr>

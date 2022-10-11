@@ -77,11 +77,17 @@ $count = 0;
                 <td class="col-labor-cost col-money-rate">人件費（円）<br>人件費率（％）</td>
                 <td class="col-packing-material-fee col-money-rate">包材代（円）<br>包材代率（％）</td>
                 <td class="col-sales-commission col-money-rate">販売手数料（円）<br>販売手数料率（％）</td>
-                <td class="col-marginal-profit col-money-rate">限界利益額 (円）<br>限界利益率（％）</td>
+                <td class="col-marginal-profit col-money-rate description">
+                    限界利益額 (円）<br>限界利益率（％）
+                    <input type="hidden" class="id" value="description_marginal_profit">
+                </td>
                 <td class="col-rent col-money-rate">家賃</td>
                 <td class="col-depreciation col-money-rate">減価償却費</td>
                 <td class="col-expenses col-money-rate">諸経費</td>
-                <td class="col-Operating-income col-money-rate">営業利益</td>
+                <td class="col-Operating-income col-money-rate description">
+                    営業利益
+                    <input type="hidden" class="id" value="description_operating_income">
+                </td>
             </tr>
             </thead>
             <tbody>
