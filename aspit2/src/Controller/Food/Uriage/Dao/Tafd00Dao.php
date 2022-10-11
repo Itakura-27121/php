@@ -37,7 +37,7 @@ class Tafd00Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region indexで利用するメソッド群
 
     /**
      * [M_損益基本]の存在チェック処理。
@@ -195,7 +195,7 @@ SQL;
 
     //endregion
 
-    //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
+    //region kickExePreviewメソッドでの利用するメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
      *
@@ -273,7 +273,7 @@ SQL;
     }
     //endregion
 
-    //region waitPreviewメソッドでの利用を想定したサンプルメソッド
+    //region waitPreviewメソッドでの利用するメソッド
     /**
      * [L_プレビューログF].[処理ｽﾃｰﾀｽ] の取得処理。
      *
@@ -303,7 +303,7 @@ SQL;
     }
     //endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+    //region loadHistoryLayerメソッドでの利用するメソッド
 
     /**
      * [L_プレビューログF] の取得処理。

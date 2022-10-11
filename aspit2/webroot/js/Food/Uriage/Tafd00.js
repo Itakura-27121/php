@@ -840,8 +840,6 @@ function as_kickExePreview(vData) {
 /**
  * waitPreviewの処理。
  *
- * ※このサンプルはkickExePreviewが定義されていない場合、呼び出されません。
- *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode

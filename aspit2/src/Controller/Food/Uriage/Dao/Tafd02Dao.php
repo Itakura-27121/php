@@ -31,6 +31,8 @@ class Tafd02Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
+    //region indexで利用するメソッド群
+
     /**
      * 科目リストの取得処理。
      *
@@ -85,6 +87,8 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         return $stmt->selectArrayData();
     }
+
+    //region updateで利用するメソッド群
 
     /**
      * M_科目_販売チャネル別損益管理設定(存在チェック)
