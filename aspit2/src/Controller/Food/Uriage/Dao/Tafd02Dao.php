@@ -87,6 +87,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         return $stmt->selectArrayData();
     }
+    //endregion
 
     //region updateで利用するメソッド群
 
@@ -200,4 +201,8 @@ SQL;
         //登録処理
         return $stmt->executeSql();
     }
+
+    //endregion
+
 }
+
