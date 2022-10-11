@@ -696,14 +696,10 @@ class Tafd00Controller extends BaseAspitUriageController
 
         foreach ($selectTenpoData as $tenpoData) {
             $tenpoDetailList += [$tenpoData['店舗CD'] => []];
-            $count = 0;
             foreach ($detailList as $row) {
                 if ($row['店舗CD'] === $tenpoData['店舗CD']) {
-                    $tenpoDetailList[$tenpoData['店舗CD']] += [
-                        $count => $row,
-                    ];
+                    $tenpoDetailList[$tenpoData['店舗CD']][] = $row;
                 }
-                $count++;
             }
         }
         return $tenpoDetailList;
