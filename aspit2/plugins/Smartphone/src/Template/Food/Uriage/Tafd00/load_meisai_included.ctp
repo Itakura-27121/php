@@ -182,7 +182,7 @@ use App\View\AspitFoodView;
         <td><?= h(number_format($totalAndKoteihiList[$tenpoData['店舗名称']]['諸経費'])) ?></td>
         <td><?= h(number_format($totalAndKoteihiList[$tenpoData['店舗名称']]['諸経費率'], 2)) ?>%</td>
     </tr>
-    <tr class="detail-line detail-text detail-item-detail-item-<?= h($key) ?>-other display-none">
+    <tr class="detail-line detail-text detail-item-<?= h($key) ?>-other display-none">
         <td>固定費合計</td>
         <td><?= h(number_format($totalAndKoteihiList[$tenpoData['店舗名称']]['固定費'])) ?></td>
         <td><?= h(number_format($totalAndKoteihiList[$tenpoData['店舗名称']]['固定費率'], 2)) ?>%</td>

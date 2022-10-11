@@ -101,12 +101,20 @@ $count = 0;
                     <td class="text-money-rate"><?= h(number_format($item['販売手数料'])) ?></td>
                     <td class="text-money-rate"><?= h(number_format($item['限界利益額'])) ?></td>
                     <?php if ($count == 0): ?>
-                        <td class="text-money-rate" rowspan="<?= $rowspan ?>"><?= h(number_format($item['家賃'])) ?></td>
+                        <td class="text-money-rate" rowspan="<?= $rowspan ?>"><?= h(number_format($item['家賃'])) ?>
+                            <br><?= h(number_format($item['家賃率'])) ?>%
+                        </td>
                         <td class="text-money-rate"
-                            rowspan="<?= $rowspan ?>"><?= h(number_format($item['減価償却費'])) ?></td>
-                        <td class="text-money-rate" rowspan="<?= $rowspan ?>"><?= h(number_format($item['諸経費'])) ?></td>
+                            rowspan="<?= $rowspan ?>"><?= h(number_format($item['減価償却費'])) ?>
+                            <br><?= h(number_format($item['減価償却費率'])) ?>%
+                        </td>
+                        <td class="text-money-rate" rowspan="<?= $rowspan ?>"><?= h(number_format($item['諸経費'])) ?>
+                            <br><?= h(number_format($item['諸経費率'])) ?>%
+                        </td>
                         <td class="text-money-rate"
-                            rowspan="<?= $rowspan ?>"><?= h(number_format($item['営業利益'])) ?></td>
+                            rowspan="<?= $rowspan ?>"><?= h(number_format($item['営業利益'])) ?>
+                            <br><?= h(number_format($item['営業利益率'])) ?>%
+                        </td>
                     <?php endif; ?>
                 </tr>
                 <tr>
