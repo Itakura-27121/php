@@ -429,7 +429,7 @@ class Tafd00Controller extends BaseAspitUriageController
                     $selectedTenpoCode = $requestData['pageCode'];
 
                     //・[W_バッチ連携抽出条件]のオプション条件を更新
-                    $dao->updateWBatchCriteria($workCreateDateTime, $selectedKigyoCode, $selectedTenpoCode);
+                    $dao->updateWBatchCriteria($workCreateDateTime, $selectedKigyoCode, $selectedTenpoCode, $configurePdfData);
                 } else {
                     //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
                     $dao->insertWBatchCriteria($createDateTime, $requestData, $configurePdfData);
