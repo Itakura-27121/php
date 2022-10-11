@@ -60,7 +60,6 @@ class Tafd01Controller extends BaseAspitUriageController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('販売チャネル別利益管理　販売チャネル設定初期表示');
         $this->logger->debug('Tafd01Controller->index：販売チャネル別利益管理　販売チャネル設定初期表示');
 
@@ -155,14 +154,6 @@ class Tafd01Controller extends BaseAspitUriageController
      */
     public function beforeRender(Event $event)
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
