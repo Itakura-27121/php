@@ -64,7 +64,7 @@ class Tafd20Controller extends BaseAspitUriageController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = 'YY.M.D';
+    const REVISION = '22.10.12';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //TODO: 不要な場合は削除してください
