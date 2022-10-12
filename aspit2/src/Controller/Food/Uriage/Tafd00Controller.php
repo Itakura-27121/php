@@ -98,13 +98,13 @@ class Tafd00Controller extends BaseAspitUriageController
             //-->損益基本マスタの存在チェック
             if (!$dao->selectExistIncomeBase($criteria['kigyoCode'])) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '損益基本マスタ'));
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '損益基本'));
                 return;
             }
             //-->販売チャネルマスタの存在チェック
             if (!$dao->selectExistSalesChannel($criteria['kigyoCode'])) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '販売チャネルマスタ'));
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '販売チャネル'));
                 return;
             }
             if (!$this->isTenpo()) {
