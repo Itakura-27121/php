@@ -1733,10 +1733,11 @@ SQL;
      * 内部設定でシステム日付が当月度の勤怠締実施を可能とする判定用。
      *
      * @param string $kigyoCode [MNT_勤怠締解除日数設定].[企業CD]
-     * @return bool
+     * @return string
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時。null時。
      */
-    public function selectExistMNTKintaiShimeDay (string $kigyoCode): bool
+    public function selectMNTKintaiShimeDay (string $kigyoCode): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -1748,7 +1749,11 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        return $stmt->selectExistData();
+        try {
+            return $stmt->selectFirstData();
+        }catch (AspitNoRecordException $e){
+            return '';
+        }
     }
 
 }

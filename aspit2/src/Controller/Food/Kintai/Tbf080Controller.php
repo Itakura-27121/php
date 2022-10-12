@@ -1087,6 +1087,14 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $shainTextErr .= $text . '月度の締処理で再計算対象有エラーがありました<br>';
                             $shainFontColor = 'font_red';
                             break;
+                        case '60':
+                            $shainTextErr .= '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:YYYY年MM月DD日 hh:mm:ss <br>';
+                            $shainFontColor = 'font_red';
+                            break;
+                        case '70':
+                            $shainTextErr .= '本日以降のシフト情報が登録されています <br>';
+                            $shainFontColor = 'font_red';
+                            break;
                         case '990':
                             $shainTextErr .= $text . '月度の締処理でエラーがありました<br>';
                             $shainFontColor = 'font_red';
