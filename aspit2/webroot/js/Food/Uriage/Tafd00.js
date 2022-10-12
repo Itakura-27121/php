@@ -861,10 +861,6 @@ function as_waitPreview(jsonOfWaiting) {
         , success: function (json) { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
-                    //TODO: 必要ならば処理ステータス表示の更新
-                    if (json.status > 0) {
-                        $("#shoriStatusPreview_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
-                    }
                     //毎秒更新チェック
                     setTimeout(function () {
                         as_waitPreview(jsonOfWaiting);
