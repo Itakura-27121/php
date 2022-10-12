@@ -1709,12 +1709,12 @@ SQL;
      * [MNT_勤怠締解除可能企業]レコード有無取得。
      * 内部設定で勤怠締解除を表示する企業の判定用。
      *
-     * @param string $kigyoCode [MNT_勤怠締解除可能企業].[企業CD]
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistMNTKintaiShime (string $kigyoCode): bool
+    public function selectExistMNTKintaiShime (): bool
     {
+        $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -1724,7 +1724,7 @@ WHERE 企業CD = :kigyoCode_1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_1',$aspitSession->workComCode());
         return $stmt->selectExistData();
     }
 
@@ -1732,13 +1732,13 @@ SQL;
      * [MNT_勤怠締解除日数設定]データ取得。
      * 内部設定でシステム日付が当月度の勤怠締実施を何日前から可能にするかを取得する。
      *
-     * @param string $kigyoCode [MNT_勤怠締解除日数設定].[企業CD]
      * @return string
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコードなし時。null時。
      */
-    public function selectMNTKintaiShimeDay (string $kigyoCode): string
+    public function selectMNTKintaiShimeDay (): string
     {
+        $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -1748,7 +1748,7 @@ WHERE 企業CD = :kigyoCode_1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_1',$aspitSession->workComCode());
         try {
             return $stmt->selectFirstData();
         }catch (AspitNoRecordException $e){
