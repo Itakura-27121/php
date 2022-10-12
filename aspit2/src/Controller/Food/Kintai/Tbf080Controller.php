@@ -246,9 +246,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
             //[MNT_勤怠締解除可能企業]存在チェック
             $this->logger->debug('Tbf080Controller->index:[MNT_勤怠締解除可能企業]存在チェック');
-            if($dao->selectExistMNTKintaiShime ('0')){
-                $kintaiShimeEnabled = true;
-            }
+            $kintaiShimeEnabled = $dao->selectExistMNTKintaiShime();
 
             //ｼﾞｰﾛｸﾞｵﾝ時の店舗存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
