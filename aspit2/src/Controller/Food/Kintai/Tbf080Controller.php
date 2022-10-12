@@ -356,6 +356,14 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             }
 
+            //[MNT_勤怠締解除日数設定]データ取得
+            $this->logger->debug('Tbr080Controller->loadView02:[MNT_勤怠締解除日数設定]データ取得');
+            if($dao->selectMNTKintaiShimeDay('0')=== ''){
+                $shimeDayEnabled = '0';
+            }else{
+                $shimeDayEnabled = '1';
+            }
+
             //[M_店舗]データ取得
             $this->logger->debug('Tbf080Controller->loadView02：[M_店舗]データ取得');
             $tenpoKintaiCheck = $dao->selectTenpoKintaiCheckData($this->getFCMode(), $this->getBaseDate(), $fcKigyoCode, $this->shimeTani, $kigyoCode);
@@ -540,6 +548,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
             $html .= '<input type="hidden" name="hidKigyoCode"  id="hidKigyoCode"  value="' . $meisaiFormData['kigyoCode'] . '">';
             $html .= '<input type="hidden" name="hidShoriKbn" id="hidShoriKbn" value=""/>';
+            $html .= '<input type="hidden" name="hidShimeDayEnabled" id="hidShimeDayEnabled" value="' . $shimeDayEnabled . '"/>';
             $html .= '</div>';
             $meisaiHtml .= $html;
 
