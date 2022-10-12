@@ -356,7 +356,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
             //[MNT_勤怠締解除日数設定]データ取得
             $this->logger->debug('Tbr080Controller->loadView02:[MNT_勤怠締解除日数設定]データ取得');
-            if($dao->selectMNTKintaiShimeDay('0')=== ''){
+            if($dao->selectMNTKintaiShimeDay === ''){
                 $shimeDayEnabled = '0';
             }else{
                 $shimeDayEnabled = '1';
