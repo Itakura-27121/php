@@ -720,7 +720,8 @@ class TimeRecorderApiController extends BaseAspitKintaiController
                     $help8473 = ($diff->days * 24 * 60 + $diff->h * 60 + $diff->i) > 30;
                 }
                 if ($help8262 || $help8473) {
-                    $this->logger->info('【調査用ログ】' . var_export($request, TRUE));
+                    $strHelp = $help8473 ? '（help-8473）' : '（help-8262）';
+                    $this->logger->info("【調査用ログ】{$strHelp}" . var_export($request, TRUE));
                 }
                 // ▲▲▲▲▲【Rev 22.10.5 保守調査用】▲▲▲▲▲
 
