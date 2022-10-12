@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
  * @var int           $kintaiCheckKubunCnt
  * @var mixed[]       $kigyoInfo
  * @var mixed[]       $searchFormData
- * @var string        $KintaishimeFlag
+ * @var bool        $KintaishimeFlag
  * @version Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈
  */
 ?>
@@ -87,7 +87,7 @@ use App\View\AspitFoodView;
 </div>
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
-        <?php if (trim($isAspit) === "1" or $KintaishimeFlag === "1"): ?>
+        <?php if ($isAspit  or $KintaishimeFlag ): ?>
             <tr>
                 <td class="criteria-cell-label">
                     <label>処理区分</label>
