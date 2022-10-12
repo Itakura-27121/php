@@ -37,7 +37,7 @@ use Cake\Http\Response;
 class Tbf080Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '22.3.30';
+    const REVISION = '22.10.5';
 
     //region 定数
     /** 処理区分 */
@@ -165,6 +165,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         $dao = new Tbf080Dao($this);
         $KintaiMasterDao = new KintaiMasterDao($this);
         $fcFlg = '0'; //FCｵｰﾅｰ企業ﾌﾗｸﾞ
+        $KintaishimeFlag = '0'; //勤怠締可能ﾌﾗｸﾞ
         $initializeSearchFlag = false; //初期表示時に検索するかどうか
         $requestData = $this->request->getData() + [
                 'isReturnToThis' => 0, //戻る遷移かどうか
@@ -243,6 +244,13 @@ class Tbf080Controller extends BaseAspitKintaiController
             $this->logger->debug('Tbf080Controller->index：[M_企業修正]データ取得');
             $kintaiCheckKubunCnt = $dao->selectKintaiCheckKubun($this->getFCMode(), $this->getBaseDate());
 
+            //[MNT_勤怠締解除可能企業]存在チェック
+            $this->logger->debug('Tbf080Controller->index:[MNT_勤怠締解除可能企業]存在チェック');
+            $KintaishimeKaijoKigyo = $dao->selectExistMNTKintaiShime ('0');
+            if($KintaishimeKaijoKigyo){
+                $KintaishimeFlag = '1';
+            }
+
             //ｼﾞｰﾛｸﾞｵﾝ時の店舗存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             $selectboxKigyoDao = new SelectboxKigyoDao($this);
@@ -281,7 +289,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('searchFormData', 'minYear', 'maxYear', 'fcFlg', 'kigyoInfo', 'kintaiCheckKubunCnt'));
+        $this->set(compact('searchFormData', 'minYear', 'maxYear', 'fcFlg', 'kigyoInfo', 'kintaiCheckKubunCnt', 'KintaishimeFlag'));
     }
 
     /**
