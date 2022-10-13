@@ -246,9 +246,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
             //[MNT_勤怠締解除可能企業]存在チェック
             $this->logger->debug('Tbf080Controller->index:[MNT_勤怠締解除可能企業]存在チェック');
-            if($dao->selectExistMNTKintaiShime ('0')){
-                $kintaiShimeEnabled = true;
-            }
+            $kintaiShimeEnabled = $dao->selectExistMNTKintaiShime();
 
             //ｼﾞｰﾛｸﾞｵﾝ時の店舗存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
@@ -354,6 +352,14 @@ class Tbf080Controller extends BaseAspitKintaiController
                 if (!$kigyoInfo) {
                     $kigyoInfo = array('0' => $this->getWorkComCode());
                 }
+            }
+
+            //[MNT_勤怠締解除日数設定]データ取得
+            $this->logger->debug('Tbr080Controller->loadView02:[MNT_勤怠締解除日数設定]データ取得');
+            if($dao->selectMNTKintaiShimeDay() === ''){
+                $shimeDayEnabled = '0';
+            }else{
+                $shimeDayEnabled = '1';
             }
 
             //[M_店舗]データ取得
@@ -540,6 +546,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
             $html .= '<input type="hidden" name="hidKigyoCode"  id="hidKigyoCode"  value="' . $meisaiFormData['kigyoCode'] . '">';
             $html .= '<input type="hidden" name="hidShoriKbn" id="hidShoriKbn" value=""/>';
+            $html .= '<input type="hidden" name="hidShimeDayEnabled" id="hidShimeDayEnabled" value="' . $shimeDayEnabled . '"/>';
             $html .= '</div>';
             $meisaiHtml .= $html;
 

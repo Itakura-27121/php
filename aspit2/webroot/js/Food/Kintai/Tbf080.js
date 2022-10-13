@@ -560,6 +560,12 @@ function asOnClickShime(vKbn) {
         }
     }
 
+    //当月度の締処理判断
+    var xShimeShoriTogatsu = false;
+    if ($("#hidShimeDayEnabled").val() === "1"){
+        xShimeShoriTogatsu = true;
+    }
+
     //確認メッセージ(研修者ﾌﾗｸﾞがONの場合は、その警告も加味)
     var xMessage;
     if (vKbn === "0") {
@@ -569,6 +575,8 @@ function asOnClickShime(vKbn) {
             xMessage = "研修者が存在しますが、締処理を実行してよろしいですか？";
         } else if (xExistNotApproved) {
             xMessage = "未承認の勤怠データが存在しますが、締処理を実行してよろしいですか？";
+        } else if(xShimeShoriTogatsu) {
+            xMessage = "対象月度が当月ですが、締処理を実行してよろしいですか？";
         } else {
             xMessage = "締処理を実行します。よろしいですか？";
         }
