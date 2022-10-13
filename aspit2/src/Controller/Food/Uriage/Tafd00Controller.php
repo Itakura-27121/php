@@ -98,13 +98,13 @@ class Tafd00Controller extends BaseAspitUriageController
             //-->損益基本マスタの存在チェック
             if (!$dao->selectExistIncomeBase($criteria['kigyoCode'])) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '損益基本マスタ'));
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '損益基本'));
                 return;
             }
             //-->販売チャネルマスタの存在チェック
             if (!$dao->selectExistSalesChannel($criteria['kigyoCode'])) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '販売チャネルマスタ'));
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '販売チャネル'));
                 return;
             }
             if (!$this->isTenpo()) {
@@ -314,15 +314,13 @@ class Tafd00Controller extends BaseAspitUriageController
 
         try {
             //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //・抽出条件を登録（[W_バッチ連携抽出条件]、[W_バッチ連携抽出条件_選択店舗]）
                 $dao->insertWBatchCriteria($createDateTime, $requestData);
-                //・プレビューログテーブルに保存（確認するため仮設置）
-                return $dao->insertPreviewLogTables($createDateTime, $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
-            //・販売チャネル別利益管理作成バッチを起動： TAPD40/TAPD40.exe 実行区分 [Z_バッチ起動サービス管理].[処理ID] [L_プレビューログF].[処理ID] ワーク作成日時 AspitId
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TAPD40' . DS . 'TAPD40.exe ' . '1' . ' {batchId} ' . $shoriId . ' "' . $createDateTime . '" "' . $aspitId . '"';
+            //・販売チャネル別利益管理作成バッチを起動： TAPD40/TAPD40.exe 実行区分 [Z_バッチ起動サービス管理].[処理ID] 0 ワーク作成日時 AspitId
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TAPD40' . DS . 'TAPD40.exe ' . '1' . ' {batchId} 0' . ' "' . $createDateTime . '" "' . $aspitId . '"';
             $this->logger->debug('Tafd00Controller->kickExeCreateWork：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
