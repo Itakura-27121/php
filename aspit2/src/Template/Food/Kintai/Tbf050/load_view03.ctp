@@ -418,9 +418,8 @@ use App\View\AspitFoodView;
 
             <td class="ouen-value-ouenTrafficCost">
                 <span class="ouenTrafficCost">
-                    <?= $this->AspitFood->text('ouenTrafficCost', 5, ['class' => 'numeric-6 ouen-trafficCost']); ?>
-                    <input type="hidden" name="hidOuenTrafficCost" id="hidOuenTrafficCost" class="hid-ouen-trafficCost"
-                           value=""/>
+                    <div id="ouenTrafficCost" class="numeric-6 number-text number11 ouen-trafficCost">0</div>
+                        <input type="hidden" name="hidOuenTrafficCost" id="hidOuenTrafficCost" class="hid-ouen-trafficCost" value=""/>
                     円 交通費負担：
                 </span>
                 <span>
