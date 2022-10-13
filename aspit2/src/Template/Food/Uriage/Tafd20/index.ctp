@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\PageLimit;
 use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
@@ -22,7 +23,9 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $searchFormData
+ * @var mixed[]       $searchFormData
+ * @var string        $minYear
+ * @var string        $maxYear
  * @var array         $settingList
  * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 村山
  */
@@ -77,35 +80,19 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->resetIcon(); ?>入力リセット
     </div>
 </div>
+
+<?//表示前処理でエラーが発生していなければ検索条件欄表示?>
+
 <div class="criteria-none-tab">
-    <div class="criteria-group-header">
-        抽出条件
-    </div>
     <div class="criteria-group-content">
         <table id="criteriaTable" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
+                    売上日
                 </td>
                 <td>
-                    <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                    <div class="flexbox-flex-start">
-                        <div id="protoCodeRangeArea">
-                            <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                            ～
-                            <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                        </div>
-                        <div id="protoCodeListArea" class="display-none">
-                            <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                        </div>
-                        <div id="protoCodeMethodArea">
-                            <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                        </div>
-                    </div>
+                    <?//管理者の場合、年はテキストエリアでの入力になっている。システム日付を取得していないので日付は仮置き?>
+                    <?= $this->AspitFood->nengappi('UriagebiSelect', 2020, 2022, 2022/10/31, ['unlimitedYear' => $isAspit]); ?>
                 </td>
             </tr>
             <?php if ($settingList['名称検索可否']): ?>
@@ -122,17 +109,30 @@ use App\View\AspitFoodView;
                 </tr>
             <?php endif; ?>
             <tr>
-                <td class="criteria-cell-label">
-                    表示件数
+                <td class="criteria-cell-label-search">
+
+                    <span class="description" class ="textColorBlack">
+                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                        <input type="hidden" class="id" value="description_protoCode">
+                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
+                    </span>
+
                 </td>
+
+                <?//php if (fcmode = 0)?>
                 <td class="cell-criteria-field">
-                    <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
-                    件
+                    <?= $this->AspitFood->select('tenpoNameSelect', ['天神店','薬院店'], ['class' => 'width-full', 'val' => '0']); ?>
+                    </div>
                 </td>
+                <?//endIf;?>
+
             </tr>
         </table>
     </div>
 </div>
+
+<?//もしデータ取得に失敗した時はメッセージ表示?>
+
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
@@ -144,6 +144,9 @@ use App\View\AspitFoodView;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
+
+
+
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
