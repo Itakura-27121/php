@@ -174,14 +174,16 @@ SQL;
      */
     public function selectPageData_Tenpo(array $criteria, PagingItem $pagingData): PagingItem
     {
-        //SQL構築
-        $sql = <<<SQL
+        $sql = /** @lang text */
+            <<<SQLPARTS
 SELECT
  TMP.店舗CD
 ,TMP.店舗名称
 ,TMP.入力設定
 ,TMP.出力設定
 FROM (
+SQLPARTS;
+        $sql .= <<<SQL
 SELECT
   0 AS 店舗CD
   , '企業基本設定' AS 店舗名称
@@ -192,7 +194,7 @@ SELECT
 UNION ALL
    SELECT
      店舗CD
-	 ,店舗名称
+     ,店舗名称
      ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK) WHERE [M_営業日報内訳カテゴリ].[企業CD]=[M_店舗].[企業CD] AND [M_営業日報内訳カテゴリ].[店舗CD]= [M_店舗].[店舗CD])THEN 1 ELSE 0 END AS 入力設定
      ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳出力カテゴリ設定] WITH(NOLOCK) WHERE [M_営業日報内訳出力カテゴリ設定].[企業CD]=[M_店舗].[企業CD] AND [M_営業日報内訳出力カテゴリ設定].[店舗CD]= [M_店舗].[店舗CD])THEN 1 ELSE 0 END AS 出力設定
      ,業態CD
@@ -200,6 +202,11 @@ UNION ALL
    FROM [M_店舗] WITH(NOLOCK)
    WHERE 企業CD = :kigyouCode2
 SQL;
+
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('kigyouCode0', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('kigyouCode1', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('kigyouCode2', $this->getAspitSession()->workComCode());
         //店舗コード絞込
         if ($criteria['tenpoCodeFrom'] !== '') {
             if ($criteria['tenpoCodeMethod'] === CodeMethod::VALUE) {
@@ -209,14 +216,34 @@ SQL;
                 //店舗コード：範囲指定from
                 $sql .= ' AND M_店舗.店舗CD >= :tenpoCodeFrom';
             }
+            $parameterInfoList->addIntValue('tenpoCodeFrom', $criteria['tenpoCodeFrom']);
         }
         if ($criteria['tenpoCodeMethod'] !== CodeMethod::VALUE && $criteria['tenpoCodeTo'] !== '') {
             //店舗コード：範囲指定to
             $sql .= ' AND M_店舗.店舗CD <= :tenpoCodeTo';
+            $parameterInfoList->addIntValue('tenpoCodeTo', $criteria['tenpoCodeTo']);
         }
         //店舗名称絞込
         if ($criteria['tenpoName'] !== '') {
             $sql .= ' AND [M_店舗].[店舗名称] LIKE :tenpoName';
+            switch ($criteria['tenpoNameMethod']) {
+                case NameMethod::FUZZY_SEARCH:
+                    //店舗名：部分一致
+                    $parameterInfoList->addStrValue('tenpoName', $this->formatToFuzzySearch($criteria['tenpoName']));
+                    break;
+                case NameMethod::EXACT_MATCH:
+                    //店舗名：完全一致
+                    $parameterInfoList->addStrValue('tenpoName', $criteria['tenpoName']);
+                    break;
+                case NameMethod::FORWARD_MATCH:
+                    //店舗名：前方一致
+                    $parameterInfoList->addStrValue('tenpoName', $this->formatToForwardMatch($criteria['tenpoName']));
+                    break;
+                case NameMethod::BACKWARD_MATCH:
+                    //店舗名：後方一致
+                    $parameterInfoList->addStrValue('tenpoName', $this->formatToBackwardMatch($criteria['tenpoName']));
+                    break;
+            }
         }
         $sql .= ' ) AS TMP';
         $sql .= ' WHERE 1 = 1';
@@ -249,38 +276,8 @@ SQL;
             $sql .= '  TMP.[店舗CD]';
         }
 
-
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyouCode0', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('kigyouCode1', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('kigyouCode2', $this->getAspitSession()->workComCode());
-        if ($criteria['tenpoCodeFrom'] !== '') {
-            $stmt->bindIntValue('tenpoCodeFrom', $criteria['tenpoCodeFrom']);
-        }
-        if ($criteria['tenpoCodeMethod'] !== CodeMethod::VALUE && $criteria['tenpoCodeTo'] !== '') {
-            $stmt->bindIntValue('tenpoCodeTo', $criteria['tenpoCodeTo']);
-        }
-        if ($criteria['tenpoName'] !== '') {
-            switch ($criteria['tenpoNameMethod']) {
-                case NameMethod::FUZZY_SEARCH:
-                    //店舗名：部分一致
-                    $stmt->bindStrValue('tenpoName', $this->formatToFuzzySearch($criteria['tenpoName']));
-                    break;
-                case NameMethod::EXACT_MATCH:
-                    //店舗名：完全一致
-                    $stmt->bindStrValue('tenpoName', $criteria['tenpoName']);
-                    break;
-                case NameMethod::FORWARD_MATCH:
-                    //店舗名：前方一致
-                    $stmt->bindStrValue('tenpoName', $this->formatToForwardMatch($criteria['tenpoName']));
-                    break;
-                case NameMethod::BACKWARD_MATCH:
-                    //店舗名：後方一致
-                    $stmt->bindStrValue('tenpoName', $this->formatToBackwardMatch($criteria['tenpoName']));
-                    break;
-            }
-        }
-
+        $stmt->bindParameterInfoList($parameterInfoList);
         //ページ制御取得
         return $stmt->selectPageData($pagingData);
     }
