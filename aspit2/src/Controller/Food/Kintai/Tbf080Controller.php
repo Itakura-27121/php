@@ -356,9 +356,9 @@ class Tbf080Controller extends BaseAspitKintaiController
 
             //[MNT_勤怠締解除日数設定]データ取得
             $this->logger->debug('Tbr080Controller->loadView02:[MNT_勤怠締解除日数設定]データ取得');
-            if($dao->selectMNTKintaiShimeDay() === ''){
+            if ($dao->selectMNTKintaiShimeDay() === '') {
                 $shimeDayEnabled = '0';
-            }else{
+            } else {
                 $shimeDayEnabled = '1';
             }
 
@@ -998,12 +998,12 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //[MNT_勤怠締解除日数設定]データ取得
         $days = $dao->selectMNTKintaiShimeDay();
-        if($days === ''){
-            $shimeDays = $this->shimeDateTo;
-            $shimeDaysPa = $this->shimeDatePaTo;
-        }else {
-            $shimeDays = date_create($this->shimeDateTo)->modify("-$days day")->format(DateTimeUtility::DATE);
-            $shimeDaysPa = date_create($this->shimeDatePaTo)->modify("- $days day")->format(DateTimeUtility::DATE);
+        if ($days === '') {
+            $shimeDisableBorderDate = $this->shimeDateTo;
+            $shimeDisableBorderPaDate = $this->shimeDatePaTo;
+        } else {
+            $shimeDisableBorderDate = date_create($this->shimeDateTo)->modify("-$days day")->format(DateTimeUtility::DATE);
+            $shimeDisableBorderPaDate = date_create($this->shimeDatePaTo)->modify("- $days day")->format(DateTimeUtility::DATE);
         }
 
         if ($criteria['shoriKubun'] === '0') {
@@ -1112,11 +1112,11 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $shainFontColor = 'font_red';
                             break;
                         case '60':
-                            $shainTextErr .= '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:YYYY年MM月DD日 hh:mm:ss <br>';
+                            $shainTextErr .= '本日以降のシフト情報が登録されています <br>';
                             $shainFontColor = 'font_red';
                             break;
                         case '70':
-                            $shainTextErr .= '本日以降のシフト情報が登録されています <br>';
+                            $shainTextErr .= '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:YYYY年MM月DD日 hh:mm:ss <br>';//TODO:バッチ完成後に時間取得の処理を記載する。
                             $shainFontColor = 'font_red';
                             break;
                         case '990':
@@ -1168,13 +1168,13 @@ class Tbf080Controller extends BaseAspitKintaiController
             if ($criteria['shoriKubun'] === '0') {
                 //締処理
                 if ($this->today <= $this->shimeDateTo) {
-                    if($days === '') {
+                    if ($days === '') {
                         //締対象が当月分以降の場合
                         $shainText = '当月分以降の締めを行うことはできません';
                         $shainFontColor = 'font_red';
                         $shainDisabled = 'disabled';
                         $shainChecked = '';
-                    }else {
+                    } else {
                         if ($criteria['targetYm'] > date_create($this->lastShimeGetsudo . '/01')->modify('+1 month')->format('Y/m')) {
                             //締対象月の前月度以前のデータが締められていない場合
                             $temp = date_create($this->lastShimeGetsudo . '/01')->modify('+1 month')->format('Y/m');
@@ -1183,7 +1183,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $shainDisabled = 'disabled';
                             $shainChecked = '';
                         } else {
-                            if ($this->today <= $shimeDays) {
+                            if ($this->today <= $shimeDisableBorderDate) {
                                 //勤怠締画面表示時のシステム日付が、内部設定の日数より前の日の場合
                                 $shainText = "当月度末日の $days 日前になるまで当月の締を行う事はできません";
                                 $shainFontColor = 'font_red';
@@ -1324,11 +1324,11 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $paFontColor = 'font_red';
                             break;
                         case '60':
-                            $paTextErr .= $textPa . '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:YYYY年MM月DD日 hh:mm:ss <br>';
+                            $paTextErr .= $textPa . '本日以降のシフト情報が登録されています <br>';
                             $paFontColor = 'font_red';
                             break;
                         case '70':
-                            $paTextErr .= $textPa . '本日以降のシフト情報が登録されています <br>';
+                            $paTextErr .= $textPa . '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:YYYY年MM月DD日 hh:mm:ss <br>';//TODO:バッチ完成後に時間取得の処理を記載する。
                             $paFontColor = 'font_red';
                             break;
                         case '990':
@@ -1380,10 +1380,10 @@ class Tbf080Controller extends BaseAspitKintaiController
             if ($criteria['shoriKubun'] === '0') {
                 //締処理
                 if ($this->today <= $this->shimeDatePaTo) {
-                    if($days === ''){
+                    if ($days === '') {
                         //締対象が当月分以降の場合
                         $paText = '当月分以降の締めを行うことはできません';
-                    }else {
+                    } else {
                         if ($criteria['targetYm'] > date_create($this->lastShimeGetsudoPa . '/01')->modify('+1 month')->format('Y/m')) {
                             //締対象月の前月度以前のデータが締められていない場合
                             $temp = date_create($this->lastShimeGetsudoPa . '/01')->modify('+1 month')->format('Y/m');
@@ -1392,7 +1392,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $paDisabled = 'disabled';
                             $paChecked = '';
                         } else {
-                            if ($this->today <= $shimeDaysPa) {
+                            if ($this->today <= $shimeDisableBorderPaDate) {
                                 //勤怠締画面表示時のシステム日付が、内部設定の日数より前の日の場合
                                 $paText = "当月度末日の $days 日前になるまで当月の締を行う事はできません";
                                 $paFontColor = 'font_red';
