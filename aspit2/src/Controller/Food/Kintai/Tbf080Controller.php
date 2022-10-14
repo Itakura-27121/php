@@ -1189,6 +1189,8 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $shainFontColor = 'font_red';
                                 $shainDisabled = 'disabled';
                                 $shainChecked = '';
+                            } else {
+                                //締め可能
                             }
                         }
                     }
@@ -1401,6 +1403,8 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $paFontColor = 'font_red';
                                 $paDisabled = 'disabled';
                                 $paChecked = '';
+                            } else {
+                                //締め可能
                             }
                         }
                     }
