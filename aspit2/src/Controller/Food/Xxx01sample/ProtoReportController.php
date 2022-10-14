@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Xxx01sample;
 
 //インポート
+use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitException;
 use App\Common\Utility\DateTimeUtility;
@@ -96,30 +97,53 @@ class ProtoReportController extends BaseAspitXxx01sampleController
         $this->logger->operation('帳票出力要求処理');
         $this->logger->debug('ProtoReportController->preview：帳票出力要求処理：' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理
-        $dao = new ProtoReportDao($this);
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        if (2 > 1) {
+            //通常のrequestPdf()サンプル
+            //・変数初期化処理
+            $dao = new ProtoReportDao($this);
+            $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
 
-        try {
-            //・ワーク作成
-            $dao->insertWorkForPdf($createDateTime);
-            //・ワーク抽出ＳＱＬ構築と存在チェック
-            $pdfSql = $dao->selectExistWorkAndGetPdfSql($createDateTime);
-        } catch (AspitException $e) {
-            $this->logger->error('ProtoReportController->preview：帳票出力要求失敗：' . strval($e));
-            $result = [
-                'resultCode'    => $e->getCode(),
-                'resultMessage' => $e->getMessage(),
-                'batchId'       => '',
+            try {
+                //・ワーク作成
+                $dao->insertWorkForPdf($createDateTime);
+                //・ワーク抽出ＳＱＬ構築と存在チェック
+                $pdfSql = $dao->selectExistWorkAndGetPdfSql($createDateTime);
+            } catch (AspitException $e) {
+                $this->logger->error('ProtoReportController->preview：帳票出力要求失敗：' . strval($e));
+                $result = [
+                    'resultCode'    => $e->getCode(),
+                    'resultMessage' => $e->getMessage(),
+                    'batchId'       => '',
+                ];
+                //返却形式をJSON指定
+                $this->response->type('json');
+                //結果返却
+                $this->set(compact('result'));
+                return;
+            }
+            //・帳票出力要求の送信→処理IDの取得
+            $result = $this->requestPdf('sample_2.xml', $pdfSql);
+        } else {
+            //requestPdfMulti()のサンプル
+            $layoutList = [
+                [
+                    'layout'         => 'tar010k.xml',
+                    'sql'            => "SELECT SVA_売上日報.*     , Right('00000000' + convert(varchar,SVA_売上日報.企業CD), 9) + Right('00000' + convert(varchar,SVA_売上日報.店舗CD), 5) As 改ページキー     , SVA_売上日報_ﾁｹｯﾄ.ﾁｹｯﾄCD1 As 表示ﾁｹｯﾄCD1     , SVA_売上日報_ﾁｹｯﾄ.ﾁｹｯﾄ名称1 As 表示ﾁｹｯﾄ名称1     , SVA_売上日報_ﾁｹｯﾄ.件数1 As 表示件数1     , SVA_売上日報_ﾁｹｯﾄ.金額1 As 表示金額1     , SVA_売上日報_ﾁｹｯﾄ.売上区分1 As 表示売上区分1     , SVA_売上日報_ﾁｹｯﾄ.ﾁｹｯﾄCD2 As 表示ﾁｹｯﾄCD2     , SVA_売上日報_ﾁｹｯﾄ.ﾁｹｯﾄ名称2 As 表示ﾁｹｯﾄ名称2     , SVA_売上日報_ﾁｹｯﾄ.件数2 As 表示件数2     , SVA_売上日報_ﾁｹｯﾄ.金額2 As 表示金額2     , SVA_売上日報_ﾁｹｯﾄ.売上区分2 As 表示売上区分2     , SVA_売上日報_ﾁｹｯﾄ.ﾁｹｯﾄCD3 As 表示ﾁｹｯﾄCD3     , SVA_売上日報_ﾁｹｯﾄ.ﾁｹｯﾄ名称3 As 表示ﾁｹｯﾄ名称3     , SVA_売上日報_ﾁｹｯﾄ.件数3 As 表示件数3     , SVA_売上日報_ﾁｹｯﾄ.金額3 As 表示金額3     , SVA_売上日報_ﾁｹｯﾄ.売上区分3 As 表示売上区分3     , SVA_売上日報_ﾁｹｯﾄ.ﾁｹｯﾄCD4 As 表示ﾁｹｯﾄCD4     , SVA_売上日報_ﾁｹｯﾄ.ﾁｹｯﾄ名称4 As 表示ﾁｹｯﾄ名称4     , SVA_売上日報_ﾁｹｯﾄ.件数4 As 表示件数4     , SVA_売上日報_ﾁｹｯﾄ.金額4 As 表示金額4     , SVA_売上日報_ﾁｹｯﾄ.売上区分4 As 表示売上区分4     , SVA_売上日報_ﾁｹｯﾄ.ﾁｹｯﾄCD5 As 表示ﾁｹｯﾄCD5     , SVA_売上日報_ﾁｹｯﾄ.ﾁｹｯﾄ名称5 As 表示ﾁｹｯﾄ名称5     , SVA_売上日報_ﾁｹｯﾄ.件数5 As 表示件数5     , SVA_売上日報_ﾁｹｯﾄ.金額5 As 表示金額5     , SVA_売上日報_ﾁｹｯﾄ.売上区分5 As 表示売上区分5     , case when SVA_売上日報_ﾁｹｯﾄ.連番<=2 then 0 else 1 end as ﾁｹｯﾄﾍｯﾀﾞｷｰ  FROM SVA_売上日報  LEFT JOIN       SVA_売上日報_ﾁｹｯﾄ    ON SVA_売上日報.SESSIONID = SVA_売上日報_ﾁｹｯﾄ.SESSIONID   AND SVA_売上日報.作成日時  = SVA_売上日報_ﾁｹｯﾄ.作成日時   AND SVA_売上日報.企業CD    = SVA_売上日報_ﾁｹｯﾄ.企業CD   AND SVA_売上日報.店舗CD    = SVA_売上日報_ﾁｹｯﾄ.店舗CD WHERE SVA_売上日報.SESSIONID = '769882683'   AND SVA_売上日報.作成日時  = '2022/10/13 13:14:58'   AND SVA_売上日報.企業CD  = '44600000'   AND SVA_売上日報.店舗CD  = '2222' ORDER BY       case when SVA_売上日報.企業CD=44600000 then 0 else 1 end     , SVA_売上日報.企業CD     , SVA_売上日報.店舗CD     , SVA_売上日報_ﾁｹｯﾄ.連番",
+                    'itemAssignList' => ['条件項目名' => '年 計', '売上実績' => '純売上(税込)'],
+                ],
+                [
+                    'layout' => 'TAR020.xml',
+                    'sql'    => "SELECT *     , Right('00000000' + Convert(Varchar, 企業CD), 9) + Right('0000' + Convert(Varchar, 店舗CD), 5) AS 改ページキー  FROM SVA_営業報告 WHERE SESSIONID = '769882683'   AND 作成日時 = '2022/10/13 13:21:11'   AND 店舗CD = '02222' ORDER BY       CASE WHEN 企業CD = 44600000 THEN 0 ELSE 企業CD END     , 店舗CD     , 段落番号     , 行番号",
+                ],
+                [
+                    'layout'         => 'tgr210_1.xml',
+                    'sql'            => "SELECT [SVG_棚卸一覧表2015].*     , (RIGHT('00000000' + CONVERT(Varchar, [SVG_棚卸一覧表2015].企業CD), 8)        + RIGHT('0000' + CONVERT(Varchar, 店舗CD), 4)        + RIGHT('0000' + CONVERT(Varchar, 部門CD), 4)       ) AS 改ページキー  , CONVERT(Int,RIGHT('0000' + CONVERT(Varchar, 発注分類CD), 4)) AS 表示用発注分類CD   , [M_発注ｺﾝﾄﾛｰﾙ].[ｿﾌﾒﾘ使用ﾌﾗｸﾞ] FROM [SVG_棚卸一覧表2015] WITH(NOLOCK) LEFT JOIN [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK) ON [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = [SVG_棚卸一覧表2015].[企業CD] WHERE [作成日時] = '2022/10/13 13:28:03' AND   [AspitID]  = '$2y$10\$UbReeJioZshVWTufokVRhO4yp2FojdVeGm2LoCe.ldITUJdB0x4dO' ORDER BY     [SVG_棚卸一覧表2015].[企業CD] , 企業CDL , 店舗CD , 部門CD  , 企業食材CD , 行番号",
+                    'itemAssignList' => ['出力単位' => '2', '部門表示ﾌﾗｸﾞ' => '1', '理論値表示ﾌﾗｸﾞ' => '1'],
+                ],
             ];
-            //返却形式をJSON指定
-            $this->response->type('json');
-            //結果返却
-            $this->set(compact('result'));
-            return;
+            //・帳票出力要求の送信→処理IDの取得
+            $result = $this->requestPdfMulti(ConnectionNo::STANDARD, $layoutList);
         }
-        //・帳票出力要求の送信→処理IDの取得
-        $result = $this->requestPdf('sample_2.xml', $pdfSql);
 
         //返却形式をJSON指定
         $this->response->type('json');
@@ -168,6 +192,7 @@ class ProtoReportController extends BaseAspitXxx01sampleController
     }
 
     //region 画面の仕様に合わせて実装が必要な３メソッド
+
     /**
      * FCModeの返却。
      *
