@@ -110,7 +110,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('tenpoName', 30, []); ?>
                     </div>
                     <div id="tenpoNameMethodArea">
-                        <?= $this->AspitFood->radio('tenpoNameMethod', NameMethod::getList()); ?>
+                        <?= $this->AspitFood->radio('tenpoNameMethod', NameMethod::getList(), ['val' => '1']); ?>
                     </div>
                 </div>
             </td>
@@ -120,7 +120,7 @@ use App\View\AspitFoodView;
                 入力設定
             </td>
             <td colspan="3" class="cell-criteria-field">
-                <?= $this->AspitFood->radio('inputSettings', ExistsFilter::getList109()); ?>
+                <?= $this->AspitFood->radio('inputSettings', ExistsFilter::getList109(), ['val' => h($searchFormData['inputSettings'])]); ?>
             </td>
         </tr>
         <tr>
@@ -128,7 +128,7 @@ use App\View\AspitFoodView;
                 営業日報出力設定
             </td>
             <td colspan="3" class="cell-criteria-field">
-                <?= $this->AspitFood->radio('outputSettings', ExistsFilter::getList109()); ?>
+                <?= $this->AspitFood->radio('outputSettings', ExistsFilter::getList109(), ['val' => h($searchFormData['outputSettings'])]); ?>
             </td>
         </tr>
     </table>
@@ -145,12 +145,7 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
     <input type="button" id="dummy_getTenpoForCopy" value="getTenpoForCopy">
-    <input type="button" id="dummy_loadLayerView03" value="loadLayerView03">
-    <input type="button" id="dummy_loadLayerView05" value="loadLayerView05">
-    <input type="button" id="dummy_loadLayerView04" value="loadLayerView04">
-    <input type="button" id="dummy_loadLayerView06" value="loadLayerView06">
 
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>

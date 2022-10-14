@@ -16,6 +16,8 @@ use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\NameMethod;
+use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -162,7 +164,130 @@ SQL;
     }
     //endregion
 
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    /**
+     * 明細データ取得処理。
+     *
+     * @param array      $criteria   検索条件（画面からのリクエストデータ）
+     * @param PagingItem $pagingData ページネーション用
+     * @return PagingItem 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPageData_Tenpo(array $criteria, PagingItem $pagingData): PagingItem
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ TMP.店舗CD
+,TMP.店舗名称
+,TMP.入力設定
+,TMP.出力設定
+FROM (
+SELECT
+  0 AS 店舗CD
+  , '企業基本設定' AS 店舗名称
+  ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK) WHERE [M_営業日報内訳カテゴリ].[企業CD]= :kigyouCode0 AND [M_営業日報内訳カテゴリ].[店舗CD]= 0)THEN 1 ELSE 0 END AS 入力設定
+  ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳出力カテゴリ設定] WITH(NOLOCK) WHERE [M_営業日報内訳出力カテゴリ設定].[企業CD]=:kigyouCode1 AND [M_営業日報内訳出力カテゴリ設定].[店舗CD]= 0)THEN 1 ELSE 0 END AS 出力設定
+  ,0 AS 業態CD
+  ,0 AS 地区CD
+UNION ALL
+   SELECT
+     店舗CD
+	 ,店舗名称
+     ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK) WHERE [M_営業日報内訳カテゴリ].[企業CD]=[M_店舗].[企業CD] AND [M_営業日報内訳カテゴリ].[店舗CD]= [M_店舗].[店舗CD])THEN 1 ELSE 0 END AS 入力設定
+     ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳出力カテゴリ設定] WITH(NOLOCK) WHERE [M_営業日報内訳出力カテゴリ設定].[企業CD]=[M_店舗].[企業CD] AND [M_営業日報内訳出力カテゴリ設定].[店舗CD]= [M_店舗].[店舗CD])THEN 1 ELSE 0 END AS 出力設定
+     ,業態CD
+     ,地区CD
+   FROM [M_店舗] WITH(NOLOCK)
+   WHERE 企業CD = :kigyouCode2
+SQL;
+        //店舗コード絞込
+        if ($criteria['tenpoCodeFrom'] !== '') {
+            if ($criteria['tenpoCodeMethod'] === CodeMethod::VALUE) {
+                //店舗コード：値指定
+                $sql .= ' AND M_店舗.店舗CD = :tenpoCodeFrom';
+            } else {
+                //店舗コード：範囲指定from
+                $sql .= ' AND M_店舗.店舗CD >= :tenpoCodeFrom';
+            }
+        }
+        if ($criteria['tenpoCodeMethod'] !== CodeMethod::VALUE && $criteria['tenpoCodeTo'] !== '') {
+            //店舗コード：範囲指定to
+            $sql .= ' AND M_店舗.店舗CD <= :tenpoCodeTo';
+        }
+        //店舗名称絞込
+        if ($criteria['tenpoName'] !== '') {
+            $sql .= ' AND [M_店舗].[店舗名称] LIKE :tenpoName';
+        }
+        $sql .= ' ) AS TMP';
+        $sql .= ' WHERE 1 = 1';
+        //入力設定絞込
+        if ($criteria['inputSettings'] === ExistsFilter::EXISTS) {
+            //入力設定:設定済
+            $sql .= ' AND 入力設定 = 1';
+        } else if ($criteria['inputSettings'] === ExistsFilter::NOT_EXISTS) {
+            //入力設定:未設定
+            $sql .= ' AND 入力設定 = 0';
+        }
+        //出力設定絞込
+        if ($criteria['outputSettings'] === ExistsFilter::EXISTS) {
+            //出力設定:設定済
+            $sql .= ' AND 出力設定 = 1';
+        } else if ($criteria['outputSettings'] === ExistsFilter::NOT_EXISTS) {
+            //出力設定:未設定
+            $sql .= ' AND 出力設定 = 0';
+        }
+        //表示順
+        $sql .= ' ORDER BY';
+        if ($criteria['displayOrder_index'] === 1) {
+            //業態コード
+            $sql .= '  TMP.[業態CD]';
+        } else if ($criteria['displayOrder_index'] === 2) {
+            //地区コード
+            $sql .= '  TMP.[地区CD]';
+        } else {
+            //店舗コード
+            $sql .= '  TMP.[店舗CD]';
+        }
+
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyouCode0', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyouCode1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyouCode2', $this->getAspitSession()->workComCode());
+        if ($criteria['tenpoCodeFrom'] !== '') {
+            $stmt->bindIntValue('tenpoCodeFrom', $criteria['tenpoCodeFrom']);
+        }
+        if ($criteria['tenpoCodeMethod'] !== CodeMethod::VALUE && $criteria['tenpoCodeTo'] !== '') {
+            $stmt->bindIntValue('tenpoCodeTo', $criteria['tenpoCodeTo']);
+        }
+        if ($criteria['tenpoName'] !== '') {
+            switch ($criteria['tenpoNameMethod']) {
+                case NameMethod::FUZZY_SEARCH:
+                    //店舗名：部分一致
+                    $stmt->bindStrValue('tenpoName', $this->formatToFuzzySearch($criteria['tenpoName']));
+                    break;
+                case NameMethod::EXACT_MATCH:
+                    //店舗名：完全一致
+                    $stmt->bindStrValue('tenpoName', $criteria['tenpoName']);
+                    break;
+                case NameMethod::FORWARD_MATCH:
+                    //店舗名：前方一致
+                    $stmt->bindStrValue('tenpoName', $this->formatToForwardMatch($criteria['tenpoName']));
+                    break;
+                case NameMethod::BACKWARD_MATCH:
+                    //店舗名：後方一致
+                    $stmt->bindStrValue('tenpoName', $this->formatToBackwardMatch($criteria['tenpoName']));
+                    break;
+            }
+        }
+
+        //ページ制御取得
+        return $stmt->selectPageData($pagingData);
+    }
+    //endregion
+
+
+//region ワークテーブルの操作関連のサンプルメソッド群
     /**
      * ワークテーブル登録処理。
      *
@@ -871,7 +996,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

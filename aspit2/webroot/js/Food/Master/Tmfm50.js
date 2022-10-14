@@ -79,18 +79,18 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 break;
             case "actionResetCriteria_loadLayerView03":
-                //入力リセット（抽出条件コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                //入力リセット（loadLayerView03）
+                if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 }
                 break;
             case "actionResetCriteria_loadLayerView04":
-                //入力リセット（抽出条件コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                //入力リセット（loadLayerView04）
+                if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 }
                 break;
             case "actionResetCriteria_loadLayerView05":
-                //入力リセット（抽出条件コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
+                //入力リセット（loadLayerView05）
+                if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 }
                 break;
             case "actionSearch":
@@ -132,32 +132,17 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * TODO: 動作確認のためのダミーボタン用・後で消してください
      */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
     $("#dummy_getTenpoForCopy").click(function () {
         asOnClick_getTenpoForCopy();
-    });
-    $("#dummy_loadLayerView03").click(function () {
-        asOnClick_loadLayerView03();
     });
     $(document).on("click", "#actionInsert_loadLayerView03", function () {
         asOnClick_insertCategoryMeisai();
     });
-    $("#dummy_loadLayerView05").click(function () {
-        asOnClick_loadLayerView05();
-    });
     $(document).on("click", "#actionInsert_loadLayerView05", function () {
         asOnClick_insertCategoryMeisai();
     });
-    $("#dummy_loadLayerView04").click(function () {
-        asOnClick_loadLayerView04();
-    });
     $(document).on("click", "#actionInsert_loadLayerView04", function () {
         asOnClick_insertCategoryMeisai();
-    });
-    $("#dummy_loadLayerView06").click(function () {
-        asOnClick_loadLayerView06();
     });
     $(document).on("click", "#actionInsert_loadLayerView06", function () {
         asOnClick_insertCategoryMeisai();
@@ -339,7 +324,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -398,11 +383,6 @@ function asOnClick_loadMeisai() {
     //入力検索条件を検証する
     if (!afValidate_loadMeisai()) {
         return;
-    }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
     }
     isModified_meisaiForm = false;
 
@@ -463,15 +443,6 @@ function afValidate_loadMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    var xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
 }
@@ -534,8 +505,6 @@ function as_loadMeisai(vData) {
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"

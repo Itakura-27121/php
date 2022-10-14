@@ -62,15 +62,10 @@ class Tmfm50Controller extends BaseAspitMasterController
     const REVISION = '22.9.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
+    /** 入力設定初期値。 */
+    const INPUT_SETTINGS_DEFAULT = 9;
+    /** 営業日報出力設定初期値。 */
+    const OUTPUT_SETTINGS_DEFAULT = 9;
     //endregion
 
     /** @var string FCMode。 */
@@ -114,20 +109,22 @@ class Tmfm50Controller extends BaseAspitMasterController
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmfm50Dao($this);
             $searchFormData = [
-                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
+                'pageLimit'      => self::PAGE_LIMIT_DEFAULT,
+                'inputSettings'  => self::INPUT_SETTINGS_DEFAULT,
+                'outputSettings' => self::OUTPUT_SETTINGS_DEFAULT,
             ];
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
-            }
+            //$criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            //if (!$this->isTenpo()) {
+            //    //-->店舗リストの存在チェック
+            //    if (!$dao->selectExistTenpoList($criteria)) {
+            //        $this->viewBuilder()->setTemplate('error');
+            //        $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+            //        return;
+            //    }
+            //}
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
@@ -177,7 +174,6 @@ class Tmfm50Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
         ];
         $dao = new Tmfm50Dao($this);
         $pagingData = new PagingItem();
@@ -188,33 +184,25 @@ class Tmfm50Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tmfm50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tmfm50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfm50Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            //・明細データを取得
+            $this->logger->debug('Tmfm50Controller->loadMeisai：明細データを取得');
+            $pagingData = $dao->selectPageData_Tenpo($requestData, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfm50Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Tmfm50Controller->loadMeisai：データ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 

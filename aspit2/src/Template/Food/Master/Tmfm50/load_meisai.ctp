@@ -35,28 +35,28 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="<?= $row['プロトタイプCD'] == "1" ? "inputSettings_0" : "inputSettings" ?>">
-                        <div id="loadLayerView03_<?= h($key) ?>" class="reset-criteria-button text-button loadLayerView03"><?= $row['プロトタイプCD'] == "1" ? "設定済" : "未設定" ?></div>
+                    <td class="<?= $row['店舗CD'] == "0" ? "inputSettings_0" : "inputSettings" ?>">
+                        <div id="loadLayerView03_<?= h($key) ?>" class="reset-criteria-button text-button loadLayerView03"><?= $row['入力設定'] == "1" ? "設定済" : "未設定" ?></div>
                     </td>
-                    <td class="<?= $row['プロトタイプCD'] == "1" ? "outputSettings_0" : "outputSettings" ?>">
-                        <div id="loadLayerView05_<?= h($key) ?>" class="reset-criteria-button text-button loadLayerView05"><?= $row['プロトタイプCD'] == "1" ? "設定済" : "未設定" ?></div>
+                    <td class="<?= $row['店舗CD'] == "0" ? "outputSettings_0" : "outputSettings" ?>">
+                        <div id="loadLayerView05_<?= h($key) ?>" class="reset-criteria-button text-button loadLayerView05"><?= $row['出力設定'] == "1" ? "設定済" : "未設定" ?></div>
                     </td>
-                    <?php if ($row['プロトタイプCD'] == "1"): ?>
+                    <?php if ($row['店舗CD'] == "0"): ?>
                         <td colspan="2" class="tenpoCode_0">
                             <span>企業基本設定</span>
                             <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                            <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                            <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['店舗CD']]); ?>
                         </td>
                     <?php else: ?>
                         <td class="tenpoCode">
-                            <span><?= h($row['プロトタイプCD']) ?></span>
+                            <span><?= h($row['店舗CD']) ?></span>
                             <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                            <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                            <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['店舗CD']]); ?>
                         </td>
                         <td class="tenpoName">
-                            <span><?= h($row['プロトタイプCD']) ?></span>
+                            <span><?= h($row['店舗名称']) ?></span>
                             <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                            <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                            <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['店舗CD']]); ?>
                         </td>
                     <?php endif; ?>
                 </tr>
