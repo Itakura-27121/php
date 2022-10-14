@@ -562,9 +562,7 @@ function asOnClickShime(vKbn) {
 
     //当月度の締処理判断
     var xShimeShoriTogatsu = false;
-    if ($("#hidShimeDayEnabled").val() === "1"){
-        xShimeShoriTogatsu = true;
-    }
+    xShimeShoriTogatsu = ($("#hidShimeDayEnabled").val() === "1");
 
     //確認メッセージ(研修者ﾌﾗｸﾞがONの場合は、その警告も加味)
     var xMessage;
