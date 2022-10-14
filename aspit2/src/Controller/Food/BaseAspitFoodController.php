@@ -54,6 +54,7 @@ use Cake\Network\Exception\BadRequestException;
  * @version  Rev 18.11.1  No.17_001 "kickExeXxx"も許可するようにbeforeFilter()を修正 by 吉村
  * @version  Rev 20.8.19  【保守】No.179 勤怠エラーについて socket_writeの戻り値について調査用ログ追加 by 松尾
  * @version  Rev 22.8.17  V2A9-81 請求システム開発支援（s-1115） requestPdf()について、請求用接続の追加に対応 by 吉村
+ * @version  Rev 22.10.13 V2A9-81 請求システム開発支援（s-1115） requestPdfMulti()を追加 by 吉村
  */
 abstract class BaseAspitFoodController extends BaseAspitController
 {
@@ -638,11 +639,11 @@ abstract class BaseAspitFoodController extends BaseAspitController
                                   string $formatOfPage = FormatOfPage::CURRENT_PER_TOTAL,
                                   string $formatOfDate = FormatOfDate::YYYY_MM_DD_JP,
                                   string $formatOfTime = FormatOfTime::HH24_MM,
-                                  array $itemBreakList = [],
-                                  array $itemAssignList = [],
+                                  array  $itemBreakList = [],
+                                  array  $itemAssignList = [],
                                   string $outputDateTime = '',
                                   string $pdfFileName = '',
-                                  int $connectionNo = ConnectionNo::STANDARD): array
+                                  int    $connectionNo = ConnectionNo::STANDARD): array
     {
         //コマンドの組み立て
         switch ($connectionNo) {
@@ -677,6 +678,97 @@ abstract class BaseAspitFoodController extends BaseAspitController
         $sql = str_replace("\n", ' ', $pdfSql);
         /** @noinspection PhpUnnecessaryCurlyVarSyntaxInspection 既存互換のため警告抑止 */
         $command = "{$svfBat} {$this->getLogonUserId()} {$this->getProgramId()} \"{$pdfFileName}\" {$layoutFileName} \"{$sql}\" {$formatOfPage} {$formatOfDate} {$formatOfTime} \"{$itemBreak}\" \"{$itemAssign}\" \"{$outputDateTime}\"";
+
+        //[Z_バッチ起動サービス管理]にレコード登録＆処理ID取得
+        $result = $this->requestBatchCommand($command);
+        if ($result['resultCode'] === CODE_SUCCESSFUL) {
+            $result['fileName'] = $pdfFileName;
+        }
+        return $result;
+    }
+
+    /**
+     * 帳票出力要求処理（複数レイアウト対応用）。
+     *
+     * $layoutListは以下のようなデータ
+     * [
+     * [
+     *  'layout'         => 'sample_1.xml',
+     *  'sql'            => 'SELECT * FROM ...(省略)',
+     *  'itemBreakList'  => ['項目1', '項目2', '項目3'],
+     *  'itemAssignList' => ['出力単位'=>2, '部門表示ﾌﾗｸﾞ'=>1, '理論値表示ﾌﾗｸﾞ'=>1],
+     * ],
+     * [
+     *  'layout'         => 'sample_2.xml',
+     *  'sql'            => 'SELECT * FROM ...(省略)',
+     *  'itemBreakList'  => [],
+     *  'itemAssignList' => [],
+     * ],
+     * ]
+     * 上記のitemBreakList、itemAssignListは省略可。
+     *
+     * @param int    $connectionNo   接続番号
+     * @param array  $layoutList     レイアウトリスト[['layout'=>レイアウトファイル名, 'sql'=>帳票SQL文字列, 'itemBreakList'=>改行項目リスト, 'itemAssignList'=>代入項目・値リスト],...]
+     * @param string $formatOfPage   出力形式(ページ数)（※0:無し、1:n、2:n/m(規定値)）
+     * @param string $formatOfDate   出力形式(日付)（※0:無し、1:yyyy/mm/dd、2:yy/mm/dd、3:yyyy年mm月dd日(規定値)、4:yy年mm月dd日）
+     * @param string $formatOfTime   出力形式(時間)（※0:無し、1:hh24:mm(規定値)、2:AM/PM hh:mm）
+     * @param string $outputDateTime 指定出力日時（※未指定可）
+     * @param string $pdfFileName    帳票PDFファイル名（※原則指定しない事）
+     * @return array ['resultCode'=>結果コード,'resultMessage'=>結果メッセージ,'batchId'=>バッチ処理ID,'fileName'=>ファイル名]
+     */
+    protected function requestPdfMulti(int    $connectionNo,
+                                       array  $layoutList,
+                                       string $formatOfPage = FormatOfPage::CURRENT_PER_TOTAL,
+                                       string $formatOfDate = FormatOfDate::YYYY_MM_DD_JP,
+                                       string $formatOfTime = FormatOfTime::HH24_MM,
+                                       string $outputDateTime = '',
+                                       string $pdfFileName = ''): array
+    {
+        if (!$layoutList) {
+            return ['resultCode' => CODE_COMMAND_ERROR, 'resultMessage' => $this->getMessage(CODE_INVALID_ARGUMENT, 'layoutList'), 'batchId' => ''];
+        }
+
+        //コマンドの組み立て
+        switch ($connectionNo) {
+            case ConnectionNo::EXTEND:
+                $svfBat = Configure::read('Aspit.path.svfBatPath.Extend');
+                break;
+            case ConnectionNo::KINTAI:
+                $svfBat = Configure::read('Aspit.path.svfBatPath.Kintai');
+                break;
+            case ConnectionNo::SEIKYU:
+                $svfBat = Configure::read('Aspit.path.svfBatPath.Seikyu');
+                break;
+            case ConnectionNo::STANDARD:
+            default:
+                $svfBat = Configure::read('Aspit.path.svfBatPath.Standard');
+                if (!$svfBat) {
+                    $svfBat = Configure::read('Aspit.path.svfBat');
+                }
+                break;
+        }
+        if ($pdfFileName) {
+            //ファイル名に使用不可の文字「\」「/」「:」「*」「?」「"」「<」「>」「|」を除去する。
+            $pdfFileName = preg_replace('/[\\\\\/:*?"<>|]/', '', $pdfFileName);
+        } else {
+            $pdfFileName = $this->createPdfFileName();
+        }
+        $command = "$svfBat {$this->getLogonUserId()} {$this->getProgramId()} \"$pdfFileName\"";
+        for ($idx = 0; $idx < count($layoutList); $idx++) {
+            $obj = $layoutList[$idx] + ['itemBreakList' => [], 'itemAssignList' => []];
+            $layoutFileName = $obj['layout'];
+            $sql = str_replace("\n", ' ', $obj['sql']);
+            $itemBreak = implode(':', $obj['itemBreakList']);
+            $itemAssign = implode(':', array_map(function ($key, $value) {
+                return $key . ';' . $value;
+            }, array_keys($obj['itemAssignList']), array_values($obj['itemAssignList'])));
+
+            if ($idx === 0) {
+                $command .= " $layoutFileName \"$sql\" $formatOfPage $formatOfDate $formatOfTime \"$itemBreak\" \"$itemAssign\" \"$outputDateTime\"";
+            } else {
+                $command .= " $layoutFileName \"$sql\" \"$itemBreak\" \"$itemAssign\"";
+            }
+        }
 
         //[Z_バッチ起動サービス管理]にレコード登録＆処理ID取得
         $result = $this->requestBatchCommand($command);
@@ -851,6 +943,7 @@ abstract class BaseAspitFoodController extends BaseAspitController
 
     //getGetsudo()とgetGetsudoDate()とgetGetsudoDateByDate()を追加
     use GetsudoTrait;
+
     //getNendoByDate()とgetNendoByGetsudo()とgetNendoGetsudoByNendo()とgetNendoDateByNendo()を追加
     use NendoTrait;
 }

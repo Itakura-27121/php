@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Food\Seikyu;
 
+use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -255,7 +256,20 @@ class Tvf000Controller extends BaseAspitSeikyuController
         $createDateTime = $requestData['createDateTime'];
 
         //・帳票出力要求の送信→処理IDの取得
-        $result = $this->requestPdf('spl060.xml', $dao->getPdfSql($createDateTime));
+        if (0 > 1) {
+            //通常のrequestPdf()サンプル
+            $result = $this->requestPdf('spl060.xml', $dao->getPdfSql($createDateTime));
+        } else {
+            //requestPdfMulti()のサンプル
+            $sql = $dao->getPdfSql($createDateTime);
+            $layoutList = [
+                ['layout' => 'spl060.xml', 'sql' => $sql,],
+                ['layout' => 'spl060.xml', 'sql' => $sql,],
+                ['layout' => 'spl060.xml', 'sql' => $sql,],
+            ];
+            //・帳票出力要求の送信→処理IDの取得
+            $result = $this->requestPdfMulti(ConnectionNo::SEIKYU, $layoutList);
+        }
 
         //結果返却
         $this->set($result);
