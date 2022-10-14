@@ -1383,6 +1383,9 @@ class Tbf080Controller extends BaseAspitKintaiController
                     if ($days === '') {
                         //締対象が当月分以降の場合
                         $paText = '当月分以降の締めを行うことはできません';
+                        $paFontColor = 'font_red';
+                        $paDisabled = 'disabled';
+                        $paChecked = '';
                     } else {
                         if ($criteria['targetYm'] > date_create($this->lastShimeGetsudoPa . '/01')->modify('+1 month')->format('Y/m')) {
                             //締対象月の前月度以前のデータが締められていない場合
