@@ -20,6 +20,7 @@
  *
  * @version Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
+ * @version Rev 22.10.14 V2A9-317 勤怠締めの改修2件 by 大隈
  */
 
 /**
@@ -561,8 +562,7 @@ function asOnClickShime(vKbn) {
     }
 
     //当月度の締処理判断
-    var xShimeShoriTogatsu = false;
-    xShimeShoriTogatsu = ($("#hidShimeDayEnabled").val() === "1");
+    var xShimeShoriTogatsu = ($("#hidShimeDayEnabled").val() === "1");
 
     //確認メッセージ(研修者ﾌﾗｸﾞがONの場合は、その警告も加味)
     var xMessage;

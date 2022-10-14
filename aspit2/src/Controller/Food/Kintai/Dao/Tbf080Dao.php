@@ -1712,7 +1712,7 @@ SQL;
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistMNTKintaiShime (): bool
+    public function selectExistMNTKintaiShime(): bool
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -1724,7 +1724,7 @@ WHERE 企業CD = :kigyoCode_1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1',$aspitSession->workComCode());
+        $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
         return $stmt->selectExistData();
     }
 
@@ -1736,7 +1736,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコードなし時。null時。
      */
-    public function selectMNTKintaiShimeDay (): string
+    public function selectMNTKintaiShimeDay(): string
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -1748,10 +1748,10 @@ WHERE 企業CD = :kigyoCode_1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1',$aspitSession->workComCode());
+        $stmt->bindIntValue('kigyoCode_1', $aspitSession->workComCode());
         try {
             return $stmt->selectFirstData();
-        }catch (AspitNoRecordException $e){
+        } catch (AspitNoRecordException $e) {
             return '';
         }
     }
