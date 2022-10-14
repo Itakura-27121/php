@@ -60,12 +60,6 @@ class Tmfm50Controller extends BaseAspitMasterController
     //region 定数
     /** 画面Revision。 */
     const REVISION = '22.9.20';
-    /** 表示件数初期値。 */
-    const PAGE_LIMIT_DEFAULT = 10;
-    /** 入力設定初期値。 */
-    const INPUT_SETTINGS_DEFAULT = 9;
-    /** 営業日報出力設定初期値。 */
-    const OUTPUT_SETTINGS_DEFAULT = 9;
     //endregion
 
     /** @var string FCMode。 */
@@ -94,7 +88,6 @@ class Tmfm50Controller extends BaseAspitMasterController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('初期表示画面初期表示');
         $this->logger->debug('Tmfm50Controller->index：初期表示画面初期表示');
 
@@ -102,17 +95,9 @@ class Tmfm50Controller extends BaseAspitMasterController
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(13076, 0);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '日報内訳・明細入力マスタ(POS非連動)';
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tmfm50Dao($this);
-            $searchFormData = [
-                'pageLimit'      => self::PAGE_LIMIT_DEFAULT,
-                'inputSettings'  => self::INPUT_SETTINGS_DEFAULT,
-                'outputSettings' => self::OUTPUT_SETTINGS_DEFAULT,
-            ];
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
@@ -127,7 +112,6 @@ class Tmfm50Controller extends BaseAspitMasterController
             //}
 
             //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
             $settingList = $dao->selectSettingList();
 
             //・画面JavaScriptの変数初期化用配列への追加
@@ -147,9 +131,6 @@ class Tmfm50Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
-            //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfm50Controller->index：初期表示画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

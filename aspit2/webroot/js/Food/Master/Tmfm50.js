@@ -79,17 +79,17 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 break;
             case "actionResetCriteria_loadLayerView03":
-                //入力リセット（loadLayerView03）
+                //入力リセット（入力カテゴリ設定画面）
                 if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 }
                 break;
             case "actionResetCriteria_loadLayerView04":
-                //入力リセット（loadLayerView04）
+                //入力リセット（入力カテゴリ明細設定画面）
                 if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 }
                 break;
             case "actionResetCriteria_loadLayerView05":
-                //入力リセット（loadLayerView05）
+                //入力リセット（営業日報出力設定設定画面）
                 if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 }
                 break;
