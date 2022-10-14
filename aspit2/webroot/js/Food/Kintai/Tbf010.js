@@ -1365,7 +1365,6 @@ function asOnClickClear(vObject) {
     vObject.find("input[type='radio']").val(["0"]);
     vObject.find("input[type='hidden']").val("");
     document.getElementById(vObject.find('.number11')[0].id).innerHTML = "0";
-    vObject.find("input[type='hidden']").val("");
     var $ouenSakiTenpo = vObject.find(".ouen-saki-tenpo").find("select");
     var $ouenSakiBusho = vObject.find(".ouen-saki-busho").find("select");
     if ($ouenSakiTenpo.length) {
