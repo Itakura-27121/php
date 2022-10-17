@@ -92,7 +92,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?//管理者の場合、年はテキストエリアでの入力になっている。システム日付を取得していないので日付は仮置き?>
-                    <?= $this->AspitFood->nengappi('UriagebiSelect', 2020, 2022, 2022/10/31, ['unlimitedYear' => $isAspit]); ?>
+                    <?= $this->AspitFood->nengappi('UriageDate', 2020, 2022, 2022/10/31, ['unlimitedYear' => $isAspit]); ?>
                 </td>
             </tr>
             <?php if ($settingList['名称検索可否']): ?>
@@ -121,7 +121,7 @@ use App\View\AspitFoodView;
 
                 <?//php if (fcmode = 0)?>
                 <td class="cell-criteria-field">
-                    <?= $this->AspitFood->select('tenpoNameSelect', ['天神店','薬院店'], ['class' => 'width-full', 'val' => '0']); ?>
+                    <?= $this->AspitFood->select('tenpo', ['天神店','薬院店'], ['class' => 'width-full', 'val' => '0']); ?>
                     </div>
                 </td>
                 <?//endIf;?>
