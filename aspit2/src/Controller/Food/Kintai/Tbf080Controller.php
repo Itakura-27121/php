@@ -165,7 +165,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         $dao = new Tbf080Dao($this);
         $KintaiMasterDao = new KintaiMasterDao($this);
         $fcFlg = '0'; //FCｵｰﾅｰ企業ﾌﾗｸﾞ
-        $kintaiShimeEnabled = false; //勤怠締可能ﾌﾗｸﾞ
+        $shimeCancelEnabled = false; //勤怠締可能ﾌﾗｸﾞ
         $initializeSearchFlag = false; //初期表示時に検索するかどうか
         $requestData = $this->request->getData() + [
                 'isReturnToThis' => 0, //戻る遷移かどうか
