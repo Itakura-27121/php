@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
  * @var int           $kintaiCheckKubunCnt
  * @var mixed[]       $kigyoInfo
  * @var mixed[]       $searchFormData
- * @var bool          $kintaiShimeEnabled
+ * @var bool          $shimeCancelEnabled
  * @version Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈
  */
 ?>
@@ -87,7 +87,7 @@ use App\View\AspitFoodView;
 </div>
 <div class="criteria-none-tab">
     <table id="criteriaTable" class="criteria-table">
-        <?php if ($isAspit  or $kintaiShimeEnabled ): ?>
+        <?php if ($isAspit  or $shimeCancelEnabled ): ?>
             <tr>
                 <td class="criteria-cell-label">
                     <label>処理区分</label>
@@ -160,7 +160,7 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         <?php endif; ?>
-        <?php if ($kintaiShimeEnabled): ?>
+        <?php if ($shimeCancelEnabled): ?>
             <tr>
                 <td class="criteria-cell-label">
                     <label class="description">
