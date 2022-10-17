@@ -215,7 +215,7 @@ use App\View\AspitFoodView;
                             </td>
                             <td class="ouen-value-ouenTrafficCost">
                                     <span class="ouenTrafficCost">
-                                        <?php if ($this->isTablet() === True): ?>
+                                        <?php if ($this->isTablet()): ?>
                                             <div id="ouenTrafficCost_<?= $key ?>" class="numeric-6 number-text number11"><?= h(number_format($row['応援交通費'], 0)) ?></div>
                                         <?php else: ?>
                                             <?= $this->AspitFood->text('ouenTrafficCost_' . $key, 5, ['class' => 'numeric-6', 'val' => number_format($row['応援交通費'], 0)]); ?>
@@ -356,7 +356,7 @@ use App\View\AspitFoodView;
                             </td>
                             <td class="personnelExpenses adjust-value-personnelExpenses">
                                 <?php if ($inputControl === "0"): ?>
-                                    <?php if ($this->isTablet() === True): ?>
+                                    <?php if ($this->isTablet()): ?>
                                         <div id="personnelExpenses<?= $i ?>" class="numeric-6 input-personnelExpenses number-text number11"><?= h(number_format($kintaiDetail[0]['調整金額' . $i], 0)) ?></div>
                                     <?php else: ?>
                                         <?= $this->AspitFood->text('personnelExpenses' . $i, 5, ['class' => 'numeric-6 input-personnelExpenses', 'val' => number_format($kintaiDetail[0]['調整金額' . $i], 0)]); ?>
@@ -424,7 +424,7 @@ use App\View\AspitFoodView;
 
             <td class="ouen-value-ouenTrafficCost">
                 <span class="ouenTrafficCost">
-                    <?php if ($this->isTablet() === True): ?>
+                    <?php if ($this->isTablet()): ?>
                         <div id="ouenTrafficCost" class="numeric-6 number-text number11 ouen-trafficCost">0</div>
                     <?php else: ?>
                         <?= $this->AspitFood->text('ouenTrafficCost', 5, ['class' => 'numeric-6 ouen-trafficCost']); ?>
