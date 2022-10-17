@@ -64,40 +64,110 @@
 }
 
 #detailTable_loadMeisai {
-    width: 850px;
+    width: 95%;
     /*table.detail-table 指定*/
+    margin-left:20px;
+    margin-bottom: 30px;
 }
 
 #detailTable_loadMeisai tbody td {
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
+#detailTable_loadMeisai tbody tr td.bunrui {
     width: 54px;
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai tbody tr td.bikou {
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#commandAddRow {
+    width: 50px;
+    height: 15px;
+    font-weight: normal;
+    font-size: 10pt;
+    background-color: red;
+
+    border-radius: 5px;
+    box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
+
+    display: inline-block;
+    _display: inline;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+#commandDeleteRow {
+    width: 50px;
+    height: 15px;
+    font-weight: normal;
+    font-size: 10pt;
+    background-color: red;
+
+    border-radius: 5px;
+    box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
+
+    display: inline-block;
+    _display: inline;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+#bunruiWidth {
+    width:55%;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
+#bikouWidth {
+    width:35%;
 }
 
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#test {
+    background-color: transparent;
+}
+
+#detailTable_TotalLine {
+    text-align:left;
+    max-width:75%;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+
+    margin-right:45.5%;
+}
+
+#detailTable_KoguchiMeisai {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+}
+
+#kounyusaki {
+    width:160px;
+}
+
+#koguchiGenkin {
+    width:200px;
+}
+
+#kingaku {
+    width:160px;
+}
+
+#detailTable_NyukinMeisai {
+    display: flex;
+    justify-content:space-between;
+    flex-wrap: wrap;
+}
+
+#nyukinMeisai {
+    width:260px
+}
+
+#detailTable_shukkinMeisai {
+    display: flex;
+}
+
+#shukkinMeisai {
+    width:260px
 }
 
 /*endregion*/
