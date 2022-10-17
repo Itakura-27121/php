@@ -1707,12 +1707,12 @@ SQL;
 
     /**
      * [MNT_勤怠締解除可能企業]レコード有無取得。
-     * 内部設定で勤怠締解除を表示する企業の判定用。
+     * 内部設定で勤怠締解除を可能にする企業の判定用。
      *
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistMNTKintaiShime(): bool
+    public function selectExistMNTShimeCancel(): bool
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築

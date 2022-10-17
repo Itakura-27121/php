@@ -246,7 +246,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
             //[MNT_勤怠締解除可能企業]存在チェック
             $this->logger->debug('Tbf080Controller->index:[MNT_勤怠締解除可能企業]存在チェック');
-            $kintaiShimeEnabled = $dao->selectExistMNTKintaiShime();
+            $shimeCancelEnabled = $dao->selectExistMNTShimeCancel();
 
             //ｼﾞｰﾛｸﾞｵﾝ時の店舗存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
@@ -286,7 +286,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('searchFormData', 'minYear', 'maxYear', 'fcFlg', 'kigyoInfo', 'kintaiCheckKubunCnt', 'kintaiShimeEnabled'));
+        $this->set(compact('searchFormData', 'minYear', 'maxYear', 'fcFlg', 'kigyoInfo', 'kintaiCheckKubunCnt', 'shimeCancelEnabled'));
     }
 
     /**
@@ -1003,7 +1003,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             $shimeDisableBorderPaDate = $this->shimeDatePaTo;
         } else {
             $shimeDisableBorderDate = date_create($this->shimeDateTo)->modify("-$days day")->format(DateTimeUtility::DATE);
-            $shimeDisableBorderPaDate = date_create($this->shimeDatePaTo)->modify("- $days day")->format(DateTimeUtility::DATE);
+            $shimeDisableBorderPaDate = date_create($this->shimeDatePaTo)->modify("-$days day")->format(DateTimeUtility::DATE);
         }
 
         if ($criteria['shoriKubun'] === '0') {
