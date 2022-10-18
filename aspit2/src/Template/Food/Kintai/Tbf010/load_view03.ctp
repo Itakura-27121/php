@@ -164,7 +164,11 @@ use App\View\AspitFoodView;
                             <td class="work-start"><?= $this->AspitFood->text('workStart_' . h($key), 5, ['val' => h($row['応援開始時間']), 'class' => 'numeric-5']); ?></td>
                             <td class="work-end"><?= $this->AspitFood->text('workEnd_' . h($key), 5, ['val' => h($row['応援終了時間']), 'class' => 'numeric-5']); ?></td>
                             <td class="ouen-traffic-cost">
-                                <div id="displayOuenTrafficCost_<?= h($key) ?>"  class="numeric-5 number-text number11"><?= h(number_format($row['応援交通費'], 0)) ?></div>
+                                <?php if ($this->isTablet()): ?>
+                                    <div id="displayOuenTrafficCost_<?= h($key) ?>"  class="numeric-5 number-text number11 displayOuenTrafficCost"><?= h(number_format($row['応援交通費'], 0)) ?></div>
+                                <?php else: ?>
+                                    <?= $this->AspitFood->text('displayOuenTrafficCost_' . h($key), 5, ['val' => h($row['表示用応援交通費']), 'class' => 'numeric-5']); ?>
+                                <?php endif; ?>
                                 円 交通費負担：
                                 <?= $this->AspitFood->radio('trafficCostPaymentMoto_' . h($key), ['0' => '応援元', '1' => '応援先'], ['val' => h($row['交通費支払元'])]); ?>
                                 <?= $this->AspitFood->hidden('ouenTrafficCost_' . h($key), ['val' => h($row['応援交通費'])]); ?>
@@ -272,7 +276,11 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->text('', 5, ['class' => 'numeric-5 workEnd']); ?>
                 </td>
                 <td class="ouen-traffic-cost">
-                    <div class="numeric-5 number-text number11 displayOuenTrafficCost"></div>
+                    <?php if ($this->isTablet()): ?>
+                        <div class="numeric-5 number-text number11 displayOuenTrafficCost">0</div>
+                    <?php else: ?>
+                        <?= $this->AspitFood->text('', 5, ['class' => 'numeric-5 displayOuenTrafficCost']); ?>
+                    <?php endif; ?>
                     円 交通費負担：
                     <?= $this->AspitFood->radio('', ['0' => '応援元', '1' => '応援先'], ['class' => 'trafficCostPaymentMoto']); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'ouenTrafficCost', 'val' => '']); ?>

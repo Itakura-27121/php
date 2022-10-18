@@ -1364,6 +1364,7 @@ function asOnClickClear(vObject) {
     vObject.find("input[type='text']").val("");
     vObject.find("input[type='radio']").val(["0"]);
     vObject.find("input[type='hidden']").val("");
+    document.getElementById(vObject.find('.displayOuenTrafficCost')[0].id).innerHTML = "0";
     var $ouenSakiTenpo = vObject.find(".ouen-saki-tenpo").find("select");
     var $ouenSakiBusho = vObject.find(".ouen-saki-busho").find("select");
     if ($ouenSakiTenpo.length) {
