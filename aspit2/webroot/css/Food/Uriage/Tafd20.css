@@ -118,18 +118,7 @@
     width:35%;
 }
 
-#test {
-    background-color: transparent;
-}
-
-#detailTable_TotalLine {
-    text-align:left;
-    max-width:75%;
-    display: -webkit-flex;
-    display: flex;
-    -webkit-justify-content: space-between;
-    justify-content: space-between;
-
+.flexbox-space-between {
     margin-right:45.5%;
 }
 
@@ -145,7 +134,7 @@
 }
 
 #koguchiGenkin {
-    width:200px;
+    width:160px;
 }
 
 #kingaku {
@@ -162,12 +151,25 @@
     width:260px
 }
 
-#detailTable_shukkinMeisai {
-    display: flex;
-}
-
 #shukkinMeisai {
     width:260px
 }
 
+#detailTable_ShukkinMeisai {
+    margin-right:0px;
+}
+
+#test {
+    border: none;
+    background-color: transparent;
+    text-align:right;
+    width:100px
+}
+
+#kensu {
+    border: none;
+    background-color: transparent;
+    text-align:right;
+    width:60px;
+}
 /*endregion*/

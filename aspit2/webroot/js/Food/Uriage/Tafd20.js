@@ -24,6 +24,10 @@
  * @property {Object} protoCodeList
  * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
+ *
+ * @property {Object} UriageDate
+ * @property {Object} tenpo
+
  */
 
 //DateObj
@@ -167,7 +171,7 @@ function afOnloadOnce() { // jshint ignore:line
      * ※スマートフォンの場合のみ有効
      */
     if (aspit.isSmartphone()) {
-        $(document).scroll(function () {
+            $(document).scroll(function () {
             asScroll_loadMeisai();
 
         });
@@ -192,7 +196,10 @@ function asInitialize(vResetFlg) {
         searchForm.reset();
     }
     //クッキー値の適用
-    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    //$(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.uriageDate).val([aspit.loadCookie("uriageDate", 10)]);
+    //$(searchForm.tenpo).val([aspit.loadCookie("tenpo", 10)]);
+
     //表示制御
     asToggleSearchBlock(true);
     asChangeProtoCodeMethod();
@@ -285,12 +292,33 @@ function asToggleSearchBlock(vFlg) {
 //    }
 }
 
+//TODO:後できれいにまとめます
+//TODO:合計金額を画面に表示する処理
+function asOnchangeTest() {
+    var xNumber;
+
+    //空白や数字以外が入ったときは0になるようにしてます(とりあえず1行目だけ)
+    if ($('#price0').val() === "" || isNaN($('#price0').val())) {
+        $('#price0').val(0);
+    }
+
+    xNumber = parseInt($('#price0').val(), 10)
+        + parseInt($('#price1').val(), 10)
+        + parseInt($('#price2').val(), 10)
+        + parseInt($('#price3').val(), 10)
+        + parseInt($('#price4').val(), 10);
+    $('#test').val(xNumber);
+}
+
+
 /**
  * コード・指定方法の変更時処理。
  */
-function asChangeProtoCodeMethod() {
+function asChangeProtoCodeMethod() {  /*
     var $protoCodeRangeArea = $("#protoCodeRangeArea");
     var $protoCodeListArea = $("#protoCodeListArea");
+
+
     switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
         case "1":
         case "3":
@@ -318,6 +346,7 @@ function asChangeProtoCodeMethod() {
             $protoCodeRangeArea.show();
             break;
     }
+     */
 }
 
 /**
@@ -352,9 +381,13 @@ function asOnClick_loadMeisai() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
+    //TODO:今のところ使わない検証ばかり
+    /*
     if (!afValidate_loadMeisai()) {
         return;
     }
+    */
+
     if (isModified_meisaiForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
             return;
@@ -364,6 +397,13 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+
+    aspit.saveCookie("UriageDate", $(searchForm.UriageDate).val());
+
+    //aspit.saveCookie("UriageDate", $(searchForm.UriageDate).val());
+    //aspit.saveCookie("tenpo", $(searchForm.tenpo).val());
+
+    //console.log(aspit.saveCookie("UriageDate", $(searchForm.UriageDate).filter(":selected").val()))
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -480,6 +520,7 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
+//TODO:日付チェックは必要
 function afValidateMeisai_loadMeisai() {
     var $obj;
     var detailCount = $("#detailCount").val() - 0;
@@ -718,9 +759,12 @@ function asOnClick_update() {
     }
     isModified_meisaiForm = false;
 
+
+
     //更新実行
     as_update(aspit.getFormData(meisaiForm, null, null));
 }
+
 
 /**
  * 更新対象データを検証する。
