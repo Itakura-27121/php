@@ -98,7 +98,8 @@ use App\View\AspitFoodView;
                         <td>
                             <?= $this->AspitFood->select('meisaiType_' . h($key), ['0' => '明細行追加', '1' => '小口科目', '2' => '事前明細項目設定'], ['class' => 'width-full meisaiType_loadLayerView03', 'val' => h($row['明細種区分']), 'data-index' => h($key)]); ?>
                         </td>
-                        <td id="displayItem0_loadLayerView03_<?= h($key) ?>" class="displayItem_<?= h($key) ?> <?= h($row['明細種区分']) === '0' ? '' : 'display-none' ?>">
+                        <td id="displayItem0_loadLayerView03_<?= h($key) ?>"
+                            class="displayItem_<?= h($key) ?> <?= h($row['明細種区分']) === '0' ? '' : 'display-none' ?>">
                             <?= $this->AspitFood->checkbox('displayItemName', ['checked' => h($row['名称入力可否']) === '1' ? 'checked' : '']); ?>
                             名称
                             <?= $this->AspitFood->checkbox('displayItemCount', ['checked' => $row['件数入力可否'] === '1' ? 'checked' : '']); ?>
@@ -106,8 +107,10 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('displayItemPrice', ['checked' => $row['金額入力可否'] === '1' ? 'checked' : '']); ?>
                             金額
                         </td>
-                        <td id="displayItem1_loadLayerView03_<?= h($key) ?>" class="displayItem_<?= h($key) ?> <?= h($row['明細種区分']) === '1' ? '' : 'display-none' ?>"></td>
-                        <td id="displayItem2_loadLayerView03_<?= h($key) ?>" class="displayItem_<?= h($key) ?> flexbox-space-between <?= h($row['明細種区分']) === '2' ? '' : 'display-none' ?>">
+                        <td id="displayItem1_loadLayerView03_<?= h($key) ?>"
+                            class="displayItem_<?= h($key) ?> <?= h($row['明細種区分']) === '1' ? '' : 'display-none' ?>"></td>
+                        <td id="displayItem2_loadLayerView03_<?= h($key) ?>"
+                            class="displayItem_<?= h($key) ?> flexbox-space-between <?= h($row['明細種区分']) === '2' ? '' : 'display-none' ?>">
                             <?= h($row['明細数']) ?>明細
                             <div id="loadLayerView04" class="reset-criteria-button text-button loadLayerView04">設定
                             </div>
