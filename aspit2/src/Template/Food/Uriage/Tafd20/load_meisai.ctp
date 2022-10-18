@@ -33,6 +33,8 @@ use App\View\AspitFoodView;
 
         <br><br>
 
+        <?php //1つ目のテーブルしか合計の値を出す処理をしていません?>
+
         <div id="detailArea_loadMeisai">
             <table id="detailTable_loadMeisai" class="detail-table">
                 <thead>
@@ -43,9 +45,17 @@ use App\View\AspitFoodView;
                 </tr>
                 </thead>
                 <tbody>
+
+                <?php $count = 0;
+                $testName = 'price'; ?>
+
+                <?php while ($count < 5) :
+                    $strName = $testName.$count; ?>
+
                 <tr>
                     <td style="text-align:right">
-                        <?= $this->AspitFood->text('price', 50, ['class' => 'code-from alphabet numeric-10']); ?>
+                        <?= $this->AspitFood->text($strName, 50, ['class' => 'code-from alphabet numeric-10'
+                            ,'val' => 0]); ?>
                         円
                     </td>
                     <td>
@@ -56,16 +66,25 @@ use App\View\AspitFoodView;
                             行削除
                         </div>
                     </td>
-
                 </tr>
-                <td colspan="3">
-                    <div id="detailTable_TotalLine">
+
+                <?php $count ++; ?>
+                <?php endwhile; ?>
+
+                <td colspan="3" onMousemove="asOnchangeTest();">
+                    <div class="flexbox-space-between">
                         <div id="commandAddRow" class="request-action-button text-button">
                             行追加
                         </div>
                         <span>合計</span>
-                        <span>〇件</span>
-                        <span>円</span>
+                        <span>
+                            <input id ="kensu" value="<?php echo $count?>" disabled>
+                            件
+                        </span>
+                        <span>
+                            <input id ="test" value="0" disabled>
+                            円
+                        </span>
                     </div>
                 </td>
                 </tr>
@@ -75,7 +94,7 @@ use App\View\AspitFoodView;
             <table id="detailTable_loadMeisai" class="detail-table">
                 <thead>
                 <tr>
-                    <td id="bunruiWidth">JCB</td>
+                    <td id="bunruiWidth">VISA</td>
                     <td id="bikouWidth">備考</td>
                     <td>削除</td>
                 </tr>
@@ -97,7 +116,7 @@ use App\View\AspitFoodView;
 
                 </tr>
                 <td colspan="3">
-                    <div id="detailTable_TotalLine">
+                    <div class="flexbox-space-between">
                         <div id="commandAddRow" class="request-action-button text-button">
                             行追加
                         </div>
@@ -120,7 +139,7 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <td colspan="3">
-                    <div id="detailTable_TotalLine">
+                    <div class="flexbox-space-between">
                         <div id="commandAddRow" class="request-action-button text-button">
                             行追加
                         </div>
@@ -170,7 +189,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <td colspan="3">
-                    <div id="detailTable_TotalLine">
+                    <div class="flexbox-space-between">
                         <div id="commandAddRow" class="request-action-button text-button">
                             行追加
                         </div>
@@ -209,7 +228,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <td colspan="3">
-                    <div id="detailTable_TotalLine">
+                    <div class="flexbox-space-between">
                         <div id="commandAddRow" class="request-action-button text-button">
                             行追加
                         </div>
@@ -233,12 +252,12 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td>
-                    <span id="detailTable_shukkinMeisai">
+                    <span class="flexbox-space-between" style="margin-right:0px">
                     <span style="margin-right: 20px;">
                     <?= $this->AspitFood->text('shukkinMeisai', 50); ?></span>
                     <span>
                     <?= $this->AspitFood->text('', 50); ?></span>
-                    <Span style="margin-left:auto">
+                    <Span>
                     <?= $this->AspitFood->text('price', 50, ['class' => 'code-from alphabet numeric-10']); ?>
                     円</Span>
                     </span>
@@ -253,7 +272,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <td colspan="3">
-                    <div id="detailTable_TotalLine">
+                    <div class="flexbox-space-between">
                         <div id="commandAddRow" class="request-action-button text-button">
                             行追加
                         </div>
