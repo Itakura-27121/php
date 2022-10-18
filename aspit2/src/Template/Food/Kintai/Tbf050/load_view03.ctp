@@ -216,7 +216,7 @@ use App\View\AspitFoodView;
                             <td class="ouen-value-ouenTrafficCost">
                                     <span class="ouenTrafficCost">
                                         <?php if ($this->isTablet()): ?>
-                                            <div id="ouenTrafficCost_<?= $key ?>" class="numeric-6 number-text number11 input-ouenTrafficCost"><?= h(number_format($row['応援交通費'], 0)) ?></div>
+                                            <div id="ouenTrafficCost_<?= $key ?>" class="numeric-6 number-text number11 displayOuenTrafficCost"><?= h(number_format($row['応援交通費'], 0)) ?></div>
                                         <?php else: ?>
                                             <?= $this->AspitFood->text('ouenTrafficCost_' . $key, 5, ['class' => 'numeric-6', 'val' => number_format($row['応援交通費'], 0)]); ?>
                                         <?php endif; ?>
@@ -425,7 +425,7 @@ use App\View\AspitFoodView;
             <td class="ouen-value-ouenTrafficCost">
                 <span class="ouenTrafficCost">
                     <?php if ($this->isTablet()): ?>
-                        <div id="ouenTrafficCost" class="numeric-6 number-text number11 ouen-trafficCost input-ouenTrafficCost">0</div>
+                        <div id="ouenTrafficCost" class="numeric-6 number-text number11 ouen-trafficCost displayOuenTrafficCost">0</div>
                     <?php else: ?>
                         <?= $this->AspitFood->text('ouenTrafficCost', 5, ['class' => 'numeric-6 ouen-trafficCost']); ?>
                     <?php endif; ?>

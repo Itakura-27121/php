@@ -1923,7 +1923,7 @@ function asOnClickClear(vObject) {
     vObject.find("select").val(0);
     vObject.find("input[type='text']").val("");
     vObject.find("input[type='radio']").val(["0"]).prop("disabled", true);
-    document.getElementById(vObject.find('.input-ouenTrafficCost')[0].id).innerHTML = "0";
+    document.getElementById(vObject.find('.displayOuenTrafficCost')[0].id).innerHTML = "0";
     vObject.find("input[type='hidden']").val("");
 }
 
