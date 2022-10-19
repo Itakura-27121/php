@@ -53,7 +53,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <?php foreach ($settingList as $key => $row): ?>
                     <tr>
-                        <td id="meisaiCode_loadLayerView04_<?= h($key) ?>" class="categoryCode">
+                        <td id="meisaiCode_loadLayerView04_<?= h($key) ?>" class="sub-meisaiCode categoryCode">
                             <?= $row['明細CD'] ?>
                         </td>
                         <td>
@@ -70,21 +70,27 @@ use App\View\AspitFoodView;
                         </td>
                     </tr>
                 <?php endforeach; ?>
+                </tbody>
+            </table>
+
+            <?php /*行追加処理でclone()元になる空テーブル*/ ?>
+            <table id="subTable_loadLayerView04" class="criteria-table display-none">
+                <tbody>
                 <tr>
                     <td>
-                        <?= $this->AspitFood->text('meisaiCode1_loadLayerView04', 2, ['id' => 'meisaiCode1_loadLayerView04', 'class' => 'numeric-2 categoryCode']); ?>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'sub-meisaiCode numeric-2 categoryCode']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('meisaiName1_loadLayerView04', 20, ['id' => 'meisaiName1_loadLayerView04', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('', 20, ['class' => 'sub-meisaiName width-full']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('displayOrder1_loadLayerView04', 2, ['id' => 'displayOrder1_loadLayerView04', 'class' => 'numeric-2']); ?>
+                        <?= $this->AspitFood->text('', 2, ['class' => 'sub-displayOrder numeric-2']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('displayControl1_loadLayerView04'); ?>
+                        <?= $this->AspitFood->checkbox('', ['class' => 'sub-displayControl', 'checked' => 'checked']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('delete1_loadLayerView04'); ?>
+                        <?= $this->AspitFood->checkbox('', ['class' => 'sub-delete']); ?>
                     </td>
                 </tr>
                 </tbody>

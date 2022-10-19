@@ -129,7 +129,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionRowInsert_loadLayerView03":
                 //行追加処理（入力カテゴリ設定画面用）
-                asOnClickActionRowInsert();
+                asOnClickActionRowInsert_loadLayerView03();
+                break;
+            case "actionRowInsert_loadLayerView04":
+                //行追加処理（入力カテゴリ明細設定画面用）
+                asOnClickActionRowInsert_loadLayerView04();
                 break;
 
         }
@@ -1464,7 +1468,7 @@ function asChangeMeisaiType(vObj) {
  * 行追加ボタン押下時処理(入力カテゴリ設定画面用)
  *
  */
-function asOnClickActionRowInsert() {
+function asOnClickActionRowInsert_loadLayerView03() {
     asHideMainMessage();
     //行追加処理
     var $criteriaTable_loadLayerView03 = $("#criteriaTable_loadLayerView03");
@@ -1513,6 +1517,42 @@ function asOnClickActionRowInsert() {
         "id": "delete_loadLayerView03_" + $addCount
     });
     $criteriaTable_loadLayerView03.find("tbody").append($tr);
+}
+
+/**
+ * 行追加ボタン押下時処理(入力カテゴリ明細設定画面用)
+ *
+ */
+function asOnClickActionRowInsert_loadLayerView04() {
+    asHideMainMessage();
+    //行追加処理
+    var $criteriaTable_loadLayerView04 = $("#criteriaTable_loadLayerView04");
+    var $tr = $("#subTable_loadLayerView04").find("tbody").find("tr").clone();
+    var $addCount = $criteriaTable_loadLayerView04.find(".sub-meisaiCode").length;
+
+    //行追加するtrのname、idにindexを付与
+    $tr.find(".sub-meisaiCode").attr({
+        "name": "meisaiCode_loadLayerView04_" + $addCount,
+        "id": "meisaiCode_loadLayerView04_" + $addCount
+    });
+    $tr.find(".sub-meisaiName").attr({
+        "name": "meisaiName_loadLayerView04_" + $addCount,
+        "id": "meisaiName_loadLayerView04_" + $addCount
+    });
+
+    $tr.find(".sub-displayOrder").attr({
+        "name": "displayOrder_loadLayerView04_" + $addCount,
+        "id": "displayOrder_loadLayerView04_" + $addCount
+    });
+    $tr.find(".sub-displayControl").attr({
+        "name": "displayControl_loadLayerView04_" + $addCount,
+        "id": "displayControl_loadLayerView04_" + $addCount
+    });
+    $tr.find(".sub-delete").attr({
+        "name": "delete_loadLayerView04_" + $addCount,
+        "id": "delete_loadLayerView04_" + $addCount
+    });
+    $criteriaTable_loadLayerView04.find("tbody").append($tr);
 }
 
 //endregion
