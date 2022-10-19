@@ -188,6 +188,9 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
+
+    //検索フォーム：処理区分
+    $(document).on("change", "#searchForm input[name=shoriKubun]", asChangeShoriKubun);
     //検索フォーム：締単位
     $(document).on("change", "#searchForm input[name=shimeTani]", asChangeShimeTani);
     //検索フォーム：企業名
@@ -286,6 +289,7 @@ function asInitialize(vResetFlg) {
     }
     //表示制御
     asToggleSearchBlock(true);
+    asChangeShoriKubun();
     asChangeShimeTani();
     asChangeKigyoCode();
 
@@ -744,12 +748,31 @@ function asOpenView03Layer(vData) {
 }
 
 /**
+ * 処理区分の変更時処理
+ *
+ */
+function asChangeShoriKubun() {
+    var $jugyoinMaster = $("[name=jugyoinMaster]");
+    console.log($jugyoinMaster);
+    if ($jugyoinMaster.length) {
+        switch ($(searchForm.shoriKubun).filter(":checked").val()) {
+            case "0": //締処理
+                $jugyoinMaster.prop("disabled", false);
+                break;
+            case "1": //勤怠解除
+                $jugyoinMaster.prop("disabled", true);
+                break;
+        }
+    }
+}
+
+/**
  * 締単位の変更時処理。
  *
  */
 function asChangeShimeTani() {
     var $kigyoCode = $("#kigyoCode");
-
+    console.log($kigyoCode);
     if ($kigyoCode.length) {
         switch ($(searchForm.shimeTani).filter(":checked").val()) {
             case "0": //企業
