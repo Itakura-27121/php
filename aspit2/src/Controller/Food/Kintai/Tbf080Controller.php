@@ -354,8 +354,8 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             }
 
-            //[MNT_勤怠締解除日数設定]データ取得
-            $this->logger->debug('Tbr080Controller->loadView02:[MNT_勤怠締解除日数設定]データ取得');
+            //[MNT_当月勤怠締日数設定]データ取得
+            $this->logger->debug('Tbr080Controller->loadView02:[MNT_当月勤怠締日数設定]データ取得');
             if ($dao->selectMNTKintaiShimeDay() === '') {
                 $shimeDayEnabled = '0';
             } else {
@@ -996,7 +996,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             $this->shoriExistFlg = '1';
         }
 
-        //[MNT_勤怠締解除日数設定]データ取得
+        //[MNT_当月勤怠締日数設定]データ取得
         $days = $dao->selectMNTKintaiShimeDay();
         if ($days === '') {
             $shimeDisableBorderDate = $this->shimeDateTo;
