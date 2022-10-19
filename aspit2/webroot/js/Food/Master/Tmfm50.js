@@ -4,7 +4,6 @@
 /*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
-/*global URL_GET_TENPO_FOR_COPY: false */
 /*global URL_UPDATE_CATEGORY_SETTINGS: false */
 /*global URL_UPDATE_OUTPUT_CATEGORY_SETTINGS: false */
 /*global URL_LOAD_LAYER_VIEW_03: false */
@@ -187,9 +186,13 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".loadLayerView05", function () {
         asOnClick_loadLayerView05();
     });
-    //明細部：入力カテゴリ詳細設定ボタン押下時イベント
+    //明細部：入力カテゴリ明細設定ボタン押下時イベント
     $(document).on("click", ".loadLayerView04", function () {
-        asOnClick_loadLayerView04();
+        var tenpoCode = $(this).data("tenpoCode");
+        var tenpoName = $(this).data("tenpoName");
+        var categoryCode = $(this).data("categoryCode");
+        var categoryName = $(this).data("categoryName");
+        asOnClick_loadLayerView04(tenpoCode, tenpoName, categoryCode, categoryName);
     });
     //明細部：出力カテゴリ集計設定ボタン押下時イベント
     $(document).on("click", ".loadLayerView06", function () {
@@ -1050,21 +1053,20 @@ function as_loadLayerView05(vData) {
 /**
  * loadLayerView04ボタン押下時処理。
  */
-function asOnClick_loadLayerView04() {
+function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vCategoryCode, vCategoryName) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
+    isModified_meisaiForm = false;
+    var xMergeData = [];
+    xMergeData.push(
+        {"name": "tenpoCode", "value": vTenpoCode},
+        {"name": "tenpoName", "value": vTenpoName},
+        {"name": "categoryCode", "value": vCategoryCode},
+        {"name": "categoryName", "value": vCategoryName}
+        );
     //レイヤ表示
-    as_loadLayerView04(aspit.getFormData(null, null, null));
+    as_loadLayerView04(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -1123,17 +1125,12 @@ function afValidate_loadLayerView04() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerView04(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     var xLayerLevel = 2;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
-    $("#layerLevel2Container").empty();
+    $("#layerContainer_loadLayerView04").empty();
     //Ajax呼び出し
     aspit.load({
         selector: "#layerLevel2Container"
@@ -1465,43 +1462,43 @@ function asOnClickActionRowInsert() {
     //行追加するtrのname、id、classにindexを付与
     $tr.find(".sub-categoryCode").attr({
         "name": "categoryCode_loadLayerView03_" + $addCount,
-        "id": "categoryCode_loadLayerView03_" + $addCount,
+        "id": "categoryCode_loadLayerView03_" + $addCount
     });
     $tr.find(".sub-categoryName").attr({
         "name": "categoryName_loadLayerView03_" + $addCount,
-        "id": "categoryName_loadLayerView03_" + $addCount,
+        "id": "categoryName_loadLayerView03_" + $addCount
     });
     $tr.find(".sub-meisaiType").attr({
         "name": "meisaiType_" + $addCount,
         "id": "meisaiType_" + $addCount,
-        "data-index": $addCount,
+        "data-index": $addCount
     });
     $tr.find(".sub-displayItem0").attr({
         "name": "displayItem0_loadLayerView03_" + $addCount,
-        "id": "displayItem0_loadLayerView03_" + $addCount,
+        "id": "displayItem0_loadLayerView03_" + $addCount
     });
     $tr.find(".sub-displayItem0").addClass("displayItem_" + $addCount);
     $tr.find(".sub-displayItem1").attr({
         "name": "displayItem1_loadLayerView03_",
-        "id": "displayItem1_loadLayerView03_" + $addCount,
+        "id": "displayItem1_loadLayerView03_" + $addCount
     });
     $tr.find(".sub-displayItem1").addClass("displayItem_" + $addCount);
     $tr.find(".sub-displayItem2").attr({
         "name": "displayItem2_loadLayerView03_" + $addCount,
-        "id": "displayItem2_loadLayerView03_" + $addCount,
+        "id": "displayItem2_loadLayerView03_" + $addCount
     });
     $tr.find(".sub-displayItem2").addClass("displayItem_" + $addCount);
     $tr.find(".sub-displayOrder").attr({
         "name": "displayOrder_loadLayerView03_" + $addCount,
-        "id": "displayOrder_loadLayerView03_" + $addCount,
+        "id": "displayOrder_loadLayerView03_" + $addCount
     });
     $tr.find(".sub-displayControl").attr({
         "name": "displayControl_loadLayerView03_" + $addCount,
-        "id": "displayControl_loadLayerView03_" + $addCount,
+        "id": "displayControl_loadLayerView03_" + $addCount
     });
     $tr.find(".sub-delete").attr({
         "name": "delete_loadLayerView03_" + $addCount,
-        "id": "delete_loadLayerView03_" + $addCount,
+        "id": "delete_loadLayerView03_" + $addCount
     });
     $criteriaTable_loadLayerView03.find("tbody").append($tr);
 }

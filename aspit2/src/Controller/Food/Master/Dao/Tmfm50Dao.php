@@ -388,6 +388,42 @@ SQL;
         }
     }
 
+    /**
+     * 入力設定_明細設定の取得処理。
+     *
+     * @param string $tenpoCode 店舗CD
+     * @return array 店舗リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMeisaiSettingList(string $tenpoCode, string $categoryCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+明細CD
+,明細名称
+,表示順
+,画面表示可否
+FROM M_営業日報内訳カテゴリ明細
+WHERE 企業CD = :kigyoCode
+AND 店舗CD = :tenpoCode
+AND カテゴリCD = :categoryCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('categoryCode', $categoryCode);
+
+        try {
+            return $stmt->selectArrayData();
+        } catch (AspitNoRecordException $e) {
+            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
 //region ワークテーブルの操作関連のサンプルメソッド群
 
     /**

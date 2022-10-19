@@ -114,7 +114,12 @@ use App\View\AspitFoodView;
                             class="displayItem_<?= h($key) ?> <?= h($row['明細種区分']) === '2' ? '' : 'display-none' ?>">
                             <div class="flexbox-space-between">
                                 <?= $row['明細数'] > 0 ? h($row['明細数']) . "明細" : "" ?>
-                                <div id="loadLayerView04" class="reset-criteria-button text-button loadLayerView04">設定
+                                <div id="loadLayerView04" class="reset-criteria-button text-button loadLayerView04"
+                                     data-tenpo-code="<?= h($requestData['tenpoCode']) ?>"
+                                     data-tenpo-name="<?= h($requestData['settingTarget']) ?>"
+                                     data-category-code="<?= h($row['カテゴリCD']) ?>"
+                                     data-category-name="<?= h($row['カテゴリ名称']) ?>"
+                                >設定
                                 </div>
                             </div>
                         </td>

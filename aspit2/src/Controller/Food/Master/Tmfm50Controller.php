@@ -118,7 +118,6 @@ class Tmfm50Controller extends BaseAspitMasterController
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfm50', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmfm50', 'loadMeisaiForAppend');
-            $this->addJsUrlParameter('URL_GET_TENPO_FOR_COPY', 'tmfm50', 'getTenpoForCopy');
             $this->addJsUrlParameter('URL_UPDATE_CATEGORY_SETTINGS', 'tmfm50', 'updateCategorySettings');
             $this->addJsUrlParameter('URL_UPDATE_OUTPUT_CATEGORY_SETTINGS', 'tmfm50', 'updateOutputCategorySettings');
             $this->addJsUrlParameter('URL_LOAD_LAYER_VIEW_03', 'tmfm50', 'loadLayerView03');
@@ -434,12 +433,12 @@ class Tmfm50Controller extends BaseAspitMasterController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfm50Dao($this);
+        $requestData = $this->request->getData();
         $settingList = [];
 
         try {
             //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
-
+            $settingList = $dao->selectMeisaiSettingList($requestData['tenpoCode'], $requestData['categoryCode']);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView04：事前明細項目登録用レイヤHTML読み込み処理エラー', $e);
@@ -447,8 +446,7 @@ class Tmfm50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'settingList'));
     }
 
     /**

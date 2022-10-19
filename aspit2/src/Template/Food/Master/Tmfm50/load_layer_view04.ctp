@@ -9,6 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var array         $requestData
  * @var array         $settingList
  * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
  */
@@ -34,7 +35,7 @@ use App\View\AspitFoodView;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerView04', 'type' => 'post']); ?>
         <div id="settingTarget_loadLayerView04">
-            企業基本設定 3:入金
+            <?= h($requestData['tenpoName']) ?> &ensp; <?= h($requestData['categoryCode'])?> :<?= h($requestData['categoryName']) ?>
         </div>
         <div id="actionResetCriteria_loadLayerView04" class="reset-criteria-button text-button">
             <?= $this->AspitFood->resetIcon(); ?>入力リセット
@@ -49,24 +50,25 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">表示制御</td>
                     <td class="criteria-cell-label">削除</td>
                 </tr>
-                <?php //foreach ($pagingData->data as $key => $row): ?>
+                <?php foreach ($settingList as $key => $row): ?>
                 <tr>
-                    <td id="meisaiCode0_loadLayerView04" class="categoryCode">
-                        1
+                    <td id="meisaiCode_loadLayerView04_<?= h($key) ?>" class="categoryCode">
+                        <?= $row['明細CD'] ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('meisaiName0_loadLayerView04', 20, ['id' => 'meisaiName0_loadLayerView04', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->text('meisaiName_loadLayerView04_' . h($key), 20, ['val' => h($row['明細名称']), 'class' => 'width-full']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('displayOrder0_loadLayerView04', 2, ['id' => 'displayOrder0_loadLayerView04', 'class' => 'numeric-2']); ?>
+                        <?= $this->AspitFood->text('displayOrder_loadLayerView04_' . h($key), 2, ['val' => h($row['表示順']),'class' => 'numeric-2']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('displayControl0_loadLayerView04'); ?>
+                        <?= $this->AspitFood->checkbox('displayControl_loadLayerView04_' . h($key), ['checked' => h($row['画面表示可否']) === '1' ? 'checked' : '']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('delete0_loadLayerView04'); ?>
+                        <?= $this->AspitFood->checkbox('delete_loadLayerView04_' . h($key)); ?>
                     </td>
                 </tr>
+                <?php endforeach; ?>
                 <tr>
                     <td>
                         <?= $this->AspitFood->text('meisaiCode1_loadLayerView04', 2, ['id' => 'meisaiCode1_loadLayerView04', 'class' => 'numeric-2 categoryCode']); ?>
@@ -84,7 +86,6 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->checkbox('delete1_loadLayerView04'); ?>
                     </td>
                 </tr>
-                <?php //endforeach; ?>
                 </tbody>
             </table>
             <div class="flexbox-space-between">
