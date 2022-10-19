@@ -86,6 +86,12 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionResetCriteria_loadLayerView04":
                 //入力リセット（入力カテゴリ明細設定画面）
                 if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                    asOnClick_loadLayerView04(
+                        $("#tenpoCode_loadLayerView04").val()
+                        , $("#tenpoName_loadLayerView04").val()
+                        , $("#categoryCode_loadLayerView04").val()
+                        , $("#categoryName_loadLayerView04").val()
+                        , true);
                 }
                 break;
             case "actionResetCriteria_loadLayerView05":
@@ -192,7 +198,7 @@ function afOnloadOnce() { // jshint ignore:line
         var tenpoName = $(this).data("tenpoName");
         var categoryCode = $(this).data("categoryCode");
         var categoryName = $(this).data("categoryName");
-        asOnClick_loadLayerView04(tenpoCode, tenpoName, categoryCode, categoryName);
+        asOnClick_loadLayerView04(tenpoCode, tenpoName, categoryCode, categoryName, false);
     });
     //明細部：出力カテゴリ集計設定ボタン押下時イベント
     $(document).on("click", ".loadLayerView06", function () {
@@ -1053,7 +1059,13 @@ function as_loadLayerView05(vData) {
 /**
  * loadLayerView04ボタン押下時処理。
  */
-function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vCategoryCode, vCategoryName) {
+function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vCategoryCode, vCategoryName, vResetFlg) {
+    if (vResetFlg) {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerView04.reset();
+    }
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -1064,7 +1076,7 @@ function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vCategoryCode, vCateg
         {"name": "tenpoName", "value": vTenpoName},
         {"name": "categoryCode", "value": vCategoryCode},
         {"name": "categoryName", "value": vCategoryName}
-        );
+    );
     //レイヤ表示
     as_loadLayerView04(aspit.getFormData(null, xMergeData, null));
 }
