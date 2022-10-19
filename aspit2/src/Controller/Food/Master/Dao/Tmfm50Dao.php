@@ -351,6 +351,43 @@ SQL;
         }
     }
 
+    /**
+     * 複写先店舗リストの取得処理。
+     *
+     * @param string $tenpoCode 店舗CD
+     * @return array 店舗リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCopyTenpoList(string $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+店舗名称
+FROM (
+ SELECT
+ 店舗CD
+ ,店舗名称
+ FROM M_店舗
+ WHERE 企業CD = :kigyoCode
+ UNION SELECT 0 AS 店舗CD, '企業基本設定' AS 店舗名称
+ ) AS TMP
+WHERE 店舗CD <> :tenpoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+
+        try {
+            return $stmt->selectFirstCol();
+        } catch (AspitNoRecordException $e) {
+            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
 //region ワークテーブルの操作関連のサンプルメソッド群
 
     /**

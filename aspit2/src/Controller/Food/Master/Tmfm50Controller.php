@@ -243,34 +243,6 @@ class Tmfm50Controller extends BaseAspitMasterController
     }
 
     /**
-     * 複写先の店舗リストを取得。
-     *
-     * URL:/ASPIT_BASE/food/master/tmfm50/getTenpoForCopy で呼ばれる。
-     */
-    public function getTenpoForCopy()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('複写先の店舗リストを取得');
-        $this->logger->debug('Tmfm50Controller->getTenpoForCopy：複写先の店舗リストを取得' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tmfm50Dao($this);
-
-        try {
-            //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfm50Controller->getTenpoForCopy：複写先の店舗リストを取得エラー', $e);
-            $databaseTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-        }
-
-        //・JSON形式で結果返却
-        $this->response->type('json');
-        $this->set(compact('databaseTime'));
-    }
-
-    /**
      * 入力設定更新処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm50/updateCategorySettings で呼ばれる。
@@ -401,6 +373,7 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         try {
             //TODO: 画面表示に必要な情報の取得
+            $copyTenpoList = $dao->selectCopyTenpoList($requestData['tenpoCode']);
             $settingList = $dao->selectInputSettingList($requestData['tenpoCode']);
             if (empty($settingList)) {
                 //結果０件
@@ -414,7 +387,7 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList', 'requestData'));
+        $this->set(compact('resultCode', 'settingList', 'requestData', 'copyTenpoList'));
     }
 
     /**

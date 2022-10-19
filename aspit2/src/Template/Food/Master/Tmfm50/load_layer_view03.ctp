@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $settingList
  * @var array         $requestData
+ * @var array         $copyTenpoList
  * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -53,7 +54,7 @@ use App\View\AspitFoodView;
                         <td class="criteria-cell-label">複写元</td>
                     </tr>
                     <tr>
-                        <td>設定単位</td>
+                        <td><?= $requestData['settingTarget'] ?></td>
                     </tr>
                     </tbody>
                 </table>
@@ -65,7 +66,7 @@ use App\View\AspitFoodView;
                     </tr>
                     <tr>
                         <td>
-                            <?= $this->AspitFood->select('copyToTenpo_loadLayerView03', ['id' => 'copyToTenpo_loadLayerView03', 'class' => 'width-full']); ?>
+                            <?= $this->AspitFood->select('copyToTenpo_loadLayerView03', $copyTenpoList, ['class' => 'width-full']); ?>
                         </td>
                     </tr>
                     </tbody>
