@@ -1729,7 +1729,7 @@ SQL;
     }
 
     /**
-     * [MNT_勤怠締日数設定]データ取得。
+     * [MNT_当月勤怠締日数設定]データ取得。
      * 内部設定でシステム日付が当月度の勤怠締実施を何日前から可能にするかを取得する。
      *
      * @return string
@@ -1743,7 +1743,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  日数
-FROM MNT_勤怠締日数設定 WITH(NOLOCK)
+FROM MNT_当月勤怠締日数設定 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode_1
 SQL;
         //プリペアドステートメント
