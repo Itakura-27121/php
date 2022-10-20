@@ -4,7 +4,6 @@
 /*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
-/*global URL_GET_TENPO_FOR_COPY: false */
 /*global URL_UPDATE_CATEGORY_SETTINGS: false */
 /*global URL_UPDATE_OUTPUT_CATEGORY_SETTINGS: false */
 /*global URL_LOAD_LAYER_VIEW_03: false */
@@ -81,11 +80,18 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionResetCriteria_loadLayerView03":
                 //入力リセット（入力カテゴリ設定画面）
                 if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                    asOnClick_loadLayerView03($("#tenpoCode_loadLayerView03").val(), true);
                 }
                 break;
             case "actionResetCriteria_loadLayerView04":
                 //入力リセット（入力カテゴリ明細設定画面）
                 if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                    asOnClick_loadLayerView04(
+                        $("#tenpoCode_loadLayerView04").val()
+                        , $("#tenpoName_loadLayerView04").val()
+                        , $("#categoryCode_loadLayerView04").val()
+                        , $("#categoryName_loadLayerView04").val()
+                        , true);
                 }
                 break;
             case "actionResetCriteria_loadLayerView05":
@@ -121,6 +127,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //複写登録ボタン押下時処理
                 asOnClick_copyButton();
                 break;
+            case "actionRowInsert_loadLayerView03":
+                //行追加処理（入力カテゴリ設定画面用）
+                asOnClickActionRowInsert_loadLayerView03();
+                break;
+            case "actionRowInsert_loadLayerView04":
+                //行追加処理（入力カテゴリ明細設定画面用）
+                asOnClickActionRowInsert_loadLayerView04();
+                break;
 
         }
         window.setTimeout(function () {
@@ -132,9 +146,6 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * TODO: 動作確認のためのダミーボタン用・後で消してください
      */
-    $("#dummy_getTenpoForCopy").click(function () {
-        asOnClick_getTenpoForCopy();
-    });
     $(document).on("click", "#actionInsert_loadLayerView03", function () {
         asOnClick_insertCategoryMeisai();
     });
@@ -178,27 +189,32 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //明細部：入力設定ボタン押下時イベント
     $(document).on("click", ".loadLayerView03", function () {
-        asOnClick_loadLayerView03();
+        var tenpoCode = $(this).data("tenpoCode");
+        asOnClick_loadLayerView03(tenpoCode, false);
     });
-    //明細部：入力設定ボタン押下時イベント
+    //明細部：出力設定ボタン押下時イベント
     $(document).on("click", ".loadLayerView05", function () {
         asOnClick_loadLayerView05();
     });
-    //明細部：入力設定ボタン押下時イベント
+    //明細部：入力カテゴリ明細設定ボタン押下時イベント
     $(document).on("click", ".loadLayerView04", function () {
-        asOnClick_loadLayerView04();
+        var tenpoCode = $(this).data("tenpoCode");
+        var tenpoName = $(this).data("tenpoName");
+        var categoryCode = $(this).data("categoryCode");
+        var categoryName = $(this).data("categoryName");
+        asOnClick_loadLayerView04(tenpoCode, tenpoName, categoryCode, categoryName, false);
     });
-    //明細部：入力設定ボタン押下時イベント
+    //明細部：出力カテゴリ集計設定ボタン押下時イベント
     $(document).on("click", ".loadLayerView06", function () {
         asOnClick_loadLayerView06();
-    });
-    //明細部：営業日報出力設定ボタン押下時イベント
-    $(document).on("click", ".loadLayerView05", function () {
-        asOnClick_loadLayerView05();
     });
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", function () {
         isModified_meisaiForm = true;
+    });
+    //明細部：明細種類<select>の変更イベント
+    $(document).on("change", ".meisaiType_loadLayerView03", function () {
+        asChangeMeisaiType(this);
     });
 
     /*--------------------
@@ -668,48 +684,6 @@ function as_loadMeisai_forAppend_error(code) {
 
 //endregion
 
-//region getTenpoForCopy用の関数（複写先の店舗リストを取得）
-
-/**
- * getTenpoForCopyボタン押下時処理。
- *
- * ※getはボタン押下をトリガーにすることは殆どなく、onChangeやフォーカス移動などのタイミングで、
- *   最新のDB値等をJS処理用に取得する目的で用いる。
- */
-function asOnClick_getTenpoForCopy() {
-    //取得実行
-    as_getTenpoForCopy(aspit.getFormData(null, null, null));
-}
-
-/**
- * 取得実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_getTenpoForCopy(vData) {
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_getTenpoForCopy"
-        , url: URL_GET_TENPO_FOR_COPY
-        , data: vData
-        , success: function (json) { // 正常系処理
-            alert("getTenpoForCopyの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getTenpoForCopy");
-        }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
 
 //region updateCategorySettings用の関数（入力設定更新処理）
 
@@ -870,21 +844,21 @@ function as_updateOutputCategorySettings(vData) {
 /**
  * loadLayerView03ボタン押下時処理。
  */
-function asOnClick_loadLayerView03() {
+function asOnClick_loadLayerView03(vTenpoCode, vResetFlg) {
+    if (vResetFlg) {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerView03.reset();
+    }
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
+    isModified_meisaiForm = false;
+    var xMergeData = [];
+    xMergeData.push({"name": "tenpoCode", "value": vTenpoCode});
     //レイヤ表示
-    as_loadLayerView03(aspit.getFormData(null, null, null));
+    as_loadLayerView03(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**
@@ -943,17 +917,12 @@ function afValidate_loadLayerView03() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerView03(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     var xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
-    $("#layerLevel1Container").empty();
+    $("#layerContainer_loadLayerView03").empty();
     //Ajax呼び出し
     aspit.load({
         selector: "#layerLevel1Container"
@@ -1094,21 +1063,26 @@ function as_loadLayerView05(vData) {
 /**
  * loadLayerView04ボタン押下時処理。
  */
-function asOnClick_loadLayerView04() {
+function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vCategoryCode, vCategoryName, vResetFlg) {
+    if (vResetFlg) {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerView04.reset();
+    }
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
+    isModified_meisaiForm = false;
+    var xMergeData = [];
+    xMergeData.push(
+        {"name": "tenpoCode", "value": vTenpoCode},
+        {"name": "tenpoName", "value": vTenpoName},
+        {"name": "categoryCode", "value": vCategoryCode},
+        {"name": "categoryName", "value": vCategoryName}
+    );
     //レイヤ表示
-    as_loadLayerView04(aspit.getFormData(null, null, null));
+    as_loadLayerView04(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
@@ -1167,17 +1141,12 @@ function afValidate_loadLayerView04() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerView04(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     var xLayerLevel = 2;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
-    $("#layerLevel2Container").empty();
+    $("#layerContainer_loadLayerView04").empty();
     //Ajax呼び出し
     aspit.load({
         selector: "#layerLevel2Container"
@@ -1471,6 +1440,119 @@ function as_insertOutputCategoryGroup(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * 複写登録ボタン押下時処理。(loadLayerView03)
+ *
+ */
+function asOnClick_copyButton() {
+    $("#settingTargetArea_loadLayerView03").addClass(" display-none");
+    $("#copyTargetArea_loadLayerView03").removeClass(" display-none");
+}
+
+/**
+ * 明細種類セレクトの変更時処理。
+ * @param vObj           選択変更<select>
+ *
+ */
+function asChangeMeisaiType(vObj) {
+    var xIndex = $(vObj).data("index");
+    var xMeisaiType = $(vObj).val() - 0;
+    $(".displayItem_" + xIndex).addClass("display-none");
+    $("#displayItem" + xMeisaiType + "_loadLayerView03_" + xIndex).removeClass("display-none");
+
+}
+
+/**
+ * 行追加ボタン押下時処理(入力カテゴリ設定画面用)
+ *
+ */
+function asOnClickActionRowInsert_loadLayerView03() {
+    asHideMainMessage();
+    //行追加処理
+    var $criteriaTable_loadLayerView03 = $("#criteriaTable_loadLayerView03");
+    var $tr = $("#subTable_loadLayerView03").find("tbody").find("tr").clone();
+    var $addCount = $criteriaTable_loadLayerView03.find(".sub-categoryCode").length;
+
+    //行追加するtrのname、id、classにindexを付与
+    $tr.find(".sub-categoryCode").attr({
+        "name": "categoryCode_loadLayerView03_" + $addCount,
+        "id": "categoryCode_loadLayerView03_" + $addCount
+    });
+    $tr.find(".sub-categoryName").attr({
+        "name": "categoryName_loadLayerView03_" + $addCount,
+        "id": "categoryName_loadLayerView03_" + $addCount
+    });
+    $tr.find(".sub-meisaiType").attr({
+        "name": "meisaiType_" + $addCount,
+        "id": "meisaiType_" + $addCount,
+        "data-index": $addCount
+    });
+    $tr.find(".sub-displayItem0").attr({
+        "name": "displayItem0_loadLayerView03_" + $addCount,
+        "id": "displayItem0_loadLayerView03_" + $addCount
+    });
+    $tr.find(".sub-displayItem0").addClass("displayItem_" + $addCount);
+    $tr.find(".sub-displayItem1").attr({
+        "name": "displayItem1_loadLayerView03_",
+        "id": "displayItem1_loadLayerView03_" + $addCount
+    });
+    $tr.find(".sub-displayItem1").addClass("displayItem_" + $addCount);
+    $tr.find(".sub-displayItem2").attr({
+        "name": "displayItem2_loadLayerView03_" + $addCount,
+        "id": "displayItem2_loadLayerView03_" + $addCount
+    });
+    $tr.find(".sub-displayItem2").addClass("displayItem_" + $addCount);
+    $tr.find(".sub-displayOrder").attr({
+        "name": "displayOrder_loadLayerView03_" + $addCount,
+        "id": "displayOrder_loadLayerView03_" + $addCount
+    });
+    $tr.find(".sub-displayControl").attr({
+        "name": "displayControl_loadLayerView03_" + $addCount,
+        "id": "displayControl_loadLayerView03_" + $addCount
+    });
+    $tr.find(".sub-delete").attr({
+        "name": "delete_loadLayerView03_" + $addCount,
+        "id": "delete_loadLayerView03_" + $addCount
+    });
+    $criteriaTable_loadLayerView03.find("tbody").append($tr);
+}
+
+/**
+ * 行追加ボタン押下時処理(入力カテゴリ明細設定画面用)
+ *
+ */
+function asOnClickActionRowInsert_loadLayerView04() {
+    asHideMainMessage();
+    //行追加処理
+    var $criteriaTable_loadLayerView04 = $("#criteriaTable_loadLayerView04");
+    var $tr = $("#subTable_loadLayerView04").find("tbody").find("tr").clone();
+    var $addCount = $criteriaTable_loadLayerView04.find(".sub-meisaiCode").length;
+
+    //行追加するtrのname、idにindexを付与
+    $tr.find(".sub-meisaiCode").attr({
+        "name": "meisaiCode_loadLayerView04_" + $addCount,
+        "id": "meisaiCode_loadLayerView04_" + $addCount
+    });
+    $tr.find(".sub-meisaiName").attr({
+        "name": "meisaiName_loadLayerView04_" + $addCount,
+        "id": "meisaiName_loadLayerView04_" + $addCount
+    });
+
+    $tr.find(".sub-displayOrder").attr({
+        "name": "displayOrder_loadLayerView04_" + $addCount,
+        "id": "displayOrder_loadLayerView04_" + $addCount
+    });
+    $tr.find(".sub-displayControl").attr({
+        "name": "displayControl_loadLayerView04_" + $addCount,
+        "id": "displayControl_loadLayerView04_" + $addCount
+    });
+    $tr.find(".sub-delete").attr({
+        "name": "delete_loadLayerView04_" + $addCount,
+        "id": "delete_loadLayerView04_" + $addCount
+    });
+    $criteriaTable_loadLayerView04.find("tbody").append($tr);
 }
 
 //endregion

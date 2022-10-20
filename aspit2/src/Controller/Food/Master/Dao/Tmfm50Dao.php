@@ -76,6 +76,30 @@ class Tmfm50Dao extends BaseAspitFoodDao
     }
 
     /**
+     * 設定単位（店舗名称）の取得処理。
+     *
+     * @param int $tenpoCode 検索条件
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectSettingTarget(string $tenpoCode): string
+    {
+        $sql = <<<SQL
+SELECT
+  店舗名称
+  FROM [M_店舗] WITH(NOLOCK)
+   WHERE 企業CD = :kigyouCode
+     AND 店舗CD = :tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyouCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        //SQL実行
+        return $stmt->selectFirstData();
+    }
+
+    /**
      * 設定リストの取得処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
@@ -283,8 +307,125 @@ SQL;
     }
     //endregion
 
+    /**
+     * 入力設定リストの取得処理。
+     *
+     * @param string $tenpoCode 店舗CD
+     * @return array 入力設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectInputSettingList(string $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+カテゴリCD
+,カテゴリ名称
+,明細種区分
+,名称入力可否
+,件数入力可否
+,金額入力可否
+,表示順
+,画面表示可否
+,( SELECT COUNT (*)
+     FROM M_営業日報内訳カテゴリ明細
+    WHERE M_営業日報内訳カテゴリ.企業CD = M_営業日報内訳カテゴリ明細.企業CD
+      AND M_営業日報内訳カテゴリ.店舗CD = M_営業日報内訳カテゴリ明細.店舗CD
+      AND M_営業日報内訳カテゴリ.カテゴリCD = M_営業日報内訳カテゴリ明細.カテゴリCD
+  ) AS 明細数
+ FROM M_営業日報内訳カテゴリ
+WHERE 企業CD = :kigyoCode
+  AND 店舗CD = :tenpoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+
+        try {
+            return $stmt->selectArrayData();
+        } catch (AspitNoRecordException $e) {
+            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * 複写先店舗リストの取得処理。
+     *
+     * @param string $tenpoCode 店舗CD
+     * @return array 店舗リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCopyTenpoList(string $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+店舗名称
+FROM (
+ SELECT
+ 店舗CD
+ ,店舗名称
+ FROM M_店舗
+ WHERE 企業CD = :kigyoCode
+ UNION SELECT 0 AS 店舗CD, '企業基本設定' AS 店舗名称
+ ) AS TMP
+WHERE 店舗CD <> :tenpoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+
+        try {
+            return $stmt->selectFirstCol();
+        } catch (AspitNoRecordException $e) {
+            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * 入力設定_明細設定の取得処理。
+     *
+     * @param string $tenpoCode 店舗CD
+     * @return array 店舗リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMeisaiSettingList(string $tenpoCode, string $categoryCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+明細CD
+,明細名称
+,表示順
+,画面表示可否
+FROM M_営業日報内訳カテゴリ明細
+WHERE 企業CD = :kigyoCode
+AND 店舗CD = :tenpoCode
+AND カテゴリCD = :categoryCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('categoryCode', $categoryCode);
+
+        try {
+            return $stmt->selectArrayData();
+        } catch (AspitNoRecordException $e) {
+            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
 
 //region ワークテーブルの操作関連のサンプルメソッド群
+
     /**
      * ワークテーブル登録処理。
      *
