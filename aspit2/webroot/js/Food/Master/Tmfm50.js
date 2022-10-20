@@ -922,7 +922,7 @@ function as_loadLayerView03(vData) {
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
-    $("#layerContainer_loadLayerView03").empty();
+    $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
         selector: "#layerLevel1Container"
@@ -1146,7 +1146,7 @@ function as_loadLayerView04(vData) {
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
-    $("#layerContainer_loadLayerView04").empty();
+    $("#layerLevel2Container").empty();
     //Ajax呼び出し
     aspit.load({
         selector: "#layerLevel2Container"
@@ -1473,48 +1473,60 @@ function asOnClickActionRowInsert_loadLayerView03() {
     //行追加処理
     var $criteriaTable_loadLayerView03 = $("#criteriaTable_loadLayerView03");
     var $tr = $("#subTable_loadLayerView03").find("tbody").find("tr").clone();
-    var $addCount = $criteriaTable_loadLayerView03.find(".sub-categoryCode").length;
+    var index = $criteriaTable_loadLayerView03.find(".sub-categoryCode").length;
 
     //行追加するtrのname、id、classにindexを付与
     $tr.find(".sub-categoryCode").attr({
-        "name": "categoryCode_loadLayerView03_" + $addCount,
-        "id": "categoryCode_loadLayerView03_" + $addCount
+        "name": "categoryCode_loadLayerView03_" + index,
+        "id": "categoryCode_loadLayerView03_" + index
     });
     $tr.find(".sub-categoryName").attr({
-        "name": "categoryName_loadLayerView03_" + $addCount,
-        "id": "categoryName_loadLayerView03_" + $addCount
+        "name": "categoryName_loadLayerView03_" + index,
+        "id": "categoryName_loadLayerView03_" + index
     });
     $tr.find(".sub-meisaiType").attr({
-        "name": "meisaiType_" + $addCount,
-        "id": "meisaiType_" + $addCount,
-        "data-index": $addCount
+        "name": "meisaiType_" + index,
+        "id": "meisaiType_" + index,
+        "data-index": index
     });
     $tr.find(".sub-displayItem0").attr({
-        "name": "displayItem0_loadLayerView03_" + $addCount,
-        "id": "displayItem0_loadLayerView03_" + $addCount
+        "name": "displayItem0_loadLayerView03_" + index,
+        "id": "displayItem0_loadLayerView03_" + index
     });
-    $tr.find(".sub-displayItem0").addClass("displayItem_" + $addCount);
+    $tr.find(".sub-displayItem0").addClass("displayItem_" + index);
+    $tr.find(".sub-displayItemName").attr({
+        "name": "displayItemName_" + index,
+        "id": "displayItemName_" + index
+    });
+    $tr.find(".sub-displayItemCount").attr({
+        "name": "displayItemCount_" + index,
+        "id": "displayItemCount_" + index
+    });
+    $tr.find(".sub-displayItemPrice").attr({
+        "name": "displayItemPrice_" + index,
+        "id": "displayItemPrice_" + index
+    });
     $tr.find(".sub-displayItem1").attr({
-        "name": "displayItem1_loadLayerView03_",
-        "id": "displayItem1_loadLayerView03_" + $addCount
+        "name": "displayItem1_loadLayerView03_" + index,
+        "id": "displayItem1_loadLayerView03_" + index
     });
-    $tr.find(".sub-displayItem1").addClass("displayItem_" + $addCount);
+    $tr.find(".sub-displayItem1").addClass("displayItem_" + index);
     $tr.find(".sub-displayItem2").attr({
-        "name": "displayItem2_loadLayerView03_" + $addCount,
-        "id": "displayItem2_loadLayerView03_" + $addCount
+        "name": "displayItem2_loadLayerView03_" + index,
+        "id": "displayItem2_loadLayerView03_" + index
     });
-    $tr.find(".sub-displayItem2").addClass("displayItem_" + $addCount);
+    $tr.find(".sub-displayItem2").addClass("displayItem_" + index);
     $tr.find(".sub-displayOrder").attr({
-        "name": "displayOrder_loadLayerView03_" + $addCount,
-        "id": "displayOrder_loadLayerView03_" + $addCount
+        "name": "displayOrder_loadLayerView03_" + index,
+        "id": "displayOrder_loadLayerView03_" + index
     });
     $tr.find(".sub-displayControl").attr({
-        "name": "displayControl_loadLayerView03_" + $addCount,
-        "id": "displayControl_loadLayerView03_" + $addCount
+        "name": "displayControl_loadLayerView03_" + index,
+        "id": "displayControl_loadLayerView03_" + index
     });
     $tr.find(".sub-delete").attr({
-        "name": "delete_loadLayerView03_" + $addCount,
-        "id": "delete_loadLayerView03_" + $addCount
+        "name": "delete_loadLayerView03_" + index,
+        "id": "delete_loadLayerView03_" + index
     });
     $criteriaTable_loadLayerView03.find("tbody").append($tr);
 }
@@ -1528,29 +1540,29 @@ function asOnClickActionRowInsert_loadLayerView04() {
     //行追加処理
     var $criteriaTable_loadLayerView04 = $("#criteriaTable_loadLayerView04");
     var $tr = $("#subTable_loadLayerView04").find("tbody").find("tr").clone();
-    var $addCount = $criteriaTable_loadLayerView04.find(".sub-meisaiCode").length;
+    var index = $criteriaTable_loadLayerView04.find(".sub-meisaiCode").length;
 
     //行追加するtrのname、idにindexを付与
     $tr.find(".sub-meisaiCode").attr({
-        "name": "meisaiCode_loadLayerView04_" + $addCount,
-        "id": "meisaiCode_loadLayerView04_" + $addCount
+        "name": "meisaiCode_loadLayerView04_" + index,
+        "id": "meisaiCode_loadLayerView04_" + index
     });
     $tr.find(".sub-meisaiName").attr({
-        "name": "meisaiName_loadLayerView04_" + $addCount,
-        "id": "meisaiName_loadLayerView04_" + $addCount
+        "name": "meisaiName_loadLayerView04_" + index,
+        "id": "meisaiName_loadLayerView04_" + index
     });
 
     $tr.find(".sub-displayOrder").attr({
-        "name": "displayOrder_loadLayerView04_" + $addCount,
-        "id": "displayOrder_loadLayerView04_" + $addCount
+        "name": "displayOrder_loadLayerView04_" + index,
+        "id": "displayOrder_loadLayerView04_" + index
     });
     $tr.find(".sub-displayControl").attr({
-        "name": "displayControl_loadLayerView04_" + $addCount,
-        "id": "displayControl_loadLayerView04_" + $addCount
+        "name": "displayControl_loadLayerView04_" + index,
+        "id": "displayControl_loadLayerView04_" + index
     });
     $tr.find(".sub-delete").attr({
-        "name": "delete_loadLayerView04_" + $addCount,
-        "id": "delete_loadLayerView04_" + $addCount
+        "name": "delete_loadLayerView04_" + index,
+        "id": "delete_loadLayerView04_" + index
     });
     $criteriaTable_loadLayerView04.find("tbody").append($tr);
 }

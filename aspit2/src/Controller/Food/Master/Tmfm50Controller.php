@@ -361,23 +361,15 @@ class Tmfm50Controller extends BaseAspitMasterController
         $settingList = [];
         $requestData = $this->request->getData();
         if ($requestData['tenpoCode'] > 0) {
-            $requestData['settingTarget'] = $dao->selectSettingTarget($requestData['tenpoCode']);
+            $tenpoName = $dao->selectTenpoName($requestData['tenpoCode']);
         } else {
-            $requestData['settingTarget'] = '企業基本設定';
+            $tenpoName = '企業基本設定';
         }
-        $requestData += [
-            'copyFlag'       => '0',
-            'existsSettings' => '1',
-        ];
 
         try {
             //TODO: 画面表示に必要な情報の取得
             $copyTenpoList = $dao->selectCopyTenpoList($requestData['tenpoCode']);
             $settingList = $dao->selectInputSettingList($requestData['tenpoCode']);
-            if (empty($settingList)) {
-                //結果０件
-                $requestData['existsSettings'] = '0';
-            }
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView03：入力設定登録用レイヤHTML読み込み処理エラー', $e);
@@ -386,7 +378,7 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList', 'requestData', 'copyTenpoList'));
+        $this->set(compact('resultCode', 'settingList', 'requestData', 'copyTenpoList', 'tenpoName'));
     }
 
     /**
