@@ -110,6 +110,39 @@
     _display: inline;
 }
 
+#commandDenpyoButton {
+    width: 80px;
+    height: 15px;
+    font-weight: normal;
+    font-size: 10pt;
+    background-color: red;
+
+    border-radius: 5px;
+    box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
+
+    display: inline-block;
+    _display: inline;
+}
+
+#commandMeisaiTsuika {
+    width: 70px;
+    height: 15px;
+    font-weight: normal;
+    font-size: 10pt;
+    background-color: red;
+
+    border-radius: 5px;
+    box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
+
+    display: inline-block;
+    _display: inline;
+}
+
+#divCommand {
+    display: inline-block;
+    _display: inline;
+}
+
 #bunruiWidth {
     width:55%;
 }
@@ -118,7 +151,9 @@
     width:35%;
 }
 
-.flexbox-space-between {
+
+
+.detailTable_TotalLine {
     margin-right:45.5%;
 }
 
@@ -127,10 +162,6 @@
     display: flex;
     -webkit-justify-content: space-between;
     justify-content: space-between;
-}
-
-#kounyusaki {
-    width:160px;
 }
 
 #koguchiGenkin {
@@ -155,21 +186,25 @@
     width:260px
 }
 
-#detailTable_ShukkinMeisai {
-    margin-right:0px;
+#tourokuzumiField {
+    background-color: #fdfdcb;
 }
 
-#test {
-    border: none;
-    background-color: transparent;
-    text-align:right;
-    width:100px
+#tourokuzumiHeadline {
+    background-color: #7E8080;
+    color:white;
+    margin-bottom: 30px;
 }
 
-#kensu {
-    border: none;
-    background-color: transparent;
-    text-align:right;
-    width:60px;
+#koguchiDenpyoHeader {
+    text-align: left;
+    background-color:#FFE0D7;
 }
+
+#koguchiRowDetail {
+    text-align: left;
+    margin-right:10%;
+}
+
+
 /*endregion*/

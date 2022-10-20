@@ -24,10 +24,6 @@
  * @property {Object} protoCodeList
  * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
- *
- * @property {Object} UriageDate
- * @property {Object} tenpo
-
  */
 
 //DateObj
@@ -295,19 +291,28 @@ function asToggleSearchBlock(vFlg) {
 //TODO:後できれいにまとめます
 //TODO:合計金額を画面に表示する処理
 function asOnchangeTest() {
-    var xNumber;
 
-    //空白や数字以外が入ったときは0になるようにしてます(とりあえず1行目だけ)
-    if ($('#price0').val() === "" || isNaN($('#price0').val())) {
-        $('#price0').val(0);
+    //明細行追加の合計
+    var xPriceSum = 0;
+    var xPrice = 0;
+    for (var i = 0; i <= $('#meisaiAddRowKensu').val(); i++) {
+        xPrice = $('#meisaiAddRowPrice_' + i).val();
+        if (aspit.isValidNumeric(xPrice)) {
+            xPriceSum += (xPrice - 0);
+        }
     }
+    $("#meisaiTotalPrice").text(aspit.numberFormat(xPriceSum));
 
-    xNumber = parseInt($('#price0').val(), 10)
-        + parseInt($('#price1').val(), 10)
-        + parseInt($('#price2').val(), 10)
-        + parseInt($('#price3').val(), 10)
-        + parseInt($('#price4').val(), 10);
-    $('#test').val(xNumber);
+    //入金テーブルの合計
+    xPriceSum = 0;
+    for (var t = 0; t <= $('#nyukinKensu').val(); t++) {
+        xPrice = $('#nyukinPrice_' + t).val();
+        if (aspit.isValidNumeric(xPrice)) {
+            xPriceSum += (xPrice - 0);
+        }
+    }
+    $("#nyukinTotalPrice").text(aspit.numberFormat(xPriceSum));
+
 }
 
 
