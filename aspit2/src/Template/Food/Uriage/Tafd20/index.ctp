@@ -23,10 +23,11 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $searchFormData
- * @var string        $minYear
- * @var string        $maxYear
+ * @var array         $searchFormData
  * @var array         $settingList
+ *
+ //TODO:あとで消す
+ * @var array         $tenpoNameList
  * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 村山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -81,7 +82,62 @@ use App\View\AspitFoodView;
     </div>
 </div>
 
-<?//表示前処理でエラーが発生していなければ検索条件欄表示?>
+<div class="criteria-none-tab">
+    <div class="criteria-group-header">
+        抽出条件
+    </div>
+    <div class="criteria-group-content">
+        <table id="criteriaTable" class="criteria-table">
+            <tr>
+                <td class="criteria-cell-label">
+                    <span class="description">
+                        コード
+                        <input type="hidden" class="id" value="description_protoCode">
+                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
+                    </span>
+                </td>
+                <td>
+                    <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
+                    <div class="flexbox-flex-start">
+                        <div id="protoCodeRangeArea">
+                            <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
+                            ～
+                            <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
+                        </div>
+                        <div id="protoCodeListArea" class="display-none">
+                            <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
+                        </div>
+                        <div id="protoCodeMethodArea">
+                            <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <?php if ($settingList['名称検索可否']): ?>
+                <tr>
+                    <td class="criteria-cell-label">
+                        <span class="description">
+                            名称
+                            <input type="hidden" class="id" value="description_protoName">
+                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
+                        </span>
+                    <td>
+                        ＊ <?= $this->AspitFood->text('protoName', 30, []); ?> ＊
+                    </td>
+                </tr>
+            <?php endif; ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    表示件数
+                </td>
+                <td class="cell-criteria-field">
+                    <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($searchFormData['pageLimit'])]); ?>
+                    件
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
 
 <div class="criteria-none-tab">
     <div class="criteria-group-content">
@@ -91,8 +147,8 @@ use App\View\AspitFoodView;
                     売上日
                 </td>
                 <td>
-                    <?//管理者の場合、年はテキストエリアでの入力になっている。システム日付を取得していないので日付は仮置き?>
-                    <?= $this->AspitFood->nengappi('UriageDate', 2020, 2022, 2022, ['unlimitedYear' => false]); ?>
+                    <?//TODO:管理者の場合、年をテキストボックスにする?>
+                    <?= $this->AspitFood->nengappi('uriageDate', 2020, 2022, $baseDate, ['unlimitedYear' => $isAspit]); ?>
                 </td>
             </tr>
             <?php if ($settingList['名称検索可否']): ?>
@@ -121,7 +177,7 @@ use App\View\AspitFoodView;
 
                 <?//php if (fcmode = 0)?>
                 <td class="cell-criteria-field">
-                    <?= $this->AspitFood->select('tenpo', ['天神店','薬院店'], ['class' => 'width-full', 'val' => '0']); ?>
+                    <?= $this->AspitFood->select('tenpo', $tenpoNameList, ['class' => 'width-full']); ?>
                     </div>
                 </td>
                 <?//endIf;?>

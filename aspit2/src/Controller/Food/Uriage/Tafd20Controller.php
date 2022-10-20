@@ -146,9 +146,13 @@ class Tafd20Controller extends BaseAspitUriageController
             $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
+            //TODO: 後で削除する
+            //ダミー用の店舗名配列
+            $tenpoNameList = ['天神','薬院','天神南'];
+
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList'));
+            $this->set(compact('searchFormData', 'settingList','tenpoNameList'));
         } catch (AspitException $e) {
             $this->logger->error('Tafd20Controller->index：初期表示画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -214,9 +218,38 @@ class Tafd20Controller extends BaseAspitUriageController
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
+        //TODO: ダミー用の変数は後で削除する
+
+        //ダミー用のヘッダー変数格納用配列
+        $meisaiAddRowTitle = ['JCB','VISA','MASTER','セゾン'];
+
+        //ダミー用のヘッダー(備考など)変数格納用配列
+        $secondHeaderArray = ['備考','品目','摘要'];
+
+        //小口現金科目のリスト
+        $koguchiGenlinList = ['小口現金科目1','小口現金科目2','小口現金科目3','小口現金科目4'];
+
+        //明細行追加の明細のダミー
+        $meisaiAddRow1 = ['金額'=>1000,'備考'=>'備考テスト'];
+        $meisaiAddRow2 = ['金額'=>1500,'備考'=>''];
+        $meisaiAddRow3 = ['金額'=>10000,'備考'=>'あいうえお'];
+        $meisaiAddRow4 = ['金額'=>555,'備考'=>'備考テスト4'];
+        $meisaiAddRow5 = ['金額'=>3,'備考'=>'備考テスト5'];
+
+        $meisaiAddRowList = [$meisaiAddRow1,$meisaiAddRow2,$meisaiAddRow3,$meisaiAddRow4,$meisaiAddRow5];
+
+        //入金テーブルの名称
+        $nyukinRow1 = ['明細名称'=>'ライター','金額'=> 100,'備考'=>'ライターです'];
+        $nyukinRow2 = ['明細名称'=>'マジックファイブ','金額'=> 250, '備考'=>'とくにありません'];
+        $nyukinTableArray = [$nyukinRow1,$nyukinRow2,];
+
+
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData'
+            ,'meisaiAddRowTitle','secondHeaderArray','koguchiGenlinList','meisaiAddRowList'
+            ,'nyukinTableArray'
+        ));
     }
 
     /**
