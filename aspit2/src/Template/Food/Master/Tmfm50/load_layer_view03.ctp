@@ -91,11 +91,9 @@ use App\View\AspitFoodView;
                 </tr>
                 <?php foreach ($settingList as $key => $row): ?>
                     <tr>
-                        <td id="categoryCode_loadLayerView03_<?= h($key) ?>" class="sub-categoryCode categoryCode">
-                            <?= h($row['カテゴリCD']) ?>
-                        </td>
+                        <td id="categoryCode_loadLayerView03_<?= h($key) ?>" class="sub-categoryCode categoryCode" data-category-code="<?= h($row['カテゴリCD']) ?>"><?= h($row['カテゴリCD']) ?></td>
                         <td>
-                            <?= $this->AspitFood->text('categoryName_loadLayerView03_' . h($key), 20, ['id' => 'categoryName_loadLayerView03_' . h($key), 'class' => 'width-full', 'val' => h($row['カテゴリ名称'])]); ?>
+                            <?= $this->AspitFood->text('categoryName_loadLayerView03_' . h($key), 40, ['id' => 'categoryName_loadLayerView03_' . h($key), 'class' => 'width-full', 'val' => h($row['カテゴリ名称'])]); ?>
                         </td>
                         <td>
                             <?= $this->AspitFood->select('meisaiType_' . h($key), ['0' => '明細行追加', '1' => '小口科目', '2' => '事前明細項目設定'], ['class' => 'width-full meisaiType_loadLayerView03', 'val' => h($row['明細種区分']), 'data-index' => h($key)]); ?>
@@ -120,8 +118,7 @@ use App\View\AspitFoodView;
                                          class="reset-criteria-button text-button loadLayerView04"
                                          data-tenpo-code="<?= h($requestData['tenpoCode']) ?>"
                                          data-tenpo-name="<?= h($tenpoName) ?>"
-                                         data-category-code="<?= h($row['カテゴリCD']) ?>"
-                                         data-category-name="<?= h($row['カテゴリ名称']) ?>"
+                                         data-index="<?= h($key) ?>"
                                     >設定
                                     </div>
                                 </div>
@@ -146,10 +143,10 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'sub-categoryCode categoryCode numeric-2']); ?>
+                        <?= $this->AspitFood->text('', 4, ['class' => 'sub-categoryCode categoryCode numeric-4']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 20, ['class' => 'sub-categoryName width-full']); ?>
+                        <?= $this->AspitFood->text('', 40, ['class' => 'sub-categoryName width-full']); ?>
                     </td>
                     <td>
                         <?= $this->AspitFood->select('', ['0' => '明細行追加', '1' => '小口科目', '2' => '事前明細項目設定'], ['class' => 'sub-meisaiType width-full meisaiType_loadLayerView03']); ?>
@@ -200,3 +197,4 @@ use App\View\AspitFoodView;
 </div>
 <input type="hidden" id="resultCode_loadLayerView03" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="tenpoCode_loadLayerView03" value="<?= h($requestData['tenpoCode']) ?>"/>
+<input type="hidden" id="tenpoName_loadLayerView03" value="<?= h($tenpoName) ?>"/>
