@@ -24,73 +24,109 @@ use App\View\AspitFoodView;
  *
  * @var array $nyukinTableArray
  *
+ * @var array $meisaiDataList
+ *
  * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 村山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 //TODO: CSS部分をまだ残している←いずれはすべてCSSファイルに移す
 //TODO: オブジェクトの名前も全然付けれていないので後で付ける。
+//
 ?>
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
 
-    <div id="tourokuzumiField" onMousemove="asOnchangeTest();">
+    <div id="tourokuzumiField">
         <div id="tourokuzumiHeadline">
             登録済カテゴリデータ
         </div>
 
         <? //明細行追加のｶﾃｺﾞﾘ?>
+        <? //if (明細種区分 == 0) {?>
 
         <div id="detailArea_loadMeisai">
-            <table id="detailTable_loadMeisai" class="detail-table">
+            <table id="meisaiAddRowTable" class="detail-table" style="margin-bottom: 0px">
                 <thead>
                 <tr>
                     <td id="bunruiWidth">
                         <?= $meisaiAddRowTitle[0] //JCB ?>
                     </td>
                     <td id="bikouWidth">
-                        <?= $secondHeaderArray[0] //備考 ?>
+                        備考
                     </td>
                     <td>行削除</td>
                 </tr>
                 </thead>
                 <tbody>
 
-                <?php foreach ($meisaiAddRowList as $meisaiKey => $meisaiAddrow): ?>
-                    <tr>
-                        <td style="text-align:right">
+                <?//TODO: if (明細行が0行じゃないとき) {?>
+                <?php foreach ($meisaiAddRowList as $meisaiKey => $meisaiAddRow): ?>
+                    <tr class="meisaiAddRow_Row">
+                        <td style="text-align:right" onMouseOut="asOnchangeTotalPrice();">
                             <?= $this->AspitFood->text('meisaiAddRowPrice_' . $meisaiKey
-                                , 10, ['class' => 'numeric-12', 'val' => $meisaiAddrow['金額']]); ?>
+                                , 10, ['class' => 'meisaiPriceRow numeric-12', 'val' => $meisaiAddRow['明細金額']]); ?>
                             円
                         </td>
                         <td>
                             <?= $this->AspitFood->text('meisaiAddRowBikou_' . $meisaiKey
-                                , 50, ['class' => 'width-full', 'val' => $meisaiAddrow['備考']]); ?>
+                                , 50, ['class' => 'width-full', 'val' => $meisaiAddRow['備考']]); ?>
                         </td>
-                        <td>
-                            <div id="commandDeleteRow" class="request-action-button text-button">
+                        <td style="text-align: center;">
+                            <div id="commandDeleteRow_<?=$meisaiKey?>" class="request-action-button text-button commandDeleteRow">
                                 行削除
                             </div>
                         </td>
                     </tr>
                 <?php endforeach; ?>
+                <?//TODO:}?>
+                </tbody>
+            </table>
 
+            <table class="detail-table">
+                <tbody>
+                <tr>
                 <td colspan="3">
                     <div class="flexbox-space-between detailTable_TotalLine">
-                        <div id="commandAddRow" class="request-action-button text-button">
+                        <div id="commandAddRow_01" class="request-action-button text-button commandAddRow">
                             行追加
                         </div>
                         <span>合計</span>
-                        <span><?=$meisaiKey + 1?>件</span>
-                        <input id="meisaiAddRowKensu" type="hidden" value="<?=$meisaiKey?>">
+                        <span id="meisaiAddRowKensu">件</span>
                         <span>
-                            <span id="meisaiTotalPrice" value="0"></span>&nbsp;円
+                            <span id="meisaiTotalPrice">0</span>&nbsp;円
                         </span>
                     </div>
                 </td>
                 </tr>
                 </tbody>
             </table>
+
+            <?php //追加行用の空の行
+            $meisaiKey++; ?>
+
+            <table id="Sub_MeisaiAddRow_AddRow" class="detail-table display-none">
+                <tbody>
+                <tr class="meisaiAddRow_Row">
+                    <td style="text-align:right" onMouseOut="asOnchangeTotalPrice();">
+                        <?= $this->AspitFood->text(''
+                            , 10, ['class' => 'meisaiPriceRow numeric-12','val'=>0]); ?>
+                        円
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text(''
+                            , 50, ['class' => 'meisaiBikouRow width-full']); ?>
+                    </td>
+                    <td style="text-align: center;">
+                        <div id="" class="deleteButton_01 request-action-button text-button commandDeleteRow">
+                            行削除
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <?//} else if (明細種区分 == 1) {?>
 
             <? //小口明細のｶﾃｺﾞﾘ?>
 
@@ -101,7 +137,7 @@ use App\View\AspitFoodView;
                         小口明細
                     </td>
                     <td id="bikouWidth">
-                        <?= $secondHeaderArray[1] //品目 ?>
+                        品目
                     </td>
                     <td>行削除</td>
                 </tr>
@@ -145,14 +181,14 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('bikou', 100, ['class' => 'width-full']); ?>
                     </td>
                     <td>
-                        <div id="commandDeleteRow" class="request-action-button text-button">
+                        <div id="commandDeleteRow" class="request-action-button text-button commandDeleteRow">
                             行削除
                         </div>
                     </td>
                 </tr>
                 <td colspan="3">
                     <div class="flexbox-space-between detailTable_TotalLine">
-                        <div id="commandAddRow" class="request-action-button text-button">
+                        <div id="commandAddRow" class="request-action-button text-button commandAddRow">
                             行追加
                         </div>
                         <span>合計</span>
@@ -163,6 +199,8 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
             </table>
+
+            <?//} else if (明細種区分 == 2) {?>
 
             <? //事前明細項目設定 ?>
 
@@ -189,7 +227,7 @@ use App\View\AspitFoodView;
                      </span>
                     <Span>
                         <?= $this->AspitFood->text('nyukinPrice_' . $nyukinKey
-                            , 10, ['class' => 'numeric-12', 'val' => $nyukinRow['金額']]); ?>
+                            , 10, ['class' => 'numeric-12', 'val' => $nyukinRow['明細金額']]); ?>
                     円</Span>
                     </span>
                     </td>
@@ -210,7 +248,7 @@ use App\View\AspitFoodView;
                         <span><?=$nyukinKey + 1?>件</span>
                         <input id="nyukinKensu" type="hidden" value="<?=$nyukinKey?>">
                         <span>
-                            <span id="nyukinTotalPrice" value="0"></span>&nbsp;円
+                            <span id="nyukinTotalPrice">0</span>&nbsp;円
                         </span>
                     </div>
                 </td>
@@ -247,14 +285,14 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('bikou', 100, ['class' => 'width-full']); ?>
                     </td>
                     <td>
-                        <div id="commandDeleteRow" class="request-action-button text-button">
+                        <div id="commandDeleteRow_03" class="request-action-button text-button commandDeleteRow">
                             行削除
                         </div>
                     </td>
                 </tr>
                 <td colspan="3">
                     <div class="flexbox-space-between detailTable_TotalLine">
-                        <div id="commandAddRow" class="request-action-button text-button">
+                        <div id="commandAddRow_03" class="request-action-button text-button commandAddRow">
                             行追加
                         </div>
                         <span>合計</span>
