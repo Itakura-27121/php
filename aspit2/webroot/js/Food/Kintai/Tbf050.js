@@ -1474,7 +1474,7 @@ function afValidateInsertForm() {
         var $ouenSakiBusho = $(this).find(".ouenSakiBusho").find("select");
         var $ouenStartTime = $(this).find(".ouenStartTime").find("input[type='text']");
         var $ouenEndTime = $(this).find(".ouenEndTime").find("input[type='text']");
-        var $ouenTrafficCost = $(this).find(".ouenTrafficCost").find("div");
+        var $ouenTrafficCost = $(this).find(".ouenTrafficCost").find("input[type='text']");
         var $hidOuenTrafficCost = $(this).find(".ouenTrafficCost").find("input[type='hidden']");
 
         //所属店舗＆所属部署への応援データはNG
@@ -1486,7 +1486,7 @@ function afValidateInsertForm() {
         }
         //応援先店舗名,応援先部署名,開始時刻,終了時刻,応援交通費：必須チェック（いずれかの入力があれば、応援交通費以外は必須）
         if ($ouenSakiTenpo.val() - 0 === 0 && $ouenSakiBusho.val() - 0 === 0 && $ouenStartTime.val() === "" && $ouenEndTime.val() === "") {
-            if (!($hidOuenTrafficCost.val() === "" || $hidOuenTrafficCost.val() - 0 === 0)) {
+            if (!($ouenTrafficCost.val() === "" || $ouenTrafficCost.val() - 0 === 0 || $hidOuenTrafficCost.val() === "" || $hidOuenTrafficCost.val() - 0 === 0)) {
                 alert(getAspitMessage(CODE_FOOD_VALIDATE_ILLEGAL_OUEN));
                 aspit.setFocus($ouenSakiTenpo);
                 checkNG = true;
