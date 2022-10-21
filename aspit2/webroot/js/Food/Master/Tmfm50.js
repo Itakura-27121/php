@@ -216,9 +216,13 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", ".meisaiType_loadLayerView03", function () {
         asChangeMeisaiType(this);
     });
-    //明細部：削除<checkbox>の変更イベント
+    //明細部：削除<checkbox>の変更イベント(入力カテゴリ設定画面)
     $(document).on("change", ".delete_loadLayerView03", function () {
-        asChangeDelete(this);
+        asChangeDelete_loadLayerView03(this);
+    });
+    //明細部：削除<checkbox>の変更イベント(入力カテゴリ明細設定画面)
+    $(document).on("change", ".delete_loadLayerView04", function () {
+        asChangeDelete_loadLayerView04(this);
     });
 
     /*--------------------
@@ -1137,22 +1141,22 @@ function afValidate_loadLayerView04(vCategoryCode, $CategoryCode, $CategoryName)
 }
 
 /**
- * レイヤフォーム入力データを検証する。
+ * VIEW04入力データを検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_insertloadLayerView04() {
     var $obj;
-    //コード：コードチェック(最大8桁)
+    //明細コードチェック(必須・最大4桁)
     $obj = $("#code_loadLayerView04");
     if (!aspit.validateNotEmpty($obj, "コード")) {
         return false;
     }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
+    if (!aspit.validateNumericCode1($obj, "コード", 4)) {
         return false;
     }
 
-    //名称：最大長チェック(最大30桁)
+    //明細名称チェック(必須・最大全角20桁)
     $obj = $("#name_loadLayerView04");
     if (!aspit.validateMaxLength($obj, "名称", 30)) {
         return false;
@@ -1353,8 +1357,7 @@ function asOnClick_insertCategoryMeisai() {
     isModified_meisaiForm = false;
 
     //登録実行
-    //TODO: このサンプルではレイヤのフォーム情報を送信する
-    as_insertCategoryMeisai(aspit.getFormData(layerForm_loadLayerView03, null, null));
+    as_insertCategoryMeisai(aspit.getFormData(layerForm_loadLayerView04, null, null));
 }
 
 /**
@@ -1624,7 +1627,8 @@ function asOnClickActionRowInsert_loadLayerView04() {
     });
     $tr.find(".sub-delete").attr({
         "name": "delete_loadLayerView04_" + index,
-        "id": "delete_loadLayerView04_" + index
+        "id": "delete_loadLayerView04_" + index,
+        "data-index": index
     });
     $criteriaTable_loadLayerView04.find("tbody").append($tr);
 }
@@ -1634,7 +1638,7 @@ function asOnClickActionRowInsert_loadLayerView04() {
  *
  *@param vObj 選択変更(checkbox)
  */
-function asChangeDelete(vObj) {
+function asChangeDelete_loadLayerView03(vObj) {
     asHideMainMessage();
     var index = $(vObj).data("index");
     if ($(vObj).prop("checked")) {
@@ -1661,6 +1665,28 @@ function asChangeDelete(vObj) {
         $("#loadLayerView04_" + index).removeClass("display-none");
         $("#displayOrder_loadLayerView03_" + index).removeAttr("disabled");
         $("#displayControl_loadLayerView03_" + index).removeAttr("disabled");
+    }
+}
+/**
+ * 削除チェックしたときの処理(入力カテゴリ明細設定画面用)
+ *
+ *@param vObj 選択変更(checkbox)
+ */
+function asChangeDelete_loadLayerView04(vObj) {
+    asHideMainMessage();
+    var index = $(vObj).data("index");
+    if ($(vObj).prop("checked")) {
+        //チェックした場合
+        $("#meisaiCode_loadLayerView04_" + index).prop("disabled", true);
+        $("#meisaiName_loadLayerView04_" + index).prop("disabled", true);
+        $("#displayOrder_loadLayerView04_" + index).prop("disabled", true);
+        $("#displayControl_loadLayerView04_" + index).prop("disabled", true);
+    } else {
+        //チェックを外した場合
+        $("#meisaiCode_loadLayerView04_" + index).removeAttr("disabled");
+        $("#meisaiName_loadLayerView04_" + index).removeAttr("disabled");
+        $("#displayOrder_loadLayerView04_" + index).removeAttr("disabled");
+        $("#displayControl_loadLayerView04_" + index).removeAttr("disabled");
     }
 }
 

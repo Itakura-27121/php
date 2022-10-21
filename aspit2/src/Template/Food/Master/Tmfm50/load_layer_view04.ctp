@@ -63,11 +63,12 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->text('displayOrder_loadLayerView04_' . h($key), 2, ['val' => h($row['表示順']), 'class' => 'numeric-2']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->checkbox('displayControl_loadLayerView04_' . h($key), ['checked' => h($row['画面表示可否']) === '1' ? 'checked' : '']); ?>
+                            <?= $this->AspitFood->checkbox('displayControl_loadLayerView04_' . h($key), ['id' => 'displayControl_loadLayerView04_' . h($key), 'checked' => h($row['画面表示可否']) === '1' ? 'checked' : '']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->checkbox('delete_loadLayerView04_' . h($key)); ?>
+                            <?= $this->AspitFood->checkbox('delete_loadLayerView04_' . h($key), ['class' => 'delete_loadLayerView04', 'data-index' => h($key)]); ?>
                         </td>
+                        <td id="index_loadLayerView04_"<?= h($key) ?> data-value=""></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -90,7 +91,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->checkbox('', ['class' => 'sub-displayControl', 'checked' => 'checked']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('', ['class' => 'sub-delete']); ?>
+                        <?= $this->AspitFood->checkbox('', ['class' => 'sub-delete delete_loadLayerView04']); ?>
                     </td>
                 </tr>
                 </tbody>
