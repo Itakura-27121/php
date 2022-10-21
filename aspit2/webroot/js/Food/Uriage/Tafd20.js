@@ -113,7 +113,20 @@ function afOnloadOnce() { // jshint ignore:line
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
 
+            case "commandAddRow_01":
+                //明細行追加テーブルの「行追加」ボタンの処理
+                asOnClickCommandAddRow();
+                asOnchangeTotalPrice();
+                break;
         }
+
+        //行削除ボタンが押された時にその行を非表示にする
+        if ($(this).hasClass('commandDeleteRow')) {
+            $(this).closest("tr").addClass('display-none');
+
+            asOnchangeTotalPrice();
+        }
+
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
@@ -288,20 +301,60 @@ function asToggleSearchBlock(vFlg) {
 //    }
 }
 
-//TODO:後できれいにまとめます
+//最大行数記録用
+var $addCountMemory = 0;
+
+function asOnClickCommandAddRow() {
+    //行追加処理
+    // var $meisaiAddRowTable = $("#meisaiAddRowTable");
+    var $tr = $("#Sub_MeisaiAddRow_AddRow").find("tbody").find("tr").clone();
+    var $addCount = $("#meisaiAddRowTable").find(".meisaiPriceRow").length;
+
+    if ($addCount <= $addCountMemory) {
+        $addCount = $addCountMemory + 1;
+    }
+
+    //行追加するtrのname、idにindexを付与
+    $tr.find(".meisaiPriceRow").attr({
+        "name": "meisaiAddRowPrice_" + $addCount,
+        "id": "meisaiAddRowPrice_" + $addCount
+    });
+    $tr.find(".meisaiBikouRow").attr({
+        "name": "meisaiAddRowBikou_" + $addCount,
+        "id": "meisaiAddRowBikou_" + $addCount
+    });
+
+    $tr.find(".deleteButton_01").attr({
+        "name": "commandDeleteRow_" + $addCount
+    });
+
+    $("#meisaiAddRowTable").find("tbody").append($tr);
+    $addCountMemory = $addCount;
+}
+
 //TODO:合計金額を画面に表示する処理
-function asOnchangeTest() {
+function asOnchangeTotalPrice() {
+
+    //テーブルの明細行数（display-none含む）
+    var $meisaiCount = $("#meisaiAddRowTable").find(".meisaiPriceRow").length;
+    //テーブルの明細行数（display-none含まない）
+    var $meisaiCountResult = $meisaiCount - $("#meisaiAddRowTable").find(".display-none").length;
 
     //明細行追加の合計
     var xPriceSum = 0;
     var xPrice = 0;
-    for (var i = 0; i <= $('#meisaiAddRowKensu').val(); i++) {
-        xPrice = $('#meisaiAddRowPrice_' + i).val();
-        if (aspit.isValidNumeric(xPrice)) {
-            xPriceSum += (xPrice - 0);
+    for (var i = 0; i <= $meisaiCount; i++) {
+
+        if ($('#meisaiAddRowPrice_' + i).closest("tr").hasClass('display-none') === false) {
+
+            xPrice = $('#meisaiAddRowPrice_' + i).val();
+            if (aspit.isValidNumeric(xPrice)) {
+                xPriceSum += (xPrice - 0);
+            }
         }
     }
     $("#meisaiTotalPrice").text(aspit.numberFormat(xPriceSum));
+    $("#meisaiAddRowKensu").text($meisaiCountResult + '件');
 
     //入金テーブルの合計
     xPriceSum = 0;
@@ -314,6 +367,16 @@ function asOnchangeTest() {
     $("#nyukinTotalPrice").text(aspit.numberFormat(xPriceSum));
 
 }
+
+/*
+function asOnchangeTest() {
+    if (!aspit.bindInputNumber($("#test01"), $("#test02"), "明細金額", 11)) {
+        aspit.log("総売上の紐づけ失敗？", "明細表示？");
+        alert("0001");
+    }
+}
+ */
+
 
 
 /**
@@ -620,6 +683,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
+    asOnchangeTotalPrice();
 }
 
 /**

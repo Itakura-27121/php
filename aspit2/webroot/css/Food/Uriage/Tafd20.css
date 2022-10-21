@@ -82,7 +82,7 @@
 #detailTable_loadMeisai tbody tr td.bikou {
 }
 
-#commandAddRow {
+.commandAddRow {
     width: 50px;
     height: 15px;
     font-weight: normal;
@@ -96,7 +96,7 @@
     _display: inline;
 }
 
-#commandDeleteRow {
+.commandDeleteRow {
     width: 50px;
     height: 15px;
     font-weight: normal;
@@ -107,7 +107,6 @@
     box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
 
     display: inline-block;
-    _display: inline;
 }
 
 #commandDenpyoButton {
@@ -206,5 +205,22 @@
     margin-right:10%;
 }
 
+.detail-table.detail-table {
+    width: 95%;
+    /*table.detail-table 指定*/
+    margin-left:20px;
+    margin-bottom: 30px;
+}
+
+.detail-table.detail-table {
+    width: 95%;
+    /*table.detail-table 指定*/
+    margin-left:20px;
+    margin-bottom: 30px;
+}
+
+div.number11 {
+    width: 83px;
+}
 
 /*endregion*/
