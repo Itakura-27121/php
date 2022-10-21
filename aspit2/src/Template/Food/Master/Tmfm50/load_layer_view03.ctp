@@ -133,7 +133,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('displayControl_loadLayerView03_' . h($key), ['id' => 'displayControl_loadLayerView03_' . h($key), 'checked' => h($row['画面表示可否']) === '1' ? 'checked' : '']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->checkbox('delete_loadLayerView03_' . h($key), ['class' => 'delete_loadLayerView03', 'data-index' => h($key)]); ?>
+                            <?= $this->AspitFood->checkbox('delete_loadLayerView03_' . h($key), ['id' => 'delete_loadLayerView03_' . h($key),'class' => 'delete_loadLayerView03', 'data-index' => h($key)]); ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -201,3 +201,4 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadLayerView03" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="tenpoCode_loadLayerView03" value="<?= h($requestData['tenpoCode']) ?>"/>
 <input type="hidden" id="tenpoName_loadLayerView03" value="<?= h($tenpoName) ?>"/>
+<input type="hidden" id="detailCount_loadLayerView03" value="<?= h(count($settingList)) ?>"/>

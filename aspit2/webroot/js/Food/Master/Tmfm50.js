@@ -1087,13 +1087,13 @@ function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vIndex, vResetFlg) {
     //カテゴリコード、カテゴリ名称の入力チェック
     var xCategryCode = "";
     var $categoryCode_loadLayerView03 = $("#categoryCode_loadLayerView03_" + vIndex);
-    if ($categoryCode_loadLayerView03.hasClass("numeric-4")) {
+    if ($categoryCode_loadLayerView03.is("input")) {
         xCategryCode = $categoryCode_loadLayerView03.val();
     } else {
         xCategryCode = $categoryCode_loadLayerView03.text();
     }
     var $categoryName_loadLayerView03 = $("#categoryName_loadLayerView03_" + vIndex);
-    if (!afValidate_loadLayerView04(xCategryCode, $categoryCode_loadLayerView03, $categoryName_loadLayerView03)) {
+    if (!afValidate_loadLayerView04($categoryCode_loadLayerView03, $categoryName_loadLayerView03, vIndex)) {
         return;
     }
     asHideMainMessage();
@@ -1112,20 +1112,42 @@ function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vIndex, vResetFlg) {
 }
 
 /**
- * レイヤフォーム入力データを検証する。
+ * レイヤフォーム入力データを検証する。(VIEW04表示前チェック)
  *
- * @param vCategoryCode カテゴリCD
  * @param $CategoryCode カテゴリCDオブジェクト
  * @param $CategoryName カテゴリ名称オブジェクト
+ * @param vIndex 押下したボタンのインデックス
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadLayerView04(vCategoryCode, $CategoryCode, $CategoryName) {
+function afValidate_loadLayerView04($CategoryCode, $CategoryName, vIndex) {
 
-    //カテゴリコードチェック(必須)
-    if (!aspit.notEmpty(vCategoryCode)) {
-        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "カテゴリコード"));
-        aspit.setFocus($CategoryCode);
-        return false;
+    //カテゴリコードチェック(必須・最大４桁・重複不可)
+    if ($CategoryCode.is("input")) {
+        if (!aspit.validateNotEmpty($CategoryCode, "カテゴリコード")) {
+            return false;
+        }
+        if (!aspit.validateNumericCode1($CategoryCode, "カテゴリコード", 4)) {
+            return false;
+        }
+
+        var detailCount = $("#detailCount_loadLayerView03").val();
+        for (xIdx = 0; xIdx < detailCount; xIdx++) {
+            var $deleteIndex = $("#delete_loadLayerView03_" + xIdx);
+            if (xIdx !== vIndex && $deleteIndex.prop("checked") === false) {
+                var $CategoryCode2 = $("#categoryCode_loadLayerView03_" + xIdx);
+                var xCategoryCode2 = "";
+                if ($CategoryCode2.is("input")) {
+                    xCategoryCode2 = $CategoryCode2.val();
+                } else {
+                    xCategoryCode2 = $CategoryCode2.text();
+                }
+                if ($CategoryCode.val() === xCategoryCode2) {
+                    alert("カテゴリコードが重複しています。");
+                    aspit.setFocus($CategoryCode);
+                    return false;
+                }
+            }
+        }
     }
 
     //カテゴリ名称チェック(必須、最大全角20桁)
@@ -1147,16 +1169,20 @@ function afValidate_loadLayerView04(vCategoryCode, $CategoryCode, $CategoryName)
  */
 function afValidate_insertloadLayerView04() {
     var $obj;
-    //明細コードチェック(必須・最大4桁)
-    $obj = $("#code_loadLayerView04");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 4)) {
-        return false;
+
+    $obj = $("#meisaiCode_loadLayerView04_2");
+    if ($obj.is("input")) {
+        //明細コードチェック(必須・最大4桁・重複不可)
+        if (!aspit.validateNotEmpty($obj, "明細コード")) {
+            return false;
+        }
+        if (!aspit.validateNumericCode1($obj, "明細コード", 4)) {
+            return false;
+        }
+
     }
 
-    //明細名称チェック(必須・最大全角20桁)
+    /*明細名称チェック(必須・最大全角20桁)
     $obj = $("#name_loadLayerView04");
     if (!aspit.validateMaxLength($obj, "名称", 30)) {
         return false;
@@ -1184,7 +1210,7 @@ function afValidate_insertloadLayerView04() {
     $obj = $("#fileName_loadLayerView04");
     if (!aspit.validateFileName($obj, "ファイル名", 100)) {
         return false;
-    }
+    }*/
 
     //チェックOK
     return true;
@@ -1594,6 +1620,7 @@ function asOnClickActionRowInsert_loadLayerView03() {
         "data-index": index
     });
     $criteriaTable_loadLayerView03.find("tbody").append($tr);
+    $("#detailCount_loadLayerView03").val(Number($("#detailCount_loadLayerView03").val()) + 1);
 }
 
 /**
@@ -1655,18 +1682,19 @@ function asChangeDelete_loadLayerView03(vObj) {
         $("#displayControl_loadLayerView03_" + index).prop("disabled", true);
     } else {
         //チェックを外した場合
-        $("#categoryCode_loadLayerView03_" + index).removeAttr("disabled");
-        $("#categoryName_loadLayerView03_" + index).removeAttr("disabled");
-        $("#meisaiType_" + index).removeAttr("disabled");
-        $("#displayItemName_" + index).removeAttr("disabled");
-        $("#displayItemCount_" + index).removeAttr("disabled");
-        $("#displayItemPrice_" + index).removeAttr("disabled");
+        $("#categoryCode_loadLayerView03_" + index).prop("disabled", false);
+        $("#categoryName_loadLayerView03_" + index).prop("disabled", false);
+        $("#meisaiType_" + index).prop("disabled", false);
+        $("#displayItemName_" + index).prop("disabled", false);
+        $("#displayItemCount_" + index).prop("disabled", false);
+        $("#displayItemPrice_" + index).prop("disabled", false);
         $("#meisaiCount_" + index).removeClass("display-none");
         $("#loadLayerView04_" + index).removeClass("display-none");
-        $("#displayOrder_loadLayerView03_" + index).removeAttr("disabled");
-        $("#displayControl_loadLayerView03_" + index).removeAttr("disabled");
+        $("#displayOrder_loadLayerView03_" + index).prop("disabled", false);
+        $("#displayControl_loadLayerView03_" + index).prop("disabled", false);
     }
 }
+
 /**
  * 削除チェックしたときの処理(入力カテゴリ明細設定画面用)
  *
@@ -1683,10 +1711,10 @@ function asChangeDelete_loadLayerView04(vObj) {
         $("#displayControl_loadLayerView04_" + index).prop("disabled", true);
     } else {
         //チェックを外した場合
-        $("#meisaiCode_loadLayerView04_" + index).removeAttr("disabled");
-        $("#meisaiName_loadLayerView04_" + index).removeAttr("disabled");
-        $("#displayOrder_loadLayerView04_" + index).removeAttr("disabled");
-        $("#displayControl_loadLayerView04_" + index).removeAttr("disabled");
+        $("#meisaiCode_loadLayerView04_" + index).prop("disabled", false);
+        $("#meisaiName_loadLayerView04_" + index).prop("disabled", false);
+        $("#displayOrder_loadLayerView04_" + index).prop("disabled", false);
+        $("#displayControl_loadLayerView04_" + index).prop("disabled", false);
     }
 }
 
