@@ -216,6 +216,10 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", ".meisaiType_loadLayerView03", function () {
         asChangeMeisaiType(this);
     });
+    //明細部：削除<checkbox>の変更イベント
+    $(document).on("change", ".delete_loadLayerView03", function () {
+        asChangeDelete(this);
+    });
 
     /*--------------------
      * スクロールイベント割り当て
@@ -1062,6 +1066,12 @@ function as_loadLayerView05(vData) {
 
 /**
  * loadLayerView04ボタン押下時処理。
+ *
+ * @param vTenpoCode 店舗コード
+ * @param vTenpoName 店舗名称
+ * @param vIndex 押下したボタンのインデックス
+ * @param vResetFlg 入力リセットフラグ
+ *
  */
 function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vIndex, vResetFlg) {
     if (vResetFlg) {
@@ -1096,6 +1106,7 @@ function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vIndex, vResetFlg) {
     //レイヤ表示
     as_loadLayerView04(aspit.getFormData(null, xMergeData, null));
 }
+
 /**
  * レイヤフォーム入力データを検証する。
  *
@@ -1106,14 +1117,14 @@ function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vIndex, vResetFlg) {
  */
 function afValidate_loadLayerView04(vCategoryCode, $CategoryCode, $CategoryName) {
 
-    //カテゴリコードチェック(必須、最大4桁)
+    //カテゴリコードチェック(必須)
     if (!aspit.notEmpty(vCategoryCode)) {
         alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "カテゴリコード"));
         aspit.setFocus($CategoryCode);
         return false;
     }
 
-    //カテゴリ名称チェック(必須、最大20桁)
+    //カテゴリ名称チェック(必須、最大全角20桁)
     if (!aspit.validateNotEmpty($CategoryName, "カテゴリ名称")) {
         return false;
     }
@@ -1555,6 +1566,10 @@ function asOnClickActionRowInsert_loadLayerView03() {
         "id": "displayItem2_loadLayerView03_" + index
     });
     $tr.find(".sub-displayItem2").addClass("displayItem_" + index);
+    $tr.find(".sub-meisaiCount").attr({
+        "name": "meisaiCount_" + index,
+        "id": "meisaiCount_" + index
+    });
     $tr.find(".sub-loadLayerView04").attr({
         "name": "loadLayerView04_" + index,
         "id": "loadLayerView04_" + index,
@@ -1572,7 +1587,8 @@ function asOnClickActionRowInsert_loadLayerView03() {
     });
     $tr.find(".sub-delete").attr({
         "name": "delete_loadLayerView03_" + index,
-        "id": "delete_loadLayerView03_" + index
+        "id": "delete_loadLayerView03_" + index,
+        "data-index": index
     });
     $criteriaTable_loadLayerView03.find("tbody").append($tr);
 }
@@ -1611,6 +1627,41 @@ function asOnClickActionRowInsert_loadLayerView04() {
         "id": "delete_loadLayerView04_" + index
     });
     $criteriaTable_loadLayerView04.find("tbody").append($tr);
+}
+
+/**
+ * 削除チェックしたときの処理(入力カテゴリ設定画面用)
+ *
+ *@param vObj 選択変更(checkbox)
+ */
+function asChangeDelete(vObj) {
+    asHideMainMessage();
+    var index = $(vObj).data("index");
+    if ($(vObj).prop("checked")) {
+        //チェックした場合
+        $("#categoryCode_loadLayerView03_" + index).prop("disabled", true);
+        $("#categoryName_loadLayerView03_" + index).prop("disabled", true);
+        $("#meisaiType_" + index).prop("disabled", true);
+        $("#displayItemName_" + index).prop("disabled", true);
+        $("#displayItemCount_" + index).prop("disabled", true);
+        $("#displayItemPrice_" + index).prop("disabled", true);
+        $("#meisaiCount_" + index).addClass("display-none");
+        $("#loadLayerView04_" + index).addClass("display-none");
+        $("#displayOrder_loadLayerView03_" + index).attr("disabled", "disabled");
+        $("#displayControl_loadLayerView03_" + index).prop("disabled", true);
+    } else {
+        //チェックを外した場合
+        $("#categoryCode_loadLayerView03_" + index).removeAttr("disabled");
+        $("#categoryName_loadLayerView03_" + index).removeAttr("disabled");
+        $("#meisaiType_" + index).removeAttr("disabled");
+        $("#displayItemName_" + index).removeAttr("disabled");
+        $("#displayItemCount_" + index).removeAttr("disabled");
+        $("#displayItemPrice_" + index).removeAttr("disabled");
+        $("#meisaiCount_" + index).removeClass("display-none");
+        $("#loadLayerView04_" + index).removeClass("display-none");
+        $("#displayOrder_loadLayerView03_" + index).removeAttr("disabled");
+        $("#displayControl_loadLayerView03_" + index).removeAttr("disabled");
+    }
 }
 
 //endregion

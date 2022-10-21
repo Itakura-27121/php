@@ -91,7 +91,8 @@ use App\View\AspitFoodView;
                 </tr>
                 <?php foreach ($settingList as $key => $row): ?>
                     <tr>
-                        <td id="categoryCode_loadLayerView03_<?= h($key) ?>" class="sub-categoryCode categoryCode" data-category-code="<?= h($row['カテゴリCD']) ?>"><?= h($row['カテゴリCD']) ?></td>
+                        <td id="categoryCode_loadLayerView03_<?= h($key) ?>" class="sub-categoryCode categoryCode"
+                            data-category-code="<?= h($row['カテゴリCD']) ?>"><?= h($row['カテゴリCD']) ?></td>
                         <td>
                             <?= $this->AspitFood->text('categoryName_loadLayerView03_' . h($key), 40, ['id' => 'categoryName_loadLayerView03_' . h($key), 'class' => 'width-full', 'val' => h($row['カテゴリ名称'])]); ?>
                         </td>
@@ -101,11 +102,11 @@ use App\View\AspitFoodView;
                         <td>
                             <div id="displayItem0_loadLayerView03_<?= h($key) ?>"
                                  class="displayItem_<?= h($key) ?> <?= h($row['明細種区分']) === '0' ? '' : 'display-none' ?>">
-                                <?= $this->AspitFood->checkbox('displayItemName_' . h($key), ['checked' => h($row['名称入力可否']) === '1' ? 'checked' : '']); ?>
+                                <?= $this->AspitFood->checkbox('displayItemName_' . h($key), ['id' => 'displayItemName_' . h($key), 'checked' => h($row['名称入力可否']) === '1' ? 'checked' : '']); ?>
                                 名称
-                                <?= $this->AspitFood->checkbox('displayItemCount_' . h($key), ['checked' => $row['件数入力可否'] === '1' ? 'checked' : '']); ?>
+                                <?= $this->AspitFood->checkbox('displayItemCount_' . h($key), ['id' => 'displayItemCount_' . h($key), 'checked' => $row['件数入力可否'] === '1' ? 'checked' : '']); ?>
                                 件数
-                                <?= $this->AspitFood->checkbox('displayItemPrice_' . h($key), ['checked' => $row['金額入力可否'] === '1' ? 'checked' : '']); ?>
+                                <?= $this->AspitFood->checkbox('displayItemPrice_' . h($key), ['id' => 'displayItemPrice_' . h($key), 'checked' => $row['金額入力可否'] === '1' ? 'checked' : '']); ?>
                                 金額
                             </div>
                             <div id="displayItem1_loadLayerView03_<?= h($key) ?>"
@@ -113,7 +114,8 @@ use App\View\AspitFoodView;
                             <div id="displayItem2_loadLayerView03_<?= h($key) ?>"
                                  class="displayItem_<?= h($key) ?> <?= h($row['明細種区分']) === '2' ? '' : 'display-none' ?>">
                                 <div class="flexbox-space-between">
-                                    <?= $row['明細数'] > 0 ? h($row['明細数']) . "明細" : "" ?>
+                                    <div
+                                        id="meisaiCount_<?= h($key) ?>"><?= $row['明細数'] > 0 ? h($row['明細数']) . "明細" : "" ?></div>
                                     <div id="loadLayerView04_<?= h($key) ?>"
                                          class="reset-criteria-button text-button loadLayerView04"
                                          data-tenpo-code="<?= h($requestData['tenpoCode']) ?>"
@@ -128,10 +130,10 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->text('displayOrder_loadLayerView03_' . h($key), 2, ['id' => 'displayOrder_loadLayerView03_' . h($key), 'class' => 'numeric-2', 'val' => h($row['表示順'])]); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->checkbox('displayControl_loadLayerView03_' . h($key), ['checked' => h($row['画面表示可否']) === '1' ? 'checked' : '']); ?>
+                            <?= $this->AspitFood->checkbox('displayControl_loadLayerView03_' . h($key), ['id' => 'displayControl_loadLayerView03_' . h($key), 'checked' => h($row['画面表示可否']) === '1' ? 'checked' : '']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->checkbox('delete_loadLayerView03_' . h($key)); ?>
+                            <?= $this->AspitFood->checkbox('delete_loadLayerView03_' . h($key), ['class' => 'delete_loadLayerView03', 'data-index' => h($key)]); ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -165,6 +167,7 @@ use App\View\AspitFoodView;
                         <div id=""
                              class="sub-displayItem2 display-none">
                             <div class="flexbox-space-between">
+                                <div id="" class="sub-meisaiCount"></div>
                                 <div id=""
                                      class="sub-loadLayerView04 reset-criteria-button text-button loadLayerView04">設定
                                 </div>
@@ -178,7 +181,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->checkbox('', ['class' => 'sub-displayControl', 'checked' => 'checked']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('', ['class' => 'sub-delete']); ?>
+                        <?= $this->AspitFood->checkbox('', ['class' => 'sub-delete delete_loadLayerView03']); ?>
                     </td>
                 </tr>
                 </tbody>
