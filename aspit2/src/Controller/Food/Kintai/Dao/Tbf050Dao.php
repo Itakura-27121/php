@@ -3679,7 +3679,7 @@ SQL;
                     }
                 }
                 //応援交通費が変更された場合は「応援交通費変更フラグ」を変更する。
-                if ($insertData['hidOuenTrafficCostDefault_' . $i] !== $insertData['ouenTrafficCost_' . $i]) {
+                if ($insertData['hidOuenTrafficCostDefault_' . $i] !== $insertData['hidOuenTrafficCost_' . $i]) {
                     $ouenData['ouenTrafficCostModifyFlg'] = "1";
                 }
                 //交通費支払元が変更された場合は「交通費支払元変更フラグ」を変更する。
