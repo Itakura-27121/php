@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $copyTenpoList
  * @var string        $tenpoName
+ * @var string        $createDateTime
  * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -121,6 +122,7 @@ use App\View\AspitFoodView;
                                          data-tenpo-code="<?= h($requestData['tenpoCode']) ?>"
                                          data-tenpo-name="<?= h($tenpoName) ?>"
                                          data-index="<?= h($key) ?>"
+                                         data-create-date-time="<?= h($createDateTime) ?>"
                                     >設定
                                     </div>
                                 </div>
@@ -133,7 +135,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->checkbox('displayControl_loadLayerView03_' . h($key), ['id' => 'displayControl_loadLayerView03_' . h($key), 'checked' => h($row['画面表示可否']) === '1' ? 'checked' : '']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->checkbox('delete_loadLayerView03_' . h($key), ['id' => 'delete_loadLayerView03_' . h($key),'class' => 'delete_loadLayerView03', 'data-index' => h($key)]); ?>
+                            <?= $this->AspitFood->checkbox('delete_loadLayerView03_' . h($key), ['id' => 'delete_loadLayerView03_' . h($key), 'class' => 'delete_loadLayerView03', 'data-index' => h($key)]); ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -202,3 +204,4 @@ use App\View\AspitFoodView;
 <input type="hidden" id="tenpoCode_loadLayerView03" value="<?= h($requestData['tenpoCode']) ?>"/>
 <input type="hidden" id="tenpoName_loadLayerView03" value="<?= h($tenpoName) ?>"/>
 <input type="hidden" id="detailCount_loadLayerView03" value="<?= h(count($settingList)) ?>"/>
+<input type="hidden" id="createDateTime_loadLayerView03" value="<?= h($createDateTime) ?>"/>

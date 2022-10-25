@@ -201,7 +201,8 @@ function afOnloadOnce() { // jshint ignore:line
         var tenpoCode = $(this).data("tenpoCode");
         var tenpoName = $(this).data("tenpoName");
         var index = $(this).data("index");
-        asOnClick_loadLayerView04(tenpoCode, tenpoName, index, false);
+        var createDateTime = $(this).data("createDateTime");
+        asOnClick_loadLayerView04(createDateTime, tenpoCode, tenpoName, index, false);
     });
     //明細部：出力カテゴリ集計設定ボタン押下時イベント
     $(document).on("click", ".loadLayerView06", function () {
@@ -1070,13 +1071,14 @@ function as_loadLayerView05(vData) {
 /**
  * loadLayerView04ボタン押下時処理。
  *
+ * @param vCreateDateTime 作成日時
  * @param vTenpoCode 店舗コード
  * @param vTenpoName 店舗名称
  * @param vIndex 押下したボタンのインデックス
  * @param vResetFlg 入力リセットフラグ
  *
  */
-function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vIndex, vResetFlg) {
+function asOnClick_loadLayerView04(vCreateDateTime, vTenpoCode, vTenpoName, vIndex, vResetFlg) {
     if (vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
@@ -1103,6 +1105,7 @@ function asOnClick_loadLayerView04(vTenpoCode, vTenpoName, vIndex, vResetFlg) {
     isModified_meisaiForm = false;
     var xMergeData = [];
     xMergeData.push(
+        {"name": "createDateTime", "value": vCreateDateTime},
         {"name": "tenpoCode", "value": vTenpoCode},
         {"name": "tenpoName", "value": vTenpoName},
         {"name": "index", "value": vIndex},
@@ -1174,7 +1177,6 @@ function afValidate_loadLayerView04($CategoryCode, $CategoryName, vIndex) {
 function afValidate_insertloadLayerView04(vIndex) {
     var $obj;
     var xMeisaiCode;
-    var xDisplayOrder;
     $obj = $("#meisaiCode_loadLayerView04_" + vIndex);
 
     if ($obj.is("input")) {
@@ -1204,10 +1206,9 @@ function afValidate_insertloadLayerView04(vIndex) {
     if (!aspit.validateNumericCode1($obj, "表示順", 2)) {
         return false;
     }
-    xDisplayOrder = $obj.val();
 
     //チェックOK
-    return [xMeisaiCode, xDisplayOrder, true];
+    return [xMeisaiCode, true];
 }
 
 /**
@@ -1390,28 +1391,20 @@ function afValidate_insertCategoryMeisai() {
     var xIdx;
     var detailCount = $("#detailCount_loadLayerView04").val();
     var xMeisaiCode = [];
-    var xDisplayOrder = [];
     for (xIdx = 0; xIdx < detailCount; xIdx++) {
         var $deleteIndex = $("#delete_loadLayerView04_" + xIdx);
         if (!$deleteIndex.prop("checked")) {
-            aspit.log("削除チェック");
             //削除にチェックない行をチェック
             var xResult = afValidate_insertloadLayerView04(xIdx);
-            if (!xResult[2]) {
+            if (!xResult[1]) {
                 return false;
             }
             xMeisaiCode.push(xResult[0]);
-            xDisplayOrder.push(xResult[1]);
         }
     }
     //明細コード重複チェック
     if (afDuplicatedCheck(xMeisaiCode)) {
         alert("明細コードが重複しています。");
-        return false;
-    }
-    //表示順重複チェック
-    if (afDuplicatedCheck(xDisplayOrder)) {
-        alert("表示順が重複しています。");
         return false;
     }
 
@@ -1425,12 +1418,8 @@ function afValidate_insertCategoryMeisai() {
  * @param  配列
  */
 function afDuplicatedCheck(vArray) {
-    var xArray = new Set(vArray);
-    aspit.log("xArray");
-    aspit.log(xArray);
-    aspit.log("vArray");
-    aspit.log(vArray);
-    return xArray.size != vArray.size;
+    var xSet = new Set(vArray);
+    return xSet.size != vArray.length;
 }
 
 /**
@@ -1585,6 +1574,7 @@ function asOnClickActionRowInsert_loadLayerView03() {
     asHideMainMessage();
     //行追加処理
     var $criteriaTable_loadLayerView03 = $("#criteriaTable_loadLayerView03");
+    var $detailCount_loadLayerView03 = $("#detailCount_loadLayerView03");
     var $tr = $("#subTable_loadLayerView03").find("tbody").find("tr").clone();
     var index = $criteriaTable_loadLayerView03.find(".sub-categoryCode").length;
 
@@ -1638,7 +1628,8 @@ function asOnClickActionRowInsert_loadLayerView03() {
         "id": "loadLayerView04_" + index,
         "data-tenpo-code": $("#tenpoCode_loadLayerView03").val(),
         "data-tenpo-name": $("#tenpoName_loadLayerView03").val(),
-        "data-index": index
+        "data-index": index,
+        "data-create-date-time": $("#createDateTime_loadLayerView03").val()
     });
     $tr.find(".sub-displayOrder").attr({
         "name": "displayOrder_loadLayerView03_" + index,
@@ -1654,7 +1645,7 @@ function asOnClickActionRowInsert_loadLayerView03() {
         "data-index": index
     });
     $criteriaTable_loadLayerView03.find("tbody").append($tr);
-    $("#detailCount_loadLayerView03").val(Number($("#detailCount_loadLayerView03").val()) + 1);
+    $detailCount_loadLayerView03.val(Number($detailCount_loadLayerView03.val()) + 1);
 }
 
 /**

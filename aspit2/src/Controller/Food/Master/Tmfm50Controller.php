@@ -352,7 +352,6 @@ class Tmfm50Controller extends BaseAspitMasterController
      */
     public function loadLayerView03()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('入力設定登録用レイヤHTML読み込み処理');
         $this->logger->debug('Tmfm50Controller->loadLayerView03：入力設定登録用レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -360,6 +359,7 @@ class Tmfm50Controller extends BaseAspitMasterController
         $dao = new Tmfm50Dao($this);
         $settingList = [];
         $requestData = $this->request->getData();
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
         if ($requestData['tenpoCode'] > 0) {
             $tenpoName = $dao->selectTenpoName($requestData['tenpoCode']);
         } else {
@@ -367,7 +367,9 @@ class Tmfm50Controller extends BaseAspitMasterController
         }
 
         try {
-            //TODO: 画面表示に必要な情報の取得
+            //ワークテーブル作成
+            $dao->createWorkCategoryMeisai($createDateTime, $requestData);
+            //画面表示に必要な情報の取得
             $copyTenpoList = $dao->selectCopyTenpoList($requestData['tenpoCode']);
             $settingList = $dao->selectInputSettingList($requestData['tenpoCode']);
             $resultCode = CODE_SUCCESSFUL;
@@ -377,8 +379,8 @@ class Tmfm50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList', 'requestData', 'copyTenpoList', 'tenpoName'));
+        //CTPファイルの処理に渡す値を指定
+        $this->set(compact('resultCode', 'settingList', 'requestData', 'copyTenpoList', 'tenpoName', 'createDateTime'));
     }
 
     /**
@@ -418,19 +420,16 @@ class Tmfm50Controller extends BaseAspitMasterController
      */
     public function loadLayerView04()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('事前明細項目登録用レイヤHTML読み込み処理');
         $this->logger->debug('Tmfm50Controller->loadLayerView04：事前明細項目登録用レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfm50Dao($this);
         $requestData = $this->request->getData();
         $settingList = [];
-
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectMeisaiSettingList($requestData['tenpoCode'], $requestData['categoryCode']);
+            //画面表示に必要な情報の取得
+            $settingList = $dao->selectMeisaiSettingList($requestData['createDateTime'], $requestData['tenpoCode'], $requestData['categoryCode']);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView04：事前明細項目登録用レイヤHTML読み込み処理エラー', $e);
@@ -473,7 +472,7 @@ class Tmfm50Controller extends BaseAspitMasterController
     }
 
     /**
-     * 事前明細項目登録処理。
+     * 事前明細項目一時保存処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm50/insertCategoryMeisai で呼ばれる。
      */
@@ -481,22 +480,19 @@ class Tmfm50Controller extends BaseAspitMasterController
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('事前明細項目登録処理');
-        $this->logger->debug('Tmfm50Controller->insertCategoryMeisai：事前明細項目登録処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmfm50Controller->insertCategoryMeisai：事前明細項目一時保存処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
 
         //・登録処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルへの登録
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                return $dao->insertRecord($requestData, $updateDateTime);
+                return $dao->insertWorkCategoryMeisai($requestData);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm50Controller->insertCategoryMeisai：事前明細項目登録処理成功');

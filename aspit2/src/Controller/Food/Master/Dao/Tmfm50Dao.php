@@ -382,14 +382,15 @@ SQL;
     }
 
     /**
-     * 入力設定_明細設定の取得処理。
+     * 入力設定_明細設定のデータ取得処理。
      *
-     * @param string $tenpoCode    店舗CD
-     * @param string $categoryCode カテゴリCD
+     * @param string $createDateTime  作成日時
+     * @param string $tenpoCode       店舗CD
+     * @param string $categoryCode    カテゴリCD
      * @return array 明細設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMeisaiSettingList(string $tenpoCode, string $categoryCode): array
+    public function selectMeisaiSettingList(string $createDateTime, string $tenpoCode, string $categoryCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -398,14 +399,18 @@ SELECT
 ,明細名称
 ,表示順
 ,画面表示可否
-FROM M_営業日報内訳カテゴリ明細
-WHERE 企業CD = :kigyoCode
+FROM [dbo].[WM_営業日報内訳カテゴリ明細] WITH(NOLOCK)
+WHERE 作成日時 = :createDateTime
+AND AspitID = :aspitId
+AND 企業CD = :kigyoCode
 AND 店舗CD = :tenpoCode
 AND カテゴリCD = :categoryCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
         $stmt->bindIntValue('categoryCode', $categoryCode);
@@ -414,16 +419,104 @@ SQL;
 
     }
 
-//region ワークテーブルの操作関連のサンプルメソッド群
+    /**
+     * [WM_営業日報内訳カテゴリ明細]作成処理。(VIEW03表示時)
+     *
+     *
+     * @param string $createDateTime システム日時
+     * @param array  $criteria       画面(VIEW02)からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function createWorkCategoryMeisai(string $createDateTime, array $criteria)
+    {
+        //事前削除
+        $this->deleteWorkCategoryMeisai($createDateTime, $criteria);
+        //INSERT実行
+        $this->insertWorkCategoryMeisai($createDateTime, $criteria);
+
+    }
 
     /**
-     * ワークテーブル登録処理。
+     * [WM_営業日報内訳カテゴリ明細]事前削除処理(VIEW03表示時)
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     * @param string $createDateTime システム日時
+     * @param array $criteria 画面(VIEW02)からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteWorkCategoryMeisai(string $createDateTime, array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[WM_営業日報内訳カテゴリ明細]
+WHERE [dbo].[WM_営業日報内訳カテゴリ明細].[作成日時] = :createDateTime
+AND [dbo].[WM_営業日報内訳カテゴリ明細].[AspitID] = :aspitId
+AND [dbo].[WM_営業日報内訳カテゴリ明細].[企業CD] = :kigyoCode
+AND [dbo].[WM_営業日報内訳カテゴリ明細].[店舗CD] = :tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WM_営業日報内訳カテゴリ明細]登録処理(VIEW03表示時)
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @return int INSERT件数
+     * @param string $createDateTime 作成日時
+     * @param array  $criteria       画面(VIEW02)からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkCategoryMeisai(string $createDateTime, array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [dbo].[WM_営業日報内訳カテゴリ明細]
+(
+[作成日時]
+,[AspitID]
+,[企業CD]
+,[店舗CD]
+,[行番号]
+,[カテゴリCD]
+,[明細CD]
+,[明細名称]
+,[表示順]
+,[画面表示可否]
+)
+SELECT
+ :createDateTime AS [作成日時]
+, :aspitId AS [AspitID]
+, [企業CD]
+, [店舗CD]
+, ROW_NUMBER () OVER (PARTITION BY 企業CD,店舗CD,カテゴリCD ORDER BY 明細CD) AS [行番号]
+, [カテゴリCD]
+, [明細CD]
+, [明細名称]
+, [表示順]
+, [画面表示可否]
+FROM [M_営業日報内訳カテゴリ明細] WITH(NOLOCK)
+WHERE [企業CD]=:kigyoCode
+AND [店舗CD]=:tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WM_営業日報内訳カテゴリ明細]一時保存処理。(VIEW04)
+     *
+     *
+     * @param array $criteria 画面から(VIEW04)のリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function insertWorkTable(string $createDateTime, array $criteria): int
