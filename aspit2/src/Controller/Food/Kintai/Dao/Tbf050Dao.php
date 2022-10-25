@@ -3507,6 +3507,7 @@ SQL;
         $sql .= ' ,ISNULL(応援データ.ｶｳﾝﾄ3, 0) AS ｶｳﾝﾄ3';
         $sql .= ' ,ISNULL(応援データ.ｶｳﾝﾄ4, 0) AS ｶｳﾝﾄ4';
         $sql .= ' ,ISNULL(応援データ.ｶｳﾝﾄ5, 0) AS ｶｳﾝﾄ5';
+        $sql .= ' ,応援データ.応援交通費変更フラグ AS 応援交通費変更フラグ';
         $sql .= ' ,CASE WHEN 応援データ.応援交通費変更フラグ = 1 THEN 応援データ.応援交通費 ELSE ISNULL(従業員別応援先店舗.応援交通費, 0) END AS 応援交通費';
         $sql .= ' ,CASE WHEN 応援データ.交通費支払元変更フラグ = 1 OR 勤怠データ.店舗CD = 応援データ.応援先店舗CD THEN 応援データ.交通費支払元 ELSE ISNULL(従業員別応援先店舗.交通費支払元, TMP_店舗別勤怠基本.交通費支払元) END AS 交通費支払元';
         $sql .= ' ,:workKubun_1 AS 分類';
@@ -3650,7 +3651,7 @@ SQL;
                     'hidKigyoCode'                    => $insertData['hidKigyoCode'],
                     'hidEmployeeCode'                 => $insertData['hidEmployeeCode'],
                     'trafficCostModifyFlg'            => '0',
-                    'ouenTrafficCostModifyFlg'        => '0',
+                    'ouenTrafficCostModifyFlg'        => $insertData['hidOuenTrafficCostModifyFlg_'. $i],
                     'ouenTrafficCostPaymentModifyFlg' => '0',
                     'ouenSakiTenpo'                   => $insertData['ouenSakiTenpo_' . $i],
                     'ouenSakiBusho'                   => $insertData['ouenSakiBusho_' . $i],
