@@ -230,9 +230,12 @@ use App\View\AspitFoodView;
                                            value="<?= h($row['交通費支払元']) ?>"/>
                                     </span>
                                 <span>
+                                        <input type="hidden" name="hidOuenTrafficCostModifyFlg_<?= $key ?>"
+                                               id="hidOuenTrafficCostModifyFlg_<?= $key ?>"
+                                               value="<?= h($row['応援交通費変更フラグ']) ?>"/>
                                         <input type="hidden" name="hidOuenTrafficCostDefault_<?= $key ?>"
                                                id="hidOuenTrafficCostDefault_<?= $key ?>"
-                                               value="<?= h(number_format($row['応援交通費'], 0)) ?>"/>
+                                               value="<?= h($row['応援交通費'], 0) ?>"/>
                                         <input type="hidden" name="hidOuenTrafficCostPaymentDefault_<?= $key ?>"
                                                id="hidOuenTrafficCostPaymentDefault_<?= $key ?>"
                                                value="<?= h($row['交通費支払元']) ?>"/>
