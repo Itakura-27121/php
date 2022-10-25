@@ -53,21 +53,20 @@ use App\View\AspitFoodView;
                 </tr>
                 <?php foreach ($settingList as $key => $row): ?>
                     <tr>
-                        <td id="meisaiCode_loadLayerView04_<?= h($key) ?>" class="sub-meisaiCode categoryCode">
-                            <?= $row['明細CD'] ?>
+                        <td id="meisaiCode_loadLayerView04_<?= h($key) ?>" class="sub-meisaiCode categoryCode"><?= $row['明細CD'] ?></td>
+                        <td>
+                            <?= $this->AspitFood->text('meisaiName_loadLayerView04_' . h($key), 40, ['val' => h($row['明細名称']), 'class' => 'width-full']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->text('meisaiName_loadLayerView04_' . h($key), 20, ['val' => h($row['明細名称']), 'class' => 'width-full']); ?>
+                            <?= $this->AspitFood->text('displayOrder_loadLayerView04_' . h($key), 2, ['id' => 'displayOrder_loadLayerView04_' . h($key), 'val' => h($row['表示順']), 'class' => 'numeric-2']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->text('displayOrder_loadLayerView04_' . h($key), 2, ['val' => h($row['表示順']), 'class' => 'numeric-2']); ?>
+                            <?= $this->AspitFood->checkbox('displayControl_loadLayerView04_' . h($key), ['id' => 'displayControl_loadLayerView04_' . h($key), 'checked' => h($row['画面表示可否']) === '1' ? 'checked' : '']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->checkbox('displayControl_loadLayerView04_' . h($key), ['checked' => h($row['画面表示可否']) === '1' ? 'checked' : '']); ?>
+                            <?= $this->AspitFood->checkbox('delete_loadLayerView04_' . h($key), ['id' => 'delete_loadLayerView04_' . h($key), 'class' => 'delete_loadLayerView04', 'data-index' => h($key)]); ?>
                         </td>
-                        <td>
-                            <?= $this->AspitFood->checkbox('delete_loadLayerView04_' . h($key)); ?>
-                        </td>
+                        <td id="index_loadLayerView04_"<?= h($key) ?> class="display-none"></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -78,10 +77,10 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'sub-meisaiCode numeric-2 categoryCode']); ?>
+                        <?= $this->AspitFood->text('', 4, ['class' => 'sub-meisaiCode numeric-2 categoryCode']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 20, ['class' => 'sub-meisaiName width-full']); ?>
+                        <?= $this->AspitFood->text('', 40, ['class' => 'sub-meisaiName width-full']); ?>
                     </td>
                     <td>
                         <?= $this->AspitFood->text('', 2, ['class' => 'sub-displayOrder numeric-2']); ?>
@@ -90,7 +89,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->checkbox('', ['class' => 'sub-displayControl', 'checked' => 'checked']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('', ['class' => 'sub-delete']); ?>
+                        <?= $this->AspitFood->checkbox('', ['class' => 'sub-delete delete_loadLayerView04']); ?>
                     </td>
                 </tr>
                 </tbody>
@@ -110,5 +109,5 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadLayerView04" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="tenpoCode_loadLayerView04" value="<?= h($requestData['tenpoCode']) ?>"/>
 <input type="hidden" id="tenpoName_loadLayerView04" value="<?= h($requestData['tenpoName']) ?>"/>
-<input type="hidden" id="categoryCode_loadLayerView04" value="<?= h($requestData['categoryCode']) ?>"/>
-<input type="hidden" id="categoryName_loadLayerView04" value="<?= h($requestData['categoryName']) ?>"/>
+<input type="hidden" id="index_loadLayerView04" value="<?= h($requestData['index']) ?>"/>
+<input type="hidden" id="detailCount_loadLayerView04" value="<?= h(count($settingList)) ?>"/>
