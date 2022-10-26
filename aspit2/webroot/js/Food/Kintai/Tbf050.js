@@ -3287,12 +3287,14 @@ function asOnClickTemporarilySave() {
         var $ouenEndTime = $("input[name=ouenEndTime_" + i + "]");
         xOuenTime += afGetTimes($ouenStartTime.val(), $ouenEndTime.val());
         //応援開始・終了時刻をカンマ区切り文字列に変換
-        if (xOuenStartTime == "" && $ouenStartTime.val() != "") {
-            xOuenStartTime = xOuenStartTime + $ouenStartTime.val();
-            xOuenEndTime = xOuenEndTime + $ouenEndTime.val();
-        } else if (xOuenStartTime != "" && $ouenStartTime.val() != ""){
-            xOuenStartTime = xOuenStartTime + "," + $ouenStartTime.val();
-            xOuenEndTime = xOuenEndTime + "," + $ouenEndTime.val();
+        if ($ouenStartTime.val() !== "") {
+            if (xOuenStartTime === "") {
+                xOuenStartTime = xOuenStartTime + $ouenStartTime.val();
+                xOuenEndTime = xOuenEndTime + $ouenEndTime.val();
+            } else {
+                xOuenStartTime = xOuenStartTime + "," + $ouenStartTime.val();
+                xOuenEndTime = xOuenEndTime + "," + $ouenEndTime.val();
+            }
         }
     }
     $hidOuenTimeWork.val(xOuenTime);
