@@ -53,7 +53,9 @@ use App\View\AspitFoodView;
                 </tr>
                 <?php foreach ($settingList as $key => $row): ?>
                     <tr>
-                        <td id="meisaiCode_loadLayerView04_<?= h($key) ?>" class="sub-meisaiCode categoryCode"><?= $row['明細CD'] ?></td>
+                        <td name="meisaiCode_loadLayerView04_<?= h($key) ?>"
+                            id="meisaiCode_loadLayerView04_<?= h($key) ?>"
+                            class="sub-meisaiCode categoryCode"><?= $row['明細CD'] ?></td>
                         <td>
                             <?= $this->AspitFood->text('meisaiName_loadLayerView04_' . h($key), 40, ['val' => h($row['明細名称']), 'class' => 'width-full']); ?>
                         </td>
@@ -103,11 +105,22 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
+        <input type="hidden" name="createDateTime" id="createDateTime"
+               value="<?= h($requestData['createDateTime']) ?>"/>
+        <input type="hidden" name="tenpoCode_loadLayerView04" id="tenpoCode_loadLayerView04"
+               value="<?= h($requestData['tenpoCode']) ?>"/>
+        <input type="hidden" name="tenpoName_loadLayerView04" id="tenpoName_loadLayerView04"
+               value="<?= h($requestData['tenpoName']) ?>"/>
+        <input type="hidden" name="categoryCode_loadLayerView04" id="categoryCode_loadLayerView04"
+               value="<?= h($requestData['categoryCode']) ?>"/>
+        <input type="hidden" name="categoryName_loadLayerView04" id="categoryName_loadLayerView04"
+               value="<?= h($requestData['categoryName']) ?>"/>
+        <input type="hidden" name="index_loadLayerView04" id="index_loadLayerView04"
+               value="<?= h($requestData['index']) ?>"/>
+        <input type="hidden" name="detailCount_loadLayerView04" id="detailCount_loadLayerView04"
+               value="<?= h(count($settingList)) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerView04" value="<?= h($resultCode) ?>"/>
-<input type="hidden" id="tenpoCode_loadLayerView04" value="<?= h($requestData['tenpoCode']) ?>"/>
-<input type="hidden" id="tenpoName_loadLayerView04" value="<?= h($requestData['tenpoName']) ?>"/>
-<input type="hidden" id="index_loadLayerView04" value="<?= h($requestData['index']) ?>"/>
-<input type="hidden" id="detailCount_loadLayerView04" value="<?= h(count($settingList)) ?>"/>
+

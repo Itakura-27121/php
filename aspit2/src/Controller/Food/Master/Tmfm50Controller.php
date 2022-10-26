@@ -368,7 +368,7 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         try {
             //ワークテーブル作成
-            $dao->createWorkCategoryMeisai($createDateTime, $requestData);
+            $dao->createWorkCategoryMeisai($createDateTime, $requestData['tenpoCode']);
             //画面表示に必要な情報の取得
             $copyTenpoList = $dao->selectCopyTenpoList($requestData['tenpoCode']);
             $settingList = $dao->selectInputSettingList($requestData['tenpoCode']);
@@ -492,7 +492,7 @@ class Tmfm50Controller extends BaseAspitMasterController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
-                return $dao->insertWorkCategoryMeisai($requestData);
+                return $dao->insertWorkTempCategoryMeisai($requestData);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm50Controller->insertCategoryMeisai：事前明細項目登録処理成功');
