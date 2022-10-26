@@ -388,6 +388,40 @@ function asHideMainMessage() {
     $("#messageContainer").addClass("display-none");
 }
 
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。(VIEW04)
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerView04(vMessage) {
+    $("#messageText_loadLayerView04").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerView04").removeClass("display-none");
+    $("#layerForm_loadLayerView04").addClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。(VIEW04)
+ */
+function asHideMainMessage_loadLayerView04() {
+    $("#messageText_loadLayerView04").empty();
+    $("#messageContainer_loadLayerView04").addClass("display-none");
+}
+
+/**
+ * VIEW03の明細数表示を更新する
+ *
+ * @param {int} vMeisaiCount 最新の明細数
+ */
+function asUpdateMeisaiCount(vMeisaiCount) {
+    var xIndex = $("#index_loadLayerView04").val();
+    var $meisaiCount = $("#meisaiCount_" + xIndex);
+    if (vMeisaiCount) {
+        $meisaiCount.text(vMeisaiCount + "明細");
+    } else {
+        $meisaiCount.addClass("display-none");
+    }
+}
+
 //endregion
 
 //region loadMeisai用の関数（明細表示処理）
@@ -1072,7 +1106,6 @@ function as_loadLayerView05(vData) {
  * @param vTenpoCode 店舗コード
  * @param vTenpoName 店舗名称
  * @param vIndex 押下したボタンのインデックス
- * @param vResetFlg 入力リセットフラグ
  *
  */
 function asOnClick_loadLayerView04(vCreateDateTime, vTenpoCode, vTenpoName, vIndex) {
@@ -1378,7 +1411,7 @@ function as_loadLayerView06(vData) {
  * insertCategoryMeisai 一時保存ボタン押下時処理。（入力カテゴリ明細設定画面）
  */
 function asOnClick_insertCategoryMeisai() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView04();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1391,8 +1424,14 @@ function asOnClick_insertCategoryMeisai() {
     }
     isModified_meisaiForm = false;
 
+
+    var xInsertFlag = $(".delete_loadLayerView04:not(:checked)").not(".sub-delete").length;
+
+    var xMergeData = [];
+    xMergeData.push({"name": "insertFlag", "value": xInsertFlag});
+
     //登録実行
-    as_insertCategoryMeisai(aspit.getFormData(layerForm_loadLayerView04, null, null));
+    as_insertCategoryMeisai(aspit.getFormData(layerForm_loadLayerView04, xMergeData, null));
 }
 
 /**
@@ -1442,11 +1481,11 @@ function afValidate_insertCategoryMeisai() {
  */
 function afHasDuplicate(vArray) {
     var xSet = new Set(vArray);
-    return xSet.size != vArray.length;
+    return xSet.size !== vArray.length;
 }
 
 /**
- * 登録実行処理。
+ * 入力カテゴリ明細一時保存実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -1455,7 +1494,7 @@ function as_insertCategoryMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView04();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_insertCategoryMeisai"
@@ -1465,13 +1504,15 @@ function as_insertCategoryMeisai(vData) {
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
+             * @property {int} meisaiCount
              */
-            asShowMainMessage(json.resultMessage);
-            aspit.closeLayer(xLayerLevel);
+            asShowMainMessage_loadLayerView04(json.resultMessage);
+            asUpdateMeisaiCount(json.meisaiCount);
+
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerView04(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
@@ -1702,6 +1743,7 @@ function asOnClickActionRowInsert_loadLayerView04() {
         "id": "delete_loadLayerView04_" + index,
         "data-index": index
     });
+    $tr.find(".sub-delete").removeClass("sub-delete"); 
     $criteriaTable_loadLayerView04.find("tbody").append($tr);
     $detailCount_loadLayerView04.val($detailCount_loadLayerView04.val() - 0 + 1);
 }

@@ -53,14 +53,17 @@ use App\View\AspitFoodView;
                 </tr>
                 <?php foreach ($settingList as $key => $row): ?>
                     <tr>
-                        <td name="meisaiCode_loadLayerView04_<?= h($key) ?>"
-                            id="meisaiCode_loadLayerView04_<?= h($key) ?>"
-                            class="sub-meisaiCode categoryCode"><?= $row['明細CD'] ?></td>
+                        <td class="sub-meisaiCode categoryCode">
+                            <?= $row['明細CD'] ?>
+                            <input type="hidden" name="meisaiCode_loadLayerView04_<?= h($key) ?>" id="meisaiCode_loadLayerView04_<?= h($key) ?>"
+                                   value="<?= h($row['明細CD']) ?>"/>
+                        </td>
+
                         <td>
                             <?= $this->AspitFood->text('meisaiName_loadLayerView04_' . h($key), 40, ['val' => h($row['明細名称']), 'class' => 'width-full']); ?>
                         </td>
                         <td>
-                            <?= $this->AspitFood->text('displayOrder_loadLayerView04_' . h($key), 2, ['id' => 'displayOrder_loadLayerView04_' . h($key), 'val' => h($row['表示順']), 'class' => 'numeric-2']); ?>
+                            <?= $this->AspitFood->text('displayOrder_loadLayerView04_' . h($key), 2, ['id' => 'displayOrder_loadLayerView04_' . h($key), 'val' => h($row['表示順']) !== '99' ? h($row['表示順']) : '', 'class' => 'numeric-2']); ?>
                         </td>
                         <td>
                             <?= $this->AspitFood->checkbox('displayControl_loadLayerView04_' . h($key), ['id' => 'displayControl_loadLayerView04_' . h($key), 'checked' => h($row['画面表示可否']) === '1' ? 'checked' : '']); ?>

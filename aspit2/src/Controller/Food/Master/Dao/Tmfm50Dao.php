@@ -517,14 +517,22 @@ SQL;
      *
      *
      * @param array $criteria 画面(VIEW04)からのリクエストデータ
+     * @return int 一時保存したデータのレコード数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkTempCategoryMeisai(array $criteria)
+    public function insertWorkTempCategoryMeisai(array $criteria): int
     {
-        //事前削除
-        $this->deleteWorkCategoryMeisaiByCategoryCode($criteria);
-        //INSERT実行
-        $this->insertWorkCategoryMeisaiByCategoryCode($criteria);
+
+        if($criteria['insertFlag']){
+            //登録するデータが存在する場合
+            $this->deleteWorkCategoryMeisaiByCategoryCode($criteria);
+            return $this->insertWorkCategoryMeisaiByCategoryCode($criteria);
+        } else {
+            //登録するデータが存在しない場合
+            $this->deleteWorkCategoryMeisaiByCategoryCode($criteria);
+            return 0;
+        }
+
     }
 
     /**
@@ -579,13 +587,13 @@ SQL;
     /**
      * 検索条件指定によるワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkCategoryMeisaiByCategoryCode(array $criteria)
+    private function insertWorkCategoryMeisaiByCategoryCode(array $criteria): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -602,40 +610,38 @@ INSERT INTO [dbo].[WM_営業日報内訳カテゴリ明細]
 ,[表示順]
 ,[画面表示可否]
 )
-VALUES
-(:createDateTime, :aspitId, :kigyoCode, :tenpoCode, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)
+VALUES (:createDateTime, :aspitId, :kigyoCode, :tenpoCode, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)
 SQL;
         $parameterInfoList = new ParameterInfoList();
         //SQLのVALUE部は置き換えを行う
-        //for ($idx = 0; $idx < count($protoCodeList); $idx++) {
         $sqlValueList = '';
-        $sqlValueList .= '(:createDateTime01, :aspitId01, :kigyoCode01, :tenpoCode01, :indexNumber01, :categoryCode01, :meisaiCode01, :meisaiName01, :displayOrder01, :displayControl01)';
-        $parameterInfoList->addStrValue('createDateTime01', $criteria['createDateTime']);
-        $parameterInfoList->addStrValue('aspitId01', $this->getAspitID());
-        $parameterInfoList->addIntValue('kigyoCode01', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addIntValue('tenpoCode01', $criteria['tenpoCode_loadLayerView04']);
-        $parameterInfoList->addIntValue('indexNumber01', $criteria['index_loadLayerView04']);
-        $parameterInfoList->addIntValue('categoryCode01', $criteria['categoryCode_loadLayerView04']);
-        $parameterInfoList->addIntValue('meisaiCode01', $criteria['meisaiCode_loadLayerView04_0']);
-        $parameterInfoList->addStrValue('meisaiName01', $criteria['meisaiName_loadLayerView04_0']);
-        $parameterInfoList->addIntValue('displayOrder01', $criteria['displayOrder_loadLayerView04_0']);
-        $parameterInfoList->addIntValue('displayControl01', $criteria['displayControl_loadLayerView04_0']);
-
-        //$parameter = 'protoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-        //}
-        $sql = str_replace('(:createDateTime, :aspitId, :kigyoCode, :tenpoCode, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)', $sqlValueList, $sql);
+        for ($idx = 0; $idx < $criteria['detailCount_loadLayerView04']; $idx++) {
+            if (!$criteria['delete_loadLayerView04_'. $idx]) {
+                //削除チェックがある行は飛ばす
+                if ($sqlValueList) {
+                    $sqlValueList .= ',(:createDateTime' . $idx . ', :aspitId' . $idx . ', :kigyoCode' . $idx . ', :tenpoCode' . $idx . ', :indexNumber' . $idx . ', :categoryCode' . $idx . ', :meisaiCode' . $idx . ', :meisaiName' . $idx . ', :displayOrder' . $idx . ', :displayControl' . $idx . ')';
+                } else {
+                    $sqlValueList .= 'VALUES (:createDateTime' . $idx . ', :aspitId' . $idx . ', :kigyoCode' . $idx . ', :tenpoCode' . $idx . ', :indexNumber' . $idx . ', :categoryCode' . $idx . ', :meisaiCode' . $idx . ', :meisaiName' . $idx . ', :displayOrder' . $idx . ', :displayControl' . $idx . ')';
+                }
+                $parameterInfoList->addStrValue('createDateTime' . $idx, $criteria['createDateTime']);
+                $parameterInfoList->addStrValue('aspitId' . $idx, $this->getAspitID());
+                $parameterInfoList->addIntValue('kigyoCode' . $idx, $this->getAspitSession()->workComCode());
+                $parameterInfoList->addIntValue('tenpoCode' . $idx, $criteria['tenpoCode_loadLayerView04']);
+                $parameterInfoList->addIntValue('indexNumber' . $idx, $criteria['index_loadLayerView04']);
+                $parameterInfoList->addIntValue('categoryCode' . $idx, $criteria['categoryCode_loadLayerView04']);
+                $parameterInfoList->addIntValue('meisaiCode' . $idx, $criteria['meisaiCode_loadLayerView04_' . $idx]);
+                $parameterInfoList->addStrValue('meisaiName' . $idx, $criteria['meisaiName_loadLayerView04_' . $idx]);
+                $parameterInfoList->addIntValue('displayOrder' . $idx, $criteria['displayOrder_loadLayerView04_' . $idx] ?: 99);
+                //$parameterInfoList->addIntValue('displayOrder' . $idx, $criteria['displayOrder_loadLayerView04_' . $idx]);
+                $parameterInfoList->addIntValue('displayControl' . $idx, $criteria['displayControl_loadLayerView04_' . $idx]);
+            }
+        }
+        $sql = str_replace('VALUES (:createDateTime, :aspitId, :kigyoCode, :tenpoCode, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)', $sqlValueList, $sql);
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
-
-        /**$stmt = $this->prepare($sql);
-         * $stmt->bindStrValue('createDateTime', $createDateTime);
-         * $stmt->bindStrValue('aspitId', $this->getAspitID());
-         * $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-         * $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode']);
-         * */
         //SQL実行
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     /**
