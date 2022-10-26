@@ -3289,11 +3289,11 @@ function asOnClickTemporarilySave() {
         //応援開始・終了時刻をカンマ区切り文字列に変換
         if ($ouenStartTime.val() !== "") {
             if (xOuenStartTime === "") {
-                xOuenStartTime = xOuenStartTime + $ouenStartTime.val();
-                xOuenEndTime = xOuenEndTime + $ouenEndTime.val();
+                xOuenStartTime = $ouenStartTime.val();
+                xOuenEndTime = $ouenEndTime.val();
             } else {
-                xOuenStartTime = xOuenStartTime + "," + $ouenStartTime.val();
-                xOuenEndTime = xOuenEndTime + "," + $ouenEndTime.val();
+                xOuenStartTime += "," + $ouenStartTime.val();
+                xOuenEndTime += "," + $ouenEndTime.val();
             }
         }
     }
