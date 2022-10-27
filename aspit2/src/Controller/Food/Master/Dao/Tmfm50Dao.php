@@ -523,7 +523,7 @@ SQL;
     public function insertWorkTempCategoryMeisai(array $criteria): int
     {
 
-        if($criteria['insertFlag']){
+        if ($criteria['insertFlag']) {
             //登録するデータが存在する場合
             $this->deleteWorkCategoryMeisaiByCategoryCode($criteria);
             return $this->insertWorkCategoryMeisaiByCategoryCode($criteria);
@@ -559,7 +559,7 @@ SQL;
      * [WM_営業日報内訳カテゴリ明細]事前削除処理(VIEW04一時保存時)
      *
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkCategoryMeisaiByCategoryCode(array $criteria)
@@ -588,8 +588,7 @@ SQL;
      * 検索条件指定によるワークテーブル登録処理。
      *
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -616,7 +615,7 @@ SQL;
         //SQLのVALUE部は置き換えを行う
         $sqlValueList = '';
         for ($idx = 0; $idx < $criteria['detailCount_loadLayerView04']; $idx++) {
-            if (!$criteria['delete_loadLayerView04_'. $idx]) {
+            if (!$criteria['delete_loadLayerView04_' . $idx]) {
                 //削除チェックがある行は飛ばす
                 if ($sqlValueList) {
                     $sqlValueList .= ',(:createDateTime' . $idx . ', :aspitId' . $idx . ', :kigyoCode' . $idx . ', :tenpoCode' . $idx . ', :indexNumber' . $idx . ', :categoryCode' . $idx . ', :meisaiCode' . $idx . ', :meisaiName' . $idx . ', :displayOrder' . $idx . ', :displayControl' . $idx . ')';
