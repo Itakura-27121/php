@@ -142,18 +142,28 @@
     _display: inline;
 }
 
-#bunruiWidth {
+.bunruiWidth {
     width:55%;
 }
 
-#bikouWidth {
+.bikouWidth {
     width:35%;
 }
 
+.deleteRowWidth {
+    width:5%;
+}
 
+.text-center {
+    text-align: center;
+}
+
+.text-right {
+    text-align: right;
+}
 
 .detailTable_TotalLine {
-    margin-right:45.5%;
+    margin-right: 42.5%;
 }
 
 #detailTable_KoguchiMeisai {
@@ -212,15 +222,35 @@
     margin-bottom: 30px;
 }
 
-.detail-table.detail-table {
-    width: 95%;
-    /*table.detail-table 指定*/
-    margin-left:20px;
-    margin-bottom: 30px;
-}
-
 div.number11 {
     width: 83px;
+}
+
+.tableTfoot {
+    background-color: #f0f0f0;
+    border: 1px solid #cccccc;
+    vertical-align: middle;
+}
+
+.commandAddDenpyo {
+    width: 80px;
+    height: 15px;
+    font-weight: normal;
+    font-size: 10pt;
+    background-color: red;
+
+    border-radius: 5px;
+    box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
+
+    display: inline-block;
+    _display: inline;
+}
+
+.detailTable_meisaiAddRowTable {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
 }
 
 /*endregion*/
