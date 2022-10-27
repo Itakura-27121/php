@@ -368,7 +368,7 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         try {
             //ワークテーブル作成
-            $dao->createWorkCategoryMeisai($createDateTime, $requestData);
+            $dao->createWorkCategoryMeisai($createDateTime, $requestData['tenpoCode']);
             //画面表示に必要な情報の取得
             $copyTenpoList = $dao->selectCopyTenpoList($requestData['tenpoCode']);
             $settingList = $dao->selectInputSettingList($requestData['tenpoCode']);
@@ -479,7 +479,7 @@ class Tmfm50Controller extends BaseAspitMasterController
     public function insertCategoryMeisai()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('事前明細項目登録処理');
+        $this->logger->operation('事前明細項目一時保存処理');
         $this->logger->debug('Tmfm50Controller->insertCategoryMeisai：事前明細項目一時保存処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
@@ -488,25 +488,21 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         //・登録処理
         try {
-            //・トランザクションテーブルへの登録
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao, $requestData) {
-                return $dao->insertWorkCategoryMeisai($requestData);
-            }, $dao->getConnectionNo());
+            $meisaiCount = $dao->insertWorkTempCategoryMeisai($requestData);
 
-            $this->logger->debug('Tmfm50Controller->insertCategoryMeisai：事前明細項目登録処理成功');
+            $this->logger->debug('Tmfm50Controller->insertCategoryMeisai：事前明細項目一時保存処理成功');
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            $resultMessage = '一時保存しました。一時保存の内容は、入力カテゴリ設定画面の登録時に本登録が行われます。';
         } catch (AspitException $e) {
-            $this->logger->error('Tmfm50Controller->insertCategoryMeisai：事前明細項目登録処理エラー', $e);
+            $this->logger->error('Tmfm50Controller->insertCategoryMeisai：事前明細項目一時保存処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            $meisaiCount = '';
         }
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'meisaiCount'));
     }
 
     /**
