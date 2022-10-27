@@ -481,7 +481,7 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
-    if (isModified_insertForm) {
+    if (isModified_insertForm && vLayerLevel === 1) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
             return false;
         }
@@ -1191,6 +1191,7 @@ function asCreateInputNumberLayer(vIdx) {
     var $ouenTrafficCost = $("input[name=displayOuenTrafficCost_" + vIdx + "]");
     if (!aspit.bindInputNumber($ouenTrafficCost, $ouenTrafficCost, "応援交通費", 5, 0, false, function(){
         $ouenTrafficCost.blur();
+        isModified_insertForm = true;
     })) {
         alert("数値入力の紐づけ失敗");
     }
@@ -1203,7 +1204,9 @@ function asCreateInputNumberLayer(vIdx) {
         var $inputCount = $("input[name=count" + $i + "_" + vIdx + "]");
         var $countName = $("#countName" + $i);
         if ($countName.length) {
-            if (!aspit.bindInputNumber($inputCount, $inputCount, $countName.val(), 2)) {
+            if (!aspit.bindInputNumber($inputCount, $inputCount, $countName.val(), 2, 0, false, function(){
+                isModified_insertForm = true;
+            })) {
                 alert("数値入力の紐づけ失敗");
             }
             $inputCount.attr("readonly", true);
