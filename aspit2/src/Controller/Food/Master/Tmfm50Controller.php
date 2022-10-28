@@ -118,7 +118,7 @@ class Tmfm50Controller extends BaseAspitMasterController
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfm50', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmfm50', 'loadMeisaiForAppend');
-            $this->addJsUrlParameter('URL_UPDATE_CATEGORY_SETTINGS', 'tmfm50', 'updateCategorySettings');
+            $this->addJsUrlParameter('URL_UPDATE_INPUT_CATEGORY_SETTINGS', 'tmfm50', 'updateInputCategorySettings');
             $this->addJsUrlParameter('URL_UPDATE_OUTPUT_CATEGORY_SETTINGS', 'tmfm50', 'updateOutputCategorySettings');
             $this->addJsUrlParameter('URL_LOAD_LAYER_VIEW_03', 'tmfm50', 'loadLayerView03');
             $this->addJsUrlParameter('URL_LOAD_LAYER_VIEW_05', 'tmfm50', 'loadLayerView05');
@@ -244,53 +244,54 @@ class Tmfm50Controller extends BaseAspitMasterController
     /**
      * 入力設定更新処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmfm50/updateCategorySettings で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmfm50/updateInputCategorySettings で呼ばれる。
      */
-    public function updateCategorySettings()
+    public function updateInputCategorySettings()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('入力設定更新処理');
-        $this->logger->debug('Tmfm50Controller->updateCategorySettings：入力設定更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmfm50Controller->updateInputCategorySettings：入力設定更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
-        $createDateTime = $requestData['createDateTime'];
+        if ($requestData['copyFlag'] === 'true') {
+            $tenpoCode = $requestData['copyToTenpo_loadLayerView03'];
+        } else {
+            $tenpoCode = $requestData['tenpoCode_loadLayerView03'];
+        }
+
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tmfm50Controller->updateCategorySettings：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            if ($requestData['insertFlag']) {
+                $this->logger->debug('Tmfm50Controller->updateInputCategorySettings：[WM_営業日報内訳カテゴリ明細]ワークデータ更新');
+                $dao->updateWorkByRequestData($requestData, $tenpoCode);
+            }
 
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $tenpoCode) {
                 $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                return $dao->updateInputCategory($requestData, $tenpoCode, $updateDateTime);
             }, $dao->getConnectionNo());
 
+            $this->logger->debug('Tmfm50Controller->updateInputCategorySettings：入力設定更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             if ($rowCount > 0) {
-                $this->logger->debug('Tmfm50Controller->updateCategorySettings：入力設定更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $existInputSettings = true;
             } else {
-                $this->logger->debug('Tmfm50Controller->updateCategorySettings：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+                $existInputSettings = false;
             }
         } catch (AspitException $e) {
-            $this->logger->error('Tmfm50Controller->updateCategorySettings：入力設定更新処理エラー', $e);
+            $this->logger->error('Tmfm50Controller->updateInputCategorySettings：入力設定更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'existInputSettings', 'tenpoCode'));
     }
 
     /**
