@@ -163,7 +163,7 @@ function afOnloadOnce() { // jshint ignore:line
             asChangeTotalKensu($(this));
         }
 
-        $(this).change(function() {
+        $(this).change(function () {
             //合計件数表示処理
             asChangeTotalKensu($(this));
             //合計金額表示処理
@@ -245,7 +245,7 @@ function afOnloadOnce() { // jshint ignore:line
      * ※スマートフォンの場合のみ有効
      */
     if (aspit.isSmartphone()) {
-            $(document).scroll(function () {
+        $(document).scroll(function () {
             asScroll_loadMeisai();
 
         });
@@ -373,7 +373,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -391,21 +391,17 @@ function asOnClickAddRowButton(vObj) {
 
     //行追加するtrのname、idにindexを付与
     $tr.find(".meisaiName").attr({
-        "name": "meisaiAddRowName_" + categoryId + '_' + index,
-        "id": "meisaiAddRowName_" + categoryId + '_' + index
+        "name": "meisaiAddRowName_" + categoryId + '_' + index, "id": "meisaiAddRowName_" + categoryId + '_' + index
     });
     $tr.find(".meisaiKensu").attr({
-        "name": "meisaiAddRowKensu_" + categoryId + '_' + index,
-        "id": "meisaiAddRowKensu_" + categoryId + '_' + index
+        "name": "meisaiAddRowKensu_" + categoryId + '_' + index, "id": "meisaiAddRowKensu_" + categoryId + '_' + index
     });
 
     $tr.find(".meisaiPrice").attr({
-        "name": "meisaiAddRowPrice_" + categoryId + '_' + index,
-        "id": "meisaiAddRowPrice_" + categoryId + '_' + index
+        "name": "meisaiAddRowPrice_" + categoryId + '_' + index, "id": "meisaiAddRowPrice_" + categoryId + '_' + index
     });
     $tr.find(".meisaiBikou").attr({
-        "name": "meisaiAddRowBikou_" + categoryId + '_' + index,
-        "id": "meisaiAddRowBikou_" + categoryId + '_' + index
+        "name": "meisaiAddRowBikou_" + categoryId + '_' + index, "id": "meisaiAddRowBikou_" + categoryId + '_' + index
     });
 
     vObj.closest("table").find("tbody").append($tr);
@@ -419,7 +415,7 @@ function asCaluculateTotalAmount($vObj) {
     var $table = $vObj.closest("table");   //親テーブルをもってきておく
     var xAmountSum = 0;
     if ($table.data("amountEditable")) {
-        $table.find("tbody").find("tr:not(.display-none)").find(".meisaiAmount").each(function() {    //非表示行を除く明細金額を取得してjQueryのeach()で繰り返し処理
+        $table.find("tbody").find("tr:not(.display-none)").find(".meisaiAmount").each(function () {    //非表示行を除く明細金額を取得してjQueryのeach()で繰り返し処理
             var xAmount = $(this).val();
             if (aspit.isValidNumeric(xAmount)) {
                 xAmountSum += (xAmount - 0);
@@ -438,7 +434,7 @@ function asCaluculateTotalAmount($vObj) {
 function asCaluculateTotalPrice(vObj) {
     var $table = vObj.closest("table");   //親テーブルをもってきておく
     var xPriceSum = 0;
-    $table.find("tbody").find("tr:not(.display-none)").find(".meisaiPrice").each(function() {    //非表示行を除く明細金額を取得してjQueryのeach()で繰り返し処理
+    $table.find("tbody").find("tr:not(.display-none)").find(".meisaiPrice").each(function () {    //非表示行を除く明細金額を取得してjQueryのeach()で繰り返し処理
         var xPrice = $(this).val();
         if (aspit.isValidNumeric(xPrice)) {
             xPriceSum += (xPrice - 0);
@@ -463,6 +459,7 @@ function asChangeTotalKensu(vButton) {
     var $table = vButton.closest("table");
     asTotalKensu($table);
 }
+
 /**
  * 表内の合計件数計算処理
  * @param {object} vTable イベントの起点のオブジェクト
@@ -479,7 +476,7 @@ function asTotalKensu(vTable) {
         }
     } else {
         var xKensuSum = 0;
-        vTable.find("tbody").find("tr:not(.display-none)").find(".kensuInput").each(function() {    //非表示行を除く明細金額を取得してjQueryのeach()で繰り返し処理
+        vTable.find("tbody").find("tr:not(.display-none)").find(".kensuInput").each(function () {    //非表示行を除く明細金額を取得してjQueryのeach()で繰り返し処理
             var xKensu = $(this).val();
             if (aspit.isValidNumeric(xKensu)) {
                 xKensuSum += (xKensu - 0);
@@ -751,13 +748,13 @@ function as_loadMeisai(vData) {
     appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadMeisai"
-        , url: URL_LOAD_MEISAI
-        , data: vData
-        , success: as_loadMeisai_success
-        , error: as_loadMeisai_error
-        , complete: as_loadMeisai_complete
+        selector: "#resultContainer",
+        name: "as_loadMeisai",
+        url: URL_LOAD_MEISAI,
+        data: vData,
+        success: as_loadMeisai_success,
+        error: as_loadMeisai_error,
+        complete: as_loadMeisai_complete
     });
 }
 
@@ -790,7 +787,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     }
 
     //合計件数表示
-    $(".table-category").each(function() {
+    $(".table-category").each(function () {
         //合計件数
         asTotalKensu($(this));
         //合計件数計算処理
@@ -869,10 +866,10 @@ function as_loadMeisai_forAppend(vData) {
     $loadingWait.removeClass("display-none");
     //Ajax呼び出し
     aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: function (responseHtml) {
+        name: "as_loadMeisai_forAppend",
+        url: URL_LOAD_MEISAI_FOR_APPEND,
+        data: vData,
+        success: function (responseHtml) {
             var $temp = $("<div>").append(responseHtml);
             var resultCode = $temp.find(".resultCode").val() - 0;
             var page = $temp.find(".page").val() - 0;
@@ -899,8 +896,8 @@ function as_loadMeisai_forAppend(vData) {
                     as_loadMeisai_forAppend_error(resultCode);
                     break;
             }
-        }
-        , error: function () {
+        },
+        error: function () {
             as_loadMeisai_forAppend_error(CODE_DB_ERROR);
         }
     });
@@ -937,8 +934,7 @@ function asAddKoguchiDenpyo($button) {
     //行追加対象に識別情報設定
     $tr.addClass("koguchi-denpyo-add-" + index);
     $tr.find(".koguchiBuyFrom").attr({
-        "name": "koguchiAddBuyFrom_" + index,
-        "id": "koguchiAddBuyFrom_" + index
+        "name": "koguchiAddBuyFrom_" + index, "id": "koguchiAddBuyFrom_" + index
     });
 
     $table.find("tbody").append($tr);
@@ -958,20 +954,16 @@ function asAddKoguchiMeisai($button) {
     //行追加対象に識別情報設定
     $tr.addClass(baseClass);
     $tr.find(".meisaiKamoku").attr({
-        "name": "koguchiAddKamoku_" + index,
-        "id": "koguchiAddKamoku_" + index
+        "name": "koguchiAddKamoku_" + index, "id": "koguchiAddKamoku_" + index
     });
     $tr.find(".meisaiAmount").attr({
-        "name": "koguchiAddAmount_" + index,
-        "id": "koguchiAddAmount_" + index
+        "name": "koguchiAddAmount_" + index, "id": "koguchiAddAmount_" + index
     });
     $tr.find(".meisaiPrice").attr({
-        "name": "koguchiAddPrice_" + index,
-        "id": "koguchiAddPrice_" + index
+        "name": "koguchiAddPrice_" + index, "id": "koguchiAddPrice_" + index
     });
     $tr.find(".meisaiItem").attr({
-        "name": "koguchiAddItem_" + index,
-        "id": "koguchiAddItem_" + index
+        "name": "koguchiAddItem_" + index, "id": "koguchiAddItem_" + index
     });
     $table.find("tr." + baseClass + ":last").after($tr);
     //合計件数計算処理
@@ -999,7 +991,6 @@ function asOnClick_update() {
         return;
     }
     isModified_meisaiForm = false;
-
 
 
     //更新実行
@@ -1035,21 +1026,16 @@ function as_update(vData) {
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_update"
-        , url: URL_UPDATE
-        , data: vData
-        , success: function (json) { // 正常系処理
+        name: "as_update", url: URL_UPDATE, data: vData, success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-        }
-        , error: function () { // Ajaxエラー時処理
+        }, error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
+        }, complete: function () { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
             //処理待ち画像非表示化

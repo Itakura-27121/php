@@ -871,7 +871,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
