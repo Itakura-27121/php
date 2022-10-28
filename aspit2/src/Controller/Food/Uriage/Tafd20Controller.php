@@ -7,21 +7,16 @@ declare(strict_types=1);
 namespace App\Controller\Food\Uriage;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitUriageController;
 use App\Controller\Food\Uriage\Dao\Tafd20Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -155,7 +150,7 @@ class Tafd20Controller extends BaseAspitUriageController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList','minYear','maxYear'));
+            $this->set(compact('searchFormData', 'settingList', 'minYear', 'maxYear'));
         } catch (AspitException $e) {
             $this->logger->error('Tafd20Controller->index：初期表示画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -224,42 +219,42 @@ class Tafd20Controller extends BaseAspitUriageController
         //TODO: ダミー用の変数は後で削除する
 
         //ダミー用のヘッダー変数格納用配列
-        $meisaiAddRowTitle = ['JCB','VISA','MASTER','セゾン'];
+        $meisaiAddRowTitle = ['JCB', 'VISA', 'MASTER', 'セゾン'];
 
         //ダミー用のヘッダー(備考など)変数格納用配列
-        $secondHeaderArray = ['備考','品目','摘要'];
+        $secondHeaderArray = ['備考', '品目', '摘要'];
 
         //小口現金科目のリスト
-        $koguchiGenlinList = ['小口現金科目1','小口現金科目2','小口現金科目3','小口現金科目4'];
+        $koguchiGenlinList = ['小口現金科目1', '小口現金科目2', '小口現金科目3', '小口現金科目4'];
 
         //明細行追加の明細のダミー
-        $meisaiAddRow1 = ['明細金額'=>1000,'備考'=>'備考テスト'];
-        $meisaiAddRow2 = ['明細金額'=>1500,'備考'=>''];
-        $meisaiAddRow3 = ['明細金額'=>10000,'備考'=>'あいうえお'];
-        $meisaiAddRow4 = ['明細金額'=>555,'備考'=>'備考テスト4'];
-        $meisaiAddRow5 = ['明細金額'=>3,'備考'=>'備考テスト5'];
+        $meisaiAddRow1 = ['明細金額' => 1000, '備考' => '備考テスト'];
+        $meisaiAddRow2 = ['明細金額' => 1500, '備考' => ''];
+        $meisaiAddRow3 = ['明細金額' => 10000, '備考' => 'あいうえお'];
+        $meisaiAddRow4 = ['明細金額' => 555, '備考' => '備考テスト4'];
+        $meisaiAddRow5 = ['明細金額' => 3, '備考' => '備考テスト5'];
 
-        $meisaiAddRowList = [$meisaiAddRow1,$meisaiAddRow2,$meisaiAddRow3,$meisaiAddRow4,$meisaiAddRow5];
+        $meisaiAddRowList = [$meisaiAddRow1, $meisaiAddRow2, $meisaiAddRow3, $meisaiAddRow4, $meisaiAddRow5];
 
         //入金テーブルの名称
-        $nyukinRow1 = ['明細名称'=>'ライター','明細金額'=> 100,'備考'=>'ライターです'];
-        $nyukinRow2 = ['明細名称'=>'マジックファイブ','明細金額'=> 250, '備考'=>'とくにありません'];
-        $nyukinTableArray = [$nyukinRow1,$nyukinRow2,];
+        $nyukinRow1 = ['明細名称' => 'ライター', '明細金額' => 100, '備考' => 'ライターです'];
+        $nyukinRow2 = ['明細名称' => 'マジックファイブ', '明細金額' => 250, '備考' => 'とくにありません'];
+        $nyukinTableArray = [$nyukinRow1, $nyukinRow2,];
 
         $meisaiDataList = [
             1 => [
-                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 1, '明細金額' => 1000, '備考' => '備考テスト','名称入力可否'=> 0 ,'件数入力可否'=> 0,'金額入力可否'=> 1],
-                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 2, '明細金額' => 1500, '備考' => 'テストです','名称入力可否'=> 0,'件数入力可否'=> 0,'金額入力可否'=> 1],
-                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 3, '明細金額' => 10000, '備考' => 'あいうえお','名称入力可否'=> 0,'件数入力可否'=> 0,'金額入力可否'=> 1],
-                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 4, '明細金額' => 555, '備考' => '備考テスト4','名称入力可否'=> 0,'件数入力可否'=> 0,'金額入力可否'=> 1],
-                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 5, '明細金額' => 3, '備考' => '備考テスト5','名称入力可否'=> 0,'件数入力可否'=> 0,'金額入力可否'=> 1],
+                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 1, '明細金額' => 1000, '備考' => '備考テスト', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
+                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 2, '明細金額' => 1500, '備考' => 'テストです', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
+                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 3, '明細金額' => 10000, '備考' => 'あいうえお', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
+                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 4, '明細金額' => 555, '備考' => '備考テスト4', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
+                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 5, '明細金額' => 3, '備考' => '備考テスト5', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
             ],
             2 => [
-                ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '明細ID' => 1, '明細金額' => 2000, '備考' => '備考テスト','名称入力可否'=> 0,'件数入力可否'=> 0,'金額入力可否'=> 1],
-                ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '明細ID' => 2, '明細金額' => 2500, '備考' => '','名称入力可否'=> 0,'件数入力可否'=> 0,'金額入力可否'=> 1],
+                ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '明細ID' => 1, '明細金額' => 2000, '備考' => '備考テスト', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
+                ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '明細ID' => 2, '明細金額' => 2500, '備考' => '', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
             ],
             3 => [
-                ['カテゴリID' => 3, 'カテゴリCD' => 3, '明細種区分' => 0, 'カテゴリ名称' => 'MASTER', '明細ID' => 1, '明細金額' => null, '備考' => null,'名称入力可否'=> 0,'件数入力可否'=> 0,'金額入力可否'=> 1]
+                ['カテゴリID' => 3, 'カテゴリCD' => 3, '明細種区分' => 0, 'カテゴリ名称' => 'MASTER', '明細ID' => 1, '明細金額' => null, '備考' => null, '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1]
             ],
             4 => [
                 ['カテゴリID' => 4, 'カテゴリCD' => 4, '明細種区分' => 1, 'カテゴリ名称' => '小口明細', '伝票番号' => 10, '購入先名' => '八百屋', '行番号' => 1, '品目' => '洗剤', '数量' => 2, '金額' => 500],
@@ -270,8 +265,8 @@ class Tafd20Controller extends BaseAspitUriageController
                 ['カテゴリID' => 5, 'カテゴリCD' => 5, '明細種区分' => 2, 'カテゴリ名称' => '入金', '明細ID' => 2, '明細名称' => 'マジックファイブ', '明細金額' => 500, '備考' => 'あいうえお'],
             ],
             6 => [
-                ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '明細ID' => 1, '明細金額' => 2000, '備考' => '備考テスト', '明細件数'=> 1,'名称入力可否'=> 1,'件数入力可否'=> 1,'金額入力可否'=> 1],
-                ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '明細ID' => 2, '明細金額' => 2500, '備考' => '', '明細件数'=> 2,'名称入力可否'=> 1,'件数入力可否'=> 1,'金額入力可否'=> 1],
+                ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '明細ID' => 1, '明細金額' => 2000, '備考' => '備考テスト', '明細件数' => 1, '名称入力可否' => 1, '件数入力可否' => 1, '金額入力可否' => 1],
+                ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '明細ID' => 2, '明細金額' => 2500, '備考' => '', '明細件数' => 2, '名称入力可否' => 1, '件数入力可否' => 1, '金額入力可否' => 1],
             ]
         ];
 
@@ -328,8 +323,8 @@ class Tafd20Controller extends BaseAspitUriageController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'
-            ,'meisaiAddRowTitle','secondHeaderArray','koguchiGenlinList','meisaiAddRowList'
-            ,'nyukinTableArray','meisaiDataList'
+            , 'meisaiAddRowTitle', 'secondHeaderArray', 'koguchiGenlinList', 'meisaiAddRowList'
+            , 'nyukinTableArray', 'meisaiDataList'
         ));
     }
 

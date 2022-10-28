@@ -66,7 +66,7 @@
 #detailTable_loadMeisai {
     width: 95%;
     /*table.detail-table 指定*/
-    margin-left:20px;
+    margin-left: 20px;
     margin-bottom: 30px;
 }
 
@@ -102,16 +102,16 @@
 }
 
 .kamokuColumn {
-    width:55%;
+    width: 55%;
 }
 
 .bikouColumn {
-    width:35%;
+    width: 35%;
 }
 
 .deleteRowColumn {
-    width:5%;
-    white-space:nowrap;
+    width: 5%;
+    white-space: nowrap;
 }
 
 tfoot {
@@ -126,7 +126,7 @@ tfoot {
 
 #detailTable_NyukinMeisai {
     display: flex;
-    justify-content:space-between;
+    justify-content: space-between;
     flex-wrap: wrap;
 }
 
@@ -136,24 +136,24 @@ tfoot {
 
 #registeredHeadline {
     background-color: #7E8080;
-    color:white;
+    color: white;
     margin-bottom: 30px;
 }
 
 #koguchiDenpyoHeader {
     text-align: left;
-    background-color:#FFE0D7;
+    background-color: #FFE0D7;
 }
 
 #koguchiRowDetail {
     text-align: left;
-    margin-right:10%;
+    margin-right: 10%;
 }
 
 .detail-table.detail-table {
     width: 95%;
     /*table.detail-table 指定*/
-    margin-left:20px;
+    margin-left: 20px;
     margin-bottom: 30px;
 }
 

@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -10,14 +9,14 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var int $resultCode
- * @var array $requestData
- * @var PagingItem $pagingData
+ * @var int           $resultCode
+ * @var array         $requestData
+ * @var PagingItem    $pagingData
  *
  * //TODO:ダミー用（最終的には消す）
  *
- * @var array $koguchiGenlinList
- * @var array $meisaiDataList
+ * @var array         $koguchiGenlinList
+ * @var array         $meisaiDataList
  *
  * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 村山
  */

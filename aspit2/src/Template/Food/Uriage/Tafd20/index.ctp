@@ -11,22 +11,22 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・BaseAspitFoodControllerで設定したView変数
- * @var string $urlOfBackToMenu
- * @var string $mainTitle
- * @var string $subTitle
- * @var string $module
- * @var string $fcmode
- * @var string $tenpoKubun
- * @var string $baseDate
- * @var bool $isPopup
- * @var bool $isAspit
- * @var bool $isTenpo
+ * @var string        $urlOfBackToMenu
+ * @var string        $mainTitle
+ * @var string        $subTitle
+ * @var string        $module
+ * @var string        $fcmode
+ * @var string        $tenpoKubun
+ * @var string        $baseDate
+ * @var bool          $isPopup
+ * @var bool          $isAspit
+ * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array $searchFormData
- * @var array $settingList
+ * @var array         $searchFormData
+ * @var array         $settingList
  *
- * @var string $minYear
- * @var string $maxYear
+ * @var string        $minYear
+ * @var string        $maxYear
  * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 村山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
