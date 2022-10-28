@@ -79,8 +79,8 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionResetCriteria_loadLayerView03":
                 //入力リセット（入力カテゴリ設定画面）
-                //TODOkawakamiasOnClickResetCriteria_loadLayerView03(){}
                 if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                    //差異が少ないため、画面表示と同じ関数を使う
                     asOnClick_loadLayerView03($("#tenpoCode_loadLayerView03").val(), true);
                 }
                 break;
