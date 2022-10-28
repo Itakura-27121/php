@@ -74,15 +74,7 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.bunrui {
-    width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.bikou {
-}
-
-.commandAddRow {
+.addRowButton {
     width: 50px;
     height: 15px;
     font-weight: normal;
@@ -96,7 +88,7 @@
     _display: inline;
 }
 
-.commandDeleteRow {
+.deleteRowButton {
     width: 50px;
     height: 15px;
     font-weight: normal;
@@ -109,76 +101,27 @@
     display: inline-block;
 }
 
-#commandDenpyoButton {
-    width: 80px;
-    height: 15px;
-    font-weight: normal;
-    font-size: 10pt;
-    background-color: red;
-
-    border-radius: 5px;
-    box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
-
-    display: inline-block;
-    _display: inline;
-}
-
-#commandMeisaiTsuika {
-    width: 70px;
-    height: 15px;
-    font-weight: normal;
-    font-size: 10pt;
-    background-color: red;
-
-    border-radius: 5px;
-    box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
-
-    display: inline-block;
-    _display: inline;
-}
-
-#divCommand {
-    display: inline-block;
-    _display: inline;
-}
-
-.bunruiWidth {
+.kamokuColumn {
     width:55%;
 }
 
-.bikouWidth {
+.bikouColumn {
     width:35%;
 }
 
-.deleteRowWidth {
+.deleteRowColumn {
     width:5%;
+    white-space:nowrap;
 }
 
-.text-center {
-    text-align: center;
-}
-
-.text-right {
-    text-align: right;
+tfoot {
+    background-color: #f0f0f0;
+    border: 1px solid #cccccc;
+    vertical-align: middle;
 }
 
 .detailTable_TotalLine {
     margin-right: 42.5%;
-}
-
-#detailTable_KoguchiMeisai {
-    display: -webkit-flex;
-    display: flex;
-    -webkit-justify-content: space-between;
-    justify-content: space-between;
-}
-
-#koguchiGenkin {
-    width:160px;
-}
-
-#kingaku {
-    width:160px;
 }
 
 #detailTable_NyukinMeisai {
@@ -187,19 +130,11 @@
     flex-wrap: wrap;
 }
 
-#nyukinMeisai {
-    width:260px
-}
-
-#shukkinMeisai {
-    width:260px
-}
-
-#tourokuzumiField {
+#registeredField {
     background-color: #fdfdcb;
 }
 
-#tourokuzumiHeadline {
+#registeredHeadline {
     background-color: #7E8080;
     color:white;
     margin-bottom: 30px;
@@ -226,12 +161,6 @@ div.number11 {
     width: 83px;
 }
 
-.tableTfoot {
-    background-color: #f0f0f0;
-    border: 1px solid #cccccc;
-    vertical-align: middle;
-}
-
 .commandAddDenpyo {
     width: 80px;
     height: 15px;
@@ -252,5 +181,61 @@ div.number11 {
     -webkit-justify-content: space-between;
     justify-content: space-between;
 }
+
+/*各カテゴリ別テーブル*/
+table.table-category {
+    min-width: 650px;
+}
+
+/*明細件数用の枠*/
+.meisai-amount-container {
+    display: inline-block;
+    width: 90px;
+    margin-right: 10px;
+    text-align: right;
+}
+
+/*明細金額用用の枠*/
+.meisai-price-container {
+    display: inline-block;
+    width: 120px;
+    text-align: right;
+}
+
+/*region 「明細種区分＝1:小口明細」用 */
+
+/*購入先名*/
+.koguchiBuyFrom {
+    width: 50%;
+    max-width: 660px;
+}
+
+/*伝票番号*/
+.label-denpyo-no {
+    display: inline-block;
+    width: 90px;
+    margin-left: 20px;
+}
+
+/*明細追加ボタン及び、伝票追加ボタン*/
+.action-add-koguchi-meisai,
+.action-add-koguchi-denpyo {
+    width: 80px;
+    height: 15px;
+    font-weight: normal;
+    font-size: 10pt;
+    background-color: red;
+    border-radius: 5px;
+    box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
+    display: inline-block;
+}
+
+.totalObject {
+    width: 130px;
+    text-align: right;
+}
+
+
+/*endregion*/
 
 /*endregion*/

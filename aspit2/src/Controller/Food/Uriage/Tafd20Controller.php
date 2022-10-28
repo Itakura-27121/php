@@ -121,6 +121,9 @@ class Tafd20Controller extends BaseAspitUriageController
                 'pageLimit' => self::PAGE_LIMIT_DEFAULT,
             ];
 
+            $minYear = date_create_immutable('today')->modify('-1 year')->format('Y');
+            $maxYear = date_create_immutable('today')->modify('+0 year')->format('Y');
+
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
@@ -146,13 +149,13 @@ class Tafd20Controller extends BaseAspitUriageController
             $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
             $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
-            //TODO: 後で削除する
-            //ダミー用の店舗名配列
-            $tenpoNameList = ['天神','薬院','天神南'];
+            //・画面JavaScriptの変数初期化用配列への追加
+            $this->addJsNumberParameter('minYear', $minYear);
+            $this->addJsNumberParameter('maxYear', $maxYear);
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList','tenpoNameList'));
+            $this->set(compact('searchFormData', 'settingList','minYear','maxYear'));
         } catch (AspitException $e) {
             $this->logger->error('Tafd20Controller->index：初期表示画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -272,6 +275,55 @@ class Tafd20Controller extends BaseAspitUriageController
             ]
         ];
 
+
+        //[A_営業日報内訳明細]と[M_営業日報内訳カテゴリ]から取得できるデータ
+        $meisaiList = [
+            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 1000, '備考' => '備考テスト'],
+            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 1500, '備考' => 'テストです'],
+            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 3, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 10000, '備考' => 'あいうえお'],
+            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 4, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 555, '備考' => '備考テスト4'],
+            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 5, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 3, '備考' => '備考テスト5'],
+            ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 2000, '備考' => '備考テスト'],
+            ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 2500, '備考' => ''],
+            ['カテゴリID' => 3, 'カテゴリCD' => 3, '明細種区分' => 0, 'カテゴリ名称' => 'MASTER', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => NULL, '備考' => ''],
+            ['カテゴリID' => 4, 'カテゴリCD' => 4, '明細種区分' => 1, 'カテゴリ名称' => '小口明細', '名称入力可否' => 0, '件数入力可否' => 1, '金額入力可否' => 1, '明細ID' => 0, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => NULL, '備考' => NULL],
+            ['カテゴリID' => 5, 'カテゴリCD' => 5, '明細種区分' => 2, 'カテゴリ名称' => '入金', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 1, '明細名称' => 'ライター', '明細件数' => NULL, '明細金額' => 1000, '備考' => 'ライターです'],
+            ['カテゴリID' => 5, 'カテゴリCD' => 5, '明細種区分' => 2, 'カテゴリ名称' => '入金', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 2, '明細名称' => 'マジックファイブ', '明細件数' => NULL, '明細金額' => 500, '備考' => 'あいうえお'],
+            ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '名称入力可否' => 1, '件数入力可否' => 1, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => '', '明細件数' => 1, '明細金額' => 2000, '備考' => '備考テスト'],
+            ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '名称入力可否' => 1, '件数入力可否' => 1, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 0, '明細名称' => '', '明細件数' => 2, '明細金額' => 2500, '備考' => ''],
+        ];
+        //[F_小口現金出金F]から取得できるデータ
+        $koguchiList = [
+            ['伝票番号' => 10, '行番号' => 1, '品目' => '洗剤', '購入先名' => '八百屋', '科目CD' => 1, '数量' => 2, '金額' => 500],
+            ['伝票番号' => 10, '行番号' => 2, '品目' => 'キャベツ', '購入先名' => '八百屋', '科目CD' => 2, '数量' => 3, '金額' => 700],
+            ['伝票番号' => 11, '行番号' => 1, '品目' => 'タクシー代', '購入先名' => '○○交通', '科目CD' => 1, '数量' => 1, '金額' => 820],
+        ];
+        //伝票番号をキーにしてグループ化
+        $koguchiDenpyoList = array_reduce($koguchiList, function ($carry, $item) {
+            $denpyoNo = $item['伝票番号'];
+            if (!array_key_exists($denpyoNo, $carry)) {
+                $carry[$denpyoNo] = [];
+            }
+            $carry[$denpyoNo][] = $item;
+            return $carry;
+        }, []);
+        //$meisaiListの小口のレコードに$koguchiDenpyoListの情報を繋げる
+        foreach ($meisaiList as &$item) {
+            if ($item['明細種区分'] == 1) {
+                //小口伝票のデータを追加
+                $item['小口伝票'] = $koguchiDenpyoList;
+                break;
+            }
+        }
+        //カテゴリIDをキーにしてグループ化
+        $meisaiDataList = array_reduce($meisaiList, function ($carry, $item) {
+            $categoryId = $item['カテゴリID'];
+            if (!array_key_exists($categoryId, $carry)) {
+                $carry[$categoryId] = [];
+            }
+            $carry[$categoryId][] = $item;
+            return $carry;
+        }, []);
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
