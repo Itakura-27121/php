@@ -27,9 +27,11 @@
  */
 
 //DateObj
+var dateTargetDate;
 //編集フラグ
 var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+var dfd_tenpoPkey;
 
 //region 共通定義の上書き関数
 
@@ -42,6 +44,20 @@ var isModified_meisaiForm;
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  */
 function afOnloadOnce() { // jshint ignore:line
+
+    //店舗セレクト用
+    var tenpoCriteriaFactory = function () {
+        return {"kigyoCode": 0};
+    };
+    dfd_tenpoPkey = aspit.createSelectboxDeferred("tenpo", "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory, "0", false);
+// //店舗セレクトの変更イベント
+//     $(document).on("change", "#tenpoPkey");
+
+    /*--------------------
+     * 検索レイヤ表示用
+     */
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory);
+
     if (!$("#criteriaTable").length) {
         //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
@@ -112,22 +128,37 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページ内全選択解除（明細部）
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
+            case "img_targetDate_calender":
+                //売上日（抽出条件コンテンツ・カレンダー） '%>
+                dateTargetDate.openCalendar();
+                //aspit.choiceDate(vDate);
+                break;
+            default:
+                if ($(this).hasClass("action-add-koguchi-denpyo")) {
+                    asAddKoguchiDenpyo($(this));
+                } else if ($(this).hasClass("action-add-koguchi-meisai")) {
+                    asAddKoguchiMeisai($(this));
+                }
         }
 
         //行削除ボタン押下時
-        if ($(this).hasClass('commandDeleteRow')) {
+        if ($(this).hasClass('deleteRowButton')) {
             //行を非表示にする
             $(this).closest("tr").addClass('display-none');
             //合計件数表示処理
             asChangeTotalKensu($(this));
+            //合計件数計算処理
+            asCaluculateTotalAmount($(this));
             //合計金額表示処理
             asCaluculateTotalPrice($(this));
         }
 
         //行追加ボタン押下時
-        if ($(this).hasClass('commandAddRow')) {
+        if ($(this).hasClass('addRowButton')) {
             //行追加処理
-            asOnClickCommandAddRow($(this));
+            asOnClickAddRowButton($(this));
+            //合計件数計算処理
+            asCaluculateTotalAmount($(this));
             //合計件数表示処理
             asChangeTotalKensu($(this));
         }
@@ -149,6 +180,10 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
  * テキストボックスの値が変更されたとき
  */
+    $(document).on("change", ".meisaiAmount", function () {
+        //合計件数計算処理
+        asCaluculateTotalAmount($(this));
+    });
     $(document).on("change", ".meisaiPrice", function () {
         //合計金額表示処理
         asCaluculateTotalPrice($(this));
@@ -170,6 +205,10 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * DateObj取得
      */
+    dateTargetDate = aspit.getDateObj("targetDate", "売上日");
+    // dateTargetDate.minYear = MIN_YEAR;
+    // dateTargetDate.maxYear = MAX_YEAR;
+    dateTargetDate.layerLevel = 1;
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -243,6 +282,17 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandDummy").removeClass("display-none");
     }
+
+    //セレクトボックス全部クリア
+    $("#tenpoPkey").empty();
+    //  $("#tenpoPkey, #shiiresakiCode, #daibunruiCode").empty();
+    //セレクトボックス初期化処理
+    //店舗＆大分類初期化
+    //->店舗終了後に仕入先初期化
+    //->全て終了後に処理待ち画像非表示化
+    jQuery.when(dfd_tenpoPkey())
+        .always(aspit.closeLoadingWait);
+
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
@@ -331,7 +381,7 @@ function asToggleSearchBlock(vFlg) {
  * 表内の行追加処理
  * @param {object} vObj イベントの起点のオブジェクト
  */
-function asOnClickCommandAddRow(vObj) {
+function asOnClickAddRowButton(vObj) {
 
     //var meisaiKubun = vObj.closest("table").data('meisaikubun');
     var categoryId = vObj.closest("table").data('caregoryId');
@@ -358,12 +408,27 @@ function asOnClickCommandAddRow(vObj) {
         "id": "meisaiAddRowBikou_" + categoryId + '_' + index
     });
 
-    $tr.find(".deleteButton").attr({
-        "name": "commandDeleteRow_" + categoryId + '_' + index,
-        "id": "commandDeleteRow_" + categoryId + '_' + index
-    });
-
     vObj.closest("table").find("tbody").append($tr);
+}
+
+/**
+ * 表内の合計件数計算処理
+ * @param {object} $vObj イベントの起点のjQueryオブジェクト
+ */
+function asCaluculateTotalAmount($vObj) {
+    var $table = $vObj.closest("table");   //親テーブルをもってきておく
+    var xAmountSum = 0;
+    if ($table.data("amountEditable")) {
+        $table.find("tbody").find("tr:not(.display-none)").find(".meisaiAmount").each(function() {    //非表示行を除く明細金額を取得してjQueryのeach()で繰り返し処理
+            var xAmount = $(this).val();
+            if (aspit.isValidNumeric(xAmount)) {
+                xAmountSum += (xAmount - 0);
+            }
+        });
+    } else {
+        xAmountSum = $table.find("tbody").find("tr:not(.display-none)").find(".deleteRowButton").length
+    }
+    $table.find("tfoot").find(".total-amount").text(aspit.numberFormat(xAmountSum));
 }
 
 /**
@@ -728,6 +793,8 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     $(".table-category").each(function() {
         //合計件数
         asTotalKensu($(this));
+        //合計件数計算処理
+        asCaluculateTotalAmount($(this));
         //合計金額
         asCaluculateTotalPrice($(this));
     });
@@ -852,6 +919,64 @@ function as_loadMeisai_forAppend_error(code) {
 }
 
 //endregion
+
+//endregion
+
+//region 行追加関連の関数
+
+/**
+ * 小口伝票用の伝票追加ボタン押下時の処理
+ *
+ * @param {object} $button 伝票追加ボタンのjQueryオブジェクト
+ */
+function asAddKoguchiDenpyo($button) {
+    var $table = $button.closest("table");
+    var $tr = $("#tbodyAddDenpyoBase").find("tr").clone();
+    var index = $button.data("index") + 1;
+
+    //行追加対象に識別情報設定
+    $tr.addClass("koguchi-denpyo-add-" + index);
+    $tr.find(".koguchiBuyFrom").attr({
+        "name": "koguchiAddBuyFrom_" + index,
+        "id": "koguchiAddBuyFrom_" + index
+    });
+
+    $table.find("tbody").append($tr);
+    $button.data("index", index);
+}
+
+/**
+ * 小口伝票用の明細追加ボタン押下時の処理
+ *
+ * @param {object} $button 明細追加ボタンのjQueryオブジェクト
+ */
+function asAddKoguchiMeisai($button) {
+    var $table = $button.closest("table");
+    var baseClass = $button.closest("tr").attr("class");
+    var $tr = $("#tbodyAddMeisaiBase").find("tr").clone();
+    var index = $table.find("tr." + baseClass).length;
+    //行追加対象に識別情報設定
+    $tr.addClass(baseClass);
+    $tr.find(".meisaiKamoku").attr({
+        "name": "koguchiAddKamoku_" + index,
+        "id": "koguchiAddKamoku_" + index
+    });
+    $tr.find(".meisaiAmount").attr({
+        "name": "koguchiAddAmount_" + index,
+        "id": "koguchiAddAmount_" + index
+    });
+    $tr.find(".meisaiPrice").attr({
+        "name": "koguchiAddPrice_" + index,
+        "id": "koguchiAddPrice_" + index
+    });
+    $tr.find(".meisaiItem").attr({
+        "name": "koguchiAddItem_" + index,
+        "id": "koguchiAddItem_" + index
+    });
+    $table.find("tr." + baseClass + ":last").after($tr);
+    //合計件数計算処理
+    asCaluculateTotalAmount($button);
+}
 
 //endregion
 

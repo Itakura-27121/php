@@ -1,7 +1,6 @@
 <?php
 //インポート
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\PageLimit;
 use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
@@ -12,22 +11,22 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・BaseAspitFoodControllerで設定したView変数
- * @var string        $urlOfBackToMenu
- * @var string        $mainTitle
- * @var string        $subTitle
- * @var string        $module
- * @var string        $fcmode
- * @var string        $tenpoKubun
- * @var string        $baseDate
- * @var bool          $isPopup
- * @var bool          $isAspit
- * @var bool          $isTenpo
+ * @var string $urlOfBackToMenu
+ * @var string $mainTitle
+ * @var string $subTitle
+ * @var string $module
+ * @var string $fcmode
+ * @var string $tenpoKubun
+ * @var string $baseDate
+ * @var bool $isPopup
+ * @var bool $isAspit
+ * @var bool $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $searchFormData
- * @var array         $settingList
+ * @var array $searchFormData
+ * @var array $settingList
  *
- //TODO:あとで消す
- * @var array         $tenpoNameList
+ * @var string $minYear
+ * @var string $maxYear
  * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 村山
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -147,47 +146,26 @@ use App\View\AspitFoodView;
                     売上日
                 </td>
                 <td>
-                    <?//TODO:管理者の場合、年をテキストボックスにする?>
-                    <?= $this->AspitFood->nengappi('uriageDate', 2020, 2022, $baseDate, ['unlimitedYear' => $isAspit]); ?>
-                </td>
-            </tr>
-            <?php if ($settingList['名称検索可否']): ?>
-                <tr>
-                    <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                    <td>
-                        ＊ <?= $this->AspitFood->text('protoName', 30, []); ?> ＊
-                    </td>
-                </tr>
-            <?php endif; ?>
-            <tr>
-                <td class="criteria-cell-label-search">
-
-                    <span class="description" class ="textColorBlack">
-                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-
-                </td>
-
-                <?//php if (fcmode = 0)?>
-                <td class="cell-criteria-field">
-                    <?= $this->AspitFood->select('tenpo', $tenpoNameList, ['class' => 'width-full']); ?>
+                    <div class="target-date" id="targetDate">
+                        <?= $this->AspitFood->nengappi('targetDate', $minYear, $maxYear, $baseDate, ['unlimitedYear' => $isAspit]); ?>
                     </div>
                 </td>
-                <?//endIf;?>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label-search" id="idTenpoSearch">
+                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('tenpo'); ?>
+                </td>
 
+                <td class="cell-criteria-field">
+                    <?= $this->AspitFood->select('tenpoPkey', [], ['class' => 'width-full']); ?>
+                </td>
             </tr>
         </table>
     </div>
 </div>
 
-<?//もしデータ取得に失敗した時はメッセージ表示?>
+<? //もしデータ取得に失敗した時はメッセージ表示?>
 
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
@@ -200,7 +178,6 @@ use App\View\AspitFoodView;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
-
 
 
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
