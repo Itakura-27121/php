@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Uriage;
 
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -60,21 +61,8 @@ class Tafd20Controller extends BaseAspitUriageController
     //region 定数
     /** 画面Revision。 */
     const REVISION = '22.10.12';
-    /** 表示件数初期値。 */
-    const PAGE_LIMIT_DEFAULT = 10;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
     //endregion
 
-    /** @var string FCMode。 */
-    private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
@@ -98,7 +86,6 @@ class Tafd20Controller extends BaseAspitUriageController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('初期表示画面初期表示');
         $this->logger->debug('Tafd20Controller->index：初期表示画面初期表示');
 
@@ -106,21 +93,13 @@ class Tafd20Controller extends BaseAspitUriageController
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(1014, 0);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '日報内訳・明細入力(POS非連動)';
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tafd20Dao($this);
-            $searchFormData = [
-                'pageLimit' => self::PAGE_LIMIT_DEFAULT,
-            ];
-
             $minYear = date_create_immutable('today')->modify('-1 year')->format('Y');
             $maxYear = date_create_immutable('today')->modify('+0 year')->format('Y');
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             if (!$this->isTenpo()) {
                 //-->店舗リストの存在チェック
@@ -131,26 +110,16 @@ class Tafd20Controller extends BaseAspitUriageController
                 }
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tafd20', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tafd20', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE', 'tafd20', 'update');
 
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
-
             //・画面JavaScriptの変数初期化用配列への追加
-            $this->addJsNumberParameter('minYear', $minYear);
-            $this->addJsNumberParameter('maxYear', $maxYear);
+            $this->addJsNumberParameter('MIN_YEAR', $minYear);
+            $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'settingList', 'minYear', 'maxYear'));
+            $this->set(compact('minYear', 'maxYear'));
         } catch (AspitException $e) {
             $this->logger->error('Tafd20Controller->index：初期表示画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -183,7 +152,7 @@ class Tafd20Controller extends BaseAspitUriageController
 
         try {
             if ($createDateTime === '') {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
@@ -217,59 +186,13 @@ class Tafd20Controller extends BaseAspitUriageController
         }
 
         //TODO: ダミー用の変数は後で削除する
-
-        //ダミー用のヘッダー変数格納用配列
-        $meisaiAddRowTitle = ['JCB', 'VISA', 'MASTER', 'セゾン'];
-
-        //ダミー用のヘッダー(備考など)変数格納用配列
-        $secondHeaderArray = ['備考', '品目', '摘要'];
-
         //小口現金科目のリスト
-        $koguchiGenlinList = ['小口現金科目1', '小口現金科目2', '小口現金科目3', '小口現金科目4'];
-
-        //明細行追加の明細のダミー
-        $meisaiAddRow1 = ['明細金額' => 1000, '備考' => '備考テスト'];
-        $meisaiAddRow2 = ['明細金額' => 1500, '備考' => ''];
-        $meisaiAddRow3 = ['明細金額' => 10000, '備考' => 'あいうえお'];
-        $meisaiAddRow4 = ['明細金額' => 555, '備考' => '備考テスト4'];
-        $meisaiAddRow5 = ['明細金額' => 3, '備考' => '備考テスト5'];
-
-        $meisaiAddRowList = [$meisaiAddRow1, $meisaiAddRow2, $meisaiAddRow3, $meisaiAddRow4, $meisaiAddRow5];
-
-        //入金テーブルの名称
-        $nyukinRow1 = ['明細名称' => 'ライター', '明細金額' => 100, '備考' => 'ライターです'];
-        $nyukinRow2 = ['明細名称' => 'マジックファイブ', '明細金額' => 250, '備考' => 'とくにありません'];
-        $nyukinTableArray = [$nyukinRow1, $nyukinRow2,];
-
-        $meisaiDataList = [
-            1 => [
-                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 1, '明細金額' => 1000, '備考' => '備考テスト', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
-                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 2, '明細金額' => 1500, '備考' => 'テストです', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
-                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 3, '明細金額' => 10000, '備考' => 'あいうえお', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
-                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 4, '明細金額' => 555, '備考' => '備考テスト4', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
-                ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '明細ID' => 5, '明細金額' => 3, '備考' => '備考テスト5', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
-            ],
-            2 => [
-                ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '明細ID' => 1, '明細金額' => 2000, '備考' => '備考テスト', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
-                ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '明細ID' => 2, '明細金額' => 2500, '備考' => '', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1],
-            ],
-            3 => [
-                ['カテゴリID' => 3, 'カテゴリCD' => 3, '明細種区分' => 0, 'カテゴリ名称' => 'MASTER', '明細ID' => 1, '明細金額' => null, '備考' => null, '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1]
-            ],
-            4 => [
-                ['カテゴリID' => 4, 'カテゴリCD' => 4, '明細種区分' => 1, 'カテゴリ名称' => '小口明細', '伝票番号' => 10, '購入先名' => '八百屋', '行番号' => 1, '品目' => '洗剤', '数量' => 2, '金額' => 500],
-                ['カテゴリID' => 4, 'カテゴリCD' => 4, '明細種区分' => 1, 'カテゴリ名称' => '小口明細', '伝票番号' => 10, '購入先名' => '八百屋', '行番号' => 2, '品目' => 'キャベツ', '数量' => 3, '金額' => 700],
-            ],
-            5 => [
-                ['カテゴリID' => 5, 'カテゴリCD' => 5, '明細種区分' => 2, 'カテゴリ名称' => '入金', '明細ID' => 1, '明細名称' => 'ライター', '明細金額' => 1000, '備考' => 'ライターです'],
-                ['カテゴリID' => 5, 'カテゴリCD' => 5, '明細種区分' => 2, 'カテゴリ名称' => '入金', '明細ID' => 2, '明細名称' => 'マジックファイブ', '明細金額' => 500, '備考' => 'あいうえお'],
-            ],
-            6 => [
-                ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '明細ID' => 1, '明細金額' => 2000, '備考' => '備考テスト', '明細件数' => 1, '名称入力可否' => 1, '件数入力可否' => 1, '金額入力可否' => 1],
-                ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '明細ID' => 2, '明細金額' => 2500, '備考' => '', '明細件数' => 2, '名称入力可否' => 1, '件数入力可否' => 1, '金額入力可否' => 1],
-            ]
+        $kamokuList = [
+            1 => '小口現金科目1',
+            2 => '小口現金科目2',
+            3 => '小口現金科目3',
+            4 => '小口現金科目4'
         ];
-
 
         //[A_営業日報内訳明細]と[M_営業日報内訳カテゴリ]から取得できるデータ
         $meisaiList = [
@@ -280,7 +203,7 @@ class Tafd20Controller extends BaseAspitUriageController
             ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 5, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 3, '備考' => '備考テスト5'],
             ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 2000, '備考' => '備考テスト'],
             ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 2500, '備考' => ''],
-            ['カテゴリID' => 3, 'カテゴリCD' => 3, '明細種区分' => 0, 'カテゴリ名称' => 'MASTER', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => NULL, '備考' => ''],
+            ['カテゴリID' => 3, 'カテゴリCD' => 3, '明細種区分' => 0, 'カテゴリ名称' => 'MASTER', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 0, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => NULL, '備考' => ''],
             ['カテゴリID' => 4, 'カテゴリCD' => 4, '明細種区分' => 1, 'カテゴリ名称' => '小口明細', '名称入力可否' => 0, '件数入力可否' => 1, '金額入力可否' => 1, '明細ID' => 0, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => NULL, '備考' => NULL],
             ['カテゴリID' => 5, 'カテゴリCD' => 5, '明細種区分' => 2, 'カテゴリ名称' => '入金', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 1, '明細名称' => 'ライター', '明細件数' => NULL, '明細金額' => 1000, '備考' => 'ライターです'],
             ['カテゴリID' => 5, 'カテゴリCD' => 5, '明細種区分' => 2, 'カテゴリ名称' => '入金', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 2, '明細名称' => 'マジックファイブ', '明細件数' => NULL, '明細金額' => 500, '備考' => 'あいうえお'],
@@ -320,62 +243,32 @@ class Tafd20Controller extends BaseAspitUriageController
             return $carry;
         }, []);
 
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'
-            , 'meisaiAddRowTitle', 'secondHeaderArray', 'koguchiGenlinList', 'meisaiAddRowList'
-            , 'nyukinTableArray', 'meisaiDataList'
-        ));
-    }
-
-    /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/uriage/tafd20/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tafd20Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
+        //[M_営業日報内訳カテゴリ]と[M_営業日報内訳カテゴリ明細]から取得できるデータ
+        $masterList = [
+            ['カテゴリCD' => 7, '明細種区分' => 0, 'カテゴリ名称' => 'PayPay', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細CD' => 0, '明細名称' => NULL,],
+            ['カテゴリCD' => 8, '明細種区分' => 2, 'カテゴリ名称' => '入金２', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細CD' => 2, '明細名称' => '名称２－２'],
+            ['カテゴリCD' => 8, '明細種区分' => 2, 'カテゴリ名称' => '入金２', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細CD' => 1, '明細名称' => '名称２－１'],
         ];
-        $dao = new Tafd20Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tafd20Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
+        //$masterListの小口のレコードに$koguchiDenpyoListの情報を繋げる（※今回のダミーではつながらない）
+        foreach ($masterList as &$item) {
+            if ($item['明細種区分'] == 1) {
+                //小口伝票のデータを追加
+                $item['小口伝票'] = $koguchiDenpyoList;
+                break;
             }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tafd20Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
+        //カテゴリCDをキーにしてグループ化
+        $masterDataList = array_reduce($masterList, function ($carry, $item) {
+            $categoryCode = $item['カテゴリCD'];
+            if (!array_key_exists($categoryCode, $carry)) {
+                $carry[$categoryCode] = [];
+            }
+            $carry[$categoryCode][] = $item;
+            return $carry;
+        }, []);
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'kamokuList', 'meisaiDataList', 'masterDataList'));
     }
 
     /**
@@ -406,7 +299,7 @@ class Tafd20Controller extends BaseAspitUriageController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateRecords($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
@@ -426,7 +319,6 @@ class Tafd20Controller extends BaseAspitUriageController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage'));
     }
 
@@ -437,34 +329,13 @@ class Tafd20Controller extends BaseAspitUriageController
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event)
+    public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
         //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
-    //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
+    //region 画面の仕様に合わせて実装が必要な３メソッド
 
     /**
      * FCModeの返却。
@@ -474,12 +345,7 @@ class Tafd20Controller extends BaseAspitUriageController
      */
     public function getFCMode(): string
     {
-        if ($this->fcMode === NULL) {
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
-        //TODO: 仕入先ログオンの場合は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
+        return FcMode::NORMAL;
     }
 
     /**
@@ -490,7 +356,7 @@ class Tafd20Controller extends BaseAspitUriageController
      */
     public function getTenpoKubun(): string
     {
-        return TenpoKubun::ALL;
+        return TenpoKubun::TENPO;
     }
 
     /**
@@ -503,16 +369,8 @@ class Tafd20Controller extends BaseAspitUriageController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }
-
     //endregion
 }

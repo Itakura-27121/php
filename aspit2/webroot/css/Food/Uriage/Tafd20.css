@@ -5,9 +5,6 @@
  * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 村山
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
@@ -23,23 +20,6 @@
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2) {
     width: 750px;
-}
-
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: 450px;
 }
 
 #requestAdditionFlexContainer {
@@ -59,59 +39,47 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
-    width: 850px;
+/* 登録済カテゴリデータの領域 */
+#registeredArea {
+    background-color: #fdfdcb;
+    padding: 0 15px;
 }
 
-#detailTable_loadMeisai {
-    width: 95%;
-    /*table.detail-table 指定*/
-    margin-left: 20px;
-    margin-bottom: 30px;
+#registeredArea > div:first-child {
+    background-color: #7E8080;
+    color: white;
+    margin: 0 -15px;
 }
 
-#detailTable_loadMeisai tbody td {
+/* 未登録マスタデータの領域 */
+#masterArea {
+    padding: 15px;
+}
+
+/*region <table>関連 */
+/*各カテゴリ別テーブル*/
+table.table-category {
+    table-layout: fixed;
+    min-width: 880px;
+    margin-top: 20px;
+}
+
+table.table-category > thead > tr > td.main-data {
+    text-align: left;
+}
+
+/*各カテゴリ別テーブルの幅設定 */
+td.main-data {
+    width: calc(100% - 350px);
+}
+
+td.remarks {
+    width: 280px;
+}
+
+td.delete-row {
+    width: 60px;
     text-align: center;
-}
-
-.addRowButton {
-    width: 50px;
-    height: 15px;
-    font-weight: normal;
-    font-size: 10pt;
-    background-color: red;
-
-    border-radius: 5px;
-    box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
-
-    display: inline-block;
-    _display: inline;
-}
-
-.deleteRowButton {
-    width: 50px;
-    height: 15px;
-    font-weight: normal;
-    font-size: 10pt;
-    background-color: red;
-
-    border-radius: 5px;
-    box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
-
-    display: inline-block;
-}
-
-.kamokuColumn {
-    width: 55%;
-}
-
-.bikouColumn {
-    width: 35%;
-}
-
-.deleteRowColumn {
-    width: 5%;
-    white-space: nowrap;
 }
 
 tfoot {
@@ -120,75 +88,16 @@ tfoot {
     vertical-align: middle;
 }
 
-.detailTable_TotalLine {
-    margin-right: 42.5%;
+/* 合計行用 */
+tfoot div.total-data {
+    width: calc(100% - 365px);
 }
 
-#detailTable_NyukinMeisai {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-}
+/*endregion*/
 
-#registeredField {
-    background-color: #fdfdcb;
-}
-
-#registeredHeadline {
-    background-color: #7E8080;
-    color: white;
-    margin-bottom: 30px;
-}
-
-#koguchiDenpyoHeader {
-    text-align: left;
-    background-color: #FFE0D7;
-}
-
-#koguchiRowDetail {
-    text-align: left;
-    margin-right: 10%;
-}
-
-.detail-table.detail-table {
-    width: 95%;
-    /*table.detail-table 指定*/
-    margin-left: 20px;
-    margin-bottom: 30px;
-}
-
-div.number11 {
-    width: 83px;
-}
-
-.commandAddDenpyo {
-    width: 80px;
-    height: 15px;
-    font-weight: normal;
-    font-size: 10pt;
-    background-color: red;
-
-    border-radius: 5px;
-    box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
-
-    display: inline-block;
-    _display: inline;
-}
-
-.detailTable_meisaiAddRowTable {
-    display: -webkit-flex;
-    display: flex;
-    -webkit-justify-content: space-between;
-    justify-content: space-between;
-}
-
-/*各カテゴリ別テーブル*/
-table.table-category {
-    min-width: 650px;
-}
-
+/*region 各種編集項目関連 */
 /*明細件数用の枠*/
-.meisai-amount-container {
+.meisai-count-container {
     display: inline-block;
     width: 90px;
     margin-right: 10px;
@@ -202,7 +111,14 @@ table.table-category {
     text-align: right;
 }
 
-/*region 「明細種区分＝1:小口明細」用 */
+/*明細名称*/
+.meisaiName {
+    width: 275px;
+}
+
+table.table-category > tbody > tr.koguchi-denpyo-row > td {
+    background-color: #f2dcdb;
+}
 
 /*購入先名*/
 .koguchiBuyFrom {
@@ -217,10 +133,14 @@ table.table-category {
     margin-left: 20px;
 }
 
-/*明細追加ボタン及び、伝票追加ボタン*/
+/*endregion*/
+
+/*region ボタン関連 */
+/*行追加ボタン及び、明細追加ボタン及び、伝票追加ボタン及び、行削除ボタン */
+.action-add-row,
 .action-add-koguchi-meisai,
-.action-add-koguchi-denpyo {
-    width: 80px;
+.action-add-koguchi-denpyo,
+.action-delete-row {
     height: 15px;
     font-weight: normal;
     font-size: 10pt;
@@ -230,12 +150,25 @@ table.table-category {
     display: inline-block;
 }
 
-.totalObject {
-    width: 130px;
-    text-align: right;
+.action-add-row,
+.action-add-koguchi-meisai,
+.action-add-koguchi-denpyo {
+    width: 80px;
 }
 
+.action-delete-row {
+    width: 50px;
+}
+
+/*endregion*/
+
+/*region ソフトウェアキーボード対応*/
+
+div.number11 {
+    width: 83px;
+}
 
 /*endregion*/
 
 /*endregion*/
+
