@@ -98,6 +98,7 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setStandardMaxYear(MAX_YEAR);
     aspit.setCalenderCallChangeEvent();
     dateTargetDate = aspit.getDateObj("targetDate", "売上日");
+
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -105,13 +106,12 @@ function afOnloadOnce() { // jshint ignore:line
     var tenpoCriteriaFactory = function () {
         return {"kigyoCode": 0};
     };
-    dfd_tenpoPkey = aspit.createSelectboxDeferred("tenpo", "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory, "0", false);
+    dfd_tenpoPkey = aspit.createSelectboxDeferred("tenpo", "#tenpoCode", "code", "name", tenpoCriteriaFactory, "0", false);
 
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory);
-
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoCode", "code", "name", tenpoCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -388,31 +388,27 @@ function asAddMeisaiRow($button) {
     $tr.addClass("meisai-add-" + categoryId);
     if ($table.data("nameEditable")) {
         $tr.find(".meisaiName").attr({
-            "name": "meisaiAddName_" + categoryId + "_" + index,
-            "id": "meisaiAddName_" + categoryId + "_" + index
+            "name": "meisaiAddName_" + categoryId + "_" + index, "id": "meisaiAddName_" + categoryId + "_" + index
         });
     } else {
         $tr.find(".meisai-name-container").html("");
     }
     if ($table.data("countEditable")) {
         $tr.find(".meisaiCount").attr({
-            "name": "meisaiAddCount_" + categoryId + "_" + index,
-            "id": "meisaiAddCount_" + categoryId + "_" + index
+            "name": "meisaiAddCount_" + categoryId + "_" + index, "id": "meisaiAddCount_" + categoryId + "_" + index
         });
     } else {
         $tr.find(".meisai-count-container").html("");
     }
     if ($table.data("priceEditable")) {
         $tr.find(".meisaiPrice").attr({
-            "name": "meisaiAddPrice_" + categoryId + "_" + index,
-            "id": "meisaiAddPrice_" + categoryId + "_" + index
+            "name": "meisaiAddPrice_" + categoryId + "_" + index, "id": "meisaiAddPrice_" + categoryId + "_" + index
         });
     } else {
         $tr.find(".meisai-price-container").html("");
     }
     $tr.find(".meisaiRemarks").attr({
-        "name": "meisaiAddRemarks_" + categoryId + "_" + index,
-        "id": "meisaiAddRemarks_" + categoryId + "_" + index
+        "name": "meisaiAddRemarks_" + categoryId + "_" + index, "id": "meisaiAddRemarks_" + categoryId + "_" + index
     });
     $table.find("tbody").append($tr);
 
@@ -435,8 +431,7 @@ function asAddKoguchiDenpyo($button) {
     $tr.addClass("koguchi-denpyo-add-" + index);
     $tr.attr("data-selector", "koguchi-denpyo-add-" + index);
     $tr.find(".koguchiBuyFrom").attr({
-        "name": "koguchiAddBuyFrom_" + index,
-        "id": "koguchiAddBuyFrom_" + index
+        "name": "koguchiAddBuyFrom_" + index, "id": "koguchiAddBuyFrom_" + index
     });
 
     $table.find("tbody").append($tr);
@@ -457,20 +452,16 @@ function asAddKoguchiMeisai($button) {
     //行追加対象に識別情報設定
     $tr.addClass(baseClass);
     $tr.find(".meisaiKamoku").attr({
-        "name": "koguchiAddKamoku_" + index,
-        "id": "koguchiAddKamoku_" + index
+        "name": "koguchiAddKamoku_" + index, "id": "koguchiAddKamoku_" + index
     });
     $tr.find(".meisaiAmount").attr({
-        "name": "koguchiAddAmount_" + index,
-        "id": "koguchiAddAmount_" + index
+        "name": "koguchiAddAmount_" + index, "id": "koguchiAddAmount_" + index
     });
     $tr.find(".meisaiPrice").attr({
-        "name": "koguchiAddPrice_" + index,
-        "id": "koguchiAddPrice_" + index
+        "name": "koguchiAddPrice_" + index, "id": "koguchiAddPrice_" + index
     });
     $tr.find(".meisaiItem").attr({
-        "name": "koguchiAddItem_" + index,
-        "id": "koguchiAddItem_" + index
+        "name": "koguchiAddItem_" + index, "id": "koguchiAddItem_" + index
     });
     $table.find("tr." + baseClass + ":last").after($tr);
 

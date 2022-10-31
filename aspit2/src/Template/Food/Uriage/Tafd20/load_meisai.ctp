@@ -471,7 +471,7 @@ $categoryId = 0
 
 <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
 <input type="hidden" name="targetDate" value="<?= h($requestData['targetDate']) ?>"/>
-<input type="hidden" name="tenpoPkey" value="<?= h($requestData['tenpoPkey']) ?>"/>
+<input type="hidden" name="tenpoCode" value="<?= h($requestData['tenpoCode']) ?>"/>
 <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
 <?= $this->AspitFood->formEnd(); ?>
