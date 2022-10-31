@@ -16,7 +16,6 @@ use App\View\AspitFoodView;
  * @var string        $createDateTime
  * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerView03">
@@ -92,8 +91,11 @@ use App\View\AspitFoodView;
                 </tr>
                 <?php foreach ($settingList as $key => $row): ?>
                     <tr>
-                        <td id="categoryCode_loadLayerView03_<?= h($key) ?>" class="sub-categoryCode categoryCode"
-                            data-category-code="<?= h($row['カテゴリCD']) ?>"><?= h($row['カテゴリCD']) ?></td>
+                        <td class="sub-categoryCode categoryCode">
+                            <?= h($row['カテゴリCD']) ?>
+                            <input type="hidden" name="categoryCode_loadLayerView03_<?= h($key) ?>"
+                                   id="categoryCode_loadLayerView03_<?= h($key) ?>" value="<?= h($row['カテゴリCD']) ?>"/>
+                        </td>
                         <td>
                             <?= $this->AspitFood->text('categoryName_loadLayerView03_' . h($key), 40, ['id' => 'categoryName_loadLayerView03_' . h($key), 'class' => 'width-full', 'val' => h($row['カテゴリ名称'])]); ?>
                         </td>
@@ -129,7 +131,7 @@ use App\View\AspitFoodView;
                             </div>
                         </td>
                         <td>
-                            <?= $this->AspitFood->text('displayOrder_loadLayerView03_' . h($key), 2, ['id' => 'displayOrder_loadLayerView03_' . h($key), 'class' => 'numeric-2', 'val' => h($row['表示順'])]); ?>
+                            <?= $this->AspitFood->text('displayOrder_loadLayerView03_' . h($key), 2, ['id' => 'displayOrder_loadLayerView03_' . h($key), 'class' => 'numeric-2', 'val' => h($row['表示順']) !== '99' ? h($row['表示順']) : '']); ?>
                         </td>
                         <td>
                             <?= $this->AspitFood->checkbox('displayControl_loadLayerView03_' . h($key), ['id' => 'displayControl_loadLayerView03_' . h($key), 'checked' => h($row['画面表示可否']) === '1' ? 'checked' : '']); ?>
@@ -197,11 +199,15 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
+        <input type="hidden" name="tenpoCode_loadLayerView03" id="tenpoCode_loadLayerView03"
+               value="<?= h($requestData['tenpoCode']) ?>"/>
+        <input type="hidden" name="tenpoName_loadLayerView03" id="tenpoName_loadLayerView03"
+               value="<?= h($tenpoName) ?>"/>
+        <input type="hidden" name="detailCount_loadLayerView03" id="detailCount_loadLayerView03"
+               value="<?= h(count($settingList)) ?>"/>
+        <input type="hidden" name="createDateTime_loadLayerView03" id="createDateTime_loadLayerView03"
+               value="<?= h($createDateTime) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerView03" value="<?= h($resultCode) ?>"/>
-<input type="hidden" id="tenpoCode_loadLayerView03" value="<?= h($requestData['tenpoCode']) ?>"/>
-<input type="hidden" id="tenpoName_loadLayerView03" value="<?= h($tenpoName) ?>"/>
-<input type="hidden" id="detailCount_loadLayerView03" value="<?= h(count($settingList)) ?>"/>
-<input type="hidden" id="createDateTime_loadLayerView03" value="<?= h($createDateTime) ?>"/>

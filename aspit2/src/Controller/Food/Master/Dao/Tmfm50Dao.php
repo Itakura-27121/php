@@ -479,8 +479,8 @@ INSERT INTO [dbo].[WM_営業日報内訳カテゴリ明細]
 [作成日時]
 ,[AspitID]
 ,[企業CD]
-,[店舗CD]
 ,[行番号]
+,[店舗CD]
 ,[カテゴリCD]
 ,[明細CD]
 ,[明細名称]
@@ -491,8 +491,8 @@ SELECT
  :createDateTime AS [作成日時]
 , :aspitId AS [AspitID]
 , [企業CD]
-, [店舗CD]
 , ROW_NUMBER () OVER (PARTITION BY 企業CD,店舗CD,カテゴリCD ORDER BY 明細CD) AS [行番号]
+, [店舗CD]
 , [カテゴリCD]
 , [明細CD]
 , [明細名称]
@@ -533,6 +533,217 @@ SQL;
             return 0;
         }
 
+    }
+
+    /**
+     * [M_営業日報内訳カテゴリ]更新処理。(VIEW03)
+     *
+     *
+     * @param array  $criteria       画面(VIEW03)からのリクエストデータ
+     * @param string $tenpoCode      店舗コード
+     * @param string $updateDateTime 更新日付
+     * @return int 登録したデータのレコード数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateInputCategory(array $criteria, string $tenpoCode, string $updateDateTime): int
+    {
+
+        if ($criteria['insertFlag']) {
+            //登録するデータが存在する場合
+            $this->deleteInputCategory($tenpoCode);
+            $rowCount = $this->insertInputCategory($criteria, $tenpoCode, $updateDateTime);
+            $this->deleteInputCategoryMeisai($tenpoCode);
+            $this->insertInputCategoryMeisai($criteria['createDateTime_loadLayerView03'], $tenpoCode, $updateDateTime);
+        } else {
+            //登録するデータが存在しない場合
+            $this->deleteInputCategory($tenpoCode);
+            $this->deleteInputCategoryMeisai($tenpoCode);
+            $rowCount = 0;
+        }
+        return $rowCount;
+    }
+
+    /**
+     * [M_営業日報内訳カテゴリ]事前削除処理(VIEW03更新時)
+     *
+     *
+     * @param string $tenpoCode 店舗コード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteInputCategory(string $tenpoCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[M_営業日報内訳カテゴリ]
+WHERE [dbo].[M_営業日報内訳カテゴリ].[企業CD] = :kigyoCode
+AND [dbo].[M_営業日報内訳カテゴリ].[店舗CD] = :tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        //SQL実行
+        $stmt->executeSql();
+
+    }
+
+    /**
+     * [M_営業日報内訳カテゴリ明細]事前削除処理(VIEW03更新時)
+     *
+     *
+     * @param string $tenpoCode 店舗コード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteInputCategoryMeisai(string $tenpoCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[M_営業日報内訳カテゴリ明細]
+WHERE [dbo].[M_営業日報内訳カテゴリ明細].[企業CD] = :kigyoCode
+AND [dbo].[M_営業日報内訳カテゴリ明細].[店舗CD] = :tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        //SQL実行
+        $stmt->executeSql();
+
+    }
+
+    /**
+     * [M_営業日報内訳カテゴリ]登録処理。(VIEW03更新時)
+     *
+     *
+     * @param array  $criteria       画面(VIEW03)からのリクエストデータ
+     * @param string $tenpoCode      店舗コード
+     * @param string $updateDateTime 更新日付
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertInputCategory(array $criteria, string $tenpoCode, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [dbo].[M_営業日報内訳カテゴリ]
+(
+[企業CD]
+,[店舗CD]
+,[カテゴリCD]
+,[カテゴリ名称]
+,[明細種区分]
+,[名称入力可否]
+,[件数入力可否]
+,[金額入力可否]
+,[表示順]
+,[画面表示可否]
+,[ユーザID]
+,[更新日付]
+)
+VALUES (:kigyoCode, :tenpoCode, :categoryCode, :categoryName, :meisaiType, :displayItemName, :displayItemCount, :displayItemPrice, :displayOrder, :displayControl, :userId, :updateDateTime)
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+
+        //SQLのVALUE部は置き換えを行う
+        $sqlValueList = '';
+        for ($idx = 0; $idx < $criteria['detailCount_loadLayerView03']; $idx++) {
+            if (!$criteria['delete_loadLayerView03_' . $idx]) {
+                //削除チェックがある行は飛ばす
+                //デフォルト値の追加によりチェックボックスの漏れを防止
+                $criteria += [
+                    'displayItemName_' . $idx                => '0',
+                    'displayItemCount_' . $idx               => '0',
+                    'displayItemPrice_' . $idx               => '0',
+                    'displayControl_loadLayerView03_' . $idx => '0',
+                ];
+                $index = str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                if ($sqlValueList) {
+                    $sqlValueList .= ',(:kigyoCode' . $index . ', :tenpoCode' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :meisaiType' . $index . ', :displayItemName' . $index . ', :displayItemCount' . $index . ', :displayItemPrice' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ', :userId' . $index . ', :updateDateTime' . $index . ')';
+                } else {
+                    $sqlValueList .= 'VALUES (:kigyoCode' . $index . ', :tenpoCode' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :meisaiType' . $index . ', :displayItemName' . $index . ', :displayItemCount' . $index . ', :displayItemPrice' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ', :userId' . $index . ', :updateDateTime' . $index . ')';
+                }
+                $parameterInfoList->addIntValue('kigyoCode' . $index, $this->getAspitSession()->workComCode());
+                $parameterInfoList->addIntValue('tenpoCode' . $index, $tenpoCode);
+                $parameterInfoList->addIntValue('categoryCode' . $index, $criteria['categoryCode_loadLayerView03_' . $idx]);
+                $parameterInfoList->addStrValue('categoryName' . $index, $criteria['categoryName_loadLayerView03_' . $idx]);
+                $parameterInfoList->addIntValue('meisaiType' . $index, $criteria['meisaiType_' . $idx]);
+                $parameterInfoList->addIntValue('displayItemName' . $index, $criteria['meisaiType_' . $idx] === '0' ? $criteria['displayItemName_' . $idx] : '0');
+                $parameterInfoList->addIntValue('displayItemCount' . $index, $criteria['meisaiType_' . $idx] === '0' ? $criteria['displayItemCount_' . $idx] : '0');
+                $parameterInfoList->addIntValue('displayItemPrice' . $index, $criteria['meisaiType_' . $idx] === '0' ? $criteria['displayItemPrice_' . $idx] : '0');
+                $parameterInfoList->addIntValue('displayOrder' . $index, $criteria['displayOrder_loadLayerView03_' . $idx] ?: 99);
+                $parameterInfoList->addIntValue('displayControl' . $index, $criteria['displayControl_loadLayerView03_' . $idx]);
+                $parameterInfoList->addStrValue('userId' . $index, $this->getAspitSession()->logonUserId());
+                $parameterInfoList->addStrValue('updateDateTime' . $index, $updateDateTime);
+            }
+        }
+        $sql = str_replace('VALUES (:kigyoCode, :tenpoCode, :categoryCode, :categoryName, :meisaiType, :displayItemName, :displayItemCount, :displayItemPrice, :displayOrder, :displayControl, :userId, :updateDateTime)', $sqlValueList, $sql);
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+
+        //SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_営業日報内訳カテゴリ明細]登録処理。(VIEW03更新時)
+     *
+     *
+     * @param string $createDateTime ワークの作成日時
+     * @param string $tenpoCode      店舗コード
+     * @param string $updateDateTime 更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertInputCategoryMeisai(string $createDateTime, string $tenpoCode, string $updateDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_営業日報内訳カテゴリ明細]
+(
+[企業CD]
+,[店舗CD]
+,[カテゴリCD]
+,[明細CD]
+,[明細名称]
+,[表示順]
+,[画面表示可否]
+,[ユーザID]
+,[更新日付]
+)
+SELECT
+[企業CD]
+,[店舗CD]
+,[カテゴリCD]
+,[明細CD]
+,[明細名称]
+,[表示順]
+,[画面表示可否]
+, :userId
+, :updateDateTime
+FROM [WM_営業日報内訳カテゴリ明細]
+WHERE [作成日時] = :createDateTime
+AND [AspitID] = :aspitId
+AND [企業CD] = :kigyoCode
+AND [店舗CD] = :tenpoCode
+AND EXISTS (
+SELECT * FROM [M_営業日報内訳カテゴリ]
+WHERE [M_営業日報内訳カテゴリ].[企業CD] = [WM_営業日報内訳カテゴリ明細].[企業CD]
+AND [M_営業日報内訳カテゴリ].[店舗CD] = [WM_営業日報内訳カテゴリ明細].[店舗CD]
+AND [M_営業日報内訳カテゴリ].[カテゴリCD] = [WM_営業日報内訳カテゴリ明細].[カテゴリCD]
+AND [明細種区分] = '2'
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+
+        //SQL実行
+        $stmt->executeSql();
     }
 
     /**
@@ -585,7 +796,7 @@ SQL;
     }
 
     /**
-     * 検索条件指定によるワークテーブル登録処理。
+     * [WM_営業日報内訳カテゴリ明細]登録処理。(VIEW04の一時保存)
      *
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
@@ -601,15 +812,15 @@ INSERT INTO [dbo].[WM_営業日報内訳カテゴリ明細]
 [作成日時]
 ,[AspitID]
 ,[企業CD]
-,[店舗CD]
 ,[行番号]
+,[店舗CD]
 ,[カテゴリCD]
 ,[明細CD]
 ,[明細名称]
 ,[表示順]
 ,[画面表示可否]
 )
-VALUES (:createDateTime, :aspitId, :kigyoCode, :tenpoCode, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)
+VALUES (:createDateTime, :aspitId, :kigyoCode, :indexNumber, :tenpoCode, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)
 SQL;
         $parameterInfoList = new ParameterInfoList();
         //SQLのVALUE部は置き換えを行う
@@ -617,25 +828,25 @@ SQL;
         for ($idx = 0; $idx < $criteria['detailCount_loadLayerView04']; $idx++) {
             if (!$criteria['delete_loadLayerView04_' . $idx]) {
                 //削除チェックがある行は飛ばす
+                $index = str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
                 if ($sqlValueList) {
-                    $sqlValueList .= ',(:createDateTime' . $idx . ', :aspitId' . $idx . ', :kigyoCode' . $idx . ', :tenpoCode' . $idx . ', :indexNumber' . $idx . ', :categoryCode' . $idx . ', :meisaiCode' . $idx . ', :meisaiName' . $idx . ', :displayOrder' . $idx . ', :displayControl' . $idx . ')';
+                    $sqlValueList .= ',(:createDateTime' . $index . ', :aspitId' . $index . ', :kigyoCode' . $index . ', :indexNumber' . $index . ', :tenpoCode' . $index . ', :categoryCode' . $index . ', :meisaiCode' . $index . ', :meisaiName' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ')';
                 } else {
-                    $sqlValueList .= 'VALUES (:createDateTime' . $idx . ', :aspitId' . $idx . ', :kigyoCode' . $idx . ', :tenpoCode' . $idx . ', :indexNumber' . $idx . ', :categoryCode' . $idx . ', :meisaiCode' . $idx . ', :meisaiName' . $idx . ', :displayOrder' . $idx . ', :displayControl' . $idx . ')';
+                    $sqlValueList .= 'VALUES (:createDateTime' . $index . ', :aspitId' . $index . ', :kigyoCode' . $index . ', :indexNumber' . $index . ', :tenpoCode' . $index . ', :categoryCode' . $index . ', :meisaiCode' . $index . ', :meisaiName' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ')';
                 }
-                $parameterInfoList->addStrValue('createDateTime' . $idx, $criteria['createDateTime']);
-                $parameterInfoList->addStrValue('aspitId' . $idx, $this->getAspitID());
-                $parameterInfoList->addIntValue('kigyoCode' . $idx, $this->getAspitSession()->workComCode());
-                $parameterInfoList->addIntValue('tenpoCode' . $idx, $criteria['tenpoCode_loadLayerView04']);
-                $parameterInfoList->addIntValue('indexNumber' . $idx, $criteria['index_loadLayerView04']);
-                $parameterInfoList->addIntValue('categoryCode' . $idx, $criteria['categoryCode_loadLayerView04']);
-                $parameterInfoList->addIntValue('meisaiCode' . $idx, $criteria['meisaiCode_loadLayerView04_' . $idx]);
-                $parameterInfoList->addStrValue('meisaiName' . $idx, $criteria['meisaiName_loadLayerView04_' . $idx]);
-                $parameterInfoList->addIntValue('displayOrder' . $idx, $criteria['displayOrder_loadLayerView04_' . $idx] ?: 99);
-                //$parameterInfoList->addIntValue('displayOrder' . $idx, $criteria['displayOrder_loadLayerView04_' . $idx]);
-                $parameterInfoList->addIntValue('displayControl' . $idx, $criteria['displayControl_loadLayerView04_' . $idx]);
+                $parameterInfoList->addStrValue('createDateTime' . $index, $criteria['createDateTime']);
+                $parameterInfoList->addStrValue('aspitId' . $index, $this->getAspitID());
+                $parameterInfoList->addIntValue('kigyoCode' . $index, $this->getAspitSession()->workComCode());
+                $parameterInfoList->addIntValue('indexNumber' . $index, $criteria['index_loadLayerView04']);
+                $parameterInfoList->addIntValue('tenpoCode' . $index, $criteria['tenpoCode_loadLayerView04']);
+                $parameterInfoList->addIntValue('categoryCode' . $index, $criteria['categoryCode_loadLayerView04']);
+                $parameterInfoList->addIntValue('meisaiCode' . $index, $criteria['meisaiCode_loadLayerView04_' . $idx]);
+                $parameterInfoList->addStrValue('meisaiName' . $index, $criteria['meisaiName_loadLayerView04_' . $idx]);
+                $parameterInfoList->addIntValue('displayOrder' . $index, $criteria['displayOrder_loadLayerView04_' . $idx] ?: 99);
+                $parameterInfoList->addIntValue('displayControl' . $index, $criteria['displayControl_loadLayerView04_' . $idx]);
             }
         }
-        $sql = str_replace('VALUES (:createDateTime, :aspitId, :kigyoCode, :tenpoCode, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)', $sqlValueList, $sql);
+        $sql = str_replace('VALUES (:createDateTime, :aspitId, :kigyoCode, :indexNumber, :tenpoCode, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)', $sqlValueList, $sql);
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
@@ -803,59 +1014,42 @@ SQL;
     }
 
     /**
-     * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
+     * [WM_営業日報内訳カテゴリ明細]更新処理。(VIEW03更新時)
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
+     * @param array  $requestData 画面からのリクエストデータ
+     * @param string $tenpoCode   店舗コード
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkByRequestData(string $createDateTime, array $requestData)
+    public function updateWorkByRequestData(array $requestData, string $tenpoCode)
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
- WHERE [作成日時] = :createDateTime
+UPDATE WM_営業日報内訳カテゴリ明細 SET
+[店舗CD] = :tenpoCode
+,[カテゴリCD] = :categoryCode
+WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
+ AND [企業CD] = :kigyoCode
+ AND [行番号] = :indexNumber
 SQL;
-        if (array_key_exists('key', $requestData)) {
-            $maxKey = (int)$requestData['key'];
-            for ($key = 0; $key <= $maxKey; $key++) {
-                //行番号の情報があるレコードを１行ずつ更新する
-                //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
-                $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
-                ];
 
-                if ($this->notEmpty($requestData['code_' . $key])) {
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
-                    //更新処理
-                    $stmt->executeSql();
-                }
+
+        for ($idx = 0; $idx < $requestData['detailCount_loadLayerView03']; $idx++) {
+            //VIEW03の入力データ１行分ずつ更新する
+            if (!$requestData['delete_loadLayerView03_' . $idx]) {
+                //削除チェックがある行はとばす
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('tenpoCode', $tenpoCode);
+                $stmt->bindIntValue('categoryCode', $requestData['categoryCode_loadLayerView03_' . $idx]);
+                $stmt->bindStrValue('createDateTime', $requestData['createDateTime_loadLayerView03']);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+                $stmt->bindIntValue('indexNumber', $idx);
+
+                //更新処理
+                $stmt->executeSql();
             }
         }
     }
