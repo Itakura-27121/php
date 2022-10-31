@@ -1055,6 +1055,148 @@ SQL;
     }
 
     /**
+     * [WM_営業日報内訳出力カテゴリ集計設定]作成処理。(VIEW05表示時)
+     *
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @param string $tenpoCode      店舗CD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function createWorkOutputCategorySettings(string $createDateTime, string $tenpoCode)
+    {
+        //事前削除
+        $this->deleteWorkOutputCategorySettings($createDateTime, $tenpoCode);
+        //INSERT実行
+        $this->insertWorkOutputCategorySettings($createDateTime, $tenpoCode);
+
+    }
+
+    /**
+     * [WM_営業日報内訳出力カテゴリ集計設定]事前削除処理(VIEW05表示時)
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @param string $tenpoCode      店舗CD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteWorkOutputCategorySettings(string $createDateTime, string $tenpoCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[WM_営業日報内訳出力カテゴリ集計設定]
+WHERE [dbo].[WM_営業日報内訳出力カテゴリ集計設定].[作成日時] = :createDateTime
+AND [dbo].[WM_営業日報内訳出力カテゴリ集計設定].[AspitID] = :aspitId
+AND [dbo].[WM_営業日報内訳出力カテゴリ集計設定].[企業CD] = :kigyoCode
+AND [dbo].[WM_営業日報内訳出力カテゴリ集計設定].[店舗CD] = :tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WM_営業日報内訳出力カテゴリ集計設定]登録処理(VIEW05表示時)
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @param string $tenpoCode      店舗CD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkOutputCategorySettings(string $createDateTime, string $tenpoCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [dbo].[WM_営業日報内訳出力カテゴリ集計設定]
+(
+[作成日時]
+,[AspitID]
+,[企業CD]
+,[行番号]
+,[店舗CD]
+,[出力カテゴリCD]
+,[集計明細CD]
+,[集計明細名称]
+,[カテゴリCD]
+)
+SELECT
+ :createDateTime AS [作成日時]
+, :aspitId AS [AspitID]
+, [M_営業日報内訳出力カテゴリ集計設定].[企業CD]
+, ROW_NUMBER () OVER (
+              PARTITION BY [M_営業日報内訳出力カテゴリ集計設定].[企業CD]
+             ,[M_営業日報内訳出力カテゴリ集計設定].[店舗CD]
+             ,[M_営業日報内訳出力カテゴリ集計設定].[出力カテゴリCD]
+             ORDER BY [M_営業日報内訳出力カテゴリ集計設定].[集計明細CD]
+             ) AS [行番号]
+, [M_営業日報内訳出力カテゴリ集計設定].[店舗CD]
+, [M_営業日報内訳出力カテゴリ集計設定].[出力カテゴリCD]
+, [M_営業日報内訳出力カテゴリ集計設定].[集計明細CD]
+, [集計明細名称]
+, [カテゴリCD]
+FROM [M_営業日報内訳出力カテゴリ集計設定] WITH(NOLOCK)
+LEFT JOIN [M_営業日報内訳出力カテゴリ集計設定対象]  WITH(NOLOCK)
+       ON [M_営業日報内訳出力カテゴリ集計設定].[企業CD] = [M_営業日報内訳出力カテゴリ集計設定対象].[企業CD]
+      AND [M_営業日報内訳出力カテゴリ集計設定].[店舗CD] = [M_営業日報内訳出力カテゴリ集計設定対象].[店舗CD]
+      AND [M_営業日報内訳出力カテゴリ集計設定].[出力カテゴリCD] = [M_営業日報内訳出力カテゴリ集計設定対象].[出力カテゴリCD]
+      AND [M_営業日報内訳出力カテゴリ集計設定].[集計明細CD] = [M_営業日報内訳出力カテゴリ集計設定対象].[集計明細CD]
+WHERE [M_営業日報内訳出力カテゴリ集計設定].[企業CD]=:kigyoCode
+AND [M_営業日報内訳出力カテゴリ集計設定].[店舗CD]=:tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 出力設定リストの取得処理。
+     *
+     * @param string $tenpoCode 店舗CD
+     * @return array 出力設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectOutputSettingList(string $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[出力カテゴリCD]
+,[POSデータ区分]
+,SUBSTRING(
+    (SELECT ',' + [集計明細名称]
+       FROM [M_営業日報内訳出力カテゴリ集計設定]
+      WHERE [M_営業日報内訳出力カテゴリ設定].[企業CD] = [M_営業日報内訳出力カテゴリ集計設定].[企業CD]
+        AND [M_営業日報内訳出力カテゴリ設定].[店舗CD] = [M_営業日報内訳出力カテゴリ集計設定].[店舗CD]
+        AND [M_営業日報内訳出力カテゴリ設定].[出力カテゴリCD] = [M_営業日報内訳出力カテゴリ集計設定].[出力カテゴリCD]
+        FOR XML PATH ('')
+    )
+    , 2
+    , 100
+) AS [集計明細名称]
+,[表示順]
+,[帳票出力可否]
+FROM [M_営業日報内訳出力カテゴリ設定] WITH (NOLOCK)
+WHERE [企業CD] = :kigyoCode
+  AND [店舗CD] = :tenpoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        //複数項目取得
+        return $stmt->selectArrayData();
+
+    }
+
+    /**
      * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること

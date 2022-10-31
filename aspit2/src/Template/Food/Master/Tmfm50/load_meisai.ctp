@@ -39,14 +39,14 @@ use App\View\AspitFoodView;
                         <div id="loadLayerView03_<?= h($key) ?>"
                              class="reset-criteria-button text-button loadLayerView03"
                              data-tenpo-code="<?= $row['店舗CD'] ?>">
-                            <?= $row['入力設定'] == "1" ? "設定済" : "未設定" ?>
+                            <?= $row['入力設定'] == "1" ? "設定有" : "設定無" ?>
                         </div>
                     </td>
                     <td class="<?= $row['店舗CD'] == "0" ? "outputSettings_0" : "outputSettings" ?>">
                         <div id="loadLayerView05_<?= h($key) ?>"
                              class="reset-criteria-button text-button loadLayerView05"
                              data-tenpo-code="<?= $row['店舗CD'] ?>">
-                            <?= $row['出力設定'] == "1" ? "設定済" : "未設定" ?>
+                            <?= $row['出力設定'] == "1" ? "設定有" : "設定無" ?>
                         </div>
                     </td>
                     <?php if ($row['店舗CD'] == "0"): ?>
