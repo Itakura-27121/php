@@ -266,7 +266,7 @@ class Tmfm50Controller extends BaseAspitMasterController
             //・ワークデータ更新
             if ($requestData['insertFlag']) {
                 $this->logger->debug('Tmfm50Controller->updateInputCategorySettings：[WM_営業日報内訳カテゴリ明細]ワークデータ更新');
-                $dao->updateWorkByRequestData($requestData, $tenpoCode);
+                $dao->updateWorkByRequestData($requestData);
             }
 
             //・トランザクションテーブルの更新
@@ -316,7 +316,7 @@ class Tmfm50Controller extends BaseAspitMasterController
         try {
             //・ワークデータ更新
             $this->logger->debug('Tmfm50Controller->updateOutputCategorySettings：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            //$dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
@@ -391,18 +391,26 @@ class Tmfm50Controller extends BaseAspitMasterController
      */
     public function loadLayerView05()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('出力設定登録用レイヤHTML読み込み処理');
         $this->logger->debug('Tmfm50Controller->loadLayerView05：出力設定登録用レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfm50Dao($this);
         $settingList = [];
+        $requestData = $this->request->getData();
+        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        if ($requestData['tenpoCode'] > 0) {
+            $tenpoName = $dao->selectTenpoName($requestData['tenpoCode']);
+        } else {
+            $tenpoName = '企業基本設定';
+        }
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //ワークテーブル作成
+            $dao->createWorkOutputCategorySettings($createDateTime, $requestData['tenpoCode']);
+            //画面表示に必要な情報の取得
+            $copyTenpoList = $dao->selectCopyTenpoList($requestData['tenpoCode']);
+            $settingList = $dao->selectOutputSettingList($requestData['tenpoCode']);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView05：出力設定登録用レイヤHTML読み込み処理エラー', $e);
@@ -410,8 +418,8 @@ class Tmfm50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        //CTPファイルの処理に渡す値を指定
+        $this->set(compact('resultCode', 'settingList', 'requestData', 'copyTenpoList', 'tenpoName', 'createDateTime'));
     }
 
     /**
@@ -430,7 +438,7 @@ class Tmfm50Controller extends BaseAspitMasterController
         $settingList = [];
         try {
             //画面表示に必要な情報の取得
-            $settingList = $dao->selectMeisaiSettingList($requestData['createDateTime'], $requestData['tenpoCode'], $requestData['categoryCode']);
+            $settingList = $dao->selectMeisaiSettingList($requestData['createDateTime'], $requestData['index']);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView04：事前明細項目登録用レイヤHTML読み込み処理エラー', $e);
