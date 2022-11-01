@@ -218,24 +218,76 @@ class Tafd20Controller extends BaseAspitUriageController
         $this->logger->debug('Tafd20Controller->update：明細登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['denpyoNo' => [], 'denpyoAdd' => []];
         $dao = new Tafd20Dao($this);
-        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tafd20Controller->update：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData) {
+                $kigyoCode = $this->getWorkComCode();
+                $tenpoCode = $requestData['tenpoCode'];
+                $targetDate = $requestData['targetDate'];
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+
+                // [A_営業日報内訳明細] の該当日のレコードを事前削除
+                $dao->deleteMeisai($kigyoCode, $tenpoCode, $targetDate);
+                $rowCount = 0;
+                foreach ($requestData['categoryId'] as $categoryId) {
+                    switch ($requestData['meisaiType_' . $categoryId]) {
+                        case '0': //明細種区分＝0:明細行追加
+                            if (array_key_exists('meisaiId_' . $categoryId, $requestData)) {
+                                //[A_営業日報内訳明細]へ1行ごとに登録する
+                                $rowCount += $dao->insertMeisaiList($requestData, $categoryId, $updateDateTime);
+                            } else {
+                                //[A_営業日報内訳明細]にヘッダー情報のみ登録する
+                                $rowCount += $dao->insertMeisaiHeader($requestData, $categoryId, $updateDateTime);
+                            }
+                            break;
+                        case '1': //明細種区分＝1:小口明細
+                            //[F_小口現金締F]締チェック
+                            $shimeDate = $dao->selectKoguchiFixedDate($kigyoCode, $tenpoCode);
+                            if ($shimeDate >= $targetDate) {
+                                throw new AspitException("小口現金締済です。{$shimeDate}以前の購入日での入力および修正はできません。");
+                            }
+                            if ($requestData['denpyoNo'] || $requestData['denpyoAdd']) {
+                                //[A_営業日報内訳明細]にヘッダー情報のみ登録する
+                                $rowCount += $dao->insertMeisaiHeader($requestData, $categoryId, $updateDateTime);
+                            }
+                            //既存伝票
+                            foreach ($requestData['denpyoNo'] as $denpyoNo) {
+                                // [F_小口現金出金F]のデータ確定済チェック
+                                if ($dao->selectKoguchiDenpyoIsFixed($kigyoCode, $tenpoCode, $targetDate, $denpyoNo)) {
+                                    throw new AspitException("小口現金確認済です。入力および修正はできません。。");
+                                }
+                                if (array_key_exists('koguchiIndex_' . $denpyoNo, $requestData)) {
+                                    //[F_小口現金出金F]へ1行ごとに登録する
+                                    $rowCount += $dao->insertKoguchiList($requestData, $denpyoNo, $updateDateTime);
+                                } else {
+                                    //[F_小口現金出金F]にヘッダー情報のみ登録する
+                                    $rowCount += $dao->insertKoguchiHeader($requestData, $denpyoNo, $updateDateTime);
+                                }
+                            }
+                            //新規伝票
+                            foreach ($requestData['denpyoAdd'] as $denpyoIndex) {
+                                if (array_key_exists('koguchiAddIndex_' . $denpyoIndex, $requestData)) {
+                                    //[F_小口現金出金F]へ1行ごとに登録する
+                                    $rowCount += $dao->insertKoguchiNewList($requestData, $denpyoIndex, $updateDateTime);
+                                }
+                            }
+                            break;
+                        case '2': //明細種区分＝2:事前明細項目設定
+                            if (array_key_exists('meisaiId_' . $categoryId, $requestData)) {
+                                //[A_営業日報内訳明細]へ1行ごとに登録する
+                                $rowCount += $dao->insertMeisaiList($requestData, $categoryId, $updateDateTime);
+                            } else {
+                                //[A_営業日報内訳明細]にヘッダー情報のみ登録する
+                                $rowCount += $dao->insertMeisaiHeader($requestData, $categoryId, $updateDateTime);
+                            }
+                            break;
+                    }
+                }
+                return $rowCount;
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {

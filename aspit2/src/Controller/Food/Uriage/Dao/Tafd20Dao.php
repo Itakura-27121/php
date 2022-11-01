@@ -600,6 +600,46 @@ SQL;
 
     //region updateメソッドでの利用を想定したサンプルメソッド
 
+    public function deleteMeisai(string $kigyoCode, string $tenpoCode, string $targetDate)
+    {
+    }
+
+    public function insertMeisaiList(array $requestData, string $categoryId, string $updateDateTime): int
+    {
+        return 1;
+    }
+
+    public function insertMeisaiHeader(array $requestData, string $categoryId, string $updateDateTime): int
+    {
+        return 1;
+    }
+
+    public function selectKoguchiFixedDate(string $kigyoCode, string $tenpoCode): string
+    {
+        return '0000/00/00';
+    }
+
+    public function selectKoguchiDenpyoIsFixed(string $kigyoCode, string $tenpoCode, string $targetDate, string $denpyoNo): bool
+    {
+        return false;
+    }
+
+    public function insertKoguchiList(array $requestData, string $denpyoNo, string $updateDateTime): int
+    {
+        return 1;
+    }
+
+    public function insertKoguchiHeader(array $requestData, string $denpyoNo, string $updateDateTime): int
+    {
+        return 1;
+    }
+
+    public function insertKoguchiNewList(array $requestData, string $denpyoIndex, string $updateDateTime): int
+    {
+        return 1;
+    }
+
+
     /**
      * [Z_プロトタイプ設定]のレコード更新処理。
      *
