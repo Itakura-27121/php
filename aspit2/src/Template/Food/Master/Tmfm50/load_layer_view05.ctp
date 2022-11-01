@@ -100,7 +100,7 @@ use App\View\AspitFoodView;
                         <td>
                             <div class="flexbox-space-between">
                                 <div
-                                    id="meisaiName_<?= h($key) ?>"><?= str_replace(',', '<br>', h($row['集計明細名称'])) ?></div>
+                                    id="meisaiName_loadLayerView05_<?= h($key) ?>"><?= str_replace(',', '<br>', h($row['集計明細名称'])) ?></div>
                                 <div id="loadLayerView06_<?= h($key) ?>"
                                      class="reset-criteria-button text-button loadLayerView06">
                                     設定
@@ -140,7 +140,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('', 2, ['class' => 'sub-displayOrder numeric-2']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->checkbox('', ['class' => 'sub-delete delete_loadLayerView03']); ?>
+                        <?= $this->AspitFood->checkbox('', ['class' => 'sub-delete delete_loadLayerView05']); ?>
                     </td>
                 </tr>
                 </tbody>
@@ -154,6 +154,8 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
+        <input type="hidden" name="tenpoCode_loadLayerView05" id="tenpoCode_loadLayerView05"
+               value="<?= h($requestData['tenpoCode']) ?>"/>
         <input type="hidden" name="detailCount_loadLayerView05" id="detailCount_loadLayerView05"
                value="<?= h(count($settingList)) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>

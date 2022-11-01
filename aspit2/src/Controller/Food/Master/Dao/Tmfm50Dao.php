@@ -385,12 +385,11 @@ SQL;
      * 入力設定_明細設定のデータ取得処理。
      *
      * @param string $createDateTime 作成日時
-     * @param string $tenpoCode      店舗CD
-     * @param string $categoryCode   カテゴリCD
+     * @param string $indexNumber   行番号
      * @return array 明細設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMeisaiSettingList(string $createDateTime, string $tenpoCode, string $categoryCode): array
+    public function selectMeisaiSettingList(string $createDateTime, string $indexNumber): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -402,18 +401,14 @@ SELECT
 FROM [dbo].[WM_営業日報内訳カテゴリ明細] WITH(NOLOCK)
 WHERE 作成日時 = :createDateTime
 AND AspitID = :aspitId
-AND 企業CD = :kigyoCode
-AND 店舗CD = :tenpoCode
-AND カテゴリCD = :categoryCode
+AND 行番号 = :indexNumber
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindIntValue('categoryCode', $categoryCode);
+        $stmt->bindIntValue('indexNumber', $indexNumber);
         //複数項目取得
         return $stmt->selectArrayData();
 
@@ -430,7 +425,7 @@ SQL;
     public function createWorkCategoryMeisai(string $createDateTime, string $tenpoCode)
     {
         //事前削除
-        $this->deleteWorkCategoryMeisai($createDateTime, $tenpoCode);
+        $this->deleteWorkCategoryMeisai($createDateTime);
         //INSERT実行
         $this->insertWorkCategoryMeisai($createDateTime, $tenpoCode);
 
@@ -440,25 +435,20 @@ SQL;
      * [WM_営業日報内訳カテゴリ明細]事前削除処理(VIEW03表示時)
      *
      * @param string $createDateTime ワーク作成日時
-     * @param string $tenpoCode      店舗CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteWorkCategoryMeisai(string $createDateTime, string $tenpoCode)
+    public function deleteWorkCategoryMeisai(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [dbo].[WM_営業日報内訳カテゴリ明細]
 WHERE [dbo].[WM_営業日報内訳カテゴリ明細].[作成日時] = :createDateTime
 AND [dbo].[WM_営業日報内訳カテゴリ明細].[AspitID] = :aspitId
-AND [dbo].[WM_営業日報内訳カテゴリ明細].[企業CD] = :kigyoCode
-AND [dbo].[WM_営業日報内訳カテゴリ明細].[店舗CD] = :tenpoCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
         //SQL実行
         $stmt->executeSql();
     }
@@ -478,9 +468,7 @@ INSERT INTO [dbo].[WM_営業日報内訳カテゴリ明細]
 (
 [作成日時]
 ,[AspitID]
-,[企業CD]
 ,[行番号]
-,[店舗CD]
 ,[カテゴリCD]
 ,[明細CD]
 ,[明細名称]
@@ -490,9 +478,7 @@ INSERT INTO [dbo].[WM_営業日報内訳カテゴリ明細]
 SELECT
  :createDateTime AS [作成日時]
 , :aspitId AS [AspitID]
-, [企業CD]
-, ROW_NUMBER () OVER (PARTITION BY 企業CD,店舗CD,カテゴリCD ORDER BY 明細CD) AS [行番号]
-, [店舗CD]
+, DENSE_RANK () OVER (PARTITION BY 企業CD,店舗CD ORDER BY カテゴリCD) [行番号]
 , [カテゴリCD]
 , [明細CD]
 , [明細名称]
@@ -547,20 +533,9 @@ SQL;
      */
     public function updateInputCategory(array $criteria, string $tenpoCode, string $updateDateTime): int
     {
-
-        if ($criteria['insertFlag']) {
-            //登録するデータが存在する場合
-            $this->deleteInputCategory($tenpoCode);
-            $rowCount = $this->insertInputCategory($criteria, $tenpoCode, $updateDateTime);
-            $this->deleteInputCategoryMeisai($tenpoCode);
-            $this->insertInputCategoryMeisai($criteria['createDateTime_loadLayerView03'], $tenpoCode, $updateDateTime);
-        } else {
-            //登録するデータが存在しない場合
-            $this->deleteInputCategory($tenpoCode);
-            $this->deleteInputCategoryMeisai($tenpoCode);
-            $rowCount = 0;
-        }
-        return $rowCount;
+        $this->deleteInputCategory($tenpoCode);
+        $this->deleteInputCategoryMeisai($tenpoCode);
+        return $this->insertInputCategory($criteria, $tenpoCode, $updateDateTime);
     }
 
     /**
@@ -623,6 +598,12 @@ SQL;
      */
     private function insertInputCategory(array $criteria, string $tenpoCode, string $updateDateTime): int
     {
+
+        if (!$criteria['insertFlag']) {
+            //登録するデータが存在しない場合
+            return 0;
+        }
+
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [dbo].[M_営業日報内訳カテゴリ]
@@ -680,9 +661,13 @@ SQL;
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
-
         //SQL実行
-        return $stmt->executeSql();
+        $rowCount = $stmt->executeSql();
+
+        //[M_営業日報内訳カテゴリ明細]登録処理
+        $this->insertInputCategoryMeisai($criteria['createDateTime_loadLayerView03'], $tenpoCode, $updateDateTime);
+
+        return $rowCount;
     }
 
     /**
@@ -711,36 +696,32 @@ INSERT INTO [M_営業日報内訳カテゴリ明細]
 ,[更新日付]
 )
 SELECT
-[企業CD]
-,[店舗CD]
-,[カテゴリCD]
-,[明細CD]
-,[明細名称]
-,[表示順]
-,[画面表示可否]
+[M_営業日報内訳カテゴリ].[企業CD]
+,[M_営業日報内訳カテゴリ].[店舗CD]
+,[WM_営業日報内訳カテゴリ明細].[カテゴリCD]
+,[WM_営業日報内訳カテゴリ明細].[明細CD]
+,[WM_営業日報内訳カテゴリ明細].[明細名称]
+,[WM_営業日報内訳カテゴリ明細].[表示順]
+,[WM_営業日報内訳カテゴリ明細].[画面表示可否]
 , :userId
 , :updateDateTime
-FROM [WM_営業日報内訳カテゴリ明細]
-WHERE [作成日時] = :createDateTime
-AND [AspitID] = :aspitId
-AND [企業CD] = :kigyoCode
-AND [店舗CD] = :tenpoCode
-AND EXISTS (
-SELECT * FROM [M_営業日報内訳カテゴリ]
-WHERE [M_営業日報内訳カテゴリ].[企業CD] = [WM_営業日報内訳カテゴリ明細].[企業CD]
-AND [M_営業日報内訳カテゴリ].[店舗CD] = [WM_営業日報内訳カテゴリ明細].[店舗CD]
-AND [M_営業日報内訳カテゴリ].[カテゴリCD] = [WM_営業日報内訳カテゴリ明細].[カテゴリCD]
-AND [明細種区分] = '2'
-)
+FROM [M_営業日報内訳カテゴリ]
+INNER JOIN [WM_営業日報内訳カテゴリ明細]
+ON [WM_営業日報内訳カテゴリ明細].[カテゴリCD] = [M_営業日報内訳カテゴリ].[カテゴリCD]
+WHERE  [M_営業日報内訳カテゴリ].[企業CD] = :kigyoCode
+AND [M_営業日報内訳カテゴリ].[店舗CD] = :tenpoCode
+AND [M_営業日報内訳カテゴリ].[明細種区分] = 2
+AND [WM_営業日報内訳カテゴリ明細].[作成日時] = :createDateTime
+AND [WM_営業日報内訳カテゴリ明細].[AspitID] = :aspitId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
 
         //SQL実行
         $stmt->executeSql();
@@ -780,17 +761,13 @@ SQL;
 DELETE FROM [dbo].[WM_営業日報内訳カテゴリ明細]
 WHERE [dbo].[WM_営業日報内訳カテゴリ明細].[作成日時] = :createDateTime
 AND [dbo].[WM_営業日報内訳カテゴリ明細].[AspitID] = :aspitId
-AND [dbo].[WM_営業日報内訳カテゴリ明細].[企業CD] = :kigyoCode
-AND [dbo].[WM_営業日報内訳カテゴリ明細].[店舗CD] = :tenpoCode
-AND [dbo].[WM_営業日報内訳カテゴリ明細].[カテゴリCD] = :categoryCode
+AND [dbo].[WM_営業日報内訳カテゴリ明細].[行番号] = :indexNumber
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $criteria['tenpoCode_loadLayerView04']);
-        $stmt->bindIntValue('categoryCode', $criteria['categoryCode_loadLayerView04']);
+        $stmt->bindIntValue('indexNumber', $criteria['index_loadLayerView04']);
         //SQL実行
         $stmt->executeSql();
     }
@@ -811,16 +788,14 @@ INSERT INTO [dbo].[WM_営業日報内訳カテゴリ明細]
 (
 [作成日時]
 ,[AspitID]
-,[企業CD]
 ,[行番号]
-,[店舗CD]
 ,[カテゴリCD]
 ,[明細CD]
 ,[明細名称]
 ,[表示順]
 ,[画面表示可否]
 )
-VALUES (:createDateTime, :aspitId, :kigyoCode, :indexNumber, :tenpoCode, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)
+VALUES (:createDateTime, :aspitId, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)
 SQL;
         $parameterInfoList = new ParameterInfoList();
         //SQLのVALUE部は置き換えを行う
@@ -830,15 +805,13 @@ SQL;
                 //削除チェックがある行は飛ばす
                 $index = str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
                 if ($sqlValueList) {
-                    $sqlValueList .= ',(:createDateTime' . $index . ', :aspitId' . $index . ', :kigyoCode' . $index . ', :indexNumber' . $index . ', :tenpoCode' . $index . ', :categoryCode' . $index . ', :meisaiCode' . $index . ', :meisaiName' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ')';
+                    $sqlValueList .= ',(:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :categoryCode' . $index . ', :meisaiCode' . $index . ', :meisaiName' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ')';
                 } else {
-                    $sqlValueList .= 'VALUES (:createDateTime' . $index . ', :aspitId' . $index . ', :kigyoCode' . $index . ', :indexNumber' . $index . ', :tenpoCode' . $index . ', :categoryCode' . $index . ', :meisaiCode' . $index . ', :meisaiName' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ')';
+                    $sqlValueList .= 'VALUES (:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :categoryCode' . $index . ', :meisaiCode' . $index . ', :meisaiName' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ')';
                 }
                 $parameterInfoList->addStrValue('createDateTime' . $index, $criteria['createDateTime']);
                 $parameterInfoList->addStrValue('aspitId' . $index, $this->getAspitID());
-                $parameterInfoList->addIntValue('kigyoCode' . $index, $this->getAspitSession()->workComCode());
                 $parameterInfoList->addIntValue('indexNumber' . $index, $criteria['index_loadLayerView04']);
-                $parameterInfoList->addIntValue('tenpoCode' . $index, $criteria['tenpoCode_loadLayerView04']);
                 $parameterInfoList->addIntValue('categoryCode' . $index, $criteria['categoryCode_loadLayerView04']);
                 $parameterInfoList->addIntValue('meisaiCode' . $index, $criteria['meisaiCode_loadLayerView04_' . $idx]);
                 $parameterInfoList->addStrValue('meisaiName' . $index, $criteria['meisaiName_loadLayerView04_' . $idx]);
@@ -846,7 +819,7 @@ SQL;
                 $parameterInfoList->addIntValue('displayControl' . $index, $criteria['displayControl_loadLayerView04_' . $idx]);
             }
         }
-        $sql = str_replace('VALUES (:createDateTime, :aspitId, :kigyoCode, :indexNumber, :tenpoCode, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)', $sqlValueList, $sql);
+        $sql = str_replace('VALUES (:createDateTime, :aspitId, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)', $sqlValueList, $sql);
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
@@ -1018,34 +991,29 @@ SQL;
      *
      *
      * @param array  $requestData 画面からのリクエストデータ
-     * @param string $tenpoCode   店舗コード
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkByRequestData(array $requestData, string $tenpoCode)
+    public function updateWorkByRequestData(array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
 UPDATE WM_営業日報内訳カテゴリ明細 SET
-[店舗CD] = :tenpoCode
-,[カテゴリCD] = :categoryCode
+[カテゴリCD] = :categoryCode
 WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [企業CD] = :kigyoCode
  AND [行番号] = :indexNumber
 SQL;
 
 
         for ($idx = 0; $idx < $requestData['detailCount_loadLayerView03']; $idx++) {
             //VIEW03の入力データ１行分ずつ更新する
-            if (!$requestData['delete_loadLayerView03_' . $idx]) {
-                //削除チェックがある行はとばす
+            if (!$requestData['delete_loadLayerView03_' . $idx] && $requestData['meisaiType_' . $idx] === 2) {
+                //削除チェックがなく、「明細種類：事前明細項目設定」を選択している行のみ更新
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('tenpoCode', $tenpoCode);
                 $stmt->bindIntValue('categoryCode', $requestData['categoryCode_loadLayerView03_' . $idx]);
                 $stmt->bindStrValue('createDateTime', $requestData['createDateTime_loadLayerView03']);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
-                $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
                 $stmt->bindIntValue('indexNumber', $idx);
 
                 //更新処理
@@ -1065,7 +1033,7 @@ SQL;
     public function createWorkOutputCategorySettings(string $createDateTime, string $tenpoCode)
     {
         //事前削除
-        $this->deleteWorkOutputCategorySettings($createDateTime, $tenpoCode);
+        $this->deleteWorkOutputCategorySettings($createDateTime);
         //INSERT実行
         $this->insertWorkOutputCategorySettings($createDateTime, $tenpoCode);
 
@@ -1075,25 +1043,20 @@ SQL;
      * [WM_営業日報内訳出力カテゴリ集計設定]事前削除処理(VIEW05表示時)
      *
      * @param string $createDateTime ワーク作成日時
-     * @param string $tenpoCode      店舗CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteWorkOutputCategorySettings(string $createDateTime, string $tenpoCode)
+    public function deleteWorkOutputCategorySettings(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [dbo].[WM_営業日報内訳出力カテゴリ集計設定]
 WHERE [dbo].[WM_営業日報内訳出力カテゴリ集計設定].[作成日時] = :createDateTime
 AND [dbo].[WM_営業日報内訳出力カテゴリ集計設定].[AspitID] = :aspitId
-AND [dbo].[WM_営業日報内訳出力カテゴリ集計設定].[企業CD] = :kigyoCode
-AND [dbo].[WM_営業日報内訳出力カテゴリ集計設定].[店舗CD] = :tenpoCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
         //SQL実行
         $stmt->executeSql();
     }
@@ -1113,9 +1076,7 @@ INSERT INTO [dbo].[WM_営業日報内訳出力カテゴリ集計設定]
 (
 [作成日時]
 ,[AspitID]
-,[企業CD]
 ,[行番号]
-,[店舗CD]
 ,[出力カテゴリCD]
 ,[集計明細CD]
 ,[集計明細名称]
@@ -1124,14 +1085,7 @@ INSERT INTO [dbo].[WM_営業日報内訳出力カテゴリ集計設定]
 SELECT
  :createDateTime AS [作成日時]
 , :aspitId AS [AspitID]
-, [M_営業日報内訳出力カテゴリ集計設定].[企業CD]
-, ROW_NUMBER () OVER (
-              PARTITION BY [M_営業日報内訳出力カテゴリ集計設定].[企業CD]
-             ,[M_営業日報内訳出力カテゴリ集計設定].[店舗CD]
-             ,[M_営業日報内訳出力カテゴリ集計設定].[出力カテゴリCD]
-             ORDER BY [M_営業日報内訳出力カテゴリ集計設定].[集計明細CD]
-             ) AS [行番号]
-, [M_営業日報内訳出力カテゴリ集計設定].[店舗CD]
+, DENSE_RANK () OVER (PARTITION BY [M_営業日報内訳出力カテゴリ集計設定].[企業CD],[M_営業日報内訳出力カテゴリ集計設定].[店舗CD] ORDER BY [M_営業日報内訳出力カテゴリ集計設定].[出力カテゴリCD]) [行番号]
 , [M_営業日報内訳出力カテゴリ集計設定].[出力カテゴリCD]
 , [M_営業日報内訳出力カテゴリ集計設定].[集計明細CD]
 , [集計明細名称]
