@@ -26,7 +26,12 @@ $categoryId = 0
         <?php foreach ($meisaiDataList as $categoryId => $categoryData): ?>
             <?php
             $categoryInfo = $categoryData[0];
+            $meisaiId = 0
             ?>
+            <input type="hidden" name="categoryId[]" value="<?= h($categoryId) ?>"/>
+            <input type="hidden" name="categoryCode_<?= $categoryId ?>" value="<?= h($categoryInfo['カテゴリCD']) ?>"/>
+            <input type="hidden" name="categoryName_<?= $categoryId ?>" value="<?= h($categoryInfo['カテゴリ名称']) ?>"/>
+            <input type="hidden" name="meisaiType_<?= $categoryId ?>" value="<?= h($categoryInfo['明細種区分']) ?>"/>
             <?php switch ($categoryInfo['明細種区分']):
                 case 0: /*▼▼▼ 明細種区分＝0:明細行追加 ▼▼▼*/ ?>
                     <table class="detail-table table-category"
@@ -50,6 +55,7 @@ $categoryId = 0
                             <?php if ($meisaiId > 0): ?>
                                 <tr>
                                     <td class="main-data">
+                                        <input type="hidden" name="meisaiId_<?= $categoryId ?>[]" value="<?= h($meisaiId) ?>"/>
                                         <div class="flexbox-space-between">
                                             <div>
                                                 <?php if ($categoryInfo['名称入力可否']): ?>
@@ -92,208 +98,8 @@ $categoryId = 0
                             <td colspan="3">
                                 <div class="flexbox-space-between total-data">
                                     <div class="request-action-button text-button action-add-row"
-                                         data-category-id="<?= $categoryId ?>">
-                                        行追加
-                                    </div>
-                                    <div>
-                                            <span class="meisai-count-container">
-                                                合計 <span class="total-count">0</span> 件
-                                            </span>
-                                        <span class="meisai-price-container">
-                                                <?php if ($categoryInfo['金額入力可否']): ?>
-                                                    <span class="total-price">0</span> 円
-                                                <?php endif; ?>
-                                            </span>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                        </tfoot>
-                    </table>
-                    <?php break; /*▲▲▲ 明細種区分＝0:明細行追加 ▲▲▲*/ ?>
-                <?php case 1: /*▼▼▼ 明細種区分＝1:小口明細 ▼▼▼*/ ?>
-                    <table class="detail-table table-category"
-                           data-category-id="<?= $categoryId ?>"
-                           data-meisai-kubun="1">
-                        <thead>
-                        <tr>
-                            <td class="main-data"><?= $categoryData[0]['カテゴリ名称'] ?></td>
-                            <td class="remarks">品目</td>
-                            <td class="delete-row">行削除</td>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <?php
-                        $koguchiDenpyoList = $categoryData[0]['小口伝票'];
-                        ?>
-                        <?php foreach ($koguchiDenpyoList as $denpyoNo => $koguchiDenpyo): ?>
-                            <tr class="koguchi-denpyo-row koguchi-denpyo-<?= h($denpyoNo) ?>"
-                                data-selector="koguchi-denpyo-<?= h($denpyoNo) ?>">
-                                <td colspan="3" class="table-cell-left">
-                                    <?= $this->AspitFood->text('koguchiBuyFrom_' . $denpyoNo, 100,
-                                        ['val' => h($koguchiDenpyo[0]['購入先名']), 'class' => 'koguchiBuyFrom']); ?>
-                                    <span class="label-denpyo-no">（伝票番号：<?= h($denpyoNo) ?>）</span>
-                                    <div class="request-action-button text-button action-add-koguchi-meisai">
-                                        明細追加
-                                    </div>
-                                </td>
-                            </tr>
-                            <?php foreach ($koguchiDenpyo as $denpyoMeisai): ?>
-                                <?php
-                                $rowNumber = $denpyoMeisai['行番号'];
-                                ?>
-                                <tr class="koguchi-denpyo-<?= h($denpyoNo) ?>">
-                                    <td class="main-data">
-                                        <div class="flexbox-space-between">
-                                            <?= $this->AspitFood->select('koguchiKamoku_' . $denpyoNo . '_' . $rowNumber, $kamokuList,
-                                                ['val' => $denpyoMeisai['科目CD'], 'class' => 'koguchiKamoku']); ?>
-                                            <div>
-                                                    <span class="meisai-count-container">
-                                                        <?= $this->AspitFood->text('koguchiAmount_' . $denpyoNo . '_' . $rowNumber, 7,
-                                                            ['val' => $denpyoMeisai['数量'], 'class' => 'koguchiAmount numeric-7']); ?>
-                                                    </span>
-                                                <span class="meisai-price-container">
-                                                        <?= $this->AspitFood->text('koguchiPrice_' . $denpyoNo . '_' . $rowNumber, 10,
-                                                            ['val' => $denpyoMeisai['金額'], 'class' => 'koguchiPrice numeric-10']); ?>
-                                                        円
-                                                    </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="remarks">
-                                        <?= $this->AspitFood->text('koguchiItem_' . $denpyoNo . '_' . $rowNumber, 100,
-                                            ['val' => $denpyoMeisai['品目'], 'class' => 'koguchiItem width-full']); ?>
-                                    </td>
-                                    <td class="delete-row">
-                                        <div class="request-action-button text-button action-delete-row">
-                                            行削除
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php endforeach; ?>
-                        </tbody>
-                        <tfoot>
-                        <tr>
-                            <td colspan="3">
-                                <div class="flexbox-space-between total-data">
-                                    <div class="request-action-button text-button action-add-koguchi-denpyo"
-                                         data-index="0">
-                                        伝票追加
-                                    </div>
-                                    <div>
-                                            <span class="meisai-count-container">
-                                                合計 <span class="total-amount">0</span> 件
-                                            </span>
-                                        <span class="meisai-price-container">
-                                                <span class="total-price">0</span> 円
-                                            </span>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                        </tfoot>
-                    </table>
-                    <?php break; /*▲▲▲ 明細種区分＝1:小口明細 ▲▲▲*/ ?>
-                <?php case 2: /*▼▼▼ 明細種区分＝2:事前明細項目設定 ▼▼▼*/ ?>
-                    <table class="detail-table table-category"
-                           data-category-id="<?= $categoryId ?>"
-                           data-meisai-kubun="2"
-                           data-count-editable="0">
-                        <thead>
-                        <tr>
-                            <td class="main-data"><?= $categoryInfo['カテゴリ名称'] ?></td>
-                            <td class="remarks">備考</td>
-                            <td class="delete-row"></td>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <?php foreach ($categoryData as $meisaiData): ?>
-                            <?php
-                            $meisaiId = $meisaiData['明細ID'];
-                            ?>
-                            <tr>
-                                <td class="main-data">
-                                    <div class="flexbox-space-between">
-                                        <div>
-                                            <?= $this->AspitFood->text('meisaiName_' . $categoryId . '_' . $meisaiId, 40,
-                                                ['val' => $meisaiData['明細名称'], 'class' => 'meisaiName']); ?>
-                                        </div>
-                                        <div>
-                                                <span class="meisai-count-container">
-                                                </span>
-                                            <span class="meisai-price-container">
-                                                    <?= $this->AspitFood->text('meisaiPrice_' . $categoryId . '_' . $meisaiId, 10,
-                                                        ['val' => $meisaiData['明細金額'], 'class' => 'meisaiPrice numeric-10']); ?>
-                                                    円
-                                                </span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="remarks">
-                                    <?= $this->AspitFood->text('meisaiRemarks_' . $categoryId . '_' . $meisaiId, 100,
-                                        ['val' => $meisaiData['備考'], 'class' => 'meisaiRemarks width-full']); ?>
-                                </td>
-                                <td class="delete-row">
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                        <tfoot>
-                        <tr>
-                            <td colspan="3">
-                                <div class="flexbox-space-between total-data">
-                                    <div></div>
-                                    <div>
-                                            <span class="meisai-count-container">
-                                                合計 <span class="total-count">0</span> 件
-                                            </span>
-                                        <span class="meisai-price-container">
-                                                <span class="total-price">0</span> 円
-                                            </span>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                        </tfoot>
-                    </table>
-                    <?php break; /*▲▲▲ 明細種区分＝2:事前明細項目設定 ▲▲▲*/ ?>
-                <?php default: ?>
-                    <?php break; ?>
-                <?php endswitch; ?>
-        <?php endforeach; ?>
-    </div>
-<?php endif; ?>
-<?php if ($masterDataList): ?>
-    <div id="masterArea">
-        <?php foreach ($masterDataList as $categoryCode => $categoryData): ?>
-            <?php
-            $categoryInfo = $categoryData[0];
-            $categoryId++;
-            ?>
-            <?php switch ($categoryInfo['明細種区分']):
-                case 0: /*▼▼▼ 明細種区分＝0:明細行追加 ▼▼▼*/ ?>
-                    <table class="detail-table table-category"
-                           data-category-id="<?= $categoryId ?>"
-                           data-meisai-kubun="0"
-                           data-name-editable="<?= $categoryInfo['名称入力可否'] ?>"
-                           data-count-editable="<?= $categoryInfo['件数入力可否'] ?>"
-                           data-price-editable="<?= $categoryInfo['金額入力可否'] ?>">
-                        <thead>
-                        <tr>
-                            <td class="main-data"><?= $categoryInfo['カテゴリ名称'] ?></td>
-                            <td class="remarks">備考</td>
-                            <td class="delete-row">行削除</td>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        </tbody>
-                        <tfoot>
-                        <tr>
-                            <td colspan="3">
-                                <div class="flexbox-space-between total-data">
-                                    <div class="request-action-button text-button action-add-row"
-                                         data-category-id="<?= $categoryId ?>">
+                                         data-category-id="<?= $categoryId ?>"
+                                         data-index="<?= $meisaiId ?>">
                                         行追加
                                     </div>
                                     <div>
@@ -331,10 +137,12 @@ $categoryId = 0
                             <tr class="koguchi-denpyo-row koguchi-denpyo-<?= h($denpyoNo) ?>"
                                 data-selector="koguchi-denpyo-<?= h($denpyoNo) ?>">
                                 <td colspan="3" class="table-cell-left">
+                                    <input type="hidden" name="denpyoNo[]" value="<?= h($denpyoNo) ?>"/>
                                     <?= $this->AspitFood->text('koguchiBuyFrom_' . $denpyoNo, 100,
                                         ['val' => h($koguchiDenpyo[0]['購入先名']), 'class' => 'koguchiBuyFrom']); ?>
                                     <span class="label-denpyo-no">（伝票番号：<?= h($denpyoNo) ?>）</span>
-                                    <div class="request-action-button text-button action-add-koguchi-meisai">
+                                    <div class="request-action-button text-button action-add-koguchi-meisai"
+                                         data-denpyo-index="<?= h($denpyoNo) ?>" data-is-add="false">
                                         明細追加
                                     </div>
                                 </td>
@@ -345,6 +153,216 @@ $categoryId = 0
                                 ?>
                                 <tr class="koguchi-denpyo-<?= h($denpyoNo) ?>">
                                     <td class="main-data">
+                                        <input type="hidden" name="koguchiIndex_<?= $denpyoNo ?>[]" value="<?= h($rowNumber) ?>"/>
+                                        <div class="flexbox-space-between">
+                                            <?= $this->AspitFood->select('koguchiKamoku_' . $denpyoNo . '_' . $rowNumber, $kamokuList,
+                                                ['val' => $denpyoMeisai['科目CD'], 'class' => 'koguchiKamoku']); ?>
+                                            <div>
+                                                <span class="meisai-count-container">
+                                                    <?= $this->AspitFood->text('koguchiAmount_' . $denpyoNo . '_' . $rowNumber, 7,
+                                                        ['val' => $denpyoMeisai['数量'], 'class' => 'koguchiAmount numeric-7']); ?>
+                                                </span>
+                                                <span class="meisai-price-container">
+                                                    <?= $this->AspitFood->text('koguchiPrice_' . $denpyoNo . '_' . $rowNumber, 10,
+                                                        ['val' => $denpyoMeisai['金額'], 'class' => 'koguchiPrice numeric-10']); ?>
+                                                    円
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="remarks">
+                                        <?= $this->AspitFood->text('koguchiItem_' . $denpyoNo . '_' . $rowNumber, 100,
+                                            ['val' => $denpyoMeisai['品目'], 'class' => 'koguchiItem width-full']); ?>
+                                    </td>
+                                    <td class="delete-row">
+                                        <div class="request-action-button text-button action-delete-row">
+                                            行削除
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endforeach; ?>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <td colspan="3">
+                                <div class="flexbox-space-between total-data">
+                                    <div class="request-action-button text-button action-add-koguchi-denpyo"
+                                         data-index="0">
+                                        伝票追加
+                                    </div>
+                                    <div>
+                                        <span class="meisai-count-container">
+                                            合計 <span class="total-amount">0</span> 件
+                                        </span>
+                                        <span class="meisai-price-container">
+                                            <span class="total-price">0</span> 円
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                    <?php break; /*▲▲▲ 明細種区分＝1:小口明細 ▲▲▲*/ ?>
+                <?php case 2: /*▼▼▼ 明細種区分＝2:事前明細項目設定 ▼▼▼*/ ?>
+                    <table class="detail-table table-category"
+                           data-category-id="<?= $categoryId ?>"
+                           data-meisai-kubun="2"
+                           data-count-editable="0">
+                        <thead>
+                        <tr>
+                            <td class="main-data"><?= $categoryInfo['カテゴリ名称'] ?></td>
+                            <td class="remarks">備考</td>
+                            <td class="delete-row"></td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($categoryData as $meisaiData): ?>
+                            <?php
+                            $meisaiId = $meisaiData['明細ID'];
+                            ?>
+                            <tr>
+                                <td class="main-data">
+                                    <div class="flexbox-space-between">
+                                        <div>
+                                            <?= $this->AspitFood->text('meisaiName_' . $categoryId . '_' . $meisaiId, 40,
+                                                ['val' => $meisaiData['明細名称'], 'class' => 'meisaiName']); ?>
+                                        </div>
+                                        <div>
+                                            <span class="meisai-count-container">
+                                            </span>
+                                            <span class="meisai-price-container">
+                                                <?= $this->AspitFood->text('meisaiPrice_' . $categoryId . '_' . $meisaiId, 10,
+                                                    ['val' => $meisaiData['明細金額'], 'class' => 'meisaiPrice numeric-10']); ?>
+                                                円
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="remarks">
+                                    <?= $this->AspitFood->text('meisaiRemarks_' . $categoryId . '_' . $meisaiId, 100,
+                                        ['val' => $meisaiData['備考'], 'class' => 'meisaiRemarks width-full']); ?>
+                                </td>
+                                <td class="delete-row">
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <td colspan="3">
+                                <div class="flexbox-space-between total-data">
+                                    <div></div>
+                                    <div>
+                                        <span class="meisai-count-container">
+                                            合計 <span class="total-count">0</span> 件
+                                        </span>
+                                        <span class="meisai-price-container">
+                                            <span class="total-price">0</span> 円
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                    <?php break; /*▲▲▲ 明細種区分＝2:事前明細項目設定 ▲▲▲*/ ?>
+                <?php default: ?>
+                    <?php break; ?>
+                <?php endswitch; ?>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
+<?php if ($masterDataList): ?>
+    <div id="masterArea">
+        <?php foreach ($masterDataList as $categoryCode => $categoryData): ?>
+            <?php
+            $categoryInfo = $categoryData[0];
+            $categoryId++;
+            ?>
+            <input type="hidden" name="categoryId[]" value="<?= h($categoryId) ?>"/>
+            <input type="hidden" name="categoryCode_<?= $categoryId ?>" value="<?= h($categoryInfo['カテゴリCD']) ?>"/>
+            <input type="hidden" name="categoryName_<?= $categoryId ?>" value="<?= h($categoryInfo['カテゴリ名称']) ?>"/>
+            <input type="hidden" name="meisaiType_<?= $categoryId ?>" value="<?= h($categoryInfo['明細種区分']) ?>"/>
+            <?php switch ($categoryInfo['明細種区分']):
+                case 0: /*▼▼▼ 明細種区分＝0:明細行追加 ▼▼▼*/ ?>
+                    <table class="detail-table table-category"
+                           data-category-id="<?= $categoryId ?>"
+                           data-meisai-kubun="0"
+                           data-name-editable="<?= $categoryInfo['名称入力可否'] ?>"
+                           data-count-editable="<?= $categoryInfo['件数入力可否'] ?>"
+                           data-price-editable="<?= $categoryInfo['金額入力可否'] ?>">
+                        <thead>
+                        <tr>
+                            <td class="main-data"><?= $categoryInfo['カテゴリ名称'] ?></td>
+                            <td class="remarks">備考</td>
+                            <td class="delete-row">行削除</td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <td colspan="3">
+                                <div class="flexbox-space-between total-data">
+                                    <div class="request-action-button text-button action-add-row"
+                                         data-category-id="<?= $categoryId ?>"
+                                         data-index="0">
+                                        行追加
+                                    </div>
+                                    <div>
+                                        <span class="meisai-count-container">
+                                            合計 <span class="total-count">0</span> 件
+                                        </span>
+                                        <span class="meisai-price-container">
+                                            <?php if ($categoryInfo['金額入力可否']): ?>
+                                                <span class="total-price">0</span> 円
+                                            <?php endif; ?>
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                    <?php break; /*▲▲▲ 明細種区分＝0:明細行追加 ▲▲▲*/ ?>
+                <?php case 1: /*▼▼▼ 明細種区分＝1:小口明細 ▼▼▼（※小口明細はregisteredArea側と同じ内容）*/ ?>
+                    <table class="detail-table table-category"
+                           data-category-id="<?= $categoryId ?>"
+                           data-meisai-kubun="1">
+                        <thead>
+                        <tr>
+                            <td class="main-data"><?= $categoryData[0]['カテゴリ名称'] ?></td>
+                            <td class="remarks">品目</td>
+                            <td class="delete-row">行削除</td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php
+                        $koguchiDenpyoList = $categoryData[0]['小口伝票'];
+                        ?>
+                        <?php foreach ($koguchiDenpyoList as $denpyoNo => $koguchiDenpyo): ?>
+                            <tr class="koguchi-denpyo-row koguchi-denpyo-<?= h($denpyoNo) ?>"
+                                data-selector="koguchi-denpyo-<?= h($denpyoNo) ?>">
+                                <td colspan="3" class="table-cell-left">
+                                    <input type="hidden" name="denpyoNo[]" value="<?= h($denpyoNo) ?>"/>
+                                    <?= $this->AspitFood->text('koguchiBuyFrom_' . $denpyoNo, 100,
+                                        ['val' => h($koguchiDenpyo[0]['購入先名']), 'class' => 'koguchiBuyFrom']); ?>
+                                    <span class="label-denpyo-no">（伝票番号：<?= h($denpyoNo) ?>）</span>
+                                    <div class="request-action-button text-button action-add-koguchi-meisai"
+                                         data-denpyo-index="<?= h($denpyoNo) ?>" data-is-add="false">
+                                        明細追加
+                                    </div>
+                                </td>
+                            </tr>
+                            <?php foreach ($koguchiDenpyo as $denpyoMeisai): ?>
+                                <?php
+                                $rowNumber = $denpyoMeisai['行番号'];
+                                ?>
+                                <tr class="koguchi-denpyo-<?= h($denpyoNo) ?>">
+                                    <td class="main-data">
+                                        <input type="hidden" name="koguchiIndex_<?= $denpyoNo ?>[]" value="<?= h($rowNumber) ?>"/>
                                         <div class="flexbox-space-between">
                                             <?= $this->AspitFood->select('koguchiKamoku_' . $denpyoNo . '_' . $rowNumber, $kamokuList,
                                                 ['val' => $denpyoMeisai['科目CD'], 'class' => 'koguchiKamoku']); ?>
@@ -471,7 +489,7 @@ $categoryId = 0
 
 <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
 <input type="hidden" name="targetDate" value="<?= h($requestData['targetDate']) ?>"/>
-<input type="hidden" name="tenpoPkey" value="<?= h($requestData['tenpoPkey']) ?>"/>
+<input type="hidden" name="tenpoCode" value="<?= h($requestData['tenpoCode']) ?>"/>
 <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
 <?= $this->AspitFood->formEnd(); ?>
@@ -481,7 +499,8 @@ $categoryId = 0
     <table class="display-none">
         <tbody id="tbodyAddRowBase">
         <tr>
-            <td>
+            <td class="main-data">
+                <input type="hidden" class="meisaiId"/>
                 <div class="flexbox-space-between">
                     <div class="meisai-name-container">
                         <?= $this->AspitFood->text('', 40, ['class' => 'meisaiName']); ?>
@@ -513,9 +532,10 @@ $categoryId = 0
         <tbody id="tbodyAddDenpyoBase">
         <tr class="koguchi-denpyo-row">
             <td colspan="3" class="table-cell-left">
+                <input type="hidden" name="denpyoAdd[]" class="denpyoAdd"/>
                 <?= $this->AspitFood->text('', 100, ['class' => 'koguchiBuyFrom']); ?>
                 <span class="label-denpyo-no">（新規伝票）</span>
-                <div class="request-action-button text-button action-add-koguchi-meisai">
+                <div class="request-action-button text-button action-add-koguchi-meisai" data-is-add="true">
                     明細追加
                 </div>
             </td>
@@ -526,7 +546,8 @@ $categoryId = 0
     <table class="display-none">
         <tbody id="tbodyAddMeisaiBase">
         <tr>
-            <td>
+            <td class="main-data">
+                <input type="hidden" class="koguchiIndex"/>
                 <div class="flexbox-space-between">
                     <?= $this->AspitFood->select('', $kamokuList, ['class' => 'koguchiKamoku']); ?>
                     <div>

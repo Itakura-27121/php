@@ -133,6 +133,68 @@ SQL;
     }
     //endregion
 
+    //region loadメソッドでの利用メソッド
+    public function selectKoguchiKamokuList(): array
+    {
+        //TODO: SQLを書く
+        return [
+            1 => '小口現金科目1',
+            2 => '小口現金科目2',
+            3 => '小口現金科目3',
+            4 => '小口現金科目4'
+        ];
+    }
+
+    public function selectFKoguchiCashWithdrawalList(array $requestData): array
+    {
+        //TODO: SQLを書く
+        $koguchiList = [
+            ['伝票番号' => 10, '行番号' => 1, '品目' => '洗剤', '購入先名' => '八百屋', '科目CD' => 1, '数量' => 2, '金額' => 500],
+            ['伝票番号' => 10, '行番号' => 2, '品目' => 'キャベツ', '購入先名' => '八百屋', '科目CD' => 2, '数量' => 3, '金額' => 700],
+            ['伝票番号' => 11, '行番号' => 1, '品目' => 'タクシー代', '購入先名' => '○○交通', '科目CD' => 1, '数量' => 1, '金額' => 820],
+        ];
+        //伝票番号をキーにしてグループ化
+        return array_reduce($koguchiList, function ($carry, $item) {
+            $denpyoNo = $item['伝票番号'];
+            if (!array_key_exists($denpyoNo, $carry)) {
+                $carry[$denpyoNo] = [];
+            }
+            $carry[$denpyoNo][] = $item;
+            return $carry;
+        }, []);
+    }
+
+    public function selectMeisaiList(array $requestData): array
+    {
+        //TODO: SQLを書く
+        return [
+            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 1000, '備考' => '備考テスト'],
+            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 1500, '備考' => 'テストです'],
+            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 3, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 10000, '備考' => 'あいうえお'],
+            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 4, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 555, '備考' => '備考テスト4'],
+            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 5, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 3, '備考' => '備考テスト5'],
+            ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 2000, '備考' => '備考テスト'],
+            ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 2500, '備考' => ''],
+            ['カテゴリID' => 3, 'カテゴリCD' => 3, '明細種区分' => 0, 'カテゴリ名称' => 'MASTER', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 0, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => NULL, '備考' => ''],
+            ['カテゴリID' => 4, 'カテゴリCD' => 4, '明細種区分' => 1, 'カテゴリ名称' => '小口明細', '名称入力可否' => 0, '件数入力可否' => 1, '金額入力可否' => 1, '明細ID' => 0, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => NULL, '備考' => NULL],
+            ['カテゴリID' => 5, 'カテゴリCD' => 5, '明細種区分' => 2, 'カテゴリ名称' => '入金', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 1, '明細名称' => 'ライター', '明細件数' => NULL, '明細金額' => 1000, '備考' => 'ライターです'],
+            ['カテゴリID' => 5, 'カテゴリCD' => 5, '明細種区分' => 2, 'カテゴリ名称' => '入金', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 2, '明細名称' => 'マジックファイブ', '明細件数' => NULL, '明細金額' => 500, '備考' => 'あいうえお'],
+            ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '名称入力可否' => 1, '件数入力可否' => 1, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => '', '明細件数' => 1, '明細金額' => 2000, '備考' => '備考テスト'],
+            ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '名称入力可否' => 1, '件数入力可否' => 1, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 0, '明細名称' => '', '明細件数' => 2, '明細金額' => 2500, '備考' => ''],
+        ];
+    }
+
+    public function selectMasterList(array $requestData): array
+    {
+        //TODO: SQLを書く
+        return [
+            ['カテゴリCD' => 7, '明細種区分' => 0, 'カテゴリ名称' => 'PayPay', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細CD' => 0, '明細名称' => NULL,],
+            ['カテゴリCD' => 8, '明細種区分' => 2, 'カテゴリ名称' => '入金２', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細CD' => 2, '明細名称' => '名称２－２'],
+            ['カテゴリCD' => 8, '明細種区分' => 2, 'カテゴリ名称' => '入金２', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細CD' => 1, '明細名称' => '名称２－１'],
+        ];
+    }
+    //endregion
+
     //region getメソッドでの利用を想定したサンプルメソッド
     /**
      * DBシステム日時の取得処理。
@@ -537,6 +599,46 @@ SQL;
     //endregion
 
     //region updateメソッドでの利用を想定したサンプルメソッド
+
+    public function deleteMeisai(string $kigyoCode, string $tenpoCode, string $targetDate)
+    {
+    }
+
+    public function insertMeisaiList(array $requestData, string $categoryId, string $updateDateTime): int
+    {
+        return 1;
+    }
+
+    public function insertMeisaiHeader(array $requestData, string $categoryId, string $updateDateTime): int
+    {
+        return 1;
+    }
+
+    public function selectKoguchiFixedDate(string $kigyoCode, string $tenpoCode): string
+    {
+        return '0000/00/00';
+    }
+
+    public function selectKoguchiDenpyoIsFixed(string $kigyoCode, string $tenpoCode, string $targetDate, string $denpyoNo): bool
+    {
+        return false;
+    }
+
+    public function insertKoguchiList(array $requestData, string $denpyoNo, string $updateDateTime): int
+    {
+        return 1;
+    }
+
+    public function insertKoguchiHeader(array $requestData, string $denpyoNo, string $updateDateTime): int
+    {
+        return 1;
+    }
+
+    public function insertKoguchiNewList(array $requestData, string $denpyoIndex, string $updateDateTime): int
+    {
+        return 1;
+    }
+
 
     /**
      * [Z_プロトタイプ設定]のレコード更新処理。

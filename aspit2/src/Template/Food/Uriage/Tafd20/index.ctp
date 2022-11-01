@@ -93,7 +93,7 @@ use App\View\AspitFoodView;
                 </td>
 
                 <td class="cell-criteria-field">
-                    <?= $this->AspitFood->select('tenpoPkey', [], ['class' => 'width-full']); ?>
+                    <?= $this->AspitFood->select('tenpoCode', [], ['class' => 'width-full']); ?>
                 </td>
             </tr>
         </table>

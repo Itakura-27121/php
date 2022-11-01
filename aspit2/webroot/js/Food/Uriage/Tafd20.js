@@ -98,6 +98,7 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setStandardMaxYear(MAX_YEAR);
     aspit.setCalenderCallChangeEvent();
     dateTargetDate = aspit.getDateObj("targetDate", "売上日");
+
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -105,13 +106,12 @@ function afOnloadOnce() { // jshint ignore:line
     var tenpoCriteriaFactory = function () {
         return {"kigyoCode": 0};
     };
-    dfd_tenpoPkey = aspit.createSelectboxDeferred("tenpo", "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory, "0", false);
+    dfd_tenpoPkey = aspit.createSelectboxDeferred("tenpo", "#tenpoCode", "code", "name", tenpoCriteriaFactory, "0", false);
 
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoPkey", "pkey", "name", tenpoCriteriaFactory);
-
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoCode", "code", "name", tenpoCriteriaFactory);
 
     /*--------------------
      * 検索フォームイベント割り当て
@@ -382,37 +382,34 @@ function asAddMeisaiRow($button) {
     var $table = $button.closest("table");
     var $tr = $("#tbodyAddRowBase").find("tr").clone();
     var categoryId = $table.data("categoryId");
-    var index = $table.find("tbody tr.meisai-add-" + categoryId).length;
+    var index = $button.data("index") + 1;
 
     //行追加対象に識別情報設定
     $tr.addClass("meisai-add-" + categoryId);
+    $tr.find(".meisaiId").attr("name", "meisaiId_" + categoryId + "[]").val(index);
     if ($table.data("nameEditable")) {
         $tr.find(".meisaiName").attr({
-            "name": "meisaiAddName_" + categoryId + "_" + index,
-            "id": "meisaiAddName_" + categoryId + "_" + index
+            "name": "meisaiName_" + categoryId + "_" + index, "id": "meisaiName_" + categoryId + "_" + index
         });
     } else {
         $tr.find(".meisai-name-container").html("");
     }
     if ($table.data("countEditable")) {
         $tr.find(".meisaiCount").attr({
-            "name": "meisaiAddCount_" + categoryId + "_" + index,
-            "id": "meisaiAddCount_" + categoryId + "_" + index
+            "name": "meisaiCount_" + categoryId + "_" + index, "id": "meisaiCount_" + categoryId + "_" + index
         });
     } else {
         $tr.find(".meisai-count-container").html("");
     }
     if ($table.data("priceEditable")) {
         $tr.find(".meisaiPrice").attr({
-            "name": "meisaiAddPrice_" + categoryId + "_" + index,
-            "id": "meisaiAddPrice_" + categoryId + "_" + index
+            "name": "meisaiPrice_" + categoryId + "_" + index, "id": "meisaiPrice_" + categoryId + "_" + index
         });
     } else {
         $tr.find(".meisai-price-container").html("");
     }
     $tr.find(".meisaiRemarks").attr({
-        "name": "meisaiAddRemarks_" + categoryId + "_" + index,
-        "id": "meisaiAddRemarks_" + categoryId + "_" + index
+        "name": "meisaiRemarks_" + categoryId + "_" + index, "id": "meisaiRemarks_" + categoryId + "_" + index
     });
     $table.find("tbody").append($tr);
 
@@ -434,10 +431,12 @@ function asAddKoguchiDenpyo($button) {
     //行追加対象に識別情報設定
     $tr.addClass("koguchi-denpyo-add-" + index);
     $tr.attr("data-selector", "koguchi-denpyo-add-" + index);
+    $tr.attr("data-index", index);
+    $tr.find(".denpyoAdd").val(index);
     $tr.find(".koguchiBuyFrom").attr({
-        "name": "koguchiAddBuyFrom_" + index,
-        "id": "koguchiAddBuyFrom_" + index
+        "name": "koguchiAddBuyFrom_" + index, "id": "koguchiAddBuyFrom_" + index
     });
+    $tr.find(".action-add-koguchi-meisai").attr("data-denpyo-index", index);
 
     $table.find("tbody").append($tr);
     $button.data("index", index);
@@ -452,25 +451,24 @@ function asAddKoguchiMeisai($button) {
     var $table = $button.closest("table");
     var baseClass = $button.closest("tr").data("selector");
     var $tr = $("#tbodyAddMeisaiBase").find("tr").clone();
+    var denpyoIndex = $button.data("denpyoIndex");
+    var prefix = $button.data("isAdd") ? "koguchiAdd" : "koguchi";
     var index = $table.find("tr." + baseClass).length;
 
     //行追加対象に識別情報設定
     $tr.addClass(baseClass);
-    $tr.find(".meisaiKamoku").attr({
-        "name": "koguchiAddKamoku_" + index,
-        "id": "koguchiAddKamoku_" + index
+    $tr.find(".koguchiIndex").attr("name", prefix + "Index_" + denpyoIndex + "[]").val(index);
+    $tr.find(".koguchiKamoku").attr({
+        "name": prefix + "Kamoku_" + denpyoIndex + "_" + index, "id": prefix + "Kamoku_" + denpyoIndex + "_" + index
     });
-    $tr.find(".meisaiAmount").attr({
-        "name": "koguchiAddAmount_" + index,
-        "id": "koguchiAddAmount_" + index
+    $tr.find(".koguchiAmount").attr({
+        "name": prefix + "Amount_" + denpyoIndex + "_" + index, "id": prefix + "Amount_" + denpyoIndex + "_" + index
     });
-    $tr.find(".meisaiPrice").attr({
-        "name": "koguchiAddPrice_" + index,
-        "id": "koguchiAddPrice_" + index
+    $tr.find(".koguchiPrice").attr({
+        "name": prefix + "Price_" + denpyoIndex + "_" + index, "id": prefix + "Price_" + denpyoIndex + "_" + index
     });
-    $tr.find(".meisaiItem").attr({
-        "name": "koguchiAddItem_" + index,
-        "id": "koguchiAddItem_" + index
+    $tr.find(".koguchiItem").attr({
+        "name": prefix + "Item_" + denpyoIndex + "_" + index, "id": prefix + "Item_" + denpyoIndex + "_" + index
     });
     $table.find("tr." + baseClass + ":last").after($tr);
 
