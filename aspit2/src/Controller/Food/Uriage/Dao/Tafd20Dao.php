@@ -703,43 +703,574 @@ SQL;
 
     //region updateメソッドでの利用を想定したサンプルメソッド
 
+    /**
+     * [A_営業日報内訳明細]レコード事前削除。
+     *
+     * @param string $kigyoCode  企業CD
+     * @param string $tenpoCode  店舗CD
+     * @param string $targetDate 売上日
+     * @return void
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function deleteMeisai(string $kigyoCode, string $tenpoCode, string $targetDate)
     {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [A_営業日報内訳明細]
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [売上日] = :targetDate
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        //SQL実行
+        $stmt->executeSql();
     }
 
+    /**
+     * [A_営業日報内訳明細]へのレコード登録処理（複数行）。
+     *
+     * @param array  $requestData    リクエストデータ
+     * @param string $categoryId     カテゴリID
+     * @param string $updateDateTime 更新日付
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function insertMeisaiList(array $requestData, string $categoryId, string $updateDateTime): int
     {
-        return 1;
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [A_営業日報内訳明細]
+([企業CD]
+,[店舗CD]
+,[売上日]
+,[カテゴリID]
+,[カテゴリCD]
+,[カテゴリ名称]
+,[明細種区分]
+,[名称入力可否]
+,[件数入力可否]
+,[金額入力可否]
+,[明細ID]
+,[明細CD]
+,[明細名称]
+,[明細件数]
+,[明細金額]
+,[備考]
+,[ユーザID]
+,[更新日付]
+) VALUES (
+ :kigyoCode
+,:tenpoCode
+,:targetDate
+,:categoryId
+,:categoryCode
+,:categoryName
+,:meisaiType
+,:nameEditable
+,:countEditable
+,:priceEditable
+,:meisaiId
+,:meisaiCode
+,:meisaiName
+,:meisaiCount
+,:meisaiPrice
+,:remarks
+,:userId
+,:updateDateTime
+)
+SQL;
+        $kigyoCode = $this->getAspitSession()->workComCode();
+        $tenpoCode = $requestData['tenpoCode'];
+        $targetDate = $requestData['targetDate'];
+        $categoryCode = $requestData["categoryCode_$categoryId"];
+        $categoryName = $requestData["categoryName_$categoryId"];
+        $meisaiType = $requestData["meisaiType_$categoryId"];
+        if ($meisaiType == '2') {
+            $nameEditable = true;
+            $countEditable = false;
+            $priceEditable = true;
+        } else {
+            $nameEditable = ($requestData["nameEditable_$categoryId"] === '1');
+            $countEditable = ($requestData["countEditable_$categoryId"] === '1');
+            $priceEditable = ($requestData["priceEditable_$categoryId"] === '1');
+        }
+        $userId = $this->getAspitSession()->logonUserId();
+        if (!$nameEditable) {
+            $sql = str_replace(':meisaiName', 'NULL', $sql);
+        }
+        if (!$countEditable) {
+            $sql = str_replace(':meisaiCount', 'NULL', $sql);
+        }
+        if (!$priceEditable) {
+            $sql = str_replace(':meisaiPrice', 'NULL', $sql);
+        }
+        $rowCount = 0;
+        $meisaiId = 0;
+        foreach ($requestData['meisaiId_' . $categoryId] as $meisaiIdx) {
+            $meisaiId++;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+            $stmt->bindStrValue('targetDate', $targetDate);
+            $stmt->bindIntValue('categoryId', $categoryId);
+            $stmt->bindIntValue('categoryCode', $categoryCode);
+            $stmt->bindStrValue('categoryName', $categoryName);
+            $stmt->bindIntValue('meisaiType', $meisaiType);
+            $stmt->bindBoolValue('nameEditable', $nameEditable);
+            $stmt->bindBoolValue('countEditable', $countEditable);
+            $stmt->bindBoolValue('priceEditable', $priceEditable);
+            $stmt->bindIntValue('meisaiId', $meisaiId);
+            if ($meisaiType === '2') {
+                $stmt->bindIntValue('meisaiCode', $requestData["meisaiCode_{$categoryId}_$meisaiIdx"]);
+            } else {
+                $stmt->bindIntValue('meisaiCode', 0);
+            }
+            if ($nameEditable) {
+                $stmt->bindStrValue('meisaiName', $requestData["meisaiName_{$categoryId}_$meisaiIdx"]);
+            }
+            if ($countEditable) {
+                $stmt->bindIntValue('meisaiCount', $requestData["meisaiCount_{$categoryId}_$meisaiIdx"]);
+            }
+            if ($priceEditable) {
+                $stmt->bindIntValue('meisaiPrice', $requestData["meisaiPrice_{$categoryId}_$meisaiIdx"]);
+            }
+            $stmt->bindStrValue('remarks', $requestData["meisaiRemarks_{$categoryId}_$meisaiIdx"]);
+            $stmt->bindStrValue('userId', $userId);
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            //SQL実行
+            $rowCount += $stmt->executeSql();
+        }
+        return $rowCount;
     }
 
+    /**
+     * [A_営業日報内訳明細]へのレコード登録処理（ヘッダー情報のみ）。
+     *
+     * @param array  $requestData    リクエストデータ
+     * @param string $categoryId     カテゴリID
+     * @param string $updateDateTime 更新日付
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function insertMeisaiHeader(array $requestData, string $categoryId, string $updateDateTime): int
     {
-        return 1;
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [A_営業日報内訳明細]
+([企業CD]
+,[店舗CD]
+,[売上日]
+,[カテゴリID]
+,[カテゴリCD]
+,[カテゴリ名称]
+,[明細種区分]
+,[名称入力可否]
+,[件数入力可否]
+,[金額入力可否]
+,[明細ID]
+,[明細CD]
+,[明細名称]
+,[明細件数]
+,[明細金額]
+,[備考]
+,[ユーザID]
+,[更新日付]
+) VALUES (
+ :kigyoCode
+,:tenpoCode
+,:targetDate
+,:categoryId
+,:categoryCode
+,:categoryName
+,:meisaiType
+,:nameEditable
+,:countEditable
+,:priceEditable
+,0
+,0
+,NULL
+,NULL
+,NULL
+,NULL
+,:userId
+,:updateDateTime
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('targetDate', $requestData['targetDate']);
+        $stmt->bindIntValue('categoryId', $categoryId);
+        $stmt->bindIntValue('categoryCode', $requestData["categoryCode_$categoryId"]);
+        $stmt->bindStrValue('categoryName', $requestData["categoryName_$categoryId"]);
+        $stmt->bindIntValue('meisaiType', $requestData["meisaiType_$categoryId"]);
+        switch ($requestData["meisaiType_$categoryId"]) {
+            case '0':
+                $stmt->bindBoolValue('nameEditable', ($requestData["nameEditable_$categoryId"] === '1'));
+                $stmt->bindBoolValue('countEditable', ($requestData["countEditable_$categoryId"] === '1'));
+                $stmt->bindBoolValue('priceEditable', ($requestData["priceEditable_$categoryId"] === '1'));
+                break;
+            case '1':
+                $stmt->bindBoolValue('nameEditable', false);
+                $stmt->bindBoolValue('countEditable', true);
+                $stmt->bindBoolValue('priceEditable', true);
+                break;
+            case '2':
+                $stmt->bindBoolValue('nameEditable', true);
+                $stmt->bindBoolValue('countEditable', false);
+                $stmt->bindBoolValue('priceEditable', true);
+                break;
+        }
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        //SQL実行
+        return $stmt->executeSql();
     }
 
+    /**
+     * 最新の[F_小口現金締F].[締年月日]取得処理
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return string 最大締年月日
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function selectKoguchiFixedDate(string $kigyoCode, string $tenpoCode): string
     {
-        return '0000/00/00';
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ISNULL(MAX([締年月日]), '0000/00/00') AS 最新締年月日
+ FROM [F_小口現金締F] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
+    /**
+     * [F_小口現金出金F].[確定ﾌﾗｸﾞ] = 1かどうか判定する処理
+     *
+     * @param string $kigyoCode  企業CD
+     * @param string $tenpoCode  店舗CD
+     * @param string $targetDate 売上日
+     * @param string $denpyoNo   伝票番号
+     * @return bool 確定済の場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function selectKoguchiDenpyoIsFixed(string $kigyoCode, string $tenpoCode, string $targetDate, string $denpyoNo): bool
     {
-        return false;
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [F_小口現金出金F] WITH(ROWLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [年月日] = :targetDate
+ AND [伝票番号] = :denpyoNo
+ AND [確定ﾌﾗｸﾞ] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('denpyoNo', $denpyoNo);
+        return $stmt->selectExistData();
     }
 
+    /**
+     * [F_小口現金出金F]へのレコード登録処理（複数行）。
+     *
+     * @param array  $requestData    リクエストデータ
+     * @param string $denpyoNo       伝票番号
+     * @param string $updateDateTime 更新日付
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function insertKoguchiList(array $requestData, string $denpyoNo, string $updateDateTime): int
     {
-        return 1;
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [F_小口現金出金F]
+([企業CD]
+,[店舗CD]
+,[年月日]
+,[伝票番号]
+,[行番号]
+,[品目]
+,[購入先名]
+,[科目CD]
+,[数量]
+,[金額]
+,[確定ﾌﾗｸﾞ]
+,[確定企業CD]
+,[確定ﾕｰｻﾞID]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ :kigyoCode
+,:tenpoCode
+,:targetDate
+,:denpyoNo
+,:rowNumber
+,:item
+,:buyFrom
+,:kamokuCode
+,:amount
+,:price
+,0
+,''
+,''
+,:userId
+,:updateDateTime
+)
+SQL;
+        $kigyoCode = $this->getAspitSession()->workComCode();
+        $tenpoCode = $requestData['tenpoCode'];
+        $targetDate = $requestData['targetDate'];
+        $koguchiBuyFrom = $requestData["koguchiBuyFrom_$denpyoNo"];
+        $userId = $this->getAspitSession()->logonUserId();
+        //事前削除
+        $this->deleteKoguchiDenpyo($kigyoCode, $tenpoCode, $targetDate, $denpyoNo);
+        $rowCount = 0;
+        $rowNumber = 0;
+        foreach ($requestData['koguchiIndex_' . $denpyoNo] as $koguchiIdx) {
+            $rowNumber++;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+            $stmt->bindStrValue('targetDate', $targetDate);
+            $stmt->bindIntValue('denpyoNo', $denpyoNo);
+            $stmt->bindIntValue('rowNumber', $rowNumber);
+            $stmt->bindStrValue('item', $requestData["koguchiItem_{$denpyoNo}_$koguchiIdx"]);
+            $stmt->bindStrValue('buyFrom', $koguchiBuyFrom);
+            $stmt->bindIntValue('kamokuCode', $requestData["koguchiKamoku_{$denpyoNo}_$koguchiIdx"]);
+            $stmt->bindIntValue('amount', $requestData["koguchiAmount_{$denpyoNo}_$koguchiIdx"]);
+            $stmt->bindIntValue('price', $requestData["koguchiPrice_{$denpyoNo}_$koguchiIdx"]);
+            $stmt->bindStrValue('userId', $userId);
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            //SQL実行
+            $rowCount += $stmt->executeSql();
+        }
+        return $rowCount;
     }
 
+    /**
+     * [F_小口現金出金F]へのレコード登録処理（ヘッダー情報のみ）。
+     *
+     * @param array  $requestData    リクエストデータ
+     * @param string $denpyoNo       伝票番号
+     * @param string $updateDateTime 更新日付
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function insertKoguchiHeader(array $requestData, string $denpyoNo, string $updateDateTime): int
     {
-        return 1;
+        $kigyoCode = $this->getAspitSession()->workComCode();
+        $tenpoCode = $requestData['tenpoCode'];
+        $targetDate = $requestData['targetDate'];
+        //事前削除
+        $this->deleteKoguchiDenpyo($kigyoCode, $tenpoCode, $targetDate, $denpyoNo);
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [F_小口現金出金F]
+([企業CD]
+,[店舗CD]
+,[年月日]
+,[伝票番号]
+,[行番号]
+,[品目]
+,[購入先名]
+,[科目CD]
+,[数量]
+,[金額]
+,[確定ﾌﾗｸﾞ]
+,[確定企業CD]
+,[確定ﾕｰｻﾞID]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ :kigyoCode
+,:tenpoCode
+,:targetDate
+,:denpyoNo
+,0
+,''
+,:buyFrom
+,0
+,0
+,0
+,0
+,''
+,''
+,:userId
+,:updateDateTime
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('denpyoNo', $denpyoNo);
+        $stmt->bindStrValue('buyFrom', $requestData["koguchiBuyFrom_$denpyoNo"]);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        //SQL実行
+        return $stmt->executeSql();
     }
 
+    /**
+     * [A_営業日報内訳明細]レコード事前削除。
+     *
+     * @param string $kigyoCode  企業CD
+     * @param string $tenpoCode  店舗CD
+     * @param string $targetDate 売上日
+     * @param string $denpyoNo   伝票番号
+     * @return void
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteKoguchiDenpyo(string $kigyoCode, string $tenpoCode, string $targetDate, string $denpyoNo)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [F_小口現金出金F]
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [年月日] = :targetDate
+ AND [伝票番号] = :denpyoNo
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('denpyoNo', $denpyoNo);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [F_小口現金出金F]へのレコード登録処理（複数行）。
+     *
+     * @param array  $requestData    リクエストデータ
+     * @param string $denpyoIndex    伝票識別用INDEX
+     * @param string $updateDateTime 更新日付
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function insertKoguchiNewList(array $requestData, string $denpyoIndex, string $updateDateTime): int
     {
-        return 1;
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [F_小口現金出金F]
+([企業CD]
+,[店舗CD]
+,[年月日]
+,[伝票番号]
+,[行番号]
+,[品目]
+,[購入先名]
+,[科目CD]
+,[数量]
+,[金額]
+,[確定ﾌﾗｸﾞ]
+,[確定企業CD]
+,[確定ﾕｰｻﾞID]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ :kigyoCode
+,:tenpoCode
+,:targetDate
+,:denpyoNo
+,:rowNumber
+,:item
+,:buyFrom
+,:kamokuCode
+,:amount
+,:price
+,0
+,''
+,''
+,:userId
+,:updateDateTime
+)
+SQL;
+        $kigyoCode = $this->getAspitSession()->workComCode();
+        $tenpoCode = $requestData['tenpoCode'];
+        $targetDate = $requestData['targetDate'];
+        $denpyoNo = $this->selectKoguchiNewDenpyoNo($kigyoCode, $tenpoCode);
+        $koguchiBuyFrom = $requestData["koguchiAddBuyFrom_$denpyoIndex"];
+        $userId = $this->getAspitSession()->logonUserId();
+
+        $rowCount = 0;
+        $rowNumber = 0;
+        foreach ($requestData['koguchiAddIndex_' . $denpyoIndex] as $koguchiIdx) {
+            $rowNumber++;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('tenpoCode', $tenpoCode);
+            $stmt->bindStrValue('targetDate', $targetDate);
+            $stmt->bindIntValue('denpyoNo', $denpyoNo);
+            $stmt->bindIntValue('rowNumber', $rowNumber);
+            $stmt->bindStrValue('item', $requestData["koguchiAddItem_{$denpyoIndex}_$koguchiIdx"]);
+            $stmt->bindStrValue('buyFrom', $koguchiBuyFrom);
+            $stmt->bindIntValue('kamokuCode', $requestData["koguchiAddKamoku_{$denpyoIndex}_$koguchiIdx"]);
+            $stmt->bindIntValue('amount', $requestData["koguchiAddAmount_{$denpyoIndex}_$koguchiIdx"]);
+            $stmt->bindIntValue('price', $requestData["koguchiAddPrice_{$denpyoIndex}_$koguchiIdx"]);
+            $stmt->bindStrValue('userId', $userId);
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            //SQL実行
+            $rowCount += $stmt->executeSql();
+        }
+        return $rowCount;
+    }
+
+    /**
+     * [F_小口現金出金F]の伝票番号採番処理。
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return string 採番された伝票番号
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectKoguchiNewDenpyoNo(string $kigyoCode, string $tenpoCode): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ISNULL(MAX([伝票番号]) + 1, 1)
+ FROM [F_小口現金出金F]
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
 

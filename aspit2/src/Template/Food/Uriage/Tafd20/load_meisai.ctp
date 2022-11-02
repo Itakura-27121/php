@@ -32,6 +32,9 @@ $categoryId = 0
             <input type="hidden" name="categoryCode_<?= $categoryId ?>" value="<?= h($categoryInfo['カテゴリCD']) ?>"/>
             <input type="hidden" name="categoryName_<?= $categoryId ?>" value="<?= h($categoryInfo['カテゴリ名称']) ?>"/>
             <input type="hidden" name="meisaiType_<?= $categoryId ?>" value="<?= h($categoryInfo['明細種区分']) ?>"/>
+            <input type="hidden" name="nameEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['名称入力可否']) ?>"/>
+            <input type="hidden" name="countEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['件数入力可否']) ?>"/>
+            <input type="hidden" name="priceEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['金額入力可否']) ?>"/>
             <?php switch ($categoryInfo['明細種区分']):
                 case 0: /*▼▼▼ 明細種区分＝0:明細行追加 ▼▼▼*/ ?>
                     <table class="detail-table table-category"
@@ -141,31 +144,36 @@ $categoryId = 0
                             <?php
                             $meisaiId = $meisaiData['明細ID'];
                             ?>
-                            <tr>
-                                <td class="main-data">
-                                    <div class="flexbox-space-between">
-                                        <div>
-                                            <?= $this->AspitFood->text('meisaiName_' . $categoryId . '_' . $meisaiId, 40,
-                                                ['val' => $meisaiData['明細名称'], 'class' => 'meisaiName']); ?>
+                            <?php if ($meisaiId > 0): ?>
+                                <tr>
+                                    <td class="main-data">
+                                        <input type="hidden" name="meisaiId_<?= $categoryId ?>[]" value="<?= h($meisaiId) ?>"/>
+                                        <input type="hidden" name="meisaiCode_<?= $categoryId ?>_<?= $meisaiId ?>"
+                                               value="<?= h($meisaiData['明細CD']) ?>"/>
+                                        <div class="flexbox-space-between">
+                                            <div>
+                                                <?= $this->AspitFood->text('meisaiName_' . $categoryId . '_' . $meisaiId, 40,
+                                                    ['val' => $meisaiData['明細名称'], 'class' => 'meisaiName']); ?>
+                                            </div>
+                                            <div>
+                                                <span class="meisai-count-container">
+                                                </span>
+                                                <span class="meisai-price-container">
+                                                    <?= $this->AspitFood->text('meisaiPrice_' . $categoryId . '_' . $meisaiId, 10,
+                                                        ['val' => $meisaiData['明細金額'], 'class' => 'meisaiPrice numeric-10']); ?>
+                                                    円
+                                                </span>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <span class="meisai-count-container">
-                                            </span>
-                                            <span class="meisai-price-container">
-                                                <?= $this->AspitFood->text('meisaiPrice_' . $categoryId . '_' . $meisaiId, 10,
-                                                    ['val' => $meisaiData['明細金額'], 'class' => 'meisaiPrice numeric-10']); ?>
-                                                円
-                                            </span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="remarks">
-                                    <?= $this->AspitFood->text('meisaiRemarks_' . $categoryId . '_' . $meisaiId, 100,
-                                        ['val' => $meisaiData['備考'], 'class' => 'meisaiRemarks width-full']); ?>
-                                </td>
-                                <td class="delete-row">
-                                </td>
-                            </tr>
+                                    </td>
+                                    <td class="remarks">
+                                        <?= $this->AspitFood->text('meisaiRemarks_' . $categoryId . '_' . $meisaiId, 100,
+                                            ['val' => $meisaiData['備考'], 'class' => 'meisaiRemarks width-full']); ?>
+                                    </td>
+                                    <td class="delete-row">
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
                         <?php endforeach; ?>
                         </tbody>
                         <tfoot>
@@ -204,6 +212,9 @@ $categoryId = 0
             <input type="hidden" name="categoryCode_<?= $categoryId ?>" value="<?= h($categoryInfo['カテゴリCD']) ?>"/>
             <input type="hidden" name="categoryName_<?= $categoryId ?>" value="<?= h($categoryInfo['カテゴリ名称']) ?>"/>
             <input type="hidden" name="meisaiType_<?= $categoryId ?>" value="<?= h($categoryInfo['明細種区分']) ?>"/>
+            <input type="hidden" name="nameEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['名称入力可否']) ?>"/>
+            <input type="hidden" name="countEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['件数入力可否']) ?>"/>
+            <input type="hidden" name="priceEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['金額入力可否']) ?>"/>
             <?php switch ($categoryInfo['明細種区分']):
                 case 0: /*▼▼▼ 明細種区分＝0:明細行追加 ▼▼▼*/ ?>
                     <table class="detail-table table-category"
@@ -272,31 +283,36 @@ $categoryId = 0
                             <?php
                             $meisaiId++;
                             ?>
-                            <tr>
-                                <td class="main-data">
-                                    <div class="flexbox-space-between">
-                                        <div>
-                                            <?= $this->AspitFood->text('meisaiName_' . $categoryId . '_' . $meisaiId, 40,
-                                                ['val' => $meisaiData['明細名称'], 'class' => 'meisaiName']); ?>
+                            <?php if ($meisaiId > 0): ?>
+                                <tr>
+                                    <td class="main-data">
+                                        <input type="hidden" name="meisaiId_<?= $categoryId ?>[]" value="<?= h($meisaiId) ?>"/>
+                                        <input type="hidden" name="meisaiCode_<?= $categoryId ?>_<?= $meisaiId ?>"
+                                               value="<?= h($meisaiData['明細CD']) ?>"/>
+                                        <div class="flexbox-space-between">
+                                            <div>
+                                                <?= $this->AspitFood->text('meisaiName_' . $categoryId . '_' . $meisaiId, 40,
+                                                    ['val' => $meisaiData['明細名称'], 'class' => 'meisaiName']); ?>
+                                            </div>
+                                            <div>
+                                                <span class="meisai-count-container">
+                                                </span>
+                                                <span class="meisai-price-container">
+                                                    <?= $this->AspitFood->text('meisaiPrice_' . $categoryId . '_' . $meisaiId, 10,
+                                                        ['val' => 0, 'class' => 'meisaiPrice numeric-10']); ?>
+                                                    円
+                                                </span>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <span class="meisai-count-container">
-                                            </span>
-                                            <span class="meisai-price-container">
-                                                <?= $this->AspitFood->text('meisaiPrice_' . $categoryId . '_' . $meisaiId, 10,
-                                                    ['val' => 0, 'class' => 'meisaiPrice numeric-10']); ?>
-                                                円
-                                            </span>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="remarks">
-                                    <?= $this->AspitFood->text('meisaiRemarks_' . $categoryId . '_' . $meisaiId, 100,
-                                        ['val' => '', 'class' => 'meisaiRemarks width-full']); ?>
-                                </td>
-                                <td class="delete-row">
-                                </td>
-                            </tr>
+                                    </td>
+                                    <td class="remarks">
+                                        <?= $this->AspitFood->text('meisaiRemarks_' . $categoryId . '_' . $meisaiId, 100,
+                                            ['val' => '', 'class' => 'meisaiRemarks width-full']); ?>
+                                    </td>
+                                    <td class="delete-row">
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
                         <?php endforeach; ?>
                         </tbody>
                         <tfoot>
