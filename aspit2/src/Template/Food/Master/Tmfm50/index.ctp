@@ -77,37 +77,15 @@ use App\View\AspitFoodView;
             </td>
         </tr>
         <tr>
-            <td class="criteria-cell-label">
-                店舗コード
+            <td class="criteria-cell-label-search" id="idTenpoSearch">
+                店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('tenpo'); ?>
             </td>
             <td colspan="3">
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="tenpoCodeRangeArea">
-                        <?= $this->AspitFood->text('tenpoCodeFrom', 4, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('tenpoCodeTo', 4, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="tenpoCodeMethodArea">
-                        <?= $this->AspitFood->radio('tenpoCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                店舗名
-            </td>
-            <td colspan="3">
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="tenpoNameRangeArea">
-                        <?= $this->AspitFood->text('tenpoName', 30, []); ?>
-                    </div>
-                    <div id="tenpoNameMethodArea">
-                        <?= $this->AspitFood->radio('tenpoNameMethod', NameMethod::getList(), ['val' => NameMethod::FUZZY_SEARCH,]); ?>
-                    </div>
-                </div>
+                <select name="tenpoCodeList[]" id="tenpoCodeList" class="width-full" multiple size="6">
+                    <option>選択なし</option>
+                </select>
+                <input type="hidden" id="selectedTenpo" name="selectedTenpo" value="">
             </td>
         </tr>
         <tr>

@@ -232,46 +232,19 @@ SQL;
         $parameterInfoList->addIntValue('kigyouCode0', $this->getAspitSession()->workComCode());
         $parameterInfoList->addIntValue('kigyouCode1', $this->getAspitSession()->workComCode());
         $parameterInfoList->addIntValue('kigyouCode2', $this->getAspitSession()->workComCode());
-        //店舗コード絞込
-        if ($criteria['tenpoCodeFrom'] !== '') {
-            if ($criteria['tenpoCodeMethod'] === CodeMethod::VALUE) {
-                //店舗コード：値指定
-                $sql .= ' AND M_店舗.店舗CD = :tenpoCodeFrom';
-            } else {
-                //店舗コード：範囲指定from
-                $sql .= ' AND M_店舗.店舗CD >= :tenpoCodeFrom';
+        //店舗絞込
+        if ($criteria['tenpoCodeList'][0] !== '0') {
+            $sql .= ' AND 店舗CD IN (';
+            for ($idx = 0; $idx < count($criteria['tenpoCodeList']); $idx++) {
+                $sql .= $idx === 0 ? ' :tenpoCode_' . $idx : ' ,:tenpoCode_' . $idx;
+                $parameterInfoList->addIntValue('tenpoCode_' . $idx, $criteria['tenpoCodeList'][$idx]);
             }
-            $parameterInfoList->addIntValue('tenpoCodeFrom', $criteria['tenpoCodeFrom']);
+            $sql .= ' )';
         }
-        if ($criteria['tenpoCodeMethod'] !== CodeMethod::VALUE && $criteria['tenpoCodeTo'] !== '') {
-            //店舗コード：範囲指定to
-            $sql .= ' AND M_店舗.店舗CD <= :tenpoCodeTo';
-            $parameterInfoList->addIntValue('tenpoCodeTo', $criteria['tenpoCodeTo']);
-        }
-        //店舗名称絞込
-        if ($criteria['tenpoName'] !== '') {
-            $sql .= ' AND [M_店舗].[店舗名称] LIKE :tenpoName';
-            switch ($criteria['tenpoNameMethod']) {
-                case NameMethod::FUZZY_SEARCH:
-                    //店舗名：部分一致
-                    $parameterInfoList->addStrValue('tenpoName', $this->formatToFuzzySearch($criteria['tenpoName']));
-                    break;
-                case NameMethod::EXACT_MATCH:
-                    //店舗名：完全一致
-                    $parameterInfoList->addStrValue('tenpoName', $criteria['tenpoName']);
-                    break;
-                case NameMethod::FORWARD_MATCH:
-                    //店舗名：前方一致
-                    $parameterInfoList->addStrValue('tenpoName', $this->formatToForwardMatch($criteria['tenpoName']));
-                    break;
-                case NameMethod::BACKWARD_MATCH:
-                    //店舗名：後方一致
-                    $parameterInfoList->addStrValue('tenpoName', $this->formatToBackwardMatch($criteria['tenpoName']));
-                    break;
-            }
-        }
+
         $sql .= ' ) AS TMP';
         $sql .= ' WHERE 1 = 1';
+
         //入力設定絞込
         if ($criteria['inputSettings'] === ExistsFilter::EXISTS) {
             //入力設定:設定済
@@ -385,7 +358,7 @@ SQL;
      * 入力設定_明細設定のデータ取得処理。
      *
      * @param string $createDateTime 作成日時
-     * @param string $indexNumber   行番号
+     * @param string $indexNumber    行番号
      * @return array 明細設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -990,7 +963,7 @@ SQL;
      * [WM_営業日報内訳カテゴリ明細]更新処理。(VIEW03更新時)
      *
      *
-     * @param array  $requestData 画面からのリクエストデータ
+     * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateWorkByRequestData(array $requestData)
