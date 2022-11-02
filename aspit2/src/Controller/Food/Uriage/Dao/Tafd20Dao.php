@@ -134,25 +134,61 @@ SQL;
     //endregion
 
     //region loadメソッドでの利用メソッド
+    /**
+     * 小口現金科目のリスト取得処理。
+     *
+     * @return array 小口現金科目のkey-valueリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function selectKoguchiKamokuList(): array
     {
-        //TODO: SQLを書く
-        return [
-            1 => '小口現金科目1',
-            2 => '小口現金科目2',
-            3 => '小口現金科目3',
-            4 => '小口現金科目4'
-        ];
+        //SQL構築
+        $sql = <<<SQL
+SELECT [科目CD],[科目名称] FROM [M_小口現金科目] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //key-value取得
+        return $stmt->selectKeyValueData();
     }
 
+    /**
+     * [F_小口現金出金F]からの小口現金の実績データ取得処理。
+     *
+     * @param array $requestData リクエストデータ（tenpoCode:店舗CD、targetDate:売上日）
+     * @return array 小口現金の実績データ（伝票番号でグループ化された3次元配列）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function selectFKoguchiCashWithdrawalList(array $requestData): array
     {
-        //TODO: SQLを書く
-        $koguchiList = [
-            ['伝票番号' => 10, '行番号' => 1, '品目' => '洗剤', '購入先名' => '八百屋', '科目CD' => 1, '数量' => 2, '金額' => 500],
-            ['伝票番号' => 10, '行番号' => 2, '品目' => 'キャベツ', '購入先名' => '八百屋', '科目CD' => 2, '数量' => 3, '金額' => 700],
-            ['伝票番号' => 11, '行番号' => 1, '品目' => 'タクシー代', '購入先名' => '○○交通', '科目CD' => 1, '数量' => 1, '金額' => 820],
-        ];
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [伝票番号]
+,[行番号]
+,[品目]
+,[購入先名]
+,[科目CD]
+,CONVERT(numeric(6,0), [数量]) AS [数量]
+,CONVERT(numeric(8,0), [金額]) AS [金額]
+,[確定ﾌﾗｸﾞ]
+ FROM [F_小口現金出金F] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [年月日] = :targetDate
+ ORDER BY
+ [伝票番号]
+,[行番号]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('targetDate', $requestData['targetDate']);
+        //複数項目取得
+        $koguchiList = $stmt->selectArrayData();
         //伝票番号をキーにしてグループ化
         return array_reduce($koguchiList, function ($carry, $item) {
             $denpyoNo = $item['伝票番号'];
@@ -164,34 +200,101 @@ SQL;
         }, []);
     }
 
+    /**
+     * [A_営業日報内訳明細]からの実績データ取得処理。
+     *
+     * TODO: 事前明細項目設定については、[M_営業日報内訳カテゴリ]と[M_営業日報内訳カテゴリ明細]からも情報取得
+     *
+     * @param array $requestData リクエストデータ（tenpoCode:店舗CD、targetDate:売上日）
+     * @return array 実績データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function selectMeisaiList(array $requestData): array
     {
-        //TODO: SQLを書く
-        return [
-            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 1000, '備考' => '備考テスト'],
-            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 1500, '備考' => 'テストです'],
-            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 3, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 10000, '備考' => 'あいうえお'],
-            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 4, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 555, '備考' => '備考テスト4'],
-            ['カテゴリID' => 1, 'カテゴリCD' => 1, '明細種区分' => 0, 'カテゴリ名称' => 'JCB', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 5, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 3, '備考' => '備考テスト5'],
-            ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 2000, '備考' => '備考テスト'],
-            ['カテゴリID' => 2, 'カテゴリCD' => 2, '明細種区分' => 0, 'カテゴリ名称' => 'VISA', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => 2500, '備考' => ''],
-            ['カテゴリID' => 3, 'カテゴリCD' => 3, '明細種区分' => 0, 'カテゴリ名称' => 'MASTER', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 0, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => NULL, '備考' => ''],
-            ['カテゴリID' => 4, 'カテゴリCD' => 4, '明細種区分' => 1, 'カテゴリ名称' => '小口明細', '名称入力可否' => 0, '件数入力可否' => 1, '金額入力可否' => 1, '明細ID' => 0, '明細CD' => 0, '明細名称' => NULL, '明細件数' => NULL, '明細金額' => NULL, '備考' => NULL],
-            ['カテゴリID' => 5, 'カテゴリCD' => 5, '明細種区分' => 2, 'カテゴリ名称' => '入金', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 1, '明細名称' => 'ライター', '明細件数' => NULL, '明細金額' => 1000, '備考' => 'ライターです'],
-            ['カテゴリID' => 5, 'カテゴリCD' => 5, '明細種区分' => 2, 'カテゴリ名称' => '入金', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 2, '明細名称' => 'マジックファイブ', '明細件数' => NULL, '明細金額' => 500, '備考' => 'あいうえお'],
-            ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '名称入力可否' => 1, '件数入力可否' => 1, '金額入力可否' => 1, '明細ID' => 1, '明細CD' => 0, '明細名称' => '', '明細件数' => 1, '明細金額' => 2000, '備考' => '備考テスト'],
-            ['カテゴリID' => 6, 'カテゴリCD' => 6, '明細種区分' => 0, 'カテゴリ名称' => '出金', '名称入力可否' => 1, '件数入力可否' => 1, '金額入力可否' => 1, '明細ID' => 2, '明細CD' => 0, '明細名称' => '', '明細件数' => 2, '明細金額' => 2500, '備考' => ''],
-        ];
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [カテゴリID]
+,[カテゴリCD]
+,[カテゴリ名称]
+,[明細種区分]
+,[名称入力可否]
+,[件数入力可否]
+,[金額入力可否]
+,[明細ID]
+,[明細CD]
+,[明細名称]
+,[明細件数]
+,[明細金額]
+,[備考]
+ FROM [A_営業日報内訳明細] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [売上日] = :targetDate
+ ORDER BY
+ [カテゴリID]
+,[明細ID]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindStrValue('targetDate', $requestData['targetDate']);
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
 
+    /**
+     * [M_営業日報内訳カテゴリ]と[M_営業日報内訳カテゴリ明細]からの未登録マスタデータ取得処理
+     *
+     * @param array $requestData リクエストデータ（tenpoCode:店舗CD）
+     * @return array 未登録マスタデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
     public function selectMasterList(array $requestData): array
     {
-        //TODO: SQLを書く
-        return [
-            ['カテゴリCD' => 7, '明細種区分' => 0, 'カテゴリ名称' => 'PayPay', '名称入力可否' => 0, '件数入力可否' => 0, '金額入力可否' => 1, '明細CD' => 0, '明細名称' => NULL,],
-            ['カテゴリCD' => 8, '明細種区分' => 2, 'カテゴリ名称' => '入金２', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細CD' => 2, '明細名称' => '名称２－２'],
-            ['カテゴリCD' => 8, '明細種区分' => 2, 'カテゴリ名称' => '入金２', '名称入力可否' => 1, '件数入力可否' => 0, '金額入力可否' => 1, '明細CD' => 1, '明細名称' => '名称２－１'],
-        ];
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_営業日報内訳カテゴリ].[カテゴリCD]
+,[M_営業日報内訳カテゴリ].[カテゴリ名称]
+,[M_営業日報内訳カテゴリ].[明細種区分]
+,[M_営業日報内訳カテゴリ].[名称入力可否]
+,[M_営業日報内訳カテゴリ].[件数入力可否]
+,[M_営業日報内訳カテゴリ].[金額入力可否]
+,[M_営業日報内訳カテゴリ明細].[明細CD]
+,[M_営業日報内訳カテゴリ明細].[明細名称]
+ FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK)
+ LEFT JOIN [M_営業日報内訳カテゴリ明細] WITH(NOLOCK)
+ ON [M_営業日報内訳カテゴリ明細].[企業CD] = [M_営業日報内訳カテゴリ].[企業CD]
+ AND [M_営業日報内訳カテゴリ明細].[店舗CD] = [M_営業日報内訳カテゴリ].[店舗CD]
+ AND [M_営業日報内訳カテゴリ明細].[カテゴリCD] = [M_営業日報内訳カテゴリ].[カテゴリCD]
+ AND [M_営業日報内訳カテゴリ明細].[画面表示可否] = 1
+ WHERE [M_営業日報内訳カテゴリ].[企業CD] = :kigyoCode_1
+ AND [M_営業日報内訳カテゴリ].[店舗CD] = (SELECT MAX([店舗CD]) FROM [M_営業日報内訳カテゴリ] AS TMP WITH(NOLOCK) WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] IN (0, :tenpoCode_1))
+ AND [M_営業日報内訳カテゴリ].[画面表示可否] = 1
+ AND NOT EXISTS
+(SELECT * FROM [A_営業日報内訳明細] WITH(NOLOCK)
+ WHERE [A_営業日報内訳明細].[企業CD] = [M_営業日報内訳カテゴリ].[企業CD]
+ AND [A_営業日報内訳明細].[店舗CD] = :tenpoCode_2
+ AND [A_営業日報内訳明細].[売上日] = :targetDate
+ AND [A_営業日報内訳明細].[カテゴリCD] = [M_営業日報内訳カテゴリ].[カテゴリCD]
+)
+ ORDER BY
+ [M_営業日報内訳カテゴリ].[表示順]
+,[M_営業日報内訳カテゴリ].[カテゴリCD]
+,[M_営業日報内訳カテゴリ明細].[表示順]
+,[M_営業日報内訳カテゴリ明細].[明細CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode_1', $requestData['tenpoCode']);
+        $stmt->bindIntValue('tenpoCode_2', $requestData['tenpoCode']);
+        $stmt->bindStrValue('targetDate', $requestData['targetDate']);
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
     //endregion
 
