@@ -234,12 +234,13 @@ SQL;
         $parameterInfoList->addIntValue('kigyouCode2', $this->getAspitSession()->workComCode());
         //店舗絞込
         if ($criteria['tenpoCodeList'][0] !== '0') {
-            $sql .= ' AND 店舗CD IN (';
+            $parameterList = [];
             for ($idx = 0; $idx < count($criteria['tenpoCodeList']); $idx++) {
-                $sql .= $idx === 0 ? ' :tenpoCode_' . $idx : ' ,:tenpoCode_' . $idx;
-                $parameterInfoList->addIntValue('tenpoCode_' . $idx, $criteria['tenpoCodeList'][$idx]);
+                $parameter = 'tenpoCode_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                $parameterList[] = ':' . $parameter;
+                $parameterInfoList->addIntValue($parameter, $criteria['tenpoCodeList'][$idx]);
             }
-            $sql .= ' )';
+            $sql .= ' AND 店舗CD IN (' . implode(',', $parameterList) . ')';
         }
 
         $sql .= ' ) AS TMP';

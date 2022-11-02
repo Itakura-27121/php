@@ -14,7 +14,6 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -82,7 +81,7 @@ use App\View\AspitFoodView;
      * @return bool meisaiFormに含まれる名称の場合true
      */
     $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount', 'tenpoCodeList'];
         if (in_array($name, $nameList)) {
             return true;
         }
@@ -100,6 +99,7 @@ use App\View\AspitFoodView;
             <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
         <?php endif; ?>
     <?php endforeach; ?>
+    <input type="hidden" name="tenpoCodeList" value="<?= implode(',', $requestData[tenpoCodeList]) ?>"/>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>

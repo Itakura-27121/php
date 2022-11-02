@@ -16,6 +16,19 @@ use App\View\AspitFoodView;
  * @var string        $createDateTime
  * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
  */
+
+//POSデータセレクト項目
+$posDataList = [
+    '0' => '',
+    '1' => '純売上',
+    '2' => '総売上',
+    '3' => '現金',
+    '4' => 'クレジット',
+    '5' => '金券',
+    '6' => 'クーポン(釣銭あり)',
+    '7' => 'クーポン(釣銭なし)',
+    '8' => '掛売(売上日報入力の表示内容)'
+];
 ?>
 
 <div id="layerContainer_loadLayerView05">
@@ -95,7 +108,7 @@ use App\View\AspitFoodView;
                                    value="<?= h($row['出力カテゴリCD']) ?>"/>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('posData_' . h($key), ['0' => '', '1' => '純売上', '2' => '総売上', '3' => '現金', '4' => 'クレジット', '5' => '金券', '6' => 'クーポン(釣銭あり)', '7' => 'クーポン(釣銭なし)', '8' => '掛売 （売上日報入力の表示内容）'], ['class' => 'width-full', 'val' => h($row['POSデータ区分'])]); ?>
+                            <?= $this->AspitFood->select('posData_' . h($key), $posDataList, ['class' => 'width-full', 'val' => h($row['POSデータ区分'])]); ?>
                         </td>
                         <td>
                             <div class="flexbox-space-between">
