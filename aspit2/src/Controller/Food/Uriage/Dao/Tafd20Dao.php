@@ -135,12 +135,72 @@ SQL;
 
     //region loadメソッドでの利用メソッド
     /**
+     * マスタ設定店舗CDの取得処理
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return string マスタ設定の店舗CD
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException マスタ未登録時
+     */
+    public function getMasterTenpo(string $kigyoCode, string $tenpoCode): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 [店舗CD] FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] IN (0, :tenpoCode)
+ ORDER BY [店舗CD] DESC
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitException('日報内訳・明細入力マスタが登録されていません。', CODE_MASTER_IS_NOT_REGISTERED);
+        }
+    }
+
+    /**
+     * マスタ設定の検証処理
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @return void
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException マスタ設定異常時
+     */
+    public function validateMasterSetting(string $kigyoCode, string $tenpoCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ COUNT(*) AS 件数
+ FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [明細種区分] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        //数値型単一項目取得
+        if ($stmt->selectCaluculateFirst() > 1) {
+            throw new AspitException('日報内訳・明細入力マスタに複数の小口明細設定が存在します。', 999);
+        }
+    }
+
+    /**
      * 小口現金科目のリスト取得処理。
      *
      * @return array 小口現金科目のkey-valueリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKoguchiKamokuList(): array
+    public function selectKoguchiKamokuList(string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -149,7 +209,7 @@ SELECT [科目CD],[科目名称] FROM [M_小口現金科目] WITH(NOLOCK)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         //key-value取得
         return $stmt->selectKeyValueData();
     }
@@ -157,11 +217,13 @@ SQL;
     /**
      * [F_小口現金出金F]からの小口現金の実績データ取得処理。
      *
-     * @param array $requestData リクエストデータ（tenpoCode:店舗CD、targetDate:売上日）
+     * @param string $kigyoCode  企業CD
+     * @param string $tenpoCode  店舗CD
+     * @param string $targetDate 売上日
      * @return array 小口現金の実績データ（伝票番号でグループ化された3次元配列）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectFKoguchiCashWithdrawalList(array $requestData): array
+    public function selectFKoguchiCashWithdrawalList(string $kigyoCode, string $tenpoCode, string $targetDate): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -184,9 +246,9 @@ SELECT
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
-        $stmt->bindStrValue('targetDate', $requestData['targetDate']);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
         //複数項目取得
         $koguchiList = $stmt->selectArrayData();
         //伝票番号をキーにしてグループ化
@@ -203,13 +265,14 @@ SQL;
     /**
      * [A_営業日報内訳明細]からの実績データ取得処理。
      *
-     * TODO: 事前明細項目設定については、[M_営業日報内訳カテゴリ]と[M_営業日報内訳カテゴリ明細]からも情報取得
-     *
-     * @param array $requestData リクエストデータ（tenpoCode:店舗CD、targetDate:売上日）
+     * @param string $kigyoCode       企業CD
+     * @param string $tenpoCode       店舗CD
+     * @param string $masterTenpoCode マスタ設定の店舗CD
+     * @param string $targetDate      売上日
      * @return array 実績データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMeisaiList(array $requestData): array
+    public function selectMeisaiList(string $kigyoCode, string $tenpoCode, string $masterTenpoCode, string $targetDate): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -221,6 +284,22 @@ SELECT
 ,[名称入力可否]
 ,[件数入力可否]
 ,[金額入力可否]
+,ROW_NUMBER() OVER (PARTITION BY [カテゴリID] ORDER BY [明細ID]) AS [明細ID]
+,[明細CD]
+,[明細名称]
+,[明細件数]
+,[明細金額]
+,[備考]
+ FROM
+(SELECT
+ [カテゴリID]
+,[カテゴリCD]
+,[カテゴリ名称]
+,[明細種区分]
+,[名称入力可否]
+,[件数入力可否]
+,[金額入力可否]
+,0 AS IS追加行
 ,[明細ID]
 ,[明細CD]
 ,[明細名称]
@@ -228,18 +307,68 @@ SELECT
 ,[明細金額]
 ,[備考]
  FROM [A_営業日報内訳明細] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
- AND [店舗CD] = :tenpoCode
- AND [売上日] = :targetDate
- ORDER BY
- [カテゴリID]
-,[明細ID]
+ WHERE [企業CD] = :kigyoCode_1
+ AND [店舗CD] = :tenpoCode_1
+ AND [売上日] = :targetDate_1
+ UNION ALL
+
+SELECT
+ 事前明細項目.[カテゴリID]
+,事前明細項目.[カテゴリCD]
+,事前明細項目.[カテゴリ名称]
+,事前明細項目.[明細種区分]
+,事前明細項目.[名称入力可否]
+,事前明細項目.[件数入力可否]
+,事前明細項目.[金額入力可否]
+,1 AS IS追加行
+,[M_営業日報内訳カテゴリ明細].[表示順] AS [明細ID]
+,[M_営業日報内訳カテゴリ明細].[明細CD]
+,[M_営業日報内訳カテゴリ明細].[明細名称]
+,NULL AS [明細件数]
+,NULL AS [明細金額]
+,'' AS [備考]
+ FROM
+(SELECT DISTINCT
+ [企業CD]
+,[店舗CD]
+,[売上日]
+,[カテゴリID]
+,[カテゴリCD]
+,[カテゴリ名称]
+,[明細種区分]
+,[名称入力可否]
+,[件数入力可否]
+,[金額入力可否]
+ FROM [A_営業日報内訳明細] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode_2
+ AND [店舗CD] = :tenpoCode_2
+ AND [売上日] = :targetDate_2
+ AND [明細種区分] = 2
+) AS 事前明細項目
+ INNER JOIN [M_営業日報内訳カテゴリ明細] WITH(NOLOCK)
+ ON [M_営業日報内訳カテゴリ明細].[企業CD] = 事前明細項目.[企業CD]
+ AND [M_営業日報内訳カテゴリ明細].[店舗CD] = :masterTenpoCode
+ AND [M_営業日報内訳カテゴリ明細].[カテゴリCD] = 事前明細項目.[カテゴリCD]
+ AND [M_営業日報内訳カテゴリ明細].[画面表示可否] = 1
+ AND NOT EXISTS
+(SELECT * FROM [A_営業日報内訳明細] WITH(NOLOCK)
+ WHERE [A_営業日報内訳明細].[企業CD] = 事前明細項目.[企業CD]
+ AND [A_営業日報内訳明細].[店舗CD] = 事前明細項目.[店舗CD]
+ AND [A_営業日報内訳明細].[売上日] = 事前明細項目.[売上日]
+ AND [A_営業日報内訳明細].[カテゴリCD] = [M_営業日報内訳カテゴリ明細].[カテゴリCD]
+ AND [A_営業日報内訳明細].[明細CD] = [M_営業日報内訳カテゴリ明細].[明細CD]
+)
+) AS TMP
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $requestData['tenpoCode']);
-        $stmt->bindStrValue('targetDate', $requestData['targetDate']);
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
+        $stmt->bindStrValue('targetDate_1', $targetDate);
+        $stmt->bindStrValue('targetDate_2', $targetDate);
+        $stmt->bindIntValue('masterTenpoCode', $masterTenpoCode);
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -247,11 +376,14 @@ SQL;
     /**
      * [M_営業日報内訳カテゴリ]と[M_営業日報内訳カテゴリ明細]からの未登録マスタデータ取得処理
      *
-     * @param array $requestData リクエストデータ（tenpoCode:店舗CD）
+     * @param string $kigyoCode       企業CD
+     * @param string $tenpoCode       店舗CD
+     * @param string $masterTenpoCode マスタ設定の店舗CD
+     * @param string $targetDate      売上日
      * @return array 未登録マスタデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMasterList(array $requestData): array
+    public function selectMasterList(string $kigyoCode, string $tenpoCode, string $masterTenpoCode, string $targetDate): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -270,15 +402,23 @@ SELECT
  AND [M_営業日報内訳カテゴリ明細].[店舗CD] = [M_営業日報内訳カテゴリ].[店舗CD]
  AND [M_営業日報内訳カテゴリ明細].[カテゴリCD] = [M_営業日報内訳カテゴリ].[カテゴリCD]
  AND [M_営業日報内訳カテゴリ明細].[画面表示可否] = 1
- WHERE [M_営業日報内訳カテゴリ].[企業CD] = :kigyoCode_1
- AND [M_営業日報内訳カテゴリ].[店舗CD] = (SELECT MAX([店舗CD]) FROM [M_営業日報内訳カテゴリ] AS TMP WITH(NOLOCK) WHERE [企業CD] = :kigyoCode_2 AND [店舗CD] IN (0, :tenpoCode_1))
+ WHERE [M_営業日報内訳カテゴリ].[企業CD] = :kigyoCode
+ AND [M_営業日報内訳カテゴリ].[店舗CD] = :masterTenpoCode
  AND [M_営業日報内訳カテゴリ].[画面表示可否] = 1
  AND NOT EXISTS
 (SELECT * FROM [A_営業日報内訳明細] WITH(NOLOCK)
  WHERE [A_営業日報内訳明細].[企業CD] = [M_営業日報内訳カテゴリ].[企業CD]
- AND [A_営業日報内訳明細].[店舗CD] = :tenpoCode_2
- AND [A_営業日報内訳明細].[売上日] = :targetDate
+ AND [A_営業日報内訳明細].[店舗CD] = :tenpoCode_1
+ AND [A_営業日報内訳明細].[売上日] = :targetDate_1
  AND [A_営業日報内訳明細].[カテゴリCD] = [M_営業日報内訳カテゴリ].[カテゴリCD]
+)
+ AND NOT EXISTS
+(SELECT * FROM [A_営業日報内訳明細] WITH(NOLOCK)
+ WHERE [A_営業日報内訳明細].[企業CD] = [M_営業日報内訳カテゴリ].[企業CD]
+ AND [A_営業日報内訳明細].[店舗CD] = :tenpoCode_2
+ AND [A_営業日報内訳明細].[売上日] = :targetDate_2
+ AND [A_営業日報内訳明細].[明細種区分] = [M_営業日報内訳カテゴリ].[明細種区分]
+ AND [A_営業日報内訳明細].[明細種区分] = 1
 )
  ORDER BY
  [M_営業日報内訳カテゴリ].[表示順]
@@ -288,11 +428,12 @@ SELECT
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode_1', $requestData['tenpoCode']);
-        $stmt->bindIntValue('tenpoCode_2', $requestData['tenpoCode']);
-        $stmt->bindStrValue('targetDate', $requestData['targetDate']);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('masterTenpoCode', $masterTenpoCode);
+        $stmt->bindIntValue('tenpoCode_1', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode_2', $tenpoCode);
+        $stmt->bindStrValue('targetDate_1', $targetDate);
+        $stmt->bindStrValue('targetDate_2', $targetDate);
         //複数項目取得
         return $stmt->selectArrayData();
     }

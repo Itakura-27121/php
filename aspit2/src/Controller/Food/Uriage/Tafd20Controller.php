@@ -144,17 +144,25 @@ class Tafd20Controller extends BaseAspitUriageController
         $masterDataList = [];
 
         try {
+            $kigyoCode = $this->getWorkComCode();
+
+            $this->logger->debug('Tafd20Controller->loadMeisai：マスタ設定店舗の取得');
+            $masterTenpoCode = $dao->getMasterTenpo($kigyoCode, $requestData['tenpoCode']);
+
+            $this->logger->debug('Tafd20Controller->loadMeisai：マスタ設定の検証');
+            $dao->validateMasterSetting($kigyoCode, $masterTenpoCode);
+
             $this->logger->debug('Tafd20Controller->loadMeisai：小口現金科目のリスト取得');
-            $kamokuList = $dao->selectKoguchiKamokuList();
+            $kamokuList = $dao->selectKoguchiKamokuList($kigyoCode);
 
             $this->logger->debug('Tafd20Controller->loadMeisai：小口現金の実績データを[F_小口現金出金F]から取得');
-            $koguchiDenpyoList = $dao->selectFKoguchiCashWithdrawalList($requestData);
+            $koguchiDenpyoList = $dao->selectFKoguchiCashWithdrawalList($kigyoCode, $requestData['tenpoCode'], $requestData['targetDate']);
 
             $this->logger->debug('Tafd20Controller->loadMeisai：実績データを[A_営業日報内訳明細]と[M_営業日報内訳カテゴリ]と[M_営業日報内訳カテゴリ明細]から取得');
-            $meisaiList = $dao->selectMeisaiList($requestData);
+            $meisaiList = $dao->selectMeisaiList($kigyoCode, $requestData['tenpoCode'], $masterTenpoCode, $requestData['targetDate']);
 
             $this->logger->debug('Tafd20Controller->loadMeisai：未登録マスタデータを[M_営業日報内訳カテゴリ]と[M_営業日報内訳カテゴリ明細]から取得');
-            $masterList = $dao->selectMasterList($requestData);
+            $masterList = $dao->selectMasterList($kigyoCode, $requestData['tenpoCode'], $masterTenpoCode, $requestData['targetDate']);
 
             if ($meisaiList || $masterList) {
                 //$meisaiListまたは、$masterListの小口のレコードに$koguchiDenpyoListの情報を繋げる
@@ -198,8 +206,11 @@ class Tafd20Controller extends BaseAspitUriageController
                 $resultCode = CODE_NO_RECORD;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tafd20Controller->loadMeisai：ワーク操作処理エラー', $e);
+            $this->logger->error('Tafd20Controller->loadMeisai：明細取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitException $e) {
+            $this->logger->error('Tafd20Controller->loadMeisai：明細取得前検証処理エラー', $e);
+            $resultCode = $e->getCode();
         }
 
         //・画面固有View変数の初期化

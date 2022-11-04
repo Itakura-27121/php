@@ -331,6 +331,12 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             //コマンドボタンを表示
             $("#commandUpdate").removeClass("display-none");
             break;
+        case 999:
+            asShowMainMessage("日報内訳・明細入力マスタに複数の小口明細設定が存在します。\n小口明細設定は１つまでです。");
+            break;
+        case CODE_MASTER_IS_NOT_REGISTERED:
+            asShowMainMessage(getAspitMessage(CODE_MASTER_IS_NOT_REGISTERED, "日報内訳・明細入力"));
+            break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
             break;
