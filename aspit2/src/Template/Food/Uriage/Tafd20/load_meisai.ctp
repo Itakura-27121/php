@@ -406,10 +406,10 @@ $categoryId = 0
                     <?= $this->AspitFood->select('', $kamokuList, ['class' => 'koguchiKamoku']); ?>
                     <div>
                         <span class="meisai-count-container">
-                            <?= $this->AspitFood->text('', 7, ['class' => 'koguchiAmount numeric-7']); ?>
+                            <?= $this->AspitFood->text('', 6, ['class' => 'koguchiAmount numeric-7']); ?>
                         </span>
                         <span class="meisai-price-container">
-                            <?= $this->AspitFood->text('', 10, ['class' => 'koguchiPrice numeric-10']); ?>
+                            <?= $this->AspitFood->text('', 8, ['class' => 'koguchiPrice numeric-10']); ?>
                             円
                         </span>
                     </div>
