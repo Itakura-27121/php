@@ -28,10 +28,7 @@
  *
  * @typedef {Object} searchForm
  * @property {Object} pageLimit
- * @property {Object} tenpoCodeFrom
- * @property {Object} tenpoCodeTo
- * @property {Object} tenpoCodeMethod
- * @property {Object} tenpoName
+
  * @property {Object} inputSettings
  * @property {Object} outputSettings
  */
@@ -40,6 +37,7 @@
 //編集フラグ
 var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+var dfd_tenpoCodeList;
 
 //region 共通定義の上書き関数
 
@@ -170,16 +168,33 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    var $kigyoCode = $("#kigyoCode");
+    //店舗セレクト用
+    var tenpoCriteriaFactory = function () {
+        if ($kigyoCode.length) {
+            return {"kigyoCode": $kigyoCode.val()};
+        } else {
+            return {"kigyoCode": 0};
+        }
+    };
+    dfd_tenpoCodeList = aspit.createSelectboxDeferred("tenpo", "#tenpoCodeList", "code", "name", tenpoCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての店舗"
+    }]);
     /*--------------------
      * 検索レイヤ表示用
      */
-
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpoCodeList", "code", "name", tenpoCriteriaFactory);
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：店舗コード・指定方法
-    $(document).on("change", "#searchForm input[name=tenpoCodeMethod]", asChangeTenpoCodeMethod);
-
+    //店舗リストのセレクトボックス
+    $("#tenpoCodeList").on("change", function () {
+        var tenpoCodeList = $("#tenpoCodeList");
+        if (!(tenpoCodeList.find("option.data:selected").val() || tenpoCodeList.find("option.predata:selected").val())) {
+            tenpoCodeList.find("option.predata").prop("selected", true);
+        }
+    });
     /*--------------------
      * 明細部イベント割り当て
      */
@@ -258,6 +273,11 @@ function afOnloadOnce() { // jshint ignore:line
  * @param vResetFlg リセット時のみtrue
  */
 function asInitialize(vResetFlg) {
+    //セレクトボックス全部クリア
+    $("#tenpoCodeList").empty();
+    jQuery.when(dfd_tenpoCodeList())
+        .always(aspit.closeLoadingWait);
+
     if (vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
@@ -271,7 +291,6 @@ function asInitialize(vResetFlg) {
 
     //表示制御
     asToggleSearchBlock(true);
-    asChangeTenpoCodeMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -361,26 +380,6 @@ function asToggleSearchBlock(vFlg) {
 //    }
 }
 
-/**
- * コード・指定方法の変更時処理。
- */
-function asChangeTenpoCodeMethod() {
-    var $tenpoCodeRangeArea = $("#tenpoCodeRangeArea");
-    switch ($(searchForm.tenpoCodeMethod).filter(":checked").val()) {
-        case "1":
-            //値指定
-            $(searchForm.tenpoCodeFrom).prop("disabled", false);
-            $(searchForm.tenpoCodeTo).prop("disabled", true);
-            $tenpoCodeRangeArea.show();
-            break;
-        case "4":
-            //範囲指定
-            $(searchForm.tenpoCodeFrom).prop("disabled", false);
-            $(searchForm.tenpoCodeTo).prop("disabled", false);
-            $tenpoCodeRangeArea.show();
-            break;
-    }
-}
 
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。
@@ -448,14 +447,9 @@ function asHideMainMessage_loadLayerView04() {
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力検索条件を検証する
-    if (!afValidate_loadMeisai()) {
-        return;
-    }
     isModified_meisaiForm = false;
 
     //クッキー値保存
@@ -467,46 +461,6 @@ function asOnClick_loadMeisai() {
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
 
-/**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    var tenpoCodeMethod = $(searchForm.tenpoCodeMethod).filter(":checked").val();
-    var $tenpoCodeFrom = $(searchForm.tenpoCodeFrom);
-    var $tenpoCodeTo = $(searchForm.tenpoCodeTo);
-    switch (tenpoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($tenpoCodeFrom, "店舗コード", 4)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($tenpoCodeFrom, "店舗コード(開始)", 4)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($tenpoCodeTo, "店舗コード(終了)", 4)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($tenpoCodeFrom, $tenpoCodeTo, "店舗コード")) {
-                return false;
-            }
-            break;
-    }
-    var $tenpoName = $("#tenpoName");
-    if ($tenpoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($tenpoName, "店舗名", 30)) {
-            return false;
-        }
-    }
-    //チェックOK
-    return true;
-}
 
 /**
  * loadMeisai用のページネーション開始処理。

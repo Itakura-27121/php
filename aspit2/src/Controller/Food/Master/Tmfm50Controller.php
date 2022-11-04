@@ -24,33 +24,6 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/master/tmfm50/ と対応。
  *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．説明コメントの基本情報の修正（RevisionのＸＸを修正者名に）
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Tmfm50Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を推奨します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
  * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
@@ -161,7 +134,7 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         try {
             if ($createDateTime === '') {
-                $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・初回は１ページ目を表示
@@ -171,6 +144,7 @@ class Tmfm50Controller extends BaseAspitMasterController
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
+                $requestData['tenpoCodeList'] = explode(',', $requestData['tenpoCodeList']);
             }
 
             //・明細データを取得
@@ -271,7 +245,7 @@ class Tmfm50Controller extends BaseAspitMasterController
 
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData, $tenpoCode) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateInputCategory($requestData, $tenpoCode, $updateDateTime);
             }, $dao->getConnectionNo());
 
@@ -287,6 +261,7 @@ class Tmfm50Controller extends BaseAspitMasterController
             $this->logger->error('Tmfm50Controller->updateInputCategorySettings：入力設定更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            $existInputSettings = false;
         }
 
         //・JSON形式で結果返却
@@ -322,7 +297,7 @@ class Tmfm50Controller extends BaseAspitMasterController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateRecords($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
@@ -358,9 +333,10 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $dao = new Tmfm50Dao($this);
+        $copyTenpoList = [];
         $settingList = [];
         $requestData = $this->request->getData();
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         if ($requestData['tenpoCode'] > 0) {
             $tenpoName = $dao->selectTenpoName($requestData['tenpoCode']);
         } else {
@@ -396,9 +372,10 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $dao = new Tmfm50Dao($this);
+        $copyTenpoList = [];
         $settingList = [];
         $requestData = $this->request->getData();
-        $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
         if ($requestData['tenpoCode'] > 0) {
             $tenpoName = $dao->selectTenpoName($requestData['tenpoCode']);
         } else {
@@ -537,7 +514,7 @@ class Tmfm50Controller extends BaseAspitMasterController
             //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
             //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->insertRecord($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
