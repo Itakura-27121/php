@@ -309,10 +309,47 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
             if (aspit.isTablet()) {
-                //todo:ソフトウェアキーボード
-                // if (!aspit.bindInputNumber($("#test01"), $("#test02"), "明細金額", 11)) {
-                //     alert("数値入力の紐づけ失敗");
-                // }
+                //ソフトウェアキーボード（明細件数・明細金額・小口数量・小口金額）
+                $("#meisaiForm .meisai-count-hidden").each(function () {
+                    var $countField = $(this);
+                    var $countLabel = $("#" + $countField.data("hidden"));
+                    var countCallback = function () {
+                        asCaluculateTotalCount($countField);
+                    };
+                    if (!aspit.bindInputNumber($countLabel, $countField, "明細件数", 7, 0, false, countCallback)) {
+                        aspit.log("明細件数の紐づけ失敗", "as_loadMeisai_success");
+                    }
+                });
+                $("#meisaiForm .meisai-price-hidden").each(function () {
+                    var $priceField = $(this);
+                    var $priceLabel = $("#" + $priceField.data("hidden"));
+                    var priceCallback = function () {
+                        asCaluculateTotalPrice($priceField);
+                    };
+                    if (!aspit.bindInputNumber($priceLabel, $priceField, "明細金額", 10, 0, false, priceCallback)) {
+                        aspit.log("明細金額の紐づけ失敗", "as_loadMeisai_success");
+                    }
+                });
+                $("#meisaiForm .koguchi-amount-hidden").each(function () {
+                    var $amountField = $(this);
+                    var $amountLabel = $("#" + $amountField.data("hidden"));
+                    var countCallback = function () {
+                        asCaluculateTotalAmount($amountField);
+                    };
+                    if (!aspit.bindInputNumber($amountLabel, $amountField, "数量", 6, 0, false, countCallback)) {
+                        aspit.log("数量の紐づけ失敗", "as_loadMeisai_success");
+                    }
+                });
+                $("#meisaiForm .koguchi-price-hidden").each(function () {
+                    var $priceField = $(this);
+                    var $priceLabel = $("#" + $priceField.data("hidden"));
+                    var priceCallback = function () {
+                        asCaluculateTotalPrice($priceField);
+                    };
+                    if (!aspit.bindInputNumber($priceLabel, $priceField, "金額", 8, 0, false, priceCallback)) {
+                        aspit.log("金額の紐づけ失敗", "as_loadMeisai_success");
+                    }
+                });
             }
 
             //合計件数表示
@@ -401,16 +438,38 @@ function asAddMeisaiRow($button) {
         $tr.find(".meisai-name-container").html("");
     }
     if ($table.data("countEditable")) {
-        $tr.find(".meisaiCount").attr({
-            "name": "meisaiCount_" + categoryId + "_" + index, "id": "meisaiCount_" + categoryId + "_" + index
-        });
+        if (aspit.isTablet()) {
+            $tr.find(".meisai-count-text").attr({
+                "id": "meisaiCountText_" + categoryId + "_" + index
+            });
+            $tr.find(".meisaiCount").attr({
+                "name": "meisaiCount_" + categoryId + "_" + index,
+                "id": "meisaiCount_" + categoryId + "_" + index,
+                "data-hidden": "meisaiCountText_" + categoryId + "_" + index
+            });
+        } else {
+            $tr.find(".meisaiCount").attr({
+                "name": "meisaiCount_" + categoryId + "_" + index, "id": "meisaiCount_" + categoryId + "_" + index
+            });
+        }
     } else {
         $tr.find(".meisai-count-container").html("");
     }
     if ($table.data("priceEditable")) {
-        $tr.find(".meisaiPrice").attr({
-            "name": "meisaiPrice_" + categoryId + "_" + index, "id": "meisaiPrice_" + categoryId + "_" + index
-        });
+        if (aspit.isTablet()) {
+            $tr.find(".meisai-price-text").attr({
+                "id": "meisaiPriceText_" + categoryId + "_" + index
+            });
+            $tr.find(".meisaiPrice").attr({
+                "name": "meisaiPrice_" + categoryId + "_" + index,
+                "id": "meisaiPrice_" + categoryId + "_" + index,
+                "data-hidden": "meisaiPriceText_" + categoryId + "_" + index
+            });
+        } else {
+            $tr.find(".meisaiPrice").attr({
+                "name": "meisaiPrice_" + categoryId + "_" + index, "id": "meisaiPrice_" + categoryId + "_" + index
+            });
+        }
     } else {
         $tr.find(".meisai-price-container").html("");
     }
@@ -419,6 +478,28 @@ function asAddMeisaiRow($button) {
     });
     $table.find("tbody").append($tr);
     $button.data("index", index);
+    if (aspit.isTablet()) {
+        if ($table.data("countEditable")) {
+            var $countLabel = $("#meisaiCountText_" + categoryId + "_" + index);
+            var $countField = $("#meisaiCount_" + categoryId + "_" + index);
+            var countCallback = function () {
+                asCaluculateTotalCount($countField);
+            };
+            if (!aspit.bindInputNumber($countLabel, $countField, "明細件数", 10, 0, false, countCallback)) {
+                aspit.log("明細金額の紐づけ失敗", "as_loadMeisai_success");
+            }
+        }
+        if ($table.data("priceEditable")) {
+            var $priceLabel = $("#meisaiPriceText_" + categoryId + "_" + index);
+            var $priceField = $("#meisaiPrice_" + categoryId + "_" + index);
+            var priceCallback = function () {
+                asCaluculateTotalPrice($priceField);
+            };
+            if (!aspit.bindInputNumber($priceLabel, $priceField, "明細金額", 10, 0, false, priceCallback)) {
+                aspit.log("明細金額の紐づけ失敗", "as_loadMeisai_success");
+            }
+        }
+    }
 
     //合計件数＆合計金額計算処理
     asCaluculateTotalCount($table);
@@ -468,16 +549,53 @@ function asAddKoguchiMeisai($button) {
     $tr.find(".koguchiKamoku").attr({
         "name": prefix + "Kamoku_" + denpyoIndex + "_" + index, "id": prefix + "Kamoku_" + denpyoIndex + "_" + index
     });
-    $tr.find(".koguchiAmount").attr({
-        "name": prefix + "Amount_" + denpyoIndex + "_" + index, "id": prefix + "Amount_" + denpyoIndex + "_" + index
-    });
-    $tr.find(".koguchiPrice").attr({
-        "name": prefix + "Price_" + denpyoIndex + "_" + index, "id": prefix + "Price_" + denpyoIndex + "_" + index
-    });
+    if (aspit.isTablet()) {
+        $tr.find(".koguchi-amount-text").attr({
+            "id": prefix + "AmountText_" + denpyoIndex + "_" + index
+        });
+        $tr.find(".koguchiAmount").attr({
+            "name": prefix + "Amount_" + denpyoIndex + "_" + index,
+            "id": prefix + "Amount_" + denpyoIndex + "_" + index,
+            "data-hidden": prefix + "AmountText_" + denpyoIndex + "_" + index
+        });
+        $tr.find(".koguchi-price-text").attr({
+            "id": prefix + "PriceText_" + denpyoIndex + "_" + index
+        });
+        $tr.find(".koguchiPrice").attr({
+            "name": prefix + "Price_" + denpyoIndex + "_" + index,
+            "id": prefix + "Price_" + denpyoIndex + "_" + index,
+            "data-hidden": prefix + "PriceText_" + denpyoIndex + "_" + index
+        });
+    } else {
+        $tr.find(".koguchiAmount").attr({
+            "name": prefix + "Amount_" + denpyoIndex + "_" + index, "id": prefix + "Amount_" + denpyoIndex + "_" + index
+        });
+        $tr.find(".koguchiPrice").attr({
+            "name": prefix + "Price_" + denpyoIndex + "_" + index, "id": prefix + "Price_" + denpyoIndex + "_" + index
+        });
+    }
     $tr.find(".koguchiItem").attr({
         "name": prefix + "Item_" + denpyoIndex + "_" + index, "id": prefix + "Item_" + denpyoIndex + "_" + index
     });
     $table.find("tr." + baseClass + ":last").after($tr);
+    if (aspit.isTablet()) {
+        var $amountLabel = $("#" + prefix + "AmountText_" + denpyoIndex + "_" + index);
+        var $amountField = $("#" + prefix + "Amount_" + denpyoIndex + "_" + index);
+        var countCallback = function () {
+            asCaluculateTotalAmount($amountField);
+        };
+        if (!aspit.bindInputNumber($amountLabel, $amountField, "数量", 7, 0, false, countCallback)) {
+            aspit.log("数量の紐づけ失敗", "as_loadMeisai_success");
+        }
+        var $priceLabel = $("#" + prefix + "PriceText_" + denpyoIndex + "_" + index);
+        var $priceField = $("#" + prefix + "Price_" + denpyoIndex + "_" + index);
+        var priceCallback = function () {
+            asCaluculateTotalPrice($priceField);
+        };
+        if (!aspit.bindInputNumber($priceLabel, $priceField, "金額", 10, 0, false, priceCallback)) {
+            aspit.log("金額の紐づけ失敗", "as_loadMeisai_success");
+        }
+    }
 
     //合計件数＆合計金額計算処理
     asCaluculateTotalAmount($table);
@@ -644,10 +762,14 @@ function afValidate_update() {
                             return false;
                         }
                     }
-                    // 品目（全角50文字チェック）
+                    // 品目（必須チェック、全角50文字チェック）
                     $obj = $tr.find(".koguchiItem");
                     if ($obj.length) {
-                        if (!aspit.validateMaxLength($obj, "備考", 100)) {
+                        if (!aspit.validateNotEmpty($obj, "品目")) {
+                            result = false;
+                            return false;
+                        }
+                        if (!aspit.validateMaxLength($obj, "品目", 100)) {
                             result = false;
                             return false;
                         }

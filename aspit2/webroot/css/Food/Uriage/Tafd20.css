@@ -59,7 +59,7 @@
 /*region <table>関連 */
 /*各カテゴリ別テーブル*/
 table.table-category {
-    table-layout: fixed;
+    table-layout: auto;
     min-width: 960px;
     margin-top: 20px;
 }
@@ -111,8 +111,9 @@ tfoot div.total-data {
     text-align: right;
 }
 
-/*明細名称*/
-.meisaiName {
+/*明細名称,備考*/
+.meisaiName,
+.meisaiRemarks {
     width: 275px;
 }
 
@@ -129,7 +130,7 @@ table.table-category > tbody > tr.koguchi-denpyo-row > td {
 /*伝票番号*/
 .label-denpyo-no {
     display: inline-block;
-    width: 90px;
+    width: 120px;
     margin-left: 20px;
 }
 
@@ -164,8 +165,14 @@ table.table-category > tbody > tr.koguchi-denpyo-row > td {
 
 /*region ソフトウェアキーボード対応*/
 
-div.number11 {
-    width: 83px;
+div.meisai-count-text,
+div.koguchi-amount-text {
+    width: 56px;
+}
+
+div.meisai-price-text,
+div.koguchi-price-text {
+    width: 94px;
 }
 
 /*endregion*/
