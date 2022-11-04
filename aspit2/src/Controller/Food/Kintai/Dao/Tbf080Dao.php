@@ -1403,6 +1403,9 @@ INSERT INTO WB_勤怠締対象
 ,FCｵｰﾅｰ企業CD
 ,参照企業CD
 ,fcmode
+,従業員マスタ復元登録区分
+,従業員マスタ復元実施区分
+,当月度区分
 )
 VALUES
 (:createDateTime
@@ -1418,6 +1421,9 @@ VALUES
 ,:fcOwnerKigyoCode
 ,:referenceKigyoCode
 ,:fcmode
+,:shoriKubun
+,:jugyoinMaster
+,:tougetsudoKubun
 )
 SQL;
 
@@ -1436,6 +1442,10 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $data['fcOwnerKigyoCode']);
         $stmt->bindIntValue('referenceKigyoCode', $data['referenceKigyoCode']);
         $stmt->bindIntValue('fcmode', $data['fcmode']);
+
+        $stmt->bindIntValue('shoriKubun', $data['shoriKubun']);
+        $stmt->bindIntValue('jugyoinMaster', $data['jugyoinMaster']);
+        $stmt->bindIntValue('tougetsudoKubun', $data['tougetsudoKubun']);
 
         //INSERT実行
         return $stmt->executeSql();
