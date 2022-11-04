@@ -60,7 +60,7 @@
 /*各カテゴリ別テーブル*/
 table.table-category {
     table-layout: fixed;
-    min-width: 880px;
+    min-width: 960px;
     margin-top: 20px;
 }
 

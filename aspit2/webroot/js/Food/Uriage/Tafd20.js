@@ -412,6 +412,7 @@ function asAddMeisaiRow($button) {
         "name": "meisaiRemarks_" + categoryId + "_" + index, "id": "meisaiRemarks_" + categoryId + "_" + index
     });
     $table.find("tbody").append($tr);
+    $button.data("index", index);
 
     //合計件数＆合計金額計算処理
     asCaluculateTotalCount($table);
