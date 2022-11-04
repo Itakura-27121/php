@@ -596,21 +596,122 @@ function asOnClick_update() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_update() {
-    //TODO: ★上から順にチェック処理実施★
-
-    //「明細種区分＝0:明細行追加」「明細種区分＝2:事前明細項目設定」
-    // TODO: 名称（必須チェック、全角20文字チェック）
-    // TODO: 件数（必須チェック、整数７桁チェック最小１）
-    // TODO: 金額（必須チェック、整数10桁チェック最小１）
-    // TODO: 備考（全角50文字チェック）
-    //「明細種区分＝1:小口明細」
-    // TODO: 購入先名（必須チェック、全角50文字チェック）
-    // TODO: 数量（必須チェック、整数７桁チェック最小１）
-    // TODO: 金額（必須チェック、整数10桁チェック最小１）
-    // TODO: 品目（全角50文字チェック）
-
+    var result = true;
+    //★上から順にチェック処理実施★
+    $("#meisaiForm .table-category").each(function () {
+        var $table = $(this);
+        //★行単位にチェック処理実施★
+        if ($table.data("meisaiKubun") === 1) {
+            //「明細種区分＝1:小口明細」
+            $table.find("tbody tr:not(.display-none)").each(function () {
+                var $tr = $(this);
+                var $obj;
+                if ($tr.hasClass("koguchi-denpyo-row")) {
+                    // 購入先名（必須チェック、全角50文字チェック）
+                    $obj = $tr.find(".koguchiBuyFrom");
+                    if ($obj.length) {
+                        if (!aspit.validateNotEmpty($obj, "購入先名")) {
+                            result = false;
+                            return false;
+                        }
+                        if (!aspit.validateMaxLength($obj, "購入先名", 100)) {
+                            result = false;
+                            return false;
+                        }
+                    }
+                } else {
+                    // 数量（必須チェック、整数６桁チェック最小１）
+                    $obj = $tr.find(".koguchiAmount");
+                    if ($obj.length) {
+                        if (!aspit.validateNotEmpty($obj, "数量")) {
+                            result = false;
+                            return false;
+                        }
+                        if (!aspit.validateNumeric($obj, "数量", 6, 0, 1)) {
+                            result = false;
+                            return false;
+                        }
+                    }
+                    // 金額（必須チェック、整数８桁チェック最小１）
+                    $obj = $tr.find(".koguchiPrice");
+                    if ($obj.length) {
+                        if (!aspit.validateNotEmpty($obj, "金額")) {
+                            result = false;
+                            return false;
+                        }
+                        if (!aspit.validateNumeric($obj, "金額", 8, 0, 1)) {
+                            result = false;
+                            return false;
+                        }
+                    }
+                    // 品目（全角50文字チェック）
+                    $obj = $tr.find(".koguchiItem");
+                    if ($obj.length) {
+                        if (!aspit.validateMaxLength($obj, "備考", 100)) {
+                            result = false;
+                            return false;
+                        }
+                    }
+                }
+            });
+        } else {
+            //「明細種区分＝0:明細行追加」「明細種区分＝2:事前明細項目設定」
+            $table.find("tbody tr:not(.display-none)").each(function () {
+                var $tr = $(this);
+                var $obj;
+                // 名称（必須チェック、全角20文字チェック）
+                $obj = $tr.find(".meisaiName");
+                if ($obj.length) {
+                    if (!aspit.validateNotEmpty($obj, "名称")) {
+                        result = false;
+                        return false;
+                    }
+                    if (!aspit.validateMaxLength($obj, "名称", 40)) {
+                        result = false;
+                        return false;
+                    }
+                }
+                // 件数（必須チェック、整数７桁チェック最小１）
+                $obj = $tr.find(".meisaiCount");
+                if ($obj.length) {
+                    if (!aspit.validateNotEmpty($obj, "件数")) {
+                        result = false;
+                        return false;
+                    }
+                    if (!aspit.validateNumeric($obj, "件数", 7, 0, 1)) {
+                        result = false;
+                        return false;
+                    }
+                }
+                // 金額（必須チェック、整数10桁チェック最小１）
+                $obj = $tr.find(".meisaiPrice");
+                if ($obj.length) {
+                    if (!aspit.validateNotEmpty($obj, "金額")) {
+                        result = false;
+                        return false;
+                    }
+                    if (!aspit.validateNumeric($obj, "金額", 10, 0, 1)) {
+                        result = false;
+                        return false;
+                    }
+                }
+                // 備考（全角50文字チェック）
+                $obj = $tr.find(".meisaiRemarks");
+                if ($obj.length) {
+                    if (!aspit.validateMaxLength($obj, "備考", 100)) {
+                        result = false;
+                        return false;
+                    }
+                }
+                return true;
+            });
+        }
+        if (!result) {
+            return false;
+        }
+    });
     //チェックOK
-    return true;
+    return result;
 }
 
 /**

@@ -78,11 +78,11 @@ use App\View\AspitFoodView;
                                 ['val' => $denpyoMeisai['科目CD'], 'class' => 'koguchiKamoku']); ?>
                             <div>
                             <span class="meisai-count-container">
-                                <?= $this->AspitFood->text('koguchiAmount_' . $denpyoNo . '_' . $rowNumber, 7,
+                                <?= $this->AspitFood->text('koguchiAmount_' . $denpyoNo . '_' . $rowNumber, 6,
                                     ['val' => $denpyoMeisai['数量'], 'class' => 'koguchiAmount numeric-7']); ?>
                             </span>
                                 <span class="meisai-price-container">
-                                <?= $this->AspitFood->text('koguchiPrice_' . $denpyoNo . '_' . $rowNumber, 10,
+                                <?= $this->AspitFood->text('koguchiPrice_' . $denpyoNo . '_' . $rowNumber, 8,
                                     ['val' => $denpyoMeisai['金額'], 'class' => 'koguchiPrice numeric-10']); ?>
                                 円
                             </span>
