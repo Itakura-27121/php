@@ -21,7 +21,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var string        $minYear
  * @var string        $maxYear
- * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 村山
+ * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 村山、吉村
  */
 ?>
 

@@ -2,7 +2,7 @@
 /**
  * 「日報内訳・明細入力(POS非連動)」画面用レイアウト調整用スタイルシート
  *
- * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 村山
+ * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 村山、吉村
  */
 
 /*region index用 */
@@ -59,9 +59,13 @@
 /*region <table>関連 */
 /*各カテゴリ別テーブル*/
 table.table-category {
-    table-layout: fixed;
+    table-layout: auto;
     min-width: 960px;
     margin-top: 20px;
+}
+
+table.table-category.tablet {
+    min-width: 920px;
 }
 
 table.table-category > thead > tr > td.main-data {
@@ -99,7 +103,7 @@ tfoot div.total-data {
 /*明細件数用の枠*/
 .meisai-count-container {
     display: inline-block;
-    width: 90px;
+    width: 120px;
     margin-right: 10px;
     text-align: right;
 }
@@ -111,8 +115,10 @@ tfoot div.total-data {
     text-align: right;
 }
 
-/*明細名称*/
-.meisaiName {
+/*明細名称,備考,品目*/
+.meisaiName,
+.meisaiRemarks,
+.koguchiItem {
     width: 275px;
 }
 
@@ -129,7 +135,7 @@ table.table-category > tbody > tr.koguchi-denpyo-row > td {
 /*伝票番号*/
 .label-denpyo-no {
     display: inline-block;
-    width: 90px;
+    width: 120px;
     margin-left: 20px;
 }
 
@@ -164,8 +170,14 @@ table.table-category > tbody > tr.koguchi-denpyo-row > td {
 
 /*region ソフトウェアキーボード対応*/
 
-div.number11 {
-    width: 83px;
+div.meisai-count-text,
+div.koguchi-amount-text {
+    width: 56px;
+}
+
+div.meisai-price-text,
+div.koguchi-price-text {
+    width: 94px;
 }
 
 /*endregion*/
