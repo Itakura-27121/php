@@ -37,7 +37,7 @@ $categoryId = 0
             <input type="hidden" name="priceEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['金額入力可否']) ?>"/>
             <?php switch ($categoryInfo['明細種区分']):
                 case 0: /*▼▼▼ 明細種区分＝0:明細行追加 ▼▼▼*/ ?>
-                    <table class="detail-table table-category"
+                    <table class="detail-table table-category <?= $this->isTablet() ? 'tablet' : '' ?>"
                            data-category-id="<?= $categoryId ?>"
                            data-meisai-kubun="0"
                            data-name-editable="<?= $categoryInfo['名称入力可否'] ?>"
@@ -75,13 +75,13 @@ $categoryId = 0
                                                         ?>
                                                         <?php if ($this->isTablet()): ?>
                                                             <div id="<?= $meisaiCountLabel ?>"
-                                                                 class="number-text meisai-count-text"><?= h($meisaiData['明細件数']) ?></div>
+                                                                 class="number-text meisai-count-text"><?= number_format($meisaiData['明細件数']) ?></div>
                                                             <input type="hidden" id="<?= $meisaiCountField ?>" name="<?= $meisaiCountField ?>"
                                                                    value="<?= h($meisaiData['明細件数']) ?>" class="meisaiCount meisai-count-hidden"
                                                                    data-hidden="<?= $meisaiCountLabel ?>"/>
                                                         <?php else: ?>
                                                             <?= $this->AspitFood->text($meisaiCountField, 7,
-                                                                ['val' => $meisaiData['明細件数'], 'class' => 'meisaiCount numeric-7']); ?>
+                                                                ['val' => number_format($meisaiData['明細件数']), 'class' => 'meisaiCount numeric-9']); ?>
                                                         <?php endif; ?>
                                                     <?php endif; ?>
                                                 </span>
@@ -93,13 +93,13 @@ $categoryId = 0
                                                         ?>
                                                         <?php if ($this->isTablet()): ?>
                                                             <div id="<?= $meisaiPriceLabel ?>"
-                                                                 class="number-text meisai-price-text"><?= h($meisaiData['明細金額']) ?></div>
+                                                                 class="number-text meisai-price-text"><?= number_format($meisaiData['明細金額']) ?></div>
                                                             <input type="hidden" id="<?= $meisaiPriceField ?>" name="<?= $meisaiPriceField ?>"
                                                                    value="<?= h($meisaiData['明細金額']) ?>" class="meisaiPrice meisai-price-hidden"
                                                                    data-hidden="<?= $meisaiPriceLabel ?>"/>
                                                         <?php else: ?>
                                                             <?= $this->AspitFood->text($meisaiPriceField, 10,
-                                                                ['val' => $meisaiData['明細金額'], 'class' => 'meisaiPrice numeric-10']); ?>
+                                                                ['val' => number_format($meisaiData['明細金額']), 'class' => 'meisaiPrice numeric-10']); ?>
                                                         <?php endif; ?>
                                                         円
                                                     <?php endif; ?>
@@ -152,7 +152,7 @@ $categoryId = 0
                     ?>
                     <?php break; /*▲▲▲ 明細種区分＝1:小口明細 ▲▲▲*/ ?>
                 <?php case 2: /*▼▼▼ 明細種区分＝2:事前明細項目設定 ▼▼▼*/ ?>
-                    <table class="detail-table table-category"
+                    <table class="detail-table table-category <?= $this->isTablet() ? 'tablet' : '' ?>"
                            data-category-id="<?= $categoryId ?>"
                            data-meisai-kubun="2"
                            data-count-editable="0">
@@ -189,13 +189,13 @@ $categoryId = 0
                                                     ?>
                                                     <?php if ($this->isTablet()): ?>
                                                         <div id="<?= $meisaiPriceLabel ?>"
-                                                             class="number-text meisai-price-text"><?= h($meisaiData['明細金額']) ?></div>
+                                                             class="number-text meisai-price-text"><?= number_format($meisaiData['明細金額']) ?></div>
                                                         <input type="hidden" id="<?= $meisaiPriceField ?>" name="<?= $meisaiPriceField ?>"
                                                                value="<?= h($meisaiData['明細金額']) ?>" class="meisaiPrice meisai-price-hidden"
                                                                data-hidden="<?= $meisaiPriceLabel ?>"/>
                                                     <?php else: ?>
                                                         <?= $this->AspitFood->text($meisaiPriceField, 10,
-                                                            ['val' => $meisaiData['明細金額'], 'class' => 'meisaiPrice numeric-10']); ?>
+                                                            ['val' => number_format($meisaiData['明細金額']), 'class' => 'meisaiPrice numeric-10']); ?>
                                                     <?php endif; ?>
                                                     円
                                                 </span>
@@ -253,7 +253,7 @@ $categoryId = 0
             <input type="hidden" name="priceEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['金額入力可否']) ?>"/>
             <?php switch ($categoryInfo['明細種区分']):
                 case 0: /*▼▼▼ 明細種区分＝0:明細行追加 ▼▼▼*/ ?>
-                    <table class="detail-table table-category"
+                    <table class="detail-table table-category <?= $this->isTablet() ? 'tablet' : '' ?>"
                            data-category-id="<?= $categoryId ?>"
                            data-meisai-kubun="0"
                            data-name-editable="<?= $categoryInfo['名称入力可否'] ?>"
@@ -303,7 +303,7 @@ $categoryId = 0
                     <?php
                     $meisaiId = 0;
                     ?>
-                    <table class="detail-table table-category"
+                    <table class="detail-table table-category <?= $this->isTablet() ? 'tablet' : '' ?>"
                            data-category-id="<?= $categoryId ?>"
                            data-meisai-kubun="2"
                            data-count-editable="0">

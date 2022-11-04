@@ -15,7 +15,7 @@ use App\View\AspitFoodView;
  * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 吉村
  */
 ?>
-<table class="detail-table table-category"
+<table class="detail-table table-category <?= $this->isTablet() ? 'tablet' : '' ?>"
        data-category-id="<?= $categoryId ?>"
        data-meisai-kubun="1">
     <thead>
@@ -86,13 +86,13 @@ use App\View\AspitFoodView;
                                     ?>
                                     <?php if ($this->isTablet()): ?>
                                         <div id="<?= $koguchiAmountLabel ?>"
-                                             class="number-text koguchi-amount-text"><?= h($denpyoMeisai['数量']) ?></div>
+                                             class="number-text koguchi-amount-text"><?= number_format($denpyoMeisai['数量']) ?></div>
                                         <input type="hidden" id="<?= $koguchiAmountField ?>" name="<?= $koguchiAmountField ?>"
                                                value="<?= h($denpyoMeisai['数量']) ?>" class="koguchiAmount koguchi-amount-hidden"
                                                data-hidden="<?= $koguchiAmountLabel ?>"/>
                                     <?php else: ?>
                                         <?= $this->AspitFood->text($koguchiAmountField, 6,
-                                            ['val' => $denpyoMeisai['数量'], 'class' => 'koguchiAmount numeric-7']); ?>
+                                            ['val' => number_format($denpyoMeisai['数量']), 'class' => 'koguchiAmount numeric-7']); ?>
                                     <?php endif; ?>
                                 </span>
                                 <span class="meisai-price-container">
@@ -102,13 +102,13 @@ use App\View\AspitFoodView;
                                     ?>
                                     <?php if ($this->isTablet()): ?>
                                         <div id="<?= $koguchiPriceLabel ?>"
-                                             class="number-text koguchi-price-text"><?= h($denpyoMeisai['金額']) ?></div>
+                                             class="number-text koguchi-price-text"><?= number_format($denpyoMeisai['金額']) ?></div>
                                         <input type="hidden" id="<?= $koguchiPriceField ?>" name="<?= $koguchiPriceField ?>"
                                                value="<?= h($denpyoMeisai['金額']) ?>" class="koguchiPrice koguchi-price-hidden"
                                                data-hidden="<?= $koguchiPriceLabel ?>"/>
                                     <?php else: ?>
                                         <?= $this->AspitFood->text($koguchiPriceField, 8,
-                                            ['val' => $denpyoMeisai['金額'], 'class' => 'koguchiPrice numeric-10']); ?>
+                                            ['val' => number_format($denpyoMeisai['金額']), 'class' => 'koguchiPrice numeric-10']); ?>
                                     <?php endif; ?>
                                     円
                                 </span>
@@ -120,7 +120,7 @@ use App\View\AspitFoodView;
                     <?php if ($denpyoHeader['確定ﾌﾗｸﾞ'] == 1): ?>
                     <?php else: ?>
                         <?= $this->AspitFood->text('koguchiItem_' . $denpyoNo . '_' . $rowNumber, 100,
-                            ['val' => $denpyoMeisai['品目'], 'class' => 'koguchiItem width-full']); ?>
+                            ['val' => $denpyoMeisai['品目'], 'class' => 'koguchiItem']); ?>
                     <?php endif; ?>
                 </td>
                 <td class="delete-row">

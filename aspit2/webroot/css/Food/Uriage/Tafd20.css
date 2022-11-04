@@ -64,6 +64,10 @@ table.table-category {
     margin-top: 20px;
 }
 
+table.table-category.tablet {
+    min-width: 920px;
+}
+
 table.table-category > thead > tr > td.main-data {
     text-align: left;
 }
@@ -99,7 +103,7 @@ tfoot div.total-data {
 /*明細件数用の枠*/
 .meisai-count-container {
     display: inline-block;
-    width: 90px;
+    width: 120px;
     margin-right: 10px;
     text-align: right;
 }
@@ -111,9 +115,10 @@ tfoot div.total-data {
     text-align: right;
 }
 
-/*明細名称,備考*/
+/*明細名称,備考,品目*/
 .meisaiName,
-.meisaiRemarks {
+.meisaiRemarks,
+.koguchiItem {
     width: 275px;
 }
 

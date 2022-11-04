@@ -134,6 +134,14 @@ function afOnloadOnce() { // jshint ignore:line
         //合計金額表示処理
         asCaluculateTotalPrice($(this));
     });
+    //フォーカス取得でカンマ除去
+    $(document).on("focus", ".meisaiCount, .meisaiPrice, .koguchiAmount, .koguchiPrice", function () {
+        $(this).val(aspit.removeComma($(this).val()));
+    });
+    //フォーカスロストでカンマ付与
+    $(document).on("blur", ".meisaiCount, .meisaiPrice, .koguchiAmount, .koguchiPrice", function () {
+        $(this).val(aspit.numberFormat($(this).val()));
+    });
 
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", function () {
@@ -636,13 +644,19 @@ function asCaluculateTotalCount($vObj) {
     var xCountSum = 0;
     if ($table.data("countEditable")) {
         $table.find("tbody").find("tr:not(.display-none)").find(".meisaiCount").each(function () {    //非表示行を除く明細金額を取得してjQueryのeach()で繰り返し処理
-            var xCount = $(this).val();
+            var xCount = aspit.removeComma($(this).val());
             if (aspit.isValidNumeric(xCount)) {
                 xCountSum += (xCount - 0);
             }
         });
     } else {
         xCountSum = $table.find("tbody").find("tr:not(.display-none)").length;
+    }
+    if (aspit.isTablet()) {
+        //カンマ編集
+        $table.find("tbody").find("tr:not(.display-none)").find(".meisaiCount").each(function () {
+            $("#" + $(this).data("hidden")).text(aspit.numberFormat(aspit.removeComma($(this).val())));
+        });
     }
     $table.find("tfoot").find(".total-count").text(aspit.numberFormat(xCountSum));
 }
@@ -656,11 +670,20 @@ function asCaluculateTotalAmount($vObj) {
     var $table = $vObj.closest("table");   //親テーブルをもってきておく
     var xAmountSum = 0;
     $table.find("tbody").find("tr:not(.display-none)").find(".koguchiAmount").each(function () {    //非表示行を除く明細金額を取得してjQueryのeach()で繰り返し処理
-        var xAmount = $(this).val();
+        var xAmount = aspit.removeComma($(this).val());
+        if (aspit.isTablet()) {
+            $("#" + $(this).data("hidden")).text(aspit.numberFormat(xAmount));
+        }
         if (aspit.isValidNumeric(xAmount)) {
             xAmountSum += (xAmount - 0);
         }
     });
+    if (aspit.isTablet()) {
+        //カンマ編集
+        $table.find("tbody").find("tr:not(.display-none)").find(".koguchiAmount").each(function () {
+            $("#" + $(this).data("hidden")).text(aspit.numberFormat(aspit.removeComma($(this).val())));
+        });
+    }
     $table.find("tfoot").find(".total-amount").text(aspit.numberFormat(xAmountSum));
 }
 
@@ -674,11 +697,17 @@ function asCaluculateTotalPrice(vObj) {
     var xPriceSelector = ($table.data("meisaiKubun") === 1) ? ".koguchiPrice" : ".meisaiPrice";
     var xPriceSum = 0;
     $table.find("tbody").find("tr:not(.display-none)").find(xPriceSelector).each(function () {    //非表示行を除く明細金額を取得してjQueryのeach()で繰り返し処理
-        var xPrice = $(this).val();
+        var xPrice = aspit.removeComma($(this).val());
         if (aspit.isValidNumeric(xPrice)) {
             xPriceSum += (xPrice - 0);
         }
     });
+    if (aspit.isTablet()) {
+        //カンマ編集
+        $table.find("tbody").find("tr:not(.display-none)").find(xPriceSelector).each(function () {
+            $("#" + $(this).data("hidden")).text(aspit.numberFormat(aspit.removeComma($(this).val())));
+        });
+    }
     $table.find("tfoot").find(".total-price").text(aspit.numberFormat(xPriceSum));
 }
 
@@ -695,10 +724,20 @@ function asOnClick_update() {
     aspit.scrollTop();
 
     //入力内容を検証する
+    var $numberList = $(".meisaiCount, .meisaiPrice, .koguchiAmount, .koguchiPrice");
+    $numberList.each(function () {
+        $(this).val(aspit.removeComma($(this).val()));
+    });
     if (!afValidate_update()) {
+        $numberList.each(function () {
+            $(this).val(aspit.numberFormat($(this).val()));
+        });
         return;
     }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        $numberList.each(function () {
+            $(this).val(aspit.numberFormat($(this).val()));
+        });
         return;
     }
     isModified_meisaiForm = false;
