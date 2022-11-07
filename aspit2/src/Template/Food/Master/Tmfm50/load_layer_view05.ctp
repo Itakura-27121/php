@@ -115,7 +115,8 @@ $posDataList = [
                                 <div
                                     id="meisaiName_loadLayerView05_<?= h($key) ?>"><?= str_replace(',', '<br>', h($row['集計明細名称'])) ?></div>
                                 <div id="loadLayerView06_<?= h($key) ?>"
-                                     class="reset-criteria-button text-button loadLayerView06">
+                                     class="reset-criteria-button text-button loadLayerView06"
+                                     data-index="<?= h($key) ?>">
                                     設定
                                 </div>
                             </div>
@@ -139,7 +140,7 @@ $posDataList = [
                         <?= $this->AspitFood->text('', 2, ['class' => 'sub-outputCategoryCode numeric-2']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->select('', ['0' => '', '1' => '純売上', '2' => '総売上', '3' => '現金', '4' => 'クレジット', '5' => '金券', '6' => 'クーポン(釣銭あり)', '7' => 'クーポン(釣銭なし)', '8' => '掛売 （売上日報入力の表示内容）'], ['class' => 'sub-posData width-full']); ?>
+                        <?= $this->AspitFood->select('posData_' . h($key), $posDataList, ['class' => 'sub-posData width-full', 'val' => h($row['POSデータ区分'])]); ?>
                     </td>
                     <td>
                         <div class="flexbox-space-between">
@@ -169,8 +170,12 @@ $posDataList = [
         </div>
         <input type="hidden" name="tenpoCode_loadLayerView05" id="tenpoCode_loadLayerView05"
                value="<?= h($requestData['tenpoCode']) ?>"/>
+        <input type="hidden" name="tenpoName_loadLayerView05" id="tenpoName_loadLayerView05"
+               value="<?= h($tenpoName) ?>"/>
         <input type="hidden" name="detailCount_loadLayerView05" id="detailCount_loadLayerView05"
                value="<?= h(count($settingList)) ?>"/>
+        <input type="hidden" name="createDateTime_loadLayerView05" id="createDateTime_loadLayerView05"
+               value="<?= h($createDateTime) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
