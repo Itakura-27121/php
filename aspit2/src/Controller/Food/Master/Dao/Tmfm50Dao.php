@@ -100,64 +100,6 @@ SQL;
         return $stmt->selectFirstData();
     }
 
-    /**
-     * 設定リストの取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array 設定リスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectSettingList(): array
-    {
-        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_仕入先].[FDB使用区分]
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_仕入先] WITH(NOLOCK)
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_仕入先].[仕入先CD] = :kigyoCode
-SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_企業].[決算日]
-,[M_企業].[月度ﾌﾗｸﾞ]
-,[M_企業修正].[終了店舗表示期間]
-,CASE WHEN EXISTS (SELECT * FROM [M_中分類] WITH(NOLOCK) WHERE [M_中分類].[企業CD] = [M_企業].[企業CD])
- THEN 1
- ELSE 0
- END AS 中分類有無
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_企業] WITH(NOLOCK)
- INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [M_企業].[企業CD]
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_企業].[企業CD] = :kigyoCode
-SQL;
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
     //endregion
 
     //region getメソッドでの利用を想定したサンプルメソッド
@@ -1055,36 +997,86 @@ INSERT INTO [dbo].[WM_営業日報内訳出力カテゴリ集計設定]
 ,[集計明細CD]
 ,[集計明細名称]
 ,[カテゴリCD]
+,[カテゴリ名称]
+,[設定フラグ]
 )
 SELECT
- :createDateTime AS [作成日時]
+:createDateTime AS [作成日時]
 , :aspitId AS [AspitID]
-, DENSE_RANK () OVER (PARTITION BY [M_営業日報内訳出力カテゴリ集計設定].[企業CD],[M_営業日報内訳出力カテゴリ集計設定].[店舗CD] ORDER BY [M_営業日報内訳出力カテゴリ集計設定].[出力カテゴリCD]) [行番号]
-, [M_営業日報内訳出力カテゴリ集計設定].[出力カテゴリCD]
-, [M_営業日報内訳出力カテゴリ集計設定].[集計明細CD]
-, [集計明細名称]
-, [カテゴリCD]
-FROM [M_営業日報内訳出力カテゴリ集計設定] WITH(NOLOCK)
-LEFT JOIN [M_営業日報内訳出力カテゴリ集計設定対象]  WITH(NOLOCK)
-       ON [M_営業日報内訳出力カテゴリ集計設定].[企業CD] = [M_営業日報内訳出力カテゴリ集計設定対象].[企業CD]
-      AND [M_営業日報内訳出力カテゴリ集計設定].[店舗CD] = [M_営業日報内訳出力カテゴリ集計設定対象].[店舗CD]
-      AND [M_営業日報内訳出力カテゴリ集計設定].[出力カテゴリCD] = [M_営業日報内訳出力カテゴリ集計設定対象].[出力カテゴリCD]
-      AND [M_営業日報内訳出力カテゴリ集計設定].[集計明細CD] = [M_営業日報内訳出力カテゴリ集計設定対象].[集計明細CD]
-WHERE [M_営業日報内訳出力カテゴリ集計設定].[企業CD]=:kigyoCode
-AND [M_営業日報内訳出力カテゴリ集計設定].[店舗CD]=:tenpoCode
+, DENSE_RANK() OVER (
+    PARTITION BY
+      画面出力カテゴリ集計設定.企業CD
+      , 画面出力カテゴリ集計設定.店舗CD
+    ORDER BY
+      画面出力カテゴリ集計設定.出力カテゴリCD
+  ) [行番号]
+, 画面出力カテゴリ集計設定.出力カテゴリCD
+, 画面出力カテゴリ集計設定.集計明細CD
+, 画面出力カテゴリ集計設定.集計明細名称
+, [M_営業日報内訳カテゴリ].[カテゴリCD]
+, [M_営業日報内訳カテゴリ].[カテゴリ名称]
+, CASE
+  WHEN ISNULL([M_営業日報内訳出力カテゴリ集計設定対象].[カテゴリCD], 0) = 0
+    THEN 0
+    ELSE 1
+  END AS [設定フラグ]
+FROM
+  [M_営業日報内訳出力カテゴリ集計設定] AS 画面出力カテゴリ集計設定 WITH (NOLOCK)
+  LEFT JOIN [M_営業日報内訳カテゴリ] WITH (NOLOCK)
+    ON 画面出力カテゴリ集計設定.企業CD = [M_営業日報内訳カテゴリ].[企業CD]
+    AND (
+      画面出力カテゴリ集計設定.店舗CD = [M_営業日報内訳カテゴリ].[店舗CD]
+      OR (
+        [M_営業日報内訳カテゴリ].[店舗CD] = 0
+        AND NOT EXISTS (
+          SELECT
+            *
+          FROM
+            [M_営業日報内訳カテゴリ] AS 店舗単位 WITH (NOLOCK)
+          WHERE
+            店舗単位.企業CD = 画面出力カテゴリ集計設定.企業CD
+            AND 店舗単位.店舗CD = 画面出力カテゴリ集計設定.店舗CD
+        )
+      )
+    )
+  LEFT JOIN [M_営業日報内訳出力カテゴリ集計設定対象] WITH (NOLOCK)
+    ON 画面出力カテゴリ集計設定.企業CD = [M_営業日報内訳出力カテゴリ集計設定対象].[企業CD]
+    AND 画面出力カテゴリ集計設定.店舗CD = [M_営業日報内訳出力カテゴリ集計設定対象].[店舗CD]
+    AND 画面出力カテゴリ集計設定.出力カテゴリCD = [M_営業日報内訳出力カテゴリ集計設定対象].[出力カテゴリCD]
+    AND 画面出力カテゴリ集計設定.集計明細CD = [M_営業日報内訳出力カテゴリ集計設定対象].[集計明細CD]
+    AND [M_営業日報内訳カテゴリ].[カテゴリCD] = [M_営業日報内訳出力カテゴリ集計設定対象].[カテゴリCD]
+WHERE
+  画面出力カテゴリ集計設定.企業CD = :kigyoCode0
+  AND (
+    画面出力カテゴリ集計設定.店舗CD = :tenpoCode0
+    OR 画面出力カテゴリ集計設定.店舗CD = :tenpoCode1
+    AND NOT EXISTS (
+      SELECT
+        *
+      FROM
+        [M_営業日報内訳出力カテゴリ集計設定] WITH (NOLOCK)
+      WHERE
+        [M_営業日報内訳出力カテゴリ集計設定].[企業CD] = :kigyoCode1
+        AND [M_営業日報内訳出力カテゴリ集計設定].[店舗CD] = :tenpoCode2
+    )
+  )
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('kigyoCode0', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode0', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode1', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode2', $tenpoCode);
         //SQL実行
         $stmt->executeSql();
+
     }
 
     /**
-     * 出力設定リストの取得処理。
+     * 出力設定リストの取得処理。(VIEW05表示)
      *
      * @param string $tenpoCode 店舗CD
      * @return array 出力設定リスト
@@ -1119,6 +1111,83 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        //複数項目取得
+        return $stmt->selectArrayData();
+
+    }
+
+
+    /**
+     * 出力カテゴリ集計設定リストの取得処理。(VIEW06表示)
+     *
+     * @param string $createDateTime     ワーク作成日時
+     * @param string $outputCategoryCode 出力カテゴリコード
+     * @return array 出力カテゴリ集計設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectOutputGroupSettingList(string $createDateTime, string $outputCategoryCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+集計明細CD
+,集計明細名称
+,カテゴリCD
+,カテゴリ名称
+,設定フラグ
+FROM [dbo].[WM_営業日報内訳出力カテゴリ集計設定] WITH(NOLOCK)
+WHERE 作成日時 = :createDateTime
+AND AspitID = :aspitId
+AND 出力カテゴリCD = :outputCategoryCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('outputCategoryCode', $outputCategoryCode);
+        //$stmt->bindIntValue('indexNumber', $indexNumber);
+        //複数項目取得
+        return $stmt->selectArrayData();
+
+    }
+
+    /**
+     * 入力カテゴリリストの取得処理。(VIEW06表示)
+     *
+     * @param string $outputCategoryCode 店舗コード
+     * @return array 入力カテゴリリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectcategoryList(string $tenpoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+カテゴリCD
+,カテゴリ名称
+ FROM M_営業日報内訳カテゴリ WITH(NOLOCK)
+WHERE 企業CD=:kigyoCode
+AND M_営業日報内訳カテゴリ.店舗CD in (0,:tenpoCode0)
+AND (M_営業日報内訳カテゴリ.店舗CD = :tenpoCode1
+ OR (M_営業日報内訳カテゴリ.店舗CD = 0
+   AND NOT EXISTS (
+       SELECT *
+       FROM M_営業日報内訳カテゴリ AS 店舗単位 WITH(NOLOCK)
+       WHERE 店舗単位.企業CD=:tenpoCode2
+         AND 店舗単位.店舗CD=:tenpoCode3
+       )
+    )
+    )
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode0', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode1', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode2', $tenpoCode);
+        $stmt->bindIntValue('tenpoCode3', $tenpoCode);
         //複数項目取得
         return $stmt->selectArrayData();
 

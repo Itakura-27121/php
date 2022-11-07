@@ -85,7 +85,7 @@ class Tmfm50Controller extends BaseAspitMasterController
             //}
 
             //・設定リストの取得
-            $settingList = $dao->selectSettingList();
+            //$settingList = $dao->selectSettingList();
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -100,8 +100,8 @@ class Tmfm50Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_INSERT_CATEGORY_MEISAI', 'tmfm50', 'insertCategoryMeisai');
             $this->addJsUrlParameter('URL_INSERT_OUTPUT_CATEGORY_GROUP', 'tmfm50', 'insertOutputCategoryGroup');
 
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+//            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
+//            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
         } catch (AspitException $e) {
             $this->logger->error('Tmfm50Controller->index：初期表示画面初期表示エラー', $e);
@@ -433,18 +433,18 @@ class Tmfm50Controller extends BaseAspitMasterController
      */
     public function loadLayerView06()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('カテゴリ集計設定登録用レイヤHTML読み込み処理');
         $this->logger->debug('Tmfm50Controller->loadLayerView06：カテゴリ集計設定登録用レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
         $settingList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //画面表示に必要な情報の取得
+            $settingList = $dao->selectOutputGroupSettingList($requestData['createDateTime'], $requestData['outputCategryCode']);
+            $categoryList = $dao->selectcategoryList($requestData['tenpoCode']);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -454,7 +454,7 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'settingList', 'categoryList'));
     }
 
     /**
