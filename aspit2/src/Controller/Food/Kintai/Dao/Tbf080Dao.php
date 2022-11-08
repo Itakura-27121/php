@@ -1369,17 +1369,20 @@ SQL;
      *
      * @param array $data  登録データ
      *                     [
-     *                     'createDateTime'     =>'作成日時',
-     *                     'shimeGetsudo'       =>'締月度',
-     *                     'shimeTani'          =>'締単位',
-     *                     'kigyoCode'          =>'企業CD',
-     *                     'employeeKbn'        =>'社員区分',
-     *                     'shimeFrom'          =>'締開始日',
-     *                     'shimeTo'            =>'締終了日',
-     *                     'baseDate'           =>'基点日',
-     *                     'fcOwnerKigyoCode'   =>'FCｵｰﾅｰ企業CD',
-     *                     'referenceKigyoCode' =>'参照企業CD',
-     *                     'fcmode'             =>'FCモード',
+     *                     'createDateTime'         =>'作成日時',
+     *                     'shimeGetsudo'           =>'締月度',
+     *                     'shimeTani'              =>'締単位',
+     *                     'kigyoCode'              =>'企業CD',
+     *                     'employeeKbn'            =>'社員区分',
+     *                     'shimeFrom'              =>'締開始日',
+     *                     'shimeTo'                =>'締終了日',
+     *                     'baseDate'               =>'基点日',
+     *                     'fcOwnerKigyoCode'       =>'FCｵｰﾅｰ企業CD',
+     *                     'referenceKigyoCode'     =>'参照企業CD',
+     *                     'fcmode'                 =>'FCモード',
+     *                     'restorateInsertKubun'   =>'従業員マスタ復元登録区分',
+     *                     'restorateExecuteKubun'  =>'従業員マスタ復元実施区分',
+     *                     'touGetsudoKubun'        =>'当月度区分'
      *                     ]
      * @return int
      * @throws AspitException DBエラー発生時
@@ -1421,9 +1424,9 @@ VALUES
 ,:fcOwnerKigyoCode
 ,:referenceKigyoCode
 ,:fcmode
-,:shoriKubun
-,:jugyoinMaster
-,:tougetsudoKubun
+,:restorateInsertKubun
+,:restorateExecuteKubun
+,:touGetsudoKubun
 )
 SQL;
 
@@ -1442,10 +1445,9 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $data['fcOwnerKigyoCode']);
         $stmt->bindIntValue('referenceKigyoCode', $data['referenceKigyoCode']);
         $stmt->bindIntValue('fcmode', $data['fcmode']);
-
-        $stmt->bindIntValue('shoriKubun', $data['shoriKubun']);
-        $stmt->bindIntValue('jugyoinMaster', $data['jugyoinMaster']);
-        $stmt->bindIntValue('tougetsudoKubun', $data['tougetsudoKubun']);
+        $stmt->bindIntValue('restorateInsertKubun', $data['restorateInsertKubun']);
+        $stmt->bindIntValue('restorateExecuteKubun', $data['restorateExecuteKubun']);
+        $stmt->bindIntValue('touGetsudoKubun', $data['touGetsudoKubun']);
 
         //INSERT実行
         return $stmt->executeSql();
