@@ -2120,58 +2120,69 @@ class Tbf080Controller extends BaseAspitKintaiController
         $this->getMasterData($criteria, $this->getWorkComCode());
         $baseDate = $this->shimeDateFrom;
 
-        //勤怠締めの処理区分
-        $shoriKubun = 0;
-        if ($criteria['shoriKubun'] === "1") {
-            //登録が可能な企業か
-            if ($dao->selectExistMNTShimeCancel() === true) {
-                $shoriKubun = 1;//登録を行う
-            } else {
-                $shoriKubun = 2;//登録を行わない
-            }
-        }
+        $restorateInsertKubun = 0;
+        $restorateExecuteKubun = 0;
+        $touGetsudoKubun = 0;
 
-        //従業員マスタの情報
-        $jugyoinMaster = 0;
-        if ($criteria['shoriKubun'] === "0") {
-            if ($criteria['jugyoinMaster'] === "0") {
-                $jugyoinMaster = 1; //締解除時に戻す
-            } else {
-                $jugyoinMaster = 2; //締解除時に戻さない
-            }
-        }
+//        //[MNT_当月勤怠締日数設定]データ取得
+//        $this->logger->debug('Tbr080Controller->loadView02:[MNT_当月勤怠締日数設定]データ取得');
+//        if ($dao->selectMNTKintaiShimeDay() === '') {
+//            $shimeDayEnabled = 0;
+//        } else {
+//            $shimeDayEnabled = 1;
+//        }
 
-        if ($dao->selectMNTKintaiShimeDay() === '') {
-            $shimeDayEnabled = '0';
-        } else {
-            $shimeDayEnabled = '1';
-        }
+        switch ($criteria['hidShoriKbn']) {
+            case '0':
+                //従業員マスタ復元実施区分
+                if ($criteria['hidJugyoinMaster'] === '0') {
+                    $restorateExecuteKubun = 1; //締解除時に戻す
+                } else {
+                    $restorateExecuteKubun = 2; //締解除時に戻さない
+                }
 
-        //当月度区分
-        $tougetsudoKubun = 0;
-        if ($criteria['shoriKubun'] !== "1") {
-            if ($shimeDayEnabled === "0") {
-                $tougetsudoKubun = 1;//当月度である
-            } else {
-                $tougetsudoKubun = 2;//当月度でない
-            }
+                //当月度区分
+                if ($employeeKbn == '0') {
+                    if ($criteria['targetYm'] == $this->getsudo) {
+                        $touGetsudoKubun = 1;
+                    } else {
+                        $touGetsudoKubun = 2;
+                    }
+                } else {
+                    if ($criteria['targetYm'] == $this->getsudoPa) {
+                        $touGetsudoKubun = 1;
+                    } else {
+                        $touGetsudoKubun = 2;
+                    }
+                }
+                break;
+            case '1':
+                //従業員マスタ復元登録区分
+                if ($dao->selectExistMNTShimeCancel()) {
+                    $restorateInsertKubun = 1;//登録を行う
+                } else {
+                    $restorateInsertKubun = 2;//登録を行わない
+                }
+                break;
+            default:
+                break;
         }
 
         $data = [
-            'createDateTime'     => $criteria['createDateTime'],
-            'shimeGetsudo'       => $criteria['targetYm'],
-            'shimeTani'          => $shimeTani,
-            'kigyoCode'          => $wkKigyoCode,
-            'employeeKbn'        => $employeeKbn,
-            'shimeFrom'          => $shimeFrom,
-            'shimeTo'            => $shimeTo,
-            'baseDate'           => $baseDate,
-            'fcOwnerKigyoCode'   => $fcOwnerKigyoCode,
-            'referenceKigyoCode' => $referenceKigyoCode,
-            'fcmode'             => $criteria['fcmode'],
-            'shoriKubun'         => $shoriKubun,
-            'jugyoinMaster'      => $jugyoinMaster,
-            'tougetsudoKubun'    => $tougetsudoKubun
+            'createDateTime'        => $criteria['createDateTime'],
+            'shimeGetsudo'          => $criteria['targetYm'],
+            'shimeTani'             => $shimeTani,
+            'kigyoCode'             => $wkKigyoCode,
+            'employeeKbn'           => $employeeKbn,
+            'shimeFrom'             => $shimeFrom,
+            'shimeTo'               => $shimeTo,
+            'baseDate'              => $baseDate,
+            'fcOwnerKigyoCode'      => $fcOwnerKigyoCode,
+            'referenceKigyoCode'    => $referenceKigyoCode,
+            'fcmode'                => $criteria['fcmode'],
+            'restorateInsertKubun'  => $restorateInsertKubun,
+            'restorateExecuteKubun' => $restorateExecuteKubun,
+            'touGetsudoKubun'       => $touGetsudoKubun
         ];
 
         //WB_勤怠締対象の登録
