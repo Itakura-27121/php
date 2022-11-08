@@ -20,6 +20,7 @@ use App\Controller\Food\Api\Dao\AizeDao;
  * @category DataAccessObject
  * @version  Rev 2018.3.5 No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version  Rev 21.12.9 【保守対応】 No.311 タイムレコーダー B_履歴_WEBﾀｲﾑﾚｺｰﾀﾞｰﾛｸﾞｲﾝ情報2018 キー違反対応(help-7219) by tamura
+ * @version  Rev 22.11.8 V2A9-405 レスポンス向上対応 第1フェーズ保守対応 by 白水
  */
 class Tbf230Dao extends TimeRecorderDao
 {
