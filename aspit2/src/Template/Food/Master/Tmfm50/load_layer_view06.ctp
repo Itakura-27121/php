@@ -20,6 +20,8 @@ use App\View\AspitFoodView;
 $meisaiGroupCode = "";
 //明細集計数
 $groupCount = 0;
+//集計グループ毎のインデックス
+$index = "";
 ?>
 
 <div id="layerContainer_loadLayerView06">
@@ -47,16 +49,19 @@ $groupCount = 0;
             <?php foreach ($settingList as $key => $row): ?>
                 <?php if ($meisaiGroupCode !== h($row['集計明細CD'])): ?>
                     <?php $groupCount += 1; ?>
+                    <?php $index = 0; ?>
                     <table id="criteriaTable_loadLayerView06_<?= h($groupCount) ?>" class="criteria-table criteriaTable_loadLayerView06">
                     <tbody>
                     <tr>
-                        <td id="meisaiGroupCode_<?= h($key) ?>"
-                            class="sub-meisaiGroupCode criteria-cell-label categoryCode">
-                            明細<?= h($groupCount) ?></td>
+                        <td class="criteria-cell-label categoryCode">
+                            明細<?= h($groupCount) ?>
+                            <input type="hidden" id="meisaiGroupCode_<?= h($groupCount) ?>"
+                                   class="sub-meisaiGroupCode"/>
+                        </td>
                         <td colspan="2">
                             <div class="flexbox-space-between">
-                                <?= $this->AspitFood->text('meisaiGroupName_loadLayerView06_' . h($key), 20, ['id' => 'meisaiGroupName_loadLayerView06_' . h($key), 'class' => 'meisaiName_loadLayerView06 delete_' . h($groupCount), 'val' => h($row['集計明細名称'])]); ?>
-                                <label>削除<?= $this->AspitFood->checkbox('delete_loadLayerView06_' . h($key), ['id' => 'delete_loadLayerView06_' . h($key), 'class' => 'delete_loadLayerView06', 'data-group' => h($groupCount)]); ?></label>
+                                <?= $this->AspitFood->text('meisaiGroupName_loadLayerView06_' . h($groupCount), 20, ['id' => 'meisaiGroupName_loadLayerView06_' . h($groupCount), 'class' => 'meisaiGroupName_loadLayerView06 delete_' . h($groupCount), 'val' => h($row['集計明細名称']), 'data-group' => h($groupCount)]); ?>
+                                <label>削除<?= $this->AspitFood->checkbox('delete_loadLayerView06_' . h($groupCount), ['id' => 'delete_loadLayerView06_' . h($groupCount), 'class' => 'delete_loadLayerView06', 'data-group' => h($groupCount)]); ?></label>
                             </div>
                         </td>
                     </tr>
@@ -68,16 +73,24 @@ $groupCount = 0;
                 <?php endif; ?>
                 <tr>
                     <td>
-                        <?= $this->AspitFood->checkbox('setting_loadLayerView06_' . h($key), ['id' => 'setting_loadLayerView06_' . h($key), 'checked' => h($row['設定フラグ']) === '1' ? 'checked' : '', 'class' => 'delete_' . h($groupCount)]); ?>
+                        <?= $this->AspitFood->checkbox('setting_loadLayerView06_' . h($groupCount) . '_' . h($index), ['id' => 'setting_loadLayerView06_' . h($groupCount) . '_' . h($key), 'checked' => h($row['設定フラグ']) === '1' ? 'checked' : '', 'class' => 'setting_loadLayerView06 delete_' . h($groupCount)]); ?>
                     </td>
-                    <td id="categoryCode_loadLayerView06_<?= h($key) ?>" class="categoryCode sub-index_loadLayerView06">
+                    <td class="categoryCode">
                         <?= h($row['カテゴリCD']) ?>
+                        <input type="hidden" name="categoryCode_loadLayerView06_<?= h($groupCount) ?>_<?= h($index) ?>"
+                               id="categoryCode_loadLayerView06_<?= h($groupCount) ?>_<?= h($index) ?>"
+                               value="<?= h($row['カテゴリCD']) ?>"
+                               class="sub-index_loadLayerView06"/>
                     </td>
-                    <td id="categoryName_loadLayerView06_<?= h($key) ?>" class="categoryName_loadLayerView06">
+                    <td class="categoryName_loadLayerView06">
                         <?= h($row['カテゴリ名称']) ?>
+                        <input type="hidden" name="categoryName_loadLayerView06_<?= h($groupCount) ?>_<?= h($index) ?>"
+                               id="categoryName_loadLayerView06_<?= h($groupCount) ?>_<?= h($index) ?>"
+                               value="<?= h($row['カテゴリ名称']) ?>"/>
                     </td>
                 </tr>
                 <?php
+                $index++;
                 $meisaiGroupCode = h($row['集計明細CD']);
                 if ($meisaiGroupCode !== h($row['集計明細CD']) || $key === count($settingList) - 1):
                     ?>
@@ -94,7 +107,7 @@ $groupCount = 0;
                         <td id="" class="criteria-cell-label sub-meisaiGroupCode">明細?</td>
                         <td colspan="2">
                             <div class="flexbox-space-between">
-                                <?= $this->AspitFood->text('', 20, ['id' => '', 'class' => 'sub-meisaiGroupName_loadLayerView06 meisaiName_loadLayerView06']); ?>
+                                <?= $this->AspitFood->text('', 20, ['id' => '', 'class' => 'sub-meisaiGroupName_loadLayerView06']); ?>
                                 <label>削除<?= $this->AspitFood->checkbox('', ['id' => '', 'class' => 'sub-delete delete_loadLayerView06']); ?></label>
                             </div>
                         </td>
@@ -107,13 +120,17 @@ $groupCount = 0;
                     <?php foreach ($categoryList as $key => $row): ?>
                         <tr>
                             <td>
-                                <?= $this->AspitFood->checkbox('', ['id' => '', 'class' => 'sub-setting_' . h($key)]); ?>
+                                <?= $this->AspitFood->checkbox('', ['id' => '', 'class' => 'setting_loadLayerView06 sub-setting_' . h($key)]); ?>
                             </td>
-                            <td id="" class="sub-categoryCode_<?= h($key) ?> categoryCode">
+                            <td class="categoryCode">
                                 <?= h($row['カテゴリCD']) ?>
+                                <input type="hidden" name="" id="" value="<?= h($row['カテゴリCD']) ?>"
+                                       class="sub-categoryCode_<?= h($key) ?>"/>
                             </td>
-                            <td id="" class="sub-categoryName_<?= h($key) ?> categoryName_loadLayerView06">
+                            <td class="categoryName_loadLayerView06">
                                 <?= h($row['カテゴリ名称']) ?>
+                                <input type="hidden" name="" id="" value="<?= h($row['カテゴリ名称']) ?>"
+                                       class="sub-categoryName_<?= h($key) ?>"/>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -130,9 +147,15 @@ $groupCount = 0;
             </div>
         </div>
 
-        <input type="hidden" id="groupCount_loadLayerView06" value=<?= h($groupCount) ?> />
-        <input type="hidden" id="categoryListCount_loadLayerView06" value=<?= count($categoryList) ?> />
+        <input type="hidden" name="groupCount" id="groupCount_loadLayerView06" value="<?= h($groupCount) ?>"/>
+        <input type="hidden" name="categoryListCount" id="categoryListCount_loadLayerView06"
+               value="<?= count($categoryList) ?>"/>
+        <input type="hidden" name="createDateTime" id="createDateTime_loadLayerView06"
+               value="<?= h($requestData['createDateTime']) ?>"/>
+        <input type="hidden" name="index" id="index_loadLayerView06" value="<?= h($requestData['index']) ?>"/>
+        <input type="hidden" name="outputCategryCode" id="outputCategryCode_loadLayerView06"
+               value="<?= h($requestData['outputCategryCode']) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
-<input type="hidden" id="resultCode_loadLayerView06" value="<?= h($resultCode) ?>" />
+<input type="hidden" id="resultCode_loadLayerView06" value="<?= h($resultCode) ?>"/>

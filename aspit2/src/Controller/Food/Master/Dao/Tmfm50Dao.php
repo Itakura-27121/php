@@ -1194,6 +1194,122 @@ SQL;
     }
 
     /**
+     * [WM_営業日報内訳出力カテゴリ集計設定]一時保存処理。(VIEW06)
+     *
+     *
+     * @param array $criteria 画面(VIEW06)からのリクエストデータ
+     * @return array 登録した集計明細名称
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkTempCategoryGroup(array $criteria): array
+    {
+
+        $this->deleteWorkCategoryGroupByCategoryCode($criteria);
+        return $this->insertWorkCategoryGroupByCategoryCode($criteria);
+
+    }
+
+    /**
+     * [WM_営業日報内訳出力カテゴリ集計設定]事前削除処理(VIEW06一時保存時)
+     *
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWorkCategoryGroupByCategoryCode(array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[WM_営業日報内訳出力カテゴリ集計設定]
+WHERE [dbo].[WM_営業日報内訳出力カテゴリ集計設定].[作成日時] = :createDateTime
+AND [dbo].[WM_営業日報内訳出力カテゴリ集計設定].[AspitID] = :aspitId
+AND [dbo].[WM_営業日報内訳出力カテゴリ集計設定].[行番号] = :indexNumber
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('indexNumber', $criteria['index']);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WM_営業日報内訳出力カテゴリ集計設定]登録処理。(VIEW06の一時保存)
+     *
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return array 登録した集計明細名称
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWorkCategoryGroupByCategoryCode(array $criteria): array
+    {
+        if (!$criteria['insertFlag']) {
+            //登録するデータが存在しない場合
+            return [];
+        }
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WM_営業日報内訳出力カテゴリ集計設定]
+(
+[作成日時]
+,[AspitID]
+,[行番号]
+,[出力カテゴリCD]
+,[集計明細CD]
+,[集計明細名称]
+,[カテゴリCD]
+,[カテゴリ名称]
+,[設定フラグ]
+)
+VALUES (:createDateTime, :aspitId, :indexNumber, :outPutCategoryCode, :meisaiGroupCode, :meisaiGroupName, :categoryCode, :categoryName, :settingFlag)
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        //SQLのVALUE部は置き換えを行う
+        $sqlValueList = '';
+        $idx_parameter = 0;
+        $meisaiGroupCode = 0;
+        $meisaiGroupNameList = [];
+        for ($idx = 1; $idx < $criteria['groupCount'] + 1; $idx++) {
+            if (!$criteria['delete_loadLayerView06_' . $idx]) {
+                $meisaiGroupCode++;
+                //削除チェックがある明細グループは飛ばす
+                for ($idx_categoryList = 0; $idx_categoryList < $criteria['categoryListCount']; $idx_categoryList++) {
+                    $index = str_pad((string)$idx_parameter, 4, '0', STR_PAD_LEFT);
+                    //チェックボックスにデフォルト値を設定
+                    $criteria += [
+                        'setting_loadLayerView06_' . $idx . '_' . $idx_categoryList => '0',
+                    ];
+                    if ($sqlValueList) {
+                        $sqlValueList .= ',(:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :outPutCategoryCode' . $index . ', :meisaiGroupCode' . $index . ', :meisaiGroupName' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :settingFlag' . $index . ')';
+                    } else {
+                        $sqlValueList .= 'VALUES (:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :outPutCategoryCode' . $index . ', :meisaiGroupCode' . $index . ', :meisaiGroupName' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :settingFlag' . $index . ')';
+                    }
+                    $parameterInfoList->addStrValue('createDateTime' . $index, $criteria['createDateTime']);
+                    $parameterInfoList->addStrValue('aspitId' . $index, $this->getAspitID());
+                    $parameterInfoList->addIntValue('indexNumber' . $index, $criteria['index']);
+                    $parameterInfoList->addIntValue('outPutCategoryCode' . $index, $criteria['outputCategryCode']);
+                    $parameterInfoList->addIntValue('meisaiGroupCode' . $index, $meisaiGroupCode);
+                    $parameterInfoList->addStrValue('meisaiGroupName' . $index, $criteria['meisaiGroupName_loadLayerView06_' . $idx]);
+                    $parameterInfoList->addIntValue('categoryCode' . $index, $criteria['categoryCode_loadLayerView06_' . $idx . '_' . $idx_categoryList]);
+                    $parameterInfoList->addStrValue('categoryName' . $index, $criteria['categoryName_loadLayerView06_' . $idx . '_' . $idx_categoryList]);
+                    $parameterInfoList->addIntValue('settingFlag' . $index, $criteria['setting_loadLayerView06_' . $idx . '_' . $idx_categoryList]);
+
+                    $idx_parameter++;
+                }
+                $meisaiGroupNameList[] = $criteria['meisaiGroupName_loadLayerView06_' . $idx];
+            }
+        }
+        $sql = str_replace('VALUES (:createDateTime, :aspitId, :indexNumber, :outPutCategoryCode, :meisaiGroupCode, :meisaiGroupName, :categoryCode, :categoryName, :settingFlag)', $sqlValueList, $sql);
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //SQL実行
+        $stmt->executeSql();
+        return $meisaiGroupNameList;
+    }
+
+    /**
      * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること

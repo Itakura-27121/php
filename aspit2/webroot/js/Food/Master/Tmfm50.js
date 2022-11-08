@@ -147,22 +147,20 @@ function afOnloadOnce() { // jshint ignore:line
                 //更新処理（入力カテゴリ設定画面用）
                 asOnClick_updateInputCategorySettings();
                 break;
+            case "actionInsert_loadLayerView06":
+                //一時保存処理（出力カテゴリ集計設定画面用）
+                asOnClick_insertOutputCategoryGroup();
+                break;
+            case "actionInsert_loadLayerView05":
+                //更新処理（出力カテゴリ設定画面用）
+                asOnClick_updateOutputCategorySettings();
+                break;
 
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
-    });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $(document).on("click", "#actionInsert_loadLayerView05", function () {
-        asOnClick_insertCategoryMeisai();
-    });
-    $(document).on("click", "#actionInsert_loadLayerView06", function () {
-        asOnClick_insertCategoryMeisai();
     });
 
 
@@ -420,6 +418,24 @@ function asHideMainMessage_loadLayerView04() {
     $("#messageContainer_loadLayerView04").addClass("display-none");
 }
 
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。(VIEW06)
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerView06(vMessage) {
+    $("#messageText_loadLayerView06").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerView06").removeClass("display-none");
+    $("#layerForm_loadLayerView06").addClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。(VIEW06)
+ */
+function asHideMainMessage_loadLayerView06() {
+    $("#messageText_loadLayerView06").empty();
+    $("#messageContainer_loadLayerView06").addClass("display-none");
+}
 
 //endregion
 
@@ -472,51 +488,6 @@ function afValidate_loadMeisai() {
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    var $obj;
-    var detailCount = $("#detailCount").val() - 0;
-    var xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -863,7 +834,6 @@ function as_updateInputCategorySettings(vData) {
  */
 function asOnClick_updateOutputCategorySettings() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateOutputCategorySettings() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -881,17 +851,82 @@ function asOnClick_updateOutputCategorySettings() {
 }
 
 /**
- * 更新対象データを検証する。
+ * VIEW05入力データを検証する。①
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateOutputCategorySettings() {
-    if (!afValidateMeisai_loadMeisai()) {
+    //行数分ループ
+    var xIdx;
+    var detailCount = $("#detailCount_loadLayerView05").val();
+    var xOutputCategoryCodeList = [];
+    for (xIdx = 0; xIdx < detailCount; xIdx++) {
+        var $deleteIndex = $("#delete_loadLayerView05_" + xIdx);
+        if (!$deleteIndex.prop("checked")) {
+            //削除にチェックがない行をチェック
+            if (afValidate_updateloadLayerView05(xIdx)) {
+                xOutputCategoryCodeList.push($("#outputCategoryCode_loadLayerView05_" + xIdx).val());
+            } else {
+                return false;
+            }
+        }
+    }
+    //出力カテゴリコード重複チェック
+    if (afHasDuplicate(xOutputCategoryCodeList)) {
+        alert("出力カテゴリコードが重複しています。");
         return false;
     }
+
     //チェックOK
     return true;
 }
+
+/**
+ * VIEW05入力データを検証する。②
+ *
+ * @param {int} vIdx   行番号
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_updateloadLayerView05(vIdx) {
+
+    var $outputCategoryCode = $("#outputCategoryCode_loadLayerView05_" + vIdx);
+    if ($outputCategoryCode.hasClass("sub-outputCategoryCode")) {
+        //出力カテゴリコードチェック(必須・最大２桁)
+        if (!aspit.validateNotEmpty($outputCategoryCode, "出力カテゴリコード")) {
+            return false;
+        }
+        if (!aspit.validateNumericCode1($outputCategoryCode, "出力カテゴリコード", 2)) {
+            return false;
+        }
+    }
+
+    //POSデータまたはカテゴリの設定必須チェック
+    var $posData = $("#posData_" + vIdx);
+    if ($posData.val() === "0" ) {
+        //明細種類が明細行追加の時、どれかチェック必須
+        if (!$("#displayItemName_" + vIdx).prop("checked") && !$("#displayItemCount_" + vIdx).prop("checked") && !$("#displayItemPrice_" + vIdx).prop("checked")) {
+            alert("入力項目を設定してください。");
+            aspit.setFocus($posData);
+            return false;
+        }
+    } else if ($posData.val() === "2") {
+        //明細種類が事前明細項目設定の時、事前明細項目設定必須
+        if ($("#meisaiCount_" + vIdx).text() === "") {
+            alert("明細の設定を行ってください。");
+            aspit.setFocus($posData);
+            return false;
+        }
+    }
+
+    //表示順チェック(最大2桁)
+    if (!aspit.validateNumericCode0($("#displayOrder_loadLayerView05_" + vIdx), "表示順", 2)) {
+        return false;
+    }
+
+    //チェックOK
+    return true;
+}
+
 
 /**
  * 更新実行処理。
@@ -953,56 +988,6 @@ function asOnClick_loadLayerView03(vTenpoCode, vResetFlg) {
     xMergeData.push({"name": "tenpoCode", "value": vTenpoCode});
     //レイヤ表示
     as_loadLayerView03(aspit.getFormData(meisaiForm, xMergeData, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerView03() {
-    var $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerView03");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerView03");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerView03");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerView03");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerView03");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -1153,10 +1138,10 @@ function asOnClickResetCriteria_loadLayerView04() {
 
     var xMergeData = [];
     xMergeData.push(
-        {"name": "createDateTime", "value": $("#createDateTime").val()},
+        {"name": "createDateTime", "value": $("#createDateTime_loadLayerView04").val()},
         {"name": "tenpoCode", "value": $("#tenpoCode_loadLayerView04").val()},
         {"name": "tenpoName", "value": $("#tenpoName_loadLayerView04").val()},
-        {"name": "index_loadLayerView04", "value": $("#categoryCode_loadLayerView04").val()},
+        {"name": "index", "value": $("#index_loadLayerView04").val()},
         {"name": "categoryCode", "value": $("#categoryCode_loadLayerView04").val()},
         {"name": "categoryName", "value": $("#categoryName_loadLayerView04").val()}
     );
@@ -1276,7 +1261,7 @@ function asOnClick_loadLayerView06(vTenpoCode, vTenpoName, vIndex, vCreateDateTi
         {"name": "createDateTime", "value": vCreateDateTime},
         {"name": "tenpoCode", "value": vTenpoCode},
         {"name": "tenpoName", "value": vTenpoName},
-        // {"name": "index", "value": vIndex},
+        {"name": "index", "value": vIndex},
         {"name": "outputCategryCode", "value": xOutputCategryCode}
         //{"name": "categoryName", "value": $categoryName_loadLayerView03.val()}
     );
@@ -1360,7 +1345,7 @@ function as_loadLayerView06(vData) {
 
 //endregion
 
-//region insertCategoryMeisai用の関数（事前明細項目登録処理）
+//region insertCategoryMeisai用の関数（事前明細項目一時保存処理）
 
 /**
  * insertCategoryMeisai 一時保存ボタン押下時処理。（入力カテゴリ明細設定画面）
@@ -1501,59 +1486,92 @@ function as_insertCategoryMeisai(vData) {
 
 //endregion
 
-//region insertOutputCategoryGroup用の関数（カテゴリ集計設定登録処理）
+//region insertOutputCategoryGroup用の関数（カテゴリ集計設定一時保存処理）
 
 /**
- * insertOutputCategoryGroupボタン押下時処理。
+ * insertOutputCategoryGroup 一時保存ボタン押下時処理。（出力カテゴリ集計設定画面）
  */
 function asOnClick_insertOutputCategoryGroup() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_insertOutputCategoryGroup() の実行順は設計に合わせて変更してもよい
+    asHideMainMessage_loadLayerView06();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
+    //入力チェック
     if (!afValidate_insertOutputCategoryGroup()) {
         return;
     }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_INSERT))) {
+    if (!confirm("一時保存してよろしいですか？")) {
         return;
     }
     isModified_meisaiForm = false;
 
+
+    var xInsertFlag = $(".delete_loadLayerView06:not(:checked)").not(".sub-delete").length;
+
     //登録実行
-    //TODO: このサンプルではレイヤのフォーム情報を送信する
-    as_insertOutputCategoryGroup(aspit.getFormData(layerForm_loadLayerView03, null, null));
+    as_insertOutputCategoryGroup(aspit.getFormData(layerForm_loadLayerView06, [{
+        "name": "insertFlag",
+        "value": xInsertFlag
+    }], null));
 }
 
 /**
- * 登録対象データを検証する。
+ * VIEW06入力データを検証する。①
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_insertOutputCategoryGroup() {
-    if (!afValidate_loadLayerView03()) {
+    var result = true;
+
+    //入力チェック
+    $(".meisaiGroupName_loadLayerView06:enabled").each(function () {
+        var $this = $(this);
+        if (!afValidate_insertloadLayerView06($($this))) {
+            result = false;
+            return false;
+        }
+        var xGroupNumber = $this.data("group");
+        //集計対象チェック必須
+        if (!$(".setting_loadLayerView06" + ".delete_" + xGroupNumber + ":checked").length) {
+            alert("集計対象を選択してください。");
+            result = false;
+            return false;
+        }
+    });
+
+    //チェックOK
+    return result;
+}
+
+/**
+ * VIEW06入力データを検証する。②
+ *
+ * @param {Object} $meisaiGroupName   集計明細名称オブジェクト
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_insertloadLayerView06($meisaiGroupName) {
+
+    //集計明細名称チェック(必須・最大全角20桁)
+    if (!aspit.validateNotEmpty($meisaiGroupName, "集計明細名称", {"removeFileSpecial": true})) {
         return false;
     }
+    if (!aspit.validateMaxLength($meisaiGroupName, "集計明細名称", 40)) {
+        return false;
+    }
+
     //チェックOK
     return true;
 }
 
 /**
- * 登録実行処理。
+ * 出力カテゴリ集計設定一時保存実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_insertOutputCategoryGroup(vData) {
-    var xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView06();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_insertOutputCategoryGroup"
@@ -1563,13 +1581,15 @@ function as_insertOutputCategoryGroup(vData) {
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
+             * @property {array} meisaiGroupNameList
              */
-            asShowMainMessage(json.resultMessage);
-            aspit.closeLayer(xLayerLevel);
+            asShowMainMessage_loadLayerView06(json.resultMessage);
+            asUpdateMeisaiName_loadLayerView05(json.meisaiGroupNameList);
+
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerView06(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
@@ -1581,7 +1601,6 @@ function as_insertOutputCategoryGroup(vData) {
 }
 
 //endregion
-
 /**
  * 複写登録ボタン押下時処理。(loadLayerView03)
  *
@@ -1798,42 +1817,42 @@ function asOnClickActionGroupInsert_loadLayerView06() {
 
     //出力明細追加するtrのname、idにindexを付与
     $table.find(".sub-meisaiGroupCode").attr({
-        "name": "meisaiGroupCode_" + xIndex,
-        "id": "meisaiGroupCode_" + xIndex
+        "name": "meisaiGroupCode_" + xGroupCount,
+        "id": "meisaiGroupCode_" + xGroupCount
     });
     $table.find(".sub-meisaiGroupCode").text("明細" + xGroupCount);
     $table.find(".sub-meisaiGroupName_loadLayerView06").attr({
-        "name": "meisaiGroupName_loadLayerView06_" + xIndex,
-        "id": "meisaiGroupName_loadLayerView06_" + xIndex
+        "name": "meisaiGroupName_loadLayerView06_" + xGroupCount,
+        "id": "meisaiGroupName_loadLayerView06_" + xGroupCount,
+        "data-group": xGroupCount
     });
     $table.find(".sub-meisaiGroupName_loadLayerView06").addClass("delete_" + xGroupCount);
+    $table.find(".sub-meisaiGroupName_loadLayerView06").addClass("meisaiGroupName_loadLayerView06");
     $table.find(".sub-delete").attr({
-        "name": "delete_loadLayerView06_" + xIndex,
-        "id": "delete_loadLayerView06_" + xIndex,
+        "name": "delete_loadLayerView06_" + xGroupCount,
+        "id": "delete_loadLayerView06_" + xGroupCount,
         "data-group": xGroupCount
     });
     $table.find(".sub-delete").removeClass("sub-delete");
 
     for (xIdx = 0; xIdx < xCategoryListCount; xIdx++) {
         $table.find(".sub-setting_" + xIdx).attr({
-            "name": "setting_loadLayerView06_" + xIndex,
-            "id": "setting_loadLayerView06_" + xIndex
+            "name": "setting_loadLayerView06_" + xGroupCount + "_" + xIdx,
+            "id": "setting_loadLayerView06_" + xGroupCount + "_" + xIdx
         });
         $table.find(".sub-setting_" + xIdx).addClass("delete_" + xGroupCount);
         $table.find(".sub-categoryCode_" + xIdx).attr({
-            "name": "categoryCode_loadLayerView06_" + xIndex,
-            "id": "categoryCode_loadLayerView06_" + xIndex
+            "name": "categoryCode_loadLayerView06_" + xGroupCount + "_" + xIdx,
+            "id": "categoryCode_loadLayerView06_" + xGroupCount + "_" + xIdx
         });
         $table.find(".sub-categoryCode_" + xIdx).addClass("sub-index_loadLayerView06");
         $table.find(".sub-categoryName_" + xIdx).attr({
-            "name": "categoryName_loadLayerView06_" + xIndex,
-            "id": "categoryName_loadLayerView06_" + xIndex
+            "name": "categoryName_loadLayerView06_" + xGroupCount + "_" + xIdx,
+            "id": "categoryName_loadLayerView06_" + xGroupCount + "_" + xIdx
         });
         xIndex++;
     }
     $detailArea.append($table);
-
-
 }
 
 /**
@@ -1960,6 +1979,24 @@ function asUpdateMeisaiCount(vMeisaiCount) {
     } else {
         $meisaiCount.text("");
     }
+}
+
+/**
+ * VIEW05の集計明細名称表示を更新する
+ *
+ * @param {array} vMeisaiGroupNameList 最新の集計明細名称
+ */
+function asUpdateMeisaiName_loadLayerView05(vMeisaiGroupNameList) {
+    var xIndex = $("#index_loadLayerView06").val();
+    var $meisaiName = $("#meisaiName_loadLayerView05_" + xIndex);
+    $meisaiName.html("");
+    vMeisaiGroupNameList.forEach(function (xMeisaiName) {
+        if($meisaiName.html()){
+            $meisaiName.html($meisaiName.html() + "<br>" + xMeisaiName);
+        } else {
+            $meisaiName.html(xMeisaiName);
+        }
+    });
 }
 
 /**
