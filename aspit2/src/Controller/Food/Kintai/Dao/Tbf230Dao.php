@@ -101,7 +101,7 @@ SQL;
             $ret["exist_data"] = ($row) ? true : false;
         } catch (AspitNoRecordException $e) {
             // データ無し：ID振り直し
-            $ret["cookie_id"] = $this->getAspitSession()->aspitId() . date_create('now')->format('YmdHis');
+            $ret["cookie_id"] = $this->getAspitSession()->aspitId() . date_create('now')->format('YmdHisu');
         }
 
         return $ret;
