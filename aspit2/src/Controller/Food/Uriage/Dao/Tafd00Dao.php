@@ -61,27 +61,6 @@ SQL;
     }
 
     /**
-     * [M_販売チャネル]の存在チェック処理。
-     *
-     * @param string $kigyoCode 企業CD
-     * @return bool
-     * @throws AspitDatabaseException DBエラー発生時。
-     */
-    public function selectExistSalesChannel(string $kigyoCode): bool
-    {
-        //SQL構築
-        $sql =
-            <<<SQL
-SELECT * FROM [M_販売チャネル] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $kigyoCode);
-        //存在チェック
-        return $stmt->selectExistData();
-    }
-
-    /**
      * 店舗リストの存在チェック処理。
      *
      *
@@ -210,6 +189,9 @@ SQL;
         $criteriaList = [];
 
         //対象期間
+        $criteriaList[] = ['name' => '対象期間区分', 'value' => $requestData['dateMethod']];
+
+        //対象期間テキスト
         $criteriaList[] = ['name' => '対象期間', 'value' => $requestData['targetDateText']];
 
         if (!$requestData['isTenpo']) {

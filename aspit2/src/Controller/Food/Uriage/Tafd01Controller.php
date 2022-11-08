@@ -94,7 +94,7 @@ class Tafd01Controller extends BaseAspitUriageController
      */
     public function update()
     {
-        $this->logger->operation('変換表更新');
+        $this->logger->operation('更新処理実行');
         $this->logger->debug('Tafd01Controller->update：更新処理実行：' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理

@@ -33,6 +33,7 @@ $count = 0;
                 <?= $detailList[0]['対象期間テキスト'] ?>
             </td>
         </tr>
+        <?php if ($requestData['dateMethod']==='2'): ?>
         <tr>
             <td class="criteria-cell-label">
                 <label>固定費日割</label>
@@ -41,6 +42,7 @@ $count = 0;
                 <?= $detailList[0]['固定費日割'] == '1' ? "する" : "しない" ?>
             </td>
         </tr>
+        <?php endif; ?>
     </table>
     <?php
     $pagingData->page = array_search($pageCode, $pageCodeList) + 1;

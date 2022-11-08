@@ -347,6 +347,7 @@ function asChangDateMethod() {
     var $nendoArea = $("#targetNendo");
     var $targetGetsudoArea = $("#targetGetsudo");
     var $targetRengeArea = $("#targetRangeDate");
+    var $fixedCostPerDiemArea = $("#fixedCostPerDiemArea");
 
     switch ($(searchForm.dateMethod).filter(":checked").val()) {
         case "0":
@@ -354,18 +355,21 @@ function asChangDateMethod() {
             $nendoArea.show();
             $targetGetsudoArea.hide();
             $targetRengeArea.hide();
+            $fixedCostPerDiemArea.hide();
             break;
         case "1":
             //月度指定で表示
             $nendoArea.hide();
             $targetGetsudoArea.show();
             $targetRengeArea.hide();
+            $fixedCostPerDiemArea.hide();
             break;
         case "2":
             //範囲指定で表示
             $nendoArea.hide();
             $targetGetsudoArea.hide();
             $targetRengeArea.show();
+            $fixedCostPerDiemArea.show();
             break;
     }
 }
