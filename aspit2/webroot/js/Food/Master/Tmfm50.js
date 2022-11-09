@@ -419,6 +419,26 @@ function asHideMainMessage_loadLayerView04() {
 }
 
 /**
+ * メッセージ表示ブロックに指定メッセージを表示する。(VIEW05)
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerView05(vMessage) {
+    $("#messageText_loadLayerView05").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerView05").removeClass("display-none");
+    $("#layerForm_loadLayerView05").addClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。(VIEW05)
+ */
+function asHideMainMessage_loadLayerView05() {
+    $("#messageText_loadLayerView05").empty();
+    $("#messageContainer_loadLayerView05").addClass("display-none");
+}
+
+
+/**
  * メッセージ表示ブロックに指定メッセージを表示する。(VIEW06)
  *
  * @param vMessage 指定メッセージ
@@ -830,10 +850,10 @@ function as_updateInputCategorySettings(vData) {
 //region updateOutputCategorySettings用の関数（出力設定更新処理）
 
 /**
- * updateOutputCategorySettingsボタン押下時処理。
+ * 出力設定更新ボタン押下時処理。
  */
 function asOnClick_updateOutputCategorySettings() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView05();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -846,8 +866,16 @@ function asOnClick_updateOutputCategorySettings() {
     }
     isModified_meisaiForm = false;
 
+    var xInsertFlag = $(".delete_loadLayerView05:not(:checked)").not(".sub-delete").length;
+    var xCopyFlag = $("#settingTargetArea_loadLayerView05").hasClass("display-none");
+
+    var xMergeData = [];
+    xMergeData.push(
+        {"name": "insertFlag", "value": xInsertFlag},
+        {"name": "copyFlag", "value": xCopyFlag}
+    );
     //更新実行
-    as_updateOutputCategorySettings(aspit.getFormData(meisaiForm, null, null));
+    as_updateOutputCategorySettings(aspit.getFormData(layerForm_loadLayerView05, xMergeData, null));
 }
 
 /**
@@ -902,20 +930,10 @@ function afValidate_updateloadLayerView05(vIdx) {
 
     //POSデータまたはカテゴリの設定必須チェック
     var $posData = $("#posData_" + vIdx);
-    if ($posData.val() === "0" ) {
-        //明細種類が明細行追加の時、どれかチェック必須
-        if (!$("#displayItemName_" + vIdx).prop("checked") && !$("#displayItemCount_" + vIdx).prop("checked") && !$("#displayItemPrice_" + vIdx).prop("checked")) {
-            alert("入力項目を設定してください。");
-            aspit.setFocus($posData);
-            return false;
-        }
-    } else if ($posData.val() === "2") {
-        //明細種類が事前明細項目設定の時、事前明細項目設定必須
-        if ($("#meisaiCount_" + vIdx).text() === "") {
-            alert("明細の設定を行ってください。");
-            aspit.setFocus($posData);
-            return false;
-        }
+    if ($posData.val() === "0" && $("#meisaiName_loadLayerView05_" + vIdx).text() === "") {
+        alert("POSデータまたはカテゴリの設定を行ってください。");
+        aspit.setFocus($posData);
+        return false;
     }
 
     //表示順チェック(最大2桁)
@@ -929,18 +947,15 @@ function afValidate_updateloadLayerView05(vIdx) {
 
 
 /**
- * 更新実行処理。
+ * 出力設定更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_updateOutputCategorySettings(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateCategorySettings").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    //メッセージを非表示
+    asHideMainMessage_loadLayerView05();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateOutputCategorySettings"
@@ -950,12 +965,15 @@ function as_updateOutputCategorySettings(vData) {
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
+             * @property {boolean} existOutputSettings
+             * @property {string} tenpoCode
              */
-            asShowMainMessage(json.resultMessage);
+            asShowMainMessage_loadLayerView05(json.resultMessage);
+            asUpdateloadLayerView05Button(json.existOutputSettings, json.tenpoCode);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerView05(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
@@ -980,7 +998,7 @@ function asOnClick_loadLayerView03(vTenpoCode, vResetFlg) {
         //フォームコンポーネントの初期化
         layerForm_loadLayerView03.reset();
     }
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView03();
     //一番上にスクロールさせる
     aspit.scrollTop();
     isModified_meisaiForm = false;
@@ -1000,7 +1018,7 @@ function as_loadLayerView03(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView03();
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -1014,7 +1032,7 @@ function as_loadLayerView03(vData) {
         }
         , error: function () {
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerView03(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () {
             //処理待ち画像非表示化
@@ -1037,7 +1055,7 @@ function asOnClick_loadLayerView05(vTenpoCode, vResetFlg) {
         //フォームコンポーネントの初期化
         layerForm_loadLayerView05.reset();
     }
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView05();
     //一番上にスクロールさせる
     aspit.scrollTop();
     isModified_meisaiForm = false;
@@ -1057,7 +1075,7 @@ function as_loadLayerView05(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView05();
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -1071,7 +1089,7 @@ function as_loadLayerView05(vData) {
         }
         , error: function () {
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerView05(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () {
             //処理待ち画像非表示化
@@ -1101,7 +1119,7 @@ function asOnClick_loadLayerView04(vCreateDateTime, vTenpoCode, vTenpoName, vInd
     if (!afValidate_loadLayerView04($categoryCode_loadLayerView03, $categoryName_loadLayerView03, vIndex)) {
         return;
     }
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView04();
     //一番上にスクロールさせる
     aspit.scrollTop();
     isModified_meisaiForm = false;
@@ -1207,7 +1225,7 @@ function as_loadLayerView04(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView04();
     $("#layerLevel2Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -1221,7 +1239,7 @@ function as_loadLayerView04(vData) {
         }
         , error: function () {
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerView04(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () {
             //処理待ち画像非表示化
@@ -1251,7 +1269,7 @@ function asOnClick_loadLayerView06(vTenpoCode, vTenpoName, vIndex, vCreateDateTi
     if (!afValidate_loadLayerView06($outputCategoryCode, vIndex)) {
         return;
     }
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView06();
     //一番上にスクロールさせる
     aspit.scrollTop();
     isModified_meisaiForm = false;
@@ -1263,7 +1281,6 @@ function asOnClick_loadLayerView06(vTenpoCode, vTenpoName, vIndex, vCreateDateTi
         {"name": "tenpoName", "value": vTenpoName},
         {"name": "index", "value": vIndex},
         {"name": "outputCategryCode", "value": xOutputCategryCode}
-        //{"name": "categoryName", "value": $categoryName_loadLayerView03.val()}
     );
 
     //レイヤ表示
@@ -1290,8 +1307,7 @@ function afValidate_loadLayerView06($outputCategoryCode, vIndex) {
         var detailCount = $("#detailCount_loadLayerView05").val();
         for (xIdx = 0; xIdx < detailCount; xIdx++) {
             if (xIdx !== vIndex && $("#delete_loadLayerView05_" + xIdx).prop("checked") === false) {
-                var $outputCategoryCode2 = $("#outputCategoryCode_loadLayerView05_" + xIdx);
-                var xOutputCategoryCode2 = $outputCategoryCode2.val();
+                var xOutputCategoryCode2 = $("#outputCategoryCode_loadLayerView05_" + xIdx).val();
                 if ($outputCategoryCode.val() === xOutputCategoryCode2) {
                     alert("出力カテゴリコードが重複しています。");
                     aspit.setFocus($outputCategoryCode);
@@ -1320,7 +1336,7 @@ function as_loadLayerView06(vData) {
     //TODO: 必要ならば、明細Divをクリア・非表示
     //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView06();
     $("#layerLevel2Container").empty();
     //Ajax呼び出し
     aspit.load({
@@ -1334,7 +1350,7 @@ function as_loadLayerView06(vData) {
         }
         , error: function () {
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerView06(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () {
             //処理待ち画像非表示化
@@ -1637,7 +1653,7 @@ function asChangeMeisaiType(vObj) {
  *
  */
 function asOnClickActionRowInsert_loadLayerView03() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView03();
     //行追加処理
     var $criteriaTable_loadLayerView03 = $("#criteriaTable_loadLayerView03");
     var $detailCount_loadLayerView03 = $("#detailCount_loadLayerView03");
@@ -1720,7 +1736,7 @@ function asOnClickActionRowInsert_loadLayerView03() {
  *
  */
 function asOnClickActionRowInsert_loadLayerView04() {
-    asHideMainMessage();
+    asHide_loadLayerView04();
     //行追加処理
     var $criteriaTable_loadLayerView04 = $("#criteriaTable_loadLayerView04");
     var $detailCount_loadLayerView04 = $("#detailCount_loadLayerView04");
@@ -1760,7 +1776,7 @@ function asOnClickActionRowInsert_loadLayerView04() {
  *
  */
 function asOnClickActionRowInsert_loadLayerView05() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView05();
     //行追加処理
     var $criteriaTable_loadLayerView05 = $("#criteriaTable_loadLayerView05");
     var $detailCount_loadLayerView05 = $("#detailCount_loadLayerView05");
@@ -1805,7 +1821,7 @@ function asOnClickActionRowInsert_loadLayerView05() {
  *
  */
 function asOnClickActionGroupInsert_loadLayerView06() {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView06();
     //出力明細追加
     var $detailArea = $("#detailArea_loadLayerView06");
     var $groupCount = $("#groupCount_loadLayerView06");
@@ -1816,36 +1832,41 @@ function asOnClickActionGroupInsert_loadLayerView06() {
     var xGroupCount = $groupCount.val();
 
     //出力明細追加するtrのname、idにindexを付与
-    $table.find(".sub-meisaiGroupCode").attr({
+    var $subMeisaiGroupCode = $table.find(".sub-meisaiGroupCode");
+    $subMeisaiGroupCode.attr({
         "name": "meisaiGroupCode_" + xGroupCount,
         "id": "meisaiGroupCode_" + xGroupCount
     });
-    $table.find(".sub-meisaiGroupCode").text("明細" + xGroupCount);
-    $table.find(".sub-meisaiGroupName_loadLayerView06").attr({
+    $subMeisaiGroupCode.text("明細" + xGroupCount);
+    var $subMeisaiGroupName_loadLayerView06 = $table.find(".sub-meisaiGroupName_loadLayerView06");
+    $subMeisaiGroupName_loadLayerView06.attr({
         "name": "meisaiGroupName_loadLayerView06_" + xGroupCount,
         "id": "meisaiGroupName_loadLayerView06_" + xGroupCount,
         "data-group": xGroupCount
     });
-    $table.find(".sub-meisaiGroupName_loadLayerView06").addClass("delete_" + xGroupCount);
-    $table.find(".sub-meisaiGroupName_loadLayerView06").addClass("meisaiGroupName_loadLayerView06");
-    $table.find(".sub-delete").attr({
+    $subMeisaiGroupName_loadLayerView06.addClass("delete_" + xGroupCount);
+    $subMeisaiGroupName_loadLayerView06.addClass("meisaiGroupName_loadLayerView06");
+    var $subDelete = $table.find(".sub-delete");
+    $subDelete.attr({
         "name": "delete_loadLayerView06_" + xGroupCount,
         "id": "delete_loadLayerView06_" + xGroupCount,
         "data-group": xGroupCount
     });
-    $table.find(".sub-delete").removeClass("sub-delete");
+    $subDelete.removeClass("sub-delete");
 
     for (xIdx = 0; xIdx < xCategoryListCount; xIdx++) {
-        $table.find(".sub-setting_" + xIdx).attr({
+        var $subSetting = $table.find(".sub-setting_" + xIdx);
+        $subSetting.attr({
             "name": "setting_loadLayerView06_" + xGroupCount + "_" + xIdx,
             "id": "setting_loadLayerView06_" + xGroupCount + "_" + xIdx
         });
-        $table.find(".sub-setting_" + xIdx).addClass("delete_" + xGroupCount);
-        $table.find(".sub-categoryCode_" + xIdx).attr({
+        $subSetting.addClass("delete_" + xGroupCount);
+        var $subCategoryCode = $table.find(".sub-categoryCode_" + xIdx);
+        $subCategoryCode.attr({
             "name": "categoryCode_loadLayerView06_" + xGroupCount + "_" + xIdx,
             "id": "categoryCode_loadLayerView06_" + xGroupCount + "_" + xIdx
         });
-        $table.find(".sub-categoryCode_" + xIdx).addClass("sub-index_loadLayerView06");
+        $subCategoryCode.addClass("sub-index_loadLayerView06");
         $table.find(".sub-categoryName_" + xIdx).attr({
             "name": "categoryName_loadLayerView06_" + xGroupCount + "_" + xIdx,
             "id": "categoryName_loadLayerView06_" + xGroupCount + "_" + xIdx
@@ -1861,7 +1882,7 @@ function asOnClickActionGroupInsert_loadLayerView06() {
  *@param vObj 選択変更(checkbox)
  */
 function asChangeDelete_loadLayerView03(vObj) {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView03();
     var index = $(vObj).data("index");
     if ($(vObj).prop("checked")) {
         //チェックした場合
@@ -1896,7 +1917,7 @@ function asChangeDelete_loadLayerView03(vObj) {
  *@param vObj 選択変更(checkbox)
  */
 function asChangeDelete_loadLayerView04(vObj) {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView04();
     var index = $(vObj).data("index");
     if ($(vObj).prop("checked")) {
         //チェックした場合
@@ -1919,7 +1940,7 @@ function asChangeDelete_loadLayerView04(vObj) {
  *@param vObj 選択変更(checkbox)
  */
 function asChangeDelete_loadLayerView05(vObj) {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView05();
     var index = $(vObj).data("index");
     if ($(vObj).prop("checked")) {
         //チェックした場合
@@ -1944,7 +1965,7 @@ function asChangeDelete_loadLayerView05(vObj) {
  *@param vObj 選択変更(checkbox)
  */
 function asChangeDelete_loadLayerView06(vObj) {
-    asHideMainMessage();
+    asHideMainMessage_loadLayerView06();
     var xGroup = $(vObj).data("group");
     if ($(vObj).prop("checked")) {
         //チェックした場合
@@ -2011,5 +2032,20 @@ function asUpdateloadLayerView03Button(vExistInputSettings, vTenpoCode) {
         $loadLayerView03Button.text("設定有");
     } else {
         $loadLayerView03Button.text("設定無");
+    }
+}
+
+/**
+ * VIEW02の出力設定ボタンを更新する
+ *
+ * @param {boolean} vExistOutputSettings 出力設定の有無
+ * @param {string} vTenpoCode 更新した店舗の店舗CD
+ */
+function asUpdateloadLayerView05Button(vExistOutputSettings, vTenpoCode) {
+    var $loadLayerView05Button = $("#loadLayerView05_" + vTenpoCode);
+    if (vExistOutputSettings) {
+        $loadLayerView05Button.text("設定有");
+    } else {
+        $loadLayerView05Button.text("設定無");
     }
 }

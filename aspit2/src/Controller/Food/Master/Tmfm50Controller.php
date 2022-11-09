@@ -240,7 +240,7 @@ class Tmfm50Controller extends BaseAspitMasterController
             //・ワークデータ更新
             if ($requestData['insertFlag']) {
                 $this->logger->debug('Tmfm50Controller->updateInputCategorySettings：[WM_営業日報内訳カテゴリ明細]ワークデータ更新');
-                $dao->updateWorkByRequestData($requestData);
+                $dao->updateWorkByInputRequestData($requestData);
             }
 
             //・トランザクションテーブルの更新
@@ -276,49 +276,50 @@ class Tmfm50Controller extends BaseAspitMasterController
      */
     public function updateOutputCategorySettings()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('出力設定更新処理');
         $this->logger->debug('Tmfm50Controller->updateOutputCategorySettings：出力設定更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
-        $createDateTime = $requestData['createDateTime'];
+        if ($requestData['copyFlag'] === 'true') {
+            $tenpoCode = $requestData['copyToTenpo_loadLayerView05'];
+        } else {
+            $tenpoCode = $requestData['tenpoCode_loadLayerView05'];
+        }
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Tmfm50Controller->updateOutputCategorySettings：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            //$dao->updateWorkByRequestData($createDateTime, $requestData);
+            if ($requestData['insertFlag']) {
+                $this->logger->debug('Tmfm50Controller->updateOutputCategorySettings：[WM_営業日報内訳出力カテゴリ集計設定]ワークデータ更新');
+                $dao->updateWorkByOutputRequestData($requestData);
+            }
 
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $requestData, $tenpoCode) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                return $dao->updateOutputCategory($requestData, $tenpoCode, $updateDateTime);
             }, $dao->getConnectionNo());
 
+            $this->logger->debug('Tmfm50Controller->updateOutputCategorySettings：出力設定更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
             if ($rowCount > 0) {
-                $this->logger->debug('Tmfm50Controller->updateOutputCategorySettings：出力設定更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $existOutputSettings = true;
             } else {
-                $this->logger->debug('Tmfm50Controller->updateOutputCategorySettings：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+                $existOutputSettings = false;
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmfm50Controller->updateOutputCategorySettings：出力設定更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            $existOutputSettings = false;
         }
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'existOutputSettings', 'tenpoCode'));
     }
 
     /**
