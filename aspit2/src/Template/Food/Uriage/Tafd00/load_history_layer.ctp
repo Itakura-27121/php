@@ -106,19 +106,14 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 <td colspan="5">
                                     <table class="detail-table search-condition-table">
                                         <?php foreach ($previewCriteriaList[$previewLog['処理ID']] as $previewCriteria): ?>
-                                            <?php if ($previewCriteria['検索条件名'] === '対象期間区分') {
-                                                $dateMethod = $previewCriteria['検索条件値'];
-                                            }
-                                            if (($previewCriteria['検索条件名'] !== '対象期間区分') && !($previewCriteria['検索条件名'] == '固定費日割' && $dateMethod !== '2')): ?>
-                                                <tr>
-                                                    <td>
-                                                        <span><?= h($previewCriteria['検索条件名']) ?></span>
-                                                    </td>
-                                                    <td>
-                                                        <span><?= lfToBr(h($previewCriteria['検索条件値'])) ?></span>
-                                                    </td>
-                                                </tr>
-                                            <?php endif; ?>
+                                            <tr>
+                                                <td>
+                                                    <span><?= h($previewCriteria['検索条件名']) ?></span>
+                                                </td>
+                                                <td>
+                                                    <span><?= lfToBr(h($previewCriteria['検索条件値'])) ?></span>
+                                                </td>
+                                            </tr>
                                         <?php endforeach; ?>
                                     </table>
                                 </td>

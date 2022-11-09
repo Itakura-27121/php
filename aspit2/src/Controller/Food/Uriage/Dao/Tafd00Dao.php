@@ -188,9 +188,6 @@ SQL;
     {
         $criteriaList = [];
 
-        //対象期間
-        $criteriaList[] = ['name' => '対象期間区分', 'value' => $requestData['dateMethod']];
-
         //対象期間テキスト
         $criteriaList[] = ['name' => '対象期間', 'value' => $requestData['targetDateText']];
 
@@ -213,12 +210,16 @@ SQL;
             'value' => $reportTypeList[$requestData['reportType']]
         ];
 
-        //固定費日割
-        $hiwariTypeList = ['0' => 'しない', '1' => 'する'];
-        $criteriaList[] = [
-            'name'  => '固定費日割',
-            'value' => $hiwariTypeList[$requestData['hiwariType']]
-        ];
+        //対象期間が範囲指定の時
+        if($requestData['dateMethod'] ==='2'){
+            //固定費日割
+            $hiwariTypeList = ['0' => 'しない', '1' => 'する'];
+            $criteriaList[] = [
+                'name'  => '固定費日割',
+                'value' => $hiwariTypeList[$requestData['hiwariType']]
+            ];
+        }
+
 
         $dao = new LPreviewLogDao($this->info);
         $shoriId = $dao->insertPreviewLog($createDateTime, $programId, '');
