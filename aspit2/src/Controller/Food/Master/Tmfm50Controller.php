@@ -492,44 +492,38 @@ class Tmfm50Controller extends BaseAspitMasterController
     }
 
     /**
-     * カテゴリ集計設定登録処理。
+     * 出力カテゴリ集計設定一時保存処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm50/insertOutputCategoryGroup で呼ばれる。
      */
     public function insertOutputCategoryGroup()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('カテゴリ集計設定登録処理');
-        $this->logger->debug('Tmfm50Controller->insertOutputCategoryGroup：カテゴリ集計設定登録処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('出力カテゴリ集計設定一時保存処理');
+        $this->logger->debug('Tmfm50Controller->insertOutputCategoryGroup：出力カテゴリ集計設定一時保存処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
 
         //・登録処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルへの登録
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->insertRecord($requestData, $updateDateTime);
-            }, $dao->getConnectionNo());
 
-            $this->logger->debug('Tmfm50Controller->insertOutputCategoryGroup：カテゴリ集計設定登録処理成功');
+            $meisaiGroupNameList = $dao->insertWorkTempCategoryGroup($requestData);
+
+            $this->logger->debug('Tmfm50Controller->insertOutputCategoryGroup：出力カテゴリ集計設定一時保存処理成功');
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            $resultMessage = '一時保存しました。一時保存の内容は、入力カテゴリ設定画面の登録時に本登録が行われます。';
         } catch (AspitException $e) {
-            $this->logger->error('Tmfm50Controller->insertOutputCategoryGroup：カテゴリ集計設定登録処理エラー', $e);
+            $this->logger->error('Tmfm50Controller->insertOutputCategoryGroup：出力カテゴリ集計設定一時保存処理処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            $meisaiGroupNameList = [];
         }
 
         //・JSON形式で結果返却
         $this->response->type('json');
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'meisaiGroupNameList'));
     }
 
 

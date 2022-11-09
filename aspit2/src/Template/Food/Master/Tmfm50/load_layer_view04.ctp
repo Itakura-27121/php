@@ -108,7 +108,7 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
-        <input type="hidden" name="createDateTime" id="createDateTime"
+        <input type="hidden" name="createDateTime" id="createDateTime_loadLayerView04"
                value="<?= h($requestData['createDateTime']) ?>"/>
         <input type="hidden" name="tenpoCode_loadLayerView04" id="tenpoCode_loadLayerView04"
                value="<?= h($requestData['tenpoCode']) ?>"/>

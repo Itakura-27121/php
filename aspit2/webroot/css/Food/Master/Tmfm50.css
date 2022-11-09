@@ -211,6 +211,10 @@
     text-align: center;
 }
 
+.meisaiName_loadLayerView05 {
+    text-align: left;
+}
+
 .loadLayerView06 {
     width: 70px;
 }
@@ -289,7 +293,7 @@
     margin-bottom: 15px;
 }
 
-.meisaiName_loadLayerView06 {
+.meisaiGroupName_loadLayerView06 {
     width: 270px;
 }
 

@@ -108,12 +108,12 @@ $posDataList = [
                                    value="<?= h($row['出力カテゴリCD']) ?>"/>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('posData_' . h($key), $posDataList, ['class' => 'width-full', 'val' => h($row['POSデータ区分'])]); ?>
+                            <?= $this->AspitFood->select('posData_' . h($key), $posDataList, ['id' => 'posData_' . h($key), 'class' => 'width-full', 'val' => h($row['POSデータ区分'])]); ?>
                         </td>
                         <td>
                             <div class="flexbox-space-between">
                                 <div
-                                    id="meisaiName_loadLayerView05_<?= h($key) ?>"><?= str_replace(',', '<br>', h($row['集計明細名称'])) ?></div>
+                                    id="meisaiName_loadLayerView05_<?= h($key) ?>" class="meisaiName_loadLayerView05"><?= str_replace(',', '<br>', h($row['集計明細名称'])) ?></div>
                                 <div id="loadLayerView06_<?= h($key) ?>"
                                      class="reset-criteria-button text-button loadLayerView06"
                                      data-index="<?= h($key) ?>">
