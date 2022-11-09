@@ -124,6 +124,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="remarks">
                         <?php if ($denpyoHeader['確定ﾌﾗｸﾞ'] == 1): ?>
+                            <?= h($denpyoMeisai['品目']) ?>
                         <?php else: ?>
                             <?= $this->AspitFood->text('koguchiItem_' . $denpyoNo . '_' . $rowNumber, 100,
                                 ['val' => $denpyoMeisai['品目'], 'class' => 'koguchiItem']); ?>
