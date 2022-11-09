@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var string        $categoryId
  * @var array         $categoryData
  * @var array         $kamokuList
+ * @var boolean       $koguchiFixed
  *
  * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 吉村
  */
@@ -22,9 +23,11 @@ use App\View\AspitFoodView;
     <tr>
         <td class="main-data">
             <?= $categoryData[0]['カテゴリ名称'] ?>
-            <div class="request-action-button text-button action-add-koguchi-denpyo" data-index="0">
-                伝票追加
-            </div>
+            <?php if (!$koguchiFixed): ?>
+                <div class="request-action-button text-button action-add-koguchi-denpyo" data-index="0">
+                    伝票追加
+                </div>
+            <?php endif; ?>
         </td>
         <td class="remarks">品目</td>
         <td class="delete-row">行削除</td>
@@ -41,7 +44,7 @@ use App\View\AspitFoodView;
         <tr class="koguchi-denpyo-row koguchi-denpyo-<?= h($denpyoNo) ?>"
             data-selector="koguchi-denpyo-<?= h($denpyoNo) ?>" data-is-add="0">
             <td colspan="3" class="table-cell-left">
-                <?php if ($denpyoHeader['確定ﾌﾗｸﾞ'] == 1): ?>
+                <?php if ($koguchiFixed || $denpyoHeader['確定ﾌﾗｸﾞ'] == 1): ?>
                     <span class="koguchi-buy-from"><?= h($denpyoHeader['購入先名']) ?></span>
                     <span class="label-denpyo-no">（伝票番号：<?= h($denpyoNo) ?>）</span>
                 <?php else: ?>
@@ -63,7 +66,7 @@ use App\View\AspitFoodView;
             <?php if ($rowNumber > 0): ?>
                 <tr class="koguchi-denpyo-<?= h($denpyoNo) ?>">
                     <td class="main-data">
-                        <?php if ($denpyoHeader['確定ﾌﾗｸﾞ'] == 1): ?>
+                        <?php if ($koguchiFixed || $denpyoHeader['確定ﾌﾗｸﾞ'] == 1): ?>
                             <div class="flexbox-space-between">
                                 <span><?= h($kamokuList[$denpyoMeisai['科目CD']]) ?></span>
                                 <div>
@@ -123,7 +126,7 @@ use App\View\AspitFoodView;
                         <?php endif; ?>
                     </td>
                     <td class="remarks">
-                        <?php if ($denpyoHeader['確定ﾌﾗｸﾞ'] == 1): ?>
+                        <?php if ($koguchiFixed || $denpyoHeader['確定ﾌﾗｸﾞ'] == 1): ?>
                             <?= h($denpyoMeisai['品目']) ?>
                         <?php else: ?>
                             <?= $this->AspitFood->text('koguchiItem_' . $denpyoNo . '_' . $rowNumber, 100,
@@ -131,7 +134,7 @@ use App\View\AspitFoodView;
                         <?php endif; ?>
                     </td>
                     <td class="delete-row">
-                        <?php if ($denpyoHeader['確定ﾌﾗｸﾞ'] == 1): ?>
+                        <?php if ($koguchiFixed || $denpyoHeader['確定ﾌﾗｸﾞ'] == 1): ?>
                         <?php else: ?>
                             <div class="request-action-button text-button action-delete-row">
                                 行削除

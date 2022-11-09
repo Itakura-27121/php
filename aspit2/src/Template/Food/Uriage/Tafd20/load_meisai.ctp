@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $kamokuList
+ * @var boolean       $koguchiFixed
  * @var array         $meisaiDataList
  * @var array         $masterDataList
  *
