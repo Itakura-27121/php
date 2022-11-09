@@ -156,7 +156,8 @@ $categoryId = 0
                     <table class="detail-table table-category <?= $this->isTablet() ? 'tablet' : '' ?>"
                            data-category-id="<?= $categoryId ?>"
                            data-meisai-kubun="2"
-                           data-count-editable="0">
+                           data-count-editable="0"
+                           data-price-editable="1">
                         <thead>
                         <tr>
                             <td class="main-data"><?= $categoryInfo['カテゴリ名称'] ?></td>
