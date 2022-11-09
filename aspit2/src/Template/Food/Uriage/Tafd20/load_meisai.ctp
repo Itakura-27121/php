@@ -414,7 +414,7 @@ $categoryId = 0
                                 <div class="number-text meisai-count-text">0</div>
                                 <input type="hidden" value="0" class="meisaiCount meisai-count-hidden"/>
                             <?php else: ?>
-                                <?= $this->AspitFood->text('', 7, ['class' => 'meisaiCount numeric-7']); ?>
+                                <?= $this->AspitFood->text('', 7, ['class' => 'meisaiCount numeric-9']); ?>
                             <?php endif; ?>
                         </span>
                         <span class="meisai-price-container">
