@@ -15,12 +15,17 @@ use App\View\AspitFoodView;
  * @version  Rev 22.10.12 V2A9-306 売上日報入力の機能追加 新規作成 by 吉村
  */
 ?>
-<table class="detail-table table-category <?= $this->isTablet() ? 'tablet' : '' ?>"
+<table class="detail-table table-category table-koguchi <?= $this->isTablet() ? 'tablet' : '' ?>"
        data-category-id="<?= $categoryId ?>"
        data-meisai-kubun="1">
     <thead>
     <tr>
-        <td class="main-data"><?= $categoryData[0]['カテゴリ名称'] ?></td>
+        <td class="main-data">
+            <?= $categoryData[0]['カテゴリ名称'] ?>
+            <div class="request-action-button text-button action-add-koguchi-denpyo" data-index="0">
+                伝票追加
+            </div>
+        </td>
         <td class="remarks">品目</td>
         <td class="delete-row">行削除</td>
     </tr>
@@ -141,10 +146,7 @@ use App\View\AspitFoodView;
     <tr>
         <td colspan="3">
             <div class="flexbox-space-between total-data">
-                <div class="request-action-button text-button action-add-koguchi-denpyo"
-                     data-index="0">
-                    伝票追加
-                </div>
+                <div></div>
                 <div>
                     <span class="meisai-count-container">
                         合計 <span class="total-amount">0</span> 件
