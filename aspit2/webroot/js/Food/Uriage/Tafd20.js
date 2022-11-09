@@ -131,7 +131,14 @@ function afOnloadOnce() { // jshint ignore:line
         //合計件数計算処理
         asCaluculateTotalAmount($(this));
     });
-    $(document).on("change", ".meisaiPrice, .koguchiPrice", function () {
+    $(document).on("change", ".meisaiPrice", function () {
+        //合計金額表示処理
+        asCaluculateTotalPrice($(this));
+        if (!$(this).closest("table").data("countEditable")) {
+            asCaluculateTotalCount($(this));
+        }
+    });
+    $(document).on("change", ".koguchiPrice", function () {
         //合計金額表示処理
         asCaluculateTotalPrice($(this));
     });
@@ -655,6 +662,10 @@ function asCaluculateTotalCount($vObj) {
                 xCountSum += (xCount - 0);
             }
         });
+    } else if ($table.data("priceEditable")) {
+        xCountSum = $table.find("tbody").find("tr:not(.display-none)").find(".meisaiPrice").filter(function () {
+            return aspit.removeComma($(this).val()) - 0 > 0;
+        }).length;
     } else {
         xCountSum = $table.find("tbody").find("tr:not(.display-none)").length;
     }
