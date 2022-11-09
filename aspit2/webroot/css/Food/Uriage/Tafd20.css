@@ -41,6 +41,7 @@
 
 /* 登録済カテゴリデータの領域 */
 #registeredArea {
+    min-width: 960px;
     background-color: #fdfdcb;
     padding: 0 15px;
 }
