@@ -86,16 +86,18 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
             </tr>
-            <tr>
-                <td class="criteria-cell-label-search" id="idTenpoSearch">
-                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('tenpo'); ?>
-                </td>
+            <?php if (!$isTenpo): ?>
+                <tr>
+                    <td class="criteria-cell-label-search" id="idTenpoSearch">
+                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('tenpo'); ?>
+                    </td>
 
-                <td class="cell-criteria-field">
-                    <?= $this->AspitFood->select('tenpoCode', [], ['class' => 'width-full']); ?>
-                </td>
-            </tr>
+                    <td class="cell-criteria-field">
+                        <?= $this->AspitFood->select('tenpoCode', [], ['class' => 'width-full']); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
         </table>
     </div>
 </div>

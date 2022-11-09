@@ -5,6 +5,7 @@
 /*global URL_UPDATE: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global isTenpo: false */
 
 /**
  * 「日報内訳・明細入力(POS非連動)」画面用JavaScriptファイル
@@ -176,16 +177,21 @@ function asInitialize(vResetFlg) {
         $("#commandDummy").removeClass("display-none");
     }
 
-    //セレクトボックス全部クリア
-    $("#tenpoPkey").empty();
-    //セレクトボックス初期化処理
-    //店舗初期化
-    //->全て終了後に処理待ち画像非表示化
-    dfd_tenpoPkey()
-        .fail(function () {
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait);
+    if (isTenpo) {
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
+    } else {
+        //セレクトボックス全部クリア
+        $("#tenpoPkey").empty();
+        //セレクトボックス初期化処理
+        //店舗初期化
+        //->全て終了後に処理待ち画像非表示化
+        dfd_tenpoPkey()
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    }
 }
 
 /**
