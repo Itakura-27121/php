@@ -129,7 +129,7 @@ use App\View\AspitFoodView;
                     ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'], ['val' => '2']); ?>
             </td>
         </tr>
-        <tr>
+        <tr id="fixedCostPerDiemArea">
             <td class="criteria-cell-label description">
                 固定費日割
                 <input type="hidden" class="id" value="description_koteihihiwariOutputContents">

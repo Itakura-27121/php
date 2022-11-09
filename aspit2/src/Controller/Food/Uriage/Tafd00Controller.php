@@ -101,12 +101,7 @@ class Tafd00Controller extends BaseAspitUriageController
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '損益基本'));
                 return;
             }
-            //-->販売チャネルマスタの存在チェック
-            if (!$dao->selectExistSalesChannel($criteria['kigyoCode'])) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '販売チャネル'));
-                return;
-            }
+
             if (!$this->isTenpo()) {
                 //-->店舗リストの存在チェック
                 if (!$dao->selectExistTenpoList($criteria)) {
@@ -312,6 +307,11 @@ class Tafd00Controller extends BaseAspitUriageController
         $aspitId = $this->getAspitSession()->aspitId();
         $batchId = '';
 
+        // 対象期間：範囲指定以外は固定費日割は使用しない
+        if ($requestData['dateMethod'] !== '2') {
+            $requestData['hiwariType'] = '0';
+        };
+
         try {
             //・トランザクション処理
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
@@ -409,6 +409,11 @@ class Tafd00Controller extends BaseAspitUriageController
         $aspitId = $this->getAspitSession()->aspitId();
         $shoriId = '';
         $batchId = '';
+
+        // 対象期間：範囲指定以外は固定費日割は使用しない
+        if ($requestData['dateMethod'] !== '2') {
+            $requestData['hiwariType'] = '0';
+        };
 
         if ($execKubun === '2') {
             $requestData['tenpo'] = explode(',', $requestData['pageCode']);

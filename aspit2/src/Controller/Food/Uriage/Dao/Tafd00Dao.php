@@ -61,27 +61,6 @@ SQL;
     }
 
     /**
-     * [M_販売チャネル]の存在チェック処理。
-     *
-     * @param string $kigyoCode 企業CD
-     * @return bool
-     * @throws AspitDatabaseException DBエラー発生時。
-     */
-    public function selectExistSalesChannel(string $kigyoCode): bool
-    {
-        //SQL構築
-        $sql =
-            <<<SQL
-SELECT * FROM [M_販売チャネル] WITH (NOLOCK) WHERE [企業CD] = :kigyoCode
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $kigyoCode);
-        //存在チェック
-        return $stmt->selectExistData();
-    }
-
-    /**
      * 店舗リストの存在チェック処理。
      *
      *
@@ -209,7 +188,7 @@ SQL;
     {
         $criteriaList = [];
 
-        //対象期間
+        //対象期間テキスト
         $criteriaList[] = ['name' => '対象期間', 'value' => $requestData['targetDateText']];
 
         if (!$requestData['isTenpo']) {
@@ -231,12 +210,16 @@ SQL;
             'value' => $reportTypeList[$requestData['reportType']]
         ];
 
-        //固定費日割
-        $hiwariTypeList = ['0' => 'しない', '1' => 'する'];
-        $criteriaList[] = [
-            'name'  => '固定費日割',
-            'value' => $hiwariTypeList[$requestData['hiwariType']]
-        ];
+        //対象期間が範囲指定の時
+        if($requestData['dateMethod'] ==='2'){
+            //固定費日割
+            $hiwariTypeList = ['0' => 'しない', '1' => 'する'];
+            $criteriaList[] = [
+                'name'  => '固定費日割',
+                'value' => $hiwariTypeList[$requestData['hiwariType']]
+            ];
+        }
+
 
         $dao = new LPreviewLogDao($this->info);
         $shoriId = $dao->insertPreviewLog($createDateTime, $programId, '');
