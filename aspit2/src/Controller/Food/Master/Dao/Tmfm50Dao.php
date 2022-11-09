@@ -318,6 +318,7 @@ FROM [dbo].[WM_営業日報内訳カテゴリ明細] WITH(NOLOCK)
 WHERE 作成日時 = :createDateTime
 AND AspitID = :aspitId
 AND 行番号 = :indexNumber
+AND NOT 明細CD = '0'
 SQL;
 
         //プリペアドステートメント
@@ -394,15 +395,21 @@ INSERT INTO [dbo].[WM_営業日報内訳カテゴリ明細]
 SELECT
  :createDateTime AS [作成日時]
 , :aspitId AS [AspitID]
-, DENSE_RANK () OVER (PARTITION BY 企業CD,店舗CD ORDER BY カテゴリCD) [行番号]
-, [カテゴリCD]
-, [明細CD]
-, [明細名称]
-, [表示順]
-, [画面表示可否]
-FROM [M_営業日報内訳カテゴリ明細] WITH(NOLOCK)
-WHERE [企業CD]=:kigyoCode
-AND [店舗CD]=:tenpoCode
+, DENSE_RANK () OVER (PARTITION BY [M_営業日報内訳カテゴリ].[企業CD],[M_営業日報内訳カテゴリ].[店舗CD] ORDER BY [M_営業日報内訳カテゴリ].[カテゴリCD])-1 [行番号]
+, [M_営業日報内訳カテゴリ].[カテゴリCD]
+, ISNULL([明細CD],'0')
+, ISNULL([明細名称],'')
+, ISNULL([M_営業日報内訳カテゴリ明細].[表示順],'99')
+, ISNULL([M_営業日報内訳カテゴリ明細].[画面表示可否],'0')
+FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK)
+LEFT JOIN [M_営業日報内訳カテゴリ明細] WITH(NOLOCK)
+ON [M_営業日報内訳カテゴリ明細].[企業CD] = [M_営業日報内訳カテゴリ].[企業CD]
+AND [M_営業日報内訳カテゴリ明細].[店舗CD] = [M_営業日報内訳カテゴリ].[店舗CD]
+AND [M_営業日報内訳カテゴリ明細].[カテゴリCD] = [M_営業日報内訳カテゴリ].[カテゴリCD]
+WHERE [M_営業日報内訳カテゴリ].[企業CD]=:kigyoCode
+AND [M_営業日報内訳カテゴリ].[店舗CD]=:tenpoCode
+
+
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
