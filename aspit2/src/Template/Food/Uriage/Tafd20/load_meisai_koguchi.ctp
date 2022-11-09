@@ -34,7 +34,7 @@ use App\View\AspitFoodView;
         $denpyoHeader = $koguchiDenpyo[0];
         ?>
         <tr class="koguchi-denpyo-row koguchi-denpyo-<?= h($denpyoNo) ?>"
-            data-selector="koguchi-denpyo-<?= h($denpyoNo) ?>">
+            data-selector="koguchi-denpyo-<?= h($denpyoNo) ?>" data-is-add="0">
             <td colspan="3" class="table-cell-left">
                 <?php if ($denpyoHeader['確定ﾌﾗｸﾞ'] == 1): ?>
                     <span class="koguchi-buy-from"><?= h($denpyoHeader['購入先名']) ?></span>

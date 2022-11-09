@@ -443,7 +443,7 @@ $categoryId = 0
     <?php /*伝票追加（明細種区分＝1:小口明細）のテーブル*/ ?>
     <table class="display-none">
         <tbody id="tbodyAddDenpyoBase">
-        <tr class="koguchi-denpyo-row">
+        <tr class="koguchi-denpyo-row" data-is-add="1">
             <td colspan="3" class="table-cell-left">
                 <input type="hidden" name="denpyoAdd[]" class="denpyoAdd"/>
                 <?= $this->AspitFood->text('', 100, ['class' => 'koguchiBuyFrom']); ?>

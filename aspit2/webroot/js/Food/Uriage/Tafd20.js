@@ -781,16 +781,18 @@ function afValidate_update() {
                 var $tr = $(this);
                 var $obj;
                 if ($tr.hasClass("koguchi-denpyo-row")) {
-                    // 購入先名（必須チェック、全角50文字チェック）
-                    $obj = $tr.find(".koguchiBuyFrom");
-                    if ($obj.length) {
-                        if (!aspit.validateNotEmpty($obj, "購入先名")) {
-                            result = false;
-                            return false;
-                        }
-                        if (!aspit.validateMaxLength($obj, "購入先名", 100)) {
-                            result = false;
-                            return false;
+                    if (!$tr.data("isAdd") || $table.find("tbody tr." + $tr.data("selector") + ":not(.display-none)").length > 1) {
+                        // 購入先名（必須チェック、全角50文字チェック）
+                        $obj = $tr.find(".koguchiBuyFrom");
+                        if ($obj.length) {
+                            if (!aspit.validateNotEmpty($obj, "購入先名")) {
+                                result = false;
+                                return false;
+                            }
+                            if (!aspit.validateMaxLength($obj, "購入先名", 100)) {
+                                result = false;
+                                return false;
+                            }
                         }
                     }
                 } else {
