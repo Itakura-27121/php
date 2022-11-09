@@ -783,26 +783,26 @@ function afValidate_update() {
                         }
                     }
                 } else {
-                    // 数量（必須チェック、整数６桁チェック最小１）
+                    // 数量（必須チェック、整数６桁チェック最小０）
                     $obj = $tr.find(".koguchiAmount");
                     if ($obj.length) {
                         if (!aspit.validateNotEmpty($obj, "数量")) {
                             result = false;
                             return false;
                         }
-                        if (!aspit.validateNumeric($obj, "数量", 6, 0, 1)) {
+                        if (!aspit.validateNumeric($obj, "数量", 6, 0, 0)) {
                             result = false;
                             return false;
                         }
                     }
-                    // 金額（必須チェック、整数８桁チェック最小１）
+                    // 金額（必須チェック、整数８桁チェック最小０）
                     $obj = $tr.find(".koguchiPrice");
                     if ($obj.length) {
                         if (!aspit.validateNotEmpty($obj, "金額")) {
                             result = false;
                             return false;
                         }
-                        if (!aspit.validateNumeric($obj, "金額", 8, 0, 1)) {
+                        if (!aspit.validateNumeric($obj, "金額", 8, 0, 0)) {
                             result = false;
                             return false;
                         }
@@ -838,26 +838,26 @@ function afValidate_update() {
                         return false;
                     }
                 }
-                // 件数（必須チェック、整数７桁チェック最小１）
+                // 件数（必須チェック、整数７桁チェック最小０）
                 $obj = $tr.find(".meisaiCount");
                 if ($obj.length) {
                     if (!aspit.validateNotEmpty($obj, "件数")) {
                         result = false;
                         return false;
                     }
-                    if (!aspit.validateNumeric($obj, "件数", 7, 0, 1)) {
+                    if (!aspit.validateNumeric($obj, "件数", 7, 0, 0)) {
                         result = false;
                         return false;
                     }
                 }
-                // 金額（必須チェック、整数10桁チェック最小１）
+                // 金額（必須チェック、整数10桁チェック最小０）
                 $obj = $tr.find(".meisaiPrice");
                 if ($obj.length) {
                     if (!aspit.validateNotEmpty($obj, "金額")) {
                         result = false;
                         return false;
                     }
-                    if (!aspit.validateNumeric($obj, "金額", 10, 0, 1)) {
+                    if (!aspit.validateNumeric($obj, "金額", 10, 0, 0)) {
                         result = false;
                         return false;
                     }
