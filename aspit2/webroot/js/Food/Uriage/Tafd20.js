@@ -5,6 +5,7 @@
 /*global URL_UPDATE: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global isTenpo: false */
 
 /**
  * 「日報内訳・明細入力(POS非連動)」画面用JavaScriptファイル
@@ -130,7 +131,14 @@ function afOnloadOnce() { // jshint ignore:line
         //合計件数計算処理
         asCaluculateTotalAmount($(this));
     });
-    $(document).on("change", ".meisaiPrice, .koguchiPrice", function () {
+    $(document).on("change", ".meisaiPrice", function () {
+        //合計金額表示処理
+        asCaluculateTotalPrice($(this));
+        if (!$(this).closest("table").data("countEditable")) {
+            asCaluculateTotalCount($(this));
+        }
+    });
+    $(document).on("change", ".koguchiPrice", function () {
         //合計金額表示処理
         asCaluculateTotalPrice($(this));
     });
@@ -176,16 +184,21 @@ function asInitialize(vResetFlg) {
         $("#commandDummy").removeClass("display-none");
     }
 
-    //セレクトボックス全部クリア
-    $("#tenpoPkey").empty();
-    //セレクトボックス初期化処理
-    //店舗初期化
-    //->全て終了後に処理待ち画像非表示化
-    dfd_tenpoPkey()
-        .fail(function () {
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait);
+    if (isTenpo) {
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
+    } else {
+        //セレクトボックス全部クリア
+        $("#tenpoPkey").empty();
+        //セレクトボックス初期化処理
+        //店舗初期化
+        //->全て終了後に処理待ち画像非表示化
+        dfd_tenpoPkey()
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    }
 }
 
 /**
@@ -649,6 +662,10 @@ function asCaluculateTotalCount($vObj) {
                 xCountSum += (xCount - 0);
             }
         });
+    } else if ($table.data("priceEditable")) {
+        xCountSum = $table.find("tbody").find("tr:not(.display-none)").find(".meisaiPrice").filter(function () {
+            return aspit.removeComma($(this).val()) - 0 > 0;
+        }).length;
     } else {
         xCountSum = $table.find("tbody").find("tr:not(.display-none)").length;
     }
@@ -764,39 +781,41 @@ function afValidate_update() {
                 var $tr = $(this);
                 var $obj;
                 if ($tr.hasClass("koguchi-denpyo-row")) {
-                    // 購入先名（必須チェック、全角50文字チェック）
-                    $obj = $tr.find(".koguchiBuyFrom");
-                    if ($obj.length) {
-                        if (!aspit.validateNotEmpty($obj, "購入先名")) {
-                            result = false;
-                            return false;
-                        }
-                        if (!aspit.validateMaxLength($obj, "購入先名", 100)) {
-                            result = false;
-                            return false;
+                    if (!$tr.data("isAdd") || $table.find("tbody tr." + $tr.data("selector") + ":not(.display-none)").length > 1) {
+                        // 購入先名（必須チェック、全角50文字チェック）
+                        $obj = $tr.find(".koguchiBuyFrom");
+                        if ($obj.length) {
+                            if (!aspit.validateNotEmpty($obj, "購入先名")) {
+                                result = false;
+                                return false;
+                            }
+                            if (!aspit.validateMaxLength($obj, "購入先名", 100)) {
+                                result = false;
+                                return false;
+                            }
                         }
                     }
                 } else {
-                    // 数量（必須チェック、整数６桁チェック最小１）
+                    // 数量（必須チェック、整数６桁チェック最小０）
                     $obj = $tr.find(".koguchiAmount");
                     if ($obj.length) {
                         if (!aspit.validateNotEmpty($obj, "数量")) {
                             result = false;
                             return false;
                         }
-                        if (!aspit.validateNumeric($obj, "数量", 6, 0, 1)) {
+                        if (!aspit.validateNumeric($obj, "数量", 6, 0, 0)) {
                             result = false;
                             return false;
                         }
                     }
-                    // 金額（必須チェック、整数８桁チェック最小１）
+                    // 金額（必須チェック、整数８桁チェック最小０）
                     $obj = $tr.find(".koguchiPrice");
                     if ($obj.length) {
                         if (!aspit.validateNotEmpty($obj, "金額")) {
                             result = false;
                             return false;
                         }
-                        if (!aspit.validateNumeric($obj, "金額", 8, 0, 1)) {
+                        if (!aspit.validateNumeric($obj, "金額", 8, 0, 0)) {
                             result = false;
                             return false;
                         }
@@ -832,26 +851,26 @@ function afValidate_update() {
                         return false;
                     }
                 }
-                // 件数（必須チェック、整数７桁チェック最小１）
+                // 件数（必須チェック、整数７桁チェック最小０）
                 $obj = $tr.find(".meisaiCount");
                 if ($obj.length) {
                     if (!aspit.validateNotEmpty($obj, "件数")) {
                         result = false;
                         return false;
                     }
-                    if (!aspit.validateNumeric($obj, "件数", 7, 0, 1)) {
+                    if (!aspit.validateNumeric($obj, "件数", 7, 0, 0)) {
                         result = false;
                         return false;
                     }
                 }
-                // 金額（必須チェック、整数10桁チェック最小１）
+                // 金額（必須チェック、整数10桁チェック最小０）
                 $obj = $tr.find(".meisaiPrice");
                 if ($obj.length) {
                     if (!aspit.validateNotEmpty($obj, "金額")) {
                         result = false;
                         return false;
                     }
-                    if (!aspit.validateNumeric($obj, "金額", 10, 0, 1)) {
+                    if (!aspit.validateNumeric($obj, "金額", 10, 0, 0)) {
                         result = false;
                         return false;
                     }

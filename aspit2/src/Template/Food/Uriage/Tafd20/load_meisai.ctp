@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $kamokuList
+ * @var boolean       $koguchiFixed
  * @var array         $meisaiDataList
  * @var array         $masterDataList
  *
@@ -306,7 +307,8 @@ $categoryId = 0
                     <table class="detail-table table-category <?= $this->isTablet() ? 'tablet' : '' ?>"
                            data-category-id="<?= $categoryId ?>"
                            data-meisai-kubun="2"
-                           data-count-editable="0">
+                           data-count-editable="0"
+                           data-price-editable="1">
                         <thead>
                         <tr>
                             <td class="main-data"><?= $categoryInfo['カテゴリ名称'] ?></td>
@@ -413,7 +415,7 @@ $categoryId = 0
                                 <div class="number-text meisai-count-text">0</div>
                                 <input type="hidden" value="0" class="meisaiCount meisai-count-hidden"/>
                             <?php else: ?>
-                                <?= $this->AspitFood->text('', 7, ['class' => 'meisaiCount numeric-7']); ?>
+                                <?= $this->AspitFood->text('', 7, ['class' => 'meisaiCount numeric-9']); ?>
                             <?php endif; ?>
                         </span>
                         <span class="meisai-price-container">
@@ -442,7 +444,7 @@ $categoryId = 0
     <?php /*伝票追加（明細種区分＝1:小口明細）のテーブル*/ ?>
     <table class="display-none">
         <tbody id="tbodyAddDenpyoBase">
-        <tr class="koguchi-denpyo-row">
+        <tr class="koguchi-denpyo-row" data-is-add="1">
             <td colspan="3" class="table-cell-left">
                 <input type="hidden" name="denpyoAdd[]" class="denpyoAdd"/>
                 <?= $this->AspitFood->text('', 100, ['class' => 'koguchiBuyFrom']); ?>

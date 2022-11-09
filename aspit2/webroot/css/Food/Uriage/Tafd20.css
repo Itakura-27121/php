@@ -72,6 +72,11 @@ table.table-category > thead > tr > td.main-data {
     text-align: left;
 }
 
+/* 小口明細のヘッダ色はKoguchi.cssの基本色 */
+table.table-category.table-koguchi > thead > tr > td {
+    background-color: #ff9967;
+}
+
 /*各カテゴリ別テーブルの幅設定 */
 td.main-data {
     width: calc(100% - 350px);
@@ -154,6 +159,13 @@ table.table-category > tbody > tr.koguchi-denpyo-row > td {
     border-radius: 5px;
     box-shadow: 3px 3px 3px rgb(0 0 0 / 40%);
     display: inline-block;
+}
+
+.action-add-koguchi-denpyo {
+    margin-left: 20px;
+    color: #ff5300;
+    background-color: white;
+    border-color: #ff5300;
 }
 
 .action-add-row,

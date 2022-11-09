@@ -112,6 +112,7 @@ class Tafd20Controller extends BaseAspitUriageController
         $requestData = $this->request->getData() + ['tenpoCode' => $this->getWorkBrcCode()];
         $dao = new Tafd20Dao($this);
         $kamokuList = [];
+        $koguchiFixed = false;
         $meisaiDataList = [];
         $masterDataList = [];
 
@@ -126,6 +127,9 @@ class Tafd20Controller extends BaseAspitUriageController
 
             $this->logger->debug('Tafd20Controller->loadMeisai：小口現金科目のリスト取得');
             $kamokuList = $dao->selectKoguchiKamokuList($kigyoCode);
+
+            $this->logger->debug('Tafd20Controller->loadMeisai：最新[F_小口現金締F].[締年月日]の取得');
+            $koguchiFixed = ($dao->selectKoguchiFixedDate($kigyoCode, $requestData['tenpoCode']) >= $requestData['targetDate']);
 
             $this->logger->debug('Tafd20Controller->loadMeisai：小口現金の実績データを[F_小口現金出金F]から取得');
             $koguchiDenpyoList = $dao->selectFKoguchiCashWithdrawalList($kigyoCode, $requestData['tenpoCode'], $requestData['targetDate']);
@@ -186,7 +190,7 @@ class Tafd20Controller extends BaseAspitUriageController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'kamokuList', 'meisaiDataList', 'masterDataList'));
+        $this->set(compact('resultCode', 'requestData', 'kamokuList', 'koguchiFixed', 'meisaiDataList', 'masterDataList'));
     }
 
     /**
