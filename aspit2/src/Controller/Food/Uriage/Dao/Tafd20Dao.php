@@ -201,7 +201,10 @@ SELECT
 ,[名称入力可否]
 ,[件数入力可否]
 ,[金額入力可否]
-,ROW_NUMBER() OVER (PARTITION BY [カテゴリID] ORDER BY [明細ID]) AS [明細ID]
+,CASE WHEN [明細ID] > 0
+ THEN ROW_NUMBER() OVER (PARTITION BY [カテゴリID] ORDER BY [明細ID])
+ ELSE [明細ID]
+ END AS [明細ID]
 ,[明細CD]
 ,[明細名称]
 ,[明細件数]
