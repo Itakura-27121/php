@@ -101,7 +101,7 @@ use App\View\AspitFoodView;
                                                    data-hidden="<?= $koguchiAmountLabel ?>"/>
                                         <?php else: ?>
                                             <?= $this->AspitFood->text($koguchiAmountField, 6,
-                                                ['val' => number_format($denpyoMeisai['数量']), 'class' => 'koguchiAmount numeric-7']); ?>
+                                                ['val' => number_format($denpyoMeisai['数量']), 'class' => 'koguchiAmount numeric-9']); ?>
                                         <?php endif; ?>
                                     </span>
                                     <span class="meisai-price-container">

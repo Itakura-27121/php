@@ -416,7 +416,7 @@ $categoryId = 0
                                 <div class="number-text meisai-count-text">0</div>
                                 <input type="hidden" value="0" class="meisaiCount meisai-count-hidden"/>
                             <?php else: ?>
-                                <?= $this->AspitFood->text('', 7, ['class' => 'meisaiCount numeric-9']); ?>
+                                <?= $this->AspitFood->text('', 7, ['val' => 0, 'class' => 'meisaiCount numeric-9']); ?>
                             <?php endif; ?>
                         </span>
                         <span class="meisai-price-container">
@@ -424,7 +424,7 @@ $categoryId = 0
                                 <div class="number-text meisai-price-text">0</div>
                                 <input type="hidden" value="0" class="meisaiPrice meisai-price-hidden"/>
                             <?php else: ?>
-                                <?= $this->AspitFood->text('', 10, ['class' => 'meisaiPrice numeric-10']); ?>
+                                <?= $this->AspitFood->text('', 10, ['val' => 0, 'class' => 'meisaiPrice numeric-10']); ?>
                             <?php endif; ?>
                             円
                         </span>
@@ -471,7 +471,7 @@ $categoryId = 0
                                 <div class="number-text koguchi-amount-text">0</div>
                                 <input type="hidden" value="0" class="koguchiAmount koguchi-amount-hidden"/>
                             <?php else: ?>
-                                <?= $this->AspitFood->text('', 6, ['class' => 'koguchiAmount numeric-7']); ?>
+                                <?= $this->AspitFood->text('', 6, ['val' => 0, 'class' => 'koguchiAmount numeric-9']); ?>
                             <?php endif; ?>
                         </span>
                         <span class="meisai-price-container">
@@ -479,7 +479,7 @@ $categoryId = 0
                                 <div class="number-text koguchi-price-text">0</div>
                                 <input type="hidden" value="0" class="koguchiPrice koguchi-price-hidden"/>
                             <?php else: ?>
-                                <?= $this->AspitFood->text('', 8, ['class' => 'koguchiPrice numeric-10']); ?>
+                                <?= $this->AspitFood->text('', 8, ['val' => 0, 'class' => 'koguchiPrice numeric-10']); ?>
                             <?php endif; ?>
                             円
                         </span>
