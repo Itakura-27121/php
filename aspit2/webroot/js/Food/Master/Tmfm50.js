@@ -708,7 +708,10 @@ function asOnClick_updateInputCategorySettings() {
 
 
     var xInsertFlag = $(".delete_loadLayerView03:not(:checked)").not(".sub-delete").length;
-    var xCopyFlag = $("#settingTargetArea_loadLayerView03").hasClass("display-none");
+    var xCopyFlag = 0;
+    if($("#settingTargetArea_loadLayerView03").hasClass("display-none")){
+        xCopyFlag = 1;
+    }
 
     var xMergeData = [];
     xMergeData.push(
@@ -872,8 +875,10 @@ function asOnClick_updateOutputCategorySettings() {
     isModified_meisaiForm = false;
 
     var xInsertFlag = $(".delete_loadLayerView05:not(:checked)").not(".sub-delete").length;
-    var xCopyFlag = $("#settingTargetArea_loadLayerView05").hasClass("display-none");
-
+    var xCopyFlag = 0;
+    if($("#settingTargetArea_loadLayerView05").hasClass("display-none")){
+        xCopyFlag = 1;
+    }
     var xMergeData = [];
     xMergeData.push(
         {"name": "insertFlag", "value": xInsertFlag},
@@ -935,7 +940,7 @@ function afValidate_updateloadLayerView05(vIdx) {
 
     //POSデータまたはカテゴリの設定必須チェック
     var $posData = $("#posData_" + vIdx);
-    if ($posData.val() === "0" && $("#meisaiName_loadLayerView05_" + vIdx).text() === "") {
+    if ($posData.val() === "0" && $("#meisaiName_loadLayerView05_" + vIdx).data("text") === "") {
         alert("POSデータまたはカテゴリの設定を行ってください。");
         aspit.setFocus($posData);
         return false;
@@ -2020,6 +2025,7 @@ function asUpdateMeisaiName_loadLayerView05(vMeisaiGroupNameList) {
         $div = $("<div>").text(vMeisaiGroupNameList[xIdx]);
         $meisaiName.append($div);
     }
+    $meisaiName.data("text", Object.values(vMeisaiGroupNameList).join());
 }
 
 /**

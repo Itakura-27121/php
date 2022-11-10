@@ -113,7 +113,9 @@ $posDataList = [
                         <td>
                             <div class="flexbox-space-between">
                                 <div
-                                    id="meisaiName_loadLayerView05_<?= h($key) ?>" class="meisaiName_loadLayerView05"><?= str_replace(',', '<br>', h($row['集計明細名称'])) ?></div>
+                                    id="meisaiName_loadLayerView05_<?= h($key) ?>"
+                                    class="meisaiName_loadLayerView05"
+                                    data-text="<?= h($row['集計明細名称']) ?>"><?= str_replace(',', '<br>', h($row['集計明細名称'])) ?></div>
                                 <div id="loadLayerView06_<?= h($key) ?>"
                                      class="reset-criteria-button text-button loadLayerView06"
                                      data-index="<?= h($key) ?>">

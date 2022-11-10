@@ -228,7 +228,7 @@ class Tmfm50Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
-        if ($requestData['copyFlag'] === 'true') {
+        if ($requestData['copyFlag']) {
             $tenpoCode = $requestData['copyToTenpo_loadLayerView03'];
         } else {
             $tenpoCode = $requestData['tenpoCode_loadLayerView03'];
@@ -282,7 +282,7 @@ class Tmfm50Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
-        if ($requestData['copyFlag'] === 'true') {
+        if ($requestData['copyFlag']) {
             $tenpoCode = $requestData['copyToTenpo_loadLayerView05'];
         } else {
             $tenpoCode = $requestData['tenpoCode_loadLayerView05'];
