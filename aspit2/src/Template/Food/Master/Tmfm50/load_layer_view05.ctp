@@ -140,7 +140,7 @@ $posDataList = [
                         <?= $this->AspitFood->text('', 2, ['class' => 'sub-outputCategoryCode numeric-2']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->select('posData_' . h($key), $posDataList, ['class' => 'sub-posData width-full']); ?>
+                        <?= $this->AspitFood->select('', $posDataList, ['class' => 'sub-posData width-full']); ?>
                     </td>
                     <td>
                         <div class="flexbox-space-between">
