@@ -330,11 +330,18 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
             if (aspit.isTablet()) {
+                var blankToSetZero = function ($field, $label) {
+                    if ($field.val() === "") {
+                        $field.val(0);
+                        $label.text(0);
+                    }
+                };
                 //ソフトウェアキーボード（明細件数・明細金額・小口数量・小口金額）
                 $("#meisaiForm .meisai-count-hidden").each(function () {
                     var $countField = $(this);
                     var $countLabel = $("#" + $countField.data("hidden"));
                     var countCallback = function () {
+                        blankToSetZero($countField, $countLabel);
                         asCaluculateTotalCount($countField);
                     };
                     if (!aspit.bindInputNumber($countLabel, $countField, "明細件数", 7, 0, false, countCallback)) {
@@ -344,8 +351,13 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                 $("#meisaiForm .meisai-price-hidden").each(function () {
                     var $priceField = $(this);
                     var $priceLabel = $("#" + $priceField.data("hidden"));
+                    var countEditable = $priceField.closest("table").data("countEditable");
                     var priceCallback = function () {
+                        blankToSetZero($priceField, $priceLabel);
                         asCaluculateTotalPrice($priceField);
+                        if (!countEditable) {
+                            asCaluculateTotalCount($priceField);
+                        }
                     };
                     if (!aspit.bindInputNumber($priceLabel, $priceField, "明細金額", 10, 0, false, priceCallback)) {
                         aspit.log("明細金額の紐づけ失敗", "as_loadMeisai_success");
@@ -355,6 +367,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                     var $amountField = $(this);
                     var $amountLabel = $("#" + $amountField.data("hidden"));
                     var countCallback = function () {
+                        blankToSetZero($amountField, $amountLabel);
                         asCaluculateTotalAmount($amountField);
                     };
                     if (!aspit.bindInputNumber($amountLabel, $amountField, "数量", 6, 0, false, countCallback)) {
@@ -365,6 +378,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
                     var $priceField = $(this);
                     var $priceLabel = $("#" + $priceField.data("hidden"));
                     var priceCallback = function () {
+                        blankToSetZero($priceField, $priceLabel);
                         asCaluculateTotalPrice($priceField);
                     };
                     if (!aspit.bindInputNumber($priceLabel, $priceField, "金額", 8, 0, false, priceCallback)) {
@@ -504,6 +518,10 @@ function asAddMeisaiRow($button) {
             var $countLabel = $("#meisaiCountText_" + categoryId + "_" + index);
             var $countField = $("#meisaiCount_" + categoryId + "_" + index);
             var countCallback = function () {
+                if ($countField.val() === "") {
+                    $countField.val(0);
+                    $countLabel.text(0);
+                }
                 asCaluculateTotalCount($countField);
             };
             if (!aspit.bindInputNumber($countLabel, $countField, "明細件数", 10, 0, false, countCallback)) {
@@ -514,7 +532,14 @@ function asAddMeisaiRow($button) {
             var $priceLabel = $("#meisaiPriceText_" + categoryId + "_" + index);
             var $priceField = $("#meisaiPrice_" + categoryId + "_" + index);
             var priceCallback = function () {
+                if ($priceField.val() === "") {
+                    $priceField.val(0);
+                    $priceLabel.text(0);
+                }
                 asCaluculateTotalPrice($priceField);
+                if (!$table.data("countEditable")) {
+                    asCaluculateTotalCount($priceField);
+                }
             };
             if (!aspit.bindInputNumber($priceLabel, $priceField, "明細金額", 10, 0, false, priceCallback)) {
                 aspit.log("明細金額の紐づけ失敗", "as_loadMeisai_success");
@@ -603,6 +628,10 @@ function asAddKoguchiMeisai($button) {
         var $amountLabel = $("#" + prefix + "AmountText_" + denpyoIndex + "_" + index);
         var $amountField = $("#" + prefix + "Amount_" + denpyoIndex + "_" + index);
         var countCallback = function () {
+            if ($amountField.val() === "") {
+                $amountField.val(0);
+                $amountLabel.text(0);
+            }
             asCaluculateTotalAmount($amountField);
         };
         if (!aspit.bindInputNumber($amountLabel, $amountField, "数量", 7, 0, false, countCallback)) {
@@ -611,6 +640,10 @@ function asAddKoguchiMeisai($button) {
         var $priceLabel = $("#" + prefix + "PriceText_" + denpyoIndex + "_" + index);
         var $priceField = $("#" + prefix + "Price_" + denpyoIndex + "_" + index);
         var priceCallback = function () {
+            if ($priceField.val() === "") {
+                $priceField.val(0);
+                $priceLabel.text(0);
+            }
             asCaluculateTotalPrice($priceField);
         };
         if (!aspit.bindInputNumber($priceLabel, $priceField, "金額", 10, 0, false, priceCallback)) {
