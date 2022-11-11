@@ -110,6 +110,36 @@
     text-align: left;
 }
 
+div.category-code-text {
+    width: 30px;
+}
+div.meisai-code-text {
+    width: 30px;
+}
+div.output-category-code-text {
+    width: 15px;
+}
+div.display-order-text {
+    width: 15px;
+}
+
+.number-text_disabled{
+    width: auto;
+    height: 20px;
+    margin: 0;
+    border: 1px solid #999999;
+    -webkit-border-radius: 3px;
+    border-radius: 3px;
+    padding: 0 2px 0 2px;
+    font-family: arial, sans-serif;
+    font-size: 10pt;
+    color: #333333;
+    background-color: #a9a9a9;
+    display: inline-flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
 /*region loadLayerView03用 */
 #layerContainer_loadLayerView03 {
     width: 800px;

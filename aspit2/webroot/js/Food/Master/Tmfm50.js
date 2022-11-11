@@ -708,10 +708,7 @@ function asOnClick_updateInputCategorySettings() {
 
 
     var xInsertFlag = $(".delete_loadLayerView03:not(:checked)").not(".sub-delete").length;
-    var xCopyFlag = 0;
-    if($("#settingTargetArea_loadLayerView03").hasClass("display-none")){
-        xCopyFlag = 1;
-    }
+    var xCopyFlag = ($("#settingTargetArea_loadLayerView03").hasClass("display-none")) ? 1 : 0;
 
     var xMergeData = [];
     xMergeData.push(
@@ -729,15 +726,26 @@ function asOnClick_updateInputCategorySettings() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_updateInputCategorySettings() {
-    //行数分ループ
     var xIdx;
     var detailCount = $("#detailCount_loadLayerView03").val();
     var xCategoryCodeList = [];
-    //入力種類：小口明細は1個以下
-    if (($(".meisaiType_loadLayerView03 option:selected").text().match(/小口明細/g)).length >= 2) {
-        alert("日報内訳・明細入力マスタに複数の小口明細設定が存在します。小口明細設定は１つまでです。");
-        return false;
-    }
+    var xMeisaiTypeList = [];
+
+    /*
+        //入力種類：小口明細は1個以下
+        $(".meisaiType_loadLayerView03").each(function () {
+            xMeisaiTypeList.push($(this).val());
+        });
+        xMeisaiTypeList = xMeisaiTypeList.filter(function(value) {
+            return value === "1";
+        });
+        if(afHasDuplicate(xMeisaiTypeList)){
+            alert("日報内訳・明細入力マスタに複数の小口明細設定が存在します。小口明細設定は１つまでです。");
+            return false;
+        }
+    */
+
+    //行数分ループ
     for (xIdx = 0; xIdx < detailCount; xIdx++) {
         var $deleteIndex = $("#delete_loadLayerView03_" + xIdx);
         if (!$deleteIndex.prop("checked")) {
@@ -747,11 +755,20 @@ function afValidate_updateInputCategorySettings() {
             } else {
                 return false;
             }
+            xMeisaiTypeList.push($("#meisaiType_" + xIdx).val());
         }
     }
     //カテゴリコード重複チェック
     if (afHasDuplicate(xCategoryCodeList)) {
         alert("カテゴリコードが重複しています。");
+        return false;
+    }
+    //入力種類：小口明細は1個以下
+    xMeisaiTypeList = xMeisaiTypeList.filter(function (value) {
+        return value === "1";
+    });
+    if (afHasDuplicate(xMeisaiTypeList)) {
+        alert("日報内訳・明細入力マスタに複数の小口明細設定が存在します。小口明細設定は１つまでです。");
         return false;
     }
 
@@ -876,7 +893,7 @@ function asOnClick_updateOutputCategorySettings() {
 
     var xInsertFlag = $(".delete_loadLayerView05:not(:checked)").not(".sub-delete").length;
     var xCopyFlag = 0;
-    if($("#settingTargetArea_loadLayerView05").hasClass("display-none")){
+    if ($("#settingTargetArea_loadLayerView05").hasClass("display-none")) {
         xCopyFlag = 1;
     }
     var xMergeData = [];
@@ -940,7 +957,7 @@ function afValidate_updateloadLayerView05(vIdx) {
 
     //POSデータまたはカテゴリの設定必須チェック
     var $posData = $("#posData_" + vIdx);
-    if ($posData.val() === "0" && $("#meisaiName_loadLayerView05_" + vIdx).data("text") === "") {
+    if ($posData.val() === "0" && $("#meisaiName_loadLayerView05_" + vIdx).data("count") === 0) {
         alert("POSデータまたはカテゴリの設定を行ってください。");
         aspit.setFocus($posData);
         return false;
@@ -1037,6 +1054,7 @@ function as_loadLayerView03(vData) {
         , url: URL_LOAD_LAYER_VIEW_03
         , data: vData
         , success: function () {
+            as_softwareKeyboard_loadLayerView03();
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
@@ -1049,6 +1067,30 @@ function as_loadLayerView03(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * View03のソフトウェアキーボード紐づけ
+ *
+ */
+function as_softwareKeyboard_loadLayerView03() {
+    if (aspit.isTablet()) {
+        //ソフトウェアキーボード(追加分のカテゴリコード・表示順)
+        $("#layerForm_loadLayerView03 .category-code-hidden").each(function () {
+            var $categoryCodeField = $(this);
+            var $categoryCodeLabel = $("#" + $categoryCodeField.data("hidden"));
+            if (!aspit.bindInputNumber($categoryCodeLabel, $categoryCodeField, "カテゴリコード", 4)) {
+                aspit.log("カテゴリコードの紐づけ失敗", "View03");
+            }
+        });
+        $("#layerForm_loadLayerView03 .display-order-hidden").each(function () {
+            var $displayOrderField = $(this);
+            var $displayOrderLabel = $("#" + $displayOrderField.data("hidden"));
+            if (!aspit.bindInputNumber($displayOrderLabel, $displayOrderField, "表示順", 2)) {
+                aspit.log("表示順の紐づけ失敗", "View03");
+            }
+        });
+    }
 }
 
 //endregion
@@ -1094,6 +1136,7 @@ function as_loadLayerView05(vData) {
         , url: URL_LOAD_LAYER_VIEW_05
         , data: vData
         , success: function () {
+            as_softwareKeyboard_loadLayerView05();
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
@@ -1107,6 +1150,31 @@ function as_loadLayerView05(vData) {
         }
     });
 }
+
+/**
+ * View05のソフトウェアキーボード紐づけ
+ *
+ */
+function as_softwareKeyboard_loadLayerView05() {
+    if (aspit.isTablet()) {
+        //ソフトウェアキーボード(追加分の出力カテゴリコード・表示順)
+        $("#layerForm_loadLayerView05 .output-category-code-hidden").each(function () {
+            var $outputCategoryCodeField = $(this);
+            var $outputCategoryCodeLabel = $("#" + $outputCategoryCodeField.data("hidden"));
+            if (!aspit.bindInputNumber($outputCategoryCodeLabel, $outputCategoryCodeField, "出力カテゴリコード", 2)) {
+                aspit.log("出力カテゴリコードの紐づけ失敗", "View05");
+            }
+        });
+        $("#layerForm_loadLayerView05 .display-order-hidden").each(function () {
+            var $displayOrderField = $(this);
+            var $displayOrderLabel = $("#" + $displayOrderField.data("hidden"));
+            if (!aspit.bindInputNumber($displayOrderLabel, $displayOrderField, "表示順", 2)) {
+                aspit.log("表示順の紐づけ失敗", "View05");
+            }
+        });
+    }
+}
+
 
 //endregion
 
@@ -1244,6 +1312,7 @@ function as_loadLayerView04(vData) {
         , url: URL_LOAD_LAYER_VIEW_04
         , data: vData
         , success: function () {
+            as_softwareKeyboard_loadLayerView04();
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
@@ -1257,6 +1326,31 @@ function as_loadLayerView04(vData) {
         }
     });
 }
+
+/**
+ * View04のソフトウェアキーボード紐づけ
+ *
+ */
+function as_softwareKeyboard_loadLayerView04() {
+    if (aspit.isTablet()) {
+        //ソフトウェアキーボード(追加分のカテゴリコード・表示順)
+        $("#layerForm_loadLayerView04 .meisai-code-hidden").each(function () {
+            var $meisaiCodeField = $(this);
+            var $meisaiCodeLabel = $("#" + $meisaiCodeField.data("hidden"));
+            if (!aspit.bindInputNumber($meisaiCodeLabel, $meisaiCodeField, "明細コード", 4)) {
+                aspit.log("明細コードの紐づけ失敗", "View04");
+            }
+        });
+        $("#layerForm_loadLayerView04 .display-order-hidden").each(function () {
+            var $displayOrderField = $(this);
+            var $displayOrderLabel = $("#" + $displayOrderField.data("hidden"));
+            if (!aspit.bindInputNumber($displayOrderLabel, $displayOrderField, "表示順", 2)) {
+                aspit.log("表示順の紐づけ失敗", "View04");
+            }
+        });
+    }
+}
+
 
 //endregion
 
@@ -1274,7 +1368,6 @@ function asOnClick_loadLayerView06(vTenpoCode, vTenpoName, vIndex, vCreateDateTi
     //出力カテゴリコードチェック
     var $outputCategoryCode = $("#outputCategoryCode_loadLayerView05_" + vIndex);
     var xOutputCategryCode = $outputCategoryCode.val();
-    // var $categoryName_loadLayerView03 = $("#categoryName_loadLayerView03_" + vIndex);
     //入力チェック
     if (!afValidate_loadLayerView06($outputCategoryCode, vIndex)) {
         return;
@@ -1671,10 +1764,6 @@ function asOnClickActionRowInsert_loadLayerView03() {
     var index = $criteriaTable_loadLayerView03.find(".sub-categoryCode").length;
 
     //行追加するtrのname、id、classにindexを付与
-    $tr.find(".sub-categoryCode").attr({
-        "name": "categoryCode_loadLayerView03_" + index,
-        "id": "categoryCode_loadLayerView03_" + index
-    });
     $tr.find(".sub-categoryName").attr({
         "name": "categoryName_loadLayerView03_" + index,
         "id": "categoryName_loadLayerView03_" + index
@@ -1723,10 +1812,6 @@ function asOnClickActionRowInsert_loadLayerView03() {
         "data-index": index,
         "data-create-date-time": $("#createDateTime_loadLayerView03").val()
     });
-    $tr.find(".sub-displayOrder").attr({
-        "name": "displayOrder_loadLayerView03_" + index,
-        "id": "displayOrder_loadLayerView03_" + index
-    });
     $tr.find(".sub-displayControl").attr({
         "name": "displayControl_loadLayerView03_" + index,
         "id": "displayControl_loadLayerView03_" + index
@@ -1737,8 +1822,50 @@ function asOnClickActionRowInsert_loadLayerView03() {
         "data-index": index
     });
     $tr.find(".sub-delete").removeClass("sub-delete");
+    if (aspit.isTablet()) {
+        //カテゴリコード
+        $tr.find(".category-code-text").attr({
+            "id": "categoryCodeText_loadLayerView03_" + index
+        });
+        $tr.find(".category-code-text-disabled").attr({
+            "id": "categoryCodeText_loadLayerView03_" + index + "_disabled"
+        });
+        $tr.find(".category-code-text-disabled").addClass("category-code-text");
+        $tr.find(".category-code-text-disabled").removeClass("category-code-text-disabled");
+        $tr.find(".category-code-hidden").attr({
+            "name": "categoryCode_loadLayerView03_" + index,
+            "id": "categoryCode_loadLayerView03_" + index,
+            "data-hidden": "categoryCodeText_loadLayerView03_" + index
+        });
+        //表示順
+        $tr.find(".display-order-text").attr({
+            "id": "displayOrderText_loadLayerView03_" + index
+        });
+        $tr.find(".display-order-text-disabled").attr({
+            "id": "displayOrderText_loadLayerView03_" + index + "_disabled"
+        });
+        $tr.find(".display-order-text-disabled").addClass("display-order-text");
+        $tr.find(".display-order-text-disabled").removeClass("display-order-text-disabled");
+        $tr.find(".display-order-hidden").attr({
+            "name": "displayOrder_loadLayerView03_" + index,
+            "id": "displayOrder_loadLayerView03_" + index,
+            "data-hidden": "displayOrderText_loadLayerView03_" + index
+        });
+    } else {
+        //カテゴリコード
+        $tr.find(".sub-categoryCode").attr({
+            "name": "categoryCode_loadLayerView03_" + index,
+            "id": "categoryCode_loadLayerView03_" + index
+        });
+        //表示順
+        $tr.find(".sub-displayOrder").attr({
+            "name": "displayOrder_loadLayerView03_" + index,
+            "id": "displayOrder_loadLayerView03_" + index
+        });
+    }
     $criteriaTable_loadLayerView03.find("tbody").append($tr);
     $detailCount_loadLayerView03.val($detailCount_loadLayerView03.val() - 0 + 1);
+    as_softwareKeyboard_loadLayerView03();
 }
 
 /**
@@ -1754,19 +1881,11 @@ function asOnClickActionRowInsert_loadLayerView04() {
     var index = $criteriaTable_loadLayerView04.find(".sub-meisaiCode").length;
 
     //行追加するtrのname、idにindexを付与
-    $tr.find(".sub-meisaiCode").attr({
-        "name": "meisaiCode_loadLayerView04_" + index,
-        "id": "meisaiCode_loadLayerView04_" + index
-    });
     $tr.find(".sub-meisaiName").attr({
         "name": "meisaiName_loadLayerView04_" + index,
         "id": "meisaiName_loadLayerView04_" + index
     });
 
-    $tr.find(".sub-displayOrder").attr({
-        "name": "displayOrder_loadLayerView04_" + index,
-        "id": "displayOrder_loadLayerView04_" + index
-    });
     $tr.find(".sub-displayControl").attr({
         "name": "displayControl_loadLayerView04_" + index,
         "id": "displayControl_loadLayerView04_" + index
@@ -1777,8 +1896,50 @@ function asOnClickActionRowInsert_loadLayerView04() {
         "data-index": index
     });
     $tr.find(".sub-delete").removeClass("sub-delete");
+    if (aspit.isTablet()) {
+        //明細コード
+        $tr.find(".meisai-code-text").attr({
+            "id": "meisaiCodeText_loadLayerView04_" + index
+        });
+        $tr.find(".meisai-code-text-disabled").attr({
+            "id": "meisaiCodeText_loadLayerView04_" + index + "_disabled"
+        });
+        $tr.find(".meisai-code-text-disabled").addClass("meisai-code-text");
+        $tr.find(".meisai-code-text-disabled").removeClass("meisai-code-text-disabled");
+        $tr.find(".meisai-code-hidden").attr({
+            "name": "meisaiCode_loadLayerView04_" + index,
+            "id": "meisaiCode_loadLayerView04_" + index,
+            "data-hidden": "meisaiCodeText_loadLayerView04_" + index
+        });
+        //表示順
+        $tr.find(".display-order-text").attr({
+            "id": "displayOrderText_loadLayerView04_" + index
+        });
+        $tr.find(".display-order-text-disabled").attr({
+            "id": "displayOrderText_loadLayerView04_" + index + "_disabled"
+        });
+        $tr.find(".display-order-text-disabled").addClass("display-order-text");
+        $tr.find(".display-order-text-disabled").removeClass("display-order-text-disabled");
+        $tr.find(".display-order-hidden").attr({
+            "name": "displayOrder_loadLayerView04_" + index,
+            "id": "displayOrder_loadLayerView04_" + index,
+            "data-hidden": "displayOrderText_loadLayerView04_" + index
+        });
+    } else {
+        //明細コード
+        $tr.find(".sub-meisaiCode").attr({
+            "name": "meisaiCode_loadLayerView04_" + index,
+            "id": "meisaiCode_loadLayerView04_" + index
+        });
+        //表示順
+        $tr.find(".sub-displayOrder").attr({
+            "name": "displayOrder_loadLayerView04_" + index,
+            "id": "displayOrder_loadLayerView04_" + index
+        });
+    }
     $criteriaTable_loadLayerView04.find("tbody").append($tr);
     $detailCount_loadLayerView04.val($detailCount_loadLayerView04.val() - 0 + 1);
+    as_softwareKeyboard_loadLayerView04();
 }
 
 /**
@@ -1794,10 +1955,6 @@ function asOnClickActionRowInsert_loadLayerView05() {
     var index = $criteriaTable_loadLayerView05.find(".sub-outputCategoryCode").length;
 
     //行追加するtrのname、idにindexを付与
-    $tr.find(".sub-outputCategoryCode").attr({
-        "name": "outputCategoryCode_loadLayerView05_" + index,
-        "id": "outputCategoryCode_loadLayerView05_" + index
-    });
     $tr.find(".sub-posData").attr({
         "name": "posData_" + index,
         "id": "posData_" + index
@@ -1812,18 +1969,56 @@ function asOnClickActionRowInsert_loadLayerView05() {
         "id": "loadLayerView06_" + index,
         "data-index": index
     });
-    $tr.find(".sub-displayOrder").attr({
-        "name": "displayOrder_loadLayerView05_" + index,
-        "id": "displayOrder_loadLayerView05_" + index
-    });
     $tr.find(".sub-delete").attr({
         "name": "delete_loadLayerView05_" + index,
         "id": "delete_loadLayerView05_" + index,
         "data-index": index
     });
     $tr.find(".sub-delete").removeClass("sub-delete");
+    if (aspit.isTablet()) {
+        //出力カテゴリコード
+        $tr.find(".output-category-code-text").attr({
+            "id": "outputCategoryCodeText_loadLayerView05_" + index
+        });
+        $tr.find(".output-category-code-text-disabled").attr({
+            "id": "outputCategoryCodeText_loadLayerView05_" + index + "_disabled"
+        });
+        $tr.find(".output-category-code-text-disabled").addClass("output-category-code-text");
+        $tr.find(".output-category-code-text-disabled").removeClass("output-category-code-text-disabled");
+        $tr.find(".output-category-code-hidden").attr({
+            "name": "outputCategoryCode_loadLayerView05_" + index,
+            "id": "outputCategoryCode_loadLayerView05_" + index,
+            "data-hidden": "outputCategoryCodeText_loadLayerView05_" + index
+        });
+        //表示順
+        $tr.find(".display-order-text").attr({
+            "id": "displayOrderText_loadLayerView05_" + index
+        });
+        $tr.find(".display-order-text-disabled").attr({
+            "id": "displayOrderText_loadLayerView05_" + index + "_disabled"
+        });
+        $tr.find(".display-order-text-disabled").addClass("display-order-text");
+        $tr.find(".display-order-text-disabled").removeClass("display-order-text-disabled");
+        $tr.find(".display-order-hidden").attr({
+            "name": "displayOrder_loadLayerView05_" + index,
+            "id": "displayOrder_loadLayerView05_" + index,
+            "data-hidden": "displayOrderText_loadLayerView05_" + index
+        });
+    } else {
+        //出力カテゴリコード
+        $tr.find(".sub-outputCategoryCode").attr({
+            "name": "outputCategoryCode_loadLayerView05_" + index,
+            "id": "outputCategoryCode_loadLayerView05_" + index
+        });
+        //表示順
+        $tr.find(".sub-displayOrder").attr({
+            "name": "displayOrder_loadLayerView05_" + index,
+            "id": "displayOrder_loadLayerView05_" + index
+        });
+    }
     $criteriaTable_loadLayerView05.find("tbody").append($tr);
     $detailCount_loadLayerView05.val($detailCount_loadLayerView05.val() - 0 + 1);
+    as_softwareKeyboard_loadLayerView05();
 }
 
 /**
@@ -1894,9 +2089,12 @@ function asOnClickActionGroupInsert_loadLayerView06() {
 function asChangeDelete_loadLayerView03(vObj) {
     asHideMainMessage_loadLayerView03();
     var index = $(vObj).data("index");
+    var $categoryCodeText;
+    var $categoryCodeText_disabled;
+    var $displayOrderText;
+    var $displayOrderText_disabled;
     if ($(vObj).prop("checked")) {
         //チェックした場合
-        $("#categoryCode_loadLayerView03_" + index).prop("disabled", true);
         $("#categoryName_loadLayerView03_" + index).prop("disabled", true);
         $("#meisaiType_" + index).prop("disabled", true);
         $("#displayItemName_" + index).prop("disabled", true);
@@ -1904,11 +2102,28 @@ function asChangeDelete_loadLayerView03(vObj) {
         $("#displayItemPrice_" + index).prop("disabled", true);
         $("#meisaiCount_" + index).addClass("display-none");
         $("#loadLayerView04_" + index).addClass("display-none");
-        $("#displayOrder_loadLayerView03_" + index).attr("disabled", "disabled");
         $("#displayControl_loadLayerView03_" + index).prop("disabled", true);
+        if (aspit.isTablet()) {
+            //カテゴリコード
+            $categoryCodeText = $("#categoryCodeText_loadLayerView03_" + index);
+            $categoryCodeText_disabled = $("#categoryCodeText_loadLayerView03_" + index + "_disabled");
+            $categoryCodeText.removeClass("number-text");
+            $categoryCodeText.addClass("display-none");
+            $categoryCodeText_disabled.removeClass("display-none");
+            $categoryCodeText_disabled.addClass("number-text_disabled");
+            //表示順
+            $displayOrderText = $("#displayOrderText_loadLayerView03_" + index);
+            $displayOrderText_disabled = $("#displayOrderText_loadLayerView03_" + index + "_disabled");
+            $displayOrderText.removeClass("number-text");
+            $displayOrderText.addClass("display-none");
+            $displayOrderText_disabled.removeClass("display-none");
+            $displayOrderText_disabled.addClass("number-text_disabled");
+        } else {
+            $("#categoryCode_loadLayerView03_" + index).prop("disabled", true);
+            $("#displayOrder_loadLayerView03_" + index).attr("disabled", "disabled");
+        }
     } else {
         //チェックを外した場合
-        $("#categoryCode_loadLayerView03_" + index).prop("disabled", false);
         $("#categoryName_loadLayerView03_" + index).prop("disabled", false);
         $("#meisaiType_" + index).prop("disabled", false);
         $("#displayItemName_" + index).prop("disabled", false);
@@ -1916,8 +2131,26 @@ function asChangeDelete_loadLayerView03(vObj) {
         $("#displayItemPrice_" + index).prop("disabled", false);
         $("#meisaiCount_" + index).removeClass("display-none");
         $("#loadLayerView04_" + index).removeClass("display-none");
-        $("#displayOrder_loadLayerView03_" + index).prop("disabled", false);
         $("#displayControl_loadLayerView03_" + index).prop("disabled", false);
+        if (aspit.isTablet()) {
+            //カテゴリコード
+            $categoryCodeText = $("#categoryCodeText_loadLayerView03_" + index);
+            $categoryCodeText_disabled = $("#categoryCodeText_loadLayerView03_" + index + "_disabled");
+            $categoryCodeText.addClass("number-text");
+            $categoryCodeText.removeClass("display-none");
+            $categoryCodeText_disabled.addClass("display-none");
+            $categoryCodeText_disabled.removeClass("number-text_disabled");
+            //表示順
+            $displayOrderText = $("#displayOrderText_loadLayerView03_" + index);
+            $displayOrderText_disabled = $("#displayOrderText_loadLayerView03_" + index + "_disabled");
+            $displayOrderText.addClass("number-text");
+            $displayOrderText.removeClass("display-none");
+            $displayOrderText_disabled.addClass("display-none");
+            $displayOrderText_disabled.removeClass("number-text_disabled");
+        } else {
+            $("#categoryCode_loadLayerView03_" + index).prop("disabled", false);
+            $("#displayOrder_loadLayerView03_" + index).prop("disabled", false);
+        }
     }
 }
 
@@ -1929,18 +2162,57 @@ function asChangeDelete_loadLayerView03(vObj) {
 function asChangeDelete_loadLayerView04(vObj) {
     asHideMainMessage_loadLayerView04();
     var index = $(vObj).data("index");
+    var $meisaiCodeText;
+    var $meisaiCodeText_disabled;
+    var $displayOrderText;
+    var $displayOrderText_disabled;
+
     if ($(vObj).prop("checked")) {
         //チェックした場合
-        $("#meisaiCode_loadLayerView04_" + index).prop("disabled", true);
         $("#meisaiName_loadLayerView04_" + index).prop("disabled", true);
-        $("#displayOrder_loadLayerView04_" + index).prop("disabled", true);
         $("#displayControl_loadLayerView04_" + index).prop("disabled", true);
+        if (aspit.isTablet()) {
+            //明細コード
+            $meisaiCodeText = $("#meisaiCodeText_loadLayerView04_" + index);
+            $meisaiCodeText_disabled = $("#meisaiyCodeText_loadLayerView04_" + index + "_disabled");
+            $meisaiCodeText.removeClass("number-text");
+            $meisaiCodeText.addClass("display-none");
+            $meisaiCodeText_disabled.removeClass("display-none");
+            $meisaiCodeText_disabled.addClass("number-text_disabled");
+            //表示順
+            $displayOrderText = $("#displayOrderText_loadLayerView04_" + index);
+            $displayOrderText_disabled = $("#displayOrderText_loadLayerView04_" + index + "_disabled");
+            $displayOrderText.removeClass("number-text");
+            $displayOrderText.addClass("display-none");
+            $displayOrderText_disabled.removeClass("display-none");
+            $displayOrderText_disabled.addClass("number-text_disabled");
+        } else {
+            $("#meisaiCode_loadLayerView04_" + index).prop("disabled", true);
+            $("#displayOrder_loadLayerView04_" + index).prop("disabled", true);
+        }
     } else {
         //チェックを外した場合
-        $("#meisaiCode_loadLayerView04_" + index).prop("disabled", false);
         $("#meisaiName_loadLayerView04_" + index).prop("disabled", false);
-        $("#displayOrder_loadLayerView04_" + index).prop("disabled", false);
         $("#displayControl_loadLayerView04_" + index).prop("disabled", false);
+        if (aspit.isTablet()) {
+            //明細コード
+            $meisaiCodeText = $("#meisaiCodeText_loadLayerView04_" + index);
+            $meisaiCodeText_disabled = $("#meisaiCodeText_loadLayerView04_" + index + "_disabled");
+            $meisaiCodeText.addClass("number-text");
+            $meisaiCodeText.removeClass("display-none");
+            $meisaiCodeText_disabled.addClass("display-none");
+            $meisaiCodeText_disabled.removeClass("number-text_disabled");
+            //表示順
+            $displayOrderText = $("#displayOrderText_loadLayerView04_" + index);
+            $displayOrderText_disabled = $("#displayOrderText_loadLayerView04_" + index + "_disabled");
+            $displayOrderText.addClass("number-text");
+            $displayOrderText.removeClass("display-none");
+            $displayOrderText_disabled.addClass("display-none");
+            $displayOrderText_disabled.removeClass("number-text_disabled");
+        } else {
+            $("#meisaiCode_loadLayerView04_" + index).prop("disabled", false);
+            $("#displayOrder_loadLayerView04_" + index).prop("disabled", false);
+        }
     }
 }
 
@@ -1952,20 +2224,58 @@ function asChangeDelete_loadLayerView04(vObj) {
 function asChangeDelete_loadLayerView05(vObj) {
     asHideMainMessage_loadLayerView05();
     var index = $(vObj).data("index");
+    var $outputCategoryCodeText;
+    var $outputCategoryCodeText_disabled;
+    var $displayOrderText;
+    var $displayOrderText_disabled;
     if ($(vObj).prop("checked")) {
         //チェックした場合
-        $("#outputCategoryCode_loadLayerView05_" + index).prop("disabled", true);
         $("#posData_" + index).prop("disabled", true);
         $("#meisaiName_loadLayerView05_" + index).addClass("display-none");
         $("#loadLayerView06_" + index).addClass("display-none");
-        $("#displayOrder_loadLayerView05_" + index).attr("disabled", "disabled");
+        if (aspit.isTablet()) {
+            //出力カテゴリコード
+            $outputCategoryCodeText = $("#outputCategoryCodeText_loadLayerView05_" + index);
+            $outputCategoryCodeText_disabled = $("#outputCategoryCodeText_loadLayerView05_" + index + "_disabled");
+            $outputCategoryCodeText.removeClass("number-text");
+            $outputCategoryCodeText.addClass("display-none");
+            $outputCategoryCodeText_disabled.removeClass("display-none");
+            $outputCategoryCodeText_disabled.addClass("number-text_disabled");
+            //表示順
+            $displayOrderText = $("#displayOrderText_loadLayerView05_" + index);
+            $displayOrderText_disabled = $("#displayOrderText_loadLayerView05_" + index + "_disabled");
+            $displayOrderText.removeClass("number-text");
+            $displayOrderText.addClass("display-none");
+            $displayOrderText_disabled.removeClass("display-none");
+            $displayOrderText_disabled.addClass("number-text_disabled");
+        } else {
+            $("#outputCategoryCode_loadLayerView05_" + index).prop("disabled", true);
+            $("#displayOrder_loadLayerView05_" + index).attr("disabled", "disabled");
+        }
     } else {
         //チェックを外した場合
-        $("#outputCategoryCode_loadLayerView05_" + index).prop("disabled", false);
         $("#posData_" + index).prop("disabled", false);
         $("#meisaiName_loadLayerView05_" + index).removeClass("display-none");
         $("#loadLayerView06_" + index).removeClass("display-none");
-        $("#displayOrder_loadLayerView05_" + index).prop("disabled", false);
+        if (aspit.isTablet()) {
+            //出力カテゴリコード
+            $outputCategoryCodeText = $("#outputCategoryCodeText_loadLayerView05_" + index);
+            $outputCategoryCodeText_disabled = $("#outputCategoryCodeText_loadLayerView05_" + index + "_disabled");
+            $outputCategoryCodeText.addClass("number-text");
+            $outputCategoryCodeText.removeClass("display-none");
+            $outputCategoryCodeText_disabled.addClass("display-none");
+            $outputCategoryCodeText_disabled.removeClass("number-text_disabled");
+            //表示順
+            $displayOrderText = $("#displayOrderText_loadLayerView05_" + index);
+            $displayOrderText_disabled = $("#displayOrderText_loadLayerView05_" + index + "_disabled");
+            $displayOrderText.addClass("number-text");
+            $displayOrderText.removeClass("display-none");
+            $displayOrderText_disabled.addClass("display-none");
+            $displayOrderText_disabled.removeClass("number-text_disabled");
+        } else {
+            $("#outputCategoryCode_loadLayerView05_" + index).prop("disabled", false);
+            $("#displayOrder_loadLayerView05_" + index).prop("disabled", false);
+        }
     }
 }
 
@@ -2025,7 +2335,7 @@ function asUpdateMeisaiName_loadLayerView05(vMeisaiGroupNameList) {
         $div = $("<div>").text(vMeisaiGroupNameList[xIdx]);
         $meisaiName.append($div);
     }
-    $meisaiName.data("text", Object.values(vMeisaiGroupNameList).join());
+    $meisaiName.data("count", Object.keys(vMeisaiGroupNameList).length);
 }
 
 /**

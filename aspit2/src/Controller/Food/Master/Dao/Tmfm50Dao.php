@@ -548,7 +548,7 @@ VALUES (:kigyoCode, :tenpoCode, :categoryCode, :categoryName, :meisaiType, :disp
 SQL;
         $parameterInfoList = new ParameterInfoList();
 
-        $sqlValueList = []; //配列の初期化
+        $sqlValueList = [];
         for ($idx = 0; $idx < $criteria['detailCount_loadLayerView03']; $idx++) {
             if (!$criteria['delete_loadLayerView03_' . $idx]) {
                 //削除チェックがある行は飛ばす
@@ -578,8 +578,8 @@ SQL;
         }
 
         $search = '(:kigyoCode, :tenpoCode, :categoryCode, :categoryName, :meisaiType, :displayItemName, :displayItemCount, :displayItemPrice, :displayOrder, :displayControl, :userId, :updateDateTime)';
-        $replace = implode(',', $sqlValueList); //配列をカンマ区切りで接続すると置換先文字列になる
-        $sql = str_replace($search, $replace, $sql); //SQLの文字列置換
+        $replace = implode(',', $sqlValueList);
+        $sql = str_replace($search, $replace, $sql);
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
@@ -720,7 +720,7 @@ INSERT INTO [dbo].[WM_営業日報内訳カテゴリ明細]
 VALUES (:createDateTime, :aspitId, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)
 SQL;
         $parameterInfoList = new ParameterInfoList();
-        $sqlValueList = []; //配列の初期化
+        $sqlValueList = [];
         for ($idx = 0; $idx < $criteria['detailCount_loadLayerView04']; $idx++) {
             if (!$criteria['delete_loadLayerView04_' . $idx]) {
                 //削除チェックがある行は飛ばす
@@ -1245,12 +1245,10 @@ SQL;
      */
     private function insertWorkCategoryGroupByCategoryCode(array $criteria)
     {
-        if (!$criteria['insertFlag']) {
-            //登録するデータが存在しない場合
-            return [];
-        }
-        //SQL構築
-        $sql = <<<SQL
+        if ($criteria['insertFlag']) {
+            //登録するデータが存在する場合のみ
+            //SQL構築
+            $sql = <<<SQL
 INSERT INTO [WM_営業日報内訳出力カテゴリ集計設定]
 (
 [作成日時]
@@ -1265,46 +1263,45 @@ INSERT INTO [WM_営業日報内訳出力カテゴリ集計設定]
 )
 VALUES (:createDateTime, :aspitId, :indexNumber, :outputCategoryCode, :meisaiGroupCode, :meisaiGroupName, :categoryCode, :categoryName, :settingFlag)
 SQL;
-        $parameterInfoList = new ParameterInfoList();
-        $sqlValueList = []; //配列の初期化
-        $idx_parameter = 0;
-        $meisaiGroupCode = 0;
-        $meisaiGroupNameList = [];
-        for ($idx = 1; $idx < $criteria['groupCount'] + 1; $idx++) {
-            if (!$criteria['delete_loadLayerView06_' . $idx]) {
-                $meisaiGroupCode++;
-                //削除チェックがある明細グループは飛ばす
-                for ($idx_categoryList = 0; $idx_categoryList < $criteria['categoryListCount']; $idx_categoryList++) {
-                    $index = str_pad((string)$idx_parameter, 4, '0', STR_PAD_LEFT);
-                    //チェックボックスにデフォルト値を設定
-                    $criteria += [
-                        'setting_loadLayerView06_' . $idx . '_' . $idx_categoryList => '0',
-                    ];
-                    $sqlValueList[] = '(:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :outputCategoryCode' . $index . ', :meisaiGroupCode' . $index . ', :meisaiGroupName' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :settingFlag' . $index . ')';
+            $parameterInfoList = new ParameterInfoList();
+            $sqlValueList = [];
+            $idx_parameter = 0;
+            $meisaiGroupCode = 0;
+            for ($idx = 1; $idx < $criteria['groupCount'] + 1; $idx++) {
+                if (!$criteria['delete_loadLayerView06_' . $idx]) {
+                    $meisaiGroupCode++;
+                    //削除チェックがある明細グループは飛ばす
+                    for ($idx_categoryList = 0; $idx_categoryList < $criteria['categoryListCount']; $idx_categoryList++) {
+                        $index = str_pad((string)$idx_parameter, 4, '0', STR_PAD_LEFT);
+                        //チェックボックスにデフォルト値を設定
+                        $criteria += [
+                            'setting_loadLayerView06_' . $idx . '_' . $idx_categoryList => '0',
+                        ];
+                        $sqlValueList[] = '(:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :outputCategoryCode' . $index . ', :meisaiGroupCode' . $index . ', :meisaiGroupName' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :settingFlag' . $index . ')';
 
-                    $parameterInfoList->addStrValue('createDateTime' . $index, $criteria['createDateTime']);
-                    $parameterInfoList->addStrValue('aspitId' . $index, $this->getAspitID());
-                    $parameterInfoList->addIntValue('indexNumber' . $index, $criteria['index']);
-                    $parameterInfoList->addIntValue('outputCategoryCode' . $index, $criteria['outputCategryCode']);
-                    $parameterInfoList->addIntValue('meisaiGroupCode' . $index, $meisaiGroupCode);
-                    $parameterInfoList->addStrValue('meisaiGroupName' . $index, $criteria['meisaiGroupName_loadLayerView06_' . $idx]);
-                    $parameterInfoList->addIntValue('categoryCode' . $index, $criteria['categoryCode_loadLayerView06_' . $idx . '_' . $idx_categoryList]);
-                    $parameterInfoList->addStrValue('categoryName' . $index, $criteria['categoryName_loadLayerView06_' . $idx . '_' . $idx_categoryList]);
-                    $parameterInfoList->addIntValue('settingFlag' . $index, $criteria['setting_loadLayerView06_' . $idx . '_' . $idx_categoryList]);
+                        $parameterInfoList->addStrValue('createDateTime' . $index, $criteria['createDateTime']);
+                        $parameterInfoList->addStrValue('aspitId' . $index, $this->getAspitID());
+                        $parameterInfoList->addIntValue('indexNumber' . $index, $criteria['index']);
+                        $parameterInfoList->addIntValue('outputCategoryCode' . $index, $criteria['outputCategryCode']);
+                        $parameterInfoList->addIntValue('meisaiGroupCode' . $index, $meisaiGroupCode);
+                        $parameterInfoList->addStrValue('meisaiGroupName' . $index, $criteria['meisaiGroupName_loadLayerView06_' . $idx]);
+                        $parameterInfoList->addIntValue('categoryCode' . $index, $criteria['categoryCode_loadLayerView06_' . $idx . '_' . $idx_categoryList]);
+                        $parameterInfoList->addStrValue('categoryName' . $index, $criteria['categoryName_loadLayerView06_' . $idx . '_' . $idx_categoryList]);
+                        $parameterInfoList->addIntValue('settingFlag' . $index, $criteria['setting_loadLayerView06_' . $idx . '_' . $idx_categoryList]);
 
-                    $idx_parameter++;
+                        $idx_parameter++;
+                    }
                 }
-                $meisaiGroupNameList[] = $criteria['meisaiGroupName_loadLayerView06_' . $idx];
             }
-        }
-        $search = '(:createDateTime, :aspitId, :indexNumber, :outputCategoryCode, :meisaiGroupCode, :meisaiGroupName, :categoryCode, :categoryName, :settingFlag)';
-        $replace = implode(',', $sqlValueList);
-        $sql = str_replace($search, $replace, $sql);
+            $search = '(:createDateTime, :aspitId, :indexNumber, :outputCategoryCode, :meisaiGroupCode, :meisaiGroupName, :categoryCode, :categoryName, :settingFlag)';
+            $replace = implode(',', $sqlValueList);
+            $sql = str_replace($search, $replace, $sql);
 
-        $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-        //SQL実行
-        $stmt->executeSql();
+            $stmt = $this->prepare($sql);
+            $stmt->bindParameterInfoList($parameterInfoList);
+            //SQL実行
+            $stmt->executeSql();
+        }
     }
 
     /**
@@ -1498,7 +1495,7 @@ INSERT INTO [dbo].[M_営業日報内訳出力カテゴリ設定]
 VALUES (:kigyoCode, :tenpoCode, :outputCategoryCode, :posDataKbn, :displayOrder, :userId, :updateDateTime)
 SQL;
         $parameterInfoList = new ParameterInfoList();
-        $sqlValueList = []; //配列の初期化
+        $sqlValueList = [];
 
         for ($idx = 0; $idx < $criteria['detailCount_loadLayerView05']; $idx++) {
             if (!$criteria['delete_loadLayerView05_' . $idx]) {
