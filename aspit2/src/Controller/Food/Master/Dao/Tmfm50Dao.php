@@ -318,7 +318,7 @@ FROM [dbo].[WM_営業日報内訳カテゴリ明細] WITH(NOLOCK)
 WHERE 作成日時 = :createDateTime
 AND AspitID = :aspitId
 AND 行番号 = :indexNumber
-AND NOT 明細CD = '0'
+AND NOT 明細CD = 0
 SQL;
 
         //プリペアドステートメント
@@ -548,8 +548,7 @@ VALUES (:kigyoCode, :tenpoCode, :categoryCode, :categoryName, :meisaiType, :disp
 SQL;
         $parameterInfoList = new ParameterInfoList();
 
-        //SQLのVALUE部は置き換えを行う
-        $sqlValueList = '';
+        $sqlValueList = []; //配列の初期化
         for ($idx = 0; $idx < $criteria['detailCount_loadLayerView03']; $idx++) {
             if (!$criteria['delete_loadLayerView03_' . $idx]) {
                 //削除チェックがある行は飛ばす
@@ -561,11 +560,8 @@ SQL;
                     'displayControl_loadLayerView03_' . $idx => '0',
                 ];
                 $index = str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                if ($sqlValueList) {
-                    $sqlValueList .= ',(:kigyoCode' . $index . ', :tenpoCode' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :meisaiType' . $index . ', :displayItemName' . $index . ', :displayItemCount' . $index . ', :displayItemPrice' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ', :userId' . $index . ', :updateDateTime' . $index . ')';
-                } else {
-                    $sqlValueList .= 'VALUES (:kigyoCode' . $index . ', :tenpoCode' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :meisaiType' . $index . ', :displayItemName' . $index . ', :displayItemCount' . $index . ', :displayItemPrice' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ', :userId' . $index . ', :updateDateTime' . $index . ')';
-                }
+                $sqlValueList[] = '(:kigyoCode' . $index . ', :tenpoCode' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :meisaiType' . $index . ', :displayItemName' . $index . ', :displayItemCount' . $index . ', :displayItemPrice' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ', :userId' . $index . ', :updateDateTime' . $index . ')'; //配列に追加
+
                 $parameterInfoList->addIntValue('kigyoCode' . $index, $this->getAspitSession()->workComCode());
                 $parameterInfoList->addIntValue('tenpoCode' . $index, $tenpoCode);
                 $parameterInfoList->addIntValue('categoryCode' . $index, $criteria['categoryCode_loadLayerView03_' . $idx]);
@@ -580,7 +576,10 @@ SQL;
                 $parameterInfoList->addStrValue('updateDateTime' . $index, $updateDateTime);
             }
         }
-        $sql = str_replace('VALUES (:kigyoCode, :tenpoCode, :categoryCode, :categoryName, :meisaiType, :displayItemName, :displayItemCount, :displayItemPrice, :displayOrder, :displayControl, :userId, :updateDateTime)', $sqlValueList, $sql);
+
+        $search = '(:kigyoCode, :tenpoCode, :categoryCode, :categoryName, :meisaiType, :displayItemName, :displayItemCount, :displayItemPrice, :displayOrder, :displayControl, :userId, :updateDateTime)';
+        $replace = implode(',', $sqlValueList); //配列をカンマ区切りで接続すると置換先文字列になる
+        $sql = str_replace($search, $replace, $sql); //SQLの文字列置換
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
@@ -721,17 +720,13 @@ INSERT INTO [dbo].[WM_営業日報内訳カテゴリ明細]
 VALUES (:createDateTime, :aspitId, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)
 SQL;
         $parameterInfoList = new ParameterInfoList();
-        //SQLのVALUE部は置き換えを行う
-        $sqlValueList = '';
+        $sqlValueList = []; //配列の初期化
         for ($idx = 0; $idx < $criteria['detailCount_loadLayerView04']; $idx++) {
             if (!$criteria['delete_loadLayerView04_' . $idx]) {
                 //削除チェックがある行は飛ばす
                 $index = str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                if ($sqlValueList) {
-                    $sqlValueList .= ',(:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :categoryCode' . $index . ', :meisaiCode' . $index . ', :meisaiName' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ')';
-                } else {
-                    $sqlValueList .= 'VALUES (:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :categoryCode' . $index . ', :meisaiCode' . $index . ', :meisaiName' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ')';
-                }
+                $sqlValueList[] = '(:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :categoryCode' . $index . ', :meisaiCode' . $index . ', :meisaiName' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ')';
+
                 $parameterInfoList->addStrValue('createDateTime' . $index, $criteria['createDateTime']);
                 $parameterInfoList->addStrValue('aspitId' . $index, $this->getAspitID());
                 $parameterInfoList->addIntValue('indexNumber' . $index, $criteria['index_loadLayerView04']);
@@ -742,7 +737,9 @@ SQL;
                 $parameterInfoList->addIntValue('displayControl' . $index, $criteria['displayControl_loadLayerView04_' . $idx]);
             }
         }
-        $sql = str_replace('VALUES (:createDateTime, :aspitId, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)', $sqlValueList, $sql);
+        $search = '(:createDateTime, :aspitId, :indexNumber, :categoryCode, :meisaiCode, :meisaiName, :displayOrder, :displayControl)';
+        $replace = implode(',', $sqlValueList);
+        $sql = str_replace($search, $replace, $sql);
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
@@ -1204,14 +1201,13 @@ SQL;
      *
      *
      * @param array $criteria 画面(VIEW06)からのリクエストデータ
-     * @return array 登録した集計明細名称
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkTempCategoryGroup(array $criteria): array
+    public function insertWorkTempCategoryGroup(array $criteria)
     {
 
         $this->deleteWorkCategoryGroupByCategoryCode($criteria);
-        return $this->insertWorkCategoryGroupByCategoryCode($criteria);
+        $this->insertWorkCategoryGroupByCategoryCode($criteria);
 
     }
 
@@ -1245,10 +1241,9 @@ SQL;
      *
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
-     * @return array 登録した集計明細名称
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkCategoryGroupByCategoryCode(array $criteria): array
+    private function insertWorkCategoryGroupByCategoryCode(array $criteria)
     {
         if (!$criteria['insertFlag']) {
             //登録するデータが存在しない場合
@@ -1268,11 +1263,10 @@ INSERT INTO [WM_営業日報内訳出力カテゴリ集計設定]
 ,[カテゴリ名称]
 ,[設定フラグ]
 )
-VALUES (:createDateTime, :aspitId, :indexNumber, :outPutCategoryCode, :meisaiGroupCode, :meisaiGroupName, :categoryCode, :categoryName, :settingFlag)
+VALUES (:createDateTime, :aspitId, :indexNumber, :outputCategoryCode, :meisaiGroupCode, :meisaiGroupName, :categoryCode, :categoryName, :settingFlag)
 SQL;
         $parameterInfoList = new ParameterInfoList();
-        //SQLのVALUE部は置き換えを行う
-        $sqlValueList = '';
+        $sqlValueList = []; //配列の初期化
         $idx_parameter = 0;
         $meisaiGroupCode = 0;
         $meisaiGroupNameList = [];
@@ -1286,15 +1280,12 @@ SQL;
                     $criteria += [
                         'setting_loadLayerView06_' . $idx . '_' . $idx_categoryList => '0',
                     ];
-                    if ($sqlValueList) {
-                        $sqlValueList .= ',(:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :outPutCategoryCode' . $index . ', :meisaiGroupCode' . $index . ', :meisaiGroupName' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :settingFlag' . $index . ')';
-                    } else {
-                        $sqlValueList .= 'VALUES (:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :outPutCategoryCode' . $index . ', :meisaiGroupCode' . $index . ', :meisaiGroupName' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :settingFlag' . $index . ')';
-                    }
+                    $sqlValueList[] = '(:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :outputCategoryCode' . $index . ', :meisaiGroupCode' . $index . ', :meisaiGroupName' . $index . ', :categoryCode' . $index . ', :categoryName' . $index . ', :settingFlag' . $index . ')';
+
                     $parameterInfoList->addStrValue('createDateTime' . $index, $criteria['createDateTime']);
                     $parameterInfoList->addStrValue('aspitId' . $index, $this->getAspitID());
                     $parameterInfoList->addIntValue('indexNumber' . $index, $criteria['index']);
-                    $parameterInfoList->addIntValue('outPutCategoryCode' . $index, $criteria['outputCategryCode']);
+                    $parameterInfoList->addIntValue('outputCategoryCode' . $index, $criteria['outputCategryCode']);
                     $parameterInfoList->addIntValue('meisaiGroupCode' . $index, $meisaiGroupCode);
                     $parameterInfoList->addStrValue('meisaiGroupName' . $index, $criteria['meisaiGroupName_loadLayerView06_' . $idx]);
                     $parameterInfoList->addIntValue('categoryCode' . $index, $criteria['categoryCode_loadLayerView06_' . $idx . '_' . $idx_categoryList]);
@@ -1306,14 +1297,47 @@ SQL;
                 $meisaiGroupNameList[] = $criteria['meisaiGroupName_loadLayerView06_' . $idx];
             }
         }
-        $sql = str_replace('VALUES (:createDateTime, :aspitId, :indexNumber, :outPutCategoryCode, :meisaiGroupCode, :meisaiGroupName, :categoryCode, :categoryName, :settingFlag)', $sqlValueList, $sql);
+        $search = '(:createDateTime, :aspitId, :indexNumber, :outputCategoryCode, :meisaiGroupCode, :meisaiGroupName, :categoryCode, :categoryName, :settingFlag)';
+        $replace = implode(',', $sqlValueList);
+        $sql = str_replace($search, $replace, $sql);
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         //SQL実行
         $stmt->executeSql();
-        return $meisaiGroupNameList;
     }
+
+    /**
+     * 集計明細名称リストの取得処理。
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return array 登録した集計明細名称
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMeisaiGroupName(array $criteria): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+集計明細CD
+,集計明細名称
+ FROM [WM_営業日報内訳出力カテゴリ集計設定] WITH(NOLOCK)
+WHERE [WM_営業日報内訳出力カテゴリ集計設定].[作成日時] = :createDateTime
+AND [WM_営業日報内訳出力カテゴリ集計設定].[AspitID] = :aspitId
+AND [WM_営業日報内訳出力カテゴリ集計設定].[行番号] = :indexNumber
+GROUP BY 集計明細CD,集計明細名称
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('indexNumber', $criteria['index']);
+        //複数項目取得
+        return $stmt->selectKeyValueData();
+
+    }
+
 
     /**
      * [WM_営業日報内訳出力カテゴリ集計設定]更新処理。(VIEW05更新時)
@@ -1474,18 +1498,14 @@ INSERT INTO [dbo].[M_営業日報内訳出力カテゴリ設定]
 VALUES (:kigyoCode, :tenpoCode, :outputCategoryCode, :posDataKbn, :displayOrder, :userId, :updateDateTime)
 SQL;
         $parameterInfoList = new ParameterInfoList();
+        $sqlValueList = []; //配列の初期化
 
-        //SQLのVALUE部は置き換えを行う
-        $sqlValueList = '';
         for ($idx = 0; $idx < $criteria['detailCount_loadLayerView05']; $idx++) {
             if (!$criteria['delete_loadLayerView05_' . $idx]) {
                 //削除チェックがある行は飛ばす
                 $index = str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                if ($sqlValueList) {
-                    $sqlValueList .= ',(:kigyoCode' . $index . ', :tenpoCode' . $index . ', :outputCategoryCode' . $index . ', :posDataKbn' . $index . ', :displayOrder' . $index . ', :userId' . $index . ', :updateDateTime' . $index . ')';
-                } else {
-                    $sqlValueList .= 'VALUES (:kigyoCode' . $index . ', :tenpoCode' . $index . ', :outputCategoryCode' . $index . ', :posDataKbn' . $index . ', :displayOrder' . $index . ', :userId' . $index . ', :updateDateTime' . $index . ')';
-                }
+                $sqlValueList[] = '(:kigyoCode' . $index . ', :tenpoCode' . $index . ', :outputCategoryCode' . $index . ', :posDataKbn' . $index . ', :displayOrder' . $index . ', :userId' . $index . ', :updateDateTime' . $index . ')'; //配列に追加
+
                 $parameterInfoList->addIntValue('kigyoCode' . $index, $this->getAspitSession()->workComCode());
                 $parameterInfoList->addIntValue('tenpoCode' . $index, $tenpoCode);
                 $parameterInfoList->addIntValue('outputCategoryCode' . $index, $criteria['outputCategoryCode_loadLayerView05_' . $idx]);
@@ -1495,7 +1515,9 @@ SQL;
                 $parameterInfoList->addStrValue('updateDateTime' . $index, $updateDateTime);
             }
         }
-        $sql = str_replace('VALUES (:kigyoCode, :tenpoCode, :outputCategoryCode, :posDataKbn, :displayOrder, :userId, :updateDateTime)', $sqlValueList, $sql);
+        $search = '(:kigyoCode, :tenpoCode, :outputCategoryCode, :posDataKbn, :displayOrder, :userId, :updateDateTime)';
+        $replace = implode(',', $sqlValueList);
+        $sql = str_replace($search, $replace, $sql);
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);

@@ -228,7 +228,7 @@ class Tmfm50Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
-        if ($requestData['copyFlag'] === 'true') {
+        if ($requestData['copyFlag']) {
             $tenpoCode = $requestData['copyToTenpo_loadLayerView03'];
         } else {
             $tenpoCode = $requestData['tenpoCode_loadLayerView03'];
@@ -282,7 +282,7 @@ class Tmfm50Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
-        if ($requestData['copyFlag'] === 'true') {
+        if ($requestData['copyFlag']) {
             $tenpoCode = $requestData['copyToTenpo_loadLayerView05'];
         } else {
             $tenpoCode = $requestData['tenpoCode_loadLayerView05'];
@@ -510,11 +510,12 @@ class Tmfm50Controller extends BaseAspitMasterController
         try {
             //・トランザクションテーブルへの登録
 
-            $meisaiGroupNameList = $dao->insertWorkTempCategoryGroup($requestData);
+            $dao->insertWorkTempCategoryGroup($requestData);
 
             $this->logger->debug('Tmfm50Controller->insertOutputCategoryGroup：出力カテゴリ集計設定一時保存処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '一時保存しました。一時保存の内容は、入力カテゴリ設定画面の登録時に本登録が行われます。';
+            $meisaiGroupNameList = $dao->selectMeisaiGroupName($requestData);
         } catch (AspitException $e) {
             $this->logger->error('Tmfm50Controller->insertOutputCategoryGroup：出力カテゴリ集計設定一時保存処理処理エラー', $e);
             $resultCode = $e->getCode();

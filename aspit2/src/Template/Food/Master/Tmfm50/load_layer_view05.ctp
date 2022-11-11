@@ -113,7 +113,9 @@ $posDataList = [
                         <td>
                             <div class="flexbox-space-between">
                                 <div
-                                    id="meisaiName_loadLayerView05_<?= h($key) ?>" class="meisaiName_loadLayerView05"><?= str_replace(',', '<br>', h($row['集計明細名称'])) ?></div>
+                                    id="meisaiName_loadLayerView05_<?= h($key) ?>"
+                                    class="meisaiName_loadLayerView05"
+                                    data-text="<?= h($row['集計明細名称']) ?>"><?= str_replace(',', '<br>', h($row['集計明細名称'])) ?></div>
                                 <div id="loadLayerView06_<?= h($key) ?>"
                                      class="reset-criteria-button text-button loadLayerView06"
                                      data-index="<?= h($key) ?>">
@@ -140,7 +142,7 @@ $posDataList = [
                         <?= $this->AspitFood->text('', 2, ['class' => 'sub-outputCategoryCode numeric-2']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->select('posData_' . h($key), $posDataList, ['class' => 'sub-posData width-full']); ?>
+                        <?= $this->AspitFood->select('', $posDataList, ['class' => 'sub-posData width-full']); ?>
                     </td>
                     <td>
                         <div class="flexbox-space-between">

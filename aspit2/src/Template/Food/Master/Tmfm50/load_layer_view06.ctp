@@ -21,7 +21,7 @@ $meisaiGroupCode = "";
 //明細集計数
 $groupCount = 0;
 //集計グループ毎のインデックス
-$index = "";
+$index = 0;
 ?>
 
 <div id="layerContainer_loadLayerView06">
