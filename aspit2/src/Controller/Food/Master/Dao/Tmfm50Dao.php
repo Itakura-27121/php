@@ -206,10 +206,10 @@ SQL;
         }
         //表示順
         $sql .= ' ORDER BY';
-        if ($criteria['displayOrder_index'] === 1) {
+        if ($criteria['displayOrder_index'] === '1') {
             //業態コード
             $sql .= '  TMP.[業態CD]';
-        } else if ($criteria['displayOrder_index'] === 2) {
+        } else if ($criteria['displayOrder_index'] === '2') {
             //地区コード
             $sql .= '  TMP.[地区CD]';
         } else {
@@ -724,6 +724,11 @@ SQL;
         for ($idx = 0; $idx < $criteria['detailCount_loadLayerView04']; $idx++) {
             if (!$criteria['delete_loadLayerView04_' . $idx]) {
                 //削除チェックがある行は飛ばす
+                //チェックボックスにデフォルト値を設定
+                $criteria += [
+                    'displayControl_loadLayerView04_' . $idx => '0',
+                ];
+
                 $index = str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
                 $sqlValueList[] = '(:createDateTime' . $index . ', :aspitId' . $index . ', :indexNumber' . $index . ', :categoryCode' . $index . ', :meisaiCode' . $index . ', :meisaiName' . $index . ', :displayOrder' . $index . ', :displayControl' . $index . ')';
 
@@ -1013,7 +1018,7 @@ SELECT
       , 画面出力カテゴリ集計設定.店舗CD
     ORDER BY
       画面出力カテゴリ集計設定.出力カテゴリCD
-  ) [行番号]
+  )-1 [行番号]
 , 画面出力カテゴリ集計設定.出力カテゴリCD
 , 画面出力カテゴリ集計設定.集計明細CD
 , 画面出力カテゴリ集計設定.集計明細名称

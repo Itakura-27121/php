@@ -113,17 +113,20 @@
 div.category-code-text {
     width: 30px;
 }
+
 div.meisai-code-text {
     width: 30px;
 }
+
 div.output-category-code-text {
     width: 15px;
 }
+
 div.display-order-text {
     width: 15px;
 }
 
-.number-text_disabled{
+.number-text_disabled {
     width: auto;
     height: 20px;
     margin: 0;
