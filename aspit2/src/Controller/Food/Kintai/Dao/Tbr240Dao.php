@@ -24,17 +24,18 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 18.11.21 No.17_088 勤怠大改修PJ_2次 新規作成 by 益田
  * @version  Rev 19.10.16 20191016 勤務中従業員照会不具合修正 by 力久
  * @version  Rev 20.8.20  【保守対応】タイムアウト対応（help-5883） by tamura
+ * @version  Rev 22.11.10 V2A9-405 レスポンス向上対応 第1フェーズ保守対応 by 白水
  */
 class Tbr240Dao extends KintaiDao
 {
     /* 従業員一覧絞込用「その他」ボタンキー */
-    Const WORKING_LIST_STATUS_NORMAL = "0";   // [WB_出勤者一覧2018]打刻区分：通常
-    Const WORKING_LIST_STATUS_SHIFT  = "1";   // [WB_出勤者一覧2018]打刻区分：出勤予定
-    Const WORKING_LIST_STATUS_REST   = "2";   // [WB_出勤者一覧2018]打刻区分：休憩中
-    Const WORKING_LIST_STATUS_GRAY   = "3";   // [WB_出勤者一覧2018]打刻区分：退勤orエラー
+    const WORKING_LIST_STATUS_NORMAL = "0";   // [WB_出勤者一覧2018]打刻区分：通常
+    const WORKING_LIST_STATUS_SHIFT  = "1";   // [WB_出勤者一覧2018]打刻区分：出勤予定
+    const WORKING_LIST_STATUS_REST   = "2";   // [WB_出勤者一覧2018]打刻区分：休憩中
+    const WORKING_LIST_STATUS_GRAY   = "3";   // [WB_出勤者一覧2018]打刻区分：退勤orエラー
 
     /* 検索閾値 */
-    Const MAX_SEARCH_EMPLOYEE_COUNT = 500;   // 同時に検索できる従業員数（店舗所属の人数）
+    const MAX_SEARCH_EMPLOYEE_COUNT = 500;   // 同時に検索できる従業員数（店舗所属の人数）
 
     /**
      * コンストラクタ。
@@ -160,9 +161,9 @@ INNER JOIN TMP_店舗別勤怠基本 WITH(NOLOCK)
 ON
     M_社員.企業CD = TMP_店舗別勤怠基本.企業CD
 AND CASE WHEN M_社員.新店舗開始日 > :serverDate_01 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END = TMP_店舗別勤怠基本.店舗CD
-WHERE 
+WHERE
     M_社員.企業CD = :kigyoCode
-AND CASE WHEN M_社員.新店舗開始日 > :serverDate_02 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END IN (:TENPO_CODE) 
+AND CASE WHEN M_社員.新店舗開始日 > :serverDate_02 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END IN (:TENPO_CODE)
 AND DATEADD(DAY , -1 * TMP_店舗別勤怠基本.入社前猶予期間 ,CONVERT(DATETIME ,M_社員.入社年月日 ,120)) <= CONVERT(DATETIME, :serverDate_03 ,120)
 AND (
         CASE WHEN (ISNULL(M_社員.退社年月日, '') = '' OR M_社員.退社年月日 = '9999/99/99') THEN CONVERT(DATETIME, :serverDate_04 ,120)
@@ -241,37 +242,37 @@ sql;
     private function selectWorkingListWorkDataList(array $criteria, string $tenpoCode, string $yesterday): array
     {
         $sql = <<<sql
- SELECT 
-      B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD 
-     ,CONVERT(VARCHAR, LEFT(B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻日時, 11) + B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.まるめ時刻) AS まるめ日時 
-     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 
-     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD 
+ SELECT
+      B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD
+     ,CONVERT(VARCHAR, LEFT(B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻日時, 11) + B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.まるめ時刻) AS まるめ日時
+     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分
+     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD
      ,M_店舗.店舗名称
-     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.まるめ時刻 
-     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.カウント数 
-     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.処理ステータス 
-     ,TMP_社員.氏名 
-     ,CASE WHEN 
-         CASE WHEN TMP_社員.新店舗開始日 > :targetDate_01 THEN TMP_社員.店舗CD ELSE TMP_社員.新店舗CD END =  :tenpoCode_01 
-              THEN 0 
-              ELSE 1 
-         END AS 応援区分 
-     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 
-     ,TMP_社員.社員区分 
-     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力部署CD AS 部署CD 
+     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.まるめ時刻
+     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.カウント数
+     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.処理ステータス
+     ,TMP_社員.氏名
+     ,CASE WHEN
+         CASE WHEN TMP_社員.新店舗開始日 > :targetDate_01 THEN TMP_社員.店舗CD ELSE TMP_社員.新店舗CD END =  :tenpoCode_01
+              THEN 0
+              ELSE 1
+         END AS 応援区分
+     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日
+     ,TMP_社員.社員区分
+     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力部署CD AS 部署CD
      ,ISNULL(M_部署.部署名称, '部署不明') AS 部署名称
-     ,TMP_社員.ｶﾅ氏名 
-     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻日時 
-     ,TMP_社員.表示用社員CD 
+     ,TMP_社員.ｶﾅ氏名
+     ,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻日時
+     ,TMP_社員.表示用社員CD
      ,CASE WHEN TMP_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.締日 ELSE TMP_店舗別勤怠基本.締日PA END AS 締日
      ,CASE WHEN TMP_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ ELSE TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA END AS 月度ﾌﾗｸﾞ
-     ,TMP_社員.企業CD AS 所属企業CD 
-     ,TMP_社員.所属店舗CD 
-     ,TMP_社員.所属部署CD 
- FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018 
- INNER JOIN 
-     ( 
-         SELECT 
+     ,TMP_社員.企業CD AS 所属企業CD
+     ,TMP_社員.所属店舗CD
+     ,TMP_社員.所属部署CD
+ FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018
+ INNER JOIN
+     (
+         SELECT
               M_社員.企業CD
              ,M_社員.社員CD
              ,M_社員.表示用社員CD
@@ -285,123 +286,123 @@ sql;
              ,M_社員.新部署CD
              ,CASE WHEN M_社員.新店舗開始日 > :targetDate_02 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END AS 所属店舗CD
              ,CASE WHEN M_社員.新店舗開始日 > :targetDate_03 THEN M_社員.部署CD ELSE M_社員.新部署CD END AS 所属部署CD
-         FROM [M_社員] AS M_社員 WITH(NOLOCK)  
-         WHERE 
-             M_社員.企業CD =  :kigyoCode_01 
-     ) TMP_社員  
- ON 
-     B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = TMP_社員.企業CD  
- AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = TMP_社員.社員CD  
- INNER JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)  
- ON 
-     TMP_社員.企業CD = M_店舗.企業CD 
+         FROM [M_社員] AS M_社員 WITH(NOLOCK)
+         WHERE
+             M_社員.企業CD =  :kigyoCode_01
+     ) TMP_社員
+ ON
+     B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = TMP_社員.企業CD
+ AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = TMP_社員.社員CD
+ INNER JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
+ ON
+     TMP_社員.企業CD = M_店舗.企業CD
  AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD = M_店舗.店舗CD
- LEFT JOIN [M_部署] AS M_部署 WITH(NOLOCK)  
- ON 
-     TMP_社員.企業CD = M_部署.企業CD 
+ LEFT JOIN [M_部署] AS M_部署 WITH(NOLOCK)
+ ON
+     TMP_社員.企業CD = M_部署.企業CD
  AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力部署CD = M_部署.部署CD
- INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)  
- ON 
-     TMP_社員.企業CD = TMP_店舗別勤怠基本.企業CD 
- AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD = TMP_店舗別勤怠基本.店舗CD 
- INNER JOIN 
-     ( 
-         SELECT 
-             DISTINCT B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD  
-         FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018  
-         LEFT HASH JOIN B_勤怠実績F AS TMP_KF  
-         ON 
-             B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = TMP_KF.企業CD  
-         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = TMP_KF.社員CD  
-         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 = TMP_KF.年月日  
-         LEFT JOIN [VM_勤怠基本勤務区分設定2018] AS TMP_KK  
-         ON 
-             B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = TMP_KK.企業CD  
-         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD = TMP_KK.店舗CD  
-         AND TMP_KF.勤務区分 = TMP_KK.区分  
-         WHERE 
-             B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 >= :yesterday_01 
-         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = :kigyoCode_02 
-         AND (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 <= 7 OR B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = 11) 
-         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD = :tenpoCode_02 
-         AND TMP_KK.種別 = 0  
-     ) WK_入力店舗  
- ON 
-     B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = WK_入力店舗.企業CD  
- AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = WK_入力店舗.社員CD  
- LEFT JOIN 
-     ( 
-         SELECT 
-              DISTINCT 出勤打刻.企業CD 
-             ,出勤打刻.社員CD 
-             ,出勤打刻.打刻区分 
-             ,出勤打刻.入力店舗CD 
-         FROM 
-             ( 
-                 SELECT 
-                      企業CD 
-                     ,社員CD 
-                     ,打刻区分 
-                     ,入力店舗CD 
-                 FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018   
-                 WHERE 
-                     B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 = :yesterday_02 
-                 AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 NOT IN(2, 8, 9, 10)  
-                 AND NOT EXISTS( 
-                         SELECT 
-                             'X' 
-                         FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018 AS TMP_TR  
-                         WHERE 
-                             B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = TMP_TR.企業CD  
-                         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = TMP_TR.社員CD  
-                         AND TMP_TR.年月日 = :targetDate_04 
-                     )  
-             ) AS 出勤打刻  
-         LEFT JOIN 
-             ( 
-                 SELECT 
-                      B_勤怠実績F.企業CD 
-                     ,B_勤怠実績F.社員CD  
-                 FROM B_勤怠実績F 
-                 WHERE 
-                     B_勤怠実績F.年月日 >= :yesterday_03 
-                 AND ISNULL(B_勤怠実績F.退勤時間,'') <> ''  
-             ) AS 退勤打刻  
-         ON 
-             出勤打刻.企業CD = 退勤打刻.企業CD  
-         AND 出勤打刻.社員CD = 退勤打刻.社員CD  
+ INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)
+ ON
+     TMP_社員.企業CD = TMP_店舗別勤怠基本.企業CD
+ AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD = TMP_店舗別勤怠基本.店舗CD
+ INNER JOIN
+     (
+         SELECT
+             DISTINCT B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD,B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD
+         FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018
+         LEFT HASH JOIN B_勤怠実績F AS TMP_KF
+         ON
+             B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = TMP_KF.企業CD
+         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = TMP_KF.社員CD
+         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 = TMP_KF.年月日
+         LEFT JOIN [VM_勤怠基本勤務区分設定2018] AS TMP_KK
+         ON
+             B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = TMP_KK.企業CD
+         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD = TMP_KK.店舗CD
+         AND TMP_KF.勤務区分 = TMP_KK.区分
+         WHERE
+             B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 >= :yesterday_01
+         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = :kigyoCode_02
+         AND (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 <= 7 OR B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = 11)
+         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD = :tenpoCode_02
+         AND TMP_KK.種別 = 0
+     ) WK_入力店舗
+ ON
+     B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = WK_入力店舗.企業CD
+ AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = WK_入力店舗.社員CD
+ LEFT JOIN
+     (
+         SELECT
+              DISTINCT 出勤打刻.企業CD
+             ,出勤打刻.社員CD
+             ,出勤打刻.打刻区分
+             ,出勤打刻.入力店舗CD
+         FROM
+             (
+                 SELECT
+                      企業CD
+                     ,社員CD
+                     ,打刻区分
+                     ,入力店舗CD
+                 FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018
+                 WHERE
+                     B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 = :yesterday_02
+                 AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 NOT IN(2, 8, 9, 10)
+                 AND NOT EXISTS(
+                         SELECT
+                             'X'
+                         FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018 AS TMP_TR
+                         WHERE
+                             B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = TMP_TR.企業CD
+                         AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = TMP_TR.社員CD
+                         AND TMP_TR.年月日 = :targetDate_04
+                     )
+             ) AS 出勤打刻
+         LEFT JOIN
+             (
+                 SELECT
+                      B_勤怠実績F.企業CD
+                     ,B_勤怠実績F.社員CD
+                 FROM B_勤怠実績F
+                 WHERE
+                     B_勤怠実績F.年月日 >= :yesterday_03
+                 AND ISNULL(B_勤怠実績F.退勤時間,'') <> ''
+             ) AS 退勤打刻
+         ON
+             出勤打刻.企業CD = 退勤打刻.企業CD
+         AND 出勤打刻.社員CD = 退勤打刻.社員CD
          --MEMO:年月日要らない？
-         WHERE 退勤打刻.企業CD IS NULL  
-     ) AS WK_出勤中   ON 
-     B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = WK_出勤中.企業CD  
- AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = WK_出勤中.社員CD  
- AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = WK_出勤中.打刻区分  
- AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD = WK_出勤中.入力店舗CD  
- WHERE 
-     ( 
-             B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 >= :targetDate_05 
-         OR (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 = :yesterday_04 AND WK_出勤中.企業CD IS NOT NULL) 
-     ) 
- AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = :kigyoCode_03 
- AND (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 <= 7 OR B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = 11) 
- ORDER BY 
-     CASE WHEN  
-          TMP_社員.所属店舗CD = :tenpoCode_03 THEN 0  
-          ELSE 1 END  
-   , CASE WHEN  
-          TMP_社員.所属店舗CD = :tenpoCode_04 THEN TMP_社員.社員区分  
-          ELSE 1 END  
-   , CASE WHEN 
-          TMP_社員.所属店舗CD= :tenpoCode_05 THEN  TMP_社員.所属部署CD 
-          ELSE 1 END  
-   , CASE WHEN  
-          TMP_社員.所属店舗CD = :tenpoCode_06 THEN TMP_社員.表示用社員CD  
-          ELSE 1 END  
-   , CASE WHEN  
-          TMP_社員.所属店舗CD = :tenpoCode_07 THEN '0'  
-          ELSE TMP_社員.ｶﾅ氏名 END  
-   , TMP_社員.表示用社員CD 
-   , B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻日時 
+         WHERE 退勤打刻.企業CD IS NULL
+     ) AS WK_出勤中   ON
+     B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = WK_出勤中.企業CD
+ AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = WK_出勤中.社員CD
+ AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = WK_出勤中.打刻区分
+ AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD = WK_出勤中.入力店舗CD
+ WHERE
+     (
+             B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 >= :targetDate_05
+         OR (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 = :yesterday_04 AND WK_出勤中.企業CD IS NOT NULL)
+     )
+ AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = :kigyoCode_03
+ AND (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 <= 7 OR B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = 11)
+ ORDER BY
+     CASE WHEN
+          TMP_社員.所属店舗CD = :tenpoCode_03 THEN 0
+          ELSE 1 END
+   , CASE WHEN
+          TMP_社員.所属店舗CD = :tenpoCode_04 THEN TMP_社員.社員区分
+          ELSE 1 END
+   , CASE WHEN
+          TMP_社員.所属店舗CD= :tenpoCode_05 THEN  TMP_社員.所属部署CD
+          ELSE 1 END
+   , CASE WHEN
+          TMP_社員.所属店舗CD = :tenpoCode_06 THEN TMP_社員.表示用社員CD
+          ELSE 1 END
+   , CASE WHEN
+          TMP_社員.所属店舗CD = :tenpoCode_07 THEN '0'
+          ELSE TMP_社員.ｶﾅ氏名 END
+   , TMP_社員.表示用社員CD
+   , B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻日時
 sql;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('kigyoCode_01', $criteria["kigyoCode"]);
@@ -588,7 +589,7 @@ sql;
                         $tmpRestStartCount += 1;
                         $tmpRestEndCount += 1;
                         break;
-                    Case DakokuKubun::BUSHO:
+                    case DakokuKubun::BUSHO:
                         if ($beforeDakokuKubun === DakokuKubun::STORE_OUT) {
                             $needLastInsert = false;
                         }
@@ -880,9 +881,9 @@ sql;
         $sql = <<<sql
 DELETE FROM [dbo].[WB_出勤者一覧2018]
 WHERE
-    [dbo].[WB_出勤者一覧2018].[AspitID] = :aspitId 
+    [dbo].[WB_出勤者一覧2018].[AspitID] = :aspitId
 AND [dbo].[WB_出勤者一覧2018].[作成日時] <= :serverDate
-AND [dbo].[WB_出勤者一覧2018].[入力店舗CD] IN (:tenpoCode) 
+AND [dbo].[WB_出勤者一覧2018].[入力店舗CD] IN (:tenpoCode)
 sql;
         $count = 0;
         $replaceSql = "";
@@ -919,15 +920,15 @@ sql;
         $sql = <<<SQL
 SELECT
      社員CD
-    ,入力店舗CD  
-    ,応援区分 
-    ,入店時間 
-    ,退店時間 
-    ,打刻区分 
-    ,打刻時間  
-    ,所属企業CD  
+    ,入力店舗CD
+    ,応援区分
+    ,入店時間
+    ,退店時間
+    ,打刻区分
+    ,打刻時間
+    ,所属企業CD
     ,所属店舗CD
-FROM WB_出勤者一覧2018 
+FROM WB_出勤者一覧2018
 WHERE
     AspitID = :aspitId
 AND 作成日時 = :createDate
@@ -973,7 +974,27 @@ SQL;
      */
     private function insertWorkingListWorkData(array $workingListWorkDataList, string $serverDate)
     {
-        $sql = <<<SQL
+
+        //登録データをパラメータが2100個以下になるように分割（1レコードにつきパラメータは25個なので、１ＳＱＬ80レコードなら安全）
+        $recordListList = [];
+        $recordList = [];
+        $count = 0;
+        foreach ($workingListWorkDataList as $recordData) {
+            $recordList[] = $recordData;
+            $count++;
+            if ($count === 80) {
+                $recordListList[] = $recordList;
+                $recordList = [];
+                $count = 0;
+            }
+        }
+        if ($count > 0) {
+            $recordListList[] = $recordList;
+        }
+
+        foreach ($recordListList as $recordList) {
+
+            $sql = <<<SQL
 INSERT INTO WB_出勤者一覧2018 (
      社員CD
    , 表示用社員CD
@@ -1004,51 +1025,52 @@ INSERT INTO WB_出勤者一覧2018 (
 ) VALUES
 (:employeeCode , :displayEmployeeCode , :employeeName , :tenpoCode , :tenpoName , :ouenKubun , :inTime , :outTime , :dakokuInTime , :dakokuOutTime , :statusLabel , :errorFlg , :statusKubun , :nengappi , :employeeKubun , :bushoCode , :bushoName , :employeeKana , :dakokuTime , :order , :shimeDay , :monthFlg , :belongKigyoCode , :belongTenpoCode , :aspitId , :createDate)
 SQL;
-        //SQLのVALUE部は置き換えを行う
-        $suffixList = [];
-        $sqlValueList = [];
-        foreach ($workingListWorkDataList as $index => $workingListWorkData) {
-            $suffix = str_pad((string)$index, 8, '0', STR_PAD_LEFT);
-            $suffixList[$index] = $suffix;
-            $sqlValueList[] = "(:employeeCode_{$suffix} , :displayEmployeeCode_{$suffix} , :employeeName_{$suffix} , :tenpoCode_{$suffix} , :tenpoName_{$suffix} , :ouenKubun_{$suffix} , :inTime_{$suffix} , :outTime_{$suffix} , :dakokuInTime_{$suffix} , :dakokuOutTime_{$suffix} , :statusLabel_{$suffix} , :errorFlg_{$suffix} , :statusKubun_{$suffix} , :nengappi_{$suffix} , :employeeKubun_{$suffix} , :bushoCode_{$suffix} ,  :bushoName_{$suffix} , :employeeKana_{$suffix} , :dakokuTime_{$suffix} , :order_{$suffix} , :shimeDay_{$suffix} , :monthFlg_{$suffix} , :belongKigyoCode_{$suffix} , :belongTenpoCode_{$suffix} , :aspitId_{$suffix} , :createDate_{$suffix})";
-        }
-        $sql = str_replace('(:employeeCode , :displayEmployeeCode , :employeeName , :tenpoCode , :tenpoName , :ouenKubun , :inTime , :outTime , :dakokuInTime , :dakokuOutTime , :statusLabel , :errorFlg , :statusKubun , :nengappi , :employeeKubun , :bushoCode , :bushoName , :employeeKana , :dakokuTime , :order , :shimeDay , :monthFlg , :belongKigyoCode , :belongTenpoCode , :aspitId , :createDate)', implode(',', $sqlValueList), $sql);
+            //SQLのVALUE部は置き換えを行う
+            $suffixList = [];
+            $sqlValueList = [];
+            foreach ($recordList as $index => $workingListWorkData) {
+                $suffix = str_pad((string)$index, 8, '0', STR_PAD_LEFT);
+                $suffixList[$index] = $suffix;
+                $sqlValueList[] = "(:employeeCode_{$suffix} , :displayEmployeeCode_{$suffix} , :employeeName_{$suffix} , :tenpoCode_{$suffix} , :tenpoName_{$suffix} , :ouenKubun_{$suffix} , :inTime_{$suffix} , :outTime_{$suffix} , :dakokuInTime_{$suffix} , :dakokuOutTime_{$suffix} , :statusLabel_{$suffix} , :errorFlg_{$suffix} , :statusKubun_{$suffix} , :nengappi_{$suffix} , :employeeKubun_{$suffix} , :bushoCode_{$suffix} ,  :bushoName_{$suffix} , :employeeKana_{$suffix} , :dakokuTime_{$suffix} , :order_{$suffix} , :shimeDay_{$suffix} , :monthFlg_{$suffix} , :belongKigyoCode_{$suffix} , :belongTenpoCode_{$suffix} , :aspitId_{$suffix} , :createDate_{$suffix})";
+            }
+            $sql = str_replace('(:employeeCode , :displayEmployeeCode , :employeeName , :tenpoCode , :tenpoName , :ouenKubun , :inTime , :outTime , :dakokuInTime , :dakokuOutTime , :statusLabel , :errorFlg , :statusKubun , :nengappi , :employeeKubun , :bushoCode , :bushoName , :employeeKana , :dakokuTime , :order , :shimeDay , :monthFlg , :belongKigyoCode , :belongTenpoCode , :aspitId , :createDate)', implode(',', $sqlValueList), $sql);
 
 
-        $stmt = $this->prepare($sql);
-        $orderNumber = 1;
-        foreach ($workingListWorkDataList as $index => $workingListWorkData) {
-            $suffix = $suffixList[$index];
-            $stmt->bindStrValue('employeeCode_' . $suffix, $workingListWorkData["employeeCode"]);
-            $stmt->bindStrValue('displayEmployeeCode_' . $suffix, $workingListWorkData["displayEmployeeCode"]);
-            $stmt->bindStrValue('employeeName_' . $suffix, $workingListWorkData["employeeName"]);
-            $stmt->bindStrValue('tenpoCode_' . $suffix, $workingListWorkData["tenpoCode"]);
-            $stmt->bindStrValue('tenpoName_' . $suffix, $workingListWorkData["tenpoName"]);
-            $stmt->bindStrValue('ouenKubun_' . $suffix, $workingListWorkData["ouenKubun"]);
-            $stmt->bindStrValue('inTime_' . $suffix, $workingListWorkData["inTime"]);
-            $stmt->bindStrValue('outTime_' . $suffix, $workingListWorkData["outTime"]);
-            $stmt->bindStrValue('dakokuInTime_' . $suffix, $workingListWorkData["dakokuInTime"]);
-            $stmt->bindStrValue('dakokuOutTime_' . $suffix, $workingListWorkData["dakokuOutTime"]);
-            $stmt->bindStrValue('statusLabel_' . $suffix, $workingListWorkData["statusLabel"]);
-            $stmt->bindIntValue('errorFlg_' . $suffix, $workingListWorkData["errorFlg"]);
-            $stmt->bindIntValue('statusKubun_' . $suffix, $workingListWorkData["statusKubun"]);
-            $stmt->bindStrValue('nengappi_' . $suffix, $workingListWorkData["nengappi"]);
-            $stmt->bindStrValue('employeeKubun_' . $suffix, $workingListWorkData["employeeKubun"]);
-            $stmt->bindStrValue('bushoCode_' . $suffix, $workingListWorkData["bushoCode"]);
-            $stmt->bindStrValue('bushoName_' . $suffix, $workingListWorkData["bushoName"]);
-            $stmt->bindStrValue('employeeKana_' . $suffix, $workingListWorkData["employeeKana"]);
-            $stmt->bindStrValue('dakokuTime_' . $suffix, $workingListWorkData["dakokuTime"]);
-            $stmt->bindIntValue('order_' . $suffix, $workingListWorkData["order"]);
-            $stmt->bindStrValue('shimeDay_' . $suffix, $workingListWorkData["shimeDay"]);
-            $stmt->bindIntValue('monthFlg_' . $suffix, $workingListWorkData["monthFlg"]);
-            $stmt->bindStrValue('belongKigyoCode_' . $suffix, $workingListWorkData["belongKigyoCode"]);
-            $stmt->bindStrValue('belongTenpoCode_' . $suffix, $workingListWorkData["belongTenpoCode"]);
-            $stmt->bindStrValue('aspitId_' . $suffix, $this->getAspitID());
-            $stmt->bindStrValue('createDate_' . $suffix, $serverDate);
-            $orderNumber++;
+            $stmt = $this->prepare($sql);
+            $orderNumber = 1;
+            foreach ($recordList as $index => $workingListWorkData) {
+                $suffix = $suffixList[$index];
+                $stmt->bindStrValue('employeeCode_' . $suffix, $workingListWorkData["employeeCode"]);
+                $stmt->bindStrValue('displayEmployeeCode_' . $suffix, $workingListWorkData["displayEmployeeCode"]);
+                $stmt->bindStrValue('employeeName_' . $suffix, $workingListWorkData["employeeName"]);
+                $stmt->bindStrValue('tenpoCode_' . $suffix, $workingListWorkData["tenpoCode"]);
+                $stmt->bindStrValue('tenpoName_' . $suffix, $workingListWorkData["tenpoName"]);
+                $stmt->bindStrValue('ouenKubun_' . $suffix, $workingListWorkData["ouenKubun"]);
+                $stmt->bindStrValue('inTime_' . $suffix, $workingListWorkData["inTime"]);
+                $stmt->bindStrValue('outTime_' . $suffix, $workingListWorkData["outTime"]);
+                $stmt->bindStrValue('dakokuInTime_' . $suffix, $workingListWorkData["dakokuInTime"]);
+                $stmt->bindStrValue('dakokuOutTime_' . $suffix, $workingListWorkData["dakokuOutTime"]);
+                $stmt->bindStrValue('statusLabel_' . $suffix, $workingListWorkData["statusLabel"]);
+                $stmt->bindIntValue('errorFlg_' . $suffix, $workingListWorkData["errorFlg"]);
+                $stmt->bindIntValue('statusKubun_' . $suffix, $workingListWorkData["statusKubun"]);
+                $stmt->bindStrValue('nengappi_' . $suffix, $workingListWorkData["nengappi"]);
+                $stmt->bindStrValue('employeeKubun_' . $suffix, $workingListWorkData["employeeKubun"]);
+                $stmt->bindStrValue('bushoCode_' . $suffix, $workingListWorkData["bushoCode"]);
+                $stmt->bindStrValue('bushoName_' . $suffix, $workingListWorkData["bushoName"]);
+                $stmt->bindStrValue('employeeKana_' . $suffix, $workingListWorkData["employeeKana"]);
+                $stmt->bindStrValue('dakokuTime_' . $suffix, $workingListWorkData["dakokuTime"]);
+                $stmt->bindIntValue('order_' . $suffix, $workingListWorkData["order"]);
+                $stmt->bindStrValue('shimeDay_' . $suffix, $workingListWorkData["shimeDay"]);
+                $stmt->bindIntValue('monthFlg_' . $suffix, $workingListWorkData["monthFlg"]);
+                $stmt->bindStrValue('belongKigyoCode_' . $suffix, $workingListWorkData["belongKigyoCode"]);
+                $stmt->bindStrValue('belongTenpoCode_' . $suffix, $workingListWorkData["belongTenpoCode"]);
+                $stmt->bindStrValue('aspitId_' . $suffix, $this->getAspitID());
+                $stmt->bindStrValue('createDate_' . $suffix, $serverDate);
+                $orderNumber++;
+            }
+            //SQL実行
+            $stmt->executeSql();
         }
-        //SQL実行
-        $stmt->executeSql();
     }
 
     /**
@@ -1121,8 +1143,8 @@ SELECT
    , WB_出勤者一覧2018.氏名
    , WB_出勤者一覧2018.応援区分
    , CASE WB_出勤者一覧2018.社員区分 WHEN 0 THEN '社'
-                  WHEN 1 THEN 'P' 
-                  WHEN 2 THEN 'A' 
+                  WHEN 1 THEN 'P'
+                  WHEN 2 THEN 'A'
                   ELSE '' END AS 社員区分
    , WB_出勤者一覧2018.ステータス
    , WB_出勤者一覧2018.部署CD
@@ -1146,19 +1168,19 @@ SELECT
    , dbo.fn_GetGetsudo(CONVERT(VARCHAR,DATEADD(M,-1,CONVERT(DATE,WB_出勤者一覧2018.年月日,111)),111), WB_出勤者一覧2018.締日, WB_出勤者一覧2018.月度ﾌﾗｸﾞ) AS 前月度
 FROM WB_出勤者一覧2018
 LEFT JOIN [E_勤怠F] AS E_勤怠F
-ON 
+ON
     WB_出勤者一覧2018.社員CD = E_勤怠F.社員CD
 AND WB_出勤者一覧2018.年月日 = E_勤怠F.年月日
 AND WB_出勤者一覧2018.入力店舗CD = E_勤怠F.店舗CD
 AND E_勤怠F.企業CD = :kigyoCode_1
 LEFT JOIN [E_応援F] AS E_応援F
-ON 
+ON
     WB_出勤者一覧2018.社員CD = E_応援F.社員CD
 AND WB_出勤者一覧2018.年月日 = E_応援F.年月日
 AND WB_出勤者一覧2018.入力店舗CD = E_応援F.店舗CD
 AND E_応援F.応援開始時間 <= :serverTime_1
 AND CASE WHEN E_応援F.応援開始時間 > E_応援F.応援終了時間
-         THEN CAST((SUBSTRING(E_応援F.応援終了時間,1,2) + 24) AS VARCHAR) + SUBSTRING(E_応援F.応援終了時間,3,3) 
+         THEN CAST((SUBSTRING(E_応援F.応援終了時間,1,2) + 24) AS VARCHAR) + SUBSTRING(E_応援F.応援終了時間,3,3)
          ELSE E_応援F.応援終了時間
     END >= :serverTime_2
 AND E_応援F.企業CD = :kigyoCode_2
@@ -1166,7 +1188,7 @@ WHERE
     WB_出勤者一覧2018.AspitID = :aspitId
 AND WB_出勤者一覧2018.作成日時 = :serverDate
 AND WB_出勤者一覧2018.表示用社員CD = :employeeCode
-AND WB_出勤者一覧2018.社員区分 = :employeeKubun 
+AND WB_出勤者一覧2018.社員区分 = :employeeKubun
 AND WB_出勤者一覧2018.入力店舗CD IN (:tenpoCode)
 ORDER BY
      WB_出勤者一覧2018.表示順 ASC
@@ -1254,76 +1276,76 @@ SQL;
     {
 
         $sql = <<<sql
-INSERT INTO WB_出勤者一覧2018 
-SELECT 
-     :serverDate AS 作成日時 
-    ,:aspitId AS AspitID 
-    ,M_社員.社員CD 
-    ,M_社員.表示用社員CD 
-    ,M_社員.氏名 
+INSERT INTO WB_出勤者一覧2018
+SELECT
+     :serverDate AS 作成日時
+    ,:aspitId AS AspitID
+    ,M_社員.社員CD
+    ,M_社員.表示用社員CD
+    ,M_社員.氏名
     ,E_勤怠F.店舗CD
     ,M_店舗.店舗名称
-    ,0 AS 応援区分 
-    ,E_勤怠F.出勤時間 AS 入店時間 
-    ,E_勤怠F.退勤時間 AS 退店時間 
-    ,'' AS 打刻入店時間 
-    ,'' AS 打刻退店時間 
-    ,'出勤予定' AS ステータス 
-    ,0 AS エラー 
-    ,:status AS 打刻区分 
-    ,E_勤怠F.年月日 
-    ,M_社員.社員区分 
-    ,E_勤怠F.部署CD  
+    ,0 AS 応援区分
+    ,E_勤怠F.出勤時間 AS 入店時間
+    ,E_勤怠F.退勤時間 AS 退店時間
+    ,'' AS 打刻入店時間
+    ,'' AS 打刻退店時間
+    ,'出勤予定' AS ステータス
+    ,0 AS エラー
+    ,:status AS 打刻区分
+    ,E_勤怠F.年月日
+    ,M_社員.社員区分
+    ,E_勤怠F.部署CD
     ,M_部署.部署名称
-    ,M_社員.ｶﾅ氏名 
-    ,'' AS 打刻時間 
-    ,2 AS 表示順 
+    ,M_社員.ｶﾅ氏名
+    ,'' AS 打刻時間
+    ,2 AS 表示順
     ,CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.締日 ELSE TMP_店舗別勤怠基本.締日PA END AS 締日
     ,CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ ELSE TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA END AS 月度ﾌﾗｸﾞ
-    ,M_社員.企業CD AS 所属企業CD 
-    ,CASE WHEN M_社員.新店舗開始日 > :today_01 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END AS 所属店舗CD 
-FROM [E_勤怠F] AS E_勤怠F 
-INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK) 
-ON  
-     E_勤怠F.企業CD = TMP_店舗別勤怠基本.企業CD 
-AND  E_勤怠F.店舗CD = TMP_店舗別勤怠基本.店舗CD 
-INNER JOIN M_社員 
-ON  
-    E_勤怠F.企業CD = M_社員.企業CD 
-AND E_勤怠F.社員CD = M_社員.社員CD 
-LEFT JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)  
-ON 
-    E_勤怠F.企業CD = M_店舗.企業CD 
+    ,M_社員.企業CD AS 所属企業CD
+    ,CASE WHEN M_社員.新店舗開始日 > :today_01 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END AS 所属店舗CD
+FROM [E_勤怠F] AS E_勤怠F
+INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)
+ON
+     E_勤怠F.企業CD = TMP_店舗別勤怠基本.企業CD
+AND  E_勤怠F.店舗CD = TMP_店舗別勤怠基本.店舗CD
+INNER JOIN M_社員
+ON
+    E_勤怠F.企業CD = M_社員.企業CD
+AND E_勤怠F.社員CD = M_社員.社員CD
+LEFT JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
+ON
+    E_勤怠F.企業CD = M_店舗.企業CD
 AND E_勤怠F.店舗CD = M_店舗.店舗CD
-LEFT JOIN [M_部署] AS M_部署 WITH(NOLOCK)  
-ON 
-    E_勤怠F.企業CD = M_部署.企業CD 
+LEFT JOIN [M_部署] AS M_部署 WITH(NOLOCK)
+ON
+    E_勤怠F.企業CD = M_部署.企業CD
 AND E_勤怠F.部署CD = M_部署.部署CD
-WHERE 
-    E_勤怠F.企業CD = :kigyoCode_01 
-AND E_勤怠F.店舗CD = :tenpoCode_01 
-AND E_勤怠F.年月日 = :today_02 
-AND (E_勤怠F.出勤時間 <> '' OR E_勤怠F.退勤時間 <> '') 
-AND NOT EXISTS( 
-        SELECT 
+WHERE
+    E_勤怠F.企業CD = :kigyoCode_01
+AND E_勤怠F.店舗CD = :tenpoCode_01
+AND E_勤怠F.年月日 = :today_02
+AND (E_勤怠F.出勤時間 <> '' OR E_勤怠F.退勤時間 <> '')
+AND NOT EXISTS(
+        SELECT
             *
         FROM E_応援F
-        WHERE 
-            E_応援F.社員CD = E_勤怠F.社員CD 
-        AND E_応援F.年月日 = E_勤怠F.年月日 
+        WHERE
+            E_応援F.社員CD = E_勤怠F.社員CD
+        AND E_応援F.年月日 = E_勤怠F.年月日
         AND E_応援F.企業CD = E_勤怠F.企業CD
         AND E_応援F.応援開始時間 = E_勤怠F.出勤時間
-        ) 
-AND NOT EXISTS( 
-        SELECT 
+        )
+AND NOT EXISTS(
+        SELECT
             *
-        FROM WB_出勤者一覧2018 
-        WHERE 
-            WB_出勤者一覧2018.社員CD = E_勤怠F.社員CD 
-        AND WB_出勤者一覧2018.年月日 = E_勤怠F.年月日 
-        AND WB_出勤者一覧2018.作成日時 = :serverDate_02 
-        AND WB_出勤者一覧2018.AspitId = :aspitId_02 
-        ) 
+        FROM WB_出勤者一覧2018
+        WHERE
+            WB_出勤者一覧2018.社員CD = E_勤怠F.社員CD
+        AND WB_出勤者一覧2018.年月日 = E_勤怠F.年月日
+        AND WB_出勤者一覧2018.作成日時 = :serverDate_02
+        AND WB_出勤者一覧2018.AspitId = :aspitId_02
+        )
 sql;
 
         $stmt = $this->prepare($sql);
@@ -1363,66 +1385,66 @@ sql;
     {
 
         $sql = <<<sql
-INSERT INTO WB_出勤者一覧2018 
-SELECT 
-     :serverDate AS 作成日時 
-    ,:aspitId AS AspitID 
-    ,M_社員.社員CD 
-    ,M_社員.表示用社員CD 
-    ,M_社員.氏名 
+INSERT INTO WB_出勤者一覧2018
+SELECT
+     :serverDate AS 作成日時
+    ,:aspitId AS AspitID
+    ,M_社員.社員CD
+    ,M_社員.表示用社員CD
+    ,M_社員.氏名
     ,E_応援F.店舗CD
     ,M_店舗.店舗名称
-    ,1 AS 応援区分 
-    ,E_応援F.応援開始時間 AS 入店時間 
-    ,E_応援F.応援終了時間 AS 退店時間 
-    ,'' AS 打刻入店時間 
-    ,'' AS 打刻退店時間 
-    ,'出勤予定' AS ステータス 
-    ,0 AS エラー 
-    ,:status AS 打刻区分 
-    ,E_応援F.年月日 
-    ,M_社員.社員区分 
-    ,E_応援F.部署CD  
+    ,1 AS 応援区分
+    ,E_応援F.応援開始時間 AS 入店時間
+    ,E_応援F.応援終了時間 AS 退店時間
+    ,'' AS 打刻入店時間
+    ,'' AS 打刻退店時間
+    ,'出勤予定' AS ステータス
+    ,0 AS エラー
+    ,:status AS 打刻区分
+    ,E_応援F.年月日
+    ,M_社員.社員区分
+    ,E_応援F.部署CD
     ,M_部署.部署名称
-    ,M_社員.ｶﾅ氏名 
-    ,'' AS 打刻時間 
-    ,2 AS 表示順 
+    ,M_社員.ｶﾅ氏名
+    ,'' AS 打刻時間
+    ,2 AS 表示順
     ,CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.締日 ELSE TMP_店舗別勤怠基本.締日PA END AS 締日
     ,CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ ELSE TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA END AS 月度ﾌﾗｸﾞ
-    ,M_社員.企業CD AS 所属企業CD 
-    ,CASE WHEN M_社員.新店舗開始日 > :today_01 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END AS 所属店舗CD 
-FROM [E_応援F] AS E_応援F 
-INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK) 
-ON  
-     E_応援F.企業CD = TMP_店舗別勤怠基本.企業CD 
-AND  E_応援F.店舗CD = TMP_店舗別勤怠基本.店舗CD 
-INNER JOIN M_社員 
-ON  
-    E_応援F.企業CD = M_社員.企業CD 
-AND E_応援F.社員CD = M_社員.社員CD 
-LEFT JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)  
-ON 
-    E_応援F.企業CD = M_店舗.企業CD 
+    ,M_社員.企業CD AS 所属企業CD
+    ,CASE WHEN M_社員.新店舗開始日 > :today_01 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END AS 所属店舗CD
+FROM [E_応援F] AS E_応援F
+INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)
+ON
+     E_応援F.企業CD = TMP_店舗別勤怠基本.企業CD
+AND  E_応援F.店舗CD = TMP_店舗別勤怠基本.店舗CD
+INNER JOIN M_社員
+ON
+    E_応援F.企業CD = M_社員.企業CD
+AND E_応援F.社員CD = M_社員.社員CD
+LEFT JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
+ON
+    E_応援F.企業CD = M_店舗.企業CD
 AND E_応援F.店舗CD = M_店舗.店舗CD
-LEFT JOIN [M_部署] AS M_部署 WITH(NOLOCK)  
-ON 
-    E_応援F.企業CD = M_部署.企業CD 
+LEFT JOIN [M_部署] AS M_部署 WITH(NOLOCK)
+ON
+    E_応援F.企業CD = M_部署.企業CD
 AND E_応援F.部署CD = M_部署.部署CD
-WHERE 
-    E_応援F.企業CD = :kigyoCode_01 
-AND E_応援F.店舗CD = :tenpoCode_01 
-AND E_応援F.年月日 = :today_02 
-AND (E_応援F.応援開始時間 <> '' OR E_応援F.応援終了時間 <> '') 
-AND NOT EXISTS( 
-        SELECT 
+WHERE
+    E_応援F.企業CD = :kigyoCode_01
+AND E_応援F.店舗CD = :tenpoCode_01
+AND E_応援F.年月日 = :today_02
+AND (E_応援F.応援開始時間 <> '' OR E_応援F.応援終了時間 <> '')
+AND NOT EXISTS(
+        SELECT
             *
-        FROM WB_出勤者一覧2018 
-        WHERE 
-            WB_出勤者一覧2018.社員CD = E_応援F.社員CD 
-        AND WB_出勤者一覧2018.年月日 = E_応援F.年月日 
-        AND WB_出勤者一覧2018.作成日時 = :serverDate_02 
-        AND WB_出勤者一覧2018.AspitId = :aspitId_02 
-        ) 
+        FROM WB_出勤者一覧2018
+        WHERE
+            WB_出勤者一覧2018.社員CD = E_応援F.社員CD
+        AND WB_出勤者一覧2018.年月日 = E_応援F.年月日
+        AND WB_出勤者一覧2018.作成日時 = :serverDate_02
+        AND WB_出勤者一覧2018.AspitId = :aspitId_02
+        )
 sql;
 
         $stmt = $this->prepare($sql);
@@ -1462,137 +1484,137 @@ sql;
     {
 //MEMO:CASE WHEN TMP_社員.新店舗開始日 > :today_01 THEN TMP_社員.店舗CD ELSE TMP_社員.新店舗CD END → TMP_社員.所属店舗CD
         $sql = <<<sql
-INSERT INTO WB_出勤者一覧2018 
-SELECT 
-     :serverDate AS 作成日時 
-    ,:aspitId AS AspitID 
-    ,TMP_社員.社員CD 
-    ,TMP_社員.表示用社員CD 
-    ,TMP_社員.氏名 
-    ,B_勤怠実績F.店舗CD 
+INSERT INTO WB_出勤者一覧2018
+SELECT
+     :serverDate AS 作成日時
+    ,:aspitId AS AspitID
+    ,TMP_社員.社員CD
+    ,TMP_社員.表示用社員CD
+    ,TMP_社員.氏名
+    ,B_勤怠実績F.店舗CD
     ,M_店舗.店舗名称
-    ,CASE WHEN 
-        CASE WHEN TMP_社員.新店舗開始日 > :today_01 THEN TMP_社員.店舗CD ELSE TMP_社員.新店舗CD END = :tenpoCode_01 
-             THEN 0 
-             ELSE 1 
-        END AS 応援区分 
-    ,B_勤怠実績F.出勤時間 AS 入店時間 
-    ,B_勤怠実績F.退勤時間 AS 退店時間 
-    ,'' AS 打刻入店時間 
-    ,'' AS 打刻退店時間 
-    ,CASE WHEN ISNULL(B_勤怠実績F.退勤時間, '') = '' 
-          THEN '勤務中' 
-          ELSE CASE WHEN 
-                    CASE WHEN TMP_社員.新店舗開始日 > :today_02 THEN TMP_社員.店舗CD ELSE TMP_社員.新店舗CD END = :tenpoCode_02 
+    ,CASE WHEN
+        CASE WHEN TMP_社員.新店舗開始日 > :today_01 THEN TMP_社員.店舗CD ELSE TMP_社員.新店舗CD END = :tenpoCode_01
+             THEN 0
+             ELSE 1
+        END AS 応援区分
+    ,B_勤怠実績F.出勤時間 AS 入店時間
+    ,B_勤怠実績F.退勤時間 AS 退店時間
+    ,'' AS 打刻入店時間
+    ,'' AS 打刻退店時間
+    ,CASE WHEN ISNULL(B_勤怠実績F.退勤時間, '') = ''
+          THEN '勤務中'
+          ELSE CASE WHEN
+                    CASE WHEN TMP_社員.新店舗開始日 > :today_02 THEN TMP_社員.店舗CD ELSE TMP_社員.新店舗CD END = :tenpoCode_02
                     THEN '退勤'
                     ELSE '他店勤務中'
-               END 
-     END AS ステータス 
-    ,0 AS エラー 
-    ,CASE WHEN ISNULL(B_勤怠実績F.退勤時間, '') = '' 
-          THEN 0 
-          ELSE CASE WHEN 
-                    CASE WHEN TMP_社員.新店舗開始日 > :today_03 THEN TMP_社員.店舗CD ELSE TMP_社員.新店舗CD END = :tenpoCode_03 
+               END
+     END AS ステータス
+    ,0 AS エラー
+    ,CASE WHEN ISNULL(B_勤怠実績F.退勤時間, '') = ''
+          THEN 0
+          ELSE CASE WHEN
+                    CASE WHEN TMP_社員.新店舗開始日 > :today_03 THEN TMP_社員.店舗CD ELSE TMP_社員.新店舗CD END = :tenpoCode_03
                     THEN 4
                     ELSE 3
-               END 
-     END AS 打刻区分 
-    ,B_勤怠実績F.年月日 
-    ,TMP_社員.社員区分 
-    ,B_勤怠実績F.部署CD  
+               END
+     END AS 打刻区分
+    ,B_勤怠実績F.年月日
+    ,TMP_社員.社員区分
+    ,B_勤怠実績F.部署CD
     ,M_部署.部署名称
-    ,TMP_社員.ｶﾅ氏名 
-    ,'' AS 打刻時間 
-    ,CASE WHEN ISNULL(B_勤怠実績F.退勤時間, '') = '' 
-          THEN 0 
-          ELSE CASE WHEN 
-                    CASE WHEN TMP_社員.新店舗開始日 > :today_04 THEN TMP_社員.店舗CD ELSE TMP_社員.新店舗CD END = :tenpoCode_04 
+    ,TMP_社員.ｶﾅ氏名
+    ,'' AS 打刻時間
+    ,CASE WHEN ISNULL(B_勤怠実績F.退勤時間, '') = ''
+          THEN 0
+          ELSE CASE WHEN
+                    CASE WHEN TMP_社員.新店舗開始日 > :today_04 THEN TMP_社員.店舗CD ELSE TMP_社員.新店舗CD END = :tenpoCode_04
                     THEN 4
                     ELSE 3
-               END 
-     END AS 表示順 
+               END
+     END AS 表示順
     ,CASE WHEN TMP_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.締日 ELSE TMP_店舗別勤怠基本.締日PA END AS 締日
     ,CASE WHEN TMP_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ ELSE TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA END AS 月度ﾌﾗｸﾞ
-    ,TMP_社員.企業CD AS 所属企業CD 
-    ,TMP_社員.所属店舗CD 
-FROM [B_勤怠実績F] AS B_勤怠実績F WITH(NOLOCK) 
-LEFT JOIN 
+    ,TMP_社員.企業CD AS 所属企業CD
+    ,TMP_社員.所属店舗CD
+FROM [B_勤怠実績F] AS B_勤怠実績F WITH(NOLOCK)
+LEFT JOIN
     (
-        SELECT 
-             DISTINCT 社員CD 
-            ,企業CD 
-            ,店舗CD 
-            ,年月日 
+        SELECT
+             DISTINCT 社員CD
+            ,企業CD
+            ,店舗CD
+            ,年月日
         FROM B_応援実績F WITH(NOLOCK)
-        WHERE 
-            企業CD = :kigyoCode_03 
-        AND 店舗CD = :tenpoCode_05 
-        AND 年月日 = :today_05 
+        WHERE
+            企業CD = :kigyoCode_03
+        AND 店舗CD = :tenpoCode_05
+        AND 年月日 = :today_05
     ) AS TMP_応援実績F
-ON  
-     TMP_応援実績F.企業CD = B_勤怠実績F.企業CD 
-AND  TMP_応援実績F.社員CD = B_勤怠実績F.社員CD  
-AND  TMP_応援実績F.年月日 = B_勤怠実績F.年月日 
-INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK) 
-ON  
-     B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD 
-AND  B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD 
-INNER JOIN 
-    ( 
-        SELECT 
-             M_社員.企業CD 
-            ,M_社員.社員CD 
-            ,M_社員.表示用社員CD 
-            ,M_社員.氏名 
-            ,M_社員.ｶﾅ氏名 
+ON
+     TMP_応援実績F.企業CD = B_勤怠実績F.企業CD
+AND  TMP_応援実績F.社員CD = B_勤怠実績F.社員CD
+AND  TMP_応援実績F.年月日 = B_勤怠実績F.年月日
+INNER JOIN [TMP_店舗別勤怠基本] AS TMP_店舗別勤怠基本 WITH(NOLOCK)
+ON
+     B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD
+AND  B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD
+INNER JOIN
+    (
+        SELECT
+             M_社員.企業CD
+            ,M_社員.社員CD
+            ,M_社員.表示用社員CD
+            ,M_社員.氏名
+            ,M_社員.ｶﾅ氏名
             ,M_社員.新店舗開始日
             ,M_社員.店舗CD
             ,M_社員.新店舗CD
-            ,M_社員.社員区分 
+            ,M_社員.社員区分
             ,CASE WHEN M_社員.新店舗開始日 > :today_06 THEN M_社員.店舗CD ELSE M_社員.新店舗CD END AS 所属店舗CD
-        FROM [M_社員] AS M_社員 WITH(NOLOCK)  
-        WHERE 
+        FROM [M_社員] AS M_社員 WITH(NOLOCK)
+        WHERE
             M_社員.企業CD =  :kigyoCode_01
-    ) TMP_社員  
-ON  
-    B_勤怠実績F.企業CD = TMP_社員.企業CD 
-AND B_勤怠実績F.社員CD = TMP_社員.社員CD 
-INNER JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)  
-ON 
-    TMP_社員.企業CD = M_店舗.企業CD 
+    ) TMP_社員
+ON
+    B_勤怠実績F.企業CD = TMP_社員.企業CD
+AND B_勤怠実績F.社員CD = TMP_社員.社員CD
+INNER JOIN [M_店舗] AS M_店舗 WITH(NOLOCK)
+ON
+    TMP_社員.企業CD = M_店舗.企業CD
 AND B_勤怠実績F.店舗CD = M_店舗.店舗CD
-INNER JOIN [M_部署] AS M_部署 WITH(NOLOCK)  
-ON 
-    TMP_社員.企業CD = M_部署.企業CD 
+INNER JOIN [M_部署] AS M_部署 WITH(NOLOCK)
+ON
+    TMP_社員.企業CD = M_部署.企業CD
 AND B_勤怠実績F.部署CD = M_部署.部署CD
-WHERE 
-    B_勤怠実績F.企業CD = :kigyoCode_02 
-AND (B_勤怠実績F.店舗CD = :tenpoCode_06 OR TMP_応援実績F.店舗CD = :tenpoCode_07) 
-AND B_勤怠実績F.年月日 = :today_07 
-AND (B_勤怠実績F.出勤時間 <> '' OR B_勤怠実績F.退勤時間 <> '') 
-AND NOT EXISTS( 
-        SELECT 
+WHERE
+    B_勤怠実績F.企業CD = :kigyoCode_02
+AND (B_勤怠実績F.店舗CD = :tenpoCode_06 OR TMP_応援実績F.店舗CD = :tenpoCode_07)
+AND B_勤怠実績F.年月日 = :today_07
+AND (B_勤怠実績F.出勤時間 <> '' OR B_勤怠実績F.退勤時間 <> '')
+AND NOT EXISTS(
+        SELECT
             *
-        FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018 WITH(NOLOCK) 
-        WHERE 
-            B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = B_勤怠実績F.企業CD 
-        AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = B_勤怠実績F.社員CD 
-        AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 = B_勤怠実績F.年月日 
+        FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018 WITH(NOLOCK)
+        WHERE
+            B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = B_勤怠実績F.企業CD
+        AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.社員CD = B_勤怠実績F.社員CD
+        AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 = B_勤怠実績F.年月日
         AND (
-                (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = 1 AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.まるめ時刻 = B_勤怠実績F.出勤時間) 
+                (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = 1 AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.まるめ時刻 = B_勤怠実績F.出勤時間)
             OR  (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = 2 AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.まるめ時刻 = B_勤怠実績F.退勤時間)
-        ) 
-        ) 
-AND NOT EXISTS( 
-        SELECT 
+        )
+        )
+AND NOT EXISTS(
+        SELECT
             *
-        FROM WB_出勤者一覧2018 WITH(NOLOCK) 
-        WHERE 
-            WB_出勤者一覧2018.社員CD = B_勤怠実績F.社員CD 
-        AND WB_出勤者一覧2018.年月日 = B_勤怠実績F.年月日 
-        AND WB_出勤者一覧2018.作成日時 = :serverDate_02 
-        AND WB_出勤者一覧2018.AspitId = :aspitId_02 
-        ) 
+        FROM WB_出勤者一覧2018 WITH(NOLOCK)
+        WHERE
+            WB_出勤者一覧2018.社員CD = B_勤怠実績F.社員CD
+        AND WB_出勤者一覧2018.年月日 = B_勤怠実績F.年月日
+        AND WB_出勤者一覧2018.作成日時 = :serverDate_02
+        AND WB_出勤者一覧2018.AspitId = :aspitId_02
+        )
 sql;
 
         $stmt = $this->prepare($sql);
@@ -1642,7 +1664,7 @@ sql;
     {
 
         $sql = <<<sql
-UPDATE WB_出勤者一覧2018 
+UPDATE WB_出勤者一覧2018
 SET
      WB_出勤者一覧2018.入店時間 = CASE WHEN ISNULL(B_勤怠実績F.出勤時間, '') <> ''
                                     THEN B_勤怠実績F.出勤時間
@@ -1658,29 +1680,29 @@ SET
                                          ELSE WB_出勤者一覧2018.退店時間
                                     END
                                END
-    ,WB_出勤者一覧2018.ステータス = CASE WHEN ISNULL(B_勤怠実績F.出勤時間, '') = '' AND ISNULL(B_勤怠実績F.退勤時間, '') = '' 
-                                      THEN WB_出勤者一覧2018.ステータス 
+    ,WB_出勤者一覧2018.ステータス = CASE WHEN ISNULL(B_勤怠実績F.出勤時間, '') = '' AND ISNULL(B_勤怠実績F.退勤時間, '') = ''
+                                      THEN WB_出勤者一覧2018.ステータス
                                       ELSE CASE WHEN ISNULL(B_勤怠実績F.退勤時間, '') = ''
-                                                THEN '勤務中' 
+                                                THEN '勤務中'
                                                 ELSE CASE WHEN WB_出勤者一覧2018.応援区分 = 0
                                                           THEN '退勤'
                                                           ELSE '他店勤務中'
                                                      END
                                            END
                                  END
-    ,WB_出勤者一覧2018.打刻区分 = CASE WHEN ISNULL(B_勤怠実績F.出勤時間, '') = '' AND ISNULL(B_勤怠実績F.退勤時間, '') = '' 
-                                    THEN WB_出勤者一覧2018.打刻区分 
+    ,WB_出勤者一覧2018.打刻区分 = CASE WHEN ISNULL(B_勤怠実績F.出勤時間, '') = '' AND ISNULL(B_勤怠実績F.退勤時間, '') = ''
+                                    THEN WB_出勤者一覧2018.打刻区分
                                     ELSE CASE WHEN ISNULL(B_勤怠実績F.退勤時間, '') = ''
                                               THEN CASE WHEN WB_出勤者一覧2018.応援区分 = 0
-                                                        THEN 0 
+                                                        THEN 0
                                                         ELSE 3
-                                                   END 
+                                                   END
                                               ELSE 4
                                          END
-                                END 
+                                END
 FROM WB_出勤者一覧2018
-LEFT JOIN B_勤怠実績F 
-ON 
+LEFT JOIN B_勤怠実績F
+ON
     B_勤怠実績F.企業CD = :kigyoCode_01
 AND WB_出勤者一覧2018.社員CD = B_勤怠実績F.社員CD
 AND WB_出勤者一覧2018.入力店舗CD = B_勤怠実績F.店舗CD
@@ -1689,14 +1711,14 @@ AND (
         WB_出勤者一覧2018.年月日 + ' ' + WB_出勤者一覧2018.打刻入店時間 = B_勤怠実績F.打刻出勤時間
         AND WB_出勤者一覧2018.入店時間 <> B_勤怠実績F.出勤時間
       )
-    OR 
+    OR
       (
         WB_出勤者一覧2018.年月日 + ' ' + WB_出勤者一覧2018.打刻退店時間 = B_勤怠実績F.打刻退勤時間
         AND WB_出勤者一覧2018.退店時間 <> B_勤怠実績F.退勤時間
       )
     )
-LEFT JOIN B_応援実績F 
-ON 
+LEFT JOIN B_応援実績F
+ON
     B_応援実績F.企業CD = :kigyoCode_02
 AND WB_出勤者一覧2018.社員CD = B_応援実績F.社員CD
 AND WB_出勤者一覧2018.入力店舗CD = B_応援実績F.店舗CD
@@ -1705,14 +1727,14 @@ AND (
         WB_出勤者一覧2018.年月日 + ' ' + WB_出勤者一覧2018.打刻入店時間 = B_応援実績F.打刻応援開始時間
         AND WB_出勤者一覧2018.入店時間 <> B_応援実績F.応援開始時間
       )
-    OR 
+    OR
       (
         WB_出勤者一覧2018.年月日 + ' ' + WB_出勤者一覧2018.打刻退店時間 = B_応援実績F.打刻応援終了時間
         AND WB_出勤者一覧2018.退店時間 <> B_応援実績F.応援終了時間
       )
     )
-    
-WHERE 
+
+WHERE
     WB_出勤者一覧2018.作成日時 = :serverDate
 AND WB_出勤者一覧2018.AspitID = :aspitId
 sql;
@@ -1738,14 +1760,14 @@ sql;
     {
 
         $sql = <<<sql
-UPDATE WB_出勤者一覧2018 
+UPDATE WB_出勤者一覧2018
 SET
      WB_出勤者一覧2018.応援区分 = CASE WHEN WB_出勤者一覧2018.入力店舗CD = WB_出勤者一覧2018.所属店舗CD
                                     THEN 0
-                                    ELSE 1 
-                               END 
+                                    ELSE 1
+                               END
 FROM WB_出勤者一覧2018
-WHERE 
+WHERE
     WB_出勤者一覧2018.作成日時 = :serverDate
 AND WB_出勤者一覧2018.AspitID = :aspitId
 sql;
@@ -1857,168 +1879,168 @@ sql;
      * @throws AspitDatabaseException
      */
     private function selectShiftTimeDataListByZero(string $kigyoCode
-        , string $tenpoCode
-        , string $today
-        , string $serverTime
-        , string $tomorrow
-        , string $yesterday
-        , string $shiftStartTime): array
+        , string                                          $tenpoCode
+        , string                                          $today
+        , string                                          $serverTime
+        , string                                          $tomorrow
+        , string                                          $yesterday
+        , string                                          $shiftStartTime): array
     {
         // 日付切り替え時刻が"00:00"
         $sql = <<<SQL
- SELECT 
-      E_人員配置F.社員CD 
-     ,M_社員.氏名 
-     ,CASE WHEN 
-                 CASE WHEN M_社員.新店舗開始日 > :targetDate_01 
-                         THEN M_社員.店舗CD 
-                         ELSE M_社員.新店舗CD 
-                 END = :tenpoCode_01 
-             THEN 0 
-             ELSE 1 
-      END AS 応援区分 
-     ,CASE WHEN (E_人員配置F.年月日 = :targetDate_02 AND E_人員配置F.出勤時間 < :systemTime_01 ) OR E_人員配置F.年月日 = :yesterday_01 
-             THEN :systemTime_02 
-             ELSE E_人員配置F.出勤時間 
-      END AS 出勤時間 
-     ,CASE WHEN ( 
-                     E_人員配置F.年月日 = :tomorrow_01 
-                 AND CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                             THEN CASE WHEN E_人員配置F.出勤時間 > E_人員配置F.退勤時間 
-                                         THEN '48:00' 
-                                         ELSE '24:00' 
-                                  END 
-                             ELSE CASE WHEN E_人員配置F.出勤時間 > E_人員配置F.退勤時間 
-                                         THEN CONVERT(VARCHAR,CONVERT(INT,LEFT(E_人員配置F.退勤時間, 2)) + 24) + ':' + RIGHT(E_人員配置F.退勤時間, 2) 
-                                         ELSE E_人員配置F.退勤時間 
-                                  END 
-                     END > :systemTime_03 
-                 ) 
-             OR ( 
-                     E_人員配置F.年月日 = :targetDate_03 
-                 AND E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                                                 THEN '24:00' 
-                                                 ELSE E_人員配置F.退勤時間 
-                                             END 
-                 AND E_人員配置F.退勤時間 > :systemTime_04 
-                 ) 
-             THEN :systemTime_05 
-             ELSE E_人員配置F.退勤時間 
-      END AS 退勤時間 
-     ,E_人員配置F.年月日 
-     ,DATEDIFF(DAY, E_人員配置F.年月日, :targetDate_04) AS 日付区分  
- FROM 
-     E_人員配置F 
- LEFT JOIN 
-     M_社員 
- ON 
-     E_人員配置F.企業CD = M_社員.企業CD 
- AND E_人員配置F.社員CD = M_社員.社員CD 
- LEFT JOIN 
-     M_従業員別応援先店舗 
- ON 
-     E_人員配置F.企業CD = M_従業員別応援先店舗.企業CD 
- AND E_人員配置F.社員CD = M_従業員別応援先店舗.社員CD 
- LEFT JOIN ( 
-     SELECT 
-          企業CD 
-         ,社員CD 
-         ,年月日 
-         ,MIN(CASE WHEN 出勤時間 >= '00:00' AND 出勤時間 < :shiftStartTime 
-                 THEN CONVERT(VARCHAR,CONVERT(INT,LEFT(出勤時間,2)) + 24) + ':' + RIGHT(出勤時間,2) 
-                 ELSE 出勤時間 
-          END) AS 最小出勤時間 
-     FROM 
-         E_人員配置F 
-     WHERE 
-         労働時間 > 0 
-     GROUP BY 
-          企業CD 
-         ,社員CD 
-         ,年月日 
- ) MIN_出勤時間 
- ON 
-     E_人員配置F.企業CD = MIN_出勤時間.企業CD 
- AND E_人員配置F.社員CD = MIN_出勤時間.社員CD 
- AND E_人員配置F.年月日 = MIN_出勤時間.年月日 
- WHERE 
-     E_人員配置F.企業CD = :kigyoCode 
- AND E_人員配置F.店舗CD = :tenpoCode_02 
- AND ( 
-         ( -- 当日分かつ、日付切替時間跨ぎデータ 
-             E_人員配置F.年月日 = :targetDate_05 AND E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' THEN '24:00' ELSE E_人員配置F.退勤時間 END 
-         ) 
-     OR ( -- 当日分かつ、退勤時間がログイン時間以上～日付切替時間以下データ 
-             E_人員配置F.年月日 = :targetDate_06 AND CASE WHEN E_人員配置F.退勤時間 = '00:00' THEN '24:00' ELSE E_人員配置F.退勤時間 END > :systemTime_06 
-         AND CASE WHEN E_人員配置F.退勤時間 = '00:00' THEN '24:00' ELSE E_人員配置F.退勤時間 END <= '24:00' 
-         ) 
-     OR ( -- 前日分かつ、日付切替時間跨ぎデータかつ退勤時間がログイン時間より大きい 
-             E_人員配置F.年月日 = :yesterday_02 
-         AND E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' THEN '24:00' ELSE E_人員配置F.退勤時間 END 
-         AND E_人員配置F.退勤時間 > :systemTime_07 ) 
-     OR ( -- 翌日分かつ、出勤時間が日付切替時間以上～ログイン時間未満 
-             E_人員配置F.年月日 = :tomorrow_02 
-         AND E_人員配置F.出勤時間 >= '00:00' AND E_人員配置F.出勤時間 < :systemTime_08 
-         ) 
-     ) 
- AND E_人員配置F.労働時間 > 0 
- AND ( 
-     CASE WHEN M_社員.新店舗開始日 > :targetDate_07 
-             THEN M_社員.店舗CD 
-             ELSE M_社員.新店舗CD 
-     END = :tenpoCode_03 
-     OR ( 
-             M_社員.応援区分 = 1 
-         AND CASE WHEN M_従業員別応援先店舗.応援先店舗CD IS NOT NULL 
-                     THEN M_従業員別応援先店舗.応援先店舗CD 
-                     ELSE :tenpoCode_04 
-             END = :tenpoCode_05 
-         ) 
-     ) 
- ORDER BY  
-      CASE WHEN 
-             CASE WHEN M_社員.新店舗開始日 > :targetDate_08 
-                     THEN M_社員.店舗CD 
-                     ELSE M_社員.新店舗CD 
-             END = :tenpoCode_06 
-         THEN 0 
-         ELSE 1 
-      END 
-     ,CASE WHEN 
-             CASE WHEN M_社員.新店舗開始日 > :targetDate_09 
-                     THEN M_社員.店舗CD 
-                     ELSE M_社員.新店舗CD 
-             END = :tenpoCode_07 
-         THEN M_社員.社員区分 
-         ELSE 1 
-      END 
-     ,CASE WHEN 
-             CASE WHEN M_社員.新店舗開始日 > :targetDate_10 
-                     THEN M_社員.店舗CD 
-                     ELSE M_社員.新店舗CD 
-             END = :tenpoCode_08 
-         THEN CASE WHEN M_社員.新店舗開始日 > :targetDate_11 
-                     THEN M_社員.部署CD 
-                     ELSE M_社員.新部署CD 
-              END 
-         ELSE 1 
-      END 
-     ,CASE WHEN 
-             CASE WHEN M_社員.新店舗開始日 > :targetDate_12 
-                     THEN M_社員.店舗CD 
-                     ELSE M_社員.新店舗CD 
-             END = :tenpoCode_09 
-         THEN M_社員.社員CD 
-         ELSE 1 
-      END 
-     ,CASE WHEN 
-             CASE WHEN M_社員.新店舗開始日 > :targetDate_13 
-                     THEN M_社員.店舗CD 
-                     ELSE M_社員.新店舗CD 
-             END = :tenpoCode_10 
-         THEN '0' 
-         ELSE M_社員.ｶﾅ氏名 
-     END 
+ SELECT
+      E_人員配置F.社員CD
+     ,M_社員.氏名
+     ,CASE WHEN
+                 CASE WHEN M_社員.新店舗開始日 > :targetDate_01
+                         THEN M_社員.店舗CD
+                         ELSE M_社員.新店舗CD
+                 END = :tenpoCode_01
+             THEN 0
+             ELSE 1
+      END AS 応援区分
+     ,CASE WHEN (E_人員配置F.年月日 = :targetDate_02 AND E_人員配置F.出勤時間 < :systemTime_01 ) OR E_人員配置F.年月日 = :yesterday_01
+             THEN :systemTime_02
+             ELSE E_人員配置F.出勤時間
+      END AS 出勤時間
+     ,CASE WHEN (
+                     E_人員配置F.年月日 = :tomorrow_01
+                 AND CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                             THEN CASE WHEN E_人員配置F.出勤時間 > E_人員配置F.退勤時間
+                                         THEN '48:00'
+                                         ELSE '24:00'
+                                  END
+                             ELSE CASE WHEN E_人員配置F.出勤時間 > E_人員配置F.退勤時間
+                                         THEN CONVERT(VARCHAR,CONVERT(INT,LEFT(E_人員配置F.退勤時間, 2)) + 24) + ':' + RIGHT(E_人員配置F.退勤時間, 2)
+                                         ELSE E_人員配置F.退勤時間
+                                  END
+                     END > :systemTime_03
+                 )
+             OR (
+                     E_人員配置F.年月日 = :targetDate_03
+                 AND E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                                                 THEN '24:00'
+                                                 ELSE E_人員配置F.退勤時間
+                                             END
+                 AND E_人員配置F.退勤時間 > :systemTime_04
+                 )
+             THEN :systemTime_05
+             ELSE E_人員配置F.退勤時間
+      END AS 退勤時間
+     ,E_人員配置F.年月日
+     ,DATEDIFF(DAY, E_人員配置F.年月日, :targetDate_04) AS 日付区分
+ FROM
+     E_人員配置F
+ LEFT JOIN
+     M_社員
+ ON
+     E_人員配置F.企業CD = M_社員.企業CD
+ AND E_人員配置F.社員CD = M_社員.社員CD
+ LEFT JOIN
+     M_従業員別応援先店舗
+ ON
+     E_人員配置F.企業CD = M_従業員別応援先店舗.企業CD
+ AND E_人員配置F.社員CD = M_従業員別応援先店舗.社員CD
+ LEFT JOIN (
+     SELECT
+          企業CD
+         ,社員CD
+         ,年月日
+         ,MIN(CASE WHEN 出勤時間 >= '00:00' AND 出勤時間 < :shiftStartTime
+                 THEN CONVERT(VARCHAR,CONVERT(INT,LEFT(出勤時間,2)) + 24) + ':' + RIGHT(出勤時間,2)
+                 ELSE 出勤時間
+          END) AS 最小出勤時間
+     FROM
+         E_人員配置F
+     WHERE
+         労働時間 > 0
+     GROUP BY
+          企業CD
+         ,社員CD
+         ,年月日
+ ) MIN_出勤時間
+ ON
+     E_人員配置F.企業CD = MIN_出勤時間.企業CD
+ AND E_人員配置F.社員CD = MIN_出勤時間.社員CD
+ AND E_人員配置F.年月日 = MIN_出勤時間.年月日
+ WHERE
+     E_人員配置F.企業CD = :kigyoCode
+ AND E_人員配置F.店舗CD = :tenpoCode_02
+ AND (
+         ( -- 当日分かつ、日付切替時間跨ぎデータ
+             E_人員配置F.年月日 = :targetDate_05 AND E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' THEN '24:00' ELSE E_人員配置F.退勤時間 END
+         )
+     OR ( -- 当日分かつ、退勤時間がログイン時間以上～日付切替時間以下データ
+             E_人員配置F.年月日 = :targetDate_06 AND CASE WHEN E_人員配置F.退勤時間 = '00:00' THEN '24:00' ELSE E_人員配置F.退勤時間 END > :systemTime_06
+         AND CASE WHEN E_人員配置F.退勤時間 = '00:00' THEN '24:00' ELSE E_人員配置F.退勤時間 END <= '24:00'
+         )
+     OR ( -- 前日分かつ、日付切替時間跨ぎデータかつ退勤時間がログイン時間より大きい
+             E_人員配置F.年月日 = :yesterday_02
+         AND E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' THEN '24:00' ELSE E_人員配置F.退勤時間 END
+         AND E_人員配置F.退勤時間 > :systemTime_07 )
+     OR ( -- 翌日分かつ、出勤時間が日付切替時間以上～ログイン時間未満
+             E_人員配置F.年月日 = :tomorrow_02
+         AND E_人員配置F.出勤時間 >= '00:00' AND E_人員配置F.出勤時間 < :systemTime_08
+         )
+     )
+ AND E_人員配置F.労働時間 > 0
+ AND (
+     CASE WHEN M_社員.新店舗開始日 > :targetDate_07
+             THEN M_社員.店舗CD
+             ELSE M_社員.新店舗CD
+     END = :tenpoCode_03
+     OR (
+             M_社員.応援区分 = 1
+         AND CASE WHEN M_従業員別応援先店舗.応援先店舗CD IS NOT NULL
+                     THEN M_従業員別応援先店舗.応援先店舗CD
+                     ELSE :tenpoCode_04
+             END = :tenpoCode_05
+         )
+     )
+ ORDER BY
+      CASE WHEN
+             CASE WHEN M_社員.新店舗開始日 > :targetDate_08
+                     THEN M_社員.店舗CD
+                     ELSE M_社員.新店舗CD
+             END = :tenpoCode_06
+         THEN 0
+         ELSE 1
+      END
+     ,CASE WHEN
+             CASE WHEN M_社員.新店舗開始日 > :targetDate_09
+                     THEN M_社員.店舗CD
+                     ELSE M_社員.新店舗CD
+             END = :tenpoCode_07
+         THEN M_社員.社員区分
+         ELSE 1
+      END
+     ,CASE WHEN
+             CASE WHEN M_社員.新店舗開始日 > :targetDate_10
+                     THEN M_社員.店舗CD
+                     ELSE M_社員.新店舗CD
+             END = :tenpoCode_08
+         THEN CASE WHEN M_社員.新店舗開始日 > :targetDate_11
+                     THEN M_社員.部署CD
+                     ELSE M_社員.新部署CD
+              END
+         ELSE 1
+      END
+     ,CASE WHEN
+             CASE WHEN M_社員.新店舗開始日 > :targetDate_12
+                     THEN M_社員.店舗CD
+                     ELSE M_社員.新店舗CD
+             END = :tenpoCode_09
+         THEN M_社員.社員CD
+         ELSE 1
+      END
+     ,CASE WHEN
+             CASE WHEN M_社員.新店舗開始日 > :targetDate_13
+                     THEN M_社員.店舗CD
+                     ELSE M_社員.新店舗CD
+             END = :tenpoCode_10
+         THEN '0'
+         ELSE M_社員.ｶﾅ氏名
+     END
 SQL;
 
         $stmt = $this->prepare($sql);
@@ -2058,337 +2080,337 @@ SQL;
      * @throws AspitDatabaseException
      */
     private function selectShiftTimeDataListByOther(string $kigyoCode
-        , string $tenpoCode
-        , string $today
-        , string $serverTime
-        , string $tomorrow
-        , string $yesterday
-        , string $shiftStartTime
-        , string $changeOverTime): array
+        , string                                           $tenpoCode
+        , string                                           $today
+        , string                                           $serverTime
+        , string                                           $tomorrow
+        , string                                           $yesterday
+        , string                                           $shiftStartTime
+        , string                                           $changeOverTime): array
     {
         $serverTime24p = (string)(substr($serverTime, 0, 2) + 24) . ":" . substr($serverTime, 3, 2);
         $changeOverTime24p = (string)(substr($changeOverTime, 0, 2) + 24) . ":" . substr($changeOverTime, 3, 2);
 
         // 日付切り替え時刻が"00:00"以外
         $sql = <<<sql
- SELECT 
-      E_人員配置F.社員CD 
-     ,M_社員.氏名 
-     ,CASE WHEN 
-                 CASE WHEN M_社員.新店舗開始日 > :targetDate_01 
-                         THEN M_社員.店舗CD 
-                         ELSE M_社員.新店舗CD 
-                 END = :tenpoCode_01 
-             THEN 0 
-             ELSE 1 
-      END AS 応援区分 
-     ,CASE WHEN ( 
-                     E_人員配置F.年月日 = :targetDate_02 
-                 AND E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :systemTime_01 
-                                                 THEN :systemTime24p_01 
-                                                 ELSE :systemTime_02 
-                                             END 
-                 AND CASE WHEN E_人員配置F.出勤時間 > :systemTime_03 
-                             THEN :systemTime24p_02 
-                             ELSE :systemTime_04 
-                     END <  
-                     CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                                                             THEN '24:00' 
-                                                             ELSE E_人員配置F.退勤時間 
-                                                      END 
+ SELECT
+      E_人員配置F.社員CD
+     ,M_社員.氏名
+     ,CASE WHEN
+                 CASE WHEN M_社員.新店舗開始日 > :targetDate_01
+                         THEN M_社員.店舗CD
+                         ELSE M_社員.新店舗CD
+                 END = :tenpoCode_01
+             THEN 0
+             ELSE 1
+      END AS 応援区分
+     ,CASE WHEN (
+                     E_人員配置F.年月日 = :targetDate_02
+                 AND E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :systemTime_01
+                                                 THEN :systemTime24p_01
+                                                 ELSE :systemTime_02
+                                             END
+                 AND CASE WHEN E_人員配置F.出勤時間 > :systemTime_03
+                             THEN :systemTime24p_02
+                             ELSE :systemTime_04
+                     END <
+                     CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                                                             THEN '24:00'
+                                                             ELSE E_人員配置F.退勤時間
+                                                      END
                          THEN :replaceSql1
-                         ELSE :replaceSql2 
-                     END 
-                 AND NOT ( 
-                         E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_01 
-                                                     THEN :changeOverTime24p_01 
-                                                     ELSE :changeOverTime_02 
-                                                 END 
-                     AND CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_03 
-                                 THEN :changeOverTime24p_02 
-                                 ELSE :changeOverTime_04 
-                         END <=  
-                         CASE WHEN E_人員配置F.出勤時間 > :systemTime_05 
-                                 THEN :systemTime24p_03 
-                                 ELSE :systemTime_06 
-                         END 
-                     ) 
-                 ) 
-                 OR E_人員配置F.年月日 = :yesterday_01 
-             THEN :systemTime_07 
-             ELSE E_人員配置F.出勤時間 
-      END AS 出勤時間 
-     ,CASE WHEN ( 
-                         E_人員配置F.年月日 = :tomorrow_01 
-                     AND E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :systemTime_08 
-                                                     THEN :systemTime24p_04 
-                                                     ELSE :systemTime_09 
-                                                 END 
-                     AND CASE WHEN E_人員配置F.出勤時間 > :systemTime_10 
-                                 THEN :systemTime24p_05 
-                                 ELSE :systemTime_11 
-                         END <  
-                         CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                                                                 THEN '24:00' 
-                                                                 ELSE E_人員配置F.退勤時間 
-                                                          END 
-                              THEN :replaceSql1 
-                              ELSE :replaceSql2 
-                         END 
-                 ) OR ( 
-                         E_人員配置F.年月日 = :targetDate_03 
-                     AND ( 
-                             E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :systemTime_12 
-                                                          THEN :systemTime24p_06 
-                                                          ELSE :systemTime_13 
-                                                     END 
-                         AND CASE WHEN E_人員配置F.出勤時間 > :systemTime_14 
-                                  THEN :systemTime24p_07 
-                                  ELSE :systemTime_15 
-                             END <  
-                             CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                                                                   THEN '24:00' 
-                                                                   ELSE E_人員配置F.退勤時間 
-                                                              END 
-                                  THEN :replaceSql1 
-                                  ELSE :replaceSql2  
-                             END 
-                         )  
-                     AND ( 
-                             E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_05 
-                                                         THEN :changeOverTime24p_03 
-                                                         ELSE :changeOverTime_06 
-                                                     END 
-                         AND CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_07 
-                                  THEN :changeOverTime24p_04 
-                                  ELSE :changeOverTime_08 
-                             END < CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                                                                         THEN '24:00' 
-                                                                         ELSE E_人員配置F.退勤時間 
-                                                                     END 
-                                         THEN :replaceSql1 
-                                         ELSE :replaceSql2 
-                                 END 
-                         ) 
-                     AND ( 
-                             E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_09 
-                                                         THEN :changeOverTime24p_05 
-                                                         ELSE :changeOverTime_10 
-                                                     END 
-                         AND CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_11 
-                                  THEN :changeOverTime24p_06 
-                                  ELSE :changeOverTime_12 
-                             END <= CASE WHEN E_人員配置F.出勤時間 > :systemTime_16 
-                                         THEN :systemTime24p_08 
-                                         ELSE :systemTime_17 
-                                     END 
-                         ) 
-                 ) OR ( 
-                         E_人員配置F.年月日 = :yesterday_02 
-                     AND E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                                                                                      THEN '24:00' 
-                                                                                      ELSE E_人員配置F.退勤時間 
-                                                                                 END 
-                                                     THEN :replaceSql1 
-                                                     ELSE :replaceSql2 
-                                                 END 
-                     AND CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                                                               THEN '24:00' 
-                                                               ELSE E_人員配置F.退勤時間 
-                                                          END 
-                             THEN :replaceSql1 
-                             ELSE :replaceSql2 
-                         END <=  
-                         CASE WHEN E_人員配置F.出勤時間 > :systemTime_18 
-                              THEN CASE WHEN :systemTime_19 = '00:00' 
-                                         THEN '24:00' 
-                                         ELSE :systemTime24p_09 
-                                    END 
-                              ELSE CASE WHEN :systemTime_20 = '00:00' 
-                                        THEN '24:00' 
-                                        ELSE :systemTime_21 
-                                   END 
-                              END 
-                 ) 
-           THEN :systemTime_22 
-           ELSE E_人員配置F.退勤時間 
-      END AS 退勤時間 
-     ,E_人員配置F.年月日 
-     ,DATEDIFF(DAY, E_人員配置F.年月日, :targetDate_04 ) AS 日付区分 
- FROM 
-     E_人員配置F 
- LEFT JOIN 
-     M_社員 
- ON 
-     E_人員配置F.企業CD = M_社員.企業CD 
- AND E_人員配置F.社員CD = M_社員.社員CD 
- LEFT JOIN 
-     M_従業員別応援先店舗 
- ON 
-     E_人員配置F.企業CD = M_従業員別応援先店舗.企業CD 
- AND E_人員配置F.社員CD = M_従業員別応援先店舗.社員CD 
- LEFT JOIN ( 
-     SELECT 
-          企業CD 
-         ,社員CD 
-         ,年月日 
-         ,MIN(CASE WHEN 出勤時間 >= '00:00' AND 出勤時間 < :shiftStartTime 
-                 THEN CONVERT(VARCHAR,CONVERT(INT,LEFT(出勤時間,2)) + 24) + ':' + RIGHT(出勤時間,2) 
-                 ELSE 出勤時間 
-          END) AS 最小出勤時間 
-     FROM 
-         E_人員配置F 
-     WHERE 
-         労働時間 > 0 
-     GROUP BY 
-          企業CD 
-         ,社員CD 
-         ,年月日 
- ) MIN_出勤時間 
- ON 
-     E_人員配置F.企業CD = MIN_出勤時間.企業CD 
- AND E_人員配置F.社員CD = MIN_出勤時間.社員CD 
- AND E_人員配置F.年月日 = MIN_出勤時間.年月日 
- WHERE 
-     E_人員配置F.企業CD = :kigyoCode 
- AND E_人員配置F.店舗CD = :tenpoCode_02 
- AND ( 
-         ( -- 当日分かつ、日付切替時間跨ぎデータ 
-                 E_人員配置F.年月日 = :targetDate_05 
-             AND E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_13 
-                                             THEN :changeOverTime24p_07 
-                                             ELSE :changeOverTime_14 
-                                         END 
-             AND CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_15 
-                      THEN :changeOverTime24p_08 
-                      ELSE :changeOverTime_16 
-                 END < 
-                 CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                                                       THEN '24:00' 
-                                                       ELSE E_人員配置F.退勤時間 
-                                                 END 
-                      THEN :replaceSql1 
-                      ELSE :replaceSql2 
-                 END 
-         ) OR ( -- 当日分かつ、退勤時間がログイン時間以上～日付切替時間以下データ 
-                 E_人員配置F.年月日 = :targetDate_06 
-             AND :systemTime_23 <= CASE WHEN :systemTime_24 > CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                                                                                 THEN '24:00' 
-                                                                                 ELSE E_人員配置F.退勤時間 
-                                                                             END 
-                                               THEN :replaceSql1 
-                                               ELSE :replaceSql2 
-                                         END 
-             AND CASE WHEN :systemTime_25 > CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                                                        THEN '24:00' 
-                                                        ELSE E_人員配置F.退勤時間 
-                                                   END 
-                     THEN :replaceSql1 
-                     ELSE :replaceSql2 
-                 END <=  
-                 CASE WHEN :systemTime_26 >= :changeOverTime_17 
-                      THEN :changeOverTime24p_09 
-                      ELSE :changeOverTime_18 
-                 END 
-         ) OR ( -- 前日分かつ、日付切替時間跨ぎデータ 
-                 E_人員配置F.年月日 = :yesterday_03 
-             AND E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_19 
-                                             THEN :changeOverTime24p_10 
-                                             ELSE :changeOverTime_20 
-                                        END 
-             AND CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_21 
-                      THEN :changeOverTime24p_11 
-                      ELSE :changeOverTime_22 
-                 END <  
-                 CASE WHEN E_人員配置F.出勤時間 > :systemTime_27 
-                      THEN :systemTime24p_10 
-                      ELSE :systemTime_28 
-                 END 
-             AND CASE WHEN E_人員配置F.出勤時間 > :systemTime_29 
-                      THEN :systemTime24p_11 
-                      ELSE :systemTime_30 
-                 END < 
-                 CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00' 
-                                                       THEN '24:00' 
-                                                       ELSE E_人員配置F.退勤時間 
-                                                  END 
-                     THEN :replaceSql1 
-                     ELSE :replaceSql2 
-                 END 
-         ) OR ( -- 翌日分データ 
-                 E_人員配置F.年月日 = :tomorrow_02 
-             AND :changeOverTime_23 <= CASE WHEN :changeOverTime_24 > E_人員配置F.出勤時間 
-                                                   THEN CONVERT(VARCHAR,CONVERT(INT,LEFT(E_人員配置F.出勤時間, 2)) + 24) + ':' + RIGHT(E_人員配置F.出勤時間, 2) 
-                                                   ELSE E_人員配置F.出勤時間  
-                                              END 
-             AND CASE WHEN :changeOverTime_25 > E_人員配置F.出勤時間 
-                      THEN CONVERT(VARCHAR,CONVERT(INT,LEFT(E_人員配置F.出勤時間, 2)) + 24) + ':' + RIGHT(E_人員配置F.出勤時間, 2) 
-                      ELSE E_人員配置F.出勤時間  
-                 END < 
-                 CASE WHEN :changeOverTime_26 > :systemTime_31 
-                      THEN :systemTime24p_12 
-                      ELSE :systemTime_32 
-                 END  
-         ) 
-     ) 
- AND E_人員配置F.労働時間 > 0 
- AND ( 
-     CASE WHEN M_社員.新店舗開始日 > :targetDate_07 
-             THEN M_社員.店舗CD 
-             ELSE M_社員.新店舗CD 
-     END = :tenpoCode_03 
-     OR ( 
-             M_社員.応援区分 = 1 
-         AND CASE WHEN M_従業員別応援先店舗.応援先店舗CD IS NOT NULL 
-                     THEN M_従業員別応援先店舗.応援先店舗CD 
-                     ELSE :tenpoCode_04 
-             END = :tenpoCode_05 
-         ) 
-     ) 
- ORDER BY  
-      CASE WHEN 
-             CASE WHEN M_社員.新店舗開始日 > :targetDate_08 
-                     THEN M_社員.店舗CD 
-                     ELSE M_社員.新店舗CD 
-             END = :tenpoCode_06 
-         THEN 0 
-         ELSE 1 
-      END 
-     ,CASE WHEN 
-             CASE WHEN M_社員.新店舗開始日 > :targetDate_09 
-                     THEN M_社員.店舗CD 
-                     ELSE M_社員.新店舗CD 
-             END = :tenpoCode_07 
-         THEN M_社員.社員区分 
-         ELSE 1 
-      END 
-     ,CASE WHEN 
-             CASE WHEN M_社員.新店舗開始日 > :targetDate_10 
-                     THEN M_社員.店舗CD 
-                     ELSE M_社員.新店舗CD 
-             END = :tenpoCode_08 
-         THEN CASE WHEN M_社員.新店舗開始日 > :targetDate_11 
-                     THEN M_社員.部署CD 
-                     ELSE M_社員.新部署CD 
-              END 
-         ELSE 1 
-      END 
-     ,CASE WHEN 
-             CASE WHEN M_社員.新店舗開始日 > :targetDate_12 
-                     THEN M_社員.店舗CD 
-                     ELSE M_社員.新店舗CD 
-             END = :tenpoCode_09 
-         THEN M_社員.社員CD 
-         ELSE 1 
-      END 
-     ,CASE WHEN 
-             CASE WHEN M_社員.新店舗開始日 > :targetDate_13 
-                     THEN M_社員.店舗CD 
-                     ELSE M_社員.新店舗CD 
-             END = :tenpoCode_10 
-         THEN '0' 
-         ELSE M_社員.ｶﾅ氏名 
-     END 
+                         ELSE :replaceSql2
+                     END
+                 AND NOT (
+                         E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_01
+                                                     THEN :changeOverTime24p_01
+                                                     ELSE :changeOverTime_02
+                                                 END
+                     AND CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_03
+                                 THEN :changeOverTime24p_02
+                                 ELSE :changeOverTime_04
+                         END <=
+                         CASE WHEN E_人員配置F.出勤時間 > :systemTime_05
+                                 THEN :systemTime24p_03
+                                 ELSE :systemTime_06
+                         END
+                     )
+                 )
+                 OR E_人員配置F.年月日 = :yesterday_01
+             THEN :systemTime_07
+             ELSE E_人員配置F.出勤時間
+      END AS 出勤時間
+     ,CASE WHEN (
+                         E_人員配置F.年月日 = :tomorrow_01
+                     AND E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :systemTime_08
+                                                     THEN :systemTime24p_04
+                                                     ELSE :systemTime_09
+                                                 END
+                     AND CASE WHEN E_人員配置F.出勤時間 > :systemTime_10
+                                 THEN :systemTime24p_05
+                                 ELSE :systemTime_11
+                         END <
+                         CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                                                                 THEN '24:00'
+                                                                 ELSE E_人員配置F.退勤時間
+                                                          END
+                              THEN :replaceSql1
+                              ELSE :replaceSql2
+                         END
+                 ) OR (
+                         E_人員配置F.年月日 = :targetDate_03
+                     AND (
+                             E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :systemTime_12
+                                                          THEN :systemTime24p_06
+                                                          ELSE :systemTime_13
+                                                     END
+                         AND CASE WHEN E_人員配置F.出勤時間 > :systemTime_14
+                                  THEN :systemTime24p_07
+                                  ELSE :systemTime_15
+                             END <
+                             CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                                                                   THEN '24:00'
+                                                                   ELSE E_人員配置F.退勤時間
+                                                              END
+                                  THEN :replaceSql1
+                                  ELSE :replaceSql2
+                             END
+                         )
+                     AND (
+                             E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_05
+                                                         THEN :changeOverTime24p_03
+                                                         ELSE :changeOverTime_06
+                                                     END
+                         AND CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_07
+                                  THEN :changeOverTime24p_04
+                                  ELSE :changeOverTime_08
+                             END < CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                                                                         THEN '24:00'
+                                                                         ELSE E_人員配置F.退勤時間
+                                                                     END
+                                         THEN :replaceSql1
+                                         ELSE :replaceSql2
+                                 END
+                         )
+                     AND (
+                             E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_09
+                                                         THEN :changeOverTime24p_05
+                                                         ELSE :changeOverTime_10
+                                                     END
+                         AND CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_11
+                                  THEN :changeOverTime24p_06
+                                  ELSE :changeOverTime_12
+                             END <= CASE WHEN E_人員配置F.出勤時間 > :systemTime_16
+                                         THEN :systemTime24p_08
+                                         ELSE :systemTime_17
+                                     END
+                         )
+                 ) OR (
+                         E_人員配置F.年月日 = :yesterday_02
+                     AND E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                                                                                      THEN '24:00'
+                                                                                      ELSE E_人員配置F.退勤時間
+                                                                                 END
+                                                     THEN :replaceSql1
+                                                     ELSE :replaceSql2
+                                                 END
+                     AND CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                                                               THEN '24:00'
+                                                               ELSE E_人員配置F.退勤時間
+                                                          END
+                             THEN :replaceSql1
+                             ELSE :replaceSql2
+                         END <=
+                         CASE WHEN E_人員配置F.出勤時間 > :systemTime_18
+                              THEN CASE WHEN :systemTime_19 = '00:00'
+                                         THEN '24:00'
+                                         ELSE :systemTime24p_09
+                                    END
+                              ELSE CASE WHEN :systemTime_20 = '00:00'
+                                        THEN '24:00'
+                                        ELSE :systemTime_21
+                                   END
+                              END
+                 )
+           THEN :systemTime_22
+           ELSE E_人員配置F.退勤時間
+      END AS 退勤時間
+     ,E_人員配置F.年月日
+     ,DATEDIFF(DAY, E_人員配置F.年月日, :targetDate_04 ) AS 日付区分
+ FROM
+     E_人員配置F
+ LEFT JOIN
+     M_社員
+ ON
+     E_人員配置F.企業CD = M_社員.企業CD
+ AND E_人員配置F.社員CD = M_社員.社員CD
+ LEFT JOIN
+     M_従業員別応援先店舗
+ ON
+     E_人員配置F.企業CD = M_従業員別応援先店舗.企業CD
+ AND E_人員配置F.社員CD = M_従業員別応援先店舗.社員CD
+ LEFT JOIN (
+     SELECT
+          企業CD
+         ,社員CD
+         ,年月日
+         ,MIN(CASE WHEN 出勤時間 >= '00:00' AND 出勤時間 < :shiftStartTime
+                 THEN CONVERT(VARCHAR,CONVERT(INT,LEFT(出勤時間,2)) + 24) + ':' + RIGHT(出勤時間,2)
+                 ELSE 出勤時間
+          END) AS 最小出勤時間
+     FROM
+         E_人員配置F
+     WHERE
+         労働時間 > 0
+     GROUP BY
+          企業CD
+         ,社員CD
+         ,年月日
+ ) MIN_出勤時間
+ ON
+     E_人員配置F.企業CD = MIN_出勤時間.企業CD
+ AND E_人員配置F.社員CD = MIN_出勤時間.社員CD
+ AND E_人員配置F.年月日 = MIN_出勤時間.年月日
+ WHERE
+     E_人員配置F.企業CD = :kigyoCode
+ AND E_人員配置F.店舗CD = :tenpoCode_02
+ AND (
+         ( -- 当日分かつ、日付切替時間跨ぎデータ
+                 E_人員配置F.年月日 = :targetDate_05
+             AND E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_13
+                                             THEN :changeOverTime24p_07
+                                             ELSE :changeOverTime_14
+                                         END
+             AND CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_15
+                      THEN :changeOverTime24p_08
+                      ELSE :changeOverTime_16
+                 END <
+                 CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                                                       THEN '24:00'
+                                                       ELSE E_人員配置F.退勤時間
+                                                 END
+                      THEN :replaceSql1
+                      ELSE :replaceSql2
+                 END
+         ) OR ( -- 当日分かつ、退勤時間がログイン時間以上～日付切替時間以下データ
+                 E_人員配置F.年月日 = :targetDate_06
+             AND :systemTime_23 <= CASE WHEN :systemTime_24 > CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                                                                                 THEN '24:00'
+                                                                                 ELSE E_人員配置F.退勤時間
+                                                                             END
+                                               THEN :replaceSql1
+                                               ELSE :replaceSql2
+                                         END
+             AND CASE WHEN :systemTime_25 > CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                                                        THEN '24:00'
+                                                        ELSE E_人員配置F.退勤時間
+                                                   END
+                     THEN :replaceSql1
+                     ELSE :replaceSql2
+                 END <=
+                 CASE WHEN :systemTime_26 >= :changeOverTime_17
+                      THEN :changeOverTime24p_09
+                      ELSE :changeOverTime_18
+                 END
+         ) OR ( -- 前日分かつ、日付切替時間跨ぎデータ
+                 E_人員配置F.年月日 = :yesterday_03
+             AND E_人員配置F.出勤時間 < CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_19
+                                             THEN :changeOverTime24p_10
+                                             ELSE :changeOverTime_20
+                                        END
+             AND CASE WHEN E_人員配置F.出勤時間 > :changeOverTime_21
+                      THEN :changeOverTime24p_11
+                      ELSE :changeOverTime_22
+                 END <
+                 CASE WHEN E_人員配置F.出勤時間 > :systemTime_27
+                      THEN :systemTime24p_10
+                      ELSE :systemTime_28
+                 END
+             AND CASE WHEN E_人員配置F.出勤時間 > :systemTime_29
+                      THEN :systemTime24p_11
+                      ELSE :systemTime_30
+                 END <
+                 CASE WHEN E_人員配置F.出勤時間 > CASE WHEN E_人員配置F.退勤時間 = '00:00'
+                                                       THEN '24:00'
+                                                       ELSE E_人員配置F.退勤時間
+                                                  END
+                     THEN :replaceSql1
+                     ELSE :replaceSql2
+                 END
+         ) OR ( -- 翌日分データ
+                 E_人員配置F.年月日 = :tomorrow_02
+             AND :changeOverTime_23 <= CASE WHEN :changeOverTime_24 > E_人員配置F.出勤時間
+                                                   THEN CONVERT(VARCHAR,CONVERT(INT,LEFT(E_人員配置F.出勤時間, 2)) + 24) + ':' + RIGHT(E_人員配置F.出勤時間, 2)
+                                                   ELSE E_人員配置F.出勤時間
+                                              END
+             AND CASE WHEN :changeOverTime_25 > E_人員配置F.出勤時間
+                      THEN CONVERT(VARCHAR,CONVERT(INT,LEFT(E_人員配置F.出勤時間, 2)) + 24) + ':' + RIGHT(E_人員配置F.出勤時間, 2)
+                      ELSE E_人員配置F.出勤時間
+                 END <
+                 CASE WHEN :changeOverTime_26 > :systemTime_31
+                      THEN :systemTime24p_12
+                      ELSE :systemTime_32
+                 END
+         )
+     )
+ AND E_人員配置F.労働時間 > 0
+ AND (
+     CASE WHEN M_社員.新店舗開始日 > :targetDate_07
+             THEN M_社員.店舗CD
+             ELSE M_社員.新店舗CD
+     END = :tenpoCode_03
+     OR (
+             M_社員.応援区分 = 1
+         AND CASE WHEN M_従業員別応援先店舗.応援先店舗CD IS NOT NULL
+                     THEN M_従業員別応援先店舗.応援先店舗CD
+                     ELSE :tenpoCode_04
+             END = :tenpoCode_05
+         )
+     )
+ ORDER BY
+      CASE WHEN
+             CASE WHEN M_社員.新店舗開始日 > :targetDate_08
+                     THEN M_社員.店舗CD
+                     ELSE M_社員.新店舗CD
+             END = :tenpoCode_06
+         THEN 0
+         ELSE 1
+      END
+     ,CASE WHEN
+             CASE WHEN M_社員.新店舗開始日 > :targetDate_09
+                     THEN M_社員.店舗CD
+                     ELSE M_社員.新店舗CD
+             END = :tenpoCode_07
+         THEN M_社員.社員区分
+         ELSE 1
+      END
+     ,CASE WHEN
+             CASE WHEN M_社員.新店舗開始日 > :targetDate_10
+                     THEN M_社員.店舗CD
+                     ELSE M_社員.新店舗CD
+             END = :tenpoCode_08
+         THEN CASE WHEN M_社員.新店舗開始日 > :targetDate_11
+                     THEN M_社員.部署CD
+                     ELSE M_社員.新部署CD
+              END
+         ELSE 1
+      END
+     ,CASE WHEN
+             CASE WHEN M_社員.新店舗開始日 > :targetDate_12
+                     THEN M_社員.店舗CD
+                     ELSE M_社員.新店舗CD
+             END = :tenpoCode_09
+         THEN M_社員.社員CD
+         ELSE 1
+      END
+     ,CASE WHEN
+             CASE WHEN M_社員.新店舗開始日 > :targetDate_13
+                     THEN M_社員.店舗CD
+                     ELSE M_社員.新店舗CD
+             END = :tenpoCode_10
+         THEN '0'
+         ELSE M_社員.ｶﾅ氏名
+     END
 sql;
         // SQL置換
         $replaceSql1 = " CASE WHEN E_人員配置F.退勤時間 = '00:00' THEN '48:00' ELSE CONVERT(VARCHAR,CONVERT(INT,LEFT(E_人員配置F.退勤時間, 2)) + 24) + ':' + RIGHT(E_人員配置F.退勤時間, 2) END ";
@@ -2474,8 +2496,8 @@ SQL;
         $sql = <<<SQL
 SELECT
       処理ｽﾃｰﾀｽ AS StatusCode
-     ,保存先ﾌｧｲﾙﾊﾟｽ AS FilePath 
-     ,ﾌｧｲﾙ名称 AS FileName 
+     ,保存先ﾌｧｲﾙﾊﾟｽ AS FilePath
+     ,ﾌｧｲﾙ名称 AS FileName
 FROM L_勤怠実績一覧表_履歴ログ
 WHERE
     処理ID = :execId
