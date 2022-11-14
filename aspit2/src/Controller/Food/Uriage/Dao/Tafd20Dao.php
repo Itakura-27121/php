@@ -210,6 +210,7 @@ SELECT
 ,[明細件数]
 ,[明細金額]
 ,[備考]
+,[登録日付]
  FROM
 (SELECT
  [カテゴリID]
@@ -226,6 +227,7 @@ SELECT
 ,[明細件数]
 ,[明細金額]
 ,[備考]
+,[登録日付]
  FROM [A_営業日報内訳明細] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode_1
  AND [店舗CD] = :tenpoCode_1
@@ -247,6 +249,7 @@ SELECT
 ,NULL AS [明細件数]
 ,NULL AS [明細金額]
 ,'' AS [備考]
+,'' AS [登録日付]
  FROM
 (SELECT DISTINCT
  [企業CD]
@@ -314,6 +317,7 @@ SELECT
 ,[M_営業日報内訳カテゴリ].[名称入力可否]
 ,[M_営業日報内訳カテゴリ].[件数入力可否]
 ,[M_営業日報内訳カテゴリ].[金額入力可否]
+,'' AS [登録日付]
 ,[M_営業日報内訳カテゴリ明細].[明細CD]
 ,[M_営業日報内訳カテゴリ明細].[明細名称]
  FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK)
@@ -419,6 +423,7 @@ INSERT INTO [A_営業日報内訳明細]
 ,[明細金額]
 ,[備考]
 ,[ユーザID]
+,[登録日付]
 ,[更新日付]
 ) VALUES (
  :kigyoCode
@@ -438,6 +443,7 @@ INSERT INTO [A_営業日報内訳明細]
 ,:meisaiPrice
 ,:remarks
 ,:userId
+,:insertDateTime
 ,:updateDateTime
 )
 SQL;
@@ -499,6 +505,11 @@ SQL;
             }
             $stmt->bindStrValue('remarks', $requestData["meisaiRemarks_{$categoryId}_$meisaiIdx"]);
             $stmt->bindStrValue('userId', $userId);
+            if ($requestData["insertDate_{$categoryId}_$meisaiIdx"]) {
+                $stmt->bindStrValue('insertDateTime', $requestData["insertDate_{$categoryId}_$meisaiIdx"]);
+            } else {
+                $stmt->bindStrValue('insertDateTime', $updateDateTime);
+            }
             $stmt->bindStrValue('updateDateTime', $updateDateTime);
             //SQL実行
             $rowCount += $stmt->executeSql();
@@ -537,6 +548,7 @@ INSERT INTO [A_営業日報内訳明細]
 ,[明細金額]
 ,[備考]
 ,[ユーザID]
+,[登録日付]
 ,[更新日付]
 ) VALUES (
  :kigyoCode
@@ -556,6 +568,7 @@ INSERT INTO [A_営業日報内訳明細]
 ,NULL
 ,NULL
 ,:userId
+,:insertDateTime
 ,:updateDateTime
 )
 SQL;
@@ -586,6 +599,11 @@ SQL;
                 break;
         }
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        if ($requestData["meisaiType_$categoryId"] === '1' && $requestData["insertDate_$categoryId"]) {
+            $stmt->bindStrValue('insertDateTime', $requestData["insertDate_$categoryId"]);
+        } else {
+            $stmt->bindStrValue('insertDateTime', $updateDateTime);
+        }
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //SQL実行
         return $stmt->executeSql();

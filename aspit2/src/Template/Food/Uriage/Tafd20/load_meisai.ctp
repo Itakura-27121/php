@@ -36,6 +36,7 @@ $categoryId = 0
             <input type="hidden" name="nameEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['名称入力可否']) ?>"/>
             <input type="hidden" name="countEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['件数入力可否']) ?>"/>
             <input type="hidden" name="priceEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['金額入力可否']) ?>"/>
+            <input type="hidden" name="insertDate_<?= $categoryId ?>" value="<?= h($categoryInfo['登録日付']) ?>"/>
             <?php switch ($categoryInfo['明細種区分']):
                 case 0: /*▼▼▼ 明細種区分＝0:明細行追加 ▼▼▼*/ ?>
                     <table class="detail-table table-category <?= $this->isTablet() ? 'tablet' : '' ?>"
@@ -60,6 +61,8 @@ $categoryId = 0
                                 <tr>
                                     <td class="main-data">
                                         <input type="hidden" name="meisaiId_<?= $categoryId ?>[]" value="<?= h($meisaiId) ?>"/>
+                                        <input type="hidden" name="insertDate_<?= $categoryId ?>_<?= $meisaiId ?>"
+                                               value="<?= h($meisaiData['登録日付']) ?>"/>
                                         <div class="flexbox-space-between">
                                             <div>
                                                 <?php if ($categoryInfo['名称入力可否']): ?>
@@ -176,6 +179,8 @@ $categoryId = 0
                                         <input type="hidden" name="meisaiId_<?= $categoryId ?>[]" value="<?= h($meisaiId) ?>"/>
                                         <input type="hidden" name="meisaiCode_<?= $categoryId ?>_<?= $meisaiId ?>"
                                                value="<?= h($meisaiData['明細CD']) ?>"/>
+                                        <input type="hidden" name="insertDate_<?= $categoryId ?>_<?= $meisaiId ?>"
+                                               value="<?= h($meisaiData['登録日付']) ?>"/>
                                         <div class="flexbox-space-between">
                                             <div>
                                                 <?= $this->AspitFood->text('meisaiName_' . $categoryId . '_' . $meisaiId, 40,
@@ -253,6 +258,7 @@ $categoryId = 0
             <input type="hidden" name="nameEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['名称入力可否']) ?>"/>
             <input type="hidden" name="countEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['件数入力可否']) ?>"/>
             <input type="hidden" name="priceEditable_<?= $categoryId ?>" value="<?= h($categoryInfo['金額入力可否']) ?>"/>
+            <input type="hidden" name="insertDate_<?= $categoryId ?>" value="<?= h($categoryInfo['登録日付']) ?>"/>
             <?php switch ($categoryInfo['明細種区分']):
                 case 0: /*▼▼▼ 明細種区分＝0:明細行追加 ▼▼▼*/ ?>
                     <table class="detail-table table-category <?= $this->isTablet() ? 'tablet' : '' ?>"
