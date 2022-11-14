@@ -168,7 +168,7 @@ $posDataList = [
                     </td>
                     <td>
                         <div class="flexbox-space-between">
-                            <div id="" class="sub-meisaiName"></div>
+                            <div id="" class="sub-meisaiName" data-count="0"></div>
                             <div id=""
                                  class="sub-loadLayerView06 reset-criteria-button text-button loadLayerView06">設定
                             </div>
