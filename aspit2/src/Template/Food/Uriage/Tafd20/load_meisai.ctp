@@ -413,10 +413,10 @@ $categoryId = 0
                     <div>
                         <span class="meisai-count-container">
                             <?php if ($this->isTablet()): ?>
-                                <div class="number-text meisai-count-text">0</div>
-                                <input type="hidden" value="0" class="meisaiCount meisai-count-hidden"/>
+                                <div class="number-text meisai-count-text">1</div>
+                                <input type="hidden" value="1" class="meisaiCount meisai-count-hidden"/>
                             <?php else: ?>
-                                <?= $this->AspitFood->text('', 7, ['val' => 0, 'class' => 'meisaiCount numeric-9']); ?>
+                                <?= $this->AspitFood->text('', 7, ['val' => 1, 'class' => 'meisaiCount numeric-9']); ?>
                             <?php endif; ?>
                         </span>
                         <span class="meisai-price-container">
@@ -468,10 +468,10 @@ $categoryId = 0
                     <div>
                         <span class="meisai-count-container">
                             <?php if ($this->isTablet()): ?>
-                                <div class="number-text koguchi-amount-text">0</div>
-                                <input type="hidden" value="0" class="koguchiAmount koguchi-amount-hidden"/>
+                                <div class="number-text koguchi-amount-text">1</div>
+                                <input type="hidden" value="1" class="koguchiAmount koguchi-amount-hidden"/>
                             <?php else: ?>
-                                <?= $this->AspitFood->text('', 6, ['val' => 0, 'class' => 'koguchiAmount numeric-9']); ?>
+                                <?= $this->AspitFood->text('', 6, ['val' => 1, 'class' => 'koguchiAmount numeric-9']); ?>
                             <?php endif; ?>
                         </span>
                         <span class="meisai-price-container">
