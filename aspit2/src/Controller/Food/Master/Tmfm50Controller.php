@@ -15,8 +15,6 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmfm50Dao;
-use Cake\Event\Event;
-use Cake\Http\Response;
 
 
 /**
@@ -73,19 +71,15 @@ class Tmfm50Controller extends BaseAspitMasterController
             $dao = new Tmfm50Dao($this);
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            //$criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            //if (!$this->isTenpo()) {
-            //    //-->店舗リストの存在チェック
-            //    if (!$dao->selectExistTenpoList($criteria)) {
-            //        $this->viewBuilder()->setTemplate('error');
-            //        $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-            //        return;
-            //    }
-            //}
-
-            //・設定リストの取得
-            //$settingList = $dao->selectSettingList();
+            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            if (!$this->isTenpo()) {
+                //-->店舗リストの存在チェック
+                if (!$dao->selectExistTenpoList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                    return;
+                }
+            }
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfm50', 'loadMeisai');
@@ -97,9 +91,6 @@ class Tmfm50Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_VIEW_06', 'tmfm50', 'loadLayerView06');
             $this->addJsUrlParameter('URL_INSERT_CATEGORY_MEISAI', 'tmfm50', 'insertCategoryMeisai');
             $this->addJsUrlParameter('URL_INSERT_OUTPUT_CATEGORY_GROUP', 'tmfm50', 'insertOutputCategoryGroup');
-
-//            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-//            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
         } catch (AspitException $e) {
             $this->logger->error('Tmfm50Controller->index：初期表示画面初期表示エラー', $e);
@@ -473,40 +464,8 @@ class Tmfm50Controller extends BaseAspitMasterController
     }
 
 
-    /**
-     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
-     *
-     * @param Event $event The beforeRender event.
-     * @return Response|null
-     */
-    public function beforeRender(Event $event)
-    {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
-        return parent::beforeRender($event);
-    }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
 
     /**
      * FCModeの返却。
@@ -520,8 +479,6 @@ class Tmfm50Controller extends BaseAspitMasterController
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: 仕入先ログオンの場合は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -545,13 +502,6 @@ class Tmfm50Controller extends BaseAspitMasterController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }
