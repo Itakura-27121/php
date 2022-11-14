@@ -115,7 +115,7 @@ $posDataList = [
                                 <div
                                     id="meisaiName_loadLayerView05_<?= h($key) ?>"
                                     class="meisaiName_loadLayerView05"
-                                    data-text="<?= h($row['集計明細名称']) ?>"><?= str_replace(',', '<br>', h($row['集計明細名称'])) ?></div>
+                                    data-count="<?= h($row['集計明細名称']) ? 1 : 0 ?>"><?= str_replace(',', '<br>', h($row['集計明細名称'])) ?></div>
                                 <div id="loadLayerView06_<?= h($key) ?>"
                                      class="reset-criteria-button text-button loadLayerView06"
                                      data-index="<?= h($key) ?>">
@@ -124,7 +124,23 @@ $posDataList = [
                             </div>
                         </td>
                         <td>
-                            <?= $this->AspitFood->text('displayOrder_loadLayerView05_' . h($key), 2, ['id' => 'displayOrder_loadLayerView05_' . h($key), 'class' => 'numeric-2', 'val' => h($row['表示順']) !== '99' ? h($row['表示順']) : '']); ?>
+                            <?php
+                            $displayOrderLabel = 'displayOrderText_loadLayerView05_' . h($key);
+                            $displayOrderField = 'displayOrder_loadLayerView05_' . h($key);
+                            ?>
+                            <?php if ($this->isTablet()): ?>
+                                <div id="<?= $displayOrderLabel ?>"
+                                     class="number-text display-order-text"><?= h($row['表示順']) !== '99' ? h($row['表示順']) : '' ?></div>
+                                <div id="<?= $displayOrderLabel ?>_disabled"
+                                     class="display-order-text display-none"></div>
+                                <input type="hidden" name="<?= $displayOrderField ?>"
+                                       id="<?= $displayOrderField ?>"
+                                       class="display-order-hidden numeric-2"
+                                       value="<?= h($row['表示順']) ?>"
+                                       data-hidden="<?= $displayOrderLabel ?>"/>
+                            <?php else: ?>
+                                <?= $this->AspitFood->text('displayOrder_loadLayerView05_' . h($key), 2, ['id' => 'displayOrder_loadLayerView05_' . h($key), 'class' => 'numeric-2', 'val' => h($row['表示順']) !== '99' ? h($row['表示順']) : '']); ?>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <?= $this->AspitFood->checkbox('delete_loadLayerView05_' . h($key), ['id' => 'delete_loadLayerView05_' . h($key), 'class' => 'delete_loadLayerView05', 'data-index' => h($key)]); ?>
@@ -139,7 +155,13 @@ $posDataList = [
                 <tbody>
                 <tr>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'sub-outputCategoryCode numeric-2']); ?>
+                        <?php if ($this->isTablet()): ?>
+                            <div class="number-text output-category-code-text"></div>
+                            <div class="output-category-code-text-disabled display-none"></div>
+                            <input type="hidden" class="output-category-code-hidden numeric-2"/>
+                        <?php else: ?>
+                            <?= $this->AspitFood->text('', 2, ['class' => 'sub-outputCategoryCode numeric-2']); ?>
+                        <?php endif; ?>
                     </td>
                     <td>
                         <?= $this->AspitFood->select('', $posDataList, ['class' => 'sub-posData width-full']); ?>
@@ -153,7 +175,13 @@ $posDataList = [
                         </div>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 2, ['class' => 'sub-displayOrder numeric-2']); ?>
+                        <?php if ($this->isTablet()): ?>
+                            <div class="number-text display-order-text"></div>
+                            <div class="display-order-text-disabled display-none"></div>
+                            <input type="hidden" class="display-order-hidden numeric-2"/>
+                        <?php else: ?>
+                            <?= $this->AspitFood->text('', 2, ['class' => 'sub-displayOrder numeric-2']); ?>
+                        <?php endif; ?>
                     </td>
                     <td>
                         <?= $this->AspitFood->checkbox('', ['class' => 'sub-delete delete_loadLayerView05']); ?>
