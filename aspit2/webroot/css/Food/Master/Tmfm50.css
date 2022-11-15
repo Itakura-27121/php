@@ -27,7 +27,6 @@
     width: 150px;
 }
 
-
 #requestAdditionFlexContainer {
     margin-top: 10px;
     /* .flexbox-space-between も指定*/
@@ -36,7 +35,6 @@
 /*endregion*/
 
 /*region loadMeisai用 */
-
 #paginationArea_loadMeisai {
     width: 850px;
 }
@@ -101,8 +99,7 @@
 
 /*endregion*/
 
-/*region loadLayerView--用 */
-
+/*region レイヤ画面共通用 */
 .categoryCode {
     width: 80px;
     text-align: left;
@@ -140,6 +137,8 @@ div.display-order-text {
     justify-content: flex-end;
     align-items: center;
 }
+
+/*endregion*/
 
 /*region loadLayerView03用 */
 #layerContainer_loadLayerView03 {
@@ -193,6 +192,41 @@ div.display-order-text {
 }
 
 #actionInsert_loadLayerView03 {
+    width: 80px;
+    height: 60px;
+    margin: 15px;
+    background-color: #ff0000;
+}
+
+/*endregion*/
+
+/*region loadLayerView04用 */
+#layerContainer_loadLayerView04 {
+    width: 710px;
+    height: auto;
+    padding: 10px;
+}
+
+#settingTarget_loadLayerView04 {
+    padding: 10px;
+    width: 460px;
+    height: 15px;
+    text-align: left;
+    background-color: #ea5c52;
+    color: white;
+}
+
+#detailArea_loadLayerView04 {
+    text-align: center;
+}
+
+#actionRowInsert_loadLayerView04 {
+    width: 70px;
+    height: 25px;
+    margin: 15px;
+}
+
+#actionInsert_loadLayerView04 {
     width: 80px;
     height: 60px;
     margin: 15px;
@@ -257,41 +291,6 @@ div.display-order-text {
 }
 
 #actionInsert_loadLayerView05 {
-    width: 80px;
-    height: 60px;
-    margin: 15px;
-    background-color: #ff0000;
-}
-
-/*endregion*/
-
-/*region loadLayerView04用 */
-#layerContainer_loadLayerView04 {
-    width: 710px;
-    height: auto;
-    padding: 10px;
-}
-
-#settingTarget_loadLayerView04 {
-    padding: 10px;
-    width: 460px;
-    height: 15px;
-    text-align: left;
-    background-color: #ea5c52;
-    color: white;
-}
-
-#detailArea_loadLayerView04 {
-    text-align: center;
-}
-
-#actionRowInsert_loadLayerView04 {
-    width: 70px;
-    height: 25px;
-    margin: 15px;
-}
-
-#actionInsert_loadLayerView04 {
     width: 80px;
     height: 60px;
     margin: 15px;

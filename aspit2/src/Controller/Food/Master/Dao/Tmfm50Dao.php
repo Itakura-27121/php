@@ -57,34 +57,6 @@ class Tmfm50Dao extends BaseAspitFoodDao
 
     //endregion
 
-    //region getメソッドで利用するメソッド
-
-    /**
-     * DBシステム日時の取得処理。
-     *
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
-
     //region 明細画面で使用するメソッド
 
     /**
