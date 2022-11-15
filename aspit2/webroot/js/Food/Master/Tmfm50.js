@@ -354,6 +354,7 @@ function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
 }
+
 //endregion
 
 /**
