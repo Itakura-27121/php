@@ -174,6 +174,7 @@ class Tbr240Controller extends BaseAspitKintaiController
         $fcmode = $this->getFCMode();
         $tenpoCodeList = [];
         $resultCode = 0;
+        $errorMessage = "";
         $dao = new Tbr240Dao($this);
         $meisaiFormData = $this->request->getData()
             + [
@@ -295,6 +296,7 @@ class Tbr240Controller extends BaseAspitKintaiController
         } catch (AspitRecordLimitOverException $e) {
             // 検索対象データが多すぎる場合のエラー
             $resultCode = self::RESULT_CODE_AMOUNT_OVER;
+            $errorMessage = $this->getMessage($resultCode);
             $this->logger->error('Tbr240Controller->loadView02：検索対象データ過多');
             $this->set(compact('resultCode', 'errorMessage'));
             return;
