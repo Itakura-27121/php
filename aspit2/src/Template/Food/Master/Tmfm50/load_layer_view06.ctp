@@ -42,7 +42,7 @@ $index = 0;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerView06', 'type' => 'post']); ?>
         <div id="settingTarget_loadLayerView06">
-            <?= h($requestData['tenpoName']) ?> 出力カテゴリコード:<?= h($requestData['outputCategryCode']) ?>
+            <?= h($requestData['tenpoName']) ?> 出力カテゴリコード:<?= h($requestData['outputCategoryCode']) ?>
         </div>
         <div id="detailArea_loadLayerView06">
             <?php foreach ($settingList as $key => $row): ?>
@@ -152,8 +152,8 @@ $index = 0;
         <input type="hidden" name="createDateTime" id="createDateTime_loadLayerView06"
                value="<?= h($requestData['createDateTime']) ?>"/>
         <input type="hidden" name="index" id="index_loadLayerView06" value="<?= h($requestData['index']) ?>"/>
-        <input type="hidden" name="outputCategryCode" id="outputCategryCode_loadLayerView06"
-               value="<?= h($requestData['outputCategryCode']) ?>"/>
+        <input type="hidden" name="outputCategoryCode" id="outputCategoryCode_loadLayerView06"
+               value="<?= h($requestData['outputCategoryCode']) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

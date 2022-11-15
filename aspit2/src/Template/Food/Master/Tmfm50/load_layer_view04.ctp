@@ -101,7 +101,7 @@ use App\View\AspitFoodView;
                         <?php if ($this->isTablet()): ?>
                             <div class="number-text meisai-code-text"></div>
                             <div class="meisai-code-text-disabled display-none"></div>
-                            <input type="hidden" class="meisai-code-hidden numeric-4"/>
+                            <input type="hidden" class="sub-meisaiCode meisai-code-hidden numeric-4"/>
                         <?php else: ?>
                             <?= $this->AspitFood->text('', 4, ['class' => 'sub-meisaiCode numeric-4 categoryCode']); ?>
                         <?php endif; ?>

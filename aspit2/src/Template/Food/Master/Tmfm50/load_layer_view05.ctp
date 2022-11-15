@@ -158,7 +158,7 @@ $posDataList = [
                         <?php if ($this->isTablet()): ?>
                             <div class="number-text output-category-code-text"></div>
                             <div class="output-category-code-text-disabled display-none"></div>
-                            <input type="hidden" class="output-category-code-hidden numeric-2"/>
+                            <input type="hidden" class="sub-outputCategoryCode output-category-code-hidden numeric-2"/>
                         <?php else: ?>
                             <?= $this->AspitFood->text('', 2, ['class' => 'sub-outputCategoryCode numeric-2']); ?>
                         <?php endif; ?>

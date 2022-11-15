@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -200,7 +201,6 @@ class Tmfm50Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'existInputSettings', 'tenpoCode'));
     }
 
@@ -253,7 +253,6 @@ class Tmfm50Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'existOutputSettings', 'tenpoCode'));
     }
 
@@ -273,19 +272,24 @@ class Tmfm50Controller extends BaseAspitMasterController
         $settingList = [];
         $requestData = $this->request->getData();
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        if ($requestData['tenpoCode'] > 0) {
-            $tenpoName = $dao->selectTenpoName($requestData['tenpoCode']);
-        } else {
-            $tenpoName = '企業基本設定';
-        }
+        $tenpoName = '';
 
         try {
+            //店舗名取得
+            if ($requestData['tenpoCode'] > 0) {
+                $tenpoName = $dao->selectTenpoName($requestData['tenpoCode']);
+            } else {
+                $tenpoName = '企業基本設定';
+            }
             //ワークテーブル作成
             $dao->createWorkCategoryMeisai($createDateTime, $requestData['tenpoCode']);
             //画面表示に必要な情報の取得
             $copyTenpoList = $dao->selectCopyTenpoList($requestData['tenpoCode']);
             $settingList = $dao->selectInputSettingList($requestData['tenpoCode']);
             $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfm50Controller->loadLayerView03：入力設定登録用レイヤHTML読み込み処理エラー', $e);
+            $resultCode = CODE_NO_RECORD;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView03：入力設定登録用レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -312,19 +316,24 @@ class Tmfm50Controller extends BaseAspitMasterController
         $settingList = [];
         $requestData = $this->request->getData();
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-        if ($requestData['tenpoCode'] > 0) {
-            $tenpoName = $dao->selectTenpoName($requestData['tenpoCode']);
-        } else {
-            $tenpoName = '企業基本設定';
-        }
+        $tenpoName = '';
 
         try {
+            //店舗名取得
+            if ($requestData['tenpoCode'] > 0) {
+                $tenpoName = $dao->selectTenpoName($requestData['tenpoCode']);
+            } else {
+                $tenpoName = '企業基本設定';
+            }
             //ワークテーブル作成
             $dao->createWorkOutputCategorySettings($createDateTime, $requestData['tenpoCode']);
             //画面表示に必要な情報の取得
             $copyTenpoList = $dao->selectCopyTenpoList($requestData['tenpoCode']);
             $settingList = $dao->selectOutputSettingList($requestData['tenpoCode']);
             $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfm50Controller->loadLayerView03：出力設定登録用レイヤHTML読み込み処理エラー', $e);
+            $resultCode = CODE_NO_RECORD;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView05：出力設定登録用レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -376,11 +385,12 @@ class Tmfm50Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
         $settingList = [];
+        $categoryList = [];
 
         try {
             //画面表示に必要な情報の取得
-            $settingList = $dao->selectOutputGroupSettingList($requestData['createDateTime'], $requestData['outputCategryCode']);
-            $categoryList = $dao->selectcategoryList($requestData['tenpoCode']);
+            $settingList = $dao->selectOutputGroupSettingList($requestData['createDateTime'], $requestData['outputCategoryCode']);
+            $categoryList = $dao->selectCategoryList($requestData['tenpoCode']);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -389,7 +399,6 @@ class Tmfm50Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'settingList', 'categoryList'));
     }
 
@@ -400,7 +409,6 @@ class Tmfm50Controller extends BaseAspitMasterController
      */
     public function insertCategoryMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('事前明細項目一時保存処理');
         $this->logger->debug('Tmfm50Controller->insertCategoryMeisai：事前明細項目一時保存処理' . var_export($this->request->getData(), TRUE));
 
@@ -423,7 +431,6 @@ class Tmfm50Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'meisaiCount'));
     }
 
@@ -459,7 +466,6 @@ class Tmfm50Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
         $this->set(compact('resultCode', 'resultMessage', 'meisaiGroupNameList'));
     }
 

@@ -23,10 +23,6 @@ use DateTimeImmutable;
 /**
  * 「日報内訳・明細入力マスタ(POS非連動)」画面のDAOクラス。
  *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
  *
  * @category DataAccessObject
  * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
@@ -43,7 +39,7 @@ class Tmfm50Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等で利用するメソッド
 
     /**
      * 店舗リストの存在チェック処理。
@@ -59,6 +55,8 @@ class Tmfm50Dao extends BaseAspitFoodDao
         return $dao->selectExistList($criteria);
     }
 
+    //endregion
+
     /**
      * 設定単位（店舗名称）の取得処理。
      *
@@ -73,20 +71,20 @@ class Tmfm50Dao extends BaseAspitFoodDao
 SELECT
   店舗名称
   FROM [M_店舗] WITH(NOLOCK)
-   WHERE 企業CD = :kigyouCode
+   WHERE 企業CD = :kigyoCode
      AND 店舗CD = :tenpoCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyouCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('tenpoCode', $tenpoCode);
         //SQL実行
         return $stmt->selectFirstData();
     }
 
-    //endregion
 
-    //region getメソッドでの利用を想定したサンプルメソッド
+    //region getメソッドで利用するメソッド
+
     /**
      * DBシステム日時の取得処理。
      *
@@ -136,8 +134,8 @@ SQLPARTS;
 SELECT
   0 AS 店舗CD
   , '企業基本設定' AS 店舗名称
-  ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK) WHERE [M_営業日報内訳カテゴリ].[企業CD]= :kigyouCode0 AND [M_営業日報内訳カテゴリ].[店舗CD]= 0)THEN 1 ELSE 0 END AS 入力設定
-  ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳出力カテゴリ設定] WITH(NOLOCK) WHERE [M_営業日報内訳出力カテゴリ設定].[企業CD]=:kigyouCode1 AND [M_営業日報内訳出力カテゴリ設定].[店舗CD]= 0)THEN 1 ELSE 0 END AS 出力設定
+  ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK) WHERE [M_営業日報内訳カテゴリ].[企業CD]= :kigyoCode0 AND [M_営業日報内訳カテゴリ].[店舗CD]= 0)THEN 1 ELSE 0 END AS 入力設定
+  ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳出力カテゴリ設定] WITH(NOLOCK) WHERE [M_営業日報内訳出力カテゴリ設定].[企業CD]=:kigyoCode1 AND [M_営業日報内訳出力カテゴリ設定].[店舗CD]= 0)THEN 1 ELSE 0 END AS 出力設定
   ,0 AS 業態CD
   ,0 AS 地区CD
 UNION ALL
@@ -149,13 +147,13 @@ UNION ALL
      ,業態CD
      ,地区CD
    FROM [M_店舗] WITH(NOLOCK)
-   WHERE 企業CD = :kigyouCode2
+   WHERE 企業CD = :kigyoCode2
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addIntValue('kigyouCode0', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addIntValue('kigyouCode1', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addIntValue('kigyouCode2', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('kigyoCode0', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('kigyoCode1', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('kigyoCode2', $this->getAspitSession()->workComCode());
         //店舗絞込
         if ($criteria['tenpoCodeList'][0] !== '0') {
             $parameterList = [];
@@ -817,23 +815,27 @@ SELECT
 , :aspitId AS [AspitID]
 , DENSE_RANK() OVER (
     PARTITION BY
-      画面出力カテゴリ集計設定.企業CD
-      , 画面出力カテゴリ集計設定.店舗CD
+      M_営業日報内訳出力カテゴリ設定.企業CD
+      , M_営業日報内訳出力カテゴリ設定.店舗CD
     ORDER BY
-      画面出力カテゴリ集計設定.出力カテゴリCD
+      M_営業日報内訳出力カテゴリ設定.出力カテゴリCD
   )-1 [行番号]
-, 画面出力カテゴリ集計設定.出力カテゴリCD
-, 画面出力カテゴリ集計設定.集計明細CD
-, 画面出力カテゴリ集計設定.集計明細名称
-, [M_営業日報内訳カテゴリ].[カテゴリCD]
-, [M_営業日報内訳カテゴリ].[カテゴリ名称]
+, M_営業日報内訳出力カテゴリ設定.出力カテゴリCD
+, ISNULL(画面出力カテゴリ集計設定.集計明細CD, '0')AS 集計明細CD
+, ISNULL(画面出力カテゴリ集計設定.集計明細名称, '')AS 集計明細名称
+, ISNULL([M_営業日報内訳カテゴリ].[カテゴリCD], '0')AS カテゴリCD
+, ISNULL([M_営業日報内訳カテゴリ].[カテゴリ名称], '')AS カテゴリ名称
 , CASE
   WHEN ISNULL([M_営業日報内訳出力カテゴリ集計設定対象].[カテゴリCD], 0) = 0
     THEN 0
     ELSE 1
   END AS [設定フラグ]
 FROM
-  [M_営業日報内訳出力カテゴリ集計設定] AS 画面出力カテゴリ集計設定 WITH (NOLOCK)
+  M_営業日報内訳出力カテゴリ設定  WITH (NOLOCK)
+  LEFT JOIN M_営業日報内訳出力カテゴリ集計設定 AS 画面出力カテゴリ集計設定 WITH (NOLOCK)
+    ON 画面出力カテゴリ集計設定.企業CD = M_営業日報内訳出力カテゴリ設定.企業CD
+    AND 画面出力カテゴリ集計設定.店舗CD = M_営業日報内訳出力カテゴリ設定.店舗CD
+    AND 画面出力カテゴリ集計設定.出力カテゴリCD = M_営業日報内訳出力カテゴリ設定.出力カテゴリCD
   LEFT JOIN [M_営業日報内訳カテゴリ] WITH (NOLOCK)
     ON 画面出力カテゴリ集計設定.企業CD = [M_営業日報内訳カテゴリ].[企業CD]
     AND (
@@ -858,10 +860,10 @@ FROM
     AND 画面出力カテゴリ集計設定.集計明細CD = [M_営業日報内訳出力カテゴリ集計設定対象].[集計明細CD]
     AND [M_営業日報内訳カテゴリ].[カテゴリCD] = [M_営業日報内訳出力カテゴリ集計設定対象].[カテゴリCD]
 WHERE
-  画面出力カテゴリ集計設定.企業CD = :kigyoCode0
+  M_営業日報内訳出力カテゴリ設定.企業CD = :kigyoCode0
   AND (
-    画面出力カテゴリ集計設定.店舗CD = :tenpoCode0
-    OR 画面出力カテゴリ集計設定.店舗CD = :tenpoCode1
+    M_営業日報内訳出力カテゴリ設定.店舗CD = :tenpoCode0
+    OR M_営業日報内訳出力カテゴリ設定.店舗CD = :tenpoCode1
     AND NOT EXISTS (
       SELECT
         *
@@ -950,6 +952,7 @@ FROM [dbo].[WM_営業日報内訳出力カテゴリ集計設定] WITH(NOLOCK)
 WHERE 作成日時 = :createDateTime
 AND AspitID = :aspitId
 AND 出力カテゴリCD = :outputCategoryCode
+AND NOT 集計明細CD = 0
 SQL;
 
         //プリペアドステートメント
@@ -970,7 +973,7 @@ SQL;
      * @return array 入力カテゴリリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectcategoryList(string $tenpoCode): array
+    public function selectCategoryList(string $tenpoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1090,7 +1093,7 @@ SQL;
                         $parameterInfoList->addStrValue('createDateTime' . $index, $criteria['createDateTime']);
                         $parameterInfoList->addStrValue('aspitId' . $index, $this->getAspitID());
                         $parameterInfoList->addIntValue('indexNumber' . $index, $criteria['index']);
-                        $parameterInfoList->addIntValue('outputCategoryCode' . $index, $criteria['outputCategryCode']);
+                        $parameterInfoList->addIntValue('outputCategoryCode' . $index, $criteria['outputCategoryCode']);
                         $parameterInfoList->addIntValue('meisaiGroupCode' . $index, $meisaiGroupCode);
                         $parameterInfoList->addStrValue('meisaiGroupName' . $index, $criteria['meisaiGroupName_loadLayerView06_' . $idx]);
                         $parameterInfoList->addIntValue('categoryCode' . $index, $criteria['categoryCode_loadLayerView06_' . $idx . '_' . $idx_categoryList]);
