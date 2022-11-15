@@ -84,6 +84,7 @@ class Tmfm50Controller extends BaseAspitMasterController
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfm50', 'loadMeisai');
+            $this->addJsUrlParameter('URL_VALIDATE_UPDATE_INPUT_CATEGORY_SETTINGS', 'tmfm50', 'validateUpdateInputCategorySettings');
             $this->addJsUrlParameter('URL_UPDATE_INPUT_CATEGORY_SETTINGS', 'tmfm50', 'updateInputCategorySettings');
             $this->addJsUrlParameter('URL_UPDATE_OUTPUT_CATEGORY_SETTINGS', 'tmfm50', 'updateOutputCategorySettings');
             $this->addJsUrlParameter('URL_LOAD_LAYER_VIEW_03', 'tmfm50', 'loadLayerView03');
@@ -149,6 +150,49 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
+    }
+
+    /**TODO
+     * 入力設定更新前チェック処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfm50/validateUpdateInputCategorySettings で呼ばれる。
+     */
+    public function validateUpdateInputCategorySettings()
+    {
+        $this->logger->operation('入力設定更新前チェック処理');
+        $this->logger->debug('Tmfm50Controller->validateUpdateInputCategorySettings：入力設定更新前チェック処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tmfm50Dao($this);
+        if ($requestData['copyFlag']) {
+            $tenpoCode = $requestData['copyToTenpo_loadLayerView03'];
+        } else {
+            $tenpoCode = $requestData['tenpoCode_loadLayerView03'];
+        }
+        //TODO 削除チェックされているカテゴリコード
+        $categoryCodeList = [];
+        for ($xIdx = 0; $xIdx < $requestData['detailCount_loadLayerView03']; $xIdx++) {
+            $categoryCodeList[] = $requestData['detailCount_loadLayerView03' . $xIdx];
+        }
+
+
+        //・更新処理
+        try {
+            $dao->selectExistOutputSetting($requestData, $tenpoCode);
+
+            $this->logger->debug('Tmfm50Controller->validateUpdateInputCategorySettings：入力設定更新前チェック処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfm50Controller->validateUpdateInputCategorySettings：入力設定更新前チェック処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
     }
 
     /**

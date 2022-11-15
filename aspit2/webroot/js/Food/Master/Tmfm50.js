@@ -2,6 +2,7 @@
 /*global searchForm: false */
 /*global meisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
+/*global URL_VALIDATE_UPDATE_INPUT_CATEGORY_SETTINGS: false */
 /*global URL_UPDATE_INPUT_CATEGORY_SETTINGS: false */
 /*global URL_UPDATE_OUTPUT_CATEGORY_SETTINGS: false */
 /*global URL_LOAD_LAYER_VIEW_03: false */
@@ -1051,8 +1052,8 @@ function asOnClick_updateInputCategorySettings() {
     );
 
     //更新実行
-
-    as_updateInputCategorySettings(aspit.getFormData(layerForm_loadLayerView03, xMergeData, null));
+    as_validateUpdateInputCategorySettings(aspit.getFormData(layerForm_loadLayerView03, xMergeData, null));
+    //TODO as_updateInputCategorySettings(aspit.getFormData(layerForm_loadLayerView03, xMergeData, null));
 }
 
 /**
@@ -1150,6 +1151,45 @@ function afValidate_updateLoadLayerView03(vIdx) {
 
     //チェックOK
     return true;
+}
+
+/**
+ * 出力設定存在チェック。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_validateUpdateInputCategorySettings(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示
+    asHideMainMessage_loadLayerView03();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_validateUpdateInputCategorySettings"
+        , url: URL_VALIDATE_UPDATE_INPUT_CATEGORY_SETTINGS
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            //TODO 削除チェックされたカテゴリが出力設定にある場合
+            asShowMainMessage_loadLayerView03(json.resultMessage);
+            //TODO 出力設定に無かった、もしくは削除チェック入ってない場合
+            //入力カテゴリ設定更新実行
+            as_updateInputCategorySettings(vData);
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            asShowMainMessage_loadLayerView03(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+        , complete: function () { // 共通後処理
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+        }
+    });
 }
 
 /**
