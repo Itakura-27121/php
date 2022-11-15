@@ -146,7 +146,7 @@ use App\View\AspitFoodView;
                                        value="<?= h($row['表示順']) ?>"
                                        data-hidden="<?= $displayOrderLabel ?>"/>
                             <?php else: ?>
-                                <?= $this->AspitFood->text($displayOrderField, 2, ['id' => 'displayOrder_loadLayerView03_' . h($key), 'class' => 'numeric-2', 'val' => h($row['表示順']) !== '99' ? h($row['表示順']) : '']); ?>
+                                <?= $this->AspitFood->text($displayOrderField, 2, ['id' => $displayOrderField, 'class' => 'numeric-2', 'val' => h($row['表示順']) !== '99' ? h($row['表示順']) : '']); ?>
                             <?php endif; ?>
                         </td>
                         <td>
@@ -168,7 +168,7 @@ use App\View\AspitFoodView;
                         <?php if ($this->isTablet()): ?>
                             <div class="number-text category-code-text"></div>
                             <div class="category-code-text-disabled display-none"></div>
-                            <input type="hidden" class="category-code-hidden numeric-4"/>
+                            <input type="hidden" class="sub-categoryCode category-code-hidden numeric-4"/>
                         <?php else: ?>
                             <?= $this->AspitFood->text('', 4, ['class' => 'sub-categoryCode categoryCode numeric-4']); ?>
                         <?php endif; ?>

@@ -14,8 +14,6 @@
 /*global layerForm_loadLayerView03: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「日報内訳・明細入力マスタ(POS非連動)」画面用JavaScriptファイル
  *
@@ -50,7 +48,6 @@ var dfd_tenpoCodeList;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -258,18 +255,6 @@ function afOnloadOnce() { // jshint ignore:line
         asChangeDelete_loadLayerView06(this);
     });
 
-    /*--------------------
-     * スクロールイベント割り当て
-     *
-     * ※スマートフォンの場合のみ有効
-     */
-    if (aspit.isSmartphone()) {
-        $(document).scroll(function () {
-            asScroll_loadMeisai();
-
-        });
-    }
-
     return true;
 }
 
@@ -349,15 +334,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
 }
 
 
@@ -378,6 +355,7 @@ function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
 }
+//endregion
 
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。(VIEW03)
@@ -456,7 +434,6 @@ function asHideMainMessage_loadLayerView06() {
     $("#messageContainer_loadLayerView06").addClass("display-none");
 }
 
-//endregion
 
 //region loadMeisai用の関数（明細表示処理）
 
@@ -622,8 +599,6 @@ function asScroll_loadMeisai() {
 
 //endregion
 
-//endregion
-
 
 //region updateInputCategorySettings用の関数（入力設定更新処理）
 
@@ -669,26 +644,12 @@ function afValidate_updateInputCategorySettings() {
     var xCategoryCodeList = [];
     var xMeisaiTypeList = [];
 
-    /*
-        //入力種類：小口明細は1個以下
-        $(".meisaiType_loadLayerView03").each(function () {
-            xMeisaiTypeList.push($(this).val());
-        });
-        xMeisaiTypeList = xMeisaiTypeList.filter(function(value) {
-            return value === "1";
-        });
-        if(afHasDuplicate(xMeisaiTypeList)){
-            alert("日報内訳・明細入力マスタに複数の小口明細設定が存在します。小口明細設定は１つまでです。");
-            return false;
-        }
-    */
-
     //行数分ループ
     for (xIdx = 0; xIdx < detailCount; xIdx++) {
         var $deleteIndex = $("#delete_loadLayerView03_" + xIdx);
         if (!$deleteIndex.prop("checked")) {
             //削除にチェックがない行をチェック
-            if (afValidate_updateloadLayerView03(xIdx)) {
+            if (afValidate_updateLoadLayerView03(xIdx)) {
                 xCategoryCodeList.push($("#categoryCode_loadLayerView03_" + xIdx).val());
             } else {
                 return false;
@@ -720,7 +681,7 @@ function afValidate_updateInputCategorySettings() {
  * @param {number} vIdx   行番号
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_updateloadLayerView03(vIdx) {
+function afValidate_updateLoadLayerView03(vIdx) {
 
     var $categoryCode = $("#categoryCode_loadLayerView03_" + vIdx);
     if ($categoryCode.hasClass("sub-categoryCode")) {
@@ -792,7 +753,7 @@ function as_updateInputCategorySettings(vData) {
              * @property {string} tenpoCode
              */
             asShowMainMessage_loadLayerView03(json.resultMessage);
-            asUpdateloadLayerView03Button(json.existInputSettings, json.tenpoCode);
+            asUpdateLoadLayerView03Button(json.existInputSettings, json.tenpoCode);
 
         }
         , error: function () { // Ajaxエラー時処理
@@ -857,7 +818,7 @@ function afValidate_updateOutputCategorySettings() {
         var $deleteIndex = $("#delete_loadLayerView05_" + xIdx);
         if (!$deleteIndex.prop("checked")) {
             //削除にチェックがない行をチェック
-            if (afValidate_updateloadLayerView05(xIdx)) {
+            if (afValidate_updateLoadLayerView05(xIdx)) {
                 xOutputCategoryCodeList.push($("#outputCategoryCode_loadLayerView05_" + xIdx).val());
             } else {
                 return false;
@@ -880,7 +841,7 @@ function afValidate_updateOutputCategorySettings() {
  * @param {number} vIdx   行番号
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_updateloadLayerView05(vIdx) {
+function afValidate_updateLoadLayerView05(vIdx) {
 
     var $outputCategoryCode = $("#outputCategoryCode_loadLayerView05_" + vIdx);
     if ($outputCategoryCode.hasClass("sub-outputCategoryCode")) {
@@ -934,7 +895,7 @@ function as_updateOutputCategorySettings(vData) {
              * @property {string} tenpoCode
              */
             asShowMainMessage_loadLayerView05(json.resultMessage);
-            asUpdateloadLayerView05Button(json.existOutputSettings, json.tenpoCode);
+            asUpdateLoadLayerView05Button(json.existOutputSettings, json.tenpoCode);
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1130,7 +1091,7 @@ function as_softwareKeyboard_loadLayerView05() {
 function asOnClick_loadLayerView04(vCreateDateTime, vTenpoCode, vTenpoName, vIndex) {
     //カテゴリコード、カテゴリ名称の入力チェック
     var $categoryCode_loadLayerView03 = $("#categoryCode_loadLayerView03_" + vIndex);
-    var xCategryCode = $categoryCode_loadLayerView03.val();
+    var xCategoryCode = $categoryCode_loadLayerView03.val();
     var $categoryName_loadLayerView03 = $("#categoryName_loadLayerView03_" + vIndex);
     if (!afValidate_loadLayerView04($categoryCode_loadLayerView03, $categoryName_loadLayerView03, vIndex)) {
         return;
@@ -1145,7 +1106,7 @@ function asOnClick_loadLayerView04(vCreateDateTime, vTenpoCode, vTenpoName, vInd
         {"name": "tenpoCode", "value": vTenpoCode},
         {"name": "tenpoName", "value": vTenpoName},
         {"name": "index", "value": vIndex},
-        {"name": "categoryCode", "value": xCategryCode},
+        {"name": "categoryCode", "value": xCategoryCode},
         {"name": "categoryName", "value": $categoryName_loadLayerView03.val()}
     );
     //レイヤ表示
@@ -1155,16 +1116,8 @@ function asOnClick_loadLayerView04(vCreateDateTime, vTenpoCode, vTenpoName, vInd
 /**
  * loadLayerView04入力リセットボタン押下時処理。
  *
- *
  */
 function asOnClickResetCriteria_loadLayerView04() {
-    /*TODOkawakami データ属性の方が良い・・？
-    var tenpoCode = $(vButton).data("tenpoCode");
-    var tenpoName = $(vButton).data("tenpoName");
-    var index = $(vButton).data("index");
-    var createDateTime = $(vButton).data("createDateTime");
-     */
-
     //処理待ち画像表示
     aspit.openLoadingWait();
     //フォームコンポーネントの初期化
@@ -1204,7 +1157,7 @@ function afValidate_loadLayerView04($categoryCode, $categoryName, vIndex) {
         }
 
         var detailCount = $("#detailCount_loadLayerView03").val();
-        for (xIdx = 0; xIdx < detailCount; xIdx++) {
+        for (var xIdx = 0; xIdx < detailCount; xIdx++) {
             var $deleteIndex = $("#delete_loadLayerView03_" + xIdx);
             if (xIdx !== vIndex && $deleteIndex.prop("checked") === false) {
                 var $categoryCode2 = $("#categoryCode_loadLayerView03_" + xIdx);
@@ -1305,7 +1258,7 @@ function as_softwareKeyboard_loadLayerView04() {
 function asOnClick_loadLayerView06(vTenpoCode, vTenpoName, vIndex, vCreateDateTime) {
     //出力カテゴリコードチェック
     var $outputCategoryCode = $("#outputCategoryCode_loadLayerView05_" + vIndex);
-    var xOutputCategryCode = $outputCategoryCode.val();
+    var xOutputCategoryCode = $outputCategoryCode.val();
     //入力チェック
     if (!afValidate_loadLayerView06($outputCategoryCode, vIndex)) {
         return;
@@ -1321,7 +1274,7 @@ function asOnClick_loadLayerView06(vTenpoCode, vTenpoName, vIndex, vCreateDateTi
         {"name": "tenpoCode", "value": vTenpoCode},
         {"name": "tenpoName", "value": vTenpoName},
         {"name": "index", "value": vIndex},
-        {"name": "outputCategryCode", "value": xOutputCategryCode}
+        {"name": "outputCategoryCode", "value": xOutputCategoryCode}
     );
 
     //レイヤ表示
@@ -1346,7 +1299,7 @@ function afValidate_loadLayerView06($outputCategoryCode, vIndex) {
         }
 
         var detailCount = $("#detailCount_loadLayerView05").val();
-        for (xIdx = 0; xIdx < detailCount; xIdx++) {
+        for (var xIdx = 0; xIdx < detailCount; xIdx++) {
             if (xIdx !== vIndex && $("#delete_loadLayerView05_" + xIdx).prop("checked") === false) {
                 var xOutputCategoryCode2 = $("#outputCategoryCode_loadLayerView05_" + xIdx).val();
                 if ($outputCategoryCode.val() === xOutputCategoryCode2) {
@@ -1368,14 +1321,9 @@ function afValidate_loadLayerView06($outputCategoryCode, vIndex) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerView06(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     var xLayerLevel = 2;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage_loadLayerView06();
     $("#layerLevel2Container").empty();
@@ -1448,7 +1396,7 @@ function afValidate_insertCategoryMeisai() {
             var $meisaiCode = $("#meisaiCode_loadLayerView04_" + xIdx);
             var $meisaiName = $("#meisaiName_loadLayerView04_" + xIdx);
             var $displayOrder = $("#displayOrder_loadLayerView04_" + xIdx);
-            if (!afValidate_insertloadLayerView04($meisaiCode, $meisaiName, $displayOrder)) {
+            if (!afValidate_insertLoadLayerView04($meisaiCode, $meisaiName, $displayOrder)) {
                 return false;
             }
             xMeisaiCodeList.push($meisaiCode.val());
@@ -1474,7 +1422,7 @@ function afValidate_insertCategoryMeisai() {
  * @param {Object} $displayOrder 表示順オブジェクト
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertloadLayerView04($meisaiCode, $meisaiName, $displayOrder) {
+function afValidate_insertLoadLayerView04($meisaiCode, $meisaiName, $displayOrder) {
 
     if ($meisaiCode.hasClass("sub-meisaiCode")) {
         //明細コードチェック(必須・最大4桁)
@@ -1512,7 +1460,7 @@ function as_insertCategoryMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示
-    asHideMainMessage_loadLayerView04();
+    asHideMainMessage_LoadLayerView04();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_insertCategoryMeisai"
@@ -1524,13 +1472,13 @@ function as_insertCategoryMeisai(vData) {
              * @property {string} resultMessage
              * @property {number} meisaiCount
              */
-            asShowMainMessage_loadLayerView04(json.resultMessage);
+            asShowMainMessage_LoadLayerView04(json.resultMessage);
             asUpdateMeisaiCount(json.meisaiCount);
 
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage_loadLayerView04(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_LoadLayerView04(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () { // 共通後処理
             //検索条件入力部非表示化
@@ -1582,7 +1530,7 @@ function afValidate_insertOutputCategoryGroup() {
     //入力チェック
     $(".meisaiGroupName_loadLayerView06:enabled").each(function () {
         var $this = $(this);
-        if (!afValidate_insertloadLayerView06($($this))) {
+        if (!afValidate_insertLoadLayerView06($($this))) {
             result = false;
             return false;
         }
@@ -1605,7 +1553,7 @@ function afValidate_insertOutputCategoryGroup() {
  * @param {Object} $meisaiGroupName   集計明細名称オブジェクト
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_insertloadLayerView06($meisaiGroupName) {
+function afValidate_insertLoadLayerView06($meisaiGroupName) {
 
     //集計明細名称チェック(必須・最大全角20桁)
     if (!aspit.validateNotEmpty($meisaiGroupName, "集計明細名称", {"removeFileSpecial": true})) {
@@ -1997,7 +1945,7 @@ function asOnClickActionGroupInsert_loadLayerView06() {
     });
     $subDelete.removeClass("sub-delete");
 
-    for (xIdx = 0; xIdx < xCategoryListCount; xIdx++) {
+    for (var xIdx = 0; xIdx < xCategoryListCount; xIdx++) {
         var $subSetting = $table.find(".sub-setting_" + xIdx);
         $subSetting.attr({
             "name": "setting_loadLayerView06_" + xGroupCount + "_" + xIdx,
@@ -2031,64 +1979,35 @@ function asChangeDelete_loadLayerView03(vObj) {
     var $categoryCodeText_disabled;
     var $displayOrderText;
     var $displayOrderText_disabled;
-    if ($(vObj).prop("checked")) {
+
+    var checked = $(vObj).prop("checked"); //チェック:true、チェックなし:false
+
+    $("#categoryName_loadLayerView03_" + index).prop("disabled", checked);
+    $("#meisaiType_" + index).prop("disabled", checked);
+    $("#displayItemName_" + index).prop("disabled", checked);
+    $("#displayItemCount_" + index).prop("disabled", checked);
+    $("#displayItemPrice_" + index).prop("disabled", checked);
+    $("#meisaiCount_" + index).toggleClass("display-none", checked);
+    $("#loadLayerView04_" + index).toggleClass("display-none", checked);
+    $("#displayControl_loadLayerView03_" + index).prop("disabled", checked);
+    if (aspit.isTablet()) {
         //チェックした場合
-        $("#categoryName_loadLayerView03_" + index).prop("disabled", true);
-        $("#meisaiType_" + index).prop("disabled", true);
-        $("#displayItemName_" + index).prop("disabled", true);
-        $("#displayItemCount_" + index).prop("disabled", true);
-        $("#displayItemPrice_" + index).prop("disabled", true);
-        $("#meisaiCount_" + index).addClass("display-none");
-        $("#loadLayerView04_" + index).addClass("display-none");
-        $("#displayControl_loadLayerView03_" + index).prop("disabled", true);
-        if (aspit.isTablet()) {
-            //カテゴリコード
-            $categoryCodeText = $("#categoryCodeText_loadLayerView03_" + index);
-            $categoryCodeText_disabled = $("#categoryCodeText_loadLayerView03_" + index + "_disabled");
-            $categoryCodeText.removeClass("number-text");
-            $categoryCodeText.addClass("display-none");
-            $categoryCodeText_disabled.removeClass("display-none");
-            $categoryCodeText_disabled.addClass("number-text_disabled");
-            //表示順
-            $displayOrderText = $("#displayOrderText_loadLayerView03_" + index);
-            $displayOrderText_disabled = $("#displayOrderText_loadLayerView03_" + index + "_disabled");
-            $displayOrderText.removeClass("number-text");
-            $displayOrderText.addClass("display-none");
-            $displayOrderText_disabled.removeClass("display-none");
-            $displayOrderText_disabled.addClass("number-text_disabled");
-        } else {
-            $("#categoryCode_loadLayerView03_" + index).prop("disabled", true);
-            $("#displayOrder_loadLayerView03_" + index).attr("disabled", "disabled");
-        }
+        $categoryCodeText = $("#categoryCodeText_loadLayerView03_" + index);
+        $categoryCodeText_disabled = $("#categoryCodeText_loadLayerView03_" + index + "_disabled");
+        $categoryCodeText.toggleClass("number-text", !checked);
+        $categoryCodeText.toggleClass("display-none", checked);
+        $categoryCodeText_disabled.toggleClass("display-none", !checked);
+        $categoryCodeText_disabled.toggleClass("number-text_disabled", checked);
+        //表示順
+        $displayOrderText = $("#displayOrderText_loadLayerView03_" + index);
+        $displayOrderText_disabled = $("#displayOrderText_loadLayerView03_" + index + "_disabled");
+        $displayOrderText.toggleClass("number-text", !checked);
+        $displayOrderText.toggleClass("display-none", checked);
+        $displayOrderText_disabled.toggleClass("display-none", !checked);
+        $displayOrderText_disabled.toggleClass("number-text_disabled", checked);
     } else {
-        //チェックを外した場合
-        $("#categoryName_loadLayerView03_" + index).prop("disabled", false);
-        $("#meisaiType_" + index).prop("disabled", false);
-        $("#displayItemName_" + index).prop("disabled", false);
-        $("#displayItemCount_" + index).prop("disabled", false);
-        $("#displayItemPrice_" + index).prop("disabled", false);
-        $("#meisaiCount_" + index).removeClass("display-none");
-        $("#loadLayerView04_" + index).removeClass("display-none");
-        $("#displayControl_loadLayerView03_" + index).prop("disabled", false);
-        if (aspit.isTablet()) {
-            //カテゴリコード
-            $categoryCodeText = $("#categoryCodeText_loadLayerView03_" + index);
-            $categoryCodeText_disabled = $("#categoryCodeText_loadLayerView03_" + index + "_disabled");
-            $categoryCodeText.addClass("number-text");
-            $categoryCodeText.removeClass("display-none");
-            $categoryCodeText_disabled.addClass("display-none");
-            $categoryCodeText_disabled.removeClass("number-text_disabled");
-            //表示順
-            $displayOrderText = $("#displayOrderText_loadLayerView03_" + index);
-            $displayOrderText_disabled = $("#displayOrderText_loadLayerView03_" + index + "_disabled");
-            $displayOrderText.addClass("number-text");
-            $displayOrderText.removeClass("display-none");
-            $displayOrderText_disabled.addClass("display-none");
-            $displayOrderText_disabled.removeClass("number-text_disabled");
-        } else {
-            $("#categoryCode_loadLayerView03_" + index).prop("disabled", false);
-            $("#displayOrder_loadLayerView03_" + index).prop("disabled", false);
-        }
+        $("#categoryCode_loadLayerView03_" + index).prop("disabled", checked);
+        $("#displayOrder_loadLayerView03_" + index).prop("disabled", checked);
     }
 }
 
@@ -2105,52 +2024,28 @@ function asChangeDelete_loadLayerView04(vObj) {
     var $displayOrderText;
     var $displayOrderText_disabled;
 
-    if ($(vObj).prop("checked")) {
-        //チェックした場合
-        $("#meisaiName_loadLayerView04_" + index).prop("disabled", true);
-        $("#displayControl_loadLayerView04_" + index).prop("disabled", true);
-        if (aspit.isTablet()) {
-            //明細コード
-            $meisaiCodeText = $("#meisaiCodeText_loadLayerView04_" + index);
-            $meisaiCodeText_disabled = $("#meisaiyCodeText_loadLayerView04_" + index + "_disabled");
-            $meisaiCodeText.removeClass("number-text");
-            $meisaiCodeText.addClass("display-none");
-            $meisaiCodeText_disabled.removeClass("display-none");
-            $meisaiCodeText_disabled.addClass("number-text_disabled");
-            //表示順
-            $displayOrderText = $("#displayOrderText_loadLayerView04_" + index);
-            $displayOrderText_disabled = $("#displayOrderText_loadLayerView04_" + index + "_disabled");
-            $displayOrderText.removeClass("number-text");
-            $displayOrderText.addClass("display-none");
-            $displayOrderText_disabled.removeClass("display-none");
-            $displayOrderText_disabled.addClass("number-text_disabled");
-        } else {
-            $("#meisaiCode_loadLayerView04_" + index).prop("disabled", true);
-            $("#displayOrder_loadLayerView04_" + index).prop("disabled", true);
-        }
+    var checked = $(vObj).prop("checked"); //チェック:true、チェックなし:false
+
+    $("#meisaiName_loadLayerView04_" + index).prop("disabled", checked);
+    $("#displayControl_loadLayerView04_" + index).prop("disabled", checked);
+    if (aspit.isTablet()) {
+        //明細コード
+        $meisaiCodeText = $("#meisaiCodeText_loadLayerView04_" + index);
+        $meisaiCodeText_disabled = $("#meisaiCodeText_loadLayerView04_" + index + "_disabled");
+        $meisaiCodeText.toggleClass("number-text", !checked);
+        $meisaiCodeText.toggleClass("display-none", checked);
+        $meisaiCodeText_disabled.toggleClass("display-none", !checked);
+        $meisaiCodeText_disabled.toggleClass("number-text_disabled", checked);
+        //表示順
+        $displayOrderText = $("#displayOrderText_loadLayerView04_" + index);
+        $displayOrderText_disabled = $("#displayOrderText_loadLayerView04_" + index + "_disabled");
+        $displayOrderText.toggleClass("number-text", !checked);
+        $displayOrderText.toggleClass("display-none", checked);
+        $displayOrderText_disabled.toggleClass("display-none", !checked);
+        $displayOrderText_disabled.toggleClass("number-text_disabled", checked);
     } else {
-        //チェックを外した場合
-        $("#meisaiName_loadLayerView04_" + index).prop("disabled", false);
-        $("#displayControl_loadLayerView04_" + index).prop("disabled", false);
-        if (aspit.isTablet()) {
-            //明細コード
-            $meisaiCodeText = $("#meisaiCodeText_loadLayerView04_" + index);
-            $meisaiCodeText_disabled = $("#meisaiCodeText_loadLayerView04_" + index + "_disabled");
-            $meisaiCodeText.addClass("number-text");
-            $meisaiCodeText.removeClass("display-none");
-            $meisaiCodeText_disabled.addClass("display-none");
-            $meisaiCodeText_disabled.removeClass("number-text_disabled");
-            //表示順
-            $displayOrderText = $("#displayOrderText_loadLayerView04_" + index);
-            $displayOrderText_disabled = $("#displayOrderText_loadLayerView04_" + index + "_disabled");
-            $displayOrderText.addClass("number-text");
-            $displayOrderText.removeClass("display-none");
-            $displayOrderText_disabled.addClass("display-none");
-            $displayOrderText_disabled.removeClass("number-text_disabled");
-        } else {
-            $("#meisaiCode_loadLayerView04_" + index).prop("disabled", false);
-            $("#displayOrder_loadLayerView04_" + index).prop("disabled", false);
-        }
+        $("#meisaiCode_loadLayerView04_" + index).prop("disabled", checked);
+        $("#displayOrder_loadLayerView04_" + index).prop("disabled", checked);
     }
 }
 
@@ -2166,54 +2061,30 @@ function asChangeDelete_loadLayerView05(vObj) {
     var $outputCategoryCodeText_disabled;
     var $displayOrderText;
     var $displayOrderText_disabled;
-    if ($(vObj).prop("checked")) {
-        //チェックした場合
-        $("#posData_" + index).prop("disabled", true);
-        $("#meisaiName_loadLayerView05_" + index).addClass("display-none");
-        $("#loadLayerView06_" + index).addClass("display-none");
-        if (aspit.isTablet()) {
-            //出力カテゴリコード
-            $outputCategoryCodeText = $("#outputCategoryCodeText_loadLayerView05_" + index);
-            $outputCategoryCodeText_disabled = $("#outputCategoryCodeText_loadLayerView05_" + index + "_disabled");
-            $outputCategoryCodeText.removeClass("number-text");
-            $outputCategoryCodeText.addClass("display-none");
-            $outputCategoryCodeText_disabled.removeClass("display-none");
-            $outputCategoryCodeText_disabled.addClass("number-text_disabled");
-            //表示順
-            $displayOrderText = $("#displayOrderText_loadLayerView05_" + index);
-            $displayOrderText_disabled = $("#displayOrderText_loadLayerView05_" + index + "_disabled");
-            $displayOrderText.removeClass("number-text");
-            $displayOrderText.addClass("display-none");
-            $displayOrderText_disabled.removeClass("display-none");
-            $displayOrderText_disabled.addClass("number-text_disabled");
-        } else {
-            $("#outputCategoryCode_loadLayerView05_" + index).prop("disabled", true);
-            $("#displayOrder_loadLayerView05_" + index).attr("disabled", "disabled");
-        }
+
+    var checked = $(vObj).prop("checked"); //チェック:true、チェックなし:false
+
+    $("#posData_" + index).prop("disabled", checked);
+    $("#meisaiName_loadLayerView05_" + index).toggleClass("display-none", checked);
+    $("#loadLayerView06_" + index).toggleClass("display-none", checked);
+    if (aspit.isTablet()) {
+        //出力カテゴリコード
+        $outputCategoryCodeText = $("#outputCategoryCodeText_loadLayerView05_" + index);
+        $outputCategoryCodeText_disabled = $("#outputCategoryCodeText_loadLayerView05_" + index + "_disabled");
+        $outputCategoryCodeText.toggleClass("number-text", !checked);
+        $outputCategoryCodeText.toggleClass("display-none", checked);
+        $outputCategoryCodeText_disabled.toggleClass("display-none", !checked);
+        $outputCategoryCodeText_disabled.toggleClass("number-text_disabled", checked);
+        //表示順
+        $displayOrderText = $("#displayOrderText_loadLayerView05_" + index);
+        $displayOrderText_disabled = $("#displayOrderText_loadLayerView05_" + index + "_disabled");
+        $displayOrderText.toggleClass("number-text", !checked);
+        $displayOrderText.toggleClass("display-none", checked);
+        $displayOrderText_disabled.toggleClass("display-none", !checked);
+        $displayOrderText_disabled.toggleClass("number-text_disabled", checked);
     } else {
-        //チェックを外した場合
-        $("#posData_" + index).prop("disabled", false);
-        $("#meisaiName_loadLayerView05_" + index).removeClass("display-none");
-        $("#loadLayerView06_" + index).removeClass("display-none");
-        if (aspit.isTablet()) {
-            //出力カテゴリコード
-            $outputCategoryCodeText = $("#outputCategoryCodeText_loadLayerView05_" + index);
-            $outputCategoryCodeText_disabled = $("#outputCategoryCodeText_loadLayerView05_" + index + "_disabled");
-            $outputCategoryCodeText.addClass("number-text");
-            $outputCategoryCodeText.removeClass("display-none");
-            $outputCategoryCodeText_disabled.addClass("display-none");
-            $outputCategoryCodeText_disabled.removeClass("number-text_disabled");
-            //表示順
-            $displayOrderText = $("#displayOrderText_loadLayerView05_" + index);
-            $displayOrderText_disabled = $("#displayOrderText_loadLayerView05_" + index + "_disabled");
-            $displayOrderText.addClass("number-text");
-            $displayOrderText.removeClass("display-none");
-            $displayOrderText_disabled.addClass("display-none");
-            $displayOrderText_disabled.removeClass("number-text_disabled");
-        } else {
-            $("#outputCategoryCode_loadLayerView05_" + index).prop("disabled", false);
-            $("#displayOrder_loadLayerView05_" + index).prop("disabled", false);
-        }
+        $("#outputCategoryCode_loadLayerView05_" + index).prop("disabled", checked);
+        $("#displayOrder_loadLayerView05_" + index).prop("disabled", checked);
     }
 }
 
@@ -2268,8 +2139,9 @@ function asUpdateMeisaiCount(vMeisaiCount) {
 function asUpdateMeisaiName_loadLayerView05(vMeisaiGroupNameList) {
     var xIndex = $("#index_loadLayerView06").val();
     var $meisaiName = $("#meisaiName_loadLayerView05_" + xIndex);
+    var $div;
     $meisaiName.text("");
-    for (xIdx = 1; xIdx < Object.keys(vMeisaiGroupNameList).length + 1; xIdx++) {
+    for (var xIdx = 1; xIdx < Object.keys(vMeisaiGroupNameList).length + 1; xIdx++) {
         $div = $("<div>").text(vMeisaiGroupNameList[xIdx]);
         $meisaiName.append($div);
     }
@@ -2282,7 +2154,7 @@ function asUpdateMeisaiName_loadLayerView05(vMeisaiGroupNameList) {
  * @param {boolean} vExistInputSettings 入力設定の有無
  * @param {string} vTenpoCode 更新した店舗の店舗CD
  */
-function asUpdateloadLayerView03Button(vExistInputSettings, vTenpoCode) {
+function asUpdateLoadLayerView03Button(vExistInputSettings, vTenpoCode) {
     var $loadLayerView03Button = $("#loadLayerView03_" + vTenpoCode);
     if (vExistInputSettings) {
         $loadLayerView03Button.text("設定有");
@@ -2297,7 +2169,7 @@ function asUpdateloadLayerView03Button(vExistInputSettings, vTenpoCode) {
  * @param {boolean} vExistOutputSettings 出力設定の有無
  * @param {string} vTenpoCode 更新した店舗の店舗CD
  */
-function asUpdateloadLayerView05Button(vExistOutputSettings, vTenpoCode) {
+function asUpdateLoadLayerView05Button(vExistOutputSettings, vTenpoCode) {
     var $loadLayerView05Button = $("#loadLayerView05_" + vTenpoCode);
     if (vExistOutputSettings) {
         $loadLayerView05Button.text("設定有");
