@@ -466,9 +466,6 @@ SQL;
         if (!$nameEditable) {
             $sql = str_replace(':meisaiName', 'NULL', $sql);
         }
-        if (!$countEditable) {
-            $sql = str_replace(':meisaiCount', 'NULL', $sql);
-        }
         if (!$priceEditable) {
             $sql = str_replace(':meisaiPrice', 'NULL', $sql);
         }
@@ -499,6 +496,12 @@ SQL;
             }
             if ($countEditable) {
                 $stmt->bindIntValue('meisaiCount', $requestData["meisaiCount_{$categoryId}_$meisaiIdx"]);
+            } else {
+                if ($priceEditable) {
+                    $stmt->bindIntValue('meisaiCount', $requestData["meisaiPrice_{$categoryId}_$meisaiIdx"] ? 1 : 0);
+                } else {
+                    $stmt->bindIntValue('meisaiCount', 1);
+                }
             }
             if ($priceEditable) {
                 $stmt->bindIntValue('meisaiPrice', $requestData["meisaiPrice_{$categoryId}_$meisaiIdx"]);
