@@ -1230,7 +1230,6 @@ function as_updateInputCategorySettings(vData) {
                 //複写登録の場合
                 asUpdateLoadLayerView05Button(json.existOutputSettings, json.tenpoCode);
             }
-            asUpdateLoadLayerView05Button(json.existOutputSettings, json.tenpoCode);
 
         }
         , error: function () { // Ajaxエラー時処理
