@@ -152,7 +152,7 @@ class Tmfm50Controller extends BaseAspitMasterController
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
     }
 
-    /**TODO
+    /**
      * 入力設定更新前チェック処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm50/getValidateUpdate で呼ばれる。
