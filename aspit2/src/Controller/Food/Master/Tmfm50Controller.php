@@ -165,6 +165,8 @@ class Tmfm50Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
+        $resultCode = CODE_SUCCESSFUL;
+        $resultMessage = '';
         $categoryCodeList = [];
 
         //削除チェックされているカテゴリコードを配列に格納
@@ -175,30 +177,21 @@ class Tmfm50Controller extends BaseAspitMasterController
         }
 
         if ($categoryCodeList) {
-            //削除チェックがあった場合
-            //・チェック処理
+            //削除チェックがあった場合、使用中チェックを実施
             try {
-                $result = $dao->selectExistOutputSetting($requestData['tenpoCode_loadLayerView03'], $categoryCodeList);
-
-                $this->logger->debug('Tmfm50Controller->getValidateUpdate：入力設定更新前チェック処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = '営業日報出力設定のカテゴリ集計設定で使用されているため削除できません。';
+                if ($dao->selectExistOutputSetting($requestData['tenpoCode_loadLayerView03'], $categoryCodeList)) {
+                    $resultCode = CODE_DELETE_FAILED;
+                    $resultMessage = '営業日報出力設定のカテゴリ集計設定で使用されているため削除できません。';
+                }
             } catch (AspitException $e) {
                 $this->logger->error('Tmfm50Controller->getValidateUpdate：入力設定更新前チェック処理エラー', $e);
                 $resultCode = $e->getCode();
                 $resultMessage = $e->getMessage();
-                $result = false;
             }
-        } else {
-            //削除チェックがない場合
-            $this->logger->debug('Tmfm50Controller->getValidateUpdate：入力設定更新前チェック処理成功');
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '';
-            $result = false;
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'result'));
+        $this->set(compact('resultCode', 'resultMessage'));
     }
 
     /**
@@ -233,7 +226,7 @@ class Tmfm50Controller extends BaseAspitMasterController
             }
 
             //・トランザクションテーブルの更新
-            $rowCountList = $this->transaction(function () use ($dao, $requestData, $tenpoCode, $tenpoCodeFrom, $copyFlag) {
+            list($inputSettingCount, $outputSettingCount) = $this->transaction(function () use ($dao, $requestData, $tenpoCode, $tenpoCodeFrom, $copyFlag) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $inputSettingCount = $dao->updateInputCategory($requestData, $tenpoCode, $updateDateTime);
                 if ($copyFlag) {
@@ -241,18 +234,18 @@ class Tmfm50Controller extends BaseAspitMasterController
                 } else {
                     $outputSettingCount = 0;
                 }
-                return array($inputSettingCount, $outputSettingCount);
+                return [$inputSettingCount, $outputSettingCount];
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm50Controller->updateInputCategorySettings：入力設定更新処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            if ($rowCountList[0] > 0) {
+            if ($inputSettingCount > 0) {
                 $existInputSettings = true;
             } else {
                 $existInputSettings = false;
             }
-            if ($rowCountList[1] > 0) {
+            if ($outputSettingCount > 0) {
                 $existOutputSettings = true;
             } else {
                 $existOutputSettings = false;
