@@ -231,7 +231,8 @@ use App\View\AspitFoodView;
                value="<?= h($requestData['tenpoCode']) ?>"/>
         <input type="hidden" name="tenpoName_loadLayerView03" id="tenpoName_loadLayerView03"
                value="<?= h($tenpoName) ?>"/>
-        <input type="hidden" name="preDetailCount" id="preDetailCount_loadLayerView03" value="<?= h(count($settingList)) ?>"/>
+        <input type="hidden" name="preDetailCount" id="preDetailCount_loadLayerView03"
+               value="<?= h(count($settingList)) ?>"/>
         <input type="hidden" name="detailCount_loadLayerView03" id="detailCount_loadLayerView03"
                value="<?= h(count($settingList)) ?>"/>
         <input type="hidden" name="createDateTime_loadLayerView03" id="createDateTime_loadLayerView03"

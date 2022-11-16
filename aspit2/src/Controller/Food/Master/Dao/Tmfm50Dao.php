@@ -630,8 +630,8 @@ SQL;
      */
     public function copyOutputCategory(string $tenpoCodeFrom, string $tenpoCode, string $updateDateTime): int
     {
-            //SQL構築
-            $sql = <<<SQL
+        //SQL構築
+        $sql = <<<SQL
 
 INSERT INTO [dbo].[M_営業日報内訳出力カテゴリ設定]
 (
@@ -657,22 +657,22 @@ AND 店舗CD = :tenpoCodeFrom
 
 SQL;
 
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('tenpoCode', $tenpoCode);
-            $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-            $stmt->bindStrValue('updateDateTime', $updateDateTime);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('tenpoCodeFrom', $tenpoCodeFrom);
-            //複数項目取得
-            $rouCount = $stmt->executeSql();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCodeFrom', $tenpoCodeFrom);
+        //複数項目取得
+        $rouCount = $stmt->executeSql();
 
-            //[M_営業日報内訳出力カテゴリ集計設定]複写登録処理
-            $this->copyOutputCategoryGroup($tenpoCodeFrom, $tenpoCode, $updateDateTime);
-            //[M_営業日報内訳出力カテゴリ集計設定対象]複写登録処理
-            $this->copyOutputCategoryGroupTarget($tenpoCodeFrom, $tenpoCode, $updateDateTime);
+        //[M_営業日報内訳出力カテゴリ集計設定]複写登録処理
+        $this->copyOutputCategoryGroup($tenpoCodeFrom, $tenpoCode, $updateDateTime);
+        //[M_営業日報内訳出力カテゴリ集計設定対象]複写登録処理
+        $this->copyOutputCategoryGroupTarget($tenpoCodeFrom, $tenpoCode, $updateDateTime);
 
-            return $rouCount;
+        return $rouCount;
 
     }
 

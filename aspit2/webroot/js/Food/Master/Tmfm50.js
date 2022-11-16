@@ -1226,7 +1226,7 @@ function as_updateInputCategorySettings(vData) {
              */
             asShowMainMessage_loadLayerView03(json.resultMessage);
             asUpdateLoadLayerView03Button(json.existInputSettings, json.tenpoCode);
-            if(json.copyFlag){
+            if (json.copyFlag) {
                 //複写登録の場合
                 asUpdateLoadLayerView05Button(json.existOutputSettings, json.tenpoCode);
             }
