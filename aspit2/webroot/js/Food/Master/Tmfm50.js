@@ -2,7 +2,7 @@
 /*global searchForm: false */
 /*global meisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_VALIDATE_UPDATE_INPUT_CATEGORY_SETTINGS: false */
+/*global URL_GET_VALIDATE_UPDATE: false */
 /*global URL_UPDATE_INPUT_CATEGORY_SETTINGS: false */
 /*global URL_UPDATE_OUTPUT_CATEGORY_SETTINGS: false */
 /*global URL_LOAD_LAYER_VIEW_03: false */
@@ -114,10 +114,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "copyButton_loadLayerView03":
                 //複写登録ボタン押下時処理
                 asOnClick_copyButton_loadLayerView03();
-                break;
-            case "copyButton_loadLayerView05":
-                //複写登録ボタン押下時処理
-                asOnClick_copyButton_loadLayerView05();
                 break;
             case "actionRowInsert_loadLayerView03":
                 //行追加処理（入力カテゴリ設定画面用）
@@ -587,15 +583,6 @@ function asOnClick_copyButton_loadLayerView03() {
 }
 
 /**
- * 複写登録ボタン押下時処理。(loadLayerView05)
- *
- */
-function asOnClick_copyButton_loadLayerView05() {
-    $("#settingTargetArea_loadLayerView05").addClass("display-none");
-    $("#copyTargetArea_loadLayerView05").removeClass("display-none");
-}
-
-/**
  * 明細種類セレクトの変更時処理。
  * @param vObj           選択変更<select>
  *
@@ -1031,19 +1018,23 @@ function asOnClick_updateInputCategorySettings() {
     asHideMainMessage_loadLayerView03();
     //一番上にスクロールさせる
     aspit.scrollTop();
+    var xInsertFlag = $(".delete_loadLayerView03:not(:checked)").not(".sub-delete").length;
+    var xCopyFlag = ($("#settingTargetArea_loadLayerView03").hasClass("display-none")) ? 1 : 0;
 
     //入力内容を検証する
     if (!afValidate_updateInputCategorySettings()) {
         return;
     }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
-        return;
+    if (xCopyFlag) {
+        if (!confirm("営業日報出力設定も複写登録されますがよろしいですか。")) {
+            return;
+        }
+    } else {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+            return;
+        }
     }
     isModified_meisaiForm = false;
-
-
-    var xInsertFlag = $(".delete_loadLayerView03:not(:checked)").not(".sub-delete").length;
-    var xCopyFlag = ($("#settingTargetArea_loadLayerView03").hasClass("display-none")) ? 1 : 0;
 
     var xMergeData = [];
     xMergeData.push(
@@ -1051,9 +1042,19 @@ function asOnClick_updateInputCategorySettings() {
         {"name": "copyFlag", "value": xCopyFlag}
     );
 
+    //既存の入力カテゴリで削除チェックが付いた行のカテゴリコードを渡す
+    var $delete;
+    for (var xIdx = 0; xIdx < $("#preDetailCount_loadLayerView03").val(); xIdx++) {
+        $delete = $("#delete_loadLayerView03_" + xIdx);
+        if ($delete.prop("checked")) {
+            xMergeData.push(
+                {"name": "categoryCode_loadLayerView03_" + xIdx, "value": $delete.data("categoryCode")}
+            );
+        }
+    }
+
     //更新実行
-    as_validateUpdateInputCategorySettings(aspit.getFormData(layerForm_loadLayerView03, xMergeData, null));
-    //TODO as_updateInputCategorySettings(aspit.getFormData(layerForm_loadLayerView03, xMergeData, null));
+    as_getValidateUpdate(aspit.getFormData(layerForm_loadLayerView03, xMergeData, null));
 }
 
 /**
@@ -1158,26 +1159,33 @@ function afValidate_updateLoadLayerView03(vIdx) {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_validateUpdateInputCategorySettings(vData) {
+function as_getValidateUpdate(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示
     asHideMainMessage_loadLayerView03();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_validateUpdateInputCategorySettings"
-        , url: URL_VALIDATE_UPDATE_INPUT_CATEGORY_SETTINGS
+        name: "as_getValidateUpdate"
+        , url: URL_GET_VALIDATE_UPDATE
         , data: vData
         , success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
+             * @property {boolean} result
              */
-            //TODO 削除チェックされたカテゴリが出力設定にある場合
-            asShowMainMessage_loadLayerView03(json.resultMessage);
-            //TODO 出力設定に無かった、もしくは削除チェック入ってない場合
-            //入力カテゴリ設定更新実行
-            as_updateInputCategorySettings(vData);
+            //削除チェックされたカテゴリが出力設定にある場合
+            if (json.result) {
+                $("#messageText_loadLayerView03").html(aspit.lfToBr(json.resultMessage));
+                $("#messageContainer_loadLayerView03").removeClass("display-none");
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            } else {
+                //出力設定に無かった、もしくは削除チェックが入ってない場合
+                //入力カテゴリ設定更新実行
+                as_updateInputCategorySettings(vData);
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1212,10 +1220,17 @@ function as_updateInputCategorySettings(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              * @property {boolean} existInputSettings
+             * @property {boolean} existOutputSettings
              * @property {string} tenpoCode
+             * @property {boolean} copyFlag
              */
             asShowMainMessage_loadLayerView03(json.resultMessage);
             asUpdateLoadLayerView03Button(json.existInputSettings, json.tenpoCode);
+            if(json.copyFlag){
+                //複写登録の場合
+                asUpdateLoadLayerView05Button(json.existOutputSettings, json.tenpoCode);
+            }
+            asUpdateLoadLayerView05Button(json.existOutputSettings, json.tenpoCode);
 
         }
         , error: function () { // Ajaxエラー時処理
@@ -1424,14 +1439,9 @@ function asOnClick_updateOutputCategorySettings() {
     isModified_meisaiForm = false;
 
     var xInsertFlag = $(".delete_loadLayerView05:not(:checked)").not(".sub-delete").length;
-    var xCopyFlag = 0;
-    if ($("#settingTargetArea_loadLayerView05").hasClass("display-none")) {
-        xCopyFlag = 1;
-    }
     var xMergeData = [];
     xMergeData.push(
-        {"name": "insertFlag", "value": xInsertFlag},
-        {"name": "copyFlag", "value": xCopyFlag}
+        {"name": "insertFlag", "value": xInsertFlag}
     );
     //更新実行
     as_updateOutputCategorySettings(aspit.getFormData(layerForm_loadLayerView05, xMergeData, null));
