@@ -1185,6 +1185,9 @@ function as_getValidateUpdate(vData) {
                     //処理待ち画像非表示化
                     aspit.closeLoadingWait();
                     break;
+                default: //CODE_DB_ERROR
+                    asShowMainMessage_loadLayerView03(getAspitMessage(CODE_DB_ERROR));
+                    break;
             }
         }
         , error: function () { // Ajaxエラー時処理
