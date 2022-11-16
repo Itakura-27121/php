@@ -1173,18 +1173,18 @@ function as_getValidateUpdate(vData) {
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
-             * @property {boolean} result
              */
-            //削除チェックされたカテゴリが出力設定にある場合
-            if (json.result) {
-                $("#messageText_loadLayerView03").html(aspit.lfToBr(json.resultMessage));
-                $("#messageContainer_loadLayerView03").removeClass("display-none");
-                //処理待ち画像非表示化
-                aspit.closeLoadingWait();
-            } else {
-                //出力設定に無かった、もしくは削除チェックが入ってない場合
-                //入力カテゴリ設定更新実行
-                as_updateInputCategorySettings(vData);
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    //入力カテゴリ設定更新実行
+                    as_updateInputCategorySettings(vData);
+                    break;
+                case CODE_DELETE_FAILED:
+                    $("#messageText_loadLayerView03").html(aspit.lfToBr(json.resultMessage));
+                    $("#messageContainer_loadLayerView03").removeClass("display-none");
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
             }
         }
         , error: function () { // Ajaxエラー時処理
