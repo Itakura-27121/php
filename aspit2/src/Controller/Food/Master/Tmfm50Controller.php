@@ -215,7 +215,7 @@ class Tmfm50Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmfm50Dao($this);
         $tenpoCodeFrom = '0';
-        $copyFlag = $requestData['copyFlag'] === 1;
+        $copyFlag = $requestData['copyFlag'] === "1";
         if ($copyFlag) {
             $tenpoCodeFrom = $requestData['tenpoCode_loadLayerView03'];
             $tenpoCode = $requestData['copyToTenpo_loadLayerView03'];
