@@ -11,7 +11,6 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $settingList
  * @var array         $requestData
- * @var array         $copyTenpoList
  * @var string        $tenpoName
  * @var string        $createDateTime
  * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
@@ -54,36 +53,6 @@ $posDataList = [
                 <div id="settingTarget_loadLayerView05">
                     <?= $tenpoName ?>
                 </div>
-                <?php if ($settingList): ?>
-                    <div id="copyButton_loadLayerView05" class="command-button text-button">複写登録</div>
-                <?php endif; ?>
-            </div>
-        </div>
-        <div id="copyTargetArea_loadLayerView05" class="display-none">
-            <div class="flexbox-flex-start">
-                <table id="copyFrom_loadLayerView05" class="criteria-table">
-                    <tbody>
-                    <tr>
-                        <td class="criteria-cell-label">複写元</td>
-                    </tr>
-                    <tr>
-                        <td><?= $tenpoName ?></td>
-                    </tr>
-                    </tbody>
-                </table>
-                <div id="copyArrow_loadLayerView05"> →</div>
-                <table id="copyTo_loadLayerView05" class="criteria-table">
-                    <tbody>
-                    <tr>
-                        <td class="criteria-cell-label">複写先</td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <?= $this->AspitFood->select('copyToTenpo_loadLayerView05', $copyTenpoList, ['class' => 'width-full']); ?>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
             </div>
         </div>
         <div id="actionResetCriteria_loadLayerView05" class="reset-criteria-button text-button">

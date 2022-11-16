@@ -11,13 +11,11 @@ use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Exception\AspitDatabaseException;
-use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
 
 
 /**
@@ -55,34 +53,6 @@ class Tmfm50Dao extends BaseAspitFoodDao
         return $dao->selectExistList($criteria);
     }
 
-    //endregion
-
-    //region getメソッドで利用するメソッド
-
-    /**
-     * DBシステム日時の取得処理。
-     *
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
     //endregion
 
     //region 明細画面で使用するメソッド
@@ -351,6 +321,44 @@ SQL;
     //region 入力設定更新で使用するメソッド
 
     /**
+     * M_営業日報内訳出力カテゴリ集計設定対象の存在チェック処理。
+     *
+     *
+     * @param string $tenpoCode        店舗コード
+     * @param array  $categoryCodeList カテゴリコード
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistOutputSetting(string $tenpoCode, array $categoryCodeList): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM M_営業日報内訳出力カテゴリ集計設定対象 WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+AND 店舗CD = :tenpoCode
+
+SQL;
+
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+        $parameterList = [];
+        for ($idx = 0; $idx < count($categoryCodeList); $idx++) {
+            $parameter = 'categoryCode_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+            $parameterList[] = ':' . $parameter;
+            $parameterInfoList->addIntValue($parameter, $categoryCodeList[$idx]);
+        }
+        $sql .= ' AND カテゴリCD IN (' . implode(',', $parameterList) . ')';
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+
+        //SQL実行
+        return $stmt->selectExistData();
+
+    }
+
+    /**
      * [WM_営業日報内訳カテゴリ明細]更新処理。(VIEW03更新時)
      *
      *
@@ -589,6 +597,181 @@ SQL;
 
         //SQL実行
         $stmt->executeSql();
+    }
+
+    /**
+     * 入力設定複写登録に伴う出力設定更新処理。(VIEW03)
+     *
+     *
+     * @param string $tenpoCode      店舗コード
+     * @param string $updateDateTime 更新日付
+     * @param string $tenpoCodeFrom  複写元店舗コード
+     * @return int 登録したデータのレコード数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function copyOutputCategorySettings(string $tenpoCode, string $updateDateTime, string $tenpoCodeFrom): int
+    {
+
+        $this->deleteOutputCategory($tenpoCode);
+        $this->deleteOutputCategoryGroup($tenpoCode);
+        $this->deleteOutputCategoryGroupTarget($tenpoCode);
+        return $this->copyOutputCategory($tenpoCodeFrom, $tenpoCode, $updateDateTime);
+
+    }
+
+    /**
+     * [M_営業日報内訳出力カテゴリ設定]_複写登録処理。
+     *
+     * @param string $tenpoCodeFrom  複写元店舗コード
+     * @param string $tenpoCode      　複写先店舗コード
+     * @param string $updateDateTime 更新日付
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function copyOutputCategory(string $tenpoCodeFrom, string $tenpoCode, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+
+INSERT INTO [dbo].[M_営業日報内訳出力カテゴリ設定]
+(
+[企業CD]
+,[店舗CD]
+,[出力カテゴリCD]
+,[POSデータ区分]
+,[表示順]
+,[ユーザID]
+,[更新日付]
+)
+SELECT
+企業CD
+,:tenpoCode AS 店舗CD
+,[出力カテゴリCD]
+,[POSデータ区分]
+,[表示順]
+,:userId AS ユーザID
+,:updateDateTime AS 更新日付
+FROM [M_営業日報内訳出力カテゴリ設定] WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+AND 店舗CD = :tenpoCodeFrom
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCodeFrom', $tenpoCodeFrom);
+        //複数項目取得
+        $rouCount = $stmt->executeSql();
+
+        //[M_営業日報内訳出力カテゴリ集計設定]複写登録処理
+        $this->copyOutputCategoryGroup($tenpoCodeFrom, $tenpoCode, $updateDateTime);
+        //[M_営業日報内訳出力カテゴリ集計設定対象]複写登録処理
+        $this->copyOutputCategoryGroupTarget($tenpoCodeFrom, $tenpoCode, $updateDateTime);
+
+        return $rouCount;
+
+    }
+
+    /**
+     * [M_営業日報内訳出力カテゴリ集計設定]_複写登録処理。
+     *
+     * @param string $tenpoCodeFrom  複写元店舗コード
+     * @param string $tenpoCode      　複写先店舗コード
+     * @param string $updateDateTime 更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function copyOutputCategoryGroup(string $tenpoCodeFrom, string $tenpoCode, string $updateDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+
+INSERT INTO [M_営業日報内訳出力カテゴリ集計設定]
+(
+[企業CD]
+,[店舗CD]
+,[出力カテゴリCD]
+,[集計明細CD]
+,[集計明細名称]
+,[ユーザID]
+,[更新日付]
+)
+SELECT
+企業CD
+,:tenpoCode AS 店舗CD
+,出力カテゴリCD
+,集計明細CD
+,[集計明細名称]
+,:userId AS ユーザID
+,:updateDateTime AS 更新日付
+FROM [M_営業日報内訳出力カテゴリ集計設定] WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+AND 店舗CD = :tenpoCodeFrom
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCodeFrom', $tenpoCodeFrom);
+        //複数項目取得
+        $stmt->executeSql();
+
+    }
+
+    /**
+     * [M_営業日報内訳出力カテゴリ集計設定対象]_複写登録処理。
+     *
+     * @param string $tenpoCodeFrom  複写元店舗コード
+     * @param string $tenpoCode      　複写先店舗コード
+     * @param string $updateDateTime 更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function copyOutputCategoryGroupTarget(string $tenpoCodeFrom, string $tenpoCode, string $updateDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+
+INSERT INTO [M_営業日報内訳出力カテゴリ集計設定対象]
+(
+[企業CD]
+,[店舗CD]
+,[出力カテゴリCD]
+,[集計明細CD]
+,[カテゴリCD]
+,[ユーザID]
+,[更新日付]
+)
+SELECT
+企業CD
+,:tenpoCode AS 店舗CD
+,出力カテゴリCD
+,集計明細CD
+,カテゴリCD
+,:userId AS ユーザID
+,:updateDateTime AS 更新日付
+FROM M_営業日報内訳出力カテゴリ集計設定対象 WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+AND 店舗CD = :tenpoCodeFrom
+
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCodeFrom', $tenpoCodeFrom);
+        //複数項目取得
+        $stmt->executeSql();
+
     }
 
     //endregion
@@ -965,17 +1148,16 @@ SQL;
      *
      *
      * @param array  $criteria       画面(VIEW05)からのリクエストデータ
-     * @param string $tenpoCode      店舗コード
      * @param string $updateDateTime 更新日付
      * @return int 登録したデータのレコード数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateOutputCategory(array $criteria, string $tenpoCode, string $updateDateTime): int
+    public function updateOutputCategory(array $criteria, string $updateDateTime): int
     {
-        $this->deleteOutputCategory($tenpoCode);
-        $this->deleteOutputCategoryGroup($tenpoCode);
-        $this->deleteOutputCategoryGroupTarget($tenpoCode);
-        return $this->insertOutputCategory($criteria, $tenpoCode, $updateDateTime);
+        $this->deleteOutputCategory($criteria['tenpoCode_loadLayerView05']);
+        $this->deleteOutputCategoryGroup($criteria['tenpoCode_loadLayerView05']);
+        $this->deleteOutputCategoryGroupTarget($criteria['tenpoCode_loadLayerView05']);
+        return $this->insertOutputCategory($criteria, $updateDateTime);
     }
 
     /**
@@ -1055,12 +1237,11 @@ SQL;
      *
      *
      * @param array  $criteria       画面(VIEW05)からのリクエストデータ
-     * @param string $tenpoCode      店舗コード
      * @param string $updateDateTime 更新日付
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertOutputCategory(array $criteria, string $tenpoCode, string $updateDateTime): int
+    private function insertOutputCategory(array $criteria, string $updateDateTime): int
     {
 
         if (!$criteria['insertFlag']) {
@@ -1092,7 +1273,7 @@ SQL;
                 $sqlValueList[] = '(:kigyoCode' . $index . ', :tenpoCode' . $index . ', :outputCategoryCode' . $index . ', :posDataKbn' . $index . ', :displayOrder' . $index . ', :userId' . $index . ', :updateDateTime' . $index . ')'; //配列に追加
 
                 $parameterInfoList->addIntValue('kigyoCode' . $index, $this->getAspitSession()->workComCode());
-                $parameterInfoList->addIntValue('tenpoCode' . $index, $tenpoCode);
+                $parameterInfoList->addIntValue('tenpoCode' . $index, $criteria['tenpoCode_loadLayerView05']);
                 $parameterInfoList->addIntValue('outputCategoryCode' . $index, $criteria['outputCategoryCode_loadLayerView05_' . $idx]);
                 $parameterInfoList->addIntValue('posDataKbn' . $index, $criteria['posData_' . $idx]);
                 $parameterInfoList->addIntValue('displayOrder' . $index, $criteria['displayOrder_loadLayerView05_' . $idx] ?: 99);
@@ -1110,9 +1291,9 @@ SQL;
         $rowCount = $stmt->executeSql();
 
         //[M_営業日報内訳出力カテゴリ集計設定]登録処理
-        $this->insertOutputCategoryGroup($criteria['createDateTime_loadLayerView05'], $tenpoCode, $updateDateTime);
+        $this->insertOutputCategoryGroup($criteria['createDateTime_loadLayerView05'], $criteria['tenpoCode_loadLayerView05'], $updateDateTime);
         //[M_営業日報内訳出力カテゴリ集計設定対象]登録処理
-        $this->insertOutputCategoryGroupTarget($criteria['createDateTime_loadLayerView05'], $tenpoCode, $updateDateTime);
+        $this->insertOutputCategoryGroupTarget($criteria['createDateTime_loadLayerView05'], $criteria['tenpoCode_loadLayerView05'], $updateDateTime);
 
         return $rowCount;
     }
