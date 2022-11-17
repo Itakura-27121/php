@@ -9,6 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string        $resultMessage
  * @var array         $requestData
  * @var array         $settingList
  * @var array         $categoryList
@@ -158,3 +159,4 @@ $index = 0;
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerView06" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultMessage_loadLayerView06" value="<?= h($resultMessage) ?>"/>

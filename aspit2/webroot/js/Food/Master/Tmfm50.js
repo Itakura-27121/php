@@ -534,6 +534,11 @@ function as_loadLayerView03(vData) {
         , url: URL_LOAD_LAYER_VIEW_03
         , data: vData
         , success: function () {
+            var xResultMessage = $("#resultMessage_loadLayerView03").val();
+            if (xResultMessage !== "") {
+                //DBエラー
+                asShowMainMessage_loadLayerView03(xResultMessage);
+            }
             as_softwareKeyboard_loadLayerView03();
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
@@ -719,6 +724,11 @@ function as_loadLayerView04(vData) {
         , url: URL_LOAD_LAYER_VIEW_04
         , data: vData
         , success: function () {
+            var xResultMessage = $("#resultMessage_loadLayerView04").val();
+            if (xResultMessage !== "") {
+                //DBエラー
+                asShowMainMessage_loadLayerView04(xResultMessage);
+            }
             as_softwareKeyboard_loadLayerView04();
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
@@ -844,6 +854,11 @@ function as_loadLayerView05(vData) {
         , url: URL_LOAD_LAYER_VIEW_05
         , data: vData
         , success: function () {
+            var xResultMessage = $("#resultMessage_loadLayerView05").val();
+            if (xResultMessage !== "") {
+                //DBエラー
+                asShowMainMessage_loadLayerView05(xResultMessage);
+            }
             as_softwareKeyboard_loadLayerView05();
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
@@ -993,6 +1008,11 @@ function as_loadLayerView06(vData) {
         , url: URL_LOAD_LAYER_VIEW_06
         , data: vData
         , success: function () {
+            var xResultMessage = $("#resultMessage_loadLayerView06").val();
+            if (xResultMessage !== "") {
+                //DBエラー
+                asShowMainMessage_loadLayerView06(xResultMessage);
+            }
             //レイヤを初期化して表示
             aspit.openLayer(xLayerLevel);
         }
@@ -1228,10 +1248,12 @@ function as_updateInputCategorySettings(vData) {
              * @property {boolean} copyFlag
              */
             asShowMainMessage_loadLayerView03(json.resultMessage);
-            asUpdateLoadLayerView03Button(json.existInputSettings, json.tenpoCode);
-            if (json.copyFlag) {
-                //複写登録の場合
-                asUpdateLoadLayerView05Button(json.existOutputSettings, json.tenpoCode);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                asUpdateLoadLayerView03Button(json.existInputSettings, json.tenpoCode);
+                if (json.copyFlag) {
+                    //複写登録の場合
+                    asUpdateLoadLayerView05Button(json.existOutputSettings, json.tenpoCode);
+                }
             }
 
         }
@@ -1388,8 +1410,9 @@ function as_insertCategoryMeisai(vData) {
              * @property {number} meisaiCount
              */
             asShowMainMessage_loadLayerView04(json.resultMessage);
-            asUpdateMeisaiCount(json.meisaiCount);
-
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                asUpdateMeisaiCount(json.meisaiCount);
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1539,7 +1562,9 @@ function as_updateOutputCategorySettings(vData) {
              * @property {string} tenpoCode
              */
             asShowMainMessage_loadLayerView05(json.resultMessage);
-            asUpdateLoadLayerView05Button(json.existOutputSettings, json.tenpoCode);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                asUpdateLoadLayerView05Button(json.existOutputSettings, json.tenpoCode);
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
@@ -1669,7 +1694,9 @@ function as_insertOutputCategoryGroup(vData) {
              * @property {array} meisaiGroupNameList
              */
             asShowMainMessage_loadLayerView06(json.resultMessage);
-            asUpdateMeisaiName_loadLayerView05(json.meisaiGroupNameList);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                asUpdateMeisaiName_loadLayerView05(json.meisaiGroupNameList);
+            }
 
         }
         , error: function () { // Ajaxエラー時処理
