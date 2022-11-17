@@ -9,6 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string        $resultMessage
  * @var array         $requestData
  * @var array         $settingList
  * @version  Rev 22.9.20  V2A9-306 売上日報入力の機能追加 新規作成 by 川上
@@ -154,4 +155,5 @@ use App\View\AspitFoodView;
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerView04" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultMessage_loadLayerView04" value="<?= h($resultMessage) ?>"/>
 

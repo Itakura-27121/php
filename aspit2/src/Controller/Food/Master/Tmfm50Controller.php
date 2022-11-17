@@ -341,17 +341,20 @@ class Tmfm50Controller extends BaseAspitMasterController
             $copyTenpoList = $dao->selectCopyTenpoList($requestData['tenpoCode']);
             $settingList = $dao->selectInputSettingList($requestData['tenpoCode']);
             $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = "";
         } catch (AspitNoRecordException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView03：入力設定登録用レイヤHTML読み込み処理エラー', $e);
             $resultCode = CODE_NO_RECORD;
+            $resultMessage = "";
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView03：入力設定登録用レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $e->getMessage();
         }
 
         //・画面固有View変数の初期化
         //CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList', 'requestData', 'copyTenpoList', 'tenpoName', 'createDateTime'));
+        $this->set(compact('resultCode', 'resultMessage', 'settingList', 'requestData', 'copyTenpoList', 'tenpoName', 'createDateTime'));
     }
 
     /**
@@ -383,17 +386,20 @@ class Tmfm50Controller extends BaseAspitMasterController
             //画面表示に必要な情報の取得
             $settingList = $dao->selectOutputSettingList($requestData['tenpoCode']);
             $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = "";
         } catch (AspitNoRecordException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView03：出力設定登録用レイヤHTML読み込み処理エラー', $e);
             $resultCode = CODE_NO_RECORD;
+            $resultMessage = "";
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView05：出力設定登録用レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $e->getMessage();
         }
 
         //・画面固有View変数の初期化
         //CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList', 'requestData', 'tenpoName', 'createDateTime'));
+        $this->set(compact('resultCode', 'resultMessage', 'settingList', 'requestData', 'tenpoName', 'createDateTime'));
     }
 
     /**
@@ -414,13 +420,15 @@ class Tmfm50Controller extends BaseAspitMasterController
             //画面表示に必要な情報の取得
             $settingList = $dao->selectMeisaiSettingList($requestData['createDateTime'], $requestData['index']);
             $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = "";
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView04：事前明細項目登録用レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $e->getMessage();
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'settingList'));
+        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'settingList'));
     }
 
     /**
@@ -443,15 +451,16 @@ class Tmfm50Controller extends BaseAspitMasterController
             //画面表示に必要な情報の取得
             $settingList = $dao->selectOutputGroupSettingList($requestData['createDateTime'], $requestData['outputCategoryCode']);
             $categoryList = $dao->selectCategoryList($requestData['tenpoCode']);
-
             $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = "";
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm50Controller->loadLayerView06：カテゴリ集計設定登録用レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $e->getMessage();
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'settingList', 'categoryList'));
+        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'settingList', 'categoryList'));
     }
 
     /**
