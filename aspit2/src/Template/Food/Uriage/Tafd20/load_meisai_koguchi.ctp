@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
         <td class="main-data">
             <?= $categoryData[0]['カテゴリ名称'] ?>
             <?php if (!$koguchiFixed): ?>
-                <div class="request-action-button text-button action-add-koguchi-denpyo" data-index="0">
+                <div class="request-action-button text-button action-add-koguchi-denpyo" data-index="0" data-kamoku-count="<?= count($kamokuList) ?>">
                     伝票追加
                 </div>
             <?php endif; ?>
