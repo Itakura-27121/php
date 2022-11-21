@@ -558,6 +558,10 @@ function asAddMeisaiRow($button) {
  * @param {object} $button 伝票追加ボタンのjQueryオブジェクト
  */
 function asAddKoguchiDenpyo($button) {
+    if ($button.data("kamokuCount") === 0) {
+        alert(getAspitMessage(CODE_MASTER_IS_NOT_REGISTERED, "小口現金科目") + "伝票を追加出来ません。");
+        return;
+    }
     var $table = $button.closest("table");
     var $tr = $("#tbodyAddDenpyoBase").find("tr").clone();
     var index = $button.data("index") + 1;
