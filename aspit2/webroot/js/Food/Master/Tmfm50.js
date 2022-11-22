@@ -32,7 +32,8 @@
 
 //DateObj
 //編集フラグ
-var isModified_meisaiForm;
+var isModified_layer1;
+var isModified_layer2;
 //セレクトボックス用のDeferredインタフェース
 var dfd_tenpoCodeList;
 
@@ -226,13 +227,25 @@ function afOnloadOnce() { // jshint ignore:line
         var createDateTime = $("#createDateTime_loadLayerView05").val();
         asOnClick_loadLayerView06(tenpoCode, tenpoName, index, createDateTime);
     });
-    //明細部フォーム：編集フラグの有効可
-    $(document).on("change", "#meisaiForm input", function () {
-        isModified_meisaiForm = true;
+    //レイヤフォーム：編集フラグの有効可
+    $(document).on("change", "#layerForm_loadLayerView03 input", function () {
+        isModified_layer1 = true;
+    });
+    $(document).on("change", "#layerForm_loadLayerView04 input", function () {
+        isModified_layer2 = true;
+    });
+    $(document).on("change", "#layerForm_loadLayerView05 input", function () {
+        isModified_layer1 = true;
+    });
+    $(document).on("change", "#layerForm_loadLayerView06 input", function () {
+        isModified_layer2 = true;
     });
     //明細部：明細種類<select>の変更イベント
     $(document).on("change", ".meisaiType_loadLayerView03", function () {
         asChangeMeisaiType(this);
+    });
+    $(document).on("change", ".posData", function () {
+        isModified_layer1 = true;
     });
     //明細部：削除<checkbox>の変更イベント(入力カテゴリ設定画面)
     $(document).on("change", ".delete_loadLayerView03", function () {
@@ -289,21 +302,32 @@ function asInitialize(vResetFlg) {
         .always(aspit.closeLoadingWait);
 }
 
+
 /**
- * ページ移動前確認処理。
+ * レイヤを非表示にする前に呼び出される処理。
  *
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
- * @returns {boolean} ページ移動する場合true、false時は中断
+ * @param vLayerLevel レイヤ階層値。１～３。
+ * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
-function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "日報内訳・明細入力マスタ(POS非連動)"))) {
-            return false;
+function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (vLayerLevel === 1) {
+        if (isModified_layer1) {
+            if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                return false;
+            }
+        }
+    } else {
+        if (isModified_layer2) {
+            if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                return false;
+            }
         }
     }
     return true;
 }
+
 
 //endregion
 
@@ -356,8 +380,6 @@ function asOnClick_loadMeisai() {
     if (!afValidate_loadMeisai()) {
         return;
     }
-
-    isModified_meisaiForm = false;
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
@@ -508,7 +530,7 @@ function asOnClick_loadLayerView03(vTenpoCode, vResetFlg) {
     asHideMainMessage_loadLayerView03();
     //一番上にスクロールさせる
     aspit.scrollTop();
-    isModified_meisaiForm = false;
+    isModified_layer1 = false;
     var xMergeData = [];
     xMergeData.push({"name": "tenpoCode", "value": vTenpoCode});
     //レイヤ表示
@@ -583,6 +605,7 @@ function as_softwareKeyboard_loadLayerView03() {
  *
  */
 function asOnClick_copyButton_loadLayerView03() {
+    isModified_layer1 = true;
     $("#settingTargetArea_loadLayerView03").addClass(" display-none");
     $("#copyTargetArea_loadLayerView03").removeClass(" display-none");
 }
@@ -597,7 +620,7 @@ function asChangeMeisaiType(vObj) {
     var xMeisaiType = $(vObj).val() - 0;
     $(".displayItem_" + xIndex).addClass("display-none");
     $("#displayItem" + xMeisaiType + "_loadLayerView03_" + xIndex).removeClass("display-none");
-
+    isModified_layer1 = true;
 }
 
 //endregion
@@ -644,7 +667,7 @@ function asOnClick_loadLayerView04(vCreateDateTime, vTenpoCode, vTenpoName, vInd
     asHideMainMessage_loadLayerView04();
     //一番上にスクロールさせる
     aspit.scrollTop();
-    isModified_meisaiForm = false;
+    isModified_layer2 = false;
     var xMergeData = [];
     xMergeData.push(
         {"name": "createDateTime", "value": vCreateDateTime},
@@ -828,7 +851,7 @@ function asOnClick_loadLayerView05(vTenpoCode, vResetFlg) {
     asHideMainMessage_loadLayerView05();
     //一番上にスクロールさせる
     aspit.scrollTop();
-    isModified_meisaiForm = false;
+    isModified_layer1 = false;
     var xMergeData = [];
     xMergeData.push({"name": "tenpoCode", "value": vTenpoCode});
     //レイヤ表示
@@ -940,7 +963,7 @@ function asOnClick_loadLayerView06(vTenpoCode, vTenpoName, vIndex, vCreateDateTi
     asHideMainMessage_loadLayerView06();
     //一番上にスクロールさせる
     aspit.scrollTop();
-    isModified_meisaiForm = false;
+    isModified_layer2 = false;
 
     var xMergeData = [];
     xMergeData.push(
@@ -1041,6 +1064,11 @@ function asOnClick_updateInputCategorySettings() {
     var xInsertFlag = $(".delete_loadLayerView03:not(:checked)").not(".sub-delete").length;
     var xCopyFlag = ($("#settingTargetArea_loadLayerView03").hasClass("display-none")) ? 1 : 0;
 
+    //明細行が０行の場合
+    if ($("#detailCount_loadLayerView03").val() === "0") {
+        alert("登録対象の明細がありません。");
+        return;
+    }
     //入力内容を検証する
     if (!afValidate_updateInputCategorySettings()) {
         return;
@@ -1054,7 +1082,7 @@ function asOnClick_updateInputCategorySettings() {
             return;
         }
     }
-    isModified_meisaiForm = false;
+    isModified_layer1 = false;
 
     var xMergeData = [];
     xMergeData.push(
@@ -1297,6 +1325,11 @@ function asOnClick_insertCategoryMeisai() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    //明細行が０行の場合
+    if ($("#detailCount_loadLayerView04").val() === "0") {
+        alert("登録対象の明細がありません。");
+        return;
+    }
     //入力チェック
     if (!afValidate_insertCategoryMeisai()) {
         return;
@@ -1304,7 +1337,7 @@ function asOnClick_insertCategoryMeisai() {
     if (!confirm("一時保存してよろしいですか？")) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layer2 = false;
 
 
     var xInsertFlag = $(".delete_loadLayerView04:not(:checked)").not(".sub-delete").length;
@@ -1411,6 +1444,7 @@ function as_insertCategoryMeisai(vData) {
              */
             asShowMainMessage_loadLayerView04(json.resultMessage);
             if (json.resultCode === CODE_SUCCESSFUL) {
+                isModified_layer1 = true;
                 asUpdateMeisaiCount(json.meisaiCount);
             }
         }
@@ -1454,6 +1488,11 @@ function asOnClick_updateOutputCategorySettings() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    //明細行が０行の場合
+    if ($("#detailCount_loadLayerView05").val() === "0") {
+        alert("登録対象の明細がありません。");
+        return;
+    }
     //入力内容を検証する
     if (!afValidate_updateOutputCategorySettings()) {
         return;
@@ -1461,7 +1500,7 @@ function asOnClick_updateOutputCategorySettings() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layer1 = false;
 
     var xInsertFlag = $(".delete_loadLayerView05:not(:checked)").not(".sub-delete").length;
     var xMergeData = [];
@@ -1605,6 +1644,12 @@ function asOnClick_insertOutputCategoryGroup() {
     asHideMainMessage_loadLayerView06();
     //一番上にスクロールさせる
     aspit.scrollTop();
+
+    //明細行が０行の場合
+    if ($("#groupCount_loadLayerView06").val() === "0") {
+        alert("登録対象の明細がありません。");
+        return;
+    }
     //入力チェック
     if (!afValidate_insertOutputCategoryGroup()) {
         return;
@@ -1612,7 +1657,7 @@ function asOnClick_insertOutputCategoryGroup() {
     if (!confirm("一時保存してよろしいですか？")) {
         return;
     }
-    isModified_meisaiForm = false;
+    isModified_layer2 = false;
 
 
     var xInsertFlag = $(".delete_loadLayerView06:not(:checked)").not(".sub-delete").length;
@@ -1695,6 +1740,7 @@ function as_insertOutputCategoryGroup(vData) {
              */
             asShowMainMessage_loadLayerView06(json.resultMessage);
             if (json.resultCode === CODE_SUCCESSFUL) {
+                isModified_layer1 = true;
                 asUpdateMeisaiName_loadLayerView05(json.meisaiGroupNameList);
             }
 

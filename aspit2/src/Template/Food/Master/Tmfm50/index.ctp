@@ -26,7 +26,11 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
+<?php if ($isPopup): ?>
+    <li id="commandWindowClose" class="text-button command-button">閉じる</li>
+<?php else: ?>
+    <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
+<?php endif; ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>

@@ -50,6 +50,9 @@ class Tmfm50Controller extends BaseAspitMasterController
         $this->revision = self::REVISION;
         //スマホは対応不可
         $this->AspitAuth->disableSmartphone();
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
     }
 
 
@@ -517,7 +520,7 @@ class Tmfm50Controller extends BaseAspitMasterController
 
             $this->logger->debug('Tmfm50Controller->insertOutputCategoryGroup：出力カテゴリ集計設定一時保存処理成功');
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '一時保存しました。一時保存の内容は、入力カテゴリ設定画面の登録時に本登録が行われます。';
+            $resultMessage = '一時保存しました。一時保存の内容は、出力カテゴリ設定画面の登録時に本登録が行われます。';
             $meisaiGroupNameList = $dao->selectMeisaiGroupName($requestData);
         } catch (AspitException $e) {
             $this->logger->error('Tmfm50Controller->insertOutputCategoryGroup：出力カテゴリ集計設定一時保存処理処理エラー', $e);

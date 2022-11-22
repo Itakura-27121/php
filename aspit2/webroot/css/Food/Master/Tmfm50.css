@@ -147,6 +147,11 @@ div.display-order-text {
     padding: 10px;
 }
 
+#messageContainer_loadLayerView03 {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
 #settingTarget_loadLayerView03 {
     padding: 10px;
     width: 270px;
@@ -158,8 +163,6 @@ div.display-order-text {
 
 #copyButton_loadLayerView03 {
     margin-left: 10px;
-    height: 60px;
-    width: 90px;
 }
 
 #copyFrom_loadLayerView03 {
@@ -177,6 +180,10 @@ div.display-order-text {
     height: 10px;
 }
 
+#actionResetCriteria_loadLayerView03 {
+    margin-bottom: 5px;
+}
+
 #detailArea_loadLayerView03 {
     text-align: center;
 }
@@ -192,8 +199,8 @@ div.display-order-text {
 }
 
 #actionInsert_loadLayerView03 {
-    width: 80px;
-    height: 60px;
+    width: 75px;
+    height: 50px;
     margin: 15px;
     background-color: #ff0000;
 }
@@ -207,6 +214,11 @@ div.display-order-text {
     padding: 10px;
 }
 
+#messageContainer_loadLayerView04 {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
 #settingTarget_loadLayerView04 {
     padding: 10px;
     width: 460px;
@@ -214,6 +226,10 @@ div.display-order-text {
     text-align: left;
     background-color: #ea5c52;
     color: white;
+}
+
+#actionResetCriteria_loadLayerView04 {
+    margin-bottom: 5px;
 }
 
 #detailArea_loadLayerView04 {
@@ -227,8 +243,8 @@ div.display-order-text {
 }
 
 #actionInsert_loadLayerView04 {
-    width: 80px;
-    height: 60px;
+    width: 75px;
+    height: 50px;
     margin: 15px;
     background-color: #ff0000;
 }
@@ -242,6 +258,11 @@ div.display-order-text {
     padding: 10px;
 }
 
+#messageContainer_loadLayerView05 {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
 #settingTarget_loadLayerView05 {
     padding: 10px;
     width: 270px;
@@ -251,25 +272,8 @@ div.display-order-text {
     color: white;
 }
 
-#copyButton_loadLayerView05 {
-    margin-left: 10px;
-    height: 60px;
-    width: 90px;
-}
-
-#copyFrom_loadLayerView05 {
-    width: 270px;
-    height: 10px;
-}
-
-#copyArrow_loadLayerView05 {
-    padding: 20px;
-    font-size: large;
-}
-
-#copyTo_loadLayerView05 {
-    width: 270px;
-    height: 10px;
+#actionResetCriteria_loadLayerView05 {
+    margin-bottom: 5px;
 }
 
 #detailArea_loadLayerView05 {
@@ -291,8 +295,8 @@ div.display-order-text {
 }
 
 #actionInsert_loadLayerView05 {
-    width: 80px;
-    height: 60px;
+    width: 75px;
+    height: 50px;
     margin: 15px;
     background-color: #ff0000;
 }
@@ -301,9 +305,14 @@ div.display-order-text {
 
 /*region loadLayerView06用 */
 #layerContainer_loadLayerView06 {
-    width: 560px;
+    width: 685px;
     height: auto;
     padding: 10px;
+}
+
+#messageContainer_loadLayerView06 {
+    margin-top: 20px;
+    margin-bottom: 20px;
 }
 
 #settingTarget_loadLayerView06 {
@@ -338,8 +347,8 @@ div.display-order-text {
 }
 
 #actionInsert_loadLayerView06 {
-    width: 80px;
-    height: 60px;
+    width: 75px;
+    height: 50px;
     margin: 15px;
     background-color: #ff0000;
 }
