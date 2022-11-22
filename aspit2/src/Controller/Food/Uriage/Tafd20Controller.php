@@ -48,6 +48,9 @@ class Tafd20Controller extends BaseAspitUriageController
         $this->revision = self::REVISION;
         //スマートフォンは対応不可
         $this->AspitAuth->disableSmartphone();
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
     }
 
     /**
