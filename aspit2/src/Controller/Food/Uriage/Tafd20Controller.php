@@ -31,7 +31,7 @@ class Tafd20Controller extends BaseAspitUriageController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '22.10.12';
+    const REVISION = '22.10.12a';
     //endregion
 
     /** @var string 閉店基点日。 */
