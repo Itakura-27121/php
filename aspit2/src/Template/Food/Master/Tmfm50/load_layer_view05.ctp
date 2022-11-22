@@ -78,7 +78,7 @@ $posDataList = [
                                    value="<?= h($row['出力カテゴリCD']) ?>"/>
                         </td>
                         <td>
-                            <?= $this->AspitFood->select('posData_' . h($key), $posDataList, ['id' => 'posData_' . h($key), 'class' => 'width-full', 'val' => h($row['POSデータ区分'])]); ?>
+                            <?= $this->AspitFood->select('posData_' . h($key), $posDataList, ['id' => 'posData_' . h($key), 'class' => 'width-full posData', 'val' => h($row['POSデータ区分'])]); ?>
                         </td>
                         <td>
                             <div class="flexbox-space-between">

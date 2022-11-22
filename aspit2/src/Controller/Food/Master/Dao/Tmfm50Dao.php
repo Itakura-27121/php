@@ -506,7 +506,6 @@ SQL;
                 $criteria += [
                     'displayItemName_' . $idx                => '0',
                     'displayItemCount_' . $idx               => '0',
-                    'displayItemPrice_' . $idx               => '0',
                     'displayControl_loadLayerView03_' . $idx => '0',
                 ];
                 $index = str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
@@ -519,7 +518,7 @@ SQL;
                 $parameterInfoList->addIntValue('meisaiType' . $index, $criteria['meisaiType_' . $idx]);
                 $parameterInfoList->addIntValue('displayItemName' . $index, $criteria['meisaiType_' . $idx] === '0' ? $criteria['displayItemName_' . $idx] : '0');
                 $parameterInfoList->addIntValue('displayItemCount' . $index, $criteria['meisaiType_' . $idx] === '0' ? $criteria['displayItemCount_' . $idx] : '0');
-                $parameterInfoList->addIntValue('displayItemPrice' . $index, $criteria['meisaiType_' . $idx] === '0' ? $criteria['displayItemPrice_' . $idx] : '0');
+                $parameterInfoList->addIntValue('displayItemPrice' . $index, $criteria['meisaiType_' . $idx] === '0' ? '1' : '0');
                 $parameterInfoList->addIntValue('displayOrder' . $index, $criteria['displayOrder_loadLayerView03_' . $idx] ?: 99);
                 $parameterInfoList->addIntValue('displayControl' . $index, $criteria['displayControl_loadLayerView03_' . $idx]);
                 $parameterInfoList->addStrValue('userId' . $index, $this->getAspitSession()->logonUserId());
