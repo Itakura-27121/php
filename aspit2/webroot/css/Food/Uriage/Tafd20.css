@@ -61,7 +61,7 @@
 /*各カテゴリ別テーブル*/
 table.table-category {
     table-layout: auto;
-    min-width: 960px;
+    min-width: 910px;
     margin-top: 20px;
 }
 
@@ -126,6 +126,17 @@ tfoot div.total-data {
 .meisaiRemarks,
 .koguchiItem {
     width: 275px;
+}
+
+/*小口科目*/
+.koguchiKamoku {
+    max-width: 280px;
+}
+
+/*明細件数*/
+table.table-category .meisaiCount,
+table.table-category .koguchiAmount {
+    width: 65px;
 }
 
 table.table-category > tbody > tr.koguchi-denpyo-row > td {

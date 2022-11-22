@@ -31,7 +31,7 @@ class Tafd20Controller extends BaseAspitUriageController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '22.10.12';
+    const REVISION = '22.10.12a';
     //endregion
 
     /** @var string 閉店基点日。 */
@@ -48,6 +48,9 @@ class Tafd20Controller extends BaseAspitUriageController
         $this->revision = self::REVISION;
         //スマートフォンは対応不可
         $this->AspitAuth->disableSmartphone();
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
     }
 
     /**
