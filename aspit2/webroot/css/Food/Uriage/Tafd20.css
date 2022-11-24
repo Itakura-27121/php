@@ -44,12 +44,14 @@
     min-width: 960px;
     background-color: #fdfdcb;
     padding: 0 15px;
+    width: fit-content;
 }
 
 #registeredArea > div:first-child {
     background-color: #7E8080;
     color: white;
     margin: 0 -15px;
+    padding: 7px;
 }
 
 /* 未登録マスタデータの領域 */
@@ -61,7 +63,8 @@
 /*各カテゴリ別テーブル*/
 table.table-category {
     table-layout: auto;
-    min-width: 910px;
+    width: 960px;
+    min-width: 960px;
     margin-top: 20px;
 }
 
