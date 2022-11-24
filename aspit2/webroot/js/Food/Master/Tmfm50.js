@@ -1177,14 +1177,7 @@ function afValidate_updateLoadLayerView03(vIdx) {
 
     //入力項目チェック
     var $meisaiType = $("#meisaiType_" + vIdx);
-    if ($meisaiType.val() === "0") {
-        //明細種類が明細行追加の時、どれかチェック必須
-        if (!$("#displayItemName_" + vIdx).prop("checked") && !$("#displayItemCount_" + vIdx).prop("checked") && !$("#displayItemPrice_" + vIdx).prop("checked")) {
-            alert("入力項目を設定してください。");
-            aspit.setFocus($meisaiType);
-            return false;
-        }
-    } else if ($meisaiType.val() === "2") {
+    if ($meisaiType.val() === "2") {
         //明細種類が事前明細項目設定の時、事前明細項目設定必須
         if ($("#meisaiCount_" + vIdx).text() === "") {
             alert("明細の設定を行ってください。");
@@ -1814,10 +1807,6 @@ function asOnClickActionRowInsert_loadLayerView03() {
         "name": "displayItemCount_" + index,
         "id": "displayItemCount_" + index
     });
-    $tr.find(".sub-displayItemPrice").attr({
-        "name": "displayItemPrice_" + index,
-        "id": "displayItemPrice_" + index
-    });
     $tr.find(".sub-displayItem1").attr({
         "name": "displayItem1_loadLayerView03_" + index,
         "id": "displayItem1_loadLayerView03_" + index
@@ -2132,7 +2121,6 @@ function asChangeDelete_loadLayerView03(vObj) {
     $("#meisaiType_" + index).prop("disabled", checked);
     $("#displayItemName_" + index).prop("disabled", checked);
     $("#displayItemCount_" + index).prop("disabled", checked);
-    $("#displayItemPrice_" + index).prop("disabled", checked);
     $("#meisaiCount_" + index).toggleClass("display-none", checked);
     $("#loadLayerView04_" + index).toggleClass("display-none", checked);
     $("#displayControl_loadLayerView03_" + index).prop("disabled", checked);
