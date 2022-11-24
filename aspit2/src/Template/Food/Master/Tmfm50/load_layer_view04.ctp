@@ -48,7 +48,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">明細コード</td>
                     <td class="criteria-cell-label">明細名称</td>
                     <td class="criteria-cell-label">表示順</td>
-                    <td class="criteria-cell-label">表示制御</td>
+                    <td class="criteria-cell-label">表示</td>
                     <td class="criteria-cell-label">削除</td>
                 </tr>
                 <?php foreach ($settingList as $key => $row): ?>
