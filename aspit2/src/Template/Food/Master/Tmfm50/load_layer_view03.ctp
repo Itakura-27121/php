@@ -110,8 +110,6 @@ use App\View\AspitFoodView;
                                 名称
                                 <?= $this->AspitFood->checkbox('displayItemCount_' . h($key), ['id' => 'displayItemCount_' . h($key), 'checked' => $row['件数入力可否'] === '1' ? 'checked' : '']); ?>
                                 件数
-                                <?= $this->AspitFood->checkbox('displayItemPrice_' . h($key), ['id' => 'displayItemPrice_' . h($key), 'checked', 'disabled']); ?>
-                                金額
                             </div>
                             <div id="displayItem1_loadLayerView03_<?= h($key) ?>"
                                  class="displayItem_<?= h($key) ?> <?= h($row['明細種区分']) === '1' ? '' : 'display-none' ?>"></div>
@@ -186,8 +184,6 @@ use App\View\AspitFoodView;
                             名称
                             <?= $this->AspitFood->checkbox('', ['class' => 'sub-displayItemCount', 'checked' => 'checked']); ?>
                             件数
-                            <?= $this->AspitFood->checkbox('', ['class' => 'sub-displayItemPrice', 'checked' => 'checked']); ?>
-                            金額
                         </div>
                         <div id=""
                              class="sub-displayItem1 display-none"></div>
