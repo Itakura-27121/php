@@ -34,6 +34,7 @@
 //編集フラグ
 var isModified_layer1;
 var isModified_layer2;
+var isSoftwareKeyboard = false;
 //セレクトボックス用のDeferredインタフェース
 var dfd_tenpoCodeList;
 
@@ -313,17 +314,22 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     if (vLayerLevel === 1) {
-        if (isModified_layer1) {
+        if (isModified_layer1 && isSoftwareKeyboard === false) {
             if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 return false;
             }
         }
     } else {
-        if (isModified_layer2) {
+        if (isModified_layer2 && isSoftwareKeyboard === false) {
             if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 return false;
             }
         }
+    }
+    if (isSoftwareKeyboard) {
+        isSoftwareKeyboard = false;
+    } else {
+        isModified_insertForm = false;
     }
     return true;
 }
@@ -589,6 +595,9 @@ function as_softwareKeyboard_loadLayerView03() {
             if (!aspit.bindInputNumber($categoryCodeLabel, $categoryCodeField, "カテゴリコード", 4)) {
                 aspit.log("カテゴリコードの紐づけ失敗", "View03");
             }
+            $categoryCodeLabel.on("click", function () {
+                isSoftwareKeyboard = true;
+            });
         });
         $("#layerForm_loadLayerView03 .display-order-hidden").each(function () {
             var $displayOrderField = $(this);
@@ -596,6 +605,9 @@ function as_softwareKeyboard_loadLayerView03() {
             if (!aspit.bindInputNumber($displayOrderLabel, $displayOrderField, "表示順", 2)) {
                 aspit.log("表示順の紐づけ失敗", "View03");
             }
+            $displayOrderLabel.on("click", function () {
+                isSoftwareKeyboard = true;
+            });
         });
     }
 }
@@ -780,6 +792,9 @@ function as_softwareKeyboard_loadLayerView04() {
             if (!aspit.bindInputNumber($meisaiCodeLabel, $meisaiCodeField, "明細コード", 4)) {
                 aspit.log("明細コードの紐づけ失敗", "View04");
             }
+            $meisaiCodeLabel.on("click", function () {
+                isSoftwareKeyboard = true;
+            });
         });
         $("#layerForm_loadLayerView04 .display-order-hidden").each(function () {
             var $displayOrderField = $(this);
@@ -787,6 +802,9 @@ function as_softwareKeyboard_loadLayerView04() {
             if (!aspit.bindInputNumber($displayOrderLabel, $displayOrderField, "表示順", 2)) {
                 aspit.log("表示順の紐づけ失敗", "View04");
             }
+            $displayOrderLabel.on("click", function () {
+                isSoftwareKeyboard = true;
+            });
         });
     }
 }
@@ -910,6 +928,9 @@ function as_softwareKeyboard_loadLayerView05() {
             if (!aspit.bindInputNumber($outputCategoryCodeLabel, $outputCategoryCodeField, "出力カテゴリコード", 2)) {
                 aspit.log("出力カテゴリコードの紐づけ失敗", "View05");
             }
+            $outputCategoryCodeLabel.on("click", function () {
+                isSoftwareKeyboard = true;
+            });
         });
         $("#layerForm_loadLayerView05 .display-order-hidden").each(function () {
             var $displayOrderField = $(this);
@@ -917,6 +938,9 @@ function as_softwareKeyboard_loadLayerView05() {
             if (!aspit.bindInputNumber($displayOrderLabel, $displayOrderField, "表示順", 2)) {
                 aspit.log("表示順の紐づけ失敗", "View05");
             }
+            $displayOrderLabel.on("click", function () {
+                isSoftwareKeyboard = true;
+            });
         });
     }
 }
@@ -1778,6 +1802,7 @@ function asUpdateMeisaiName_loadLayerView05(vMeisaiGroupNameList) {
  */
 function asOnClickActionRowInsert_loadLayerView03() {
     asHideMainMessage_loadLayerView03();
+    isModified_layer1 = true;
     //行追加処理
     var $criteriaTable_loadLayerView03 = $("#criteriaTable_loadLayerView03");
     var $detailCount_loadLayerView03 = $("#detailCount_loadLayerView03");
@@ -1891,6 +1916,7 @@ function asOnClickActionRowInsert_loadLayerView03() {
  */
 function asOnClickActionRowInsert_loadLayerView04() {
     asHideMainMessage_loadLayerView04();
+    isModified_layer2 = true;
     //行追加処理
     var $criteriaTable_loadLayerView04 = $("#criteriaTable_loadLayerView04");
     var $detailCount_loadLayerView04 = $("#detailCount_loadLayerView04");
@@ -1965,6 +1991,7 @@ function asOnClickActionRowInsert_loadLayerView04() {
  */
 function asOnClickActionRowInsert_loadLayerView05() {
     asHideMainMessage_loadLayerView05();
+    isModified_layer1 = true;
     //行追加処理
     var $criteriaTable_loadLayerView05 = $("#criteriaTable_loadLayerView05");
     var $detailCount_loadLayerView05 = $("#detailCount_loadLayerView05");
@@ -2044,6 +2071,7 @@ function asOnClickActionRowInsert_loadLayerView05() {
  */
 function asOnClickActionGroupInsert_loadLayerView06() {
     asHideMainMessage_loadLayerView06();
+    isModified_layer1 = true;
     //出力明細追加
     var $detailArea = $("#detailArea_loadLayerView06");
     var $groupCount = $("#groupCount_loadLayerView06");
