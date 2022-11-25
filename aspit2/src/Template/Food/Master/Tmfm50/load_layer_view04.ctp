@@ -61,7 +61,7 @@ use App\View\AspitFoodView;
                         </td>
 
                         <td>
-                            <?= $this->AspitFood->text('meisaiName_loadLayerView04_' . h($key), 40, ['val' => h($row['明細名称']), 'class' => 'width-full']); ?>
+                            <?= $this->AspitFood->text('meisaiName_loadLayerView04_' . h($key), 40, ['val' => h($row['明細名称']), 'class' => 'categoryName']); ?>
                         </td>
                         <td>
                             <?php
@@ -108,7 +108,7 @@ use App\View\AspitFoodView;
                         <?php endif; ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 40, ['class' => 'sub-meisaiName width-full']); ?>
+                        <?= $this->AspitFood->text('', 40, ['class' => 'sub-meisaiName categoryName']); ?>
                     </td>
                     <td>
                         <?php if ($this->isTablet()): ?>
