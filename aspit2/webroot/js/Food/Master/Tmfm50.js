@@ -2299,7 +2299,7 @@ function afHasDuplicate(vArray) {
  * @param {number} vLayerLevel レイヤーレベル
  */
 function asModified_softwareKeyboard(vLayerLevel) {
-    switch(vLayerLevel) {
+    switch (vLayerLevel) {
         case 1:
             isModified_layer1 = true;
             break;
