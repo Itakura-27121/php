@@ -118,6 +118,8 @@ class Tmfm50Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
+            'fcMode' => $this->getFCMode(),
+            'baseDate' => $this->getBaseDate()
         ];
         $dao = new Tmfm50Dao($this);
         $pagingData = new PagingItem();

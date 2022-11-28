@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
@@ -88,11 +89,11 @@ UNION ALL
    SELECT
      店舗CD
      ,店舗名称
-     ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK) WHERE [M_営業日報内訳カテゴリ].[企業CD]=[M_店舗].[企業CD] AND [M_営業日報内訳カテゴリ].[店舗CD]= [M_店舗].[店舗CD])THEN 1 ELSE 0 END AS 入力設定
-     ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳出力カテゴリ設定] WITH(NOLOCK) WHERE [M_営業日報内訳出力カテゴリ設定].[企業CD]=[M_店舗].[企業CD] AND [M_営業日報内訳出力カテゴリ設定].[店舗CD]= [M_店舗].[店舗CD])THEN 1 ELSE 0 END AS 出力設定
+     ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳カテゴリ] WITH(NOLOCK) WHERE [M_営業日報内訳カテゴリ].[企業CD]=[店舗マスタ].[企業CD] AND [M_営業日報内訳カテゴリ].[店舗CD]= [店舗マスタ].[店舗CD])THEN 1 ELSE 0 END AS 入力設定
+     ,CASE WHEN EXISTS (SELECT * FROM [M_営業日報内訳出力カテゴリ設定] WITH(NOLOCK) WHERE [M_営業日報内訳出力カテゴリ設定].[企業CD]=[店舗マスタ].[企業CD] AND [M_営業日報内訳出力カテゴリ設定].[店舗CD]= [店舗マスタ].[店舗CD])THEN 1 ELSE 0 END AS 出力設定
      ,業態CD
      ,地区CD
-   FROM [M_店舗] WITH(NOLOCK)
+   FROM [M_店舗] AS 店舗マスタ WITH(NOLOCK)
    WHERE 企業CD = :kigyoCode2
      AND 店舗区分 = 0
 SQL;
@@ -111,6 +112,12 @@ SQL;
             }
             $sql .= ' AND 店舗CD IN (' . implode(',', $parameterList) . ')';
         }
+
+        $sql .= ' AND EXISTS (';
+        $sql .= $this->getSelectedTenpoSubQuery($criteria['fcMode'], TenpoKubun::TENPO, $criteria['baseDate'], 'prefix');
+        $sql .= ' AND M_店舗.企業CD = 店舗マスタ.企業CD';
+        $sql .= ' AND M_店舗.店舗CD = 店舗マスタ.店舗CD';
+        $sql .= ' )';
 
         $sql .= ' ) AS TMP';
         $sql .= ' WHERE 1 = 1';
@@ -131,6 +138,7 @@ SQL;
             //出力設定:未設定
             $sql .= ' AND 出力設定 = 0';
         }
+
         //表示順
         $sql .= ' ORDER BY';
         if ($criteria['displayOrder_index'] === '1') {
@@ -146,6 +154,7 @@ SQL;
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcMode'], TenpoKubun::TENPO, $criteria['baseDate'], 'prefix');
         //ページ制御取得
         return $stmt->selectPageData($pagingData);
     }
