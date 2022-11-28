@@ -74,32 +74,30 @@ use App\View\AspitFoodView;
 </div>
 
 <div class="criteria-none-tab">
-    <div class="criteria-group-content">
-        <table id="criteriaTable" class="criteria-table">
+    <table id="criteriaTable" class="criteria-table">
+        <tr>
+            <td class="criteria-cell-label">
+                売上日
+            </td>
+            <td>
+                <div class="target-date" id="targetDate">
+                    <?= $this->AspitFood->nengappi('targetDate', $minYear, $maxYear, $baseDate, ['unlimitedYear' => $isAspit]); ?>
+                </div>
+            </td>
+        </tr>
+        <?php if (!$isTenpo): ?>
             <tr>
-                <td class="criteria-cell-label">
-                    売上日
+                <td class="criteria-cell-label-search" id="idTenpoSearch">
+                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('tenpo'); ?>
                 </td>
-                <td>
-                    <div class="target-date" id="targetDate">
-                        <?= $this->AspitFood->nengappi('targetDate', $minYear, $maxYear, $baseDate, ['unlimitedYear' => $isAspit]); ?>
-                    </div>
+
+                <td class="cell-criteria-field">
+                    <?= $this->AspitFood->select('tenpoCode', [], ['class' => 'width-full']); ?>
                 </td>
             </tr>
-            <?php if (!$isTenpo): ?>
-                <tr>
-                    <td class="criteria-cell-label-search" id="idTenpoSearch">
-                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
-                        <?php $this->addSearchLayerList('tenpo'); ?>
-                    </td>
-
-                    <td class="cell-criteria-field">
-                        <?= $this->AspitFood->select('tenpoCode', [], ['class' => 'width-full']); ?>
-                    </td>
-                </tr>
-            <?php endif; ?>
-        </table>
-    </div>
+        <?php endif; ?>
+    </table>
 </div>
 
 
