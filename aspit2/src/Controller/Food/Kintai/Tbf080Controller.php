@@ -358,14 +358,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             }
 
-            //[MNT_当月勤怠締日数設定]データ取得
-            $this->logger->debug('Tbr080Controller->loadView02:[MNT_当月勤怠締日数設定]データ取得');
-            if ($dao->selectMNTKintaiShimeDay() === '') {
-                $shimeDayEnabled = '0';
-            } else {
-                $shimeDayEnabled = '1';
-            }
-
             //[M_店舗]データ取得
             $this->logger->debug('Tbf080Controller->loadView02：[M_店舗]データ取得');
             $tenpoKintaiCheck = $dao->selectTenpoKintaiCheckData($this->getFCMode(), $this->getBaseDate(), $fcKigyoCode, $this->shimeTani, $kigyoCode);
@@ -533,6 +525,12 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             }
 
+            //締実行時のアラート用の当月度チェック
+            $isTouGetsudo = '0';
+            if (($this->shimeDateFrom <= $this->today && $this->today <= $this->shimeDateTo) || ($this->shimeDatePaFrom <= $this->today && $this->today <= $this->shimeDatePaTo)) {
+                $isTouGetsudo = '1';
+            }
+
             $html = '</table>';
             $html .= '</td>';
             $html .= '</tr>';
@@ -550,7 +548,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
             $html .= '<input type="hidden" name="hidKigyoCode"  id="hidKigyoCode"  value="' . $meisaiFormData['kigyoCode'] . '">';
             $html .= '<input type="hidden" name="hidShoriKbn" id="hidShoriKbn" value="'. $meisaiFormData['shoriKubun'] . '"/>';
-            $html .= '<input type="hidden" name="hidShimeDayEnabled" id="hidShimeDayEnabled" value="' . $shimeDayEnabled . '"/>';
+            $html .= '<input type="hidden" name="hidShimeDayEnabled" id="hidShimeDayEnabled" value="' . $isTouGetsudo . '"/>';
             $html .= '<input type="hidden" name="hidJugyoinMaster"  id="hidJugyoinMaster"  value="' . $meisaiFormData['jugyoinMaster'] . '">';
             $html .= '</div>';
             $meisaiHtml .= $html;
