@@ -390,7 +390,7 @@ SQL;
 
         for ($idx = 0; $idx < $requestData['detailCount_loadLayerView03']; $idx++) {
             //VIEW03の入力データ１行分ずつ更新する
-            if (!$requestData['delete_loadLayerView03_' . $idx] && $requestData['meisaiType_' . $idx] === 2) {
+            if (!$requestData['delete_loadLayerView03_' . $idx] && $requestData['meisaiType_' . $idx] === '2') {
                 //削除チェックがなく、「明細種類：事前明細項目設定」を選択している行のみ更新
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
