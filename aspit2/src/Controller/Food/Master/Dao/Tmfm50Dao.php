@@ -1337,6 +1337,7 @@ WHERE  [M_営業日報内訳出力カテゴリ設定].[企業CD] = :kigyoCode
 AND [M_営業日報内訳出力カテゴリ設定].[店舗CD] = :tenpoCode
 AND [WM_営業日報内訳出力カテゴリ集計設定].[作成日時] = :createDateTime
 AND [WM_営業日報内訳出力カテゴリ集計設定].[AspitID] = :aspitId
+AND [WM_営業日報内訳出力カテゴリ集計設定].[設定フラグ] = 1
 GROUP BY
 [M_営業日報内訳出力カテゴリ設定].[企業CD]
 ,[M_営業日報内訳出力カテゴリ設定].[店舗CD]
