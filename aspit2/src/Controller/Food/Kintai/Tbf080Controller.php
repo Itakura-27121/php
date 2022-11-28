@@ -358,14 +358,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             }
 
-            //[MNT_当月勤怠締日数設定]データ取得
-            $this->logger->debug('Tbr080Controller->loadView02:[MNT_当月勤怠締日数設定]データ取得');
-            if ($dao->selectMNTKintaiShimeDay() === '') {
-                $shimeDayEnabled = '0';
-            } else {
-                $shimeDayEnabled = '1';
-            }
-
             //[M_店舗]データ取得
             $this->logger->debug('Tbf080Controller->loadView02：[M_店舗]データ取得');
             $tenpoKintaiCheck = $dao->selectTenpoKintaiCheckData($this->getFCMode(), $this->getBaseDate(), $fcKigyoCode, $this->shimeTani, $kigyoCode);
@@ -533,6 +525,12 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             }
 
+            //締実行時のアラート用の当月度チェック
+            $isTouGetsudo = '0';
+            if (($this->shimeDateFrom <= $this->today && $this->today <= $this->shimeDateTo) || ($this->shimeDatePaFrom <= $this->today && $this->today <= $this->shimeDatePaTo)) {
+                $isTouGetsudo = '1';
+            }
+
             $html = '</table>';
             $html .= '</td>';
             $html .= '</tr>';
@@ -550,7 +548,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
             $html .= '<input type="hidden" name="hidKigyoCode"  id="hidKigyoCode"  value="' . $meisaiFormData['kigyoCode'] . '">';
             $html .= '<input type="hidden" name="hidShoriKbn" id="hidShoriKbn" value="'. $meisaiFormData['shoriKubun'] . '"/>';
-            $html .= '<input type="hidden" name="hidShimeDayEnabled" id="hidShimeDayEnabled" value="' . $shimeDayEnabled . '"/>';
+            $html .= '<input type="hidden" name="hidShimeDayEnabled" id="hidShimeDayEnabled" value="' . $isTouGetsudo . '"/>';
             $html .= '<input type="hidden" name="hidJugyoinMaster"  id="hidJugyoinMaster"  value="' . $meisaiFormData['jugyoinMaster'] . '">';
             $html .= '</div>';
             $meisaiHtml .= $html;
@@ -1004,13 +1002,13 @@ class Tbf080Controller extends BaseAspitKintaiController
         }
 
         //[MNT_当月勤怠締日数設定]データ取得
-        $days = $dao->selectMNTKintaiShimeDay();
-        if ($days === '') {
+        $shimeEnabledDays = $dao->selectMNTKintaiShimeDay();
+        if ($shimeEnabledDays === '') {
             $shimeDisableBorderDate = $this->shimeDateTo;
             $shimeDisableBorderPaDate = $this->shimeDatePaTo;
         } else {
-            $shimeDisableBorderDate = date_create($this->shimeDateTo)->modify("-$days day")->format(DateTimeUtility::DATE);
-            $shimeDisableBorderPaDate = date_create($this->shimeDatePaTo)->modify("-$days day")->format(DateTimeUtility::DATE);
+            $shimeDisableBorderDate = date_create($this->shimeDateTo)->modify("-$shimeEnabledDays day")->format(DateTimeUtility::DATE);
+            $shimeDisableBorderPaDate = date_create($this->shimeDatePaTo)->modify("-$shimeEnabledDays day")->format(DateTimeUtility::DATE);
         }
 
         if ($criteria['shoriKubun'] === '0') {
@@ -1186,7 +1184,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             if ($criteria['shoriKubun'] === '0') {
                 //締処理
                 if ($this->today <= $this->shimeDateTo) {
-                    if ($days === '') {
+                    if ($shimeEnabledDays === '') {
                         //締対象が当月分以降の場合
                         $shainText = '当月分以降の締めを行うことはできません';
                         $shainFontColor = 'font_red';
@@ -1201,9 +1199,9 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $shainDisabled = 'disabled';
                             $shainChecked = '';
                         } else {
-                            if ($this->today <= $shimeDisableBorderDate) {
+                            if ($this->today < $shimeDisableBorderDate) {
                                 //勤怠締画面表示時のシステム日付が、内部設定の日数より前の日の場合
-                                $shainText = "当月度末日の $days 日前になるまで当月の締を行う事はできません";
+                                $shainText = "当月度末日の $shimeEnabledDays 日前になるまで当月の締を行う事はできません";
                                 $shainFontColor = 'font_red';
                                 $shainDisabled = 'disabled';
                                 $shainChecked = '';
@@ -1411,7 +1409,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             if ($criteria['shoriKubun'] === '0') {
                 //締処理
                 if ($this->today <= $this->shimeDatePaTo) {
-                    if ($days === '') {
+                    if ($shimeEnabledDays === '') {
                         //締対象が当月分以降の場合
                         $paText = '当月分以降の締めを行うことはできません';
                         $paFontColor = 'font_red';
@@ -1426,9 +1424,9 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $paDisabled = 'disabled';
                             $paChecked = '';
                         } else {
-                            if ($this->today <= $shimeDisableBorderPaDate) {
+                            if ($this->today < $shimeDisableBorderPaDate) {
                                 //勤怠締画面表示時のシステム日付が、内部設定の日数より前の日の場合
-                                $paText = "当月度末日の $days 日前になるまで当月の締を行う事はできません";
+                                $paText = "当月度末日の $shimeEnabledDays 日前になるまで当月の締を行う事はできません";
                                 $paFontColor = 'font_red';
                                 $paDisabled = 'disabled';
                                 $paChecked = '';
