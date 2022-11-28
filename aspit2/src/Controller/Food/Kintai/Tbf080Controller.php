@@ -32,7 +32,7 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
- * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈
+ * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈 ,村山
  */
 class Tbf080Controller extends BaseAspitKintaiController
 {
@@ -117,6 +117,10 @@ class Tbf080Controller extends BaseAspitKintaiController
     private $shoriResult = array();
     /** @var string 結果CD_PA。 */
     private $shoriResultPa = array();
+    /** @var string 復元日付。 */
+    private $restorationDate = array();
+    /** @var string 復元日付_PA。 */
+    private $restorationDatePa = array();
     /** @var int 企業設定単位のｶｳﾝﾄ。 */
     private $kigyoSettingCount = 0;
     /** @var string 企業設定単位の企業ｺｰﾄﾞﾘｽﾄ。 */
@@ -944,6 +948,8 @@ class Tbf080Controller extends BaseAspitKintaiController
         $ctrlShimeGetsudo = '0';
         $ctrlShimeGetsudoPa = '0';
         $row = 0;
+        $isErrorText = false;
+        $isErrorTextPa = false;
 
         //締データ取得
         $this->getShimeData($criteria, $kigyoCode);
@@ -1083,6 +1089,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         case '9':
                             $shainTextErr .= $text . '月度は締済みです<br>';
                             $shainFontColor = 'font_red';
+                            $isErrorText = true;
                             break;
                         case '10':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1091,6 +1098,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $shainTextErr .= $text . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF051', '0', '1');
                             }
                             $shainFontColor = 'font_red';
+                            $isErrorText = true;
                             break;
                         case '20':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1099,6 +1107,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $shainTextErr .= $text . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF011', '0', '0');
                             }
                             $shainFontColor = 'font_red';
+                            $isErrorText = true;
                             break;
                         case '40':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1107,26 +1116,34 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $shainTextErr .= $text . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF051', '0', '2');
                             }
                             $shainFontColor = 'font_red';
+                            $isErrorText = true;
                             break;
                         case '50':
                             $shainTextErr .= $text . '月度の締処理で再計算対象有エラーがありました<br>';
                             $shainFontColor = 'font_red';
+                            $isErrorText = true;
                             break;
                         case '60':
                             $shainTextErr .= '本日以降のシフト情報が登録されています <br>';
                             $shainFontColor = 'font_red';
+                            $isErrorText = true;
                             break;
                         case '70':
-                            $shainTextErr .= '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:YYYY年MM月DD日 hh:mm:ss <br>';//TODO:バッチ完成後に時間取得の処理を記載する。
+                            $shainTextErr .= '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:'.$this->restorationDate.'<br>';//TODO:バッチ完成後に時間取得の処理を記載する。
+                            $shainFontColor = 'font_red';
+                            break;
+                        case '80':
+                            $shainTextErr .= $textPa . '従業員マスタのバックアップが存在しない為、復元は実施されませんでした。<br>';
                             $shainFontColor = 'font_red';
                             break;
                         case '990':
                             $shainTextErr .= $text . '月度の締処理でエラーがありました<br>';
                             $shainFontColor = 'font_red';
+                            $isErrorText = true;
                             break;
                     }
                 }
-                if ($this->notEmpty($shainTextErr)) {
+                if ($isErrorText === true) {
                     $shainText = $shainTextErr . '締処理はキャンセルされました';
                 }
             } else {
@@ -1297,6 +1314,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         case '9':
                             $paTextErr .= $textPa . '月度は締済みです<br>';
                             $paFontColor = 'font_red';
+                            $isErrorTextPa = true;
                             break;
                         case '10':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1305,6 +1323,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $paTextErr .= $textPa . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF051', '1', '1');
                             }
                             $paFontColor = 'font_red';
+                            $isErrorTextPa = true;
                             break;
                         case '20':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1313,6 +1332,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $paTextErr .= $textPa . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF011', '1', '0');
                             }
                             $paFontColor = 'font_red';
+                            $isErrorTextPa = true;
                             break;
                         case '40':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1321,27 +1341,35 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $paTextErr .= $textPa . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF051', '1', '2');
                             }
                             $paFontColor = 'font_red';
+                            $isErrorTextPa = true;
                             break;
                         case '50':
                             $paTextErr .= $textPa . '月度の締処理で再計算対象有エラーがありました<br>';
                             $paFontColor = 'font_red';
+                            $isErrorTextPa = true;
                             break;
                         case '60':
                             $paTextErr .= $textPa . '本日以降のシフト情報が登録されています <br>';
                             $paFontColor = 'font_red';
+                            $isErrorTextPa = true;
                             break;
                         case '70':
-                            $paTextErr .= $textPa . '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:YYYY年MM月DD日 hh:mm:ss <br>';//TODO:バッチ完成後に時間取得の処理を記載する。
+                            $paTextErr .= $textPa . '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:'.$this->restorationDatePa.'<br>';//TODO:バッチ完成後に時間取得の処理を記載する。
+                            $paFontColor = 'font_red';
+                            break;
+                        case '80':
+                            $paTextErr .= $textPa . '従業員マスタのバックアップが存在しない為、復元は実施されませんでした。<br>';
                             $paFontColor = 'font_red';
                             break;
                         case '990':
                             $paTextErr .= $textPa . '月度の締処理でエラーがありました<br>';
                             $paFontColor = 'font_red';
+                            $isErrorTextPa = true;
                             break;
                     }
                 }
-                if ($this->notEmpty($paTextErr)) {
-                    $paText = $paTextErr . '締処理はキャンセルされました';
+                if ($isErrorTextPa === true) {
+                    $shainText = $shainTextErr . '締処理はキャンセルされました';
                 }
             } else {
                 //締解除
@@ -1837,6 +1865,8 @@ class Tbf080Controller extends BaseAspitKintaiController
         $this->shoriFlgPa = $shimeData['0']['処理中ﾌﾗｸﾞPA'];
         $this->shoriResult = array_column($shimeData, '結果CD');
         $this->shoriResultPa = array_column($shimeData, '結果CD_PA');
+        $this->restorationDate = $shimeData['0']['復元日付'];
+        $this->restorationDatePa = $shimeData['0']['復元日付_PA'];
 
         $this->shimeDataFlg = '0';
         $this->shimeDataFlgPa = '0';
@@ -2120,52 +2150,50 @@ class Tbf080Controller extends BaseAspitKintaiController
         $this->getMasterData($criteria, $this->getWorkComCode());
         $baseDate = $this->shimeDateFrom;
 
-        $restorateInsertKubun = 0;
-        $restorateExecuteKubun = 0;
+        //従業員マスタ復元登録区分
+        $restoreInsertKubun = 0;
+        //従業員マスタ復元実施区分
+        $restoreExecuteKubun = 0;
+        //当月度区分
         $touGetsudoKubun = 0;
-
-//        //[MNT_当月勤怠締日数設定]データ取得
-//        $this->logger->debug('Tbr080Controller->loadView02:[MNT_当月勤怠締日数設定]データ取得');
-//        if ($dao->selectMNTKintaiShimeDay() === '') {
-//            $shimeDayEnabled = 0;
-//        } else {
-//            $shimeDayEnabled = 1;
-//        }
 
         switch ($criteria['hidShoriKbn']) {
             case '0':
                 //従業員マスタ復元実施区分
                 if ($criteria['hidJugyoinMaster'] === '0') {
-                    $restorateExecuteKubun = 1; //締解除時に戻す
+                    $restoreExecuteKubun = 1; //締解除時に戻す
                 } else {
-                    $restorateExecuteKubun = 2; //締解除時に戻さない
-                }
-
-                //当月度区分
-                if ($employeeKbn == '0') {
-                    if ($criteria['targetYm'] == $this->getsudo) {
-                        $touGetsudoKubun = 1;
-                    } else {
-                        $touGetsudoKubun = 2;
-                    }
-                } else {
-                    if ($criteria['targetYm'] == $this->getsudoPa) {
-                        $touGetsudoKubun = 1;
-                    } else {
-                        $touGetsudoKubun = 2;
-                    }
+                    $restoreExecuteKubun = 2; //締解除時に戻さない
                 }
                 break;
             case '1':
                 //従業員マスタ復元登録区分
                 if ($dao->selectExistMNTShimeCancel()) {
-                    $restorateInsertKubun = 1;//登録を行う
+                    $restoreInsertKubun = 1;//登録を行う
                 } else {
-                    $restorateInsertKubun = 2;//登録を行わない
+                    $restoreInsertKubun = 2;//登録を行わない
                 }
                 break;
             default:
                 break;
+        }
+
+        // 締処理 かつ MNT_勤怠締解除可能企業に企業登録がある
+        if ($criteria['hidShoriKbn'] === '0' && $dao->selectMNTKintaiShimeDay() !== '') {
+            //当月度区分の登録
+            if ($employeeKbn === '0') {
+                if ($criteria['targetYm'] == $this->getsudo) {
+                    $touGetsudoKubun = 1;//当月度である
+                } else {
+                    $touGetsudoKubun = 2;//当月度ではない
+                }
+            } else {
+                if ($criteria['targetYm'] == $this->getsudoPa) {
+                    $touGetsudoKubun = 1;//当月度である
+                } else {
+                    $touGetsudoKubun = 2;//当月度ではない
+                }
+            }
         }
 
         $data = [
@@ -2180,8 +2208,8 @@ class Tbf080Controller extends BaseAspitKintaiController
             'fcOwnerKigyoCode'      => $fcOwnerKigyoCode,
             'referenceKigyoCode'    => $referenceKigyoCode,
             'fcmode'                => $criteria['fcmode'],
-            'restorateInsertKubun'  => $restorateInsertKubun,
-            'restorateExecuteKubun' => $restorateExecuteKubun,
+            'restoreInsertKubun'    => $restoreInsertKubun,
+            'restoreExecuteKubun'   => $restoreExecuteKubun,
             'touGetsudoKubun'       => $touGetsudoKubun
         ];
 

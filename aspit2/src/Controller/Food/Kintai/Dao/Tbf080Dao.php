@@ -24,7 +24,7 @@ use App\Controller\Food\Kintai\Tbf080Controller;
  * @category DataAccessObject
  * @version  Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
- * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈
+ * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈 ,村山
  */
 class Tbf080Dao extends BaseKintaiDao
 {
@@ -395,16 +395,22 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- 締年月度
-,締年月度PA
-,処理中ﾌﾗｸﾞ
-,処理中ﾌﾗｸﾞPA
-,CASE WHEN B_勤怠実績締F.結果CD = 0 THEN 0 ELSE (CASE WHEN 従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD
-,CASE WHEN B_勤怠実績締F.結果CD_PA = 0 THEN 0 ELSE (CASE WHEN 従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA
+B_勤怠実績締F.締年月度
+,B_勤怠実績締F.締年月度PA
+,B_勤怠実績締F.処理中ﾌﾗｸﾞ
+,B_勤怠実績締F.処理中ﾌﾗｸﾞPA
+,CASE WHEN B_勤怠実績締F.結果CD = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD
+,CASE WHEN B_勤怠実績締F.結果CD_PA = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA
+,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 0 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付
+,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 1 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付_PA
 FROM B_勤怠実績締F WITH(NOLOCK)
 LEFT JOIN B_勤怠実績締結果F WITH(NOLOCK)
 ON B_勤怠実績締F.企業CD = B_勤怠実績締結果F.企業CD
 AND B_勤怠実績締F.店舗CD = B_勤怠実績締結果F.店舗CD
+LEFT JOIN B_勤怠締月度別社員復元日付F
+ON B_勤怠締月度別社員復元日付F.企業CD = B_勤怠実績締F.企業CD
+AND B_勤怠締月度別社員復元日付F.店舗CD = B_勤怠実績締F.店舗CD
+AND B_勤怠締月度別社員復元日付F.締年月度 = B_勤怠実績締F.締年月度
 WHERE B_勤怠実績締F.企業CD = :kigyoCode_1
 AND B_勤怠実績締F.店舗CD = 0
 SQL;
@@ -427,6 +433,7 @@ SQL;
      *                          ]
      * @return array
      * @throws AspitException DBエラー発生時
+     * @noinspection DuplicatedCode 重複行がたくさん出るのを何とかしたいが、それ以外の問題が大きいので目をつぶる
      */
     private function selectKintaiShimeData2(string $kigyoCode, string $tenpoCode, string $shimeTani, array $criteria): array
     {
@@ -438,6 +445,8 @@ SQL;
         $sql .= ' ,WK_最終締.処理中ﾌﾗｸﾞPA';
         $sql .= ' ,WK_最終締.結果CD';
         $sql .= ' ,WK_最終締.結果CD_PA';
+        $sql .= ' ,復元日付';
+        $sql .= ' ,復元日付_PA';
         $sql .= ' FROM';
         $sql .= ' (SELECT';
         $sql .= '   M_店舗.企業CD';
@@ -446,12 +455,18 @@ SQL;
         $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.締年月度PA, \'\') >= ISNULL(WK_企業締.締年月度PA, \'\') THEN ISNULL(B_勤怠実績締F.締年月度PA, \'\') ELSE ISNULL(WK_企業締.締年月度PA, \'\') END AS 締年月度PA';
         $sql .= '  ,ISNULL(B_勤怠実績締F.処理中ﾌﾗｸﾞ, 0) AS 処理中ﾌﾗｸﾞ';
         $sql .= '  ,ISNULL(B_勤怠実績締F.処理中ﾌﾗｸﾞPA, 0) AS 処理中ﾌﾗｸﾞPA';
-        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD, 0) = 0 THEN 0 ELSE (CASE WHEN 従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD';
-        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD_PA, 0) = 0 THEN 0 ELSE (CASE WHEN 従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA';
+        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD';
+        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD_PA, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA';
+        $sql .= '  ,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 0 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付';
+        $sql .= '  ,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 1 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付_PA';
         $sql .= '  FROM M_店舗 WITH(NOLOCK)';
         $sql .= '  LEFT JOIN B_勤怠実績締F WITH(NOLOCK)';
         $sql .= '  ON M_店舗.企業CD = B_勤怠実績締F.企業CD';
         $sql .= '  AND M_店舗.店舗CD = B_勤怠実績締F.店舗CD';
+        $sql .= '  LEFT JOIN B_勤怠締月度別社員復元日付F';
+        $sql .= '  ON B_勤怠締月度別社員復元日付F.企業CD = B_勤怠実績締F.企業CD';
+        $sql .= '  AND B_勤怠締月度別社員復元日付F.店舗CD = B_勤怠実績締F.店舗CD';
+        $sql .= '  AND B_勤怠締月度別社員復元日付F.締年月度 = B_勤怠実績締F.締年月度';
         $sql .= '  LEFT JOIN';
         $sql .= '  (SELECT *';
         $sql .= '   FROM B_勤怠実績締F WITH(NOLOCK)';
@@ -470,6 +485,7 @@ SQL;
         $sql .= '  )';
         $sql .= ' ) AS WK_最終締';
         $sql .= ' GROUP BY WK_最終締.処理中ﾌﾗｸﾞ, WK_最終締.処理中ﾌﾗｸﾞPA, WK_最終締.結果CD, WK_最終締.結果CD_PA';
+        $sql .= ' , WK_最終締.復元日付, WK_最終締.復元日付_PA';
         $sql .= ' ORDER BY WK_最終締.処理中ﾌﾗｸﾞ DESC, WK_最終締.処理中ﾌﾗｸﾞPA DESC';
 
         //プリペアドステートメント
@@ -490,6 +506,7 @@ SQL;
      * @param string $tenpoCode 店舗CD
      * @return array
      * @throws AspitException DBエラー発生時
+     * @noinspection DuplicatedCode 重複行がたくさん出るのを何とかしたいが、それ以外の問題が大きいので目をつぶる
      */
     private function selectKintaiShimeData3(string $kigyoCode, string $tenpoCode): array
     {
@@ -501,6 +518,8 @@ SQL;
         $sql .= ' ,WK_最終締.処理中ﾌﾗｸﾞPA';
         $sql .= ' ,WK_最終締.結果CD';
         $sql .= ' ,WK_最終締.結果CD_PA';
+        $sql .= ' ,復元日付';
+        $sql .= ' ,復元日付_PA';
         $sql .= ' FROM';
         $sql .= ' (SELECT';
         $sql .= '   M_店舗.企業CD';
@@ -509,12 +528,18 @@ SQL;
         $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.締年月度PA, \'\') >= ISNULL(WK_企業締.締年月度PA, \'\') THEN ISNULL(B_勤怠実績締F.締年月度PA, \'\') ELSE ISNULL(WK_企業締.締年月度PA, \'\') END AS 締年月度PA';
         $sql .= '  ,ISNULL(B_勤怠実績締F.処理中ﾌﾗｸﾞ, 0) AS 処理中ﾌﾗｸﾞ';
         $sql .= '  ,ISNULL(B_勤怠実績締F.処理中ﾌﾗｸﾞPA, 0) AS 処理中ﾌﾗｸﾞPA';
-        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD, 0) = 0 THEN 0 ELSE (CASE WHEN 従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD';
-        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD_PA, 0) = 0 THEN 0 ELSE (CASE WHEN 従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA';
+        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD';
+        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD_PA, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA';
+        $sql .= '  ,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 0 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付';
+        $sql .= '  ,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 1 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付_PA';
         $sql .= '  FROM M_店舗 WITH(NOLOCK)';
         $sql .= '  LEFT JOIN B_勤怠実績締F WITH(NOLOCK)';
         $sql .= '  ON M_店舗.企業CD = B_勤怠実績締F.企業CD';
         $sql .= '  AND M_店舗.店舗CD = B_勤怠実績締F.店舗CD';
+        $sql .= '  LEFT JOIN B_勤怠締月度別社員復元日付F';
+        $sql .= '  ON B_勤怠締月度別社員復元日付F.企業CD = B_勤怠実績締F.企業CD';
+        $sql .= '  AND B_勤怠締月度別社員復元日付F.店舗CD = B_勤怠実績締F.店舗CD';
+        $sql .= '  AND B_勤怠締月度別社員復元日付F.締年月度 = B_勤怠実績締F.締年月度';
         $sql .= '  LEFT JOIN';
         $sql .= '  (SELECT *';
         $sql .= '   FROM B_勤怠実績締F WITH(NOLOCK)';
@@ -532,6 +557,7 @@ SQL;
         }
         $sql .= ' ) AS WK_最終締';
         $sql .= ' GROUP BY WK_最終締.処理中ﾌﾗｸﾞ, WK_最終締.処理中ﾌﾗｸﾞPA, WK_最終締.結果CD, WK_最終締.結果CD_PA';
+        $sql .= ' , WK_最終締.復元日付, WK_最終締.復元日付_PA';
         $sql .= ' ORDER BY WK_最終締.処理中ﾌﾗｸﾞ DESC, WK_最終締.処理中ﾌﾗｸﾞPA DESC';
 
         //プリペアドステートメント
@@ -1099,6 +1125,7 @@ SQL;
      *                           ]
      * @return int
      * @throws AspitException DBエラー発生時
+     * @noinspection DuplicatedCode 重複行がたくさん出るのを何とかしたいが、それ以外の問題が大きいので目をつぶる
      */
     public function insertKintaiResultShimeForMulti(string $fcmode, string $baseDate, string $kigyoCode, string $tenpoCode, array $criteria): int
     {
@@ -1174,6 +1201,7 @@ SQL;
      *                            ]
      * @return int
      * @throws AspitException DBエラー発生時
+     * @noinspection DuplicatedCode 重複行がたくさん出るのを何とかしたいが、それ以外の問題が大きいので目をつぶる
      */
     public function updateKintaiResultShimeForMulti(string $fcmode, string $baseDate, string $employeeKbn, string $kigyoCode, string $tenpoCode, array $criteria): int
     {
@@ -1249,6 +1277,7 @@ SQL;
      *                           ]
      * @return int
      * @throws AspitException DBエラー発生時
+     * @noinspection DuplicatedCode 重複行がたくさん出るのを何とかしたいが、それ以外の問題が大きいので目をつぶる
      */
     public function insertKintaiResultShimeForFc(string $fcmode, string $baseDate, string $kigyoCode, string $tenpoCode, array $criteria): int
     {
@@ -1316,6 +1345,7 @@ SQL;
      * @param string $tenpoCode   店舗CD
      * @return int
      * @throws AspitException DBエラー発生時
+     * @noinspection DuplicatedCode 重複行がたくさん出るのを何とかしたいが、それ以外の問題が大きいので目をつぶる
      */
     public function updateKintaiResultShimeForFc(string $fcmode, string $baseDate, string $employeeKbn, string $kigyoCode, string $tenpoCode): int
     {
@@ -1380,8 +1410,8 @@ SQL;
      *                     'fcOwnerKigyoCode'       =>'FCｵｰﾅｰ企業CD',
      *                     'referenceKigyoCode'     =>'参照企業CD',
      *                     'fcmode'                 =>'FCモード',
-     *                     'restorateInsertKubun'   =>'従業員マスタ復元登録区分',
-     *                     'restorateExecuteKubun'  =>'従業員マスタ復元実施区分',
+     *                     'restoreInsertKubun'     =>'従業員マスタ復元登録区分',
+     *                     'restoreExecuteKubun'    =>'従業員マスタ復元実施区分',
      *                     'touGetsudoKubun'        =>'当月度区分'
      *                     ]
      * @return int
@@ -1424,8 +1454,8 @@ VALUES
 ,:fcOwnerKigyoCode
 ,:referenceKigyoCode
 ,:fcmode
-,:restorateInsertKubun
-,:restorateExecuteKubun
+,:restoreInsertKubun
+,:restoreExecuteKubun
 ,:touGetsudoKubun
 )
 SQL;
@@ -1445,8 +1475,8 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $data['fcOwnerKigyoCode']);
         $stmt->bindIntValue('referenceKigyoCode', $data['referenceKigyoCode']);
         $stmt->bindIntValue('fcmode', $data['fcmode']);
-        $stmt->bindIntValue('restorateInsertKubun', $data['restorateInsertKubun']);
-        $stmt->bindIntValue('restorateExecuteKubun', $data['restorateExecuteKubun']);
+        $stmt->bindIntValue('restoreInsertKubun', $data['restoreInsertKubun']);
+        $stmt->bindIntValue('restoreExecuteKubun', $data['restoreExecuteKubun']);
         $stmt->bindIntValue('touGetsudoKubun', $data['touGetsudoKubun']);
 
         //INSERT実行
