@@ -234,14 +234,14 @@ class Tafd20Controller extends BaseAspitUriageController
                             }
                             break;
                         case '1': //明細種区分＝1:小口明細
+                            $this->logger->debug("Tafd20Controller->update：[A_営業日報内訳明細]にヘッダー情報のみ登録する：$categoryId");
+                            $rowCount += $dao->insertMeisaiHeader($requestData, $categoryId, $updateDateTime);
                             if ($requestData['denpyoNo'] || $requestData['denpyoAdd']) {
                                 $this->logger->debug("Tafd20Controller->update：[F_小口現金締F]締チェック：$categoryId");
                                 $shimeDate = $dao->selectKoguchiFixedDate($kigyoCode, $tenpoCode);
                                 if ($shimeDate >= $targetDate) {
                                     throw new AspitException("小口現金締済です。{$shimeDate}以前の購入日での入力および修正はできません。");
                                 }
-                                $this->logger->debug("Tafd20Controller->update：[A_営業日報内訳明細]にヘッダー情報のみ登録する：$categoryId");
-                                $rowCount += $dao->insertMeisaiHeader($requestData, $categoryId, $updateDateTime);
                                 //既存伝票
                                 foreach ($requestData['denpyoNo'] as $denpyoNo) {
                                     $this->logger->debug("Tafd20Controller->update： [F_小口現金出金F]のデータ確定済チェック：$denpyoNo");
