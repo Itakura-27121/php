@@ -234,34 +234,34 @@ class Tafd20Controller extends BaseAspitUriageController
                             }
                             break;
                         case '1': //明細種区分＝1:小口明細
-                            $this->logger->debug("Tafd20Controller->update：[F_小口現金締F]締チェック：$categoryId");
-                            $shimeDate = $dao->selectKoguchiFixedDate($kigyoCode, $tenpoCode);
-                            if ($shimeDate >= $targetDate) {
-                                throw new AspitException("小口現金締済です。{$shimeDate}以前の購入日での入力および修正はできません。");
-                            }
+                            $this->logger->debug("Tafd20Controller->update：[A_営業日報内訳明細]にヘッダー情報のみ登録する：$categoryId");
+                            $rowCount += $dao->insertMeisaiHeader($requestData, $categoryId, $updateDateTime);
                             if ($requestData['denpyoNo'] || $requestData['denpyoAdd']) {
-                                $this->logger->debug("Tafd20Controller->update：[A_営業日報内訳明細]にヘッダー情報のみ登録する：$categoryId");
-                                $rowCount += $dao->insertMeisaiHeader($requestData, $categoryId, $updateDateTime);
-                            }
-                            //既存伝票
-                            foreach ($requestData['denpyoNo'] as $denpyoNo) {
-                                $this->logger->debug("Tafd20Controller->update： [F_小口現金出金F]のデータ確定済チェック：$denpyoNo");
-                                if ($dao->selectKoguchiDenpyoIsFixed($kigyoCode, $tenpoCode, $targetDate, $denpyoNo)) {
-                                    throw new AspitException("小口現金確認済です。入力および修正はできません。。");
+                                $this->logger->debug("Tafd20Controller->update：[F_小口現金締F]締チェック：$categoryId");
+                                $shimeDate = $dao->selectKoguchiFixedDate($kigyoCode, $tenpoCode);
+                                if ($shimeDate >= $targetDate) {
+                                    throw new AspitException("小口現金締済です。{$shimeDate}以前の購入日での入力および修正はできません。");
                                 }
-                                if (array_key_exists('koguchiIndex_' . $denpyoNo, $requestData)) {
-                                    $this->logger->debug("Tafd20Controller->update：[F_小口現金出金F]へ1行ごとに登録する：$denpyoNo");
-                                    $rowCount += $dao->insertKoguchiList($requestData, $denpyoNo, $updateDateTime);
-                                } else {
-                                    $this->logger->debug("Tafd20Controller->update：[F_小口現金出金F]にヘッダー情報のみ登録する：$denpyoNo");
-                                    $rowCount += $dao->insertKoguchiHeader($requestData, $denpyoNo, $updateDateTime);
+                                //既存伝票
+                                foreach ($requestData['denpyoNo'] as $denpyoNo) {
+                                    $this->logger->debug("Tafd20Controller->update： [F_小口現金出金F]のデータ確定済チェック：$denpyoNo");
+                                    if ($dao->selectKoguchiDenpyoIsFixed($kigyoCode, $tenpoCode, $targetDate, $denpyoNo)) {
+                                        throw new AspitException("小口現金確認済です。入力および修正はできません。。");
+                                    }
+                                    if (array_key_exists('koguchiIndex_' . $denpyoNo, $requestData)) {
+                                        $this->logger->debug("Tafd20Controller->update：[F_小口現金出金F]へ1行ごとに登録する：$denpyoNo");
+                                        $rowCount += $dao->insertKoguchiList($requestData, $denpyoNo, $updateDateTime);
+                                    } else {
+                                        $this->logger->debug("Tafd20Controller->update：[F_小口現金出金F]にヘッダー情報のみ登録する：$denpyoNo");
+                                        $rowCount += $dao->insertKoguchiHeader($requestData, $denpyoNo, $updateDateTime);
+                                    }
                                 }
-                            }
-                            //新規伝票
-                            foreach ($requestData['denpyoAdd'] as $denpyoIndex) {
-                                if (array_key_exists('koguchiAddIndex_' . $denpyoIndex, $requestData)) {
-                                    $this->logger->debug("Tafd20Controller->update：[F_小口現金出金F]へ1行ごとに登録する：新規伝票：$denpyoIndex");
-                                    $rowCount += $dao->insertKoguchiNewList($requestData, $denpyoIndex, $updateDateTime);
+                                //新規伝票
+                                foreach ($requestData['denpyoAdd'] as $denpyoIndex) {
+                                    if (array_key_exists('koguchiAddIndex_' . $denpyoIndex, $requestData)) {
+                                        $this->logger->debug("Tafd20Controller->update：[F_小口現金出金F]へ1行ごとに登録する：新規伝票：$denpyoIndex");
+                                        $rowCount += $dao->insertKoguchiNewList($requestData, $denpyoIndex, $updateDateTime);
+                                    }
                                 }
                             }
                             break;
