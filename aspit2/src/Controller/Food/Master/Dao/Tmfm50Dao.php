@@ -1429,12 +1429,12 @@ SQL;
     /**
      * 出力カテゴリ集計設定リストの取得処理。(VIEW06表示)
      *
-     * @param string $createDateTime     ワーク作成日時
-     * @param string $outputCategoryCode 出力カテゴリコード
+     * @param string $createDateTime ワーク作成日時
+     * @param string $index          行番号
      * @return array 出力カテゴリ集計設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOutputGroupSettingList(string $createDateTime, string $outputCategoryCode): array
+    public function selectOutputGroupSettingList(string $createDateTime, string $index): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1447,7 +1447,7 @@ SELECT
 FROM [dbo].[WM_営業日報内訳出力カテゴリ集計設定] WITH(NOLOCK)
 WHERE 作成日時 = :createDateTime
 AND AspitID = :aspitId
-AND 出力カテゴリCD = :outputCategoryCode
+AND 行番号 = :index
 AND NOT 集計明細CD = 0
 SQL;
 
@@ -1455,8 +1455,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('outputCategoryCode', $outputCategoryCode);
-        //$stmt->bindIntValue('indexNumber', $indexNumber);
+        $stmt->bindIntValue('index', $index);
         //複数項目取得
         return $stmt->selectArrayData();
 
