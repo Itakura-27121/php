@@ -94,6 +94,7 @@ UNION ALL
      ,地区CD
    FROM [M_店舗] WITH(NOLOCK)
    WHERE 企業CD = :kigyoCode2
+     AND 店舗区分 = 0
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -263,6 +264,7 @@ FROM (
  ,店舗名称
  FROM M_店舗
  WHERE 企業CD = :kigyoCode
+   AND 店舗区分 = 0
  UNION SELECT 0 AS 店舗CD, '企業基本設定' AS 店舗名称
  ) AS TMP
 WHERE 店舗CD <> :tenpoCode
@@ -1335,6 +1337,7 @@ WHERE  [M_営業日報内訳出力カテゴリ設定].[企業CD] = :kigyoCode
 AND [M_営業日報内訳出力カテゴリ設定].[店舗CD] = :tenpoCode
 AND [WM_営業日報内訳出力カテゴリ集計設定].[作成日時] = :createDateTime
 AND [WM_営業日報内訳出力カテゴリ集計設定].[AspitID] = :aspitId
+AND [WM_営業日報内訳出力カテゴリ集計設定].[設定フラグ] = 1
 GROUP BY
 [M_営業日報内訳出力カテゴリ設定].[企業CD]
 ,[M_営業日報内訳出力カテゴリ設定].[店舗CD]

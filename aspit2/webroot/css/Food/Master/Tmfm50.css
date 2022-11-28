@@ -101,8 +101,12 @@
 
 /*region レイヤ画面共通用 */
 .categoryCode {
-    width: 80px;
+    width: 100px;
     text-align: left;
+}
+
+.categoryName {
+    width: 90%;
 }
 
 div.category-code-text {

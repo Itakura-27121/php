@@ -98,7 +98,7 @@ use App\View\AspitFoodView;
                                    id="categoryCode_loadLayerView03_<?= h($key) ?>" value="<?= h($row['カテゴリCD']) ?>"/>
                         </td>
                         <td>
-                            <?= $this->AspitFood->text('categoryName_loadLayerView03_' . h($key), 40, ['id' => 'categoryName_loadLayerView03_' . h($key), 'class' => 'width-full', 'val' => h($row['カテゴリ名称'])]); ?>
+                            <?= $this->AspitFood->text('categoryName_loadLayerView03_' . h($key), 40, ['id' => 'categoryName_loadLayerView03_' . h($key), 'class' => 'categoryName', 'val' => h($row['カテゴリ名称'])]); ?>
                         </td>
                         <td>
                             <?= $this->AspitFood->select('meisaiType_' . h($key), ['0' => '明細行追加', '1' => '小口明細', '2' => '事前明細項目設定'], ['class' => 'width-full meisaiType_loadLayerView03', 'val' => h($row['明細種区分']), 'data-index' => h($key)]); ?>
@@ -173,7 +173,7 @@ use App\View\AspitFoodView;
                         <?php endif; ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('', 40, ['class' => 'sub-categoryName width-full']); ?>
+                        <?= $this->AspitFood->text('', 40, ['class' => 'sub-categoryName categoryName']); ?>
                     </td>
                     <td>
                         <?= $this->AspitFood->select('', ['0' => '明細行追加', '1' => '小口明細', '2' => '事前明細項目設定'], ['class' => 'sub-meisaiType width-full meisaiType_loadLayerView03']); ?>
