@@ -314,13 +314,13 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     if (vLayerLevel === 1) {
-        if (isModified_layer1 && isSoftwareKeyboard === false) {
+        if (isModified_layer1 && !isSoftwareKeyboard) {
             if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 return false;
             }
         }
     } else {
-        if (isModified_layer2 && isSoftwareKeyboard === false) {
+        if (isModified_layer2 && !isSoftwareKeyboard) {
             if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
                 return false;
             }
@@ -593,7 +593,7 @@ function as_softwareKeyboard_loadLayerView03() {
             var $categoryCodeField = $(this);
             var $categoryCodeLabel = $("#" + $categoryCodeField.data("hidden"));
             if (!aspit.bindInputNumber($categoryCodeLabel, $categoryCodeField, "カテゴリコード", 4, 0, false, function () {
-                asModified_softwareKeyboard("1");
+                asModified_softwareKeyboard(1);
             })) {
                 aspit.log("カテゴリコードの紐づけ失敗", "View03");
             }
@@ -606,7 +606,7 @@ function as_softwareKeyboard_loadLayerView03() {
             var $displayOrderField = $(this);
             var $displayOrderLabel = $("#" + $displayOrderField.data("hidden"));
             if (!aspit.bindInputNumber($displayOrderLabel, $displayOrderField, "表示順", 2, 0, false, function () {
-                asModified_softwareKeyboard("1");
+                asModified_softwareKeyboard(1);
             })) {
                 aspit.log("表示順の紐づけ失敗", "View03");
             }
@@ -795,7 +795,7 @@ function as_softwareKeyboard_loadLayerView04() {
             var $meisaiCodeField = $(this);
             var $meisaiCodeLabel = $("#" + $meisaiCodeField.data("hidden"));
             if (!aspit.bindInputNumber($meisaiCodeLabel, $meisaiCodeField, "明細コード", 4, 0, false, function () {
-                asModified_softwareKeyboard("2");
+                asModified_softwareKeyboard(2);
             })) {
                 aspit.log("明細コードの紐づけ失敗", "View04");
             }
@@ -807,7 +807,7 @@ function as_softwareKeyboard_loadLayerView04() {
             var $displayOrderField = $(this);
             var $displayOrderLabel = $("#" + $displayOrderField.data("hidden"));
             if (!aspit.bindInputNumber($displayOrderLabel, $displayOrderField, "表示順", 2, 0, false, function () {
-                asModified_softwareKeyboard("2");
+                asModified_softwareKeyboard(2);
             })) {
                 aspit.log("表示順の紐づけ失敗", "View04");
             }
@@ -935,7 +935,7 @@ function as_softwareKeyboard_loadLayerView05() {
             var $outputCategoryCodeField = $(this);
             var $outputCategoryCodeLabel = $("#" + $outputCategoryCodeField.data("hidden"));
             if (!aspit.bindInputNumber($outputCategoryCodeLabel, $outputCategoryCodeField, "出力カテゴリコード", 2, 0, false, function () {
-                asModified_softwareKeyboard("1");
+                asModified_softwareKeyboard(1);
             })) {
                 aspit.log("出力カテゴリコードの紐づけ失敗", "View05");
             }
@@ -947,7 +947,7 @@ function as_softwareKeyboard_loadLayerView05() {
             var $displayOrderField = $(this);
             var $displayOrderLabel = $("#" + $displayOrderField.data("hidden"));
             if (!aspit.bindInputNumber($displayOrderLabel, $displayOrderField, "表示順", 2, 0, false, function () {
-                asModified_softwareKeyboard("1");
+                asModified_softwareKeyboard(1);
             })) {
                 aspit.log("表示順の紐づけ失敗", "View05");
             }
@@ -2296,13 +2296,16 @@ function afHasDuplicate(vArray) {
 /**
  * ソフトウェアキーボード確定押下後処理
  *
- * @param {string} vLayerLevel レイヤーレベル
+ * @param {number} vLayerLevel レイヤーレベル
  */
 function asModified_softwareKeyboard(vLayerLevel) {
-    if (vLayerLevel === "1") {
-        isModified_layer1 = true;
-    } else if (vLayerLevel === "2") {
-        isModified_layer2 = true;
+    switch (vLayerLevel) {
+        case 1:
+            isModified_layer1 = true;
+            break;
+        case 2:
+            isModified_layer2 = true;
+            break;
     }
 }
 
