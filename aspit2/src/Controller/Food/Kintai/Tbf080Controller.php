@@ -129,6 +129,8 @@ class Tbf080Controller extends BaseAspitKintaiController
     private $meisaiHtml = NULL;
     /** @var string 処理中が存在するかどうか。 */
     private $shoriExistFlg = NULL;
+    /** @var bool [WB_勤怠締対象]登録時の社員かPAかの判断用 */
+    private $isShain = false;
     //endregion
 
     /**
@@ -526,9 +528,9 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
 
             //締実行時のアラート用の当月度チェック
-            $isTouGetsudo = '0';
+            $shimeDayEnabled = '0';
             if (($this->shimeDateFrom <= $this->today && $this->today <= $this->shimeDateTo) || ($this->shimeDatePaFrom <= $this->today && $this->today <= $this->shimeDatePaTo)) {
-                $isTouGetsudo = '1';
+                $shimeDayEnabled = '1';
             }
 
             $html = '</table>';
@@ -548,7 +550,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
             $html .= '<input type="hidden" name="hidKigyoCode"  id="hidKigyoCode"  value="' . $meisaiFormData['kigyoCode'] . '">';
             $html .= '<input type="hidden" name="hidShoriKbn" id="hidShoriKbn" value="'. $meisaiFormData['shoriKubun'] . '"/>';
-            $html .= '<input type="hidden" name="hidShimeDayEnabled" id="hidShimeDayEnabled" value="' . $isTouGetsudo . '"/>';
+            $html .= '<input type="hidden" name="hidShimeDayEnabled" id="hidShimeDayEnabled" value="' . $shimeDayEnabled . '"/>';
             $html .= '<input type="hidden" name="hidJugyoinMaster"  id="hidJugyoinMaster"  value="' . $meisaiFormData['jugyoinMaster'] . '">';
             $html .= '</div>';
             $meisaiHtml .= $html;
@@ -674,11 +676,13 @@ class Tbf080Controller extends BaseAspitKintaiController
 
                 if ($chkShain[$idx] === 'true') {
                     //社員締/解除
+                    $this->isShain = true;
                     $this->updateForShime($meisaiFormData, '0', $arrayKigyoCode[$idx], (string)$idx);
                 }
 
                 if ($chkPa[$idx] === 'true') {
                     //PA締/解除
+                    $this->isShain = false;
                     $this->updateForShime($meisaiFormData, '1', $arrayKigyoCode[$idx], (string)$idx);
                 }
             }
@@ -2178,15 +2182,16 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         // 締処理 かつ MNT_勤怠締解除可能企業に企業登録がある
         if ($criteria['hidShoriKbn'] === '0' && $dao->selectMNTKintaiShimeDay() !== '') {
-            //当月度区分の登録
-            if ($employeeKbn === '0') {
-                if ($criteria['targetYm'] == $this->getsudo) {
+            //当月度区分の登録(社員)
+            if ($this->isShain) {
+                if ($this->shimeDateFrom <= $this->today && $this->today <= $this->shimeDateTo) {
                     $touGetsudoKubun = 1;//当月度である
                 } else {
                     $touGetsudoKubun = 2;//当月度ではない
                 }
             } else {
-                if ($criteria['targetYm'] == $this->getsudoPa) {
+                //当月度区分の登録(PA)
+                if ($this->shimeDatePaFrom <= $this->today && $this->today <= $this->shimeDatePaTo) {
                     $touGetsudoKubun = 1;//当月度である
                 } else {
                     $touGetsudoKubun = 2;//当月度ではない
