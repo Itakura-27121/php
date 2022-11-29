@@ -107,6 +107,8 @@ use App\View\AspitFoodView;
         </tr>
     </table>
 </div>
+<input type="hidden" name="fcmode" value="<?= h($fcmode) ?>"/>
+<input type="hidden" name="baseDate" value="<?= h($baseDate) ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
