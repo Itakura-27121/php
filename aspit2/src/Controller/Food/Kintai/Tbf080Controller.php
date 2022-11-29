@@ -526,9 +526,9 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
 
             //締実行時のアラート用の当月度チェック
-            $isTouGetsudo = '0';
+            $shimeDayEnabled = '0';
             if (($this->shimeDateFrom <= $this->today && $this->today <= $this->shimeDateTo) || ($this->shimeDatePaFrom <= $this->today && $this->today <= $this->shimeDatePaTo)) {
-                $isTouGetsudo = '1';
+                $shimeDayEnabled = '1';
             }
 
             $html = '</table>';
@@ -548,7 +548,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
             $html .= '<input type="hidden" name="hidKigyoCode"  id="hidKigyoCode"  value="' . $meisaiFormData['kigyoCode'] . '">';
             $html .= '<input type="hidden" name="hidShoriKbn" id="hidShoriKbn" value="'. $meisaiFormData['shoriKubun'] . '"/>';
-            $html .= '<input type="hidden" name="hidShimeDayEnabled" id="hidShimeDayEnabled" value="' . $isTouGetsudo . '"/>';
+            $html .= '<input type="hidden" name="hidShimeDayEnabled" id="hidShimeDayEnabled" value="' . $shimeDayEnabled . '"/>';
             $html .= '<input type="hidden" name="hidJugyoinMaster"  id="hidJugyoinMaster"  value="' . $meisaiFormData['jugyoinMaster'] . '">';
             $html .= '</div>';
             $meisaiHtml .= $html;
@@ -2179,18 +2179,10 @@ class Tbf080Controller extends BaseAspitKintaiController
         // 締処理 かつ MNT_勤怠締解除可能企業に企業登録がある
         if ($criteria['hidShoriKbn'] === '0' && $dao->selectMNTKintaiShimeDay() !== '') {
             //当月度区分の登録
-            if ($employeeKbn === '0') {
-                if ($criteria['targetYm'] == $this->getsudo) {
-                    $touGetsudoKubun = 1;//当月度である
-                } else {
-                    $touGetsudoKubun = 2;//当月度ではない
-                }
+            if ($shimeFrom <= $this->today && $this->today <= $shimeTo) {
+                $touGetsudoKubun = 1;//当月度である
             } else {
-                if ($criteria['targetYm'] == $this->getsudoPa) {
-                    $touGetsudoKubun = 1;//当月度である
-                } else {
-                    $touGetsudoKubun = 2;//当月度ではない
-                }
+                $touGetsudoKubun = 2;//当月度ではない
             }
         }
 
