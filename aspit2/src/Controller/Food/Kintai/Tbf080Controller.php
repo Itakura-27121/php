@@ -129,8 +129,6 @@ class Tbf080Controller extends BaseAspitKintaiController
     private $meisaiHtml = NULL;
     /** @var string 処理中が存在するかどうか。 */
     private $shoriExistFlg = NULL;
-    /** @var bool [WB_勤怠締対象]登録時の社員かPAかの判断用 */
-    private $isShain = false;
     //endregion
 
     /**
@@ -676,13 +674,11 @@ class Tbf080Controller extends BaseAspitKintaiController
 
                 if ($chkShain[$idx] === 'true') {
                     //社員締/解除
-                    $this->isShain = true;
                     $this->updateForShime($meisaiFormData, '0', $arrayKigyoCode[$idx], (string)$idx);
                 }
 
                 if ($chkPa[$idx] === 'true') {
                     //PA締/解除
-                    $this->isShain = false;
                     $this->updateForShime($meisaiFormData, '1', $arrayKigyoCode[$idx], (string)$idx);
                 }
             }
@@ -2182,20 +2178,11 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         // 締処理 かつ MNT_勤怠締解除可能企業に企業登録がある
         if ($criteria['hidShoriKbn'] === '0' && $dao->selectMNTKintaiShimeDay() !== '') {
-            //当月度区分の登録(社員)
-            if ($this->isShain) {
-                if ($this->shimeDateFrom <= $this->today && $this->today <= $this->shimeDateTo) {
-                    $touGetsudoKubun = 1;//当月度である
-                } else {
-                    $touGetsudoKubun = 2;//当月度ではない
-                }
+            //当月度区分の登録
+            if ($shimeFrom <= $this->today && $this->today <= $shimeTo) {
+                $touGetsudoKubun = 1;//当月度である
             } else {
-                //当月度区分の登録(PA)
-                if ($this->shimeDatePaFrom <= $this->today && $this->today <= $this->shimeDatePaTo) {
-                    $touGetsudoKubun = 1;//当月度である
-                } else {
-                    $touGetsudoKubun = 2;//当月度ではない
-                }
+                $touGetsudoKubun = 2;//当月度ではない
             }
         }
 
