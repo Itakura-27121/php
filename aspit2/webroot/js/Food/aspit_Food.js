@@ -169,6 +169,8 @@ if (typeof (window.Aspit) === "undefined") {
     //ローカル変数（数値入力レイヤ関連）
     var _InputNumber = null;
     var _InputNumberLayerInitialized = false;
+    //ローカル変数（１回だけ呼び出すためのフラグ）
+    var _touchScalableNo_First = true;
 
     //region ローカル関数
     /**
@@ -1496,6 +1498,9 @@ if (typeof (window.Aspit) === "undefined") {
             /**
              * 数値入力用レイヤの初期化・・・ココマデ
              */
+        }
+        if (_touchScalableNo_First) {
+            aspit.touchScalableNo();
         }
 
         return xOptions;
@@ -2908,6 +2913,7 @@ if (typeof (window.Aspit) === "undefined") {
             }
             lastTouchEnd = now;
         }, false);
+        _touchScalableNo_First = false;
     };
     //endregion
 
