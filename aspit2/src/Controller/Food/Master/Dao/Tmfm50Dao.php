@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
@@ -112,6 +113,13 @@ SQL;
             $sql .= ' AND 店舗CD IN (' . implode(',', $parameterList) . ')';
         }
 
+        $sql .= ' AND EXISTS (SELECT * FROM (';
+        $sql .= $this->getSelectedTenpoSubQuery($criteria['fcmode'], TenpoKubun::TENPO, $criteria['baseDate'], 'prefix');
+        $sql .= ' ) AS 店舗サブクエリ';
+        $sql .= ' WHERE 店舗サブクエリ.企業CD = M_店舗.企業CD';
+        $sql .= ' AND 店舗サブクエリ.店舗CD = M_店舗.店舗CD';
+        $sql .= ' )';
+
         $sql .= ' ) AS TMP';
         $sql .= ' WHERE 1 = 1';
 
@@ -131,6 +139,7 @@ SQL;
             //出力設定:未設定
             $sql .= ' AND 出力設定 = 0';
         }
+
         //表示順
         $sql .= ' ORDER BY';
         if ($criteria['displayOrder_index'] === '1') {
@@ -146,6 +155,7 @@ SQL;
 
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], TenpoKubun::TENPO, $criteria['baseDate'], 'prefix');
         //ページ制御取得
         return $stmt->selectPageData($pagingData);
     }
@@ -381,7 +391,7 @@ SQL;
 
         for ($idx = 0; $idx < $requestData['detailCount_loadLayerView03']; $idx++) {
             //VIEW03の入力データ１行分ずつ更新する
-            if (!$requestData['delete_loadLayerView03_' . $idx] && $requestData['meisaiType_' . $idx] === 2) {
+            if (!$requestData['delete_loadLayerView03_' . $idx] && $requestData['meisaiType_' . $idx] === '2') {
                 //削除チェックがなく、「明細種類：事前明細項目設定」を選択している行のみ更新
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
@@ -1420,12 +1430,12 @@ SQL;
     /**
      * 出力カテゴリ集計設定リストの取得処理。(VIEW06表示)
      *
-     * @param string $createDateTime     ワーク作成日時
-     * @param string $outputCategoryCode 出力カテゴリコード
+     * @param string $createDateTime ワーク作成日時
+     * @param string $index          行番号
      * @return array 出力カテゴリ集計設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectOutputGroupSettingList(string $createDateTime, string $outputCategoryCode): array
+    public function selectOutputGroupSettingList(string $createDateTime, string $index): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1438,7 +1448,7 @@ SELECT
 FROM [dbo].[WM_営業日報内訳出力カテゴリ集計設定] WITH(NOLOCK)
 WHERE 作成日時 = :createDateTime
 AND AspitID = :aspitId
-AND 出力カテゴリCD = :outputCategoryCode
+AND 行番号 = :index
 AND NOT 集計明細CD = 0
 SQL;
 
@@ -1446,8 +1456,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('outputCategoryCode', $outputCategoryCode);
-        //$stmt->bindIntValue('indexNumber', $indexNumber);
+        $stmt->bindIntValue('index', $index);
         //複数項目取得
         return $stmt->selectArrayData();
 

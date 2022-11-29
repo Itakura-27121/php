@@ -452,7 +452,7 @@ class Tmfm50Controller extends BaseAspitMasterController
 
         try {
             //画面表示に必要な情報の取得
-            $settingList = $dao->selectOutputGroupSettingList($requestData['createDateTime'], $requestData['outputCategoryCode']);
+            $settingList = $dao->selectOutputGroupSettingList($requestData['createDateTime'], $requestData['index']);
             $categoryList = $dao->selectCategoryList($requestData['tenpoCode']);
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = "";
