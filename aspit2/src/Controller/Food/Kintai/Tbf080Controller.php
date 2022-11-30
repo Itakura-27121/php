@@ -1127,7 +1127,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $isErrorText = true;
                             break;
                         case '70':
-                            $shainTextErr .= '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:'.$this->restorationDate.'<br>';//TODO:バッチ完成後に時間取得の処理を記載する。
+                            $shainTextErr .= '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:'.$this->restorationDate.'<br>';
                             $shainFontColor = 'font_red';
                             break;
                         case '80':
@@ -1352,7 +1352,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $isErrorTextPa = true;
                             break;
                         case '70':
-                            $paTextErr .= $textPa . '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:'.$this->restorationDatePa.'<br>';//TODO:バッチ完成後に時間取得の処理を記載する。
+                            $paTextErr .= $textPa . '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:'.$this->restorationDatePa.'<br>';
                             $paFontColor = 'font_red';
                             break;
                         case '80':
@@ -2155,6 +2155,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         //当月度区分
         $touGetsudoKubun = 0;
 
+        //MNT_勤怠締解除可能企業に企業がある企業のみの処理
         switch ($criteria['hidShoriKbn']) {
             case '0':
                 //従業員マスタ復元実施区分
