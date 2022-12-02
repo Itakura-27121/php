@@ -1207,6 +1207,14 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $shainChecked = '';
                             } else {
                                 //締め可能
+                                if ($criteria['targetYm'] <= $this->lastShimeGetsudo) {
+                                    $shimeEndFlg = '1';
+                                    $shainText = '締済み';
+                                    $shainFontColor = 'font_white';
+                                    $shainBackClass = 'cell_Shime_End';
+                                    $shainDisabled = 'disabled';
+                                    $shainChecked = '';
+                                }
                             }
                         }
                     }
@@ -1432,6 +1440,14 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $paChecked = '';
                             } else {
                                 //締め可能
+                                if ($criteria['targetYm'] <= $this->lastShimeGetsudoPa) {
+                                    $shimeEndFlgPa = '1';
+                                    $paText = '締済み';
+                                    $paFontColor = 'font_white';
+                                    $paBackClass = 'cell_Shime_End';
+                                    $paDisabled = 'disabled';
+                                    $paChecked = '';
+                                }
                             }
                         }
                     }

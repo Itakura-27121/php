@@ -55,7 +55,7 @@ use App\View\AspitFoodView;
         <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
     </div>
     <div class="flexbox-center">
-        <?php if (trim($isAspit) === "1"): ?>
+        <?php if (trim($isAspit) === "1" || $shimeCancelEnabled): ?>
             <div class="description-text-shimeCancel notice-message display-none">締解除</div>
         <?php endif; ?>
     </div>
