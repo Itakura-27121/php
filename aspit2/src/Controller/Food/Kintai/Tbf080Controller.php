@@ -525,12 +525,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             }
 
-            //締実行時のアラート用の当月度チェック
-            $shimeDayEnabled = '0';
-            if (($this->shimeDateFrom <= $this->today && $this->today <= $this->shimeDateTo) || ($this->shimeDatePaFrom <= $this->today && $this->today <= $this->shimeDatePaTo)) {
-                $shimeDayEnabled = '1';
-            }
-
             $html = '</table>';
             $html .= '</td>';
             $html .= '</tr>';
@@ -548,7 +542,6 @@ class Tbf080Controller extends BaseAspitKintaiController
             }
             $html .= '<input type="hidden" name="hidKigyoCode"  id="hidKigyoCode"  value="' . $meisaiFormData['kigyoCode'] . '">';
             $html .= '<input type="hidden" name="hidShoriKbn" id="hidShoriKbn" value="'. $meisaiFormData['shoriKubun'] . '"/>';
-            $html .= '<input type="hidden" name="hidShimeDayEnabled" id="hidShimeDayEnabled" value="' . $shimeDayEnabled . '"/>';
             $html .= '<input type="hidden" name="hidJugyoinMaster"  id="hidJugyoinMaster"  value="' . $meisaiFormData['jugyoinMaster'] . '">';
             $html .= '</div>';
             $meisaiHtml .= $html;
@@ -1126,14 +1119,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $shainFontColor = 'font_red';
                             $isErrorText = true;
                             break;
-                        case '70':
-                            $shainTextErr .= '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:'.$this->restorationDate.'<br>';
-                            $shainFontColor = 'font_red';
-                            break;
-                        case '80':
-                            $shainTextErr .= $textPa . '従業員マスタのバックアップが存在しない為、復元は実施されませんでした。<br>';
-                            $shainFontColor = 'font_red';
-                            break;
                         case '990':
                             $shainTextErr .= $text . '月度の締処理でエラーがありました<br>';
                             $shainFontColor = 'font_red';
@@ -1183,6 +1168,18 @@ class Tbf080Controller extends BaseAspitKintaiController
 
             if ($criteria['shoriKubun'] === '0') {
                 //締処理
+
+                //社員マスタ復元実行時
+                $isRestorationSuccess = false;
+                //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴にデータ存在なしチェック
+                $isRestorationError = false;
+                if (in_array('70', (array)$this->shoriResult)) {
+                        $isRestorationSuccess = true;
+                }
+                if (in_array('80', (array)$this->shoriResult)) {
+                        $isRestorationError = true;
+                }
+
                 if ($this->today <= $this->shimeDateTo) {
                     if ($shimeEnabledDays === '') {
                         //締対象が当月分以降の場合
@@ -1214,6 +1211,16 @@ class Tbf080Controller extends BaseAspitKintaiController
                                     $shainBackClass = 'cell_Shime_End';
                                     $shainDisabled = 'disabled';
                                     $shainChecked = '';
+
+                                    //社員マスタ復元実行時
+                                    if ($isRestorationSuccess) {
+                                        $shainText .= '<div class="font_red"><br>従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
+                                        $shainText .= $this->restorationDatePa[0].'</div>';
+                                    }
+                                    //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
+                                    if ($isRestorationError) {
+                                        $shainText .= '<div class="font_red"><br>従業員マスタのバックアップが存在しない為、復元は実施されませんでした。</div>';
+                                    }
                                 }
                             }
                         }
@@ -1226,6 +1233,16 @@ class Tbf080Controller extends BaseAspitKintaiController
                         $shainBackClass = 'cell_Shime_End';
                         $shainDisabled = 'disabled';
                         $shainChecked = '';
+
+                        //社員マスタ復元実行時
+                        if ($isRestorationSuccess) {
+                            $shainText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
+                            $shainText .= $this->restorationDate[0].'</div>';
+                        }
+                        //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
+                        if ($isRestorationError) {
+                            $shainText .= '<div class="font_red"><br>従業員マスタのバックアップが存在しない為、復元は実施されませんでした。</div>';
+                        }
                     } else {
                         if ($criteria['targetYm'] > date_create($this->lastShimeGetsudo . '/01')->modify('+1 month')->format('Y/m')) {
                             //締対象月の前月度以前のデータが締められていない場合
@@ -1359,14 +1376,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $paFontColor = 'font_red';
                             $isErrorTextPa = true;
                             break;
-                        case '70':
-                            $paTextErr .= $textPa . '従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間:'.$this->restorationDatePa.'<br>';
-                            $paFontColor = 'font_red';
-                            break;
-                        case '80':
-                            $paTextErr .= $textPa . '従業員マスタのバックアップが存在しない為、復元は実施されませんでした。<br>';
-                            $paFontColor = 'font_red';
-                            break;
                         case '990':
                             $paTextErr .= $textPa . '月度の締処理でエラーがありました<br>';
                             $paFontColor = 'font_red';
@@ -1416,6 +1425,18 @@ class Tbf080Controller extends BaseAspitKintaiController
 
             if ($criteria['shoriKubun'] === '0') {
                 //締処理
+
+                //社員マスタ復元実行時
+                $isRestorationSuccessPa = false;
+                //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴にデータ存在なしチェック
+                $isRestorationErrorPa = false;
+                if (in_array('70', (array)$this->shoriResultPa)) {
+                    $isRestorationSuccessPa = true;
+                }
+                if (in_array('80', (array)$this->shoriResultPa)) {
+                    $isRestorationErrorPa = true;
+                }
+
                 if ($this->today <= $this->shimeDatePaTo) {
                     if ($shimeEnabledDays === '') {
                         //締対象が当月分以降の場合
@@ -1447,6 +1468,15 @@ class Tbf080Controller extends BaseAspitKintaiController
                                     $paBackClass = 'cell_Shime_End';
                                     $paDisabled = 'disabled';
                                     $paChecked = '';
+
+                                    if ($isRestorationSuccessPa) {
+                                        $paText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
+                                        $paText .= $this->restorationDate[0].'</div>';
+                                    }
+                                    //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
+                                    if ($isRestorationErrorPa) {
+                                        $paText .= '<div class="font_red">従業員マスタのバックアップが存在しない為、復元は実施されませんでした。</div>';
+                                    }
                                 }
                             }
                         }
@@ -1459,6 +1489,17 @@ class Tbf080Controller extends BaseAspitKintaiController
                         $paBackClass = 'cell_Shime_End';
                         $paDisabled = 'disabled';
                         $paChecked = '';
+
+                        //社員マスタ復元実行時
+                        if ($isRestorationSuccessPa) {
+                            $paText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
+                            $paText .= $this->restorationDatePa[0].'</div>';
+                        }
+                        //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
+                        if ($isRestorationErrorPa) {
+                            $paText .= '<div class="font_red">従業員マスタのバックアップが存在しない為、復元は実施されませんでした。</div>';
+                        }
+
                     } else {
                         if ($criteria['targetYm'] > date_create($this->lastShimeGetsudoPa . '/01')->modify('+1 month')->format('Y/m')) {
                             //締対象月の前月度以前のデータが締められていない場合
@@ -1538,8 +1579,16 @@ class Tbf080Controller extends BaseAspitKintaiController
         $html .= '～<br>';
         $html .= date_create($this->shimeDateTo)->format('Y年m月d日');
         $html .= '</td>';
+
+        //締実行時のアラート用の当月度チェック
+        $shimeDayEnabled = '0';
+        if ($this->shimeDateFrom <= $this->today && $this->today <= $this->shimeDateTo) {
+            $shimeDayEnabled = '1';
+        }
+
         $html .= '<input type="hidden" name="hidShimeDateFrom_' . $this->kigyoSettingCount . '" id="hidShimeDateFrom_' . $this->kigyoSettingCount . '" value="' . $this->shimeDateFrom . '">';
         $html .= '<input type="hidden" name="hidShimeDateTo_' . $this->kigyoSettingCount . '" id="hidShimeDateTo_' . $this->kigyoSettingCount . '" value="' . $this->shimeDateTo . '">';
+        $html .= '<input type="hidden" name="hidShimeDayEnabled_' . $this->kigyoSettingCount . '" id="hidShimeDayEnabled_' . $this->kigyoSettingCount . '" value="' . $shimeDayEnabled . '">';
         $html .= '<td nowrap width="530px" class="' . $shainBackClass . ' cell_left ' . $shainFontColor . '">';
         if (($this->shoriFlg === '1' || $this->shoriFlg === '2') &&
             (($criteria['shoriKubun'] === '0' && $criteria['targetYm'] > $this->lastShimeGetsudo && $criteria['targetYm'] <= date_create($this->lastShimeGetsudo . '/01')->modify('+1 month')->format('Y/m')) ||
@@ -1609,8 +1658,16 @@ class Tbf080Controller extends BaseAspitKintaiController
         $html .= '～<br>';
         $html .= date_create($this->shimeDatePaTo)->format('Y年m月d日');
         $html .= '</td>';
+
+        //締実行時のアラート用の当月度チェック
+        $shimeDayEnabledPa = '0';
+        if ($this->shimeDatePaFrom <= $this->today && $this->today <= $this->shimeDatePaTo) {
+            $shimeDayEnabledPa = '1';
+        }
+
         $html .= '<input type="hidden" name="hidShimeDatePaFrom_' . $this->kigyoSettingCount . '" id="hidShimeDatePaFrom_' . $this->kigyoSettingCount . '" value="' . $this->shimeDatePaFrom . '">';
         $html .= '<input type="hidden" name="hidShimeDatePaTo_' . $this->kigyoSettingCount . '" id="hidShimeDatePaTo_' . $this->kigyoSettingCount . '" value="' . $this->shimeDatePaTo . '">';
+        $html .= '<input type="hidden" name="hidShimeDayEnabledPa_' . $this->kigyoSettingCount . '" id="hidShimeDayEnabledPa_' . $this->kigyoSettingCount . '" value="' . $shimeDayEnabledPa . '">';
         $html .= '<td nowrap width="530px" class="' . $paBackClass . ' cell_left ' . $paFontColor . '">';
         if (($this->shoriFlgPa === '1' || $this->shoriFlgPa === '2') &&
             (($criteria['shoriKubun'] === '0' && $criteria['targetYm'] > $this->lastShimeGetsudoPa && $criteria['targetYm'] <= date_create($this->lastShimeGetsudoPa . '/01')->modify('+1 month')->format('Y/m')) ||
@@ -1879,8 +1936,8 @@ class Tbf080Controller extends BaseAspitKintaiController
         $this->shoriFlgPa = $shimeData['0']['処理中ﾌﾗｸﾞPA'];
         $this->shoriResult = array_column($shimeData, '結果CD');
         $this->shoriResultPa = array_column($shimeData, '結果CD_PA');
-        $this->restorationDate = $shimeData['0']['復元日付'];
-        $this->restorationDatePa = $shimeData['0']['復元日付_PA'];
+        $this->restorationDate = array_column($shimeData, '復元日付');
+        $this->restorationDatePa = array_column($shimeData, '復元日付_PA');
 
         $this->shimeDataFlg = '0';
         $this->shimeDataFlgPa = '0';
