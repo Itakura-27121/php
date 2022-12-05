@@ -939,8 +939,8 @@ class Tbf080Controller extends BaseAspitKintaiController
         $ctrlShimeGetsudo = '0';
         $ctrlShimeGetsudoPa = '0';
         $row = 0;
-        $isErrorText = false;
-        $isErrorTextPa = false;
+        $isShainErrorText = false;
+        $isPaErrorText = false;
 
         //締データ取得
         $this->getShimeData($criteria, $kigyoCode);
@@ -1080,7 +1080,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         case '9':
                             $shainTextErr .= $text . '月度は締済みです<br>';
                             $shainFontColor = 'font_red';
-                            $isErrorText = true;
+                            $isShainErrorText = true;
                             break;
                         case '10':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1089,7 +1089,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $shainTextErr .= $text . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF051', '0', '1');
                             }
                             $shainFontColor = 'font_red';
-                            $isErrorText = true;
+                            $isShainErrorText = true;
                             break;
                         case '20':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1098,7 +1098,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $shainTextErr .= $text . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF011', '0', '0');
                             }
                             $shainFontColor = 'font_red';
-                            $isErrorText = true;
+                            $isShainErrorText = true;
                             break;
                         case '40':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1107,26 +1107,26 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $shainTextErr .= $text . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF051', '0', '2');
                             }
                             $shainFontColor = 'font_red';
-                            $isErrorText = true;
+                            $isShainErrorText = true;
                             break;
                         case '50':
                             $shainTextErr .= $text . '月度の締処理で再計算対象有エラーがありました<br>';
                             $shainFontColor = 'font_red';
-                            $isErrorText = true;
+                            $isShainErrorText = true;
                             break;
                         case '60':
                             $shainTextErr .= '本日以降のシフト情報が登録されています <br>';
                             $shainFontColor = 'font_red';
-                            $isErrorText = true;
+                            $isShainErrorText = true;
                             break;
                         case '990':
                             $shainTextErr .= $text . '月度の締処理でエラーがありました<br>';
                             $shainFontColor = 'font_red';
-                            $isErrorText = true;
+                            $isShainErrorText = true;
                             break;
                     }
                 }
-                if ($isErrorText === true) {
+                if ($isShainErrorText) {
                     $shainText = $shainTextErr . '締処理はキャンセルされました';
                 }
             } else {
@@ -1338,7 +1338,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         case '9':
                             $paTextErr .= $textPa . '月度は締済みです<br>';
                             $paFontColor = 'font_red';
-                            $isErrorTextPa = true;
+                            $isPaErrorText = true;
                             break;
                         case '10':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1347,7 +1347,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $paTextErr .= $textPa . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF051', '1', '1');
                             }
                             $paFontColor = 'font_red';
-                            $isErrorTextPa = true;
+                            $isPaErrorText = true;
                             break;
                         case '20':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1356,7 +1356,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $paTextErr .= $textPa . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF011', '1', '0');
                             }
                             $paFontColor = 'font_red';
-                            $isErrorTextPa = true;
+                            $isPaErrorText = true;
                             break;
                         case '40':
                             if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -1365,27 +1365,27 @@ class Tbf080Controller extends BaseAspitKintaiController
                                 $paTextErr .= $textPa . $this->getErrorMessageMoveToOuenOrKintai($kigyoCode, 'linkToTBF051', '1', '2');
                             }
                             $paFontColor = 'font_red';
-                            $isErrorTextPa = true;
+                            $isPaErrorText = true;
                             break;
                         case '50':
                             $paTextErr .= $textPa . '月度の締処理で再計算対象有エラーがありました<br>';
                             $paFontColor = 'font_red';
-                            $isErrorTextPa = true;
+                            $isPaErrorText = true;
                             break;
                         case '60':
                             $paTextErr .= $textPa . '本日以降のシフト情報が登録されています <br>';
                             $paFontColor = 'font_red';
-                            $isErrorTextPa = true;
+                            $isPaErrorText = true;
                             break;
                         case '990':
                             $paTextErr .= $textPa . '月度の締処理でエラーがありました<br>';
                             $paFontColor = 'font_red';
-                            $isErrorTextPa = true;
+                            $isPaErrorText = true;
                             break;
                     }
                 }
-                if ($isErrorTextPa === true) {
-                    $shainText = $shainTextErr . '締処理はキャンセルされました';
+                if ($isPaErrorText) {
+                    $paText = $paTextErr . '締処理はキャンセルされました';
                 }
             } else {
                 //締解除
