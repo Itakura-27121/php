@@ -543,6 +543,8 @@ function asOnClickShime(vKbn) {
     var xCount = $("#hidKigyoSettingCount").val() - 0;
     var xExistTraining = false;
     var xExistNotApproved = false;
+    var xIsTouGetsudo = false;
+    var xIsTouGetsudoPa = false;
     for (var xIdx = 0; xIdx < xCount; xIdx++) {
         if ($("#chkShain_" + xIdx).prop("checked")) {
             if ($("#hidTrainingExistMeisaiFlgShain_" + xIdx).val() === "1") {
@@ -550,6 +552,10 @@ function asOnClickShime(vKbn) {
             }
             if ($("#hidNotApprovedExistMeisaiFlgShain_" + xIdx).val() === "1") {
                 xExistNotApproved = true;
+            }
+
+            if ($("#hidShimeDayEnabled_" + xIdx).val() === "1") {
+                xIsTouGetsudo = true;
             }
         }
         if ($("#chkPa_" + xIdx).prop("checked")) {
@@ -559,26 +565,29 @@ function asOnClickShime(vKbn) {
             if ($("#hidNotApprovedExistMeisaiFlgPa_" + xIdx).val() === "1") {
                 xExistNotApproved = true;
             }
+            if ($("#hidShimeDayEnabledPa_" + xIdx).val() === "1") {
+                xIsTouGetsudoPa = true;
+            }
         }
-        if (xExistTraining && xExistNotApproved) {
+        if (xExistTraining && xExistNotApproved && (xIsTouGetsudo || xIsTouGetsudoPa)) {
             break;
         }
     }
 
-    //当月度の締処理判断
-    var xShimeShoriTogatsu = ($("#hidShimeDayEnabled").val() === "1");
-
     //確認メッセージ(研修者ﾌﾗｸﾞがONの場合は、その警告も加味)
-    var xMessage;
+    var xMessage = "";
     if (vKbn === "0") {
-        if (xExistTraining && xExistNotApproved) {
-            xMessage = "研修者、未承認の勤怠データが存在しますが、締処理を実行してよろしいですか？";
-        } else if (xExistTraining) {
-            xMessage = "研修者が存在しますが、締処理を実行してよろしいですか？";
-        } else if (xExistNotApproved) {
-            xMessage = "未承認の勤怠データが存在しますが、締処理を実行してよろしいですか？";
-        } else if(xShimeShoriTogatsu) {
-            xMessage = "対象月度が当月ですが、締処理を実行してよろしいですか？";
+        if (xExistTraining) {
+            xMessage += "・研修者の勤怠データが存在\n";
+        }
+        if (xExistNotApproved) {
+            xMessage += "・未承認の勤怠データが存在\n";
+        }
+        if (xIsTouGetsudo || xIsTouGetsudoPa) {
+            xMessage += "・対象月度が当月\n";
+        }
+        if (xExistTraining || xExistNotApproved　|| xIsTouGetsudo || xIsTouGetsudoPa) {
+            xMessage += "となりますが、締処理を実行してよろしいですか？";
         } else {
             xMessage = "締処理を実行します。よろしいですか？";
         }
