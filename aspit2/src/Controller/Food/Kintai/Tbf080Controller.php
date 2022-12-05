@@ -1168,16 +1168,17 @@ class Tbf080Controller extends BaseAspitKintaiController
 
             if ($criteria['shoriKubun'] === '0') {
                 //締処理
-
                 //社員マスタ復元実行時
                 $isRestorationSuccess = false;
                 //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴にデータ存在なしチェック
                 $isRestorationError = false;
-                if (in_array('70', (array)$this->shoriResult)) {
+                if ($this->lastShimeGetsudo <= $criteria['targetYm']) {
+                    if (in_array('70', (array)$this->shoriResult)) {
                         $isRestorationSuccess = true;
-                }
-                if (in_array('80', (array)$this->shoriResult)) {
+                    }
+                    if (in_array('80', (array)$this->shoriResult)) {
                         $isRestorationError = true;
+                    }
                 }
 
                 if ($this->today <= $this->shimeDateTo) {
@@ -1425,16 +1426,17 @@ class Tbf080Controller extends BaseAspitKintaiController
 
             if ($criteria['shoriKubun'] === '0') {
                 //締処理
-
                 //社員マスタ復元実行時
                 $isRestorationSuccessPa = false;
                 //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴にデータ存在なしチェック
                 $isRestorationErrorPa = false;
-                if (in_array('70', (array)$this->shoriResultPa)) {
-                    $isRestorationSuccessPa = true;
-                }
-                if (in_array('80', (array)$this->shoriResultPa)) {
-                    $isRestorationErrorPa = true;
+                if ($this->lastShimeGetsudoPa <= $criteria['targetYm']) {
+                    if (in_array('70', (array)$this->shoriResultPa)) {
+                        $isRestorationSuccessPa = true;
+                    }
+                    if (in_array('80', (array)$this->shoriResultPa)) {
+                        $isRestorationErrorPa = true;
+                    }
                 }
 
                 if ($this->today <= $this->shimeDatePaTo) {
