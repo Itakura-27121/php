@@ -44,7 +44,7 @@ use Cake\Http\Response;
  * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  * @version  Rev 21.7.27  【保守対応】 No.263 打刻がされない（help-6879） by 鈴木
  * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
- * @version  Rev 22.12.06 V2A9-468 日付切替のポップアップが表示されない不具合(help-8720) by 松尾
+ * @version  Rev 22.12.06 【保守対応】V2A9-468 日付切替のポップアップが表示されない不具合(help-8720) by 松尾
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
