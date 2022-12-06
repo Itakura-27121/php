@@ -401,16 +401,10 @@ B_勤怠実績締F.締年月度
 ,B_勤怠実績締F.処理中ﾌﾗｸﾞPA
 ,CASE WHEN B_勤怠実績締F.結果CD = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD
 ,CASE WHEN B_勤怠実績締F.結果CD_PA = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA
-,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 0 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付
-,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 1 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付_PA
 FROM B_勤怠実績締F WITH(NOLOCK)
 LEFT JOIN B_勤怠実績締結果F WITH(NOLOCK)
 ON B_勤怠実績締F.企業CD = B_勤怠実績締結果F.企業CD
 AND B_勤怠実績締F.店舗CD = B_勤怠実績締結果F.店舗CD
-LEFT JOIN B_勤怠締月度別社員復元日付F
-ON B_勤怠締月度別社員復元日付F.企業CD = B_勤怠実績締F.企業CD
-AND B_勤怠締月度別社員復元日付F.店舗CD = B_勤怠実績締F.店舗CD
-AND B_勤怠締月度別社員復元日付F.締年月度 = B_勤怠実績締F.締年月度
 WHERE B_勤怠実績締F.企業CD = :kigyoCode_1
 AND B_勤怠実績締F.店舗CD = 0
 SQL;
@@ -445,8 +439,6 @@ SQL;
         $sql .= ' ,WK_最終締.処理中ﾌﾗｸﾞPA';
         $sql .= ' ,WK_最終締.結果CD';
         $sql .= ' ,WK_最終締.結果CD_PA';
-        $sql .= ' ,復元日付';
-        $sql .= ' ,復元日付_PA';
         $sql .= ' FROM';
         $sql .= ' (SELECT';
         $sql .= '   M_店舗.企業CD';
@@ -457,16 +449,10 @@ SQL;
         $sql .= '  ,ISNULL(B_勤怠実績締F.処理中ﾌﾗｸﾞPA, 0) AS 処理中ﾌﾗｸﾞPA';
         $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD';
         $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD_PA, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA';
-        $sql .= '  ,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 0 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付';
-        $sql .= '  ,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 1 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付_PA';
         $sql .= '  FROM M_店舗 WITH(NOLOCK)';
         $sql .= '  LEFT JOIN B_勤怠実績締F WITH(NOLOCK)';
         $sql .= '  ON M_店舗.企業CD = B_勤怠実績締F.企業CD';
         $sql .= '  AND M_店舗.店舗CD = B_勤怠実績締F.店舗CD';
-        $sql .= '  LEFT JOIN B_勤怠締月度別社員復元日付F';
-        $sql .= '  ON B_勤怠締月度別社員復元日付F.企業CD = B_勤怠実績締F.企業CD';
-        $sql .= '  AND B_勤怠締月度別社員復元日付F.店舗CD = B_勤怠実績締F.店舗CD';
-        $sql .= '  AND B_勤怠締月度別社員復元日付F.締年月度 = B_勤怠実績締F.締年月度';
         $sql .= '  LEFT JOIN';
         $sql .= '  (SELECT *';
         $sql .= '   FROM B_勤怠実績締F WITH(NOLOCK)';
@@ -485,7 +471,6 @@ SQL;
         $sql .= '  )';
         $sql .= ' ) AS WK_最終締';
         $sql .= ' GROUP BY WK_最終締.処理中ﾌﾗｸﾞ, WK_最終締.処理中ﾌﾗｸﾞPA, WK_最終締.結果CD, WK_最終締.結果CD_PA';
-        $sql .= ' , WK_最終締.復元日付, WK_最終締.復元日付_PA';
         $sql .= ' ORDER BY WK_最終締.処理中ﾌﾗｸﾞ DESC, WK_最終締.処理中ﾌﾗｸﾞPA DESC';
 
         //プリペアドステートメント
@@ -518,8 +503,6 @@ SQL;
         $sql .= ' ,WK_最終締.処理中ﾌﾗｸﾞPA';
         $sql .= ' ,WK_最終締.結果CD';
         $sql .= ' ,WK_最終締.結果CD_PA';
-        $sql .= ' ,復元日付';
-        $sql .= ' ,復元日付_PA';
         $sql .= ' FROM';
         $sql .= ' (SELECT';
         $sql .= '   M_店舗.企業CD';
@@ -530,16 +513,10 @@ SQL;
         $sql .= '  ,ISNULL(B_勤怠実績締F.処理中ﾌﾗｸﾞPA, 0) AS 処理中ﾌﾗｸﾞPA';
         $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD';
         $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD_PA, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA';
-        $sql .= '  ,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 0 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付';
-        $sql .= '  ,CASE WHEN B_勤怠締月度別社員復元日付F.従業員区分 = 1 THEN B_勤怠締月度別社員復元日付F.復元日付 END AS 復元日付_PA';
         $sql .= '  FROM M_店舗 WITH(NOLOCK)';
         $sql .= '  LEFT JOIN B_勤怠実績締F WITH(NOLOCK)';
         $sql .= '  ON M_店舗.企業CD = B_勤怠実績締F.企業CD';
         $sql .= '  AND M_店舗.店舗CD = B_勤怠実績締F.店舗CD';
-        $sql .= '  LEFT JOIN B_勤怠締月度別社員復元日付F';
-        $sql .= '  ON B_勤怠締月度別社員復元日付F.企業CD = B_勤怠実績締F.企業CD';
-        $sql .= '  AND B_勤怠締月度別社員復元日付F.店舗CD = B_勤怠実績締F.店舗CD';
-        $sql .= '  AND B_勤怠締月度別社員復元日付F.締年月度 = B_勤怠実績締F.締年月度';
         $sql .= '  LEFT JOIN';
         $sql .= '  (SELECT *';
         $sql .= '   FROM B_勤怠実績締F WITH(NOLOCK)';
@@ -565,6 +542,43 @@ SQL;
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
         $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
         return $stmt->selectArrayData();
+    }
+
+
+    /**
+     * [B_勤怠締月度別社員復元日付F]データ取得。
+     * 締解除時に登録された復元日付を取得する。
+     *
+     * @return string
+     * @param string $kigyoCode 企業CD
+     * @param string $shimeNenGetsudo 締年月度
+     * @param boolean $isShain true:社員 false:PA
+     * @param string $tenpoCodeList 対象店舗CDリスト
+     * @throws AspitNoRecordException レコードなし時。null時。
+     */
+    public function selectRestorationDate(string $kigyoCode, string $shimeNenGetsudo, bool $isShain, string $tenpoCodeList): string
+    {
+        //SQL構築
+        $sql = ' SELECT MAX(復元日付) AS 復元日付';
+        $sql .= ' FROM B_勤怠締月度別社員復元日付F';
+        $sql .= ' WHERE B_勤怠締月度別社員復元日付F.企業CD = :kigyoCode ';
+        $sql .= ' AND B_勤怠締月度別社員復元日付F.締年月度 = :shimeNenGetsudo ';
+        if ($isShain) {
+            $sql .= ' AND B_勤怠締月度別社員復元日付F.従業員区分 = 0 ';
+        } else {
+            $sql .= ' AND B_勤怠締月度別社員復元日付F.従業員区分 = 1 ';
+        }
+        $sql .= ' AND B_勤怠締月度別社員復元日付F.店舗CD IN ('.$tenpoCodeList .') ';
+        $sql .= ' GROUP BY B_勤怠締月度別社員復元日付F.復元日付';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('shimeNenGetsudo', $shimeNenGetsudo);
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '';
+        }
     }
 
     /**
