@@ -44,12 +44,13 @@ use Cake\Http\Response;
  * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
  * @version  Rev 21.7.27  【保守対応】 No.263 打刻がされない（help-6879） by 鈴木
  * @version  Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
+ * @version  Rev 22.12.06 【保守対応】V2A9-468 日付切替のポップアップが表示されない不具合(help-8720) by 松尾
  */
 class Tbf230Controller extends BaseAspitKintaiController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '22.6.30b';
+    const REVISION = '22.12.06';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
@@ -400,14 +401,14 @@ class Tbf230Controller extends BaseAspitKintaiController
 
                     // 人件費計算処理呼び出し
                     $criteria = new PersonalCostCriteria([
-                        'createDateTime'    => $request["hidDakokuTime"],
-                        'kigyoCode'         => $request["hidKigyoCode"],
-                        'shainCode'         => $request["hidEmployeeCode"],
-                        'nengappi'          => $request["targetDate"],
-                        'dakokuKubun'       => $request["hidDakokuKubun"],
-                        'dakokuTime'        => $request["hidDakokuTime"],
-                        'roundTime'         => $request["hidRoundTime"],
-                        'exeStartKubun'     => "2",
+                        'createDateTime' => $request["hidDakokuTime"],
+                        'kigyoCode'      => $request["hidKigyoCode"],
+                        'shainCode'      => $request["hidEmployeeCode"],
+                        'nengappi'       => $request["targetDate"],
+                        'dakokuKubun'    => $request["hidDakokuKubun"],
+                        'dakokuTime'     => $request["hidDakokuTime"],
+                        'roundTime'      => $request["hidRoundTime"],
+                        'exeStartKubun'  => "2",
                     ]); //TODO:$request["hidToday"]ではなく、$request["targetDate"]では？ 一応変換済み
 
                     $result = $this->updateKintaiTableBatch($dao, $criteria);
@@ -651,7 +652,7 @@ class Tbf230Controller extends BaseAspitKintaiController
             $kintaiMasterData["翌日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " 1 days"));
 
             // 社員CD取得
-            if ($request["hidEmployeeDisplayKubun"] === self::EMPLOYEE_DISPLAY_CODE) {
+            if ($request["hidEmployeeDisplayKubun"] === self::EMPLOYEE_DISPLAY_CODE && $request["hidUsePasswordFlg"] !== self::ALWAYS_FACE) {
                 $realEmployeeCode = $dao->selectRealEmployeeCode($request["hidKigyoCode"], $request["inputEmployeeCode"]);
             } else {
                 $realEmployeeCode = $request["hidEmployeeCode"];

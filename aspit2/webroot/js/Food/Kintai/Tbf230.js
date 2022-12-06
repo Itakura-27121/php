@@ -75,6 +75,7 @@
  * @version Rev 19.9.26 【保守対応】前日判断フラグがクリアされない不具合修正(help-4585) by tamura
  * @version Rev 19.11.12 No.17_089 勤怠大改修PJ_3次（s-682） 打刻時に締済、確認済の場合、エラーメッセージ表示する修正 by 力久
  * @version Rev 22.6.30  V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加 by 吉村
+ * @version Rev 22.12.06 【保守対応】V2A9-468 日付切替のポップアップが表示されない不具合(help-8720) by 松尾
  */
 
 //編集フラグ
@@ -737,8 +738,8 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
             // 部署選択のボタン以外を押下して閉じた場合
             // noinspection JSDeprecatedSymbols 「event」は非推奨だが書き換えはリスクがあるため警告抑止
             if ((event.target.className.indexOf("c-button_name") < 0 &&
-                    event.target.className.indexOf("c-button_cell") < 0 &&
-                    event.target.className.indexOf("c-button_box") < 0) &&
+                event.target.className.indexOf("c-button_cell") < 0 &&
+                event.target.className.indexOf("c-button_box") < 0) &&
                 $hidBushoFlag.val() === "0") {
                 asResetInput();
             }
@@ -857,7 +858,7 @@ function afValidAfterSelectedEmployee() {
 
     // 社員CD
     var employeeCode = $("#hidEmployeeCode").val();
-    if ($("#hidEmployeeDisplayKubun").val() === EMPLOYEE_DISPLAY_CODE) {
+    if ($("#hidEmployeeDisplayKubun").val() === EMPLOYEE_DISPLAY_CODE && PERSONAL_AUTH_METHOD_FLG !== ALWAYS_FACE) {
         employeeCode = $("#inputEmployeeCode").val();
     }
     if (!aspit.isValidNumeric(employeeCode)) {
@@ -3608,7 +3609,7 @@ function asIdentifyAlways() {
                     //OK=> 従業員のタイムレコーダー情報の取得
                     $("#hidEmployeeCode").val(data.shainCode);
                     $("#hidIdentificationId").val(data.identificationId);
-                    asGetTimeRecorderData(aspit.getFormData($("#formTimeRecorder")));
+                    asAfterSelectedEmployee(aspit.getFormData($("#formTimeRecorder")));
                     faceLimitTimeStamp = data.faceLimitTimeStamp;
                 } else {
                     switch (data.errorCode) {
