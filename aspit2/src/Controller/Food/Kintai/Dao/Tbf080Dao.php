@@ -559,7 +559,7 @@ SQL;
     {
         //SQL構築
         $sql = ' SELECT MAX(復元日付) AS 復元日付';
-        $sql .= ' FROM B_勤怠締月度別社員復元日付F';
+        $sql .= ' FROM B_勤怠締月度別社員復元日付F WITH(NOLOCK)';
         $sql .= ' WHERE B_勤怠締月度別社員復元日付F.企業CD = :kigyoCode ';
         $sql .= ' AND B_勤怠締月度別社員復元日付F.締年月度 = :shimeNenGetsudo ';
         $sql .= ' AND B_勤怠締月度別社員復元日付F.従業員区分 = :employeeKubun ';
