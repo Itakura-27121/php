@@ -551,22 +551,18 @@ SQL;
      * @return string
      * @param string $kigyoCode 企業CD
      * @param string $shimeNenGetsudo 締年月度
-     * @param boolean $isShain true:社員 false:PA
-     * @param string $tenpoCodeList 対象店舗CDリスト
+     * @param int $employeeKubun 0:社員 1:PA
+     * @param array $tenpoCodeList 対象店舗CDリスト
      * @throws AspitNoRecordException レコードなし時。null時。
      */
-    public function selectRestorationDate(string $kigyoCode, string $shimeNenGetsudo, bool $isShain, array $tenpoCodeList): string
+    public function selectRestorationDate(string $kigyoCode, string $shimeNenGetsudo, int $employeeKubun, array $tenpoCodeList): string
     {
         //SQL構築
         $sql = ' SELECT MAX(復元日付) AS 復元日付';
         $sql .= ' FROM B_勤怠締月度別社員復元日付F';
         $sql .= ' WHERE B_勤怠締月度別社員復元日付F.企業CD = :kigyoCode ';
         $sql .= ' AND B_勤怠締月度別社員復元日付F.締年月度 = :shimeNenGetsudo ';
-        if ($isShain) {
-            $sql .= ' AND B_勤怠締月度別社員復元日付F.従業員区分 = 0 ';
-        } else {
-            $sql .= ' AND B_勤怠締月度別社員復元日付F.従業員区分 = 1 ';
-        }
+        $sql .= ' AND B_勤怠締月度別社員復元日付F.従業員区分 = :employeeKubun ';
         $sql .= ' AND B_勤怠締月度別社員復元日付F.店舗CD IN ( ';
         for ($i = 0; $i < count($tenpoCodeList); $i++) {
             $sql .= ' :tenpoCode_' . $i . ',';
@@ -578,6 +574,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindStrValue('shimeNenGetsudo', $shimeNenGetsudo);
+        $stmt->bindIntValue('employeeKubun', $employeeKubun);
         for ($i = 0; $i < count($tenpoCodeList); $i++) {
             $stmt->bindStrValue('tenpoCode_' .$i, $tenpoCodeList[$i]);
         }
