@@ -578,7 +578,7 @@ function asOnClickShime(vKbn) {
     var xMessage = "";
     if (vKbn === "0") {
         if (xExistTraining) {
-            xMessage += "・研修者の勤怠データが存在\n";
+            xMessage += "・研修者が存在\n";
         }
         if (xExistNotApproved) {
             xMessage += "・未承認の勤怠データが存在\n";
