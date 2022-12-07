@@ -1177,7 +1177,10 @@ class Tbf080Controller extends BaseAspitKintaiController
                     }
                 }
 
-                $restorationDate = $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], true, $tenpoCodeArray);
+                //社員の復元日付取得
+                if ($isRestorationSuccess) {
+                    $restorationDate = $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], 0, $tenpoCodeArray);
+                }
 
                 if ($this->today <= $this->shimeDateTo) {
                     if ($shimeEnabledDays === '') {
@@ -1437,7 +1440,10 @@ class Tbf080Controller extends BaseAspitKintaiController
                     }
                 }
 
-                $restorationDatePa = $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], false, $tenpoCodeArray);
+                //PAの復元日付取得
+                if ($isRestorationSuccessPa) {
+                    $restorationDatePa = $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], 1, $tenpoCodeArray);
+                }
 
                 if ($this->today <= $this->shimeDatePaTo) {
                     if ($shimeEnabledDays === '') {
