@@ -1177,6 +1177,8 @@ class Tbf080Controller extends BaseAspitKintaiController
                     }
                 }
 
+                $restorationDate = $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], true, $tenpoCodeArray);
+
                 if ($this->today <= $this->shimeDateTo) {
                     if ($shimeEnabledDays === '') {
                         //締対象が当月分以降の場合
@@ -1211,12 +1213,12 @@ class Tbf080Controller extends BaseAspitKintaiController
 
                                     //社員マスタ復元実行時
                                     if ($isRestorationSuccess) {
-                                        $shainText .= '<div class="font_red"><br>従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
-                                        $shainText .= $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], true, $tenpoCode).'</div>';
+                                        $shainText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
+                                        $shainText .= $restorationDate. '</div>';
                                     }
                                     //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
                                     if ($isRestorationError) {
-                                        $shainText .= '<div class="font_red"><br>従業員マスタのバックアップが存在しない為、復元は実施されませんでした。</div>';
+                                        $shainText .= '<div class="font_red">従業員マスタのバックアップが存在しない為、復元は実施されませんでした。</div>';
                                     }
                                 }
                             }
@@ -1234,11 +1236,11 @@ class Tbf080Controller extends BaseAspitKintaiController
                         //社員マスタ復元実行時
                         if ($isRestorationSuccess) {
                             $shainText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
-                            $shainText .= $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], true, $tenpoCode).'</div>';
+                            $shainText .= $restorationDate .'</div>';
                         }
                         //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
                         if ($isRestorationError) {
-                            $shainText .= '<div class="font_red"><br>従業員マスタのバックアップが存在しない為、復元は実施されませんでした。</div>';
+                            $shainText .= '<div class="font_red">従業員マスタのバックアップが存在しない為、復元は実施されませんでした。</div>';
                         }
                     } else {
                         if ($criteria['targetYm'] > date_create($this->lastShimeGetsudo . '/01')->modify('+1 month')->format('Y/m')) {
@@ -1369,7 +1371,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $isPaErrorText = true;
                             break;
                         case '60':
-                            $paTextErr .= $textPa . '本日以降のシフト情報が登録されています <br>';
+                            $paTextErr .= '本日以降のシフト情報が登録されています <br>';
                             $paFontColor = 'font_red';
                             $isPaErrorText = true;
                             break;
@@ -1435,6 +1437,8 @@ class Tbf080Controller extends BaseAspitKintaiController
                     }
                 }
 
+                $restorationDatePa = $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], false, $tenpoCodeArray);
+
                 if ($this->today <= $this->shimeDatePaTo) {
                     if ($shimeEnabledDays === '') {
                         //締対象が当月分以降の場合
@@ -1469,7 +1473,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
                                     if ($isRestorationSuccessPa) {
                                         $paText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
-                                        $paText .= $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], false, $tenpoCode).'</div>';
+                                        $paText .= $restorationDatePa .'</div>';
                                     }
                                     //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
                                     if ($isRestorationErrorPa) {
@@ -1491,7 +1495,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         //社員マスタ復元実行時
                         if ($isRestorationSuccessPa) {
                             $paText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
-                            $paText .= $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], false, $tenpoCode).'</div>';
+                            $paText .= $restorationDatePa .'</div>';
                         }
                         //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
                         if ($isRestorationErrorPa) {

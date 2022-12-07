@@ -534,7 +534,6 @@ SQL;
         }
         $sql .= ' ) AS WK_最終締';
         $sql .= ' GROUP BY WK_最終締.処理中ﾌﾗｸﾞ, WK_最終締.処理中ﾌﾗｸﾞPA, WK_最終締.結果CD, WK_最終締.結果CD_PA';
-        $sql .= ' , WK_最終締.復元日付, WK_最終締.復元日付_PA';
         $sql .= ' ORDER BY WK_最終締.処理中ﾌﾗｸﾞ DESC, WK_最終締.処理中ﾌﾗｸﾞPA DESC';
 
         //プリペアドステートメント
@@ -556,7 +555,7 @@ SQL;
      * @param string $tenpoCodeList 対象店舗CDリスト
      * @throws AspitNoRecordException レコードなし時。null時。
      */
-    public function selectRestorationDate(string $kigyoCode, string $shimeNenGetsudo, bool $isShain, string $tenpoCodeList): string
+    public function selectRestorationDate(string $kigyoCode, string $shimeNenGetsudo, bool $isShain, array $tenpoCodeList): string
     {
         //SQL構築
         $sql = ' SELECT MAX(復元日付) AS 復元日付';
@@ -568,12 +567,20 @@ SQL;
         } else {
             $sql .= ' AND B_勤怠締月度別社員復元日付F.従業員区分 = 1 ';
         }
-        $sql .= ' AND B_勤怠締月度別社員復元日付F.店舗CD IN ('.$tenpoCodeList .') ';
+        $sql .= ' AND B_勤怠締月度別社員復元日付F.店舗CD IN ( ';
+        for ($i = 0; $i < count($tenpoCodeList); $i++) {
+            $sql .= ' :tenpoCode_' . $i . ',';
+        }
+        $sql = substr($sql, 0, -1);
+        $sql .= ')';
         $sql .= ' GROUP BY B_勤怠締月度別社員復元日付F.復元日付';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindStrValue('shimeNenGetsudo', $shimeNenGetsudo);
+        for ($i = 0; $i < count($tenpoCodeList); $i++) {
+            $stmt->bindStrValue('tenpoCode_' .$i, $tenpoCodeList[$i]);
+        }
         try {
             return $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
