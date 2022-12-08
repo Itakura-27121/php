@@ -25,7 +25,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $kigyoInfo
  * @var mixed[]       $searchFormData
  * @var bool          $shimeCancelEnabled
- * @version Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈
+ * @version Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈、村山
  */
 ?>
 
