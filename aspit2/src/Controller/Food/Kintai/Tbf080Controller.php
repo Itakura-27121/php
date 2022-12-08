@@ -1162,8 +1162,8 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             }
 
+            //締処理
             if ($criteria['shoriKubun'] === '0') {
-                //締処理
                 //社員マスタ復元実行時
                 $isRestorationSuccess = false;
                 //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴にデータ存在なしチェック
@@ -1177,19 +1177,21 @@ class Tbf080Controller extends BaseAspitKintaiController
                     }
                 }
 
-                //社員の復元日付取得
                 if ($isRestorationSuccess) {
+                    //締処理実行時に社員マスタの復元が行われた際に表示する復元日付取得（社員）
                     $restorationDate = $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], 0, $tenpoCodeArray);
                 }
 
                 if ($this->today <= $this->shimeDateTo) {
+                    //本日度の日付がその項目の締日の日付以前の場合
                     if ($shimeEnabledDays === '') {
-                        //締対象が当月分以降の場合
+                        //MNT_当月勤怠締日数設定に設定が無い場合
                         $shainText = '当月分以降の締めを行うことはできません';
                         $shainFontColor = 'font_red';
                         $shainDisabled = 'disabled';
                         $shainChecked = '';
                     } else {
+                        //MNT_当月勤怠締日数設定に設定が有る場合
                         if ($criteria['targetYm'] > date_create($this->lastShimeGetsudo . '/01')->modify('+1 month')->format('Y/m')) {
                             //締対象月の前月度以前のデータが締められていない場合
                             $temp = date_create($this->lastShimeGetsudo . '/01')->modify('+1 month')->format('Y/m');
@@ -1198,7 +1200,13 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $shainDisabled = 'disabled';
                             $shainChecked = '';
                         } else {
-                            if ($this->today < $shimeDisableBorderDate) {
+                            //本日度の月度<検索月度
+                            if ($this->getsudo < $criteria['targetYm']) {
+                                $shainText = '次月分以降の締めを行うことはできません';
+                                $shainFontColor = 'font_red';
+                                $shainDisabled = 'disabled';
+                                $shainChecked = '';
+                            } elseif ($this->today < $shimeDisableBorderDate) {
                                 //勤怠締画面表示時のシステム日付が、内部設定の日数より前の日の場合
                                 $shainText = "当月度末日の $shimeEnabledDays 日前になるまで当月の締を行う事はできません";
                                 $shainFontColor = 'font_red';
@@ -1213,7 +1221,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                                     $shainBackClass = 'cell_Shime_End';
                                     $shainDisabled = 'disabled';
                                     $shainChecked = '';
-
                                     //社員マスタ復元実行時
                                     if ($isRestorationSuccess) {
                                         $shainText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
@@ -1228,6 +1235,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         }
                     }
                 } else {
+                    //本日度の日付が最終締年月の日付以前の場合
                     if ($criteria['targetYm'] <= $this->lastShimeGetsudo) {
                         $shimeEndFlg = '1';
                         $shainText = '締済み';
@@ -1235,7 +1243,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                         $shainBackClass = 'cell_Shime_End';
                         $shainDisabled = 'disabled';
                         $shainChecked = '';
-
                         //社員マスタ復元実行時
                         if ($isRestorationSuccess) {
                             $shainText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
@@ -1424,9 +1431,8 @@ class Tbf080Controller extends BaseAspitKintaiController
                     }
                 }
             }
-
+            //締処理
             if ($criteria['shoriKubun'] === '0') {
-                //締処理
                 //社員マスタ復元実行時
                 $isRestorationSuccessPa = false;
                 //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴にデータ存在なしチェック
@@ -1440,12 +1446,14 @@ class Tbf080Controller extends BaseAspitKintaiController
                     }
                 }
 
-                //PAの復元日付取得
                 if ($isRestorationSuccessPa) {
+                    //締処理実行時に社員マスタの復元が行われた際に表示する復元日付取得（PA）
                     $restorationDatePa = $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], 1, $tenpoCodeArray);
                 }
 
+                //本日度の日付がそのPAの項目の締日以前の場合
                 if ($this->today <= $this->shimeDatePaTo) {
+                    //MNT_当月勤怠締日数設定に設定が無い場合
                     if ($shimeEnabledDays === '') {
                         //締対象が当月分以降の場合
                         $paText = '当月分以降の締めを行うことはできません';
@@ -1453,6 +1461,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         $paDisabled = 'disabled';
                         $paChecked = '';
                     } else {
+                        //MNT_当月勤怠締日数設定に設定が有る場合
                         if ($criteria['targetYm'] > date_create($this->lastShimeGetsudoPa . '/01')->modify('+1 month')->format('Y/m')) {
                             //締対象月の前月度以前のデータが締められていない場合
                             $temp = date_create($this->lastShimeGetsudoPa . '/01')->modify('+1 month')->format('Y/m');
@@ -1461,7 +1470,13 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $paDisabled = 'disabled';
                             $paChecked = '';
                         } else {
-                            if ($this->today < $shimeDisableBorderPaDate) {
+                            //本日度の月度<検索月度
+                            if ($this->getsudoPa < $criteria['targetYm']) {
+                                $paText = '次月分以降の締めを行うことはできません';
+                                $paFontColor = 'font_red';
+                                $paDisabled = 'disabled';
+                                $paChecked = '';
+                            } elseif ($this->today < $shimeDisableBorderPaDate) {
                                 //勤怠締画面表示時のシステム日付が、内部設定の日数より前の日の場合
                                 $paText = "当月度末日の $shimeEnabledDays 日前になるまで当月の締を行う事はできません";
                                 $paFontColor = 'font_red';
@@ -1476,7 +1491,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                                     $paBackClass = 'cell_Shime_End';
                                     $paDisabled = 'disabled';
                                     $paChecked = '';
-
                                     if ($isRestorationSuccessPa) {
                                         $paText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
                                         $paText .= $restorationDatePa .'</div>';
@@ -1490,6 +1504,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         }
                     }
                 } else {
+                    //本日度の日付<=最終締年月PAの日付 の場合
                     if ($criteria['targetYm'] <= $this->lastShimeGetsudoPa) {
                         $shimeEndFlgPa = '1';
                         $paText = '締済み';
