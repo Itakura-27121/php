@@ -1627,9 +1627,10 @@ class Tbf080Controller extends BaseAspitKintaiController
                 if ($this->today <= $this->shimeDateTo) {
                     //締対象が当月分以降の場合
                     if ($shimeEnabledDays === '') {
+                        //[MNT_当月勤怠締日数設定]に設定が無い場合
                         $html .= '<div class="font_red">当月分以降の締めを行うことはできません</div>';
                     } elseif ($this->getsudo < $criteria['targetYm']) {
-                        //本日度の月度<検索月度
+                        //以下3項目は[MNT_当月勤怠締日数設定]に設定がある場合
                         $html .= '<div class="font_red">次月分以降の締めを行うことはできません</div>';
                     } elseif ($this->today < $shimeDisableBorderDate) {
                         //勤怠締画面表示時のシステム日付が、内部設定の日数より前の日の場合
@@ -1714,9 +1715,10 @@ class Tbf080Controller extends BaseAspitKintaiController
                 if ($this->today <= $this->shimeDatePaTo) {
                     //締対象が当月分以降の場合
                     if ($shimeEnabledDays === '') {
+                        //[MNT_当月勤怠締日数設定]に設定が無い場合
                         $html .= '<div class="font_red">当月分以降の締めを行うことはできません</div>';
                     } elseif ($this->getsudoPa < $criteria['targetYm']) {
-                        //本日度の月度<検索月度
+                        //以下3項目は[MNT_当月勤怠締日数設定]に設定がある場合
                         $html .= '<div class="font_red">次月分以降の締めを行うことはできません</div>';
                     } elseif ($this->today < $shimeDisableBorderPaDate) {
                         //勤怠締画面表示時のシステム日付が、内部設定の日数より前の日の場合
