@@ -1609,6 +1609,9 @@ class Tbf080Controller extends BaseAspitKintaiController
             $shimeDayEnabled = '1';
         }
 
+        //締前月度
+        $shimeZenGetsudo = date_create($this->lastShimeGetsudo . '/01')->modify('+1 month')->format('Y/m');
+
         $html .= '<input type="hidden" name="hidShimeDateFrom_' . $this->kigyoSettingCount . '" id="hidShimeDateFrom_' . $this->kigyoSettingCount . '" value="' . $this->shimeDateFrom . '">';
         $html .= '<input type="hidden" name="hidShimeDateTo_' . $this->kigyoSettingCount . '" id="hidShimeDateTo_' . $this->kigyoSettingCount . '" value="' . $this->shimeDateTo . '">';
         $html .= '<input type="hidden" name="hidShimeDayEnabled_' . $this->kigyoSettingCount . '" id="hidShimeDayEnabled_' . $this->kigyoSettingCount . '" value="' . $shimeDayEnabled . '">';
@@ -1626,18 +1629,28 @@ class Tbf080Controller extends BaseAspitKintaiController
             } else {
                 if ($this->today <= $this->shimeDateTo) {
                     //締対象が当月分以降の場合
-                    $html .= '<div class="font_red">当月分以降の締めを行うことはできません</div>';
-                } elseif ($criteria['targetYm'] > date_create($this->lastShimeGetsudo . '/01')->modify('+1 month')->format('Y/m')) {
-                    //締対象月の前月度以前のデータが締められていない場合
-                    $temp = date_create($this->lastShimeGetsudo . '/01')->modify('+1 month')->format('Y/m');
-                    $html .= '<div class="font_red">「' . substr($temp, 0, 4) . '年' . substr($temp, 5, 2) . '月度」を先に勤怠締を行ってください</div>';
+                    if ($shimeEnabledDays === '') {
+                        //[MNT_当月勤怠締日数設定]に設定が無い場合
+                        $html .= '<div class="font_red">当月分以降の締めを行うことはできません</div>';
+                    } elseif ($this->getsudo < $criteria['targetYm']) {
+                        //以下3項目は[MNT_当月勤怠締日数設定]に設定がある場合
+                        $html .= '<div class="font_red">次月分以降の締めを行うことはできません</div>';
+                    } elseif ($this->today < $shimeDisableBorderDate) {
+                        //勤怠締画面表示時のシステム日付が、内部設定の日数より前の日の場合
+                        $html .= '<div class="font_red">当月度末日の ' . $shimeEnabledDays . ' 日前になるまで当月の締を行う事はできません</div>';
+                    } else {
+                        $html .= '<div class="font_black">「' . substr($criteria['targetYm'], 0, 4) . '年' . substr($criteria['targetYm'], 5, 2) . '月度」の' . $shoriName . 'を行います</div>';
+                    }
+                } elseif ($criteria['targetYm'] > $shimeZenGetsudo) {
+                        //締対象月の前月度以前のデータが締められていない場合
+                    $html .= '<div class="font_red">「' . date_create($shimeZenGetsudo . '/01')->format('Y年m月度') . '」を先に勤怠締を行ってください</div>';
                 } else {
                     $html .= '<div class="font_black">「' . substr($criteria['targetYm'], 0, 4) . '年' . substr($criteria['targetYm'], 5, 2) . '月度」の' . $shoriName . 'を行います</div>';
                 }
-                $html .= '<div class="font_red line-space">再計算が必要なデータがあります<br>締処理を実行する前に、勤怠データ再計算ボタンより再計算を行ってください</div>';
-                $shainDisabled = 'disabled';
-                $shainChecked = '';
             }
+            $html .= '<div class="font_red line-space">再計算が必要なデータがあります<br>締処理を実行する前に、勤怠データ再計算ボタンより再計算を行ってください</div>';
+            $shainDisabled = 'disabled';
+            $shainChecked = '';
         } else {
             $html .= $shainText;
         }
@@ -1688,6 +1701,9 @@ class Tbf080Controller extends BaseAspitKintaiController
             $shimeDayEnabledPa = '1';
         }
 
+        //締前月度PA
+        $shimeZenGetsudoPa = date_create($this->lastShimeGetsudoPa . '/01')->modify('+1 month')->format('Y/m');
+
         $html .= '<input type="hidden" name="hidShimeDatePaFrom_' . $this->kigyoSettingCount . '" id="hidShimeDatePaFrom_' . $this->kigyoSettingCount . '" value="' . $this->shimeDatePaFrom . '">';
         $html .= '<input type="hidden" name="hidShimeDatePaTo_' . $this->kigyoSettingCount . '" id="hidShimeDatePaTo_' . $this->kigyoSettingCount . '" value="' . $this->shimeDatePaTo . '">';
         $html .= '<input type="hidden" name="hidShimeDayEnabledPa_' . $this->kigyoSettingCount . '" id="hidShimeDayEnabledPa_' . $this->kigyoSettingCount . '" value="' . $shimeDayEnabledPa . '">';
@@ -1705,21 +1721,32 @@ class Tbf080Controller extends BaseAspitKintaiController
             } else {
                 if ($this->today <= $this->shimeDatePaTo) {
                     //締対象が当月分以降の場合
-                    $html .= '<div class="font_red">当月分以降の締めを行うことはできません</div>';
-                } elseif ($criteria['targetYm'] > date_create($this->lastShimeGetsudoPa . '/01')->modify('+1 month')->format('Y/m')) {
+                    if ($shimeEnabledDays === '') {
+                        //[MNT_当月勤怠締日数設定]に設定が無い場合
+                        $html .= '<div class="font_red">当月分以降の締めを行うことはできません</div>';
+                    } elseif ($this->getsudoPa < $criteria['targetYm']) {
+                        //以下3項目は[MNT_当月勤怠締日数設定]に設定がある場合
+                        $html .= '<div class="font_red">次月分以降の締めを行うことはできません</div>';
+                    } elseif ($this->today < $shimeDisableBorderPaDate) {
+                        //勤怠締画面表示時のシステム日付が、内部設定の日数より前の日の場合
+                        $html .= '<div class="font_red">当月度末日の ' . $shimeEnabledDays . ' 日前になるまで当月の締を行う事はできません</div>';
+                    } else {
+                        $html .= '<div class="font_black">「' . substr($criteria['targetYm'], 0, 4) . '年' . substr($criteria['targetYm'], 5, 2) . '月度」の' . $shoriName . 'を行います</div>';
+                    }
+                } elseif ($criteria['targetYm'] > $shimeZenGetsudoPa) {
                     //締対象月の前月度以前のデータが締められていない場合
-                    $temp = date_create($this->lastShimeGetsudoPa . '/01')->modify('+1 month')->format('Y/m');
-                    $html .= '<div class="font_red">「' . substr($temp, 0, 4) . '年' . substr($temp, 5, 2) . '月度」を先に勤怠締を行ってください</div>';
+                    $html .= '<div class="font_red">「' . date_create($shimeZenGetsudoPa . '/01')->format('Y年m月度') . '」を先に勤怠締を行ってください</div>';
                 } else {
                     $html .= '<div class="font_black">「' . substr($criteria['targetYm'], 0, 4) . '年' . substr($criteria['targetYm'], 5, 2) . '月度」の' . $shoriName . 'を行います</div>';
                 }
-                $html .= '<div class="font_red line-space">再計算が必要なデータがあります<br>締処理を実行する前に、勤怠データ再計算ボタンより再計算を行ってください</div>';
-                $paDisabled = 'disabled';
-                $paChecked = '';
             }
+            $html .= '<div class="font_red line-space">再計算が必要なデータがあります<br>締処理を実行する前に、勤怠データ再計算ボタンより再計算を行ってください</div>';
+            $paDisabled = 'disabled';
+            $paChecked = '';
         } else {
             $html .= $paText;
         }
+
         if (($this->shoriFlgPa === '1' || $this->shoriFlgPa === '2') &&
             (($criteria['shoriKubun'] === '0' && $criteria['targetYm'] > $this->lastShimeGetsudoPa && $criteria['targetYm'] <= date_create($this->lastShimeGetsudoPa . '/01')->modify('+1 month')->format('Y/m')) ||
                 ($criteria['shoriKubun'] === '1' && $criteria['targetYm'] === $this->lastShimeGetsudoPa))) {
