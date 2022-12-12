@@ -6,6 +6,11 @@
  */
 
 /*region index用 */
+/*コマンドリスト（左側）*/
+#commandGotoTafd01 {
+    font-size: 9pt;
+}
+
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
