@@ -68,6 +68,11 @@
 
 /**
  * 「タイムレコーダー」画面用JavaScriptファイル
+ * TODO：help-8720にて、顔認証(常時)のとき前日打刻の考慮が行われない不具合が発覚した。
+ * TODO：根本原因は、顔認証後にasAfterSelectedEmployee()ではなくasGetTimeRecorderData()を直接呼び出してしまっていたことだった。
+ * TODO：その解消として、asGetTimeRecorderData()を認証後の後処理として直接呼び出すことを禁止したい。
+ * TODO：そのため、asAfterSelectedEmployee()とasGetTimeRecorderData()を一つの関数にまとめる予定。
+ * TODO：認証まわりの動作検証を実施する案件の改修があったとき、この対応も進めること。（対応方針については仮なので、より良い方法があれば検討すること）
  *
  * @version Rev 2018.3.5  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 益田
  * @version Rev 19.1.11   No.17_088 勤怠大改修PJ_2次（s-682） デザイン変更対応 by 益田
