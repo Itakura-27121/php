@@ -280,6 +280,7 @@ function asInitialize(vResetFlg) {
  * ・金額表示（本部金額／店舗金額）
  */
 function asSaveCookie() {
+    aspit.saveCookie("dateMethod", $(searchForm.dateMethod).filter(":checked").val());
     aspit.saveCookie("reportType", $(searchForm.reportType).filter(":checked").val());
     aspit.saveCookie("hiwariType", $(searchForm.hiwariType).filter(":checked").val());
 
@@ -291,6 +292,7 @@ function asSaveCookie() {
  * ・金額表示選択（本部金額／店舗金額）
  */
 function asLoadCookie() {
+    $(searchForm.dateMethod).filter("[value=" + aspit.loadCookie("dateMethod", "0") + "]").prop("checked", true);
     $(searchForm.reportType).filter("[value=" + aspit.loadCookie("reportType", "0") + "]").prop("checked", true);
     $(searchForm.hiwariType).filter("[value=" + aspit.loadCookie("hiwariType", "0") + "]").prop("checked", true);
 }
