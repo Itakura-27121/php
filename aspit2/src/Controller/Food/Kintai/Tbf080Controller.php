@@ -1200,6 +1200,23 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $shainDisabled = 'disabled';
                             $shainChecked = '';
                         } else {
+                            //店舗状況に未確認があればﾁｪｯｸ入力不可
+                            switch ($tenpoKintaiCheck[$idx]['勤怠確認区分']) {
+                                case '1':
+                                case '3':
+                                    //従業員、店舗
+                                    if ($this->shimeChkFlg > 0 || $this->shimeChkFlgPa > 0) {
+                                        $shainDisabled = 'disabled';
+                                        $shainChecked = '';
+                                    }
+                                    break;
+                                default:
+                                    //ﾁｪｯｸなし、社員/PA
+                                    if ($this->shimeChkFlg > 0) {
+                                        $shainDisabled = 'disabled';
+                                        $shainChecked = '';
+                                    }
+                            }
                             //本日度の月度<検索月度
                             if ($this->getsudo < $criteria['targetYm']) {
                                 $shainText = '次月分以降の締めを行うことはできません';
@@ -1470,6 +1487,23 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $paDisabled = 'disabled';
                             $paChecked = '';
                         } else {
+                            //店舗状況に未確認があればﾁｪｯｸ入力不可
+                            switch ($tenpoKintaiCheck[$idx]['勤怠確認区分']) {
+                                case '1':
+                                case '3':
+                                    //従業員、店舗
+                                    if ($this->shimeChkFlg > 0 || $this->shimeChkFlgPa > 0) {
+                                        $paDisabled = 'disabled';
+                                        $paChecked = '';
+                                    }
+                                    break;
+                                default:
+                                    //ﾁｪｯｸなし、社員/PA
+                                    if ($this->shimeChkFlgPa > 0) {
+                                        $paDisabled = 'disabled';
+                                        $paChecked = '';
+                                    }
+                            }
                             //本日度の月度<検索月度
                             if ($this->getsudoPa < $criteria['targetYm']) {
                                 $paText = '次月分以降の締めを行うことはできません';
