@@ -1182,6 +1182,9 @@ class Tbf080Controller extends BaseAspitKintaiController
                     $restorationDate = $dao->selectRestorationDate($kigyoCode, $criteria['targetYm'], 0, $tenpoCodeArray);
                 }
 
+                //検索月度-1月
+                $targetMonthFormat = date_create($criteria['targetYm'] . '/01')->modify('-1 month')->format('Y/m');
+
                 if ($this->today <= $this->shimeDateTo) {
                     //本日度の日付がその項目の締日の日付以前の場合
                     if ($shimeEnabledDays === '') {
@@ -1199,6 +1202,14 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $shainFontColor = 'font_red';
                             $shainDisabled = 'disabled';
                             $shainChecked = '';
+
+                            //本日度の月度<検索月度 かつ 本日度の月度と検索月度の差が1月
+                            if ($this->getsudo < $criteria['targetYm'] && $targetMonthFormat == $this->getsudo) {
+                                $shainText = '次月分以降の締めを行うことはできません';
+                                $shainFontColor = 'font_red';
+                                $shainDisabled = 'disabled';
+                                $shainChecked = '';
+                            }
                         } else {
                             //店舗状況に未確認があればﾁｪｯｸ入力不可
                             switch ($tenpoKintaiCheck[$idx]['勤怠確認区分']) {
@@ -1486,6 +1497,14 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $paFontColor = 'font_red';
                             $paDisabled = 'disabled';
                             $paChecked = '';
+
+                            //本日度の月度<検索月度
+                            if ($this->getsudoPa < $criteria['targetYm'] && $this->getsudoPa == $targetMonthFormat) {
+                                $paText = '次月分以降の締めを行うことはできません';
+                                $paFontColor = 'font_red';
+                                $paDisabled = 'disabled';
+                                $paChecked = '';
+                            }
                         } else {
                             //店舗状況に未確認があればﾁｪｯｸ入力不可
                             switch ($tenpoKintaiCheck[$idx]['勤怠確認区分']) {
