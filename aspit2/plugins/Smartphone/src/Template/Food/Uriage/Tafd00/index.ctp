@@ -29,9 +29,10 @@ use App\View\AspitFoodView;
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
-    <li id="commandBackToTop" class="text-button command-button">ＴＯＰ</li>
     <?php if ($urlOfBackToMenu): ?>
         <li id="commandBackToMenu" class="text-button command-button">メニュー</li>
+    <?php else: ?>
+        <li id="commandBackToTop" class="text-button command-button">ＴＯＰ</li>
     <?php endif; ?>
 <?php endif; ?>
 
