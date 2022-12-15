@@ -1183,7 +1183,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
 
                 //検索月度-1月
-                $targetMonthFormat = date_create($criteria['targetYm'] . '/01')->modify('-1 month')->format('Y/m');
+                $targetYmOneMonthAgo = date_create($criteria['targetYm'] . '/01')->modify('-1 month')->format('Y/m');
 
                 if ($this->today <= $this->shimeDateTo) {
                     //本日度の日付がその項目の締日の日付以前の場合
@@ -1204,7 +1204,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $shainChecked = '';
 
                             //本日度の月度<検索月度 かつ 本日度の月度と検索月度の差が1月
-                            if ($this->getsudo < $criteria['targetYm'] && $targetMonthFormat == $this->getsudo) {
+                            if ($this->getsudo < $criteria['targetYm'] && $this->getsudo === $targetYmOneMonthAgo) {
                                 $shainText = '次月分以降の締めを行うことはできません';
                                 $shainFontColor = 'font_red';
                                 $shainDisabled = 'disabled';
@@ -1499,7 +1499,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $paChecked = '';
 
                             //本日度の月度<検索月度
-                            if ($this->getsudoPa < $criteria['targetYm'] && $this->getsudoPa == $targetMonthFormat) {
+                            if ($this->getsudoPa < $criteria['targetYm'] && $this->getsudoPa === $targetYmOneMonthAgo) {
                                 $paText = '次月分以降の締めを行うことはできません';
                                 $paFontColor = 'font_red';
                                 $paDisabled = 'disabled';
