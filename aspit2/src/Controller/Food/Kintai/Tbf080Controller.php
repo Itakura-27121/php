@@ -1200,7 +1200,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                             $shainDisabled = 'disabled';
                             $shainChecked = '';
 
-                            //本日度の月度<検索月度 かつ 本日度の月度と検索月度の差が1月
+                            //本日度の月度<検索月度
                             if ($this->getsudo < $criteria['targetYm']) {
                                 $shainText = '次月分以降の締めを行うことはできません';
                                 $shainFontColor = 'font_red';
