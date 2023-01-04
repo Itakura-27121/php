@@ -202,16 +202,17 @@ SQL;
             }
 
             $criteriaList[] = ['name' => '選択店舗', 'value' => $tenpoOutputText];
+
+            //出力対象
+            $reportTypeList = ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'];
+            $criteriaList[] = [
+                'name'  => '出力対象',
+                'value' => $reportTypeList[$requestData['reportType']]
+            ];
         }
-        //出力対象
-        $reportTypeList = ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'];
-        $criteriaList[] = [
-            'name'  => '出力対象',
-            'value' => $reportTypeList[$requestData['reportType']]
-        ];
 
         //対象期間が範囲指定の時
-        if($requestData['dateMethod'] ==='2'){
+        if ($requestData['dateMethod'] === '2') {
             //固定費日割
             $hiwariTypeList = ['0' => 'しない', '1' => 'する'];
             $criteriaList[] = [

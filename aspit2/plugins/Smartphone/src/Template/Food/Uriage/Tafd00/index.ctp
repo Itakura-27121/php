@@ -106,16 +106,16 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('tenpoFirstSelected', ['val' => '', 'id' => 'tenpoFirstSelected']); ?>
                     </td>
                 </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        出力対象
+                    </td>
+                    <td class="report-type">
+                        <?= $this->AspitFood->radio('reportType',
+                            ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'], ['val' => '2']); ?>
+                    </td>
+                </tr>
             <?php endif; ?>
-            <tr>
-                <td class="criteria-cell-label">
-                    出力対象
-                </td>
-                <td class="report-type">
-                    <?= $this->AspitFood->radio('reportType',
-                        ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'], ['val' => '2']); ?>
-                </td>
-            </tr>
             <tr>
                 <td class="criteria-cell-label description">
                     固定費日割

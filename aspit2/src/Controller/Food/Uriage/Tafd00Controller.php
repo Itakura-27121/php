@@ -312,6 +312,11 @@ class Tafd00Controller extends BaseAspitUriageController
             $requestData['hiwariType'] = '0';
         };
 
+        // 店舗ログイン時：出力対象は店舗明細にする
+        if ($requestData['isTenpo']) {
+            $requestData['reportType'] = '1';
+        };
+
         try {
             //・トランザクション処理
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
@@ -413,6 +418,11 @@ class Tafd00Controller extends BaseAspitUriageController
         // 対象期間：範囲指定以外は固定費日割は使用しない
         if ($requestData['dateMethod'] !== '2') {
             $requestData['hiwariType'] = '0';
+        };
+
+        // 店舗ログイン時：出力対象は店舗明細にする
+        if ($requestData['isTenpo']) {
+            $requestData['reportType'] = '1';
         };
 
         if ($execKubun === '2') {
