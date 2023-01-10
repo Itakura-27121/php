@@ -38,7 +38,7 @@ class Tafd00Controller extends BaseAspitUriageController
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
+    const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion
 
     /** @var string FCMode。 */
