@@ -292,9 +292,9 @@ function asSaveCookie() {
  * ・金額表示選択（本部金額／店舗金額）
  */
 function asLoadCookie() {
-    $(searchForm.dateMethod).filter("[value=" + aspit.loadCookie("dateMethod", "0") + "]").prop("checked", true);
-    $(searchForm.reportType).filter("[value=" + aspit.loadCookie("reportType", "0") + "]").prop("checked", true);
-    $(searchForm.hiwariType).filter("[value=" + aspit.loadCookie("hiwariType", "0") + "]").prop("checked", true);
+    $(searchForm.dateMethod).filter("[value=" + aspit.loadCookie("dateMethod", "1") + "]").prop("checked", true);
+    $(searchForm.reportType).filter("[value=" + aspit.loadCookie("reportType", "3") + "]").prop("checked", true);
+    $(searchForm.hiwariType).filter("[value=" + aspit.loadCookie("hiwariType", "1") + "]").prop("checked", true);
 }
 
 /**
@@ -411,10 +411,24 @@ function afValidateSearchForm() {
     //対象期間：日付妥当性チェック・大小比較チェック
     var targetdateMethod = $(searchForm.dateMethod).filter(":checked").val();
     switch (targetdateMethod) {
+        case "0":
+            //年度指定
+            targetdateFromPrefix = "targetYear";
+
+            if (!aspit.validateDateByPrefix(targetdateFromPrefix, "対象期間")) {
+                return false;
+            }
+            break;
         case "1":
             //月度指定
             targetdateFromPrefix = "targetMonthFrom";
             targetdateToPrefix = "targetMonthTo";
+            if (!aspit.validateDateByPrefix(targetdateFromPrefix, "対象期間(開始)")) {
+                return false;
+            }
+            if (!aspit.validateDateByPrefix(targetdateToPrefix, "対象期間(終了)")) {
+                return false;
+            }
             if (!aspit.validateCompareDateByPrefix(targetdateFromPrefix, targetdateToPrefix, "対象期間")) {
                 return false;
             }
