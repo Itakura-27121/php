@@ -295,8 +295,8 @@ class Tafd00Controller extends BaseAspitUriageController
 
         $requestData += [
             'targetDateText' => $targetDateFromTo['targetDateText'],
-            'targetDateFrom' => $targetDateFromTo['from'],
-            'targetDateTo'   => $targetDateFromTo['to'],
+            'selectDateFrom' => $targetDateFromTo['from'],
+            'selectDateTo'   => $targetDateFromTo['to'],
             'fcmode'         => $this->getFCMode(),
             'tenpoKubun'     => $this->getTenpoKubun(),
             'baseDate'       => $this->getBaseDate(),
@@ -400,8 +400,8 @@ class Tafd00Controller extends BaseAspitUriageController
         $targetDateFromTo = $this->getTargetDateFromTo($requestData);
         $requestData += [
             'targetDateText' => $targetDateFromTo['targetDateText'],
-            'targetDateFrom' => $targetDateFromTo['from'],
-            'targetDateTo'   => $targetDateFromTo['to'],
+            'selectDateFrom' => $targetDateFromTo['from'],
+            'selectDateTo'   => $targetDateFromTo['to'],
             'fcmode'         => $this->getFCMode(),
             'tenpoKubun'     => $this->getTenpoKubun(),
             'baseDate'       => $this->getBaseDate(),
@@ -646,9 +646,9 @@ class Tafd00Controller extends BaseAspitUriageController
         $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
         switch ($requestData['dateMethod']) {
             case "0":
-                $targetDateText = $requestData['targetYear'] . "年度";
+                $targetDateText = $requestData['targetYear_Y'] . "年度";
                 //選択年度を年月日に変換し、対象期間を出す
-                $targetDateFromTo = $this->getNendoDateByNendo($requestData['targetYear'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $targetDateFromTo = $this->getNendoDateByNendo($requestData['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
                 $targetDateFromTo += ['targetDateText' => $targetDateText,];
                 break;
             case "1":

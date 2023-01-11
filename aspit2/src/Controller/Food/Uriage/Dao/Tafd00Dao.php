@@ -106,7 +106,7 @@ SQL;
             'formatTime'        => $configurePdfData['formatTime'] !== NULL ? $configurePdfData['formatTime'] : '0',
         ];
 
-        $dao->insertCriteria($createDateTime, $requestData['targetDateFrom'], $requestData['targetDateTo'], $optionCriteria);
+        $dao->insertCriteria($createDateTime, $requestData['selectDateFrom'], $requestData['selectDateTo'], $optionCriteria);
         //[W_バッチ連携抽出条件_選択店舗]への登録
         $tenpoPkeyList = [];
         if (!$requestData['isTenpo']) {
