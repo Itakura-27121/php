@@ -29,9 +29,10 @@ use App\View\AspitFoodView;
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
-    <li id="commandBackToTop" class="text-button command-button">ＴＯＰ</li>
     <?php if ($urlOfBackToMenu): ?>
         <li id="commandBackToMenu" class="text-button command-button">メニュー</li>
+    <?php else: ?>
+        <li id="commandBackToTop" class="text-button command-button">ＴＯＰ</li>
     <?php endif; ?>
 <?php endif; ?>
 
@@ -105,24 +106,24 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('tenpoFirstSelected', ['val' => '', 'id' => 'tenpoFirstSelected']); ?>
                     </td>
                 </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        出力対象
+                    </td>
+                    <td class="report-type">
+                        <?= $this->AspitFood->radio('reportType',
+                            ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計']); ?>
+                    </td>
+                </tr>
             <?php endif; ?>
-            <tr>
-                <td class="criteria-cell-label">
-                    出力対象
-                </td>
-                <td class="report-type">
-                    <?= $this->AspitFood->radio('reportType',
-                        ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'], ['val' => '2']); ?>
-                </td>
-            </tr>
-            <tr>
+            <tr id="fixedCostPerDiemArea">
                 <td class="criteria-cell-label description">
                     固定費日割
                     <input type="hidden" class="id" value="description_koteihihiwariOutputContents">
                 </td>
                 <td>
                     <?= $this->AspitFood->radio('hiwariType',
-                        ['1' => 'する', '0' => 'しない'], ['val' => '1']); ?>
+                        ['1' => 'する', '0' => 'しない']); ?>
                 </td>
             </tr>
         </table>

@@ -106,7 +106,7 @@ SQL;
             'formatTime'        => $configurePdfData['formatTime'] !== NULL ? $configurePdfData['formatTime'] : '0',
         ];
 
-        $dao->insertCriteria($createDateTime, $requestData['targetDateFrom'], $requestData['targetDateTo'], $optionCriteria);
+        $dao->insertCriteria($createDateTime, $requestData['selectDateFrom'], $requestData['selectDateTo'], $optionCriteria);
         //[W_バッチ連携抽出条件_選択店舗]への登録
         $tenpoPkeyList = [];
         if (!$requestData['isTenpo']) {
@@ -202,16 +202,17 @@ SQL;
             }
 
             $criteriaList[] = ['name' => '選択店舗', 'value' => $tenpoOutputText];
+
+            //出力対象
+            $reportTypeList = ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'];
+            $criteriaList[] = [
+                'name'  => '出力対象',
+                'value' => $reportTypeList[$requestData['reportType']]
+            ];
         }
-        //出力対象
-        $reportTypeList = ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'];
-        $criteriaList[] = [
-            'name'  => '出力対象',
-            'value' => $reportTypeList[$requestData['reportType']]
-        ];
 
         //対象期間が範囲指定の時
-        if($requestData['dateMethod'] ==='2'){
+        if ($requestData['dateMethod'] === '2') {
             //固定費日割
             $hiwariTypeList = ['0' => 'しない', '1' => 'する'];
             $criteriaList[] = [

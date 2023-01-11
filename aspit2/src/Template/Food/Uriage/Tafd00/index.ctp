@@ -84,26 +84,32 @@ use App\View\AspitFoodView;
                 <label>対象期間</label>
             </td>
             <td>
-                <?= $this->AspitFood->radio('dateMethod', [0 => '年度指定', 1 => '月度指定', 2 => '範囲指定'], ['value' => 1, 'id' => 'idGetsudoOrRange']) ?>
+                <?= $this->AspitFood->radio('dateMethod', [0 => '年度指定', 1 => '月度指定', 2 => '範囲指定'], ['id' => 'idGetsudoOrRange']) ?>
             </td>
         </tr>
         <tr>
             <td>
                 <div id="targetNendo" class="display-none">
-                    <?= $this->AspitFood->numberselect('targetYear', range($searchFormData['minYear'], $searchFormData['maxYear']), ['id' => 'idTargetYear', 'val' => $searchFormData['nowYear']]); ?>
+                    <?php if ($isAspit): ?>
+                        <?= $this->AspitFood->text('targetYear_Y', 4, ['class' => 'numeric-4 nengappi-year', 'value' => substr($searchFormData['nowYear'], 0, 4)]) ?>
+                    <?php else: ?>
+                        <?= $this->AspitFood->numberselect('targetYear_Y', range($searchFormData['minYear'], $searchFormData['maxYear']), ['val' => $searchFormData['nowYear']]); ?>
+                    <?php endif; ?>
+                    <?= $this->AspitFood->hidden('targetYear_M', ['val' => '01']); ?>
+                    <?= $this->AspitFood->hidden('targetYear_D', ['val' => '01']); ?>
                     <label for="shimeY_input">年度</label>
                 </div>
                 <div id="targetGetsudo">
-                    <?= $this->AspitFood->nengetsu('targetMonthFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['nowGetsudo'], ['getsudo' => 'true']); ?>
+                    <?= $this->AspitFood->nengetsu('targetMonthFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['nowGetsudo'], ['getsudo' => 'true', 'unlimitedYear' => $isAspit]); ?>
                     ～
-                    <?= $this->AspitFood->nengetsu('targetMonthTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['nowGetsudo'], ['getsudo' => 'true']); ?>
+                    <?= $this->AspitFood->nengetsu('targetMonthTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['nowGetsudo'], ['getsudo' => 'true', 'unlimitedYear' => $isAspit]); ?>
                     <input type="hidden" name="targetMonthFrom_D" id="targetMonthFrom_D" value="01">
                     <input type="hidden" name="targetMonthTo_D" id="targetMonthTo_D" value="01">
                 </div>
                 <div id="targetRangeDate" class="display-none">
-                    <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], h($searchFormData['targetDateFrom'])); ?>
+                    <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], h($searchFormData['targetDateFrom']), ['unlimitedYear' => $isAspit]); ?>
                     ～
-                    <?= $this->AspitFood->nengappi('targetDateTo', $searchFormData['minYear'], $searchFormData['maxYear'], h($searchFormData['targetDateTo'])); ?>
+                    <?= $this->AspitFood->nengappi('targetDateTo', $searchFormData['minYear'], $searchFormData['maxYear'], h($searchFormData['targetDateTo']), ['unlimitedYear' => $isAspit]); ?>
                 </div>
                 <input type="hidden" name="stringTargetDate" id="idStringTargetDate" value="">
             </td>
@@ -119,16 +125,16 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('tenpoFirstSelected', ['val' => '', 'id' => 'tenpoFirstSelected']); ?>
                 </td>
             </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    出力対象
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('reportType',
+                        ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計']); ?>
+                </td>
+            </tr>
         <?php endif; ?>
-        <tr>
-            <td class="criteria-cell-label">
-                出力対象
-            </td>
-            <td>
-                <?= $this->AspitFood->radio('reportType',
-                    ['1' => '店舗明細', '2' => '総合計', '3' => '店舗明細＋総合計'], ['val' => '2']); ?>
-            </td>
-        </tr>
         <tr id="fixedCostPerDiemArea">
             <td class="criteria-cell-label description">
                 固定費日割
@@ -136,7 +142,7 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <?= $this->AspitFood->radio('hiwariType',
-                    ['1' => 'する', '0' => 'しない'], ['val' => '1']); ?>
+                    ['1' => 'する', '0' => 'しない']); ?>
             </td>
         </tr>
     </table>

@@ -8,7 +8,7 @@
 /*region index用 */
 /*コマンドリスト（左側）*/
 #commandGotoTafd01 {
-    font-size: 9pt;
+    font-size: 7pt;
 }
 
 #criteriaTable {
@@ -106,7 +106,7 @@
 
 /*region loadHistoryLayer用 */
 #layerContainer_loadHistoryLayer {
-    width: 1000px;
+    width: 700px;
     height: auto;
     padding: 10px;
 }
