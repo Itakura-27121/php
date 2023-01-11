@@ -91,7 +91,7 @@ use App\View\AspitFoodView;
             <td>
                 <div id="targetNendo" class="display-none">
                     <?php if ($isAspit): ?>
-                        <?= $this->AspitFood->text('targetYear_Y', 4,['class'=>'numeric-4 nengappi-year','value' => substr($searchFormData['nowYear'], 0, 4)]) ?>
+                        <?= $this->AspitFood->text('targetYear_Y', 4, ['class' => 'numeric-4 nengappi-year', 'value' => substr($searchFormData['nowYear'], 0, 4)]) ?>
                     <?php else: ?>
                         <?= $this->AspitFood->numberselect('targetYear_Y', range($searchFormData['minYear'], $searchFormData['maxYear']), ['val' => $searchFormData['nowYear']]); ?>
                     <?php endif; ?>
